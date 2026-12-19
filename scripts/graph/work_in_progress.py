@@ -93,7 +93,10 @@ CUT_SCHEMA = "atlas-cut/v1"
 CHECKOUT = Path(__file__).resolve().parents[2]
 STAGES = ("in-work", "merging", "awaiting-dependency", "awaiting-author", "needs-maintainer", "ready-to-merge",
           "ongoing-review", "awaiting-review")
-LABELS = STAGES[1:]
+# The stage labels on GitHub: each stage's name behind LABEL_PREFIX, but in-work's, as drafts carry none. No other
+# label is kept or written, not even stage:ongoing-work, which is set by hand.
+LABEL_PREFIX = "stage:"
+LABELS = tuple(LABEL_PREFIX + stage for stage in STAGES[1:])
 # The order the label writes go in when a run cannot make them all: the stages someone acts on first, then the
 # drafts that lose theirs.
 LABEL_ORDER = ("merging", "ready-to-merge", "awaiting-author", "ongoing-review", "needs-maintainer",
@@ -848,7 +851,7 @@ def label_plan(progress: dict) -> list[dict]:
     put right; later runs take the rest, and any hand edit."""
     plan, writes = [], 0
     for row in sorted(progress["rows"], key=lambda row: (LABEL_ORDER.index(row["stage"]), row["since"], row["pr"])):
-        want = None if row["stage"] == "in-work" else row["stage"]
+        want = None if row["stage"] == "in-work" else LABEL_PREFIX + row["stage"]
         # One request adds its label, one removes each other.
         cost = (want is not None and want not in row["labels"]) + sum(label != want for label in row["labels"])
         if writes + cost > LABEL_WRITES:

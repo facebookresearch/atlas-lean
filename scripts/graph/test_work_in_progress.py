@@ -786,14 +786,15 @@ class Incremental(unittest.TestCase):
         first = run(FakeGitHub([pr(1, checks=running), pr(2)]))
         self.assertEqual(first["pending"], [1])
         label_time = work_in_progress.stamp(NOW + timedelta(minutes=2))
-        github = FakeGitHub([pr(1), pr(2, labels=["awaiting-review"], updated=label_time,
+        github = FakeGitHub([pr(1), pr(2, labels=["stage:awaiting-review"], updated=label_time,
                                      timeline=[{"type": "LabeledEvent", "actor": "github-actions", "at": label_time}])])
         with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):  # no row read again just for its age
             second = run(github, previous=first, now=NOW + timedelta(minutes=15))
         self.assertEqual(github.details_read(), [1])
-        self.assertEqual((rows(second)[1]["checks_pending"], rows(second)[2]["labels"]), (False, ["awaiting-review"]))
+        self.assertEqual((rows(second)[1]["checks_pending"], rows(second)[2]["labels"]),
+                         (False, ["stage:awaiting-review"]))
         # A label someone else wrote is a change: the pull request is read again.
-        github = FakeGitHub([pr(1), pr(2, labels=["merging"], updated=label_time,
+        github = FakeGitHub([pr(1), pr(2, labels=["stage:merging"], updated=label_time,
                                      timeline=[{"type": "LabeledEvent", "actor": "mallory", "at": label_time}])])
         with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
             run(github, previous=first, now=NOW + timedelta(minutes=15))
@@ -903,20 +904,23 @@ class Labels(unittest.TestCase):
                 return work_in_progress.main(["--sync-labels", str(path)]), printed.getvalue()
 
     def test_every_wrong_label_is_planned_actionable_stages_first_within_the_budget(self):
-        github = FakeGitHub([pr(1, draft=True, labels=["awaiting-review"]),
-                             pr(2, labels=["merging"], created=ago(hours=5)), pr(3, labels=["awaiting-review"]),
+        github = FakeGitHub([pr(1, draft=True, labels=["stage:awaiting-review"]),
+                             pr(2, labels=["stage:merging"], created=ago(hours=5)),
+                             pr(3, labels=["stage:awaiting-review", "stage:ongoing-work"]),
                              pr(4, verdicts=approved(4)), pr(5, created=ago(hours=6))])
         first = run(github)
-        # Ready-to-merge first, then awaiting-review, the longest waiting first, then the draft; #3's label is right.
-        plan = [{"pr": 4, "label": "ready-to-merge"}, {"pr": 5, "label": "awaiting-review"},
-                {"pr": 2, "label": "awaiting-review"}, {"pr": 1, "label": None}]
+        # stage:ongoing-work, which is set by hand, is no stage label: #3's labels are right.
+        self.assertEqual(rows(first)[3]["labels"], ["stage:awaiting-review"])
+        # Ready-to-merge first, then awaiting-review, the longest waiting first, then the draft.
+        plan = [{"pr": 4, "label": "stage:ready-to-merge"}, {"pr": 5, "label": "stage:awaiting-review"},
+                {"pr": 2, "label": "stage:awaiting-review"}, {"pr": 1, "label": None}]
         self.assertEqual(work_in_progress.label_plan(first), plan)
         # A plan holds what LABEL_WRITES writes put right; the next run reads back the labels written, from the
         # listing alone, and plans only what is left.
         with mock.patch.object(work_in_progress, "LABEL_WRITES", 3):
             self.assertEqual(work_in_progress.label_plan(first), plan[:2])
             written = work_in_progress.stamp(NOW + timedelta(minutes=2))
-            for number, label in ((4, "ready-to-merge"), (5, "awaiting-review")):
+            for number, label in ((4, "stage:ready-to-merge"), (5, "stage:awaiting-review")):
                 github.prs[number]["labels"]["nodes"] = [{"name": label}]
                 github.prs[number].update(updatedAt=written, _timeline=[
                     {"type": "LabeledEvent", "actor": "github-actions", "at": written}])
@@ -926,31 +930,38 @@ class Labels(unittest.TestCase):
             self.assertEqual(work_in_progress.label_plan(second), plan[2:])
 
     def test_the_writer_sends_only_what_is_still_to_change(self):
-        plan = [{"pr": 4, "label": "ready-to-merge"}, {"pr": 2, "label": "awaiting-review"}, {"pr": 1, "label": None}]
-        repository = self.Repository({1: {"awaiting-review"}, 2: {"merging"}})
+        plan = [{"pr": 4, "label": "stage:ready-to-merge"}, {"pr": 2, "label": "stage:awaiting-review"},
+                {"pr": 1, "label": None}]
+        # stage:ongoing-work, which is set by hand, is no stage label: it stays.
+        repository = self.Repository({1: {"stage:awaiting-review", "stage:ongoing-work"}, 2: {"stage:merging"}})
         self.assertEqual(self.sync(plan, repository), (4, 4))  # four writes, a pause after each
         self.assertEqual([call for call in repository.calls if call[1] != "GET"],
-                         [(4, "POST", None), (2, "POST", None), (2, "DELETE", "merging"),
-                          (1, "DELETE", "awaiting-review")])
-        self.assertEqual(repository.labels, {4: {"ready-to-merge"}, 2: {"awaiting-review"}, 1: set()})
+                         [(4, "POST", None), (2, "POST", None), (2, "DELETE", "stage:merging"),
+                          (1, "DELETE", "stage:awaiting-review")])
+        self.assertEqual(repository.labels, {4: {"stage:ready-to-merge"}, 2: {"stage:awaiting-review"},
+                                             1: {"stage:ongoing-work"}})
         # Two plans made before either was applied: the second finds its labels written and sends nothing.
         self.assertEqual(self.sync(plan, repository), (0, 0))
         self.assertEqual(sum(call[1] != "GET" for call in repository.calls), 4)
         # A stage label added since the list read them goes too; one already gone (404) is no refusal, and is paced and
         # counted like any write.
-        repository = self.Repository({4: {"merging"}}, gone={(4, "awaiting-author")})
+        repository = self.Repository({4: {"stage:merging"}}, gone={(4, "stage:awaiting-author")})
         self.assertEqual(self.sync(plan[:1], repository), (3, 3))
-        self.assertEqual(repository.labels[4], {"ready-to-merge"})
+        self.assertEqual(repository.labels[4], {"stage:ready-to-merge"})
         # The budget holds at write time, whatever the plan expected.
         with mock.patch.object(work_in_progress, "LABEL_WRITES", 2):
-            self.assertEqual(self.sync(plan[:1], self.Repository({4: {"merging", "ongoing-review"}})), (2, 2))
-        for bad in ([{"pr": 1, "label": "CLA Signed"}], [{"pr": 1, "add": ["merging"], "remove": []}],
+            self.assertEqual(self.sync(plan[:1], self.Repository({4: {"stage:merging", "stage:ongoing-review"}})),
+                             (2, 2))
+        # Refused: any label but the seven (CLA Signed, a stage's bare name, stage:ongoing-work), another shape, and
+        # more entries than LABEL_WRITES.
+        for bad in ([{"pr": 1, "label": "CLA Signed"}], [{"pr": 1, "label": "merging"}],
+                    [{"pr": 1, "label": "stage:ongoing-work"}], [{"pr": 1, "add": ["stage:merging"], "remove": []}],
                     [{"pr": n, "label": None} for n in range(1, work_in_progress.LABEL_WRITES + 2)]):
             with self.assertRaises(work_in_progress.Failure):
                 self.sync(bad, self.Repository({}))
 
     def test_the_writer_stops_passing_once_the_shared_rest_budget_falls_below_half(self):
-        plan = [{"pr": n, "label": "merging"} for n in (1, 2, 3)]
+        plan = [{"pr": n, "label": "stage:merging"} for n in (1, 2, 3)]
         # A read and a write each: 502, 501, 500, then 499 left after the second write, below half of 1,000.
         repository = self.Repository({}, remaining=503)
         with self.assertRaisesRegex(work_in_progress.Paused, r"below half \(499 of 1000 left\): stopped after 2 label"):
@@ -965,7 +976,7 @@ class Labels(unittest.TestCase):
                          (0, f"labels: {said}\n::notice title=work-in-progress::{said}\n"))
 
     def test_a_refusal_stops_the_writer_and_fails_its_step_with_a_warning(self):
-        plan = [{"pr": n, "label": "merging"} for n in (1, 2, 3)]
+        plan = [{"pr": n, "label": "stage:merging"} for n in (1, 2, 3)]
         for refuse, said in (((1, 403), "HTTP 403 on #1 after 0 label writes"),
                              ((3, 429), "HTTP 429 on #3 after 2 label writes")):
             with self.assertRaisesRegex(work_in_progress.Failure, said):
