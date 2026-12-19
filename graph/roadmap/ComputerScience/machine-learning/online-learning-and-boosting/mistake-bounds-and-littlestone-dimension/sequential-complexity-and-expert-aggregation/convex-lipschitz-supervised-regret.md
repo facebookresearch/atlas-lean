@@ -22,7 +22,7 @@ The complexity is that of the predictors on $X$-valued trees, not of their losse
 
 ## Proof depends on
 
-- [Subdifferential of a convex function](../../../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 - The minimax interchange for predictions in $[-1,1]$ and distributions on slopes in $[-L,L]$ (Appendix A and the proof of Theorem 8).
 - Symmetrization of the bounded slopes and the representation of the resulting nested suprema by trees (equations (25)–(28) and the end of the proof).
 
