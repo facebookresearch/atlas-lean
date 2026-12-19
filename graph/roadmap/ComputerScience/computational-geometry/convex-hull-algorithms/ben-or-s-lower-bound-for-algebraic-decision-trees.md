@@ -12,7 +12,7 @@ Indeed the inputs reaching a leaf satisfy at most $h$ polynomial sign conditions
 
 ## Proof depends on
 
-- [Connected components of a basic semialgebraic set](connected-components-of-a-basic-semialgebraic-set.md)
+- [Connected components of a basic semialgebraic set](components-bound-for-basic-semialgebraic-sets.md)
 
 ## Sources
 
