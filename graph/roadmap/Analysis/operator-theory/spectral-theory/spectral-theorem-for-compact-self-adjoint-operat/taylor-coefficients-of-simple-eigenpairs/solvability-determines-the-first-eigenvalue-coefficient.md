@@ -1,6 +1,6 @@
 # Solvability determines the first eigenvalue coefficient
 
-For Taylor coefficients of a compact operator family and a simple nonzero eigenpair at its self-adjoint constant term, let $s$ be a candidate first eigenvalue coefficient. The equation $(A_0-\lambda_0 I)y=sx_0-A_1x_0$ is solvable precisely when $\langle x_0,sx_0-A_1x_0\rangle=0$. For the eigenpair branch, $y=x_1$ solves this equation with $s=\lambda_1$, so
+Let $(A_k,\lambda_k,x_k)$ be the Taylor data of a simple nonzero eigenpair for a compact self-adjoint operator family, and let $I$ be the identity on $H$. Let $s$ be a candidate first eigenvalue coefficient. The equation $(A_0-\lambda_0 I)y=sx_0-A_1x_0$ is solvable precisely when $\langle x_0,sx_0-A_1x_0\rangle=0$. For the eigenpair branch, $y=x_1$ solves this equation with $s=\lambda_1$, so
 
 $$
 \lambda'(0)=\frac{\langle x_0,A_1 x_0\rangle}{\|x_0\|^2}.
