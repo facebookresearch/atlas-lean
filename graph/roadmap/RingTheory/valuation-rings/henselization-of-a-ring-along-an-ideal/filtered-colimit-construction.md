@@ -22,7 +22,7 @@ is a henselization of $(A,I)$. In particular $H$ is Henselian at the extended id
 
 - [Étale neighborhoods that preserve the quotient by the ideal](etale-neighborhoods.md)
 - [The category of étale neighborhoods of the closed fibre is filtered](filtered-neighborhoods.md)
-- [Maps from a closed-fibre neighborhood to a Henselian target](maps-from-a-neighborhood.md)
+- [Maps from a closed-fibre neighborhood to a Henselian target](unique-section-over-a-henselian-pair.md)
 - [The universal property defining henselization along an ideal](universal-map-of-pairs.md)
 - [Scalar extension and restriction of commutative algebras](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
 - [Universal-property criterion for a pushout square of algebras](../../algebras-and-differentials/is-pushout-of-forall-exists-unique-alg-h.md)

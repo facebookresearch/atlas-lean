@@ -11,7 +11,11 @@ The input is a ring and a chosen ideal, not necessarily a local ring and its max
 ## Realizing the universal map
 
 - [The category of étale neighborhoods of the closed fibre is filtered](filtered-neighborhoods.md)
-- [Maps from a closed-fibre neighborhood to a Henselian target](maps-from-a-neighborhood.md)
+- [Idempotents are determined modulo an ideal in the Jacobson radical](idempotents-modulo-a-jacobson-ideal.md)
+- [Étale lifting and the integral idempotent test](etale-sections-and-integral-idempotents.md)
+- [The closed fibre after a map to a Henselian pair](closed-fibre-over-the-target-ideal.md)
+- [The complementary factor of the diagonal has zero closed fibre](factor-off-the-diagonal.md)
+- [Maps from a closed-fibre neighborhood to a Henselian target](unique-section-over-a-henselian-pair.md)
 - [Constructing the henselization as a filtered colimit of rings](filtered-colimit-construction.md)
 
 ## The structure map
