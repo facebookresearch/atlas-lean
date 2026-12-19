@@ -4,7 +4,7 @@ Let $G$ be a group and $0→A→B→C→0$ a short exact sequence of representat
 
 ## Idea
 
-The homology boundary lowers degree. A cycle from the middle representation has no obstruction in the lower degree, and exactness says these are all the classes with that property.
+Lift a representative cycle from $C$ to a chain in $B$. Its boundary need not vanish, but it is the image of a cycle in $A$. If the class of that cycle vanishes, it is itself a boundary in $A$. Subtracting the image of a bounding chain from the original lift then gives a cycle in $B$ with the same image in $C$.
 
 ## Statements
 
