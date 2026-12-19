@@ -25,7 +25,7 @@ rate below the mutual information.
 - [Classical capacity of the generalized amplitude-damping channel](generalized-amplitude-damping-capacity.md)
 - [Trace reconstruction](trace-reconstruction/README.md)
 
-- [Generalized amplitude-damping Kraus channel and finite codes](generalized-amplitude-damping-model.md)
+- [Generalized amplitude-damping channel on $n$ qubits](generalized-amplitude-damping-model.md)
 - [Polar Codes: Polarization Speed and Scaling Exponents](polarization-speed-and-scaling-exponents/README.md)
 - [Binary polar transform](binary-polar-transform/README.md)
 - [Binary symmetric channel capacity computation](binary-symmetric-channel-capacity-computation/README.md)
