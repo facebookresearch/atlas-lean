@@ -14,9 +14,11 @@ import MathlibExt.GameTheory.TreeSwapCountable
 
 * The class of constant utilities with values in `[0, 1]` is convex, and every learner has external
   regret `0` against it. With the actions `ℕ` and a learner that always plays a geometric
-  distribution, which charges every action, the bound gives swap regret at most `3 / d`: for
-  `d = 1` with a horizon beyond `M ^ d`, for `M = 2`, `d = 3` and `T = 5`, where the levels with
-  blocks of `4` and `2` rounds end on an unfinished block, and for `M = 3`, `d = 2` and `T = 4`.
+  distribution, which charges every action, the general form of the bound gives swap regret at most
+  `3 / d`: for `d = 1` with a horizon beyond `M ^ d`, for `M = 2`, `d = 3` and `T = 5`, where the
+  levels with blocks of `4` and `2` rounds end on an unfinished block, and for `M = 3`, `d = 2` and
+  `T = 4`. The source's form, with that learner for every horizon and `M ^ (d - 1) ≤ T ≤ M ^ d`,
+  gives the same for `M = 2`, `d = 3` and `T = 5`.
 * A learner that plays the point mass at the number of averages it has received tells the levels
   apart: after two rounds with `M = d = 2`, the level with blocks of two rounds has received one
   average and the level with blocks of one round, which has just begun anew, none, so TreeSwap puts
@@ -89,7 +91,7 @@ theorem externalRegret_constants {M : ℕ} (A : List (ℕ → ℝ) → PMF ℕ) 
 example (f : Fin 5 → ℕ → ℝ) (hf : ∀ t, f t ∈ constants) :
     swapRegret (fun t : Fin 5 => treeSwap alwaysGeom 2 1 le_rfl ((List.ofFn f).take t)) f ≤
       0 + 3 / (1 : ℕ) :=
-  treeSwap_swapRegret_le convex_constants constants_mem_Icc alwaysGeom
+  treeSwap_swapRegret_le_of_learner convex_constants constants_mem_Icc alwaysGeom
     (externalRegret_constants alwaysGeom) le_rfl le_rfl (by norm_num) f hf
 
 /-- With `M = 2`, `d = 3` and `T = 5`, between `M ^ (d - 1) = 4` and `M ^ d = 8`: the levels with
@@ -97,15 +99,24 @@ blocks of `4` and `2` rounds end on an unfinished block, and the swap regret doe
 example (f : Fin 5 → ℕ → ℝ) (hf : ∀ t, f t ∈ constants) :
     swapRegret (fun t : Fin 5 => treeSwap alwaysGeom 2 3 (by norm_num) ((List.ofFn f).take t))
       f ≤ 0 + 3 / (3 : ℕ) :=
-  treeSwap_swapRegret_le convex_constants constants_mem_Icc alwaysGeom
+  treeSwap_swapRegret_le_of_learner convex_constants constants_mem_Icc alwaysGeom
     (externalRegret_constants alwaysGeom) le_rfl (by norm_num) (by norm_num) f hf
 
 /-- With `M = 3`, `d = 2` and `T = 4`, between `M ^ (d - 1) = 3` and `M ^ d = 9`. -/
 example (f : Fin 4 → ℕ → ℝ) (hf : ∀ t, f t ∈ constants) :
     swapRegret (fun t : Fin 4 => treeSwap alwaysGeom 3 2 (by norm_num) ((List.ofFn f).take t))
       f ≤ 0 + 3 / (2 : ℕ) :=
-  treeSwap_swapRegret_le convex_constants constants_mem_Icc alwaysGeom
+  treeSwap_swapRegret_le_of_learner convex_constants constants_mem_Icc alwaysGeom
     (externalRegret_constants alwaysGeom) (by norm_num) (by norm_num) (by norm_num) f hf
+
+/-- The source's form, with a learner for every horizon and `M ^ (d - 1) ≤ T ≤ M ^ d`: with
+`M = 2`, `d = 3` and `T = 5`, the swap regret is at most `1`. -/
+example (f : Fin 5 → ℕ → ℝ) (hf : ∀ t, f t ∈ constants) :
+    swapRegret (fun t : Fin 5 => treeSwap alwaysGeom 2 3 (by norm_num) ((List.ofFn f).take t))
+      f ≤ 0 + 3 / (3 : ℕ) :=
+  treeSwap_swapRegret_le convex_constants constants_mem_Icc (fun _ => alwaysGeom) (fun _ => 0)
+    (fun _ _ => externalRegret_constants alwaysGeom) le_rfl (by norm_num) (by norm_num)
+    (by norm_num) f hf
 
 /-- TreeSwap's distribution charges every action when its learner does: here, after any history,
 TreeSwap plays the geometric distribution itself. -/

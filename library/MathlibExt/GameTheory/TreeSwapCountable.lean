@@ -28,8 +28,8 @@ $M \ge 2$ and $d \ge 1$, TreeSwap runs a copy of a learner for $M$ rounds at eve
 the $M$-ary tree of depth $d$ (the nodes of depths $0$ to $d - 1$), and plays in each round the
 uniform mixture of the distributions of the $d$ internal nodes on the path from the root to the
 round's leaf. If the learner's normalized external regret over $M$ rounds is at most $R$ for every
-sequence of utilities in $F$, TreeSwap's normalized swap regret over $T \ge M^{d-1}$ rounds is at
-most $R + 3/d$.
+sequence of utilities in $F$, TreeSwap's normalized swap regret over $T$ rounds, with
+$M^{d-1} \le T \le M^d$, is at most $R + 3/d$.
 
 ## Main definitions and statements
 
@@ -37,8 +37,11 @@ most $R + 3/d$.
   distributions and utilities, as suprema over the actions and over all maps $X \to X$.
 * TreeSwap, for a deterministic learner given by its distribution after each history of
   utilities, as the uniform mixture of its $d$ levels.
-* The swap-regret bound $R + 3/d$, for every sequence of utilities in $F$, and so against every
-  adaptive adversary.
+* The swap-regret bound $R + 3/d$ with the source's hypotheses: a countable set of actions, a
+  learner for every horizon, and $M^{d-1} \le T \le M^d$. It holds for every sequence of utilities
+  in $F$, and so against every adaptive adversary.
+* The same bound in the generality the proof gives, from which the first follows: any set of
+  actions, one learner for $M$ rounds, and every $T \ge M^{d-1}$.
 
 ## Implementation notes
 
@@ -121,10 +124,10 @@ receive the empty list.
 
 Source: [Y. Dagan, C. Daskalakis, M. Fishelson and N. Golowich, *From external to swap regret 2.0:
 an efficient reduction for large action spaces* (Section 3, Algorithm 1, p. 13)][dagan2023swap],
-which runs an instance of the learner with horizon $M$ at each node, updated with the average
-utility of each block as it ends; here the instances are the same deterministic learner run on their
-nodes' histories, and rounds beyond $M^d$, outside the range of the source's theorem, begin the
-levels anew. -/
+for a countable set of actions and utilities in $[0, 1]$, which runs an instance of the learner with
+horizon $M$ at each node, updated with the average utility of each block as it ends; here $X$ is any
+set, the instances are the same deterministic learner run on their nodes' histories, and rounds
+beyond $M^d$, outside the range of the source's theorem, begin the levels anew. -/
 noncomputable def treeSwap (A : List (X → ℝ) → PMF X) (M d : ℕ) (hd : 1 ≤ d)
     (history : List (X → ℝ)) : PMF X :=
   (PMF.ofFintype (fun _ : Fin d => (d : ℝ≥0∞)⁻¹) (by
@@ -468,34 +471,12 @@ private theorem levelPlay_eq (A : List (X → ℝ) → PMF X) {M : ℕ} (hM : 0 
   unfold levelPlay
   rw [Nat.div_div_eq_div_mul, ← Regret.treeSwapRestartSize_eq]
 
-/-- **Swap regret of TreeSwap over a countable set of actions.** Fix a set $X$ of actions and a
-class $F \subseteq [0,1]^X$ of utilities closed under convex combinations. A probability
-distribution $x$ on $X$ is given by masses $x[s] \ge 0$ with $\sum_s x[s] = 1$, positive at no more
-than countably many actions, and the utility of $x$ for $f \in F$ is the expectation
-$f(x) = \sum_s x[s]\, f[s]$. Let $A$ be a deterministic learner, which plays the distribution $A(h)$
-after each finite list $h$ of utilities, let $M \ge 2$, and let $R$ be a real number such that for
-every $g_1, \dots, g_M \in F$,
-$$\sup_{s^\star \in X} \frac1M \sum_{j=1}^M \big(g_j[s^\star] - g_j(A(g_1, \dots, g_{j-1}))\big)
-\le R.$$
-Let $d \ge 1$, $T \ge M^{d-1}$ and $f^{(1)}, \dots, f^{(T)} \in F$. In round $t$, TreeSwap plays
-$x^{(t)} = \frac1d \sum_{k=0}^{d-1} A(h_k)$, where, with $b_k = M^{d-k-1}$ and $n = t - 1$, the list
-$h_k$ consists of the averages $\frac1{b_k} \sum_{i=1}^{b_k} f^{(s+i)}$ for
-$s = \lfloor n / (M b_k) \rfloor M b_k + j\, b_k$ and $0 \le j < \lfloor n / b_k \rfloor \bmod M$:
-the blocks of $b_k$ rounds completed since level $k$ last began anew, which it does every $M b_k$
-rounds. Then
-$$\sup_{\pi : X \to X} \frac1T \sum_{i \in X} \sum_{t=1}^T x^{(t)}[i]\,
-\big(f^{(t)}[\pi(i)] - f^{(t)}[i]\big) \le R + \frac3d.$$
-As TreeSwap's distributions depend only on the earlier utilities, the bound holds against every
-adaptive adversary, which chooses each utility after seeing the distributions played so far.
-
-Source: [Y. Dagan, C. Daskalakis, M. Fishelson and N. Golowich, *From external to swap regret 2.0:
-an efficient reduction for large action spaces* (Section 2.1, pp. 9–10, and Section 3, Assumption 1,
-Theorem 3.1, p. 12, Algorithm 1, p. 13, and the proof of Theorem 3.1, pp. 13–14)][dagan2023swap],
-for a countable set of actions, a learner with an external-regret bound $R_{\mathrm{Alg}}(M)$
-against every adaptive adversary, and $M^{d-1} \le T \le M^d$; here the learner is deterministic,
-which makes the two forms of its hypothesis the same, and the bound for $T > M^d$, which the source
-excludes, is derived here. -/
-theorem treeSwap_swapRegret_le {F : Set (X → ℝ)} (hF : Convex ℝ F)
+-- The swap-regret bound in the generality the proof gives, derived here: any set of actions, one
+-- deterministic learner for `M` rounds whose normalized external regret is at most `R` on every
+-- sequence of `M` utilities in `F`, and every horizon `T ≥ M ^ (d - 1)`. The source states the
+-- bound for a countable set of actions, utilities in `[0, 1]`, learners for every horizon and
+-- `M ^ (d - 1) ≤ T ≤ M ^ d`; `treeSwap_swapRegret_le` below states it so and follows from this one.
+theorem treeSwap_swapRegret_le_of_learner {F : Set (X → ℝ)} (hF : Convex ℝ F)
     (hF01 : ∀ g ∈ F, ∀ s, g s ∈ Set.Icc (0 : ℝ) 1) (A : List (X → ℝ) → PMF X) {M : ℕ} {R : ℝ}
     (hA : ∀ g : Fin M → X → ℝ, (∀ j, g j ∈ F) →
       externalRegret (fun j : Fin M => A ((List.ofFn g).take j)) g ≤ R)
@@ -625,5 +606,45 @@ theorem treeSwap_swapRegret_le {F : Set (X → ℝ)} (hF : Convex ℝ F)
   rw [hsw, div_div, div_le_iff₀ (mul_pos hD0 hTpos)]
   calc ∑ k, (S k - U k) ≤ 3 * T + D * (T * R) := htot
     _ = (R + 3 / D) * (D * T) := by field_simp; ring
+
+/-- **Swap regret of TreeSwap over a countable set of actions.** Fix a countable set $X$ of actions
+and a class $F \subseteq [0,1]^X$ of utilities closed under convex combinations. A probability
+distribution $x$ on $X$ is given by masses $x[s] \ge 0$ with $\sum_s x[s] = 1$, which on a countable
+set with the discrete σ-algebra describe every probability measure, and the utility of $x$ for
+$f \in F$ is the expectation $f(x) = \sum_s x[s]\, f[s]$. For every horizon $n \ge 1$, let $A_n$ be
+a deterministic learner for $n$ rounds, which plays the distribution $A_n(h)$ after each finite list
+$h$ of utilities, and let $R(n)$ be a real number such that for every $g_1, \dots, g_n \in F$,
+$$\sup_{s^\star \in X} \frac1n \sum_{j=1}^n \big(g_j[s^\star] - g_j(A_n(g_1, \dots, g_{j-1}))\big)
+\le R(n).$$
+Let $M \ge 2$ and $d \ge 1$ be integers, $T$ an integer with $M^{d-1} \le T \le M^d$, and
+$f^{(1)}, \dots, f^{(T)} \in F$. In round $t$, TreeSwap plays
+$x^{(t)} = \frac1d \sum_{k=0}^{d-1} A_M(h_k)$, where, with $b_k = M^{d-k-1}$ and $n = t - 1$, the
+list $h_k$ consists of the averages $\frac1{b_k} \sum_{i=1}^{b_k} f^{(s+i)}$ for
+$s = \lfloor n / (M b_k) \rfloor M b_k + j\, b_k$ and $0 \le j < \lfloor n / b_k \rfloor \bmod M$:
+the blocks of $b_k$ rounds completed since level $k$ last began anew, which it does every $M b_k$
+rounds. Then
+$$\sup_{\pi : X \to X} \frac1T \sum_{i \in X} \sum_{t=1}^T x^{(t)}[i]\,
+\big(f^{(t)}[\pi(i)] - f^{(t)}[i]\big) \le R(M) + \frac3d.$$
+As TreeSwap's distributions depend only on the earlier utilities, the bound holds against every
+adaptive adversary, which chooses each utility after seeing the distributions played so far. The
+countability of $X$ and the bound $T \le M^d$ are kept as the source states them, but the proof
+uses neither: the bound holds for every set of actions and every $T \ge M^{d-1}$, and it uses only
+the learner for $M$ rounds.
+
+Source: [Y. Dagan, C. Daskalakis, M. Fishelson and N. Golowich, *From external to swap regret 2.0:
+an efficient reduction for large action spaces* (Section 2.1, pp. 9–10, and Section 3, Assumption 1,
+Theorem 3.1, p. 12, Algorithm 1, p. 13, and the proof of Theorem 3.1, pp. 13–14)][dagan2023swap],
+for a countable set of actions with the discrete σ-algebra and utilities in $[0, 1]$, as here, and
+learners that face an adaptive adversary; here the learners are deterministic, so that a bound for
+every sequence of utilities is a bound against every adaptive adversary. -/
+theorem treeSwap_swapRegret_le [_hX : Countable X] {F : Set (X → ℝ)} (hF : Convex ℝ F)
+    (hF01 : ∀ g ∈ F, ∀ s, g s ∈ Set.Icc (0 : ℝ) 1) (A : ℕ → List (X → ℝ) → PMF X) (R : ℕ → ℝ)
+    (hA : ∀ n, 1 ≤ n → ∀ g : Fin n → X → ℝ, (∀ j, g j ∈ F) →
+      externalRegret (fun j : Fin n => A n ((List.ofFn g).take j)) g ≤ R n)
+    {M d T : ℕ} (hM : 2 ≤ M) (hd : 1 ≤ d) (hT : M ^ (d - 1) ≤ T) (_hTmax : T ≤ M ^ d)
+    (f : Fin T → X → ℝ) (hf : ∀ t, f t ∈ F) :
+    swapRegret (fun t : Fin T => treeSwap (A M) M d hd ((List.ofFn f).take t)) f ≤
+      R M + 3 / d :=
+  treeSwap_swapRegret_le_of_learner hF hF01 (A M) (hA M (by omega)) hM hd hT f hf
 
 end MathlibExt.GameTheory.CountableRegret
