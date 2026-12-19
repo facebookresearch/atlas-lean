@@ -25,18 +25,18 @@ and is **asymptotically optimal** (decay rate $2\rho_1$) whenever $\bar{U}(0, x_
 
 ## Proof depends on
 
+- [Measure-change identity for the multiscale second moment](measure-change-identity-for-multiscale-second-moment.md)
+- [Subsolution comparison for the multiscale variational limit](subsolution-comparison-for-multiscale-variational-limit.md)
 - [Performance guarantee and asymptotic optimality of subsolution importance sampling](asymptotic-optimality-of-subsolution-importance-sampling.md)
 - [Dupuis–Spiliopoulos large deviation principle for multiscale diffusions](../multiscale-and-interacting-particle-ldp/dupuis-spiliopoulos-multiscale-ldp.md)
 
 ## Expansion
 
-Decompose the Dupuis–Spiliopoulos–Wang Regime 1 multiscale importance sampling theorem into four sub-steps:
-1. **Multiscale second-moment variational representation:** write $-\varepsilon \log \bar{\mathbb{E}}^\varepsilon[(\hat{\theta}^\varepsilon)^2]$ via the Boué–Dupuis representation as a controlled multiscale stochastic game with fast-scale occupation measures (Section 2.3 and Section 4).
-2. **Failure of naive homogenized tilting without corrector:** show that applying the macroscopic control $-\Phi(x)^\top \nabla_x \bar{U}(t, x)$ ($\Phi\Phi^\top = \bar{a}$) directly to the prelimit multiscale SDE loses asymptotic optimality (Section 3.2).
-3. **Regime 1 cell-corrected feedback control and tightness:** apply Itô's formula with the periodic cell corrector $\chi(x, y)$ to cancel the $O(\varepsilon/\delta)$ drift terms and establish tightness of controlled occupation measures (Section 4).
-4. **Performance lower bound $\bar{U}(0, x_0) + \rho_1$:** pass to the viable-pair limit to prove Theorem 4.1 and deduce asymptotic optimality when $\bar{U}(0, x_0) = \rho_1$ (Section 4).
+- Prove the limiting variational lower bound for $Q^\varepsilon(t, x; \bar{u})$ assumed in [Subsolution comparison for the multiscale variational limit](subsolution-comparison-for-multiscale-variational-limit.md), for the cell-corrected control $v^*$ (stated without proof in Dupuis, Spiliopoulos and Wang, 2011, arXiv:1107.5448v1, Section 4, proof of Theorem 4.1).
+- Prove that, under the cell-corrected control $v^*$, the controlled occupation measures of the fast variable are tight and their limits are characterized by relaxed controls (used without proof in Dupuis, Spiliopoulos and Wang, 2011, arXiv:1107.5448v1, Section 4, proof of Theorem 4.1, citing Dupuis and Spiliopoulos, *Large deviations for multiscale diffusion via weak convergence methods*, 2012, Proposition 3.1 and Theorem 2.8).
 
 ## Sources
 
 - P. Dupuis, K. Spiliopoulos, and H. Wang, *Importance sampling for multiscale diffusions*, Multiscale Model. Simul. 10 (2012), 1–27, Section 3.2 and Section 4 (Theorem 4.1), [SIAM](https://doi.org/10.1137/110842545), [arXiv:1107.5448v1](https://arxiv.org/abs/1107.5448v1).
 - P. Dupuis and K. Spiliopoulos, *Large deviations for multiscale diffusion via weak convergence methods*, Stochastic Process. Appl. 122 (2012), 1947–1987, Section 5, [Elsevier](https://doi.org/10.1016/j.spa.2011.12.006), [arXiv:1011.5933v1](https://arxiv.org/abs/1011.5933v1).
+- Dupuis, Spiliopoulos and Wang, arXiv:1107.5448v1 (2011), read; published as the work cited above.
