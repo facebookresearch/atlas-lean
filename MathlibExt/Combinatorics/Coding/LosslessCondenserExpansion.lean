@@ -276,9 +276,11 @@ output within TV $\varepsilon$ of a $1/(KD)$-capped law exactly when every $K$-e
 has at least $(1-\varepsilon)KD$ distinct neighbors. No graph construction is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.3.3, Proposition 6.33, p. 193.
-The source states the equivalence for bit strings with $K = 2^k$; the form for finite alphabets,
-any positive integer $K \le |X|$ and the hypothesis $|Y| \ge KD$ is derived here. Expansion is
-tested on sets of exactly $K$ vertices. -/
+The source states the equivalence for $\{0,1\}^n \times \{0,1\}^d \to \{0,1\}^m$ with
+$K = 2^k \in \mathbb{N}$; here the three alphabets are arbitrary finite types. The source's proof
+sends the $KD$ edges from a $K$-set to $KD$ distinct right vertices, which needs $|Y| \ge KD$;
+here this is an explicit hypothesis, together with $0 < K \le |X|$. Expansion is tested on sets
+of exactly $K$ vertices. -/
 -- The hypothesis `|Y| ≥ KD` is needed: without it no `1/(KD)`-capped law exists (see
 -- `feasible`), while the expansion side can still hold for large `ε`.
 theorem condenser_iff [Fintype X] [Fintype D] [Nonempty D] [Fintype Y] [DecidableEq Y]
