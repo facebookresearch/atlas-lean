@@ -42,10 +42,7 @@ $$
 
 - [Replica extension](replica-extension.md)
 - [Sphere support under the Ghirlanda–Guerra identities](overlap-sphere-support.md)
-
-## Expansion
-
-- Prove that the support of the distribution of the overlap matrix $(R_{\ell,\ell'})_{\ell,\ell'\le n+1}$ under $\mathbb E G^{\otimes\infty}$ is [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) (stated without proof in Panchenko, 2015, arXiv:1112.1003v2, Section 3, paragraph following Theorem 4).
+- [Compactness of the finite overlap-matrix support](compactness-of-finite-overlap-matrix-support.md)
 
 ## Sources
 

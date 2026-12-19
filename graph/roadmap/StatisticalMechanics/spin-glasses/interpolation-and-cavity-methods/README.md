@@ -16,6 +16,7 @@ Gaussian integration by parts for SK interpolation, Guerra–Toninelli superaddi
 - [Exact replica extension in the overlap support](replica-extension-in-support.md)
 - [Ultrametricity for random measures satisfying the Ghirlanda–Guerra identities](random-measure-ultrametricity.md)
 - [Panchenko's ultrametricity theorem for spin-glass overlaps](panchenko-ultrametricity-theorem.md)
+- [Compactness of the finite overlap-matrix support](compactness-of-finite-overlap-matrix-support.md)
 
 ## Sources
 
