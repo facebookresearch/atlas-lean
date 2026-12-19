@@ -17,7 +17,7 @@ import Mathlib.Tactic
 
 ## References
 
-* J. S. Milne, *Algebraic Number Theory*, Example 3.51.
+* [J. S. Milne, *Algebraic Number Theory*, v3.08 (Example 3.51, p. 65)][milne2020ant]
 -/
 
 open Polynomial NumberField UniqueFactorizationMonoid
@@ -75,9 +75,9 @@ bijectively to the distinct factors $F$ of its factorization. For the prime $Q$ 
 the ramification index of $Q$ is the multiplicity of $F$, its residue degree is the degree of
 $F$, and $Q = (p, g(a))$ for every $g \in \mathbb Z[X]$ reducing to $F$ modulo $p$.
 
-Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf),
-v3.08, Example 3.51, p. 65. The cubic cofactor at 19 is calculated here by polynomial
-division. The theorem uses the integral power presentation of Example 2.39. -/
+Source: [J. S. Milne, *Algebraic Number Theory*, v3.08 (Example 3.51, p. 65)][milne2020ant].
+The cubic cofactor at 19 is calculated here by polynomial division. The theorem uses the
+integral power presentation of Milne's Example 2.39. -/
 public theorem quintic_2869_prime_ideal_profiles {K : Type*} [Field K] [NumberField K]
     (a : 𝓞 K) (h : Algebra.adjoin ℤ {a} = ⊤) (minp : minpoly ℤ a = X ^ 5 - X - 1)
     (p : ℕ) (hp : p = 19 ∨ p = 151 ∨ p = 4027) :
