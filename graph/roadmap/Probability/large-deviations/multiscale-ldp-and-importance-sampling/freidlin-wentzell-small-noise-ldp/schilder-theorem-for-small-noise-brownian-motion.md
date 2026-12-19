@@ -26,7 +26,7 @@ $$
 - [Cameron–Martin space and Freidlin–Wentzell action functional](cameron-martin-space-and-freidlin-wentzell-action-functional.md)
 - [Large deviation principle at speed $a_N$](../../large-deviation-principle/satisfies-ldpat-speed.md)
 - [Good rate function](../../large-deviation-principle/is-good-rate-function.md)
-- [Girsanov's theorem for bounded progressive drift](../../../stochastic-calculus/it-s-formula/girsanov-change-of-measure-for-bounded-drift.md)
+- [Girsanov's theorem for bounded progressive drift](../../../stochastic-calculus/it-s-formula/girsanov-theorem-for-bounded-progressive-drift.md)
 
 ## Sources
 
