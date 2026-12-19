@@ -29,7 +29,7 @@ variable {I R : Type*} [Fintype I] [DecidableEq I] [Fintype R]
 
 /-- **Total weighted mismatch count.** Specify the output word by the finite set of its one
 positions. Each observed word incurs its Hamming distance to that word, multiplied by its
-own frequency. This is an aggregate loss, not a decoding radius.
+weight `w r`. This is an aggregate loss, not a decoding radius.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4, pp. 133–134. Vadhan defines normalized distance for individual
@@ -38,8 +38,8 @@ noncomputable def loss (w : R → ℝ) (x : R → I → Bool) (S : Finset I) :=
   ∑ i, ∑ r, if x r i=decide (i ∈ S) then 0 else w r
 
 /-- **Advantage of a one.** At one coordinate, add the weight of observations voting one
-and subtract the weight of observations voting zero. Changing the consensus from zero to
-one saves exactly this much mismatch cost.
+and subtract the weight of observations voting zero. `exchange` expresses differences of
+`loss` through these advantages.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4, pp. 133–134. The book studies distances between codewords. This
