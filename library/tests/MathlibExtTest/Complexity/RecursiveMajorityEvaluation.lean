@@ -18,4 +18,5 @@ example : (recursiveMajorityRun 1 (fun _ => 0) (fun a => decide (a 0 ≠ 0))).2 
 example (x : (Fin 3 → Fin 3) → Bool) := (recursive_majority_evaluation 3).2.1 x
 example : (recursiveMajorityRun 1 (fun _ => 0) (fun a => decide (a 0 = 1))).2 = 3 := by decide
 example : (recursiveMajorityRun 2 (fun _ => 1) (fun a => decide (a 0 = a 1))).1 =
-    recursiveMajority 2 (fun a => decide (a 0 = a 1)) := by decide
+    MathlibExt.GameTheory.OddArityMajority.outcome 1 2 (fun a => decide (a 0 = a 1)) := by
+  decide

@@ -11,6 +11,7 @@ module
 public import Mathlib.Logic.Equiv.Bool
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Basic.Real.Basic
+public import MathlibExt.GameTheory.OddArityMajority
 import Mathlib.Tactic
 
 @[expose] public section
@@ -26,23 +27,14 @@ private def truth : (d : ℕ) → (Addr d → Bool) → Bool
   | 0,x => x Fin.elim0
   | d+1,x => maj3 (fun i => truth d (fun a => x (Fin.cons i a)))
 
-/-- **Recursive ternary majority.**
-The leaves of a height-$d$ tree carry bits indexed by length-$d$ ternary addresses. At height
-zero the value is the bit of the single leaf. At height $d+1$ it is the majority of the three
-height-$d$ values of the subtrees whose addresses start with $0$, $1$ and $2$.
-
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 edition, p. 231, where the recursive majority bounds concern this function. The
-Lean encoding by ternary addresses is defined here. -/
-def recursiveMajority : (d : ℕ) → ((Fin d → Fin 3) → Bool) → Bool
-  | 0,x => x Fin.elim0
-  | d+1,x =>
-    let v i := recursiveMajority d (fun a => x (Fin.cons i a))
-    (v 0 && v 1) || (v 1 && v 2) || (v 2 && v 0)
-private lemma truth_eq (d) (x : Addr d → Bool) : truth d x = recursiveMajority d x := by
+private lemma truth_eq (d) (x : Addr d → Bool) :
+    truth d x = MathlibExt.GameTheory.OddArityMajority.outcome 1 d x := by
+  have gate : ∀ v : Fin 3 → Bool, maj3 v = decide (1 < ∑ i, if v i then 1 else 0) := by decide
   induction d with
   | zero => rfl
-  | succ d ih => simp only [truth,recursiveMajority,maj3,ih]
+  | succ d ih =>
+    simp only [truth, MathlibExt.GameTheory.OddArityMajority.outcome, ih]
+    exact gate _
 
 /-- **Short-circuit evaluation of recursive ternary majority.**
 A height-$d$ tree has a bit at each leaf indexed by a length-$d$ ternary address. One
@@ -102,9 +94,9 @@ private lemma flipOut (d) (x : Addr d → Bool) : truth d (fun a => !x a)= !trut
 On any fixed labeling of the $3^d$ leaves, independent uniform ternary order choices across
 levels give expected query count at most $(8/3)^d$. For every fixed order, independent fair
 leaf bits give expected count exactly $(5/2)^d$. One order choice is shared by all gates on
-the same level. For every order, the returned bit is the recursive ternary majority
-`recursiveMajority` of the leaf bits. These are evaluator costs, not assertions of optimality
-over decision trees.
+the same level. For every order, the returned bit is the recursive ternary majority of the
+leaf bits, `OddArityMajority.outcome 1 d` (strict majority at every node of the complete
+ternary tree). These are evaluator costs, not assertions of optimality over decision trees.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 edition; the discussion on p. 231 displays upper bounds for recursive majority, and
@@ -112,7 +104,8 @@ Exercise 8.38(a), p. 242, asks for them. The worst-input bound for the supplied 
 orders and the exact uniform-input expectation for each fixed order, including height zero,
 are proved here. -/
 theorem recursive_majority_evaluation (d : ℕ) :
-    (∀ x r, (recursiveMajorityRun d r x).1 = recursiveMajority d x) ∧
+    (∀ x r, (recursiveMajorityRun d r x).1 =
+      MathlibExt.GameTheory.OddArityMajority.outcome 1 d x) ∧
     (∀ x, (𝔼 r, ((recursiveMajorityRun d r x).2:ℝ)) ≤ (8/3:ℝ)^d) ∧
     ∀ r, (𝔼 x, ((recursiveMajorityRun d r x).2:ℝ)) = (5/2:ℝ)^d := by
   classical
