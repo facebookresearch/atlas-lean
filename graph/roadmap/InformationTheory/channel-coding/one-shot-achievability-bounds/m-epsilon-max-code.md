@@ -10,7 +10,7 @@ the conditional probabilities being given the event $\{W = m\}$ of probability $
 
 ## Remarks
 
-The source's claims beyond the statement above. Polyanskiy, Poor and Verdú: "A (possibly randomized) decoder is a random transformation $P_{Z \mid Y} : \mathsf B \mapsto \{0, 1, \ldots M\}$ (where '0' indicates that the decoder chooses 'error'). A codebook with $M$ codewords and a decoder that satisfies $P_{Z \mid X}(m \mid c_m) \ge 1 - \epsilon$ for $m \in \{1, \ldots M\}$ are called an $(M, \epsilon)$-code (maximal probability of error)" (Section II, p. 4 of the copy read).
+The source's claims beyond the statement above. Polyanskiy, Poor and Verdú allow a randomized decoder, a random transformation $P_{Z \mid Y} : \mathsf B \mapsto \{0, 1, \ldots, M\}$ whose value $0$ means that the decoder declares an error, and call a codebook of $M$ codewords with such a decoder an $(M, \epsilon)$-code for the maximal probability of error when $P_{Z \mid X}(m \mid c_m) \ge 1 - \epsilon$ for every $m \in \{1, \ldots, M\}$ (Section II, p. 4 of the copy read).
 
 ## Depends on
 
