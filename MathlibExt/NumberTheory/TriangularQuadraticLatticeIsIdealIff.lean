@@ -21,15 +21,19 @@ open NumberField Matrix
 open scoped NumberField Matrix
 
 /-- **Three divisibility conditions detect ideals among triangular quadratic lattices.**
-Let $(1,\omega)$ be an integral basis and $M=[n,c+m\omega]$ the indicated full integer
-lattice. It is an ideal exactly when $m\mid n$, $c=mb$ for an integer $b$, and
-$n\mid mN(b+\omega)$.
+Let $K$ be a number field whose ring of integers has the integral basis $(1,\omega)$, and let
+$n$, $m$, $c$ be integers, of any sign and possibly zero. Let $M=[n,c+m\omega]$ be the set of
+$nk+(c+m\omega)l$ with $k, l \in \mathbb{Z}$; this covers every $\mathbb{Z}$-module of this
+triangular shape, of rank $2$, $1$ or $0$, the zero module included. Then $M$ is an ideal exactly
+when $m\mid n$, $c=mb$ for an integer $b$, and $n\mid mN(b+\omega)$, where $N$ is the norm to
+$\mathbb{Z}$.
 
 Source: F. Lemmermeyer, [*Algebraic Number Theory*](http://www.fen.bilkent.edu.tr/~franz/ant/ant1-6.pdf),
-§3.2, Proposition 3.7, p. 32. -/
+§3.2, Proposition 3.7, p. 32. The source treats nonzero modules; the zero module is an extension
+proved here. -/
 public theorem triangular_quadratic_lattice_is_ideal_iff {K : Type*} [Field K] [NumberField K]
     (e : Module.Basis (Fin 2) ℤ (𝓞 K)) (h0 : e 0 = 1) (ω : 𝓞 K) (h1 : e 1 = ω)
-    (n m c : ℤ) (_hn : 0 < n) (_hm : 0 < m) (M : Submodule ℤ (𝓞 K))
+    (n m c : ℤ) (M : Submodule ℤ (𝓞 K))
     (hM : ∀ z, z ∈ M ↔ ∃ k l : ℤ, z = (n * k + c * l : ℤ) + (m * l : ℤ) * ω) :
     (∃ I : Ideal (𝓞 K), ∀ z, z ∈ I ↔ z ∈ M) ↔
       m ∣ n ∧ ∃ b : ℤ, c = m * b ∧ n ∣ m * Algebra.norm ℤ ((b : 𝓞 K) + ω) := by
