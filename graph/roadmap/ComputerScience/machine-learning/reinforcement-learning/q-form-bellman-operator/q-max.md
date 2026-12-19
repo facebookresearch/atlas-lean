@@ -1,7 +1,9 @@
 # State value of an action-value estimate
 
-The best action value in state $s$:
-$V(s) = \max_b Q(s, b)$.
+Let $S$ be a set of states, not necessarily
+finite, $A$ a finite nonempty set of actions and $Q : S \times A \to K$ an action-value estimate
+with values in a linearly ordered set $K$. The best action value in state $s$ is
+$V(s) = \max_{b \in A} Q(s, b)$.
 
 ## Sources
 
