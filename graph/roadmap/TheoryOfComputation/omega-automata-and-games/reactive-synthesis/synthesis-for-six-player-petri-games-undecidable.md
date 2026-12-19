@@ -26,11 +26,12 @@ For comparison, the same paper shows that synthesis for two-player Petri games w
 
 ## Proof depends on
 
-None.
+- [The ω bipartite colouring problem reduces to synthesis for six-player Petri games](omega-bipartite-colouring-reduces-to-petri-games.md)
+- [The ω bipartite colouring problem is undecidable](omega-bipartite-colouring-problem-is-undecidable.md)
 
-## Expansion
+## Proof sketch
 
-The reduction starts from the $\omega$ bipartite coloring problem, a variant of the tiling problem shown undecidable through the $\omega$ Post correspondence problem; a good expansion links pages for both problems. Theorem 4.1 of the source (Section 4) reduces the $\omega$ bipartite coloring problem to the synthesis problem for six-player Petri games with a global safety condition: players in a top and a bottom part of the net count rounds, after an environment player chooses a check transition a system player chooses a color, and bad markings forbid disallowed diagonal, vertical and horizontal patterns as well as inconsistent choices of the same color. The constructed game performs at most three checks along any sequence of transitions, so it has at most three system players at a time, and two concurrent checks already suffice, so adding two environment players that are consumed by the checks reduces the number of system players to two at the cost of two more tokens; and adding a transition from each bad marking to a fresh bad place turns the global safety condition into a local one.
+By the reduction, a decision procedure for six-player Petri games with a global safety condition would decide the $\omega$ bipartite colouring problem. Adding, for each bad marking of the constructed game, a transition to a fresh bad place turns the global safety condition into a local one, and two concurrent checks suffice, so two environment players consumed by the checks reduce the number of system players to two (remarks after Theorem 4.1 of the source).
 
 ## Sources
 
