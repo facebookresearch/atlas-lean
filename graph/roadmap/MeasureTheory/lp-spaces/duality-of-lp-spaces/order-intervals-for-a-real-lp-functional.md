@@ -25,7 +25,7 @@ On this cone $L(f)=P(f)-N(f)$.
 
 ## Proof depends on
 
-- [Bounded linear operator between normed spaces, and its operator norm](../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md): bounds the values of the functional on the interval.
+- [Bounded linear operator between normed spaces, and its operator norm](../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): bounds the values of the functional on the interval.
 - [Monotonicity of the integral almost everywhere](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md): domination on the interval gives the corresponding bound on the finite-exponent norms.
 
 ## Expansion

@@ -50,7 +50,7 @@ over a field to a scheme, through its dense schematic open subspace.
 - [Abelian scheme](abelian-schemes/abelian-scheme.md), for the abelian schemes of 4 and the abelian varieties of 5
 - [The fppf topology on schemes](../grothendieck-topologies/fppf-topology-on-schemes.md), for the
   fppf sheaves in which the statement places the relative Picard functors
-- [The topology induced on an over category](../../CategoryTheory/sites-and-sheaves/topology-on-an-over-category.md),
+- [The topology induced on an over category](../../CategoryTheory/sites-and-sheaves/functors-of-sites-and-pullback/topology-on-an-over-category.md),
   for the fppf site of schemes over $S$, on which the relative Picard functors are sheaves,
   evaluated at $S$-schemes $T \to S$
 

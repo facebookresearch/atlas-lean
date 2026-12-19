@@ -14,8 +14,8 @@ The possible poles of $R_P$ are sampled points on the trace. Each numerator uses
 
 - [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md): the original function is holomorphic on the given open set.
 - [Cauchy-type integral of a continuous density](../winding-numbers-of-closed-piecewise-c1-paths/cauchy-type-integral-of-a-continuous-density.md): restrict the density to the trace of the oriented path.
-- [Partition of an interval](../../../real-functions/integration/riemann-integral/partition.md): the sampling parameter is the right endpoint of each subinterval.
-- [Rational Functions](../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/rational-functions.md): each summand is a scalar multiple of the reciprocal of a linear polynomial in the evaluation variable.
+- [Partition of an interval](../../../real-functions/integration/riemann-stieltjes-and-gauge-integrals/riemann-integral/partition.md): the sampling parameter is the right endpoint of each subinterval.
+- [Rational Functions](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/regular-singular-connections/rational-functions.md): each summand is a scalar multiple of the reciprocal of a linear polynomial in the evaluation variable.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): the same subdivision must work for all evaluation points in the compact set.
 - [Extended supremum norm on a set](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): uniform convergence concerns the supremum of the approximation error over the evaluation set.
 
