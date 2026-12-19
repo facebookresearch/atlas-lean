@@ -9,3 +9,7 @@ Invariant subspace theorems and counterexamples, closed orbit subspaces of opera
 - [Power Bounded Eigenvector Range](eq-zero-of-mem-range-sub-smul-of-bounded.md)
 - [Countable Dim No Invariant Subspace](exists-complete-countable-dim-no-invaria.md)
 - [Closed orbit subspaces of operator families](orbit-subspace/README.md)
+- [The commutant of a bounded operator](commutant-of-a-bounded-operator.md)
+- [Universal quasinilpotent operators](universal-quasinilpotent-operator.md)
+- [A hyperinvariant subspace outside the universal quasiaffinity class](hyperinvariant-subspace-outside-universal-quasiaffinities.md)
+- [Reduction of the quasinilpotent hyperinvariant-subspace problem to a compact restriction](quasinilpotent-hyperinvariant-compact-restriction-reduction.md)
