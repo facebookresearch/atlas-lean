@@ -20,9 +20,13 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §5.1, Proposition 5.7(3), p. 135. The proposition states a quadratic order estimate. The series
 expansion about one half is the classical Taylor series of binary entropy, credited to
 Wikipedia, *Binary entropy function*, section "Taylor series" (not read; unverified). The
-explicit global constants, the equality cases, the optimality and monotonicity statements and
-the quartic remainder interval are derived here in bits, with natural logarithms used only for
-conversion.
+global upper bound $1-H_2(1/2-ε)≤4ε^2$ is the case $p=1/2-ε$ of the lower bound
+$4p(1-p)\ln 2≤H(p,1-p)$ (natural logarithms) in F. Topsøe, "Bounds for entropy and divergence
+for distributions over a two-element set", *J. Inequal. Pure Appl. Math.* 2(2) (2001),
+Art. 25, Theorem 1.2, p. 2 (not read; unverified); the same article of Wikipedia states it in
+its section "Bounds" (not read; unverified). The global lower constant $2/\ln 2$, the
+equality cases, the optimality and monotonicity statements and the quartic remainder interval
+are derived here in bits, with natural logarithms used only for conversion.
 -/
 
 open Real Set Filter
@@ -150,8 +154,12 @@ private theorem log_pos' : 0 < log 2 := log_pos (by norm_num)
 $(2/\ln 2)ε^2≤1-H_2(1/2-ε)≤4ε^2$. The lower equality occurs exactly at zero bias; the
 upper equality occurs exactly at zero and half. Entropy is in bits, while $\ln$ is natural.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.2, Proposition 5.7(3), p. 135, states only the $Θ(ε^2)$ law. The two constants and all
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§5.1.2, Proposition 5.7(3), p. 135, states only the $Θ(ε^2)$ law. The upper bound
+$1-H_2(1/2-ε)≤4ε^2$ is the case $p=1/2-ε$ of F. Topsøe, "Bounds for entropy and divergence
+for distributions over a two-element set", *J. Inequal. Pure Appl. Math.* 2(2) (2001),
+Art. 25, Theorem 1.2, p. 2 (not read; unverified), also in Wikipedia, *Binary entropy
+function*, section "Bounds" (not read; unverified). The lower constant $2/\ln 2$ and all
 equality cases on the full closed interval are proved here. -/
 public theorem bounds {ε : ℝ} (hε : ε ∈ Icc 0 (1 / 2)) :
     2 / log 2 * ε ^ 2 ≤ deficit ε ∧ deficit ε ≤ 4 * ε ^ 2 ∧
