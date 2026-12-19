@@ -13,13 +13,10 @@ import CSLibExt.Complexity.NPComplete.BottleneckTravelingSalesmanMemNP
 /-!
 # BOTTLENECK TRAVELING SALESMAN NP membership tests
 
-The tests decide a yes-instance and a well-formed instance with no tour within the bound, and they
-extract the verifier that NP membership provides: it accepts some short certificate on the
-yes-instance and rejects every short certificate on the no-instance.
-
-The two instance proofs follow the yes-instance example and `longTriangle_one_not_feasible` of the
-`BottleneckTravelingSalesmanDefs` tests, and the last example follows the
-`ConjunctiveBooleanQueryMemNP` tests.
+Four cities on a ring: neighbours on the ring are at distance `1` and opposite cities at distance
+`2`. With bound `1`, going round the ring is a tour within the bound. Raising one entry of the
+matrix breaks its symmetry, which makes the instance malformed. The verifier that NP membership
+provides accepts a certificate of polynomial length on the ring and none on the skewed ring.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.BottleneckTravelingSalesmanMemNP
@@ -27,43 +24,32 @@ namespace CSLibExtTest.Complexity.NPComplete.BottleneckTravelingSalesmanMemNP
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.BottleneckTravelingSalesman
 
--- Three cities at mutual distance `1`, with bound `1`.
-private abbrev triangle : BottleneckTravelingSalesmanInstance :=
-  (3, [[0, 1, 1], [1, 0, 1], [1, 1, 0]], 1)
+-- The ring `0 - 1 - 2 - 3 - 0`, with bound `1`.
+private def ring : BottleneckTravelingSalesmanInstance :=
+  (4, [[0, 1, 2, 1], [1, 0, 1, 2], [2, 1, 0, 1], [1, 2, 1, 0]], 1)
 
-private theorem triangle_accepted :
-    bottleneckTravelingSalesmanDec (bitEncode triangle) = true := by
+-- The ring with the distance from city `0` to city `1` raised to `3`.
+private def skewRing : BottleneckTravelingSalesmanInstance :=
+  (4, [[0, 3, 2, 1], [1, 0, 1, 2], [2, 1, 0, 1], [1, 2, 1, 0]], 1)
+
+private theorem ring_yes : bottleneckTravelingSalesmanDec (bitEncode ring) = true := by
+  have key : WellFormed ring ∧ BottleneckTravelingSalesmanFeasible ring :=
+    ⟨by unfold WellFormed ring; decide, [0, 1, 2, 3], by decide, by decide⟩
+  simpa only [bottleneckTravelingSalesmanDec, bitDecode_bitEncode, decide_eq_true_eq] using key
+
+private theorem skewRing_no : bottleneckTravelingSalesmanDec (bitEncode skewRing) ≠ true := by
   classical
-  simp only [bottleneckTravelingSalesmanDec, bitDecode_bitEncode, decide_eq_true_eq]
-  exact ⟨by unfold WellFormed; decide, [0, 1, 2], by decide, by decide⟩
+  intro h
+  simp only [bottleneckTravelingSalesmanDec, bitDecode_bitEncode, decide_eq_true_eq] at h
+  exact absurd (h.1.2.2.2.1 0 (by decide) 1 (by decide)) (by decide)
 
--- Two cities at distance `2`, with bound `1`: the only tour uses the edge between them.
-private abbrev far : BottleneckTravelingSalesmanInstance := (2, [[0, 2], [2, 0]], 1)
-
-private theorem far_rejected : bottleneckTravelingSalesmanDec (bitEncode far) = false := by
-  classical
-  simp only [bottleneckTravelingSalesmanDec, bitDecode_bitEncode, decide_eq_false_iff_not]
-  rintro ⟨-, tour, hp, h⟩
-  have key : ∀ a < 2, ∀ b < 2, [a, b].Perm (List.range 2) →
-      ¬ ∀ j < 2, dist far.2.1 ([a, b].getD j 0) ([a, b].getD ((j + 1) % 2) 0) ≤ far.2.2 := by
-    decide
-  obtain ⟨a, b, rfl⟩ := List.length_eq_two.1 (by simpa using hp.length_eq)
-  have hm : ∀ x ∈ [a, b], x < 2 := fun x hx => List.mem_range.1 (hp.subset hx)
-  exact key a (hm a (by simp)) b (hm b (by simp)) hp h
-
+/-- Some polynomial-time verifier accepts a certificate of polynomial length on the ring and none
+on the skewed ring. -/
 example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧
-    (∃ w : List Bool, w.length ≤ p.eval (bitEncode triangle).length ∧
-      R (bitEncode triangle, w) = true) ∧
-    (∀ w : List Bool, w.length ≤ p.eval (bitEncode far).length →
-      R (bitEncode far, w) = false) := by
+    (∃ w, w.length ≤ p.eval (bitEncode ring).length ∧ R (bitEncode ring, w)) ∧
+    ¬ ∃ w, w.length ≤ p.eval (bitEncode skewRing).length ∧ R (bitEncode skewRing, w) := by
   obtain ⟨p, R, hR, h⟩ := bottleneckTravelingSalesman_mem_NP
-  refine ⟨p, R, hR, (h _).mp triangle_accepted, fun w hw => ?_⟩
-  cases hr : R (bitEncode far, w) with
-  | false => rfl
-  | true =>
-    have ha := (h _).mpr ⟨w, hw, hr⟩
-    rw [far_rejected] at ha
-    contradiction
+  exact ⟨p, R, hR, (h _).1 ring_yes, fun hw => skewRing_no ((h _).2 hw)⟩
 
 end CSLibExtTest.Complexity.NPComplete.BottleneckTravelingSalesmanMemNP
