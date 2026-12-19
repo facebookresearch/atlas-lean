@@ -27,7 +27,9 @@ The proof applies Lemma 6.7 to $\mathcal T$, an $\mathcal{ALCF}$-TBox, in both p
 
 ## Proof depends on
 
-- [Properties of the grid TBox](properties-of-the-grid-tbox.md)
+- [The grid TBox admits trivial models and is extensional on its signature](grid-tbox-properties/grid-tbox-trivial-models-and-extensionality.md)
+- [Inconsistency of $\Sigma_g$-ABoxes w.r.t. the grid TBox is monadic Datalog≠-rewritable](grid-tbox-properties/grid-tbox-inconsistency-is-monadic-datalog-rewritable.md)
+- [Decomposition of consistent $\Sigma_g$-ABoxes w.r.t. the grid TBox into closed grid ABoxes](grid-tbox-properties/grid-tbox-decomposition-of-consistent-aboxes.md)
 - [Grid ABoxes of a finite rectangle tiling problem](grid-aboxes.md)
 - [Properties of enriched abstractions](properties-of-enriched-abstractions.md)
 - [The ABox disjunction property](abox-disjunction-property.md)
