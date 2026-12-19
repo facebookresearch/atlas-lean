@@ -1,0 +1,15 @@
+# The Lasserre sum-of-squares hierarchy over the Boolean cube
+
+- [Feasible set](feasible-set.md)
+- [True maximum](feasible-max.md)
+- [Admissible degree](admissible.md)
+- [Degree-$d$ pseudo-expectation](pseudo-expectation.md)
+- [Point evaluation as a pseudo-expectation](of-point.md)
+- [Degree-$d$ sum-of-squares (Lasserre) relaxation](sos-value.md)
+- [The relaxation value is at least the true maximum](feasible-max-le-sos-value.md)
+- [The relaxation value is non-increasing in the degree](sos-value-le-sos-value-of-le.md)
+- [A bound on the relaxation value bounds the objective on the feasible set](eval-le-of-sos-value-le.md)
+- [Nonnegative functions on the cube are sums of squares of degree at most $2n$](exists-is-sum-sq-eval-eq.md)
+- [Exactness at degree $2n + \max_j \deg \tilde q_j$](sos-value-eq-feasible-max.md)
+- [Exactness at degree $2n$ without constraints](sos-value-eq-feasible-max-of-unconstrain.md)
+- [Sum-of-squares certificates above the relaxation value](exists-mixed-derivation-of-sos-value-lt.md)

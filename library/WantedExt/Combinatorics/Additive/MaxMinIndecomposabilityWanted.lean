@@ -45,22 +45,6 @@ namespace MetaMathlibExt
 
 open Pointwise Filter Topology
 
-/-- **Shitov's theorem: almost all Boolean polynomials with nonzero constant term are prime.**
-For $n \in \mathbb{N}$, consider the Boolean polynomials of degree exactly $n$ with nonzero
-constant term, that is, the base-$2$ lunar numbers given by digit strings
-$(a_0, \dots, a_n) \in \{0, 1\}^{n+1}$ with $a_0 \ne 0$ and $a_n \ne 0$. The proportion of
-these which are lunar primes in base $2$ tends to $1$ as $n \to \infty$.
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Theorem 10
-(`jis-2025-25.2.7-thm-10`), quoting Shitov (2014), Theorem 2.5. -/
-public theorem_wanted shitov_boolean_prime_density :
-    Tendsto (fun n : ℕ =>
-      ({a : Fin (n + 1) → Fin 2 | digitSeq a n ≠ 0 ∧ digitSeq a 0 ≠ 0 ∧
-          IsLunarPrime 2 (digitSeq a)}.ncard : ℝ) /
-        ({a : Fin (n + 1) → Fin 2 | digitSeq a n ≠ 0 ∧ digitSeq a 0 ≠ 0}.ncard : ℝ))
-      atTop (𝓝 1)
-
 /-- **Almost all max-min polynomials are indecomposable.** Fix an integer $b \ge 2$. For each
 $n$, among the polynomials of degree $n$ with coefficients in $\mathcal{B}_b = \{0, \dots, b - 1\}$,
 that is, coefficient strings $(a_0, \dots, a_n)$ with $a_n \ne 0$, the proportion of those that
@@ -243,7 +227,6 @@ public theorem_wanted lunarDecomposableSet_ncard_le {b : ℕ} (hb : 2 ≤ b) :
           (n : ℝ) ^ (2 * d + 4) * (2 : ℝ) ^ (d / 2 - (n + 1) / 3) +
           v * (n : ℝ) ^ (2 * d + 2) * (2 : ℝ) ^ v * (b : ℝ) ^ (d / 2 - n / b) +
           (n : ℝ) ^ 2 * (2 : ℝ) ^ (-v))
-
 
 /-- **Decomposable lunar numbers with a low-degree factor.** Let $b \ge 2$ and $n$ be natural
 numbers and let $d > 0$ and $v > 0$ be reals. Count the lunar numbers $h$ of base $b$ and degree at
