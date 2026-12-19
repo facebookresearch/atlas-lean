@@ -15,10 +15,14 @@ The source also shows that for some initial state $s_0$ there are no computable 
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [The initial-state capacity gap of a binary switching channel](binary-switching-channel-capacity-gap.md)
+- [Computable switching parameters from halting times](computable-switching-parameters-from-halting-times.md)
+- [Effective convergence of matching monotone computable bounds](effective-convergence-of-matching-monotone-computable-bounds.md)
 
 ## Expansion
 
-For binary alphabets the proof takes a channel that is noiseless in state $0$ and a binary symmetric channel with crossover probability $\epsilon \in (0, 1/2)$ in state $1$, and state dynamics depending on a parameter, so that the capacity jumps according to whether a computable sequence of parameters is zero. Feeding in a recursively enumerable, non-recursive set $\mathcal{A} \subseteq \mathbb{N}$, whose existence is the undecidability of the halting problem, would give an algorithm deciding membership in $\mathcal{A}$ if the capacity were Banach–Mazur computable. Larger alphabets embed the binary case. Theorem 26 follows from Theorem 19 by Corollary 11 of the source: when an increasing and a decreasing computable sequence of computable continuous functions have a common limit, that limit is a computable continuous function, hence Banach–Mazur computable. A good expansion links pages for the capacity-jump construction of Theorem 19 and for Corollary 11.
+
+The binary proof uses [the initial-state capacity gap](binary-switching-channel-capacity-gap.md), which is positive at zero switching probability and vanishes at positive switching probabilities. The [computable parameters obtained from halting times](computable-switching-parameters-from-halting-times.md) place precisely the nonhalting inputs at zero. The remaining steps for Theorem 19 are to spell out the decision procedure that would follow from computability of the resulting gap sequence and to justify the extension to larger alphabets. The [effective convergence of matching monotone bounds](effective-convergence-of-matching-monotone-computable-bounds.md) supplies the analytic step used in Theorem 26.
 
 ## Sources
 
