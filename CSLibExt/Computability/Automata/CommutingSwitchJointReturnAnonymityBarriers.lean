@@ -175,13 +175,12 @@ private theorem unitTrade {G : Type*} [AddCommGroup G] [Fintype G] (P : AddSubgr
   have positive:=chosen.1; have pos := AddSubgroup.index_pos (H:=P)
   simp only [m,mu_self,mul_one] at h; by_contra! no; nlinarith
 
-/-- **The positive trade is an attained smallest common roster for a nontrivial missing probe.**
+/-- **The positive trade is a componentwise smallest rival pair for a nontrivial missing probe.**
 Withhold one nonzero subgroup in a finite abelian switch group and observe all other subgroup
 return counts, including the roster size. The positive and negative parts of the primitive
 trade produce equal-size banks that agree on every retained probe and disagree on the missing
 one. After possibly exchanging the banks, every distinguishable rival pair contains one copy
-of these two parts in its inventories. Thus padding or cancelling shared orbits cannot lower
-the number of starting states in the first ambiguous roster.
+of these two parts in its inventories.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions and word runs, pp. 3–4,
@@ -324,8 +323,8 @@ theorem realize {G : Type*} [AddCommGroup G] [Fintype G] (c : AddSubgroup G → 
 Consider $d$ named commuting involutions, so a word is represented by its binary parity vector.
 Two orbit inventories give the same common-start counts for all batches of fewer than $d$
 distinct parity vectors exactly when they differ by an integral multiple of the full-group
-trade. This includes the empty batch when $d$ is positive. A shorter list of independent words
-cannot be replaced with separate starting states for its different words.
+trade. This includes the empty batch when $d$ is positive. All words of a batch are read from
+one common start.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions and word runs, pp. 3–4,
@@ -386,12 +385,12 @@ private theorem peel {X : Type*} [DecidableEq X] (A B : Finset X) (l : List (Fin
   congr 2
 
 /-- **Separated-start readings recover the last common-start signal with its exact sign.**
-On two finite banks, label each word with its pair of successful-start sets. Suppose the two
-banks agree on every proper prefix's common-start count and on the separated-start count of
-every nonempty proper suffix. Then their separated-start count difference for the full list
-is the full common-start difference times the parity sign of the number of words after the
-first. Thus an observer can distinguish the primitive rivals without ever applying even two
-consecutive probes to the same start. No name matching between banks is needed.
+On two banks (any types with decidable equality), label each word with its pair of finite
+successful-start sets. Suppose the two banks agree on the common-start count of every nonempty
+proper prefix and on the separated-start count of every nonempty proper suffix. Then their
+separated-start count difference for the full list is the full common-start difference times
+the parity sign of the number of words after the first. No name matching between banks is
+needed.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions and word runs, pp. 3–4,
