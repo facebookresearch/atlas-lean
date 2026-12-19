@@ -133,7 +133,8 @@ theorem subsetSum_mul (l : List A) (hs : ∀ x ∈ l, x * x = 0)
 
 end Weighted
 
-@[simp] theorem subsetSum_one {A : Type*} [Semiring A] (l : List A) : subsetSum l 1 = l.sum := by
+@[simp] theorem subsetSum_one {A : Type*} [Monoid A] [AddCommMonoid A] (l : List A) :
+    subsetSum l 1 = l.sum := by
   simp [subsetSum, List.sublistsLen_one, List.map_map, Function.comp_def]
 
 private theorem gauss_one (N k : ℕ) : gaussBinom (1 : ℕ) N k = N.choose k := by
