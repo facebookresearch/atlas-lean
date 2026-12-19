@@ -38,14 +38,6 @@ omitted as superseded by the best row. Decimal bounds are exact rationals
 at the catalogue's displayed digits.
 -/
 
-/-- **Smyth's lower bound for the Schur–Siegel–Smyth constant.** The Schur–Siegel–Smyth trace
-constant $C_{86}$, an extended real number, satisfies $1.7719 \le C_{86}$.
-
-Source: Smyth (1984), auxiliary-function lower bound
-`1.7719 ≤ C₈₆`. -/
-theorem_wanted smyth1984LowerBound_wanted :
-    ((17719 / 10000 : ℝ) : EReal) ≤ schurSiegelSmythConstant
-
 /-- **Orloski–Sardari–Smith lower bound for the Schur–Siegel–Smyth constant.** The
 Schur–Siegel–Smyth trace constant $C_{86}$, an extended real number, satisfies
 $1.80203 \le C_{86}$.

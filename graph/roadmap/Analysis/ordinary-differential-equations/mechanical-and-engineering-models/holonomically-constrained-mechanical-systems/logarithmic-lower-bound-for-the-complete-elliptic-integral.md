@@ -18,7 +18,7 @@ Here $\log$ is the natural logarithm.
 
 - [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 - [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

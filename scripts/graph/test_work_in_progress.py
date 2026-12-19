@@ -1366,7 +1366,7 @@ class CIWorkLists(unittest.TestCase):
                 subprocess.run(["bash", "-c", step["run"]], check=True, capture_output=True, env={
                     "PATH": f"{temp}:{os.environ['PATH']}", "EVENT": github["event_name"],
                     "GITHUB_OUTPUT": str(written),
-                    "RUNNER_TEMP": temp, "JOB_LIST": "https://example.invalid/tasks.json.gz", "LIST_AGE_HOURS": "4"})
+                    "RUNNER_TEMP": temp, "JOB_LIST": "https://example.invalid/tasks.json.gz", "LIST_AGE_HOURS": "3"})
                 found = dict(line.split("=", 1) for line in written.read_text().splitlines())
             return {"work_lists": found.get(named.group(2), "")}
 
@@ -1391,7 +1391,7 @@ class CIWorkLists(unittest.TestCase):
     def test_the_decision_runs_them_when_due_and_always_on_a_dispatch_or_an_unreadable_list(self):
         step = CI.read_text().split("      - name: Decide whether the work lists run\n", 1)[1]
         env = dict(re.findall(r"(?m)^          (LIST_AGE_HOURS): (\d+)$", step))
-        self.assertEqual(env, {"LIST_AGE_HOURS": "4"})
+        self.assertEqual(env, {"LIST_AGE_HOURS": "3"})
         lines = []
         for line in step.split("        run: |\n", 1)[1].split("\n"):
             if line.strip() and not line.startswith(" " * 10):
@@ -1411,7 +1411,8 @@ class CIWorkLists(unittest.TestCase):
 
             def listed(hours_old: float) -> str:
                 made = work_in_progress.stamp(datetime.now(timezone.utc) - timedelta(hours=hours_old))
-                answer = json.dumps({"commit": commit, "commit_date": made}).encode()
+                # Its age runs from when it was built, whatever its commit's date.
+                answer = json.dumps({"commit": commit, "commit_date": "2026-12-01T00:00:00Z", "built_at": made}).encode()
                 (root / "list.gz").write_bytes(gzip.compress(answer))
                 return str(root / "list.gz")
 
@@ -1432,7 +1433,7 @@ class CIWorkLists(unittest.TestCase):
             (root / "junk.gz").write_bytes(b"not gzip")
             self.assertEqual(decide(FAKE_LIST=str(root / "junk.gz"))[0], True)
             self.assertEqual(decide(FAKE_LIST=listed(5), FAKE_FETCH="1")[0], True)
-            # Due: 4 hours old and changed since its commit; the inputs are exactly what the steps read.
+            # Due: built 3 hours ago or more and changed since its commit; the inputs are exactly what the steps read.
             ran, _, log = decide(FAKE_LIST=listed(5), FAKE_DIFF="1")
             self.assertTrue(ran)
             inputs = ("graph scripts/taxonomy.json scripts/card-moves.jsonl scripts/mathgraph-map.jsonl "
@@ -1449,16 +1450,16 @@ class CIWorkLists(unittest.TestCase):
             self.assertEqual(set(names), {"GRAPH_FILES", "GRAPH_FOLDERS"})
             self.assertLessEqual({path.rstrip("/") for paths in names.values() for path in paths},
                                  set(inputs.split()))
-            # A commit date in the future (clock skew), or one that does not parse, runs them.
+            # A build time in the future (clock skew), or one that does not parse, runs them.
             self.assertEqual(decide(FAKE_LIST=listed(-2), FAKE_DIFF="0")[:2], (True, ""))
             (root / "bad.gz").write_bytes(gzip.compress(json.dumps(
-                {"commit": commit, "commit_date": "2026-02-30T25:61:61Z"}).encode()))
+                {"commit": commit, "built_at": "2026-02-30T25:61:61Z"}).encode()))
             self.assertEqual(decide(FAKE_LIST=str(root / "bad.gz"), FAKE_DIFF="0")[:2], (True, ""))
             # Skipped, saying why: a younger job list, or nothing changed.
             ran, said, log = decide(FAKE_LIST=listed(1), FAKE_DIFF="1")
             self.assertEqual((ran, "git" in log), (False, False))
-            self.assertIn(f"work lists skipped::the last job list, from {commit[:12]}, is 1 h old; the next is due "
-                          "at 4 h", said)
+            self.assertIn(f"work lists skipped::the last job list, from {commit[:12]}, was built 1 h ago; the next is "
+                          "due at 3 h", said)
             ran, said, _ = decide(FAKE_LIST=listed(5), FAKE_DIFF="0")
             self.assertEqual(ran, False)
             self.assertIn("nothing the work lists read has changed since", said)

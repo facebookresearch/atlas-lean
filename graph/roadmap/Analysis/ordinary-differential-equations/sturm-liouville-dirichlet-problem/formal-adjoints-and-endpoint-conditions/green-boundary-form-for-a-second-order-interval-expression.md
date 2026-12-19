@@ -13,7 +13,7 @@ The bracket is the value at one minus the value at zero; derivatives at those en
 
 - [Formal adjoint of a second-order expression on an interval](formal-adjoint-of-a-second-order-interval-expression.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
