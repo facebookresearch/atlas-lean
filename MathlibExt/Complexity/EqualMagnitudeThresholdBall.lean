@@ -32,8 +32,10 @@ $\binom nk$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.4, p. 61, which asks to characterize Hamming ball indicators
-by threshold scores with equally large absolute weights. The strict-score convention, the
-sign-vector identity, and the layer counts about every center are proved here. -/
+by threshold scores with equally large absolute weights. The strict form follows the book's
+§5.1, p. 113, which writes a $\{0,1\}$-valued linear threshold function as
+$\mathbf 1\{a_0 + a_1x_1 + \dots + a_nx_n > 0\}$. The sign-vector identity and the layer counts
+about every center are proved here. -/
 theorem equal_magnitude_threshold_ball {I : Type*} [Fintype I] [DecidableEq I]
     (F : Set (Finset I)) :
     let n := Fintype.card I
