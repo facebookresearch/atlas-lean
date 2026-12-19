@@ -12,10 +12,8 @@ Let $U\subseteq\mathbb C^n$ be open and let $f:U\to\mathbb C$ be continuous. If 
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): restrict to a coordinate line. Its intersection with $U$ is open in the line; the slice is continuous there and holomorphic wherever it is nonzero. The one-variable theorem gives holomorphy on the whole slice, including slices that vanish identically.
 - [The image of a compact subset under a map continuous on it](../../../../Topology/compactness/compact-subsets/image-of-compact-subset.md): continuity gives boundedness locally: the image of a small closed ball inside $U$ is compact.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): closed balls in finite-dimensional complex space are compact, and a compact subset of the target plane is bounded. Local boundedness together with separate holomorphy is Lebl’s criterion for holomorphy on an open set.
-
-## Expansion
-
-Attach the planar Radó theorem used on each coordinate section (Theorem 2.4.12, planar proof, pp. 88–89), and the local Osgood lemma: a function locally bounded and holomorphic in each variable separately on an open subset of complex space is complex differentiable there (Definition 1.1.2, p. 14, and its equivalence with complex differentiability).
+- [Radó’s theorem on holomorphy across the zero set](../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/upper-circle-means-and-removal-on-the-zero-set/holomorphy-across-the-zero-set.md): apply the planar theorem to each coordinate slice, whose nonzero locus is exactly where the slice is assumed holomorphic.
+- [Osgood's lemma on open subsets of complex coordinate space](osgood-lemma-on-open-subsets-of-complex-coordinate-space.md): local boundedness and holomorphy on every coordinate slice give complex Fréchet differentiability on the whole open set.
 
 ## Related topics
 
