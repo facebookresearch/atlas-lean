@@ -9,17 +9,22 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.GroupTheory.PresentedGroup
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.GroupTheory.Finiteness
+import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Group
 
 /-!
-# Three generators for the normal closure in the Artin group of type D₄
+# A free basis for the normal closure in the Artin group of type D₄
 
 In the presentation of Kourovka Notebook Problem 8.11, the normal closure of `z x⁻¹` is generated
 as a subgroup by three explicit conjugates. The braid relations give the conjugation table for
 `x, t, y`, so the generated subgroup is normal. Finite generation excludes an isomorphism with the
-free group on `ℕ`, without requiring a proof of freeness or of the faithfulness of the braid action.
+free group on `ℕ`. To show that the three generators form a free basis, we use the automorphisms
+from Crisp and Paris, Proposition 2.3, to represent `M` in `F₃ ⋊ Aut(F₃)`: the three conjugates
+map to the standard generators of the first factor. This does not require faithfulness of the
+braid action.
 
 ## References
 
@@ -59,6 +64,9 @@ abbrev artinGroupM : Type := PresentedGroup artinRelators
 /-- The subgroup `N`: the normal closure of `z x⁻¹` in `M`. -/
 def subgroupN : Subgroup artinGroupM :=
   Subgroup.normalClosure {PresentedGroup.of 2 * (PresentedGroup.of 0)⁻¹}
+
+/-- Kourovka 8.11 (D. L. Johnson), freeness and rank: `N` is a free group (of rank `3`). -/
+def subgroupNFreeOfRankThree : Prop := Nonempty (subgroupN ≃* FreeGroup (Fin 3))
 
 /-- Kourovka 8.11 (D. L. Johnson), the rank asked for: `N` is free of countably infinite rank. -/
 def subgroupNFreeOfCountableRank : Prop := Nonempty (subgroupN ≃* FreeGroup ℕ)
@@ -284,5 +292,112 @@ https://doi.org/10.1007/BF01445249.
 theorem subgroupNFreeOfCountableRank_refuted : ¬ subgroupNFreeOfCountableRank := by
   rintro ⟨e⟩
   exact not_isMulFG_freeGroup_nat ((isMulFG_congr e).mp subgroupN_isMulFG)
+
+/-! ## Freeness of the three generators -/
+
+local notation "F" => FreeGroup (Fin 3)
+local notation "v₁" => (FreeGroup.of 0 : F)
+local notation "v₂" => (FreeGroup.of 1 : F)
+local notation "v₃" => (FreeGroup.of 2 : F)
+
+-- These are the three substitutions of Crisp and Paris, Proposition 2.3(1), for n = 4.
+-- Check the inverse substitutions and the braid relations on the free generators.
+private def twistX : MulAut F := by
+  refine MonoidHom.toMulEquiv (FreeGroup.lift ![v₁, v₁⁻¹ * v₂, v₁⁻¹ * v₃])
+    (FreeGroup.lift ![v₁, v₁ * v₂, v₁ * v₃]) ?_ ?_ <;>
+    ext i <;> fin_cases i <;> simp [FreeGroup.lift_apply_of]
+
+private def twistT : MulAut F := by
+  refine MonoidHom.toMulEquiv (FreeGroup.lift ![v₂, v₂ * v₁⁻¹ * v₂, v₃])
+    (FreeGroup.lift ![v₁ * v₂⁻¹ * v₁, v₁, v₃]) ?_ ?_ <;>
+    ext i <;> fin_cases i <;> simp [FreeGroup.lift_apply_of, mul_assoc]
+
+private def twistY : MulAut F := by
+  refine MonoidHom.toMulEquiv (FreeGroup.lift ![v₁, v₃, v₃ * v₂⁻¹ * v₃])
+    (FreeGroup.lift ![v₁, v₂ * v₃⁻¹ * v₂, v₂]) ?_ ?_ <;>
+    ext i <;> fin_cases i <;> simp [FreeGroup.lift_apply_of, mul_assoc]
+
+private theorem twistX_of (i : Fin 3) :
+    twistX (FreeGroup.of i) = ![v₁, v₁⁻¹ * v₂, v₁⁻¹ * v₃] i := FreeGroup.lift_apply_of
+
+private theorem twistT_of (i : Fin 3) :
+    twistT (FreeGroup.of i) = ![v₂, v₂ * v₁⁻¹ * v₂, v₃] i := FreeGroup.lift_apply_of
+
+private theorem twistY_of (i : Fin 3) :
+    twistY (FreeGroup.of i) = ![v₁, v₃, v₃ * v₂⁻¹ * v₃] i := FreeGroup.lift_apply_of
+
+private theorem commute_twist : twistX * twistY = twistY * twistX := by
+  apply MulEquiv.toMonoidHom_injective
+  ext i
+  fin_cases i <;> simp [MulAut.mul_apply, twistX_of, twistY_of, mul_assoc]
+
+private theorem twistX_braid : twistT * (twistX * twistT) = twistX * (twistT * twistX) := by
+  apply MulEquiv.toMonoidHom_injective
+  ext i
+  fin_cases i <;> simp [MulAut.mul_apply, twistX_of, twistT_of, mul_assoc]
+
+private theorem twistY_braid : twistT * (twistY * twistT) = twistY * (twistT * twistY) := by
+  apply MulEquiv.toMonoidHom_injective
+  ext i
+  fin_cases i <;> simp [MulAut.mul_apply, twistY_of, twistT_of, mul_assoc]
+
+open SemidirectProduct
+
+local notation "P" => F ⋊[MonoidHom.id (MulAut F)] MulAut F
+
+-- The images of x, y, z, t. Only z has a nontrivial translation part.
+private def affineGen : Fin 4 → P :=
+  ![inr twistX, inr twistY, inl v₁ * inr twistX, inr twistT]
+
+private theorem affineGen_rels (r : FreeGroup (Fin 4)) (hr : r ∈ artinRelators) :
+    FreeGroup.lift affineGen r = 1 := by
+  simp only [artinRelators, Set.mem_insert_iff, Set.mem_singleton_iff] at hr
+  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl <;>
+    simp only [genX, genY, genZ, genT, map_mul, map_inv, FreeGroup.lift_apply_of, mul_assoc,
+      inv_mul_eq_iff_eq_mul, mul_one] <;>
+    apply SemidirectProduct.ext <;>
+    simp [affineGen, twistX_of, twistT_of, twistY_of, commute_twist, twistX_braid, twistY_braid]
+
+private def artinAffine : artinGroupM →* P := PresentedGroup.toGroup affineGen_rels
+
+-- The representation sends a, b, c to the basis in the translation subgroup.
+private theorem artinAffine_comp :
+    artinAffine.comp (FreeGroup.lift ![a, b, c]) = inl := by
+  have ha : artinAffine a = inl v₁ := by simp [a, artinAffine, affineGen]
+  have hb : artinAffine b = inl v₂ := by
+    rw [b, map_mul, map_mul, ha, map_inv]
+    simp [artinAffine, affineGen, ← map_inv, ← inl_aut, twistT_of]
+  have hc : artinAffine c = inl v₃ := by
+    rw [c, map_mul, map_mul, hb, map_inv]
+    simp [artinAffine, affineGen, ← map_inv, ← inl_aut, twistY_of]
+  apply FreeGroup.ext_hom
+  intro i
+  fin_cases i <;> simp [FreeGroup.lift_apply_of, ha, hb, hc]
+
+/--
+Resolved true: the 21st issue marks 8.11 solved: as Antolín pointed out, `M` is the Artin group of
+type `D₄`, and Perron and Vannier (1996) proved that `N` is a free group of rank `3`. Source: E. I.
+Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st
+issue, arXiv:1401.0300v49 (2026), Problem 8.11 (D. L. Johnson); resolution: B. Perron and J. P.
+Vannier, Groupe de monodromie géométrique des singularités simples, Math. Ann. 306 (1996), 231-245;
+remark of Y. Antolín, Kourovka Notebook 21st issue, Problem 8.11, marked solved: M is the Artin
+group of type D₄; N is a free group of rank 3 and H acts on N faithfully by conjugation (Perron and
+Vannier); paper, Corollaire 1 (semidirect product of a free group of rank n - 1 by the braid group
+B_n) and Théorème 1 (faithfulness), as quoted in Crisp and Paris, arXiv:math/0210438, Propositions
+2.3 and 2.5, https://doi.org/10.1007/BF01445249.
+-/
+theorem subgroupNFreeOfRankThree_holds : subgroupNFreeOfRankThree := by
+  let f := FreeGroup.lift ![a, b, c]
+  have hi : Function.Injective f := by
+    apply Function.Injective.of_comp (f := artinAffine)
+    change Function.Injective (artinAffine.comp f)
+    rw [artinAffine_comp]
+    exact inl_injective
+  have hr : f.range = subgroupN := by
+    unfold f
+    rw [FreeGroup.range_lift_eq_closure, Matrix.range_cons, Matrix.range_cons_cons_empty,
+      Set.singleton_union]
+    exact subgroupN_eq_closure.symm
+  exact ⟨(MulEquiv.subgroupCongr hr.symm).trans (MonoidHom.ofInjective hi).symm⟩
 
 end MathlibExt.GroupTheory.ArtinD4FreeNormalSubgroupKourovka8Problem11Wanted
