@@ -46,9 +46,11 @@ open scoped Topology
 /-- External film resistance of a catalyst pellet. Let `k ≥ 0` be the first-order rate
 constant, `cb` the bulk concentration and `η > 0` the internal effectiveness factor, normalized
 at the pellet surface concentration `cs`, so that the rate per unit pellet volume is
-`η * k * cs`. Let `km > 0` be the external film coefficient, `Sp, Vp > 0` the external surface
-area and the volume of the pellet, and `Kf = Sp / Vp * km` the film coefficient per unit pellet
-volume. Then:
+`η * k * cs`. The supplied `η` is a coefficient in this rate law: for `k > 0` and `cs > 0` it is
+the ratio of the pellet rate to the rate `k * cs` at the surface concentration, and when `k = 0`
+or `cs = 0` both rates vanish, that ratio is undefined, and `η` is only the coefficient. Let
+`km > 0` be the external film coefficient, `Sp, Vp > 0` the external surface area and the volume
+of the pellet, and `Kf = Sp / Vp * km` the film coefficient per unit pellet volume. Then:
 
 * the steady surface balance `η * k * cs = Kf * (cb - cs)` holds exactly when
   `cs = Kf * cb / (η * k + Kf)`;
@@ -58,13 +60,15 @@ volume. Then:
   infinity (with `k` and `η` fixed);
 * for every `k ≥ 0`, `kobs` tends to `η * k` as `Kf` tends to infinity;
 * for `k = 0` the observed rate `kobs * cb` is zero;
-* for `k > 0` the overall effectiveness factor, normalized at the bulk concentration, is
-  `kobs / k`, and it is not the `η` of these formulas: internal `η = 1 / 2`, `k = 2` and
-  `Kf = 3` give `kobs = 3 / 4` and overall factor `3 / 8`, while the formula for `kobs` with
-  `3 / 8` in place of `η` gives `3 / 5`.
+* for `k > 0` the overall effectiveness factor, normalized at the bulk concentration, is the
+  coefficient `kobs / k`: for `cb > 0` it is the ratio of the observed rate `kobs * cb` to
+  `k * cb`, and at `cb = 0`, where both rates vanish and that ratio is undefined, `kobs / k` is
+  the coefficient extended to zero concentration. It is not the `η` of these formulas: internal
+  `η = 1 / 2`, `k = 2` and `Kf = 3` give `kobs = 3 / 4` and overall factor `3 / 8`, while the
+  formula for `kobs` with `3 / 8` in place of `η` gives `3 / 5`.
 
-The bulk concentration is nonnegative in the model; the hypothesis `_hcb` records this, and the
-identities hold without it.
+The bulk concentration is nonnegative in the model, `cb = 0` included; the hypothesis `_hcb`
+records this, and the identities hold without it.
 
 Source: [J. B. Rawlings and J. G. Ekerdt, *Chemical Reactor Analysis and Design Fundamentals*,
 2nd edition, paperback, seventh printing (November 2026), Nob Hill Publishing (§7.4.1,
