@@ -22,10 +22,14 @@ An empty product is one.
 - [Rescaling the second-kind Chebyshev polynomial gives the second-kind Dickson polynomial](second-kind-rescaling.md)
 
 Bluher’s Theorem 6.1(iv) gives the roots before rescaling: the Dickson factors use the characters of $2-b$ and $2+b$.
+- [First-kind Dickson product over paired nonsquares](first-kind-product-paired-nonsquares.md)
+- [Second-kind Dickson product over paired squares](second-kind-product-paired-squares.md)
+- [Halving rescales paired quadratic-character conditions](halving-paired-character-sets.md)
 
 ## Expansion
 
-Formalize the simultaneous first- and second-kind factorizations in Bluher, Theorem 9.3(i) (§9, p. 24).
+
+The two Dickson product formulas and the halving map isolate the inputs to the rescaling argument in Bluher’s Theorem 9.3(i). Expand the proof dependencies for the Dickson products in Theorem 6.1(iv), then combine them with the character-set calculation and the two polynomial rescalings.
 
 ## Sources
 
