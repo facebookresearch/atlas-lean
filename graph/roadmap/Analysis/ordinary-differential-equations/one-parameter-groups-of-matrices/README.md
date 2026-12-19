@@ -18,6 +18,7 @@
 ## Trajectories of a constant matrix flow
 
 - [Homogeneous first-order system with constant matrix coefficients](homogeneous-system-with-a-constant-coefficient-matrix.md)
+- [Superposition and spanning for a homogeneous linear system](superposition-and-spanning-for-a-homogeneous-linear-system.md)
 - [Chain of generalized eigenvectors at one eigenvalue](chain-of-generalized-eigenvectors.md)
 - [Exponential of a time-scaled Jordan block](exponential-of-a-jordan-block.md)
 - [Solutions of a constant linear system from a Jordan chain](solutions-from-a-jordan-chain.md)
