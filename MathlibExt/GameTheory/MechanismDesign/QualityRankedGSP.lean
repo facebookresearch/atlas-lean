@@ -36,7 +36,7 @@ variable {k : ℕ}
 /-- **Impression charge of a rank under the marginal displacement formula.**
 For nonincreasing effective values $w_i=q_i v_i$ and ordered slot rates $c$ ending at zero,
 charge the sum of each lower bidder's effective value times the rate it loses when displaced
-one position. A rank with zero rate has charge zero. The definition uses no per-click division.
+one position. The definition uses no per-click division.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, (15.3)–(15.4), p. 275 (unweighted displacement), and Exercise 15.6, p. 286 (quality-weighted VCG question). The weighted formula's equilibrium and minimal-price properties are proved here. -/
 noncomputable def charge (c w : Fin (k + 1) → ℝ) (i : Fin (k + 1)) : ℝ :=
@@ -108,11 +108,11 @@ theorem supporting_prices (c w : Fin (k + 1) → ℝ) (hc : Antitone c) (hw : An
     | cast j ih => have h := envy j.succ j.castSucc; rw [step]; nlinarith only [h, ih]
 
 /-- **The marginal impression charge is the actual VCG externality with bidder quality.**
-Fix an ordered slot-rate vector, including a last zero rate, and bids at true per-click values
-in order of decreasing effective values $w=qv$. After deleting rank $i$, every remaining
-bidder can be assigned a different position. The maximum rival welfare over these bijections
-is exactly the original rivals' welfare plus the charge at $i$. Thus the matching GSP
-transfer is a pivot charge measured per impression, not a rival bidder's per-click price.
+Fix nonincreasing slot rates $c$ on $k+1$ ranks and nonincreasing effective values $w=qv$
+(no last zero rate is needed). After deleting rank $i$, assign the $k$ remaining bidders
+bijectively to the top $k$ positions. The maximum rival welfare over these bijections is
+exactly the original rivals' welfare plus the charge at $i$. So the charge at $i$ is this
+pivot externality per impression (`weighted_equilibrium` shows that GSP realizes it).
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, (15.3), p. 275 (unweighted externality), and Exercise 15.6, p. 286 (weighted extension question). The deletion optimum for effective values, allowing weak order and a dummy rank, is proved here. -/
 theorem deletion_price (c w : Fin (k + 1) → ℝ) (hc : Antitone c) (hw : Antitone w)
@@ -228,7 +228,7 @@ rank other than the last, divide the next bidder's submitted quality-times-bid s
 *current* bidder's positive quality. The final rank pays zero. At a tie this is the critical
 infimum; whether equality retains the position depends on the priority convention.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 15.7, p. 286 (quality-weighted ordering and retention price). The ratio, explicit rank and final-rank conventions and their consequences are proved here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 15.7, p. 286 (quality-weighted ordering and retention price), and §15.5.2.1, pp. 279–280 (ranking by quality times bid, and the per-click price as the next score divided by the bidder's own quality) (not read; unverified). The final-rank convention is chosen here. -/
 noncomputable def perClick (q b : Fin (k + 1) → ℝ) (σ : Equiv.Perm (Fin (k + 1)))
     (j : Fin (k + 1)) : ℝ :=
   Fin.lastCases 0 (fun a : Fin k => (q (σ a.succ) * b (σ a.succ)) / q (σ a.castSucc)) j
@@ -316,8 +316,7 @@ There is one outside bidder, all allocated ranks have positive rates and every b
 positive quality. Index by decreasing effective value, and break initial score ties by that
 index. Every envy-free impression-price vector with outside price zero is realized by a
 nonnegative pure GSP equilibrium. Each unilateral replacement is tested against all new tie
-orders. Unlike the least-price construction, the bids realizing other supports need not all
-be bounded by the corresponding values.
+orders. The theorem does not bound these bids by the values.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 15.7, p. 286 and Lemma 15.5.3, p. 278 (an equilibrium reproducing VCG). The implementation of every normalized envy-free price vector with positive real slot rates is proved here. -/
 theorem realize_support (c q v P : Fin (k + 1) → ℝ) (hc : Antitone c)
