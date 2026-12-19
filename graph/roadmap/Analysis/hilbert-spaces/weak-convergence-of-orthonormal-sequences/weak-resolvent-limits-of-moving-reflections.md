@@ -22,7 +22,18 @@ Thus even weak convergence of all the nonreal resolvents does not by itself give
 ## Proof depends on
 
 - [An orthonormal sequence tends weakly to $0$](tendsto-apply-at-top-zero.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../operator-theory/bounded-operators/hilbert-adjoint-operator.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
+
+## Expansion
+
+A good expansion links:
+
+- a page defining the resolvent $(A-zI)^{-1}$ of a self-adjoint operator at a nonreal $z$;
+- a page defining convergence of bounded operators in the weak operator topology;
+- a page for the resolvent of a bounded self-adjoint involution $U$: $(U-zI)^{-1}=(U+zI)/(1-z^2)$ for $z^2\ne1$;
+- a page showing that the reflections $A_n$ tend to $0$ in the weak operator topology, in the spirit of [An orthonormal sequence tends weakly to $0$](tendsto-apply-at-top-zero.md);
+- a page showing that a nonzero scalar operator is not the resolvent of a self-adjoint operator at a nonreal point;
+- [Adjoint of a bounded operator between Hilbert spaces](../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md), for the self-adjointness of $A_n$.
 
 ## Sources
 
