@@ -21,7 +21,7 @@ import Mathlib.Tactic
 
 ## References
 
-* Keith Conrad, *Applications of Galois theory*, Example 3.6, p. 10.
+* [K. Conrad, *Applications of Galois theory* (Example 3.6, p. 10)][conradGaloisAppn]
 -/
 
 open Polynomial Module
@@ -103,7 +103,8 @@ $u^3 = gu + 1$. Put $F = X^9 - 3X^6 - 3X^5 + 2X^3 + 3X^2 - 1 \in \mathbb{Q}[X]$.
 * $[\mathbb{Q}(g) : \mathbb{Q}] = 3$, $[\mathbb{Q}(u) : \mathbb{Q}] = 9$, and the relative degree
   of $\mathbb{Q}(u)$ over $\mathbb{Q}(g)$ is $3$.
 
-Source: Keith Conrad, [*Applications of Galois theory*](https://kconrad.math.uconn.edu/blurbs/galoistheory/galoisappn.pdf), Example 3.6, p. 10. The recovery formula for the lower generator is derived here. -/
+Source: [K. Conrad, *Applications of Galois theory* (Example 3.6, p. 10)][conradGaloisAppn].
+The recovery formula for the lower generator is derived here. -/
 public theorem nonic_conjugate_cubic_product_tower {E : Type*} [Field E] [CharZero E]
     (g u : E) (hg : g ^ 3 = 3 * g + 1) (hu : u ^ 3 = g * u + 1) :
     let F : ℚ[X] := X^9-3*X^6-3*X^5+2*X^3+3*X^2-1
