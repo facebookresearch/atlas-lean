@@ -4,7 +4,7 @@ Let $n$ be a natural number, viewed in the ring when used as an endpoint. In a p
 
 ## Idea
 
-An element belongs to the first layer whose radius reaches it; removing the preceding interval prevents double counting.
+An element that lies in some $[-n,n]$ belongs to the layer for the least such radius. Removing the preceding interval prevents double counting.
 
 ## Statements
 

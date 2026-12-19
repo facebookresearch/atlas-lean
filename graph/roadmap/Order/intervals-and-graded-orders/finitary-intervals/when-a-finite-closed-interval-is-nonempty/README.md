@@ -1,6 +1,6 @@
 # When a finite closed interval is nonempty
 
-In a locally finite preorder the finite closed interval from $a$ to $b$ is nonempty exactly when $a\le b$.
+For elements $a,b$ of a locally finite preorder, the finite closed interval from $a$ to $b$ is nonempty exactly when $a\le b$.
 
 ## Idea
 

@@ -1,6 +1,6 @@
 # Closed intervals as multisets
 
-In a locally finite preorder the closed interval multiset from $a$ to $b$ is the underlying multiset of the finite closed interval. Each element satisfying $a\le x\le b$ occurs exactly once and every other element zero times.
+For elements $a,b$ of a locally finite preorder, the closed interval multiset from $a$ to $b$ is the underlying multiset of the finite closed interval. Each element satisfying $a\le x\le b$ occurs exactly once and every other element zero times.
 
 ## Idea
 
