@@ -23,11 +23,7 @@ $$
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Of the ideal-gas form of part 3, the source writes (Pols, Section 2.3): "The virial theorem tells us that a more tightly bound star must have a higher internal energy, i.e. it must be hotter. In other words, a star that contracts quasi-statically must get hotter in the process." On the total energy it continues (Section 2.3.1):
-
-> Therefore a star can be said to have a negative heat capacity. Half the energy liberated by contraction is used for heating the star, the other half is radiated away.
->
-> For the case of a star that is dominated by radiation pressure, we find that $E_{\rm int} = -E_{\rm gr}$, and therefore the total energy $E_{\rm tot} = 0$. Therefore a star dominated by radiation pressure (or more generally, by the pressure of relativistic particles) is only marginally bound.
+**The source's claims beyond the statement above.** Of the ideal-gas form of part 3, the source writes (Pols, Section 2.3) that, by the virial theorem, a star that is more tightly bound must have more internal energy and so be hotter: a star contracting quasi-statically heats up as it does so. On the total energy it continues (Section 2.3.1): a star thus has, in effect, a heat capacity that is negative, half of the energy released by contraction heating the star and the other half being radiated; and for a star whose pressure is radiation pressure for the most part, $E_{\rm int} = -E_{\rm gr}$, so that the total energy $E_{\rm tot} = 0$, and such a star (or, more generally, one dominated by the pressure that relativistic particles exert) is bound only marginally.
 
 ## Sources
 

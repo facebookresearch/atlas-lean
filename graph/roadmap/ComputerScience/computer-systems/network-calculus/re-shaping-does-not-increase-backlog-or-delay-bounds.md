@@ -4,6 +4,7 @@ Assume a flow constrained by a good [arrival curve](arrival-curves.md) $\alpha$ 
 
 ## Depends on
 
+- [Arrival curves](arrival-curves.md)
 - [Greedy shapers](greedy-shapers.md)
 - [Sub-additive closure](min-plus-algebra/sub-additive-closure.md): the good curves.
 - [Service curves](service-curves.md)
