@@ -30,3 +30,6 @@ The eight pages below from "The signed square-difference functional" to "Power d
 - [Power decay of the signed square-difference functional](power-decay-of-square-difference-functional.md)
 - [A fixed power bound for square-difference-free sets](fixed-power-bound-for-square-difference-free-sets.md)
 - [Arithmetic progressions from divergent reciprocals](divergent-reciprocals-force-arithmetic-progressions.md)
+- [Density increments from large Fourier coefficients](flat-phase-density-increment/README.md)
+- [A Fourier threshold for a nonconstant arithmetic progression](progression-of-fourier-threshold.md)
+- [Szekeres' greedy sequence without three-term progressions](szekeres-greedy-ternary/README.md)
