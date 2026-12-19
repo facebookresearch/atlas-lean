@@ -22,3 +22,7 @@ The ring $A_{\mathrm{cris}}$ and its embedding in $B_{\mathrm{dR}}^+$, the ring 
 - [The cyclotomic logarithm is a unit multiple of its parameter](cyclotomic-logarithm-unit-multiple.md)
 - [The cyclotomic invariant rings at odd primes](cyclotomic-invariant-rings-odd-primes.md)
 - [The completed tensor product presentation of A_cris at odd primes](completed-tensor-product-a-cris-odd-primes.md)
+- [The torsion-free crystalline and Witt quotients](torsion-free-crystalline-and-witt-quotients.md)
+- [The kernel of p^{-r}φ − 1 on the crystalline filtration](kernel-of-twisted-frobenius-on-a-cris.md)
+- [The weighted divided-power span in the crystalline filtration](weighted-divided-powers-in-the-crystalline-filtration.md)
+- [Surjectivity modulo p on the crystalline divided-power span](surjectivity-mod-p-on-the-crystalline-divided-power-span.md)
