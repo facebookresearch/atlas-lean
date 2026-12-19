@@ -17,10 +17,11 @@ where $P_j$ is the exchange polynomial of the chosen seed. Thus these $n$ equati
 
 - [Standard monomials span the lower bound](straightening.md)
 - [Acyclicity characterizes the standard monomial basis](basis-criterion.md)
+- [Standard monomial classes span the exchange quotient](exchange-quotient-straightening.md)
 
 ## Expansion
 
-Use the exchange equations for straightening and the independence of the resulting standard monomials to identify the kernel.
+First [straighten a polynomial representative modulo the exchange equations](exchange-quotient-straightening.md). If the representative lies in the kernel, the resulting standard monomial combination maps to zero in the lower bound. Acyclicity makes the standard monomials independent there, so all coefficients vanish and the representative belongs to the exchange ideal. The exchange and lower-bound constructions and straightening in the lower bound remain to be developed.
 
 ## Sources
 
