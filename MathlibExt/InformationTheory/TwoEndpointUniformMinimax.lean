@@ -47,10 +47,16 @@ private lemma endpoint_cube_density (n : ℕ) {t : ℝ} (ht : 0 < t) :
 open Classical in
 /-- **Exact two-endpoint risk for estimating the upper limit of a uniform law.**
 
-For independent uniform observations on $[0,t]$ with $t\in\{a,b\}$ and $0<a<b$,
-write $s=\sqrt{(a/b)^n}$. On the smaller sample cube report $(a+sb)/(1+s)$;
-outside it report $b$. Both endpoint risks are $(s(b-a)/(1+s))^2$, and no
-measurable real-valued estimator has smaller worst squared risk.
+Let $n$ be any natural number, zero included, and $0<a<b$. For $t\in\{a,b\}$, the
+sample $x\in\mathbb R^n$ has $n$ independent coordinates, each uniform on $[0,t]$. An
+estimator is a deterministic measurable map $F:\mathbb R^n\to\mathbb R$, and its risk
+$R_t(F)\in[0,\infty]$ at $t$ is the extended expected squared loss
+$\mathbb E_t[(F(x)-t)^2]$. Write $s=\sqrt{(a/b)^n}$ and let $T$ report $(a+sb)/(1+s)$ on
+the cube $[0,a]^n$ and $b$ outside it. Then $T$ is measurable,
+$R_a(T)=R_b(T)=(s(b-a)/(1+s))^2$, and every measurable $F$ satisfies
+$\max(R_a(F),R_b(F))\ge(s(b-a)/(1+s))^2$; the worst risk here is this maximum over the
+two endpoints only. For $n=0$ the sample space is a single point, $s=1$, $T$ is the
+constant $(a+b)/2$, and both risks equal $(b-a)^2/4$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024, §31.1, Example 31.2, p. 596,
