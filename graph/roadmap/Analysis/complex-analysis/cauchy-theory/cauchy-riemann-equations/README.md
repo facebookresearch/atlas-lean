@@ -14,3 +14,4 @@
 - [Complex conjugation is nowhere complex-differentiable](not-differentiable-at-conj.md)
 - [A holomorphic function with holomorphic conjugate is constant](exists-eq-on-const-of-differentiable-on.md)
 - [Holomorphic functions are continuous](holomorphic-implies-continuous.md)
+- [Finite chains of axis-parallel segments in a plane region](axis-parallel-segment-chains-in-plane-regions.md)
