@@ -19,7 +19,7 @@ $$
 ## Depends on
 
 - [Fréchet differentiability at a point](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/differentiability-at-a-point.md)
-- [Partial derivative along a coordinate axis](../../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Probability distributions on a finite set](../../../../../Probability/not-yet-classified/is-dist.md)
 - [Expectation under a finite weight](../../../../../Probability/moments/finite-probability-moments-least-squares-and-mod/expectation.md)
 
