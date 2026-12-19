@@ -27,10 +27,15 @@ At $c=c_2$, the two smaller roots coincide at $\phi-r$ and the simple root is $\
 - [Derivative of a cubic polynomial](../../../Analysis/not-yet-classified/hermite-cubic/deriv-cubic.md) and [Double root criterion in divisibility form](../taylor-expansion-and-double-roots/sq-dvd-iff-eval-and-derivative-eval-eq-z.md), for the double roots of the two endpoint cubics.
 - [Coefficients of a product of affine linear polynomials](../../polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-coeff.md), applied to the quadratic coefficient of the product of the three monic linear factors. This gives the sum of roots used to locate the simple root at each endpoint (Prodanov, v2, pp. 5–6).
 - The equilateral-triangle construction recalled by Prodanov (v2, §2, pp. 2–3) realizes the ordered roots as projections of the vertices. Lemma 3 (pp. 4–5) bounds their separation by the side length; the proof of Theorem 1 compares the projections with those for the balanced cubic and the two endpoint cubics.
+- [Discriminant sign thresholds for a monic cubic](discriminant-sign-thresholds-for-a-monic-cubic.md)
+- [Equilateral triangle projecting to the roots of a monic cubic](equilateral-triangle-projecting-to-monic-cubic-roots.md)
+- [Rotation of the cubic root-projection triangle](rotation-of-the-cubic-root-projection-triangle.md)
+- [Equality in the cubic root-span bound](equality-in-the-cubic-root-span-bound.md)
 
 ## Expansion
 
-Formalize the two sets of interval inclusions in Prodanov's Theorem 1 (v2, pp. 5–6) using the thresholds in equations (4)–(5), p. 3. Retain multiplicities at the two extreme constant terms and the common boundary $c=c_0$.
+
+Use the discriminant sign thresholds to separate the interior cubics from the two extreme cubics, and use the equilateral projection, its rotation, and the sharp root-span bound to organize the geometric proof. The remaining step is to derive the three vertex-projection inequalities on each of $[c_2,c_0]$ and $[c_0,c_1]$ by comparison with the balanced and extreme triangles, tracking the double root at each extreme and applying both comparisons at $c=c_0$.
 
 ## Sources
 
