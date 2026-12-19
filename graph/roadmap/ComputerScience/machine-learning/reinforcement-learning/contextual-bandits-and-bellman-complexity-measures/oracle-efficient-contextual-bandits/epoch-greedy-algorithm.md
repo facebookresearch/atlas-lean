@@ -2,7 +2,7 @@
 
 For a contextual bandit with $K$ arms and nonempty policy class $H$, let $s$ assign a nonnegative integer to each nonempty finite sequence of exploration observations. The epoch-greedy algorithm starts with an empty sequence $W_0$ and runs epochs $\ell=1,2,\ldots$ without taking the horizon as input.
 
-Each epoch starts with one exploration round. Draw an arm uniformly from $[K]$ independently of the history and the current context and rewards. Append the context, chosen arm and observed reward to $W_{\ell-1}$ to obtain $W_\ell$. For $W_\ell=((x_i,a_i,y_i))_{i=1}^{\ell}$, a rule $\widehat h$ selects an empirical reward maximizer
+Each epoch starts with one exploration round. Draw an arm uniformly from $[K]$, independently of the earlier draws and the context–reward pairs of all rounds, earlier, current and later, taken jointly. Append the context, chosen arm and observed reward to $W_{\ell-1}$ to obtain $W_\ell$. For $W_\ell=((x_i,a_i,y_i))_{i=1}^{\ell}$, a rule $\widehat h$ selects an empirical reward maximizer
 
 $$
 \widehat h(W_\ell)\in\operatorname*{arg\,max}_{h\in H}
@@ -24,4 +24,4 @@ None.
 
 ## Sources
 
-- J. Langford and T. Zhang, [*The Epoch-Greedy Algorithm for Multi-armed Bandits with Side Information*](https://proceedings.neurips.cc/paper_files/paper/2007/file/4b04a686b0ad13dce35fa99fa4161c65-Paper.pdf), Advances in Neural Information Processing Systems 20 (2007), Section 2, PDF p. 3, Definition 3.1, PDF p. 4, and Figure 1, PDF p. 5.
+- J. Langford and T. Zhang, [*The Epoch-Greedy Algorithm for Multi-armed Bandits with Side Information*](https://proceedings.neurips.cc/paper_files/paper/2007/file/4b04a686b0ad13dce35fa99fa4161c65-Paper.pdf), Advances in Neural Information Processing Systems 20 (2007), Section 2, PDF p. 3, Definition 3.1, PDF p. 4, Figure 1, PDF p. 5, and the proof of Theorem 3.1, PDF pp. 5-6.

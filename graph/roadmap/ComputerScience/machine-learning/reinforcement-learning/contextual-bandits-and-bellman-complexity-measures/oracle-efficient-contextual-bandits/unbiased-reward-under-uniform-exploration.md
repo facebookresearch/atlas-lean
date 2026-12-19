@@ -22,6 +22,7 @@ $$
 ## Proof depends on
 
 - [Independent events and random variables](../../../../../Probability/foundations/independent-events-and-random-variables/integral-comp-eq-integral-integral-of-in.md)
+- [Loss Est expectation](../../../../../Probability/moments/exp3-loss-estimator/loss-est-expectation.md)
 
 ## Sources
 
