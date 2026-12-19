@@ -21,6 +21,16 @@ exists on all of $L^2$ if and only if the ordinary improper limit $F_\pm=\lim_{x
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): the inequality on $L^2(0,1)$.
 - [Norm of an L² multiplication operator with measurable multiplier](../../../integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm-of-measurable.md): the operator norm of a multiplication operator.
 
+## Expansion
+
+A good expansion links:
+
+- The free group is translation: $(e^{-itD}f)(x)=f(x-t)$ for $f\in L^2(\mathbb R)$ and real $t$ (Teschl, §8.1, (8.3)–(8.4), pp. 207–208).
+- Absolutely continuous description of $H^1(\mathbb R)$: $f\in H^1$ exactly when $f$ has a locally absolutely continuous representative with almost-everywhere derivative in $L^2$.
+- Gauge transformation: with $G$ multiplication by $e^{-iF}$, $G$ maps $H^1$ onto $H^1$ and $D+V=GDG^*$ there.
+- Functional calculus under unitary equivalence: for self-adjoint $A$, unitary $U$ and bounded Borel $\phi$, $UAU^*$ is self-adjoint and $\phi(UAU^*)=U\phi(A)U^*$.
+- The Lebesgue differentiation theorem, giving $F'=V$ almost everywhere.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=295), AMS Graduate Studies in Mathematics 157 (2014), §12.1, (12.1)–(12.4), pp. 283–284, and (12.9), p. 284, for wave and scattering operators; §8.1, (8.3)–(8.4), pp. 207–208, for the momentum sign in the translation group. The main result is derived here.
