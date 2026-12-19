@@ -14,7 +14,9 @@ is **multistability-equivalent** to $\Sigma_f$ and consistent with $S_A$ if (i) 
 
 **Construction.** (1) Give each module gene linear dynamics $F_i(x) = \sum_j S_A|_{i,j}x_j - K_i x_i$ with gains $K_i > 0$ to be chosen. (2) Compute the transfer gains $G_{k \to i}(\lambda)$ from each master gene $x_k$ through its module and their static values. (3)–(4) Define the master-gene interaction functions from $a$, composed with maps between the state spaces built from these static gains, so that the gains of the added module paths are exactly compensated at steady state.
 
-**Theorem.** Under the two assumptions, for any target structure $S_A$ there are thresholds $K_j^{\min}$, $j = n+1,\dots,N$, such that every system built by Steps 1–4 with $K_j > K_j^{\min}$ for all module genes is multistability-equivalent to $\Sigma_f$. This holds for networks with any number of internal feedback loops, broken into a multi-input multi-output (MIMO) loop-breaking system, generalising the earlier single-input single-output (SISO) result.
+**Theorem (as stated by the source).** Schittler, Jouini, Allgöwer and Waldherr state that, under the two assumptions, for any target structure $S_A$ there are thresholds $K_j^{\min}$, $j = n+1,\dots,N$, such that every system built by Steps 1–4 with $K_j > K_j^{\min}$ for all module genes is multistability-equivalent to $\Sigma_f$, and that this holds for networks with any number of internal feedback loops, broken into a multi-input multi-output (MIMO) loop-breaking system, generalising the earlier single-input single-output (SISO) result.
+
+The source states the theorem for every such construction, but on the stated domain it can fail in two ways: an entry of $S_A$ between master genes whose counterpart in $S_a$ is zero, which the two assumptions allow, cannot be produced by $A_i = a_i \circ \mu_i$; and a module gene acting on a master gene with the sign opposite to the corresponding low-dimensional interaction makes $\mu_i$ leave $\mathbb{R}_+^n$ on part of $\mathbb{R}_{++}^N$. Neither obstruction concerns a version restricted to constructions that already satisfy Step 4.
 
 ## Sources
 

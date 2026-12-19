@@ -10,6 +10,12 @@ Size-graded classes, ordinary and exponential generating functions, and construc
 
 - [Pointing, substitution and symmetry](pointing-substitution-and-symmetry/README.md)
 
+- [Labelled enumerative families](labelled-enumerative-families/README.md)
+
+- [Labelled marked generating functions](labelled-marked-generating-functions/README.md)
+
+- [Unlabelled rooted trees](unlabelled-rooted-trees/README.md)
+
 ## Related topics
 
 - [Formal power series](../../../../RingTheory/formal-power-series/README.md)

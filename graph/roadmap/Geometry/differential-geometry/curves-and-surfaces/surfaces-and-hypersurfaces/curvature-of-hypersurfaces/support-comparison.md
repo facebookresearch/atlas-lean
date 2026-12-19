@@ -20,8 +20,8 @@ Two sheets that touch from one side can be compared before their principal axes 
 
 ## Proof depends on
 
-- [The Hessian at a local minimum](../../../../../Analysis/real-functions/multivariable-calculus/hessian-matrix/is-local-min-hessian-quadratic-nonneg.md)
-- [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [The Hessian at a local minimum](../../../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/is-local-min-hessian-quadratic-nonneg.md)
+- [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 
 ## Sources
 

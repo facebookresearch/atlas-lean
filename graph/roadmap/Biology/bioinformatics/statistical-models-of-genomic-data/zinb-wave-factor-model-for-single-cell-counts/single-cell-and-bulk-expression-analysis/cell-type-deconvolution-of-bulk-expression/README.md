@@ -10,6 +10,7 @@ A bulk expression profile is modelled as a nonnegative mixture of cell-type sign
 - [Deconvolve eq select Fractions](deconvolve-eq-select-fractions.md)
 - [Deconvolve add const response](deconvolve-add-const-response.md)
 - [Deconvolve eq none of constant](deconvolve-eq-none-of-constant.md)
+- [Reconstruction of a marker profile from its ν-SVR fractions](reconstruction.md)
 - [Monte Carlo null for the goodness of fit of a deconvolution](monte-carlo-null-for-the-goodness-of-fit-of-a-deconvolution.md)
 - [Group-mode expression purification by nonnegative least squares](group-mode-expression-purification-by-nonnegative-least-squares.md)
 - [High-resolution expression purification is an underdetermined decomposition](high-resolution-expression-purification-is-underdetermined.md)

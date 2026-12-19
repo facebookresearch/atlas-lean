@@ -14,6 +14,7 @@ Without the stability requirement the $2k + 1$ free coefficients of an implicit 
 
 - [Zero-stability is equivalent to the root condition](zero-stability-iff-root-condition.md)
 - [Order conditions for linear multistep methods](order-conditions.md)
+- [Order of a linear multistep method from the function ρ(z)/log z − σ(z)](order-via-the-logarithmic-function.md)
 
 ## Sources
 

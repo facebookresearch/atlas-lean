@@ -6,6 +6,7 @@ Sums of i.i.d. steps as processes: the drift/oscillation dichotomy, limsup and l
 - [Favourite sites of random walks](favourite-sites-of-random-walks/README.md)
 - [Free spanning forests](free-spanning-forests/README.md)
 - [Finite-dimensional distributions of the rescaled random walk](tendsto-in-distribution-random-walk-incr.md)
+- [Joint convergence in distribution of two independent blocks](tendsto-in-distribution-to-lp-of-indep-f.md)
 - [Finite-horizon reflected walk maximum law](ident-distrib-endpoint-prefix-max.md)
 - [Random products in compact groups](random-products-in-compact-groups/README.md)
 - [Return probabilities of random walks on Cayley graphs](return-probabilities-of-random-walks-on-cayley-g/README.md)
@@ -20,7 +21,7 @@ Sums of i.i.d. steps as processes: the drift/oscillation dichotomy, limsup and l
 - [Random walks on Ramanujan graphs](random-walks-on-ramanujan-graphs/README.md)
 - [Bertrand's ballot theorem](bertrand-ballot.md)
 
-- [A universal factor of IID for the free uniform spanning forest, as a statement](free-spanning-forest-factor.md)
+- [Free uniform spanning forest laws and factors](free-spanning-forest-results/README.md)
 - [IID random environments](iid-random-environments/README.md)
 
 - [The ladder Cramér identity for an i.i.d. integer score walk](the-ladder-cram-r-identity-for-an-i-i-d-integer/README.md)

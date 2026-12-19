@@ -2,6 +2,9 @@
 
 - [Coind Iso Neg](coind-iso-neg.md)
 - [Coind Iso Neg hom comp iso Group Homology hom](coind-iso-neg-hom-comp-iso-group-homolog.md)
+- [The norm short complex in degree zero](zero-sc.md)
+- [The Tate complex around degree zero](zero-norm-iso.md)
+- [Tate cohomology in degree zero as a homology](zero-bridge.md)
 - [Periodicity of Tate cohomology for finite cyclic groups](nonempty-periodicity-iso.md)
 - [Map nsmul id](map-nsmul-id.md)
 - [Map unit comp map counit](map-unit-comp-map-counit.md)
