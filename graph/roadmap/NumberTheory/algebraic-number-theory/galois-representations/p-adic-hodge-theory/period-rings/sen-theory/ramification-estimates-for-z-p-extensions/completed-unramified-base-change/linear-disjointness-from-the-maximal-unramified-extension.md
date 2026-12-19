@@ -16,7 +16,7 @@ Here $K^{\mathrm{ur}}$ is the maximal unramified subextension of $K^s/K$ relativ
 - [A totally ramified extension meets the maximal unramified extension in the base](disjointness-from-the-maximal-unramified-extension/totally-ramified-extensions-meet-the-maximal-unramified-extension-in-the-base.md), for $L \cap K^{\mathrm{ur}} = K$
 - [The maximal unramified subextension of a Galois extension is Galois](../../../../../../discriminants-ramification/maximal-unramified-subextension/is-galois-maximal-unramified-subextensio.md), applied to $K^s/K$ and $\mathcal{O}_K$, for $K^{\mathrm{ur}}/K$ Galois
 - [Linear disjointness from a Galois extension](../../../../../../../../FieldTheory/extensions-and-closure/linearly-disjoint-field-extensions/of-inf-eq-bot-of-is-galois.md), for the linear disjointness of $L$ and $K^{\mathrm{ur}}$
-- [Galois group of a compositum with a finite Galois extension](../../../../../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/restrict-restrict-alg-equiv-map-hom-bije.md), applied to $E = L$ and the intermediate field $K^{\mathrm{ur}}$, with $L \cap K^{\mathrm{ur}} = K$
+- [Galois group of a compositum with a finite Galois extension](../../../../../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/restrict-restrict-alg-equiv-map-hom-bije.md), applied to $E = L$ and the intermediate field $K^{\mathrm{ur}}$, with $L \cap K^{\mathrm{ur}} = K$
 
 ## Sources
 
