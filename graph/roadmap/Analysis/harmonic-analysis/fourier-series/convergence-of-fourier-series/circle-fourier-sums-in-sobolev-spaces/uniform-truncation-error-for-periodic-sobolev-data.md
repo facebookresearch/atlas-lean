@@ -29,5 +29,5 @@ Attach completeness of the continuous complex-valued functions on the circle for
 
 ## Related topics
 
-- [Fourier spectral projection and interpolation estimates in periodic Sobolev spaces](../../../../numerical-analysis/spectral-collocation-methods/fourier-spectral-approximation-in-periodic-sobolev-spaces.md): the projection error there is measured in a Sobolev seminorm rather than in the uniform norm.
+- [Fourier spectral projection and interpolation estimates in periodic Sobolev spaces](../../../../numerical-analysis/quadrature-interpolation-and-differentiation/spectral-collocation-methods/fourier-spectral-approximation-in-periodic-sobolev-spaces.md): the projection error there is measured in a Sobolev seminorm rather than in the uniform norm.
 - [Sup bound for Schwartz functions with high-frequency Fourier support](../../../../function-spaces/sup-norm-bounds-for-high-frequency-functions/s-sup-norm-le-rpow-mul-dot-hseminorm-of.md): this bound concerns continuous frequencies on the real line and Schwartz inputs.
