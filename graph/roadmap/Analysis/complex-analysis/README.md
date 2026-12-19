@@ -10,6 +10,7 @@ Holomorphic and meromorphic functions of one and several complex variables: Cauc
 - [Geometric function theory](geometric-function-theory/README.md)
 - [Möbius transformations and the Riemann sphere](mobius-transformations/README.md)
 - [Polynomials in the complex plane](zeros-of-polynomials/README.md)
+- [Proper holomorphic maps from product domains](proper-holomorphic-maps-from-products/README.md)
 - [Several complex variables](several-complex-variables/README.md)
 - [Spaces of analytic functions](analytic-function-spaces/README.md)
 - [Undecidable zero problems for exponential terms](undecidable-zero-problems-for-exponential-terms/README.md)
