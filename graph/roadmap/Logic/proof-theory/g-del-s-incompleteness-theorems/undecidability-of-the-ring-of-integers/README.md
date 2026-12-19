@@ -18,6 +18,7 @@ The first-order theories of the natural numbers and of the ring of integers in t
 - [Relations definable in the standard model of arithmetic are definable in the language of rings](definability-transfers-to-ring-language.md)
 - [Every decidable relation is represented in the complete ring theory of the natural numbers](definability-gives-representability-in-th-n.md)
 - [Effective Gödel numbering of the language of rings and its numerals](effective-godel-numbering-of-ring-language.md)
+- [Prime-factor coding of first-order ring formulas](prime-factor-coding-of-first-order-ring-formulas.md)
 
 ## Sources
 
