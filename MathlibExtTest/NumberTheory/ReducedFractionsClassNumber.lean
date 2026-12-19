@@ -10,4 +10,9 @@ module
 
 import MathlibExt.NumberTheory.ReducedFractionsClassNumber
 
-#print axioms NumberField.classNumber_one_iff_reduced_fractions
+#print axioms NumberField.classNumber_one_iff_SL2_first_column
+
+open NumberField in
+example : ∀ x : ℚ, ∃ M : Matrix.SpecialLinearGroup (Fin 2) (𝓞 ℚ), M 1 0 ≠ 0 ∧
+    (M 0 0 : ℚ) / M 1 0 = x :=
+  (classNumber_one_iff_SL2_first_column ℚ).mp Rat.classNumber_eq
