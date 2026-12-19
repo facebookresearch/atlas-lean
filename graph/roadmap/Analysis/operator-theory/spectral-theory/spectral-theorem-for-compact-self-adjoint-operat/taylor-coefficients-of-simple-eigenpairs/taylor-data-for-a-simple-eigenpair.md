@@ -11,9 +11,9 @@ The convergence for $A$ is in operator norm and for $x$ in Hilbert norm. Each co
 ## Depends on
 
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/hilbert-adjoint-operator.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 - [Eigenspace of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 

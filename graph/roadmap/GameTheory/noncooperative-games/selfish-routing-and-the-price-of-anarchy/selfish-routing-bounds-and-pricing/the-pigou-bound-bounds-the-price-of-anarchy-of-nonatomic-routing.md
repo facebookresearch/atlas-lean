@@ -10,7 +10,7 @@ which is $4/3$ for $d = 1$ and grows as $\Theta(d / \ln d)$.
 
 ## Proof sketch
 
-The variational inequality of Wardrop equilibria gives $\sum_e f_e \ell_e(f_e) \le \sum_e f^*_e \ell_e(f_e)$; applying the definition of $\alpha$ edge by edge with $r = f_e$, $x = f^*_e$ yields $f^*_e \ell_e(f_e) \le f^*_e \ell_e(f^*_e) + (1 - 1/\alpha) f_e \ell_e(f_e)$, and rearranging gives the bound. For polynomials, the supremum is computed by calculus on monomials.
+The variational inequality of Wardrop equilibria gives $\sum_e f_e \ell_e(f_e) \le \sum_e f^*_e \ell_e(f_e)$; applying the definition of $\alpha$ edge by edge with $r = f_e$, $x = f^*_e$ yields $f^*_e \ell_e(f_e) \le f^*_e \ell_e(f^*_e) + (1 - 1/\alpha) f_e \ell_e(f_e)$, and rearranging gives the bound. For polynomials, the supremum is computed by calculus on monomials. If the Pigou bound is infinite, only the case $C(f^*)=0$ needs an argument. Every path used by $f^*$ then has zero latency. Since latencies are nonnegative, $f^*$ is a Wardrop equilibrium, so $C(f)=C(f^*)=0$.
 
 ## Depends on
 
@@ -19,7 +19,8 @@ The variational inequality of Wardrop equilibria gives $\sum_e f_e \ell_e(f_e) \
 
 ## Proof depends on
 
-- [Wardrop equilibria are the minimizers of the Beckmann potential](../wardrop-equilibria-minimize-the-beckmann-potential.md)
+- [Variational inequality for Wardrop equilibria](../cost-le-sum-latency-mul-edge-flow.md)
+- [All Wardrop equilibria have the same cost](../cost-eq.md)
 
 ## Sources
 

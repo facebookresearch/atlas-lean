@@ -1,5 +1,6 @@
 # Simple and semisimple modules
 
+- [A simple subquotient detects a step with no intermediate submodule](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/SimpleModule/Basic.lean#L122 "covBy_iff_quot_is_simple")
 - [Descent of a Galois-stable semisimple module over a finite field](exists-base-change-linear-equiv-of-charp.md)
 - [The Galois conjugates of a nonzero submodule span the extension of scalars](i-sup-map-galois-semilinear-equiv-eq-top.md)
 - [The simple constituents of an extension of scalars are Galois conjugate](exists-semilinear-equiv-of-base-change.md)
@@ -35,3 +36,8 @@
 - [An element acting as the identity on one module and as zero on another separates their subquotients](subsingleton-of-linear-equiv-of-smul-eq.md)
 - [Some element acts with trace `1` on one simple module and `0` on the others](exists-trace-eq-single-of-is-simple-modu.md)
 - [The characters of non-isomorphic simple modules are linearly independent](linear-independent-trace-of-is-simple-mo.md)
+- [Semisimple modules and complements](complements.md)
+- [Decomposition of a semisimple module into simple modules](decomposition.md)
+- [Semisimplicity of the left regular module](semisimple-ring.md)
+- [Every module over a semisimple ring is semisimple](modules-over-a-semisimple-ring.md)
+- [Schur’s lemma for the endomorphism ring of a simple module](schur-endomorphisms.md)

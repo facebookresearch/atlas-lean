@@ -36,7 +36,7 @@ subscheme of $\mathcal{A}$ over $\operatorname{Spec} R_{K,S}$, and any such sche
 - [Galois groups with restricted ramification and their modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md), for $S$, $K_S$, $G_S$ and $R_{K,S}$
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for good reduction outside $S$
 - [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for isogenies, their degrees and their kernels
-- [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md), for the cohomology sequence
+- [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md), for the cohomology sequence
 
 ## Proof depends on
 

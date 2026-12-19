@@ -22,17 +22,16 @@ This theorem shows that real-space Kadanoff RG maps are not globally defined on 
 
 - [Kadanoff block-spin renormalization-group transformation](kadanoff-block-spin-renormalization-map.md): Kadanoff block-spin / decimation RG transformation
 - [Existence of the Ising phase transition](../../gibbs-states-and-phase-transitions/phase-transition-of-the-ising-model/ising-phase-transition-of-two-le.md): existence of the low-temperature Ising phase transition on $\mathbb{Z}^2$
+- [Gibbs measures for an absolutely summable interaction are quasilocal](quasilocality-of-gibbs-measures-for-summable-interactions.md): the route from essential discontinuity to non-Gibbsianness
 
 ## Proof depends on
 
-- [Kadanoff block-spin renormalization-group transformation](kadanoff-block-spin-renormalization-map.md): pushforward definition of the decimated measure $\mu'_\beta$
-- [Existence of the Ising phase transition](../../gibbs-states-and-phase-transitions/phase-transition-of-the-ising-model/ising-phase-transition-of-two-le.md): phase coexistence of the conditioned internal Ising system on the decorated lattice
-
-## Expansion
-
-Expand into: (1) characterization of quasilocality as a necessary condition for any Gibbs measure of a uniformly absolutely summable interaction (Kozlov–Sullivan theorem); (2) showing that conditioning the 2D Ising model on the alternating configuration $\eta^{\mathrm{alt}}$ on $(2\mathbb{Z})^2$ decouples the external fields on the remaining undecimated sites into a zero-field Ising model on the decorated square lattice; (3) Peierls phase coexistence of that conditioned internal system at large $\beta$, producing an essential point of discontinuity at $\eta^{\mathrm{alt}}$.
+- [Conditioning on the alternating configuration reduces the modified object system to an ordinary zero-field Ising model](alternating-configuration-decouples-into-decorated-ising.md): reduction of the conditioned internal system to an ordinary $\mathbb{Z}^2$ Ising model
+- [Phase coexistence of the modified object system at the alternating configuration](phase-coexistence-of-the-modified-object-system.md): the two phases of that reduced system
+- [Essential discontinuity of the renormalized conditional probabilities](essential-discontinuity-of-renormalized-conditional-probabilities.md): the uniform bound producing the essential discontinuity (4.14)
+- [Gibbs measures for an absolutely summable interaction are quasilocal](quasilocality-of-gibbs-measures-for-summable-interactions.md): essential discontinuity of a measure's conditional probabilities implies non-Gibbsianness, by the contrapositive
 
 ## Sources
 
-- A. C. D. van Enter, R. Fernández, and A. D. Sokal, "Regularity properties and pathologies of position-space renormalization-group transformations: Scope and limitations of Gibbsian theory", *Journal of Statistical Physics* 72 (1993), 879–1167, Section 4.1.2 (Israel's example; alternating configuration (4.2), Steps 0–3, pp. 977–987) and Theorem 4.1 (p. 987, $J > \tfrac12\cosh^{-1}(1+\sqrt2)$); majority rule in $d = 2$: Section 4.3.4, Theorem 4.5, [doi:10.1007/BF01048183](https://doi.org/10.1007/BF01048183).
+- A. C. D. van Enter, R. Fernández, and A. D. Sokal, "Regularity properties and pathologies of position-space renormalization-group transformations: Scope and limitations of Gibbsian theory", *Journal of Statistical Physics* 72 (1993), 879–1167. Section, theorem and page numbers below are the preprint's, arXiv:hep-lat/9210032v1, [doi:10.1007/BF01048183](https://doi.org/10.1007/BF01048183). Section 4.1.2 (Israel's example; alternating configuration (4.2), Steps 0–3, pp. 92–100) and Theorem 4.1 (p. 101, $J > \tfrac12\cosh^{-1}(1+\sqrt2)$); majority rule in $d = 2$: Section 4.3.4, Theorem 4.5.
 - R. B. Griffiths and P. A. Pearce, "Mathematical properties of position-space renormalization-group transformations", *Journal of Statistical Physics* 20 (1979), 499–545, [doi:10.1007/BF01012897](https://doi.org/10.1007/BF01012897).

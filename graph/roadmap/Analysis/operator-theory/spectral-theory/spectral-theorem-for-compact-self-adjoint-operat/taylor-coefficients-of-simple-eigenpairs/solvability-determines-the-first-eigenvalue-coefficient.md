@@ -17,7 +17,7 @@ The inner product is linear in its second argument. The denominator is retained 
 
 - [Linear equation for the eigenvector derivative](linear-equation-for-the-eigenvector-derivative.md)
 - [Riesz–Schauder theorem on a Hilbert space, adjoint form](../../../compact-and-fredholm/riesz-schauder-theory/range-eq-orthogonal-ker-smul-one-sub-adj.md): here $\lambda_0$ is real and nonzero, $A_0^*=A_0$, and the kernel is $\mathbb C x_0$; multiplying the shifted operator by $-1$ does not change its range.
-- [A self-adjoint element of a unital C*-algebra has real spectrum](../../../../operator-algebras/spectra-of-elements-in-c-algebras/cstar-hermitian-real-spectrum.md): apply this to $A_0$ as a bounded operator on $H$, so the conjugate spectral parameter in the adjoint-form criterion is $\lambda_0$.
+- [A self-adjoint element of a unital C*-algebra has real spectrum](../../../../operator-algebras/banach-algebras-and-functional-calculus/spectra-of-elements-in-c-algebras/cstar-hermitian-real-spectrum.md): apply this to $A_0$ as a bounded operator on $H$, so the conjugate spectral parameter in the adjoint-form criterion is $\lambda_0$.
 
 ## Sources
 

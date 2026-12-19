@@ -10,6 +10,7 @@
 - [Exponent le one of mem multilinearize support](exponent-le-one-of-mem-multilinearize-su.md)
 - [Card support multilinearize le](card-support-multilinearize-le.md)
 - [Total Degree multilinearize le](total-degree-multilinearize-le.md)
+- [Multilinearization keeps the values on the Boolean cube](eval-multilinearize.md)
 
 ## Comm Ring
 

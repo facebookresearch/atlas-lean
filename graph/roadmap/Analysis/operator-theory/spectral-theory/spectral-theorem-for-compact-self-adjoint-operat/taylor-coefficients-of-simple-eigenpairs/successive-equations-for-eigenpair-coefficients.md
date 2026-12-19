@@ -15,7 +15,7 @@ where the known forcing term is $r_n=\sum_{j=1}^{n-1}\lambda_jx_{n-j}-\sum_{j=1}
 
 ## Proof depends on
 
-- [A self-adjoint element of a unital C*-algebra has real spectrum](../../../../operator-algebras/spectra-of-elements-in-c-algebras/cstar-hermitian-real-spectrum.md): the nonzero eigenvalue of the self-adjoint constant term is real.
+- [A self-adjoint element of a unital C*-algebra has real spectrum](../../../../operator-algebras/banach-algebras-and-functional-calculus/spectra-of-elements-in-c-algebras/cstar-hermitian-real-spectrum.md): the nonzero eigenvalue of the self-adjoint constant term is real.
 - [Riesz–Schauder theorem on a Hilbert space, adjoint form](../../../compact-and-fredholm/riesz-schauder-theory/range-eq-orthogonal-ker-smul-one-sub-adj.md)
 
 ## Expansion
