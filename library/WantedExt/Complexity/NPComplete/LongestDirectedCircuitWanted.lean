@@ -60,13 +60,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted longestDirectedCircuit_mem_NP :
     longestDirectedCircuitDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to LONGEST DIRECTED CIRCUIT.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [ND28], comment; Karp (1972),
-DIRECTED HAMILTONIAN CIRCUIT. -/
-public theorem_wanted satDec_polyManyOneRed_longestDirectedCircuit :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec longestDirectedCircuitDec
-
 end MetaMathlibExt.Complexity.NPComplete.LongestDirectedCircuit
