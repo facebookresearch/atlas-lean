@@ -27,8 +27,8 @@ and the minimal average cost is $a(T^\star) = \sqrt{2Kh\lambda}$.
 
 ## Proof depends on
 
-- [Positive semidefinite Hessian implies convexity](../../../Analysis/convex-analysis-and-variations/second-order-condition-for-convexity/convex-on-of-hessian-nonneg.md), for $a''(T) = 2K/T^3 > 0$.
-- [Stationary points of convex functions are global minimizers](../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/is-min-on-of-has-fderiv-at-eq-zero.md), at the zero $T^\star$ of $a'(T) = -K/T^2 + h\lambda/2$.
+- [Positive semidefinite Hessian implies convexity](../../../Analysis/convex-analysis-and-variations/convex-functions/second-order-condition-for-convexity/convex-on-of-hessian-nonneg.md), for $a''(T) = 2K/T^3 > 0$.
+- [Stationary points of convex functions are global minimizers](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/is-min-on-of-has-fderiv-at-eq-zero.md), at the zero $T^\star$ of $a'(T) = -K/T^2 + h\lambda/2$.
 
 ## Remarks
 

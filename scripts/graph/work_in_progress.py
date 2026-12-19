@@ -158,10 +158,12 @@ RETRY_TOTAL = 300
 # for the repository's workflows, and a listing page or a query of HEAVY pull requests costs one; the reserve keeps the
 # hour's later runs (a 15-minute window lists in a few pages and its new pull requests read in a few queries, ten
 # points a run or so, with dispatched runs too) and the other workflows going. It sends no query that could end more
-# than DETAIL_SECONDS after it began: in the job's 60 minutes, a full pass under way (up to about 15), the listing
-# (about 7 for 200 pages at PACE) and the rest of the run (about 3) leave the details 25 with some 10 to spare.
+# than DETAIL_SECONDS after it began, so that a run ends before the next one is due, 15 minutes after it, and that one
+# builds on the list this one published: a query and its retries take TIMEOUT + RETRY_TOTAL (7 minutes) at most, so
+# none goes after 5, and with the listing (about a minute for a 15-minute window) and the rest of the run (about one),
+# a run takes about 8 minutes, 14 at most.
 RATE_RESERVE = 200
-DETAIL_SECONDS = 25 * 60
+DETAIL_SECONDS = 12 * 60
 LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}(?:\[bot\])?")
 OID = re.compile(r"[0-9a-f]{40}")
 CURSOR = re.compile(r"[A-Za-z0-9+/=:_-]{1,200}")

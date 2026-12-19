@@ -15,7 +15,7 @@ $$\mathrm{pr}_{02}^* \varphi_{ik} = \mathrm{pr}_{12}^* \varphi_{jk} \circ \mathr
 
 - [Characterization of categories fibered in groupoids](category-fibered-in-groupoids-characterization.md)
 - [Stack In Groupoids](../fppf-stacks/stack-in-groupoids.md)
-- [Grothendieck topologies](../../../CategoryTheory/sites-and-sheaves/grothendieck-topology.md)
+- [Grothendieck topologies](../../../CategoryTheory/sites-and-sheaves/grothendieck-topologies-and-coverages/grothendieck-topology.md)
 - [The sheaf of morphisms between two sheaves](../../../CategoryTheory/sites-and-sheaves/sheaf-of-morphisms-of-sheaves.md)
 
 ## Proof depends on

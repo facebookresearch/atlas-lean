@@ -15,7 +15,7 @@ $$
 
 - [Coordinate invariance and pseudodifferential operators on manifolds](pseudodifferential-operators-on-manifolds.md)
 - [Characteristic set and elliptic pseudodifferential symbols](characteristic-set-and-elliptic-symbols.md)
-- [Trace-class operators on an arbitrary Hilbert space](../spectral-theory/trace-class-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](../spectral-theory/trace-class-and-traces/trace-class-operators.md)
 
 ## Proof depends on
 
