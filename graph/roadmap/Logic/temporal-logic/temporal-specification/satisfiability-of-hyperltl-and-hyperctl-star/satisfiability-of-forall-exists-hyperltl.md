@@ -6,7 +6,7 @@ Whether a HyperLTL sentence with one universal trace quantifier followed by an e
 
 **Theorem (Finkbeiner and Hahn).** $\forall\exists$ HyperLTL-SAT is undecidable (Theorem 5 of arXiv:1606.07047v1).
 
-By contrast, HyperLTL-SAT is PSPACE-complete for the alternation-free fragment (Theorem 2 of the source) and EXPSPACE-complete for the $\exists^*\forall^*$ fragment (Theorem 3), so $\forall\exists$ is the smallest quantifier prefix with undecidable satisfiability: a block of existential quantifiers can be merged into one by taking product traces. For full HyperLTL, satisfiability was later shown to be $\Sigma^1_1$-complete ([HyperLTL satisfiability is Σ¹₁-complete](hyperltl-satisfiability-is-sigma-1-1-complete.md)).
+By contrast, HyperLTL-SAT is PSPACE-complete for the alternation-free fragment (Theorem 2 of the source) and EXPSPACE-complete for the $\exists^*\forall^*$ fragment (Theorem 3), so $\forall\exists$ is the smallest quantifier prefix with undecidable satisfiability: a block of existential quantifiers can be merged into one by taking product traces. For full HyperLTL, satisfiability was later shown to be $\Sigma^1_1$-complete ([HyperLTL satisfiability is Σ¹₁-complete](hyperltl-satisfiability-sigma-1-1-complete.md)).
 
 ## Depends on
 
