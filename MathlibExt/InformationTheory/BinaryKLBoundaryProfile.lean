@@ -119,13 +119,11 @@ private lemma reverse_control {p q : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1)
       _ ≤ p/(1-p) := div_le_div_of_nonneg_right (by linarith only [hq]) hc.le
 
 /-- **Prescribed binary divergence at a common boundary limit.**
-Fix interior
-Bernoulli biases tending to zero. For any sequence of nonnegative real
-targets, another sequence of positive biases can be chosen no larger than
-the first one so that every forward KL divergence equals its target. The
-reverse divergences tend to zero. Each chosen bias lies in an explicit
-multiplicative bracket, and its reverse divergence has a bound depending
-only on the original bias. Divergences are measured in nats.
+Let $p_n\in(0,1)$ be Bernoulli biases with $p_n\to0$, and let $a_n\ge0$ be arbitrary real
+targets. Write $D(x\|y)$ for the relative entropy in nats between the Bernoulli laws with
+biases $x$ and $y$. Then there are biases $q_n$ such that, for every $n$, $0<q_n\le p_n$,
+$p_n e^{-(a_n+p_n)/p_n}\le q_n\le p_n e^{-a_n/p_n}$, $D(p_n\|q_n)=a_n$ and
+$D(q_n\|p_n)\le p_n/(1-p_n)$; moreover, as $n\to\infty$, $q_n\to0$ and $D(q_n\|p_n)\to0$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,
