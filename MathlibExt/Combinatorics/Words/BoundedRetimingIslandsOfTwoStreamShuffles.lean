@@ -25,7 +25,7 @@ letter, or stays put and emits the next second-stream letter. All letters must m
 fixed output. Values of the input functions outside these consumed prefixes are irrelevant.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-§1.5, strings and languages, pp. 6–7,
+§1.5, Indices, Substrings, and Subsequences, pp. 6–7,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
 supplies word indexing. The cursor experiment is local. Defined here. -/
 def legal {A : Type*} (x y z : ℕ → A) (n m : ℕ) (p : Fin (n + 1) → ℕ) :=
@@ -39,21 +39,21 @@ choices between the two boundary clocks, but it must have the same cursor at bot
 and outside them. The distance between those boundaries cannot exceed the specified budget.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-§1.5, strings and languages, pp. 6–7,
+§1.5, Indices, Substrings, and Subsequences, pp. 6–7,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
 supplies finite prefixes. The window rule is local. Defined here. -/
 def window {n : ℕ} (B : ℕ) (p q : Fin (n + 1) → ℕ) := ∃ a b : ℕ,
   a ≤ b ∧ b ≤ n ∧ b - a ≤ B ∧ ∀ t : Fin (n + 1), t.val ≤ a ∨ b ≤ t.val → p t = q t
 
-/-- **A repair chain consists only of transitions satisfying the supplied relation.**
-The empty chain is allowed. Each subsequent step connects the exact intermediate schedule
-to the next one. The relation will require both witnesses to be feasible and their edits to
-fit the window; a monotone cover chain also requires that no feasible witness lie between.
+/-- **A chain of steps of a relation.**
+For any type $S$, any relation $R$ on $S$ and $x,y\in S$, `Chain R x y` holds exactly when
+there are $k\ge0$ and $x=s_0,s_1,\dots,s_k=y$ in $S$ with $R(s_i,s_{i+1})$ for every $i<k$.
+The empty chain ($k=0$) gives `Chain R x x`.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-§1.5, strings and languages, pp. 6–7,
+§1.5, Indices, Substrings, and Subsequences, pp. 6–7,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies words. The retiming path relation is local. Defined here. -/
+supplies words. The chain definition is local. Defined here. -/
 inductive Chain {S : Type*} (R : S → S → Prop) : S → S → Prop
   | nil (x) : Chain R x x
   | cons {x y z} (edge : R x y) (rest : Chain R y z) : Chain R x z
@@ -136,10 +136,10 @@ clock and integer threshold on opposite sides of the two cursors admits some two
 schedules straddling it in one edit of that width. Those local witnesses may be chosen
 independently for each threshold. For ordered endpoints the same criterion is attained by
 an increasing chain of covers: between the endpoints of any one of its moves there is no
-other feasible cursor vector. Detours outside the ordered interval cannot reduce the budget.
+other feasible cursor vector.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-§1.5, strings and languages, pp. 6–7,
+§1.5, Indices, Substrings, and Subsequences, pp. 6–7,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
 supplies finite words. The bounded retiming criterion is local. Proved here. -/
 theorem islands {A : Type*} (x y z : ℕ → A) (n m B : ℕ) (p q : Fin (n + 1) → ℕ)
