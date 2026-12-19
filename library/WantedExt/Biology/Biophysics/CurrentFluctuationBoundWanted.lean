@@ -28,7 +28,11 @@ function `I(j) = inf_p I(p, j)`. Their results: the per-edge quadratic bound (Eq
 (Eq. (3)); for a generalized current `j_d = ∑_{y<z} d(y, z) j(y, z)`,
 `I(j_d) ≤ (j_d - j_d^π)² Σ^π / (4 (j_d^π)²)` (Eq. (4)), whose case `d = F` is Eq. (5); and the
 thermodynamic uncertainty relation `Var(j_d) Σ^π / (j_d^π)² ≥ 2` for the asymptotic variance
-`Var(j_d) = 1 / I''(j_d^π)` (Eq. (8)). Here Eq. (8) is stated as the reciprocal-curvature bound
+`Var(j_d) = 1 / I''(j_d^π)` (Eq. (8)).
+
+`Domains.Biology.Biophysics.CurrentFluctuationBoundUncertaintyRelation` defines `entropyRate`,
+`generalizedCurrent` and `generalizedRate`. Its theorem `uncertainty_relation` proves the
+reciprocal-curvature form of the thermodynamic uncertainty relation,
 `I''(j_d^π) ≤ Σ^π / (2 (j_d^π)²)` on the rate function; reading `1 / I''` as the variance is the
 second-order expansion of the rate function and is not stated.
 
