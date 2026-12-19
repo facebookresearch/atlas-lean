@@ -15,3 +15,7 @@ Strong-operator closures, commutants and the bicommutant theorem, Kaplansky dens
 - [The isomorphism problem for free group factors](isomorphism-of-free-group-factors/README.md)
 - [The bidual of the bounded operators on a Hilbert space](operator-bidual/README.md)
 - [Bicommutant theorem in strong topology](strong-closure-eq-bicommutant.md)
+- [Kadison–Kastler distance between von Neumann algebras](kadison-kastler-distance.md)
+- [Kadison–Kastler distance under near-identity unitary conjugation](kadison-kastler-distance-under-unitary-conjugation.md)
+- [Strong Kadison–Kastler stability for a fixed von Neumann algebra](strong-kadison-kastler-stability.md)
+- [Near-identity unitary conjugacy when one von Neumann algebra is amenable](amenable-kadison-kastler-conjugacy.md)
