@@ -143,4 +143,44 @@ public theorem colourClassContainsRectanglesOfEveryArea_refuted :
   have himSq : w.im ^ 2 < (2 : ℝ) ^ 2 := sq_lt_sq.mpr (by simpa using him)
   linarith
 
+@[expose] public section
+
+/-- **Kovač's square-map colouring of the plane.** With the plane viewed as `ℂ`, this colours
+each point `z` with one of the `25` colours `Fin 5 × Fin 5`. Write `(3 / 10) z ^ 2 = x + i y`
+with `x` and `y` real. The colour of `z` is the pair `(j, k)` with
+`j / 5 ≤ x - ⌊x⌋ < (j + 1) / 5` and `k / 5 ≤ y - ⌊y⌋ < (k + 1) / 5`, that is,
+`j = ⌊5 (x - ⌊x⌋)⌋` and `k = ⌊5 (y - ⌊y⌋)⌋`, both in `{0, 1, 2, 3, 4}`.
+`kovacSquareMapColouring_eq_iff` states this description by inequalities.
+
+Source: V. Kovač, *Coloring and density theorems for configurations of a given volume*,
+Proc. Lond. Math. Soc. (3) 132 (2026), no. 3, e70143, §2, the colour classes in the proof of
+Theorem 3 (p. 14 in arXiv:2309.09973v3) (not read; unverified). -/
+noncomputable def kovacSquareMapColouring (z : ℂ) : Fin 5 × Fin 5 :=
+  let fifth (t : ℝ) : Fin 5 := ⟨⌊5 * Int.fract t⌋₊, by
+    rw [Nat.floor_lt (mul_nonneg (by norm_num) (Int.fract_nonneg t))]
+    push_cast
+    linarith [Int.fract_lt_one t]⟩
+  let w := (3 / 10 : ℂ) * z ^ 2
+  (fifth w.re, fifth w.im)
+
+end
+
+private lemma floor_five_mul_fract_eq_iff (t : ℝ) (j : Fin 5) :
+    ⌊5 * Int.fract t⌋₊ = (j : ℕ) ↔
+      (j : ℝ) / 5 ≤ Int.fract t ∧ Int.fract t < ((j : ℝ) + 1) / 5 := by
+  rw [Nat.floor_eq_iff (mul_nonneg (by norm_num) (Int.fract_nonneg t)),
+    div_le_iff₀ (by norm_num), lt_div_iff₀ (by norm_num)]
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
+
+/-- The colour of `z` under `kovacSquareMapColouring` is `(j, k)` exactly when
+`j / 5 ≤ x - ⌊x⌋ < (j + 1) / 5` and `k / 5 ≤ y - ⌊y⌋ < (k + 1) / 5`, where `x` and `y` are the
+real and imaginary parts of `(3 / 10) z ^ 2`. Lean writes `x - ⌊x⌋` as `Int.fract x`. -/
+public theorem kovacSquareMapColouring_eq_iff (z : ℂ) (j k : Fin 5) :
+    kovacSquareMapColouring z = (j, k) ↔
+      ((j : ℝ) / 5 ≤ Int.fract ((3 / 10 : ℂ) * z ^ 2).re ∧
+          Int.fract ((3 / 10 : ℂ) * z ^ 2).re < ((j : ℝ) + 1) / 5) ∧
+        ((k : ℝ) / 5 ≤ Int.fract ((3 / 10 : ℂ) * z ^ 2).im ∧
+          Int.fract ((3 / 10 : ℂ) * z ^ 2).im < ((k : ℝ) + 1) / 5) := by
+  simp only [kovacSquareMapColouring, Prod.mk.injEq, Fin.ext_iff, floor_five_mul_fract_eq_iff]
+
 end MathlibExt.Geometry.MonochromaticRectanglesAllAreasErdosProblem189Wanted
