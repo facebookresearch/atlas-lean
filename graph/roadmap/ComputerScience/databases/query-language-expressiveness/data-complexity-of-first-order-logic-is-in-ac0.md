@@ -29,7 +29,7 @@ query is in $\mathsf{AC}^0$, with a proof sketch through the relational algebra 
 whose details are left to Exercise 17.2). Arenas et al. state the same bound for first-order
 query evaluation in data complexity without proof (Chapter 7, pp. 56–57). By the theorem of Furst, Saxe and
 Sipser and of Ajtai, parity is not in $\mathsf{AC}^0$ (Libkin, Theorem 6.7 and Corollary 6.8, p. 94); see
-[parity is not in AC0](../../../TheoryOfComputation/circuit-complexity/lower-bounds-for-ac0-circuits/parity-not-in-ac0.md).
+[parity is not in AC0](../../../TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/lower-bounds-for-ac0-circuits/parity-not-in-ac0.md).
 
 ## Depends on
 

@@ -12,7 +12,7 @@ If $\mathsf{CL}\subseteq\mathsf{P}$ then $\mathsf{CL}=\mathsf{CL}\cap\mathsf{P}=
 ## Depends on
 
 - [Polynomial-time catalytic logspace CLP and zero-error polynomial-time catalytic logspace CZPLP](polynomial-time-catalytic-logspace-classes.md)
-- [Polynomial time on multi-tape machines](../../time-and-space-classes-on-multi-tape-machines/p.md)
+- [Polynomial time on multi-tape machines](../../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
 - [ZPP](../../time-and-space-complexity-classes/zpp.md)
 
 ## Proof depends on

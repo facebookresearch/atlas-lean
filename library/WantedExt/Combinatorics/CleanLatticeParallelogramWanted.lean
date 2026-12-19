@@ -66,22 +66,6 @@ public theorem_wanted stdCleanParallelogram_unimodularlyEquivalent {a n ai : ℕ
       UnimodularlyEquivalent (stdCleanParallelogram a n) (stdCleanParallelogram ai n) ∧
       UnimodularlyEquivalent (stdCleanParallelogram a n) (stdCleanParallelogram (n - ai) n)
 
-/-- **Clean parallelograms are unimodularly equivalent to standard ones.** Let $u$ and $v$ be
-lattice points spanning a clean lattice parallelogram $P$ whose area is an integer $n \ge 2$. Then
-there is an integer $a$ with $1 \le a < n$ and $\gcd(a, n) = 1$ such that $P$ is unimodularly
-equivalent to the standard clean parallelogram $P_{a,n}$.
-
-For area $1$ (the unit square) there is no such $a$.
-
-Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
-between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Theorem 3 (`integers-2026-A10-thm-3`). -/
-public theorem_wanted cleanParallelogram_unimodularlyEquivalent_std {u v : ℝ × ℝ} {n : ℕ}
-    (hclean : IsCleanParallelogram u v) (hn : 2 ≤ n)
-    (harea : volume (latticeParallelogram u v) = n) :
-    ∃ a : ℕ, 1 ≤ a ∧ a < n ∧ Nat.Coprime a n ∧
-      UnimodularlyEquivalent (latticeParallelogram u v) (stdCleanParallelogram a n)
-
 /-- **The point reflection symmetry of $P_{a,n}$.** Let $a$ and $n$ be natural numbers with
 $1 \le a < n$ and $\gcd(a, n) = 1$, let $P_{a,n} \subseteq \mathbb{R}^2$ be the parallelogram
 with vertices $(0, 0)$, $(1, 0)$, $(a, n)$, $(a + 1, n)$, and let
@@ -110,7 +94,6 @@ Lemma 7 (`integers-2026-A10-lem-7`). -/
 public theorem_wanted partialQuotient_last_ge_two {a n m : ℕ} (ha : 1 ≤ a) (han : a < n)
     (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m) :
     2 ≤ partialQuotient ((n : ℚ) / a) m
-
 
 /-- **Vertices of the interior hull of a standard clean parallelogram.** Let $1 \le a < n$ with
 $\gcd(a, n) = 1$, let $P_{a,n} = \{s (1, 0) + t (a, n) : 0 \le s \le 1,\ 0 \le t \le 1\}$, and let

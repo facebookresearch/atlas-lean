@@ -40,7 +40,7 @@ Krull's intersection theorem fails for the ring of germs of smooth functions at 
 
 1. [Length of a module](filtrations-and-hilbert-functions/module-length.md).
 2. [Hilbert polynomials of graded modules](filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md)
-   and the [multigraded Hilbert–Serre theorem](../../../AlgebraicGeometry/not-yet-classified/hilbert-serre.md).
+   and the [multigraded Hilbert–Serre theorem](../../syzygies-and-resolutions/hilbert-serre.md).
    A rational series $p(t)/(1-t)^d$ over a field of characteristic $0$ has coefficients given
    eventually by a unique polynomial ([`Polynomial.existsUnique_hilbertPoly`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/HilbertPoly.lean#L203 "Polynomial.existsUnique_hilbertPoly")).
 3. [Hilbert–Samuel function](filtrations-and-hilbert-functions/hilbert-samuel-function.md)
@@ -111,10 +111,10 @@ one-dimensional; check that $k[x,y]/(x^2, y^2)$ is Gorenstein and $k[x,y]/(x^2, 
 ## 6. Homological methods: Tor, Ext, Koszul complexes and dimension
 
 1. [Derived functors, Tor and Ext](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/README.md),
-   including [extensions classified by $\mathrm{Ext}^1$](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/classification-of-short-exact-extensions-by-ext/README.md).
-2. [Koszul complexes](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes-of-finite-families/README.md),
-   [their exactness for regular sequences](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/positive-degree-exactness-of-weakly-regular-kosz/README.md)
-   and [the resulting resolutions](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/projective-resolutions-from-weakly-regular-koszu/README.md).
+   including [extensions classified by $\mathrm{Ext}^1$](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/ext-and-tor/classification-of-short-exact-extensions-by-ext/README.md).
+2. [Koszul complexes](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/koszul-complexes-of-finite-families/README.md),
+   [their exactness for regular sequences](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/positive-degree-exactness-of-weakly-regular-kosz/README.md)
+   and [the resulting resolutions](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/projective-resolutions-from-weakly-regular-koszu/README.md).
 3. [Projective dimension](../../syzygies-and-resolutions/projective-and-global-dimension/projective-dimension.md),
    [of a quotient by a regular sequence](../../syzygies-and-resolutions/projective-and-global-dimension/projective-dimension-regular-quotient.md),
    and [global dimension](../../syzygies-and-resolutions/projective-and-global-dimension/global-dimension.md).

@@ -34,7 +34,7 @@ Combined complexity is much higher; see
 - [Relational algebra queries](../relational-algebra/expr.md)
 - [Codd's theorem: safe-range calculus equals relational algebra](../relational-calculus/codd-s-theorem-safe-range-calculus-equals-relational-algebra.md)
 - [Deterministic logarithmic space](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/log-space.md)
-- [Polynomial time on multi-tape machines](../../../TheoryOfComputation/complexity-classes/time-and-space-classes-on-multi-tape-machines/p.md)
+- [Polynomial time on multi-tape machines](../../../TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
 
 ## Proof depends on
 
