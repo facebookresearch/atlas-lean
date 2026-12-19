@@ -8,3 +8,7 @@
 - [SINGER](singer.md)
 - [Statistics derived from ancestral recombination graphs](arg-derived-applications.md)
 - [Gene conversion and bacterial recombination in the ancestral graph](gene-conversion-and-bacterial-import.md)
+- [Directed derived-mutation count](relate-directed-mutation-count.md)
+- [Relate's average distance between clusters](relate-cluster-distance.md)
+- [Relate joins SNP carriers before mixing them with noncarriers](relate-carriers-first.md)
+- [Termination of Relate's exact tree builder](relate-exact-tree-builder-terminates.md)
