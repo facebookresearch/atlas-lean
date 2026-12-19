@@ -17,7 +17,7 @@ $$u(x,t)=\sin(x)\left[\tfrac18\sin(2t)-\tfrac14t\cos(2t)\right].$$
 ## Proof depends on
 
 - [Duhamel's formula for the forced wave equation on the line](../../../../Analysis/partial-differential-equations/wave-equation-on-the-line/duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md): the spatial change $y=x/2$ converts speed two to speed one.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the spatial integration leaves $\tfrac12\sin x\int_0^t\sin(2(t-s))\sin(2s)\,ds$. The product equals $\tfrac12[\cos(2t-4s)-\cos(2t)]$; integrating the term independent of $s$ produces the time-weighted cosine.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the spatial integration leaves $\tfrac12\sin x\int_0^t\sin(2(t-s))\sin(2s)\,ds$. The product equals $\tfrac12[\cos(2t-4s)-\cos(2t)]$; integrating the term independent of $s$ produces the time-weighted cosine.
 
 ## Sources
 

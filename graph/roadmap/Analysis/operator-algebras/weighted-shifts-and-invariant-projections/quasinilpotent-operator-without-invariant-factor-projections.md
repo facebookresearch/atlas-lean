@@ -4,7 +4,7 @@ There exists a concrete von Neumann algebra $M$ on a complex Hilbert space of th
 
 ## Depends on
 
-- [Concrete generated von Neumann algebras](../../not-yet-classified/generated/generated-by.md), scalar center, finiteness, diffuse projections and the conjugate-linear predual convention.
+- [Concrete generated von Neumann algebras](../von-neumann-algebras/generated/generated-by.md), scalar center, finiteness, diffuse projections and the conjugate-linear predual convention.
 
 ## Proof depends on
 

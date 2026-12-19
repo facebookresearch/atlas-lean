@@ -15,7 +15,7 @@ Here $\rho$ ranges over **all** zeta zeros in the open strip, including both sig
 
 ## Proof depends on
 
-- [Argument principle for a piecewise smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle for a piecewise smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
 - [Riemann–von Mangoldt and unit-window bounds](../zeros-of-the-riemann-zeta-function/dyadic-riemann-von-mangoldt-and-local-count.md)
 - [Functional equation of xi](riemann-xi-one-sub.md)
 

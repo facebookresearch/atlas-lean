@@ -74,7 +74,7 @@ Then `R s = r₀ + ∫_0^s R'` for `s ∈ (0, 1)` and
 open Set MeasureTheory Filter Topology
 open MathlibExt.GameTheory.MechanismDesign.SingleParameter
 open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw (rightSlope)
-open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation (cutoff cutoffE cutoffE_ne_top
+open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation (cutoff cutoffE cutoffE_le
   cutoff_le cutoff_nonneg measurable_cutoff envelope_eq_integral_cutoff)
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
@@ -216,8 +216,8 @@ theorem integral_payment_le_virtualRevenue {μ : Measure ℝ} [IsProbabilityMeas
         simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_lt]
         by_contra h
         push Not at h
-        exact cutoffE_ne_top (le_max_right t 0) (show u < Qt (max t 0) by
-          simpa [hQt] using h) hne
+        exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top (cutoffE_le (le_max_right t 0)
+          (show u < Qt (max t 0) by simpa [hQt] using h)) hne
       rw [hqf' u, hempty, measureReal_empty, mul_zero]
       exact revenueCurve_nonneg_of h0 ⟨le_rfl, zero_le_one⟩
     · refine mul_le_revenueCurve (hqf01 u) ?_

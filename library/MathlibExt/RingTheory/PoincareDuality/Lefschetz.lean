@@ -111,11 +111,6 @@ theorem mem_primitive {A : ℕ → Submodule ℝ R} {r : ℕ} {ℓ : R} {q : ℕ
     a ∈ primitive A r ℓ q ↔ a ∈ A q ∧ ℓ ^ (r - 2 * q + 1) * a = 0 := by
   simp [primitive]
 
-/-- The primitive subspace `P q` is contained in `A q`. -/
-theorem primitive_le (A : ℕ → Submodule ℝ R) (r : ℕ) (ℓ : R) (q : ℕ) :
-    primitive A r ℓ q ≤ A q :=
-  inf_le_left
-
 /-- Let `R` be a commutative $\mathbb{R}$-algebra, `A` a family of real subspaces of `R`
 indexed by $\mathbb{N}$, `r` a natural number, `deg` $: R \to \mathbb{R}$ a linear map,
 $\ell \in R$ and $q \in \mathbb{N}$. For $a$ in the primitive subspace $P^{q+1}$
@@ -293,7 +288,7 @@ theorem hardLefschetz_of_hodgeRiemann (hℓ : ℓ ∈ A 1) (h : HodgeRiemann A r
 every element of $A^0$ (`A 0`) is primitive: the primitive subspace $P^0$ (`primitive A r ℓ 0`)
 equals $A^0$. -/
 theorem primitive_zero (hℓ : ℓ ∈ A 1) : primitive A r ℓ 0 = A 0 := by
-  refine le_antisymm (primitive_le A r ℓ 0) fun a ha => mem_primitive.mpr ⟨ha, ?_⟩
+  refine le_antisymm inf_le_left fun a ha => mem_primitive.mpr ⟨ha, ?_⟩
   exact hA.eq_zero_of_lt (show r < r - 2 * 0 + 1 + 0 by omega)
     (hA.mul_mem (hA.pow_mem hℓ _) ha)
 
@@ -333,7 +328,7 @@ multiplication by $\ell$. -/
 theorem primitive_sup_map (hℓ : ℓ ∈ A 1) (hHL : HardLefschetz A r ℓ) {q : ℕ}
     (hq : 2 * (q + 1) ≤ r) :
     primitive A r ℓ (q + 1) ⊔ (A q).map (LinearMap.mulLeft ℝ ℓ) = A (q + 1) := by
-  refine le_antisymm (sup_le (primitive_le A r ℓ (q + 1)) ?_) fun x hx => ?_
+  refine le_antisymm (sup_le inf_le_left ?_) fun x hx => ?_
   · rintro _ ⟨a, ha, rfl⟩
     exact hA.mul_mem_succ hℓ ha
   · have hy : ℓ ^ (r - 2 * q - 1) * x ∈ A (r - q) := by
@@ -408,7 +403,7 @@ theorem eq_zero_of_sum_pow_mul_primitive (hℓ : ℓ ∈ A 1) (hHL : HardLefsche
     set t := ∑ j ∈ Finset.range (q + 1), ℓ ^ (q - j) * p j
     have ht : t ∈ A q := Submodule.sum_mem _ fun j hj => by
       rw [Finset.mem_range] at hj
-      have := hA.mul_mem (hA.pow_mem hℓ (q - j)) (primitive_le A r ℓ j (hp j (by omega)))
+      have := hA.mul_mem (hA.pow_mem hℓ (q - j)) (hp j (by omega)).1
       rwa [show q - j + j = q by omega] at this
     have hsplit : ∑ j ∈ Finset.range (q + 1 + 1), ℓ ^ (q + 1 - j) * p j = ℓ * t + p (q + 1) := by
       rw [Finset.sum_range_succ, Nat.sub_self, pow_zero, one_mul, Finset.mul_sum]

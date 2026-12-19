@@ -26,6 +26,8 @@ A real random variable `τ`, such as a lifetime or the time of a first event, ha
 
 ## Main results
 
+* `eq_exp_of_volterra`: a solution of `S t = 1 - ∫ u in b..t, hazard u * S u` on `[b, T]` is
+  `exp (-∫ u in b..t, hazard u)` there.
 * `measureReal_lt_eq_exp_of_hazard`: the survival function of such a `τ` is
   `P(τ > t) = exp (-∫ u in b..t, hazard u)` on `[b, T]`.
 * `exists_measurable_hazard`: every hazard rate that is nonnegative and integrable on `[b, T]` is
@@ -48,9 +50,10 @@ namespace ProbabilityTheory
 
 variable {hazard : ℝ → ℝ}
 
--- A function `S` with `S t = 1 - ∫ u in b..t, hazard u * S u` on `[b, T]` is
--- `exp (-∫ u in b..t, hazard u)` there.
-private theorem eq_exp_of_volterra {S : ℝ → ℝ} {b T : ℝ} (hbT : b ≤ T)
+/-- **The linear Volterra equation `S = 1 - ∫ hazard * S`.** Let `b ≤ T` and let `hazard` and
+`fun u => hazard u * S u` be integrable on `[b, T]`. If `S t = 1 - ∫ u in b..t, hazard u * S u`
+for every `t ∈ [b, T]`, then `S t = exp (-∫ u in b..t, hazard u)` for every `t ∈ [b, T]`. -/
+theorem eq_exp_of_volterra {S : ℝ → ℝ} {b T : ℝ} (hbT : b ≤ T)
     (hHi : IntervalIntegrable hazard volume b T)
     (hg : IntervalIntegrable (fun u => hazard u * S u) volume b T)
     (hS : ∀ t ∈ Icc b T, S t = 1 - ∫ u in b..t, hazard u * S u) :

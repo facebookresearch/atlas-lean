@@ -65,10 +65,6 @@ noncomputable def one (hab : a < b) : QuadratureWeight a b where
 
 variable (W : QuadratureWeight a b)
 
-/-- The weight is integrable: a nonintegrable function has Bochner integral zero. -/
-theorem integrable_weight : Integrable W.weight (Measure.comap Subtype.val (volume : Measure ℝ)) :=
-  Integrable.of_integral_ne_zero W.weight_mass_pos.ne'
-
 /-- The integral of `f` times the weight over the open interval. As with the Bochner integral,
 this is defined to be zero when the product is not integrable. -/
 noncomputable def weightedIntegral (f : ℝ → ℝ) : ℝ :=
@@ -90,7 +86,7 @@ theorem integrable_mul_weight_of_continuousOn {f : ℝ → ℝ} (hf : Continuous
   obtain ⟨C, hC⟩ := isCompact_Icc.bddAbove_image hf.norm
   have hcont : Continuous (fun x : Ioo a b ↦ f x) :=
     continuousOn_iff_continuous_domRestrict.mp (hf.mono Ioo_subset_Icc_self)
-  exact W.integrable_weight.bdd_mul hcont.aestronglyMeasurable
+  exact (Integrable.of_integral_ne_zero W.weight_mass_pos.ne').bdd_mul hcont.aestronglyMeasurable
     (Filter.Eventually.of_forall fun x ↦ hC (mem_image_of_mem _ (Ioo_subset_Icc_self x.property)))
 
 /-- Every real polynomial is integrable against the weight on the open interval. -/

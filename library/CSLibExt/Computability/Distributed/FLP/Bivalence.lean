@@ -105,6 +105,7 @@ variable {P M S : Type*} [DecidableEq P] [DecidableEq M]
 no deterministic asynchronous message-passing algorithm solves consensus tolerating `f ≥ 1`
 crash faults, where solving consensus means agreement, validity (a decided value is some
 input) and termination of every process that is not faulty in every admissible run. -/
+@[deprecated "Use `Cslib.FLP.Consensus.ge_one_not_exists`." (since := "2026-12-15")]
 theorem flp_impossibility [Fintype P] {f : ℕ} (hP : 2 ≤ card P) (hf : 1 ≤ f) :
     ¬ ∃ a : Algorithm P M S, a.Consensus f :=
   Consensus.ge_one_not_exists hP hf
