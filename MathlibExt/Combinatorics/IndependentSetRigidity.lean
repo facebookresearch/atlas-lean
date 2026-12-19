@@ -120,10 +120,12 @@ Let $S$ have no positive internal transition, including loops. Write $s=|S|$, $a
 $h_i=\sum_{j\in S}P_{ij}$. Then $(1+β)s\le βN$. The squared counting norm of the residual
 $h_i+β1_S(i)-(1+β)a$ is at most $(1+β)s[β-(1+β)a]$. This includes empty $S$ and $β=0$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: the first conjunct is Hoffman's ratio bound,
+W. H. Haemers, *Hoffman's ratio bound* (arXiv:2102.05529, 2021), Theorem 1, with the
+weighted-matrix remark in §3 (not read; unverified). Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.2(1), p. 122, asks for the independent-set upper bound from absolute contraction.
-The one-sided extension and residual deficit bound are proved here; they do not assume separation
-between distinct eigenvalues. -/
+The proof here goes through the squared residual and does not assume separation between distinct
+eigenvalues. -/
 theorem ratio_stability (hp : P ∈ doublyStochastic ℝ V) (hs : P.IsSymm) (hb : 0 ≤ β)
     (hl : Lower P β) (S : Finset V) (hi : ∀ i ∈ S, ∀ j ∈ S, P i j = 0) :
     let a := (S.card : ℝ) / Fintype.card V
@@ -180,9 +182,11 @@ centered lower bound $-β$, $β\ge0$, let $S$ be independent including on the di
 $(1+β)|S|=βN$, then the probability of moving into $S$ is zero on $S$ and exactly $β$ at every
 vertex outside it. See `equality_iff` for the eigenvector form.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.2(1), p. 122, asks only for cardinality. This pointwise equality condition
-follows here from the vanishing squared residual. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§4.5, Problem 4.2(1), p. 122, asks only for cardinality.
+W. H. Haemers, *Hoffman's ratio bound* (arXiv:2102.05529, 2021), §4, gives the regular-graph form
+of this equality condition (not read; unverified). The proof here goes through the vanishing
+squared residual. -/
 theorem exact_neighbors (hp : P ∈ doublyStochastic ℝ V) (hs : P.IsSymm) (hb : 0 ≤ β)
     (hl : Lower P β) (S : Finset V) (hi : ∀ i ∈ S, ∀ j ∈ S, P i j = 0)
     (sharp : (1 + β) * S.card = β * Fintype.card V) (i : V) :
@@ -282,8 +286,7 @@ maximum independent set.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.2(1)–(2), p. 122, asks for both bounds. This specialization uses the actual
-maximum independent size and finite chromatic number; the earlier weighted results also allow
-loops, excluding their vertices from independent sets. -/
+maximum independent size and finite chromatic number. -/
 theorem graph_numbers (G : SimpleGraph V) [DecidableRel G.Adj] {d : ℕ} {l : ℝ}
     (hd : 0 < d) (hg : IsSpectralExpander G d l) :
     (1 + l) * G.indepNum ≤ l * Fintype.card V ∧ 1 + l ≤ G.chromaticNumber.toNat * l := by
