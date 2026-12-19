@@ -26,7 +26,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+The [McDuffness of Thompson’s group factor](mcduffness-of-thompson-s-group-factor.md) is established by Jolissaint, as reported in the note following Problem 21 (p. 3). What remains is to determine whether the relative commutant $L(F)' \cap L(F)^{\mathcal U}$ of the diagonal copy of $L(F)$ in its tracial ultrapower is a $\mathrm{II}_1$ factor, where $\mathcal U$ is as in the tracial-ultraproduct conventions.
 
 ## Sources
 
