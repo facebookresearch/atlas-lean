@@ -15,10 +15,10 @@ The compressive pressure is $p(r)=p_0\sqrt{1-r^2/a^2}$ for $0\le r\le a$ and zer
 
 - [Reduced radius and modulus for two spheres](reduced-radius-and-modulus-for-two-spheres.md)
 - [Unilateral half-space problem for two spheres](unilateral-half-space-problem-for-two-spheres.md)
+- [Surface displacement under Hertz pressure](surface-displacement-under-hertz-pressure.md)
 
 ## Proof depends on
 
-- [Surface displacement under Hertz pressure](surface-displacement-under-hertz-pressure.md)
 - [Polar coordinates for the nonnegative plane integral](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/polar-coordinates-for-the-nonnegative-plane-integral.md)
 - [Admissible frictionless contact states](../contact-and-tribology/contact-and-lubrication/is-admissible-contact-zero-tangent-iff.md)
 

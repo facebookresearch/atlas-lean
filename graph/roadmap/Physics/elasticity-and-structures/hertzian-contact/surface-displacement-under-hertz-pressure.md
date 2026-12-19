@@ -20,10 +20,10 @@ The inverse sine is the principal real one.
 ## Depends on
 
 - [Boussinesq normal surface displacement](boussinesq-normal-surface-displacement.md)
+- [Surface response to a flat circular punch](surface-response-to-a-flat-circular-punch.md)
 
 ## Proof depends on
 
-- [Surface response to a flat circular punch](surface-response-to-a-flat-circular-punch.md)
 - [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
 
 ## Expansion
