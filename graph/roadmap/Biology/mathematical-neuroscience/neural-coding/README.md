@@ -6,3 +6,6 @@
 - [Spike-train point processes](spike-train-point-processes/README.md)
 - [Population coding and Fisher information](population-coding-and-fisher-information/README.md)
 - [Efficient coding and redundancy reduction](efficient-coding-and-redundancy-reduction/README.md)
+- [Linear–nonlinear spike model](linear-nonlinear-spike-model.md)
+- [Spike-conditional density of the filter coordinate](spike-conditional-filter-coordinate-density.md)
+- [The filter projection is sufficient for the spike response](filter-projection-sufficient-for-spike-response.md)
