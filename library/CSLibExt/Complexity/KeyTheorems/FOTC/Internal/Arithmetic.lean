@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.KeyTheorems.FOTCDefs
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Nat.Bitwise
 public import Mathlib.Data.Nat.Log
@@ -480,45 +481,35 @@ theorem isFO_isConstF (k x : ℕ) : IsFO (isConstF k x) := by
       have hk : k < G.1 := by have := (ρ x).isLt; omega
       exact ⟨⟨k, hk⟩, rfl, hx⟩
 
--- Base-n value of a `d`-tuple (most-significant digit at index `0`).
+-- Base-n value of a `d`-tuple (most-significant digit at index `0`), bridged to
+-- Mathlib's `finFunctionFinEquiv`.
 def tupleVal {n : ℕ} : {d : ℕ} → (Fin d → Fin n) → ℕ
   | 0, _ => 0
   | d + 1, v => (v 0).val * n ^ d + tupleVal (fun i : Fin d => v i.succ)
 
-theorem tupleVal_lt {n d : ℕ} (v : Fin d → Fin n) : tupleVal v < n ^ d := by
+theorem tupleVal_eq_finFunctionFinEquiv {n d : ℕ} (v : Fin d → Fin n) :
+    tupleVal v = (finFunctionFinEquiv (v ∘ Fin.rev) : ℕ) := by
+  rw [finFunctionFinEquiv_apply]
   induction d with
   | zero => simp [tupleVal]
   | succ d ih =>
-    simp only [tupleVal]
-    have h0 : (v 0).val + 1 ≤ n := (v 0).isLt
-    have htail : tupleVal (fun i : Fin d => v i.succ) < n ^ d := ih _
-    calc (v 0).val * n ^ d + tupleVal (fun i : Fin d => v i.succ)
-        < (v 0).val * n ^ d + n ^ d := Nat.add_lt_add_left htail _
-      _ = ((v 0).val + 1) * n ^ d := by rw [Nat.add_one_mul]
-      _ ≤ n * n ^ d := Nat.mul_le_mul_right _ h0
-      _ = n ^ (d + 1) := by rw [Nat.pow_succ']
+    rw [Fin.sum_univ_castSucc]
+    simp only [Function.comp_apply, Fin.rev_castSucc, Fin.rev_last, Fin.val_castSucc, Fin.val_last]
+    have htail := ih (fun i => v i.succ)
+    simp only [Function.comp_apply] at htail
+    rw [← htail]
+    simp [tupleVal, add_comm]
+
+theorem tupleVal_lt {n d : ℕ} (v : Fin d → Fin n) : tupleVal v < n ^ d :=
+  tupleVal_eq_finFunctionFinEquiv v ▸ (finFunctionFinEquiv (v ∘ Fin.rev)).isLt
 
 theorem tupleVal_injective {n d : ℕ} : Function.Injective (tupleVal (n := n) (d := d)) := by
-  induction d with
-  | zero => intro u v _; funext i; exact i.elim0
-  | succ d ih =>
-    intro u v huv
-    simp only [tupleVal] at huv
-    have hu := tupleVal_lt (fun i : Fin d => u i.succ)
-    have hv := tupleVal_lt (fun i : Fin d => v i.succ)
-    have h0 : (u 0).val = (v 0).val := by
-      rcases lt_trichotomy (u 0).val (v 0).val with hlt | heq | hgt
-      · exfalso
-        have h1 : ((u 0).val + 1) * n ^ d ≤ (v 0).val * n ^ d := Nat.mul_le_mul_right _ hlt
-        rw [Nat.add_one_mul] at h1; omega
-      · exact heq
-      · exfalso
-        have h1 : ((v 0).val + 1) * n ^ d ≤ (u 0).val * n ^ d := Nat.mul_le_mul_right _ hgt
-        rw [Nat.add_one_mul] at h1; omega
-    have htail : (fun i : Fin d => u i.succ) = (fun i : Fin d => v i.succ) :=
-      ih (by rw [h0] at huv; omega)
-    funext i
-    exact Fin.cases (Fin.ext h0) (fun j => congrFun htail j) i
+  intro u v huv
+  rw [tupleVal_eq_finFunctionFinEquiv, tupleVal_eq_finFunctionFinEquiv] at huv
+  have hrev := finFunctionFinEquiv.injective (Fin.ext huv)
+  funext i
+  have := congrFun hrev i.rev
+  simpa [Fin.rev_rev] using this
 
 theorem tupleVal_eq_zero_iff {n d : ℕ} (v : Fin d → Fin n) :
     tupleVal v = 0 ↔ ∀ i, (v i).val = 0 := by
@@ -659,23 +650,16 @@ theorem tupleVal_succ_iff {n d : ℕ} (u v : Fin d → Fin n) :
             fun j hj => hgtk j.succ (Fin.succ_lt_succ_iff.mpr hj)⟩
         rw [h0, htail]; omega
 
--- Construct the base-n `d`-tuple encoding `m` (exact inverse on `m < n ^ d`).
-def ofNatTuple {n : ℕ} (hn : 0 < n) : (d : ℕ) → ℕ → (Fin d → Fin n)
-  | 0, _ => Fin.elim0
-  | d + 1, m =>
-      Fin.cons ⟨(m / n ^ d) % n, Nat.mod_lt _ hn⟩ (ofNatTuple hn d (m % n ^ d))
+-- Construct the base-n `d`-tuple encoding `m < n ^ d` via `finFunctionFinEquiv.symm`.
+def ofNatTuple {n : ℕ} (d m : ℕ) (hm : m < n ^ d) : Fin d → Fin n :=
+  finFunctionFinEquiv.symm ⟨m, hm⟩ ∘ Fin.rev
 
-theorem tupleVal_ofNatTuple {n : ℕ} (hn : 0 < n) (d m : ℕ) (hm : m < n ^ d) :
-    tupleVal (ofNatTuple hn d m) = m := by
-  induction d generalizing m with
-  | zero => simp only [Nat.pow_zero] at hm; simp [tupleVal]; omega
-  | succ d ih =>
-    simp only [ofNatTuple, tupleVal, Fin.cons_zero, Fin.cons_succ]
-    have hpow : 0 < n ^ d := Nat.pow_pos hn
-    have hdiv : m / n ^ d < n := by
-      rw [Nat.div_lt_iff_lt_mul hpow, ← Nat.pow_succ']
-      exact hm
-    rw [Nat.mod_eq_of_lt hdiv, ih (m % n ^ d) (Nat.mod_lt _ hpow), Nat.mul_comm, Nat.div_add_mod]
+theorem tupleVal_ofNatTuple {n : ℕ} (d m : ℕ) (hm : m < n ^ d) :
+    tupleVal (ofNatTuple d m hm) = m := by
+  rw [tupleVal_eq_finFunctionFinEquiv, ofNatTuple]
+  have hcomp : (finFunctionFinEquiv.symm ⟨m, hm⟩ ∘ Fin.rev) ∘ Fin.rev =
+      finFunctionFinEquiv.symm ⟨m, hm⟩ := by funext i; simp
+  rw [hcomp, Equiv.apply_symm_apply]
 
 theorem tupleVal_one {n : ℕ} (v : Fin 1 → Fin n) : tupleVal v = (v 0).val := by simp [tupleVal]
 theorem tupleVal_two {n : ℕ} (v : Fin 2 → Fin n) : tupleVal v = (v 0).val * n + (v 1).val := by
@@ -880,7 +864,7 @@ theorem tcEval_tupleAddF {d : ℕ} (G : TCOrderedGraph) (ρ : ℕ → Fin G.1)
         have h4 : (extendEnv z0 ρ ∘ fun i : Fin (d' + 1) => zs i + (d' + 1)) = ρ ∘ zs :=
           funext fun i => extendEnv_add z0 ρ (zs i)
         rw [h1, h2, h3, h4]
-        have hstepBuild : ∀ k ≤ tupleVal (ρ ∘ xs),
+        have hstepBuild : ∀ (k : ℕ) (hk : k ≤ tupleVal (ρ ∘ xs)),
             Relation.ReflTransGen
               (fun s t => tcEval G (tcBodyEnv s t (extendEnv z0 ρ)) (tcBase G)
                 (.and
@@ -889,39 +873,34 @@ theorem tcEval_tupleAddF {d : ℕ} (G : TCOrderedGraph) (ρ : ℕ → Fin G.1)
                   (tupleSuccF (fun i : Fin (d' + 1) => (d' + 1) + i.val)
                     (fun i : Fin (d' + 1) => (d' + 1) + (d' + 1) + (d' + 1) + i.val))))
               (Fin.append z0 (ρ ∘ ys))
-              (Fin.append (ofNatTuple hn (d' + 1) k)
-                (ofNatTuple hn (d' + 1) (k + tupleVal (ρ ∘ ys)))) := by
+              (Fin.append (ofNatTuple (d' + 1) k (lt_of_le_of_lt hk (tupleVal_lt _)))
+                (ofNatTuple (d' + 1) (k + tupleVal (ρ ∘ ys))
+                  (by have := tupleVal_lt (ρ ∘ zs); omega))) := by
           intro k hk
           induction k with
           | zero =>
-            have hz : ofNatTuple hn (d' + 1) 0 = z0 := tupleVal_injective (by
-              rw [tupleVal_ofNatTuple hn (d' + 1) 0 (Nat.pow_pos hn)]
+            have hz : ofNatTuple (d' + 1) 0 (Nat.pow_pos hn) = z0 := tupleVal_injective (by
+              rw [tupleVal_ofNatTuple]
               exact ((tupleVal_eq_zero_iff z0).mpr fun _ => rfl).symm)
-            have hy : ofNatTuple hn (d' + 1) (0 + tupleVal (ρ ∘ ys)) = ρ ∘ ys :=
-              tupleVal_injective (by
-                rw [Nat.zero_add, tupleVal_ofNatTuple hn (d' + 1) _ (tupleVal_lt _)])
+            have hy : ofNatTuple (d' + 1) (0 + tupleVal (ρ ∘ ys))
+                (by have := tupleVal_lt (ρ ∘ zs); omega) = ρ ∘ ys :=
+              tupleVal_injective (by rw [tupleVal_ofNatTuple, Nat.zero_add])
             rw [hz, hy]
           | succ k ih =>
-            have hxk : k + 1 < G.1 ^ (d' + 1) := lt_of_le_of_lt hk (tupleVal_lt (ρ ∘ xs))
-            have hzk : k + 1 + tupleVal (ρ ∘ ys) < G.1 ^ (d' + 1) := by
-              have := tupleVal_lt (ρ ∘ zs); omega
             refine Relation.ReflTransGen.tail (ih (by omega)) ?_
             rw [hstep]
             have hL : ∀ a b : Fin (d' + 1) → Fin G.1, Fin.append a b ∘ Fin.castAdd (d' + 1) = a :=
               fun a b => funext (Fin.append_left a b)
             have hR : ∀ a b : Fin (d' + 1) → Fin G.1, Fin.append a b ∘ Fin.natAdd (d' + 1) = b :=
               fun a b => funext (Fin.append_right a b)
-            simp only [hL, hR,
-              tupleVal_ofNatTuple hn (d' + 1) k (by omega),
-              tupleVal_ofNatTuple hn (d' + 1) (k + 1) hxk,
-              tupleVal_ofNatTuple hn (d' + 1) (k + tupleVal (ρ ∘ ys)) (by omega),
-              tupleVal_ofNatTuple hn (d' + 1) (k + 1 + tupleVal (ρ ∘ ys)) hzk]
+            simp only [hL, hR, tupleVal_ofNatTuple]
             exact ⟨trivial, by omega⟩
         have hfinal := hstepBuild (tupleVal (ρ ∘ xs)) le_rfl
-        have hx : ofNatTuple hn (d' + 1) (tupleVal (ρ ∘ xs)) = ρ ∘ xs :=
-          tupleVal_injective (tupleVal_ofNatTuple hn _ _ (tupleVal_lt _))
-        have hz : ofNatTuple hn (d' + 1) (tupleVal (ρ ∘ xs) + tupleVal (ρ ∘ ys)) = ρ ∘ zs :=
-          tupleVal_injective (by rw [heq, tupleVal_ofNatTuple hn _ _ (tupleVal_lt _)])
+        have hx : ofNatTuple (d' + 1) (tupleVal (ρ ∘ xs)) (tupleVal_lt _) = ρ ∘ xs :=
+          tupleVal_injective (tupleVal_ofNatTuple _ _ _)
+        have hz : ofNatTuple (d' + 1) (tupleVal (ρ ∘ xs) + tupleVal (ρ ∘ ys))
+            (by have := tupleVal_lt (ρ ∘ zs); omega) = ρ ∘ zs :=
+          tupleVal_injective (by rw [tupleVal_ofNatTuple]; omega)
         rwa [hx, hz] at hfinal
 
 -- FO + TC multiplication on `d`-tuples: `tupleVal xs * tupleVal ys = tupleVal zs`.
@@ -1031,7 +1010,7 @@ theorem tcEval_tupleMulF {d : ℕ} (G : TCOrderedGraph) (ρ : ℕ → Fin G.1)
         have h4 : (extendEnv z0 ρ ∘ fun i : Fin (d' + 1) => zs i + (d' + 1)) = ρ ∘ zs :=
           funext fun i => extendEnv_add z0 ρ (zs i)
         rw [h1, h3, h4]
-        have hstepBuild : ∀ k ≤ tupleVal (ρ ∘ xs),
+        have hstepBuild : ∀ (k : ℕ) (hk : k ≤ tupleVal (ρ ∘ xs)),
             Relation.ReflTransGen
               (fun s t => tcEval G (tcBodyEnv s t (extendEnv z0 ρ)) (tcBase G)
                 (.and
@@ -1042,38 +1021,36 @@ theorem tcEval_tupleMulF {d : ℕ} (G : TCOrderedGraph) (ρ : ℕ → Fin G.1)
                     (fun i : Fin (d' + 1) => 2 * ((d' + 1) + (d' + 1)) + (ys i + (d' + 1)))
                     (fun i : Fin (d' + 1) => (d' + 1) + (d' + 1) + (d' + 1) + i.val))))
               (Fin.append z0 z0)
-              (Fin.append (ofNatTuple hn (d' + 1) k)
-                (ofNatTuple hn (d' + 1) (k * tupleVal (ρ ∘ ys)))) := by
+              (Fin.append (ofNatTuple (d' + 1) k (lt_of_le_of_lt hk (tupleVal_lt _)))
+                (ofNatTuple (d' + 1) (k * tupleVal (ρ ∘ ys))
+                  (lt_of_le_of_lt (Nat.mul_le_mul_right _ hk) (heq ▸ tupleVal_lt (ρ ∘ zs))))) := by
           intro k hk
           induction k with
           | zero =>
-            have hz : ofNatTuple hn (d' + 1) 0 = z0 := tupleVal_injective (by
-              rw [tupleVal_ofNatTuple hn (d' + 1) 0 (Nat.pow_pos hn)]
+            have hz : ofNatTuple (d' + 1) 0 (Nat.pow_pos hn) = z0 := tupleVal_injective (by
+              rw [tupleVal_ofNatTuple]
               exact ((tupleVal_eq_zero_iff z0).mpr fun _ => rfl).symm)
-            rw [Nat.zero_mul, hz]
+            have hz2 : ofNatTuple (d' + 1) (0 * tupleVal (ρ ∘ ys))
+                (lt_of_le_of_lt (Nat.mul_le_mul_right _ hk) (heq ▸ tupleVal_lt (ρ ∘ zs))) = z0 :=
+              tupleVal_injective (by
+                rw [tupleVal_ofNatTuple, Nat.zero_mul]
+                exact ((tupleVal_eq_zero_iff z0).mpr fun _ => rfl).symm)
+            rw [hz, hz2]
           | succ k ih =>
-            have hxk : k + 1 < G.1 ^ (d' + 1) := lt_of_le_of_lt hk (tupleVal_lt (ρ ∘ xs))
-            have hzk : (k + 1) * tupleVal (ρ ∘ ys) < G.1 ^ (d' + 1) :=
-              lt_of_le_of_lt (Nat.mul_le_mul_right _ hk) (heq ▸ tupleVal_lt (ρ ∘ zs))
-            have hzk0 : k * tupleVal (ρ ∘ ys) < G.1 ^ (d' + 1) :=
-              lt_of_le_of_lt (Nat.mul_le_mul_right _ (Nat.le_succ k)) hzk
             refine Relation.ReflTransGen.tail (ih (by omega)) ?_
             rw [hstep]
             have hL : ∀ a b : Fin (d' + 1) → Fin G.1, Fin.append a b ∘ Fin.castAdd (d' + 1) = a :=
               fun a b => funext (Fin.append_left a b)
             have hR : ∀ a b : Fin (d' + 1) → Fin G.1, Fin.append a b ∘ Fin.natAdd (d' + 1) = b :=
               fun a b => funext (Fin.append_right a b)
-            simp only [hL, hR,
-              tupleVal_ofNatTuple hn (d' + 1) k (by omega),
-              tupleVal_ofNatTuple hn (d' + 1) (k + 1) hxk,
-              tupleVal_ofNatTuple hn (d' + 1) (k * tupleVal (ρ ∘ ys)) hzk0,
-              tupleVal_ofNatTuple hn (d' + 1) ((k + 1) * tupleVal (ρ ∘ ys)) hzk]
+            simp only [hL, hR, tupleVal_ofNatTuple]
             exact ⟨trivial, (Nat.add_one_mul k _).symm⟩
         have hfinal := hstepBuild (tupleVal (ρ ∘ xs)) le_rfl
-        have hx : ofNatTuple hn (d' + 1) (tupleVal (ρ ∘ xs)) = ρ ∘ xs :=
-          tupleVal_injective (tupleVal_ofNatTuple hn _ _ (tupleVal_lt _))
-        have hz : ofNatTuple hn (d' + 1) (tupleVal (ρ ∘ xs) * tupleVal (ρ ∘ ys)) = ρ ∘ zs :=
-          tupleVal_injective (by rw [heq, tupleVal_ofNatTuple hn _ _ (tupleVal_lt _)])
+        have hx : ofNatTuple (d' + 1) (tupleVal (ρ ∘ xs)) (tupleVal_lt _) = ρ ∘ xs :=
+          tupleVal_injective (tupleVal_ofNatTuple _ _ _)
+        have hz : ofNatTuple (d' + 1) (tupleVal (ρ ∘ xs) * tupleVal (ρ ∘ ys))
+            (heq ▸ tupleVal_lt (ρ ∘ zs)) = ρ ∘ zs :=
+          tupleVal_injective (by rw [tupleVal_ofNatTuple, heq])
         rwa [hx, hz] at hfinal
 
 -- Single-variable addition, multiplication, and Euclidean division on `Fin G.1`.
@@ -1134,10 +1111,9 @@ theorem tcEval_tupleDivMod2F {d : ℕ} (G : TCOrderedGraph) (ρ : ℕ → Fin G.
     rcases hrc with hr0 | hr1
     · exact Or.inl ⟨hr0, by omega⟩
     · right
-      have hn : 0 < G.1 := Nat.lt_of_le_of_lt (Nat.zero_le _) (ρ r).isLt
       have hlt : 2 * tupleVal (ρ ∘ qs) < G.1 ^ d := lt_of_le_of_lt (by omega) (tupleVal_lt (ρ ∘ xs))
-      refine ⟨hr1, ofNatTuple hn d (2 * tupleVal (ρ ∘ qs)), ?_⟩
-      rw [tupleVal_ofNatTuple hn d _ hlt]; omega
+      refine ⟨hr1, ofNatTuple d (2 * tupleVal (ρ ∘ qs)) hlt, ?_⟩
+      rw [tupleVal_ofNatTuple]; omega
 
 -- Tripling and division with remainder by 3 on `d`-tuples (`xs = 3 * qs + r`, `r < 3`).
 def tupleTripleF {d : ℕ} (qs ts : Fin d → ℕ) : TCFO :=
@@ -1163,11 +1139,10 @@ theorem tcEval_tupleTripleF {d : ℕ} (G : TCOrderedGraph) (ρ : ℕ → Fin G.1
     cases d with
     | zero => exact ⟨Fin.elim0, by simp [tupleVal], by simp [tupleVal]⟩
     | succ d' =>
-      have hn : 0 < G.1 := Nat.lt_of_le_of_lt (Nat.zero_le _) (ρ (qs 0)).isLt
       have hlt : 2 * tupleVal (ρ ∘ qs) < G.1 ^ (d' + 1) :=
         lt_of_le_of_lt (by omega) (tupleVal_lt (ρ ∘ ts))
-      refine ⟨ofNatTuple hn (d' + 1) (2 * tupleVal (ρ ∘ qs)), ?_⟩
-      rw [tupleVal_ofNatTuple hn _ _ hlt]; omega
+      refine ⟨ofNatTuple (d' + 1) (2 * tupleVal (ρ ∘ qs)) hlt, ?_⟩
+      rw [tupleVal_ofNatTuple]; omega
 
 def tupleDivMod3F {d : ℕ} (xs qs : Fin d → ℕ) (r : ℕ) : TCFO :=
   .or
@@ -1215,22 +1190,21 @@ theorem tcEval_tupleDivMod3F {d : ℕ} (G : TCOrderedGraph) (ρ : ℕ → Fin G.
   constructor
   · rintro (⟨hr, h0⟩ | ⟨hr, w, h1, h2⟩ | ⟨hr, w₁, w₂, h1, h2, h3⟩) <;> omega
   · rintro ⟨hr, heq⟩
-    have hn : 0 < G.1 := Nat.lt_of_le_of_lt (Nat.zero_le _) (ρ r).isLt
     have hrc : (ρ r).val = 0 ∨ (ρ r).val = 1 ∨ (ρ r).val = 2 := by omega
     rcases hrc with hr0 | hr1 | hr2
     · exact Or.inl ⟨hr0, by omega⟩
     · right; left
       have hlt : 3 * tupleVal (ρ ∘ qs) < G.1 ^ d := lt_of_le_of_lt (by omega) (tupleVal_lt (ρ ∘ xs))
-      refine ⟨hr1, ofNatTuple hn d (3 * tupleVal (ρ ∘ qs)), ?_⟩
-      rw [tupleVal_ofNatTuple hn d _ hlt]; omega
+      refine ⟨hr1, ofNatTuple d (3 * tupleVal (ρ ∘ qs)) hlt, ?_⟩
+      rw [tupleVal_ofNatTuple]; omega
     · right; right
       have hlt1 : 3 * tupleVal (ρ ∘ qs) < G.1 ^ d :=
         lt_of_le_of_lt (by omega) (tupleVal_lt (ρ ∘ xs))
       have hlt2 : 3 * tupleVal (ρ ∘ qs) + 1 < G.1 ^ d :=
         lt_of_le_of_lt (by omega) (tupleVal_lt (ρ ∘ xs))
-      refine ⟨hr2, ofNatTuple hn d (3 * tupleVal (ρ ∘ qs)),
-        ofNatTuple hn d (3 * tupleVal (ρ ∘ qs) + 1), ?_⟩
-      rw [tupleVal_ofNatTuple hn d _ hlt1, tupleVal_ofNatTuple hn d _ hlt2]; omega
+      refine ⟨hr2, ofNatTuple d (3 * tupleVal (ρ ∘ qs)) hlt1,
+        ofNatTuple d (3 * tupleVal (ρ ∘ qs) + 1) hlt2, ?_⟩
+      rw [tupleVal_ofNatTuple, tupleVal_ofNatTuple]; omega
 
 -- Power of 2 inside `Fin G.1`: `(ρ p).val = 2 ^ (ρ r).val` (for `2 ≤ G.1`).
 def pow2F (r p : ℕ) : TCFO :=
@@ -1378,8 +1352,8 @@ theorem tcEval_tupleBitF {d : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ : �
     · rintro ⟨q, rem, ⟨_, hdm⟩, h1⟩; omega
     · intro hmod
       have hqlt : tupleVal w / 2 < G.1 ^ d := lt_of_le_of_lt (Nat.div_le_self _ _) (tupleVal_lt w)
-      refine ⟨ofNatTuple (by omega : 0 < G.1) d (tupleVal w / 2), ⟨1, by omega⟩, ⟨by simp, ?_⟩, rfl⟩
-      rw [tupleVal_ofNatTuple (by omega) d _ hqlt]; simp; omega
+      refine ⟨ofNatTuple d (tupleVal w / 2) hqlt, ⟨1, by omega⟩, ⟨by simp, ?_⟩, rfl⟩
+      rw [tupleVal_ofNatTuple]; simp; omega
   simp only [hodd]
   have hstartEq : ∀ (a0 : Fin G.1) (w : Fin d → Fin G.1),
       (fun i : Fin (d + 1) => extendEnv w (consEnv a0 ρ)
@@ -1429,8 +1403,8 @@ theorem tcEval_tupleBitF {d : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ : �
     rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq] at hbit
     have hwlt : tupleVal (ρ ∘ xs) / 2 ^ (ρ idx).val < G.1 ^ d :=
       lt_of_le_of_lt (Nat.div_le_self _ _) (tupleVal_lt (ρ ∘ xs))
-    let w := ofNatTuple (by omega : 0 < G.1) d (tupleVal (ρ ∘ xs) / 2 ^ (ρ idx).val)
-    refine ⟨⟨0, by omega⟩, w, rfl, ?_, by rw [tupleVal_ofNatTuple (by omega) d _ hwlt]; exact hbit⟩
+    let w := ofNatTuple d (tupleVal (ρ ∘ xs) / 2 ^ (ρ idx).val) hwlt
+    refine ⟨⟨0, by omega⟩, w, rfl, ?_, by rw [tupleVal_ofNatTuple]; exact hbit⟩
     have hbuild : ∀ k ≤ (ρ idx).val, (hk : k < G.1) →
         Relation.ReflTransGen
           (fun s t => tcEval G (tcBodyEnv s t (extendEnv w (consEnv ⟨0, by omega⟩ ρ))) (tcBase G)
@@ -1440,23 +1414,19 @@ theorem tcEval_tupleBitF {d : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ : �
                 (fun i : Fin d => d + 1 + i.val + 2)
                 0))))
           (Fin.cons ⟨0, by omega⟩ (ρ ∘ xs))
-          (Fin.cons ⟨k, hk⟩ (ofNatTuple (by omega : 0 < G.1) d (tupleVal (ρ ∘ xs) / 2 ^ k))) := by
+          (Fin.cons ⟨k, hk⟩ (ofNatTuple d (tupleVal (ρ ∘ xs) / 2 ^ k)
+            (lt_of_le_of_lt (Nat.div_le_self _ _) (tupleVal_lt (ρ ∘ xs))))) := by
       intro k hk hkg
       induction k with
       | zero =>
-        have h0 : ofNatTuple (by omega : 0 < G.1) d (tupleVal (ρ ∘ xs) / 2 ^ 0) = ρ ∘ xs :=
-          tupleVal_injective (by
-            rw [Nat.pow_zero, Nat.div_one, tupleVal_ofNatTuple _ d _ (tupleVal_lt _)])
+        have h0 : ofNatTuple d (tupleVal (ρ ∘ xs) / 2 ^ 0)
+            (lt_of_le_of_lt (Nat.div_le_self _ _) (tupleVal_lt (ρ ∘ xs))) = ρ ∘ xs :=
+          tupleVal_injective (by rw [tupleVal_ofNatTuple, Nat.pow_zero, Nat.div_one])
         rw [h0]
       | succ k ih =>
         refine Relation.ReflTransGen.tail (ih (by omega) (by omega)) ?_
         rw [hstep]
-        have hlt1 : tupleVal (ρ ∘ xs) / 2 ^ k < G.1 ^ d :=
-          lt_of_le_of_lt (Nat.div_le_self _ _) (tupleVal_lt (ρ ∘ xs))
-        have hlt2 : tupleVal (ρ ∘ xs) / 2 ^ (k + 1) < G.1 ^ d :=
-          lt_of_le_of_lt (Nat.div_le_self _ _) (tupleVal_lt (ρ ∘ xs))
-        simp only [Fin.cons_zero, Fin.cons_succ,
-          tupleVal_ofNatTuple _ d _ hlt1, tupleVal_ofNatTuple _ d _ hlt2,
+        simp only [Fin.cons_zero, Fin.cons_succ, tupleVal_ofNatTuple,
           Nat.div_div_eq_div_mul, ← Nat.pow_succ]
         exact ⟨trivial, trivial⟩
     have hfinal := hbuild (ρ idx).val le_rfl (ρ idx).isLt
@@ -1592,26 +1562,26 @@ theorem tcEval_log2F (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ : ℕ → Fin G.1
                 0))))
           (fun i : Fin 3 => consEnv ⟨1, by omega⟩ (consEnv ⟨0, by omega⟩ ρ)
             (if i.val = 0 then 1 else if i.val = 1 then 0 else 1))
-          (Fin.cons ⟨k, hk⟩ (ofNatTuple (by omega : 0 < G.1) 2 (G.1 / 2 ^ k))) := by
+          (Fin.cons ⟨k, hk⟩ (ofNatTuple 2 (G.1 / 2 ^ k)
+            (lt_of_le_of_lt (Nat.div_le_self _ _) hn2))) := by
       intro k hk hkg
       induction k with
       | zero =>
         have h2eq : (fun i : Fin 2 => consEnv (⟨1, by omega⟩ : Fin G.1) (consEnv ⟨0, by omega⟩ ρ)
             (if i.succ.val = 0 then 1 else if i.succ.val = 1 then 0 else 1)) =
-            ofNatTuple (by omega : 0 < G.1) 2 (G.1 / 2 ^ 0) := tupleVal_injective (by
-          rw [Nat.pow_zero, Nat.div_one, tupleVal_ofNatTuple _ 2 G.1 hn2, tupleVal_two]; simp)
+            ofNatTuple 2 (G.1 / 2 ^ 0) (lt_of_le_of_lt (Nat.div_le_self _ _) hn2) :=
+          tupleVal_injective (by
+            rw [tupleVal_ofNatTuple, Nat.pow_zero, Nat.div_one, tupleVal_two]; simp)
         have hstart : (fun i : Fin 3 => consEnv ⟨1, by omega⟩ (consEnv ⟨0, by omega⟩ ρ)
             (if i.val = 0 then 1 else if i.val = 1 then 0 else 1)) =
-            Fin.cons ⟨0, hkg⟩ (ofNatTuple (by omega : 0 < G.1) 2 (G.1 / 2 ^ 0)) := by
+            Fin.cons ⟨0, hkg⟩ (ofNatTuple 2 (G.1 / 2 ^ 0)
+              (lt_of_le_of_lt (Nat.div_le_self _ _) hn2)) := by
           funext i; exact Fin.cases rfl (fun j => congrFun h2eq j) i
         rw [hstart]
       | succ k ih =>
         refine Relation.ReflTransGen.tail (ih (by omega) (by omega)) ?_
         rw [hstep]
-        have hlt1 : G.1 / 2 ^ k < G.1 ^ 2 := lt_of_le_of_lt (Nat.div_le_self _ _) hn2
-        have hlt2 : G.1 / 2 ^ (k + 1) < G.1 ^ 2 := lt_of_le_of_lt (Nat.div_le_self _ _) hn2
-        simp only [Fin.cons_zero, Fin.cons_succ,
-          tupleVal_ofNatTuple _ 2 _ hlt1, tupleVal_ofNatTuple _ 2 _ hlt2,
+        simp only [Fin.cons_zero, Fin.cons_succ, tupleVal_ofNatTuple,
           Nat.div_div_eq_div_mul, ← Nat.pow_succ]
         exact ⟨trivial, trivial⟩
     have hloglt : Nat.log 2 G.1 < G.1 := Nat.log_lt_self 2 (by omega)
@@ -1626,15 +1596,15 @@ theorem tcEval_log2F (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ : ℕ → Fin G.1
         (Nat.div_lt_iff_lt_mul (Nat.pow_pos (by omega))).mpr (by simpa [Nat.mul_comm] using h2')
       omega
     have hend : Fin.cons ⟨Nat.log 2 G.1, hloglt⟩
-        (ofNatTuple (by omega : 0 < G.1) 2 (G.1 / 2 ^ Nat.log 2 G.1)) =
+        (ofNatTuple 2 (G.1 / 2 ^ Nat.log 2 G.1)
+          (lt_of_le_of_lt (Nat.div_le_self _ _) hn2)) =
         (fun i : Fin 3 => consEnv ⟨1, by omega⟩ (consEnv ⟨0, by omega⟩ ρ)
           (if i.val = 0 then l + 2 else if i.val = 1 then 1 else 0)) := by
-      have h2eq : ofNatTuple (by omega : 0 < G.1) 2 1 =
+      have h2eq : ofNatTuple 2 (G.1 / 2 ^ Nat.log 2 G.1)
+          (lt_of_le_of_lt (Nat.div_le_self _ _) hn2) =
           (fun i : Fin 2 => consEnv (⟨1, by omega⟩ : Fin G.1) (consEnv ⟨0, by omega⟩ ρ)
             (if i.succ.val = 0 then l + 2 else if i.succ.val = 1 then 1 else 0)) :=
-        tupleVal_injective (by
-          rw [tupleVal_ofNatTuple _ 2 1 (by omega), tupleVal_two]; simp)
-      rw [hdiv1]
+        tupleVal_injective (by rw [tupleVal_ofNatTuple, hdiv1, tupleVal_two]; simp)
       funext i
       exact Fin.cases (Fin.ext hl.symm) (fun j => congrFun h2eq j) i
     rwa [hend] at hfinal
