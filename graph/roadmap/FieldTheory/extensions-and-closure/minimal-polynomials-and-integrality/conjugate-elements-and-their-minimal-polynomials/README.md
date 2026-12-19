@@ -1,6 +1,6 @@
 # Conjugate elements and their minimal polynomials
 
-Let $R$ be a commutative ring with identity and $A$ a unital $R$-algebra, not necessarily commutative. Write $m_x\in R[X]$ for the chosen minimal polynomial of $x\in A$: a monic polynomial of least degree annihilating $x$ when $x$ is integral over $R$, and the zero polynomial otherwise. The **conjugate-root relation over $R$** is defined by
+Let $R$ be a commutative ring with identity and $A$ a unital $R$-algebra, not necessarily commutative. Write $m_x\in R[X]$ for the chosen minimal polynomial of $x\in A$: a monic polynomial of least degree annihilating $x$ when $x$ is integral over $R$, and the zero polynomial otherwise. For $x,y\in A$, the **conjugate-root relation over $R$** is defined by
 
 $$x\sim_R y\quad\Longleftrightarrow\quad m_x=m_y.$$
 
