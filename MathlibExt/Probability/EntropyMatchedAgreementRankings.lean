@@ -18,6 +18,11 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.2, p. 181. Vadhan relates collision probability and entropy of order two. The
 equal-Shannon-entropy family realizing arbitrary finite agreement scores is constructed here.
+
+Reading (not proved in Lean here): give each of the $w_a(i)$ symbols of weight $2^i$ the mass
+$2^i/Z$. All these laws then have full support, the same Shannon entropy $\log_2 Z - H/Z$
+bits and the same largest mass $2^n/Z$, while the probability that $k$ independent draws
+coincide is $(b(k)+g(k)\,s(a,k))/Z^k$, so its ranking across sources follows the scores.
 -/
 
 @[expose] public section
@@ -32,17 +37,14 @@ private theorem strandCoeff (P : ℤ[X]) (i : ℕ) : (strand P).coeff i = P.coef
   | zero => simp [strand]
   | succ i => simp [strand, coeff_X_mul, coeff_derivative]
 
-/-- **Equal entropy and equal largest atom leave every finite agreement ranking possible.**
-For each of finitely many labelled sources, prescribe integer scores at finitely many
-batch sizes $k≥2$. Give each source strictly positive multiplicities on the same finite
-ladder of weights $2^i$. They can have equal alphabet size, total weight $Z$ and
-weight-log sum (the sum of $i2^i$ over individual symbols). Thus normalizing by $Z$
-gives full-support laws with identical Shannon entropy and identical largest mass.
-Nevertheless at each selected size the sum over symbols of their weights raised to $k$
-is a common offset plus a positive multiple of the prescribed score. Dividing by $Z^k$
-gives the probability that all $k$ independent draws coincide: ties and all pairwise
-orders can be specified separately at every selected size, on a single family of laws.
-The multiplicity at the heaviest weight can also be kept the same in every source.
+/-- **Matched weight sums with prescribed power sums at powers of two.** Let $A$ be a
+finite type, $K$ a finite set of natural numbers with $k \ge 2$ for every $k \in K$, and
+$s : A \to \mathbb{N} \to \mathbb{Z}$ any integer scores. Then there are $n \in \mathbb{N}$,
+integers $w_a(i)$, integers $N$, $Z$, $H$ and functions $g, b : \mathbb{N} \to \mathbb{Z}$ with
+the following properties. For every $a \in A$: $w_a(i) > 0$ for every $i \le n$,
+$w_a(n) = 1$, $\sum_{i=0}^{n} w_a(i) = N$, $\sum_{i=0}^{n} w_a(i)\,2^i = Z$ and
+$\sum_{i=0}^{n} w_a(i)\,i\,2^i = H$. For every $k \in K$: $g(k) > 0$, and
+$\sum_{i=0}^{n} w_a(i)\,(2^i)^k = b(k) + g(k)\,s(a,k)$ for every $a \in A$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.2, p. 181. Vadhan relates two-draw collision probability to entropy of order two. The
