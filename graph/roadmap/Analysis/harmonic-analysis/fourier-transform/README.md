@@ -27,3 +27,4 @@ The Fourier transform on R^n and Schwartz functions: convolution, Bochner, Hausd
 - [Convolution operators with integrable kernels](convolution-operators-with-integrable-kernels/README.md)
 
 - [Restriction and smoothing](restriction-and-smoothing/README.md)
+- [A strict Fourier bound at nonzero frequencies](norm-fourier-lt-of-pos.md)

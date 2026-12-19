@@ -20,13 +20,13 @@ iterations. Up to the logarithmic factor, this matches the iteration complexity 
 
 ## Depends on
 
-- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-descent-lemma.md)
+- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-descent-lemma.md)
 - [Strict saddle points and the strict saddle property](strict-saddle-property.md)
 
 ## Proof depends on
 
-- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-descent-lemma.md)
-- [Sufficient decrease of a gradient step](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-sufficient-decrease.md)
+- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-descent-lemma.md)
+- [Sufficient decrease of a gradient step](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-sufficient-decrease.md)
 - [Strict saddle points and the strict saddle property](strict-saddle-property.md)
 
 ## Expansion
