@@ -20,3 +20,7 @@
 ## Pluriharmonic functions
 
 - [Pluriharmonic functions are locally real parts of holomorphic functions](pluriharmonic-functions-are-locally-real-parts-of-holomorphic-functions.md)
+
+## Complex tangencies in higher codimension
+
+- [Equal tangent-type dimensions can vary in higher real codimension](equal-tangent-type-dimensions-can-vary-in-higher-real-codimension.md)
