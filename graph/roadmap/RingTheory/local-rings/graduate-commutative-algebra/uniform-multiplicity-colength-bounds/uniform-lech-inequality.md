@@ -22,10 +22,12 @@ The hypothesis uses $e(A)$, whereas the coefficient on the right uses $e(R)$. Th
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md), [Local ring](../../local-rings-and-residue-fields/local-ring.md) and [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md) specify the ring and the dimension $d$.
 - [Primary ideals and their specified radicals](../../../noetherian-and-artinian-rings/primary-decomposition/primary-ideal.md) gives the meaning of $\mathfrak m$-primary; take the [Length of a module](../filtrations-and-hilbert-functions/module-length.md) for the quotient $R/I$.
-- The inverse limit is the one in [Adically complete modules](../../adic-completion/adically-complete-module.md), applied to $R$ as a module over itself; the quotient defining $A$ removes the [Nilradical of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/nilradical.md) from that completion.
+- [Hilbert–Samuel multiplicity](../filtrations-and-hilbert-functions/hilbert-samuel-multiplicity.md) defines $e(I)$, $e(R)$ and $e(A)$.
+- The inverse limit is [The adic completion of a module as compatible residues](../../adic-completion/functoriality-of-adic-completions/completed-module-as-compatible-residues.md), applied with $I=\mathfrak m$ and $M=R$; the quotient defining $A$ removes the [Nilradical of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/nilradical.md) from that completion.
 
 ## Proof depends on
 
+- [Associativity formula for multiplicities](../filtrations-and-hilbert-functions/associativity-formula.md)
 - Theorem 12 supplies the two-dimensional bound for a complete ring of multiplicity greater than one that is regular at its minimal primes; Corollary 13 uses a general linear section and induction to obtain the bound in dimension $d\ge 2$ when the completion is regular at its minimal primes (v2, pp. 5–6).
 - The proof on p. 7 invokes the reduction argument of [4, proof of Corollary 5.9] with Corollary 13 in place of the equal-characteristic input: after completion, a uniform saving on the reduction yields a saving on at least one top-dimensional component for each $I$, and the associativity formula and the classical bound on the other components give a positive saving independent of $I$.
 
@@ -33,6 +35,14 @@ The hypothesis uses $e(A)$, whereas the coefficient on the right uses $e(R)$. Th
 
 - [Hilbert–Samuel function of a module over a Noetherian local ring](../filtrations-and-hilbert-functions/hilbert-samuel-function.md), [The Hilbert–Samuel function is eventually polynomial](../filtrations-and-hilbert-functions/hilbert-samuel-polynomial.md), and [Hilbert–Samuel multiplicity](../filtrations-and-hilbert-functions/hilbert-samuel-multiplicity.md) describe the length function and its leading coefficient. The [Associativity formula for multiplicities](../filtrations-and-hilbert-functions/associativity-formula.md) explains the weights of the components.
 - [Lech's conjecture](../../../../Algebra/not-yet-classified/lech-multiplicity-conjecture-for-flat-local-exte/statement-holds.md) compares the multiplicities of two local rings related by a flat local homomorphism. The uniform inequality here compares ideals in one ring.
+
+## Expansion
+
+A good expansion links, under Proof depends on, these results, which have no page yet:
+
+- Lech's inequality $e(I)\le d!\,e(R)\,\ell_R(R/I)$ for every $\mathfrak m$-primary ideal $I$.
+- Ma–Smirnov, Theorem 12 (v2, pp. 5–6): the bound for a two-dimensional complete local ring of multiplicity greater than one that is regular at its minimal primes.
+- Ma–Smirnov, Corollary 13 (v2, pp. 5–6): the bound in dimension $d\ge 2$ when $e(R)>1$ and $\widehat R$ is regular at its minimal primes.
 
 ## Sources
 
