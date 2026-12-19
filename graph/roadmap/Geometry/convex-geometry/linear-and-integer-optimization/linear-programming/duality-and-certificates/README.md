@@ -10,4 +10,19 @@ Pages here give weak and strong duality for linear programs, complementary slack
 - [Rational witnesses for linear programs](rational-witnesses-for-linear-programs/README.md)
 - [Linear programming](exists-checks-lpgap-zero.md)
 - [Complementary slackness for the inequality-form linear program](complementary-slackness-for-the-inequality-form/README.md)
-- [Complementary slackness and the feasibility–boundedness trichotomy](complementary-slackness-and-the-lp-trichotomy.md)
+- [Improving rays when one linear program is infeasible](improving-rays-from-lp-infeasibility.md)
+- [Feasibility outcomes for a primal and dual linear program](feasibility-outcomes-for-a-primal-dual-pair.md)
+
+## Complementary slackness
+
+For feasible $x,y$ in the [inequality-form pair](feasibility-outcomes-for-a-primal-dual-pair.md), the [duality gap](complementary-slackness-for-the-inequality-form/duality-gap-eq-slack-products.md) is
+
+$$
+b^{\mathsf T}y-c^{\mathsf T}x=y^{\mathsf T}(b-Ax)+x^{\mathsf T}(A^{\mathsf T}y-c).
+$$
+
+The [complementary slackness criterion](complementary-slackness-for-the-inequality-form/objectives-eq-iff-complementary-slacknes.md) says the objectives agree exactly when $y_i(b-Ax)_i=0$ for every row $i$ and $x_j(A^{\mathsf T}y-c)_j=0$ for every column $j$. The general [weak duality inequality](../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/dual-value-le-primal-value.md) uses a minimization primal.
+
+## Sources
+
+- S. Boyd and L. Vandenberghe, [*Convex Optimization*](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf), Cambridge University Press, 2004, seventh printing with corrections, 2009, §5.5.2, pp. 242–243, equation (5.48), for the vanishing products at optimality under strong duality.
