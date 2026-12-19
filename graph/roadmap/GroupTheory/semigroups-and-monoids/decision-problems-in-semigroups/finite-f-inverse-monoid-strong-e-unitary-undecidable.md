@@ -14,7 +14,7 @@ It is likewise undecidable whether a finite $F^*$-inverse monoid is strongly $F^
 
 ## Proof depends on
 
-- [Developability of finite permutoids and rigid pseudogroups is undecidable](../../permutation-groups/permutoids-and-developability/permutoid-developability-undecidable.md)
+- [Developability of finite rigid pseudogroups is undecidable](../../permutation-groups/permutoids-and-developability/developability-of-finite-rigid-pseudogroups-is-undecidable.md)
 
 ## Expansion
 
