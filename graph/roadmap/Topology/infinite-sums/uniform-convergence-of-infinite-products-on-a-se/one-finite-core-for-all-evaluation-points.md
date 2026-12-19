@@ -1,0 +1,7 @@
+# One finite core for all evaluation points
+
+Let $M$ be a commutative monoid equipped with a uniform space structure, let $f_i:X\to M$, let $g:X\to M$, and fix $S\subseteq X$. The product converges uniformly to $g$ on $S$ when for every entourage of $M$ there is a finite index set $J$ such that, for every finite $T\supseteq J$ and every $x\in S$, the product of $f_i(x)$ over $T$ and the value $g(x)$ are related by that entourage.
+
+## Sources
+
+Source: Mathlib, [`HasProdUniformlyOn`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/InfiniteSum/UniformOn.lean#L45 "HasProdUniformlyOn").
