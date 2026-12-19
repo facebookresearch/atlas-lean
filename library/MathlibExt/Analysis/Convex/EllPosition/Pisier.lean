@@ -198,8 +198,8 @@ theorem integrable_H_sq_eval (G : TrigPoly E) :
   exact pow_le_pow_left₀ (D.H_nonneg _)
     ((hle _).trans (mul_le_mul_of_nonneg_left (G.norm_eval_le x) hC)) 2
 
-/-- **Gaussian rotation averages are contractions.** Let $E$ be a finite-dimensional real inner
-product space and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with
+/-- **Contraction property of Gaussian rotation averages.** Let $E$ be a finite-dimensional real
+inner product space and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with
 density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue
 measure that gives the unit cube of an orthonormal basis volume $1$). Let $(N, H)$ be a pair of dual
 gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even
@@ -207,17 +207,15 @@ and subadditive, with $N$ positively homogeneous, each bounded by a constant mul
 Euclidean norm, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Let $\psi$ be a
 trigonometric polynomial on $E$ with frequencies $s_l$, cosine coefficients $\alpha_l$, sine
 coefficients $\beta_l$ and Gaussian weights $v_l = e^{-\lVert s_l\rVert^2/2}$, and $G$ one with
-frequencies $t_j$, cosine coefficients $a_j$, sine coefficients $b_j$ and weights
-$w_j = e^{-\lVert t_j\rVert^2/2}$; as a function,
-$G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$, and similarly
-for $\psi$. For a real $\rho$ with $|\rho| \le 1$ let $G_\rho$ be the trigonometric polynomial with
-frequencies $\rho t_j$ and coefficients $e^{-(1-\rho^2)\lVert t_j\rVert^2/2} a_j$,
-$e^{-(1-\rho^2)\lVert t_j\rVert^2/2} b_j$, that is,
-$G_\rho(x) = \int_E G(\rho x + \sqrt{1-\rho^2}\, y) \, d\gamma(y)$. Then $|\langle \psi,
-G_\rho\rangle_2| \le \bigl(\int_E H(\psi(x))^2 \, d\gamma(x)\bigr)^{1/2} \bigl(\int_E N(G(x))^2 \,
-d\gamma(x)\bigr)^{1/2}$, where for trigonometric polynomials $\psi$ and $G$ as above
-$\langle \psi, G\rangle_2$ denotes the closed-form Gaussian pairing below, which equals
-$\int_E \langle \psi(x), G(x)\rangle \, d\gamma(x)$.
+frequencies $t_j$, cosine coefficients $a_j$, sine coefficients $b_j$ and weights $w_j = e^{-\lVert
+t_j\rVert^2/2}$; as a function, $G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x,
+t_j\rangle\, b_j)$, and similarly for $\psi$. For a real $\rho$ with $|\rho| \le 1$ let $G_\rho$ be
+the trigonometric polynomial with frequencies $\rho t_j$ and coefficients $e^{-(1-\rho^2)\lVert
+t_j\rVert^2/2} a_j$, $e^{-(1-\rho^2)\lVert t_j\rVert^2/2} b_j$, that is, $G_\rho(x) = \int_E G(\rho
+x + \sqrt{1-\rho^2}\, y) \, d\gamma(y)$. Then $|\langle \psi, G_\rho\rangle_2| \le \bigl(\int_E
+H(\psi(x))^2 \, d\gamma(x)\bigr)^{1/2} \bigl(\int_E N(G(x))^2 \, d\gamma(x)\bigr)^{1/2}$, where for
+trigonometric polynomials $\psi$ and $G$ as above $\langle \psi, G\rangle_2$ denotes the closed-form
+Gaussian pairing below, which equals $\int_E \langle \psi(x), G(x)\rangle \, d\gamma(x)$.
 
 $$
 \langle \psi, G\rangle_2 = \sum_{l,j} v_l w_j \bigl(\langle \alpha_l, a_j\rangle
