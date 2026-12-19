@@ -20,13 +20,16 @@ $$
 
 - [Perfect field](../separable-contraction-of-irreducible-polynomials/perfect-field.md) and [Coprimality test for polynomial separability](../separable-contraction-of-irreducible-polynomials/separability-and-the-formal-derivative.md) give the field and separability hypotheses, the latter applied over $K(X)$.
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here with coefficient ring $K[[X]]$, gives the ambient polynomial ring for the ideal in Definition 11 (v2, p. 18).
+- [Primitive polynomial](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/primitive-polynomial.md), over $K[X]$, gives the hypothesis that the coefficients of $F$ in $Y$ have no common nonconstant divisor.
+- [The fraction field of the power series ring over a field](../../../RingTheory/formal-power-series/hahn-series/formal-laurent-series-basics/field-of-fractions.md) gives the Laurent series field $K((X))$ over which $G$ and $H$ are coprime.
+- [Every field has an algebraic closure](../algebraic-closure-existence.md) gives the algebraic closure of $K$ in which the Puiseux series take their coefficients.
 - Poteaux–Weimann, §2.1, Definition 1 (v2, pp. 4–5), supplies the fractional Laurent series above zero under the stated characteristic bound; [Puiseux's theorem](puiseux-theorem.md) gives the characteristic-zero case over algebraically closed coefficients.
 
 ## Proof depends on
 
 - [Bézout’s identity for a greatest common divisor](../../../RingTheory/factorization-domains/euclidean-domains/bezout.md) over $K((X))[Y]$ supplies the relation in Definition 11 after its coefficients are multiplied by a common power of $X$ (v2, p. 18).
 - Division by the monic factor $H$ gives a representative $U$ of degree less than $\deg_Y H$ in the Bézout relation, and minimality of a positive $\kappa$ prevents all its coefficients from being divisible by $X$ (Proposition 8, v2, p. 18).
-- Lagrange interpolation of $U$ at the distinct roots of $H$ uses $F_Y(X,S)=G(X,S)H_Y(X,S)$ to express its coefficients in terms of the derivative of the full product (Proposition 8, v2, p. 18).
+- [Lagrange interpolation over a field](../../../Algebra/polynomials/univariate-polynomial-arithmetic/lagrange-interpolation-over-a-field.md) of $U$ at the distinct roots of $H$, over $\overline K((X^{1/e}))$, uses $F_Y(X,S)=G(X,S)H_Y(X,S)$ to express its coefficients in terms of the derivative of the full product (Proposition 8, v2, p. 18).
 - Monicity of $H$ over $K[[X]]$ gives nonnegative $X$-order for each nonzero root, the valuation input for the interpolation bound (Proposition 8, v2, p. 18).
 
 ## Expansion
