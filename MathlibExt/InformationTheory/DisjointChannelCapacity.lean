@@ -21,14 +21,17 @@ Take two channels on finite alphabets with attained capacities $C_1,C_2$ in nats
 disjoint sum: the sender chooses a branch and a letter, and the receiver sees the branch
 label along with that channel's output. Its attained capacity is $\log(e^{C_1}+e^{C_2})$.
 Input laws are parameterized by a branch probability $t\in[0,1]$ and two conditional input
-laws. The maximizing first-branch probability is $e^{C_1}/(e^{C_1}+e^{C_2})$. Here each
-capacity maximizes output entropy minus expected row entropy, allowing zero probabilities.
+laws, and every input law on the disjoint alphabet has this form. The first-branch
+probability $e^{C_1}/(e^{C_1}+e^{C_2})$, together with capacity-achieving laws on each branch,
+attains $\log(e^{C_1}+e^{C_2})$. Here each capacity maximizes output entropy minus expected
+row entropy, allowing zero probabilities.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part IV, Exercise IV.16, displayed capacity of a channel sum, p. 465. The
 exercise asks for the log-sum-exp capacity of two disjoint memoryless channels. The finite,
-attained one-letter formulation in nats, including the optimizing branch weights and zero-weight
-branches, is proved here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+attained one-letter formulation in nats, including a branch weight that attains it and
+zero-weight branches, is proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem disjoint_channel_capacity {A B U V : Type u} [Fintype A] [Fintype B]
     [Fintype U] [Fintype V] (K : A → U → ℝ) (L : B → V → ℝ)
     (kn : ∀ x, (∀ y, 0 ≤ K x y) ∧ (∑ y, K x y) = 1)
