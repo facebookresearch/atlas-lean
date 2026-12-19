@@ -1,10 +1,10 @@
 # Pulling back the subscheme of an ideal sheaf
 
-Let $I$ be quasi-coherent ideal data on a scheme $Y$: an ideal on each affine open, compatible with localization to basic opens. Let $f:X→Y$ be a scheme map. Write $I_X$ for the ideal generated on $X$ by the pullbacks of these local ideals. The subscheme $Z(I_X)$ it defines is canonically isomorphic to $X×_Y Z(I)$, the pullback along $f$ of the closed immersion $Z(I)→Y$.
+Let $I$ be quasi-coherent ideal data on a scheme $Y$: an ideal on each affine open, compatible with localization to basic opens. Let $f:X→Y$ be a scheme map. Pull back the closed immersion $Z(I)→Y$ along $f$, and let $p:X×_Y Z(I)→X$ be the projection. The pulled-back ideal $I_X$ is the kernel ideal of $p$. There is a canonical isomorphism over $X$ from its closed subscheme $Z(I_X)$ to $X×_Y Z(I)$.
 
 ## Idea
 
-Local equations on $Y$ become equations on $X$ by pulling back their coefficients. The fibre product describes that operation without choosing equations.
+The construction starts with a closed subscheme over $X$ and takes its kernel ideal. Forming the subscheme of that ideal recovers the same object over $X$, not just an abstractly isomorphic scheme.
 
 ## Statements
 

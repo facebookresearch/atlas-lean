@@ -1,4 +1,4 @@
-# Schemes as locally affine spaces
+# Schemes and their affine charts
 
 A scheme is a locally ringed space $X$ in which every point has an open neighbourhood isomorphic as a locally ringed space to the spectrum of some commutative ring. A locally ringed space is a space with a sheaf of rings whose stalk at each point is a local ring.
 
