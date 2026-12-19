@@ -15,3 +15,5 @@ The implicit function theorem and the second derivatives of an implicit function
 - [Block linear equations and implicit graphs](linear-implicit-graph/README.md)
 - [The circle as a graph: smoothness and Hölder modulus](semicircle-modulus/README.md)
 - [The implicit function as a local inverse in complementary coordinates](the-implicit-function-as-a-local-inverse-in-comp/README.md)
+- [Cramer's rule for first derivatives of an implicit graph](cramers-rule-for-first-derivatives-of-an-implicit-graph.md)
+- [Hessian of the logarithmic phase at a smooth critical point](../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/diagonals-amoebas-and-minimal-points/effective-critical-and-minimal-points/explicit-hessian-at-a-smooth-critical-point.md)
