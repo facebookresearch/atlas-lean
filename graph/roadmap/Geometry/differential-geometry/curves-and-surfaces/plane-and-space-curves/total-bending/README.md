@@ -8,3 +8,5 @@ Unsigned total bending counts every change of forward direction, including a rev
 - [Closing a curve: the least bend and its rigidity](closed-traversals.md)
 - [Seeing an arc from its chord or from a point](chord-directions.md)
 - [Straightening an arm and comparing its reach](comparing-reach.md)
+- [Unsigned corner angle at a joint](unsigned-corner-angle.md)
+- [Total bend of a planar cusp example](planar-cusp-bend.md)
