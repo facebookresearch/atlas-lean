@@ -1,25 +1,11 @@
 # The class equation in terms of centralizer indices
 
-For a finite group $G$, choose a set $R$ consisting of exactly one representative from each conjugacy class. Write $R_{\mathrm{nc}}$ for the representatives outside the center $Z(G)$, and $C_G(x)$ for the centralizer of $x$. The two forms of the class equation are
+For a finite group $G$, choose a set $R$ consisting of exactly one representative from each [conjugacy class](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md). Write $R_{\mathrm{nc}}$ for the representatives outside the [center](../../group-basics/group-center.md) $Z(G)$, $C_G(x)$ for the [centralizer](centralizer.md) of $x$, and $[G : H]$ for the [index](../../group-basics/cosets-index-and-normality/subgroup-index.md) of a subgroup $H$. The two forms of the class equation are
 
 $$
 |G|=\sum_{x\in R}[G:C_G(x)]
     =|Z(G)|+\sum_{x\in R_{\mathrm{nc}}}[G:C_G(x)].
 $$
-
-## Depends on
-
-- [Conjugacy class](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md)
-- [Center of a group](../../group-basics/group-center.md)
-- [Centralizer of a subset of a group](centralizer.md)
-- [Index of a subgroup](../../group-basics/cosets-index-and-normality/subgroup-index.md)
-
-## Proof depends on
-
-- [The fixed points of conjugation form the center](conjugation-fixed-points-and-the-center.md)
-- [Counting a finite set by the indices of its point stabilizers](finite-action-sum-of-stabilizer-indices.md)
-- [Centralizer as a conjugation stabilizer](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/centralizer-equiv-stabilizer.md)
-- [Conjugacy class](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md)
 
 ## Sources
 
