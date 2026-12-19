@@ -18,3 +18,7 @@ The ring $A_{\mathrm{cris}}$ and its embedding in $B_{\mathrm{dR}}^+$, the ring 
 - [Frobenius maps the elements with all Frobenius iterates in Fil^0 into B_cris^+](frobenius-of-b-cris-zero.md)
 - [The uncompleted crystalline ring after ramified base change](ramified-divided-power-inclusion.md)
 - [The p-adic and uniformizer-adic crystalline completions agree](ramified-crystalline-completion-topologies.md)
+- [The Frobenius filtration ideals of the Witt ring](frobenius-filtration-ideals-of-witt-ring.md)
+- [The cyclotomic logarithm is a unit multiple of its parameter](cyclotomic-logarithm-unit-multiple.md)
+- [The cyclotomic invariant rings at odd primes](cyclotomic-invariant-rings-odd-primes.md)
+- [The completed tensor product presentation of A_cris at odd primes](completed-tensor-product-a-cris-odd-primes.md)
