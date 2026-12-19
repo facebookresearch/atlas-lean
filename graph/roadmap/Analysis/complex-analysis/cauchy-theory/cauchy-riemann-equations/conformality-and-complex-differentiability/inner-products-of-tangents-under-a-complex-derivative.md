@@ -15,10 +15,7 @@ Here a complex vector is read as its pair of real coordinates, and $\langle x,y\
 ## Proof depends on
 
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): compose the real-parameter curve with the complex derivative to obtain $w_j=f'(z)v_j$.
-
-## Expansion
-
-Attach the real inner-product identity for common complex multiplication used in §3.1, p. 6.
+- [Complex multiplication scales real inner products](complex-multiplication-scales-real-inner-products.md): apply the identity to $v_1,v_2$ with common multiplier $a=f'(z)$.
 
 ## Sources
 
