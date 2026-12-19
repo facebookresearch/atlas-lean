@@ -32385,7 +32385,6 @@
   "WantedExt/Complexity/NPComplete/SegmentIntersectionCliqueWanted": {"to": "TheoryOfComputation/np-completeness/graph-covering-and-domination/cliques-independent-sets-and-bicliques", "title": "Clique in geometric intersection graphs"},
   "WantedExt/Complexity/NPComplete/SeparationWanted": {"to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/width-parameters-linear-layouts-and-grid-embeddings", "title": "Bandwidth variants"},
   "WantedExt/Complexity/NPComplete/SequencingToMinimizeMaximumCumulativeCostTernaryCostsWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Sequencing with costs and set-up times"},
-  "WantedExt/Complexity/NPComplete/SequencingToMinimizeMaximumCumulativeCostWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Sequencing with costs and set-up times"},
   "WantedExt/Complexity/NPComplete/SequencingToMinimizeTardyTasksWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Single-machine sequencing"},
   "WantedExt/Complexity/NPComplete/SequencingToMinimizeWeightedTardinessWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Single-machine sequencing"},
   "WantedExt/Complexity/NPComplete/SequencingWithDeadlinesAndChangeoverCostsWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Sequencing with costs and set-up times"},
