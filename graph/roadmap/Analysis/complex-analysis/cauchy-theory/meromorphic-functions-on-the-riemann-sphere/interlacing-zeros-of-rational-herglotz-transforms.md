@@ -8,7 +8,7 @@ For every nonzero solution, each pole is simple. There is one simple zero in eac
 
 ## Depends on
 
-- [Rational Functions](../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/rational-functions.md)
+- [Rational Functions](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/regular-singular-connections/rational-functions.md)
 - [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md)
 - [Closed upper half-plane](../../geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/closed-upper-half-plane.md)
 - [Meromorphic Order At eval div](meromorphic-order-at-eval-div.md)
@@ -16,10 +16,19 @@ For every nonzero solution, each pole is simple. There is one simple zero in eac
 
 ## Proof depends on
 
-- [Laurent expansion on an annulus](../laurent-expansion.md)
+- [Laurent expansion on an annulus](../isolated-singularities-laurent-series-and-residues/laurent-expansion.md)
 - [An entire function of sublinear growth is constant](../../entire-functions/liouville-type-theorems/exists-const-of-differentiable-of-tendst.md)
-- [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
-- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md)
+- [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+
+## Expansion
+
+A good expansion links:
+
+- a page for Herglotz–Nevanlinna functions with target the closed upper half-plane (Teschl, §3.4, p. 119);
+- first-order real zeros and poles, interlacing, for a Herglotz–Nevanlinna function whose measure is a pure point measure with isolated masses (Teschl, Problem 3.28, p. 128);
+- Riemann's removable singularity theorem;
+- the positivity of $\operatorname{Im}\,c/(t-z)$ on the open upper half-plane for real $t$ and $c>0$.
 
 ## Sources
 
