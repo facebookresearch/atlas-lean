@@ -14,7 +14,7 @@ Thus the homogeneous wave equation is the vanishing of the mixed derivative in t
 ## Proof depends on
 
 - [Chain rule for Jacobian matrices](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): the inverse linear map gives $\partial_\xi=(\partial_x+c^{-1}\partial_t)/2$ and $\partial_\eta=(\partial_x-c^{-1}\partial_t)/2$. Apply the chain rule a second time to their composition.
-- [Symmetry of the Hessian](../../../../real-functions/multivariable-calculus/hessian-matrix/hessian-matrix-symmetric.md): the two space-time cross terms cancel because the mixed partials agree at each interior point. For the global Hessian formulation, localize the twice differentiable field by a smooth cutoff equal to one near that point.
+- [Symmetry of the Hessian](../../../../real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix-symmetric.md): the two space-time cross terms cancel because the mixed partials agree at each interior point. For the global Hessian formulation, localize the twice differentiable field by a smooth cutoff equal to one near that point.
 
 ## Sources
 

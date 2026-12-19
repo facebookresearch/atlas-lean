@@ -114,10 +114,6 @@ theorem lintegral_condDensity {x : ℝ} (hx : x ∈ goodSet f) :
   rw [lintegral_mul_const' _ _ (ENNReal.inv_ne_top.2 hx.1)]
   exact ENNReal.mul_inv_cancel hx.1 hx.2
 
-lemma condDensity_mul_marginalFst {x : ℝ} (hx : x ∈ goodSet f) (y : ℝ) :
-    condDensity f x y * marginalFst f x = f (x, y) :=
-  ENNReal.div_mul_cancel hx.1 hx.2
-
 open scoped Classical in
 /-- The density used for the conditional-law kernel: `f_{Y|X=x}` on the good set, and the
 uniform density on `[0,1]` elsewhere (a `P_X`-null set), so that every fiber is a probability. -/
@@ -322,7 +318,7 @@ theorem ae_marginalSnd_eq_lintegral_condDensity (hf : Measurable f) (h1 : ∫⁻
       simp only [Pi.zero_apply] at hy
       simp [hy, hx0]
     · exact Filter.Eventually.of_forall fun y ↦
-        (condDensity_mul_marginalFst ⟨hx0, hxtop⟩ y).symm
+        (ENNReal.div_mul_cancel hx0 hxtop : condDensity f x y * marginalFst f x = f (x, y)).symm
   have hmeas : MeasurableSet
       {p : ℝ × ℝ | f (p.1, p.2) = condDensity f p.1 p.2 * marginalFst f p.1} := by
     refine measurableSet_eq_fun hf ?_
@@ -338,7 +334,7 @@ noncomputable def condDensitySnd (f : ℝ × ℝ → ℝ≥0∞) (y x : ℝ) : �
 `f_{X|Y=y}(x) = f_{Y|X=x}(y) f_X(x) / f_Y(y)` when `0 < f_X(x) < ∞`. -/
 theorem condDensitySnd_eq {x : ℝ} (hx : x ∈ goodSet f) (y : ℝ) :
     condDensitySnd f y x = condDensity f x y * marginalFst f x / marginalSnd f y := by
-  rw [condDensity_mul_marginalFst hx]
+  rw [condDensity, ENNReal.div_mul_cancel hx.1 hx.2]
   rfl
 
 /-- CDIS P.III, id 55 (2): when `(X, Y)` has a density, `X` and `Y` are independent iff the
