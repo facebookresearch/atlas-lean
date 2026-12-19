@@ -24,9 +24,13 @@ WAR and WAW hazards are *artificial dependences*: they come from reusing a stora
 
 *Boundaries.* The definition concerns registers named explicitly by the instructions; dependences through memory addresses, which are known only at run time, and control dependences on branches are separate matters. Keller's model also assumes (Assumptions 2 and 3) that no nontrivial relations hold between different functions or tests, and that no two instructions compute or test identical values.
 
+For the exchange of adjacent assignments, see [Non-conflicting register assignments commute](non-conflicting-register-assignments-commute.md). For the separate scheduling question, see [Overlap and buffering of register assignments](overlap-and-buffering-of-register-assignments.md).
+
 ## Remarks
 
-The exchange result is stated on its own page, [Non-conflicting operations may execute in either order](non-conflicting-operations-may-execute-in-either-order.md). Keller shows that absence of conflict suffices to execute a pair in either order. In the unbuffered model on p. 180, he **assumes** that absence of conflict is also necessary for concurrent or either-order execution equivalent to serial execution. Under that assumption the scheduler preserves the program order of conflicting pairs, hence also their transitive closure. Two statements that do not conflict may still be ordered through intermediate ones. Without the assumption, a particular pair of conflicting statements may happen to commute, for instance when a store writes the value already present.
+The source's claims beyond the statement above.
+
+Keller shows that absence of conflict suffices to execute a pair in either order (p. 180) (not read; unverified). In the unbuffered model, he **assumes** that absence of conflict is also necessary for concurrent or either-order execution equivalent to serial execution (p. 180) (not read; unverified). Under that assumption the scheduler preserves the program order of conflicting pairs, hence also their transitive closure, so two statements that do not conflict may still be ordered through intermediate ones (pp. 180–181) (not read; unverified).
 
 ## Depends on
 
@@ -38,5 +42,5 @@ None.
 
 ## Sources
 
-- R. M. Keller, "Look-ahead processors", *ACM Computing Surveys* 7(4) (December 1975), 177–195, doi:[10.1145/356654.356657](https://doi.org/10.1145/356654.356657); open copy on a University of Illinois course page: <https://courses.grainger.illinois.edu/ece511/Fa2003/papers/Keller.1975.CSUR.pdf>. Statement forms (p. 179); section "Theoretical Basis": operations as statements with specific indices, statements as instances of operations, and decisions (p. 179); Assumptions 1–3 (p. 180); domain and range registers and the definition of conflict(b, c) (p. 180); the precedes relation as the transitive closure of P over the serial ordering of statements (pp. 180–181, Figs. 3–4 on p. 181).
-- J. E. Smith and G. S. Sohi, "The microarchitecture of superscalar processors", *Proceedings of the IEEE* 83(12) (1995), 1609–1624, doi:[10.1109/5.476078](https://doi.org/10.1109/5.476078); open author copy (accepted manuscript dated 20 August 1995, section numbering as in the journal): <https://jes.ece.wisc.edu/papers/superscalar.pdf>. Section 2 ("Program Representation, Dependences and Parallel Execution"): true dependences as RAW hazards, artificial dependences from WAR and WAW hazards; Fig. 1(b) (the assembly sort loop, manuscript p. 4) and Fig. 2 with its discussion (the segment from `move r3,r7` to `ble r8,r9,L3`, the RAW hazard from the `move` to the first `lw` and the `add`, the WAW hazard between the `move` and the `add`, and the WAR hazard between the first `lw` and the `add`, manuscript p. 5).
+- R. M. Keller, [*Look-ahead processors*](https://doi.org/10.1145/356654.356657), *ACM Computing Surveys* 7(4), 1975, p. 179 (statement forms, operations, instances and decisions), p. 180 (Assumptions 1–3, domain, range and conflict), pp. 180–181 and Figs. 3–4 (precedence) (not read; unverified).
+- J. E. Smith and G. S. Sohi, [*The microarchitecture of superscalar processors*](https://jes.ece.wisc.edu/papers/superscalar.pdf), authors' copy dated 20 August 1995 (own page numbers), §2, pp. 4–5, Figs. 1(b) and 2 and accompanying text (the loop, the hazards on `r3` and the distinction between true and artificial dependences). [*Proceedings of the IEEE* 83(12), 1995, pp. 1609–1624](https://doi.org/10.1109/5.476078) (not read; unverified).
