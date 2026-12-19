@@ -52,7 +52,7 @@ satisfy $H_j(U)\cong H_j(M)$ for all $j\ge 0$ with the same coefficients.
 
 - [Covering number and minimum ball mass for manifold sampling](covering-number-and-ball-mass.md)
 - [Countable subadditivity of a measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
-- [Linear lower bound for the exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/add-one-le-exp.md)
+- [Linear lower bound for the exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md)
 - The finite-cover hitting estimate in Niyogi, Smale and Weinberger, §5, proof of Lemma 5.1.
 - [Deformation retraction from a dense manifold sample](dense-sample-retraction.md)
 
