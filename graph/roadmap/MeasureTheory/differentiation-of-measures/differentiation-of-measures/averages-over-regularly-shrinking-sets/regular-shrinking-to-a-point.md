@@ -6,13 +6,11 @@ $$
 A_i\subseteq B(x,r_i),\qquad |B(x,r_i)|\le C|A_i|.
 $$
 
-Here $B(x,r_i)$ is an open Euclidean ball and the bars denote Lebesgue measure. The sets need not contain $x$.
+Here $B(x,r_i)$ is an open Euclidean ball and the bars denote Lebesgue measure.
 
-## Depends on
+## Remarks
 
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): all enclosing balls are open Euclidean balls centered at the specified point.
-- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md): volume means ordinary Lebesgue measure in Euclidean coordinates.
-- [σ-algebra](../../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md): the sets in the sequence are Lebesgue measurable.
+The source's claims beyond the statement above. The source notes that the point $x$ need not belong to the sets $A_i$ (Kinnunen, 2026, §2.3, Definition 2.29, p. 50).
 
 ## Sources
 
