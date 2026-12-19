@@ -243,7 +243,7 @@ private lemma reversed (a b : K) :
     ring
   rw [d]; simp [sub_ne_zero, not_or, and_assoc]
 
-private lemma coeffs [CharP K 3] (a b : K) :
+private lemma coeffs (a b : K) :
     (fun i j : Fin 3 =>
         if j.val + 1 ≤ 3 * (i.val + 1) then (h a b).coeff (3 * (i.val + 1) - (j.val + 1))
         else 0) =
@@ -425,23 +425,25 @@ private lemma witness {K : Type*} [Field K] [CharP K 3] (u : K)
   · rw [h9]; intro z; exact one_ne_zero (by linear_combination -z)
   · rw [h27, h3]; intro z; exact one_ne_zero (by linear_combination -z)
 
-/-- **Stable Cartier rank in a ternary genus-three family.** Over a perfect field $k$ of
-characteristic three, put
+/-- **Stable Cartier rank in a ternary genus-three family.** Let $k$ be a field of
+characteristic three and $a,b\in k$, and put
 $$h(x)=x^7+ax^5+ab^3x^4+abx^3+x^2+b.$$
-Its discriminant is $-b(b^5-1)(a^2b^3-1)^4$. For a smooth model $y^2=h(x)$ use the
-coefficient matrix $M_{ij}=[x^{3i-j}]h(x)$ for $1\le i,j\le3$, with coefficients of negative
-powers zero. Write $M^{(d)}$ for entrywise $d$th powers. Then $M$ has rank two, $M^{(3)}M$
-has rank one, and $M^{(9)}M^{(3)}M$ has rank zero if $ab^9=-1$ and rank one otherwise. Thus
-the $a$-number is one and the $p$-rank is respectively zero or one under the Cartier rank
-formulas.
+Its discriminant is $-b(b^5-1)(a^2b^3-1)^4$. Use the coefficient matrix
+$M_{ij}=[x^{3i-j}]h(x)$ for $1\le i,j\le3$, with coefficients of negative powers zero, and
+write $M^{(d)}$ for entrywise $d$th powers. For all $a,b$, $M$ has rank two, $M^{(3)}M$
+has rank one, and $M^{(9)}M^{(3)}M$ has rank zero if $ab^9=-1$ and rank one otherwise.
+If $u\in k$ satisfies $u^3-u-1=0$, then $b=u$, $a=-u^2-u$ gives a nonzero discriminant,
+$M^{(9)}M^{(3)}M$ of rank zero, and $MM^{(3)}M^{(9)}$ (the three factors in reversed order)
+of rank two.
 
-Over $\mathbf F_{27}$ there are 651 smooth parameter pairs, of which 25 have stable rank
-zero and 626 have stable rank one. Reversing the order of the three factors gives rank two
-for 600 of the smooth pairs. In particular, if $u^3-u-1=0$, then $b=u$, $a=-u^2-u$ gives
-true rank zero and reversed-product rank two. The counts are of parameter pairs, without
-identifying isomorphic curves.
+When $k$ has 27 elements, there are 651 parameter pairs with nonzero discriminant (smooth
+models), of which 25 have stable rank zero and 626 have stable rank one. Reversing the order
+of the three factors gives rank two for 600 of these pairs. The counts are of parameter pairs,
+without identifying isomorphic curves.
 
 Source: Rachel Pries, [The Torelli locus and Newton polygons](https://swc-math.github.io/aws/2024/2024PriesNotes.pdf#page=37), §4.2.3, Lemma 4.2.6, Example 4.2.8 and Remark 4.2.9, pp. 37–38. The family, product ranks, smooth parameter census and reversed-order example are derived here.
+By Example 4.2.8, Lemma 4.2.6 and Remark 4.2.9 there, for a smooth model $y^2=h(x)$ over a
+perfect field these ranks give $a$-number one and $p$-rank zero or one respectively.
 -/
 public theorem stable_cartier_ranks_in_a_ternary_genus_three_family {K : Type*} [Field K]
     [DecidableEq K] [CharP K 3] (a b : K) :
