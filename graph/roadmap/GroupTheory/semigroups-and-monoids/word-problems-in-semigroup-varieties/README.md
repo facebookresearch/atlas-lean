@@ -5,3 +5,6 @@ Word problems for semigroups finitely presented inside a variety, and the unifor
 - [Semigroup varieties, isoterms and Zimin words](semigroup-varieties-isoterms-and-zimin-words.md)
 - [Word problems of semigroups finitely presented inside finitely based non-periodic varieties](word-problem-in-non-periodic-semigroup-varieties.md)
 - [Which finitely based semigroup varieties have decidable uniform word problem for their finite members](uniform-word-problem-for-finite-members-of-a.md)
+- [Zimin-word criterion for local finiteness of nil-semigroups](zimin-word-criterion-for-local-finiteness-of-nil-semigroups.md)
+- [Effective enumeration of finite semigroups in the periodic case](effective-enumeration-in-the-periodic-case.md)
+- [Finite-quotient test for semigroup quasi-identities](finite-quotient-test-for-semigroup-quasi-identities.md)
