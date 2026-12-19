@@ -1,8 +1,11 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Competitive Equilibrium](competitive-equilibrium/README.md)
+- [Cournot Efficiency](cournot-efficiency/README.md)
+- [Hotelling Location](hotelling-location/README.md)
+- [Jones Kim Entrepreneurs](jones-kim-entrepreneurs/README.md)
 - [Large Firm Sorting](large-firm-sorting/README.md)
 - [Liquidity Pool](liquidity-pool/README.md)
 - [Optimal Velocity](optimal-velocity/README.md)
