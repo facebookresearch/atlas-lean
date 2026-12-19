@@ -1,261 +1,117 @@
 # Picking work
 
-Step 1 of the [typical workflow](../../CONTRIBUTING.md#a-typical-workflow): how
-to pick a task and claim it, and the details behind both.
+CI publishes two assets on the rolling `work-data` release
+(`https://github.com/facebookresearch/atlas-lean/releases/download/work-data/<file>`):
+`tasks.json.gz` ([the job list](#the-job-list)) and `in-progress.json.gz`
+([work in progress](../infra/work-in-progress.md)).
+[`claims-public.json.gz`](https://raw.githubusercontent.com/facebookresearch/atlas-lean/public-claims/claims-public.json.gz)
+(branch `public-claims`, refreshed about every 15 minutes) lists tasks held
+without a PR yet. Pickers read these snapshots instead of listing PRs/issues
+(avoiding GitHub rate limits) and live-check only the chosen task with one
+search; the earliest-claim rule settles rare search lag.
+
+```mermaid
+flowchart LR
+  build["Build of main"] --> tasks["tasks.json.gz<br/>the job list"] --> picker["Picker"]
+  prs["Open pull requests"] --> wip["in-progress.json.gz<br/>the work under way"] --> picker
+  picker -->|"a task"| author["Author"] -->|"opens"| draft["Draft pull request<br/>the claim"]
+  draft -.-> prs
+```
 
 ## Picking a task
 
-The [site](https://facebookresearch.github.io/atlas-lean/) lists the tasks that
-are ready now, in `tasks.json` and `graph-tasks.json`. You don't need to build
-the repository to pick one, and people and agents follow the same steps:
+`python3 scripts/graph/next_task.py --json` offers, in order (details in
+`next_task.py`'s docstring):
 
-1. With no specific task or kind of work assigned, run
-   `python3 scripts/next_task.py`, with a GitHub token in `GH_TOKEN`;
-   `--json` prints the suggestions for agents in **`next`**. No flag is needed
-   for graph work. All `-n` suggestions are alternatives for **one new task
-   of the allocated category**—claim one, not the whole menu.
-2. Skip a task that an open pull request names.
-3. Open a draft pull request early with the returned **`claim_target`**:
-   an article id for formalization, a node id for graph work. Mark it ready
-   for review when it is done, or close it if you stop. Read a graph node's
-   page and annotation before claiming it; if your launch instructions also
-   ask for an `af_` id, include its annotation's id as well as the node id.
+1. **What waits on you (handle first):** with your login (token or `--login`),
+   change requests, failed checks or conflicts on your PRs, or new heads on PRs
+   you review (`--mine` shows only these).
+2. **Takeovers:** [`takeover`](../infra/work-in-progress.md#what-it-holds) PRs,
+   longest silent first (with login; never one you opened or reviewed; lapsed
+   drafts release claims and are not takeovers). Before taking over, verify the
+   author has not resumed (leave it if they have unless explicitly handed over)
+   and neither you nor whoever runs you reviewed it or wrote any of its commits.
+   Announce the takeover on it. Open your own PR carrying its work,
+   its `Tasks:` or `Nodes:` line, a link to it and its open review findings;
+   never push to its branch. The earliest qualifying replacement counts, not
+   the first comment.
+3. **Reviews:** with verified upstream write access, review when the median
+   `awaiting-review` age exceeds 24 hours or there are more awaiting review
+   than drafts in work (`allocation.review_backlog`); otherwise take new work.
+   The picker offers eligible PRs oldest first. Follow
+   [Taking a review](reviewing.md#taking-a-review).
+4. **New work:** rank free tasks by [area weight](#which-areas-come-first),
+   statements before proofs, targeting one graph task in four across all
+   claims. The picker draws randomly among the first-ranked free tasks, one
+   area at a time. Keep the kind given.
+   `--type` (e.g. `--type graph`) is only for assigned work and skips takeovers
+   and reviews; `--domain` (node id or prefix, e.g. `Biology`) restricts new
+   work and takeovers.
+5. **Live check, then claim:** with a token, the picker live-checks its first
+   candidate; check GitHub yourself unless it confirmed that exact task free,
+   and whenever it warns on [freshness](#freshness).
 
-Rows of `next` with **`phase: graph`** are graph-building tasks: use the
-[graph skill](../../.agents/skills/atlas-graph-pr/SKILL.md) for them, and never
-filter them out as non-Lean tasks.
-[Picking tasks in detail](picking-work.md) says what the
-picker skips, where graph tasks come from and how the picker shares out work.
-
-Proving a task needs a built checkout, from CI's build of `main`: a `gh` login,
-`zstd` and about 15 GB free
-([why](#building-a-checkout)).
-
-```sh
-lake exe cache get    # Mathlib
-scripts/get_build.sh  # ATLAS, from CI's build of the nearest commit of main
-lake build            # what changed since
-```
+Take only picker-offered or maintainer-assigned work (issue or direct request);
+never invent tasks, and stop and tell whoever runs you if none are offered. The
+picker is read-only, offers no reviews without a token, sends tokens only to
+the GitHub API, and never offers [merge tasks](../infra/merging.md#merge-tasks)
+(maintainer-assigned).
 
 ## Claim the work you start
 
-Many people and agents open pull requests here at once. Claim a substantial
-piece of work before you start it, so that others can steer around it:
-
-- **Open a draft pull request** when you start. Its description names each
-  ready formalization task on a `Tasks: af_…` line, and each graph task by its
-  node-id `claim_target` on a `Nodes: …` line. Comment on any issue the work
-  takes on, with a link to the draft, and close the draft if you stop.
-- **Or open an issue** whose title starts with `[Claim]`, for work that spans
-  several pull requests. It is a claim while it is open and has been updated
-  in the last 30 days.
-
-Look for an open pull request and an active `[Claim]` issue that cover the work
-before you start, and read the comments on the work's issue if it has one;
-`next_task.py` skips the tasks that open pull requests name, but does not read
-issues. A pull request that only cites a tracking issue, as the proofs of ready
-statements cite
-[#6002](https://github.com/facebookresearch/atlas-lean/issues/6002), does not
-take it on and leaves no comment there: the issue's page lists the pull
-requests that cite it. A claim only saves duplicated work: it reserves nothing
-else, and anyone may still review, fix or improve merged code.
-[Claims in detail](#claims-in-detail) gives
-the rest, and how to update a branch that someone else may also push to.
-
-## What the site lists
-
-The [site](https://facebookresearch.github.io/atlas-lean/) lists the
-formalization tasks that are ready now: statements to write in Lean and
-statements to prove, as `autoform work` finds them
-([What the tools own](../BLUEPRINT.md#what-the-tools-own)). It publishes them
-as [`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json),
-which each `main` build writes with `autoform work list --json`, together with
-the commit it was computed from.
-
-## What the picker skips
-
-Skip a task that an open pull request names, by its article id (`af_…`) or
-its Lean declaration, in its title, body or branch. `next_task.py` skips
-those, including those an older pull request names, in its title, branch or
-code, by the end of a declaration's name that no other task shares, and the
-tasks of pull requests merged into `main` since `tasks.json` was computed. It
-also skips graph nodes named by their node id or page path, and those whose
-exact `claim_target` a description gives on a `Nodes:` line.
+- **Open a draft PR** with a `Tasks: af_…` (formalization) or
+  `Nodes: …` (graph `claim_target`) line in its description. Nothing else in
+  a PR claims a task: not its title, branch name, prose or an HTML
+  comment. For an issue, read it, its comments and linked PRs;
+  link yours from the issue when you open it.
+- **Earliest claim wins:** a later draft claiming the same task picks again.
+- **Tasks in `claims-public.json.gz` are taken** (`claimed_ids` maps id to
+  `by`—`pr#N` or `internal`—and `state`—`in_work` or `in_review`).
+- **Held claims:** if whoever runs you holds the task without a PR, skip the
+  draft; push your branch as you go and open one ready-for-review PR with its
+  `Tasks:`/`Nodes:` line. Assignment alone is not a claim.
+- **Lapse:** drafts without a push for 7 days lose their claims.
+- **Outsider cap:** authors not in `.github/CODEOWNERS` claim at most 5 tasks
+  and nodes per PR (first listed).
+- Pre-cutover PRs keep legacy claims (declarations in title, body or branch)
+  until closed.
+- Claims reserve nothing else: anyone may review, fix or improve merged code.
 
 ## Graph tasks
 
-Graph-building tasks come from the
-[nodes still to expand](../BLUEPRINT.md#nodes-still-to-expand), which each
-`main` build publishes as
-[`graph-tasks.json`](https://facebookresearch.github.io/atlas-lean/graph-tasks.json)
-with `tasks.json`'s commit and date. Their rows in `next` have
-**`phase: graph`** and a node-id `claim_target`; they are not
-ready-to-formalize Autoform rows. Use the
-[graph skill](../../.agents/skills/atlas-graph-pr/SKILL.md), rather than
-filtering them out as non-Lean tasks. Read the page's `## Expansion` section
-first: an imported page may only need a missing link
-([Pages imported from mathgraph](../BLUEPRINT.md#pages-imported-from-mathgraph)),
-and other nodes follow [Expanding a node](../BLUEPRINT.md#expanding-a-node).
-
-## How the picker allocates
-
-The picker targets 1/4 graph work across claiming PRs, not separately for
-one caller. It replays the claiming PRs created since the inventories' commit
-date, each PR once, in order of creation instant and then PR number, as a
-**bounded feedback balance**. The selected domains choose which PRs enter:
-those that take a selected task or node. A PR's category comes from the whole
-inventories: a PR that claims any expansion node anywhere in the graph counts
-as graph work, even with related formalization mentions or a node outside the
-selected domains. Bulk mentions in one PR are still one unit. Starting from
-0, each formalization PR adds 1 and each graph PR subtracts 3, and every
-update is clamped to [-45, 45]; the picker selects graph when the balance is
-at least 0, otherwise formalization. Older PRs still hold their tasks, but do not enter the balance.
-`allocation` reports the balance, its bound, the full counts since the cutoff
-(diagnostics only), the cutoff and the choice.
-
-Fresh sequential claims go graph, formalization, formalization,
-formalization. After a large all-formalization cohort, the clamp limits the
-catch-up: with immediate visibility and no other arrivals, at most 16 graph
-claims come first, and sequential claims then settle into the same rhythm
-without recurring bursts. That is not a maximum streak for one caller:
-formalization-only arrivals from others, simultaneous callers and claim
-visibility lag can still give a caller consecutive graph turns or a longer run.
-The same visible claims choose the same category for every `-n` and returned
-alternative. This is not an atomic reservation or completed-work ledger;
-simultaneous readers can overshoot and collide, and later feedback corrects
-only the observed mix. Few claims cannot realize exactly 1/4; refreshes and
-closed PRs change the replay. Existing work is not cancelled or relabeled.
-
-Valid empty selected pools permit a reported fallback; an invalid empty input
-task list is still refused. Missing, malformed or mismatched graph data stops
-the picker. Publication checks that both pools are disjoint and requires the
-graph list, so failure retains the previous consistent pair.
-
-## Options
-
-`--domain Biology` (or a field, `--domain Biology/population-genetics`, repeated
-for several) selects node ids equal to that domain or below it after a slash,
-without regard to case. `--type statement`, `proof`, `formalization` or `graph`
-is for specifically assigned work; `formalization` gives the old statements
-and proofs pool. Do not choose a type merely to evade the default allocation.
-`--type all` and the legacy spelling `--graph` use the same allocation
-as the default. **This changes `--graph`'s old behaviour:** it no longer
-returns N formalization tasks plus N graph nodes. Use `--type graph` when you
-are specifically assigned graph-only work. Matching uses the complete
-inventories before filtering, so short-name ambiguity and taken tasks do not
-change with these options.
-`selection` and `graph.selection` report the selected pools' counts; global
-counts still describe each full pool. Graph suggestions also remain in
-`graph.next` for compatibility, but it is empty on an automatic formalization
-turn. With another `--repo`, the default stays formalization-only; Atlas's
-graph must not be matched against that repository's PRs.
+`phase: graph` rows (`claim_target` = node id) are
+[nodes still to expand](../graph/rules.md#nodes-still-to-expand). Before
+claiming, read the node's page (`## Expansion` first) and annotation, then
+follow [Expanding a node](../graph/rules.md#expanding-a-node). Never skip one
+as non-Lean work or turn it into a Lean task.
 
 ## Which areas come first
 
-[`blueprint/priorities.json`](../../blueprint/priorities.json) weighs the areas of
-the graph so that ATLAS and [Tau Ceti](https://github.com/TauCetiProject/TauCetiRoadmap)
-complement each other: 2 for an area ATLAS takes first, where Tau Ceti has
-few or no roadmaps (applications, computer science, discrete mathematics,
-probability), 1 as usual, and 0.5 for one it leaves for later, as Tau Ceti's
-roadmaps already cover it. A weight belongs to a subject (`Combinatorics`), a
-field (`NumberTheory/zeta-l-functions`) or a subfield at any depth
-(`Geometry/differential-geometry/differentiable-manifolds`) of
-`scripts/taxonomy.json`, named as its folder under `blueprint/roadmap/`, which
-starts the node ids of the tasks under it; the weight of the deepest folder
-that has one overrides those above it, and `default` gives the others theirs.
-The allocation chooses the work category first. Within formalization,
-`next_task.py` lists the statements to write first, then the proofs; within
-each phase, free tasks of higher weight come first, with ties in
-`tasks.json`'s order. Graph tasks use the same weights, with ties in
-`graph-tasks.json`'s order. `--priorities` reads another file or URL.
-Tools that pick tasks their own way can call its `load_priorities` and
-`priority`. The weights change by pull request, like the code.
+[`graph/priorities.json`](../../graph/priorities.json) weighs `graph/roadmap/`
+folders (deepest match wins; `default` covers the rest) so ATLAS complements
+[Tau Ceti](https://github.com/TauCetiProject/TauCetiRoadmap): `2` (ATLAS
+first), `1` (usual), `0.5` (Tau Ceti roadmaps cover it). Change weights by PR.
 
-## Building a checkout
+## The job list
 
-Proving a task needs a built checkout. `lake exe cache get` fetches only
-Mathlib's build, and ATLAS's own modules take hours to build from source, so
-start from CI's build of `main` instead.
-[Picking a task](#picking-a-task) gives the commands.
+`tasks.json.gz` records `main`'s `commit` and `commit_date`, `built_at`, and
+two lists from that same commit: `tasks` (`autoform work list`: article id,
+node, statement or proof phase, Lean declarations, area) and `nodes`
+(`autoform work nodes`: node id, area). In both lists the area is the node id
+without its last part. Readiness depends on the Lean build.
+[`ci.yml`](../../.github/workflows/ci.yml) normally produces the lists on a
+push when the previous list's commit is old enough and an input changed.
+[`work-data.yml`](../../.github/workflows/work-data.yml) packages the lists
+from a successful `main` push. A manual run can produce them without
+publishing. Completed tasks leave at the first publication after merge.
 
-## Claims in detail
+## Freshness
 
-Claim a substantial piece of work before you start it in one of two ways:
-
-- **Open a draft pull request** when you start, as
-  [Picking a task](#picking-a-task) says. Its title names
-  the topic, and its description names each ready formalization task on a
-  `Tasks: af_…` line, and each graph task by its node-id `claim_target` on a
-  `Nodes: …` line. Include the graph node's annotation id as well when your
-  launch instructions require an article-id claim. When the work takes on an
-  issue, such as a source-review issue, a page problem or a target, also
-  comment on the issue that you are working on it, with a link to the draft.
-  The draft claims its tasks until it is closed: mark it ready for review when
-  it is done, or close it if you stop and then say so on any issue you
-  commented on. If a draft that names a task you want has had no push for a
-  week, ask on it whether its author goes on.
-- **Or open an issue** whose title starts with `[Claim]` and that names the
-  area, the modules or the task ids you are taking, for work that spans several
-  pull requests. It is a claim while it is open and has been updated in the last
-  30 days: comment on it to renew it, and close it to release it. Link it from
-  each pull request that continues it.
-
-When two claims cover the same task, the one that has been active longer
-without a break keeps it; a pull request that continues an active `[Claim]`
-issue counts from the issue.
-
-To update a branch that someone else may also push to, such as another
-contributor's pull request, push a fast-forward of the tip you fetched. If you
-must rewrite it, use
-`git push --force-with-lease=<branch>:<tip you fetched> <remote> HEAD:<branch>`,
-which refuses the rewrite if the branch no longer points at the tip you
-fetched.
-
-## Ways to help in detail
-
-- **Check a page.** Compare it with its source and, when it links a Lean
-  declaration, with that declaration too: Lean checks proofs, not whether a
-  statement means what was intended, so this takes readers. A page with no
-  Lean link is checked against its source alone; its declaration may not exist
-  yet, or may be held back until a known problem is fixed
-  ([Writing pages](../BLUEPRINT.md#writing-pages)). Search the open issues,
-  then
-  [report a page problem](https://github.com/facebookresearch/atlas-lean/issues/new?template=page-problem.yml);
-  [Mathematical faithfulness](reviewing.md#mathematical-faithfulness)
-  lists what to compare. The pull request that fixes it says `Closes #…`.
-- **Review an area against a source.** Each open
-  [`source-review`](https://github.com/facebookresearch/atlas-lean/labels/source-review)
-  issue names a source and the folders to start from: add the source's central
-  definitions and results that the graph lacks, check the existing pages
-  against it, and propose the changes as pull requests. Where the issue and the
-  [graph rules](../BLUEPRINT.md#graph-rules) differ, follow the rules and say
-  so in the pull request.
-- **Propose a target.** To ask for results the site lacks,
-  [propose a target](https://github.com/facebookresearch/atlas-lean/issues/new?template=target.yml):
-  give a source for each result and say what has to be on the site for the
-  issue to close. For whole areas, see the roadmaps labelled
-  [`community-roadmap`](https://github.com/facebookresearch/atlas-lean/labels/community-roadmap)
-  (contributed by collaborators) and
-  [`tauceti-roadmap`](https://github.com/facebookresearch/atlas-lean/labels/tauceti-roadmap)
-  (to bring in from Tau Ceti).
-- **Improve the tools and the agent skills.** Pull requests to `scripts/`, the
-  workflows, [`AGENTS.md`](../../AGENTS.md) and the skills in `.agents/skills/`
-  follow the steps of [CONTRIBUTING.md](../../CONTRIBUTING.md), and
-  [`.github/CODEOWNERS`](../../.github/CODEOWNERS) says which of them steer CI,
-  the automated reviews and the agents that work here. Agent-facing skills
-  for work specific to ATLAS go in `.agents/skills/`. Human-facing skills,
-  which people install with AutoformBot and call by name, such as
-  `/autoform:setup`, go in
-  [AutoformBot](https://github.com/facebookresearch/autoform-bot), with the
-  skills they call.
-
-## The published data
-
-The site publishes
-[`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json) and
-[`dependencies/index.json.gz`](https://facebookresearch.github.io/atlas-lean/dependencies/index.json.gz):
-the ready tasks, and every node of the dependency explorer with its status
-and its relations, gzipped. Both are public; their formats can still change.
-The explorer's scope and chapter files, which the index's `data_url` values
-name, are gzipped (`.json.gz`) too, and so is Autoform's manifest of the
-render, published as `publication.json.gz`.
+The picker prints both lists' ages. It warns when the in-progress list is over
+an hour old or mid-pass (`cursor` set). Past six hours it still lists work waiting
+on you and eligible reviews, but refuses takeovers and new work unless `--allow-stale`.
+It reads `claims-public.json.gz` from `--claims` if set, otherwise from a
+non-default `--data`, otherwise from the `public-claims` branch. See the
+[picker docstring](../../scripts/graph/next_task.py) for retries and warnings.
+Merged tasks stay in the job list until its next publication, held meanwhile
+by `in-progress.json.gz`.

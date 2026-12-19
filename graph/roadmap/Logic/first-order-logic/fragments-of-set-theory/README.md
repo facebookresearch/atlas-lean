@@ -1,0 +1,25 @@
+# Decision problems for fragments of set theory
+
+Satisfiability of quantifier-restricted fragments of set theory with ordered pairs and map constructs, and their undecidable extensions.
+
+- [Pairing functions on the von Neumann universe](pairing-function.md)
+- [Pair-aware interpretations of set and map variables](pair-aware-interpretation.md)
+- [The two-sorted language $\forall^{\pi}_{0,2}$ of sets and maps with restricted quantifiers](language-forall-pi-0-2.md)
+- [Normalized $\forall^{\pi}_{0,2}$-conjunctions](normalized-conjunction.md)
+- [Satisfiability of $\forall^{\pi}_{0,2}$-formulas is in NEXP, and NP-complete for bounded quantifier prefixes](satisfiability-in-nexp-and-np-for-bounded-prefixes.md)
+- [Normalized $\forall^{\pi}_{0,2}$-conjunctions with two domain literals](two-domain-literal-conjunctions.md)
+- [Peano systems relative to a pairing function](peano-system.md)
+- [The Peano-system formula](peano-system-formula.md)
+- [Models of the Peano-system formula are Peano systems](models-of-is-peano-are-peano-systems.md)
+- [The Zermelo numerals with Kuratowski pairs satisfy the Peano-system formula](zermelo-numerals-satisfy-the-peano-system-formula.md)
+- [A domino system tiles the quadrant iff the plane of a Peano system has a compatible partition](domino-tiling-iff-peano-plane-partition.md)
+- [The formula of a domino system](formula-of-a-domino-system.md)
+- [The formula of a domino system expands into a formula with two domain literals](formula-of-a-domino-system-expands-to-two-domain-literals.md)
+- [A domino system has a compatible tiling iff its formula is satisfiable](domino-tiling-iff-formula-satisfiable.md)
+- [Satisfiability of normalized $\forall^{\pi}_{0,2}$-conjunctions with two domain literals is undecidable](two-domain-literals-satisfiability-undecidable.md)
+- [Domain literals can be replaced by range literals of inverse maps](domain-literals-via-range-literals.md)
+- [Satisfiability of normalized $\forall^{\pi}_{0,2}$-conjunctions with two range literals is undecidable](two-range-literals-satisfiability-undecidable.md)
+- [Domain literals can be replaced by composition literals with identity and inverse maps](domain-literals-via-composition-literals.md)
+- [Satisfiability of normalized $\forall^{\pi}_{0,2}$-conjunctions with two composition literals is undecidable](two-composition-literals-satisfiability-undecidable.md)
+- [Domain literals can be replaced by image literals of inverse maps](domain-literals-via-image-literals.md)
+- [Satisfiability of normalized $\forall^{\pi}_{0,2}$-conjunctions with two image literals is undecidable](two-image-literals-satisfiability-undecidable.md)

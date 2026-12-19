@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/ModelTheory/SubsemigroupLatticeFreeGroupKourovka2Problem81Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "44e55a78863917ba6fb02621da53bb24e79a779b67bd7bb3f5d866f76bb7f47a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "345bb88030f19a917d4dc8a2a86baf3eb818b361bab125a535470ac6fc1a227f"}
-  ]
-}

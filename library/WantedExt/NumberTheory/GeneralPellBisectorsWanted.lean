@@ -1,0 +1,145 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Algebra.Squarefree.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.NumberTheory.NumberField.ClassNumber
+public import Mathlib.NumberTheory.Pell
+public import MathlibExt.NumberTheory.Diophantine.BisectorEquationIntZero
+public import MathlibExt.NumberTheory.Diophantine.BisectorEquationPythagorean
+public import MathlibExt.NumberTheory.Diophantine.NegativePellGcd
+public import MathlibExt.NumberTheory.Diophantine.NegativePellRational
+public import MathlibExt.NumberTheory.Diophantine.GeneralPellClasses
+public import MathlibExt.NumberTheory.GeneralPellBisectors
+public import MathlibExt.NumberTheory.GeneralPellBisectorsRatSolution
+public import MathlibExt.NumberTheory.NegativePellDivisibility
+public import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationFormTen
+public import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationFormNine
+public import MathlibExt.NumberTheory.GeneralPellBisectorsNegPellFDvdIff
+public import MathlibExt.NumberTheory.NegativePellSequences
+public import MathlibExt.NumberTheory.NegativePellEvenQuotientGcd
+public import MathlibExt.NumberTheory.RationalBisectorParametrization
+public import MathlibExt.NumberTheory.NegativePellAdditionFormulas
+public import MathlibExt.NumberTheory.GeneralPellBisectorsExistsStrictlyPrimitiveDvdIffSplit
+public import MathlibExt.NumberTheory.GeneralPellBisectorsStrictPrimitiveExponentLeClassNumber
+public import MathlibExt.NumberTheory.GeneralPellBisectorsStrictlyPrimitivePow
+public import MathlibExt.NumberTheory.GeneralPellBisectorsStrictPrimitivePrimesEqSplitInsertTwo
+public import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationIntSolution
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+
+open Classical in
+/-- **Vanishing of the strictly primitive exponent.** Let $d$ be an integer and let $S(d)$ be the
+set of primes $p$ for which $|x^2 - d y^2| = p^l$ has a strictly primitive integral solution
+($x$ and $d y$ coprime) for some integer $l > 0$. Let $l_p$ be the least such $l$ when
+$p \in S(d)$, and $l_p = 0$ otherwise. Then $l_p = 0$ for every natural number $p \notin S(d)$,
+in particular for every $p$ that is not prime.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Notation 2
+(`integers-2024-A111-cor-1`). -/
+theorem strictPrimitiveExponent_of_not_mem {d : ℤ} {p : ℕ} (hp : p ∉ strictPrimitivePrimes d) :
+    strictPrimitiveExponent d p = 0 := by
+  simp [strictPrimitiveExponent, hp]
+
+open Classical in
+/-- **The strictly primitive exponent is attained.** Let $d$ be an integer and let $S(d)$ be the
+set of primes $p$ for which $|x^2 - d y^2| = p^l$ has a strictly primitive integral solution
+($x$ and $d y$ coprime) for some integer $l > 0$; for $p \in S(d)$ let $l_p$ be the least such
+$l$. Then for every $p \in S(d)$, $l_p > 0$ and $|x^2 - d y^2| = p^{l_p}$ has a strictly
+primitive integral solution.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Notation 2
+(`integers-2024-A111-cor-1`). -/
+theorem strictPrimitiveExponent_spec {d : ℤ} {p : ℕ} (hp : p ∈ strictPrimitivePrimes d) :
+    0 < strictPrimitiveExponent d p ∧ ∃ x y : ℤ, IsCoprime x (d * y) ∧
+      |x ^ 2 - d * y ^ 2| = (p : ℤ) ^ strictPrimitiveExponent d p := by
+  have hl : strictPrimitiveExponent d p = Nat.find hp.2 := by simp [strictPrimitiveExponent, hp]
+  rw [hl]
+  exact Nat.find_spec hp.2
+
+open Classical in
+/-- **Minimality of the strictly primitive exponent.** Let $d$ be an integer and let $S(d)$ be the
+set of primes $p$ for which $|x^2 - d y^2| = p^l$ has a strictly primitive integral solution
+($x$ and $d y$ coprime) for some integer $l > 0$; for $p \in S(d)$ let $l_p$ be the least such
+$l$. If $p \in S(d)$ and $l > 0$ is an integer for which $|x^2 - d y^2| = p^l$ has a strictly
+primitive integral solution, then $l_p \le l$.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Notation 2
+(`integers-2024-A111-cor-1`). -/
+theorem strictPrimitiveExponent_le {d : ℤ} {p l : ℕ} (hp : p ∈ strictPrimitivePrimes d)
+    (hl : 0 < l) (h : ∃ x y : ℤ, IsCoprime x (d * y) ∧ |x ^ 2 - d * y ^ 2| = (p : ℤ) ^ l) :
+    strictPrimitiveExponent d p ≤ l := by
+  have he : strictPrimitiveExponent d p = Nat.find hp.2 := by simp [strictPrimitiveExponent, hp]
+  rw [he]
+  exact Nat.find_min' hp.2 ⟨hl, h⟩
+
+/-- **$7$ is a strictly primitive prime for $d = 2$.** The prime $7$ belongs to $S(2)$, the set of
+primes $p$ for which $|x^2 - 2 y^2| = p^l$ has a strictly primitive integral solution ($x$ and
+$2 y$ coprime) for some integer $l > 0$. A witness is $3^2 - 2 \cdot 1^2 = 7$.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Notation 2
+(`integers-2024-A111-thm-8`). -/
+theorem seven_mem_strictPrimitivePrimes_two : 7 ∈ strictPrimitivePrimes 2 :=
+  ⟨by decide, 1, by norm_num, 3, 1, ⟨1, -1, by norm_num⟩, by norm_num⟩
+
+open Classical in
+/-- **The strictly primitive exponent of 7 for d = 2.** For $d = 2$ and $p = 7$, the strictly
+primitive exponent $l_7$ equals $1$: the least integer $l > 0$ such that $|x^2 - 2 y^2| = 7^l$ has
+an integral solution with $x$ and $2 y$ coprime exists and equals $1$.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Notation 2
+(`integers-2024-A111-cor-1`). -/
+theorem strictPrimitiveExponent_two_seven : strictPrimitiveExponent 2 7 = 1 := by
+  have hp := seven_mem_strictPrimitivePrimes_two
+  have hl : strictPrimitiveExponent 2 7 = Nat.find hp.2 := by
+    simp only [strictPrimitiveExponent, hp, dite_true]
+  rw [hl]
+  have h1 := (Nat.find_spec hp.2).1
+  have h2 : Nat.find hp.2 ≤ 1 :=
+    Nat.find_min' hp.2 ⟨Nat.one_pos, 3, 1, ⟨1, -1, by norm_num⟩, by norm_num⟩
+  exact Nat.le_antisymm h2 (Nat.succ_le_of_lt h1)
+
+/-- **Strictly primitive primes are the split primes.** Let $d > 1$ be a square-free integer, let
+$K$ be any number field of degree $2$ over $\mathbb{Q}$ containing an element $s$ with $s^2 = d$,
+and let $\mathcal{O}_K$ be its ring of integers. Suppose that $d \equiv 1 \pmod 8$, or that
+$d \equiv 5 \pmod 8$ and every unit of $\mathcal{O}_K$ lies in $\mathbb{Z}[s]$, or that
+$d \equiv 2 \pmod 4$. Then $S(d)$, the set of primes $p$ for which $|x^2 - d y^2| = p^l$ has an
+integral solution with $x$ and $d y$ coprime for some integer $l > 0$, is the set of primes $p$
+that split in $K$, that is, for which exactly two prime ideals of $\mathcal{O}_K$ lie over
+$p\mathbb{Z}$.
+
+Every unit of $\mathcal{O}_K$ lies in $\mathbb{Z}[s]$ exactly when the fundamental unit $\eta$ of
+$K$ does, since the units are $\pm \eta^n$. The source also lists $d \equiv 3 \pmod 4$, where the
+statement fails: $2 \in S(3)$ because $|1^2 - 3 \cdot 1^2| = 2$, but $2$ ramifies in
+$\mathbb{Q}(\sqrt{3})$.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 8(a)
+(`integers-2024-A111-thm-8`). -/
+public theorem_wanted strictPrimitivePrimes_eq_split (d : ℤ) (hd : 1 < d) (hsq : Squarefree d)
+    (K : Type*) [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2) (s : K) (hs : s ^ 2 = d)
+    (hcase : d % 8 = 1 ∨ (d % 8 = 5 ∧ ∀ u : (NumberField.RingOfIntegers K)ˣ,
+      ((u : NumberField.RingOfIntegers K) : K) ∈ Algebra.adjoin ℤ {s}) ∨ d % 4 = 2) :
+    strictPrimitivePrimes d =
+      {p : ℕ | p.Prime ∧
+        ((Ideal.span {(p : ℤ)}).primesOver (NumberField.RingOfIntegers K)).ncard = 2}
+
+end
+
+end MetaMathlibExt

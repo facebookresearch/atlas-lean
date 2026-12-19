@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/TorsionUnboundedExponentProperVarietyKourovka17Problem79Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1fa67c420bd4181de06d39a048c9bb025778a1d8d3a41be2fe11275ac01076bd", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c92feeeb3b80f6e92d7602680324d2d74dee79aa6448cc69203aa8ceadeeae7b"}
-  ]
-}

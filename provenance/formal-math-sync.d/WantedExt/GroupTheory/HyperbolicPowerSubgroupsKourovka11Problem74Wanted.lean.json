@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/HyperbolicPowerSubgroupsKourovka11Problem74Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "88ba70f77a7d8d8d6902dadda23814a01123d21215a6098caab80c5592a3bc3d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "eb807bbd7b40eef7b6ca6bdaec4c7eeb5671109b5519b4953deb1ab1ec473b12"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/OddIsolatedElementCentralKourovka4Problem21Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5026ac2eb06a322207fb8679b282f3f001474809c4bef7bc199648e295207044", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "824216ece72b74dba5ea7d4cc09ead4411295cffdd058b0f5be068a285bf039a"}
-  ]
-}

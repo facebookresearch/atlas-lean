@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/PalindromicRecurrentOutsideP.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b1a83cdfcf9feed3b91e50af350dd13791b5bb2c98caadd4e8ff576986ff3327", "rationale": "Moved from WantedExt/Combinatorics/PalindromicRecurrentOutsidePWanted.lean when the wanted theorem was proved, retaining the declaration names and statements. Also: Use the shared morphIterate_succ_right and morphIterate_prefix theorems in place of the private helpers moved to PureMorphicWord. Also: Move the private iterate-add lemma to PureMorphicWord and use its public letter-map and iteration rules. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: the module docstring credits the UnsolvedMath dataset record (CC BY 4.0)."}
-  ]
-}

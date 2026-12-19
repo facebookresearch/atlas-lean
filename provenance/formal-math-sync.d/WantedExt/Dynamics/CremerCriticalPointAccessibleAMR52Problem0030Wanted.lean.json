@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Dynamics/CremerCriticalPointAccessibleAMR52Problem0030Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "138d1f01a21e4e0f7cbed5a9be8f298151daa6d403b7a2b51a565224ce6b11a3", "rationale": "Adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: restate the cremerCriticalPointAccessible docstring to match its wiki page, without claiming a positive answer (follow-up to #7669). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cc383d51d3d129cd0e9597018f8cb173d26d671c237b0bd731db0ee117dd74a3"}
-  ]
-}

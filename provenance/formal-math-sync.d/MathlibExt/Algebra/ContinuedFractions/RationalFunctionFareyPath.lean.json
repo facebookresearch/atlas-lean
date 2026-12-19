@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/ContinuedFractions/RationalFunctionFareyPath.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4d21700b61136fc1e0979947ca322df20132098a8f0fcc23da25b12bd88687c3", "rationale": "Moved from WantedExt/Algebra/RationalFunctionFareyPathWanted.lean when the determinant-one statement was proved, preserving the definition, names, statements and docstrings. Also: The moved docstring keeps ATLAS-side text from WantedExt/Algebra/RationalFunctionFareyPathWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Moved `polyContFract_of_farey_path_det_neg_one_pow` from WantedExt/Algebra/RationalFunctionFareyPathWanted.lean when proved, with the same names and statements. Prove the convergent formula for Farey paths whose adjacent determinants alternate as (-1)^i, and name it in the module docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/FactorialProductDivisibilityErdosProblem401Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "92bee6f73ec29e81723fac46e4e8a33a336b29cbf4d089e1630d8e8c8245a797", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8de3aea6127ae58e2a3cc33b476d95ad806305a44b494788fbd9ae2ee7be98bb"}
-  ]
-}

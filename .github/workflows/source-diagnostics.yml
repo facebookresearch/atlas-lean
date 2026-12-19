@@ -14,6 +14,9 @@ permissions:
 
 jobs:
   source-diagnostics:
+    # Pull requests skip this job, as ci.yml's required jobs (a skipped required check counts as
+    # passed); merge groups, pushes to main and manual dispatches run it.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -29,8 +32,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m unittest discover -s scripts -p test_week2_ci.py -v
-          python3 scripts/check_duplicate_defs.py --report-only --require-declarations \
-            CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt
-          python3 scripts/check_hypothesis_debt.py --report-only --require-declarations \
-            CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt
+          python3 -m unittest discover -s scripts/checks -p test_week2_ci.py -v
+          python3 scripts/checks/check_duplicate_defs.py --report-only --require-declarations \
+            library/CSLibExt library/tests/CSLibExtTest library/MathlibExt library/tests/MathlibExtTest \
+            library/PhyslibExt library/tests/PhyslibExtTest library/Domains library/tests/DomainsTest library/WantedExt
+          python3 scripts/checks/check_hypothesis_debt.py --report-only --require-declarations \
+            library/CSLibExt library/tests/CSLibExtTest library/MathlibExt library/tests/MathlibExtTest \
+            library/PhyslibExt library/tests/PhyslibExtTest library/Domains library/tests/DomainsTest library/WantedExt

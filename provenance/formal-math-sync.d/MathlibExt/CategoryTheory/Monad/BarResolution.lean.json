@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Monad/BarResolution.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "1ec3bad5a06a0e505eb9cbb0364836da25676659668cedc630b663b1fd5b008d", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "a96023f77084330d9707c40a88f48a988cb45f5fc6367315ba2fd86afd42ace7"}
-  ]
-}

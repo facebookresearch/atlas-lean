@@ -1,0 +1,15 @@
+# Sturm's theorem
+
+A sequence of signed remainders can start from any two polynomials over a field. Real-root counting uses a particular starting pair: a polynomial and its derivative. The two constructions below also use different conventions for a zero first input.
+
+## Two-input signed remainder sequences
+
+- [Signed remainder sequences](signed-remainder-sequences/README.md)
+
+## The derivative chain and real-root counting
+
+- [Negated-remainder sequence with fuel](sturm-aux.md)
+- [Sturm chain](sturm-chain.md)
+- [Number of sign changes in a list of reals](sign-changes.md)
+- [Sturm sign-variation function](sigma.md)
+- [Sturm's theorem](sturm.md)

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/MinimalBaseIndependentSetKourovka16Problem45Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8bc8184867b1b92e7bf9e8662ed747f3d5a4000e562fa0cdcec9fe407ad1f9f4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording). Also: drop an unsourced parenthetical from the Sources line", "upstream_sha256": "56b2b54990cc325eb336e6417ec69574150a1f8c99a54efa7fbf3ecebe8f3b2d"}
-  ]
-}

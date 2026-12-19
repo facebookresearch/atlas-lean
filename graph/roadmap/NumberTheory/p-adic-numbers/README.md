@@ -1,0 +1,25 @@
+# p-adic numbers and local fields
+
+p-adic integers and expansions, valuations of integer sequences, Hensel lifting, Strassmann's theorem, Hilbert symbols, p-adic gamma, local fields.
+
+- [2-adic odd part of factorials of powers of two](2-adic-odd-part-of-factorials-of-powers-of-two/README.md)
+- [Absolute values on fields](absolute-values-on-fields/README.md)
+- [Local fields: units, extensions and formal groups](local-fields-units-and-extensions/README.md)
+- [Roots of polynomials over p-adic fields](roots-of-p-adic-polynomials/README.md)
+- [Morita's p-adic gamma function](morita-s-p-adic-gamma-function/README.md)
+- [p-adic expansions](p-adic-expansions/README.md)
+- [p-adic Pontryagin duals](p-adic-pontryagin-duals/README.md)
+- [p-adic valuations of polynomials](roots-of-p-adic-polynomials/p-adic-valuations-of-polynomials/README.md)
+- [The field of p-adic complex numbers](the-field-of-p-adic-complex-numbers/README.md)
+- [Cassels' embedding theorem](exists-injective-ring-hom-closure-padic.md)
+- [The p-adic integers, perfections and tilts](p-adic-integers-perfections-and-tilts/README.md)
+- [p-adic valuations, norms and completion](p-adic-valuations-norms-and-completion/README.md)
+- [The p-adic exponential on a neighbourhood of zero](p-adic-exponential.md)
+- [Local class field theory](class-field-theory-of-local-fields/README.md)
+- [Power series identities over complete non-archimedean fields](power-series-identities-over-complete-nonarchimedean-fields.md)
+- [Weak approximation for absolute values](exists-forall-sub-lt-of-pairwise-not-is.md)
+- [Decimal strings ending in four converge to two thirds in the five-adic norm](decimal-threes-five-adic-limit.md)
+- [A family whose integer combinations detect divisibility by `p` is `p`-adically independent, with `p`-saturated span](linear-independent-and-saturated-of-dvd.md)
+- [The p-adic valuations of products of 1 + ki (conjecture)](oeis-a105751/README.md)
+- [The exact seven-adic digits of one fifth](seven-adic-one-fifth-digits.md)
+- [Three-adic digit streams of five rational numbers](three-adic-five-rational-digit-streams.md)

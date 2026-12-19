@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/FractGoldenRatioDifferences.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fec29649522f6d58ad3657a9bb281fb69df988dd9f2c4aa46414e63ddc7c7e93", "rationale": "Moved from WantedExt/Combinatorics/Words/FibonacciDiffsequenceRamseyWanted.lean when fract_goldenRatio_differences was proved, preserving its name, statement and docstring. The moved docstring retains the pending wiki audit restatement. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

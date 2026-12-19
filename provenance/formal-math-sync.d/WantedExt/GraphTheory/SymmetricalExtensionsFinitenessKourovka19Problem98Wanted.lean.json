@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/SymmetricalExtensionsFinitenessKourovka19Problem98Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5f8d53cc38cb01fabfbf8a28e4b417f686ac28b02fe546fda88220f0bcb322cd", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "59c9f1ab93d2410cee35be294550e60e21c58073711963e5c2e188e1182c90bc"}
-  ]
-}

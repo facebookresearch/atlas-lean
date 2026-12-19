@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/MinusculePolynomialLogConcavity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2abb56d8f6d746e5af47a33a2ddb4919018e93a776a9bd5de3615776eb4eccc2", "rationale": "Moved minusculePolynomialA_coeff_logConcave from WantedExt/Combinatorics/Enumerative/MinusculePolynomialWanted.lean when proved, preserving its name and statement and correcting the boundary explanation in its docstring. Also: Restore the original wanted docstring verbatim, leaving the boundary explanation to a separate graph pull request. Also: Proved the x-log-concavity statement from the binomial closed form and a Vandermonde bound. Also: Used Mathlib’s binomial coefficient formula for the sign-adjusted expansion."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/UnitDistanceConjectureFalseWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a8aa31c6d2b8e49bbc094fcee5f696a4672afabaff406d82ce7c6b9366aee32a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_commit": "99d313aa52fa8d4db9a5f7b424edc0cd493cb0f0", "upstream_sha256": "2cc14c9e505ff2a3bbd2a3ebc71a98b88b23d9edcea1e2d5c0d05b56b3268428"}
-  ]
-}

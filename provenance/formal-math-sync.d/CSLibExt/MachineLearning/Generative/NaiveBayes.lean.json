@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/MachineLearning/Generative/NaiveBayes.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c7e93866ab491afd6d793019fabd35443cd58ae19d47c96e4fa479f23964efe9", "rationale": "Restates docstrings to say exactly what their declarations state (#11647); the declarations and proofs are unchanged. Also: restate further docstrings to match their pages. Also: state the logistic form of the naive Bayes posterior as the post-merge review of #27653 gives it.", "upstream_sha256": "1db25f7044073510978771b946b7561d2951a51d727de213b5982d6015ed05bc"}
-  ]
-}

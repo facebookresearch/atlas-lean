@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/ChocolateBarFloorQuotient.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "90f91cf98705c511250234ceb46450fca56887798ba6eac5d113d00cc1420266", "rationale": "Prove the floor-quotient chocolate-bar P-position criterion with the original statement and docstring; retain the legacy public import. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

@@ -1,0 +1,27 @@
+# Mendelian expectation of an offspring polygenic score
+
+Fix $M$ biallelic loci and real weights $\beta_1, \dots, \beta_M$. For a diploid individual with allele counts $g_j \in \{0, 1, 2\}$ define the polygenic score
+
+$$S = \sum_{j=1}^{M} \beta_j g_j .$$
+
+Let a mother with counts $g^{\mathrm m}_j$ and a father with counts $g^{\mathrm f}_j$ have a child with counts $g^{\mathrm c}_j = T^{\mathrm m}_j + T^{\mathrm f}_j$, where $T^{\mathrm m}_j \in \{0,1\}$ is the allele transmitted by the mother at locus $j$ and similarly for the father. Assume **Mendelian segregation**: for each pair of parental genotypes with positive probability, conditionally on that pair, each parent transmits each of its two alleles at locus $j$ with probability $1/2$, so $\mathbb{E}[T^{\mathrm m}_j \mid g^{\mathrm m}, g^{\mathrm f}] = g^{\mathrm m}_j / 2$ and likewise for the father. No independence between loci is assumed for the first statement.
+
+**Proposition.** Writing $S_{\mathrm{MP}} = (S^{\mathrm m} + S^{\mathrm f})/2$ for the mid-parent score,
+
+$$\mathbb{E}\big[S^{\mathrm c} \mid g^{\mathrm m}, g^{\mathrm f}\big] = S_{\mathrm{MP}} .$$
+
+Consequently $\mathbb{E}[S^{\mathrm c} - S_{\mathrm{MP}}] = 0$ under any distribution of parental genotypes satisfying the conditional transmission laws above.
+
+If the $2M$ transmissions are also jointly independent conditional on such a parental genotype pair (unlinked loci), then
+
+$$\operatorname{Var}\big(S^{\mathrm c} - S_{\mathrm{MP}} \mid g^{\mathrm m}, g^{\mathrm f}\big) = \frac14 \sum_{j=1}^{M} \beta_j^2 \big(H^{\mathrm m}_j + H^{\mathrm f}_j\big),$$
+
+where $H^{\mathrm m}_j = \mathbf 1[g^{\mathrm m}_j = 1]$ and $H^{\mathrm f}_j = \mathbf 1[g^{\mathrm f}_j = 1]$ indicate heterozygous parents.
+
+## Remarks
+
+The source's claims beyond the statement above. Weiner et al. derive the expectation from the fact that a heterozygous parent passes on each of its two alleles with probability one half (Introduction). The expectation can fail when children are selected for a phenotype associated with the alleles in the score (Weiner et al., Introduction).
+
+## Sources
+
+- D. J. Weiner, E. M. Wigdor, S. Ripke et al., "Polygenic transmission disequilibrium confirms that common and rare variation act additively to create risk for autism spectrum disorders", Nature Genetics 49 (2017), 978–985, Introduction (the expectation and the effect of ascertainment), and Online Methods, Polygenic Risk Scoring and pTDT (the two scores), <https://doi.org/10.1038/ng.3863>, PMCID PMC5552240. The conditional variance is derived here and proved by the linked theorem.
