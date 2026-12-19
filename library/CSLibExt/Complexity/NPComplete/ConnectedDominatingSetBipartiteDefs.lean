@@ -16,9 +16,8 @@ public import CSLibExt.Complexity.NPComplete.ConnectedDominatingSetDefs
 /-!
 # CONNECTED DOMINATING SET on bipartite graphs: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.ConnectedDominatingSetBipartiteWanted` use, moved here unchanged so
-that their proofs can import them.
+The definitions that the statements about this problem use (membership in NP and the reduction
+from SAT), moved here unchanged so that their proofs can import them.
 
 Source:
 H. Müller and A. Brandstädt, "The NP-completeness of Steiner tree and dominating set for chordal
