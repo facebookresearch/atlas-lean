@@ -279,7 +279,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [MacWilliams identity](mac-williams-identity-zmod-two.md)
 - [Baker–Pixley](mem-iff-forall-card-eq-exists-of-near-un.md)
 - [Every $k$ coordinates of an MDS code are an information set](mds-bijective-restrict.md)
-- [Corners of two crossing minimum cuts](crossing-minimum-cut-corners.md)
 - [Parity and existence of terminal joins](t-join-cut-parity-and-existence.md)
 - [Convergence below the critical activity](summable-saw-count-of-lt.md)
 - [Finite $q$-binomial theorem](prod-one-add-mul-pow-eq-sum-gauss-binom.md)
