@@ -11,11 +11,18 @@ Let $N$ be a [free-choice net](../../subclasses-of-petri-nets.md) with at least 
 
 ## Proof depends on
 
+- [Reaching a marking where each transition is live or dead](live-or-dead-marking.md)
 - [Marked traps stay marked](../../invariants-siphons-and-traps/marked-traps-stay-marked.md)
 
 ## Expansion
 
-The theorem is proved in Hack's master's thesis (§4.1.1, Lemmas 1 and 2 and Theorem 1, pp. 43–49). A good expansion reads a source that is reachable without any check and that states and proves the theorem, and credits that source here with exact locators.
+The theorem is proved in Hack's master's thesis (§4.1.1, Lemmas 1 and 2 and Theorem 1, pp. 43–49). Marked-trap persistence gives the final contradiction only once a nonempty siphon unmarked at a reachable marking has been found, and that step has no page yet. For a marking where each transition is live or dead and at least one is dead, it needs:
+
+- that no input place of a dead transition loses tokens afterwards;
+- that each dead transition has an input place that is unmarked there and into which no live transition puts tokens;
+- that one such input place for each dead transition forms a nonempty siphon unmarked there.
+
+A good expansion reads a source that is reachable without any check and that states and proves the theorem with these steps, adds pages for them, links them here and credits that source with exact locators.
 
 ## Sources
 
