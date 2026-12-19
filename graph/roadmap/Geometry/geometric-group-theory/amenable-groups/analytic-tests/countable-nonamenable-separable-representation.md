@@ -6,6 +6,10 @@ Monod and Ozawa (2010) write that "J. Dixmier asked in 1950 whether every non-am
 
 This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda), all of which accepted it.
 
+## Expansion
+
+The [triangular construction from a derivation](triangular-representation-uniform-boundedness.md) and its [innerness criterion](triangular-representation-unitarizability.md) explain how [nonzero first bounded cohomology obstructs unitarizability](bounded-cohomology-obstruction-to-unitarizability.md). The [wreath-product criterion](amenability-via-wreath-product-unitarizability.md) gives a nonunitarizable uniformly bounded representation on an extension of a nonamenable group by an abelian group. The remaining step is to construct a representation on the countable group itself and prove that its Hilbert space is separable, its operator norms are bounded by $101$, and it is not similar to a unitary representation.
+
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.Dixmier.main_theorem_all_universes` in the challenge file [lean/ComparatorChallenges/Dixmier.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/Dixmier.lean#L12-L45), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/Dixmier.json), which permits only the axioms propext, Quot.sound and Classical.choice.
