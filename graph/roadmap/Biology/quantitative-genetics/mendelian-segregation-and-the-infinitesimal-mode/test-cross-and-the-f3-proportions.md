@@ -21,9 +21,13 @@ The [Mendelian offspring law at one locus](mendel-law.md) in this folder is the 
 
 ## Proof depends on
 
+
+- [A recessive tester reveals the transmitted allele](recessive-tester-reveals-transmitted-allele.md)
+- [Genotype proportions among yellow F2 pea offspring](genotype-proportions-among-yellow-f2-peas.md)
+
 ## Expansion
 
-Items 1 and 2 are in the source's section "The Test Cross Distinguishes the Dominant Phenotype" (Figure 12.5). Item 3 is in the paragraph on Mendel's F3 cross. Item 4 is the source's exercise.
+The test-cross lemma reduces the two cases in Figure 12.5 to which allele the round parent transmits. The conditional genotype lemma gives the probabilities of the two genotypes among yellow F2 offspring; the paragraph on Mendel's F3 cross identifies those genotypes with the true-breeding and segregating families. The exercise after Figure 12.5 still needs a sample-level probability calculation and an explanation of what three round progeny establish about the parent's genotype.
 
 ## Sources
 
