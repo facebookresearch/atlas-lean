@@ -51,10 +51,8 @@ private def makeLaw {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
     (by simpa [Fin.sum_univ_four] using h)
 
 /-- **Exact range of savings under any dependence with a common marginal.** Suppose both
-other firms purify with marginal probability $p\in[0,1]$. A number $s$ is the expected cost
-saved by purifying for some joint law with those marginals exactly when
-$-1\le s\le6\min(p,1-p)-1$. In fact the two marginals and the savings determine that joint
-law uniquely. Thus equal marginal rates do not in general determine a unique best response.
+other firms purify with marginal probability $p$. There is exactly one joint law with these
+marginals and expected savings $s$ from purifying if and only if $-1\le s\le6\min(p,1-p)-1$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 4.15, pp. 96–97, asks for a response threshold
@@ -90,8 +88,8 @@ theorem coupling_range (p s : ℝ) :
 /-- **Observable and attainable savings at a fixed population share.** Given a joint law of
 the two firms with the same purification probability $p$, its savings always lie between
 $-1$ and $6\min(p,1-p)-1$. Some joint law with those marginals favors purifying strictly
-exactly for $1/6<p<5/6$. For any marginal probability, perfectly agreeing opponents make
-polluting strictly preferable, so a common marginal alone never guarantees strict purification.
+exactly for $1/6<p<5/6$. For every $p\in[0,1]$, some joint law with these marginals has
+savings $-1$, so a common marginal alone never guarantees strict purification.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 4.15, pp. 96–97, asks about two sampled firms using
@@ -159,8 +157,7 @@ theorem independent_threshold (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) :
 /-- **Finite population correction for sampling two distinct firms.** Consider $N≥2$ firms,
 of which $k$ purify. When an ordered pair of distinct firms is chosen uniformly, the third
 firm's expected savings from purification are $6k(N-k)/(N(N-1))-1$. This exceeds the
-independent-draw saving at marginal $k/N$ by $6k(N-k)/(N^2(N-1))$, so the two sampling
-models can give different strict best responses at the same proportion.
+independent-draw saving at marginal $k/N$ by $6k(N-k)/(N^2(N-1))$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 4.15, pp. 96–97, uses the population proportion
