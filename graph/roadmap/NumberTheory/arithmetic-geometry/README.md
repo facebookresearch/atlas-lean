@@ -10,6 +10,7 @@ Rational points of varieties over number fields: torsion and rank of elliptic cu
 - [Local-global conjecture for Apollonian circle packings](local-global-conjecture-for-apollonian-circle-pa/README.md)
 - [Manin's conjecture for cubic surfaces](manin-s-conjecture-for-cubic-surfaces/README.md)
 - [Mazur's torsion theorem](mazur-s-torsion-theorem/README.md)
+- [Galois images and isogenies of elliptic curves](galois-images-and-isogenies-of-elliptic-curves/README.md)
 - [Ranks of the elliptic curves $y^2 = x^3 - 2pqx$](ranks-of-the-elliptic-curves-y-x-2pqx/README.md)
 - [Mordell–Weil rank of an elliptic curve](mordell-weil-rank-of-an-elliptic-curve.md)
 - [Heegner points on $X_0(N)$](heegner-points-on-x0-n/README.md)
