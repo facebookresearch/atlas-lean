@@ -22,7 +22,7 @@ $$
 - [Indep Fun of measurable past](online-learning/indep-fun-of-measurable-past.md)
 - [Joint law of a finite independent family of random variables](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
 - [Change of variables formula for expected values](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md)
-- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 
 ## Sources
 

@@ -49,7 +49,7 @@ is attained.
 - [Martingales, submartingales and supermartingales](../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale.md)
 - [Azuma's inequality](../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
 - [Countable subadditivity of a measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
-- [Integrals of convex functions are convex](../../../Analysis/convex-analysis-and-variations/operations-preserving-convexity/integrals-of-convex-functions-are-convex.md)
+- [Integrals of convex functions are convex](../../../Analysis/convex-analysis-and-variations/convex-functions/operations-preserving-convexity/integrals-of-convex-functions-are-convex.md)
 - [Finite Jensen inequality for concave functions](../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md): applied to the negative risk.
 
 ## Related results

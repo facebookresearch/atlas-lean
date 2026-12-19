@@ -21,9 +21,9 @@ SGD is online gradient descent on the losses $\ell(\cdot, z_t)$, whose regret ag
 
 ## Proof depends on
 
-- [Zinkevich's regret bound for online gradient descent](../../../../Analysis/convex-analysis-and-variations/gradient-descent/online-convex-optimization/ogd-regret.md): the pathwise bound $\|x_0-u\|^2/(2\eta)+(\eta/2)\sum_t\|g(x_t,z_t)\|^2$ on the regret against $u$.
+- [Zinkevich's regret bound for online gradient descent](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/online-convex-optimization/ogd-regret.md): the pathwise bound $\|x_0-u\|^2/(2\eta)+(\eta/2)\sum_t\|g(x_t,z_t)\|^2$ on the regret against $u$.
 - [Conditional mean of the online loss](../../online-learning-and-boosting/conditional-mean-of-online-loss.md)
-- [Integrals of convex functions are convex](../../../../Analysis/convex-analysis-and-variations/operations-preserving-convexity/integrals-of-convex-functions-are-convex.md)
+- [Integrals of convex functions are convex](../../../../Analysis/convex-analysis-and-variations/convex-functions/operations-preserving-convexity/integrals-of-convex-functions-are-convex.md)
 - [Finite Jensen inequality for concave functions](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md): applied to the negative risk.
 
 ## Sources
