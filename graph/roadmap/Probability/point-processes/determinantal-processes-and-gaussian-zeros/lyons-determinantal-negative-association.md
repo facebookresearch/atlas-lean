@@ -10,7 +10,8 @@ Determinantal probability measures given by positive contractions are negatively
 
 ## Expansion
 
-Represent determinantal measures for finite E as images of exterior algebra computations and reduce general positive contractions to projections by a dilation to a larger set. Prove negative association for projection measures via the strong Rayleigh property of their generating polynomials, then pass to contractions. Prove stochastic domination by realizing the larger projection as the smaller one plus an orthogonal piece, and extend to countable E by weak limits.
+
+In the finite projection case, Lyons conditions on whether a single coordinate is included. On each positive-probability branch, the conditional law on the remaining coordinates is again a projection law (proof of Theorem 6.5, pp. 185–186). For countable ground sets, equation (7.1) and the paragraph following Theorem 7.1 (pp. 189–190) give weak convergence of the laws when their projections converge strongly. The remaining steps are to establish finite projection domination (Theorem 6.2, invoked on p. 185) and use it to derive the one-site inequality, spell out the finite negative-association induction, justify the passage to arbitrary measurable increasing events, and develop the dilation and order comparison for general positive contractions.
 
 ## Depends on
 
@@ -20,6 +21,8 @@ Represent determinantal measures for finite E as images of exterior algebra comp
 
 - [Finite positive-contraction determinantal laws are strongly Rayleigh](../determinantal-and-rayleigh-laws/finite-positive-contraction-law.md)
 - [A unique determinantal law for a countable positive-contraction kernel](../determinantal-and-rayleigh-laws/countable-positive-contraction-law.md)
+- [Conditioning a finite projection determinantal law on one coordinate](finite-projection-law-coordinate-conditioning.md)
+- [Weak convergence of determinantal laws under strong convergence of projections](projection-determinantal-law-weak-convergence.md)
 
 ## Sources
 
