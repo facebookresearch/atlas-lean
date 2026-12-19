@@ -6,3 +6,4 @@ These pages describe how centered maximal estimates in Sobolev capacity control 
 - [Zero capacity of an exceptional set for scaled local averages](zero-capacity-exceptional-set-for-scaled-local-averages.md)
 - [Sobolev representative from ball averages](sobolev-representative-from-ball-averages.md)
 - [Sobolev Lebesgue points above the dimension](sobolev-lebesgue-points-above-the-dimension.md)
+- [Sobolev quasicontinuity is continuity above the dimension](sobolev-quasicontinuity-is-continuity-above-the-dimension.md)
