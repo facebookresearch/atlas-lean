@@ -23,7 +23,7 @@ A $K$-vector-space basis of $I_t^{(k)}$ consists of the standard bitableaux $\Si
 
 - [Membership in the saturation](../../localization-of-ideals-and-submodules/mem-localized-at.md), for recovering membership after inverting a non-zero-divisor modulo the ideal.
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
-- [The straightening law for standard bitableaux](straightening-law.md)
+- [The straightening law for standard bitableaux](straightening-standard-products.md)
 - [Straightening does not decrease shape](straightening-does-not-decrease-shape.md)
 - [Induction by inverting the corner entry](induction-lemma-inverting-corner.md)
 - [The symbolic valuation of a generic minor](gamma-t-value-on-a-minor.md)
@@ -42,4 +42,5 @@ Bruns–Conca use straightening and its control of shapes (Theorems 1.1 and 1.5)
 
 ## Sources
 
-- Winfried Bruns and Aldo Conca, [*Gröbner bases and determinantal ideals*](https://arxiv.org/pdf/math/0302058v3), arXiv:math/0302058v3 (11 August 2003), §1, pp. 3–4 (order on minors and standard products); §2, pp. 11–13, especially Proposition 2.2, p. 13. Published in *Commutative Algebra, Singularities and Computer Algebra* (2003), 9–66.
+- Winfried Bruns and Aldo Conca, [*Gröbner bases and determinantal ideals*](https://arxiv.org/pdf/math/0302058v3), arXiv:math/0302058v3 (11 August 2003), §1, pp. 3–4 (order on minors and standard products); §2, pp. 11–13, especially Proposition 2.2, p. 13.
+- Book chapter: [*Commutative Algebra, Singularities and Computer Algebra* (2003), 9–66](https://doi.org/10.1007/978-94-007-1092-4_2) (not read; unverified).
