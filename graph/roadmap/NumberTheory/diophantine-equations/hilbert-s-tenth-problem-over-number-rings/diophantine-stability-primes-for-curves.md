@@ -9,7 +9,7 @@ There is a set $S$ of positive density among the rational primes such that $X$ i
 - [Diophantine stability of a variety](diophantine-stability-of-a-variety.md)
 - [Integral closure of ℤ in a field and the ring of integers of a number field](../../algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
 - [Prime number](../../primes-primality/prime-number.md)
-- [Every field has an algebraic closure](../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Genus of a smooth proper curve](../../../AlgebraicGeometry/algebraic-curves/jacobians-of-curves/genus.md)
 - [Jacobian of a smooth proper curve](../../../AlgebraicGeometry/algebraic-curves/jacobians-of-curves/jacobian.md)
 

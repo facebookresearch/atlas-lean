@@ -11,7 +11,7 @@ For a rational prime $\ell$, call $V$ **$\ell$-Diophantine stable over $K$** if 
 - [Prime number](../../primes-primality/prime-number.md)
 - [Places of a number field](../../algebraic-number-theory/adeles-class-field-theory/places-of-a-number-field/place.md)
 - [Degree of a field extension](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md)
-- [Four equivalent characterizations of finite Galois extensions](../../../FieldTheory/galois-theory/galois-extension-characterization.md)
+- [Four equivalent characterizations of finite Galois extensions](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md)
 - [Cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
 
 ## Proof depends on

@@ -13,7 +13,7 @@ There are uncountably many pairwise non-isomorphic extensions $K\subseteq L\subs
 
 - [Diophantine stability of a variety](diophantine-stability-of-a-variety.md)
 - [Integral closure of ℤ in a field and the ring of integers of a number field](../../algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
-- [Every field has an algebraic closure](../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Places of a number field](../../algebraic-number-theory/adeles-class-field-theory/places-of-a-number-field/place.md)
 - [Abelian scheme](../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
 - [Genus of a smooth proper curve](../../../AlgebraicGeometry/algebraic-curves/jacobians-of-curves/genus.md)
@@ -25,7 +25,7 @@ There are uncountably many pairwise non-isomorphic extensions $K\subseteq L\subs
 - [Diophantine stability primes for curves](diophantine-stability-primes-for-curves.md)
 - [Finitely many algebraic elements generate a finite extension](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/finitely-generated-algebraic-extension-is-finite.md)
 - [Degree of a field extension](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md)
-- [Four equivalent characterizations of finite Galois extensions](../../../FieldTheory/galois-theory/galois-extension-characterization.md)
+- [Four equivalent characterizations of finite Galois extensions](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md)
 - [Cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
 
 ## Expansion

@@ -9,7 +9,7 @@ For every rational prime $p$ there are uncountably many pairwise non-isomorphic 
 ## Depends on
 
 - [Prime number](../../primes-primality/prime-number.md)
-- [Every field has an algebraic closure](../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Integral closure of ℤ in a field and the ring of integers of a number field](../../algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
 - [Places of a number field](../../algebraic-number-theory/adeles-class-field-theory/places-of-a-number-field/place.md)
 - [The field of p-adic numbers](../../p-adic-numbers/p-adic-numbers.md)

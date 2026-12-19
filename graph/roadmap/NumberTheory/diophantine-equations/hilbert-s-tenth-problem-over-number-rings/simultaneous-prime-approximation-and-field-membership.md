@@ -18,7 +18,7 @@ Then $u\in K$.
 
 ## Proof depends on
 
-- [Primitive element theorem for finite separable field extensions](../../../FieldTheory/extensions-and-closure/primitive-element-theorem.md)
+- [Primitive element theorem for finite separable field extensions](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/primitive-element-theorem.md)
 - [Étale algebras have nonzero discriminant](../../../RingTheory/algebras-and-differentials/tale-algebras-and-the-trace-form/discr-ne-zero-of-etale.md)
 
 ## Sources
