@@ -6,8 +6,7 @@ it equals $[K(t):K(u)]$. Lüroth's theorem supplies a generator for every interm
 
 ## Extending the coefficients and fixing the indeterminate
 
-- [Module rank after adjoining a polynomial indeterminate](polynomial-coefficient-rank.md)
-- [Degree of a rational function field after extending the constants](rational-function-constant-extension-degree.md)
+- [Degree of a rational function field after extending the constants](constant-extension-degree/README.md)
 
 ## From a rational function to an extension degree
 

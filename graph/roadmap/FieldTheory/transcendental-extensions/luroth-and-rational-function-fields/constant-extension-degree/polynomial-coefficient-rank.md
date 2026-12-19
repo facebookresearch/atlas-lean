@@ -4,7 +4,7 @@ Let $R$ and $S$ be commutative rings with identity and fix an $R$-algebra struct
 
 $$\operatorname{rank}_{R[X]} S[X]=\operatorname{rank}_R S.$$
 
-Both ranks are cardinals. There is no assumption that $S$ has no zero divisors, or that $S$ is free or finitely generated as an $R$-module.
+Both ranks are cardinals: the rank of a module is the supremum of the cardinalities of its linearly independent subsets. There is no assumption that $S$ has no zero divisors, or that $S$ is free or finitely generated as an $R$-module.
 
 ## Sources
 
