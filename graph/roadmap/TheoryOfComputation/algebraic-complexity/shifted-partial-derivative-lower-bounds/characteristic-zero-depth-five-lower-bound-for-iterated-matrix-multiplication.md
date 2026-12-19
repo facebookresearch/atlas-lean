@@ -1,0 +1,12 @@
+# Uniform characteristic-zero depth-five lower bound for iterated matrix multiplication
+
+The input polynomial is the $(0,0)$ entry of the ordered product of $n$ generic $n\times n$ matrices with independent variables (zero at $n=0$). Circuits consist of scalar or variable leaves and five layers: weighted sums, products, weighted sums, products, and one final weighted sum. Each sum has a common formal input degree even for entries with zero weight; empty sums have degree zero. Product degree is the sum of the formal degrees in its input list, with repetitions counted. Size is the total number of leaves and gates including the output. There is one threshold such that for every characteristic-zero field and every $n$ beyond it, every such circuit computing the input polynomial has size at least $n^{\sqrt n/400}$.
+
+## Proof depends on
+
+- [Complex depth-five homogeneous lower bound for iterated matrix multiplication](imm-complex-depth-five-lower-bound.md)
+- [Depth-five circuits for iterated matrix multiplication transfer from characteristic zero to the complex numbers](depth-five-circuits-for-imm-transfer-from-characteristic-zero-to-the-complex-numbers.md)
+
+## Sources
+
+- OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DepthFive.lean#L118-L131), its second conjunct, and [its definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DepthFive.lean); the proof [`OAI.Problem335.characteristic_zero_depth_five_lower_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Algebra/DepthFive/Bounds.lean#L21-L23) by [`characteristic_zero_depth_five_lower_bound_of_complex`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Algebra/DepthFive/CharacteristicZeroTransfer.lean#L63-L77), which keeps the complex threshold, at commit `3344da59991e` of the openai/math repository. The development has no `sorry` and no axioms of its own, and its Comparator configuration [`ComparatorChallenges/DepthFive.json`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DepthFive.json) checks `OAI.Problem335.main` against the challenge statement with the axioms `propext`, `Quot.sound` and `Classical.choice` only; the repository's [Comparator instructions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/README.md) describe the check.
