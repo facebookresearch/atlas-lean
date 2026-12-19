@@ -56,6 +56,7 @@ public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import Mathlib.Basic.ENNReal.Real
 public import Domains.Biology.Biophysics.CurrentFluctuationBoundCurrentRateLe
 public import Domains.Biology.Biophysics.CurrentFluctuationBoundPsiLeQuadratic
+public import Domains.Biology.Biophysics.CurrentFluctuationBoundUncertaintyRelation
 
 @[expose] public section
 
@@ -65,26 +66,6 @@ open Finset Filter Topology
 open scoped ENNReal
 
 variable {N : ℕ}
-
-/-- The total entropy production rate `Σ^π = ∑_{y<z} j^π(y, z) F(y, z)`. -/
-noncomputable def entropyRate (r : Fin N → Fin N → ℝ) (π : Fin N → ℝ) : ℝ :=
-  ∑ e ∈ edges r, meanCurrent r π e.1 e.2 * force r π e.1 e.2
-
-/-- The generalized current `j_d = ∑_{y<z} d(y, z) j(y, z)`. -/
-noncomputable def generalizedCurrent (r : Fin N → Fin N → ℝ) (d j : Fin N → Fin N → ℝ) : ℝ :=
-  ∑ e ∈ edges r, d e.1 e.2 * j e.1 e.2
-
-/-- The rate function of a generalized current, `I(j_d = x) = inf {I(j) | j conservative with
-∑_{y<z} d(y, z) j(y, z) = x}`, with values in `[0, ∞]`. On an infeasible value `x`, attained by no
-conservative current (for example `d = 0` and `x ≠ 0`), the infimum is over the empty set and the
-rate is `+∞`. In the setting `Setting r π`, where `π` is stationary, `j_d^π ≠ 0` makes every real
-`x` feasible (scale the stationary current `j^π`, which stationarity makes conservative), and the
-rate is then finite by `generalizedRate_le`. A nonzero `j_d^p` for a law `p` that is not
-stationary gives neither: with two states, unit rates both ways, `d = 1` and `p = (3/4, 1/4)`,
-`j^p ≠ 0`, yet the only conservative current is `0`, so the rate at `x = 1` is `+∞`. -/
-noncomputable def generalizedRate (r : Fin N → Fin N → ℝ) (d : Fin N → Fin N → ℝ) (x : ℝ) :
-    ℝ≥0∞ :=
-  ⨅ (j : Fin N → Fin N → ℝ) (_ : Conservative r j ∧ generalizedCurrent r d j = x), currentRate r j
 
 /-- **Edge entropy production** (Gingrich et al. 2016, after Eq. (12)). In the setting
 `Setting r π` (an ergodic chain, its stationary law `π`, and a nonzero stationary current on every
@@ -114,29 +95,5 @@ theorem_wanted generalizedRate_le (r : Fin N → Fin N → ℝ) (π : Fin N → 
     (d : Fin N → Fin N → ℝ) (hd : generalizedCurrent r d (meanCurrent r π) ≠ 0) (x : ℝ) :
     generalizedRate r d x ≤ ENNReal.ofReal ((x - generalizedCurrent r d (meanCurrent r π)) ^ 2 *
       entropyRate r π / (4 * generalizedCurrent r d (meanCurrent r π) ^ 2))
-
-/-- **Thermodynamic uncertainty relation, curvature form** (Gingrich et al. 2016, Eq. (8)). In
-the setting `Setting r π` (an ergodic chain, its stationary law `π`, and a nonzero stationary
-current on every edge of positive rate), let `d` be a weight with `j_d^π ≠ 0` (so every `x` is
-feasible and the rate `I(j_d = x)` is finite; the real-valued rate
-function is `x ↦ (I(j_d = x)).toReal`), and suppose
-this real rate function is differentiable near `j_d^π` and its derivative has derivative
-`c = I''(j_d^π) > 0` at `j_d^π`. Then the reciprocal curvature satisfies
-`(1 / I''(j_d^π)) Σ^π / (j_d^π)² ≥ 2`, i.e. `I''(j_d^π) ≤ Σ^π / (2 (j_d^π)²)`. This is a
-statement about the large-deviation rate function. The source reads `1 / I''(j_d^π)` as the
-asymptotic variance `Var(j_d)` of the time-averaged current (the second-order expansion of the
-rate function at its minimum), which gives the stochastic uncertainty relation
-`Var(j_d) Σ^π / (j_d^π)² ≥ 2`; that identification, a consequence of the large deviation
-principle, is not stated here.
-
-Source: Gingrich, Horowitz, Perunov and England (2016), Eq. (8). -/
-theorem_wanted uncertainty_relation (r : Fin N → Fin N → ℝ) (π : Fin N → ℝ) (h : Setting r π)
-    (d : Fin N → Fin N → ℝ) (hd : generalizedCurrent r d (meanCurrent r π) ≠ 0)
-    (hdiff : ∀ᶠ x in 𝓝 (generalizedCurrent r d (meanCurrent r π)),
-      DifferentiableAt ℝ (fun y => (generalizedRate r d y).toReal) x)
-    (c : ℝ) (hc : 0 < c)
-    (h2 : HasDerivAt (deriv fun y => (generalizedRate r d y).toReal) c
-      (generalizedCurrent r d (meanCurrent r π))) :
-    2 ≤ 1 / c * entropyRate r π / generalizedCurrent r d (meanCurrent r π) ^ 2
 
 end WantedExt.Biology.Biophysics.CurrentFluctuationBoundWanted
