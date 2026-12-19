@@ -19,4 +19,5 @@ Extensions of CTL with constraints on the number of states satisfying subformula
 - [Counting CTL](counting-ctl-2.md)
 - [Counting CTL](counting-ctl.md)
 - [Model checking counting CTL with diagonal and Boolean constraints is undecidable](model-checking-counting-ctl-with-diagonal.md)
-- [Satisfiability of counting CTL with diagonal constraints is undecidable](satisfiability-of-counting-ctl-with-diagonal.md)
+- [Halting of two-counter machines reduces to satisfiability of counting CTL with diagonal constraints](halting-reduces-to-counting-ctl-satisfiability.md)
+- [Satisfiability of counting CTL with diagonal constraints is undecidable](counting-ctl-diagonal-satisfiability-undecidable.md)
