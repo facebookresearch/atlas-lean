@@ -22,10 +22,12 @@ Under this identification $D$ is ordinary formal differentiation with respect to
 - [Expansion in a slice with coefficients in the kernel](slice-expansion.md)
 - [Slices and local slices of a locally nilpotent derivation](slices.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [A unit derivative forces uniqueness of polynomial expressions](unit-derivative-polynomial-uniqueness.md)
 
 ## Expansion
 
-The polynomial-ring identification needs uniqueness as well as the existence of an expansion in powers of the slice; identifying the derivation also uses formal differentiation.
+
+The expansion in powers of a slice is unique by the unit-derivative lemma, since the slice has derivative one. It remains to justify that evaluation at the slice carries formal differentiation to the given derivation.
 
 ## Related results
 
