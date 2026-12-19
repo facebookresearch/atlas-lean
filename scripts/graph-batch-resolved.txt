@@ -2,3 +2,16 @@
 # Refreshing a batch). Each merged a pull request whose head's first line is a refresh's subject, but which is no
 # refresh the tool certifies, so that no batch could otherwise tell where the last one ended. Add a merge here only in
 # a reviewed pull request, once it is understood: its full commit name, one space and why it is resolved, on one line.
+#
+# A line `synced <commit> <why>` records a state of main, on its first-parent history, that a sync run outside a batch
+# (a cut's) brought the graph up to, writing no Graph-sync-through: trailer: base, make and verify start the next
+# batch there when it is newer than where the last batch ended (graph_batch.synced_points). Add one only in a reviewed
+# pull request, citing the record that shows the run synced the whole tree.
+#
+# A line `withhold-pr <number> <why>` withholds a merged pull request's description from make and verify, as for one
+# whose change a later commit reverts: none of its Place: or Graph: lines applies (graph_batch.withheld_pulls).
+#
+# A line `legacy-refresh <merge> <why>` names the merge of a refresh written before main dropped scripts/wiki-sync.json,
+# which base, make and verify then re-check as such, and count (graph_batch.RETIRED_PATH).
+synced 61b2b31bac07b3f62f0fe36bb1da7314eb93071e Checked-tree record 1178936218058855 (sync --check clean at XR1' 61b2b31b); Lead B 16:41Z: all 58 declarations added since have pages at M4b, 8db14a16 and main, and sync --check --base 61b2b31b is In step on 414712a7.
+withhold-pr 31246 Its change stays reverted: the C26b carry's 2befb257 reverts it.
