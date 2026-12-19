@@ -90,7 +90,7 @@ Source: derived here. -/
 theorem hom_kernel_lift_map
     (x : P ⟶ S.X₂) (hx : x ≫ S.g = 0) :
     (H.map x ≫ (s.map H).r) ≫ H.map S.f = H.map x := by
-  rw [← H.map_comp, ← H.map_comp, comp_retraction_comp_f s P x hx]
+  rw [map_r, ← H.map_comp, ← H.map_comp, comp_retraction_comp_f s P x hx]
 
 /-- Additive functors retain the section-Hom lift identity.
 
@@ -99,6 +99,6 @@ theorem hom_kernel_lift_map
 Source: derived here. -/
 theorem hom_section_lift_map (x : P ⟶ S.X₃) :
     (H.map x ≫ (s.map H).s) ≫ H.map S.g = H.map x := by
-  rw [← H.map_comp, ← H.map_comp, comp_section_comp_g s P x]
+  rw [map_s, ← H.map_comp, ← H.map_comp, comp_section_comp_g s P x]
 
 end CategoryTheory.ShortComplex.Splitting
