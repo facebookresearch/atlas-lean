@@ -4,7 +4,7 @@ Let $K$ be a finite field of cardinality $q$ and let $I$ be any index set. For e
 
 ## Idea
 
-On the substitution side, the change is easy to picture on a monomial: each variable's exponent is scaled, while the coefficient is left alone.
+Raising a monomial to the $q$th power multiplies each variable’s exponent by $q$ but leaves its coefficient unchanged, since $a^q=a$ in $K$. The [iterated Frobenius map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/MvPolynomial/Expand.lean#L43 "FiniteField.MvPolynomial.expand_card") preserves sums, so the same calculation works term by term for any polynomial.
 
 ## Statements
 
