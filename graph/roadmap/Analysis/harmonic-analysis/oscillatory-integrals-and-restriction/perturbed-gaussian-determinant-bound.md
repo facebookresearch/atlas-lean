@@ -21,6 +21,11 @@ The integral uses Lebesgue measure. The weights remain strictly positive.
 ## Proof depends on
 
 - [Approximate monotonicity of perturbed Gaussian mixtures](perturbed-gaussian-approximate-monotonicity.md)
+- [Time-zero Gaussian envelope for perturbed mixtures](perturbed-gaussian-time-zero-envelope.md)
+
+## Expansion
+
+The time-zero Gaussian envelope gives the pointwise bound (24) in the proof of Corollary 4.2 (Section 4, p. 277), whose integral supplies the determinant factor. The remaining time-one step uses the approximate-monotonicity comparison of Proposition 4.1 (Section 4, pp. 276–277).
 
 ## Sources
 
