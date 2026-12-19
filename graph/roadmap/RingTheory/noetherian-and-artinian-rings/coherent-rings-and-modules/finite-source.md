@@ -20,10 +20,15 @@ Let $u:N\to M$ be a linear map of modules over a commutative ring $R$ with ident
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
 - [Quotient module](../../../Algebra/modules/quotient-module.md)
+- [Quotient of a finite module is finite](../../modules/nakayama-and-finite-modules/quotient-of-a-finite-module.md)
+- [Quotient of a finitely presented module by a finite submodule is finitely presented](../../modules/nakayama-and-finite-modules/finitely-presented-quotient.md)
+- [Kernel of a map from a finite module onto a finitely presented module is finite](../../modules/nakayama-and-finite-modules/finite-kernel-onto-finitely-presented.md)
 
 ## Expansion
 
-Needed are finite generation of an image, finite generation of relations for a surjection onto a finitely presented module, and the finite-presentation rules for the preimage of a finite submodule in a quotient. This proof does not assume the source coherent.
+- Prove that for every short exact sequence $0 \to M_1 \to M_2 \to M_3 \to 0$ of $R$-modules with $M_1$ and $M_3$ finitely generated, $M_2$ is finitely generated (The Stacks Project, Lemma 10.5.3(1), Tag 0519).
+
+This proof does not assume the source coherent.
 
 ## Related results
 
