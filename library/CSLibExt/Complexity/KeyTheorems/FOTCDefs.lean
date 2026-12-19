@@ -21,13 +21,19 @@ public import MathlibExt.Computability.BinaryNatEncoding
 Finite ordered graphs (`TCOrderedGraph`), their row-major edge relation (`tcEdge`),
 the syntax and semantics of first-order logic with the tuple transitive-closure operator
 (`TCFO`, `tcBase`, `tcEval`, `tcSat`), two example formulas (`tcParamExample`,
-`tcPairExample`), canonical bitstring encodings of graph classes (`tcEncodings`),
-and `FO + TC` definability (`tcDefinable`). These are the definitions that the statement of
-`WantedExt.Complexity.KeyTheorems.FOTCWanted` uses, moved here unchanged (names included) so
-that its proof can import them.
+`tcPairExample`), bitstring encodings of graph classes (`tcEncodings`: any bitstring that
+decodes via `bitDecode` to a graph `(n, T) ∈ K` with `T.length = n * n`, including
+non-canonical numeric payloads), and `FO + TC` definability (`tcDefinable`). These are the
+definitions that the statement of `WantedExt.Complexity.KeyTheorems.FOTCWanted` uses; they
+keep their full names so declaration links resolve.
 
-Source: N. Immerman, "Languages that capture complexity classes", SIAM Journal on Computing 16
-(1987), 760-778 (STOC 1983).
+## References
+
+The tuple transitive-closure operator `TC` is from
+[N. Immerman, *Languages That Capture Complexity Classes* (§3, p. 6)][immerman1987languages].
+The ordered-graph representation with a row-major edge table, the de Bruijn conventions,
+the bitstring encoding `tcEncodings`, and the separate empty-structure Boolean in
+`tcDefinable` are fixed here.
 -/
 
 @[expose] public section
