@@ -18,12 +18,13 @@ import Mathlib.Tactic
 @[expose] public section
 namespace MathlibExt.GameTheory.ServiceCalendarLag
 
-/-- **Entitlement error on a service interval in units of a fractional day.** Two
-users share one facility. A calendar $S$ counts the first user's days, relative to
-date zero, with a signed count for negative dates. Between integer dates $i,j$ the
-entitled share is $a/b$. Multiplying the absolute allocation error by $b$ gives
-the common shortfall bound for either user, counting the other user's days by
-complement. Reversing the two endpoints leaves the error unchanged.
+/-- **Entitlement error on a service interval, in units of $1/b$ of a day.** For all
+integers $a,b$, every $S:\mathbb Z\to\mathbb Z$ and all integers $i,j$, the lag is
+$|b\,(S(j)-S(i))-a\,(j-i)|$. Reading, when $0<a<b$: two users share one facility, a calendar
+$S$ counts the first user's days relative to date zero (with a signed count for negative
+dates), and the first user is entitled to the share $a/b$; the lag is then $b$ times the
+absolute difference between the first user's days and its entitlement between dates $i$ and
+$j$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Chapter 11, p. 193, poses division of a shared
