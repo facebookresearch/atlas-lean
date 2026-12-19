@@ -27,10 +27,13 @@ The separating Noether number $\beta_{\mathrm{sep}}^{\mathbb Q}(C_4)$ is four: f
 - [Orbit sums form a basis of the invariant subspace](../../../GroupTheory/characters-of-finite-groups/permutation-characters/orbits-and-double-transitivity/orbit-sums-basis-of-the-invariants.md), applied to the cyclic permutation of the degree-$d$ monomials in four variables. For $d=1,2,3$, agreement on their orbit sums gives agreement on every invariant of those degrees (Proposition 2, p. 5).
 
 Domokos’s proof of Proposition 2, p. 5, compares invariant monomial orbit sums at the given vectors. Its upper bound for arbitrary rational representations uses the nonmodular Noether bound and the separation inequality recalled in §2, (2), p. 2; it is not a consequence of evaluating just one quartic.
+- [Invariants through degree three for the four-cycle](four-cycle-invariants-through-degree-three.md)
+- [Matching low-degree orbit-sum values for the order-four pair](order-four-pair-low-degree-orbit-sum-values.md)
 
 ## Expansion
 
-Formalize Proposition 2 on printed p. 5: verify equality on the invariants through degree three, retain the quartic witness from its proof, and combine the lower bound with (2) for the maximum over representations.
+
+The five-orbit-sum reduction and the matching evaluations together give agreement for every invariant of total degree at most three. Verify the quartic witness to distinguish the two orbits, then use the nonmodular Noether bound and the separating inequality in §2, (2), published p. 2 (arXiv p. 3), to obtain the upper bound for all finite-dimensional rational representations.
 
 ## Related results
 
