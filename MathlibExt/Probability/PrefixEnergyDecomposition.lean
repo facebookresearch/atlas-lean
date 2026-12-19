@@ -149,27 +149,6 @@ private theorem root (p : Mass(0 + t)) (x : Word 0) : marginal 0 t p x = ∑ y, 
   rw [Fintype.sum_unique] at e
   exact (congrArg (marginal 0 t p) (Subsingleton.elim x _)).trans e
 
-/-- **Chi-square as binary Haar energy.**
-For a normalized nonnegative mass table on `t` bits, the uniform mean of `(2^t p−1)^2` is exactly
-its full sum of squared prefix imbalances. The root (constant likelihood) contributes zero and
-zero-probability branches need no division. Nonnegativity of $p$ is not used by the proof; the
-identity holds for every real table of total mass one, and it is kept because $p$ is a
-probability law.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.3.2, pp. 227–228, supplies the real-prefix hybrids. The chi-square identity here is not stated
-by Proposition 7.16. -/
-theorem chi_square (p : Mass(0 + t)) (_hp : ∀ x, 0 ≤ p x) (h : ∑ x, p x = 1) :
-    (𝔼 x, ((2 : ℝ) ^ t * p x - 1) ^ 2) = tail 0 t p p := by
-  rw [← residual]; unfold pair
-  have hh (x : Word(0 + t)) : hybrid 0 t p x = 1 / 2 ^ t := by simp [hybrid, root, h]
-  simp only [Pi.sub_apply, hh, Nat.zero_add]
-  rw [expect]; simp only [card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin,
-    Nat.zero_add, Nat.cast_pow, Nat.cast_ofNat, NNRat.smul_def, NNRat.cast_inv, NNRat.cast_pow,
-    NNRat.cast_ofNat, mul_sum]
-  apply sum_congr rfl; intro x _
-  field_simp
-
 private theorem dual (p q : Mass(k + t)) : tail k t p q ^ 2 ≤ tail k t p p * tail k t q q := by
   let u := p - hybrid k t p; let v := q - hybrid k t q
   rw [← residual, ← residual, ← residual]
@@ -253,10 +232,11 @@ theorem marginal_eq (p : Mass(k + t)) (v : Word k) : marginal k t p v =
     apply sum_congr rfl; intro x _
     by_cases h : x ∘ Fin.castAdd t = v <;> simp [parent, h]
 
-/-- **Chi-square gained between two prefix depths.** For a normalized mass `p`, compute Pearson's
-chi-square as the uniform mean squared difference of its likelihood from one. Its value at
-full length `k+t` minus its value for the `k`-bit marginal equals the sum of the omitted detail
-energies. The bound holds with equality also for `k=0` or `t=0`.
+/-- **Chi-square gained between two prefix depths.** Let `p` be a real mass table on `k+t`
+bits with total mass one; signed entries are allowed. The uniform mean of $(2^{k+t}p(x)-1)^2$
+minus the uniform mean of $(2^k m(v)-1)^2$, where `m` is the `k`-bit prefix marginal of `p`,
+equals the detail sum `tail k t p p`. When `p` is nonnegative, so a probability law, these two
+means are the Pearson chi-square divergences of `p` and of its marginal from the uniform law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.3.2, pp. 227–228, contrasts adjacent hybrids for tests. This is a quadratic identity for true
@@ -273,5 +253,20 @@ theorem chi_gain (p : Mass(k + t)) (h : ∑ x, p x = 1) :
       Nat.cast_ofNat, NNRat.smul_def, NNRat.cast_inv, NNRat.cast_pow, NNRat.cast_ofNat, pair]
     field_simp; ring
   rw [expand p h, expand _ ((total p).trans h), decomposition (k := k) (t := t) p p]; ring
+
+/-- **Chi-square as binary Haar energy.** For a real mass table `p` on `t` bits with total mass
+one (signed entries allowed), the uniform mean of $(2^t p(x)-1)^2$ equals the full detail sum
+`tail 0 t p p`. When `p` is nonnegative, so a probability law, the left side is its Pearson
+chi-square divergence from the uniform law.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§7.3.2, pp. 227–228, supplies the real-prefix hybrids. The chi-square identity here is not stated
+by Proposition 7.16. -/
+theorem chi_square (p : Mass(0 + t)) (h : ∑ x, p x = 1) :
+    (𝔼 x, ((2 : ℝ) ^ t * p x - 1) ^ 2) = tail 0 t p p := by
+  have e := chi_gain (k := 0) p h
+  simp only [root, h, pow_zero, one_mul, sub_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+    zero_pow, expect_const_zero, sub_zero, Nat.zero_add] at e
+  exact e
 
 end PrefixEnergyDecomposition
