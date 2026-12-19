@@ -15,8 +15,9 @@ import Mathlib.Tactic.NormNum.IsSquare
 # Rational trace fields for cusped hyperbolic triangles
 
 Takeuchi's criterion makes rationality of the invariant trace field the arithmeticity test
-in the presence of a cusp. Here the classification of its rational inputs is derived from
-Niven's theorem applied to the double angles. The proof does not assume the table of types.
+in the presence of a cusp. The cited notes state that only nine cusped signatures can pass this
+test (Theorems 5.12–5.13, citing Takeuchi, Thm. 3). That each of the nine passes, and a proof of
+both directions from Niven's theorem applied to the double angles, are derived here.
 
 ## References
 
@@ -57,14 +58,16 @@ private lemma rat_sq {z : ℝ} {r : ℚ} (hr : z ^ 2 = (r : ℝ)) : rat z ↔ Is
     · exact ⟨-x,by simpa using h⟩
 
 /-- **The nine cusped triangle signatures with rational invariant trace field.**
-In a signature $(a,b,\infty)$ let zero encode infinity also in the first two entries, ordered
-last. Finite entries are at least two. The reciprocal sum is less than one. Put
-$c_n=\cos(\pi/n)$, with $c_0=1$. Takeuchi's rational trace-field condition says that
-$c_a^2,c_b^2,c_a c_b$ are rational. It holds exactly for the nine pairs in the list.
+In a signature $(a,b,\infty)$ let zero encode infinity also in the first two entries. The
+entries are in nondecreasing order with infinity last: $b=0$ or $0<a\le b$. Finite entries are
+at least two. The reciprocal sum is less than one (with $1/0=0$). Put $c_n=\cos(\pi/n)$, with
+$c_0=1$. Takeuchi's rational trace-field condition says that $c_a^2,c_b^2,c_a c_b$ are rational.
+It holds exactly for the nine pairs $(2,3),(2,4),(2,6),(2,\infty),(3,3),(3,\infty),(4,4),(6,6)$
+and $(\infty,\infty)$.
 
 Source: A. V. Sutherland, MIT 18.786, Spring 2024, Lecture 5, Theorems 5.12–5.13, p. 4,
-<https://math.mit.edu/classes/18.786/2024/LectureNotes5.pdf>. Takeuchi's criterion is input;
-the classification of its rational inputs is derived here. -/
+<https://math.mit.edu/classes/18.786/2024/LectureNotes5.pdf> (citing Takeuchi, Thm. 3), for
+the list; that each listed pair passes, and this proof via Niven's theorem, are derived here. -/
 public theorem noncompact_triangle_rational_trace_fields (a b : ℕ)
     (ha : a = 0 ∨ 2 ≤ a) (hb : b = 0 ∨ 2 ≤ b) (ho : b = 0 ∨ 0 < a ∧ a ≤ b)
     (hh : (a : ℚ)⁻¹ + (b : ℚ)⁻¹ < 1) :
