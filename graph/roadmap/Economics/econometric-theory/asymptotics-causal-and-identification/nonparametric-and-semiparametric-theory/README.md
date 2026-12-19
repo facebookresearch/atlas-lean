@@ -1,0 +1,25 @@
+# Nonparametric and semiparametric econometrics
+
+Flagship mathematical results and companion definitions in nonparametric and semiparametric econometrics.
+
+- [Single-index and semiparametric binary response models](single-index-binary-response-model.md)
+- [Neyman-orthogonal score and cross-fitting](neyman-orthogonal-score.md)
+- [Linear quantile regression estimator](linear-quantile-regression-estimator.md)
+- [Robinson root-n estimation of the partially linear model](robinson-partially-linear-root-n.md)
+- [Powell-Stock-Stoker density-weighted average derivative](powell-stock-stoker-average-derivative.md)
+- [Ichimura semiparametric least squares for single-index models](ichimura-semiparametric-least-squares.md)
+- [Klein-Spady efficient semiparametric binary choice estimator](klein-spady-efficient-binary-choice.md)
+- [Chamberlain zero information under a conditional median restriction](chamberlain-zero-information-binary.md)
+- [Manski maximum score identification and consistency](manski-maximum-score-consistency.md)
+- [Kim-Pollard cube-root asymptotics](kim-pollard-cube-root-asymptotics.md)
+- [Horowitz smoothed maximum score estimator](horowitz-smoothed-maximum-score.md)
+- [Koenker-Bassett asymptotic normality and equivariance of regression quantiles](koenker-bassett-regression-quantiles.md)
+- [Powell censored least absolute deviations estimator](powell-censored-lad.md)
+- [Newey pathwise-derivative formula for semiparametric variances](newey-pathwise-derivative-variance.md)
+- [Double/debiased machine learning root-n theorem](double-debiased-machine-learning.md)
+- [Newey convergence rates and normality for series estimators](newey-series-estimator-rates.md)
+- [Lewbel special-regressor identification of binary choice](lewbel-special-regressor-identification.md)
+- [Han-Sherman maximum rank correlation estimator](sherman-maximum-rank-correlation.md)
+- [Hausman-Newey nonparametric estimation of exact consumer surplus](hausman-newey-exact-consumer-surplus.md)
+- [Monotone rearrangement improves quantile and probability curves](rearrangement-quantile-curves.md)
+- [Firpo-Fortin-Lemieux unconditional quantile regression](unconditional-quantile-regression-rif.md)
