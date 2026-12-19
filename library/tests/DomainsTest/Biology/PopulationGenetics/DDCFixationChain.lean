@@ -60,7 +60,7 @@ theorem sPartial_not_resolved : ¬Resolved sPartial := by
 
 theorem totalRate_initial_pos : 0 < totalRate 1 1 (initialState 2) := by
   obtain ⟨_, _, _, _, _, _, _, _, hpos, _, _⟩ :=
-    fixationChain_exists 2 (by norm_num) 1 1 (by norm_num) (by norm_num)
+    fixationChain_exists 2 1 1 (by norm_num) (by norm_num)
   exact hpos _ initialState_not_resolved
 
 private theorem absorbing_of_resolved {M : ℕ} {encode : State 2 ≃ Fin (M + 1)}
@@ -74,13 +74,13 @@ private theorem absorbing_of_resolved {M : ℕ} {encode : State 2 ≃ Fin (M + 1
 theorem nonfunc_absorbing : ∃ (M : ℕ) (encode : State 2 ≃ Fin (M + 1)) (P : StochasticMatrix M),
     P.prob (encode sNonfunc) (encode sNonfunc) = 1 := by
   obtain ⟨M, encode, P, μ, ℱ, hProb, hMarkov, hae, hpos, hnonempty, hprob⟩ :=
-    fixationChain_exists 2 (by norm_num) 1 1 (by norm_num) (by norm_num)
+    fixationChain_exists 2 1 1 (by norm_num) (by norm_num)
   exact ⟨M, encode, P, absorbing_of_resolved hprob sNonfunc sNonfunc_resolved⟩
 
 theorem subfunc_absorbing : ∃ (M : ℕ) (encode : State 2 ≃ Fin (M + 1)) (P : StochasticMatrix M),
     P.prob (encode sSubfunc) (encode sSubfunc) = 1 := by
   obtain ⟨M, encode, P, μ, ℱ, hProb, hMarkov, hae, hpos, hnonempty, hprob⟩ :=
-    fixationChain_exists 2 (by norm_num) 1 1 (by norm_num) (by norm_num)
+    fixationChain_exists 2 1 1 (by norm_num) (by norm_num)
   exact ⟨M, encode, P, absorbing_of_resolved hprob sSubfunc sSubfunc_resolved⟩
 
 theorem permitted_loss_example : Permitted (initialState 2) (.inl (0, 0)) := by
@@ -110,7 +110,7 @@ theorem null_with_sole_not_permitted : ¬Permitted sPartial (.inr 0) := by
 theorem permitted_loss_stays_nonempty :
     ∀ j : Fin 2, (mutationResult (initialState 2) (.inl (0, 0)) j).Nonempty := by
   obtain ⟨M, encode, P, μ, ℱ, hProb, hMarkov, hae, hpos, hnonempty, hprob⟩ :=
-    fixationChain_exists 2 (by norm_num) 1 1 (by norm_num) (by norm_num)
+    fixationChain_exists 2 1 1 (by norm_num) (by norm_num)
   exact hnonempty _ _ permitted_loss_example
 
 theorem loss_result_example :
@@ -124,7 +124,7 @@ theorem null_result_example :
 theorem permitted_null_stays_nonempty :
     ∀ j : Fin 2, (mutationResult (initialState 2) (.inr 0) j).Nonempty := by
   obtain ⟨M, encode, P, μ, ℱ, hProb, hMarkov, hae, hpos, hnonempty, hprob⟩ :=
-    fixationChain_exists 2 (by norm_num) 1 1 (by norm_num) (by norm_num)
+    fixationChain_exists 2 1 1 (by norm_num) (by norm_num)
   exact hnonempty _ _ permitted_null_example
 
 private theorem all_permitted_initial :
@@ -211,7 +211,7 @@ theorem destinationRate_null_distinct :
 theorem loss_prob_distinct : ∃ (M : ℕ) (encode : State 2 ≃ Fin (M + 1)) (P : StochasticMatrix M),
     P.prob (encode (initialState 2)) (encode sLossTarget) = 1 / 8 := by
   obtain ⟨M, encode, P, μ, ℱ, hProb, hMarkov, hae, hpos, hnonempty, hprob⟩ :=
-    fixationChain_exists 2 (by norm_num) 1 2 (by norm_num) (by norm_num)
+    fixationChain_exists 2 1 2 (by norm_num) (by norm_num)
   refine ⟨M, encode, P, ?_⟩
   rw [hprob]
   unfold transitionProbability
@@ -221,7 +221,7 @@ theorem loss_prob_distinct : ∃ (M : ℕ) (encode : State 2 ≃ Fin (M + 1)) (P
 theorem null_prob_distinct : ∃ (M : ℕ) (encode : State 2 ≃ Fin (M + 1)) (P : StochasticMatrix M),
     P.prob (encode (initialState 2)) (encode sNullTarget) = 1 / 4 := by
   obtain ⟨M, encode, P, μ, ℱ, hProb, hMarkov, hae, hpos, hnonempty, hprob⟩ :=
-    fixationChain_exists 2 (by norm_num) 1 2 (by norm_num) (by norm_num)
+    fixationChain_exists 2 1 2 (by norm_num) (by norm_num)
   refine ⟨M, encode, P, ?_⟩
   rw [hprob]
   unfold transitionProbability
