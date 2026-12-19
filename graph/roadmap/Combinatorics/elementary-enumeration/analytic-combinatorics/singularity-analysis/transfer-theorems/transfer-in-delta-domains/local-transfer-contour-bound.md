@@ -22,8 +22,8 @@ The small arc has length at most $2\pi/n$ and $|w|\ge1-1/n$ there. On a side, $|
 
 ## Proof depends on
 
-- [ML estimate for contour integrals](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
-- [Integrability of $e^{-t} t^n$ on $(0, \infty)$](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-integral/integrable-on-exp-neg-mul-pow.md)
+- [ML estimate for contour integrals](../../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
+- [Integrability of $e^{-t} t^n$ on $(0, \infty)$](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-integral/integrable-on-exp-neg-mul-pow.md)
 
 ## Sources
 
