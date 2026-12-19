@@ -34,9 +34,9 @@ Suppose $\nu_n(A)\to\mu(A)$ for every measurable set of a measure space. For eve
 $f:X\to[0,\infty]$, its lower integral under $\mu$ is at most the lower limit of its lower
 integrals under $\nu_n$. Neither measurability of $f$ nor finiteness of the measures is needed.
 
-Source: R. F. Bass, *Real Analysis for Graduate Students*, v5.0 (§7.5, Exercise 7.26(2),
-p. 67) states this when each $\nu_n(X)=1$ and $f$ is measurable; this declaration assumes
-neither. -/
+Source: R. F. Bass, *Real Analysis for Graduate Students*, v5.0, October 2024 (§7.5,
+Exercise 7.26(2), p. 67) states this when each $\nu_n(X)=1$ and $f$ is measurable; this
+declaration assumes neither. -/
 theorem lintegral_le_liminf_of_setwise_tendsto
     (h : ∀ A, MeasurableSet A → Tendsto (fun n ↦ ν n A) atTop (𝓝 (μ A))) (f : X → ℝ≥0∞) :
     (∫⁻ x, f x ∂μ) ≤ liminf (fun n ↦ ∫⁻ x, f x ∂ν n) atTop := by
@@ -64,8 +64,8 @@ Let $\nu_n$ be probability measures and $\mu$ a measure on the same measurable s
 If $\nu_n(A)\to\mu(A)$ for every measurable $A$, then for each bounded measurable real $f$,
 $\int f\,d\nu_n\to\int f\,d\mu$.
 
-Source: R. F. Bass, *Real Analysis for Graduate Students*, v5.0 (§7.5, Exercise 7.26(1),
-p. 67). -/
+Source: R. F. Bass, *Real Analysis for Graduate Students*, v5.0, October 2024 (§7.5,
+Exercise 7.26(1), p. 67). -/
 theorem tendsto_integral_bounded_of_setwise [∀ n, IsProbabilityMeasure (ν n)]
     (h : ∀ A, MeasurableSet A → Tendsto (fun n ↦ ν n A) atTop (𝓝 (μ A)))
     {f : X → ℝ} (hf : Measurable f) (hb : ∃ M, ∀ x, |f x| ≤ M) :
@@ -88,9 +88,9 @@ For each measurable nonnegative real $f$, one has $\int f\,d\mu\le\liminf_n\int 
 where these nonnegative integrals may be infinite. For every finite $R\ge0$, the integrals of
 $\min(f,R)$ converge to the integral of $\min(f,R)$ under $\mu$.
 
-Source: R. F. Bass, *Real Analysis for Graduate Students*, v5.0 (§7.5, Exercise 7.26,
-p. 67): part (2) is the first conclusion, and the second is part (1) for the bounded
-measurable function $\min(f,R)$. -/
+Source: R. F. Bass, *Real Analysis for Graduate Students*, v5.0, October 2024 (§7.5,
+Exercise 7.26, p. 67): part (2) is the first conclusion, and the second is part (1) for the
+bounded measurable function $\min(f,R)$. -/
 theorem probability_lintegral_le_liminf_of_setwise [∀ n, IsProbabilityMeasure (ν n)]
     (h : ∀ A, MeasurableSet A → Tendsto (fun n ↦ ν n A) atTop (𝓝 (μ A)))
     {f : X → ℝ≥0} (hf : Measurable f) :
