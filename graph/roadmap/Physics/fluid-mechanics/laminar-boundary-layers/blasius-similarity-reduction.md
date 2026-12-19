@@ -33,12 +33,12 @@ Connects the two-dimensional Prandtl boundary-layer PDE directly to the ordinary
 ## Depends on
 
 - [Prandtl two-dimensional laminar boundary-layer equations](prandtl-laminar-boundary-layer-equations.md)
-- [Existence and uniqueness of the Blasius solution](existence-and-uniqueness-of-the-blasius-solution.md)
+- [The Blasius boundary-value problem has exactly one solution](blasius-boundary-value-problem-has-exactly-one-solution.md)
 
 ## Proof depends on
 
 - [Prandtl two-dimensional laminar boundary-layer equations](prandtl-laminar-boundary-layer-equations.md)
-- [Existence and uniqueness of the Blasius solution](existence-and-uniqueness-of-the-blasius-solution.md)
+- [The Blasius boundary-value problem has exactly one solution](blasius-boundary-value-problem-has-exactly-one-solution.md)
 
 ## Expansion
 
