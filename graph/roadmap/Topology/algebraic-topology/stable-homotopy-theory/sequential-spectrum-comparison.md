@@ -13,10 +13,13 @@ Use this comparison to choose a sequential model of $E\in\mathrm{Sp}$. A stably 
 ## Proof depends on
 
 - [The smash product of pointed simplicial sets](smash-product-of-pointed-simplicial-sets.md): the levelwise comparison uses compatibility of realization with the pointed smash product.
+- [Realization and singular complex for symmetric spectra](spectra-and-framed-bordism/symmetric-spectrum-realization-equivalence.md)
+- [Stable fibrancy of sequential spectra](spectra-and-framed-bordism/sequential-spectrum-stable-fibrancy.md)
+- [A symmetric stable equivalence that changes naive homotopy groups](spectra-and-framed-bordism/symmetric-spectrum-naive-homotopy-counterexample.md)
 
 ## Expansion
 
-Construct the free symmetric spectrum functor left adjoint to forgetting the symmetric group actions in the topological models. Separate the comparison with orthogonal spectra used to prove that adjunction is a stable Quillen equivalence. For the second comparison, identify the levelwise adjunction and its effect on stable equivalences. Then isolate the two replacement results for sequential models.
+The realization–singular adjunction gives the simplicial comparison, the sequential fibrancy criterion identifies the fibrant representatives as $\Omega$-spectra, and the free-spectrum counterexample shows why forgetting the symmetric actions before stable fibrant replacement does not suffice. For the first comparison, construct the prolongation left adjoint to forgetting the symmetric actions and use the [comparison through orthogonal spectra](spectra-and-framed-bordism/orthogonal-and-symmetric-spectrum-equivalence.md) as in Corollary 10.5. The sequential CW approximation and its relation to cofibrant replacement remain to be detailed.
 
 ## Sources
 

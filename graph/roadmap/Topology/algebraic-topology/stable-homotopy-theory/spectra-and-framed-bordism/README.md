@@ -13,3 +13,6 @@ This chapter complements the foundational spectrum definitions in Stable homotop
 - [Spanier–Whitehead duality for finite spectra](spanier-whitehead-duality.md)
 - [Framed bordism ring](framed-bordism-ring.md)
 - [Pontryagin–Thom isomorphism for framed cobordism](pontryagin-thom-framed-bordism.md)
+- [Realization and singular complex for symmetric spectra](symmetric-spectrum-realization-equivalence.md)
+- [Stable fibrancy of sequential spectra](sequential-spectrum-stable-fibrancy.md)
+- [A symmetric stable equivalence that changes naive homotopy groups](symmetric-spectrum-naive-homotopy-counterexample.md)
