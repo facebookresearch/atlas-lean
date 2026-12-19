@@ -15,8 +15,7 @@ $$
 
 ## Proof depends on
 
-
-- [Sub-Gaussian optimality of the Lugosi–Mendelson median-of-means tournament](lugosi-mendelson-tournament-sub-gaussian-bound.md)
+- [Expected two-to-one norm of a random matrix](tournament-bounds/expected-two-to-one-norm.md)
 - [Hopkins' degree-2 centrality SDP and certifiable centrality](hopkins-sos-sdp-robust-mean-relaxation.md)
 - [SDP distance estimation away from the mean](sdp-distance-away-from-mean.md)
 - [Alignment of the signed spectral SDP direction](sdp-spectral-direction-alignment.md)
@@ -46,3 +45,4 @@ $$
 ## Sources
 
 - Y. Cherapanamjeri, N. Flammarion, and P. L. Bartlett, *Fast mean estimation with sub-Gaussian rates*, Proceedings of the 32nd Conference on Learning Theory (COLT 2019), PMLR 99, 786–806, Theorem 1 and Section 4.2. <https://proceedings.mlr.press/v99/cherapanamjeri19b.html>
+- Y. Cherapanamjeri, N. Flammarion and P. L. Bartlett, [*Fast mean estimation with sub-Gaussian rates*](https://proceedings.mlr.press/v99/cherapanamjeri19b/cherapanamjeri19b.pdf), COLT 2019, PMLR 99, Appendix B, Definition 14 and Lemmas 17 and 18, PDF pp. 14–16, in the proof of Lemma 11, and Appendix G, PDF p. 21, where Lemma 11 enters the proof of Theorem 1, for the two-to-one norm estimate.

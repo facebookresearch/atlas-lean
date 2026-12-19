@@ -13,12 +13,12 @@ This establishes the first polynomial-time algorithm matching the information-th
 ## Depends on
 
 - [Hopkins' degree-2 centrality SDP and certifiable centrality](hopkins-sos-sdp-robust-mean-relaxation.md)
-- [Sub-Gaussian optimality of the Lugosi–Mendelson median-of-means tournament](lugosi-mendelson-tournament-sub-gaussian-bound.md)
+- [Sub-Gaussian mean estimation criterion](sub-gaussian-mean-estimation-criterion.md)
 
 ## Proof depends on
 
 - [Hopkins' degree-2 centrality SDP and certifiable centrality](hopkins-sos-sdp-robust-mean-relaxation.md)
-- [Sub-Gaussian optimality of the Lugosi–Mendelson median-of-means tournament](lugosi-mendelson-tournament-sub-gaussian-bound.md)
+- [Expected two-to-one norm of a random matrix](tournament-bounds/expected-two-to-one-norm.md)
 
 ## Expansion
 
@@ -28,6 +28,11 @@ A complete expansion breaks Hopkins (2020) Theorem 1.2 into three modules:
 2. **Degree-8 sum-of-squares identifiability proof.** Convert the dual SDP certificate of $\mu$'s certifiable centrality into a degree-8 sum-of-squares proof that any other certifiably $(r, 1/100)$-central point $x$ satisfies $\|x - \mu\|_2 \le O(r)$.
 3. **Direct rounding via $\tilde{\mathbb{E}}[x]$.** Solve the degree-8 SoS program searching directly for a pseudo-distribution over certifiably central points $x$ (Section 4) and apply SoS Cauchy–Schwarz to prove $\|\tilde{\mathbb{E}}[x] - \mu\|_2 \le O(r)$.
 
+## Related topics
+
+- [Sub-Gaussian error of the Lugosi–Mendelson radius estimator](tournament-bounds/radius-estimator-bound.md): the information-theoretic benchmark whose rate the algorithm matches.
+
 ## Sources
 
 - S. B. Hopkins, *Mean estimation with sub-Gaussian rates in polynomial time*, The Annals of Statistics 48(2) (2020), 1193–1213, Theorem 1.2, Lemma 2.8, and Section 4. <https://doi.org/10.1214/19-AOS1843>
+- S. B. Hopkins, *Mean estimation with sub-Gaussian rates in polynomial time*, [arXiv:1809.07425v4](https://arxiv.org/abs/1809.07425v4) (2019), Theorem 1.1, p. 3, for the Lugosi–Mendelson benchmark; §2.3, Definition 2.9 and Lemma 2.12, pp. 16–17, and the proof of Lemma 2.8, pp. 18–19, for the two-to-one norm estimate in the centrality argument.
