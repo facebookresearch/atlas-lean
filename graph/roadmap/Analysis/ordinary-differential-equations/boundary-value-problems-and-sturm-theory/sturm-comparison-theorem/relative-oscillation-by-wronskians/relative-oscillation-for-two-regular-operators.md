@@ -21,10 +21,13 @@ The operators need not be ordered, and neither do their two spectral parameters.
 
 - [The mixed Wronskian vanishes exactly at alignment of the two boundary states](relative-phase-at-a-zero-of-the-mixed-wronskian.md): at a fixed position a common boundary line is detected by coincidence of the two phases modulo a half-turn. For a solution shot from one boundary, satisfying the opposite boundary condition selects an eigenvalue.
 - [Weighted number of Wronskian sign flips from endpoint phases](signed-count-from-endpoint-phase-differences.md): apply the endpoint ceiling/floor count to the relative phase for a left shot of one operator and a right shot of the other. Interchanging which operator supplies the left shot gives the second expression, without reversing the argument order of the signed count.
+- [Endpoint Prüfer phases at the ordered Sturm–Liouville eigenvalues](endpoint-prufer-phases-at-eigenvalues.md)
+- [The strict spectral count from the left shooting phase](strict-spectral-count-from-left-shooting-phase.md)
 
 ## Expansion
 
-Attach the endpoint shooting-phase enumeration and its conversion to the open versus closed cutoffs for the two opposite-endpoint pairings in (5.100); Teschl refers to the argument for Theorem 5.18.
+
+The endpoint shooting phases now identify the levels reached at each eigenvalue, and the left shooting phase gives the strict spectral count. The remaining step is to reconcile the right-shot phase normalization with the endpoint floor and ceiling, then show for each pairing in (5.100) why the cutoff for $L_1$ is excluded and the cutoff for $L_0$ is included.
 
 ## Sources
 
