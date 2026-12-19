@@ -18,6 +18,12 @@ import Mathlib.Tactic
 
 /-!
 # Complementary lines in the sheared Gaussian torus
+
+Geometric reading (not formalized here): in the complex torus $T_w=\mathbf C^2/L_w$, the line
+$(\lambda z,z)$ has period lattice $P(\lambda)$, so for $\lambda\in\mathbf Q(i)$ it gives an
+elliptic subgroup whose projection to $\mathbf C/\mathbf Z[i]$ is an isogeny of degree
+$D(\lambda)$. The main theorem gives the least such degree, $q$, and counts the slopes
+attaining it modulo the shears $\lambda\mapsto\lambda+g$, $g\in\mathbf Z[i]$.
 -/
 namespace GaussianTorusComplements
 open Finset
@@ -69,7 +75,7 @@ private lemma multPeriods (w slope : ℂ) (a : Pair) :
   intro H; apply (QuotientAddGroup.eq_zero_iff ..).mp; rw [QuotientAddGroup.mk_nsmul]
   exact card_nsmul_eq_zero'
 
-private lemma arr (r s : ℤ) {q : ℕ} (_hq : 0 < q) :
+private lemma arr (r s : ℤ) {q : ℕ} :
     (shear r s q).re = (r : ℝ) / q ∧ (shear r s q).im = (s : ℝ) / q := by
   simp [shear, liftZ, Complex.div_natCast_re, Complex.div_natCast_im]
 
@@ -92,7 +98,7 @@ private lemma force {q : ℕ} (hq : 0 < q) (r s : ℤ) (pr : (Int.gcd r s).Copri
   rw [show D • ((1, 0) : Pair) = ((D : ℤ), 0) by
   ext <;> simp] at u
   rw [show D • ((0, 1) : Pair) = (0, (D : ℤ)) by ext <;> simp] at v
-  obtain ⟨x, y, hx, hy⟩ := u; obtain ⟨a, b, ha, hb⟩ := v; obtain ⟨vr, vi⟩ := arr r s hq
+  obtain ⟨x, y, hx, hy⟩ := u; obtain ⟨a, b, ha, hb⟩ := v; obtain ⟨vr, vi⟩ := arr r s (q := q)
   rw [(reIm ..).1] at hx ha; rw [(reIm ..).2] at hy hb
   simp only [Int.cast_natCast, Int.cast_zero, mul_zero, zero_mul, sub_zero, add_zero,
     zero_sub, zero_add, vr, vi] at hx hy ha hb
@@ -135,7 +141,7 @@ private lemma criterion {q : ℕ} (hq : 0 < q) (r s : ℤ) (pr : (Int.gcd r s).C
         apply (eq_div_iff (by exact_mod_cast nz)).mpr <;>
       linarith
   · rintro ⟨x, y, hx, hy⟩; let M := q * x.den * y.den
-    have mx : 0 < M := Nat.mul_pos (Nat.mul_pos hq x.pos) y.pos; have hz := arr r s hq
+    have mx : 0 < M := Nat.mul_pos (Nat.mul_pos hq x.pos) y.pos; have hz := arr r s (q := q)
     have xn : (x : ℝ) * x.den = x.num := by
       exact_mod_cast
         (by rw [← eq_div_iff (by exact_mod_cast x.den_ne_zero), Rat.num_div_den] :
@@ -259,7 +265,7 @@ private def rotate (q : ℕ) (A C u v : ZMod q) (bez : u * A + v * C = 1) :
       | linear_combination y * bez
   map_add' := map_add _
 
-private lemma linCard {q : ℕ} (_hq : 0 < q) (a b c d t u v : ZMod q)
+private lemma linCard {q : ℕ} (a b c d t u v : ZMod q)
     (bez : u * (a + b * t) + v * (c + d * t) = 1) :
     Nat.card (linear q a b c d).range = q * addOrderOf (a * d - b * c) := by
   let A := a + b * t; let C := c + d * t; let E := rotate q A C u v bez
@@ -314,7 +320,7 @@ private lemma deg {q : ℕ} (hq : 0 < q) (r s x y : ℤ) (pr : (Int.gcd r s).Cop
     have e :
       (offset (shear r s q) (shear x y q) (i, j)).re = ((a * i + b * j : ℤ) : ℝ) / q ∧
         (offset (shear r s q) (shear x y q) (i, j)).im = ((c * i + d * j : ℤ) : ℝ) / q := by
-      obtain ⟨a1, b1⟩ := arr r s hq; obtain ⟨a2, b2⟩ := arr x y hq
+      obtain ⟨a1, b1⟩ := arr r s (q := q); obtain ⟨a2, b2⟩ := arr x y (q := q)
       obtain ⟨m, n⟩ := reIm (shear r s q) (shear x y q) i j; rw [m, n, a1, b1, a2, b2]
       dsimp [a, b, c, d]; push_cast; constructor <;> ring
     change gaussian _ ↔ (((a : ZMod q) * i + b * j, (c : ZMod q) * i + d * j) = (0, 0))
@@ -341,7 +347,7 @@ private lemma deg {q : ℕ} (hq : 0 < q) (r s x y : ℤ) (pr : (Int.gcd r s).Cop
     | negSucc n =>
       rw [Int.cast_negSucc, addOrderOf_neg]
       exact ZMod.addOrderOf_coe (n + 1) hq.ne'
-  rw [ker, AddSubgroup.index_ker, im, linCard hq _ _ _ _ _ _ _ bez, det, ord, pow_two,
+  rw [ker, AddSubgroup.index_ker, im, linCard _ _ _ _ _ _ _ bez, det, ord, pow_two,
     Nat.mul_div_assoc _ (Nat.gcd_dvd_left ..)]
 
 private lemma leastDeg {q : ℕ} (hq : 0 < q) (r s : ℤ) (pr : (Int.gcd r s).Coprime q) :
@@ -902,7 +908,7 @@ private lemma entire {q : ℕ} (hq : 0 < q) (r s : ℤ) (pr : (Int.gcd r s).Copr
 
 private lemma sameSlope {q : ℕ} (hq : 0 < q) (x y u v : ℤ) :
     gaussian (shear x y q - shear u v q) ↔ (x : ZMod q) = u ∧ (y : ZMod q) = v := by
-  have ⟨a, b⟩ := arr x y hq; have ⟨c, d⟩ := arr u v hq; unfold gaussian
+  have ⟨a, b⟩ := arr x y (q := q); have ⟨c, d⟩ := arr u v (q := q); unfold gaussian
   rw [Complex.sub_re, Complex.sub_im, a, b, c, d, ← sub_div, ← sub_div, ← Int.cast_sub, ←
     Int.cast_sub, ZMod.intCast_eq_intCast_iff_dvd_sub,
     ZMod.intCast_eq_intCast_iff_dvd_sub, ← dvd_neg (b := u - x), ← dvd_neg (b := v - y),
@@ -910,23 +916,27 @@ private lemma sameSlope {q : ℕ} (hq : 0 < q) (x y u v : ℤ) :
   aesop
 
 /--
-**Least projection degree in a sheared Gaussian torus.** Put $R=\mathbf Z[i]$, $q\ge2$ and
-$w=(r+is)/q$, with $r,s\in\mathbf Z$ and $\gcd(r,s,q)=1$. In $T_w=\mathbf C^2/L_w$ take
-$$L_w=\{(g+dw,c+id):g\in R,\ c,d\in\mathbf Z\}.$$
-The line $(\lambda z,z)$ gives an elliptic subgroup projecting by an isogeny to $\mathbf
-C/R$ exactly when $\lambda\in\mathbf Q(i)$. Its projection degree is divisible by $q$ and
-the minimum is $q$. Every slope attaining the minimum has $q\lambda=x+iy\in R$. For any such
-integral $x,y$ the degree is
-$$\frac{q^2}{\gcd(q,x^2+y^2-sx+ry)}.$$
+**Projection degrees of the lines $(\lambda z,z)$ for a sheared Gaussian lattice.**
+Put $R=\mathbf Z[i]$, let $q\ge2$ and $r,s\in\mathbf Z$ with $\gcd(r,s)$ coprime to $q$,
+and set $w=(r+is)/q$ and
+$$L_w=\{(g+dw,c+id):g\in R,\ c,d\in\mathbf Z\}\subseteq\mathbf C^2.$$
+For $\lambda\in\mathbf C$ let $P(\lambda)=\{(c,d)\in\mathbf Z^2:(\lambda(c+id),c+id)\in L_w\}$
+and let $D(\lambda)$ be the index of $P(\lambda)$ in $\mathbf Z^2$, taken as $0$ when infinite.
+Then:
+- $D(\lambda)\ne0$ if and only if $\lambda\in\mathbf Q(i)$; $q$ divides $D(\lambda)$; and
+  $D(\lambda)=q$ implies $q\lambda\in R$;
+- $D(0)=q$;
+- for all $x,y\in\mathbf Z$, $D((x+iy)/q)=q^2/\gcd(q,x^2+y^2-sx+ry)$;
+- for all $x,y,u,v\in\mathbf Z$, $(x+iy)/q-(u+iv)/q\in R$ if and only if $x\equiv u$ and
+  $y\equiv v\pmod q$;
+- the number of $(x,y)\in(\mathbf Z/q)^2$ with $D((x+iy)/q)=q$, computed with representatives
+  in $[0,q)$, is the product of local factors over $p^k\parallel q$. For $p=2$ the factor is
+  $2^{k+1}$ if $r,s$ are both odd and $2^k$ otherwise. For $p\equiv3\pmod4$ it is
+  $(p+1)p^{k-1}$. Otherwise put $h=\min(k,v_p(r^2+s^2))$: if $h<k$ the factor is
+  $(h+1)\varphi(p^k)$, and if $h=k$ it is $k\varphi(p^k)+p^k$;
+- for $(r,s)=(3,4)$ this number is $65$, $300$ and $108$ at $q=25$, $125$ and $65$.
 
-Modulo the shears $\lambda\mapsto\lambda+g$, $g\in R$, the number of slopes of degree $q$ is
-the product of local factors over $p^k\parallel q$. For $p=2$ the factor is $2^{k+1}$ if
-$r,s$ are both odd and $2^k$ otherwise. For $p\equiv3\pmod4$ it is $(p+1)p^{k-1}$. For
-$p\equiv1\pmod4$ put $h=\min(k,v_p(r^2+s^2))$. If $h<k$ the factor is $(h+1)\varphi(p^k)$;
-if $h=k$ it is $k\varphi(p^k)+p^k$. For $(r,s)=(3,4)$ this gives $65,300,108$ classes at
-$q=25,125,65$ respectively.
-
-Source: Jacob Tsimerman, [AWS 2023: Special Point Problems](https://swc-math.github.io/aws/2023/2023TsimermanNotes.pdf#page=25), §3.1.3, Lemma 3.3 and Exercise 3.4, p. 25. The exercise asks for the homomorphism calculation for this sheared lattice. The least degree and its local multiplicities are derived here.
+Source: Jacob Tsimerman, [AWS 2023: Special Point Problems](https://swc-math.github.io/aws/2023/2023TsimermanNotes.pdf#page=25), §3.1.3, Lemma 3.3 and Exercise 3.4, p. 25, which defines the lattice $L_w$ and treats $w\notin\mathbf Q(i)$. This theorem takes $w=(r+is)/q\in\mathbf Q(i)$; all its clauses are derived here.
 -/
 public theorem minimal_projection_degrees_in_sheared_gaussian_tori (q : ℕ) (hq : 2 ≤ q)
     (r s : ℤ) (pr : (Int.gcd r s).Coprime q) [NeZero q] :
@@ -999,8 +1009,8 @@ public theorem minimal_projection_degrees_in_sheared_gaussian_tori (q : ℕ) (hq
     refine ⟨criterion hq' r s pr b, div, ?_⟩; intro h
     change (periods (shear r s q) b).index = q at h; rw [h] at hx hy; refine ⟨x, y, ?_⟩
     change b = shear x y q; apply Complex.ext
-    · rw [(arr x y hq').1]; apply (eq_div_iff (by positivity)).mpr; linarith
-    · rw [(arr x y hq').2]; apply (eq_div_iff (by positivity)).mpr; linarith
+    · rw [(arr x y (q := q)).1]; apply (eq_div_iff (by positivity)).mpr; linarith
+    · rw [(arr x y (q := q)).2]; apply (eq_div_iff (by positivity)).mpr; linarith
   · intro x y u v; rw [← gz]; exact sameSlope hq' _ _ _ _
   · rintro rfl rfl; constructor
     · rintro rfl; rw [index]; decide +kernel
