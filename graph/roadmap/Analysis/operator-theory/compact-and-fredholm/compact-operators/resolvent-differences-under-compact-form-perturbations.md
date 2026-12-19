@@ -14,6 +14,9 @@ More generally, let $q_1$ be a Hermitian form defined at least on $Q$. Assume th
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): self-adjointness of the operators does not require either form perturbation to be an operator on the domain of the original Hamiltonian.
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): spectral square roots and their domains for a lower-semibounded self-adjoint operator.
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): separability refers to the Hilbert space.
+- [Spectral form domain and quadratic form of a self-adjoint operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectral-form-domain-of-a-self-adjoint-operator.md): the quadratic form $q_A$ and its form domain; since $A\ge\gamma I$, $Q(A)=D(|A|^{1/2})$ equals $Q=D((A-\gamma I)^{1/2})$.
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the resolvent set, the spectrum and eigenvalues of $S_1$ and $S_2$, used for common resolvent points and the essential spectrum.
+- [Representation of a densely defined closed nonnegative form](../../spectral-theory/closed-nonnegative-form-representation.md): $S_1$ and $S_2$ are the self-adjoint operators that the closed forms $q_A+q_1$ and $q_A+q_1+q$, shifted to be nonnegative, represent.
 
 ## Proof depends on
 
