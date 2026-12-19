@@ -12,7 +12,8 @@ commitment value is at least this.
 
 ## Depends on
 
-- [Optimal mixed strategy to commit to (two-player normal form)](optimal-mixed-strategy-to-commit-to.md)
+- [Optimal mixed strategy to commit to](optimal-mixed-commitment/optimal-strategy-to-commit-to.md)
+- [The best feasible linear program gives an optimal mixed strategy to commit to](optimal-mixed-commitment/best-feasible-program-gives-an-optimal-commitment.md)
 - [Mixed Nash equilibrium](nash-s-theorem/is-mixed-nash.md)
 
 ## Proof depends on
