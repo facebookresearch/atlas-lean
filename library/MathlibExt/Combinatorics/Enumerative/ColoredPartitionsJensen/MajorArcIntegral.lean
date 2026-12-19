@@ -649,7 +649,7 @@ private theorem rpow_neg_le_add {x a b t : ℝ} (hx : 0 < x) (hat : a ≤ t) (ht
 /- **Major arc, integral side, from `s₀ > 1` down `k` steps**: with `E = e^{A/(2y) + my}`,
 `‖I_y(s₀−k) − S(s₀−k)‖ ≤ (E/π)(y^{1−s₀}/(s₀−1) + y^{−s₀}/s₀ + k((√2y)^{−s₀} + (√2y)^{−(s₀−k)}))`,
 provided `|t| + A ≤ m` on `[s₀ − k, s₀]` and `m ≥ 1`. -/
-private theorem norm_iArc_sub_sSer_le {A m y s₀ : ℝ} (k : ℕ) (hA : 0 ≤ A) (hy : 0 < y) (hm : 1 ≤ m)
+theorem norm_iArc_sub_sSer_le {A m y s₀ : ℝ} (k : ℕ) (hA : 0 ≤ A) (hy : 0 < y) (hm : 1 ≤ m)
     (hs₀ : 1 < s₀) (hsize : ∀ t, s₀ - k ≤ t → t ≤ s₀ → |t| + A ≤ m) :
     ‖iArc A m y (s₀ - k) - sSer A m (s₀ - k)‖ ≤ Real.exp (A / (2 * y) + m * y) / Real.pi *
       (y ^ (1 - s₀) / (s₀ - 1) + y ^ (-s₀) / s₀ + k *
