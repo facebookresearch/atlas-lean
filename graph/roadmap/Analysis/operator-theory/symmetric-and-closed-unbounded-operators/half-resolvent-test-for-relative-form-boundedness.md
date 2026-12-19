@@ -16,6 +16,8 @@ Here the half power is taken in the spectral calculus, using a Borel square root
 - [Lower bound for a symmetric Hilbert-space operator](../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/lower-bound-of-a-symmetric-operator.md): the real number $\gamma$ satisfies $\langle u,Au\rangle\ge\gamma\|u\|^2$ on $D(A)$. No lower bound on $B$ is assumed.
 - [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): separability here concerns the ambient Hilbert space.
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the spectral calculus supplies the absolute value, nonnegative square roots and the bounded sign of a self-adjoint operator, with the sign zero on its kernel.
+- [Spectrum and eigenvalues of a closed operator](../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the resolvent set $\rho(A)$ of the self-adjoint, hence closed, operator $A$.
+- [Spectral form domain and quadratic form of a self-adjoint operator](../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectral-form-domain-of-a-self-adjoint-operator.md): the form domain and form of $B$. Since $A\ge\gamma I$, its $Q(A)=D(|A|^{1/2})$ equals $D((A-\gamma I)^{1/2})$.
 - [Representation of a densely defined closed nonnegative form](../spectral-theory/closed-nonnegative-form-representation.md): the nonnegative form associated to $A-\gamma I$ has domain $D((A-\gamma I)^{1/2})$.
 
 ## Proof depends on
