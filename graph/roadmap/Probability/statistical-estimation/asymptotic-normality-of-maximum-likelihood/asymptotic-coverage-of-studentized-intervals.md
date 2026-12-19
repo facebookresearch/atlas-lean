@@ -7,12 +7,7 @@ Proof. The ratio form of Slutsky's theorem gives $T_n \to Z$ with $Z \sim N(0, 1
 ## Proof depends on
 
 - [Slutsky's theorem (ratio form)](div-of-tendsto-in-measure-const.md): studentization by the ratio form of Slutsky's theorem.
-
-## Expansion
-
-A sound expansion specifies the following prerequisites and links their statements.
-
-- Convergence in distribution gives convergence of the probabilities of sets whose boundary is null for the limit law (portmanteau theorem).
+- [Portmanteau theorem on preimages](../../nonparametric-survival/survival-regression-and-large-sample-theory/large-sample-inference-for-survival-estimators/tendsto-measure-real-preimage-of-tendsto.md): $P(|T_n| \le z) \to P(|Z| \le z)$, as the frontier $\{-z, z\}$ of $[-z, z]$ is null for $N(0, 1)$.
 
 ## Sources
 
