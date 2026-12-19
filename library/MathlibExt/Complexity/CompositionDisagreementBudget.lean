@@ -30,12 +30,11 @@ probabilities. Separately, for any nonnegative numbers $\varepsilon_i$ with sum 
 there are weights summing to one, feature vectors and an output rule for which coordinate $i$
 differs with mass exactly $\varepsilon_i$ and the outputs differ with mass $\sum_i \varepsilon_i$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 2.44, p. 64, which asks for a sum bound on the noise
-sensitivity of a Boolean composition on the uniform cube. The extension to any finite
-nonnegative joint masses, equality criterion and sharp construction for disjoint prescribed
-error masses of total at most one are proved here; the construction is not claimed for a fixed
-cube noise law. -/
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (Exercise 2.44, p. 64)][odonnell2021boolean],
+which asks for a sum bound on the noise sensitivity of a Boolean composition on the uniform
+cube. The extension to any finite nonnegative joint masses, equality criterion and sharp
+construction for disjoint prescribed error masses of total at most one are proved here; the
+construction is not claimed for a fixed cube noise law. -/
 theorem composition_disagreement_budget {I Ω : Type*} [Fintype I] [Fintype Ω]
     (w : Ω → ℝ) (hw : ∀ z, 0 ≤ w z) (X Y : Ω → I → Bool) (g : (I → Bool) → Bool) :
     let D := fun z => (univ : Finset I).filter fun i => X z i ≠ Y z i
