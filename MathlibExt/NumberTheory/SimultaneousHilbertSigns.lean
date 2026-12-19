@@ -11,13 +11,13 @@ module
 public import MathlibExt.NumberTheory.Rat.PrescribedSquareClasses
 public import MathlibExt.NumberTheory.Padics.HilbertSymbol.ProductFormula
 import MathlibExt.NumberTheory.Rat.LocalGlobal
-import Mathlib.Tactic
 
 /-!
 # Simultaneous global realization of Hilbert signs
 
-Approximate the common local parameters by a rational square class. Include the places
-where any fixed coefficient is not a unit and the places with a requested negative sign.
+Approximate the common local parameters by a rational square class. Include the real
+place, the prime $2$, the places where any fixed coefficient is not a unit and the places
+with a requested negative sign (even two units can have $(-1,-1)_2=-1$).
 Away from these places only one auxiliary prime can cause a discrepancy. Reciprocity
 for each row determines its sign at that last prime.
 
@@ -37,14 +37,8 @@ private noncomputable abbrev sym (u b : ℚˣ) (v : Place) :=
 private lemma invsq {F : Type*} [Field F] {a x b : Fˣ} {s : F} (h : (a : F) = x * s ^ 2) :
     hilbertSymbol F a b=hilbertSymbol F x b := by
   have ne : s≠0 := fun he ↦ by simp [he] at h
-  have iff' : IsSolvable F a b ↔ IsSolvable F x b := by
-    constructor
-    · rintro ⟨u,v,e⟩; refine ⟨s*u,v,?_⟩; rw [h] at e; linear_combination e
-    · rintro ⟨u,v,e⟩; refine ⟨u/s,v,?_⟩; rw [h]; field_simp; linear_combination e
-  by_cases good : IsSolvable F a b
-  · simp [hilbertSymbol,good,iff'.mp good]
-  · have other : ¬IsSolvable F x b := fun h ↦ good (iff'.mpr h)
-    simp only [hilbertSymbol,good,other,ite_false]
+  have e : a = x * Units.mk0 s ne ^ 2 := Units.ext (by simpa using h)
+  rw [e, hilbertSymbol.mul_sq_left]
 private lemma almost_unit (x : ℚˣ) : ∀ᶠ p : Nat.Primes in cofinite,
     ‖embedding (.finite p) x‖ = 1 := by
   let m := (x:ℚ).num.natAbs * (x:ℚ).den
@@ -61,9 +55,8 @@ private lemma odd_unit {p : Nat.Primes} (odd : p.val ≠ 2) {a b : ℚˣ}
   let : Fact p.val.Prime := ⟨p.prop⟩
   have lift (u : ℚˣ) (h : ‖embedding (.finite p) u‖=1) : ∃ w : ℤ_[p]ˣ,
       unitZpToQp w = Units.map (Rat.castHom ℚ_[p]).toMonoidHom u := by
-    let z : ℤ_[p] := ⟨((u:ℚ):ℚ_[p]),h.le⟩
-    have ok : IsUnit z := PadicInt.isUnit_iff.mpr h
-    exact ⟨ok.unit,Units.ext (by rw [unitZpToQp_coe,ok.unit_spec]; rfl)⟩
+    exact ⟨PadicInt.mkUnits (u := ((u:ℚ):ℚ_[p])) h,
+      Units.ext (by rw [unitZpToQp_coe]; exact PadicInt.mkUnits_eq _)⟩
   obtain ⟨u,eu⟩ := lift a ha; obtain ⟨v,ev⟩ := lift b hb
   change padicHilbertSymbol p (Units.map (Rat.castHom ℚ_[p]).toMonoidHom a)
     (Units.map (Rat.castHom ℚ_[p]).toMonoidHom b)=1
@@ -85,9 +78,16 @@ private lemma lastSign {α : Type*} (q : α) {f g : α → ℤ}
   rw [eq] at total; exact mul_right_cancel₀ (Finset.prod_ne_zero_iff.mpr fun x _ ↦ nz x) total
 
 /-- **A table of Hilbert signs is global exactly when its rows and columns are compatible.**
-For finitely many fixed rational coefficients, one rational parameter realizes all signs
-at once if and only if every row has finite negative support and product one, and at
-each place the whole column is realized by one local parameter.
+Let finitely many coefficients $a_i \in \mathbb Q^\times$ and integers $\varepsilon_{i,v}$ be
+given, one for each coefficient and each place $v$ of $\mathbb Q$ (the primes and the real
+place $\infty$), and write $(\cdot,\cdot)_v$ for the Hilbert symbol of the completion
+$\mathbb Q_v$ (with $\mathbb Q_\infty = \mathbb R$). There is $u \in \mathbb Q^\times$ with
+$(u,a_i)_v=\varepsilon_{i,v}$ for all $i$ and $v$ if and only if both: for each $i$, only
+finitely many primes $p$ have $\varepsilon_{i,p} \ne 1$ and
+$\varepsilon_{i,\infty}\prod_p \varepsilon_{i,p}=1$; and at each place $v$ (the real one
+included) a single $x_v \in \mathbb Q_v^\times$ has $(x_v,a_i)_v=\varepsilon_{i,v}$ for every $i$.
+The second condition forces every $\varepsilon_{i,v}$ to be $\pm 1$, the only values of a
+Hilbert symbol.
 
 Source: Pete L. Clark, *Quadratic Forms over Global Fields*, §2.1, Theorem 9, pp. 4–5,
 <https://web.archive.org/web/20210107203231id_/http://math.uga.edu/~pete/qforms-global.pdf>.
