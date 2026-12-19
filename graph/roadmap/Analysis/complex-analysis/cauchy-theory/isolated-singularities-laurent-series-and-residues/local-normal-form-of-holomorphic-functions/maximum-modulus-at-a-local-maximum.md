@@ -18,7 +18,7 @@ Let $f:U\to\mathbb C$ be a nonconstant holomorphic function on an open connected
 - [Holomorphy and derivative of the principal logarithm on the slit plane](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 - [Maximum principle for the real part of a holomorphic function on a disc](maximum-real-part-on-a-disc.md)
-- [Holomorphic functions are continuous](../../cauchy-riemann-equations/holomorphic-implies-continuous.md)
+- [Holomorphic functions are continuous](../../cauchy-riemann-equations/continuity-of-holomorphic-functions-on-open-sets.md)
 - [Product rule for holomorphic functions](../../../../calculus-in-normed-spaces/frechet-derivatives/product-rule-holomorphic.md)
 
 ## Sources
