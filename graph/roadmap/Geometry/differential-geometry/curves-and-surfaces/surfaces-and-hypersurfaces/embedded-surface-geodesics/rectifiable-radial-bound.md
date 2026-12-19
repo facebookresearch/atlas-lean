@@ -22,7 +22,7 @@ where $L$ is the supremum of the sums of Euclidean chord lengths over finite par
 - [Normal neighbourhoods](../../../differentiable-manifolds/riemannian-geometry/riemannian-exponential-map-injectivity-radius-an/normal-coordinates/differential-at-zero.md)
 - [Radial orthogonality](../../../differentiable-manifolds/riemannian-geometry/riemannian-exponential-map-injectivity-radius-an/radial-minimisation/radial-gauss-lemma.md)
 - [Length dominates chord distance](../../../../metric-geometry/geodesics-in-metric-spaces/induced-length-metric-and-length-spaces/edist-le-induced-length-edist.md)
-- [Length of the smooth radial path](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+- [Length of the smooth radial path](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 - [Absolute continuity of Lipschitz functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/lipschitz-functions/lipschitz-with-iff-absolutely-continuous.md)
 - [Integration of the derivative of an absolutely continuous function](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
 
