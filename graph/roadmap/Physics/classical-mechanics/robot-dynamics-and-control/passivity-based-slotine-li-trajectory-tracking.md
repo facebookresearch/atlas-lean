@@ -41,7 +41,7 @@ and Grönwall's inequality gives $V(t) \le e^{-2\alpha t} V(0)$ and hence expone
 
 - [The forward dynamics of a robot as a control-affine state-space system](the-forward-dynamics-of-a-robot-as-a-control-affine-state-space-system.md)
 - [Power cancellation for the Christoffel correction](../../../Analysis/control-theory/mechanical-systems-and-passivity/christoffel-cancellation-dot-product-eq.md)
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
 
 ## Background
 
