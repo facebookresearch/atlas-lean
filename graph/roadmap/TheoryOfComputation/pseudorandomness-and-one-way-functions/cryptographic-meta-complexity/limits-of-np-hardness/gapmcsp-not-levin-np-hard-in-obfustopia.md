@@ -15,6 +15,10 @@ Use a target collision-resistant hash $T:\{0,1\}^{n}\to\{0,1\}^{n-\omega(\log n)
 ## Depends on
 
 - [Levin reductions (witness-preserving many-one reductions)](levin-reductions.md)
+- [Honest reductions](is-honest.md)
+- [NP-hardness under Levin reductions](levin-nphard.md)
+- [Levin reductions between promise problems](is-promise-levin-reduction.md)
+- [Randomized Levin reductions with $\epsilon$-error](is-randomized-levin-reduction.md)
 - [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problem.md)
 - [Indistinguishability and virtual black-box obfuscation](../../../../ComputerScience/cryptography/program-obfuscation/indistinguishability-and-virtual-black-box.md)
 - [One-way function families](../../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)

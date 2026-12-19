@@ -14,6 +14,9 @@ The proof follows the GapMCSP argument with indistinguishability-secure randomiz
 ## Depends on
 
 - [Levin reductions (witness-preserving many-one reductions)](levin-reductions.md)
+- [NP-hardness under Levin reductions](levin-nphard.md)
+- [Levin reductions between promise problems](is-promise-levin-reduction.md)
+- [Randomized Levin reductions with $\epsilon$-error](is-randomized-levin-reduction.md)
 - [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
 - [Indistinguishability and virtual black-box obfuscation](../../../../ComputerScience/cryptography/program-obfuscation/indistinguishability-and-virtual-black-box.md)
 - [One-way function families](../../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
