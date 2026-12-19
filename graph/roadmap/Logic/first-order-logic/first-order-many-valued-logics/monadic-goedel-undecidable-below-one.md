@@ -18,7 +18,7 @@ The source's claims beyond the statement above. Baaz, Ciabattoni and Fermüller 
 
 - [Validity in the classical equality-free theory of two equivalence relations is undecidable](validity-in-two-equivalence-relations-undecidable.md)
 - [Prenex transformation preserves equivalence](../automated-deduction/prenex-transformation-preserves-equivalence.md), for transforming closed $\mathbf{CE}$-formulas into equivalent prenex form
-- [Equivalent CNF](../../propositional-logic/conjunctive-normal-form/satisfies-to-cnf-iff.md), for converting the quantifier-free matrix into an equivalent conjunctive normal form
+- [Equivalent CNF](../../propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/satisfies-to-cnf-iff.md), for converting the quantifier-free matrix into an equivalent conjunctive normal form
 - [Translation of two equivalence relations into monadic Gödel logic](monadic-goedel-translation-of-two-equivalence-relations.md), mapping each prenex conjunctive normal form formula $S$ to $S^\sharp$
 - [Validity in the theory of two equivalence relations reduces to monadic Gödel validity](monadic-goedel-reduction-from-two-equivalence-relations.md), giving $S$ valid in $\mathbf{CE}$ if and only if $S^\sharp \in \mathrm{monTAUT}_{V}\forall$
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
