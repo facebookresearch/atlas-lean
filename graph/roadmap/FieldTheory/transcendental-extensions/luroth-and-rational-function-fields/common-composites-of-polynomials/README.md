@@ -7,3 +7,4 @@ A rational function can be written in terms of either of two polynomials without
 - [A reduced fraction with polynomial value has constant denominator](polynomial-value.md)
 - [A common composite generates the field intersection](polynomial-field-generator.md)
 - [A common composite of least degree generates both intersections](intersection-generator.md)
+- [A nonzero constant composite has constant outer polynomial](constant-composite.md)
