@@ -12,6 +12,7 @@ public import MathlibExt.InformationTheory.AffineAveragingSampler
 import Mathlib.Tactic
 
 open InformationTheory.AffineSampler Finset
+open scoped BigOperators
 
 namespace MathlibExtTest.InformationTheory.AffineAveragingSampler
 
@@ -25,20 +26,20 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 attains the sharper bound proved here: two of four seeds err by ≥1/2. -/
 public theorem exact_two_queries :
     let f (x : Fin 1 → Bool) : ℝ := if x 0 then 1 else 0
-    mean (estimate 2 f) = 1/2 ∧ mean (fun u ↦ (estimate 2 f u - 1/2)^2) = 1/8 ∧
+    𝔼 u, estimate 2 f u = 1/2 ∧ 𝔼 u, (estimate 2 f u - 1/2)^2 = 1/8 ∧
       (univ.filter fun u ↦ (1/2 : ℝ) ≤ |estimate 2 f u - 1/2|).card = 2 := by
   classical
   intro f
   let S := Fin (2 * width 1 2) → Bool
   let e := Equiv.funUnique (Fin 1) Bool
-  have hf : mean f = 1/2 := by
+  have hf : 𝔼 x, f x = 1/2 := by
     have h := e.sum_comp (fun b : Bool ↦ if b then (1 : ℝ) else 0)
     change (∑ x, f x) = _ at h
-    rw [mean, h, Fintype.sum_bool]; norm_num
-  have hv : mean (fun x ↦ (f x - mean f)^2) = 1/4 := by
+    rw [Fintype.expect_eq_sum_div_card, h, Fintype.sum_bool]; norm_num
+  have hv : 𝔼 x, (f x - 𝔼 y, f y)^2 = 1/4 := by
     rw [hf]
     have h (x) : (f x - 1/2)^2 = 1/4 := by dsimp [f]; split <;> norm_num
-    simp only [h, mean, sum_const, card_univ, nsmul_eq_mul]; norm_num
+    simp only [h, Fintype.expect_const]
   obtain ⟨hmean, hvar⟩ := moments (by decide : 0 < 2) f
   rw [hf] at hmean
   rw [hv, hf] at hvar
@@ -50,6 +51,7 @@ public theorem exact_two_queries :
     cases sample 1 2 u 0 0 <;> cases sample 1 2 u 1 0 <;> norm_num
   have hsum := sum_congr (s₁ := (univ : Finset S)) rfl (fun u _ ↦ hp u)
   rw [← mul_sum, sum_boole] at hsum
+  rw [Fintype.expect_eq_sum_div_card] at hvar
   change (∑ u : S, (estimate 2 f u - 1/2)^2) / (Fintype.card S : ℝ) = _ at hvar
   rw [hc] at hvar
   exact_mod_cast (show (((univ.filter fun u : S ↦ 1/2 ≤ |estimate 2 f u - 1/2|).card : ℕ) : ℝ) = 2
@@ -68,11 +70,12 @@ example : ¬Function.Surjective (sample 2 3) := by
 -- supplies two three-bit field coordinates, and each returned symbol is just one bit.
 example (f : (Fin 1 → Bool) → ℝ) (hf : ∀ x, f x ∈ Set.Icc (0 : ℝ) 1) :
     ⌈1 / ((1/2 : ℝ) * (1/2)^2)⌉₊ = 8 ∧ 2 * width 1 8 = 6 ∧
-      (univ.filter fun u ↦ (1/2 : ℝ) ≤ |estimate 8 f u - mean f|).card ≤ 8 := by
+      (univ.filter fun u ↦ (1/2 : ℝ) ≤ |estimate 8 f u - 𝔼 a, f a|).card ≤ 8 := by
   refine ⟨by norm_num, by decide, ?_⟩
   have h := tail (by decide : 0 < 8) f hf (by norm_num : (0 : ℝ) < 1/2)
   rw [show (2 : ℝ) ^ (2 * width 1 8) = 64 by rw [show 2 * width 1 8 = 6 by decide]; norm_num] at h
-  exact_mod_cast (show (((univ.filter fun u ↦ (1/2 : ℝ) ≤ |estimate 8 f u - mean f|).card : ℕ) : ℝ)
-      ≤ 8 by linarith)
+  exact_mod_cast (show
+    (((univ.filter fun u ↦ (1/2 : ℝ) ≤ |estimate 8 f u - 𝔼 a, f a|).card : ℕ) : ℝ) ≤ 8
+      by linarith)
 
 end MathlibExtTest.InformationTheory.AffineAveragingSampler
