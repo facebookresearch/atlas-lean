@@ -15,3 +15,6 @@ This chapter develops three landmark theorems on stable stems: Adams's Hopf inva
 - [Browder theorem on the Kervaire invariant](browder-kervaire-invariant-criterion.md)
 - [Existence of framed manifolds of Kervaire invariant one in dimensions 2, 6, 14, 30, and 62](classical-kervaire-invariant-existence.md)
 - [Hill–Hopkins–Ravenel Kervaire invariant one theorem](hill-hopkins-ravenel-kervaire-theorem.md)
+- [Bernoulli evaluation on a complex Bott generator](bernoulli-evaluation-of-bott-generator.md)
+- [Odd-primary generation by the complex J Thom extension](odd-primary-complex-j-thom-extension.md)
+- [Odd-primary Adams–Novikov detection of the real J-image](odd-primary-adams-novikov-j-detection.md)

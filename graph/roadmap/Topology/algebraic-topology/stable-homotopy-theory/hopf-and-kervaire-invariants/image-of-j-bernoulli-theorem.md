@@ -16,7 +16,7 @@ For $k = 1, 2, 3, 4, 5, 6$, these orders are $24, 240, 504, 480, 264, 65520$ (at
 
 ## Expansion
 
-Break the proof into: (1) Adams's lower bound $|\operatorname{im}(J_{4k-1})| \ge \operatorname{denom}(B_{2k}/(4k))$ via computing $e_{\mathbb{R}}(J(\iota_{4k-1})) = \pm B_{2k}/(4k) \pmod{\mathbb{Z}}$ using the Todd/Bernoulli expansion of the Chern character of Adams operations on $KO$-bundles (Adams *J(X) IV*, Theorem 7.16); (2) Adams's upper bound $|\operatorname{im}(J_{4k-1})| \le \operatorname{denom}(B_{2k}/(4k))$ (up to a factor of $2$ in the $4k-1 \equiv 3 \pmod 8$ case resolved by Mahowald and Quillen) via the Adams conjecture proved by Quillen (*Topology* 1971) and Sullivan; and (3) splitting of $\operatorname{im}(J)$ as a direct summand via the $K(1)$-local sphere / Adams–Quillen fiber sequence $J \to KO_{(p)} \xrightarrow{\psi^q - 1} KO_{(p)}$.
+Use the multiplicative genus evaluation on a complex Bott generator to identify the odd-primary order of the Thom extension, then use Adams–Novikov detection to realize the corresponding filtration-one classes in the real $J$-image with the same order. For the integral lower bound, compute $e_{\mathbb R}(J(\iota_{4k-1}))=\pm B_{2k}/(4k)\pmod{\mathbb Z}$ for a generator $\iota_{4k-1}$ of $\pi_{4k-1}(O)$ using the Todd–Bernoulli expansion of the Chern character of Adams operations on real $K$-theory bundles (Adams, *J(X) IV*, Theorem 7.16). Derive the upper bound using the Adams conjecture proved by Quillen and Sullivan, and explain the Mahowald–Quillen resolution that rules out order $2\operatorname{denom}(B_{2k}/(4k))$ in degrees $4k-1\equiv 3\pmod 8$. Establish the direct-summand assertions by making precise the comparison with the $K(1)$-local sphere and the Adams–Quillen fiber sequence for $\psi^q-1$ on $KO_{(p)}$, where $\psi^q$ is an Adams operation. Verify the stated $e_{\mathbb R}$- and $d_{\mathbb R}$-detections, including the separate degree-one case and the detections of the $\mu$-family.
 
 ## Depends on
 
@@ -30,6 +30,9 @@ Break the proof into: (1) Adams's lower bound $|\operatorname{im}(J_{4k-1})| \ge
 - [Adams complex and real e-invariants](adams-e-invariant.md)
 - [Complex Bott periodicity](../bott-periodicity.md)
 - [Serre finiteness theorem for homotopy groups of spheres](../unstable-to-stable-and-serre-finiteness/serre-finiteness-theorem.md)
+- [Bernoulli evaluation on a complex Bott generator](bernoulli-evaluation-of-bott-generator.md)
+- [Odd-primary generation by the complex J Thom extension](odd-primary-complex-j-thom-extension.md)
+- [Odd-primary Adams–Novikov detection of the real J-image](odd-primary-adams-novikov-j-detection.md)
 
 ## Sources
 
