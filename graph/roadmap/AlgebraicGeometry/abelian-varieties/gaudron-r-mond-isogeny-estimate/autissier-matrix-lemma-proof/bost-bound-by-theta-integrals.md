@@ -64,7 +64,7 @@ This proves the bound under that hypothesis.
   (Lemme 8.3)
 - [Number of torsion points on a symmetric theta divisor](torsion-points-on-a-symmetric-theta-divisor.md),
   for $t_N = O(N^{2g - 2})$
-- [The Néron–Tate height of an abelian variety over a number field](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md),
+- [The Néron–Tate height of an abelian variety over a number field](../../abelian-arithmetic-heights/neron-tate-height.md),
   which vanishes at the torsion points
 - [The truncated logarithm of `|F_τ|` is a continuous function on the torus](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/exists-continuous-trunc-log-normalized-t.md),
   for $f_{X, \sigma}$

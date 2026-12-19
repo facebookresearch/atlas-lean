@@ -27,7 +27,7 @@ that is, $\sum_{i=1}^{M} \mu_i\, u_i u_i^{\top} = I_d / d$.
 - [AM–GM inequality for real positive semidefinite matrices over an arbitrary finite index type](../../../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/det-le-pow-trace-div-card.md)
 - [Equality in the AM–GM bound for the determinant](../../../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/hadamard-s-determinant-inequality/amgm-eq-iff.md)
 - [Strict separation of a point from a closed convex set](../../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md)
-- [Carathéodory's convexity theorem](../../../../../Analysis/convex-analysis-and-variations/caratheodory-convexity-theorem.md)
+- [Carathéodory's convexity theorem](../../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/caratheodory-convexity-theorem.md)
 - [Convex set](../../../convex-set.md)
 
 ## Sources
