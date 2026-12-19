@@ -21,11 +21,13 @@ with one oracle call per epoch; the last epoch is truncated at $T$, and if $m(T)
 
 ## Expansion
 
-The analysis shows that inverse-gap weighting makes the regret of every policy under the true model at most a constant times its predicted regret under $\hat f_m$ plus a term of order $K/\gamma_m$, through an implicit optimization problem; the oracle's squared-error guarantee then controls the gap between true and predicted regrets inductively over epochs. FALCON's full-history least squares needs a martingale concentration bound for finite classes, while FALCON+ uses only the previous epoch so that its oracle sees i.i.d. data, as its guarantee requires. Pages needed: inverse-gap weighting and its per-round inequality, least-squares generalization for finite classes under adaptive data, offline regression guarantees, the epoch schedules, and the inductive comparison of true and predicted policy regrets.
+
+The analysis shows that inverse-gap weighting makes the regret of every policy under the true model at most a constant times its predicted regret under $\hat f_m$ plus a term of order $K/\gamma_m$, through an implicit optimization problem; the oracle's squared-error guarantee then controls the gap between true and predicted regrets inductively over epochs. FALCON's full-history least squares needs a martingale concentration bound for finite classes, while FALCON+ uses only the previous epoch so that its oracle sees i.i.d. data, as its guarantee requires. The [fixed-kernel offline regression guarantee](fixed-kernel-offline-regression-guarantee.md) supplies the oracle assumption; pages still needed cover inverse-gap weighting and its per-round inequality, least-squares generalization for finite classes under adaptive data, the epoch schedules, and the inductive comparison of true and predicted policy regrets.
 
 ## Depends on
 
 - [Optimal contextual bandits from online regression oracles](../squarecb-regression-oracle-reduction.md)
+- [Fixed-kernel offline regression guarantee](fixed-kernel-offline-regression-guarantee.md)
 
 ## Proof depends on
 
