@@ -1,6 +1,6 @@
 # Inductively generated finite indices
 
-The family of inductive finite index types has a zero index at every successor size and a constructor taking an index at size $n$ to its successor at size $n+1$. These are its only constructors.
+For sizes indexed by natural numbers $n$, the family of inductive finite index types has a zero index at every successor size and a constructor taking an index at size $n$ to its successor at size $n+1$. These are its only constructors.
 
 ## Idea
 

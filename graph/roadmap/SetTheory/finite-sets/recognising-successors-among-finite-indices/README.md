@@ -1,6 +1,6 @@
 # Recognising successors among finite indices
 
-An index below $n+1$ is the successor of an index below $n$ exactly when it is not zero.
+For a natural number $n$, an index below $n+1$ is the successor of an index below $n$ exactly when it is not zero.
 
 ## Idea
 

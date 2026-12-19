@@ -1,6 +1,6 @@
 # Finiteness after adjoining an extra point
 
-For any type $A$, the type of optional values with present cases indexed by $A$ and one extra absent value is finite if and only if $A$ is finite.
+For any type $A$, the type made of a copy of each element of $A$ together with one extra element is finite if and only if $A$ is finite.
 
 ## Sources
 

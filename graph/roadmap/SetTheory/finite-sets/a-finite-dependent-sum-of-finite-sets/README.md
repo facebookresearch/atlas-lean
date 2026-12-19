@@ -1,6 +1,6 @@
 # A finite dependent sum of finite sets
 
-For a finite set of indices and a family of fibre subsets finite at every index in that set, their dependent sum is finite.
+Let \(S\) be a finite subset of an index type \(I\). For each \(i\in I\), let \(A_i\) be a type and \(T_i\subseteq A_i\). If \(T_i\) is finite for every \(i\in S\), then the set of dependent pairs \((i,x)\) with \(i\in S\) and \(x\in T_i\) is finite.
 
 ## Idea
 
