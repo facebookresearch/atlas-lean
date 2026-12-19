@@ -11,3 +11,4 @@
 - [Probability of a prescribed beta-threshold pattern](beta-threshold-pattern-probability.md)
 - [Probability of a prescribed Pólya urn draw pattern](polya-urn-draw-pattern-probability.md)
 - [Finite Pólya urn sampling error](finite-polya-urn-sampling-error.md)
+- [Scaled mutation and selection parameters for balanced alleles](scaled-mutation-and-selection-parameters.md)
