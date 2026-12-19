@@ -1,31 +1,19 @@
 # A crosswalk on atomic categories
 
-Let $I$ and $K$ be finite sets of **atomic** reporting categories in two named releases. Each eligible episode contributes to exactly one old atom. A candidate crosswalk is a relation $M\subseteq I\times K$.
-
-It gives an unambiguous whole-count allocation for every old atom precisely when for every $i\in I$ there exists exactly one $k\in K$ with $(i,k)\in M$. Write $f(i)$ for that $k$. For an old histogram $n:I\to\mathbb N$, its coarse histogram is
+Let $I$ be a finite set of old atomic reporting categories, let $K$ be a set of new categories in which equality is decidable, and let $A$ be an additive commutative monoid of masses (for whole counts of episodes, $A=\mathbb N$). For a map $f:I\to K$ and an old histogram $n:I\to A$, the **coarse histogram** $T_f n:K\to A$ is the whole count along the graph of $f$: the entire mass $n(i)$ of each old atom $i$ is counted in every new category related to $i$, and the graph relates $i$ to $f(i)$ alone. Thus
 
 $$
 (T_f n)(k)=\sum_{i\in I:\, f(i)=k}n(i)\qquad(k\in K).
 $$
 
-## Check the relation before counting
+The sum runs over the finite set of old atoms that $f$ sends to $k$. When no atom is sent to $k$ that set is empty and $(T_f n)(k)=0$.
 
-Freeze both releases, the eligible atoms and both endpoints of every mapping pair. Reject out-of-scope endpoints. Count distinct targets per source, not rows in a mapping file. Flag zero as unmapped and more than one as ambiguous. Several sources may have the same target; a target with no sources gets a zero count. Passing these structural tests does not establish semantic equivalence or authorize a clinical coding decision.
+In this folder $f$ is read off a candidate crosswalk, a [relation](../../../../../SetTheory/sets-functions-relations/binary-relations-as-sets-of-pairs/binary-relation.md) $M\subseteq I\times K$ between the atoms of two named releases in which every old atom $i$ has exactly one target; $f(i)$ is that target.
 
 ## Example
 
 In an invented old release with atoms $p,q,s$ let $M=\{(p,u),(q,v),(s,u)\}$. The new histogram is $(n_p+n_s,n_q)$ in the order $u,v$. Suppose old concept $B$ contains precisely atoms $q$ and $s$. Its old subtotal is $n_q+n_s$, whereas the new $v$ reports $n_q$ alone.
 
-## Depends on
-
-- [Binary relation as a set of ordered pairs](../../../../../SetTheory/sets-functions-relations/binary-relations-as-sets-of-pairs/binary-relation.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
-- Lehman, Leighton and Meyer, [*Mathematics for Computer Science*, Fall 2010, §7.2.1](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/93cad640cf3ed0b23ef70688f452d4d5_MIT6_042JF10_notes.pdf): in the bipartite graph of a relation, totality gives at least one edge at each source and single-valuedness gives at most one. Together they give exactly one target per source.
-- W3C, [*SKOS Reference*, Recommendation of 18 August 2009, §10, especially §10.6.8](https://www.w3.org/TR/2009/REC-skos-reference-20090818/#mapping): mapping relations are not object identity. The unique-target test above is an additional requirement of this counting model, not a SKOS axiom.
-- Lehman, Leighton and Meyer, [*Mathematics for Computer Science*, Fall 2010, §11.2.3, Rule 11.2.2, “The Sum Rule”](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/fd14182dfb1a679eda5cbd38c48c8bb5_MIT6_042JF10_chap11.pdf): counting a disjoint union. The histogram sums apply the rule to fibers of the map.
+- Lehman, Leighton and Meyer, [*Mathematics for Computer Science*, Fall 2010, §7.2.1](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/93cad640cf3ed0b23ef70688f452d4d5_MIT6_042JF10_notes.pdf): functions and total relations, in the bipartite graph of a relation.
