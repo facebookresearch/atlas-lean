@@ -8,30 +8,29 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Algebra.Homology.ShortComplex.OriginalSplitPointFunctorComponentCriteria
+public import MathlibExt.Algebra.Homology.ShortComplex.SplittingHomQuotientComponentCriteria
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.CategoryTheory.Preadditive.Biproducts
 public import Mathlib.Data.ZMod.Basic
 public meta import Mathlib.Tactic.NormNum
 
 /-!
-# Noninjective and invertible scalar actions on endpoint quotients
+# Noninjective and invertible scalar actions on endHom quotients
 
 Let R=ℤ/8, C=ModuleCat R, V=R, and S the standard split row V → V ⊞ V → V with splitting s.
-Write Q_s(P)=Hom(P,S₂)/ker(- ≫ S.g). The natural transformation scalarFamily(a) acts by
+Write Q_S(P)=Hom(P,S₂)/ker(- ≫ S.g). The natural transformation scalarFamily(a) acts by
 multiplication by a on every module. Its quotient action ā_{s,P} is induced by the middle
-component. Composition is diagrammatic. Scalar 4 kills a nonzero scalar-2 endpoint point;
+component. Composition is diagrammatic. Scalar 4 kills a nonzero scalar-2 morphism to the third
+object;
 scalar 3 is its own inverse and gives a bijective quotient action.
 
-The quotient records endpoint Hom maps, not homology of the split row. All maps and scalar
-values are defined in this file.
 -/
 
 @[expose] public noncomputable section
 
 set_option autoImplicit false
 
-namespace OriginalSplitPointZModEightFunctorControl
+namespace SplittingHomQuotientZModEightControls
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ShortComplex
 open CategoryTheory.ShortComplex.Splitting
@@ -43,7 +42,7 @@ abbrev S : ShortComplex C :=
   ShortComplex.mk (biprod.inl : V ⟶ V ⊞ V) (biprod.snd : V ⊞ V ⟶ V) (by simp)
 abbrev splitting : S.Splitting := Splitting.ofHasBinaryBiproduct V V
 
-/-- Scalar multiplication is the natural coefficient-family transformation.
+/-- Scalar multiplication is the natural natural-family transformation.
 
 \((\operatorname{scalarFamily}(a))_M=a\,1_M\quad(M\in\operatorname{Mod}_{\mathbb Z/8})\).
 
@@ -56,14 +55,14 @@ def scalarFamily (a : R) : 𝟭 C ⟶ 𝟭 C where
     intro x
     exact (f.hom.map_smul a x).symm
 
-/-- The endpoint point is scalar two on the free rank-one module.
+/-- The morphism to the third object is scalar two on the free rank-one module.
 
 \(\operatorname{twoPoint}=2\,1_V\).
 
 Source: derived here. -/
 def twoPoint : V ⟶ V := ModuleCat.ofHom ((2 : R) • LinearMap.id)
 
-/-- The endpoint point is nonzero by its unit value.
+/-- The morphism to the third object is nonzero by its unit value.
 
 \(\operatorname{twoPoint}\ne0\).
 
@@ -73,7 +72,7 @@ theorem twoPoint_ne_zero : twoPoint ≠ 0 := by
   have hx := congrArg (fun a : V ⟶ V => a.hom (1 : R)) h
   norm_num [twoPoint] at hx
 
-/-- The scalar-four endpoint coefficient kills the scalar-two point.
+/-- The scalar-four endpoint scalar kills the scalar-two morphism.
 
 \(\operatorname{twoPoint}\star(\operatorname{scalarFamily}(4))_V=0\).
 
@@ -86,22 +85,22 @@ theorem twoPoint_comp_four : twoPoint ≫ (scalarFamily 4).app V = 0 := by
   rw [smul_smul]
   norm_num
 
-/-- The scalar-four point quotient map is not injective.
+/-- The scalar-four Hom quotient map is not injective.
 
 \(\overline{\operatorname{scalarFamily}(4)}_{s,V}\text{ is not injective}\).
 
 Source: derived here. -/
 theorem fourFunctorQuotient_not_injective :
     ¬ Function.Injective
-      (originalPointQuotientFunctorTransformation splitting (scalarFamily 4) V) := by
-  apply originalPointQuotientFunctorTransformation_not_injective_of_endpoint
+      (homQuotientNatTrans (scalarFamily 4) V) := by
+  apply homQuotientNatTrans_not_injective_of_endpoint splitting
   intro hi
   have hz : twoPoint = 0 := by
     apply hi
     rw [twoPoint_comp_four, Limits.zero_comp]
   exact twoPoint_ne_zero hz
 
-/-- Every scalar-three endpoint coefficient is its own inverse over ZMod eight.
+/-- Every scalar-three endpoint scalar is its own inverse over ZMod eight.
 
 \((\operatorname{scalarFamily}(3))_M\star(\operatorname{scalarFamily}(3))_M=1_M\).
 
@@ -115,7 +114,7 @@ theorem scalarThree_comp_self (M : C) :
   rw [smul_smul]
   norm_num
 
-/-- The scalar-three endpoint coefficient is invertible.
+/-- The scalar-three endpoint scalar is invertible.
 
 \((\operatorname{scalarFamily}(3))_M\text{ is invertible}\).
 
@@ -125,15 +124,15 @@ theorem scalarThree_isIso (M : C) : IsIso ((scalarFamily 3).app M) := by
   · exact scalarThree_comp_self M
   · exact scalarThree_comp_self M
 
-/-- The scalar-three fixed-source point quotient map is bijective.
+/-- The scalar-three fixed-source Hom quotient map is bijective.
 
 \(\overline{\operatorname{scalarFamily}(3)}_{s,V}\text{ is bijective}\).
 
 Source: derived here. -/
 theorem threeFunctorQuotient_bijective :
     Function.Bijective
-      (originalPointQuotientFunctorTransformation splitting (scalarFamily 3) V) := by
+      (homQuotientNatTrans (scalarFamily 3) V) := by
   letI := scalarThree_isIso V
-  exact originalPointQuotientFunctorTransformation_bijective_of_isIso_last _ _ _
+  exact homQuotientNatTrans_bijective_of_isIso_last splitting (scalarFamily 3) V
 
-end OriginalSplitPointZModEightFunctorControl
+end SplittingHomQuotientZModEightControls
