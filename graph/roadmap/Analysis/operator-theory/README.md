@@ -12,6 +12,7 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Eigenvalue inequalities and perturbation](eigenvalue-inequalities/README.md)
 - [Strongly continuous contraction semigroups, generators and cores](strongly-continuous-contraction-semigroups.md)
 - [Range criterion for a core of a semigroup generator](core-criterion-for-semigroup-generators.md)
+- [Invariant subspace criterion for generator cores](invariant-subspace-criterion-for-semigroup-cores.md)
 - [Linear combinations of relatively bounded perturbations](linear-combinations-of-relatively-bounded-perturbations.md)
 - [Trotter–Kato approximation theorem](trotter-kato-approximation-theorem.md)
 - [Norm-resolvent convergence to a bounded operator forces eventual norm convergence](norm-resolvent-convergence-to-a-bounded-limit.md)
