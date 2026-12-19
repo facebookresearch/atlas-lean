@@ -25,7 +25,7 @@ The binomial coefficient uses the position $j$ of $X^{m_j}$, counting from zero,
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here over $\mathbb C$, for the coefficient indexed by a power of $X$.
 - [Multiplicative Mahler measure of a complex polynomial](multiplicative-measure-on-the-circle.md)
-- [Jensen's formula](../../../../Analysis/complex-analysis/entire-functions/jensen-formula.md) for the root-product expression.
+- [Jensen's formula](../../../../Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/jensen-formula.md) for the root-product expression.
 - $\binom{N}{j}$ counts the $j$-element subsets of an $N$-element set.
 
 ## Proof depends on
