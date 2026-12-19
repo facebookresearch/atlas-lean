@@ -4,7 +4,10 @@ Let $\mathbb K$ be $\mathbb R$ or $\mathbb C$, let $n\ge1$, let $U\subseteq\math
 
 ## Expansion
 
+
 - A good expansion cites a settled source that states $\partial_i\partial_jg(a)$ in terms of the partial derivatives of $F$ at $(a,b)$, and states that formula here.
+
+The [first-derivative formula for an implicit graph](cramers-rule-for-first-derivatives-of-an-implicit-graph.md) gives the first differentiation step in the complex analytic setting. The [Hessian of the logarithmic phase at a smooth critical point](hessian-of-the-logarithmic-phase-at-a-smooth-critical-point.md) gives an explicit formula for a transformation of the implicit function. What remains is a settled source that states the second partial derivatives of $g$ itself in terms of those of $F$ under the hypotheses above.
 
 ## Sources
 
