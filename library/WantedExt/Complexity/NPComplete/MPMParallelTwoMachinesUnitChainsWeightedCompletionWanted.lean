@@ -81,7 +81,8 @@ bitstrings decoding to malformed instances, are no-instances.
 
 The module states the remaining half of NP-completeness described in `WantedExt/README.md`:
 membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction
-`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`) is proved in
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`) is proved as
+`satDec_polyManyOneRed_mpmParallelTwoMachinesUnitChainsWeightedCompletion` in
 `CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Hardness`.
 -/
 

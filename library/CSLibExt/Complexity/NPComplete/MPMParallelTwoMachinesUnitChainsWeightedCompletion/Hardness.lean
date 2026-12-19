@@ -14,6 +14,7 @@ public import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWei
 
 import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal.ColorToFourBin
 import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal.PolyComponents
+import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Computability.BinaryNatEncoding
@@ -32,11 +33,7 @@ with the three-stage combinatorial reduction (`Internal.Reduction`, `Internal.Th
 `Internal.ColorToFourBin`: loopless 3-COLOR to 3-dimensional matching, to exact 4-bin packing, to
 `PMPM2|chains; p_i=1|Σw_iC_i`) and a polynomial-time bitstring encoder built from finite-state
 streaming scans and the multi-stack `TM2` primitives in `Internal.PolyComponents`. This
-construction is derived here and is not claimed to follow the literature proofs cited for the
-problem's NP-hardness:
-V. G. Timkovsky (1998) (not read; unverified), V. G. Timkovsky (2003) (not read; unverified),
-P. Brucker and S. Knust's classification (not read; unverified), and P. Brucker (2007), Chapter 10
-(not read; unverified).
+construction is derived here.
 -/
 
 @[expose] public section
@@ -47,6 +44,7 @@ open Computability
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 open Cslib.Complexity Cslib.Complexity.Karp Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.StreamScan
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open Internal
 
 -- ============================================================================
@@ -98,12 +96,6 @@ private theorem uM_encodeE (n : ℕ) (es : List (ℕ × ℕ)) :
         simp [edgeBits, List.append_assoc]
       rw [heb, h1, h2, ih, List.length_cons, List.replicate_succ]
   exact (h0 n (edgeBits es)).trans (he es)
-
-private theorem polyConstBits (w : List Bool) : IsPolyTime (fun _ : List Bool => w) := by
-  have h := polyScan (fun () _ => ((), ([] : List Bool))) (fun () => w) ()
-  have heq : scan (fun () _ => ((), ([] : List Bool))) (fun () => w) () = fun _ => w :=
-    funext fun x => by induction x with | nil => rfl | cons _ _ ih => simpa [scan] using ih
-  rwa [heq] at h
 
 private theorem polyScale (k : ℕ) {f : List Bool → List Bool} (hf : IsPolyTime f) :
     IsPolyTime (fun x => List.replicate (k * (f x).length) true) := by
@@ -179,7 +171,7 @@ private def uK (x : List Bool) : List Bool :=
 private theorem poly_uN : IsPolyTime uN := polyScan uNStep (fun _ => []) true
 private theorem poly_uM : IsPolyTime uM := polyScan uMStep (fun _ => []) 0
 private theorem poly_uNM : IsPolyTime uNM := polyUnaryMul poly_uN poly_uM
-private theorem poly_uN1 : IsPolyTime uN1 := polyAppend poly_uN (polyConstBits [true])
+private theorem poly_uN1 : IsPolyTime uN1 := polyAppend poly_uN (polyConst [true])
 private theorem poly_uN1M : IsPolyTime uN1M := polyUnaryMul poly_uN1 poly_uM
 private theorem poly_uQ : IsPolyTime uQ := polyAppend (polyScale 4 poly_uNM) poly_uM
 private theorem poly_uCut : IsPolyTime uCut := polyScale 3 poly_uNM
@@ -191,25 +183,25 @@ private theorem poly_uC3 : IsPolyTime uC3 := polyUnaryMul poly_uC2 poly_uR
 private theorem poly_uC4 : IsPolyTime uC4 := polyUnaryMul poly_uC3 poly_uR
 private theorem poly_uQ1 : IsPolyTime uQ1 := polyPred poly_uQ
 private theorem poly_uC29 : IsPolyTime uC29 :=
-  polyAppend poly_uC2 (polyConstBits (List.replicate 9 true))
+  polyAppend poly_uC2 (polyConst (List.replicate 9 true))
 private theorem poly_uC329 : IsPolyTime uC329 := polyAppend poly_uC3 poly_uC29
 private theorem poly_uB : IsPolyTime uB :=
   polyAppend (polyAppend (polyScale 85 poly_uC4) (polyUnaryMul poly_uQ1 poly_uC329))
-    (polyConstBits (List.replicate 5 true))
+    (polyConst (List.replicate 5 true))
 private theorem poly_uB8 : IsPolyTime uB8 :=
-  polyAppend poly_uB (polyConstBits (List.replicate 8 true))
+  polyAppend poly_uB (polyConst (List.replicate 8 true))
 private theorem poly_uT : IsPolyTime uT := polyUnaryMul poly_uP poly_uB8
 private theorem poly_uPT : IsPolyTime uPT := polyUnaryMul poly_uP poly_uT
 private theorem poly_uW : IsPolyTime uW :=
-  polyAppend (polyScale 4 poly_uPT) (polyConstBits [true])
-private theorem poly_uW1 : IsPolyTime uW1 := polyAppend poly_uW (polyConstBits [true])
-private theorem poly_uT1 : IsPolyTime uT1 := polyAppend poly_uT (polyConstBits [true])
+  polyAppend (polyScale 4 poly_uPT) (polyConst [true])
+private theorem poly_uW1 : IsPolyTime uW1 := polyAppend poly_uW (polyConst [true])
+private theorem poly_uT1 : IsPolyTime uT1 := polyAppend poly_uT (polyConst [true])
 private theorem poly_uTT1 : IsPolyTime uTT1 := polyUnaryMul poly_uT poly_uT1
 private theorem poly_uP1 : IsPolyTime uP1 := polyPred poly_uP
 private theorem poly_uPP1 : IsPolyTime uPP1 := polyUnaryMul poly_uP poly_uP1
 private theorem poly_uB8PP1 : IsPolyTime uB8PP1 := polyUnaryMul poly_uB8 poly_uPP1
 private theorem poly_u4B26 : IsPolyTime u4B26 :=
-  polyAppend (polyScale 4 poly_uB) (polyConstBits (List.replicate 26 true))
+  polyAppend (polyScale 4 poly_uB) (polyConst (List.replicate 26 true))
 private theorem poly_uK : IsPolyTime uK :=
   polyAppend (polyAppend (polyUnaryMul poly_uW poly_uTT1) (polyScale 2 poly_uB8PP1))
     (polyUnaryMul poly_uP poly_u4B26)
@@ -728,10 +720,10 @@ private theorem poly_mkXYZ {b0 step : List Bool → List Bool} (hb0 : IsPolyTime
   exact polyAppend
     (polySubst4 ((poly_uCut.comp (isPolyTime_descRuns false)).comp
       (polyScan (xyzStep false d0R d0D) (fun _ => []) 0))
-      hBase (polyNorm hs) (polyConstBits []) (polyConstBits []))
+      hBase (polyNorm hs) (polyConst []) (polyConst []))
     (polySubst4 ((poly_uN1M.comp (isPolyTime_descRuns true)).comp
       (polyScan (xyzStep true d0R d0D) (fun _ => []) 0))
-      (polyNorm hb0) (polyNorm hs) (polyConstBits []) (polyConstBits []))
+      (polyNorm hb0) (polyNorm hs) (polyConst []) (polyConst []))
 
 private def sX : List Bool → List Bool := mkXYZ uC4 (fun _ => List.replicate 9 true) 2 1
 private def sY : List Bool → List Bool :=
@@ -835,35 +827,35 @@ private theorem isPolyTime_sItems : IsPolyTime sItems := by
   have h64 : IsPolyTime u64C4 := polyScale 64 poly_uC4
   have h3nm3 : IsPolyTime u3nmC3 := polyUnaryMul poly_uCut poly_uC3
   have h3nm29 : IsPolyTime u3nmC29 := polyUnaryMul poly_uCut poly_uC29
-  have hsX : IsPolyTime sX := poly_mkXYZ poly_uC4 (polyConstBits (List.replicate 9 true)) 2 1
+  have hsX : IsPolyTime sX := poly_mkXYZ poly_uC4 (polyConst (List.replicate 9 true)) 2 1
   have hsY : IsPolyTime sY := poly_mkXYZ (polyScale 4 poly_uC4) poly_uC2 2 1
   have hsZ : IsPolyTime sZ := poly_mkXYZ (polyScale 16 poly_uC4) poly_uC3 0 2
   have hsFree : ∀ c, IsPolyTime (sFree c) := fun c =>
-    poly_mkGrid (polyConstBits [true]) poly_uM
+    poly_mkGrid (polyConst [true]) poly_uM
       (polyAppend (polyAppend (polyAppend (polyAppend h64
         (polyUnaryMul (polyAppend poly_uCut poly_uN) poly_uC3))
-        (polyUnaryMul (polyAppend poly_uCut (polyConstBits (List.replicate c true))) poly_uC2))
-        (polyScale 9 (polyAppend poly_uCut (polyConstBits (List.replicate 2 true)))))
-        (polyConstBits [true]))
-      (polyConstBits []) (polyUnaryMul poly_uN1 poly_uC329) (polyConstBits [])
+        (polyUnaryMul (polyAppend poly_uCut (polyConst (List.replicate c true))) poly_uC2))
+        (polyScale 9 (polyAppend poly_uCut (polyConst (List.replicate 2 true)))))
+        (polyConst [true]))
+      (polyConst []) (polyUnaryMul poly_uN1 poly_uC329) (polyConst [])
   have hsPass : ∀ c, IsPolyTime (sPass c) := fun c =>
     poly_mkGrid poly_uN poly_uM
       (polyAppend (polyAppend (polyAppend h64 h3nm3) (polyScale c poly_uC29))
-        (polyConstBits [true]))
+        (polyConst [true]))
       (polyAppend poly_uC3 (polyScale 3 poly_uC29))
       (polyAppend (polyUnaryMul poly_uN1 poly_uC3) (polyScale 3 (polyUnaryMul poly_uN poly_uC29)))
-      (polyConstBits [])
+      (polyConst [])
   have hsAbs : ∀ c, IsPolyTime (sAbs c) := fun c =>
     poly_mkGrid poly_uN poly_uM
-      (polyAppend (polyAppend h64 (polyScale c poly_uC329)) (polyConstBits [true]))
+      (polyAppend (polyAppend h64 (polyScale c poly_uC329)) (polyConst [true]))
       (polyScale 3 poly_uC329)
       (polyScale 3 (polyUnaryMul poly_uN (polyAppend poly_uC3
-        (polyConstBits (List.replicate 9 true)))))
+        (polyConst (List.replicate 9 true)))))
       (polyScale 3 (polyUnaryMul poly_uN poly_uC2))
   have hsPort : ∀ c : Fin 3, IsPolyTime (sPort c) := fun c =>
     polySubst4 (isPolyTime_portGridFn.comp (polyScan (portStep c) (fun _ => []) 0))
       (polyNorm (polyAppend (polyAppend (polyAppend h64 h3nm29)
-        (polyScale c.1 (polyAppend poly_uC3 poly_uC2))) (polyConstBits [true])))
+        (polyScale c.1 (polyAppend poly_uC3 poly_uC2))) (polyConst [true])))
       (polyScale 3 poly_uC3)
       (polyNorm (polyAppend (polyScale 3 (polyUnaryMul poly_uN poly_uC3))
         (polyUnaryMul poly_uN1 poly_uC29)))
@@ -877,15 +869,15 @@ private theorem isPolyTime_sItems : IsPolyTime sItems := by
 
 private theorem isPolyTime_encColorToMPM : IsPolyTime encColorToMPM := by
   have hencSP : IsPolyTime encSkelPeriod :=
-    polyAppend (polyAppend (polyConstBits (List.replicate 4 j2b).flatten)
-      (polyRepeatBlock poly_uB (polyConstBits j1b)))
-      (polyConstBits (List.replicate 4 j2b).flatten)
+    polyAppend (polyAppend (polyConst (List.replicate 4 j2b).flatten)
+      (polyRepeatBlock poly_uB (polyConst j1b)))
+      (polyConst (List.replicate 4 j2b).flatten)
   have hencJobs : IsPolyTime encJobs :=
     polyAppend (polyRepeatBlock poly_uP hencSP)
       (isPolyTime_sItems.comp (polyScan itemJobStep (fun _ => []) true))
   have hencK : IsPolyTime encK := poly_uK.comp isPolyTime_unaryToBin
   have hencArcs : IsPolyTime encArcs :=
-    (polyAppend (polyAppend (polyPred poly_uT) (polyConstBits [false]))
+    (polyAppend (polyAppend (polyPred poly_uT) (polyConst [false]))
       (isPolyTime_sItems.comp (polyScan itemMaskStep (fun _ => []) ()))).comp isPolyTime_maskToArcs
   have hencWb : IsPolyTime encWb := (poly_uW.comp isPolyTime_unaryToBin).comp polyDelimit
   have hencW1b : IsPolyTime encW1b := (poly_uW1.comp isPolyTime_unaryToBin).comp polyDelimit
@@ -893,10 +885,10 @@ private theorem isPolyTime_encColorToMPM : IsPolyTime encColorToMPM := by
     isPolyTime_sItems.comp (polyScan itemWtStep (fun _ => []) ())
   have hencWeights : IsPolyTime encWeights :=
     polyAppend (polyRepeatBlock poly_uT hencWb)
-      (polySubst4 hwtTmpl hencWb hencW1b (polyConstBits []) (polyConstBits []))
+      (polySubst4 hwtTmpl hencWb hencW1b (polyConst []) (polyConst []))
   have hencJK : IsPolyTime encJobsK := polyAppend (hencJobs.comp polyDelimit) hencK
   have hencCore : IsPolyTime encCore :=
-    polyAppend (polyConstBits (delimit (encodeNat 2))) hencJK
+    polyAppend (polyConst (delimit (encodeNat 2))) hencJK
   have hencPreWt : IsPolyTime encPreWt := polyAppend (hencCore.comp polyDelimit) hencArcs
   exact polyAppend (hencPreWt.comp polyDelimit) hencWeights
 
