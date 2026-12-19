@@ -8,7 +8,8 @@ A subcomplex is closed by definition. Build open sets $N^n \subseteq X^n$ by ind
 
 ## Expansion
 
-A good expansion of this node links each result it uses: A subset of a CW complex is open (closed) iff its preimage under the characteristic map of every cell is open (closed) in the corresponding disc; Deformation retraction of a topological space $X$ onto a subspace $A$: a homotopy $X \times [0,1] \to X$ from the identity of $X$ to a retraction onto $A$ that fixes $A$ pointwise.
+- Prove that a subset of a CW complex is open (closed) if and only if its preimage under the characteristic map of every cell is open (closed) in the corresponding disc (Hatcher, 2002, Appendix, p. 520).
+- Define a deformation retraction of a topological space $X$ onto a subspace $A$: a homotopy $X \times [0,1] \to X$ from the identity of $X$ to a retraction onto $A$ that fixes $A$ pointwise (Hatcher, 2002, Chapter 0, p. 2).
 
 ## Depends on
 
@@ -18,6 +19,9 @@ A good expansion of this node links each result it uses: A subset of a CW comple
 
 ## Proof depends on
 
+- [An outer-shell neighborhood after attaching a disk](../../../not-yet-classified/disk-attachment-neighborhood/neighborhood.md)
+- [A strong deformation of the attaching neighborhood onto the old stage](../../../not-yet-classified/disk-attachment-neighborhood/exists-deformation.md)
+- [The old stage is homotopy equivalent to the outer shell](../../../not-yet-classified/disk-attachment-neighborhood/old-equiv.md)
 - [Prod Map left](../../../not-yet-classified/quotient-product/prod-map-left.md)
 
 ## Sources
