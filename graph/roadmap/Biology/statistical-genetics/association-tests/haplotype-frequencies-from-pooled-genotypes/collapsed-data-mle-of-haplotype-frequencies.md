@@ -14,23 +14,13 @@ where $\Lambda(y) = \{l: y_l = 0\}$, $\Lambda'(y) = \{l: y_l = 1\}$ and $m = |\L
 
 ## Remarks
 
-**The source's version.** The source writes (Methods):
+**The source's version.** In its Methods, the source reports Kuk *et al.*[29]'s argument that, from the collapsed data $Z_1,\cdots,Z_n$, the MLE of $g_0(\Lambda)$ is
 
-> Kuk *et al.*[29] argued that the MLE of $g_0(\Lambda)$ based on the collapsed data $Z_1,\cdots,Z_n$ is given by
->
-> $$\hat g_0(\Lambda)=\frac{n_{Z0}(\Lambda)}{n},$$
->
-> where $n_{Z0}(\Lambda)$ is the number of pools with zero allele counts at the positions specified by $\Lambda$.
+$$\hat g_0(\Lambda)=\frac{n_{Z0}(\Lambda)}{n},$$
 
-and, after the inclusion-exclusion step:
+with $n_{Z0}(\Lambda)$ the count of pools whose allele counts are zero at the positions that $\Lambda$ specifies; after the inclusion-exclusion step, it reports that Kuk *et al.*[29] obtained the collapsed data MLE of $f(y)$, the formula stated above.
 
-> Kuk *et al.*[29] obtained […] as the collapsed data MLE of $f(y)$
-
-(formula elided; stated above).
-
-**The source's claims beyond the statement above.** On efficiency the source continues:
-
-> Since the collapsed data is a reduction of the pooled data, the collapsed data MLE is less efficient than the pooled data MLE. Kuk *et al.*[29] showed that the loss of estimation efficiency due to the collapsing of pooled data is not large for rare variants and small pool size. However, if the pool size is moderate or large, which is recommended from the cost saving point of view, an estimator based on the original pooled data without collapsing can be substantially more efficient than the collapsed data MLE.
+**The source's claims beyond the statement above.** On efficiency, the source adds that the collapsed data, which reduce the pooled data, yield an MLE with lower efficiency than the one from the pooled data; that Kuk *et al.*[29] found the efficiency lost by collapsing pooled data to be small when variants are rare and pools small; but that for moderate or large pools, which cost savings recommend, an estimator that works on the uncollapsed original pooled data can beat the collapsed data MLE substantially in efficiency.
 
 ## Sources
 
