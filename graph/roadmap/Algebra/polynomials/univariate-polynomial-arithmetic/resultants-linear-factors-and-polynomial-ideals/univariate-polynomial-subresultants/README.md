@@ -23,6 +23,7 @@ The resultant gives one scalar. Higher orders keep polynomial information from p
 
 - [Resultant as a Sylvester determinant](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md)
 - [The rank of stacked Bézout matrices gives the degree of a polynomial gcd](https://github.com/facebookresearch/atlas-lean/blob/8a28fbd8b2f686287251f9f8511f3eecfa197147/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/bezout-matrices-and-polynomial-gcds/stacked-rank.md)
+- [The subresultant at the remainder degree is proportional to the remainder](subresultant-at-remainder-degree.md)
 
 ## Sources
 
