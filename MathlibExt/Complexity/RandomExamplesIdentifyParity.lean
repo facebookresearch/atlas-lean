@@ -42,13 +42,12 @@ private lemma half {n} (a b : Fin n → ZMod 2) (ne : a ≠ b) :
 
 /-- **Identifying a parity from random examples.** Fix the unknown coefficient vector of a
 binary parity. On $m$ independent uniform labeled inputs of dimension $n$, the probability
-that a different vector fits every label is at most $(2^n-1)/2^m$. In particular $n+t$
-examples suffice for failure probability at most $2^{-t}$.
+that a different vector fits every label is at most $(2^n-1)/2^m$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 edition, Exercise 3.43(a–b), p. 90, asks for pairwise parity agreement and
 high-probability uniqueness with sufficiently many uniform examples. The exact finite
-union-bound estimate and the $n+t$ sample guarantee are proved here. -/
+union-bound estimate is proved here. -/
 theorem random_examples_identify_parity {n m : ℕ} (a : Fin n → ZMod 2) :
     (𝔼 sample : (Fin m → Fin n → ZMod 2), if ∃ b : Fin n → ZMod 2, b ≠ a ∧
       ∀ i, dotProduct (sample i) b = dotProduct (sample i) a then (1 : ℝ) else 0) ≤
