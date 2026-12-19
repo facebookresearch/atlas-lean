@@ -15,7 +15,10 @@ The source also analyzes the sample independence rule under further conditions o
 
 ## Expansion
 
+
 Part 2 is a direct computation: with $v=D^{-1/2}(\mu_1-\mu_0)$, the error of $\delta_D$ is $\bar\Phi\big(v^\top v/(2\sqrt{v^\top Rv})\big)$, and Kantorovich's inequality $(v^\top Rv)(v^\top R^{-1}v)\le\frac{(1+K_0)^2}{4K_0}(v^\top v)^2$ with $v^\top R^{-1}v=\Delta^2$ gives the bound. Part 1 constructs sequences in $\Gamma$ along which the projection onto the sample span loses the signal. The closing example compares the $\sqrt{p/n}$ size of the error in a $p$-dimensional mean estimate with the bounded signal.
+
+For Part 2, the [oracle diagonal-to-Bayes margin ratio](oracle-diagonal-bayes-margin-ratio.md) puts both margins in correlation coordinates. Applying Kantorovich's inequality to that ratio and using the lower bound on the Mahalanobis distance gives the stated risk bound. For Part 1, the [spherical sample-span projection bound](spherical-pooled-covariance-projection-bound.md) quantifies how little of a fixed signal lies in the range used by the sample pseudoinverse. The remaining steps are to turn that projection estimate into a misclassification-risk limit for the stated sample Fisher rule and to work out the plug-in diagonal counterexample.
 
 ## Depends on
 
@@ -26,6 +29,8 @@ Part 2 is a direct computation: with $v=D^{-1/2}(\mu_1-\mu_0)$, the error of $\d
 
 - [Linear discriminant of a class](../gaussian-discriminant-analysis/discriminant.md)
 - [Naive Bayes classifier](../naive-bayes-classifiers/classify.md)
+- [Ratio of the oracle diagonal and Bayes margins](oracle-diagonal-bayes-margin-ratio.md)
+- [Projection onto the pooled covariance range under identity covariance](spherical-pooled-covariance-projection-bound.md)
 
 ## Sources
 

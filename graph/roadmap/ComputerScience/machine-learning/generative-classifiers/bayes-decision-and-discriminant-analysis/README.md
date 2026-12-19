@@ -10,3 +10,5 @@ Excess-risk identities for plug-in rules, margin (low-noise) conditions and fast
 - [Mammen-Tsybakov minimax rates for smooth discrimination analysis](mammen-tsybakov-smooth-discrimination-rates.md)
 - [Ng-Jordan: generative naive Bayes converges in logarithmically many samples](naive-bayes-versus-logistic-regression-sample-complexity.md)
 - [Plug-in classifier excess risk bound](plug-in-classifier-excess-risk-bound.md)
+- [Ratio of the oracle diagonal and Bayes margins](oracle-diagonal-bayes-margin-ratio.md)
+- [Projection onto the pooled covariance range under identity covariance](spherical-pooled-covariance-projection-bound.md)
