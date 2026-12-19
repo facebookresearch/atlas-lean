@@ -4,7 +4,7 @@ A field $F$ is real closed if $-1$ is not a finite sum of squares, for every ele
 
 ## Idea
 
-The sign condition relates quadratic equations to orderability, while the odd-degree condition asks for roots already in the given field. Once a compatible order is specified, its nonnegative elements are precisely the squares. Neither condition asks that all polynomials split.
+The sign condition relates quadratic equations to orderability ([When a field admits an order](../../../../Algebra/rings-and-fields/sums-of-squares-and-orderable-fields/field-orderability.md)), while the odd-degree condition asks for roots already in the given field. Once a compatible order is specified, its nonnegative elements are precisely the squares. Neither condition asks that all polynomials split.
 
 ## Statements
 
@@ -14,10 +14,6 @@ The sign condition relates quadratic equations to orderability, while the odd-de
 - [Odd natural powers attain every field element](odd-natural-powers.md) — uses odd-degree roots for the binomial equation with an arbitrary right-hand side.
 - [Every square has a root for each nonzero integer exponent](integer-powers-of-squares.md) — treats nonzero integral exponents for a square, with the field convention for inversion.
 - [The real numbers form a real closed field](the-real-field.md) — supplies the real numbers as an example.
-
-## Background
-
-- [When a field admits an order](../../../../Algebra/rings-and-fields/sums-of-squares-and-orderable-fields/field-orderability.md)
 
 ## Sources
 
