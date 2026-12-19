@@ -19,3 +19,6 @@ The pages here define function elements, direct continuation, continuation along
 - [Fitting a Hartogs figure inside the negative Levi model](fitting-a-hartogs-figure-inside-the-negative-levi-model.md)
 - [Continuation to every point can fail on a specified path](continuation-to-every-point-can-fail-on-a-specified-path.md)
 - [A ball of holomorphic agreement touching the boundary](a-ball-of-holomorphic-agreement-touching-the-boundary.md)
+- [Hartogs figure with one annular coordinate](hartogs-figure-one-annular-coordinate.md)
+- [Cauchy integral on the inner Hartogs polydisc](hartogs-cauchy-integral-fill.md)
+- [Gluing a Hartogs extension from agreement on the cap](hartogs-figure-polydisc-extension.md)
