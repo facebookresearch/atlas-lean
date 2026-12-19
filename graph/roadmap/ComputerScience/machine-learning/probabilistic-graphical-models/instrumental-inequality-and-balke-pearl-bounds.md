@@ -24,7 +24,7 @@ $U$, $X$ is a function of $(Z, U)$, and $Y$ is a function of $(X, U)$ only (no d
 
 ## Proof depends on
 
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md) for the values between the two optima.
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md) for the values between the two optima.
 
 ## Sources
 
