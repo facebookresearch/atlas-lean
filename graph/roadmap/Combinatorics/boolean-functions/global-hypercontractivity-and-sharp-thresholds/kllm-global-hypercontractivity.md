@@ -1,6 +1,6 @@
 # Keevash–Lifshitz–Long–Minzer: hypercontractivity for global functions
 
-There is an absolute constant $C$ such that for every $0 < p \le 1/2$, every $r \ge 1$ and every $f : (\{0,1\}^n, \mu_p) \to \mathbb{R}$ of degree at most $r$ whose generalized influences satisfy $I_S(f) \le \delta$ for all $S$ with $|S| \le r$,
+There is an absolute constant $C$ such that for every $0 < p \le 1/2$, every $r \ge 1$ and every $f : (\{0,1\}^n, \mu_p) \to \mathbb{R}$ of degree at most $r$ whose [generalized influences](generalized-influence.md) satisfy $I_S(f) \le \delta$ for all $S$ with $|S| \le r$,
 
 $$
 \|f\|_4^4 \le C^{r}\, \delta\, \|f\|_2^2.
@@ -14,7 +14,7 @@ Replace the $p$-biased cube by the uniform cube on $\{0,1\}^{n \times m}$ throug
 
 ## Depends on
 
-- [Global functions on the p-biased cube](pbiased-global-function.md)
+- [Generalized influence on the p-biased cube](generalized-influence.md)
 
 ## Proof depends on
 
