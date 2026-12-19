@@ -31,3 +31,5 @@ Point estimation theory and confidence sets: bias, risk and mean squared error, 
 - [Statistics on partially observed panels](statistics-on-partially-observed-panels/README.md)
 - [Item response models](item-response-models/README.md)
 - [Kendall's tau for a truncated Gaussian copula](kendall-s-tau-for-a-truncated-gaussian-copula/README.md)
+
+- [Decision-theoretic risk](decision-theoretic-risk/README.md)
