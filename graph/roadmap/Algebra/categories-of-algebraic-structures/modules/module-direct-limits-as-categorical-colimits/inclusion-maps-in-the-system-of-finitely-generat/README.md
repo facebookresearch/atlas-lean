@@ -12,4 +12,7 @@ Source: Mathlib, [`Module.fgSystem`](https://github.com/leanprover-community/mat
 
 - [Inclusion maps in the system of finitely generated submodules](statement.md)
 - [The direct-limit semimodule built from a direct sum](the-direct-limit-semimodule-built-from-a-direct.md) — This gives the quotient construction into which the transition maps identify elements.
-- [Tensor equality can already be witnessed at a finitely generated stage](tensor-equality-can-already-be-witnessed-at-a-fi.md) — This uses the directed system of finitely generated submodules to locate a stage of equality.
+
+## In Mathlib
+
+- [`Submodule.FG.exists_rTensor_fg_inclusion_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Colimit/TensorProduct.lean#L29 "Submodule.FG.exists_rTensor_fg_inclusion_eq") — The one-stage form of equality after enlarging the stage: both tensors start in the same finitely generated submodule.
