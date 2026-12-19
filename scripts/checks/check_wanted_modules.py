@@ -3,7 +3,7 @@
 theorem that is already proved.
 
 When a module's last wanted statement is proved, its results move to a proved library and the
-module is deleted (WantedExt/README.md). A module left behind that only imports other modules,
+module is deleted (library/WantedExt/README.md). A module left behind that only imports other modules,
 perhaps with `export`, `open` or local notation, declares nothing here; an `alias` counts as a
 declaration. A module with no wanted statement must be imported by a module that holds one,
 directly or through other WantedExt modules; otherwise no wanted statement needs it, and what it
@@ -236,25 +236,31 @@ def main() -> int:
             unreadable.append(f"  {path.relative_to(ROOT).as_posix()}: {error}")
             return None
 
-    wanted_paths = sorted((ROOT / LIBRARY).rglob("*.lean"))
+    # Each library's modules are in its folder, lakefile.toml's srcDir followed by its name (library/WantedExt).
+    lakefile = tomllib.loads((ROOT / "lakefile.toml").read_text(encoding="utf-8"))
+    folders = {lib["name"]: ROOT / str(lib.get("srcDir", ".")) / lib["name"] for lib in lakefile.get("lean_lib", [])}
+    wanted_root = folders.get(LIBRARY, ROOT / "library" / LIBRARY)
+    wanted_paths = sorted(wanted_root.rglob("*.lean")) if wanted_root.is_dir() else []
     sources = {path: source(path, read(path)) for path in wanted_paths}
     empty = [path.relative_to(ROOT).as_posix() for path, text in sources.items()
              if text is not None and not declares_something(text)]
     if empty:
         print(f"{label} [wanted modules]: {len(empty)} {LIBRARY} module(s) declare nothing. Delete each one and "
-              "import what it imports where it was imported (WantedExt/README.md):", file=sys.stderr)
+              "import what it imports where it was imported (library/WantedExt/README.md):", file=sys.stderr)
         for path in empty:
             print(f"  {path}", file=sys.stderr)
         status = 1
     readable = {path: text for path, text in sources.items() if text is not None}
-    module = {path: path.relative_to(ROOT).with_suffix("").as_posix().replace("/", ".") for path in readable}
+    # A module's name is its path below its library's srcDir (library/), as Lake names it.
+    module = {path: path.relative_to(wanted_root.parent).with_suffix("").as_posix().replace("/", ".")
+              for path in readable}
     unused = set(unneeded({module[path]: text for path, text in readable.items()}))
     orphans = [path.relative_to(ROOT).as_posix() for path in readable
                if module[path] in unused and path.relative_to(ROOT).as_posix() not in empty]
     if orphans:
         print(f"{label} [wanted modules]: {len(orphans)} {LIBRARY} module(s) hold no wanted statement and no "
               "wanted statement needs them: no module holding one imports them, directly or through other "
-              f"{LIBRARY} modules. Move each one to the matching proved library (WantedExt/README.md):",
+              f"{LIBRARY} modules. Move each one to the matching proved library (library/WantedExt/README.md):",
               file=sys.stderr)
         for path in orphans:
             print(f"  {path}", file=sys.stderr)
@@ -266,10 +272,11 @@ def main() -> int:
             if kind == "theorem_wanted":
                 wanted.setdefault(full, []).append(f"{path.relative_to(ROOT).as_posix()}:{line}")
     last = {full.rsplit(".", 1)[-1] for full in wanted}
-    lakefile = tomllib.loads((ROOT / "lakefile.toml").read_text(encoding="utf-8"))
     proved: dict[str, list[str]] = {}
-    for library in [lib["name"] for lib in lakefile.get("lean_lib", []) if lib["name"] != LIBRARY]:
-        for path in sorted((ROOT / library).rglob("*.lean")) if (ROOT / library).is_dir() else []:
+    for library, folder in folders.items():
+        if library == LIBRARY:
+            continue
+        for path in sorted(folder.rglob("*.lean")) if folder.is_dir() else []:
             raw = read(path)
             # Only a file that names a theorem after a wanted one is read in full.
             if raw is None or not last & {name.replace("«", "").replace("»", "").rsplit(".", 1)[-1]
@@ -281,7 +288,7 @@ def main() -> int:
                     proved.setdefault(full, []).append(f"{path.relative_to(ROOT).as_posix()}:{line}")
     if proved:
         print(f"{label} [wanted modules]: {len(proved)} theorem_wanted statement(s) of {LIBRARY} are proved under "
-              f"the same full name outside {LIBRARY}. Retire each wanted statement (WantedExt/README.md):",
+              f"the same full name outside {LIBRARY}. Retire each wanted statement (library/WantedExt/README.md):",
               file=sys.stderr)
         for full in sorted(proved):
             print(f"  {full}: wanted at {', '.join(wanted[full])}; proved at {', '.join(proved[full])}",

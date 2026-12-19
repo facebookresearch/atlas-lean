@@ -1,0 +1,7 @@
+# Points admitting a local presentation form an open set
+
+Let $M$ and $N$ be topological spaces with atlases of charts, each with a specified model with corners from its chart space into a normed vector space over a nontrivially normed field $k$. Let $n$ be a nonnegative integer, $\infty$ (smooth regularity) or $\omega$ (analytic regularity). For $f:M\to N$, let $P(f,e,d)$ be any predicate involving the map and a source and a target chart. A local presentation at $x\in M$ consists of charts $e,d$ in the respective maximal $C^n$ atlases such that $x\in\operatorname{dom}(e)$, $f(x)\in\operatorname{dom}(d)$, $f(\operatorname{dom}(e))\subseteq\operatorname{dom}(d)$ and $P(f,e,d)$ holds. Here the maximal atlases test chart transitions in both directions against the original charts, using the specified models. The set of points of $M$ at which such a presentation exists is open.
+
+## Sources
+
+- Mathlib, [`IsOpen.liftSourceTargetPropertyAt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/LocalSourceTargetProperty.lean#L211 "IsOpen.liftSourceTargetPropertyAt").

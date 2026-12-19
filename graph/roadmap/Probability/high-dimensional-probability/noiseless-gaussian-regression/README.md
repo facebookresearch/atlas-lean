@@ -1,7 +1,13 @@
 # Noiseless Gaussian regression
 
 - [Actual-row density bounds with conditional row information](actual-row-conditional-information-bounds.md)
-- [Smoothed and exact Gaussian density bounds with actual rows](actual-row-smoothed-and-exact-bounds.md)
+- [Row information of an actual message is at most its entropy](row-information-at-most-message-entropy.md)
+- [Absolute continuity of the actual-row observation law](actual-row-observation-absolute-continuity.md)
+- [Almost-sure exact-density limit of selected cube averages with actual rows](actual-row-exact-density-limit.md)
+- [Logarithmic bound on smoothed selected densities with actual rows](actual-row-smoothed-logarithmic-bound.md)
+- [Logarithmic integral bounds pass to almost-everywhere limits](logarithmic-bound-under-almost-everywhere-limits.md)
+- [Consequences of a logarithmic integral bound](consequences-of-a-logarithmic-integral-bound.md)
+- [Smoothed and exact Gaussian density bounds with actual rows](smoothed-and-exact-density-bounds-with-actual-rows.md)
 - [Greedy-order inverse Gram-volume moment under all-scale ball control](greedy-order-inverse-gram-volume-moment.md)
 - [Inverse Gram-volume moments without a support bound](inverse-gram-volume-moments-without-a-support-bound.md)
 - [Ambient Gram and ellipsoid estimates for finite-memory Gaussian regression](ambient-gram-ellipsoid-and-memory-precision.md)
@@ -16,7 +22,7 @@
 - [Uniform angular success at a finite sample budget](finite-budget-angular-success.md)
 - [Reflection bounds angular success below a linear sample budget](reflection-at-constant-accuracy.md)
 - [Sample lower bounds for angular accuracy at two memory scales](angular-precision-memory-sample-theorem.md)
-- [Averaged fresh information across a finite-memory Gaussian block](hybrid-averaged-block-information.md)
+- [Averaged fresh information across a finite-memory Gaussian block](averaged-fresh-block-information/README.md)
 - [Mixed Gaussian moments of smoothed and exact projection densities](mixed-projection-density-moments.md)
 - [Spherical kernel-potential drift for actual Gaussian rows](one-block-spherical-kernel-drift.md)
 - [One-level replacement with an explicit message-entropy penalty](one-level-row-replacement.md)
