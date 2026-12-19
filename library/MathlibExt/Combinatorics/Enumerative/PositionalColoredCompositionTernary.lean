@@ -12,6 +12,7 @@ public import MathlibExt.Combinatorics.Enumerative.PositionalColoredCompositions
 public import Mathlib.Data.Set.Card
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.Infix
+import MathlibExt.Combinatorics.Enumerative.CompositionSucc
 
 /-!
 # Even colored compositions and ternary strings
@@ -23,6 +24,8 @@ than `0`, with the empty string included at `k = 0`.
 
 namespace MetaMathlibExt
 namespace even_eq_ternaryStrings_avoiding
+
+open MetaMathlibExt.CompositionSucc (bump extend)
 
 /-- Two consecutive letters in a ternary word are allowed unless they form `01` or `12`. -/
 private def step (a b : Fin 3) : Prop :=
@@ -100,24 +103,6 @@ private theorem words_succ (n : ℕ) (a : Fin 3) :
     simp [h]
   · have : IsEmpty {_w : Words n b // step a b} := ⟨fun w => h w.property⟩
     simp [h]
-
-/-- Increasing the first part preserves the remaining parts. -/
-private def bump : List ℕ → List ℕ
-  | [] => []
-  | p :: ps => (p + 1) :: ps
-
-/-- Increase the first part, or prepend a part of size one. -/
-private def extend {n : ℕ} (hn : 1 ≤ n) :
-    Composition n ⊕ Composition n → Composition (n + 1)
-  | .inl ⟨[], _, hs⟩ => by simp at hs; omega
-  | .inl ⟨p :: ps, hp, hs⟩ =>
-    ⟨(p + 1) :: ps, by
-      simpa using fun i (hi : i ∈ ps) => hp (List.mem_cons_of_mem _ hi), by
-      simp only [List.sum_cons] at hs ⊢
-      omega⟩
-  | .inr c =>
-    ⟨1 :: c.blocks, by simpa using fun i (hi : i ∈ c.blocks) => c.blocks_pos hi, by
-      simp [Nat.add_comm]⟩
 
 private theorem extend_bijective {n : ℕ} (hn : 1 ≤ n) : Function.Bijective (extend hn) := by
   apply (Fintype.bijective_iff_surjective_and_card _).mpr
