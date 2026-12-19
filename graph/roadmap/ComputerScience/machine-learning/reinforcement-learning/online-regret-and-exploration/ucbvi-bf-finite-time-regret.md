@@ -36,8 +36,8 @@ $\widetilde O(\sqrt{HSAT})$, suppressing logarithmic factors.
 - [Value of a Markov policy in a tabular episodic MDP](value.md)
 - [Optimal value of a tabular episodic MDP](optimal-value.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
