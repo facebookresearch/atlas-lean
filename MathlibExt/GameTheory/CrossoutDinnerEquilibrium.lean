@@ -51,7 +51,7 @@ private def rest (D : Finset M) : ℕ → Finset M :=
 For a finite dinner $D$ on a nonempty label type with decidable equality, let $u$ give the
 two players' public real utilities. Alice and Bob alternate deleting their least-valued
 remaining item, with Alice deleting first. The label is the morsel at zero-based index $k<|D|$;
-out-of-range labels have no game meaning. Strict tastes on $D$ make the selection unique.
+out-of-range labels have no game meaning.
 
 Source: Lionel Levine and Katherine E. Stange, [*How to make the most of a shared meal*](https://arxiv.org/pdf/1104.0961v3),
 arXiv:1104.0961v3, 26 September 2011, crossout sequence preceding Lemma 2. -/
@@ -194,7 +194,10 @@ If $x$ remains and has strictly lower utility than each other remaining morsel f
 labeling at $k$ (Alice for even $k$, Bob for odd $k$), then $x$ is the label at $k$.
 
 Source: Levine and Stange, [*How to make the most of a shared meal*](https://arxiv.org/pdf/1104.0961v3),
-arXiv:1104.0961v3, 26 September 2011, crossout sequence preceding Lemma 2; criterion proved here. -/
+arXiv:1104.0961v3, 26 September 2011, definition of the crossout sequence preceding Lemma 2 and
+the list following it ($m_1$ is Alice's least favourite morsel in $D$, $m_2$ is Bob's least
+favourite in $D-m_1$, …). The source assumes strict preferences throughout; here only the strict
+minimality of $x$ is assumed. -/
 theorem label_of_minimum (D : Finset M) (k : ℕ) (x : M) :
     let S := D \ (range k).image (label u D)
     let p := decide (k % 2 = 1)
