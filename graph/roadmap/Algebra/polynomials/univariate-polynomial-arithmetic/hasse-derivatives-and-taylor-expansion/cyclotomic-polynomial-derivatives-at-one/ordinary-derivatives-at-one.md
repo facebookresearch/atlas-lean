@@ -12,13 +12,13 @@ For $k=0$ the Bell polynomial has no arguments, and both sides are $1$.
 
 ## Depends on
 
-- [Logarithmic derivatives of a cyclotomic polynomial at one](logarithmic-derivatives-at-one.md), for the cyclotomic polynomial and the arithmetic quantities $L_m(n)$.
+- [Jordan totient formula for cyclotomic logarithmic derivatives at one](cyclotomic-logarithmic-jordan-sum.md), for the cyclotomic polynomial and the arithmetic quantities $L_m(n)$.
 - [Complete Bell polynomials](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-autonomous-functions/complete-bell-polynomial.md), using $x_i=L_{i+1}(n)$ in its zero-based sequence convention.
 - [Comparing repeated ordinary differentiation with a Hasse derivative](../iterated-ordinary-derivative.md), for the ordinary derivative convention (not divided by $k!$).
 
 ## Proof depends on
 
-- [Logarithmic derivatives of a cyclotomic polynomial at one](logarithmic-derivatives-at-one.md), to evaluate each derivative of $\log\Phi_n$ at $1$.
+- [Jordan totient formula for cyclotomic logarithmic derivatives at one](cyclotomic-logarithmic-jordan-sum.md), to evaluate each derivative of $\log\Phi_n$ at $1$.
 - [Faà di Bruno's formula for Taylor coefficients](../../../../../NumberTheory/zeta-l-functions/multiple-zeta-values/fa-di-bruno-s-formula-and-nested-sums-of-recipro/taylor-coeff-comp-eq-sum-partitions.md), applied to the exponential of $\log\Phi_n$ near $1$. This is the specialization (2.13) in Herrera-Poyatos–Moree, v2 p. 9; positivity at $1$ follows from their Lemma 2.2, p. 5.
 
 ## Expansion
