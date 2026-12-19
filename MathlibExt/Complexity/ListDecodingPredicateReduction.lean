@@ -265,9 +265,7 @@ theorem ceiling_transfer [Fintype X] [Nonempty X] [DecidableEq X] (E : X → Fin
 /-- **Strict prediction advantage yields verified inversion.**
 Suppose the decoder covers radius $1/2-\varepsilon$ for $0<\varepsilon<1/2$. If the padded
 predictor beats $1/2+2\varepsilon$ strictly, the inverter succeeds on more than
-$\varepsilon/(1/2-\varepsilon)$ of uniform images. This also implies the weaker source lower
-bound $\varepsilon$ without assuming a random guess among decoder candidates. The message set is
-finite and nonempty.
+$\varepsilon/(1/2-\varepsilon)$ of uniform images. The message set is finite and nonempty.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §24.3, Lemma 24.3.7 and (24.1), pp. 469–470;
 the book obtains at least $\varepsilon$ on uniform messages. Here violating the inclusive
@@ -306,7 +304,10 @@ theorem good_count [Fintype X] (E : X → Fin n → Bool) (f : X → Y) (A : Y �
     _ = _ := by rw [sum_add_distrib, ← mul_sum, sum_boole]; simp [mul_comm]
 
 /-- **Eventual hardness relative to reduction-closed algorithm classes.**
-At each message length $k$, use $2^k$ messages and $2^{t(k)}$ coordinates. Suppose every
+At each message length $k$, use $2^k$ messages and $2^{t(k)}$ coordinates. Assume
+$0\le\varepsilon(k)\le1/2$ and that each decoder $D_k$ returns lists of at most $L(k)$ messages
+containing every message whose codeword is within Hamming distance $(1/2-\varepsilon(k))\,2^{t(k)}$
+of the received word; the verified inverters are built from these decoders. Suppose every
 allowed predictor family produces an allowed verified inverter family, and every allowed
 inverter eventually succeeds with probability at most $\varepsilon(k)$. Each allowed
 predictor then eventually succeeds with probability at most $1/2+2\varepsilon(k)$. The
