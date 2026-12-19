@@ -12,12 +12,12 @@ For the corresponding form sum $H_q$ and free operator $H_0=-d^2/dx^2$ on $L^2(\
 - [Whole-line potential form from unit-interval masses](whole-line-potential-form-from-unit-interval-masses.md): specifies the form realization.
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
+- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../finite-rank-closure/is-compact-operator-iff-mem-topological.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
-- [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md): the limit in operator norm of the compact resolvent differences is compact.
+- [Compact operators as a closed star ideal](../calkin/compact-endomorphism-closed-star-ideal.md): the limit in operator norm of the compact resolvent differences is compact.
 - [The trace-class ideal and its basis-independent cyclic trace](../../spectral-theory/trace-class-ideal-and-cyclic-trace.md): the compact-interior comparison in Lemma 9.35 yields a trace-class difference; this link gives compactness once trace class is established.
 
 ## Expansion

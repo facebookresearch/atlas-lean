@@ -6,7 +6,7 @@ The scope follows two course pages and three textbooks, all openly available: MI
 
 ## Prerequisites
 
-Single-variable calculus with the [mean value theorem](../real-functions/differential-calculus/mean-value-theorem.md), [Rolle's theorem](../real-functions/differential-calculus/rolle-theorem.md), [Taylor's theorem with the Lagrange remainder](../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md) and the [intermediate value theorem](../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md); a first course in [linear algebra](../../LinearAlgebra/README.md), including eigenvalues, the [spectral theorem for normal matrices](../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/README.md) and [positive definite matrices](../../LinearAlgebra/positive-definite-matrices/README.md); and some programming. The graduate half also uses norms and inner products at the level of a first course in analysis, and basic probability for the randomized methods.
+Single-variable calculus with the [mean value theorem](../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md), [Rolle's theorem](../real-functions/differential-calculus/mean-value-and-taylor-theorems/rolle-theorem.md), [Taylor's theorem with the Lagrange remainder](../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md) and the [intermediate value theorem](../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md); a first course in [linear algebra](../../LinearAlgebra/README.md), including eigenvalues, the [spectral theorem for normal matrices](../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-normal-matrices/README.md) and [positive definite matrices](../../LinearAlgebra/positive-definite-matrices/README.md); and some programming. The graduate half also uses norms and inner products at the level of a first course in analysis, and basic probability for the randomized methods.
 
 ## Undergraduate core
 
@@ -24,9 +24,9 @@ Project: compute $\sum 1/k^2$ forwards, backwards, pairwise and with compensated
 
 Outcomes: bracket a root and bound the bisection error; analyze fixed-point iteration by the contraction mapping argument and by $|g'(p)|$; prove local quadratic convergence of Newton's method and recognize when it fails; know that the secant method converges superlinearly with order $(1 + \sqrt5)/2$ without derivatives; relate the sensitivity of a simple root $r$ to $1/|f'(r)|$.
 
-- [Bisection method](bisection-method/README.md).
-- [Fixed-point iteration](fixed-point-iteration/README.md): [local convergence of fixed-point iteration](fixed-point-iteration/local-convergence-of-fixed-point-iteration.md).
-- [Newton's method](newton-s-method/README.md), with its [local quadratic convergence](newton-s-method/newton-method-local-quadratic-convergenc.md) and [global convergence for increasing convex functions](newton-s-method/global-convergence-of-newton-s-method-for-increasing-convex-functions.md); in one dimension the secant equation of [quasi-Newton methods](quasi-newton-methods/README.md) gives the secant method.
+- [Bisection method](nonlinear-equations-and-optimisation-methods/bisection-method/README.md).
+- [Fixed-point iteration](nonlinear-equations-and-optimisation-methods/fixed-point-iteration/README.md): [local convergence of fixed-point iteration](nonlinear-equations-and-optimisation-methods/fixed-point-iteration/local-convergence-of-fixed-point-iteration.md).
+- [Newton's method](nonlinear-equations-and-optimisation-methods/newton-s-method/README.md), with its [local quadratic convergence](nonlinear-equations-and-optimisation-methods/newton-s-method/newton-method-local-quadratic-convergenc.md) and [global convergence for increasing convex functions](nonlinear-equations-and-optimisation-methods/newton-s-method/global-convergence-of-newton-s-method-for-increasing-convex-functions.md); in one dimension the secant equation of [quasi-Newton methods](nonlinear-equations-and-optimisation-methods/quasi-newton-methods/README.md) gives the secant method.
 
 Project: compare bisection, fixed-point iteration, Newton and secant on $\cos x = x$ and on a polynomial with a double root, estimating the convergence order from the errors.
 
@@ -63,9 +63,9 @@ Project: implement LU with and without partial pivoting and Cholesky; measure re
 
 Outcomes: set up linear least-squares problems and the normal equations; explain why the normal equations square the condition number; solve least-squares problems stably by Householder QR; compute and interpret the SVD, the pseudoinverse and low-rank approximations.
 
-- [Linear least squares](../../LinearAlgebra/matrix-decompositions/linear-least-squares/README.md) and the [condition number of the normal equations](../../LinearAlgebra/matrix-decompositions/perturbation-theory-for-linear-systems/condition-number-of-the-normal-equations.md).
-- [QR factorization](../../LinearAlgebra/matrix-decompositions/qr-factorization/README.md), including [QR by Householder reflections](../../LinearAlgebra/matrix-decompositions/qr-factorization/qr-factorization-by-householder-reflections.md).
-- [Singular value decomposition](../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/README.md), [singular values](../../LinearAlgebra/matrix-decompositions/singular-values/README.md) and the [pseudoinverse](../../LinearAlgebra/matrix-decompositions/pseudoinverse/README.md).
+- [Linear least squares](../../LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/linear-least-squares/README.md) and the [condition number of the normal equations](../../LinearAlgebra/matrix-decompositions/perturbation-theory-for-linear-systems/condition-number-of-the-normal-equations.md).
+- [QR factorization](../../LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/README.md), including [QR by Householder reflections](../../LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/qr-factorization-by-householder-reflections.md).
+- [Singular value decomposition](../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/README.md), [singular values](../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-values/README.md) and the [pseudoinverse](../../LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/pseudoinverse/README.md).
 
 Project: fit polynomials of increasing degree to noisy data by the normal equations, by QR and by the SVD, and compare the accuracy as the Vandermonde matrix becomes ill-conditioned.
 
@@ -82,7 +82,7 @@ Project: find the largest and the smallest eigenvalues of a discrete Laplacian b
 
 Outcomes: write Jacobi, Gauss–Seidel and SOR as splittings; prove convergence from the spectral radius and from diagonal dominance; choose the SOR parameter for consistently ordered matrices.
 
-- [Stationary iterative methods](stationary-iterative-methods/README.md) and the [convergence of the Jacobi method](../../LinearAlgebra/matrix-decompositions/jacobi-method/README.md).
+- [Stationary iterative methods](stationary-iterative-methods/README.md) and the [convergence of the Jacobi method](../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/jacobi-method/README.md).
 
 Project: solve the five-point Poisson system by Jacobi, Gauss–Seidel and optimal SOR and compare iteration counts as the grid is refined.
 
@@ -93,7 +93,7 @@ Project: solve the five-point Poisson system by Jacobi, Gauss–Seidel and optim
 Outcomes: prove the min–max characterizations and Weyl's inequalities; bound eigenvalue perturbations of normal and diagonalizable matrices; bound the rotation of eigenvectors and invariant subspaces under a perturbation by the eigengap; state the Eckart–Young theorem and the polar decomposition.
 
 - [Eigenvalue inequalities and perturbation](../operator-theory/eigenvalue-inequalities/README.md): the [Courant–Fischer min–max theorem](../operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/README.md), [Weyl's eigenvalue inequalities](../operator-theory/eigenvalue-inequalities/weyl-s-eigenvalue-inequalities/README.md), the [Bauer–Fike theorem](../operator-theory/eigenvalue-inequalities/bauer-fike-theorem/README.md) and the [Eckart–Young theorem](../operator-theory/eigenvalue-inequalities/eckart-young-best-rank-approx-operator-n.md).
-- The [Davis–Kahan sin θ theorem](eigenvalue-error-bounds/davis-kahan-sin-theta-theorem.md) for eigenvectors, and the [polar decomposition](../../LinearAlgebra/matrix-decompositions/polar-decomposition/README.md).
+- The [Davis–Kahan sin θ theorem](eigenvalue-error-bounds/davis-kahan-sin-theta-theorem.md) for eigenvectors, and the [polar decomposition](../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/polar-decomposition/README.md).
 
 Project: perturb a symmetric matrix with a small eigengap by random noise and compare the observed angle between eigenvectors with the sin θ bound.
 
@@ -101,7 +101,7 @@ Project: perturb a symmetric matrix with a small eigengap by random noise and co
 
 Outcomes: reduce to Hessenberg or tridiagonal form; explain the QR algorithm as simultaneous iteration and the role of shifts; build Krylov bases by the Arnoldi and Lanczos processes and use Ritz values; accelerate with shift-and-invert.
 
-- [Arnoldi and Lanczos iterations](../../LinearAlgebra/matrix-decompositions/arnoldi-and-lanczos-iterations/README.md) and the subspace iteration and deflation results under [eigenvalue error bounds](eigenvalue-error-bounds/README.md).
+- [Arnoldi and Lanczos iterations](../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/arnoldi-and-lanczos-iterations/README.md) and the subspace iteration and deflation results under [eigenvalue error bounds](eigenvalue-error-bounds/README.md).
 
 Project: compute the extreme eigenvalues of a large sparse symmetric matrix by Lanczos and watch the Ritz values converge, with and without reorthogonalization.
 
@@ -109,8 +109,8 @@ Project: compute the extreme eigenvalues of a large sparse symmetric matrix by L
 
 Outcomes: derive conjugate gradients as energy-norm minimization over Krylov spaces and GMRES and MINRES as residual minimization; prove the polynomial bounds and the $\sqrt\kappa$ rate; explain the effect of nonnormality on GMRES.
 
-- [Conjugate gradient method](../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/README.md), [GMRES](../../LinearAlgebra/matrix-decompositions/gmres/README.md) and [projection methods for linear systems](stationary-iterative-methods/projection-methods-for-linear-systems/README.md).
-- Their convergence: the [GMRES bound for diagonalizable matrices](../../LinearAlgebra/matrix-decompositions/gmres/gmres-residual-bound-for-diagonalizable-matrices.md) and the [convergence of MINRES for positive definite matrices](../../LinearAlgebra/matrix-decompositions/gmres/minres-residual-bound-for-positive-definite-matrices.md).
+- [Conjugate gradient method](../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/README.md), [GMRES](../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/gmres/README.md) and [projection methods for linear systems](stationary-iterative-methods/projection-methods-for-linear-systems/README.md).
+- Their convergence: the [GMRES bound for diagonalizable matrices](../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/gmres/gmres-residual-bound-for-diagonalizable-matrices.md) and the [convergence of MINRES for positive definite matrices](../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/gmres/minres-residual-bound-for-positive-definite-matrices.md).
 
 Project: solve a two-dimensional Poisson problem and a convection–diffusion problem with CG, MINRES and restarted GMRES, and compare the residual histories with the bounds.
 
@@ -118,7 +118,7 @@ Project: solve a two-dimensional Poisson problem and a convection–diffusion pr
 
 Outcomes: transform a symmetric positive definite system by a symmetric positive definite preconditioner without losing symmetry; predict the effect of a preconditioner from the spectrum of $M^{-1}A$; use Jacobi, SSOR and incomplete Cholesky preconditioners; explain fill-in in sparse elimination and why ordering matters.
 
-- [Convergence of preconditioned conjugate gradients](../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/convergence-of-preconditioned-conjugate-gradients.md).
+- [Convergence of preconditioned conjugate gradients](../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/convergence-of-preconditioned-conjugate-gradients.md).
 - The NP-completeness of [minimum fill-in](../../TheoryOfComputation/np-completeness/graph-covering-and-domination/minimum-fill-in/README.md), which is why sparse direct solvers order heuristically.
 - [Communication lower bounds](../../ComputerScience/algebraic-and-numerical-algorithms/communication-lower-bounds/README.md) and [matrix multiplication algorithms](../../ComputerScience/algebraic-and-numerical-algorithms/matrix-multiplication-algorithms/README.md), for the cost model behind blocked and sparse kernels.
 
@@ -139,7 +139,7 @@ Project: compute a rank-$k$ approximation of an image or a kernel matrix by the 
 - **Approximation theory**: [approximation theory](../approximation-theory/README.md), including [Bernstein polynomials](../approximation-theory/bernstein-polynomials/README.md), [sparse recovery under the restricted isometry property](../approximation-theory/sparse-recovery-under-the-restricted-isometry-pr/README.md) and [low-rank matrix recovery](../approximation-theory/low-rank-matrix-recovery/README.md).
 - **Fast transforms and algorithms**: the [fast Fourier transform](../../ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/README.md) and [Strassen's algorithm](../../ComputerScience/algebraic-and-numerical-algorithms/strassen-algorithm/README.md).
 - **Mixed precision**: [iterative refinement in mixed precision](../../ComputerScience/algebraic-and-numerical-algorithms/rounding-error-analysis/mixed-precision-iterative-refinement-convergence-contract.md).
-- **Smooth optimization**: [line search methods](line-search-methods/README.md), [quasi-Newton methods](quasi-newton-methods/README.md) and [Newton's method for minimization](../convex-analysis-and-variations/newton-s-method-for-minimization/README.md).
+- **Smooth optimization**: [line search methods](nonlinear-equations-and-optimisation-methods/line-search-methods/README.md), [quasi-Newton methods](nonlinear-equations-and-optimisation-methods/quasi-newton-methods/README.md) and [Newton's method for minimization](../convex-analysis-and-variations/optimization-algorithms/newton-s-method-for-minimization/README.md).
 - **Statistics and data**: [principal component analysis](../../Probability/linear-models-multivariate/principal-component-analysis/README.md), where the SVD and the Davis–Kahan theorem meet sampling.
 
 ## Sources
