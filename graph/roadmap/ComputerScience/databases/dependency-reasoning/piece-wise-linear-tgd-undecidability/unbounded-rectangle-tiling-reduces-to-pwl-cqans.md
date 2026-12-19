@@ -1,6 +1,6 @@
 # Unbounded rectangle tiling reduces to query answering under piece-wise linear TGDs
 
-There exist a finite [piece-wise linear](../piece-wise-linear-sets-of-tgds.md) set $\Sigma$ of tuple-generating dependencies and a Boolean conjunctive query $q$ such that the [unbounded rectangle tiling problem](unbounded-rectangle-tiling-system.md) $\mathsf{UnboundedTiling}$ is [many-one reducible](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to the fixed-program query-answering problem $\mathsf{CQAns}(\Sigma, q)$ (deciding, given a finite database $D$, whether $() \in \mathrm{cert}(q, D, \Sigma)$): there is a computable mapping sending each tiling system $\mathbb{T} = (T, L, R, H, V, a, b)$ to a finite database $D_{\mathbb{T}}$ such that $\mathbb{T}$ has a tiling if and only if $() \in \mathrm{cert}(q, D_{\mathbb{T}}, \Sigma)$.
+There exist a finite [piece-wise linear](../piece-wise-linear-sets-of-tgds.md) set $\Sigma$ of tuple-generating dependencies and a Boolean conjunctive query $q$ such that the [unbounded rectangle tiling problem](unbounded-rectangle-tiling-system.md) $\mathsf{UnboundedTiling}$ is [many-one reducible](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to the fixed-program query-answering problem $\mathsf{CQAns}(\Sigma, q)$ (deciding, given a finite database $D$, whether $() \in \mathrm{cert}(q, D, \Sigma)$): there is a computable mapping sending each tiling system $\mathbb{T} = (T, L, R, H, V, a, b)$ to a finite database $D_{\mathbb{T}}$ such that $\mathbb{T}$ has a tiling if and only if $() \in \mathrm{cert}(q, D_{\mathbb{T}}, \Sigma)$.
 
 ## Depends on
 
@@ -8,7 +8,7 @@ There exist a finite [piece-wise linear](../piece-wise-linear-sets-of-tgds.md) s
 - [Piece-wise linear sets of TGDs](../piece-wise-linear-sets-of-tgds.md)
 - [Tuple- and equality-generating dependencies and the chase](../../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
 - [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 
