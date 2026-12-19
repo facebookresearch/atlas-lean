@@ -90,7 +90,7 @@ private def leafOk (T : List (ℕ × ℕ)) (v : ℕ) : Bool :=
     T.all fun e => T.all fun f => !touches v e || !touches v f || decide (e = f)
 
 /-- The list `l` is nonempty, and its keys followed by the key of `s` increase strictly. -/
-private def ascending {α : Type} (key : α → ℕ) (l : List α) (s : α) : Bool :=
+def ascending {α : Type} (key : α → ℕ) (l : List α) (s : α) : Bool :=
   decide (l.length = (l.tail ++ [s]).length) &&
     (l.zip (l.tail ++ [s])).all fun p => decide (key p.1 < key p.2)
 
@@ -106,7 +106,7 @@ private def check (i : MaximumLeafSpanningTreeInstance) (c : Certificate) : Bool
 
 /-- A list ascends towards `s` exactly when it is nonempty, its keys increase strictly, and they
 stay below the key of `s`. -/
-private theorem ascending_iff {α : Type} {key : α → ℕ} {l : List α} {s : α} :
+theorem ascending_iff {α : Type} {key : α → ℕ} {l : List α} {s : α} :
     ascending key l s = true ↔
       l ≠ [] ∧ (l.map key).Pairwise (· < ·) ∧ ∀ a ∈ l, key a < key s := by
   cases l with
@@ -417,7 +417,7 @@ private theorem check_complete {x : List Bool} {n K : ℕ} {es : List (ℕ × �
 /-! ### The check on raw bit strings -/
 
 /-- The GRAPH COLORING instance `(n, E, n)` read off raw `n` and `E`. -/
-private def gcInst (N E : List Bool) : List Bool := delimit N ++ delimit E ++ N
+def gcInst (N E : List Bool) : List Bool := delimit N ++ delimit E ++ N
 
 /-- Equal pairs, read on `delimit e ++ f`. -/
 private def pairEqRaw (e f : List Bool) : Bool :=
@@ -465,7 +465,7 @@ private def keyLtRaw (_c ρ σ : List Bool) : Bool :=
   decide (decodeNat (firstFrame ρ) < decodeNat (firstFrame σ))
 
 /-- Two numbers increase, read on `delimit c ++ delimit a ++ b`. -/
-private def natLtRaw (_c a b : List Bool) : Bool := decide (decodeNat a < decodeNat b)
+def natLtRaw (_c a b : List Bool) : Bool := decide (decodeNat a < decodeNat b)
 
 /-- The raw record `(n, 0, 0, 0)` of a raw `n`, placed after the last record. -/
 private def sentinel (N : List Bool) : List Bool := delimit N ++ [false, false]
@@ -579,7 +579,7 @@ private theorem keyLtRaw_eq (c : List Bool) {ρ σ : List Bool} {a b : VRec}
   simp only [keyLtRaw, Option.some.inj (decode_pair_fields hρ).1,
     Option.some.inj (decode_pair_fields hσ).1]
 
-private theorem natLtRaw_eq (c : List Bool) {u v : List Bool} {a b : ℕ}
+theorem natLtRaw_eq (c : List Bool) {u v : List Bool} {a b : ℕ}
     (hu : bitDecode (α := ℕ) u = some a) (hv : bitDecode (α := ℕ) v = some b) :
     natLtRaw c u v = decide (a < b) := by
   simp only [natLtRaw, Option.some.inj hu, Option.some.inj hv]
