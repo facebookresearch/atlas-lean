@@ -1282,19 +1282,21 @@ private lemma quadratic : Irreducible ((X : (ZMod 73)[X]) ^ 2 + 37 * X + 18) := 
     simpa using (by decide +kernel : ∀ z : ZMod 73, z ^ 2 + 37 * z + 18 ≠ 0) z
 
 /-- **Four collisions in the discriminant of a genus-two family.** Set
-$$F_t(x)=x^6+x^5+t^5x+8t^6+7,\qquad D(t)=\operatorname{disc}_x F_t(x).$$
-The polynomial $D$ has degree 30. For each prime $11\le p\le251$, take the zeros of the
-homogeneous form $U^{30}D(T/U)$ over an algebraic closure of $\mathbf F_p$. It has a
-multiple zero exactly at the primes $29,41,73,113$. In each of those characteristics exactly
-one zero is double; its finite parameter $t$ is respectively $4,3,-2,14$. All other zeros
-are simple. The only prime in the range for which infinity is a zero is $13$, and that zero
-is simple.
 
-The collisions have different causes. At $(p,t)=(29,4)$ the sextic has two double roots,
-$17$ and $26$. At $(73,-2)$ its two double roots are conjugate over $\mathbf F_{73}$, with
-irreducible quadratic $x^2+37x+18$. At $(41,3)$ only $x=4$ is repeated; it is double and
-$\partial F_t/\partial t$ vanishes there. At $(113,14)$ only $x=37$ is repeated, and it is
-triple.
+$$F_t(x)=x^6+x^5+t^5x+8t^6+7,\qquad D(t)=\operatorname{disc}_x F_t(x)\in\mathbf Z[t].$$
+
+The polynomial $D$ has degree $30$. For each prime $p$ with $11\le p\le 251$ and every field
+$L$ of characteristic $p$, let $d\in L[t]$ be the image of $D$. Then $d$ has degree $29$ if
+$p=13$ and degree $30$ otherwise. An element $z\in L$ is a root of $d$ of multiplicity greater
+than $1$ exactly when $p\in\{29,41,73,113\}$ and $z=t_p$, where $t_p=4,3,-2,14$
+respectively, and that multiplicity is then exactly $2$.
+
+For $p\in\{29,41,73,113\}$ and $z\in L$, $z$ is a root of $F_{t_p}$ (with coefficients
+in $L$) of multiplicity greater than $1$ exactly when $z\in\{17,26\}$ ($p=29$), $z=4$
+($p=41$), $z^2+37z+18=0$ ($p=73$) or $z=37$ ($p=113$). Such a root has multiplicity $3$ for
+$p=113$ and $2$ otherwise. Moreover, $x^2+37x+18$ is irreducible over $\mathbf F_{73}$, and
+the identity $5\cdot3^4\cdot4+48\cdot3^5=0$ holds in $\mathbf F_{41}$; its left side is
+$5t^4x+48t^5$ at $(t,x)=(3,4)$.
 
 Source: Jean-Louis Colliot-Thélène and Bjorn Poonen, [Algebraic families of nonzero elements of Shafarevich-Tate groups](https://swc-math.github.io/aws/1999/99PoonenSha.pdf#page=3), §2.2, p. 3, equation (2.1). The source identifies a degree-30 discriminant in characteristic zero. The exceptional primes and collision types in this finite range are derived here.
 -/
