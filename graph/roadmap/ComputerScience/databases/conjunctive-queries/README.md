@@ -111,7 +111,6 @@
 
 - [Assignment-level containment is answer-set containment](contained-iff-answers-subset-2.md)
 
-- [Homomorphism theorem with constants](contained-iff-hom-2.md)
 
 - [Frozen-body criterion](contained-iff-mem-answers-canon-db.md)
 
