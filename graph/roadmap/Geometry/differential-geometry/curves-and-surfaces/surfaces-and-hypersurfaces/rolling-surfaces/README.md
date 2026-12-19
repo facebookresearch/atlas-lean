@@ -14,3 +14,4 @@ As one surface moves against another, the point touching the support changes on 
 - [Following tangent planes along a surface and its Gauss image](moving-planes.md)
 - [The affine isometry of a contact motion](affine-contact-isometry.md)
 - [Velocity of the material point at contact](material-contact-velocity.md)
+- [Differentiating parallel transport back to a fixed fibre](parallel-transport-fixed-fibre-derivative.md)
