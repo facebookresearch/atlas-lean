@@ -15,12 +15,15 @@ M. Agrawal, N. Kayal, and N. Saxena, "PRIMES is in P", Annals of Mathematics 160
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Classes
 public import Mathlib.Data.Nat.Prime.Basic
+import CSLibExt.Algorithms.Lean.NumberTheory.AKS.Correct
+import CSLibExt.Algorithms.Lean.NumberTheory.AKS.RefCorrect
+import CSLibExt.Computability.Complexity.BinReg.Compile
+import CSLibExt.Computability.Complexity.BinReg.AKSProgram
 
 @[expose] public section
 
@@ -35,6 +38,12 @@ open MetaMathlibExt.ComplexityTheory
 The language of prime numbers, with the natural number decoded from its canonical binary
 bitstring encoding, is decidable in deterministic polynomial time. Undecodable bitstrings are
 no-instances. This is the AKS theorem: primality testing is in P.
+
+The proof runs the AKS test (`Cslib.Algorithms.Lean.AKS.aksTest`), which accepts exactly the
+primes (`Cslib.Algorithms.Lean.AKS.aksTest_iff_prime`), in its arithmetic form
+(`Cslib.Algorithms.Lean.AKS.Ref.aksRef`) as a binary register program
+(`Cslib.Complexity.BinReg.exists_prog_aksRef`), whose polynomial step bound gives a polynomial-time
+multi-stack Turing machine (`Cslib.Complexity.BinReg.mem_P_of_exec`).
 -/
 
 open Classical in
@@ -54,7 +63,16 @@ to the complexity class P.
 
 Source: M. Agrawal, N. Kayal, and N. Saxena, "PRIMES is in P", Annals
 of Mathematics 160 (2004), 781-793. -/
-public theorem_wanted primes_in_P :
-    primesDec ∈ MetaMathlibExt.ComplexityTheory.P
+public theorem primes_in_P :
+    primesDec ∈ MetaMathlibExt.ComplexityTheory.P := by
+  obtain ⟨R, prog, iIn, iOut, q, h⟩ := Cslib.Complexity.BinReg.exists_prog_aksRef
+  have hP := Cslib.Complexity.BinReg.mem_P_of_exec prog iIn iOut
+    Cslib.Algorithms.Lean.AKS.Ref.aksRef q h
+  convert hP using 1
+  funext x
+  rw [Cslib.Algorithms.Lean.AKS.Ref.aksRef_eq_aksTest]
+  change decide (Nat.Prime (Computability.decodeNat x)) = _
+  exact Bool.eq_iff_iff.mpr
+    (by simpa using (Cslib.Algorithms.Lean.AKS.aksTest_iff_prime _).symm)
 
 end MetaMathlibExt.Complexity.KeyTheorems.PrimesInP
