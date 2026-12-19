@@ -4,13 +4,13 @@ Whether a HyperLTL sentence has a model consisting of ultimately periodic traces
 
 **Theorem (Fortin, Kuijer, Totzke and Zimmermann).** Fix a finite set $AP$ of atomic propositions. A trace $t \in (2^{AP})^\omega$ is *ultimately periodic* if $t = x\cdot y^\omega$ for some nonempty finite words $x, y$ over $2^{AP}$. The problem asking, given a [HyperLTL](../hyperltl.md) sentence $\varphi$ over $AP$, whether some set $T$ of ultimately periodic traces (finite or infinite) satisfies $\varphi$, is $\Sigma^1_1$-complete (Theorem 3.4 of the source).
 
-Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithmetic formula preceded by a block of existential quantifiers over functions $\mathbb N \to \mathbb N$, as on the page [HyperLTL satisfiability is Σ¹₁-complete](hyperltl-satisfiability-is-sigma-1-1-complete.md). The set $T$ is not required to be finite: for finite sets of ultimately periodic traces the problem is $\Sigma^0_1$-complete (Finkbeiner, Hahn and Hans, recalled after Theorem 3.1 of the source), and satisfiability by a finite transition system (finite-state satisfiability) is $\Sigma^0_1$-complete (Proposition 3.5, attributed to Finkbeiner, Rabe and Sánchez and to Finkbeiner and Hahn).
+Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithmetic formula preceded by a block of existential quantifiers over functions $\mathbb N \to \mathbb N$, as on the page [HyperLTL satisfiability is Σ¹₁-complete](hyperltl-satisfiability-sigma-1-1-complete.md). The set $T$ is not required to be finite: for finite sets of ultimately periodic traces the problem is $\Sigma^0_1$-complete (Finkbeiner, Hahn and Hans, recalled after Theorem 3.1 of the source), and satisfiability by a finite transition system (finite-state satisfiability) is $\Sigma^0_1$-complete (Proposition 3.5, attributed to Finkbeiner, Rabe and Sánchez and to Finkbeiner and Hahn).
 
 ## Depends on
 
 - [HyperLTL](../hyperltl.md)
 - [Ultimately periodic sequences](../../../../Dynamics/topological-symbolic-dynamics/eventually-periodic-sequences/is-ultimately-periodic.md)
-- [HyperLTL satisfiability is Σ¹₁-complete](hyperltl-satisfiability-is-sigma-1-1-complete.md)
+- [HyperLTL satisfiability is Σ¹₁-complete](hyperltl-satisfiability-sigma-1-1-complete.md)
 
 ## Proof depends on
 
