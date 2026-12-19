@@ -1145,7 +1145,10 @@ public theorem length_encode_loads_le (Q : List (ℕ × ℕ)) (a : ℕ)
       List.length_cons, Nat.add_mul]
     omega
 
-private theorem length_encode_entries_le (C : Certificate) (a L : ℕ)
+/-- A list `C` of records, each holding two naturals and at most `L` pairs of naturals, has
+canonical bit length at most `C.length * (8 * a + 5 + 2 * (L * (6 * a + 3)))` when all the
+numbers have binary size at most `a`. -/
+theorem length_encode_entries_le (C : List (ℕ × ℕ × List (ℕ × ℕ))) (a L : ℕ)
     (h : ∀ e ∈ C, e.1.size ≤ a ∧ e.2.1.size ≤ a ∧ e.2.2.length ≤ L ∧
       ∀ q ∈ e.2.2, q.1.size ≤ a ∧ q.2.size ≤ a) :
     (bitEncode C).length ≤ C.length * (8 * a + 5 + 2 * (L * (6 * a + 3))) := by
