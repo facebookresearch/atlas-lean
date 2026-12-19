@@ -19,11 +19,14 @@ is not semialgebraic. Here $\rho(A,B)$ is the joint spectral radius of the pair.
 - [Is Semialgebraic preimage](../../../AlgebraicGeometry/not-yet-classified/semialgebraic-projection/is-semialgebraic-preimage.md)
 - [Has Semialgebraic Projections](../../../AlgebraicGeometry/not-yet-classified/semialgebraic-sets/has-semialgebraic-projections.md)
 - [Is Semialgebraic Map](../../../AlgebraicGeometry/not-yet-classified/semialgebraic-maps/is-semialgebraic-map.md)
+- [Kozyakin's stable parameter set has infinitely many connected components](infinitely-many-components-of-kozyakins-stable-parameter-set.md)
 
 ## Expansion
 
+
 - Prove that a [semialgebraic](../../../AlgebraicGeometry/not-yet-classified/semialgebraic-sets/is-semialgebraic.md) subset of $\mathbb R$ has finitely many connected components (used without proof in Ahmadi and Jungers, 2016, §2, proof of Theorem 3, pp. 8–9).
 - Prove that the map $t\mapsto(A_1(t),A_2(t))$ given by the formulas of [Alternating joint spectral radius in Kozyakin's family](alternating-joint-spectral-radius-in-kozyakins-family.md), on the set of $t\in[-1,1]$ with $3\pi t^3\ne2$, is a [semialgebraic map](../../../AlgebraicGeometry/not-yet-classified/semialgebraic-maps/is-semialgebraic-map.md) (used without proof in Ahmadi and Jungers, 2016, §2, proof of Theorem 3, pp. 8–9).
+- The [stable parameter set in Kozyakin's family](infinitely-many-components-of-kozyakins-stable-parameter-set.md) has infinitely many connected components.
 
 ## Sources
 
