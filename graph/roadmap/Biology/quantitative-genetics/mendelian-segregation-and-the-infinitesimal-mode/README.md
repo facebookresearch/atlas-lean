@@ -23,3 +23,5 @@
 
 - [Neutral drift of the mean of an additive trait under the infinitesimal model](neutral-drift-of-a-quantitative-trait-mean.md)
 - [Infinitesimal inheritance kernels in hermaphroditic populations](infinitesimal-inheritance-kernels-in-hermaphroditic-populations/README.md)
+- [Equally likely gamete patterns under independent assortment](equally-likely-gamete-patterns.md)
+- [The F2 product rule across independently assorting loci](f2-product-rule-across-independent-loci.md)
