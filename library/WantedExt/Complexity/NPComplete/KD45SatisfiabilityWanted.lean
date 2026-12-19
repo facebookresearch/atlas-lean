@@ -68,12 +68,4 @@ bounded certificate checkable in polynomial time. -/
 public theorem_wanted kd45Satisfiability_mem_NP :
     kd45SatisfiabilityDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to KD45 SATISFIABILITY (single-agent belief).** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Halpern and Moses (1992); Halpern and Rêgo (2007). -/
-public theorem_wanted satDec_polyManyOneRed_kd45Satisfiability :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec kd45SatisfiabilityDec
-
 end MetaMathlibExt.Complexity.NPComplete.KD45Satisfiability
