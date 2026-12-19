@@ -12,6 +12,15 @@ A square is nonnegative in every order compatible with field arithmetic. The thr
 - [Sums of squares in an ordered semiring are nonnegative](nonnegative.md)
 - [When a sum of squares vanishes in an ordered semiring](ordered-zero-sum.md)
 
+## Real closed fields
+
+- [Real closed field](../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/squares-and-powers-in-real-closed-fields/real-closed-field.md)
+- [In an ordered real closed field the nonnegative elements are the squares](../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/squares-and-powers-in-real-closed-fields/nonnegative-squares.md)
+
+## Counting polynomial roots
+
+- [Counting roots over real closed fields with Hermite forms](counting-roots-with-hermite-forms/README.md)
+
 ## Two ways to exclude zero
 
 - [Formal reality from vanishing sums of nonzero squares](formal-reality.md)
