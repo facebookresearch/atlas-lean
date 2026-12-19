@@ -34,3 +34,13 @@ Monads and comonads, their Eilenberg–Moore and Kleisli categories, monadicity 
 
 - [Monads and algebras: a curriculum guide](curriculum/README.md)
 - [Cohesive structures with a chosen left-exact modality](cohesive-with-left-exact-modality.md)
+- [Counit contractions of the monad coresolution under a left adjoint](adjunction-coresolution/README.md)
+- [Changing the monad in a two-sided bar construction](bar-change/README.md)
+- [The free-algebra bar resolution of an algebra over a monad](bar-eilenberg-moore/README.md)
+- [Two-sided classifying bar and universal bundle of a monoid object](classifying-bundle/README.md)
+- [Two-sided cobar construction of a comonad](cobar/README.md)
+- [Cosimplicial identities of the two-sided comonadic cobar](cobar-cosimplicial/README.md)
+- [Left and right comodule functors over a comonad](comodule/README.md)
+- [Of Extension](exists-unique-comul-of-coextension.md)
+- [Powers and insertion maps under monad and comonad duality](power-opposite/README.md)
+- [Tensor monads vary with internal monoid morphisms](tensor-monad-naturality/README.md)
