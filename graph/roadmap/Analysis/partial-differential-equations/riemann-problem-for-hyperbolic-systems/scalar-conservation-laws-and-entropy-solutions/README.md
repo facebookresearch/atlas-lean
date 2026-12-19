@@ -18,6 +18,16 @@ Integral weak solutions of scalar conservation laws, the Rankine–Hugoniot jump
 - [Global existence of Kružkov entropy solutions via vanishing viscosity](existence-of-kruzkov-entropy-solutions-vanishing-viscosity.md)
 - [Interacting Burgers shocks and rarefactions](interacting-burgers-shocks-and-rarefactions/README.md)
 
+## Translation and compactness estimates for vanishing viscosity
+
+- [An $L^1$ translation bound for functions of bounded variation on the line](bv-translation-bound-on-the-line.md)
+- [Spatial translation bound for Sobolev functions on $\mathbb R^n$](sobolev-spatial-translation-bound.md)
+- [Total boundedness from maps that distinguish separated points](total-boundedness-from-separating-maps.md)
+- [Kolmogorov–Riesz criterion in $L^p(\mathbb R^n)$](kolmogorov-riesz-on-euclidean-space.md)
+- [Local $L^p$ space and its distance on an open set](local-lp-space-and-distance.md)
+- [A complete metric for local $L^p$ convergence](complete-metric-for-local-lp-convergence.md)
+- [Kolmogorov–Riesz criterion for local $L^p$ convergence](local-kolmogorov-riesz-criterion.md)
+
 ## Classical characteristics for inviscid Burgers flow
 
 - [Initial-label map for the inviscid Burgers equation](initial-label-map-for-inviscid-burgers.md)
