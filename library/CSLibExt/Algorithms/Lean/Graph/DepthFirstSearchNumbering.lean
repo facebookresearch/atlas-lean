@@ -238,10 +238,6 @@ theorem treeAncestor_from_new_leaf {parents : List (V × V)} {c p : V}
       · exact absurd rfl hpc
       · exact absurd rfl (hpar e b hbe).2
 
-theorem idxOf_append_singleton_of_mem [BEq V] [LawfulBEq V] {l : List V} {x v : V}
-    (hx : x ∈ l) : (l ++ [v]).idxOf x = l.idxOf x := by
-  rw [List.idxOf_append, ite_eq_left hx]
-
 theorem idxOf_append_singleton_self [BEq V] [LawfulBEq V] {l : List V} {v : V} (hv : v ∉ l) :
     (l ++ [v]).idxOf v = l.length := by
   rw [List.idxOf_append, ite_eq_right hv]
@@ -384,8 +380,7 @@ theorem inv_exit (adj : DirectedAdjacency V) (s : Machine V) (v : V)
 theorem numS_discover_old (s : Machine V) (v x : V) (hx : x ∈ s.preorderRev)
     (s' : Machine V) (hs' : s'.preorderRev = v :: s.preorderRev) : numS s' x = numS s x := by
   unfold numS disc
-  rw [hs', List.reverse_cons]
-  exact idxOf_append_singleton_of_mem (by simpa using hx)
+  rw [hs', List.reverse_cons, List.idxOf_append, ite_eq_left (by simpa using hx)]
 
 theorem numS_discover_new (s : Machine V) (v : V) (hv : v ∉ s.preorderRev)
     (s' : Machine V) (hs' : s'.preorderRev = v :: s.preorderRev) :

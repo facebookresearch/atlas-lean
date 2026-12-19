@@ -117,8 +117,7 @@ theorem inv2_exit (adj : DirectedAdjacency V) (s : Machine V) (v : V) (work : Li
   have hpostold : ∀ x ∈ s.postorderRev,
       (v :: s.postorderRev).reverse.idxOf x = s.postorderRev.reverse.idxOf x := by
     intro x hx
-    rw [List.reverse_cons]
-    exact idxOf_append_singleton_of_mem (by simpa using hx)
+    rw [List.reverse_cons, List.idxOf_append, ite_eq_left (by simpa using hx)]
   have hpostnew : (v :: s.postorderRev).reverse.idxOf v = s.postorderRev.length := by
     rw [List.reverse_cons, idxOf_append_singleton_self (by simpa using hvpost)]
     simp
