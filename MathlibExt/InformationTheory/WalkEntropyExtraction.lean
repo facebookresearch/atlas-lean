@@ -98,8 +98,7 @@ the squared Euclidean distance to the uniform law is at most $1/K-1/N$. The posi
 kept for the reading $p(x)\le1/K$; the proof does not use it.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.2.2, Theorem 6.22 and remark, pp. 183–184; For the suggested ℓ₂ proof, the estimate 1/K−1/N
-on squared distance from uniform is derived here from the atom cap. -/
+Theorem 6.18 and its proof, steps (1)–(2), pp. 179–180 (not read; unverified). -/
 theorem collision [Fintype V] [Nonempty V] {K : ℕ} (_hK : 0 < K) (p : V → ℝ)
     (hp : ∀ x, 0 ≤ p x ∧ p x ≤ 1 / (K : ℝ)) (hs : ∑ x, p x = 1) :
     ∑ x, (p x - 1/(Fintype.card V : ℝ))^2 ≤ 1 / (K : ℝ) - 1/(Fintype.card V : ℝ) := by
