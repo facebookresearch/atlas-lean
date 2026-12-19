@@ -15,10 +15,8 @@ $$D(A)\cap D(M_q)=\{0\}.$$
 - [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../numerical-analysis/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md)
 - [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): the nonnegative partial sums increase to a representative of the stated $L^1$ limit, which dominates every individual pole almost everywhere.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): a nonzero value at a pole gives a positive lower bound for the modulus in a neighborhood of that pole; agreement with zero on the dense rationals then gives agreement everywhere.
-
-## Expansion
-
-Attach the cutoff-by-level-sets argument for the adjoint of a maximal real multiplier, §2.2, (2.23)–(2.27), pp. 68–69.
+- [Self-adjointness of maximal real multiplication operators](self-adjointness-of-maximal-real-multiplication-operators.md): the level-set cutoff argument applies to the real potential $q$.
+- [Vanishing at a pole of the dense-pole potential](vanishing-at-a-pole-of-the-dense-pole-potential.md): a continuous representative whose product with $q$ is square-integrable vanishes at each rational pole.
 
 ## Sources
 
