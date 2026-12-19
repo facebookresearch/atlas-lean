@@ -31,8 +31,10 @@ The inner expectation in $B_\tau$ averages over an independent draw $Z$ with $X$
 ## Proof depends on
 
 - [Cauchy–Schwarz inequality in an inner product space](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Kolmogorov extension theorem](../../../../Probability/foundations/kolmogorov-extension-theorem/kolmogorov-extension.md) for the countable product of copies of $P$ on $\mathbb R^n$. The coupling uses the law $Q\otimes P^{\otimes\mathbb N}$ for the positive pair and one independent sequence of negatives.
+- [Coordinates of a product of probability spaces are independent](../../../../Probability/foundations/independent-events-and-random-variables/i-indep-fun-infinite-pi.md): each prefix $(Z_1,\ldots,Z_M)$ has law $P^{\otimes M}$, so the pair and the prefix have the joint law $Q\otimes P^{\otimes M}$ used in $L_M$.
 - [Measurable functions of independent random variables are independent](../../../../Probability/foundations/independent-events-and-random-variables/i-indep-fun-comp.md)
-- [Strong law of large numbers](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/ae-tendsto-sample-mean.md)
+- [Strong law of large numbers](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/ae-tendsto-sample-mean.md) under $P^{\otimes\mathbb N}$ for the scores $\exp(\langle f(Z_i),f(x)\rangle/\tau)$ with the anchor $x$ fixed as in (3) of the supplement.
 - [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - Continuity of the logarithm on the positive half-line.
@@ -40,3 +42,4 @@ The inner expectation in $B_\tau$ averages over an independent draw $Z$ with $X$
 ## Sources
 
 - T. Wang and P. Isola, [*Understanding contrastive representation learning through alignment and uniformity on the hypersphere*](https://proceedings.mlr.press/v119/wang20k.html), ICML 2020, PMLR 119, §3, (1), p. 9931; §4, p. 9932 (symmetry); §4.2, Theorem 1, (2), p. 9934; [supplement](https://proceedings.mlr.press/v119/wang20k/wang20k-supp.pdf), §S-1.2, PDF pp. 2-3, (2), (3) and the limit calculation.
+- Mathlib v4.36.0, [consistency of finite product laws](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/ProductMeasure.lean#L59-L73) and [the product measure and its finite projections](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/ProductMeasure.lean#L348-L380) (`MeasureTheory.Measure.infinitePi` and `MeasureTheory.Measure.infinitePi_map_restrict`).
