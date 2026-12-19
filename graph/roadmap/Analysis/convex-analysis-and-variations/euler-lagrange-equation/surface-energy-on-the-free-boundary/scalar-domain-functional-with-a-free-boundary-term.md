@@ -1,20 +1,12 @@
 # Scalar domain functional with a free boundary term
 
-Let $\Omega\subset\mathbb R^n$ be a bounded smooth domain, $n\ge2$. Let $\Sigma$ be the portion of the boundary on which a scalar field $u$ has prescribed values, and $\Gamma=\partial\Omega\setminus\Sigma$ the relatively open free portion. Allow the fixed portion to be empty. Write $dx$ for Euclidean volume and $dS$ for surface area on the boundary. For real integrands $L(x,z,p)$ and $M(x,z)$ smooth up to the closures of their integration regions and a smooth real field up to the boundary, the bulk and surface functional is
+Let $\Omega\subset\mathbb R^n$ be a nonempty, connected, bounded open domain with smooth boundary, $n\ge2$. Let $\Sigma\subseteq\partial\Omega$ be the portion of the boundary on which a scalar field $u$ has prescribed values $g$, where $g:\mathbb R^n\to\mathbb R$, and let $\Gamma=\partial\Omega\setminus\Sigma$ be the relatively open free portion. Write $dx$ for coordinate Euclidean Lebesgue volume and $dS$ for normalized $(n-1)$-dimensional Hausdorff measure on the boundary. For real integrands $L(x,z,p)$ and $M(x,z)$ smooth on $\overline\Omega\times\mathbb R\times\mathbb R^n$ and $\overline\Gamma\times\mathbb R$, respectively, the bulk and surface functional on real fields $u:\mathbb R^n\to\mathbb R$ smooth up to $\overline\Omega$ and satisfying $u=g$ on $\Sigma$ is defined by
 
 $$\Phi[u]=\int_\Omega L(x,u(x),\nabla u(x))\,dx+\int_\Gamma M(x,u(x))\,dS(x).$$
 
-The surface integrand depends on the boundary value of the field and the boundary point, not on a derivative of the field.
+## Remarks
 
-## Depends on
-
-- [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
-- [Domain with `Cᵏ` boundary](../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-boundary-of-class.md)
-- [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
-- [Gradient of a function on Euclidean coordinate space](../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
-- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
-- [Surface measure on the boundary](../../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
-- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+The source's claims beyond the statement above. The source allows the part $\Sigma$ of the boundary on which the variation vanishes to be empty (§10.4.1, (10.4.1), p. 310).
 
 ## Sources
 
