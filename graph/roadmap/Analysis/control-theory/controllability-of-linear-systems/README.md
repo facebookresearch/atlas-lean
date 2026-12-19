@@ -20,6 +20,10 @@ The pages below state all three criteria for time-invariant systems on finite-di
 - [The reachable set from zero is the range of the controllability Gramian](reachable-set-equals-range-of-the-gramian.md)
 - [Reachability and null-controllability of discrete-time linear systems](kalman-rank-condition-discrete-time.md)
 
+## Boundary control for a wave on a half-line
+
+- [Reachable states and the cost of a permanent displacement for a half-line wave](reachable-states-of-a-neumann-driven-half-line-wave.md)
+
 ## Related topics
 
 - [Pole placement](../pole-placement/README.md): controllability is exactly what allows a linear state feedback to place the closed-loop eigenvalues anywhere.
