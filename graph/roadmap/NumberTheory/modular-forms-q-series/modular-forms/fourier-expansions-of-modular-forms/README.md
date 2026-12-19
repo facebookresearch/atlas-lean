@@ -30,7 +30,6 @@
 - [Q Coeff sub](q-coeff-sub.md)
 - [Exists smul not in Max](exists-smul-not-in-max.md)
 - [The Hecke eigenvalues of an eigenform of type `(k, ε)` are algebraic integers of one number field](exists-number-field-eigenvalues.md)
-- [Galois conjugates of Hecke eigenforms on `Γ₁(N)`](exists-ring-hom-conjugate-eigenform.md)
 - [An integral model of a Hecke eigenform of weight one, with its Galois conjugates](integral-model-weight-one-of-has-integra.md)
 - [Ogg's identity for Rankin's `L`-function, on `Γ₁(N)`](rankin-identity-of-one-lt-re.md)
 - [An integral structure on the modular forms of weight `k` on `Γ₁(N)`](has-integral-structure-gamma1.md)
