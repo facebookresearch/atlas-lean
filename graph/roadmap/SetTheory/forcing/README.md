@@ -10,5 +10,6 @@ The forcing method and the axioms that assert the existence of generic filters, 
 - [The Partition Principle without choice: the consistency question](partition-principle-relative-consistency.md)
 - [The Partition Principle without choice: the model-extension question](transitive-partition-principle-model.md)
 - [Cohen's relative consistency of the negation of the axiom of choice](relative-consistency-of-not-ac.md)
+- [The Cohen model of ¬AC](cohen-model-of-not-ac/README.md)
 - [Easton's theorem on the continuum function at regular cardinals](easton-theorem.md)
 - [Prikry forcing singularizes a measurable cardinal](prikry-forcing.md)
