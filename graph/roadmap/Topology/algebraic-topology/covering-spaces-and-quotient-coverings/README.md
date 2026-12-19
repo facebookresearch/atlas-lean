@@ -32,3 +32,4 @@
 - [Proj basepoint](proj-basepoint.md)
 - [Existence of universal covering spaces](exists-is-covering-map-simply-connected.md)
 - [Semilocally Simply Connected Space](semilocally-simply-connected-space-2.md)
+- [Number of sheets of a path-connected covering space equals the index of the image subgroup](number-of-sheets-equals-index-of-image-subgroup.md)
