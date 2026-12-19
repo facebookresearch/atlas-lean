@@ -18,12 +18,11 @@ The initial condition excludes $x(0)=0$.
 ## Proof depends on
 
 - [Chemostat: the total substrate equivalent relaxes to the feed](chemostat-total-substrate-reduction.md)
+- [Eventual biomass persistence in the single-species chemostat](vector-control-chemostats-and-microbial-populations/eventual-biomass-persistence-in-the-single-species-chemostat.md)
 
 ## Expansion
 
-- Prove that solutions of the single-species chemostat with unit yield exist globally for $t \ge 0$ for every strictly increasing $C^1$ growth rate $\mu$ with $\mu(0)=0$ (used without proof in Rapaport and Veruete, 2019, Section 2, system (1)).
-- Prove that solutions of the single-species chemostat with unit yield starting from $s(0) \ge 0$ and $x(0) \ge 0$ remain nonnegative for all $t \ge 0$ (used without proof in Rapaport and Veruete, 2019, Section 2, system (1)).
-- Prove that if $\lambda < S_{\mathrm{in}}$ and $x(0) > 0$, then $x(t)$ is bounded below by a positive constant for all sufficiently large $t$ (Rapaport and Veruete, 2019, Section 3.2, Lemma 1(3), with $N = 1$).
+The biomass persistence lemma supplies an eventual positive lower bound for $x(t)$. Check that the hypotheses of [Forward invariance and global existence for the chemostat](chemostat-invariance-and-global-existence.md) apply to the unit-yield system, then use the biomass bound and the total-substrate limit to prove that $s(t)$ converges to $\lambda$.
 
 ## Sources
 
