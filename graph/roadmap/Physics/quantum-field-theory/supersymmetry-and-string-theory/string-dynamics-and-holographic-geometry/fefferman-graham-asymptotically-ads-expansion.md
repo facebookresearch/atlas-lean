@@ -1,6 +1,6 @@
 # Fefferman–Graham expansion of Poincaré–Einstein metrics
 
-Given a Riemannian metric $g_{(0)}$ on an $n$-manifold, $n\ge3$, an Einstein metric $\rho^{-2}(d\rho^2+g_\rho)$ with conformal infinity $[g_{(0)}]$ has a formal expansion $g_\rho=g_{(0)}+\rho^2g_{(2)}+\cdots$ that $g_{(0)}$ determines locally up to order $\rho^n$, with a $\rho^n\log\rho$ obstruction term when $n$ is even.
+Given a Riemannian metric $g_{(0)}$ on an $n$-manifold, $n\ge3$, the Einstein equation for $\rho^{-2}(d\rho^2+g_\rho)$ with boundary metric $g_{(0)}$ admits a formal expansion $g_\rho=g_{(0)}+\rho^2g_{(2)}+\cdots$ that $g_{(0)}$ determines locally at every power below $n$, with a possible $\rho^n\log\rho$ obstruction term when $n$ is even.
 
 **Setting.** Let $M$ be a smooth manifold of dimension $n\ge3$ and $g_{(0)}$ a smooth Riemannian metric on $M$. On $M\times(0,\varepsilon)$ consider metrics in **normal form**
 
@@ -8,7 +8,7 @@ $$
 g_+=\rho^{-2}\big(d\rho^2+g_\rho\big),
 $$
 
-where $g_\rho$ is a one-parameter family of Riemannian metrics on $M$ with $g_\rho\to g_{(0)}$ as $\rho\to0$. Such a $g_+$ has conformal infinity $[g_{(0)}]$ at $\rho=0$, and the **Poincaré–Einstein** condition is that $g_+$ is [Einstein](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/is-einstein.md) with [Ricci curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md) $\mathrm{Ric}(g_+)=-n\,g_+$, the normalization of hyperbolic space, whose sectional curvatures are $-1$. Write $P$ for the [Schouten tensor](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/schouten.md) of $g_{(0)}$, $P=\frac{1}{n-2}\big(\mathrm{Ric}-\frac{R}{2(n-1)}g_{(0)}\big)$.
+where $g_\rho$ is a one-parameter family of Riemannian metrics on $M$ with $g_\rho\to g_{(0)}$ as $\rho\to0$. If $\rho^2g_+$ extends smoothly and nondegenerately to $\rho=0$, then $g_+$ has smooth conformal infinity $[g_{(0)}]$ there. Mere convergence does not imply smooth compactification. The **Poincaré–Einstein** condition is that $g_+$ is [Einstein](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/is-einstein.md) with [Ricci curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md) $\mathrm{Ric}(g_+)=-n\,g_+$, the normalization of hyperbolic space, whose sectional curvatures are $-1$. Write $P$ for the [Schouten tensor](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/schouten.md) of $g_{(0)}$, $P=\frac{1}{n-2}\big(\mathrm{Ric}-\frac{R}{2(n-1)}g_{(0)}\big)$.
 
 **Theorem.**
 
@@ -19,7 +19,7 @@ where $g_\rho$ is a one-parameter family of Riemannian metrics on $M$ with $g_\r
     $$
 
     with no odd powers below $\rho^n$. The coefficients $g_{(2j)}$ with $2j<n$ are determined by $g_{(0)}$ through natural tensors built from its curvature and covariant derivatives; $g_{(n)}$ is trace-free and divergence-free with respect to $g_{(0)}$ and otherwise arbitrary; and $g_{(0)}$ and $g_{(n)}$ together determine the whole Taylor expansion of $g_\rho$ at $\rho=0$.
-2. **Even $n$.** The Einstein condition, imposed order by order in $\rho$, determines $g_\rho$ modulo $O(\rho^n)$ uniquely from $g_{(0)}$, and the determined part is even in $\rho$: $g_\rho=g_{(0)}+\rho^2g_{(2)}+\cdots+\rho^{n-2}g_{(n-2)}+O(\rho^n)$. At order $\rho^n$ the equations have a solution with $g_\rho$ smooth in $\rho$ if and only if the obstruction tensor of $g_{(0)}$ vanishes. In general there is a formal solution to infinite order of the form
+2. **Even $n$.** The Einstein condition, imposed order by order in $\rho$, uniquely determines all coefficients of powers below $n$ from $g_{(0)}$, and the determined part is even in $\rho$: $g_\rho=g_{(0)}+\rho^2g_{(2)}+\cdots+\rho^{n-2}g_{(n-2)}+O(\rho^n(1+|\log\rho|))$. Without a logarithmic term at order $n$, the remainder is $O(\rho^n)$. At order $\rho^n$ the equations have a solution with $g_\rho$ smooth in $\rho$ if and only if the obstruction tensor of $g_{(0)}$ vanishes. In general there is a formal solution to infinite order of the form
 
     $$
     g_\rho=g_{(0)}+\rho^2g_{(2)}+\cdots+\rho^{n-2}g_{(n-2)}+\rho^n\big(g_{(n)}+h\log\rho\big)+\cdots,
@@ -36,16 +36,21 @@ In holographic models the coefficients $g_{(0)}$ and $g_{(n)}$ are read as a bou
 - [Einstein metric](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/is-einstein.md)
 - [Ricci curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md)
 - [Schouten](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/schouten.md)
+- [Conformal infinity of a conformally compact metric](conformal-infinity-of-a-conformally-compact-metric.md)
+- [Ambient obstruction tensor in even dimensions](ambient-obstruction-tensor-in-even-dimensions.md)
 
 ## Proof depends on
 
 - [Einstein metric](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/is-einstein.md)
 - [Ricci curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md)
 - [Schouten](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/schouten.md)
+- [Geodesic normal form of an asymptotically hyperbolic metric](geodesic-normal-form-of-an-asymptotically-hyperbolic-metric.md)
+- [Quadratic coefficient of a Poincaré metric in normal form](quadratic-coefficient-of-a-poincare-metric.md)
 
 ## Expansion
 
-The node needs planned pages for: conformal classes and the conformal infinity of a conformally compact metric; geodesic defining functions and the normal-form lemma that puts an asymptotically hyperbolic metric into the form $\rho^{-2}(d\rho^2+g_\rho)$; formal expansions in $\rho$ and $\log\rho$; and the ambient obstruction tensor in even dimensions. A good expansion splits the node into the normal-form lemma, the odd-dimensional formal existence and uniqueness theorem, the even-dimensional theorem with its logarithmic term, the formula $g_{(2)}=-P$, and the change of representative.
+
+The [conformal infinity](conformal-infinity-of-a-conformally-compact-metric.md) and [geodesic normal form](geodesic-normal-form-of-an-asymptotically-hyperbolic-metric.md) pages specify the boundary data and collar gauge. The [quadratic coefficient](quadratic-coefficient-of-a-poincare-metric.md) page records the first step of the expansion, and the [ambient obstruction tensor](ambient-obstruction-tensor-in-even-dimensions.md) page defines the tensor and states its properties. The remaining steps are to specify the formal power and logarithmic series, establish odd-dimensional existence and uniqueness with the trace and divergence constraints, derive the even-dimensional logarithmic term and its relation to the obstruction tensor and free data, and show how the formal expansion changes with the boundary representative.
 
 ## Sources
 
