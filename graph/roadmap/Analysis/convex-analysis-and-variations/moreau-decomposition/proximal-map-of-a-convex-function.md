@@ -2,11 +2,32 @@
 
 Let $H$ be a real Hilbert space, $f : H \to (-\infty, \infty]$ convex, lower semicontinuous and not identically $+\infty$, and $\lambda > 0$. For every $v \in H$ the function $x \mapsto f(x) + \|x - v\|^2/(2\lambda)$ has a unique minimizer, written $\operatorname{prox}_{\lambda f}(v)$, and $x = \operatorname{prox}_{\lambda f}(v)$ exactly when $(v - x)/\lambda \in \partial f(x)$. For the indicator function of a nonempty closed convex set $C \subseteq H$, $\operatorname{prox}_{\lambda f}$ is the nearest-point projection onto $C$; for a constant $f$ it is the identity. On $H = \mathbb{R}^n$ these are the proximal maps of proximal algorithms.
 
+## Depends on
+
+- [The classes $\Gamma(H)$ and $\Gamma_0(H)$](gamma-zero.md)
+- [Proximal point of a convex function](proximal-point.md)
+- [Indicator function of a subset of a Hilbert space](indicator-function.md)
+- [Subdifferential of a convex function](../subdifferential-calculus/convex-subdifferential.md)
+- [Nearest-point projection onto a convex set](../../hilbert-spaces/hilbert-projection-theorem/convex-projection.md)
+
+## Proof depends on
+
+- [Nearest points coincide with the convex projection](../../hilbert-spaces/hilbert-projection-theorem/convex-projection-eq-of-is-nearest-point.md)
+- [Existence and uniqueness of the proximal minimizer](proximal-minimizer-exists-unique.md)
+- [Membership of an indicator function in $\Gamma_0(H)$](indicator-in-gamma-zero.md)
+- [The proximal point of an indicator is the nearest-point projection](proximal-indicator-is-projection.md)
+- [The proximal map of a constant function is the identity](proximal-constant-is-identity.md)
+- [Equivalence for proximal points of dual convex functions](dual-proximal-points-equivalence.md)
+- [Fenchel conjugate](../fenchel-moreau-theorem/fenchel-conj.md)
+- [Fenchel–Moreau theorem](../fenchel-moreau-theorem/fenchel-moreau.md)
+- [Subdifferential of a convex function](../subdifferential-calculus/convex-subdifferential.md)
+
 ## Expansion
 
-A sound expansion specifies the following prerequisites and links their statements.
-
-- Subdifferential of a convex function on a real Hilbert space, and the equality case $f(x) + f^*(y) = \langle x, y\rangle \iff y \in \partial f(x)$ of the Fenchel–Young inequality.
+- Prove that a function $f:H\to(-\infty,+\infty]$ other than the constant $+\infty$ belongs to [$\Gamma_0(H)$](gamma-zero.md) if and only if it is convex and lower semicontinuous (used without proof in Moreau, §2.a, p. 276).
+- Prove that $\lambda f$ belongs to [$\Gamma_0(H)$](gamma-zero.md) whenever $f$ does and $\lambda>0$ (not covered in Moreau, §3).
+- Prove that for $f\in\Gamma_0(H)$ and $\lambda>0$ the minimizer of $x\mapsto f(x)+\|x-v\|^2/(2\lambda)$ is the [proximal point](proximal-point.md) $\operatorname{prox}_{\lambda f}(v)$ (not covered in Moreau, §3).
+- Prove that for $f\in\Gamma_0(H)$ with [Fenchel conjugate](../fenchel-moreau-theorem/fenchel-conj.md) $f^*$, $f(x)+f^*(y)=\langle x,y\rangle$ if and only if $y$ lies in the [subdifferential](../subdifferential-calculus/convex-subdifferential.md) $\partial f(x)$ (not covered in Moreau, §2.c, p. 277).
 
 ## Background
 
