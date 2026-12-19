@@ -13,4 +13,4 @@ The entire family need not be finite and its members need not be quasi-compact s
 ## In Mathlib
 
 - [The precoverage from quasi-compact families](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Sites/QuasiCompact.lean#L49 "AlgebraicGeometry.Scheme.qcPrecoverage")
-- [Sheaves for the quasi-compact topology associated to a property: Zariski descent and singleton covers of affines](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Sites/SheafQuasiCompact.lean#L100 "AlgebraicGeometry.isSheaf_propQCTopology_iff")
+- [Testing the $P$-quasi-compact sheaf condition on Zariski covers and surjective singleton $P$-maps between affine schemes](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Sites/SheafQuasiCompact.lean#L100 "AlgebraicGeometry.isSheaf_propQCTopology_iff") — This criterion assumes that $P$ contains identities, is stable under composition and base change, and is Zariski-local on the source.
