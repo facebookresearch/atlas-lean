@@ -10,3 +10,6 @@ Characterizations of finite Galois extensions, the Galois correspondence and fix
 - [Normal basis theorem](normal-basis-theorem.md)
 - [Four equivalent characterizations of finite Galois extensions](galois-extension-characterization.md)
 - [Invariant fraction fields and semilinear automorphisms](invariant-fraction-field/README.md)
+- [Finite Galois intermediate fields](finite-galois-intermediate-fields/README.md)
+- [Abelian Galois extensions](abelian-galois-extensions/README.md)
+- [Inertia acts by a single swap or the identity](inertia-acts-by-a-single-swap-or-the-identity/README.md)
