@@ -57,9 +57,10 @@ private def options (A B : List ℕ) := (tilings B).filterMap fun Q =>
 -- One part of the answer is a permutation of indices, not merely a block multiset; the empty pair
 -- has the zero-block partition.
 /-- **Compute a minimum number of blocks and both matched cuts, or report `none` for unrelated
-strings.** If `A` is a permutation of `B`, `solve A B` returns `(k, w)` for a candidate `w` with
-least number of blocks `k = w.target.length` among the tilings `Q` of `B` into nonempty blocks for
-which `matchOne A Q` succeeds, with `w.order` the indices it returns; otherwise it returns `none`.
+strings.** If `A` is a permutation of `B`, `solve A B` returns `(k, w)`, where `w` is the first
+candidate, in the order of `tilings B`, with least number of blocks `k = w.target.length` among
+the tilings `Q` of `B` into nonempty blocks for which `matchOne A Q` succeeds, with `w.order` the
+indices it returns; otherwise it returns `none`.
 
 Source: A. Goldstein, P. Kolman and J. Zheng, *Minimum Common String Partition Problem: Hardness and
 Approximations*, authors' preprint (August 2004), abstract; §1, p. 2, for the objective; also in
