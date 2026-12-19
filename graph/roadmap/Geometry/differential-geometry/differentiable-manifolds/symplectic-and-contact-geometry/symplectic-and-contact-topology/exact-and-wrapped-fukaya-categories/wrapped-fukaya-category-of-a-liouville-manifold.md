@@ -20,19 +20,25 @@ for all $d \ge 1$, satisfying the Stasheff $A_\infty$-relations and making $\mat
 
 - [Wrapped Floer cohomology via quadratic Hamiltonians and direct limits](wrapped-floer-cohomology-and-continuation-direct-limit.md)
 - [The exact Fukaya $A_\infty$-category and Stasheff relations](exact-fukaya-category-and-a-infinity-relations.md)
+- [Floer data on a wrapped disk](floer-data-on-a-wrapped-disk.md)
 
 ## Proof depends on
 
 - [Wrapped Floer cohomology via quadratic Hamiltonians and direct limits](wrapped-floer-cohomology-and-continuation-direct-limit.md)
 - [The exact Fukaya $A_\infty$-category and Stasheff relations](exact-fukaya-category-and-a-infinity-relations.md)
+- [Conformal consistency of wrapped disk Floer data](conformal-consistency-of-wrapped-disk-floer-data.md)
+- [Popsicle operations on the wrapped Floer telescope](popsicle-operations-on-the-wrapped-floer-telescope.md)
 
 ## Expansion
+
 
 An expansion of the wrapped Fukaya $A_\infty$-category breaks into:
 
 - **Liouville rescaling and sub-closed $1$-forms on $\overline{\mathcal R}^{d+1}$ (Abouzaid 2010 §3):** choosing universal sub-closed $1$-forms $\beta_S$ with $d\beta_S \le 0$ and weight-balancing via $(\psi^{\rho})^*$ so gluing preserves the perturbed Cauchy–Riemann equation without losing the integrated maximum principle;
 - **Moduli spaces of popsicles (Abouzaid–Seidel 2010 §2–3) or localization at continuation maps (Ganatra–Pardon–Shende 2020 §3):** constructing the alternative chain models and proving their $A_\infty$-relations;
 - **Transversality, compactness, and coherent signs:** establishing regularity and Gromov compactness inside the compact sets provided by the integrated maximum principle, and proving $A_\infty$ quasi-equivalence between the models and under Liouville homotopies.
+
+In the quadratic model, [Floer data on a wrapped disk](floer-data-on-a-wrapped-disk.md) give the closed-form weight balance and the quadratic normalization at each end. [Conformal consistency](conformal-consistency-of-wrapped-disk-floer-data.md) specifies how to rescale and glue these data at nodes. The [popsicle telescope operations](popsicle-operations-on-the-wrapped-floer-telescope.md) give a separate chain-level construction for a single brane. The remaining steps include regularity, compactness, and coherent orientations for general brane sequences, the full inclusion of the compact category, the localization construction, and the proofs of model comparison and Liouville-homotopy invariance.
 
 ## Sources
 
