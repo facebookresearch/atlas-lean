@@ -24,12 +24,12 @@ Compute $C_\eta(z)$ on the four linear pieces determined by $z\in\{-1,0,1\}$ and
 ## Depends on
 
 - [Classification calibration of convex margin surrogates](../../supervised-learning/classification-calibrated-losses/classification-calibration-of-convex-margin-surrogates.md)
-- [Chow's optimal reject rule and error-reject tradeoff](chow-optimal-reject-rule.md)
+- [Chow's posterior threshold rule](chow-posterior-threshold.md)
 
 ## Proof depends on
 
 - [Classification calibration of convex margin surrogates](../../supervised-learning/classification-calibrated-losses/classification-calibration-of-convex-margin-surrogates.md)
-- [Chow's optimal reject rule and error-reject tradeoff](chow-optimal-reject-rule.md)
+- [Chow's rule minimizes the penalized risk](chow-rule-minimizes-risk.md)
 
 ## Sources
 
