@@ -11,10 +11,10 @@ $$
 The definition also takes an arbitrary measure $\mu$ and an arbitrary kernel $\kappa$, without requiring the result to be a probability measure. For a measurable set $A \subseteq \mathcal Z^n \times \mathcal W$ it gives
 
 $$
-P_{S,W}(A) = \int \kappa(s,\{w : (s,w)\in A\})\,d\mu^{\otimes n}(s)
+P_{S,W}(A) = \int^{-} \kappa(s,\{w : (s,w)\in A\})\,d\mu^{\otimes n}(s)
 $$
 
-when $\mu^{\otimes n}$ and $\kappa$ are both s-finite, and the zero measure otherwise. Here s-finite means a countable sum of finite measures or of finite kernels, respectively, with each finite kernel having uniformly bounded total mass. For $n=0$ the only sample is the empty tuple.
+when $\mu^{\otimes n}$ and $\kappa$ are both s-finite, and the zero measure otherwise. Here $\int^{-}$ is the integral of a function with values in $[0,\infty]$, so $P_{S,W}(A)$ may be infinite. S-finite means a countable sum of finite measures or of finite kernels, respectively, with each finite kernel having uniformly bounded total mass. For $n=0$ the only sample is the empty tuple.
 
 ## Sources
 

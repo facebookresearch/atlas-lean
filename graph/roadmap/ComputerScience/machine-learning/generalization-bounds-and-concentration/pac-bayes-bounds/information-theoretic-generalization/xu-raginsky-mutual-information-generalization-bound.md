@@ -27,7 +27,7 @@ In particular, for any $[a, b]$-bounded loss, Hoeffding's lemma gives $\sigma = 
 
 ## Proof depends on
 
-- [Expected generalization error as a ghost-sample difference](ghost-sample-difference.md)
+- [Expected generalization error as a ghost-sample difference](ghost-sample-difference.md), for a loss that also satisfies that page's two integrability assumptions: $\ell$ integrable under $P_W \otimes \mu$, and each $(s,w) \mapsto \ell(w,s_i)$ integrable under $P_{S,W}$. These are hypotheses beyond the sub-Gaussian condition above.
 - [Information-theoretic decoupling lemma via Donsker–Varadhan](decoupling-lemma-via-donsker-varadhan.md)
 
 ## Sources
