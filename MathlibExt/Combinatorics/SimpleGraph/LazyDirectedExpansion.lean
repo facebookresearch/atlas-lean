@@ -18,8 +18,11 @@ import Mathlib.Data.Fin.Tuple.Sort
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Definition 4.13 and Theorem 4.14(2), pp. 88–89. Vadhan states the 1−αφ²/2 bound for regular
-directed graphs and omits the proof. Here it is derived for doubly stochastic matrices and
-specialized to directed multigraph label counts.
+directed graphs, notes on p. 89 that the connection holds for Markov chains in general, and
+omits the proof. The chapter notes (§4.6, p. 127) credit the regular-digraph and
+nonreversible Markov-chain forms to M. Mihail, *Conductance and convergence of Markov chains —
+a combinatorial treatment of expanders*, FOCS 1989 (not read; unverified).
+Here the bound is also specialized to directed multigraph label counts.
 -/
 
 public section
@@ -35,13 +38,13 @@ private abbrev energy (P : Matrix V V ℝ) (x : V → ℝ) := ∑ i, ∑ j, P i 
 /-- **Energy lost by a directed walk with holding probability.**
 For a finite real doubly stochastic transition matrix $P$ with $P_{ij}$ the probability of
 moving from $i$ to $j$, suppose every diagonal entry is at least $α$. For every real test $x$,
-$\|Px\|_2^2+α\sum_{i,j}P_{ij}(x_i-x_j)^2\le\|x\|_2^2$. The numerator in the sum counts
-each ordered transition once. No reversibility or centering of $x$ is required.
+$\|Px\|_2^2+α\sum_{i,j}P_{ij}(x_i-x_j)^2\le\|x\|_2^2$. The sum counts each ordered pair
+$(i,j)$ once. No reversibility or centering of $x$ is required.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Theorem 4.14(2), p. 89, states a conductance-to-gap bound for regular digraphs. This
-squared-norm comparison for arbitrary test functions is proved here as the holding-probability
-step. -/
+squared-norm comparison for arbitrary test functions is the holding-probability step of the
+proof of `singular_of_cut`. -/
 theorem holding_energy {P : Matrix V V ℝ} (hp : P ∈ doublyStochastic ℝ V) {α : ℝ}
     (hold : ∀ i, α ≤ P i i) (x : V → ℝ) :
     (P *ᵥ x) ⬝ᵥ (P *ᵥ x) + α * (∑ i, ∑ j, P i j * (x i - x j) ^ 2) ≤ x ⬝ᵥ x := by
@@ -201,8 +204,10 @@ labeled digraphs.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Definition 4.13, p. 88, and Theorem 4.14(2), p. 89. The book states a gap of $αφ^2/2$ for
-regular digraphs and omits the proof; here the same constant is proved for doubly stochastic
-weights, using multiplicity-weighted outgoing cuts. -/
+regular digraphs, notes on p. 89 that the connection holds for Markov chains in general, and
+omits the proof. The chapter notes (§4.6, p. 127) credit the regular-digraph and
+nonreversible Markov-chain forms to M. Mihail, *Conductance and convergence of Markov chains —
+a combinatorial treatment of expanders*, FOCS 1989 (not read; unverified). -/
 theorem singular_of_cut [Nonempty V] {P : Matrix V V ℝ} (hp : P ∈ doublyStochastic ℝ V)
     {α φ : ℝ} (ha : 0 ≤ α) (ha1 : α ≤ 1) (hold : ∀ i, α ≤ P i i) (hφ : 0 ≤ φ) (hφ1 : φ ≤ 1)
     (hcut : ∀ S : Finset V, 2 * S.card ≤ Fintype.card V →
@@ -237,12 +242,15 @@ label $l$ leads to $g(u,l)$; assume exactly $D$ incoming labels land at each ver
 $αD$ labels at each vertex are loops, and at least $φD|S|$ labels from $S$ leave it for every
 $2|S|≤N$, where $0≤α,φ≤1$. Normalize counts by $D$ to obtain the row transition matrix $P$.
 On mean-zero vectors the Euclidean norm contraction factor is at most $1-αφ^2/2$, both for
-$P$ and for the forward update of a column distribution by $P^T$. Labels may be repeated.
+$P$ and for $P^T$. Labels may be repeated.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Definition 4.13, p. 88, and Theorem 4.14(2), p. 89: the source states the finite
-regular-digraph bound with this constant and omits its proof. Here it follows by converting
-outgoing label counts to doubly stochastic weights. -/
+regular-digraph bound with this constant and omits its proof. The chapter notes (§4.6,
+p. 127) credit the regular-digraph and nonreversible Markov-chain forms to M. Mihail,
+*Conductance and convergence of Markov chains — a combinatorial treatment of expanders*,
+FOCS 1989 (not read; unverified). Here it follows by converting outgoing label counts to
+doubly stochastic weights. -/
 theorem labeled_singular_of_cut [Nonempty V] {L : Type*} [Fintype L] [Nonempty L] (g : V → L → V)
     (hin : ∀ v, ∑ u, #{l | g u l = v} = Fintype.card L) {α φ : ℝ}
     (hα : 0 ≤ α) (hα' : α ≤ 1) (hφ : 0 ≤ φ) (hφ' : φ ≤ 1)
