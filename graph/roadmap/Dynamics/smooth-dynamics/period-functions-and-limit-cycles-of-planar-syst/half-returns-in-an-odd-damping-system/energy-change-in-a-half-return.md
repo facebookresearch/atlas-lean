@@ -18,10 +18,13 @@ The excursion belongs to a periodic orbit precisely when $P(h)=-h$, or equivalen
 - [Finite axis hits of a right-half-plane excursion](finite-axis-hits-of-a-right-half-plane-excursion.md)
 - [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate the derivative of $(x^2+y^2)/2$ up to the first opposite-axis hit.
 - [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md): uniqueness prevents distinct orbits from crossing in the comparison on p. 218; the general estimate for coincident data in either time direction is §2.4, (2.43), p. 44. It is not by itself the ordering or reflection argument.
+- [Energy derivative along a Liénard trajectory](energy-derivative-along-a-lienard-trajectory.md)
+- [Reflection of a half-return across the origin](reflection-of-a-half-return-across-the-origin.md)
 
 ## Expansion
 
-Attach the ordering of half-returns for disjoint solution curves and the odd reflection used to identify closure with $P(h)=-h$, together with the energy derivative in (7.27), pp. 216–219.
+
+Integrating the energy derivative up to the first axis hit gives the half-return integral. If $P(h)=-h$, the centrally reflected excursion starts at $(0,-h)$ and returns to $(0,h)$. For the converse, establish the strict ordering of the signed first-hit heights for all positive starts and use it to show that a periodic trajectory closes after one right and one left excursion. The argument relies on the finite-axis-hit lemma.
 
 ## Sources
 
