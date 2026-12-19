@@ -70,7 +70,7 @@ the vertex records `R` and the leaves `L`. -/
 private abbrev Certificate := List (ℕ × ℕ) × List (ℕ × ℕ) × List (ℕ × ℕ) × List VRec × List ℕ
 
 /-- The vertex `v` is an endpoint of the edge `e`. -/
-private def touches (v : ℕ) (e : ℕ × ℕ) : Bool := decide (e.1 = v) || decide (e.2 = v)
+def touches (v : ℕ) (e : ℕ × ℕ) : Bool := decide (e.1 = v) || decide (e.2 = v)
 
 /-- The record `σ` lies below the record `ρ`: it has smaller depth, and the edge of `ρ` joins the
 vertices of `ρ` and `σ`. -/
