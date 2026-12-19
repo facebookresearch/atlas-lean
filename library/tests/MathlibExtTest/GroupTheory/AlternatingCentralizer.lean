@@ -133,4 +133,55 @@ theorem alternatingCentralizer_ne_full_when_odd_commutes :
   rw [Equiv.Perm.sign_swap (by decide)] at hsign
   exact absurd hsign (by decide)
 
+/-- Direct test of the intersection characterization for `g = (0 1)(2 3)` in `A₄`:
+`C_{A₄}(g).map subtype = C_{S₄}(g) ⊓ A₄`, containing `(0 2)(1 3)` and excluding `(0 1)`. -/
+theorem alternatingCentralizer_intersection_example :
+    let gPerm : Equiv.Perm (Fin 4) := Equiv.swap 0 1 * Equiv.swap 2 3
+    let hg : gPerm ∈ alternatingGroup (Fin 4) := by
+      rw [Equiv.Perm.mem_alternatingGroup, map_mul,
+        Equiv.Perm.sign_swap (by decide), Equiv.Perm.sign_swap (by decide)]
+      decide
+    let g : alternatingGroup (Fin 4) := ⟨gPerm, hg⟩
+    let C_S := Subgroup.centralizer ({(g : Equiv.Perm (Fin 4))} : Set (Equiv.Perm (Fin 4)))
+    let C_A := Subgroup.centralizer ({g} : Set (alternatingGroup (Fin 4)))
+    C_A.map (alternatingGroup (Fin 4)).subtype = C_S ⊓ alternatingGroup (Fin 4) ∧
+      Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3 ∈
+        C_A.map (alternatingGroup (Fin 4)).subtype ∧
+      Equiv.swap (0 : Fin 4) 1 ∉ C_A.map (alternatingGroup (Fin 4)).subtype := by
+  intro gPerm hg g C_S C_A
+  have hmain := alternatingCentralizer_eq_intersection_and_card 4 (by decide) g
+  refine ⟨hmain.1, ?_, ?_⟩
+  · rw [hmain.1]
+    refine ⟨?_, ?_⟩
+    · change Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3 ∈ C_S
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      ext i
+      fin_cases i <;> decide
+    · change Equiv.swap (0 : Fin 4) 2 * Equiv.swap 1 3 ∈ alternatingGroup (Fin 4)
+      rw [Equiv.Perm.mem_alternatingGroup, map_mul,
+        Equiv.Perm.sign_swap (by decide), Equiv.Perm.sign_swap (by decide)]
+      decide
+  · intro hmem
+    rw [hmain.1] at hmem
+    have hmemA : Equiv.swap (0 : Fin 4) 1 ∈ alternatingGroup (Fin 4) := hmem.2
+    have hsign : (Equiv.swap (0 : Fin 4) 1).sign = 1 :=
+      Equiv.Perm.mem_alternatingGroup.mp hmemA
+    rw [Equiv.Perm.sign_swap (by decide)] at hsign
+    exact absurd hsign (by decide)
+
+/-- Minimal-degree test (`n = 2`) for halving and intersection: for `g = 1` in `A₂`, the odd
+transposition `(0 1)` commutes with `1`, so `C_{A₂}(1).map subtype = C_{S₂}(1) ⊓ A₂` and
+`2 * ENat.card C_{A₂}(1) = ENat.card C_{S₂}(1)`. -/
+theorem alternatingCentralizer_halving_two :
+    let g : alternatingGroup (Fin 2) := 1
+    let C_S := Subgroup.centralizer ({(g : Equiv.Perm (Fin 2))} : Set (Equiv.Perm (Fin 2)))
+    let C_A := Subgroup.centralizer ({g} : Set (alternatingGroup (Fin 2)))
+    C_A.map (alternatingGroup (Fin 2)).subtype = C_S ⊓ alternatingGroup (Fin 2) ∧
+      2 * ENat.card C_A = ENat.card C_S := by
+  intro g C_S C_A
+  have hmain := alternatingCentralizer_eq_intersection_and_card 2 le_rfl g
+  refine ⟨hmain.1, hmain.2.2 ⟨Equiv.swap 0 1, ?_, Equiv.Perm.sign_swap (by decide)⟩⟩
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  simp [g]
+
 end MathlibExtTest.GroupTheory.AlternatingCentralizer

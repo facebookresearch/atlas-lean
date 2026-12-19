@@ -20,6 +20,11 @@ Proves `alternatingCentralizer_eq_intersection_and_card`: for `n ≥ 2` and `g �
 the image of `C_{Aₙ}(g)` in `Sₙ` equals `C_{Sₙ}(g) ∩ Aₙ`, equals `C_{Sₙ}(g)` when
 `C_{Sₙ}(g) ≤ Aₙ`, and has half the cardinality of `C_{Sₙ}(g)` when an odd permutation
 commutes with `g`.
+
+## References
+
+* [P. J. Cameron, *Notes on finite group theory* (§2.2.1, proof of Proposition 2.2.5,
+  first paragraph, p. 49)][cameron2013notes]
 -/
 
 set_option autoImplicit false
@@ -34,13 +39,16 @@ For `n ≥ 2` and `g ∈ Aₙ`, the image of `C_{Aₙ}(g)` under the inclusion i
 Cardinalities use `ENat.card`; both centralizers are finite.
 
 The no-odd condition is expressed as `C_{Sₙ}(g) ≤ Aₙ`, whose cycle-type
-characterization is already `Equiv.Perm.centralizer_le_alternating_iff`.
+characterization is already `Equiv.Perm.centralizer_le_alternating_iff`. The hypothesis
+`_hn : 2 ≤ n` stays in the signature to match the wanted statement and is intentionally
+unused in the proof: `alternatingGroup (Fin n)` is defined for all `n : ℕ`, the
+intersection and `C_S ≤ A_n` identities hold unconditionally, and when `n < 2` no odd
+permutation exists in `Equiv.Perm (Fin n)` so the odd-commuting premise is vacuous.
 
-Source: P. J. Cameron, [*Notes on finite group theory*]
-(https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013,
-§2.2.1, first paragraph of the proof of Proposition 2.2.5, p. 49. -/
+Source: [P. J. Cameron, *Notes on finite group theory* (§2.2.1, first paragraph of the
+proof of Proposition 2.2.5, p. 49)][cameron2013notes]. -/
 public theorem alternatingCentralizer_eq_intersection_and_card
-    (n : ℕ) (hn : 2 ≤ n) (g : alternatingGroup (Fin n)) :
+    (n : ℕ) (_hn : 2 ≤ n) (g : alternatingGroup (Fin n)) :
     let C_S := Subgroup.centralizer ({(g : Equiv.Perm (Fin n))} : Set (Equiv.Perm (Fin n)))
     let C_A := Subgroup.centralizer ({g} : Set (alternatingGroup (Fin n)))
     C_A.map (alternatingGroup (Fin n)).subtype = C_S ⊓ alternatingGroup (Fin n) ∧
@@ -49,8 +57,6 @@ public theorem alternatingCentralizer_eq_intersection_and_card
       ((∃ σ : Equiv.Perm (Fin n), σ ∈ C_S ∧ σ.sign = -1) →
         2 * ENat.card C_A = ENat.card C_S) := by
   classical
-  by_cases h2 : ¬ 2 ≤ n
-  · exact absurd hn h2
   intro C_S C_A
   have hmap : C_A.map (alternatingGroup (Fin n)).subtype = C_S ⊓ alternatingGroup (Fin n) := by
     ext x
