@@ -11,3 +11,6 @@ Linear representations of monoids and groups over commutative rings: subrepresen
 - [Dimension of a coinduced representation](finite-dimensional-coind-and-finrank-coi.md)
 - [Lifting a representation through a square-zero extension](exists-lift-of-sq-eq-bot.md)
 - [Semisimplification with the same characteristic polynomials](exists-semisimple-charpoly-eq.md)
+- [Coinvariants detecting zero in exact sequences of representations](coinvariants-reflection/README.md)
+- [PGroup Fixed Vector](exists-ne-zero-forall-apply-eq-of-is-pgr.md)
+- [The p-torsion of an integral representation is its reduction modulo p when the group order is prime to p](torsion-mod-p/README.md)
