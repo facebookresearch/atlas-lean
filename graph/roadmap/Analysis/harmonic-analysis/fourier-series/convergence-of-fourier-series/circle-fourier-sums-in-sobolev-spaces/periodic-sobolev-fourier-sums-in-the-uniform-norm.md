@@ -22,12 +22,15 @@ $$\|S_N-f\|_\infty\le C_s N^{1/2-s}E_s(f)\qquad (N\ge1).$$
 - [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md): together these are the supremum-norm completeness step for $C(\mathbb T;\mathbb C)$ in Lemma 7.8.
 - [Monotonicity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): comparison of the squared error with its uniform bound.
 - [Integral of a constant](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md): integration of that bound over one period.
-- [Fourier series of a square-integrable function converge in L²](../fourier-series-converges-in-l2.md): the mean-square limit of the symmetric sums.
+- [Normalized Haar measure on the additive circle](../../fourier-basis-of-the-circle/normalized-haar.md): the measure conversion `AddCircle.volume_eq_smul_haarAddCircle` with period $2\pi$, so $d\mu=dx/(2\pi)$.
+- [Fourier coefficient on the additive circle](../../fourier-basis-of-the-circle/coefficient.md): the interval formula `fourierCoeff_eq_intervalIntegral` with starting point $0$ gives the Haar coefficient $a_n/\sqrt{2\pi}$ of $e^{inx}$ in $S_N$.
+- [Fourier series of a square-integrable function converge in L²](../fourier-series-converges-in-l2.md): the mean-square limit for Haar probability, with the symmetric index sets $\{-N,\ldots,N\}$ exhausting the integers.
 - [Uniqueness of a Hausdorff limit](../../../../sequences-and-series/limits-of-real-sequences/unique-limit.md): identification of the continuous representative in $L^2$.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, [Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=12), §7.1, pp. 149–150, (7.1) (normalization and uniform versus mean-square convergence); §7.2, pp. 159–160, weighted coefficients, Lemma 7.8 and (7.14) (estimate with an unspecified constant), and Theorem 7.9, p. 160 (continuity).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, [Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=12), §7.1, pp. 149–150, (7.1) (basis normalization and uniform versus mean-square convergence), [p. 153](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=6) (coefficient formula and symmetric mean-square convergence); §7.2, pp. 159–160, weighted coefficients, Lemma 7.8 and (7.14) (estimate with an unspecified constant), and Theorem 7.9, p. 160 (continuity).
+- Mathlib, [volume as a multiple of Haar probability](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/AddCircle.lean#L91-L93) and [the coefficient as an interval integral](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/AddCircle.lean#L301-L308).
 - The same book, [§5.1, Example 5.3, p. 92](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=3), for the compact-domain completeness statement used at the start of the proof of Lemma 7.8, p. 160.
 
 ## Related topics
