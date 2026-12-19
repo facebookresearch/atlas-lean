@@ -19,6 +19,7 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Norm-resolvent convergence to a bounded operator forces eventual norm convergence](norm-resolvent-convergence-to-a-bounded-limit.md)
 - [Integral identities for a strongly continuous semigroup and its generator](integral-identities-for-semigroup-generators.md)
 - [Resolvent-positive operators](resolvent-positive-operators/README.md)
+- [Initial growth of a semigroup and the numerical abscissa](initial-growth-and-numerical-abscissa.md)
 
 - [Pseudodifferential calculus and $L^2$ positivity estimates](pseudodifferential-calculus/README.md)
 - [Elliptic pseudodifferential operators and Fredholm index](elliptic-pseudodifferential-operators/README.md)
