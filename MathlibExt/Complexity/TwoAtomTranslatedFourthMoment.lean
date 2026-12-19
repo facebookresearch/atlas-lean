@@ -24,11 +24,13 @@ sign variable can have ratio exactly one before translation and arbitrarily larg
 after adding one. All moments here are about zero, not the moving mean.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 9.1, p. 270, which asks for a b-reasonable variable whose
-translate by one fails a prescribed larger bound B. The exact maximum raw fourth-to-squared-
-second moment ratio over all translates of a two-atom variable, and the fact that a translate
-sending one atom to zero attains it, are derived here. This concerns raw moments, not central
-kurtosis. -/
+May 2021 arXiv edition: Exercise 9.1 (§9.7, p. 270) asks for a b-reasonable variable whose
+translate by one fails a prescribed larger bound B. The bound for every translate is
+Proposition 9.5 (§9.1, p. 249) applied to the translate, whose least atom mass is
+$\min(p,1-p)$ (not read; unverified). Example 9.2 (p. 249) computes the ratio of a biased
+Bernoulli variable with an atom at zero (not read; unverified); the theorem states that the
+larger ratio of the two shifts sending an atom to zero is $1/\min(p,1-p)$. This concerns raw
+moments, not central kurtosis. -/
 theorem two_atom_translated_fourth_moment :
     let R := fun (p a b : ℝ) => (p*a^4+(1-p)*b^4)/(p*a^2+(1-p)*b^2)^2
     (∀ p ∈ Set.Ioo (0 : ℝ) 1, ∀ x y : ℝ, x ≠ y →
