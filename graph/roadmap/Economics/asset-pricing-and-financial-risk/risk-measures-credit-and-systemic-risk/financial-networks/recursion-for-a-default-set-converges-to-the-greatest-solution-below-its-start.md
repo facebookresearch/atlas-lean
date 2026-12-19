@@ -6,7 +6,7 @@ Consider the [generalized fictitious default algorithm](generalized-fictitious-d
 
 ## Remarks
 
-Weber and Weske (2017, proof of Theorem 3.5, step (i)) add: "Moreover, $(x, y)$ is the maximal solution to these equations by construction."
+Weber and Weske (2017, proof of Theorem 3.5, step (i)) add that, by construction, $(x, y)$ is also the largest solution of these equations.
 
 ## Depends on
 

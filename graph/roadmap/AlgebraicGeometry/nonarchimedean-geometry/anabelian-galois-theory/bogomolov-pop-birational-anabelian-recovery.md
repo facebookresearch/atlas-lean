@@ -11,7 +11,7 @@ Let $\ell$ be a prime and let $K/k$ and $L/l$ be finitely generated function fie
 - [Maximal pro-$\ell$ abelian-by-central Galois quotient $\mathcal{G}_F^c$](pro-l-abelian-by-central-galois-quotient.md)
 - [Recovery of valuations and inertia groups from commuting-liftable subgroups](valuation-recovery-from-commuting-liftable-subgroups.md)
 - [Projective-geometry recovery of additive field structure from Kummer and valuation data](fundamental-theorem-of-projective-geometry-recovery-of-additive-structure.md)
-- [Injectivity of the Bogomolov–Pop reconstruction correspondence](../../../FieldTheory/galois-theory/bogomolov-pop-graph-injectivity.md)
+- [Injectivity of the Bogomolov–Pop reconstruction correspondence](../../../FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups/bogomolov-pop-graph-injectivity.md)
 
 ## Proof depends on
 
