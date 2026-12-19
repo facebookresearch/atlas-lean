@@ -1,22 +1,20 @@
 # Atomic Kripke models
 
-An atomic Kripke model is a Kripke model whose states, transitions and labelling are finitely supported sets with atoms, so that it may have infinitely many states while being finitely describable when it is orbit-finite.
+Let a group $G$ act on a set $A$ of atoms, on a set $X$ (the ambient carrier) and on a set $P$ of basic propositions; for example $G$ is the group of all permutations of a countably infinite set (*equality atoms*) or of all order automorphisms of $(\mathbb Q, <)$ (*ordered atoms*). A finite set $S \subseteq A$ *supports* an element if every $g \in G$ fixing $S$ pointwise fixes it; it supports a relation if every such $g$, applied to both arguments, preserves the relation. An *atomic Kripke model* consists of a [Kripke model](../../modal-logic/kripke-semantics/kripke-model.md) on $X$, with a nonempty carrier, a transition relation $\to$ and a valuation $\models \subseteq X \times P$, together with a set $K \subseteq X$ of *states*, such that:
 
-**Sets with atoms.** Fix a countably infinite set $\mathbb A$ of *atoms*, either with equality only (*equality atoms*) or ordered as the rationals $(\mathbb Q, <)$ (*ordered atoms*, a countable dense linear order without endpoints), and let $\mathrm{Aut}(\mathbb A)$ be its automorphism group, acting on the von Neumann-like universe of sets built from atoms. A finite $S \subseteq \mathbb A$ *supports* a set $x$ if every automorphism fixing $S$ pointwise fixes $x$; $x$ is *equivariant* if $\emptyset$ supports it. A finitely supported set is *orbit-finite* if it is a finite union of orbits under the automorphisms fixing some support. A *set with atoms* is a set in this universe that is hereditarily finitely supported: it, its elements, their elements, and so on, are all finitely supported (Section 3.1 of the source); only such sets are considered. For example $\mathbb A$ and $\mathbb A^n$ are equivariant and orbit-finite, while $\mathbb A^*$ is not orbit-finite, and the powerset of $\mathbb A$ is equivariant but not a set with atoms, since some of its elements are not finitely supported (Example 3.3).
+- every transition goes from a state to a state, and every true proposition holds at a state;
+- every state and every basic proposition has a finite support;
+- one finite set of atoms supports the set $K$, the transition relation and the valuation.
 
-**Definition.** For an equivariant set $P$ of basic propositions, an *atomic Kripke model* $\mathcal K = \langle K, \to, \models\rangle$ consists of a set with atoms $K$, a finitely supported transition relation $\to \subseteq K \times K$ and a finitely supported relation $\models \subseteq K \times P$; it is *orbit-finite* if $K$ is, and *deterministic* if every state has exactly one successor.
+The set of states may be empty and need not be invariant under all of $G$.
 
-## Depends on
+## Related topics
 
-- [Kripke model](../../modal-logic/kripke-semantics/kripke-model.md)
-
-## Proof depends on
-
-None.
-
-## Remarks
-
-Every classical set is an equivariant set with atoms whose elements are their own orbits, so a classical Kripke model is an atomic one, and it is orbit-finite exactly when it is finite. The atomic μ-calculus, atomic CTL* and atomic LTL are interpreted over these models.
+- [Atomic Kripke models on sets with atoms](atomic-kripke-models-on-sets-with-atoms.md)
+- [Sets with atoms](sets-with-atoms.md)
+- [Orbit-finite atomic Kripke model](orbit-finite-atomic-kripke-model.md)
+- [Deterministic atomic Kripke model](deterministic-atomic-kripke-model.md)
+- [Classical Kripke models as atomic Kripke models](classical-kripke-models-as-atomic-kripke-models.md)
 
 ## Sources
 
