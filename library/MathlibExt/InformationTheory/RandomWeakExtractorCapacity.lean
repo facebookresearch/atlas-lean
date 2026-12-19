@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Probability.Moments.SubGaussian
+public import MathlibExt.InformationTheory.ExtractorSamplerTradeoff
 import Mathlib.Tactic
 
 /-!
@@ -38,6 +39,30 @@ public def Extracts {N D M : ℕ} (E : Fin N × Fin D → Fin M) (K : ℕ) (ε :
   ∀ p : Fin N → ℝ, (∀ x, 0 ≤ p x) → (∑ x, p x) = 1 → (∀ x, p x ≤ 1 / K) →
     ∀ T : Finset (Fin M),
       (∑ x, p x * ((∑ s : Fin D, if E (x, s) ∈ T then (1 : ℝ) else 0) / D)) ≤ T.card / M + ε
+
+/-- **Event extraction is extraction with an atom cap.** For a table with $N$ rows, a positive
+number $D$ of seeds and a positive number $M$ of outputs, `Extracts E K ε` holds exactly when
+the table, read as a function of row and seed, is an `ExtractorSampler.Extractor` with atom cap
+$1/K$ and error $ε$: every source with atom masses at most $1/K$ gives an output within $ε$ of
+uniform in half-$\ell_1$ distance.
+
+Source: this equivalence between the two encodings is derived here from
+`ExtractorSampler.extractor_iff_events`. -/
+public theorem extracts_iff_extractor {N D M : ℕ} (hd : 0 < D) (hm : 0 < M)
+    (E : Fin N × Fin D → Fin M) (K : ℕ) (ε : ℝ) :
+    Extracts E K ε ↔ ExtractorSampler.Extractor (fun x d ↦ E (x, d)) (1 / K) ε := by
+  have : Nonempty (Fin D) := ⟨⟨0, hd⟩⟩
+  have : Nonempty (Fin M) := ⟨⟨0, hm⟩⟩
+  have hmean (T : Finset (Fin M)) (x : Fin N) :
+      ExtractorSampler.mean (ExtractorSampler.ind T ∘ fun d ↦ E (x, d)) =
+        (∑ s : Fin D, if E (x, s) ∈ T then (1 : ℝ) else 0) / D := by
+    simp only [ExtractorSampler.mean, ExtractorSampler.ind, Function.comp_def, Fintype.card_fin]
+    congr 2 with s
+    split_ifs <;> rfl
+  rw [ExtractorSampler.extractor_iff_events]
+  simp only [hmean, Fintype.card_fin]
+  exact ⟨fun h w hw hn T ↦ h w (fun x ↦ (hw x).1) hn (fun x ↦ (hw x).2) T,
+    fun h p h0 hn hc T ↦ h p (fun x ↦ ⟨h0 x, hc x⟩) hn T⟩
 
 private theorem extremal {N K : ℕ} (hK : 0 < K) (hN : K ≤ N) (f p : Fin N → ℝ)
     (hp : ∀ x, 0 ≤ p x) (hs : ∑ x, p x = 1) (hc : ∀ x, p x ≤ 1 / K) :

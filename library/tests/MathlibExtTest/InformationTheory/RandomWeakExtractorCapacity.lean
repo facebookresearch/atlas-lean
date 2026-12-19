@@ -35,6 +35,12 @@ public theorem hidden_seed : ∃ E : Fin 64 × Fin 512 → Fin 32, Extracts E 4 
     exact ⟨S.image (fun x ↦ E (x,s)), card_image_le.trans_eq hS,
       fun x hx ↦ mem_image_of_mem _ hx⟩
 
+-- The bridge turns the five-bit example into an atom-cap extractor of the shared encoding.
+example : ∃ E : Fin 64 × Fin 512 → Fin 32,
+    InformationTheory.ExtractorSampler.Extractor (fun x d ↦ E (x, d)) (1 / ((4 : ℕ) : ℝ)) (1/8) := by
+  obtain ⟨E, hE, -⟩ := hidden_seed
+  exact ⟨E, (extracts_iff_extractor (by decide) (by decide) E 4 (1/8)).mp hE⟩
+
 /-- **Five rows and three-symbol output.** For any source with atom masses
 at most $1/3$, eight seeds suffice for error $1/2$. The support size three need not divide
 the input size five.
