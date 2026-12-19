@@ -25,11 +25,13 @@ For $r>0$ the discriminant of the quadratic is $r^2(r+1)(r-3)$. At $r=0$ the map
 
 A perturbation near $x_-$ sees both slopes before it comes back. The chain rule gives the product $f_r'(x_-)f_r'(x_+)$. Since $f_r'(x_\pm)=-1\mp\sqrt{(r-3)(r+1)}$, the product is $1-(r-3)(r+1)$. It decreases from $+1$ to $-1$ as $r$ runs from $3$ to $1+\sqrt6$. Apply the strict fixed-point test to the **second iterate**; at the upper endpoint equality makes that test inconclusive. The birth of the attracting cycle on the side where the old fixed point repels is the first period doubling (flip).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fixed points and multipliers of the logistic map](fixed-points.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Fixed points and multipliers of the logistic map](fixed-points.md)
 - [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
