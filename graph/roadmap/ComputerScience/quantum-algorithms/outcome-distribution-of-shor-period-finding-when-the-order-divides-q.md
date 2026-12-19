@@ -1,18 +1,7 @@
 # Outcome distribution of Shor period finding when the order divides q
 
-In the setting of the Shor period-finding page, suppose the order $r$ divides $q$. Then the measurement returns $(c, x^k \bmod N)$, with $0 \le c < q$ and $0 \le k < r$,
-with probability $1/r^2$ if $c$ is a multiple of $q/r$, that is $c = dq/r$ for some $0 \le d < r$, and with probability $0$ otherwise. In particular the marginal law of $c$ is
-uniform on the $r$ multiples of $q/r$, and $c/q = d/r$ exactly.
-
-## Proof
-
-With $\omega = e^{2\pi i/q}$, the amplitude of $\lvert c \rangle \lvert x^k \rangle$ after the Fourier transform is $\frac1q \sum_{a \equiv k \ (\mathrm{mod}\ r)} \omega^{ac}$, a sum over the $q/r$ values
-$a = k + jr$, equal to $\frac1q \omega^{kc} \sum_{j=0}^{q/r - 1} \omega^{jrc}$. The geometric sum is $q/r$ when $\omega^{rc} = 1$, that is when $q$ divides $rc$, equivalently $q/r$ divides $c$,
-and $0$ otherwise. The probability is therefore $(q/r)^2/q^2 = 1/r^2$ on the $r \cdot r$ outcomes with $q/r \mid c$, which sum to $1$.
-
-## Depends on
-
-- [Shor period finding: outcome distribution and order recovery](shor-period-finding-outcome-distribution-and-order-recovery.md)
+Let $f$ be a function from the naturals to a finite set with $f(a) = f(b)$ exactly when $a \equiv b \pmod r$, for example $a \mapsto x^a \bmod N$ for $x$ of order $r$ modulo $N$, as in the setting of the [Shor period-finding page](shor-period-finding-outcome-distribution-and-order-recovery.md), and suppose that $r$ divides $q$. Then, after the quantum Fourier transform on $q$ points, the measurement returns $(c, f(k))$, with $0 \le c < q$ and $0 \le k < r$,
+with probability $1/r^2$ if $c$ is a multiple of $q/r$, that is $c = dq/r$ for some $0 \le d < r$, and with probability $0$ otherwise.
 
 ## Sources
 
