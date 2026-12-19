@@ -14,7 +14,7 @@ $$
 
 - [Forward Ornstein–Uhlenbeck marginal](ou-marginal.md)
 - [Relative entropy of measures](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
-- [Smooth Functions](../../../../Analysis/real-functions/multivariable-calculus/taylor-s-theorem-in-several-variables/smooth-functions.md)
+- [Smooth Functions](../../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/taylor-s-theorem-in-several-variables/smooth-functions.md)
 - [Standard Gaussian measure via its density](../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/std-gaussian-density-measure.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Euclidean space $\mathbb{R}^n$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
