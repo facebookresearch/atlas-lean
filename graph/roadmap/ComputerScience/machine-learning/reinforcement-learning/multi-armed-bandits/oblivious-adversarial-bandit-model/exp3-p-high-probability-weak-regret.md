@@ -25,9 +25,9 @@ G_{\max} - G_{\mathrm{Exp3.P}}
 $$
 
 Here $\ln$ is the
-[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 and $\sqrt{\cdot}$ the
-[real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md).
+[real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md).
 These values lie in the parameter ranges of Exp3.P, $\gamma \in (0, 1]$ and $\alpha > 0$, since $K \ge 2$ and
 $\delta < 1 \le KT$. The source states the bound for every $\delta > 0$; the statement takes $\delta \in (0, 1)$, a
 special case.
@@ -37,8 +37,8 @@ special case.
 - [The Exp3.P algorithm](exp3-p.md)
 - [Oblivious adversarial bandits](../oblivious-adversarial-bandits.md)
 - [Action law of a policy on a reward table](action-law.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
@@ -47,14 +47,14 @@ special case.
 - [Importance weighting is unbiased](../../../online-learning-and-boosting/regret-in-the-experts-setting/sum-mul-importance-estimate.md)
 - [Markov's inequality](../../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
 - [Countable subadditivity of a measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
-- [Linear lower bound for the exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/add-one-le-exp.md)
-- [Quadratic upper bound for $e^{-x}$](../../../../../Analysis/inequalities/elementary-bounds-for-exponentials-and-logarithm/exp-neg-le-one-sub-add-sq.md)
-- [Quadratic bound on $e^x - 1 - x$ for $|x| \le 1$](../../../../../Analysis/inequalities/elementary-bounds-for-exponentials-and-logarithm/abs-exp-sub-one-sub-id-le.md)
+- [Linear lower bound for the exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md)
+- [Quadratic upper bound for $e^{-x}$](../../../../../Analysis/inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/exp-neg-le-one-sub-add-sq.md)
+- [Quadratic bound on $e^x - 1 - x$ for $|x| \le 1$](../../../../../Analysis/inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/abs-exp-sub-one-sub-id-le.md)
 - [Weighted AM–GM inequality](../../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/weighted-am-gm-inequality/weighted-am-gm-inequality.md)
 - [Square of a sum is at most twice the sum of the squares](../../../../../Algebra/ordered-algebraic-structures/ordered-rings-and-fields/add-sq-le.md)
-- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Sources
 

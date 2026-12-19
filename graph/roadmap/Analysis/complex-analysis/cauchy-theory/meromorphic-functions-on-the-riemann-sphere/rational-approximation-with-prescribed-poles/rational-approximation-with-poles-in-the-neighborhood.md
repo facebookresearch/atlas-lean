@@ -11,11 +11,11 @@ Let $f$ be holomorphic on an open set $U\subseteq\mathbb C$, and $K\subset U$ co
 - [Rational Functions](../../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/rational-functions.md)
 - [Finite Local Ring](../../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/finite-local-ring.md): a rational function has no pole at a finite point precisely when it is regular there.
 - [Infinity Local Ring](../../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/infinity-local-ring.md): regularity is also required at infinity if infinity is not an allowed pole.
-- [Extended supremum norm on a set](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): uniform error on $K$ is measured by the supremum of the modulus of the difference.
+- [Extended supremum norm on a set](../../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): uniform error on $K$ is measured by the supremum of the modulus of the difference.
 
 ## Proof depends on
 
-- [Nested admissible grids around a compact set and an inner region](../../../../not-yet-classified/admissible-grid/part-04/exists-nested-is-admissible-for.md): its inner reduced trace gives a surrounding cycle with index one on $K$ and zero outside $U$. This establishes existence of a suitable cycle, not the formula for an arbitrary prescribed cycle.
+- [Nested admissible grids around a compact set and an inner region](../../admissible-grid/part-04/exists-nested-is-admissible-for.md): its inner reduced trace gives a surrounding cycle with index one on $K$ and zero outside $U$. This establishes existence of a suitable cycle, not the formula for an arbitrary prescribed cycle.
 
 ## Expansion
 
