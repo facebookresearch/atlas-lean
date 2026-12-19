@@ -16,7 +16,7 @@ with arbitrary complex $c_q$; the density needs no value assigned at the excepti
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Complex measure with regular total variation](../../../MeasureTheory/integration/compact-riesz-representations/regular-complex-measure.md)
 - [Fourier transform in angular frequency](../../harmonic-analysis/wavelets/wavelet-scattering-transform/angular-fourier.md)
 
@@ -25,6 +25,14 @@ with arbitrary complex $c_q$; the density needs no value assigned at the excepti
 - [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+
+## Expansion
+
+A good expansion links:
+
+- the uniqueness theorem for Fourier–Stieltjes transforms: a complex Borel measure on $\mathbb R$ whose integral of $e^{ikx}$ vanishes for every real $x$ is zero;
+- harmonicity in $y>0$ of $\int e^{ikx-|k|y}\,d\mu(k)$ for a finite complex measure $\mu$, with its one-sided $y$-derivative at $y=0$ when $\int|k|\,d|\mu|<\infty$;
+- the division step: for a complex measure $\mu$ with $(\alpha-|k|)\,\mu=F(k)\,dk$, the restriction of $\mu$ off $Z_\alpha$ has density $F/(\alpha-|k|)$, which is integrable only if $F$ vanishes on $Z_\alpha$.
 
 ## Sources
 
