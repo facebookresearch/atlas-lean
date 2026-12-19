@@ -18,3 +18,7 @@
 - [Arakelov invariants bounded by the height of a non-Weierstrass point](arakelov-invariants-and-a-non-weierstrass-point.md)
 - [Bound for the Arakelov form in the cusp charts of a Belyi cover](arakelov-form-in-cusp-charts.md)
 - [Javanpeykar's bounds for the other Arakelov invariants of a Belyi curve](javanpeykar-other-arakelov-invariants-bound.md)
+- [Hyperbolic area in a Belyi cusp chart](hyperbolic-area-in-a-belyi-cusp-chart.md)
+- [Arakelov density in a punctured Belyi cusp chart](arakelov-density-in-a-punctured-belyi-cusp-chart.md)
+- [Height and radius bounds on the outer cusp annulus](height-and-radius-bounds-on-the-outer-cusp-annulus.md)
+- [Maximum-principle reduction to the outer cusp annulus](maximum-principle-reduction-to-the-outer-cusp-annulus.md)
