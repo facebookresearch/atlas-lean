@@ -42,7 +42,9 @@ namespace MathlibExt.Analysis.SpecialFunctions
 
 /-- **Bessel's differential equation.** For a real order $p$, Bessel's equation for a real-valued
 function $y$ of the positive real variable $x$ is
+
 $$x^2 y''(x) + x y'(x) + (x^2 - p^2) y(x) = 0,$$
+
 the derivatives being with respect to $x$. Here $y$ solves it when $y$ and its derivative $y'$
 are differentiable at every $x > 0$, so that $y'(x)$ and $y''(x)$ exist, and the equation holds
 for every $x > 0$.
