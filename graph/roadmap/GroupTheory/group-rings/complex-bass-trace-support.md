@@ -6,6 +6,14 @@ Bass (1976) conjectured that the Hattori–Stallings rank of a finitely generate
 
 This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda), all of which accepted it.
 
+## Depends on
+
+- [The commutator quotient of a complex group algebra](complex-group-algebra-commutator-quotient.md)
+
+## Expansion
+
+The [commutator quotient of a complex group algebra](complex-group-algebra-commutator-quotient.md) explains why the universal trace is expressed by summing coefficients over conjugacy classes. The remaining step is to prove that the resulting Hattori–Stallings trace on projective classes vanishes at every infinite-order conjugacy class for arbitrary discrete groups.
+
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.BassTrace.RightProjective.bassTraceModules_vanishing_and_support` in the challenge file [lean/ComparatorChallenges/BassTrace.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BassTrace.lean#L470-L475), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BassTrace.json), which permits only the axioms propext, Quot.sound and Classical.choice.
