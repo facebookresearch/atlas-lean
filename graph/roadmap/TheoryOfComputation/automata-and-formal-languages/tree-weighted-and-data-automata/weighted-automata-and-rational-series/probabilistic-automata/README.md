@@ -9,6 +9,7 @@ Probabilistic finite automata, labeled Markov chains and nondeterministic probab
 - [The isolation problem is undecidable for linearly ambiguous probabilistic automata](isolation-for-linearly-ambiguous-probabilistic.md)
 - [The strict threshold problem for total variation distance is undecidable](strict-threshold-for-total-variation-distance-is.md)
 - [The two-tier value-1 problem for probabilistic automata is undecidable](the-two-tier-value-1-problem-for-probabilistic-a.md)
+- [Emptiness reduces to the two-tier value-1 problem for probabilistic automata](emptiness-reduces-to-two-tier-value-1-for-probabilistic-automata.md)
 - [Emptiness and containment of linearly ambiguous probabilistic automata are undecidable](emptiness-of-linearly-ambiguous-probabilistic.md)
 - [Probabilistic automaton emptiness is undecidable for a fixed automaton](probabilistic-automaton-emptiness-is-undecidable.md)
 - [Quantum observable Markov decision processes](quantum-observable-markov-decision-processes/README.md)
