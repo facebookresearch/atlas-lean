@@ -12,13 +12,14 @@ public import MathlibExt.NumberTheory.PrimeCounting.DirichletDensityArithmeticPr
 public import MathlibExt.NumberTheory.DirichletCharacter.QuadraticDirichletCharacter
 public import MathlibExt.NumberTheory.DirichletCharacter.KroneckerJacobiOdd
 public import MathlibExt.NumberTheory.Padics.HilbertSymbol.OddFormula
+import MathlibExt.LinearAlgebra.QuadraticForm.Isotropic
 import Mathlib.Analysis.PSeries
 import Mathlib.NumberTheory.DirichletCharacter.Bounds
 import Mathlib.Data.Rat.Squarefree
 import Mathlib.Tactic
 
 /-!
-# Dirichlet density of primes of isotropy for a rational binary form
+# Dirichlet density of primes of isotropy for a rational diagonal binary form
 
 The nonsquare discriminant defines a nonprincipal quadratic character. Except at the
 finitely many bad primes, the local isotropy indicator is half of one plus this character.
@@ -94,12 +95,9 @@ private lemma signedWitness {d : ℤ} (hs : Squarefree d) (h1 : d ≠ 1) :
       rw [jacobiSym.neg _ no,ZMod.χ₄_nat_one_mod_four (by omega),one_mul]; exact j
 
 private def isot {F : Type*} [Field F] (a b : F) := ∃ x y : F, (x≠0 ∨ y≠0) ∧ a*x^2+b*y^2=0
-private lemma isoSquare {F : Type*} [Field F] {a b : F} (ha : a ≠ 0) :
-    isot a b ↔ IsSquare (-(a*b)) := by
-  constructor
-  · rintro ⟨x,y,ne,eq⟩; have yn : y≠0 := by rintro rfl; simp [ha] at eq; simp [eq] at ne
-    refine ⟨a*x/y,?_⟩; field_simp; linear_combination -eq
-  · rintro ⟨r,e⟩; refine ⟨r/a,1,Or.inr one_ne_zero,?_⟩; field_simp; linear_combination -e
+private lemma isoSquare {F : Type*} [Field F] {a b : F} : isot a b ↔ IsSquare (-(a*b)) := by
+  rw [← exists_ne_zero_mul_sq_add_mul_sq_eq_zero_iff]
+  simp only [isot, ne_eq, Prod.mk.injEq, not_and_or]
 private lemma localSquare (p : Nat.Primes) (odd : p.val ≠ 2) (d : ℤ) (hn : ¬(p:ℤ)∣d) :
     letI : Fact p.val.Prime := ⟨p.prop⟩
     IsSquare (d:ℚ_[p]) ↔ legendreSym p.val d=1 := by
@@ -168,12 +166,6 @@ private lemma density {m : ℕ} [NeZero m] (χ : DirichletCharacter ℤ m) (hn :
     have smE : Summable (fun p : Nat.Primes ↦ (err p:ℝ)*wt s p) := by
       apply summable_of_ne_finset_zero (s := T); intro p hp; rw [off p hp,Int.cast_zero,zero_mul]
     have smI := sm.indicator S
-    have smC : Summable (fun p : Nat.Primes ↦ (χ p.val:ℝ)*wt s p) := by
-      apply Summable.of_norm_bounded sm; intro p
-      have le := DirichletCharacter.norm_le_one c (p.val : ZMod m)
-      have h1 : |(χ p.val:ℝ)|≤1 := by simpa [c,MulChar.ringHomComp_apply] using le
-      rw [Real.norm_eq_abs,abs_mul,abs_of_nonneg (show 0≤wt s p by dsimp [wt]; positivity)]
-      exact mul_le_of_le_one_left (by dsimp [wt]; positivity) h1
     have ident : 2*N s-total s=(∑' p : Nat.Primes, (χ p.val:ℝ)*wt s p)+
         (∑' p : Nat.Primes,(err p:ℝ)*wt s p) := by
       rw [show N s = ∑' p : Nat.Primes, S.indicator (wt s) p from tsum_subtype S _,← tsum_mul_left]
@@ -194,16 +186,19 @@ private lemma density {m : ℕ} [NeZero m] (χ : DirichletCharacter ℤ m) (hn :
   filter_upwards [totalTop.eventually_gt_atTop 0] with s h
   change ((2*N s-total s)/total s+1)/2=N s/total s; field_simp; ring
 
-/-- **An anisotropic rational binary quadratic form is isotropic at half the primes.**
-For nonzero rational coefficients of an anisotropic binary form, the finite-prime set of
-local isotropy has relative Dirichlet density $1/2$. The limit is from above at one and is
-normalized by the sum over all rational primes.
+/-- **An anisotropic rational diagonal binary form is isotropic at half the primes.**
+Let $a,b\in\mathbb{Q}$ be such that the diagonal form $ax^2+by^2$ has no rational zero other
+than $(0,0)$; this forces $a\neq0$ and $b\neq0$. Let $S$ be the set of primes $p$ for which
+$ax^2+by^2$ has a zero other than $(0,0)$ over $\mathbb{Q}_p$. Then
+$\sum_{p\in S}p^{-s}/\sum_p p^{-s}\to1/2$ as $s\to1$ from above, where the lower sum runs over
+all primes: $S$ has Dirichlet density $1/2$. The statement covers only diagonal forms
+$ax^2+by^2$.
 
 Source: posed as an exercise in Pete L. Clark, *Quadratic Forms over Global Fields*, §3.1,
 exercise (b) following Theorem 15, p. 10,
 <https://web.archive.org/web/20210107203231id_/http://math.uga.edu/~pete/qforms-global.pdf>.
-This is the rational case; the proof by a quadratic character is derived here. -/
-public theorem binary_isotropy_prime_density (a b : ℚ) (ha : a ≠ 0) (hb : b ≠ 0)
+This is the rational diagonal case; the proof by a quadratic character is derived here. -/
+public theorem binary_isotropy_prime_density (a b : ℚ)
     (han : ¬∃ x y : ℚ, (x≠0 ∨ y≠0) ∧ a*x^2+b*y^2=0) :
     let S := {p : Nat.Primes | letI : Fact p.val.Prime := ⟨p.prop⟩
                                ∃ x y : ℚ_[p], (x≠0 ∨ y≠0) ∧ (a:ℚ_[p])*x^2+(b:ℚ_[p])*y^2=0}
@@ -211,6 +206,8 @@ public theorem binary_isotropy_prime_density (a b : ℚ) (ha : a ≠ 0) (hb : b 
       (𝓝[>] 1) (𝓝 (1/2)) := by
   classical
   intro S
+  have ha : a ≠ 0 := fun h ↦ han ⟨1,0,Or.inl one_ne_zero,by simp [h]⟩
+  have hb : b ≠ 0 := fun h ↦ han ⟨0,1,Or.inr one_ne_zero,by simp [h]⟩
   let r := -(a*b); have rn : r≠0 := neg_ne_zero.mpr (mul_ne_zero ha hb)
   obtain ⟨e,d,ed,hsq⟩ := exists_sq_mul_squarefree (r.num*(r.den:ℤ))
   let k := (e:ℚ)/r.den
@@ -219,7 +216,7 @@ public theorem binary_isotropy_prime_density (a b : ℚ) (ha : a ≠ 0) (hb : b 
   have rd : r=k^2*d := by
     have eq := congrArg (Int.cast : ℤ → ℚ) ed; push_cast at eq; dsimp [k]; field_simp
     linear_combination (r.den:ℚ)*r.mul_den_eq_num-eq
-  have nonsq : ¬IsSquare r := fun h ↦ han ((isoSquare ha).mpr h)
+  have nonsq : ¬IsSquare r := fun h ↦ han (isoSquare.mpr h)
   have d1 : d≠1 := fun h ↦ nonsq ⟨k,by rw [rd,h]; simp [sq]⟩
   let D := if d%4=1 then d else 4*d
   have fund : IsFundamentalDiscriminant D := by
@@ -248,7 +245,7 @@ public theorem binary_isotropy_prime_density (a b : ℚ) (ha : a ≠ 0) (hb : b 
   have nd : ¬(p:ℤ)∣D := fun h ↦ by
     have := Nat.le_of_dvd (NeZero.pos D.natAbs) (Int.natCast_dvd.mp h); omega
   have eq : (p∈S) ↔ IsSquare (D:ℚ_[p]) := by
-    change isot (a:ℚ_[p]) (b:ℚ_[p]) ↔ _; rw [isoSquare (Rat.cast_ne_zero.mpr ha)]
+    change isot (a:ℚ_[p]) (b:ℚ_[p]) ↔ _; rw [isoSquare]
     have scal (z : ℚ_[p]) (hz : z≠0) (x : ℚ_[p]) : IsSquare (z^2*x) ↔ IsSquare x := by
       constructor
       · rintro ⟨t,ht⟩; refine ⟨t/z,?_⟩; field_simp; linear_combination ht
