@@ -18,14 +18,14 @@ $$\sum_{x \in V} (3g(x) - 3 + n(x)) = 3g - 3 + n - |E| \ge 0 \quad \Longrightarr
 ## Depends on
 
 - [Prestable and stable $n$-marked nodal curves](prestable-and-stable-marked-curve.md)
-- [Stable Graph](../../../not-yet-classified/universal-curve-stability/stable-graph.md)
-- [Graph Contraction](../../../not-yet-classified/universal-curve-stability/graph-contraction.md)
+- [Stable Graph](../../compactified-jacobians-and-autoduality/universal-curve-stability/stable-graph.md)
+- [Graph Contraction](../../compactified-jacobians-and-autoduality/universal-curve-stability/graph-contraction.md)
 
 ## Proof depends on
 
 - [Prestable and stable $n$-marked nodal curves](prestable-and-stable-marked-curve.md)
-- [Stable Graph](../../../not-yet-classified/universal-curve-stability/stable-graph.md)
-- [Graph Contraction](../../../not-yet-classified/universal-curve-stability/graph-contraction.md)
+- [Stable Graph](../../compactified-jacobians-and-autoduality/universal-curve-stability/stable-graph.md)
+- [Graph Contraction](../../compactified-jacobians-and-autoduality/universal-curve-stability/graph-contraction.md)
 
 ## Sources
 

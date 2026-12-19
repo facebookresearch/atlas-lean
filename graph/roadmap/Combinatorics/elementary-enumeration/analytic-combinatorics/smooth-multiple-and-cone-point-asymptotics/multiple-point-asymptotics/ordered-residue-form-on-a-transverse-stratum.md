@@ -21,7 +21,7 @@ The determinant is the complex Jacobian determinant, not its modulus. Interchang
 ## Depends on
 
 - [Mixed coordinates for transverse divisors](mixed-coordinates-for-transverse-divisors.md)
-- [Holomorphic Forms](../../../../../AlgebraicGeometry/not-yet-classified/holomorphic-de-rham/holomorphic-forms.md)
+- [Holomorphic Forms](../../../../../AlgebraicGeometry/hodge-theory/algebraic-and-holomorphic-de-rham-cohomology/holomorphic-de-rham/holomorphic-forms.md)
 - [Wedge Prod](../../../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge-prod.md)
 - [Wedge Fin](../../../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge-fin.md)
 

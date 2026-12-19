@@ -19,3 +19,7 @@
 - [Uniform Mordell–Lang constant](c.md)
 - [The uniform Mordell–Lang constant is at least one](c-pos.md)
 - [Uniform Mordell–Lang for curves](theorem-1-1.md)
+
+## Generalized Jacobians of pointed reduced curves
+
+- [Generalized Jacobian of a pointed curve](generalized-jacobian.md)

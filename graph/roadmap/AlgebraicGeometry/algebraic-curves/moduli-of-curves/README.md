@@ -11,3 +11,5 @@ Foundational pinned upstream references include [`Mathlib/AlgebraicGeometry/Proj
 - [Intersection numbers and the Witten–Kontsevich theorem](witten-kontsevich-and-kdv/README.md)
 - [Hurwitz numbers, the ELSV formula, and topological recursion](hurwitz-and-topological-recursion/README.md)
 - [Cohomological field theories and Frobenius manifolds](cohfts-and-frobenius-manifolds/README.md)
+- [Graph Clutching Models](graph-clutching-models/README.md)
+- [Graph Cotangent Lines](graph-cotangent-lines/README.md)
