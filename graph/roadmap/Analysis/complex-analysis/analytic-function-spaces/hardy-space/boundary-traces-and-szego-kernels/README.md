@@ -7,3 +7,4 @@ These pages describe the boundary trace space of a bounded smooth domain, evalua
 - [The boundary Szegő kernel represents the Poisson evaluation functional](szego-boundary-kernel.md)
 - [Compact-uniform expansion of the interior Szegő kernel in a boundary orthonormal basis](interior-basis-expansion.md)
 - [Poisson reproduction for harmonic functions on smooth bounded domains](poisson-reproduction-on-smooth-bounded-domains.md)
+- [The Szegő diagonal is the sum of squared moduli of interior basis values](szego-diagonal-basis-values.md)
