@@ -32,7 +32,7 @@ that parameter. This closed boundary would lie in the compact image swept out ov
 the bounded parameter interval. Projecting it along timelike curves would then cover
 the Cauchy hypersurface, contradicting noncompactness.
 
-The [Hawking–Penrose theorem](../causal-hierarchy-and-einstein-cauchy-problem/hawking-penrose-singularity-theorem.md)
+The [Hawking–Penrose theorem](../causal-hierarchy-and-einstein-cauchy-problem/hawking-penrose-incompleteness.md)
 uses different causal and curvature hypotheses without requiring a Cauchy hypersurface.
 
 ## Surface geometry
