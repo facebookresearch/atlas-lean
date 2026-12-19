@@ -33,10 +33,31 @@ example : ∃ f : (Fin 3 → Bool) → Bool, ∀ b r, cost heavy (enc b) r ≤ 7
 example : ¬ ∃ f : (Fin 3 → Bool) → Bool, ∀ b r, cost splitPrice (enc b) r ≤ 6 → f r = b := by
   rw [decoder]; decide +kernel
 
+-- The same encoder and prices fail at eight: changing only the first coordinate of one
+-- constant word costs eight from it and two from the other.
+example : cost heavy (enc true) ![true,false,false] = 2 ∧
+    cost heavy (enc false) ![true,false,false] = 8 := by decide +kernel
+
+example : ¬ ∃ f : (Fin 3 → Bool) → Bool, ∀ b r, cost heavy (enc b) r ≤ 8 → f r = b := by
+  rw [decoder]; decide +kernel
+
 -- With different price vectors the two words can be confused at zero cost, even when neither
 -- sender can afford to change both positions. Test the actual received word, not just the formula.
 example : let u : Fin 2 → ℕ := ![0,9]; let v : Fin 2 → ℕ := ![7,0]
     let r : Fin 2 → Bool := ![true,false]
     cost u (fun _ ↦ false) r = 0 ∧ cost v (fun _ ↦ true) r = 0 := by decide +kernel
+
+-- The partition criterion of `overlap` gives the same conclusion: the first sender takes the
+-- first position (price zero for it), the second sender the other one.
+example : ∃ r : Fin 2 → Bool, cost ![0,9] (fun _ ↦ false) r ≤ 0 ∧
+    cost ![7,0] (fun _ ↦ true) r ≤ 0 :=
+  (overlap ![0,9] ![7,0] (fun _ ↦ false) (fun _ ↦ true) 0 0).mpr
+    ⟨{0}, by decide +kernel, by decide +kernel, by decide +kernel⟩
+
+-- Repeated prices: two distinct coordinates priced one reach the totals zero, one and two,
+-- computed with the one-coordinate recurrence `insert_load`.
+example : loads (fun _ : Fin 2 ↦ 1) univ = {0, 1, 2} := by
+  rw [show (univ : Finset (Fin 2)) = insert 0 {1} by decide, insert_load _ _ _ (by decide)]
+  decide +kernel
 
 end WeightedConfusionRadiiTest

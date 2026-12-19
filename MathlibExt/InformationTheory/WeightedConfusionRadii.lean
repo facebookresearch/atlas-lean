@@ -67,11 +67,14 @@ private lemma split_le (u v : I → ℕ) (x y r : I → A) :
   · apply sum_le_sum_of_subset_of_nonneg _ (fun _ _ _ ↦ Nat.zero_le _)
     intro i hi; simp only [T,support,mem_sdiff,mem_inter,mem_filter,mem_univ,true_and] at *; grind
 
-/-- **When two different cost budgets allow the same received word.** For two words on a
-finite coordinate set, give each sender its own vector of natural substitution prices and
-its own inclusive budget. The balls meet exactly when the disagreeing positions split into
-a part affordable by the first sender and a complement affordable by the second. Introducing
-a third symbol never improves the two costs simultaneously.
+/-- **When two different cost budgets allow the same received word.** Let $x,y$ be words on a
+finite coordinate set over an alphabet $A$, let $u,v$ be natural price vectors and $a,b$
+natural budgets. Every word $r$ over $A$ is an admissible received word, and a sender pays
+the price of a coordinate whenever $r$ differs from its word there, whatever symbol $r$ has
+there. Then some word $r$ has $\mathrm{cost}_u(x,r)\le a$ and $\mathrm{cost}_v(y,r)\le b$
+if and only if some subset $T$ of the positions where $x$ and $y$ differ has
+$\sum_{i\in T}u_i\le a$ and $\sum_{i\notin T}v_i\le b$, the second sum running over the
+other differing positions.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Proposition 5.5(1), p. 134, splits disagreement positions for unweighted open balls at an
@@ -148,8 +151,10 @@ theorem decoder {M : Type*} [Nonempty M] (enc : M → I → A) (w : I → ℕ) (
 section
 omit [Fintype I]
 
-/-- **Subset prices that are reachable.** For a finite coordinate set, enumerate exactly the
-natural costs of its subsets. Repeated prices are kept only once; the empty subset costs zero.
+/-- **Subset prices that are reachable.** For a finite coordinate set $D$ and natural prices
+$w$, the finite set of totals $\sum_{i\in T}w_i$ over all subsets $T\subseteq D$. As a set
+of numbers it keeps each total once, even when several subsets reach it; coordinates with
+equal prices are all kept as separate coordinates. The empty subset gives the total zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Proposition 5.5(1), p. 134, splits an unweighted disagreement set. The reachable-price
@@ -210,10 +215,12 @@ private lemma distribute (w : I → ℕ) (H : ℕ) (D : Finset I) (hD : ∀ i �
       have nd : j ∉ D \ S := fun h ↦ hj (mem_sdiff.mp h).1
       refine ⟨S,sub.trans (subset_insert ..),?_⟩; rw [eq,sum_insert nd]; omega
 
-/-- **Bound the rounding loss by the largest coordinate price.** Suppose all prices in a
-finite disagreement set are at most $H$. Twice the ambiguity barrier lies between its total
-price and that total plus $H$. A partition obtained by assigning each new coordinate to the
-currently cheaper side witnesses the upper estimate. Both bounds allow an empty set.
+-- Proof method: the upper estimate comes from the partition built by assigning each new
+-- coordinate to the currently cheaper side (`distribute`).
+/-- **Bound the rounding loss by the largest coordinate price.** Let $D$ be a finite set of
+coordinates with natural prices $w_i\le H$ for all $i\in D$, and $W=\sum_{i\in D}w_i$.
+Then $W\le 2\,\mathrm{barrier}(w,D)$ and $2\,\mathrm{barrier}(w,D)\le W+H$; $D$ may be
+empty.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Proposition 5.5(1), p. 134, treats equal coordinate prices. The explicit heterogeneous
