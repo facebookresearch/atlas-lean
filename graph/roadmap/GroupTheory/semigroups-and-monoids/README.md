@@ -23,3 +23,4 @@ Magmas, semigroups and monoids and their morphisms: units and invertible element
 - [Powers, torsion and roots of unity](powers-torsion-and-roots-of-unity/README.md)
 - [Monoid localization and group completion](monoid-localization-and-group-completion/README.md)
 - [Monoid homomorphisms and their products](monoid-homomorphisms-and-their-products/README.md)
+- [Monoid structure and transport](monoid-structure-and-transport/README.md)
