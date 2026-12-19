@@ -41,8 +41,8 @@ noncomputable def amplification (γ τ : ℝ) : ℝ := 2 * Real.exp (-(γ * τ))
 
 /-- A solution `Q` with history `φ` agrees with `φ` on `[-τ, 0]`, is continuous on `[-τ, ∞)`
 and has right derivative `-(κ + β(Q(t))) Q(t) + A β(Q(t - τ)) Q(t - τ)` at every `t ≥ 0`,
-where `β = entryRate f θ s`. Values before `-τ` are irrelevant. The relation imposes no
-sign or boundedness condition on the solution. -/
+where `β = entryRate f θ s`. When `τ ≥ 0`, values before `-τ` are irrelevant. The relation
+imposes no sign or boundedness condition on the solution. -/
 def IsSolution (f θ s κ A τ : ℝ) (φ Q : ℝ → ℝ) : Prop :=
   IsDelaySolution (fun _ q (y : Unit → ℝ) =>
     -(κ + entryRate f θ s q) * q + A * entryRate f θ s (y ()) * y ())
