@@ -13,11 +13,15 @@ public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Data.Nat.Nth
 public import Mathlib.NumberTheory.AlmostPrime
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import MathlibExt.NumberTheory.PrimeCounting.LandauAlmostPrimeAsymptotic
 import MathlibExt.NumberTheory.PrimeCounting.AlmostPrimeUniformUpperBound
+import MathlibExt.NumberTheory.PrimeCounting.PrimeReciprocalBounds
+import MathlibExt.NumberTheory.RobinKanekoLagariasExistsBoundMulProdSqLtExpEulerMascheroniMulLogLog
 
 /-!
 # Almost primes of almost prime index
@@ -33,6 +37,14 @@ For convergence take `a = 1/4` and apply Cauchy condensation to two enumerations
 rate take `a = 1/16`: each term with innermost index in `[2^m, 2^(m+1))` is then at most a
 constant times `2^(-m) m^(-15/8)` for large `m`. Interpolating the shell size with the
 Erdős–Sárközy count costs `m^(4/5)` and leaves the summable majorant `m^(-43/40)`.
+
+With only one fixed count `j`, the sum is instead bounded below by a positive constant times
+`k^(j-1)` (`tsum_inv_almostPrimeIndexSet_pair_lower_bound`). Group the indices by their
+largest prime `q`. Write `x(q)` for the reciprocal mass of the primes in `(N,q]`, for a fixed
+large `N`. Each of the other `k-1` prime factors contributes at least `x(q)` to the weighted
+sum before correcting for multiplicity. Landau's estimate supplies another `j-1` powers of
+`x(q)`. Summing over `q` gives a factorial moment of order `(k-1)+(j-1)`, while multiplicity
+costs at most `(k-1)!` because the largest prime was fixed first.
 -/
 
 namespace MetaMathlibExt
@@ -542,5 +554,420 @@ public theorem tsum_inv_almostPrimeIndexSet_triple_isBigO {k₁ k₂ : ℕ} (hk�
   exact hbound.trans (by
     rw [mul_comm A]
     exact mul_le_mul_of_nonneg_right hs (by dsimp [A]; positivity))
+
+namespace AlmostPrimeIndex
+
+open Filter Topology Finset Real
+
+/-! ### Moments of the prime reciprocal sum -/
+
+private noncomputable def primeMass (n : ℕ) : ℝ := ∑ p ∈ n.primesLE, 1 / (p : ℝ)
+
+private lemma primeMass_mono : Monotone primeMass := fun _ _ h ↦
+  sum_le_sum_of_subset_of_nonneg (Nat.primesLE_mono h) (fun _ _ _ ↦ by positivity)
+
+private lemma primeMass_bounds : ∃ D : ℝ, ∀ᶠ n : ℕ in atTop,
+    |primeMass n - log (log n)| ≤ D := by
+  exact ⟨|meisselMertensConstant| + 1, (tendsto_sum_primesLE_one_div_sub_log_log.abs.eventually
+    (ge_mem_nhds (by linarith)))⟩
+
+private lemma primeMass_atTop : Tendsto primeMass atTop atTop := by
+  obtain ⟨D, hD⟩ := primeMass_bounds
+  refine tendsto_atTop.2 fun b ↦ ?_
+  filter_upwards [hD, (tendsto_log_atTop.comp (tendsto_log_atTop.comp
+    tendsto_natCast_atTop_atTop)).eventually_ge_atTop (b + D)] with n hn h
+  change b + D ≤ log (log n) at h
+  linarith [(abs_le.mp hn).1]
+
+/-- Tail integral of `x ^ m * exp (-x)`, given recursively by integration by parts. -/
+private noncomputable def gammaTail : ℕ → ℝ → ℝ
+  | 0, x => exp (-x)
+  | m + 1, x => x ^ (m + 1) * exp (-x) + (m + 1 : ℝ) * gammaTail m x
+
+private lemma gammaTail_zero (m : ℕ) : gammaTail m 0 = m.factorial := by
+  induction m with
+  | zero => simp [gammaTail]
+  | succ m ih => simp [gammaTail, ih, Nat.factorial_succ]
+
+private lemma gammaTail_atTop (m : ℕ) : Tendsto (gammaTail m) atTop (𝓝 0) := by
+  induction m with
+  | zero => exact tendsto_exp_neg_atTop_nhds_zero
+  | succ m ih =>
+    simpa [gammaTail] using
+      (tendsto_pow_mul_exp_neg_atTop_nhds_zero (m + 1)).add (ih.const_mul (m + 1 : ℝ))
+
+private lemma gammaTail_deriv (m : ℕ) (x : ℝ) :
+    HasDerivAt (gammaTail m) (-(x ^ m * exp (-x))) x := by
+  have he := (hasDerivAt_id' x).neg.exp
+  induction m with
+  | zero => simpa [gammaTail] using he
+  | succ m ih =>
+    have h := (((hasDerivAt_id' x).pow (m + 1)).mul he).add (ih.const_mul (m + 1 : ℝ))
+    convert h using 1
+    · ext y; simp [gammaTail]
+    · simp; ring
+
+private lemma gammaTail_step (m : ℕ) {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) (hb : b ≤ a + 1) :
+    gammaTail m a - gammaTail m b ≤ b ^ m * exp (1 - b) * (b - a) := by
+  obtain ⟨x, hx, h⟩ := exists_hasDerivAt_eq_slope (gammaTail m) (fun t ↦ -(t ^ m * exp (-t)))
+    hab (fun y _ ↦ (gammaTail_deriv m y).continuousAt.continuousWithinAt)
+    (fun y _ ↦ gammaTail_deriv m y)
+  rw [eq_div_iff (sub_pos.mpr hab).ne'] at h
+  calc
+    _ = x ^ m * exp (-x) * (b - a) := by linarith
+    _ ≤ _ := by
+      have hx₀ := ha.trans hx.1.le
+      have h₁ : -x ≤ 1 - b := by linarith [hx.1]
+      have h₂ := hx.2.le
+      have hb₀ := ha.trans hab.le
+      gcongr
+
+/-- The increments of `primeMass` are `1 / p` at primes and zero elsewhere. Summing the
+mean value bound over these increments produces a factorial, uniformly in the moment. -/
+private lemma prime_moment {N : ℕ} {D : ℝ}
+    (hD : ∀ n ≥ N, |primeMass n - log (log n)| ≤ D) (m : ℕ) :
+    ∃ T ≥ N, (m.factorial : ℝ) / 2 ≤ exp (1 + D + primeMass N) *
+      ∑ q ∈ T.primesLE \ N.primesLE, (primeMass q - primeMass N) ^ m * (1 / (q * log q)) := by
+  let x (n : ℕ) := primeMass n - primeMass N
+  let C := exp (1 + D + primeMass N)
+  let f (q : ℕ) := x q ^ m * (1 / (q * log q))
+  have hx : Tendsto x atTop atTop := by
+    refine tendsto_atTop.2 fun b ↦ ?_
+    filter_upwards [primeMass_atTop.eventually_ge_atTop (b + primeMass N)] with n hn
+    exact le_sub_iff_add_le.mpr hn
+  have hm : (0 : ℝ) < m.factorial := by positivity
+  obtain ⟨T, hT, hsmall⟩ := ((eventually_ge_atTop N).and (((gammaTail_atTop m).comp hx).eventually
+    (gt_mem_nhds (show 0 < (m.factorial : ℝ) / 2 by positivity)))).exists
+  have hsum (t : ℕ) (ht : N ≤ t) : gammaTail m 0 - gammaTail m (x t) ≤
+      C * ((∑ q ∈ t.primesLE, f q) - ∑ q ∈ N.primesLE, f q) := by
+    induction t, ht using Nat.le_induction with
+    | base => simp [x]
+    | succ n hn ih =>
+      have hnot : n + 1 ∉ n.primesLE := by simp [Nat.mem_primesLE]
+      rw [Nat.primesLE_succ]
+      split_ifs with hp
+      · rw [sum_insert hnot]
+        have hq : (1 : ℝ) < ↑(n + 1) := by exact_mod_cast hp.one_lt
+        have hlog := log_pos hq
+        have hstep : x (n + 1) = 1 / ((n + 1 : ℕ) : ℝ) + x n := by
+          simp only [x, primeMass, Nat.primesLE_succ, ite_eq_left hp, sum_insert hnot]
+          ring
+        have hinc : x (n + 1) - x n = 1 / ((n + 1 : ℕ) : ℝ) := by rw [hstep]; ring
+        have h := gammaTail_step m (sub_nonneg.mpr (primeMass_mono hn) : 0 ≤ x n)
+          (show x n < x (n + 1) by rw [hstep, lt_add_iff_pos_left]; positivity)
+          (by linarith [one_div_le_one_div_of_le zero_lt_one hq.le])
+        have hexp : exp (1 - x (n + 1)) ≤ C / log (n + 1 : ℕ) := by
+          rw [le_div_iff₀ hlog, ← exp_log hlog, ← exp_add]
+          apply exp_le_exp.mpr
+          dsimp only [x]
+          linarith [(abs_le.mp (hD (n + 1) (by omega))).1]
+        have hb : gammaTail m (x n) - gammaTail m (x (n + 1)) ≤ C * f (n + 1) := by
+          rw [hinc] at h
+          have hx₀ := sub_nonneg.mpr (primeMass_mono (show N ≤ n + 1 by omega))
+          change 0 ≤ x (n + 1) at hx₀
+          refine h.trans ?_
+          calc
+            _ ≤ x (n + 1) ^ m * (C / log (n + 1 : ℕ)) * (1 / ((n + 1 : ℕ) : ℝ)) := by gcongr
+            _ = _ := by dsimp only [f]; rw [div_mul_eq_div_div]; ring
+        linarith
+      · have heq : x (n + 1) = x n := by
+          simp only [x, primeMass, Nat.primesLE_succ, ite_eq_right hp]
+        rwa [heq]
+  refine ⟨T, hT, ?_⟩
+  rw [sum_sdiff_eq_sub (Nat.primesLE_mono hT)]
+  change _ ≤ C * ((∑ q ∈ T.primesLE, f q) - ∑ q ∈ N.primesLE, f q)
+  refine le_trans ?_ (hsum T hT)
+  rw [gammaTail_zero]
+  change gammaTail m (x T) < _ at hsmall
+  linarith
+
+/-! ### Products with a prescribed largest prime factor -/
+
+/-- Products of exactly `k` primes at most `q`, allowing repetitions. -/
+private def smoothProducts (q : ℕ) : ℕ → Finset ℕ
+  | 0 => {1}
+  | k + 1 => (smoothProducts q k ×ˢ q.primesLE).image fun z ↦ z.1 * z.2
+
+private lemma smooth_spec {q k a : ℕ} (ha : a ∈ smoothProducts q k) :
+    Nat.IsAlmostPrime k a ∧ ∀ p : ℕ, p.Prime → p ∣ a → p ≤ q := by
+  induction k generalizing a with
+  | zero =>
+    simp only [smoothProducts, mem_singleton] at ha
+    subst a
+    exact ⟨Nat.isAlmostPrime_zero_iff.mpr rfl, fun p hp h ↦ (hp.not_dvd_one h).elim⟩
+  | succ k ih =>
+    obtain ⟨⟨b, r⟩, h, rfl⟩ := mem_image.mp ha
+    obtain ⟨hb, hr⟩ := mem_product.mp h
+    obtain ⟨hrq, hrp⟩ := Nat.mem_primesLE.mp hr
+    refine ⟨(ih hb).1.mul hrp.isAlmostPrime_one, fun p hp hd ↦ ?_⟩
+    rcases hp.dvd_mul.mp hd with h | h
+    · exact (ih hb).2 p hp h
+    · exact (Nat.le_of_dvd hrp.pos h).trans hrq
+
+/-- Inserting one prime counts a product at most once per distinct prime factor. -/
+private lemma smooth_step (q k : ℕ) (w : ℕ → ℝ) (hw : ∀ a, 0 ≤ w a) :
+    ∑ a ∈ smoothProducts q k, ∑ p ∈ q.primesLE, w (a * p) ≤
+      (k + 1 : ℝ) * ∑ a ∈ smoothProducts q (k + 1), w a := by
+  let s := smoothProducts q k ×ˢ q.primesLE
+  let g (z : ℕ × ℕ) := z.1 * z.2
+  have hmap : ∀ z ∈ s, g z ∈ smoothProducts q (k + 1) := fun z hz ↦ mem_image_of_mem g hz
+  rw [← sum_product' (f := fun a p ↦ w (a * p)),
+    ← sum_fiberwise_of_maps_to hmap (fun z ↦ w (g z)), mul_sum]
+  refine sum_le_sum fun a ha ↦ ?_
+  let t := s.filter (fun z ↦ g z = a)
+  have hinj : Set.InjOn Prod.snd (↑t : Set (ℕ × ℕ)) := by
+    rintro ⟨b, p⟩ h ⟨c, r⟩ h' (he : p = r)
+    subst r
+    obtain ⟨hb, hba⟩ := mem_filter.mp h
+    have hp := Nat.prime_of_mem_primesLE (mem_product.mp hb).2
+    exact Prod.ext (Nat.mul_right_cancel hp.pos (hba.trans (mem_filter.mp h').2.symm)) rfl
+  have hsub : t.image Prod.snd ⊆ a.primeFactors := by
+    intro p hp
+    obtain ⟨⟨b, r⟩, h, rfl⟩ := mem_image.mp hp
+    obtain ⟨hb, he⟩ := mem_filter.mp h
+    refine Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primesLE (mem_product.mp hb).2,
+      ?_, (smooth_spec ha).1.1⟩
+    rw [← he]
+    exact dvd_mul_left _ _
+  have hcard : t.card ≤ k + 1 := by
+    rw [← card_image_iff.mpr hinj, ← (smooth_spec ha).1.2, ArithmeticFunction.cardFactors_apply]
+    exact (card_le_card hsub).trans (List.toFinset_card_le _)
+  calc
+    _ = ∑ _z ∈ t, w a := sum_congr rfl fun z hz ↦ congrArg w (mem_filter.mp hz).2
+    _ = (t.card : ℝ) * w a := by simp
+    _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (hw a)
+
+private noncomputable def logWeight (n : ℕ) : ℝ := 1 / (n * log n)
+
+private lemma logWeight_nonneg (n : ℕ) : 0 ≤ logWeight n :=
+  div_nonneg zero_le_one (mul_nonneg (Nat.cast_nonneg _) (log_natCast_nonneg _))
+
+/-- The loss from replacing `log n` by `log (n * p)` costs at most eight units of
+prime reciprocal mass, independently of the number of factors of `n`. -/
+private lemma insert_prime {q n : ℕ} (hq : 1 < q) (hn : q ≤ n) :
+    (primeMass q - 8) * logWeight n ≤ ∑ p ∈ q.primesLE, logWeight (n * p) := by
+  have hn' : (1 : ℝ) < n := by exact_mod_cast hq.trans_le hn
+  have hl := log_pos hn'
+  have hn₀ : (0 : ℝ) < n := by linarith
+  have hs : (∑ p ∈ q.primesLE, log p / p) / log n ≤ 8 := by
+    rw [div_le_iff₀ hl]
+    exact (Nat.sum_primesLE_log_div_le q).trans (by gcongr)
+  calc
+    _ ≤ (primeMass q - (∑ p ∈ q.primesLE, log p / p) / log n) * logWeight n :=
+      mul_le_mul_of_nonneg_right (by linarith) (logWeight_nonneg _)
+    _ = ∑ p ∈ q.primesLE, (1 / (p : ℝ) - log p / p / log n) * logWeight n := by
+      rw [← sum_mul, sum_sub_distrib, div_eq_mul_inv _ (log n), sum_mul]
+      simp only [primeMass, div_eq_mul_inv]
+    _ ≤ _ := by
+      refine sum_le_sum fun p hp ↦ ?_
+      have hp₀ : (0 : ℝ) < p := by exact_mod_cast (Nat.prime_of_mem_primesLE hp).pos
+      have hp₁ := log_natCast_nonneg p
+      simp only [logWeight, Nat.cast_mul, log_mul hn₀.ne' hp₀.ne']
+      field_simp
+      nlinarith [sq_nonneg (log p)]
+
+private lemma smooth_weight {q : ℕ} (hq : q.Prime) {x : ℝ}
+    (hx : 0 ≤ x) (hbound : x ≤ primeMass q - 8) (k : ℕ) :
+    x ^ k * logWeight q ≤ k.factorial * ∑ a ∈ smoothProducts q k, logWeight (a * q) := by
+  induction k with
+  | zero => simp [smoothProducts]
+  | succ k ih =>
+    rw [pow_succ', mul_assoc, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ]
+    calc
+      _ ≤ x * (k.factorial * ∑ a ∈ smoothProducts q k, logWeight (a * q)) := by gcongr
+      _ = k.factorial * ∑ a ∈ smoothProducts q k, x * logWeight (a * q) := by
+        rw [← mul_sum, mul_left_comm]
+      _ ≤ k.factorial * ∑ a ∈ smoothProducts q k, ∑ p ∈ q.primesLE,
+          logWeight (a * p * q) := by
+        refine mul_le_mul_of_nonneg_left (sum_le_sum fun a ha ↦ ?_) (by positivity)
+        have ha₁ := Nat.pos_of_ne_zero (smooth_spec ha).1.1
+        refine (mul_le_mul_of_nonneg_right hbound (logWeight_nonneg _)).trans
+          ((insert_prime hq.one_lt (Nat.le_mul_of_pos_left q ha₁)).trans ?_)
+        exact le_of_eq (sum_congr rfl fun p _ ↦ by rw [mul_right_comm])
+      _ ≤ _ := by
+        rw [mul_comm (k + 1 : ℝ), mul_assoc]
+        exact mul_le_mul_of_nonneg_left (smooth_step q k (fun a ↦ logWeight (a * q))
+          (fun _ ↦ logWeight_nonneg _)) (by positivity)
+
+/-! ### Passage to the enumerated sequence -/
+
+/-- Landau's lower bound at the enumerated value. First get `enum j i ≤ i ^ 2` to
+compare the two logarithms without losing a power of the iterated logarithm. -/
+private lemma enum_estimate {j : ℕ} (hj : 1 ≤ j) :
+    ∃ B : ℝ, 0 < B ∧ ∀ᶠ i : ℕ in atTop,
+      log (log i) ^ (j - 1) * logWeight i ≤ B * (1 / (enum j i : ℝ)) := by
+  obtain ⟨C, hC, h⟩ := (landau_almostPrimeCounting_isEquivalent j hj).symm.isBigO.exists_pos
+  let A : ℝ := C * (j - 1).factorial
+  have hA : 0 < A := by dsimp [A]; positivity
+  have he := enum_strictMono hj
+  have ht := tendsto_natCast_atTop_atTop (R := ℝ)
+  have ho := isLittleO_log_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 2)
+  refine ⟨2 * A, by positivity, ?_⟩
+  filter_upwards [he.tendsto_atTop.eventually h.bound,
+    (ht.comp he.tendsto_atTop).eventually (ho.bound (inv_pos.mpr hA)),
+    (tendsto_log_atTop.comp (tendsto_log_atTop.comp ht)).eventually_ge_atTop 1,
+    eventually_ge_atTop 2] with i hi hsmall hi₁ hi₂
+  let n : ℝ := enum j i
+  have hni : (i : ℝ) ≤ n := Nat.cast_le.mpr (he.id_le i)
+  have hi' : (1 : ℝ) < i := by exact_mod_cast (by omega : 1 < i)
+  have hli := log_pos hi'
+  have hn : 0 < n := by linarith
+  have hln := log_pos (hi'.trans_le hni)
+  change 1 ≤ log (log i) at hi₁
+  have hll : log (log i) ≤ log (log n) := by gcongr
+  have hll' := hi₁.trans hll
+  have hmain : n * log (log n) ^ (j - 1) ≤ i * (A * log n) := by
+    rw [count_enum hj, Real.norm_of_nonneg (Nat.cast_nonneg _)] at hi
+    have hden : 0 < ((j - 1).factorial : ℝ) * log n := by positivity
+    rw [show (i : ℝ) * (A * log n) = C * i * ((j - 1).factorial * log n) by dsimp [A]; ring,
+      ← div_le_iff₀ hden]
+    exact (le_abs_self _).trans hi
+  have hs : A * log n ≤ √n := by
+    change ‖log n‖ ≤ A⁻¹ * ‖n ^ (1 / 2 : ℝ)‖ at hsmall
+    rw [← sqrt_eq_rpow, Real.norm_of_nonneg hln.le, Real.norm_of_nonneg (sqrt_nonneg _),
+      ← div_eq_inv_mul, le_div_iff₀ hA, mul_comm] at hsmall
+    exact hsmall
+  have hsqrt : √n ≤ i := by
+    apply le_of_mul_le_mul_right _ (sqrt_pos.mpr hn)
+    rw [mul_self_sqrt hn.le]
+    exact (le_mul_of_one_le_right hn.le (one_le_pow₀ hll')).trans
+      (hmain.trans (mul_le_mul_of_nonneg_left hs (Nat.cast_nonneg _)))
+  have hlog : log n ≤ 2 * log i := by
+    have hl := log_le_log (sqrt_pos.mpr hn) hsqrt
+    rw [log_sqrt hn.le] at hl
+    linarith
+  change _ ≤ 2 * A * (1 / n)
+  rw [logWeight]
+  have hi₀ : (0 : ℝ) < i := by linarith
+  field_simp
+  calc
+    _ ≤ n * log (log n) ^ (j - 1) := by
+      rw [mul_comm n]
+      exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (zero_le_one.trans hi₁) hll _) hn.le
+    _ ≤ i * (A * log n) := hmain
+    _ ≤ i * (A * (2 * log i)) := by gcongr
+    _ = _ := by ring
+
+private lemma largest_prime_le {q k a p : ℕ} (ha : a ∈ smoothProducts q k)
+    (hq : q.Prime) (hp : p.Prime) (hd : p ∣ a * q) : p ≤ q := by
+  rcases hp.dvd_mul.mp hd with h | h
+  · exact (smooth_spec ha).2 p hp h
+  · exact Nat.le_of_dvd hq.pos h
+
+/-- Products belonging to different largest primes are disjoint. Within each block,
+the strict monotonicity of the one-based enumeration preserves distinct indices. -/
+private lemma blocks_le_tsum {j : ℕ} (hj : 1 ≤ j) (k : ℕ) (Q : Finset ℕ)
+    (hQ : ∀ q ∈ Q, q.Prime) :
+    ∑ q ∈ Q, ∑ a ∈ smoothProducts q k, (1 : ℝ) / enum j (a * q) ≤
+      ∑' n : almostPrimeIndexSet j [k + 1], (1 : ℝ) / n := by
+  let S := Q.sigma fun q ↦ smoothProducts q k
+  let g (z : Σ _q : ℕ, ℕ) := z.2 * z.1
+  have hg : ∀ z ∈ S, Nat.IsAlmostPrime (k + 1) (g z) := by
+    intro z hz
+    obtain ⟨hq, ha⟩ := mem_sigma.mp hz
+    exact (smooth_spec ha).1.mul (hQ _ hq).isAlmostPrime_one
+  have hinj : Set.InjOn g (↑S : Set (Σ _q : ℕ, ℕ)) := by
+    rintro ⟨q, a⟩ hz ⟨p, b⟩ hw (he : a * q = b * p)
+    obtain ⟨hq, ha⟩ := mem_sigma.mp hz
+    obtain ⟨hp, hb⟩ := mem_sigma.mp hw
+    have hq' := hQ _ hq
+    have hp' := hQ _ hp
+    have heq : q = p := le_antisymm
+      (largest_prime_le hb hp' hq' (he ▸ dvd_mul_left q a))
+      (largest_prime_le ha hq' hp' (he.symm ▸ dvd_mul_left p b))
+    subst p
+    rw [Nat.mul_right_cancel hq'.pos he]
+  let e : S → almostPrimeIndexSet j [k + 1] := fun z ↦ ⟨enum j (g z), by
+    rw [cons_image (j := k + 1) (L := []) (fun _ hi ↦ Nat.pos_of_ne_zero hi.1)]
+    exact ⟨g z, hg z z.property, rfl⟩⟩
+  have hei : Function.Injective e := fun z w h ↦ Subtype.ext (hinj z.property w.property
+    ((enum_strictMono hj).injective (congrArg Subtype.val h)))
+  have hs := summable_inv_almostPrimeIndexSet (k := j) (L := [k + 1]) hj (by simp) (by simp)
+  refine le_trans ?_ (hs.sum_le_tsum (S.attach.image e) (fun _ _ ↦ by positivity))
+  rw [sum_image hei.injOn]
+  change _ ≤ ∑ z ∈ S.attach, (1 : ℝ) / enum j (g z.val)
+  rw [sum_attach S (fun z ↦ (1 : ℝ) / enum j (g z)), sum_sigma]
+
+private lemma pair_bound {j : ℕ} (hj : 1 ≤ j) :
+    ∃ c : ℝ, 0 < c ∧ ∀ k : ℕ, c * ((k + 1 : ℕ) : ℝ) ^ (j - 1) ≤
+      ∑' n : almostPrimeIndexSet j [k + 1], (1 : ℝ) / n := by
+  obtain ⟨B, hB, henum⟩ := enum_estimate hj
+  obtain ⟨D, hD⟩ := primeMass_bounds
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hD.and (henum.and
+    (primeMass_atTop.eventually_ge_atTop (max D 8))))
+  obtain ⟨hND, hN₈⟩ := max_le_iff.mp (hN N le_rfl).2.2
+  let C := exp (1 + D + primeMass N)
+  have hC : 0 < C := exp_pos _
+  refine ⟨1 / (2 * C * B), by positivity, fun k ↦ ?_⟩
+  obtain ⟨T, -, hT⟩ := prime_moment (N := N) (D := D) (fun n hn ↦ (hN n hn).1) (k + (j - 1))
+  let Q := T.primesLE \ N.primesLE
+  have hQ (q : ℕ) (hq : q ∈ Q) := Nat.prime_of_mem_primesLE (mem_sdiff.mp hq).1
+  let F (q : ℕ) := (primeMass q - primeMass N) ^ (k + (j - 1)) * logWeight q
+  have hblock (q : ℕ) (hq : q ∈ Q) : F q ≤
+      k.factorial * B * ∑ a ∈ smoothProducts q k, (1 : ℝ) / enum j (a * q) := by
+    have hqN : N ≤ q := le_of_not_gt fun h ↦ (mem_sdiff.mp hq).2
+      (Nat.mem_primesLE.mpr ⟨h.le, hQ q hq⟩)
+    let x := primeMass q - primeMass N
+    have hx : 0 ≤ x := sub_nonneg.mpr (primeMass_mono hqN)
+    have hx' : x ≤ log (log q) := by
+      dsimp only [x]; linarith [(abs_le.mp (hN q hqN).1).2]
+    calc
+      F q = x ^ (j - 1) * (x ^ k * logWeight q) := by dsimp only [F, x]; rw [pow_add]; ring
+      _ ≤ x ^ (j - 1) * (k.factorial * ∑ a ∈ smoothProducts q k, logWeight (a * q)) :=
+        mul_le_mul_of_nonneg_left (smooth_weight (hQ q hq) hx (by dsimp [x]; linarith) k)
+          (by positivity)
+      _ = k.factorial * ∑ a ∈ smoothProducts q k, x ^ (j - 1) * logWeight (a * q) := by
+        rw [← mul_sum, mul_left_comm]
+      _ ≤ _ := by
+        rw [mul_assoc, mul_sum _ _ B]
+        refine mul_le_mul_of_nonneg_left (sum_le_sum fun a ha ↦ ?_) (by positivity)
+        have hqa := Nat.le_mul_of_pos_left q (Nat.pos_of_ne_zero (smooth_spec ha).1.1)
+        have hq₀ : (0 : ℝ) < q := by exact_mod_cast (hQ q hq).pos
+        have hl := log_pos (show (1 : ℝ) < q by exact_mod_cast (hQ q hq).one_lt)
+        have hx'' : x ≤ log (log (a * q : ℕ)) := hx'.trans (by gcongr)
+        exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hx hx'' _) (logWeight_nonneg _)).trans
+          ((hN _ (hqN.trans hqa)).2.1)
+  have hfac : (k.factorial : ℝ) * ((k + 1 : ℕ) : ℝ) ^ (j - 1) ≤
+      (k + (j - 1)).factorial := by exact_mod_cast Nat.factorial_mul_pow_le_factorial
+  have hsum := sum_le_sum hblock
+  rw [← mul_sum] at hsum
+  have htotal := hsum.trans (mul_le_mul_of_nonneg_left (blocks_le_tsum hj k Q hQ)
+    (by positivity))
+  have h := (div_le_div_of_nonneg_right hfac (by norm_num : (0 : ℝ) ≤ 2)).trans
+    (hT.trans (mul_le_mul_of_nonneg_left htotal hC.le))
+  have hf : (0 : ℝ) < k.factorial := by positivity
+  apply le_of_mul_le_mul_left _ (show 0 < C * (k.factorial * B) by positivity)
+  rw [← mul_assoc C] at h
+  refine le_trans (le_of_eq ?_) h
+  field_simp
+
+end AlmostPrimeIndex
+
+/-- **Lower bound for reciprocal sums over almost primes of almost prime index.** A $k$-almost
+prime is a positive integer with exactly $k$ prime factors counted with multiplicity. For positive
+integers $j$ and $k$ let $N_{jk}$ be the set of $j$-almost primes whose index in the increasing
+enumeration of the $j$-almost primes (starting at $1$) is a $k$-almost prime. Fix an integer
+$j \ge 1$. There is a real constant $c > 0$ such that
+$$
+\sum_{n \in N_{jk}} \frac{1}{n} \ge c \, k^{j-1}
+$$
+for all sufficiently large $k$. Moreover, if $j \ge 2$, then $\sum_{n \in N_{jk}} 1/n \to \infty$
+as $k \to \infty$.
+
+Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
+INTEGERS 24 (2024), Article A99, Theorem 8 (`integers-2024-A99-thm-8`). -/
+public theorem tsum_inv_almostPrimeIndexSet_pair_lower_bound {j : ℕ} (hj : 1 ≤ j) :
+    (∃ c : ℝ, 0 < c ∧ ∀ᶠ k : ℕ in atTop,
+      c * (k : ℝ) ^ (j - 1) ≤ ∑' n : almostPrimeIndexSet j [k], (1 : ℝ) / n) ∧
+    (2 ≤ j → Tendsto (fun k : ℕ => ∑' n : almostPrimeIndexSet j [k], (1 : ℝ) / n) atTop atTop) := by
+  obtain ⟨c, hc, h⟩ := pair_bound hj
+  have hev : ∀ᶠ k : ℕ in atTop, c * (k : ℝ) ^ (j - 1) ≤
+      ∑' n : almostPrimeIndexSet j [k], (1 : ℝ) / n := by
+    filter_upwards [eventually_gt_atTop 0] with k hk
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
+    exact h k
+  refine ⟨⟨c, hc, hev⟩, fun hj₂ ↦ tendsto_atTop_mono' atTop hev ?_⟩
+  exact Tendsto.const_mul_atTop hc ((tendsto_pow_atTop (by omega : j - 1 ≠ 0)).comp
+    tendsto_natCast_atTop_atTop)
 
 end MetaMathlibExt
