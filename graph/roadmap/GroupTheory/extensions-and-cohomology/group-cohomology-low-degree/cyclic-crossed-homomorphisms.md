@@ -8,7 +8,9 @@ $$
 
 with the empty sum equal to zero. It is principal exactly when $a=s\cdot b-b$ for some $b\in A$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 - [Abelian group](../../group-basics/abelian-group.md)
