@@ -15,6 +15,7 @@ The denotational semantics of PCF uses the ω-chain variant: ω-complete partial
 
 ## ω-chains
 
+- [ω-Scott-continuous maps](omega-scott-continuous.md)
 - [Scott continuity into a function space is checked pointwise](scott-continuous-of-apply.md)
 - [Currying of Scott-continuous maps](curry.md)
 - [Least fixed point of a Scott-continuous map](lfp.md)

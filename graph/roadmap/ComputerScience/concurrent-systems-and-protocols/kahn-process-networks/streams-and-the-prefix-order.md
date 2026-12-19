@@ -1,6 +1,10 @@
 # Streams and the prefix order
 
-For a set $D$, let $D^\omega$ be the set of finite or countably infinite sequences of elements of $D$, including the empty sequence $\Lambda$. For $X, Y \in D^\omega$, $X \sqsubseteq Y$ if $X$ is an initial segment of $Y$; this is a partial order with least element $\Lambda$. For partial orders $A$ and $B$ in which every increasing chain has a least upper bound, a map $f : A \to B$ is *continuous* if $f(\lim a) = \lim f(a)$ for every increasing chain $a$ of $A$; a continuous map is monotone.
+For a set $D$, a *stream* over $D$ is a finite or countably infinite sequence of elements of $D$, the empty sequence $\Lambda$ included; $D^\omega$ is the set of streams. A stream has a value at each position before its end and none from its end on. For streams $X, Y \in D^\omega$, $X \sqsubseteq Y$ ($X$ is a *prefix* of $Y$) if every value of $X$ at a position $n$ is also the value of $Y$ at $n$, that is, if $X$ is an initial segment of $Y$.
+
+## Remarks
+
+The source's claims beyond the statement above. In the retypeset version, Kahn writes: "The relation $\subseteq$ defined by $X \subseteq Y$ iff $X$ is an initial segment of $Y$ is a partial order on $D^\omega$. The minimal element of $D^\omega$ is $\Lambda$." (Section 2.2.2; see also [Streams form a complete partial order](streams-form-a-complete-partial-order.md)). "A mapping $f$ from a complete partial order $A$ into a complete partial order $B$ is *continuous* iff, for any increasing chain $a$ of $A$ $f(\lim_A a) = \lim_B f(a)$" and "Note that a continuous mapping is also monotonic, i.e. $x \subseteq y \Rightarrow f(x) \subseteq f(y)$." (Section 2.2.4); see [ω-Scott-continuous maps](../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/omega-scott-continuous.md).
 
 ## Sources
 
