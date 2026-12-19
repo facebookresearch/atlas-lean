@@ -25,15 +25,15 @@ statement.
 ## Implementation notes
 
 The proposition is the existence statement itself, so the `Iff` holds by `Iff.rfl`. The
-hypothesis `1 ≤ k` describes the instances of the definition; the proposition does not use it.
-The declaration keeps the full name of the statement it realizes, in the namespace
+hypothesis `1 ≤ k` is kept because the source defines recursive `k`-colorability only for
+`k ≥ 1`; the proposition does not use it, so its binder is named `_hk`. The declaration keeps
+the full name, type and docstring of the statement it realizes, in the namespace
 `MathlibExt.GraphTheory.RecursiveVertexColoringsWanted`.
 
 ## References
 
-* W. Gasarch, *A survey of recursive combinatorics*, *Handbook of Recursive Mathematics*,
-  vol. 2 (1998), §5.1, Definitions 5.2 and 5.6, pp. 30–31 of
-  https://www.cs.umd.edu/~gasarch/papers/rcombsur.pdf.
+* [W. Gasarch, *A survey of recursive combinatorics* (§5.1, Definitions 5.2 and 5.6,
+  pp. 30–31)][gasarch1998survey].
 -/
 
 @[expose] public section
@@ -43,9 +43,8 @@ set_option autoImplicit false
 namespace MathlibExt.GraphTheory.RecursiveVertexColoringsWanted
 
 -- The hypothesis `1 ≤ k` belongs to the statement and is kept: the source defines recursive
--- `k`-colorability for `k ≥ 1`, and the proposition does not use it. The unused-variables linter
--- is off for this reason.
-set_option linter.unusedVariables false in
+-- `k`-colorability for `k ≥ 1` (Definition 5.6). The proposition does not use it, so its binder
+-- is named `_hk`.
 /-- **Recursive vertex colorings.** For a vertex set `V ⊆ ℕ` and an integer `k ≥ 1`,
 a graph on `V` is recursively `k`-colorable when there exists a total computable function
 `f : ℕ → ℕ` assigning every vertex a color in `{1, …, k}` and assigning distinct colors
@@ -55,7 +54,7 @@ concerns the color-selection function itself.
 Source: W. Gasarch, *A survey of recursive combinatorics*,
 *Handbook of Recursive Mathematics*, vol. 2 (1998), §5.1, Definitions 5.2 and 5.6,
 pp. 30–31 of the [author's copy](https://www.cs.umd.edu/~gasarch/papers/rcombsur.pdf). -/
-def recursivelyKColorable (V : Set ℕ) (G : SimpleGraph V) (k : ℕ) (hk : 1 ≤ k) :
+def recursivelyKColorable (V : Set ℕ) (G : SimpleGraph V) (k : ℕ) (_hk : 1 ≤ k) :
     {p : Prop // p ↔ ∃ f : ℕ → ℕ, Computable f ∧
       (∀ v : V, 1 ≤ f v.val ∧ f v.val ≤ k) ∧
       (∀ v w : V, G.Adj v w → f v.val ≠ f w.val)} :=
