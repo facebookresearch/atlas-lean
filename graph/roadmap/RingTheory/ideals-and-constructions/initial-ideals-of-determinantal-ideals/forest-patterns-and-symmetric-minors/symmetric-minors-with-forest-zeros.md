@@ -17,7 +17,9 @@ Maximal height here means the height of the ideal of the same size minors of the
 
 ## Depends on
 
-- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md), for the forest and the edge positions. [Undergraduate ring theory: a reading guide](../../../commutative-rings/undergraduate-ring-theory-reading-guide.md), §§1 and 3, gives the field characteristic and the prime ideal convention.
+- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md), for the forest and the edge positions.
+- [Field](../../../../Algebra/rings-and-fields/field.md) and [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the coefficient field of characteristic zero, and [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), for the polynomial ring $S$.
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md), for primeness of $I_t$.
 - [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md) and [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md), for the determinantal ideal and radicality.
 - [Height of a prime ideal](../../../local-rings/krull-dimension/height-of-prime-ideal.md), for prime height; the height of $I_t$ is the minimum of the heights of the prime ideals containing it. The comparison height for symmetric matrices is given in Conca–Welker, §7.4 (v2, p. 15).
 
