@@ -9,18 +9,20 @@ module
 
 public import MathlibExt.InformationTheory.Pinsker
 import Mathlib.Algebra.BigOperators.Field
+import MathlibExt.Analysis.Convex.EntropyStrongConvexity
 
 namespace InformationTheory
 
 open Finset Real
 
 /-- **Separating two input laws gives a quantitative KL convexity gap.**
-On a finite alphabet take probability laws $p,q$ and a positive reference law $r$. For
-$t\in[0,1]$ set $m=tp+(1-t)q$. Subtracting $D(m\Vert r)$ from the corresponding weighted
-mean of $D(p\Vert r)$ and $D(q\Vert r)$ leaves $tD(p\Vert m)+(1-t)D(q\Vert m)$, which is
-at least $2t(1-t)\operatorname{TV}(p,q)^2$ in nats. Zero-weight divergences are omitted,
-so the endpoints give gap zero even for disjoint supports. Total variation is half the sum
-of absolute mass differences.
+On a finite alphabet take probability laws $p,q$ and a probability law $r$ that is positive at
+every atom, and write $D(a\Vert b)=\sum_i a_i\log(a_i/b_i)$ (natural log, with
+$0\log 0=0$). For $t\in[0,1]$ set $m=tp+(1-t)q$. Then $m$ sums to one, $D(m\Vert r)\ge0$, and
+the gap $tD(p\Vert r)+(1-t)D(q\Vert r)-D(m\Vert r)$ equals $tD(p\Vert m)+(1-t)D(q\Vert m)$
+and is at least $2t(1-t)\operatorname{TV}(p,q)^2$, where
+$\operatorname{TV}(p,q)=\frac12\sum_i|p_i-q_i|$. At $t=0$ and $t=1$ the gap is zero, even for
+disjoint supports.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part I, Exercise I.37, displayed strong convexity bound, p. 182. The
@@ -70,16 +72,37 @@ public theorem strong_mixture_kl_gap {X : Type*} [Fintype X] (p q r : X → ℝ)
     have h := sum_congr (rfl : univ=(univ:Finset X)) fun i _ => atom i
     simp only [sum_sub_distrib,sum_add_distrib,← mul_sum] at h
     exact h
-  have lp :=
-    MathlibExt.InformationTheory.Pinsker.csiszar_kullback_pinsker_of_support p m hp m0 pn mn ps
-  have lq :=
-    MathlibExt.InformationTheory.Pinsker.csiszar_kullback_pinsker_of_support q m hq m0 qn mn qs
-  have ap i : |p i-m i|=(1-t)*|p i-q i| := by
-    rw [show p i-m i=(1-t)*(p i-q i) by dsimp [m]; ring,abs_mul,abs_of_pos u0]
-  have aq i : |q i-m i|=t*|p i-q i| := by
-    rw [show q i-m i= -(t*(p i-q i)) by dsimp [m]; ring,abs_neg,abs_mul,abs_of_pos lo]
-  simp_rw [ap,← mul_sum] at lp; simp_rw [aq,← mul_sum] at lq
-  refine ⟨iden,?_,dn⟩; rw [iden]; dsimp only [D]
-  nlinarith [mul_le_mul_of_nonneg_left lp ht.1,mul_le_mul_of_nonneg_left lq u0.le]
+  refine ⟨iden,?_,dn⟩
+  -- the lower bound is the strong convexity of the entropy after cancelling the linear terms
+  classical
+  let e := Fintype.equivFin X
+  let toL : (X → ℝ) → MathlibExt.Analysis.Convex.MirrorDescentEntropy.L1 (Fintype.card X) :=
+    fun v => WithLp.toLp 1 (fun k => v (e.symm k))
+  have ent v : MathlibExt.Analysis.Convex.MirrorDescentEntropy.entropy (toL v) =
+      ∑ i, v i * log (v i) := by
+    simp only [MathlibExt.Analysis.Convex.MirrorDescentEntropy.entropy, toL]
+    exact e.symm.sum_comp (fun i => v i * log (v i))
+  have mem v (h0 : ∀ i, 0 ≤ v i) (h1 : ∑ i, v i = 1) :
+      toL v ∈ MathlibExt.Analysis.Convex.MirrorDescentEntropy.simplex _ :=
+    ⟨fun k => by simpa [toL] using h0 _, by simpa [toL, e.symm.sum_comp] using h1⟩
+  have comb : t • toL p + (1 - t) • toL q = toL m := by ext k; simp [toL, m]
+  have norm : ‖toL p - toL q‖ = ∑ i, |p i - q i| := by
+    rw [PiLp.norm_eq_of_L1]; simp only [toL, PiLp.sub_apply, Real.norm_eq_abs]
+    exact e.symm.sum_comp (fun i => |p i - q i|)
+  have sc := MathlibExt.Analysis.Convex.EntropyStrongConvexity.strongConvexOn_entropy.2
+    (mem p hp pn) (mem q hq qn) ht.1 (sub_nonneg.mpr ht.2) (by ring)
+  simp only [comb, ent, norm, smul_eq_mul] at sc
+  have split x b (xb : 0≤x) (bp : 0<b) : x*log (x/b)=x*log x-x*log b := by
+    rcases xb.eq_or_lt with h|h; · simp [← h]
+    rw [log_div h.ne' bp.ne',mul_sub]
+  have dsplit a (ha : ∀ i, 0 ≤ a i) : D a r = ∑ i, a i * log (a i) - ∑ i, a i * log (r i) := by
+    rw [← sum_sub_distrib]; exact sum_congr rfl fun i _ => split _ _ (ha i) (hr i)
+  have linr : ∑ i, m i * log (r i) =
+      t * ∑ i, p i * log (r i) + (1 - t) * ∑ i, q i * log (r i) := by
+    simp only [m, add_mul, sum_add_distrib, mul_sum, mul_assoc]
+  have lin : gap = t * ∑ i, p i * log (p i) + (1 - t) * ∑ i, q i * log (q i) -
+      ∑ i, m i * log (m i) := by
+    simp only [gap]; rw [dsplit p hp, dsplit q hq, dsplit m m0, linr]; ring
+  rw [lin]; nlinarith [sc]
 
 end InformationTheory
