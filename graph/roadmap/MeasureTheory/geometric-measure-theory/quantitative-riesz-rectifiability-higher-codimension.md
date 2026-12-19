@@ -4,6 +4,16 @@ Fix integers $d\geq4$, $2\leq n\leq d-2$, a real $C_{\rm AD}\geq1$, and a nonneg
 
 David and Semmes asked whether an $n$-dimensional Ahlfors–David regular measure $\mu$ is uniformly $n$-rectifiable if and only if the $n$-dimensional Riesz transform is bounded in $L^2(\mu)$. Mas and Tolsa (2014) recorded this as Question 1.2, "which is still open", and noted that the "only if" implication was already known from the work of David and Semmes. A proof of the statement here has been claimed in an OpenAI preprint, "Riesz transforms and uniform rectifiability in higher codimension" (24 September 2026).
 
+## Depends on
+
+- [Ahlfors Regular](../../Analysis/harmonic-analysis/higher-dimensional-riesz-transforms-and-uniform/ahlfors-regular.md)
+- [Truncated Riesz Transform](../../Analysis/harmonic-analysis/higher-dimensional-riesz-transforms-and-uniform/truncated-riesz-transform.md)
+- [Has Big Pieces Of Lipschitz Images](../../Analysis/harmonic-analysis/higher-dimensional-riesz-transforms-and-uniform/has-big-pieces-of-lipschitz-images.md)
+
+## Expansion
+
+The [Riesz variation criterion](riesz-variation-characterizes-uniform-rectifiability.md) gives uniform rectifiability from an $L^2(\mu)$ bound on variation across hard truncation scales. The target instead assumes a uniform $L^2(\mu)$ bound on the individual hard truncations. The remaining step is to derive the big-pieces estimate from that hypothesis with $\theta$ and $M$ depending only on $d,n,C_{\rm AD},C_R$.
+
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.RieszRectifiability.quantitative_higher_codimension_riesz_rectifiability` in the challenge file [lean/ComparatorChallenges/RieszQuantitative.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/RieszQuantitative.lean), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/RieszQuantitative.json), which permits only the axioms propext, Quot.sound and Classical.choice.
