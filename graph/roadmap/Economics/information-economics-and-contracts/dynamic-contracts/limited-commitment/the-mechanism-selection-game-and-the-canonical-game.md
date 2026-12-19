@@ -18,11 +18,13 @@ for all $\theta$ and measurable $\tilde U \subseteq \Delta(\Theta)$, $\tilde A \
 
 $O^C$ is the set of outcomes of the canonical game induced by canonical PBE assessments.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the page introduces every object it uses.
 
-## Proof depends on
+Proof prerequisites:
 
 None: the page is a definition.
 
