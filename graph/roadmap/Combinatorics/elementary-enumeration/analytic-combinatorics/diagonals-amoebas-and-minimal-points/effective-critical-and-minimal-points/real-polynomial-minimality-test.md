@@ -12,7 +12,7 @@ Here $s$ represents the square of the common dilation of the moduli.
 
 ## Proof depends on
 
-- [Radial torus test for power-series minimality](radial-torus-test-for-power-series-minimality.md)
+- [Radial torus test for power-series minimality](radial-torus-minimality-test.md)
 
 ## Sources
 

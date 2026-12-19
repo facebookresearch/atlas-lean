@@ -8,7 +8,7 @@ For coprime real polynomials $A,Q$ with $Q(0)\ne0$, assume all but finitely many
 
 ## Proof depends on
 
-- [Radial torus test for power-series minimality](radial-torus-test-for-power-series-minimality.md)
+- [Radial torus test for power-series minimality](radial-torus-minimality-test.md)
 - [Multivariate Vivanti–Pringsheim theorem](../laurent-domains-and-minimal-points/multivariate-vivanti-pringsheim.md)
 
 ## Sources
