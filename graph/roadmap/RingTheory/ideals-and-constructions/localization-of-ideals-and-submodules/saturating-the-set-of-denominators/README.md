@@ -1,17 +1,16 @@
 # Saturating the set of denominators
 
-Saturating a denominator set closes it under taking divisors. The first article identifies that set inside the original ring: it is exactly what becomes invertible after localization. The next two articles ask what happens to the localization map when the denominators change, and what that map remembers about the original choice. This differs from saturating a submodule, where the set of denominators stays fixed.
+Let $R$ be a commutative ring with identity, let $S\subseteq R$ contain $1$ and be closed under multiplication, and let its saturation $\operatorname{Sat}(S)$ consist of the elements $x\in R$ with $xy\in S$ for some $y\in R$. If $\iota:R\to A$ exhibits the commutative $R$-algebra $A$ as a localization at $S$, then an element $x\in R$ lies in $\operatorname{Sat}(S)$ exactly when $\iota(x)$ is a unit of $A$.
 
-## Denominators and units
+## Idea
+
+Saturating a denominator set closes it under taking divisors, and the main statement says this is exactly what becomes invertible after localization: if $xy$ is inverted then so is $x$, and conversely. Consequently a localization map does not see the difference between $S$ and its saturation, and two denominator sets with one common localization map have the same saturation. This differs from saturating a submodule, where the set of denominators stays fixed.
+
+## Statements
 
 - [Which elements of the base ring become units?](which-elements-map-to-units.md)
 - [Localizing at the saturation gives the same localization property](localizing-at-the-saturation.md)
 - [A common localization map determines the saturated denominators](recovering-saturation-from-the-localization-map.md)
-
-## Related results
-
-- [Saturation of a submodule at a submonoid](../localized-at.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../localization-prime-correspondence.md)
 
 ## Sources
 
