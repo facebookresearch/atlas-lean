@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.Statistics.WaldInequalities
 public import Mathlib.Topology.MetricSpace.Sequences
+import MathlibExt.Topology.Instances.ENNReal
 
 /-!
 # Moustakides' theorem: optimality of CUSUM under Lorden's criterion
@@ -85,31 +86,10 @@ variable {X : Type*} [MeasurableSpace X]
 
 /-! ### Stopping times and expectations of random times -/
 
-private theorem enat_toENNReal_eq_tsum (k : ℕ∞) :
-    (k : ℝ≥0∞) = ∑' n : ℕ, if (n : ℕ∞) < k then 1 else 0 := by
-  induction k using ENat.recTopCoe with
-  | top =>
-    simp only [ENat.natCast_lt_top, ite_true, ENat.toENNReal_top]
-    exact (ENNReal.tsum_const_eq_top_of_ne_zero one_ne_zero).symm
-  | coe m =>
-    rw [tsum_eq_sum (s := range m)]
-    · rw [sum_congr rfl (g := fun _ => (1 : ℝ≥0∞)) fun n hn => by simp [mem_range.1 hn]]
-      simp
-    · intro n hn
-      simpa using hn
-
 private theorem measurableSet_natCast_lt {T : (ℕ → X) → WithTop ℕ}
     (hT : IsStoppingTime (observationFiltration X) T) (n : ℕ) :
     MeasurableSet[observationFiltration X n] {ω | (n : WithTop ℕ) < T ω} :=
   hT.measurableSet_gt n
-
-private theorem enat_lt_sub_iff (t : ℕ∞) (j m : ℕ) :
-    (j : ℕ∞) < t - (m : ℕ∞) ↔ ((j + m : ℕ) : ℕ∞) < t := by
-  induction t using ENat.recTopCoe with
-  | top => simp
-  | coe t =>
-    rw [← ENat.natCast_sub, Nat.cast_lt, Nat.cast_lt]
-    omega
 
 /-! ### Independence of the past and the shifted future -/
 
@@ -316,10 +296,12 @@ private theorem prod_cpDens_eq (P₀ P₁ : Measure X) {m n : ℕ} (hmn : m ≤ 
 private theorem enat_sub_eq_tsum (t : WithTop ℕ) (m : ℕ) :
     (((show ℕ∞ from t) - m : ℕ∞) : ℝ≥0∞) =
       ∑' j : ℕ, if ((j + m : ℕ) : WithTop ℕ) < t then 1 else 0 := by
-  rw [enat_toENNReal_eq_tsum]
+  rw [ENat.toENNReal_eq_tsum_ite_lt]
   congr 1
   funext j
-  have h := enat_lt_sub_iff t j m
+  have h : (j : ℕ∞) < (show ℕ∞ from t) - m ↔ ((j + m : ℕ) : ℕ∞) < (show ℕ∞ from t) := by
+    rw [Nat.cast_add]
+    exact lt_tsub_iff_right
   by_cases hj : ((j + m : ℕ) : WithTop ℕ) < t
   · rw [ite_eq_left (h.2 hj), ite_eq_left hj]
   · rw [ite_eq_right (mt h.1 hj), ite_eq_right hj]
@@ -337,7 +319,7 @@ private theorem measurable_enat {T : (ℕ → X) → WithTop ℕ}
     Measurable fun ω => ((show ℕ∞ from T ω) : ℝ≥0∞) := by
   have hpt : (fun ω => ((show ℕ∞ from T ω) : ℝ≥0∞)) =
       fun ω => ∑' n : ℕ, if (n : WithTop ℕ) < T ω then 1 else 0 :=
-    funext fun ω => enat_toENNReal_eq_tsum (T ω)
+    funext fun ω => ENat.toENNReal_eq_tsum_ite_lt (T ω)
   rw [hpt]
   exact Measurable.tsum fun n => Measurable.ite
     ((observationFiltration X).le _ _ (measurableSet_natCast_lt hT n))
@@ -406,21 +388,6 @@ private theorem lintegral_mul_le_lordenDelay (P₀ P₁ : Measure X) [IsProbabil
         rw [lintegral_smul_measure, lintegral_trim hle hφ, smul_eq_mul]
 
 /-! ### Expected sums along the CUSUM chain -/
-
-private theorem tsum_ite_le_eq (g : ℕ → ℝ≥0∞) (k : ℕ) :
-    ∑' n : ℕ, (if k ≤ n then g n else 0) = ∑' j : ℕ, g (j + k) := by
-  rw [← (add_left_injective k).tsum_eq (f := fun n => if k ≤ n then g n else 0)]
-  · exact tsum_congr fun j => ite_eq_left (Nat.le_add_left k j)
-  · intro n hn
-    have hkn : k ≤ n := by
-      by_contra h
-      exact hn (ite_eq_right h)
-    exact ⟨n - k, Nat.sub_add_cancel hkn⟩
-
-private theorem tsum_ite_lt_eq (g : ℕ → ℝ≥0∞) (k : ℕ) :
-    ∑' n : ℕ, (if n < k then g n else 0) = ∑ n ∈ range k, g n := by
-  rw [tsum_eq_sum (s := range k) fun n hn => ite_eq_right (by simpa using hn)]
-  exact sum_congr rfl fun n hn => ite_eq_left (mem_range.1 hn)
 
 /-- `E_∞[∑_{k<T} f(U_k)]`, the expected sum of `f` along the CUSUM chain before `T`, under
 `P₀^ℕ`. -/
@@ -535,11 +502,11 @@ private theorem cusSum_max_eq (P₀ P₁ : Measure X) [IsProbabilityMeasure P₀
       exact sum_congr rfl fun m _ => by rw [ite_eq_left hω]
     · rw [Set.indicator_of_notMem (by exact hω)]
       exact sum_eq_zero fun m _ => by rw [ite_eq_right hω, zero_mul]
-  simp_rw [hm, ← tsum_ite_le_eq (g _)]
+  simp_rw [hm, ← ENNReal.tsum_ite_le_eq (g _)]
   rw [tsum_comm]
   unfold cusSum
   refine tsum_congr fun n => ?_
-  rw [← hn, ← tsum_ite_lt_eq]
+  rw [← hn, ← ENNReal.tsum_ite_lt_eq]
   exact tsum_congr fun m => by
     by_cases h : m < n + 1
     · rw [ite_eq_left (by omega : m ≤ n), ite_eq_left h]
@@ -625,7 +592,7 @@ private theorem pageCusum_shift_eq (P₀ P₁ : Measure X) [IsProbabilityMeasure
 
 private theorem withTop_toENNReal_eq_tsum (t : WithTop ℕ) :
     ((show ℕ∞ from t) : ℝ≥0∞) = ∑' j : ℕ, if (j : WithTop ℕ) < t then 1 else 0 :=
-  enat_toENNReal_eq_tsum t
+  ENat.toENNReal_eq_tsum_ite_lt t
 
 private theorem toENNReal_sub_le {t t' : WithTop ℕ} {m : ℕ}
     (h : ∀ j : ℕ, ((j + m : ℕ) : WithTop ℕ) < t → (j : WithTop ℕ) < t') :
@@ -1509,7 +1476,7 @@ private theorem tsum_pow_ite_add {β : ℝ≥0∞} (hβ1 : β < 1) (t : WithTop 
     simp
   have h2 : ∑' k : ℕ, β ^ k * (if (k : WithTop ℕ) < n then 1 else 0) =
       ∑ k ∈ range n, β ^ k := by
-    rw [← tsum_ite_lt_eq]
+    rw [← ENNReal.tsum_ite_lt_eq]
     exact tsum_congr fun k => by
       by_cases hk : k < n
       · rw [ite_eq_left (by exact_mod_cast hk), ite_eq_left hk, mul_one]
@@ -1870,7 +1837,7 @@ theorem cusumTime_lordenDelay_le {P₀ P₁ : Measure X} [IsProbabilityMeasure P
     have hEn : cusSum P₀ P₁ (fun _ => 1) (fun ω => min (T ω) n) =
         ∑ k ∈ range n, μ {ω | (k : WithTop ℕ) < T ω} := by
       unfold cusSum
-      rw [← tsum_ite_lt_eq]
+      rw [← ENNReal.tsum_ite_lt_eq]
       refine tsum_congr fun k => ?_
       simp only [setLIntegral_const, one_mul, lt_min_iff]
       by_cases hk : k < n
