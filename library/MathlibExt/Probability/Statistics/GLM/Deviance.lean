@@ -202,13 +202,14 @@ theorem abs_two_mul_mul_log_add_one_sub_sq_le {x : ℝ} (hx : 0 ≤ x) :
 
 /-! ### Unit deviance against the Pearson term -/
 
-/-- For `E > 0` and `x = N / E`, the unit deviance minus the Pearson term is
-`E (2 x log x + 1 - x²)`. -/
-theorem poissonDeviance_sub_sq_div_eq {N E : ℝ} (hE : 0 < E) :
+/-- For `E ≠ 0` and `x = N / E`, the unit deviance minus the Pearson term is
+`E (2 x log x + 1 - x²)`. The identity is algebraic in `log (N / E)` and needs only `E ≠ 0`
+(with `Real.log x = log |x|` for `x < 0`); a Poisson mean has `E > 0`. -/
+theorem poissonDeviance_sub_sq_div_eq {N E : ℝ} (hE : E ≠ 0) :
     poissonDeviance N E - (N - E) ^ 2 / E =
       E * (2 * (N / E) * log (N / E) + 1 - (N / E) ^ 2) := by
   obtain ⟨x, rfl⟩ : ∃ x, N = x * E := ⟨N / E, by field_simp⟩
-  have hx : x * E / E = x := mul_div_cancel_right₀ x hE.ne'
+  have hx : x * E / E = x := mul_div_cancel_right₀ x hE
   have hsq : (x * E - E) ^ 2 / E = E * (x - 1) ^ 2 := by
     field_simp
   rw [hx, hsq, poissonDeviance, hx]
@@ -218,7 +219,7 @@ theorem poissonDeviance_sub_sq_div_eq {N E : ℝ} (hE : 0 < E) :
 Poisson deviance and the Pearson term `(N - E)² / E` differ by at most `|N - E|³ / E²`. -/
 theorem abs_poissonDeviance_sub_sq_div_le {N E : ℝ} (hN : 0 ≤ N) (hE : 0 < E) :
     |poissonDeviance N E - (N - E) ^ 2 / E| ≤ |N - E| ^ 3 / E ^ 2 := by
-  rw [poissonDeviance_sub_sq_div_eq hE, abs_mul, abs_of_pos hE]
+  rw [poissonDeviance_sub_sq_div_eq hE.ne', abs_mul, abs_of_pos hE]
   have hb := abs_two_mul_mul_log_add_one_sub_sq_le (div_nonneg hN hE.le)
   have hx : |N / E - 1| = |N - E| / E := by
     rw [show N / E - 1 = (N - E) / E by field_simp, abs_div, abs_of_pos hE]
