@@ -20,10 +20,13 @@ where $|B(x,r)|$ is Lebesgue volume.
 ## Proof depends on
 
 - [Sobolev representative from ball averages](sobolev-representative-from-ball-averages.md): gives the average representative and Lebesgue points off sets of zero inhomogeneous capacity, with continuity off open sets of arbitrarily small capacity.
+- [Positive point capacity for Sobolev exponents above the dimension](../../../../Analysis/potential-theory/capacity-and-asymmetry/inhomogeneous-sobolev-capacity-balls-and-points/positive-sobolev-capacity-of-a-point-above-the-dimension.md)
+- [Sobolev quasicontinuity is continuity above the dimension](sobolev-quasicontinuity-is-continuity-above-the-dimension.md)
 
 ## Expansion
 
-Supply the uniform positive lower bound for singleton capacity from the proof of Lemma 4.14 (pp. 100–101) used in the supercritical conclusion of Remark 4.32(2) (p. 114).
+
+Positive point capacity at the origin gives a uniform singleton bound by translation invariance. The quasicontinuity lemma uses this bound to give continuity everywhere, and monotonicity makes the capacity-zero exceptional sets for convergence of the averages and for the Lebesgue-point conclusion empty. The linked positive point capacity result (§4.2, Lemma 4.14, pp. 100–101) and general ball-average representative theorem (§4.4, Theorem 4.31, pp. 111–114) remain planned.
 
 ## Sources
 
