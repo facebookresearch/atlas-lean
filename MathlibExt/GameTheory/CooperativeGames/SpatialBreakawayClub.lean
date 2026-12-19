@@ -18,12 +18,13 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.SpatialBreakawayClub
 open Finset
 
-/-- **Travel and setup bill for a departing group.** Rank members along a line at
-addresses $p_i$ at least one unit apart. A group of $2j+d$ includes ranks $-j$
-through $j+d-1$, where $d$ is zero or one. With a clubhouse at $x$ each pays its
-distance to $x$, in addition to one shared setup bill $F$. Ranks label the chosen
-members: missing residents between them are allowed. The expression pairs the
-left and right members and, for odd size, includes the middle one separately.
+/-- **Travel and setup bill for a departing group.** For addresses $p_i$ ($i\in\mathbb Z$,
+any real values), a clubhouse location $x$, a setup bill $F$ and natural numbers $j, d$,
+the bill is
+$F + d\,|p_0 - x| + \sum_{i=0}^{j-1}\bigl(|p_{-(i+1)} - x| + |p_{i+d} - x|\bigr)$.
+For $d$ zero or one this is the shared setup bill plus each member's distance to $x$,
+for the group of $2j+d$ members of ranks $-j$ through $j+d-1$; ranks label the chosen
+members, and missing residents between them are allowed.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 12.2, p. 205, compares group outcomes
@@ -32,12 +33,15 @@ def bill (p : ℤ → ℝ) (x F : ℝ) (j d : ℕ) := F + d*|p 0 - x|+
   ∑ i ∈ range j, (|p (-((i:ℤ) + 1)) - x|+|p ((i:ℤ) + d) - x|)
 
 /-- **Only odd-sized clubs strictly lead between consecutive square setup fees.**
-Let $m≥1$ and $m²≤F<(m+1)²$. The smallest achievable per-member breakaway bill is
-$P=(F+m(m+1))/(2m+1)$. Over every nonempty finite group with addresses separated
-by at least one and every clubhouse location, no lower premium covers its bill.
-On the unit-spaced line a group of $2m+1$ attains $P$. No other size can attain
-it except at $F=m²$, when $2m-1$ and $2m$ attain it as well. A premium strictly
-above $P$ makes some group strictly better off after sharing its setup charge.
+Let $m\ge1$ and $m^2\le F<(m+1)^2$, and put $P=(F+m(m+1))/(2m+1)$. Call addresses
+$p_i$ ($i\in\mathbb Z$) on a line admissible when $p_k-p_i\ge k-i$ for all $i\le k$, and
+consider the group of $2j+d$ members of ranks $-j$ through $j+d-1$ with $d\le1$, whose
+bill is $F$ plus each member's distance to the clubhouse. For admissible addresses and
+every clubhouse location, the bill of such a group is at least $(2j+d)P$. For a nonempty
+such group, equality holds for some admissible addresses and some clubhouse exactly when
+$2j+d=2m+1$, or when $F=m^2$ and $2j+d$ is $2m-1$ or $2m$. For every premium $r$, some
+nonempty such group, with some admissible addresses and some clubhouse, has bill strictly
+below $(2j+d)r$ exactly when $r>P$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 12.2, p. 205, supplies the coalition
