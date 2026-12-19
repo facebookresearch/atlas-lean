@@ -1,5 +1,6 @@
 # Polynomial automorphisms of the plane
 
+- [Centralizers of cyclically reduced automorphisms](centralizers-of-cyclically-reduced-automorphisms/README.md)
 - [Mazur–Orlicz claim on polynomial automorphisms of the plane](scottish-book-problem79-claim.md)
 - [Polydegree stratum degenerations](polydegree-stratum-degenerations/README.md)
 - [Recognizing a retract of the polynomial plane](recognizing-plane-polynomial-retracts/README.md)
