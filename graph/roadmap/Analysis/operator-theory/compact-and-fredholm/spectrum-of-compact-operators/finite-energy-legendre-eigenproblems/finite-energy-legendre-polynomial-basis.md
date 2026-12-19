@@ -14,6 +14,9 @@ The finite-energy order-zero Legendre problem has a complete orthogonal family o
 
 ## Proof depends on
 
+- [Differential equation of the Legendre polynomials](differential-equation-of-the-legendre-polynomials.md): use the eigenvalue equation for each mode and for both polynomials in the orthogonality argument.
+- [Boundedness at the Legendre endpoints](boundedness-at-the-legendre-endpoints.md): apply the finite-energy endpoint bound to exclude unbounded solutions.
+- [Spanning all polynomials up to and including a given degree](../../../../../Algebra/orthogonal-polynomials/polynomial-sequences-as-bases/span-through-a-cutoff.md): the Rodrigues polynomial of degree $n$ has leading coefficient $(2n)!/(2^n(n!)^2)$, a unit over $\mathbb R$. Through each cutoff $m$, the modes $P_0,\ldots,P_m$ therefore span all real polynomials of degree at most $m$.
 - [Hilbert basis of orthogonal polynomials on $[-1, 1]$](../../../../hilbert-spaces/orthogonal-polynomial-hilbert-basis.md): density of the real polynomials by degree. The comparison with the Rodrigues family uses the nonzero leading coefficient in each degree.
 - [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integration of the polynomial boundary term for orthogonality at distinct eigenvalues.
 - Continuity of polynomials and their derivatives on a compact interval, invariance of Lebesgue integrals under removal of the endpoints, and approximation of a complex function by its real and imaginary parts separately.
