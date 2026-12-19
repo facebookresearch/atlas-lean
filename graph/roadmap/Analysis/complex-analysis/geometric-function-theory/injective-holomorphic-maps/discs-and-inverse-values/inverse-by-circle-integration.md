@@ -22,10 +22,12 @@ The boundary is traversed as $z(t)=p+r e^{it}$ for $0\le t\le2\pi$.
 - [Residue of $f/g$ at a simple zero of $g$](../../../cauchy-theory/residues/residue-of-a-quotient-at-a-simple-zero.md): evaluates the numerator divided by the denominator derivative at the unique preimage.
 - [An injective holomorphic map has nonvanishing derivative](../deriv-ne-zero-of-inj-on.md): at the unique preimage $a$, $f'(a)\ne 0$, so $f-w$ has a simple zero there.
 - [Circle integrals of functions with simple poles](../../../cauchy-theory/residue-theorem/circle-integral-eq-sum-residue-of-simple.md): the local principal-part coefficient at $a$ is $a$; the contour integral recovers it, including when it vanishes.
+- [Principal part of the inverse-value integrand](principal-part-of-inverse-value-integrand.md): separates the term $a/(z-a)$ from a holomorphic remainder and shows why there is no pole when $a=0$.
 
 ## Expansion
 
-Attach the principal-part description at the simple pole used in passing to the circle integral.
+
+The principal-part formula identifies the term $a/(z-a)$ at the unique preimage $a$ and covers the removable case $a=0$. The remaining contour step is to check that $f-w$ has no boundary zero and apply the residue theorem with winding number one about $a$ (Lebl, §5.3, Theorem 5.3.2, p. 132; §5.6, proof of Lemma 5.6.2, p. 147).
 
 ## Related topics
 
