@@ -19,8 +19,10 @@ public import MathlibExt.Logic.PolynomialTermination
 Covers degenerate encodings (empty signatures, empty rule lists, malformed token lists, variable
 left-hand sides, fresh right-hand-side variables), postfix round-trips preserving argument order,
 consistency of linear and polynomial interpretations over `ℕ`, negative integer coefficients such
-as $2x^2 - x + 1$, failure of strict monotonicity for $2x^2 - 3x + 2$ over `ℕ`, and concrete
-$\delta$-monotone polynomial interpretations over `ℚ` and `ℝ`.
+as $2x^2 - x + 1$, rejection of $2x^2 - 3x + 2$ by `PolynomialInterpretationNat.strict_mono`,
+concrete $\delta$-monotone polynomial interpretations over `ℚ` and `ℝ` including $x^2 - x + 1$
+(and $x^2 - x + 3$ orienting `g(x) → s(x)`) at step $\delta = 2$ which satisfy the $\delta$-step
+condition without ordinary weak monotonicity, and rejection of a non-terminating loop rule `c → c`.
 -/
 
 @[expose] public section
@@ -237,13 +239,166 @@ example : PolyTerminatingNat predTRS.ruleSet := by
   have hα : (0 : ℤ) ≤ (α 0 : ℤ) := Int.natCast_nonneg _
   nlinarith
 
--- The quadratic `2x² - 3x + 2` is nonneg on `ℕ` and `2`-monotone, yet NOT strictly monotone for
--- `>_ℕ` (since `f(1) = 1 < 2 = f(0)`): verifies `PolynomialInterpretationNat` enforces `>_ℕ`.
-example : ¬ (∀ (x b : ℕ), b < x →
-    (2 * (b : ℤ) ^ 2 - 3 * b + 2) < 2 * (x : ℤ) ^ 2 - 3 * x + 2) := by
-  intro h
-  have h01 := h 1 0 (by decide)
-  norm_num at h01
+-- The quadratic `2x² - 3x + 2` is nonneg on `ℕ`, yet fails `PolynomialInterpretationNat.strict_mono`
+-- (since `f(1) = 1 < 2 = f(0)`): directly tests the strict-monotonicity field over `ℕ`.
+example : ¬ ∃ I : PolynomialInterpretationNat (sigLanguage [1]),
+    I.poly sSym = 2 * MvPolynomial.X 0 ^ 2 - 3 * MvPolynomial.X 0 + 2 := by
+  rintro ⟨I, hpoly⟩
+  have hmono := I.strict_mono sSym (fun _ => 1) 0 0 (by decide)
+  rw [hpoly] at hmono
+  simp only [map_add, map_sub, map_mul, map_pow, MvPolynomial.eval_X, map_ofNat,
+    Function.update_self] at hmono
+  norm_num at hmono
+
+-- A concrete `δ`-monotone interpretation that is NOT ordinarily weakly monotone: `x² - x + 1` on
+-- the nonnegative half-line with step `δ = 2` satisfies `PolynomialInterpretationOver` over both
+-- `ℚ` and `ℝ`, even though `0 ≤ 1/2` and `f(1/2) = 3/4 < 1 = f(0)`. Pairing `g(x) = x² - x + 3`
+-- with `s(x) = x² - x + 1` also orients the valid one-rule TRS `g(x) → s(x)`.
+private def stepTwoTRS : EncodedTRS := ⟨[1, 1], [([.inl 0, .inr 1], [.inl 0, .inr 0])]⟩
+
+private def sSym₂ : (sigLanguage [1, 1]).Functions 1 := ⟨⟨0, by decide⟩, rfl⟩
+private def gSym₂ : (sigLanguage [1, 1]).Functions 1 := ⟨⟨1, by decide⟩, rfl⟩
+
+private def sxTerm₂ : stepTwoTRS.language.Term ℕ := Term.func sSym₂ ![Term.var 0]
+private def gxTerm₂ : stepTwoTRS.language.Term ℕ := Term.func gSym₂ ![Term.var 0]
+
+private theorem decodeTerm_sxTerm₂ : decodeTerm [1, 1] [.inl 0, .inr 0] = some sxTerm₂ := by
+  have h : encodeTerm sxTerm₂ = [.inl 0, .inr 0] := rfl
+  rw [← h]
+  exact decodeTerm_encodeTerm sxTerm₂
+
+private theorem decodeTerm_gxTerm₂ : decodeTerm [1, 1] [.inl 0, .inr 1] = some gxTerm₂ := by
+  have h : encodeTerm gxTerm₂ = [.inl 0, .inr 1] := rfl
+  rw [← h]
+  exact decodeTerm_encodeTerm gxTerm₂
+
+private theorem stepTwoTRS_ruleSet :
+    stepTwoTRS.ruleSet = ({(gxTerm₂, sxTerm₂)} : Set (stepTwoTRS.language.Term ℕ × _)) := by
+  ext p
+  have hrules : stepTwoTRS.decodeRules = some [(gxTerm₂, sxTerm₂)] := by
+    simp [stepTwoTRS, EncodedTRS.decodeRules, decodeTerm_gxTerm₂, decodeTerm_sxTerm₂]
+  rw [EncodedTRS.ruleSet, hrules]
+  exact List.mem_singleton
+
+private theorem arity_eq_one_two {k : ℕ} (f : (sigLanguage [1, 1]).Functions k) :
+    k = 1 := by
+  rcases f with ⟨⟨s, hs⟩, hEq⟩
+  simp only [List.length_cons, List.length_nil] at hs
+  have hcases : s = 0 ∨ s = 1 := by omega
+  rcases hcases with rfl | rfl <;> exact hEq.symm
+
+example : stepTwoTRS.IsValid ∧ stepTwoTRS.rules.length = 1 := by
+  refine ⟨⟨?_, ?_⟩, rfl⟩
+  · simp [stepTwoTRS, EncodedTRS.decodeRules, decodeTerm_gxTerm₂, decodeTerm_sxTerm₂]
+  · intro l r h
+    rw [stepTwoTRS_ruleSet] at h
+    rcases Prod.mk.inj (Set.mem_singleton_iff.mp h) with ⟨rfl, rfl⟩
+    refine ⟨fun x hx => by simp [gxTerm₂] at hx, ?_⟩
+    intro v hv
+    simp [gxTerm₂, sxTerm₂, Term.varFinset] at hv ⊢
+    exact hv
+
+example : ∃ I : PolynomialInterpretationOver ℚ (sigLanguage [1, 1]),
+    I.delta = 2 ∧
+    I.poly sSym₂ = MvPolynomial.X 0 ^ 2 - MvPolynomial.X 0 + 1 ∧
+    MvPolynomial.eval (fun _ => (1 / 2 : ℚ)) (I.poly sSym₂) <
+      MvPolynomial.eval (fun _ => (0 : ℚ)) (I.poly sSym₂) ∧
+    I.Compatible stepTwoTRS.ruleSet := by
+  let poly : ∀ {k : ℕ}, (sigLanguage [1, 1]).Functions k → MvPolynomial (Fin k) ℚ := fun {k} f =>
+    match k, f with
+    | 1, ⟨⟨0, _⟩, _⟩ => MvPolynomial.X 0 ^ 2 - MvPolynomial.X 0 + 1
+    | 1, ⟨⟨1, _⟩, _⟩ => MvPolynomial.X 0 ^ 2 - MvPolynomial.X 0 + 3
+    | 1, ⟨⟨_ + 2, hs⟩, _⟩ => absurd hs (by simp)
+    | 0, f => absurd (arity_eq_one_two f) (by omega)
+    | _ + 2, f => absurd (arity_eq_one_two f) (by omega)
+  let I : PolynomialInterpretationOver ℚ (sigLanguage [1, 1]) :=
+    { delta := 2
+      delta_pos := by norm_num
+      poly := poly
+      well_defined := fun {k} f x _ => by
+        obtain rfl := arity_eq_one_two f
+        rcases f with ⟨⟨s, hs⟩, hEq⟩
+        simp only [List.length_cons, List.length_nil] at hs
+        have hcases : s = 0 ∨ s = 1 := by omega
+        rcases hcases with rfl | rfl
+        · simp only [poly, map_add, map_sub, map_pow, MvPolynomial.eval_X, map_one]
+          nlinarith [sq_nonneg (x 0 - 1 / 2)]
+        · simp only [poly, map_add, map_sub, map_pow, MvPolynomial.eval_X, map_ofNat]
+          nlinarith [sq_nonneg (x 0 - 1 / 2)]
+      strict_mono := fun {k} f x i b _ hb hδ => by
+        obtain rfl := arity_eq_one_two f
+        have hi0 : i = 0 := Fin.ext (Nat.lt_one_iff.mp i.isLt)
+        subst hi0
+        rcases f with ⟨⟨s, hs⟩, hEq⟩
+        simp only [List.length_cons, List.length_nil] at hs
+        have hcases : s = 0 ∨ s = 1 := by omega
+        rcases hcases with rfl | rfl
+        · simp only [poly, map_add, map_sub, map_pow, MvPolynomial.eval_X, map_one,
+            Function.update_self]
+          nlinarith
+        · simp only [poly, map_add, map_sub, map_pow, MvPolynomial.eval_X, map_ofNat,
+            Function.update_self]
+          nlinarith }
+  refine ⟨I, rfl, rfl, ?_, ?_⟩
+  · simp only [I, poly, sSym₂, map_add, map_sub, map_pow, MvPolynomial.eval_X, map_one]
+    norm_num
+  · intro l r h α _
+    rw [stepTwoTRS_ruleSet] at h
+    rcases Prod.mk.inj (Set.mem_singleton_iff.mp h) with ⟨rfl, rfl⟩
+    simp only [I, PolynomialInterpretationOver.evalTerm, gxTerm₂, sxTerm₂, gSym₂, sSym₂, poly,
+      map_add, map_sub, map_pow, MvPolynomial.eval_X, map_one, map_ofNat, Matrix.cons_val_zero]
+    linarith
+
+example : ∃ I : PolynomialInterpretationOver ℝ (sigLanguage [1, 1]),
+    I.delta = 2 ∧
+    I.poly sSym₂ = MvPolynomial.X 0 ^ 2 - MvPolynomial.X 0 + 1 ∧
+    MvPolynomial.eval (fun _ => (1 / 2 : ℝ)) (I.poly sSym₂) <
+      MvPolynomial.eval (fun _ => (0 : ℝ)) (I.poly sSym₂) ∧
+    I.Compatible stepTwoTRS.ruleSet := by
+  let poly : ∀ {k : ℕ}, (sigLanguage [1, 1]).Functions k → MvPolynomial (Fin k) ℝ := fun {k} f =>
+    match k, f with
+    | 1, ⟨⟨0, _⟩, _⟩ => MvPolynomial.X 0 ^ 2 - MvPolynomial.X 0 + 1
+    | 1, ⟨⟨1, _⟩, _⟩ => MvPolynomial.X 0 ^ 2 - MvPolynomial.X 0 + 3
+    | 1, ⟨⟨_ + 2, hs⟩, _⟩ => absurd hs (by simp)
+    | 0, f => absurd (arity_eq_one_two f) (by omega)
+    | _ + 2, f => absurd (arity_eq_one_two f) (by omega)
+  let I : PolynomialInterpretationOver ℝ (sigLanguage [1, 1]) :=
+    { delta := 2
+      delta_pos := by norm_num
+      poly := poly
+      well_defined := fun {k} f x _ => by
+        obtain rfl := arity_eq_one_two f
+        rcases f with ⟨⟨s, hs⟩, hEq⟩
+        simp only [List.length_cons, List.length_nil] at hs
+        have hcases : s = 0 ∨ s = 1 := by omega
+        rcases hcases with rfl | rfl
+        · simp only [poly, map_add, map_sub, map_pow, MvPolynomial.eval_X, map_one]
+          nlinarith [sq_nonneg (x 0 - 1 / 2)]
+        · simp only [poly, map_add, map_sub, map_pow, MvPolynomial.eval_X, map_ofNat]
+          nlinarith [sq_nonneg (x 0 - 1 / 2)]
+      strict_mono := fun {k} f x i b _ hb hδ => by
+        obtain rfl := arity_eq_one_two f
+        have hi0 : i = 0 := Fin.ext (Nat.lt_one_iff.mp i.isLt)
+        subst hi0
+        rcases f with ⟨⟨s, hs⟩, hEq⟩
+        simp only [List.length_cons, List.length_nil] at hs
+        have hcases : s = 0 ∨ s = 1 := by omega
+        rcases hcases with rfl | rfl
+        · simp only [poly, map_add, map_sub, map_pow, MvPolynomial.eval_X, map_one,
+            Function.update_self]
+          nlinarith
+        · simp only [poly, map_add, map_sub, map_pow, MvPolynomial.eval_X, map_ofNat,
+            Function.update_self]
+          nlinarith }
+  refine ⟨I, rfl, rfl, ?_, ?_⟩
+  · simp only [I, poly, sSym₂, map_add, map_sub, map_pow, MvPolynomial.eval_X, map_one]
+    norm_num
+  · intro l r h α _
+    rw [stepTwoTRS_ruleSet] at h
+    rcases Prod.mk.inj (Set.mem_singleton_iff.mp h) with ⟨rfl, rfl⟩
+    simp only [I, PolynomialInterpretationOver.evalTerm, gxTerm₂, sxTerm₂, gSym₂, sSym₂, poly,
+      map_add, map_sub, map_pow, MvPolynomial.eval_X, map_one, map_ofNat, Matrix.cons_val_zero]
+    linarith
 
 -- Concrete `δ`-monotone witnesses over `ℚ` and `ℝ` (`δ = 1`, `s_D(x) = x + 1`).
 example : PolyTerminatingOver ℚ predTRS.ruleSet := by
