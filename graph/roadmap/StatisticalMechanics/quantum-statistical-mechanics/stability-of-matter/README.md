@@ -15,6 +15,8 @@ Many-body Coulomb Hamiltonians, stability of the first and second kind, Thomas�
 - [Absorbing the four-thirds density term](absorb-four-thirds-density-term.md)
 - [Dyson–Lenard stability of fermionic Coulomb matter](fermionic-coulomb-stability.md)
 - [Dyson's N^(7/5) instability of charged bosonic matter](bosonic-coulomb-instability.md)
+- [Coulomb–Yukawa comparison with a localization cutoff](coulomb-yukawa-comparison-with-localization-cutoff.md)
+- [Low-occupancy box estimate for charged bosons](low-occupancy-box-estimate-for-charged-bosons.md)
 
 ## Further reading on stability
 
