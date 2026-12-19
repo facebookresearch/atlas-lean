@@ -20,7 +20,9 @@ In two space dimensions the kernel of the same initial-velocity problem has supp
 
 ## Expansion
 
-Attach the boundary value of the complex-time Poisson kernel used to locate the odd-dimensional sine kernel in Driver, §47.6.2, pp. 988–989.
+- Prove that for $t > 0$ and $n \ge 2$, $(-\Delta)^{-1/2} e^{-t\sqrt{-\Delta}} f(x) = \frac{c_n}{n-1} \int_{\mathbb R^n} (t^2 + |y|^2)^{-(n-1)/2} f(x - y)\, dy$ with $c_n = \Gamma(\tfrac{n+1}{2}) \pi^{-(n+1)/2}$ (Driver, 2003, §47.6.2, p. 988).
+- Prove that $(-\Delta)^{-1/2} \sin(t\sqrt{-\Delta}) f(x)$ is a constant multiple of $\lim_{\varepsilon \downarrow 0} \int_{\mathbb R^n} \operatorname{Im}\bigl(|y|^2 - (t - i\varepsilon)^2\bigr)^{-(n-1)/2} f(x - y)\, dy$ (used without proof in Driver, 2003, §47.6.2, p. 988).
+- Prove that for odd $n$ and $|y| \ne |t|$, $\lim_{\varepsilon \downarrow 0} \operatorname{Im}\bigl(|y|^2 - (t - i\varepsilon)^2\bigr)^{-(n-1)/2} = 0$ (Driver, 2003, §47.6.2, pp. 988–989).
 
 ## Sources
 
