@@ -124,7 +124,7 @@ theorem ascending_iff {α : Type} {key : α → ℕ} {l : List α} {s : α} :
       reduceCtorEq, not_false_eq_true]
 
 /-- `n` strictly increasing numbers below `n` include every number below `n`. -/
-private theorem mem_of_pairwise {l : List ℕ} {n : ℕ} (hp : l.Pairwise (· < ·))
+theorem mem_of_pairwise {l : List ℕ} {n : ℕ} (hp : l.Pairwise (· < ·))
     (hb : ∀ a ∈ l, a < n) (hl : l.length = n) {v : ℕ} (hv : v < n) : v ∈ l := by
   have hperm := (List.subperm_of_subset (hp.imp ne_of_lt) fun a ha =>
     List.mem_range.2 (hb a ha)).perm_of_length_le (by simp [hl])
@@ -467,7 +467,7 @@ private def keyLtRaw (_c ρ σ : List Bool) : Bool :=
   decide (decodeNat (firstFrame ρ) < decodeNat (firstFrame σ))
 
 /-- Two numbers increase, read on `delimit c ++ delimit a ++ b`. -/
-private def natLtRaw (_c a b : List Bool) : Bool := decide (decodeNat a < decodeNat b)
+def natLtRaw (_c a b : List Bool) : Bool := decide (decodeNat a < decodeNat b)
 
 /-- The raw record `(n, 0, 0, 0)` of a raw `n`, placed after the last record. -/
 private def sentinel (N : List Bool) : List Bool := delimit N ++ [false, false]
