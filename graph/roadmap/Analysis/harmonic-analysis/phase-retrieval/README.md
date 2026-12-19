@@ -14,6 +14,7 @@ Finite-dimensional phase retrieval injectivity ($2n - 1$ real complement propert
 - [Non-uniqueness of single-window STFT phase retrieval on all lattices](gabor-phase-retrieval-non-uniqueness-on-lattices.md)
 - [Lattice uniqueness for compactly supported and multi-window Gabor phase retrieval](gabor-phase-retrieval-uniqueness-on-restricted-lattices.md)
 - [Thakur's sampling theorem for real bandlimited phase retrieval](bandlimited-real-phase-retrieval-thakur.md)
+- [Two sampled Fourier magnitudes recover a compactly supported complex signal](two-weighted-fourier-magnitudes-recover-a-short-signal.md)
 - [Holomorphic phase retrieval in Bargmann–Fock space](holomorphic-phase-retrieval-on-bargmann-fock-space.md)
 - [Holomorphic phase retrieval via arithmetic progressions](holomorphic-phase-retrieval-via-arithmetic-progressions.md)
 - [Two far-field intensity coefficients recover a compactly supported Schrödinger datum on the line](two-far-field-coefficients-determine-the-fourier-phase.md)
