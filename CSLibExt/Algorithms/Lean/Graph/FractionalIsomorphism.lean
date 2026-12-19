@@ -38,7 +38,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {K : Type*} [Field K] [LinearOr
 /-- **Color-preserving fractional isomorphism.** For two finite simple graphs on a common
 vertex index type, a witness is a nonnegative matrix with row and column sums one that
 intertwines their adjacency matrices. Its nonzero entries pair vertices of matching initial
-colors. Constant initial colors give the ordinary notion.
+colors. Giving both graphs the same constant initial color yields the ordinary notion.
 
 Sources:
 - G. Tinhofer, [abstract, *Computing* 36 (1986), p. 285](https://doi.org/10.1007/BF02240204),
@@ -171,7 +171,7 @@ reciprocal of the class size. A common equitable coloring makes this matrix doub
 and makes it intertwine adjacency. A color absent from both graphs receives no entries.
 
 Source: M. Grohe, K. Kersting, M. Mladenov and E. Selman, *Dimension Reduction via Colour
-Refinement*, [§4, Theorem 4.1(1), p. 8](https://arxiv.org/pdf/1307.5697#page=8), for averaging
+Refinement*, [§4, Theorem 4.1(1), p. 8](https://arxiv.org/pdf/1307.5697v2#page=8), for averaging
 on equitable classes; [§5, proof of Theorem 5.8, p. 12](https://arxiv.org/pdf/1307.5697v2#page=12)
 constructs a two-matrix reciprocal-class-size witness under connectedness. Here a common
 equitable coloring suffices, without connectedness, over any linearly ordered field. -/
@@ -212,7 +212,7 @@ isomorphism exists if and only if the two multisets of 1-WL colors agree at roun
 for any $k\ge\max(n-1,0)$. The entries may be taken in any linearly ordered field.
 
 Source: H. Dell, M. Grohe and G. Rattan, *Lovász Meets Weisfeiler and Leman*,
-[§1, Theorem 1(ii)–(iii), p. 3](https://arxiv.org/pdf/1802.08876#page=3), attributing the
+[§1, Theorem 1(ii)–(iii), p. 3](https://arxiv.org/pdf/1802.08876v2#page=3), attributing the
 uncolored real-matrix equivalence to Tinhofer. The paragraph following the theorem also
 bounds the height of tree tests by $n-1$. This formulation combines the color-preserving
 matrix condition with the finite-round cutoff over any linearly ordered field. -/
@@ -227,11 +227,12 @@ public theorem exists_fractionalIsomorphism_iff_wlColors (K : Type*) [Field K] [
       (by simpa using late)).mp same
     exact ⟨_, fractionalIsomorphism_of_commonEquitable common⟩
 
-/-- **Largest possible support of a fractional isomorphism.** If finite colored graphs have
-matching color multisets at a stabilized 1-WL round, there is a single rational witness
-positive on *every* pair with matching colors at that round and zero elsewhere. Its support
-contains the support of every real fractional isomorphism; this is an existence statement
-for a rational witness, not a rationality assertion for arbitrary witnesses.
+/-- **Largest possible support of a fractional isomorphism.** Let two finite colored simple
+graphs share a common index set of $n$ vertices, and suppose their multisets of 1-WL colors
+agree at a round $k\ge\max(n-1,0)$. Then there is a rational color-preserving fractional
+isomorphism $X$ with $X_{ij}>0$ exactly when vertex $i$ of the first graph and vertex $j$ of
+the second have the same 1-WL color at round $k$, and $X_{ij}=0$ otherwise. Every entry at
+which some real color-preserving fractional isomorphism is nonzero is also nonzero in $X$.
 
 Sources:
 - M. Grohe, K. Kersting, M. Mladenov and E. Selman, [§4, Theorem 4.1, p. 8 and §5, proof
@@ -268,7 +269,7 @@ color-preserving fractional isomorphism must then be the permutation matrix of a
 color-preserving graph isomorphism. The refinement round need not be a designated last round.
 
 Source: H. Dell, M. Grohe and G. Rattan, *Lovász Meets Weisfeiler and Leman*,
-[§1, equations (F1)–(F3), p. 3](https://arxiv.org/pdf/1802.08876#page=3), for permutation
+[§1, equations (F1)–(F3), p. 3](https://arxiv.org/pdf/1802.08876v2#page=3), for permutation
 solutions as isomorphisms. The discrete-round criterion is not stated there and is proved here. -/
 public theorem IsFractionalIsomorphism.exists_iso_of_injective_wlColor {g h : V → C}
     (iso : G.IsFractionalIsomorphism H g h X) {k : ℕ} (disc : Function.Injective (wlColor G g k)) :
