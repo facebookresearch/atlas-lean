@@ -44,16 +44,8 @@ variable {H : Subgroup G}
 
 /-- **Finite representatives for low-degree transfer**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
-norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
-differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
-\(\overline L^n_T\) is the map induced by the formula on classes.
-
-\[
-|T| = [G:H]<\infty.
-\]
+If \(H\le G\) has finite index, a right transversal \(T\) for \(H\) is a finite type.
+This supplies a finite enumeration of its representatives for the transfer sums.
 
 Source: derived here.
 -/
@@ -187,18 +179,18 @@ theorem corestrictionCochainOne_d₀₁_term (A : Rep k G)
 
 /-- **Reindexing the leading norm term by a representative permutation**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
-norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
-differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
-\(\overline L^n_T\) is the map induced by the formula on classes.
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup of finite index,
+and \(A\) a \(k\)-linear representation of \(G\), with action \(\rho\). Let \(T\) be a right
+transversal for \(H\). Write \(tg=a_T(t,g)r_T(t,g)\), with \(a_T(t,g)\in H\) and
+\(r_T(t,g)\in T\). For \(x\in A\) and \(g\in G\), the permutation \(r_T(-,g)\) reindexes
+the following finite sum.
 
 \[
 \sum_{t\in T}\rho(g r_T(t, g)^{-1})x = \sum_{t\in T}\rho(g t^{-1})x.
 \]
 
-Source: derived here.
+Source: Mathlib, Equiv.sum_comp, applied to the representative permutation
+\(r_T(-,g):T\to T\).
 -/
 theorem sum_rho_mul_schreierRep_inv (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] (a : A) (g : G) :

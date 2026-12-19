@@ -42,16 +42,8 @@ variable {H : Subgroup G}
 
 /-- **Finite representatives for binary cochain transfer**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
-norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
-differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
-\(\overline L^n_T\) is the map induced by the formula on classes.
-
-\[
-|T| = [G:H]<\infty.
-\]
+If \(H\le G\) has finite index, a right transversal \(T\) for \(H\) is a finite type.
+This supplies a finite enumeration of its representatives for the degree-two transfer.
 
 Source: derived here.
 -/

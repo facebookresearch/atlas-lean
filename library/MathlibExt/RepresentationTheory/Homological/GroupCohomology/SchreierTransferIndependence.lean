@@ -41,14 +41,9 @@ variable {G : Type u} [Group G] {H : Subgroup G}
 
 /-- **Matching representative in another right transversal**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Let \(U\) be another right transversal and write \(t=b_{T,U}(t)q_{T,U}(t)\),
-with \(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\). In formulas abbreviate these maps to
-\(b,q\). Put \(B_{T,U}(c)=\sum_{t\in T}\rho(t^{-1})c(b_{T,U}(t))\). Let \(N_T\) be the norm,
-\(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain differentials.
-The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology; \(\overline L^n_T\)
-is the map induced by the formula on classes.
+Let \(G\) be a group, \(H\le G\), and \(T,U\) right transversals for \(H\).
+For \(t\in T\), let \(q_{T,U}(t)\in U\) be the unique representative of the right coset
+\(Ht\).
 
 \[
 q_{T, U}(t) = \text{the representative in }U\text{ of }Ht.
@@ -64,14 +59,9 @@ noncomputable def changeRep (T U : H.RightTransversal)
 
 /-- **Subgroup factor comparing two representatives**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Let \(U\) be another right transversal and write \(t=b_{T,U}(t)q_{T,U}(t)\),
-with \(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\). In formulas abbreviate these maps to
-\(b,q\). Put \(B_{T,U}(c)=\sum_{t\in T}\rho(t^{-1})c(b_{T,U}(t))\). Let \(N_T\) be the norm,
-\(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain differentials.
-The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology; \(\overline L^n_T\)
-is the map induced by the formula on classes.
+Let \(G\) be a group, \(H\le G\), and \(T,U\) right transversals for \(H\).
+For \(t\in T\), write \(t=b_{T,U}(t)q_{T,U}(t)\), with
+\(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\).
 
 \[
 t = b_{T, U}(t)q_{T, U}(t), \qquad b_{T, U}(t)\in H.
@@ -87,20 +77,16 @@ noncomputable def changeFactor (T U : H.RightTransversal)
 
 /-- **Change-of-representative decomposition**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Let \(U\) be another right transversal and write \(t=b_{T,U}(t)q_{T,U}(t)\),
-with \(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\). In formulas abbreviate these maps to
-\(b,q\). Put \(B_{T,U}(c)=\sum_{t\in T}\rho(t^{-1})c(b_{T,U}(t))\). Let \(N_T\) be the norm,
-\(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain differentials.
-The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology; \(\overline L^n_T\)
-is the map induced by the formula on classes.
+Let \(G\) be a group, \(H\le G\), and \(T,U\) right transversals for \(H\).
+For \(t\in T\), write \(t=b_{T,U}(t)q_{T,U}(t)\), with
+\(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\).
 
 \[
 b_{T, U}(t)q_{T, U}(t) = t.
 \]
 
-Source: derived here.
+Source: Mathlib, Subgroup.IsComplement.equiv_fst_mul_equiv_snd, applied to the
+complementary factorization for \(U\) at \(t\).
 -/
 theorem changeFactor_mul_changeRep (T U : H.RightTransversal)
     (t : (T : Set G)) :
@@ -109,14 +95,9 @@ theorem changeFactor_mul_changeRep (T U : H.RightTransversal)
 
 /-- **Inverse identity for representative change**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Let \(U\) be another right transversal and write \(t=b_{T,U}(t)q_{T,U}(t)\),
-with \(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\). In formulas abbreviate these maps to
-\(b,q\). Put \(B_{T,U}(c)=\sum_{t\in T}\rho(t^{-1})c(b_{T,U}(t))\). Let \(N_T\) be the norm,
-\(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain differentials.
-The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology; \(\overline L^n_T\)
-is the map induced by the formula on classes.
+Let \(G\) be a group, \(H\le G\), and \(T,U\) right transversals for \(H\).
+For \(t\in T\), write \(t=b_{T,U}(t)q_{T,U}(t)\), with
+\(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\).
 
 \[
 t^{-1}b_{T, U}(t) = q_{T, U}(t)^{-1}.
@@ -133,14 +114,9 @@ theorem inv_mul_changeFactor (T U : H.RightTransversal)
 
 /-- **Right-coset matching equivalence of transversals**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Let \(U\) be another right transversal and write \(t=b_{T,U}(t)q_{T,U}(t)\),
-with \(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\). In formulas abbreviate these maps to
-\(b,q\). Put \(B_{T,U}(c)=\sum_{t\in T}\rho(t^{-1})c(b_{T,U}(t))\). Let \(N_T\) be the norm,
-\(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain differentials.
-The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology; \(\overline L^n_T\)
-is the map induced by the formula on classes.
+Let \(G\) be a group, \(H\le G\), and \(T,U\) right transversals for \(H\).
+For \(t\in T\), let \(q_{T,U}(t)\in U\) be the unique representative of the right coset
+\(Ht\).
 
 \[
 q_{T, U}:T\overset{\sim}{\longrightarrow}U.
@@ -173,14 +149,9 @@ noncomputable def changeRepEquiv (T U : H.RightTransversal) :
 
 /-- **Values of the right-coset matching equivalence**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Let \(U\) be another right transversal and write \(t=b_{T,U}(t)q_{T,U}(t)\),
-with \(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\). In formulas abbreviate these maps to
-\(b,q\). Put \(B_{T,U}(c)=\sum_{t\in T}\rho(t^{-1})c(b_{T,U}(t))\). Let \(N_T\) be the norm,
-\(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain differentials.
-The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology; \(\overline L^n_T\)
-is the map induced by the formula on classes.
+Let \(G\) be a group, \(H\le G\), and \(T,U\) right transversals for \(H\).
+For \(t\in T\), let \(q_{T,U}(t)\in U\) be the unique representative of the right coset
+\(Ht\).
 
 \[
 q_{T, U}(t) = \text{the }U\text{-representative of }Ht.
@@ -196,14 +167,11 @@ theorem changeRepEquiv_apply (T U : H.RightTransversal)
 
 /-- **Compatibility of representative change with a Schreier step**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Let \(U\) be another right transversal and write \(t=b_{T,U}(t)q_{T,U}(t)\),
-with \(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\). In formulas abbreviate these maps to
-\(b,q\). Put \(B_{T,U}(c)=\sum_{t\in T}\rho(t^{-1})c(b_{T,U}(t))\). Let \(N_T\) be the norm,
-\(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain differentials.
-The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology; \(\overline L^n_T\)
-is the map induced by the formula on classes.
+Let \(G\) be a group, \(H\le G\), and \(T,U\) right transversals for \(H\).
+For \(t\in T\), write \(t=b_{T,U}(t)q_{T,U}(t)\), with
+\(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\).
+Write \(tg=a_T(t,g)r_T(t,g)\) for \(t\in T\), \(g\in G\), with \(a_T(t,g)\in H\) and
+\(r_T(t,g)\in T\); use the analogous notation for \(U\).
 
 \[
 (a_T(t, g)b_{T, U}(r_T(t, g)), q_{T, U}(r_T(t, g))) = (b_{T, U}(t)a_U(q_{T, U}(t), g),
@@ -237,14 +205,11 @@ theorem changeDecomposition (T U : H.RightTransversal)
 
 /-- **Representative matching commutes with right multiplication**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Let \(U\) be another right transversal and write \(t=b_{T,U}(t)q_{T,U}(t)\),
-with \(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\). In formulas abbreviate these maps to
-\(b,q\). Put \(B_{T,U}(c)=\sum_{t\in T}\rho(t^{-1})c(b_{T,U}(t))\). Let \(N_T\) be the norm,
-\(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain differentials.
-The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology; \(\overline L^n_T\)
-is the map induced by the formula on classes.
+Let \(G\) be a group, \(H\le G\), and \(T,U\) right transversals for \(H\).
+For \(t\in T\), write \(t=b_{T,U}(t)q_{T,U}(t)\), with
+\(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\).
+Write \(tg=a_T(t,g)r_T(t,g)\) for \(t\in T\), \(g\in G\), with \(a_T(t,g)\in H\) and
+\(r_T(t,g)\in T\); use the analogous notation for \(U\).
 
 \[
 q_{T, U}(r_T(t, g)) = r_U(q_{T, U}(t), g).
@@ -262,14 +227,11 @@ theorem changeRep_schreierRep (T U : H.RightTransversal)
 
 /-- **Factor identity for changing transversals**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Let \(U\) be another right transversal and write \(t=b_{T,U}(t)q_{T,U}(t)\),
-with \(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\). In formulas abbreviate these maps to
-\(b,q\). Put \(B_{T,U}(c)=\sum_{t\in T}\rho(t^{-1})c(b_{T,U}(t))\). Let \(N_T\) be the norm,
-\(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain differentials.
-The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology; \(\overline L^n_T\)
-is the map induced by the formula on classes.
+Let \(G\) be a group, \(H\le G\), and \(T,U\) right transversals for \(H\).
+For \(t\in T\), write \(t=b_{T,U}(t)q_{T,U}(t)\), with
+\(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\).
+Write \(tg=a_T(t,g)r_T(t,g)\) for \(t\in T\), \(g\in G\), with \(a_T(t,g)\in H\) and
+\(r_T(t,g)\in T\); use the analogous notation for \(U\).
 
 \[
 a_T(t, g)b_{T, U}(r_T(t, g)) = b_{T, U}(t)a_U(q_{T, U}(t), g).
@@ -296,19 +258,8 @@ variable {H : Subgroup G}
 
 /-- **Finite representatives for the unary change-of-transversal sum**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(U\) be
-another right transversal and write \(t=b_{T,U}(t)q_{T,U}(t)\), with \(b_{T,U}(t)\in H\) and
-\(q_{T,U}(t)\in U\). In formulas abbreviate these maps to \(b,q\). Put \(B_{T,U}(c)=\sum_{t\in
-T}\rho(t^{-1})c(b_{T,U}(t))\). Let \(N_T\) be the norm, \(L^1_T,L^2_T\) the stated cochain
-transfers, and \(d^0,d^1\) the group-cochain differentials. The symbols \(\pi_H,\pi_G\) denote
-projection of cocycles to cohomology; \(\overline L^n_T\) is the map induced by the formula on
-classes.
-
-\[
-|T| = [G:H]<\infty.
-\]
+If \(H\le G\) has finite index, a right transversal \(T\) for \(H\) is a finite type.
+This supplies a finite enumeration for the change-of-transversal comparison sum.
 
 Source: derived here.
 -/
@@ -376,14 +327,12 @@ theorem corestrictionChangeZero_apply (A : Rep k G)
 
 /-- **One-cocycle transfer term after representative change**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Let \(U\) be another right transversal and write \(t=b_{T,U}(t)q_{T,U}(t)\),
-with \(b_{T,U}(t)\in H\) and \(q_{T,U}(t)\in U\). In formulas abbreviate these maps to
-\(b,q\). Put \(B_{T,U}(c)=\sum_{t\in T}\rho(t^{-1})c(b_{T,U}(t))\). Let \(N_T\) be the norm,
-\(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain differentials.
-The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology; \(\overline L^n_T\)
-is the map induced by the formula on classes. Here \(c\in Z^1(H,A|_H)\).
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\), and \(A\) a \(k\)-linear
+representation of \(G\), with action \(\rho\). Let \(T,U\) be right transversals for \(H\),
+and let \(c\in Z^1(H,A|_H)\). For \(t\in T\), write \(t=b(t)q(t)\), with \(b(t)\in H\) and
+\(q(t)\in U\). Write \(tg=a_T(t,g)r_T(t,g)\) and \(ug=a_U(u,g)r_U(u,g)\) for \(u\in U\),
+\(g\in G\). This identity concerns an individual representative and requires no finite
+index hypothesis.
 
 \[
 \rho(t^{-1})c(a_T(t, g)) = \rho(q(t)^{-1})c(a_U(q(t), g))+\rho(t^{-1})c(b(t))-\rho(g r_T(t,
@@ -435,23 +384,18 @@ theorem corestrictionCochainOne_change_term (A : Rep k G)
 
 /-- **Reindexing unary transfer by matching right cosets**
 
-Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
-right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
-action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(U\) be
-another right transversal and write \(t=b_{T,U}(t)q_{T,U}(t)\), with \(b_{T,U}(t)\in H\) and
-\(q_{T,U}(t)\in U\). In formulas abbreviate these maps to \(b,q\). Put \(B_{T,U}(c)=\sum_{t\in
-T}\rho(t^{-1})c(b_{T,U}(t))\). Let \(N_T\) be the norm, \(L^1_T,L^2_T\) the stated cochain
-transfers, and \(d^0,d^1\) the group-cochain differentials. The symbols \(\pi_H,\pi_G\) denote
-projection of cocycles to cohomology; \(\overline L^n_T\) is the map induced by the formula on
-classes.
-
-Let \(f:H\to A\) be any function.
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup of finite index,
+and \(A\) a \(k\)-linear representation of \(G\), with action \(\rho\). Let \(T,U\) be right
+transversals for \(H\), and let \(q:T\to U\) match representatives of the same right coset.
+Write \(ug=a_U(u,g)r_U(u,g)\) for \(u\in U\) and \(g\in G\). For any function
+\(f:H\to A\), the representative bijection \(q\) reindexes the following finite sum.
 
 \[
 \sum_{t\in T}\rho(q(t)^{-1})f(a_U(q(t), g)) = \sum_{u\in U}\rho(u^{-1})f(a_U(u, g)).
 \]
 
-Source: derived here.
+Source: Mathlib, Equiv.sum_comp, applied to the representative bijection
+\(q_{T,U}:T\to U\).
 -/
 theorem sum_changeRep_corestriction_term (A : Rep k G)
     (T U : H.RightTransversal) [H.FiniteIndex]
