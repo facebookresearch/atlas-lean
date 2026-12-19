@@ -1,6 +1,6 @@
 # Phase coupling of two limit-circle endpoints
 
-On $I=(a,b)$ let $\tau f=r^{-1}(-(pf')'+qf)$, with $1/p,q,r$ real and locally integrable and $1/p,r>0$ almost everywhere. Let $D_{\max}$ consist of the functions in $L^2(I,r\,dx)$ with $f,pf'$ locally absolutely continuous and $\tau f\in L^2(I,r\,dx)$. Assume both endpoints are limit circle: all solutions of $\tau u=0$ are square integrable near each endpoint.
+On $I=(a,b)$ let $\tau f=r^{-1}(-(pf')'+qf)$, with $1/p,q,r$ real and locally integrable and $1/p,r>0$ almost everywhere. Let $D_{\max}$ consist of the functions in $L^2(I,r\,dx)$ with $f,pf'$ locally absolutely continuous and $\tau f\in L^2(I,r\,dx)$. Assume both endpoints are limit circle: all solutions of $\tau u=0$ are square integrable with respect to $r\,dx$ near each endpoint.
 
 At each end $e$ choose real solutions $u_{e,1},u_{e,2}$ of $\tau u=0$ normalized by $W(u_{e,1},u_{e,2})=1$, where $W_x(u,v)=u(x)(pv')(x)-(pu')(x)v(x)$. Use the interior one-sided limits to set
 
@@ -17,6 +17,7 @@ This identifies the two boundary vectors rather than imposing a separate scalar 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the measure for both the maximal domain and the limit-circle test is $r(x)\,dx$.
 - [Absolutely continuous function on an interval](../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md): require absolute continuity of each indicated representative on every compact subinterval.
 - [Wronskian](../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md): in the two-function determinant use the quasi-derivative in the derivative column, with no complex conjugation in the definition of $W$.
+- [Densely defined Hilbert operators and their adjoints](../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): self-adjointness of the realization: its adjoint has the same domain and the same action.
 
 ## Proof depends on
 
