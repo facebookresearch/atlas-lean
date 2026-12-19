@@ -16,7 +16,7 @@ The proof has two independent parts: [QUADRATIC CONGRUENCES belongs to NP](quadr
 - [QUADRATIC CONGRUENCES belongs to NP](quadratic-congruences-mem-np.md)
 - [SAT reduces to QUADRATIC CONGRUENCES](sat-dec-poly-many-one-red-quadratic-cong-2.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
