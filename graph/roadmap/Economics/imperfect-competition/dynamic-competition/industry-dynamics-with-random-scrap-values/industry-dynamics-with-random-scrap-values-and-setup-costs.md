@@ -108,7 +108,7 @@ None.
 - [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
 - [A nonnegative function with integral zero vanishes almost everywhere](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md):
   $f\,\mathbf 1_{\{x\}} = 0$ almost everywhere, so $\mu(\{x\}) = 0$, and integrals over the $F$-null sets above are $0$.
-- [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md):
+- [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md):
   $\int |\text{integrand} - \text{limit}|\,dF \to 0$ under the dominator $2g$.
 - [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md):
   $|\int h\,dF| \le \int |h|\,dF$.

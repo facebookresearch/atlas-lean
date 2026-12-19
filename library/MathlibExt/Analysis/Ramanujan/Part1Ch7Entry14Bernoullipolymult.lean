@@ -699,6 +699,13 @@ private lemma entry14_sum_range_shift_one (f : ℕ → ℝ) (m : ℕ) :
   | succ m ih =>
       rw [sum_range_succ, Finset.sum_Icc_succ_top (by omega : 1 ≤ m + 1), ih]
 
+/-- Shifting the index by two: `∑_{j < m} f (j + 2)` equals the sum of `f k` over
+`1 ≤ k ≤ m + 1`, minus the term `f 1`. -/
+private lemma entry14_sum_range_add_two (f : ℕ → ℝ) (m : ℕ) :
+    ∑ j ∈ range m, f (j + 2) = ∑ k ∈ Icc 1 (m + 1), f k - f 1 := by
+  rw [← entry14_sum_range_shift_one f (m + 1), sum_range_succ']
+  simp
+
 private lemma entry14_harmonic_Icc (m : ℕ) :
     (((harmonic m : ℚ)) : ℝ) = ∑ k ∈ Icc 1 m, (k : ℝ)⁻¹ := by
   induction m with
@@ -778,52 +785,21 @@ private lemma entry14Finite_identity (N m : ℕ) {x : ℝ} (hx : 0 < x) (hm : 1 
     ring
   have hH : (∑ j ∈ range m, 1 / ((j : ℝ) + 2)) =
       (((harmonic (m + 1) : ℚ)) : ℝ) - 1 := by
-    let f : ℕ → ℝ := fun k => (k : ℝ)⁻¹
-    have hfront := Finset.sum_range_succ' (fun j : ℕ => f (j + 1)) m
-    have hshift := entry14_sum_range_shift_one f (m + 1)
-    have hhar := entry14_harmonic_Icc (m + 1)
-    have htail : (∑ j ∈ range m, 1 / ((j : ℝ) + 2)) =
-        ∑ j ∈ range m, f (j + 1 + 1) := by
-      apply sum_congr rfl
-      intro j _
-      simp only [f, one_div, Nat.cast_add, Nat.cast_one]
-      congr 1
-      ring
-    have heq : (∑ j ∈ range m, 1 / ((j : ℝ) + 2)) + 1 =
-        (((harmonic (m + 1) : ℚ)) : ℝ) := by
-      calc
-        (∑ j ∈ range m, 1 / ((j : ℝ) + 2)) + 1 =
-            ∑ j ∈ range (m + 1), f (j + 1) := by rw [hfront, htail]; simp [f]
-        _ = ∑ k ∈ Icc 1 (m + 1), f k := hshift
-        _ = (((harmonic (m + 1) : ℚ)) : ℝ) := hhar.symm
-    linarith
+    have hs := entry14_sum_range_add_two (fun k : ℕ => (k : ℝ)⁻¹) m
+    push_cast [inv_one] at hs
+    rw [entry14_harmonic_Icc (m + 1)]
+    simpa only [one_div] using hs
   have hS : ∀ n < N,
       (∑ j ∈ range m,
         Real.log ((j : ℝ) + 2) ^ (2 * n + 1) / ((j : ℝ) + 2)) =
         chapter7StieltjesApprox (2 * n + 1) (m + 1) +
           Real.log T ^ (2 * n + 2) / (2 * n + 2 : ℕ) := by
     intro n _
-    let f : ℕ → ℝ := fun k => Real.log (k : ℝ) ^ (2 * n + 1) / k
-    have hfront := Finset.sum_range_succ' (fun j : ℕ => f (j + 1)) m
-    have hshift := entry14_sum_range_shift_one f (m + 1)
-    have htail : (∑ j ∈ range m,
-        Real.log ((j : ℝ) + 2) ^ (2 * n + 1) / ((j : ℝ) + 2)) =
-        ∑ j ∈ range m, f (j + 1 + 1) := by
-      apply sum_congr rfl
-      intro j _
-      simp only [f, Nat.cast_add, Nat.cast_one]
-      ring_nf
-    have heq : (∑ j ∈ range m,
-        Real.log ((j : ℝ) + 2) ^ (2 * n + 1) / ((j : ℝ) + 2)) =
-        ∑ k ∈ Icc 1 (m + 1), f k := by
-      calc
-        (∑ j ∈ range m,
-            Real.log ((j : ℝ) + 2) ^ (2 * n + 1) / ((j : ℝ) + 2)) =
-            ∑ j ∈ range (m + 1), f (j + 1) := by rw [hfront, htail]; simp [f]
-        _ = ∑ k ∈ Icc 1 (m + 1), f k := hshift
-    rw [heq]
-    unfold chapter7StieltjesApprox f
-    unfold T
+    have hs := entry14_sum_range_add_two
+      (fun k : ℕ => Real.log (k : ℝ) ^ (2 * n + 1) / k) m
+    push_cast [Real.log_one] at hs
+    rw [hs]
+    unfold chapter7StieltjesApprox T
     push_cast
     ring
   have hPhi : (∑ j ∈ range m, entry14Phi N x ((j : ℝ) + 2)) =

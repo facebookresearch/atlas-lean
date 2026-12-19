@@ -147,13 +147,6 @@ def MissingAtRandomCondIndepFun [StandardBorelSpace Ω] (μ : Measure Ω) [IsFin
 /-! ### MCAR through the response event -/
 
 omit [MeasurableSpace 𝒴] in
-/-- The response indicator `ω ↦ ω ∈ R` of a measurable event is a measurable `Prop`-valued
-random variable. -/
-lemma measurable_mem_set {R : Set Ω} (hR : MeasurableSet R) :
-    Measurable (· ∈ R : Ω → Prop) :=
-  measurableSet_setOfPred.1 hR
-
-omit [MeasurableSpace 𝒴] in
 private lemma preimage_mem_true (R : Set Ω) : (· ∈ R) ⁻¹' {True} = R := by
   ext ω; simp
 
@@ -339,7 +332,7 @@ theorem missingAtRandomCondIndepFun_iff_condIndepDiscrete [StandardBorelSpace Ω
     [Countable 𝒳] [MeasurableSingletonClass 𝒳] {R : Set Ω} {X : Ω → 𝒳} {Y : Ω → 𝒴}
     (hR : MeasurableSet R) (hX : Measurable X) (hY : Measurable Y) :
     MissingAtRandomCondIndepFun μ R X hX Y ↔ CondIndepDiscrete μ R Y X := by
-  have hR' := measurable_mem_set hR
+  have hR' : Measurable (· ∈ R : Ω → Prop) := measurableSet_setOfPred.1 hR
   rw [MissingAtRandomCondIndepFun, condIndepFun_iff_condExp_inter_preimage_eq_mul hR' hY]
   have key : ∀ s t, MeasurableSet s → MeasurableSet t →
       (((μ⟦(· ∈ R) ⁻¹' s ∩ Y ⁻¹' t | m𝒳.comap X⟧) =ᵐ[μ]

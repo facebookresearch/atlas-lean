@@ -41,22 +41,13 @@ theorem suspensionReflection_mem_suspensionLower_iff
   rw [h, TopCat.I.homeomorph_symm, unitInterval.coe_symm_eq]
   constructor <;> intro hz <;> linarith
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem suspensionReflection_mem_suspensionUpper_iff
     (X : TopCat.{u}) (z : (suspensionFunctor.obj X).right) :
     suspensionReflection X z ∈ suspensionUpperSet X ↔
       z ∈ suspensionLowerSet X := by
-  have h := ConcreteCategory.congr_hom (suspensionReflection_mappingConeHeight X) z
-  change mappingConeHeight (terminalArrowFunctor.obj X) (suspensionReflection X z) =
-    TopCat.I.symm (mappingConeHeight (terminalArrowFunctor.obj X) z) at h
-  change (1 : ℝ) / 3 < ((TopCat.I.homeomorph
-      (mappingConeHeight (terminalArrowFunctor.obj X) (suspensionReflection X z)) :
-        unitInterval) : ℝ) ↔
-    ((TopCat.I.homeomorph
-      (mappingConeHeight (terminalArrowFunctor.obj X) z) : unitInterval) : ℝ) < 2 / 3
-  rw [h, TopCat.I.homeomorph_symm, unitInterval.coe_symm_eq]
-  constructor <;> intro hz <;> linarith
+  rw [← suspensionReflection_mem_suspensionLower_iff X (suspensionReflection X z),
+    suspensionReflection_involutive X z]
 
 noncomputable def suspensionUpperToLowerHomeomorph (X : TopCat.{u}) :
     suspensionUpperSet X ≃ₜ suspensionLowerSet X where
