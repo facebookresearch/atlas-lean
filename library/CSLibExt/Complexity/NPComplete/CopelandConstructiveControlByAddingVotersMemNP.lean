@@ -32,7 +32,7 @@ each occurs once.
 A nonempty election supplies its own candidate enumeration in the first vote, avoiding a loop
 bounded by a binary input. With no voters every score is equal. For a fixed nonnegative rational
 weight, the verifier compares unary scores scaled by its denominator, using one fixed block
-per win or tie. Thus `mem_of_nonneg` does not require the public theorem's upper bound `_h₁`:
+per win or tie. Thus `mem_of_nonneg` does not require the public theorem's upper bound `h₁`:
 that hypothesis records the stated range of the voting rule.
 -/
 
@@ -612,8 +612,9 @@ private theorem mem_of_nonneg (α : ℚ) (hα : 0 ≤ α) :
 /-- **COPELAND^α CONSTRUCTIVE CONTROL BY ADDING VOTERS belongs to NP for every rational `0 ≤ α ≤
 1`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem copelandConstructiveControlByAddingVoters_mem_NP (α : ℚ) (h₀ : 0 ≤ α)
-    (_h₁ : α ≤ 1) :
-    copelandConstructiveControlByAddingVotersDec α ∈ Cslib.Complexity.NP :=
-  mem_of_nonneg α h₀
+    (h₁ : α ≤ 1) :
+    copelandConstructiveControlByAddingVotersDec α ∈ Cslib.Complexity.NP := by
+  have _ := h₁
+  exact mem_of_nonneg α h₀
 
 end MetaMathlibExt.Complexity.NPComplete.CopelandConstructiveControlByAddingVoters
