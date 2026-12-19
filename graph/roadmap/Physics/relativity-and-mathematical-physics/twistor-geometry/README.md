@@ -27,3 +27,7 @@ Twistor space, its incidence with complexified Minkowski space, and the correspo
 - [Leray criterion for a two-set cover](leray-criterion-for-a-two-set-cover.md)
 - [Laurent normal form for cohomology on a twistor line](laurent-normal-form-on-a-twistor-line.md)
 - [Serre duality by contour integration on a twistor line](serre-duality-by-contour-on-a-twistor-line.md)
+- [Holomorphic alpha-surfaces](holomorphic-alpha-surfaces.md)
+- [Weyl curvature and alpha-surface integrability](weyl-curvature-and-alpha-surface-integrability.md)
+- [Tangent sections of the Kodaira twistor-line family](kodaira-twistor-line-tangent-sections.md)
+- [The common-zero criterion for null tangent vectors](twistor-line-null-tangent-criterion.md)
