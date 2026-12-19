@@ -19,10 +19,12 @@ Let $R$ be a commutative ring with identity, let $J$ be its Jacobson radical and
 - [Units characterization of the Jacobson radical of a commutative ring](../jacobson-radical-unit-characterization.md)
 - [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
 - [Ideal of a ring](../ideal.md)
+- [Zero-ideal cleanness characterizes von Neumann regular rings](zero-clean-von-neumann-regular.md)
+- [Lifting an idempotent by complementing a Jacobson-clean witness](jacobson-clean-idempotent-lift.md)
 
 ## Expansion
 
-For the quotient argument, the missing prerequisites are idempotent lifting modulo an ideal, the unit test modulo the Jacobson radical and the zero-ideal cleanness criterion for a von Neumann regular ring.
+In the forward direction, a $J$-clean decomposition reduces to a zero-ideal clean decomposition in $R/J$, so the zero-ideal criterion gives regularity. For an idempotent class $a+J$, the lifting lemma takes the complement of a $J$-clean witness for $a$. The reverse direction uses the assumed idempotent lifting to lift the witness from $R/J$; it still needs the unit test that turns invertibility of the difference in $R/J$ into invertibility in $R$. The definition of cleanness relative to an ideal is also a prerequisite.
 
 ## Related results
 
