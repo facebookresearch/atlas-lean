@@ -23,7 +23,7 @@ Lemma 41.18.3 (Tag 04HN):
 
 ## Depends on
 
-- [Étale morphisms of schemes](../../../schemes-and-morphisms/etale-morphism-of-schemes.md), for
+- [Étale morphisms of schemes](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md), for
   étale morphisms and étale neighbourhoods
 
 ## Sources

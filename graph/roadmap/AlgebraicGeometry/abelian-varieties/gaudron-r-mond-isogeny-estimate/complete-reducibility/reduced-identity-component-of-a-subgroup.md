@@ -19,7 +19,7 @@ This node is still to be broken down. A good expansion states and links:
 - the identity component $G^0$ of a group scheme $G$ of finite type over a field: an open and closed
   subgroup scheme, geometrically connected, as it is connected and has the rational point $0$;
 - over a perfect field, the reduced subscheme $H = (G^0)_{\mathrm{red}}$ is geometrically reduced
-  ([reduced schemes over a perfect field are geometrically reduced](../../../schemes-and-morphisms/geometric-properties-of-schemes-over-a-field/of-is-reduced-of-perfect-field.md)),
+  ([reduced schemes over a perfect field are geometrically reduced](../../../schemes-and-morphisms/schemes-and-varieties-over-a-field/geometric-properties-of-schemes-over-a-field/of-is-reduced-of-perfect-field.md)),
   so $H \times_k H$ is reduced, the group law and the inverse of $G^0$ map $H \times_k H$ and $H$ into
   $H$, and $H$ is a closed subgroup scheme, as `AlgebraicGeometry.grpObjNilradicalSubscheme` and
   `AlgebraicGeometry.isMonHom_nilradicalSubschemeι` state for a group scheme over a perfect field,
@@ -38,7 +38,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Reduced schemes over a perfect field are geometrically reduced](../../../schemes-and-morphisms/geometric-properties-of-schemes-over-a-field/of-is-reduced-of-perfect-field.md),
+- [Reduced schemes over a perfect field are geometrically reduced](../../../schemes-and-morphisms/schemes-and-varieties-over-a-field/geometric-properties-of-schemes-over-a-field/of-is-reduced-of-perfect-field.md),
   for $(G^0)_{\mathrm{red}}$ over the perfect field $k$
 
 ## Sources

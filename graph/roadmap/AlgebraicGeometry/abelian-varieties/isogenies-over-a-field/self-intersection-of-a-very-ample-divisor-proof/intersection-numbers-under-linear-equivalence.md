@@ -1,6 +1,6 @@
 # Intersection numbers of divisors are invariant under linear equivalence
 
-Let $V$ be an irreducible nonsingular [variety](../../../schemes-and-morphisms/varieties-over-a-field/is-variety.md)
+Let $V$ be an irreducible nonsingular [variety](../../../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md)
 of dimension $n$ over a perfect field $k$. A divisor on $V$ is a finite formal sum of prime divisors,
 the irreducible closed subvarieties of codimension $1$, and $D \sim D'$ means that $D - D'$ is the
 divisor of a nonzero rational function.
@@ -37,7 +37,7 @@ additivity of Lemma 12.6.
 
 ## Depends on
 
-- [Geometrically reduced variety over a field](../../../schemes-and-morphisms/varieties-over-a-field/is-variety.md), for varieties over $k$
+- [Geometrically reduced variety over a field](../../../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md), for varieties over $k$
 
 ## Proof depends on
 

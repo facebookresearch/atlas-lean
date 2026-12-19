@@ -57,7 +57,7 @@ positive definite form, the kernel of $V \to V^\vee \to W^\vee$: a
 - [Dual abelian variety](../../dual-abelian-variety.md), for $\dim B^\vee = \dim B$ (its item 1)
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for a surjective homomorphism
   as proper and flat (its item 1)
-- [Finite morphisms are the proper locally quasi-finite morphisms](../../../schemes-and-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md),
+- [Finite morphisms are the proper locally quasi-finite morphisms](../../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md),
   for the finiteness of $s$
 
 ## Sources

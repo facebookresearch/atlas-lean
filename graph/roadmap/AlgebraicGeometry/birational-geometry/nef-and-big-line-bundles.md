@@ -58,7 +58,7 @@ curves and letting $\varepsilon \to 0$.
 
 - [Simple normal crossing divisor](simple-normal-crossing-divisor.md), for $\mathbb{Q}$-divisors on
   a smooth projective variety
-- [Geometrically reduced variety over a field](../schemes-and-morphisms/varieties-over-a-field/is-variety.md),
+- [Geometrically reduced variety over a field](../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md),
   for the smooth projective varieties of the $\mathbb{Q}$-divisor definitions; the algebraic
   definitions are made more generally for integral projective schemes over a field, which need not
   be geometrically reduced: for $k = \mathbb{F}_p(t)$, the projective line over $k(t^{1/p})$ is

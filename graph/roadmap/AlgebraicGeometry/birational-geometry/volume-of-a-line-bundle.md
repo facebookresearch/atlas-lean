@@ -39,7 +39,7 @@ projective varieties and notes that it holds for nef $\mathbb{Q}$-divisors (Lemm
 ## Depends on
 
 - [Nef and big line bundles](nef-and-big-line-bundles.md)
-- [Geometrically reduced variety over a field](../schemes-and-morphisms/varieties-over-a-field/is-variety.md),
+- [Geometrically reduced variety over a field](../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md),
   for the underlying variety of the algebraic form, which it takes smooth, projective and integral
 
 ## Proof depends on

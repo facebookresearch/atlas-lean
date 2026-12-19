@@ -54,13 +54,13 @@ isogeny with $\operatorname{Ker}(f)^D$ (van der Geer–Moonen, Theorem (7.5)).
 
 ## Proof depends on
 
-- [Closed immersions are the proper monomorphisms](../../schemes-and-morphisms/zariski-s-main-theorem/closed-immersion-iff-proper-and-mono.md),
+- [Closed immersions are the proper monomorphisms](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/zariski-s-main-theorem/closed-immersion-iff-proper-and-mono.md),
   for the converse in 1: the monomorphism $G / K \to G''$, a morphism of finite $S$-schemes, is
   proper, hence a closed immersion
-- [Closed immersions preserving the rank over the base are isomorphisms](../../schemes-and-morphisms/closed-and-open-immersions/is-iso-of-is-closed-immersion-of-finrank.md),
+- [Closed immersions preserving the rank over the base are isomorphisms](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/closed-and-open-immersions/is-iso-of-is-closed-immersion-of-finrank.md),
   for the converse in 1: a closed immersion $G / K \to G''$ between finite locally free $S$-schemes
   of the same rank is an isomorphism
-- [Spectra of commutative Hopf algebras](../../schemes-and-morphisms/affine-group-schemes-and-hopf-algebras/spec-of-commutative-hopf-algebras.md),
+- [Spectra of commutative Hopf algebras](../../schemes-and-morphisms/group-schemes-and-hopf-algebras/affine-group-schemes-and-hopf-algebras/spec-of-commutative-hopf-algebras.md),
   for the group scheme $\operatorname{Spec}$ of the dual Hopf algebra over an affine open subscheme
   on which $G$ is finite free, the candidate for $G^D$ there (Oort, I.2); its identification with
   the character sheaf, the gluing and biduality are further steps

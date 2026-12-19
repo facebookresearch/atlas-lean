@@ -39,7 +39,7 @@ support need not.
 
 ## Depends on
 
-- [Geometrically reduced variety over a field](../schemes-and-morphisms/varieties-over-a-field/is-variety.md),
+- [Geometrically reduced variety over a field](../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md),
   for the variety convention in the moving-lemma case; smoothness and quasi-projectivity are
   hypotheses of that lemma
 
