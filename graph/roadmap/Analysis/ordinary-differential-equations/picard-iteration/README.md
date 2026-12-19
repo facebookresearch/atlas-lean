@@ -1,10 +1,18 @@
 # Picard iteration
 
+- [Parameter-dependent nonlinear Volterra equations](parameter-dependent-nonlinear-volterra-equations/README.md)
 - [Stability of one-step methods](stability-of-one-step-methods/README.md)
 - [Time stepping](time-stepping/README.md)
+- [Euler polygons and the Peano theorem](euler-polygons-and-the-peano-theorem/README.md)
 - [Picard iterates converge](picard-iterates-converge.md)
 - [Picard iterates converge to every global solution of the initial value problem](picard-iterates-tendsto-of-has-deriv-at.md)
 - [Step estimate for Picard iterates](picard-iterates-step-estimate.md)
+- [Weissinger's fixed-point theorem](weissinger-fixed-point-theorem.md)
+- [Improved Picard–Lindelöf theorem with an integrated existence time](improved-picard-lindelof-theorem.md)
+- [Picard–Lindelöf theorem with an explicit existence interval](picard-lindelof-theorem.md)
+- [Solutions of initial value problems with a $C^k$ right-hand side are $C^{k+1}$](solutions-of-c-k-equations-are-c-k-plus-one.md)
+- [Generalized Gronwall inequality](generalized-gronwall-inequality.md)
+- [Global existence of solutions under a linear growth bound](global-existence-under-linear-growth.md)
 
 ## Related topics
 

@@ -1,4 +1,4 @@
-# The prefix $x_k(0:n)$ letter by letter
+# The prefix $x_k[0:n)$ letter by letter
 
 Let $k$ and $n$ be natural numbers, let $x_k$ be
 the fixed point of the substitution $\tau_k$ with letters $x_k[0], x_k[1], \dots$, and let

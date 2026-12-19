@@ -1,6 +1,6 @@
 # Fixation bound from the average out-degree
 
-Let $G_N$ be a strongly connected population structure on $N$ vertices, given by nonnegative edge
+Let $G_N$ be a strongly connected population structure on $N \ge 2$ vertices, given by nonnegative edge
 weights $w_{uv}$ with no self-loops (edges may be directed and the weights need not be symmetric),
 and let $d$ be the average out-degree of $G_N$. Consider the **death-Birth Moran process**: at each
 step a vertex is chosen uniformly at random to die, and one of its neighbours $u$ is chosen to fill
