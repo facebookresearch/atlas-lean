@@ -10,4 +10,5 @@ Quadratic and cubic residues, Legendre, Jacobi and Kronecker symbols, quadratic 
 - [Squares modulo powers of two](squares-modulo-powers-of-two/README.md)
 - [An odd prime non-residue (Robinson's Lemma 5)](exists-odd-prime-eq-neg-one.md)
 - [Legendre symbol and Euler's criterion](legendre-symbol-and-euler-s-criterion/README.md)
+- [Quadratic reciprocity with a prime congruent to one modulo four](reciprocity-with-a-prime-one-modulo-four.md)
 - [Linear Legendre-symbol sums vanish](sum-linear-eq-zero.md)
