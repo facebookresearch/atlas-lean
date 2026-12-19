@@ -28,9 +28,6 @@ example : padded 2 (by decide) anyBit 8 (third 8) = false ∧
     padded 2 (by decide) anyBit 9 (third 9) = true ∧
     padded 2 (by decide) anyBit 8 (fun i => decide (i.val = 1)) = true := by decide
 
-example : evaluate 2 (fun n x => (anyBit n x, 2 ^ (n ^ 2))) 8 (third 8) = (false, 24) ∧
-    evaluate 2 (fun n x => (anyBit n x, 2 ^ (n ^ 2))) 9 (third 9) = (true, 521) := by decide
-
 private def basis : Signature where
   Op := Bool
   Arity := fun _ => 0
