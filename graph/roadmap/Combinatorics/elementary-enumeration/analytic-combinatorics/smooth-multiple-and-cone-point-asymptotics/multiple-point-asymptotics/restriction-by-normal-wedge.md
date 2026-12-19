@@ -14,16 +14,16 @@ On the left, $\eta_z$ is tested on vectors in the common kernel $T_zS=\bigcap_{j
 ## Depends on
 
 - [Holomorphic forms](../../../../../AlgebraicGeometry/not-yet-classified/holomorphic-de-rham/holomorphic-forms.md)
-- [Ordered wedge of linear forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge-prod.md)
-- [Wedge of two alternating forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge-fin.md)
+- [Ordered wedge of linear forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-prod.md)
+- [Wedge of two alternating forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-fin.md)
 
 ## Proof depends on
 
 - [Inverse function theorem on manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md), in complex analytic coordinates
 - In a coordinate chart the increasing wedges of the coordinate differentials form a basis for forms of each degree.
 - Pullback by an inclusion evaluates a form on tangent vectors to the submanifold.
-- [Wedge products of linear forms are determinants](../../../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge-prod-apply.md)
-- [Graded commutativity of the wedge product](../../../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge-fin-comm.md)
+- [Wedge products of linear forms are determinants](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-prod-apply.md)
+- [Graded commutativity of the wedge product](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-fin-comm.md)
 
 ## Sources
 

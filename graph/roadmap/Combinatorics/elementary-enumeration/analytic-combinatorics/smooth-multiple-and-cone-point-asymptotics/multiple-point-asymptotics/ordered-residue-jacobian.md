@@ -24,8 +24,8 @@ The denominator is the complex determinant itself, not its absolute value.
 - [An ordered transverse simple pole and its stratum](ordered-simple-pole-data.md)
 - [Mixed coordinates for transverse divisors](mixed-coordinates-for-transverse-divisors.md)
 - [Holomorphic forms](../../../../../AlgebraicGeometry/not-yet-classified/holomorphic-de-rham/holomorphic-forms.md)
-- [Ordered wedge of linear forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge-prod.md)
-- [Wedge of two alternating forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge-fin.md)
+- [Ordered wedge of linear forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-prod.md)
+- [Wedge of two alternating forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-fin.md)
 
 ## Proof depends on
 

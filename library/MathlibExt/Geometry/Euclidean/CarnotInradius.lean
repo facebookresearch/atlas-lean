@@ -24,7 +24,9 @@ import Mathlib.Tactic.Ring
 section
 namespace MetaMathlibExt
 
-private theorem orth_eq_aux
+/-- In a real inner product space of dimension 2, let `n` be a unit vector orthogonal to a
+nonzero vector `u`. Every vector `w` orthogonal to `u` is `⟪w, n⟫ • n`. -/
+theorem eq_inner_smul_of_inner_eq_zero_of_finrank_eq_two
     {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [Fact (Module.finrank ℝ V = 2)]
     (u n : V) (hu : u ≠ 0) (hn : ‖n‖ = 1) (hun : inner (𝕜 := ℝ) u n = 0)
@@ -73,7 +75,7 @@ private theorem add_eq_smul_of_norm_eq
     rw [inner_sub_left, hp] at hperp
     linarith
   calc p + q = (inner (𝕜 := ℝ) (p + q) n) • n :=
-        orth_eq_aux (q - p) n hne hn hperp (p + q) hsum_perp
+        eq_inner_smul_of_inner_eq_zero_of_finrank_eq_two (q - p) n hne hn hperp (p + q) hsum_perp
     _ = (-2 * s) • n := by rw [inner_add_left, hp, hq]; congr 1; ring
 
 private theorem gram_aux
@@ -93,7 +95,7 @@ private theorem gram_aux
     rw [hcdef]
     field_simp
     ring
-  have hw1eq0 := orth_eq_aux u n hu hn hun w1 huw1
+  have hw1eq0 := eq_inner_smul_of_inner_eq_zero_of_finrank_eq_two u n hu hn hun w1 huw1
   have hwn1 : inner (𝕜 := ℝ) w1 n = inner (𝕜 := ℝ) w n := by
     rw [hw1def, inner_sub_left, inner_smul_left]
     simp [hun]
@@ -444,7 +446,8 @@ theorem carnot_inradius_circumradius_general
   have hwcomb0 : wcomb = 0 := by
     have huw : inner (𝕜 := ℝ) u wcomb = 0 := by
       rw [real_inner_comm wcomb u]; exact hwu
-    have hdecomp := orth_eq_aux u nBC hu_ne hnBC_unit hubc wcomb huw
+    have hdecomp :=
+      eq_inner_smul_of_inner_eq_zero_of_finrank_eq_two u nBC hu_ne hnBC_unit hubc wcomb huw
     have hinner : inner (𝕜 := ℝ) wcomb nBC = 0 := by
       have e1 : inner (𝕜 := ℝ) wcomb v
         = inner (𝕜 := ℝ) wcomb nBC * hh := by

@@ -218,7 +218,8 @@ theorem condExp_inter_preimage_ae_eq_mul_of_condIndepFun [StandardBorelSpace Ω]
   intro S hS
   have hpre : (· ∈ R) ⁻¹' ({True} : Set Prop) = R := by
     ext ω; simp
-  have key := (condIndepFun_iff_condExp_inter_preimage_eq_mul (measurable_mem_set hR) hY).1 h
+  have key := (condIndepFun_iff_condExp_inter_preimage_eq_mul
+    (measurableSet_setOfPred.1 hR : Measurable (· ∈ R : Ω → Prop)) hY).1 h
     {True} S (measurableSet_singleton _) hS
   rw [hpre] at key
   exact key

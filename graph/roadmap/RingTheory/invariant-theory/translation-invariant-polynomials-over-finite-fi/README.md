@@ -10,10 +10,10 @@ A subspace of a finite field acts on polynomials by translating the indeterminat
 
 - [The monic polynomial attached to a finite-field subspace](https://github.com/facebookresearch/atlas-lean/blob/79383ce606882d0fa339590c7b66a76c84b6e166/graph/roadmap/Algebra/zeros-of-polynomials/subspace-polynomials-over-finite-fields/root-product.md)
 - [How scaling a subspace changes its root polynomial](https://github.com/facebookresearch/atlas-lean/blob/79383ce606882d0fa339590c7b66a76c84b6e166/graph/roadmap/Algebra/zeros-of-polynomials/subspace-polynomials-over-finite-fields/scaling.md)
-- [The Artin–Schreier map](../../../FieldTheory/galois-theory/additive-hilbert-s-theorem-90/artin-schreier-map.md)
-- [The roots of $X^p-X$ are the prime subfield](../../../FieldTheory/galois-theory/additive-hilbert-s-theorem-90/roots-of-x-p-minus-x.md)
-- [An Artin–Schreier polynomial splits or is irreducible](../../../FieldTheory/galois-theory/additive-hilbert-s-theorem-90/irreducibility-or-complete-splitting.md)
-- [The Galois group of an Artin–Schreier polynomial acts by translations](../../../FieldTheory/galois-theory/additive-hilbert-s-theorem-90/galois-action-by-translations.md)
+- [The Artin–Schreier map](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/artin-schreier-map.md)
+- [The roots of $X^p-X$ are the prime subfield](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/roots-of-x-p-minus-x.md)
+- [An Artin–Schreier polynomial splits or is irreducible](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/irreducibility-or-complete-splitting.md)
+- [The Galois group of an Artin–Schreier polynomial acts by translations](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/galois-action-by-translations.md)
 
 ## Sources
 

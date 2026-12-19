@@ -16,13 +16,13 @@ Then $\iota^*\theta=\iota^*\theta'$ on $S$. The assertion concerns pullbacks, no
 
 - [An ordered transverse simple pole and its stratum](ordered-simple-pole-data.md)
 - [Holomorphic forms](../../../../../AlgebraicGeometry/not-yet-classified/holomorphic-de-rham/holomorphic-forms.md)
-- [Ordered wedge of linear forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge-prod.md)
-- [Wedge of two alternating forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge-fin.md)
+- [Ordered wedge of linear forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-prod.md)
+- [Wedge of two alternating forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-fin.md)
 
 ## Proof depends on
 
 - [Testing restriction to a transverse zero set by wedging with the normal differentials](restriction-by-normal-wedge.md)
-- [Additivity in the second factor of a wedge product](../../../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge-fin-add.md)
+- [Additivity in the second factor of a wedge product](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-fin-add.md)
 
 ## Sources
 

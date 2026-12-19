@@ -17,4 +17,4 @@ Description logics extended by circumscription or by abstraction and refinement,
 - [Circumscription and roles](circumscription-and-roles/README.md)
 - [Description logics with abstraction and refinement](description-logics-with-abstraction-and.md)
 - [Variations of description logics with abstraction and refinement are undecidable](variations-of-description-logics-with.md)
-- [PTime query evaluation for ALCF ontologies is undecidable unless PTime = NP](ptime-query-evaluation-for-alcf-ontologies-is.md)
+- [Undecidability of PTime query evaluation for ALCF-TBoxes](undecidability-of-ptime-query-evaluation-in-alcf/README.md)
