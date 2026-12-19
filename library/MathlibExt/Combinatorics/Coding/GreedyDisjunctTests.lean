@@ -12,6 +12,7 @@ public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.List.MinMax
 public import Mathlib.Data.Nat.Log
+public import MathlibExt.Combinatorics.Coding.DisjunctColumns
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic
 
@@ -28,7 +29,7 @@ public section
 
 namespace GroupTesting.GreedyDisjunct
 
-open Finset
+open Finset MathlibExt.Combinatorics.Coding.DisjunctColumns
 
 private def atCol {n q : ℕ} [NeZero q] (v : Vector (Fin q) n) (i : ℕ) : Fin q :=
   if h : i < n then v[i] else 0
@@ -187,17 +188,6 @@ construction) (not read; unverified). -/
 def test (N q s : ℕ) [NeZero q] (r : Fin s × Fin q) (i : Fin N) : Bool :=
   decide (atCol ((table N q s)[r.1.val]'(by rw [table_length]; exact r.1.isLt)) i.val = r.2)
 
-/-- **Disjunctness of a finite binary test family.**
-For a matrix of tests $M$ on $N$ columns, every target outside a set of at most $d$ competing
-columns has a test that includes it and excludes every competitor. The empty competing set is
-allowed.
-
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, Definition 22.3.3, p. 418 (not read; unverified). -/
-abbrev Disjunct {R : Type*} {N : ℕ} (M : R → Fin N → Bool) (d : ℕ) :=
-  ∀ i, ∀ S : Finset (Fin N), i ∉ S → S.card ≤ d → ∃ r, M r i = true ∧ ∀ j ∈ S, M r j = false
-
 private lemma weight_le {N q : ℕ} [NeZero q] (T : List (Vector (Fin q) N))
     {i j : ℕ} (hi : i < j) (hj : j < N) : weight T i j ≤ potential T := by
   exact (single_le_sum (f := fun k ↦ weight T k j) (fun _ _ ↦ Nat.zero_le _)
@@ -261,36 +251,40 @@ resulting exact finite row count are proved here, including the stated zero-size
 theorem disjunct_tests (d N : ℕ) [NeZero d] :
     let L := Nat.clog 2 N + 1
     let s := 4 * d * L
-    Disjunct (test N (4 * d) s) d ∧ Fintype.card (Fin s × Fin (4 * d)) = 16 * d ^ 2 * L := by
+    IsDisjunct (fun i ↦ univ.filter fun r ↦ test N (4 * d) s r i = true) d ∧
+      Fintype.card (Fin s × Fin (4 * d)) = 16 * d ^ 2 * L := by
   intro L s
   refine ⟨?_, by simp [s]; ring⟩
   let T := table N (4 * d) s
-  let key (k : Fin s) (i : Fin N) := atCol (T[k.val]'(by simp [T, table_length])) i.val
-  intro i S hnot hcard
-  have hc (j : Fin N) (hj : j ∈ S) : (univ.filter fun k ↦ key k i = key k j).card < 4 * L := by
-    have he := count_lookup T (table_length N (4 * d) s)
+  let key (i : Fin N) (k : Fin s) := atCol (T[k.val]'(by simp [T, table_length])) i.val
+  have hcols : (fun i ↦ univ.filter fun r ↦ test N (4 * d) s r i = true) =
+      fun i ↦ univ.image fun k ↦ (k, key i k) := by
+    funext i; ext ⟨k, a⟩
+    simp only [test, decide_eq_true_eq, mem_filter, mem_univ, true_and, mem_image,
+      Prod.mk.injEq]
+    exact ⟨fun h ↦ ⟨k, rfl, h⟩, fun ⟨_, rfl, h⟩ ↦ h⟩
+  have hL : 0 < L := Nat.succ_pos _
+  have hsL : 4 * L - 1 ≤ s := by
+    have : 4 * L ≤ d * (4 * L) := Nat.le_mul_of_pos_left _ (NeZero.pos d)
+    rw [show s = d * (4 * L) by dsimp [s]; ring]; omega
+  rw [hcols]
+  refine isDisjunct_code_graphs key (D := s - (4 * L - 1)) (fun i j hij ↦ ?_) ?_
+  · have he := count_lookup T (table_length N (4 * d) s)
       (fun v ↦ decide (atCol v i.val = atCol v j.val))
-    simp only [decide_eq_true_eq] at he
-    change (univ.filter _).card < 4 * L
-    rw [← show T.countP (fun v ↦ decide (atCol v i.val = atCol v j.val)) =
-      (univ.filter fun k ↦ key k i = key k j).card from he.symm]
-    exact count_lt d N (fun h ↦ hnot (h ▸ hj))
-  let bad (j : Fin N) := univ.filter (fun k ↦ key k i = key k j)
-  have hsmall : (S.biUnion bad).card < s := by
-    have hb := card_biUnion_le (s := S) (t := bad)
-    have hs : ∑ j ∈ S, (bad j).card ≤ ∑ _j ∈ S, (4 * L - 1) :=
-      sum_le_sum fun j hj ↦ by have := hc j hj; change _ ≤ _; dsimp [bad]; omega
-    have hp : 0 < 4 * L := by dsimp [L]; omega
-    have hmul := Nat.mul_le_mul_right (4 * L - 1) hcard
-    have hlt := Nat.mul_lt_mul_of_pos_left (by omega : 4 * L - 1 < 4 * L) (NeZero.pos d)
-    simp only [sum_const, nsmul_eq_mul] at hs
-    dsimp [s]; nlinarith only [hb, hs, hmul, hlt]
-  obtain ⟨k, hk⟩ : ∃ k : Fin s, k ∉ S.biUnion bad := by
-    by_contra! h; have hh := eq_univ_of_forall h; simp [hh] at hsmall
-  refine ⟨(k, key k i), decide_eq_true rfl, fun j hj ↦ ?_⟩
-  change decide (key k j = key k i) = false
-  apply decide_eq_false; intro he
-  exact hk (mem_biUnion.mpr ⟨j, hj, mem_filter.mpr ⟨mem_univ _, he.symm⟩⟩)
+    have hagree : #{k | key i k = key j k} < 4 * L := by
+      have heq : #{k | key i k = key j k} =
+          T.countP (fun v ↦ decide (atCol v i.val = atCol v j.val)) := by
+        rw [← he]; simp only [decide_eq_true_eq]; rfl
+      rw [heq]; exact count_lt d N hij
+    have hsum := card_filter_add_card_filter_not (s := (univ : Finset (Fin s)))
+      (fun k ↦ key i k = key j k)
+    rw [card_univ, Fintype.card_fin] at hsum
+    change s - (4 * L - 1) ≤ #{k | key i k ≠ key j k}
+    have hne : #{k | key i k ≠ key j k} = #{k | ¬ key i k = key j k} := rfl
+    omega
+  · rw [Fintype.card_fin, Nat.sub_sub_self hsL]
+    have := Nat.mul_lt_mul_of_pos_left (show 4 * L - 1 < 4 * L by omega) (NeZero.pos d)
+    rw [show s = d * (4 * L) by dsimp [s]; ring]; exact this
 
 /-- **Materialized binary rows.**
 Given $N$ columns, $q>0$ symbols and $s$ greedy coordinates, build the symbol table once.
@@ -323,14 +317,17 @@ theorem binaryRows_spec (d N : ℕ) [NeZero d] :
   constructor
   · simp [R, binaryRows, List.length_flatMap, table_length, s]; ring
   · intro i S hi hcard
-    obtain ⟨⟨k, a⟩, hk, hs⟩ := (disjunct_tests d N).1 i S hi hcard
+    obtain ⟨⟨k, a⟩, hk, hs⟩ := (disjunct_tests d N).1 S hcard i hi
+    simp only [mem_filter, mem_univ, true_and] at hk hs
     let T := table N (4 * d) s
     have ht : k.val < T.length := (table_length N (4 * d) s).symm ▸ k.isLt
     let u := T[k.val]
     refine ⟨u.map (fun b ↦ decide (b = a)), List.mem_flatMap.mpr ⟨u, List.getElem_mem ht,
       List.mem_map.mpr ⟨a, List.mem_finRange _, rfl⟩⟩, ?_, ?_⟩
     · simpa only [test, atCol, i.isLt, dite_true, Vector.getElem_map] using hk
-    · intro j hj; simpa only [test, atCol, j.isLt, dite_true, Vector.getElem_map] using hs j hj
+    · intro j hj
+      simpa only [test, atCol, j.isLt, dite_true, Vector.getElem_map, Bool.not_eq_true] using
+        hs j hj
 
 /-- **Polynomial score-entry bound for the disjunct construction.**
 For $1\le d\le N$, building the indicated table charges at most $32N^5$ score entries.

@@ -11,11 +11,12 @@ module
 import MathlibExt.Combinatorics.Coding.GreedyDisjunctTests
 meta import MathlibExt.Combinatorics.Coding.GreedyDisjunctTests
 
-open GroupTesting.GreedyDisjunct
+open GroupTesting.GreedyDisjunct MathlibExt.Combinatorics.Coding.DisjunctColumns
 
 -- Concrete kernel-checked application at N>d with more columns than symbols. This uses
 -- 8 symbols, 40 greedy coordinates, 320 binary tests; all coalitions of size ≤2 are covered.
-example : Disjunct (test 9 8 40) 2 ∧ (binaryRows 9 8 40).length = 320 :=
+example : IsDisjunct (fun i ↦ Finset.univ.filter fun r ↦ test 9 8 40 r i = true) 2 ∧
+    (binaryRows 9 8 40).length = 320 :=
   ⟨(disjunct_tests 2 9).1, (binaryRows_spec 2 9).1⟩
 
 -- Greedy score updates distinguish columns that collided in a previous coordinate. Check the
