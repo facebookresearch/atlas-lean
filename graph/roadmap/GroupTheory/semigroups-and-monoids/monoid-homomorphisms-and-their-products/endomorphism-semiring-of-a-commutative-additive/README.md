@@ -1,4 +1,4 @@
-# Endomorphism semiring of an additive monoid
+# Endomorphism semiring of a commutative additive monoid
 
 For a commutative additive monoid $M$, the maps $M\to M$ preserving zero and addition form a semiring. The sum of $f$ and $g$ is $x\mapsto f(x)+g(x)$; their product is $x\mapsto f(g(x))$. The zero is the constant zero map, the one is the identity map, and a natural number $n$ acts as the map taking $x$ to the sum of $n$ copies of $x$.
 
