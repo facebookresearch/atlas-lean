@@ -19,11 +19,8 @@ where $S_n$ is the [trapezoidal contour error kernel](trapezoidal-contour-error-
 
 - [Residue theorem for a simple closed curve](../../../complex-analysis/cauchy-theory/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
 - [Cauchy–Goursat theorem for rectangles](../../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md)
-
-## Expansion
-
-- Prove that $T_n(f;0,1)=\int_{\Gamma_b}F(z)\,(2i)^{-1}\cot(\pi n z)\,dz$, with the integrals over the left and right vertical edges taken in the principal value sense at $z=0$ and $z=1$ (Javed–Trefethen, Section 4, (4.1)).
-- Prove that $\int_0^1 f(x)\,dx=\int_{\Gamma_b}F(z)\,u(z)\,dz$, with $u$ as in the [trapezoidal contour error kernel](trapezoidal-contour-error-kernel.md) (Javed–Trefethen, Section 4, (4.2)–(4.3)).
+- [Cotangent contour representation of the trapezoidal sum](cotangent-contour-representation-of-the-trapezoidal-sum.md)
+- [Contour representation of the exact integral](contour-representation-of-the-exact-integral.md)
 
 ## Sources
 
