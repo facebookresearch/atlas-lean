@@ -31,8 +31,10 @@ coordinate was fixed. The symbol laws may differ between coordinates.
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.21, p. 237, which states the case of one fixed coordinate
 $i\in S$ (the restriction is pure on $S\setminus\{i\}$, with mean zero when $|S|\ge 2$).
-Fixing a whole set at once, allowing different laws on different coordinates, and the
-projection (iterated average) formulation are derived here. -/
+Exercise 8.16, p. 236 (not read; unverified), states the corresponding projection identity
+$(f^{=S})^{\subseteq T} = f^{=S}$ for $S\subseteq T$, else $0$, and the introduction to
+Chapter 8, with Exercise 8.1, p. 235 (not read; unverified), notes that the theory holds with
+a different law on each coordinate. The Lean statement fixes a whole set $J$ at once. -/
 theorem pure_interaction_section {ι A : Type*} [DecidableEq ι] [Fintype A]
     (w : ι → A → ℝ≥0) (mass : ∀ i, (∑ a, (w i a : ℝ)) = 1) (S J : Finset ι)
     (f : (ι → A) → ℝ) (dep : DependsOn f (↑S : Set ι)) (z : ι → A) :
