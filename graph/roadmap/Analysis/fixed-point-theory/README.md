@@ -12,6 +12,11 @@ Fixed points of nonexpansive, Lipschitz and affine maps: the Browder–Göhde–
 - [Fixed points of nonexpansive maps in real reflexive Banach spaces](nonexpansive-fixed-point-in-reflexive-banach-spaces.md)
 - [Radii-polynomial methods and computer-assisted proofs for nonlinear PDEs](radii-polynomial-and-pde-cap/README.md)
 
+## Averaged iteration
+
+- [Convergence and residual bound for averaged iteration](averaged-iteration-convergence.md)
+- [Convergence of gradient descent by averaged iteration](gradient-descent-as-averaged-iteration.md)
+
 ## Fixed points of flows
 
 - [Equilibria in invariant disks](equilibria-in-invariant-disks/README.md)
