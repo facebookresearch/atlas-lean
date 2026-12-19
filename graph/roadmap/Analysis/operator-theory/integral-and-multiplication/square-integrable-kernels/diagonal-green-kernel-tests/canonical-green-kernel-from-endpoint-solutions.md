@@ -18,9 +18,15 @@ The denominator is the nonzero constant Wronskian at that parameter. The diagona
 - [Wronskian](../../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md): for two solutions the ordinary alternating determinant is weighted by $p$ as in (9.5), interpreted through the quasi-derivatives.
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
+## Proof depends on
+
+- [Variation of parameters for the Sturm–Liouville equation](variation-of-parameters-for-the-sturm-liouville-equation.md)
+- [Self-adjointness under separated Sturm–Liouville conditions](self-adjointness-under-separated-sturm-liouville-conditions.md)
+
 ## Expansion
 
-Attach the construction of both nonzero endpoint solutions using compactly supported forcing and variation of parameters (Lemma 9.2, (9.10), p. 219), and the extension from compactly supported data in Lemma 9.7, pp. 224–225. Attach also the separated self-adjointness criterion (Theorem 9.6, p. 223) and Weyl’s alternative (Theorem 9.9, pp. 227–228).
+
+[Variation of parameters for the Sturm–Liouville equation](variation-of-parameters-for-the-sturm-liouville-equation.md) supplies the inhomogeneous solution formula, and [Self-adjointness under separated Sturm–Liouville conditions](self-adjointness-under-separated-sturm-liouville-conditions.md) supplies the boundary-form criterion for the realization. Still needed are Weyl’s identification of the boundary-form classification with square integrability of solutions (Theorem 9.9, pp. 227–228), the construction of both nonzero endpoint solutions using compactly supported forcing, and the argument that their Wronskian is nonzero and the resulting kernel represents the resolvent for all $g\in H$ (Lemma 9.7, pp. 224–225).
 
 ## Sources
 
