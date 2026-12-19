@@ -58,8 +58,9 @@ theorem homQuotient_map_respects
     (QuotientAddGroup.mk (H.map x) :
       (H.obj P ⟶ H.obj S.X₂) ⧸ ((Preadditive.rightComp (H.obj P) (H.map S.g))).ker) =
       QuotientAddGroup.mk (H.map y) := by
-  apply (homQuotient_mk_eq_iff _ _).mpr
-  have he := (homQuotient_mk_eq_iff x y).mp h
+  apply (homQuotient_mk_eq_iff (S := S.map H)
+    (P := H.obj P) (H.map x) (H.map y)).mpr
+  have he := (homQuotient_mk_eq_iff (S := S) x y).mp h
   change H.map x ≫ H.map S.g = H.map y ≫ H.map S.g
   simpa only [H.map_comp] using congrArg H.map he
 
@@ -100,7 +101,10 @@ theorem homQuotient_map_eq_iff [H.Faithful]
         QuotientAddGroup.mk (H.map y) ↔
       (QuotientAddGroup.mk x : (P ⟶ S.X₂) ⧸ ((Preadditive.rightComp P S.g)).ker) =
         QuotientAddGroup.mk y := by
-  rw [homQuotient_mk_eq_iff, homQuotient_mk_eq_iff]
+  refine Iff.trans
+    (homQuotient_mk_eq_iff (S := S.map H)
+      (P := H.obj P) (H.map x) (H.map y)) ?_
+  refine Iff.trans ?_ (homQuotient_mk_eq_iff (S := S) x y).symm
   change H.map x ≫ H.map S.g = H.map y ≫ H.map S.g ↔ x ≫ S.g = y ≫ S.g
   rw [← H.map_comp, ← H.map_comp]
   exact Functor.map_injective_iff H _ _
