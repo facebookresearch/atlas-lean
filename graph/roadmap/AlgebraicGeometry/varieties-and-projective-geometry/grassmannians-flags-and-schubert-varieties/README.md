@@ -2,6 +2,7 @@
 
 Grassmannians and their charts, flag schemes of all ranks with their homogeneous line bundles, Schubert, opposite Schubert and Richardson subschemes, Bott–Samelson resolutions, nil-Hecke operators in type A2, and real Schubert problems such as the secant conjecture.
 
+- [The Grassmannian of module quotients](the-grassmannian-of-module-quotients/README.md)
 - [Divisor form of the secant conjecture](divisor-form-of-the-secant-conjecture/README.md)
 - [Chart coordinates generate the ring of a Grassmannian chart](adjoin-eq-top-of-is-open-immersion-of-op.md)
 - [Bott–Samelson towers resolving Schubert varieties in flag schemes](bott-samelson-flag-schemes/README.md)
