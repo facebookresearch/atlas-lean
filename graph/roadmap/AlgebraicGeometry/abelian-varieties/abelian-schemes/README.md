@@ -7,3 +7,5 @@ Abelian schemes over a general base: their duals, homomorphisms and isogenies, Z
 - [Dual abelian scheme](dual-abelian-scheme.md)
 - [Zarhin's trick for abelian schemes](zarhin-trick-for-abelian-schemes.md)
 - [Homomorphisms and Lie algebras of semi-abelian schemes](homomorphisms-and-lie-algebras-of-semi-abelian-schemes.md)
+- [Smoothness of the torsion Picard functor of an abelian scheme](smoothness-of-the-torsion-picard-functor.md)
+- [Torsion-freeness of the Néron–Severi group of an abelian variety](torsion-freeness-of-the-neron-severi-group.md)
