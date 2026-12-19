@@ -26,10 +26,10 @@ biases are optimal.
 namespace ProbabilityTheory.BernoulliTailCompression
 open Finset Polynomial
 
-/-- **Unnormalized success-count polynomial.** In each of $t$ independent coordinates choose
-one of $q$ equally likely labels, of which $a_i$ count as successes. Coefficient $j$ counts
-label strings with exactly $j$ successes. The polynomial is defined even at $q=0$; probability
-interpretations below require $q>0$.
+/-- **Unnormalized success-count polynomial.** For $t$ numerators $a_i\in\{0,\ldots,q\}$, this
+is the integer polynomial $\prod_{i}(q+a_i(X-1))$; it is defined for every $q$, including $q=0$.
+The theorem `counts` shows that its coefficient $j$ is the number of words in
+$\{0,\ldots,q-1\}^t$ with exactly $j$ coordinates $i$ below $a_i$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §8.1, Definition 8.3, p. 288, optimizes tails of independent Bernoulli variables with
@@ -76,9 +76,10 @@ private lemma pair_score {t q : ℕ} (a : Fin t → Fin (q + 1)) (i j : Fin t) (
     simp only [F,patch,ite_true,ite_eq_right (Ne.symm ne),f,U,smul_eq_C_mul,map_add,map_mul]; ring
   rw [geom]; simp only [map_add,map_smul,smul_eq_mul]
 
-/-- **Compressed form of an extremal profile.** At a fixed number of trials and integer
-success-count budget, only two consecutive intermediate success counts are needed. Counts
-zero and $q$ may both occur and are exempt from the consecutive-value restriction.
+/-- **Compressed form of an extremal profile.** A profile of numerators
+$a_i\in\{0,\ldots,q\}$ is compressed when all numerators strictly between $0$ and $q$ differ
+by at most one. Numerators $0$ and $q$ may both occur and are exempt from this restriction. The
+theorem `maximize` shows that a maximizer of any linear score can be chosen compressed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §8.1, Definition 8.3, p. 288, specifies a supremum with grid and mean constraints. This
@@ -159,7 +160,7 @@ label used in two coordinates is counted independently at each coordinate.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §8.1, Definition 8.3, p. 288, defines tails using independent Bernoulli variables with gridded
-means. This finite outcome space realizes those means when $q>0$. -/
+means. This finite count of successful coordinates is defined here. -/
 def successes {t q : ℕ} (a : Fin t → Fin (q + 1)) (w : Fin t → Fin q) :=
   (univ.filter fun i ↦ (w i).val < (a i).val).card
 
@@ -179,9 +180,9 @@ private lemma factor (q : ℕ) (x : Fin (q + 1)) :
   simp_rw [cast]; have H' := congrArg (fun n : ℕ ↦ C (n:ℤ) : ℕ → ℤ[X]) H
   push_cast at H'; rw [map_add] at H'; linear_combination H'
 
-/-- **Counting polynomial for independent uniform labels.** For all $t,q$, the coefficient
-at $j$ equals the number of words in the $q$-ary product space having exactly $j$ successful
-coordinates. Thus dividing by $q^t$ gives the success-count distribution when $q>0$.
+/-- **Counting polynomial for labeled words.** For all $t,q$ and numerators
+$a_i\in\{0,\ldots,q\}$, the coefficient at $j$ of $\prod_i(q+a_i(X-1))$ equals the number of
+words $w\in\{0,\ldots,q-1\}^t$ with exactly $j$ coordinates $i$ such that $w_i<a_i$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §8.1, Definition 8.3, p. 288, uses independent trials. Their polynomial-to-count correspondence
@@ -193,11 +194,11 @@ theorem counts {t q : ℕ} (a : Fin t → Fin (q + 1)) (j : ℕ) :
     rw [prod_ite]; simp [successes]
   rw [eq,finsetSum_coeff]; simp only [coeff_X_pow,sum_boole]
 
-/-- **Reduction of a gridded upper-tail maximum.** Fix a threshold $h$, $t$ independent
-trials with probabilities in $\{0,1/q,\ldots,1\}$ for $q>0$, and integer budget $b$ on
-their numerators. The largest number of words with at least $h$ successes is achieved by
-a profile whose nonconstant trials use at most two neighboring grid probabilities. Dividing
-by $q^t$ gives the largest tail probability; $h=t$ is the all-success convention.
+/-- **Reduction of a gridded upper-tail maximum.** Fix a threshold $h$, a length $t$, a
+denominator $q$ and a budget $b$. Among profiles of numerators $a_i\in\{0,\ldots,q\}$ with
+$\sum_i a_i\le b$, there is one maximizing the number of words $w\in\{0,\ldots,q-1\}^t$
+having at least $h$ coordinates $i$ with $w_i<a_i$, and whose numerators strictly between $0$
+and $q$ differ by at most one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §8.1, Definition 8.3 and Theorem 8.4, pp. 288–289, use a supremum over all admissible biases.
