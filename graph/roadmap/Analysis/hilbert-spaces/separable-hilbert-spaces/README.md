@@ -8,3 +8,4 @@
 - [An infinite-dimensional separable Hilbert space is isometrically isomorphic to $\ell^2$](separable-hilbert-iso-l2.md)
 - [Uniform coefficient tails of precompact Hilbert-space sets](uniform-coefficient-tails-of-precompact-hilbert-space-sets.md)
 - [Norm compactness of the reciprocal-coordinate Hilbert cube](norm-compactness-of-the-reciprocal-coordinate-hilbert-cube.md)
+- [Product and sum models for Hilbert tensors](product-and-sum-models-for-hilbert-tensors/README.md)

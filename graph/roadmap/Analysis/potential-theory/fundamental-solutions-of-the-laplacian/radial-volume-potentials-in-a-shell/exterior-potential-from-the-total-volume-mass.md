@@ -14,7 +14,7 @@ The full mass is $\sigma_n\int_0^R s^{n-1}F(s)\,ds$, not just that one-dimension
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): polar integration of the radial density gives its volume mass, including the sphere area.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): polar integration of the radial density gives its volume mass, including the sphere area.
 
 ## Expansion
 

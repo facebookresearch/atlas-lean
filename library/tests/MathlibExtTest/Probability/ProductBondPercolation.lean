@@ -25,7 +25,7 @@ example : intLine.Adj 0 1 := Or.inl rfl
 example : prodGraph G = G □ intLine := rfl
 
 /-- Open edges are product edges (adjacency containment). -/
-example : configGraph G ω ≤ prodGraph G := configGraph_le_prodGraph G ω
+example : configGraph G ω ≤ prodGraph G := inf_le_right
 
 /-- Adjacency in the open subgraph is symmetric. -/
 example (a b : V × ℤ) (h : (configGraph G ω).Adj a b) :

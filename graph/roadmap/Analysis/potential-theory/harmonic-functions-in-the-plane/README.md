@@ -11,10 +11,12 @@
 - [Linear combinations of harmonic functions are harmonic](laplacian-linear-combination-eq-zero.md)
 - [Radial Neumann data on a circle](radial-neumann-data-on-a-circle/README.md)
 - [Harmonic Dirichlet modes in a sector](harmonic-dirichlet-modes-in-a-sector/README.md)
+- [Two-boundary Fourier interpolation on a strip](two-boundary-fourier-interpolation-on-a-strip/README.md)
 - [Boundary measures and bounded harmonic functions on the disk](poisson-boundary-measures.md)
 - [Neumann data on a half-strip must annihilate a transverse zero mode](neumann-data-must-annihilate-a-transverse-zero-mode.md)
 - [Harmonic lift on a slit disk](harmonic-lift-on-a-slit-disk/README.md)
 - [Balancing opposite-edge fluxes of a harmonic function](balancing-opposite-edge-fluxes-of-a-harmonic-function.md)
+- [Bounded harmonic modes in a half-strip](bounded-harmonic-modes-in-a-half-strip/README.md)
 
 ## Related topics
 

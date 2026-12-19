@@ -8,3 +8,4 @@ Linear and integer programming, duality and polyhedra.
 - [Total dual integrality](total-dual-integrality/README.md)
 - [Finite-scenario linear recourse](finite-scenario-linear-recourse/README.md)
 - [Robust linear programming](robust-linear-programming/README.md)
+- [Soundness of Farkas certificates](farkas-infeasible.md)

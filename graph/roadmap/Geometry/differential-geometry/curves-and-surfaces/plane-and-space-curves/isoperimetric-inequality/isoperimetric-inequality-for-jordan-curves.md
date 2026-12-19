@@ -25,6 +25,7 @@ Sources:
 ## Depends on
 
 - [Jordan curve theorem](../../../../../Topology/not-yet-classified/jordan-curve-separation.md)
+- [Equality in the isoperimetric inequality only for circles](equality-only-for-circles.md)
 
 ## Proof depends on
 

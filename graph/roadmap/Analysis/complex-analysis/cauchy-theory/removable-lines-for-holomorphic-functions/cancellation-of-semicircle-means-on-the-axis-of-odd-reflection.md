@@ -12,7 +12,7 @@ Consequently the angular mean of $F$ on that circle is $0=F(x)$. This verifies t
 - [Real axis](real-axis.md): conjugation fixes each center $x$ and exchanges the upper and lower semicircles.
 - [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): harmonicity of the given function is assumed only on the open upper side, as in the reflection theorem.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): the boundary values and their odd reflections agree on the real axis, where both are zero.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the angular parameter increases on each interval; the mean is the integral over the full interval divided by $2\pi$.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the angular parameter increases on each interval; the mean is the integral over the full interval divided by $2\pi$.
 
 ## Proof depends on
 

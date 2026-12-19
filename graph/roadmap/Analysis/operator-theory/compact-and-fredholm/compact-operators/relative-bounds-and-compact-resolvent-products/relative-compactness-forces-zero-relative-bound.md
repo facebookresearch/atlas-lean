@@ -13,7 +13,7 @@ Let $A$ be self-adjoint on a separable complex Hilbert space $H$. Suppose $K$ is
 
 - [Relative bound from resolvents at large parameters](relative-bound-from-high-energy-resolvents.md)
 - [Spectral integration against a projection-valued measure](../../../spectral-theory/spectral-integration-against-a-pvm.md): the factor $(A-iI)R_A(it)$ is the bounded normal multiplier $(s-i)/(s-it)$ in the spectral calculus.
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for $t\ge1$ that multiplier has modulus at most one and tends to zero for each fixed real spectral value, giving the strong limit on each vector.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for $t\ge1$ that multiplier has modulus at most one and tends to zero for each fixed real spectral value, giving the strong limit on each vector.
 - [Compact operators as a closed star ideal](../../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md): the adjoint of the compact left factor is compact in the adjoint argument.
 
 ## Expansion

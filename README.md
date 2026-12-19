@@ -1,6 +1,6 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="web/static/img/atlas-mark-dark.svg"><img src="web/static/img/atlas-mark.svg" alt="" height="40" align="top"></picture> ATLAS</h1>
 
-<p align="center">The Graph of Mathematics to accelerate Science and Engineering</p>
+<p align="center">Mapping and formalizing mathematics to accelerate scientific discovery</p>
 
 <p align="center">
   <a href="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml"><img src="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
@@ -13,9 +13,9 @@
 
 ## Vision
 
-ATLAS has two goals.
+As AI agents take on more and more of the work of mathematics, Atlas has two aims.
 
-- **Automated research.** Give AI a foundation for
+- **A proving ground for science and engineering.** Give AI a foundation for
   research that can be made quantitative and expressed in mathematics and
   formal languages, with a particular focus on science and engineering. We
   want to state many important problems in simple, precise terms, so that

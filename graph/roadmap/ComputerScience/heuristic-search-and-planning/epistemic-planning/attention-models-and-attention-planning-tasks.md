@@ -18,9 +18,9 @@ $Q_i$ is unavoidable indistinguishability of events, $Q^\ast_i$ default indistin
 
 ## Depends on
 
-- [Epistemic models](../../../Logic/modal-logic/epistemic-logic/model.md)
-- [Action models](../../../Logic/modal-logic/finite-action-models/action-model.md)
-- [Product update by an action model](../../../Logic/modal-logic/finite-action-models/product-update.md)
+- [Epistemic models](../../../Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/epistemic-logic/model.md)
+- [Action models](../../../Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/finite-action-models/action-model.md)
+- [Product update by an action model](../../../Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/finite-action-models/product-update.md)
 
 ## Proof depends on
 

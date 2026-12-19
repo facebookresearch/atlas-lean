@@ -15,7 +15,7 @@ Here $\Lambda$ denotes the displayed angular differential operator at fixed radi
 ## Proof depends on
 
 - [Divergence form of the Euclidean Laplacian in a chart](divergence-form-of-the-euclidean-laplacian-in-a-chart.md): the spherical metric is $\operatorname{diag}(1,\rho^2,\rho^2\sin^2\phi)$, so its density is $\rho^2\sin\phi$ on the specified patch. Differentiating this density gives the radial first derivative and the angular cotangent term.
-- [Change of variables to spherical coordinates](../../../real-functions/multivariable-calculus/integral-comp-spherical-symm.md): with the azimuth and inclination used here the volume density is $\rho^2\sin\phi$ on the regular patch.
+- [Change of variables to spherical coordinates](../../../real-functions/multivariable-calculus/integration-in-several-variables/integral-comp-spherical-symm.md): with the azimuth and inclination used here the volume density is $\rho^2\sin\phi$ on the regular patch.
 
 ## Sources
 

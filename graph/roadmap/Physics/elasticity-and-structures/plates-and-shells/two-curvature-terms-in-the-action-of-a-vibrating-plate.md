@@ -12,7 +12,7 @@ where $\Delta^2 u=\Delta(\Delta u)$. The action sums over ordered pairs, so the 
 
 ## Depends on
 
-- [Hessian matrix](../../../Analysis/real-functions/multivariable-calculus/hessian-matrix/hessian-matrix.md): use both diagonal entries and both off-diagonal entries of the spatial Hessian.
+- [Hessian matrix](../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix.md): use both diagonal entries and both off-diagonal entries of the spatial Hessian.
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md): the Laplacian uses the trace of the spatial Hessian; its square as an operator is applied twice.
 
 ## Proof depends on

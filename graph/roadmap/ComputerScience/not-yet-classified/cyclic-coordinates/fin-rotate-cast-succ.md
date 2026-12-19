@@ -1,3 +1,3 @@
-# Fin Rotate cast Succ
+# Cyclic rotation increments indices strictly below the maximum
 
-The cyclic successor of a non-last index `i.castSucc` of `Fin (n + 1)` is `i.succ`.
+Let $n, k \in \mathbb{N}$ satisfy $k < n$. Then the cyclic rotation permutation on $\{0, 1, \dots, n\}$ (mapping each index $j$ to $j + 1 \bmod (n + 1)$) sends $k$ to $k + 1$.
