@@ -8,8 +8,8 @@ These estimates bound individual entries of the ordered sequence. They do not as
 
 ## Depends on
 
-- [Bounded linear operator between normed spaces, and its operator norm](../bounded-operators/bounded-linear-operator.md): the bound uses the operator norm of the factor that need not be compact.
-- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/hilbert-adjoint-operator.md): the singular values are read from the positive product with the Hilbert adjoint.
+- [Bounded linear operator between normed spaces, and its operator norm](../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the bound uses the operator norm of the factor that need not be compact.
+- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): the singular values are read from the positive product with the Hilbert adjoint.
 
 ## Proof depends on
 

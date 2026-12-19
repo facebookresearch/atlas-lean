@@ -13,7 +13,7 @@ fibres.
 
 1. $u_K$ extends uniquely to a homomorphism $u \colon \mathcal{A} \to \mathcal{B}$ of group schemes
    over $\mathcal{O}$ (the morphism given by the Néron mapping property, as in [the extension of a
-   morphism to Néron models](../../../not-yet-classified/neron-models/map.md)), which restricts to $u^0 \colon \mathcal{A}^0 \to \mathcal{B}^0$; let
+   morphism to Néron models](../../abelian-schemes/neron-models/map.md)), which restricts to $u^0 \colon \mathcal{A}^0 \to \mathcal{B}^0$; let
    $\mathcal{M} = \operatorname{Ker} u^0$, a group scheme over $\mathcal{O}$. In the global case, for
    a finite place $v$ of $K$ with completion $K_v$ and ring of integers $\mathcal{O}_v$,
    $\mathcal{A} \otimes_{\mathcal{O}} \mathcal{O}_v$ is the Néron model of $A_{K_v}$ over
@@ -56,7 +56,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [Néron model of an abelian variety](../../neron-model.md)
-- [Extension of a morphism to Néron models](../../../not-yet-classified/neron-models/map.md), for $u$
+- [Extension of a morphism to Néron models](../../abelian-schemes/neron-models/map.md), for $u$
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for isogenies and their
   degree
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian

@@ -1,6 +1,6 @@
 # Partial trace of vectorized operators
 
-Let $X=\mathbb{C}^{\Sigma}$ and $Y=\mathbb{C}^{\Gamma}$ be complex Euclidean spaces with standard bases indexed by $\Sigma$ and $\Gamma$, and let $A,B\in\mathrm{L}(Y,X)$ be [linear operators](../../Algebra/modules/linear-map.md) from $Y$ to $X$. Let $\operatorname{vec}:\mathrm{L}(Y,X)\to X\otimes Y$ be the [operator-vector correspondence](operator-vector-correspondence.md) in the standard bases, let $*$ denote the [adjoint](../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md), and let $\operatorname{Tr}_Y$ denote the [partial trace](../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right.md) over the second tensor factor. Then
+Let $X=\mathbb{C}^{\Sigma}$ and $Y=\mathbb{C}^{\Gamma}$ be complex Euclidean spaces with standard bases indexed by $\Sigma$ and $\Gamma$, and let $A,B\in\mathrm{L}(Y,X)$ be [linear operators](../../Algebra/modules/linear-map.md) from $Y$ to $X$. Let $\operatorname{vec}:\mathrm{L}(Y,X)\to X\otimes Y$ be the [operator-vector correspondence](operator-vector-correspondence.md) in the standard bases, let $*$ denote the [adjoint](../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md), and let $\operatorname{Tr}_Y$ denote the [partial trace](../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right.md) over the second tensor factor. Then
 
 $$
 \operatorname{Tr}_Y\bigl(\operatorname{vec}(A)\operatorname{vec}(B)^*\bigr)=AB^*.
@@ -10,7 +10,7 @@ $$
 
 - [Operator-vector correspondence](operator-vector-correspondence.md)
 - [Partial trace over the second factor](../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 - [Linear map](../../Algebra/modules/linear-map.md)
 
 ## Proof depends on

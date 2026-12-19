@@ -35,12 +35,12 @@ is a convex inner approximation (for the upper bound, since $e^{-z}$ is convex, 
 
 ## Depends on
 
-- [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 - [Nonconvex minimum-fuel powered descent guidance problem](powered-descent-minimum-fuel-guidance-problem.md)
 
 ## Proof depends on
 
-- [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 - [Nonconvex minimum-fuel powered descent guidance problem](powered-descent-minimum-fuel-guidance-problem.md)
 
 ## Sources

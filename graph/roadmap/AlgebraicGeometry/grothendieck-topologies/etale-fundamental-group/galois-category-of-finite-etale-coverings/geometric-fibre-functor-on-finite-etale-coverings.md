@@ -10,7 +10,7 @@ of geometric points of $Y$ over $\bar x$ is finite, and a morphism $f \colon Y \
 sends $\bar y$ to $f \circ \bar y$. This defines a functor
 $F_{\bar x} \colon \mathrm{F\acute{E}t}_X \to \mathrm{FinSet}$ to finite sets, Mathlib's
 `FintypeCat`, whose composite with the inclusion of finite sets into sets is the
-[fibre functor](../../../not-yet-classified/etale-fibre-frobenius/fibre-functor.md).
+[fibre functor](../../etale-fibre-frobenius/fibre-functor.md).
 
 ## Sources
 
