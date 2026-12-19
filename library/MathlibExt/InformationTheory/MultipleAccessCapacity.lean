@@ -10,6 +10,9 @@ module
 
 public import MathlibExt.InformationTheory.RandomCodingBound
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Analysis.Convex.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 @[expose] public section
 
@@ -25,12 +28,16 @@ The two encoders in `MACCode` see their own messages only. The decoder estimates
 uniform messages. `macBlockAchievableRates` uses nonnegative rates in bits per channel use and
 lower bounds on the two message sizes. `macCapacityRegion` intersects, over positive error
 tolerances, the closures of the corresponding sets of rates achievable for all large lengths.
+`convex_macCapacityRegion` proves that this region is convex, by time sharing: a code on the
+first `⌊a n⌋₊` letters followed by a code on the remaining letters.
 
 ## References
 
 * Yury Polyanskiy and Yihong Wu, *Lecture Notes on Information Theory*, MIT 6.441,
   Spring 2016, Definition 26.1, pp. 268–269. The channel is specialized to the memoryless
   case, and the two integer message sizes are bounded below by the corresponding real powers.
+  Section 26.3, step 1 of the proof of Theorem 26.1, p. 272, gives the time-sharing argument
+  for equal weights.
   <https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/5d8f16adc3385c9ff2975b121bd620e4_MIT6_441S16_course_notes.pdf>
 * `MathlibExt.InformationTheory.RandomCodingBound.blockTransition` gives the block law;
   its `sum_blockInputProb` uses the same product normalization as the success formula here.
@@ -160,5 +167,209 @@ theorem mem_macCapacityRegion_iff {W : α × β → PMF γ} {r : ℝ × ℝ} :
     r ∈ macCapacityRegion W ↔
       ∀ ε > 0, r ∈ closure {s | ∀ᶠ n in atTop, s ∈ macBlockAchievableRates W n ε} := by
   simp only [macCapacityRegion, Set.mem_iInter]
+
+
+/-! ### Time sharing -/
+
+namespace MACCode
+
+/-- Time sharing of two codes: the first code on the first `n₁` letters, the second on the
+last `n₂`, with messages paired through `finProdFinEquiv`. -/
+private def timeShare {n₁ n₂ M₁ M₂ M₁' M₂' : ℕ} (c : MACCode α β γ n₁ M₁ M₂)
+    (c' : MACCode α β γ n₂ M₁' M₂') : MACCode α β γ (n₁ + n₂) (M₁ * M₁') (M₂ * M₂') where
+  blocklength_pos := Nat.add_pos_left c.blocklength_pos n₂
+  messages₁_pos := Nat.mul_pos c.messages₁_pos c'.messages₁_pos
+  messages₂_pos := Nat.mul_pos c.messages₂_pos c'.messages₂_pos
+  encode₁ m := Fin.append (c.encode₁ (finProdFinEquiv.symm m).1)
+    (c'.encode₁ (finProdFinEquiv.symm m).2)
+  encode₂ m := Fin.append (c.encode₂ (finProdFinEquiv.symm m).1)
+    (c'.encode₂ (finProdFinEquiv.symm m).2)
+  decode y :=
+    (finProdFinEquiv ((c.decode fun i => y (Fin.castAdd n₂ i)).1,
+        (c'.decode fun i => y (Fin.natAdd n₁ i)).1),
+      finProdFinEquiv ((c.decode fun i => y (Fin.castAdd n₂ i)).2,
+        (c'.decode fun i => y (Fin.natAdd n₁ i)).2))
+
+/-- The summed success probability of a time-shared code is the product of the two codes'
+summed success probabilities. -/
+private theorem success_timeShare {n₁ n₂ M₁ M₂ M₁' M₂' : ℕ}
+    (c : MACCode α β γ n₁ M₁ M₂) (c' : MACCode α β γ n₂ M₁' M₂') (W : α × β → PMF γ) :
+    (∑ y : Fin (n₁ + n₂) → γ, ∏ i,
+        ((W ((c.timeShare c').encode₁ ((c.timeShare c').decode y).1 i,
+          (c.timeShare c').encode₂ ((c.timeShare c').decode y).2 i)) (y i)).toReal) =
+      (∑ y : Fin n₁ → γ, ∏ i,
+        ((W (c.encode₁ (c.decode y).1 i, c.encode₂ (c.decode y).2 i)) (y i)).toReal) *
+      (∑ y : Fin n₂ → γ, ∏ i,
+        ((W (c'.encode₁ (c'.decode y).1 i, c'.encode₂ (c'.decode y).2 i)) (y i)).toReal) := by
+  rw [← (Fin.appendEquiv (α := γ) n₁ n₂).sum_comp, Fintype.sum_prod_type, Finset.sum_mul_sum]
+  refine Finset.sum_congr rfl fun y₁ _ => Finset.sum_congr rfl fun y₂ _ => ?_
+  rw [Fin.prod_univ_add]
+  simp only [timeShare, Fin.appendEquiv_apply, Fin.append_left, Fin.append_right,
+    Equiv.symm_apply_apply]
+
+private theorem averageError_nonneg {n M₁ M₂ : ℕ}
+    (c : MACCode α β γ n M₁ M₂) (W : α × β → PMF γ) : 0 ≤ c.averageError W := by
+  unfold averageError blockTransition
+  refine div_nonneg (Finset.sum_nonneg fun m _ => Finset.sum_nonneg fun y _ => ?_)
+    (by positivity)
+  split_ifs
+  · exact le_rfl
+  · exact Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg
+
+/-- The average error of a time-shared code is at most the sum of the two average errors. -/
+private theorem averageError_timeShare_le {n₁ n₂ M₁ M₂ M₁' M₂' : ℕ}
+    (c : MACCode α β γ n₁ M₁ M₂) (c' : MACCode α β γ n₂ M₁' M₂') (W : α × β → PMF γ) :
+    (c.timeShare c').averageError W ≤ c.averageError W + c'.averageError W := by
+  have h := averageError_eq_one_sub (c.timeShare c') W
+  rw [success_timeShare, Nat.cast_mul, Nat.cast_mul,
+    show ((M₁ : ℝ) * M₁' * (M₂ * M₂')) = (M₁ * M₂) * (M₁' * M₂') by ring,
+    mul_div_mul_comm] at h
+  have h₁ := averageError_eq_one_sub c W
+  have h₂ := averageError_eq_one_sub c' W
+  have e₁ := averageError_nonneg c W
+  have e₂ := averageError_nonneg c' W
+  rw [h]
+  nlinarith [mul_nonneg e₁ e₂]
+
+end MACCode
+
+/-- Concatenating codes in the finite-block rate sets at lengths `n₁` and `n₂` gives the rate
+pairs `t` with `(n₁ + n₂) t ≤ n₁ s + n₂ s'` in each coordinate, at the summed tolerance. -/
+private theorem mem_macBlockAchievableRates_add {W : α × β → PMF γ} {n₁ n₂ : ℕ}
+    {e₁ e₂ : ℝ} {s s' t : ℝ × ℝ} (hs : s ∈ macBlockAchievableRates W n₁ e₁)
+    (hs' : s' ∈ macBlockAchievableRates W n₂ e₂) (ht₁ : 0 ≤ t.1) (ht₂ : 0 ≤ t.2)
+    (h₁ : ((n₁ + n₂ : ℕ) : ℝ) * t.1 ≤ n₁ * s.1 + n₂ * s'.1)
+    (h₂ : ((n₁ + n₂ : ℕ) : ℝ) * t.2 ≤ n₁ * s.2 + n₂ * s'.2) :
+    t ∈ macBlockAchievableRates W (n₁ + n₂) (e₁ + e₂) := by
+  obtain ⟨_, _, M₁, M₂, c, hM₁, hM₂, he⟩ := hs
+  obtain ⟨_, _, M₁', M₂', c', hM₁', hM₂', he'⟩ := hs'
+  have hsize {x y z : ℝ} {M M' : ℕ} (h : ((n₁ + n₂ : ℕ) : ℝ) * x ≤ n₁ * y + n₂ * z)
+      (hM : (2 : ℝ) ^ ((n₁ : ℝ) * y) ≤ M) (hM' : (2 : ℝ) ^ ((n₂ : ℝ) * z) ≤ M') :
+      (2 : ℝ) ^ (((n₁ + n₂ : ℕ) : ℝ) * x) ≤ ((M * M' : ℕ) : ℝ) := by
+    calc (2 : ℝ) ^ (((n₁ + n₂ : ℕ) : ℝ) * x)
+        ≤ 2 ^ ((n₁ : ℝ) * y + n₂ * z) := Real.rpow_le_rpow_of_exponent_le one_le_two h
+      _ = 2 ^ ((n₁ : ℝ) * y) * 2 ^ ((n₂ : ℝ) * z) := Real.rpow_add two_pos _ _
+      _ ≤ ((M * M' : ℕ) : ℝ) := by
+        rw [Nat.cast_mul]
+        exact mul_le_mul hM hM' (Real.rpow_nonneg zero_le_two _) (Nat.cast_nonneg _)
+  exact ⟨ht₁, ht₂, M₁ * M₁', M₂ * M₂', c.timeShare c', hsize h₁ hM₁ hM₁', hsize h₂ hM₂ hM₂',
+    (MACCode.averageError_timeShare_le c c' W).trans (add_le_add he he')⟩
+
+private theorem macBlockAchievableRates_mono {W : α × β → PMF γ} {n : ℕ} {e e' : ℝ}
+    (h : e ≤ e') : macBlockAchievableRates W n e ⊆ macBlockAchievableRates W n e' :=
+  fun _ ⟨h₁, h₂, M₁, M₂, c, hM₁, hM₂, hc⟩ => ⟨h₁, h₂, M₁, M₂, c, hM₁, hM₂, hc.trans h⟩
+
+/-- A convex combination of rate pairs achievable for all large lengths at tolerances `e₁` and
+`e₂` is a limit of rate pairs achievable for all large lengths at tolerance `e₁ + e₂`. -/
+private theorem combination_mem_closure {W : α × β → PMF γ} {e₁ e₂ a b : ℝ} {s s' : ℝ × ℝ}
+    (hs : ∀ᶠ n in atTop, s ∈ macBlockAchievableRates W n e₁)
+    (hs' : ∀ᶠ n in atTop, s' ∈ macBlockAchievableRates W n e₂) (he₁ : 0 ≤ e₁) (he₂ : 0 ≤ e₂)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
+    a • s + b • s' ∈ closure {t | ∀ᶠ n in atTop, t ∈ macBlockAchievableRates W n (e₁ + e₂)} := by
+  rcases ha.eq_or_lt with rfl | ha'
+  · obtain rfl : b = 1 := by linarith
+    simp only [zero_smul, one_smul, zero_add]
+    exact subset_closure (hs'.mono fun n hn =>
+      macBlockAchievableRates_mono (by linarith) hn)
+  rcases hb.eq_or_lt with rfl | hb'
+  · obtain rfl : a = 1 := by linarith
+    simp only [zero_smul, one_smul, add_zero]
+    exact subset_closure (hs.mono fun n hn =>
+      macBlockAchievableRates_mono (by linarith) hn)
+  obtain ⟨n₀, hn₀⟩ := hs.exists
+  obtain ⟨n₀', hn₀'⟩ := hs'.exists
+  have hs₁ := hn₀.1
+  have hs₂ := hn₀.2.1
+  have hs₁' := hn₀'.1
+  have hs₂' := hn₀'.2.1
+  set p := a • s + b • s' with hp
+  have hp₁ : p.1 = a * s.1 + b * s'.1 := rfl
+  have hp₂ : p.2 = a * s.2 + b * s'.2 := rfl
+  have hp₁0 : 0 ≤ p.1 := by rw [hp₁]; positivity
+  have hp₂0 : 0 ≤ p.2 := by rw [hp₂]; positivity
+  rw [Metric.mem_closure_iff]
+  intro δ hδ
+  have hd : 0 < δ / 2 := half_pos hδ
+  refine ⟨(max 0 (p.1 - δ / 2), max 0 (p.2 - δ / 2)), ?_, ?_⟩
+  · have hf : Tendsto (fun n : ℕ => ⌊a * n⌋₊) atTop atTop :=
+      tendsto_nat_floor_atTop.comp (tendsto_natCast_atTop_atTop.const_mul_atTop ha')
+    have hg : Tendsto (fun n : ℕ => n - ⌊a * n⌋₊) atTop atTop := by
+      refine tendsto_atTop_mono (fun n => ?_)
+        (tendsto_nat_floor_atTop.comp (tendsto_natCast_atTop_atTop.const_mul_atTop hb'))
+      refine Nat.le_sub_of_add_le ?_
+      have h : ((⌊b * n⌋₊ + ⌊a * n⌋₊ : ℕ) : ℝ) ≤ n := by
+        push_cast
+        have := Nat.floor_le (by positivity : 0 ≤ b * (n : ℝ))
+        have := Nat.floor_le (by positivity : 0 ≤ a * (n : ℝ))
+        nlinarith
+      exact_mod_cast h
+    obtain ⟨K, hK⟩ := exists_nat_ge ((s.1 + s'.1 + s.2 + s'.2) / (δ / 2))
+    filter_upwards [hf.eventually hs, hg.eventually hs', eventually_ge_atTop K] with n h₁ h₂ hn
+    have hle : ⌊a * n⌋₊ ≤ n := by
+      have : (⌊a * n⌋₊ : ℝ) ≤ n := by
+        have := Nat.floor_le (by positivity : 0 ≤ a * (n : ℝ))
+        nlinarith
+      exact_mod_cast this
+    have hsum : ⌊a * n⌋₊ + (n - ⌊a * n⌋₊) = n := Nat.add_sub_cancel' hle
+    have hsumR : (⌊a * n⌋₊ : ℝ) + ((n - ⌊a * n⌋₊ : ℕ) : ℝ) = n := by exact_mod_cast hsum
+    have hfl : (⌊a * n⌋₊ : ℝ) ≤ a * n := Nat.floor_le (by positivity)
+    have hfl' : a * n < ⌊a * n⌋₊ + 1 := Nat.lt_floor_add_one _
+    have hK' : (s.1 + s'.1 + s.2 + s'.2) ≤ n * (δ / 2) := by
+      rw [div_le_iff₀ hd] at hK
+      have : (K : ℝ) ≤ n := by exact_mod_cast hn
+      nlinarith
+    have hrate {x x' q : ℝ} (hx : 0 ≤ x) (hx' : 0 ≤ x') (hq : q = a * x + b * x')
+        (hsmall : x ≤ n * (δ / 2)) :
+        ((⌊a * n⌋₊ + (n - ⌊a * n⌋₊) : ℕ) : ℝ) * max 0 (q - δ / 2) ≤
+          ⌊a * n⌋₊ * x + ((n - ⌊a * n⌋₊ : ℕ) : ℝ) * x' := by
+      rw [hsum]
+      rcases le_total (q - δ / 2) 0 with h | h
+      · rw [max_eq_left h, mul_zero]
+        positivity
+      · rw [max_eq_right h, hq]
+        have hb'' : b = 1 - a := by linarith
+        subst hb''
+        have hx0 : 0 ≤ a * n - ⌊a * n⌋₊ := by linarith
+        have hx1 : 0 ≤ 1 - (a * n - ⌊a * n⌋₊) := by linarith
+        nlinarith [mul_nonneg hx0 hx', mul_nonneg hx1 hx]
+    have := mem_macBlockAchievableRates_add (t := (max 0 (p.1 - δ / 2), max 0 (p.2 - δ / 2)))
+      h₁ h₂ (le_max_left _ _) (le_max_left _ _)
+      (hrate hs₁ hs₁' hp₁ (by linarith)) (hrate hs₂ hs₂' hp₂ (by linarith))
+    rwa [hsum] at this
+  · have hclose {q : ℝ} (hq : 0 ≤ q) : dist q (max 0 (q - δ / 2)) < δ := by
+      rw [Real.dist_eq, abs_sub_lt_iff]
+      constructor
+      · linarith [le_max_right 0 (q - δ / 2)]
+      · linarith [max_le hq (by linarith : q - δ / 2 ≤ q)]
+    rw [Prod.dist_eq]
+    exact max_lt (hclose hp₁0) (hclose hp₂0)
+
+/-- **Time-sharing convexity of the capacity region.** For a two-user memoryless channel `W`
+with finite input and output alphabets, the operational capacity region `macCapacityRegion W`
+is convex: for rate pairs `r` and `r'` in it and real weights `a, b ≥ 0` with `a + b = 1`
+(rational weights included), the pair `a r + b r'` is in it.
+
+Sources: [Y. Polyanskiy and Y. Wu, *Lecture Notes on Information Theory*, MIT 6.441,
+Spring 2016 (Definition 26.1, pp. 268–269; Section 26.3, step 1 of the proof of Theorem 26.1,
+p. 272)][polyanskiy2016notes], for the capacity region (Definition 26.1; the channel is
+specialized to a memoryless one, and the integer message sizes bounded below by `2 ^ (n R)`
+are this definition's convention) and for its convexity (step 1), which the source argues by
+time sharing two codes of error `ε/2` on two blocks of equal length. The proof for weights
+other than `1/2`, through block lengths `⌊a n⌋₊` and `n - ⌊a n⌋₊` with the rounding loss
+absorbed by the closure, is derived here. -/
+theorem convex_macCapacityRegion (W : α × β → PMF γ) : Convex ℝ (macCapacityRegion W) := by
+  intro r hr r' hr' a b ha hb hab
+  rw [mem_macCapacityRegion_iff] at hr hr' ⊢
+  intro ε hε
+  set A := {s | ∀ᶠ n in atTop, s ∈ macBlockAchievableRates W n (ε / 2)}
+  have hcont : Continuous fun q : (ℝ × ℝ) × (ℝ × ℝ) => a • q.1 + b • q.2 := by fun_prop
+  have hmem : (r, r') ∈ closure (A ×ˢ A) := by
+    rw [closure_prod_eq]
+    exact ⟨hr (ε / 2) (half_pos hε), hr' (ε / 2) (half_pos hε)⟩
+  refine closure_minimal ?_ isClosed_closure
+    (image_closure_subset_closure_image hcont ⟨(r, r'), hmem, rfl⟩)
+  rintro _ ⟨⟨s, s'⟩, ⟨hs, hs'⟩, rfl⟩
+  have h := combination_mem_closure hs hs' (half_pos hε).le (half_pos hε).le ha hb hab
+  rwa [add_halves] at h
 
 end InformationTheory
