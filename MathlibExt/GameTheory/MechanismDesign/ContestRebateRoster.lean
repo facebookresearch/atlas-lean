@@ -23,7 +23,8 @@ open Finset
 /-- **Utility when a bidder changes its own payment.** Against rival outlays $R$,
 an expenditure $x$ gives fraction $x/(R+x)$ of the prize, worth $v$ to the bidder.
 It pays its expenditure and collects a prescribed fraction $b$ of *all* outlays,
-including its own. The target below always has positive rival expenditure.
+including its own: the utility is $vx/(R+x)-x+b(R+x)$. When $R+x=0$ the prize term is $0$
+(division by zero gives $0$), so with no outlays nobody receives the prize.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares unilateral
@@ -52,25 +53,34 @@ private theorem optimum (v b R x : ℝ) (vp : 0 < v) (rp : 0 < R) (xp : 0 < x) :
     by_contra! fail; nlinarith only [diff, mul_nonneg pp.le (sq_nonneg (x - z)),
       mul_neg_of_neg_of_pos (sub_neg.mpr fail) dz]
 
-/-- **The minimum rebate needed for a positive target depends on its largest marginal.**
-Let all prize values be positive and prescribe strictly interior shares summing to
-one. Set $w_i=v_i(1-s_i)$ and let $M$ be their maximum. To implement the shares
-at positive total outlay $T$ using nonnegative rebate fractions requires exactly
-$T≥M$ and $b_i=1-w_i/T$. The minimum sum of fractions is therefore
-$\sum_i(1-w_i/M)$. For three bidders the value-proportional target always fits
-within the receipts. With one value $h≥1$ and $n≥1$ others worth one, the least
-fraction instead equals $(n-1)(1-1/h)$, so for $n>2$ this design need not fit.
+/-- **The minimum rebate needed for a target depends on its largest marginal.**
+Say that rebate fractions $b$ implement shares $s$ at total outlay $T$ for prize values $v$ when
+$T>0$ and, for every bidder $i$, $b_i\ge0$ and the outlay $Ts_i$ maximises
+$\mathrm{utility}(v_i,b_i,T(1-s_i),z)$ over all outlays $z\ge0$; here $T(1-s_i)$ is taken as
+the rivals' total outlay.
+(1) Let $n$ bidders have values $v_i>0$ and shares $s_i$ with $0<s_i<1$; set
+$w_i=v_i(1-s_i)$ and fix $k$ with $w_i\le w_k=M$ for all $i$. Then $b,T$ implement the shares
+exactly when $T\ge M$ and $b_i=1-w_i/T$ for all $i$, and the least value of $\sum_i b_i$ over
+all implementations is $\sum_i(1-w_i/M)$.
+(2) For three bidders with positive values and shares $s_i=v_i/\sum_j v_j$, some
+implementation has $\sum_i b_i\le1$.
+(3) For $n\ge1$ and $h\ge1$, with $n+1$ bidders, bidder $0$ of value $h$, the other $n$ of
+value $1$ and shares $s_i=v_i/(h+n)$, the least value of $\sum_i b_i$ over all
+implementations is $(n-1)(1-1/h)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, specifies the deviation
 test. The target implementation costs and roster distinction are derived here. -/
+-- When the shares sum to one, $T(1-s_i)$ is what the others spend at the outlays $Ts_j$, so
+-- an implementation makes these outlays a pure Nash equilibrium. In (3), any $n>2$ with
+-- $h>(n-1)/(n-2)$ gives a least value above $1$, so the design need not fit the receipts.
 theorem roster :
     let ok := fun {n : ℕ} (v s b : Fin n → ℝ) (T : ℝ) =>
       0<T ∧ ∀ i, 0≤b i ∧ ∀ z≥0, utility (v i) (b i) (T * (1 - s i)) z≤
         utility (v i) (b i) (T * (1 - s i)) (T * s i)
     let bill := fun {n : ℕ} (v s : Fin n → ℝ) => {z | ∃ b T, ok v s b T ∧ z=∑ i, b i}
     (∀ {n : ℕ} (v s : Fin n → ℝ) (k : Fin n), (∀ i, 0<v i ∧ s i ∈ Set.Ioo (0 : ℝ) 1) →
-      (∑ i, s i)=1 → let w := fun i => v i * (1 - s i); let M := w k
+      let w := fun i => v i * (1 - s i); let M := w k
       (∀ i, w i≤M) → (∀ b T, ok v s b T ↔ M≤T ∧ ∀ i, b i=1 - w i / T) ∧
         IsLeast (bill v s) (∑ i, (1 - w i / M))) ∧
       (∀ (v : Fin 3 → ℝ), (∀ i, 0<v i) → let s := fun i => v i / (∑ j, v j)
@@ -106,7 +116,7 @@ theorem roster :
     rintro _ ⟨b, T, yes, rfl⟩; obtain ⟨mt, f⟩ := (test ..).1 yes
     apply sum_le_sum; intro i _; rw [f]; apply sub_le_sub_left
     exact div_le_div_of_nonneg_left (wp i).le (wp k) mt
-  refine ⟨fun v s k p _ h => gen v s k p h, ?_, ?_⟩
+  refine ⟨fun v s k p h => gen v s k p h, ?_, ?_⟩
   · intro v pos s; let V := ∑ j, v j; let w := fun i => v i * (1 - s i)
     have vp : 0<V := sum_pos (fun j _ => pos j) univ_nonempty
     have si i : s i ∈ Set.Ioo (0 : ℝ) 1 := by
