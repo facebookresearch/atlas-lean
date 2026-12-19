@@ -26,10 +26,12 @@ open scoped IntermediateField
 attribute [local instance 1100] RatFunc.instAlgebraOfPolynomial
 
 /-- **Different transcendental p-adic evaluations give inequivalent absolute values.**
-Evaluating the variable at a transcendental $p$-adic number gives an embedding of
-$\mathbb Q(T)$ into $\mathbb Q_p$. Pulling back the $p$-adic norm gives an absolute
-value restricting to the usual $p$-adic absolute value on rational constants. Two such
-absolute values are equivalent exactly when their evaluation points agree.
+Fix a prime $p$. For every $p$-adic number $a$ transcendental over $\mathbb Q$, there is a
+$\mathbb Q$-algebra embedding $\mathrm{ev}_a$ of $\mathbb Q(T)$ into $\mathbb Q_p$ sending $T$
+to $a$, and an absolute value $v_a$ on $\mathbb Q(T)$ with $v_a(r)=\|\mathrm{ev}_a(r)\|$ for
+every $r$, the pullback of the $p$-adic norm. Each $v_a$ restricts to the $p$-adic absolute
+value on rational constants, and for two such points $a,b$, $v_a$ and $v_b$ are equivalent
+if and only if $a=b$. The statement does not assert that such points exist.
 
 Source: Keith Conrad, [*Ostrowski's theorem for F(T)*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/ostrowskiF(T).pdf), Example 4, p. 2, gives the evaluation construction and restriction. The criterion distinguishing the evaluation points is derived here. -/
 public theorem transcendental_padic_evaluation_absolute_values (p : ℕ) [Fact p.Prime] :
@@ -42,12 +44,9 @@ public theorem transcendental_padic_evaluation_absolute_values (p : ℕ) [Fact p
   let ev (a : T) := (ℚ⟮a.val⟯).val.comp (algEquivOfTranscendental a.val a.2).toAlgHom
   have hx (a : T) : ev a X = a.val := algEquivOfTranscendental_X ..
   have hc (a : T) (q : ℚ) : ev a (C q)=(q:ℚ_[p]) := (ev a).commutes q
-  let v (a : T) : AbsoluteValue (RatFunc ℚ) ℝ := {
-    toFun r := ‖ev a r‖
-    map_mul' := by intro r s; rw [map_mul,norm_mul]
-    nonneg' := fun _ => norm_nonneg _
-    eq_zero' := fun _ => norm_eq_zero.trans (map_eq_zero_iff _ (ev a).injective)
-    add_le' := by intro r s; rw [map_add]; exact norm_add_le .. }
+  let v (a : T) : AbsoluteValue (RatFunc ℚ) ℝ :=
+    (IsAbsoluteValue.toAbsoluteValue (fun x : ℚ_[p] => ‖x‖)).comp
+      (f := (ev a).toRingHom) (ev a).injective
   refine ⟨ev,v,hx,fun _ _ => rfl,fun a q => congrArg norm (hc a q),?_⟩
   intro a b; constructor
   · intro h
