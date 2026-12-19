@@ -14,7 +14,7 @@ The theorem gives no rate. Its standard proof approximates $f$ uniformly on $[a,
 
 - [Gaussian quadrature is exact to degree 2n + 1](gaussian-quadrature-is-exact-to-degree-2n-plus-1.md)
 - [The weights of Gaussian quadrature are positive](gaussian-quadrature-weights-are-positive.md)
-- [Weierstrass approximation theorem on the unit interval](../../../Biology/population-genetics/diffusion-theory/wright-fisher-semigroup-and-moment-duality/dense-polynomial-functions.md)
+- [Weierstrass approximation theorem on the unit interval](../../../Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-semigroup-and-moment-duality/dense-polynomial-functions.md)
 
 ## Sources
 
