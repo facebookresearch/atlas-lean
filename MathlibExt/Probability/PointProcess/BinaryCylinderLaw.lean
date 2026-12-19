@@ -211,11 +211,14 @@ private def subsetConfig : Finset F ≃ (F → Bool) where
   right_inv x := by funext i; simp
 
 /-- **The binary configuration law of a random subset.**
-Encode a subset of a finite ground set by its membership bits and transport its probability
-mass function to the existing binary law. Every subset, including the empty set, is allowed.
+Encode a finite subset of the site type by its membership bits and transport its probability
+mass function to the existing binary law. The site type itself need not be finite: the outcomes
+are the finite subsets, including the empty set, and when the site type is infinite no infinite
+subset is an outcome.
 
 Source: Borcea, Brändén and Liggett, [§2.1, pp. 4–5](https://arxiv.org/pdf/0707.2340v2#page=5),
-identify subsets with binary configurations. This map implements that identification. -/
+identify subsets of a finite ground set with binary configurations. This map implements that
+identification in the finite case. -/
 noncomputable def ofSubsetPMF (p : PMF (Finset F)) : BinaryCylinderLaw F :=
   (p.map (fun S i ↦ decide (i ∈ S))).toMeasure.toProbabilityMeasure
 
