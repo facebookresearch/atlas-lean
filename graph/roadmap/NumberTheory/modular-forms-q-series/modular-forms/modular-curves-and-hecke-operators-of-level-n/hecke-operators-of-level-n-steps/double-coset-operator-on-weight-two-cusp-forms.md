@@ -18,7 +18,7 @@ $\gamma \in \Gamma$, and lies in $S_2(\Gamma)$: right multiplication by $\gamma 
 $\Gamma \alpha_\nu$, so the sum is invariant under $\Gamma$, and each $f \mid_2 \alpha_\nu$ is holomorphic and
 vanishes at every cusp, being [a cusp form](translate-of-a-cusp-form.md) of weight $2$ for the group
 $\alpha_\nu^{-1} \Gamma \alpha_\nu$, which is commensurable with $\mathrm{SL}_2(\mathbb{Z})$ and has the same cusps $\mathbb{P}^1(\mathbb{Q})$. It is the
-[Hecke operator](../../hecke-theory-eisenstein-series-newforms-congruences/hecke-operators/hecke-operator.md) $T(g)$ for $U = V = \Gamma$, $g = \alpha^{-1}$ and the
+[Hecke operator](../../hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/hecke-operator.md) $T(g)$ for $U = V = \Gamma$, $g = \alpha^{-1}$ and the
 left action $\gamma \cdot f = f \mid_2 \gamma^{-1}$, restricted to $S_2(\Gamma)$: if
 $\Gamma \alpha^{-1} \Gamma = \bigsqcup_i g_i \Gamma$, then $\Gamma \alpha \Gamma = \bigsqcup_i \Gamma g_i^{-1}$. It is
 Shimura's $[\Gamma \alpha \Gamma]_2$, the sum of the $f \mid [\alpha_\nu]_2$ with
@@ -30,7 +30,7 @@ Statement prerequisites:
 
 - [Cusp form](../cusp-form.md), for $S_2(\Gamma)$ and the slash action
 - [A double coset of a group of level $N$ is a finite union of right cosets](double-coset-of-a-group-of-level-n-is-a-finite-union-of-right-cosets.md), for the representatives $\alpha_\nu$
-- [Hecke operator](../../hecke-theory-eisenstein-series-newforms-congruences/hecke-operators/hecke-operator.md), for $T(g)$
+- [Hecke operator](../../hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/hecke-operator.md), for $T(g)$
 
 Proof prerequisites:
 

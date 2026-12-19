@@ -34,5 +34,5 @@
 
 ## Related topics
 
-- [Strong pseudoprimes](../../../NumberTheory/primes-primality/primality-tests-pseudoprimes/strong-pseudoprimes/README.md): the number-theoretic side of the non-witnesses, bridged by
+- [Strong pseudoprimes](../../../NumberTheory/primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/strong-pseudoprimes/README.md): the number-theoretic side of the non-witnesses, bridged by
   [Miller–Rabin non-witnesses are exactly the bases to which n is a strong pseudoprime](is-strong-pseudoprime-iff-witness-eq-fal.md).
