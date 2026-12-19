@@ -1,9 +1,10 @@
 # Frobenius maps the elements with all Frobenius iterates in Fil^0 into B_cris^+
 
-With $B^+_{\mathrm{cris}} \subset B_{\mathrm{cris}}$, $\varphi$ and $\operatorname{Fil}^0 B_{\mathrm{cris}} = B_{\mathrm{cris}} \cap B_{\mathrm{dR}}^+$ as in [The exact sequences 0 → Q_p(r) → Fil^r B_cris → B_cris → 0](exact-sequences-for-fil-r-b-cris.md), let $B^0_{\mathrm{cris}} = \{x \in B_{\mathrm{cris}} : \varphi^n(x) \in \operatorname{Fil}^0 B_{\mathrm{cris}} \text{ for all } n \in \mathbb{N}\}$. Then $B^+_{\mathrm{cris}} \subset B^0_{\mathrm{cris}}$, and $\varphi(B^0_{\mathrm{cris}}) \subset B^+_{\mathrm{cris}}$ if $p \ne 2$, while $\varphi^2(B^0_{\mathrm{cris}}) \subset B^+_{\mathrm{cris}}$ if $p = 2$.
+With $B^+_{\mathrm{cris}} \subset B_{\mathrm{cris}}$, [Frobenius](frobenius-on-b-cris.md) $\varphi$ and $\operatorname{Fil}^0 B_{\mathrm{cris}} = B_{\mathrm{cris}} \cap B_{\mathrm{dR}}^+$ as in [Induced filtration on the crystalline period rings](induced-filtration-on-the-crystalline-period-rings.md), let $B^0_{\mathrm{cris}} = \{x \in B_{\mathrm{cris}} : \varphi^n(x) \in \operatorname{Fil}^0 B_{\mathrm{cris}} \text{ for all } n \in \mathbb{N}\}$. Then $B^+_{\mathrm{cris}} \subset B^0_{\mathrm{cris}}$, and $\varphi(B^0_{\mathrm{cris}}) \subset B^+_{\mathrm{cris}}$ if $p \ne 2$, while $\varphi^2(B^0_{\mathrm{cris}}) \subset B^+_{\mathrm{cris}}$ if $p = 2$.
 
 ## Depends on
 
+- [Induced filtration on the crystalline period rings](induced-filtration-on-the-crystalline-period-rings.md)
 - [The element t lies in A_cris, and the ring B_cris](t-in-a-cris.md)
 - [The Frobenius endomorphism of A_cris, B_cris^+ and B_cris](frobenius-on-b-cris.md)
 
