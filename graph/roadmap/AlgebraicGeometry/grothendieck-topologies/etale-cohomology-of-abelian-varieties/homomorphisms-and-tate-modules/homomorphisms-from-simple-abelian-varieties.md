@@ -27,9 +27,9 @@ component of the kernel used below needs an argument.
 
 - [Schemes of finite type over a field of dimension zero are finite](../../../schemes-and-morphisms/schemes-and-varieties-over-a-field/dimension-zero-algebraic-scheme-is-finite.md),
   for the finiteness of a kernel of dimension $0$
-- [Group schemes locally of finite type over a field are equidimensional](../../../schemes-and-morphisms/group-schemes-over-a-field/locally-algebraic-group-scheme-is-equidimensional.md),
+- [Group schemes locally of finite type over a field are equidimensional](../../../schemes-and-morphisms/group-schemes-and-hopf-algebras/group-schemes-over-a-field/locally-algebraic-group-scheme-is-equidimensional.md),
   for the dimension of the component of the kernel through $0$
-- [Irreducible component through the identity](../../../schemes-and-morphisms/group-schemes-over-a-field/exists-unique-minimal-primes-stalk-and-i.md),
+- [Irreducible component through the identity](../../../schemes-and-morphisms/group-schemes-and-hopf-algebras/group-schemes-over-a-field/exists-unique-minimal-primes-stalk-and-i.md),
   for the unique irreducible component of the kernel through $0$
 - [Reduced identity component of a closed subgroup of an abelian variety](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/complete-reducibility/reduced-identity-component-of-a-subgroup.md),
   for the abelian subvariety $(G^0)_{\mathrm{red}}$ and its dimension

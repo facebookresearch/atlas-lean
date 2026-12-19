@@ -47,7 +47,7 @@ alone counts the rank, not geometric points.
   $n_A^* L \cong L^{n^2}$ when $L$ is symmetric
 - [Intersection numbers and Riemann–Roch for nef line bundles](../birational-geometry/intersection-numbers-of-nef-line-bundles.md),
   for the projection formula 5, which gives $((n_A^* D)^g) = \deg(n_A) (D^g)$
-- [Finite morphisms are the proper locally quasi-finite morphisms](../schemes-and-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md),
+- [Finite morphisms are the proper locally quasi-finite morphisms](../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md),
   for the finiteness of the kernel when $f$ is fibrewise an isogeny, and of $n_A$: both are proper
   with finite fibres
 - [Flatness and étaleness criteria for homomorphisms of group schemes](flatness-and-etaleness-criteria-steps/flatness-and-etaleness-criteria-for-group-schemes.md),

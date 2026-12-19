@@ -11,9 +11,9 @@ as $U$ runs over the open neighbourhoods of $g$.
 
 ## Depends on
 
-- [Group schemes over a base](../../abelian-varieties/flatness-and-etaleness-criteria-steps/group-schemes-over-a-base.md),
+- [Group schemes over a base](../../../abelian-varieties/flatness-and-etaleness-criteria-steps/group-schemes-over-a-base.md),
   for group schemes over $k$
-- [Krull dimension of a commutative semiring](../../../RingTheory/local-rings/krull-dimension/krull-dimension.md),
+- [Krull dimension of a commutative semiring](../../../../RingTheory/local-rings/krull-dimension/krull-dimension.md),
   for the Krull dimension of the local ring $\mathcal{O}_{G,g}$
 
 ## Sources

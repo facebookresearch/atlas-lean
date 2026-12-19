@@ -6,7 +6,7 @@ locally constant functions from the underlying topological space of $U$ to $M$.
 1. $U \mapsto \mathrm{LC}(U, M)$ is a presheaf on the small étale site $X_{\mathrm{et}}$, isomorphic
    to the presheaf $U \mapsto \operatorname{Hom}_X(U, \underline{M}_X)$ represented by the constant
    scheme $\underline{M}_X = \coprod_{m \in M} X$, through the bijection of
-   [Constant Hom Equiv](../../../schemes-and-morphisms/group-schemes/constant-hom-equiv.md) on each
+   [Constant Hom Equiv](../../../schemes-and-morphisms/group-schemes-and-hopf-algebras/group-schemes/constant-hom-equiv.md) on each
    $U$; it is a sheaf.
 2. The constant sheaf of $M$ on $X_{\mathrm{et}}$, the sheafification of the constant presheaf, is
    isomorphic to this sheaf of locally constant functions, through the map that sends an element
@@ -22,7 +22,7 @@ the empty scheme being covered by the empty family.
 
 ## Depends on
 
-- [Constant Hom Equiv](../../../schemes-and-morphisms/group-schemes/constant-hom-equiv.md), for
+- [Constant Hom Equiv](../../../schemes-and-morphisms/group-schemes-and-hopf-algebras/group-schemes/constant-hom-equiv.md), for
   morphisms to the constant scheme as locally constant functions
 - [The small étale site is subcanonical](small-etale-site-is-subcanonical.md), for the sheaf
   represented by $\underline{M}_X$

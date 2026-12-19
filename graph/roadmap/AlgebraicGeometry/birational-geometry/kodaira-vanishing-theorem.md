@@ -27,7 +27,7 @@ of the logarithmic de Rham complexes of cyclic covers.
 
 ## Depends on
 
-- [Geometrically reduced variety over a field](../schemes-and-morphisms/varieties-over-a-field/is-variety.md),
+- [Geometrically reduced variety over a field](../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md),
   for the underlying variety over a field, which the statement takes smooth, projective and integral
 
 ## Proof depends on

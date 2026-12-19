@@ -20,13 +20,13 @@ Every scheme $T$ over $S$ defines an algebraic space via its functor of points $
 
 - [Universal effective epimorphisms for fpqc coverings](../flat-descent/fpqc-universal-effective-epimorphisms.md)
 - [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md)
-- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md)
+- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md)
 - [Algebraic Space Over](../general-stack-geometry/algebraic-space-over.md)
 
 ## Proof depends on
 
 - [Universal effective epimorphisms for fpqc coverings](../flat-descent/fpqc-universal-effective-epimorphisms.md)
-- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md)
+- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md)
 - [Algebraic Space Over](../general-stack-geometry/algebraic-space-over.md)
 
 ## Sources

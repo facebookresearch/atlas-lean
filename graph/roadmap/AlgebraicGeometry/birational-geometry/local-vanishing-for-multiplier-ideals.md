@@ -24,7 +24,7 @@ the vanishing above.
 
 - [Multiplier ideal of an effective Q-divisor](multiplier-ideal-of-a-q-divisor.md), for log
   resolutions, the relative canonical divisor and $\mathcal{J}(D)$
-- [Geometrically reduced variety over a field](../schemes-and-morphisms/varieties-over-a-field/is-variety.md),
+- [Geometrically reduced variety over a field](../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md),
   for the underlying smooth complex variety; the statement is local on $X$
 
 ## Proof depends on

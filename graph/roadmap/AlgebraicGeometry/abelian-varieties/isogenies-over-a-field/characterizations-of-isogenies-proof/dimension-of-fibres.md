@@ -17,7 +17,7 @@ closed subset of $V$, which bounds $\dim \varphi^{-1}(P)$ from above there.
 
 ## Depends on
 
-- [Geometrically reduced variety over a field](../../../schemes-and-morphisms/varieties-over-a-field/is-variety.md), for varieties over $k$
+- [Geometrically reduced variety over a field](../../../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md), for varieties over $k$
 
 ## Proof depends on
 

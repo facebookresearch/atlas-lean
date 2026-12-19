@@ -14,7 +14,7 @@ on algebraic geometry: the image of a complete variety under a regular map is cl
 - [Abelian scheme](../../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
 - [Homomorphisms of abelian schemes and commutativity](../../homomorphisms-of-abelian-schemes.md), for
   homomorphisms of abelian varieties
-- [Geometrically reduced variety over a field](../../../schemes-and-morphisms/varieties-over-a-field/is-variety.md), for varieties over $k$
+- [Geometrically reduced variety over a field](../../../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md), for varieties over $k$
 
 ## Proof depends on
 

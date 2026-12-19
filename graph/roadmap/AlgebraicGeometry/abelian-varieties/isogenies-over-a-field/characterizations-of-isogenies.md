@@ -49,7 +49,7 @@ This node is still to be broken down at one step. A good expansion states and li
   for $\dim \alpha^{-1}(b) = \dim A - \dim \alpha(A)$ on $\alpha(A)$
 - [A homomorphism of abelian varieties is proper with closed image](characterizations-of-isogenies-proof/homomorphism-is-proper-with-closed-image.md),
   for the closed image and the properness of $\alpha$
-- [Finite morphisms are the proper locally quasi-finite morphisms](../../schemes-and-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md),
+- [Finite morphisms are the proper locally quasi-finite morphisms](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md),
   for the finiteness of a proper quasi-finite $\alpha$
 - [Direct image of a coherent sheaf under a proper map is coherent](characterizations-of-isogenies-proof/direct-image-of-a-coherent-sheaf-under-a-proper-map.md),
   for the coherence of $\alpha_* \mathcal{O}_A$

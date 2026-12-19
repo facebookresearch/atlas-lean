@@ -6,7 +6,7 @@ is, $H^0(X, \mathcal{O}_X) = k$.
 
 ## Depends on
 
-- [Geometrically irreducible morphisms are geometrically connected](../geometric-properties-of-schemes-over-a-field/geometrically-connected.md),
+- [Geometrically irreducible morphisms are geometrically connected](../../schemes-and-varieties-over-a-field/geometric-properties-of-schemes-over-a-field/geometrically-connected.md),
   for geometric connectedness (Mathlib's `AlgebraicGeometry.GeometricallyConnected`)
 
 ## Proof depends on
