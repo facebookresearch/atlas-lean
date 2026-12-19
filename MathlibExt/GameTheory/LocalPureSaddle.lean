@@ -169,8 +169,7 @@ theorem local_to_global (A : I → J → V) {R : Finset I} {C : Finset J} (hR : 
 Let $R,C$ be finite action sets with decidable equality on each index type, and let $A$
 have linearly ordered payoffs. Every nonempty subrectangle admits a pure saddle if and
 only if all restrictions to two distinct rows and two distinct columns do. The ambient
-sets may be empty: in that case both assertions are vacuous. For a nonempty rectangle,
-requiring this for every restriction is stronger than having a whole-game saddle alone.
+sets may be empty: in that case both assertions are vacuous.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 2.2, p. 50, poses the implication for the full
