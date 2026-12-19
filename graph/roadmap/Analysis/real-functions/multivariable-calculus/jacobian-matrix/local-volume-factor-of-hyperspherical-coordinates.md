@@ -29,7 +29,7 @@ An empty product is one. The last angle, $\theta_{n-1}$, occurs in the map but n
 
 ## Related topics
 
-- [Change of variables to spherical coordinates](../integral-comp-spherical-symm.md): in three dimensions the local factor has one sine, belonging to the polar angle.
+- [Change of variables to spherical coordinates](../integration-in-several-variables/integral-comp-spherical-symm.md): in three dimensions the local factor has one sine, belonging to the polar angle.
 
 ## Sources
 

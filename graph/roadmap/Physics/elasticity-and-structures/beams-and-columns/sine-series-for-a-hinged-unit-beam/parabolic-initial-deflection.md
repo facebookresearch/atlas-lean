@@ -14,16 +14,14 @@ The even modes are absent and each odd coefficient is negative.
 
 - [Hinged unit beam released from rest](hinged-unit-beam-released-from-rest.md)
 - [Simply supported beam mode](../beam-modes-simply-supported-mode-and-clamped-fre/beam-mode.md)
-- [Convergence of a series in order](../../../../Analysis/sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Convergence of a series in order](../../../../Analysis/sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
 
 ## Proof depends on
 
+
 - [Sine-series displacement of a hinged beam released from rest](released-beam-displacement-series.md): use the sine coefficients of the parabolic profile as the modal amplitudes.
 - [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-pointwise-convergence.md): the pointwise convergence input for recovering the initial profile from its sine series; Lebl's route is the piecewise smooth Theorem 4.3.1, p. 211.
-
-## Expansion
-
-Attach the evaluation of the sine coefficients of $x(x-1)/10$ stated in Lebl, §5.2, Example 5.2.1, p. 284.
+- [Sine coefficients of the parabolic initial deflection](parabolic-sine-coefficients.md)
 
 ## Sources
 
