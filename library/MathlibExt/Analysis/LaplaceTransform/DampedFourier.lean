@@ -35,8 +35,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 then the one-sided Laplace transform converges at each `σ + (2πξ)i` with value `𝓕 g ξ`.
 On this line, it is bounded by the `L¹` norm of `g` and continuous in the real frequency `ξ`.
 This is an identity on the line itself, not a limit from a half-plane. The target `E` need not be
-complete: in an incomplete space the Bochner integrals defining both transforms are `0` by
-convention, and the three statements hold trivially. -/
+complete: in an incomplete space both transforms are `0` by convention, so the value, the bound and
+the continuity hold trivially, while convergence on the line still follows from the integrability
+of `g`. -/
 theorem hasLaplace_damped_fourier {f : ℝ → E} {σ : ℝ}
     (hf : Integrable ((Set.Ioi 0).indicator (fun t : ℝ ↦ Real.exp (-σ * t) • f t))) :
     let g := (Set.Ioi 0).indicator (fun t : ℝ ↦ Real.exp (-σ * t) • f t)
