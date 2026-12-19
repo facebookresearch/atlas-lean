@@ -7,7 +7,7 @@ A proper preordering contains every square and excludes $-1$. Over a field it ca
 
 ## Related results
 
-- [Maximal proper preorderings of a field](../../../rings-and-fields/sums-of-squares-and-orderable-fields/maximal-preorderings.md)
+- [Maximal proper preorderings of a field](../../../rings-and-fields/sums-of-squares-and-orderable-fields/field-orders-from-maximal-preorderings.md)
 
 ## Sources
 
