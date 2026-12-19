@@ -14,15 +14,15 @@ Least and greatest fixed points of monotone and Scott-continuous maps, Kleene it
 - [Knaster–Tarski fixed-point theorem](knaster-tarski-fixed-point-theorem/README.md)
 - [Inflationary Iterate Fixed](exists-is-fixed-pt-iterate-of-le-self.md)
 - [Bounded Height Least Fixed Point](exists-is-least-fixed-point-of-chain-len.md)
-
-## Related topics
-
-- [Models of the untyped lambda calculus](../../ComputerScience/programming-language-semantics/models-of-the-untyped-lambda-calculus/README.md): λ-terms interpreted in the graph model.
-- [PCF and computational adequacy](../../ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/README.md): Scott's model of a typed language with recursion.
-- [Embedding projection pairs](embedding-projection-pairs/README.md)
 - [Bourbaki–Witt theorem](bourbaki-witt-theorem/README.md)
 - [Objects of the category of ω-complete partial orders](objects-of-the-category-of-complete-partial-orde/README.md)
 - [Directed-complete partial orders](directed-complete-partial-orders/README.md)
 - [Conditionally complete partial orders](conditionally-complete-partial-orders/README.md)
 - [Closure under existing directed suprema](closure-under-existing-directed-suprema/README.md)
 - [Ordinal approximants of a monotone self-map](ordinal-approximants-of-a-monotone-self-map/README.md)
+
+## Related topics
+
+- [Models of the untyped lambda calculus](../../ComputerScience/programming-language-semantics/models-of-the-untyped-lambda-calculus/README.md): λ-terms interpreted in the graph model.
+- [PCF and computational adequacy](../../ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/README.md): Scott's model of a typed language with recursion.
+- [Embedding projection pairs](embedding-projection-pairs/README.md)
