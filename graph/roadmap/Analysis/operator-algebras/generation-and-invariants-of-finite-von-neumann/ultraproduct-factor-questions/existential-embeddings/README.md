@@ -10,3 +10,4 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Problem 12: Finite-dimensional approximation of property-T subalgebras](finite-dimensional-approximation-of-property-t-subalgebras.md) (Open (source-reported))
 - [Problem 13: Existential embeddings into matrix ultraproducts](existential-embeddings-into-matrix-ultraproducts.md) (Open (source-reported))
 - [Problem 14: Existentially closed group von Neumann algebras](existentially-closed-group-von-neumann-algebras.md) (Open (source-reported))
+- [No diffuse regular abelian subalgebras in tracial ultrapowers](no-diffuse-regular-abelian-subalgebras-in-tracial-ultrapowers.md)
