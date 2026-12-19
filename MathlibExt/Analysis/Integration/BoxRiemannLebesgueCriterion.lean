@@ -88,7 +88,10 @@ private lemma volume_Icc_diff_Ioo (J : Box ι) : volume (Box.Icc J \ Box.Ioo J) 
       (by rw [hIoo, Box.Icc_def, Real.volume_Icc_pi]; exact ENNReal.prod_ne_top fun _ _ ↦
         ENNReal.ofReal_ne_top), hIoo, tsub_self]
 
-/-- A prepartition with prescribed tags. -/
+/-- **A prepartition with prescribed tags.** Let `π` be a prepartition of a box `I` and let `t`
+assign a point to each box, with `t J ∈ Box.Icc J` for every box `J` of `π`. The tagged
+prepartition `withTags π t ht` has the same boxes as `π`. It tags each box `J` of `π` with `t J`,
+and every other box with the upper corner `I.upper` of `I`. -/
 @[expose] noncomputable def withTags (π : Prepartition I) (t : Box ι → ι → ℝ)
     (ht : ∀ J ∈ π, t J ∈ Box.Icc J) : TaggedPrepartition I where
   toPrepartition := π
