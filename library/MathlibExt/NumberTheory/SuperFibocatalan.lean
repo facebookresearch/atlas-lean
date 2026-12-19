@@ -57,7 +57,7 @@ theorem fib_mul_sub_mul (n : ℕ) :
 open MetaMathlibExt
 
 /-- A carry from adding the two remainders forces a carry when at least one is doubled. -/
-private theorem superFibonacciCatalan_floor_le (m n d : ℕ) (hd : 0 < d) :
+theorem superFibonacciCatalan_floor_le (m n d : ℕ) (hd : 0 < d) :
     m / d + n / d + (m + n) / d ≤ (2 * m) / d + (2 * n) / d := by
   rw [two_mul m, two_mul n, Nat.add_div (a := m) (b := n) hd,
     Nat.add_div (a := m) (b := m) hd, Nat.add_div (a := n) (b := n) hd]
