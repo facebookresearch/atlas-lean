@@ -9,3 +9,4 @@ The pages here define the shifted norm, closability and closure of semibounded f
 - [Friedrichs extension of a semibounded symmetric operator](friedrichs-extension.md)
 - [Bounded Hermitian quadratic form and its norm](ambient-norm-bound-for-a-hermitian-form.md)
 - [Boundedness of a semibounded form and of its associated operator](boundedness-of-a-form-and-its-operator.md)
+- [Surjectivity at conjugate shifts implies self-adjointness](surjective-shifts-imply-self-adjointness.md)

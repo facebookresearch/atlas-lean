@@ -184,7 +184,7 @@ public theorem slowANim_n_sub_one_option_cases {n : ℕ} (hn : 2 ≤ n) {p : Fin
       · rcases Finset.mem_insert.mp (hall ▸ Finset.mem_univ i) with rfl | h
         · exact hiM
         · exact absurd h hiS
-    have h6 := slowANim_n_sub_one_option_of_not_reduced n hn p hp S hS hSp hred
+    have h6 := slowANim_n_sub_one_option_of_not_reduced n p hp S hS hSp hred
     dsimp only at h6
     rw [hs, ho, ha, hs', ho'] at h6
     obtain ⟨hE, hO, hne, hz⟩ := h6

@@ -136,7 +136,7 @@ example (M : Type*) [setMembershipLanguage.Structure M] (h : M ⊨ zermeloTheory
   (model_zfTheory_iff M).mpr ⟨h, (model_replacementTheory_iff M).mpr hr⟩
 
 example (n : ℕ) (φ : MembershipFormula (Fin n ⊕ Fin 2)) : replacementSentence n φ ∈ zfTheory :=
-  replacementTheory_subset_zfTheory (replacementSentence_mem_replacementTheory n φ)
+  Set.subset_union_right (replacementSentence_mem_replacementTheory n φ)
 
 section
 

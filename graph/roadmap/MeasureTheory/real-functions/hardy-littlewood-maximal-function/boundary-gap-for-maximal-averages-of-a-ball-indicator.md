@@ -31,7 +31,7 @@ For a boundary center $x$ and any $r>0$, move a distance $r/2$ radially outward 
 
 - [Integral of a constant on a set](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): the indicator integral on an averaging ball is the volume of the intersection.
 - [Monotonicity of a measure](../../measures/measures-and-countable-additivity/measures/measure-mono.md): the part of the averaging ball outside the input ball contains the outward subball.
-- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): translation and dilation give the exact volume fraction of the half-radius subball.
+- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): translation and dilation give the exact volume fraction of the half-radius subball.
 
 ## Sources
 

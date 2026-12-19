@@ -34,7 +34,7 @@ Attach Green’s theorem for a cycle whose index is zero or one (Lebl, Theorem 4
 ## Related topics
 
 - [The Cauchy–Pompeiu formula](cauchy-green-transform-bar-deriv.md): the whole-plane compact-support formula is recovered on a circle large enough to contain the support and the evaluation point. The boundary integral there vanishes.
-- [Green's theorem](../../../real-functions/multivariable-calculus/greens-theorem.md): this base statement assumes one simple positively oriented boundary; it is not the cycle version required after excising a disc.
+- [Green's theorem](../../../real-functions/multivariable-calculus/integration-in-several-variables/greens-theorem.md): this base statement assumes one simple positively oriented boundary; it is not the cycle version required after excising a disc.
 
 ## Sources
 
