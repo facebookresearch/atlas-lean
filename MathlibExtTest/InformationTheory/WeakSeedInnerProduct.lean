@@ -31,7 +31,7 @@ open MathlibExt.InformationTheory.WeakSeedInnerProduct
 open MathlibExt.Probability.FiniteStatisticalDistance
 open MathlibExt.Probability.MarkovMixing Finset
 
-private lemma four (f : Word 2 → ℝ) :
+private lemma four (f : (Fin 2 → ZMod 2) → ℝ) :
     (∑ x, f x) = f ![0,0] + f ![0,1] + (f ![1,0] + f ![1,1]) := by
   rw [← (finTwoArrowEquiv (ZMod 2)).symm.sum_comp f, Fintype.sum_prod_type]
   have H (g : ZMod 2 → ℝ) : ∑ x, g x = g 0 + g 1 := Fin.sum_univ_two g
@@ -47,8 +47,8 @@ Source: S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~sali
 published December 2012, §6.2.1, Definition 6.16, pp. 178–179, distinguishes a joint from an
 output-only law. This nonuniform-seed example and sharp distances are calculated here. -/
 theorem cancellation :
-    let p := fun x : Word 2 ↦ if x 0 = 1 then (1/2 : ℝ) else 0
-    let q := fun y : Word 2 ↦ if y 1 = 0 then (1/2 : ℝ) else 0
+    let p := fun x : (Fin 2 → ZMod 2) ↦ if x 0 = 1 then (1/2 : ℝ) else 0
+    let q := fun y : (Fin 2 → ZMod 2) ↦ if y 1 = 0 then (1/2 : ℝ) else 0
     (∑ x, p x ^ 2) = 1/2 ∧ (∑ y, q y ^ 2) = 1/2 ∧
       tvDist (sharedMass q (bitLaw p)) (sharedMass q (fun _ _ ↦ 1/2)) = 1/2 ∧
       tvDist (mixtureMass q (bitLaw p)) (fun _ ↦ 1/2) = 0 := by
@@ -56,6 +56,6 @@ theorem cancellation :
   have hp : ∑ x, p x = 1 := by norm_num [four,p]
   have hq : ∑ x, q x = 1 := by norm_num [four,q]
   obtain ⟨hs,hw,_⟩ := profiles p q hp hq (fun y ↦ by dsimp [q]; split_ifs <;> norm_num)
-  rw [hs,hw]; norm_num [four, p, q, bias, phase, dot, Fin.sum_univ_two]
+  rw [hs,hw]; norm_num [four, p, q, bias, phase, dotProduct, Fin.sum_univ_two]
 
 end WeakSeedInnerProductTest
