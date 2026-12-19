@@ -41,7 +41,7 @@ that Deligne gives for the minimum of $h_{\mathrm{geom}}$.
 - [Stable Faltings height](../../abelian-varieties/stable-faltings-height/faltings-height.md), for $h_F(E)$
 - [Faltings height of an elliptic curve in terms of its discriminant and periods](faltings-height-in-terms-of-discriminant-and-periods.md),
   for $\Delta(\tau)$ and its normalization
-- [The $j$-invariant is surjective on the upper half-plane](../../../NumberTheory/modular-forms-q-series/modular-forms/surjectivity-of-the-modular-j-function/surjective-j-invariant-of-tau.md), for $j(\tau)$ and the
+- [The $j$-invariant is surjective on the upper half-plane](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/surjectivity-of-the-modular-j-function/surjective-j-invariant-of-tau.md), for $j(\tau)$ and the
   existence of $\tau_\iota$
 
 ## Proof depends on

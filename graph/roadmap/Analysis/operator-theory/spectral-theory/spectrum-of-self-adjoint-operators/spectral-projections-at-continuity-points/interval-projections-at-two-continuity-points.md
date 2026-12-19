@@ -8,15 +8,15 @@ $$\operatorname{s-lim}_{n\to\infty}P_{A_n}((a,b))Q_n
 
 ## Depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Strong resolvent convergence on subspaces](strong-resolvent-convergence-on-subspaces.md)
-- [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md)
+- [Projection-valued measures on a Hilbert space](../../spectral-measures-and-integrals/projection-valued-measures.md)
 - [Strong operator convergence characterized by weak operator convergence](../../../bounded-operators/tendsto-apply-iff-tendsto-inner-and-tend.md): $\operatorname{s-lim}$ denotes the limit in the strong operator topology, $B_nx\to Bx$ for every $x\in H$.
 
 ## Proof depends on
 
 - [Half-line projections at a continuity point](half-line-projections-at-a-continuity-point.md): subtract the closed lower half-line from the open upper one for the open interval; use the open lower and closed upper half-lines for the closed interval.
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md): spectral integration of indicators respects these differences.
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): spectral integration of indicators respects these differences.
 
 ## Sources
 
