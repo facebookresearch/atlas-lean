@@ -18,14 +18,14 @@ When $2g - 2 + n > 0$ and $\operatorname{char}(k) = 0$, the order of $\operatorn
 ## Depends on
 
 - [Prestable and stable $n$-marked nodal curves](prestable-and-stable-marked-curve.md)
-- [Marked Aut](../../../not-yet-classified/marked-curve-stabilization/marked-aut.md)
-- [Is Stable](../../../not-yet-classified/marked-curve-stabilization/is-stable.md)
+- [Marked Aut](../../marked-curve-stabilization/marked-aut.md)
+- [Is Stable](../../marked-curve-stabilization/is-stable.md)
 
 ## Proof depends on
 
 - [Prestable and stable $n$-marked nodal curves](prestable-and-stable-marked-curve.md)
-- [Marked Aut](../../../not-yet-classified/marked-curve-stabilization/marked-aut.md)
-- [Is Stable](../../../not-yet-classified/marked-curve-stabilization/is-stable.md)
+- [Marked Aut](../../marked-curve-stabilization/marked-aut.md)
+- [Is Stable](../../marked-curve-stabilization/is-stable.md)
 - [Riemann's equality in large degree, from Riemann–Roch](../../divisors-on-curves/lpolynomial/ell-eq-degree-add-one-sub-genus-ff-of-ri.md)
 
 ## Sources
