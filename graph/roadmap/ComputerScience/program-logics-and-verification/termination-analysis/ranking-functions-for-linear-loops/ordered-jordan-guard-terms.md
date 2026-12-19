@@ -27,7 +27,7 @@ Here counts and indices are integers. Rows run from $1$ to $m$ and coordinates w
 
 ## Depends on
 
-- [Jordan block](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/jordan-block.md)
+- [Jordan block](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block.md)
 
 ## Sources
 

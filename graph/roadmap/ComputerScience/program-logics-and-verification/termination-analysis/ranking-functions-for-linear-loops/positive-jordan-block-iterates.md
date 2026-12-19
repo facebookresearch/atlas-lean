@@ -11,11 +11,11 @@ Here $s,i,a$ are integers. The sum starts with $\lambda^i z_a$ and has just this
 
 ## Depends on
 
-- [Jordan block](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/jordan-block.md)
+- [Jordan block](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block.md)
 
 ## Proof depends on
 
-- [Entries of a Jordan block](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/jordan-block-apply.md)
+- [Entries of a Jordan block](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block-apply.md)
 
 ## Sources
 
