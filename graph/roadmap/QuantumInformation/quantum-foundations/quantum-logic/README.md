@@ -2,6 +2,8 @@
 
 Decision problems about the lattices of closed subspaces of Hilbert spaces, the logic of quantum propositions.
 
+- [Quantum solutions of linear systems correspond to quantum representations of hypergraphs](linear-systems-to-hypergraph-representations.md)
+- [Existence of a quantum representation of a hypergraph is undecidable](quantum-representations-of-hypergraphs-undecidable.md)
 - [Quasi-identities of Hilbert lattices are undecidable](hilbert-lattice-quasi-identities-are-undecidable.md)
 - [Satisfiability in partial Boolean algebras of projectors](satisfiability-in-projector-partial-algebras.md)
 - [Satisfiability in the projector algebras of all finite-dimensional or all Hilbert spaces is undecidable](projector-algebra-satisfiability-undecidable.md)
