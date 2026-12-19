@@ -22,15 +22,23 @@ When $k$ is algebraically closed, every local wild $k$-algebra and every wild $k
 - [Computable subfields](../../../Algebra/polynomials/difference-equations-in-sequences/computable-subfields.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
+- [Controlled representation embedding](controlled-representation-embedding.md)
+- [Finitely controlled wild algebra](finitely-controlled-wild-algebra.md)
 
 ## Proof depends on
 
-None.
+- [Finitely controlled embeddings are reversed by interpretation functors](finitely-controlled-embeddings-are-reversed-by-interpretation-functors.md)
 
 ## Expansion
 
-The proof shows that finitely controlled representation embeddings can be reversed by interpretation functors: such an embedding of $S$-modules into $R$-modules yields an interpretation of the category of $S$-modules in a definable subcategory of $R$-modules, so each sentence $\sigma$ about $S$-modules translates effectively into a sentence $\sigma'$ about $R$-modules with an $R$-module satisfying $\sigma'$ exactly when some $S$-module satisfies $\sigma$. Taking for $S$ the finite-dimensional path algebra on two vertices used in the proof of Corollary 4.7 of the source, whose theory of modules is undecidable (the source cites Prest's book, Section 17.3), there is a finitely controlled representation embedding of its modules into $R$-modules, and decidability of the theory of $R$-modules would decide which sentences hold in some $S$-module. A good expansion links the undecidability of the theory of modules over that algebra, proved by encoding the word problem for groups (Prest's book, Section 17.3), and the reversal of finitely controlled representation embeddings by interpretation functors.
+- Define the path algebra $S$ over $k$ of the quiver with two vertices $1,2$ and three arrows $\alpha_1,\alpha_2,\alpha_3$ from $1$ to $2$: the five-dimensional $k$-algebra with basis $e_1,e_2,\alpha_1,\alpha_2,\alpha_3$, where $e_1,e_2$ are orthogonal idempotents with $e_1+e_2=1$, $e_1\alpha_i=\alpha_i=\alpha_ie_2$, and every other product of two basis elements is $0$ (used without proof in Gregory and Prest, 2015, arXiv:1411.3221v2, proof of Corollary 4.7).
+- Prove that, for a countable recursively given field $k$, the theory of modules over the path algebra $S$ of the quiver with two vertices and three arrows from the first vertex to the second is undecidable (used without proof in Gregory and Prest, 2015, arXiv:1411.3221v2, proof of Corollary 4.7, citing M. Prest, *Model Theory and Modules*, 1988, §17.3).
+- Prove that every finitely controlled wild finite-dimensional algebra $R$ has a finitely controlled representation embedding from the modules over the path algebra $S$ of the quiver with two vertices and three arrows from the first vertex to the second (used without proof in Gregory and Prest, 2015, arXiv:1411.3221v2, Section 4, citing Y. Han, *Controlled wild algebras*, 2001, Lemma 2.4).
+- Prove that an interpretation [functor](../../../CategoryTheory/categories-and-functors/functor.md) $I:\mathrm{Mod}\text{-}R\to\mathrm{Mod}\text{-}S$ induces an effective translation of each sentence $\sigma$ in the language of $S$-modules into a sentence $\sigma'$ in the language of $R$-modules such that an $R$-module $N$ satisfies $\sigma'$ if and only if $IN$ satisfies $\sigma$ (used without proof in Gregory and Prest, 2015, arXiv:1411.3221v2, proof of Corollary 4.7).
 
 ## Sources
 
 - L. Gregory and M. Prest, "Representation embeddings, interpretation functors and controlled wild algebras", *Journal of the London Mathematical Society* 94(3), pp. 747–766, 2016, doi:[10.1112/jlms/jdw055](https://doi.org/10.1112/jlms/jdw055); read in arXiv:1411.3221v2 ([arXiv](https://arxiv.org/abs/1411.3221v2)), whose numbering is used: the definitions opening Section 4 (controlled representation embeddings and controlled wild algebras), Corollary 4.7 with its proof, and the remark after it on examples.
+- M. Prest, *Model Theory and Modules*, London Mathematical Society Lecture Note Series 130, Cambridge University Press, 1988, §17.3.
+- Y. Han, "Controlled wild algebras", *Proceedings of the London Mathematical Society* (3) 83(2), pp. 279–298, 2001, Lemma 2.4.
+- arXiv:1411.3221v2 (2015), read; published as L. Gregory and M. Prest, *Journal of the London Mathematical Society* 94(3), pp. 747–766, 2016.
