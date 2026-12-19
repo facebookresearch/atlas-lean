@@ -13,6 +13,7 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import Mathlib.Data.List.PeriodicityLemma
 
 open Finset
 open scoped BigOperators
@@ -33,42 +34,35 @@ private def lagMatch {A : Type*} (d n : ℕ) (w : Fin (d + n) → A) : Prop :=
   ∀ j : Fin n,
     w ⟨d + j.val, by have := j.isLt; omega⟩ = w ⟨j.val, by have := j.isLt; omega⟩
 
+private lemma lagMatch_iff_hasPeriod {A : Type*} {d n : ℕ} (w : Fin (d + n) → A) :
+    lagMatch d n w ↔ (List.ofFn w).HasPeriod d := by
+  rw [List.hasPeriod_iff_getElem?, List.length_ofFn]
+  constructor
+  · intro h i hi
+    simp only [List.getElem?_ofFn, show i < d + n by omega, show i + d < d + n by omega,
+      dite_true, Option.some.injEq]
+    exact (Eq.trans (congrArg w (Fin.ext (by simp; omega))) (h ⟨i, by omega⟩)).symm
+  · intro h j
+    have := h j.val (by have := j.isLt; omega)
+    simp only [List.getElem?_ofFn, show j.val < d + n by omega, show j.val + d < d + n by omega,
+      dite_true, Option.some.injEq] at this
+    exact (Eq.trans (congrArg w (Fin.ext (by simp; omega))) this.symm)
+
 private lemma lagMatch_iff {A : Type*} {d n : ℕ} (hd : 0 < d)
     (w : Fin (d + n) → A) :
     lagMatch d n w ↔ ∀ i : Fin (d + n), w i = w ((residue hd i.val).castAdd n) := by
+  rw [lagMatch_iff_hasPeriod, List.hasPeriod_iff_forall_getElem?_mod, List.length_ofFn]
   constructor
-  · intro h
-    have reduceIndex (k : ℕ) : ∀ hk : k < d + n,
-        w ⟨k, hk⟩ = w ((residue hd k).castAdd n) := by
-      induction k using Nat.strong_induction_on with
-      | ind k ih =>
-        intro hk
-        by_cases h₀ : k < d
-        · apply congrArg w
-          apply Fin.ext
-          exact (Nat.mod_eq_of_lt h₀).symm
-        · let j := k - d
-          have hj : j < n := by dsimp only [j]; omega
-          have hlt : j < k := by dsimp only [j]; omega
-          have hkj : k = d + j := by dsimp only [j]; omega
-          have hr : residue hd k = residue hd j :=
-            (congrArg (residue hd) hkj).trans (residueAdd hd j)
-          calc
-            w ⟨k, hk⟩ = w ⟨d + j, by omega⟩ := congrArg w (Fin.ext hkj)
-            _ = w ⟨j, by omega⟩ := h ⟨j, hj⟩
-            _ = w ((residue hd j).castAdd n) := ih j hlt (by omega)
-            _ = w ((residue hd k).castAdd n) := by rw [hr]
-    intro i
-    exact reduceIndex i.val i.isLt
-  · intro h j
-    let x : Fin (d + n) := ⟨d + j.val, by have := j.isLt; omega⟩
-    let y : Fin (d + n) := ⟨j.val, by have := j.isLt; omega⟩
-    change w x = w y
-    calc
-      w x = w ((residue hd x.val).castAdd n) := h x
-      _ = w ((residue hd y.val).castAdd n) :=
-        congrArg (fun r : Fin d => w (r.castAdd n)) (residueAdd hd j.val)
-      _ = w y := (h y).symm
+  · intro h i
+    have := h i.val i.isLt
+    simp only [List.getElem?_ofFn, i.isLt,
+      show i.val % d < d + n by have := Nat.mod_lt i.val hd; omega, dite_true,
+      Option.some.injEq] at this
+    exact this
+  · intro h i hi
+    simp only [List.getElem?_ofFn, hi, show i % d < d + n by have := Nat.mod_lt i hd; omega,
+      dite_true, Option.some.injEq]
+    exact h ⟨i, hi⟩
 
 -- Restriction to the seed is a bijection, not just an upper bound on word count.
 private def seedEquiv (A : Type*) {d : ℕ} (hd : 0 < d) (n : ℕ) :
@@ -113,12 +107,15 @@ private lemma matchMass {A R : Type*} [Fintype A] [CommSemiring R]
 
 open Classical in
 /-- **Fixed-lag back-references, including overlaps.**
-Two length-`n` windows of one
-word, starting at positions zero and `d > 0`, match exactly when the whole word is
-obtained by repeating its first `d` letters. For an iid source of letter law `p`, the
-match probability is the product of letter power sums, one per residue class modulo
-`d`. Each exponent counts positions in that class. The weighted identity also holds
-without normalization in any commutative semiring.
+Let $d>0$ and $n\ge0$ (the case $n=0$ is included), and let $w$ be a word of length exactly
+$d+n$. Its two length-$n$ windows, starting at positions $0$ and $d$, agree exactly when every
+letter of $w$ equals the letter at its position reduced modulo $d$, that is, when $w$ is
+obtained by repeating its first $d$ letters. For letter weights $p$ in any commutative
+semiring, the sum, over the words of length $d+n$ whose windows agree, of the product of the
+weights of their letters is the product over the residue classes modulo $d$ of
+$\sum_a p(a)^m$, where $m$ is the number of positions $0\le i<d+n$ in that class. When the
+weights are nonnegative reals summing to one, this sum is the probability that a word of
+length $d+n$ with independent letters of law $p$ has agreeing windows.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §13.8, proof of Theorem 13.5, p. 263, notes that a recurrence pointer
