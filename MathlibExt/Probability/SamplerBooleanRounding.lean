@@ -17,13 +17,20 @@ import Mathlib.Tactic
 /-!
 # When Boolean tests suffice for an averaging sampler
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.3, Proposition 5.30(1)–(2), p. 153. Vadhan describes real and Boolean averaging samplers by
-their respective exceptional-row lists. Corollary 6.24(3), p. 186 (not read; unverified), gives
-the Boolean-to-real conversion with slack equal to the error threshold, and the remark after
-Definition 3.29, pp. 71–72 (not read; unverified), obtains the lower tail from the complementary
-test. The convex-loss equivalence, the slack bounds for an arbitrary slack with the factor
-$1-e$, the top-$k$ certificate and the counterexample to unchanged raw tails are derived here.
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§5.3, Proposition 5.30(1)–(2), p. 153. Vadhan describes real and Boolean averaging samplers by their
+respective exceptional-row lists. Corollary 6.24(3), p. 186 (not read; unverified), gives the
+Boolean-to-real conversion with slack equal to the error threshold, and the remark after Definition
+3.29, p. 71 (not read; unverified), obtains the lower tail from the complementary test. The common
+Boolean extremizer for convex losses follows from the maximum principle for convex functions on the
+cube $[0,1]^Y$, the convex hull of the Boolean scores (Mathlib:
+`ConvexOn.exists_ge_of_mem_convexHull`); D. Zuckerman, *Randomness-optimal oblivious sampling*,
+author's preprint dated 12 December 1997, Lemma 2.6 (not read; unverified), reduces $[0,1]$ tests to
+Boolean tests. For an arbitrary slack $s$, the argument of Vadhan's Proposition 6.23, pp. 185–186
+(not read; unverified), run with $\log(1/s)$ extra bits of min-entropy, and Zuckerman's Propositions
+2.7–2.8 (not read; unverified) give a count bound without the factor $1-e$. The factor $1-e$, the
+positive-excess sum bound, the top-$k$ certificate and the counterexample to unchanged raw tails are
+derived here.
 -/
 
 @[expose] public section
@@ -90,9 +97,13 @@ the worst summed loss over *all* real tests in $[0,1]$. The extremizer can depen
 weights and losses, but is a single output test shared by all rows. This applies to squared
 error and to positive excess above a threshold, not to an indicator of failure itself.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.3, Proposition 5.30(1)–(2), p. 153, characterizes the real and Boolean sampler conditions
-separately. The common extremizer for convex row losses is proved here. -/
+separately. The statement follows from the maximum principle for convex functions on the cube
+$[0,1]^Y$, the convex hull of the Boolean scores (Mathlib: `ConvexOn.exists_ge_of_mem_convexHull`).
+D. Zuckerman, *Randomness-optimal oblivious sampling*, author's preprint dated 12 December 1997,
+Lemma 2.6 (not read; unverified), reduces $[0,1]$ tests to Boolean threshold tests for the absolute
+error. -/
 theorem extremal (G : X → D → Y) (w : X → ℝ) (hw : ∀ x, 0 ≤ w x) (L : X → ℝ → ℝ)
     (hL : ∀ x, ConvexOn ℝ Set.univ (L x)) :
     ∃ b : Y → Bool, ∀ f : Y → ℝ, (∀ y, f y ∈ Set.Icc 0 1) →
@@ -144,8 +155,11 @@ positions and nonintegral thresholds require no rounding convention.
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.3, Proposition 5.30, p. 153, relates each test class to its corresponding upper-tail lists;
 Corollary 6.24(3), p. 186 (not read; unverified), gives the count bound $k/e$ in the case
-$s=e$. The bound for an arbitrary slack $s$, the factor $1-e$ and the positive-excess sum bound
-are derived here. -/
+$s=e$. For an arbitrary slack $s$, the count bound $k/s$ comes from the argument of
+Proposition 6.23, pp. 185–186 (not read; unverified), run with $\log(1/s)$ extra bits of
+min-entropy, and from D. Zuckerman, *Randomness-optimal oblivious sampling*, author's preprint dated
+12 December 1997, Propositions 2.7–2.8 (not read; unverified).
+The factor $1-e$ and the positive-excess sum bound are derived here. -/
 theorem transfer (G : X → D → Y) {e s : ℝ} (he : e ∈ Set.Icc 0 1) (k : ℕ)
     (h : ∀ b : Y → Bool, (univ.filter fun x ↦ e < gap G x (bit b)).card ≤ k)
     (f : Y → ℝ) (hf : ∀ y, f y ∈ Set.Icc 0 1) :
@@ -230,10 +244,13 @@ score in $[0,1]$ has absolute row error exceeding $e+s$ on at most $2k(1-e)/s$ r
 factor two comes from the two signed tails, using the complementary score for the lower tail.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.3, Proposition 5.30, p. 153, distinguishes Boolean and real upper-tail lists;
-Corollary 6.24(3), p. 186 (not read; unverified), for the one-sided conversion with slack $e$;
-the remark after Definition 3.29, pp. 71–72 (not read; unverified), for the lower tail through
-the complementary score. Their combination with an arbitrary slack $s$ is derived here. -/
+§5.3, Proposition 5.30, p. 153, distinguishes Boolean and real upper-tail lists; Corollary 6.24(3),
+p. 186 (not read; unverified), for the one-sided conversion with slack $e$; the remark after
+Definition 3.29, p. 71 (not read; unverified), for the lower tail through the complementary score;
+the argument of Proposition 6.23, pp. 185–186 (not read; unverified), run with $\log(1/s)$ extra
+bits of min-entropy, and D. Zuckerman, *Randomness-optimal oblivious sampling*, author's preprint
+dated 12 December 1997, Propositions 2.7–2.8 (not read; unverified), for an arbitrary slack $s$,
+the latter with two-sided errors; neither has the factor $1-e$, which is derived here. -/
 theorem absolute [Nonempty D] [Nonempty Y] (G : X → D → Y) {e s : ℝ} (he : e ∈ Set.Icc 0 1)
     (hs : 0 < s) (k : ℕ) (hb : ∀ b : Y → Bool, (univ.filter fun x ↦ e < gap G x (bit b)).card ≤ k)
     (f : Y → ℝ) (hf : ∀ y, f y ∈ Set.Icc 0 1) :
