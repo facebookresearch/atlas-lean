@@ -10,3 +10,4 @@ Chemical processes in the Earth system: melting and partitioning of trace elemen
 - [Magma dynamics and metamorphic phase rules](magma-dynamics-and-metamorphic-phase-rules/README.md)
 - [Oceanography and marine biogeochemistry](oceanographic-sections/README.md): read a hydrographic section.
 - [Rayleigh fractionation](rayleigh-fractionation/README.md)
+- [Atmospheric chemistry and ozone](atmospheric-chemistry-and-ozone/README.md)
