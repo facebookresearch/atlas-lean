@@ -20,10 +20,10 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.LossyExchangeRing
 open Finset Function
 
-/-- **Discounted upstream surplus over a finite number of links.** Starting with
-participant $i$, read its exchange surplus and then those of its predecessors.
-Each step further back multiplies the usable amount by the fraction $a$ of a
-payment that survives a link. A zero-length survey contains no surplus.
+/-- **Discounted upstream surplus.** For a map $p : I \to I$, $g : I \to \mathbb{R}$, a real
+number $a$, $i \in I$ and $k \in \mathbb{N}$, the survey is the sum
+$\sum_{j=0}^{k-1} a^j g(p^j(i))$ over $i$ and its $k-1$ nearest predecessors; it is $0$ when
+$k = 0$. In the intended use, $a$ is the fraction of a payment that survives one link.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 12.2, p. 205, discusses the value
@@ -32,14 +32,16 @@ def survey {I : Type*} (pred : I → I) (g : I → ℝ) (a : ℝ) (i : I) : ℕ 
   | 0 => 0
   | k + 1 => g i + a * survey pred g a (pred i) k
 
-/-- **At the best guarantee all participants keep the same surplus.** On a finite
-nonempty ring take a predecessor map that visits every participant from each start
-and returns after $n>0$ steps. Each outgoing payment is nonnegative and only a
-fraction $0<a<1$ reaches its recipient. Divide each $n$-step discounted survey by
-$1-a^n$ and call its value $w_i$ and the least such value $m$. The greatest common
-net surplus is $(1-a)m$, even if some initial surpluses are negative. Precisely one
-schedule guarantees it: each sends $w_i-m$. Thus only minimum-survey participants
-send nothing; everybody's participation constraint binds, not just theirs.
+/-- **At the best guarantee all participants keep the same surplus.** Let $I$ be a finite
+nonempty set of participants, $p : I \to I$ a predecessor map with $p^n(i) = i$ for all $i$,
+for some $n>0$, such that every participant is reached from every start by iterating $p$, and
+let $0<a<1$. Let $g_i$ be participant $i$'s initial surplus, of any sign. A schedule is a map
+$t$ with every $t_i \ge 0$: participant $p(i)$ pays $t_{p(i)}$ to $i$, of which $a\,t_{p(i)}$
+arrives, so $i$ keeps $g_i + a\,t_{p(i)} - t_i$. Put
+$w_i = \frac{1}{1-a^n}\sum_{j=0}^{n-1} a^j g_{p^j(i)}$ and $m = \min_i w_i$. Then $(1-a)m$ is
+the greatest $z$ for which some schedule leaves every participant at least $z$. The schedule
+$t_i = w_i - m$ is the only one that does so for $z = (1-a)m$; under it every participant
+keeps exactly $(1-a)m$, and $t_i = 0$ exactly when $w_i = m$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 12.2, p. 205, compares the assigned
