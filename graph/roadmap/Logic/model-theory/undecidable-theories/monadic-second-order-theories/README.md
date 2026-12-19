@@ -38,3 +38,5 @@ Monadic second-order theories of orders, trees and the natural numbers, alone or
 - [The covering relation from standard fundamental sequences](ordinal-covering-relation.md)
 - [Finite multisets are interpretable using finite sets over a ψ-closed ordinal](finite-multisets-in-weak-monadic-logic.md)
 - [The covering relation yields a weak monadic interpretation of ψ](ordinal-covering-interprets-psi.md)
+- [Monadic second-order logic with edge-set quantification](mso-with-edge-set-quantification.md)
+- [Bounded-tree-width graphs are MSO images of labeled binary trees](bounded-tree-width-graphs-as-mso-images-of-trees.md)
