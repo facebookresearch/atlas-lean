@@ -16,13 +16,18 @@ The decidability of the universal theory of infinite free lattices is proved in 
 - [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
+- [Existential-universal sentences about finite nice bipartite posets translate into sentences about free lattices](nice-bipartite-poset-sentences-translate-to-free-lattices.md)
+- [The free lattice on countably many generators embeds into the free lattice on three generators](free-lattice-on-countably-many-generators-embeds-in-three.md)
+
 ## Proof depends on
 
 - [The ∃∀-theory of finite nice bipartite graphs is hereditarily undecidable](../theories-of-finite-structures/sigma-2-theory-of-restricted-finite-bipartite.md)
 
-## Expansion
+## Proof sketch
 
-The proof reduces from Nies's theorem (1996), as the source recalls, that the $\exists\forall$-theory of finite *nice* bipartite graphs is undecidable (a bipartite graph with parts $A$, $B$ is nice if $|A|, |B| \geq 3$ and every vertex has at least two neighbors and at least one non-neighbor on the other side); equivalently, the $\exists\forall$-theory of finite nice bipartite posets is undecidable. In a free lattice, for a join irreducible element $t$ in canonical form $t = \bigwedge_i \bigvee_j t_{ij}$, the elements in doubly minimal join covers of $t$ are exactly the $t_{ij}$ (Freese, Ježek and Nation), and the relation "$u$ lies in a doubly minimal join cover of $t$" is first-order definable. A first-order formula $\Psi(w)$ then picks out elements $w$ whose set of such $u$ is a nice bipartite poset, every finite nice bipartite poset $Q$ arises in this way at an explicit word $w_Q$ of $\mathbf{F}_\kappa$ for $\kappa \geq |Q|$, and an $\exists\forall$-sentence $\varphi$ about posets translates into a sentence $\varphi_*$ that holds in every free lattice if $\varphi$ holds in all finite nice bipartite posets and fails in $\mathbf{F}_\kappa$ at $w_Q$ if $\varphi$ fails in $Q$. A final step based on Whitman's embedding of $\mathbf{F}_\omega$ into $\mathbf{F}_3$ brings the number of generators down to $3$.
+Nies's undecidability result and the graph–poset translation of Corollary 2.7 supply an undecidable set of sentences on finite nice bipartite posets. Lemma 4.4 sends these to sentences on free lattices. A finite counterexample poset supplies a witness in a finitely generated free lattice, so this gives both class-theory results (Theorem 4.5).
+
+For fixed $\kappa\ge3$, use the particular Whitman embedding of Lemma 5.3 to put each finite counterexample code in $\mathbf F_3\subseteq\mathbf F_\kappa$. Lemma 5.5 checks the canonical meet of joins after substitution and identifies its $E$-set with the same poset. The test that the code is below no ambient generator also follows by evaluations in the two-element lattice: setting any one of the first three generators to zero and the other two to one makes all four initial Whitman terms one, and all subsequent terms in them remain one. For any additional free generator set that generator to zero and the first three to one. The code is therefore a witness against the translation in $\mathbf F_\kappa$. This use of the canonical code, not mere preservation of a first-order sentence by a lattice embedding, gives Theorem 5.6.
 
 ## Sources
 
