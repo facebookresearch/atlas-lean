@@ -11,15 +11,16 @@ module
 import CSLibExt.Complexity.NPComplete.MinBisectionHardness
 import CSLibExt.Complexity.NPComplete.MinBisection.Internal.Correct
 import CSLibExt.Computability.Complexity.DenseToBinary
-import Mathlib.Tactic.FinCases
 
 /-!
 # Tests for SAT reducing to MINIMUM BISECTION
 
 Checks the stated reduction theorem on a satisfiable formula, an unsatisfiable formula, an empty
-formula, and malformed inputs, and exercises the internal CLIQUE-to-MINIMUM-BISECTION map on
-degenerate inputs (empty string, malformed header, wrong pair-bit count, `k > n`, `n = 0` with
-`k = 0`, and small yes/no clique graphs).
+formula, and malformed inputs; exercises the internal CLIQUE-to-MINIMUM-BISECTION map on degenerate
+and boundary inputs (empty string, malformed header, wrong pair-bit count, `k > n`, `n = 0` with
+`k = 0`, and 2-vertex yes/no clique graphs); and directly decodes and verifies the output instance
+for `(k = 1, n = 2, bits = [false])` with nonzero cut budget `K = 1` via an explicit bisection
+without rewriting through the correctness theorem.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MinBisectionHardness
@@ -81,7 +82,8 @@ example : minBisectionDec (cliqueToMinBisection (encodeKG 2 2 [true])) = true :=
   refine kgDec_encodeKG_eq_true.mpr ⟨rfl, Finset.univ, ?_⟩
   rw [SimpleGraph.isNClique_iff]
   refine ⟨fun a _ b _ hab => ⟨hab, ?_⟩, by simp⟩
-  fin_cases a <;> fin_cases b <;> first | exact absurd rfl hab | decide
+  rcases a with ⟨_ | _ | _, ha⟩ <;> rcases b with ⟨_ | _ | _, hb⟩ <;>
+    first | omega | rfl
 
 example : minBisectionDec (cliqueToMinBisection (encodeKG 2 2 [false])) = false := by
   rw [← cliqueDec_eq_minBisectionDec, Bool.eq_false_iff]
@@ -91,5 +93,46 @@ example : minBisectionDec (cliqueToMinBisection (encodeKG 2 2 [false])) = false 
   have hadj := hs.isClique (hsub ▸ Finset.mem_univ (0 : Fin 2))
     (hsub ▸ Finset.mem_univ (1 : Fin 2)) (by decide)
   exact Bool.false_ne_true hadj.2
+
+-- Direct output check with nonzero cut budget `K = 1`: `(k = 1, n = 2, bits = [false])` decodes
+-- to a 14-vertex instance with budget 1 and is accepted via the explicit bisection
+-- `{0, 8, 9, 10, 11, 12, 13}` (which cuts only the single balancing edge `(0, 3)`).
+example :
+    MetaMathlibExt.BitstringEncoding.bitDecode (α := MinBisectionInstance)
+      (cliqueToMinBisection (encodeKG 1 2 [false])) =
+      some (bisectInstance 2 1 [false]) ∧
+    (bisectInstance 2 1 [false]).1 = 14 ∧
+    (bisectInstance 2 1 [false]).2.2 = 1 := by
+  have hdec : MetaMathlibExt.BitstringEncoding.bitDecode (α := MinBisectionInstance)
+      (cliqueToMinBisection (encodeKG 1 2 [false])) =
+      some (bisectInstance 2 1 [false]) := by
+    have hlen : ([false] : List Bool).length = (pairs 2).length := rfl
+    rw [cliqueToMinBisection, decodeKG_encodeKG]
+    simp [hlen, MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode]
+  exact ⟨hdec, by decide, by decide⟩
+
+example : minBisectionDec (cliqueToMinBisection (encodeKG 1 2 [false])) = true := by
+  have hdec : MetaMathlibExt.BitstringEncoding.bitDecode (α := MinBisectionInstance)
+      (cliqueToMinBisection (encodeKG 1 2 [false])) =
+      some (bisectInstance 2 1 [false]) := by
+    have hlen : ([false] : List Bool).length = (pairs 2).length := rfl
+    rw [cliqueToMinBisection, decodeKG_encodeKG]
+    simp [hlen, MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode]
+  unfold minBisectionDec
+  rw [hdec]
+  simp only [decide_eq_true_eq]
+  refine ⟨⟨by decide, by decide, by decide⟩, ⟨{0, 8, 9, 10, 11, 12, 13}, by decide, by decide, ?_⟩⟩
+  rintro ⟨cut, hsub, hlen, hcross⟩
+  let S : Finset ℕ := {0, 8, 9, 10, 11, 12, 13}
+  let p : ℕ × ℕ → Bool := fun e =>
+    decide ((e.1 ∈ S ∧ e.2 ∉ S) ∨ (e.1 ∉ S ∧ e.2 ∈ S))
+  have hfeq : cut.filter p = cut :=
+    List.filter_eq_self.mpr fun e he => decide_eq_true (hcross e he)
+  have hfilt : cut.Sublist ((bisectInstance 2 1 [false]).2.1.filter p) :=
+    hfeq ▸ hsub.filter p
+  have hle : cut.length ≤ ((bisectInstance 2 1 [false]).2.1.filter p).length := hfilt.length_le
+  have hcount : ((bisectInstance 2 1 [false]).2.1.filter p).length = 1 := by decide
+  have hbudget : (bisectInstance 2 1 [false]).2.2 = 1 := by decide
+  omega
 
 end CSLibExtTest.Complexity.NPComplete.MinBisectionHardness

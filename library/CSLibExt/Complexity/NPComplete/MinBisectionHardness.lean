@@ -38,9 +38,8 @@ The TM2 implementation reuses the per-edge encoder and pair-order utilities from
 `CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.EmitEdge` and `Walk`,
 together with `CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat`, `Copy`, and `Frame`.
 
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), MINIMUM BISECTION (not read; unverified). The reduction from CLIQUE
-through the two-clique balancing construction above is derived here.
+The reduction from CLIQUE through the two-clique balancing construction above is derived here,
+and the Lean proof below settles `satDec_polyManyOneRed_minBisection` directly.
 -/
 
 @[expose] public section
