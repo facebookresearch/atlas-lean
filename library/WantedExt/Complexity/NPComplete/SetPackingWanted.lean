@@ -40,11 +40,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from INDEPENDENT SET (`Cslib.Complexity.Karp.indSetDec`).
 -/
 
-/-- **SET PACKING belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted setPacking_mem_NP :
-    setPackingDec ∈ Cslib.Complexity.NP
-
 /-- **INDEPENDENT SET reduces to SET PACKING.** The reduction is polynomial-time and preserves the
 decision on every bit string.
 
