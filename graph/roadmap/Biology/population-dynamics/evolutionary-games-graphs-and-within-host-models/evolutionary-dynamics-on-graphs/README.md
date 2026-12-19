@@ -33,3 +33,4 @@ Moran processes and evolutionary games on graphs and other structured population
 - [Mean first-mutation weights of a neutral replacement model](mean-first-mutation-weight.md)
 - [Mutation-weighted reproductive value](mutation-weighted-reproductive-value.md)
 - [Ancestral-walk properties of the mutation-weighted reproductive value](mutation-weighted-reproductive-value-spe.md)
+- [ℓ-graph](l-graph.md)
