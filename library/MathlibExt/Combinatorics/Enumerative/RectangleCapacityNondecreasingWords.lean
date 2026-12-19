@@ -419,8 +419,7 @@ private theorem extract_coeff (F : Series) (a : ℕ → ℤ) (m k s n : ℕ) (hn
 end nondecreasingRectangleTotal_r_by_s
 
 open nondecreasingRectangleTotal_r_by_s in
-set_option linter.unusedVariables false in
-/-- **Generating function for $r \times s$ rectangles in nondecreasing words.** Let $k \ge 1$,
+/-- **Generating function for $r \times s$ rectangles in nondecreasing words.** Let $k \ge 0$,
 $r \ge 1$ and $s \ge 1$, let $g_k(n)$ be the total number of $r \times s$ rectangles over all
 nondecreasing words of length $n$ over $[k] = \{1, \dots, k\}$, and let $m = \max(k + 1 - r, 0)$.
 Then, as formal power series over $\mathbb{Z}$,
@@ -438,8 +437,9 @@ For $s = 1$ the factor $\binom{i+s-2}{i} = \binom{i-1}{i}$ is $1$ at $i = 0$ and
 
 Source: Sela Fried and Toufik Mansour, *Counting Rectangles of Size r × s in Nondecreasing and
 Smirnov Words*, Journal of Integer Sequences 27 (2024),
-Article 24.8.4, Corollary 6 (`jis-2024-24.8.4-cor-6`). -/
-theorem nondecreasingRectangleTotal_r_by_s (k r s : ℕ) (hk : 1 ≤ k) (hr : 1 ≤ r)
+Article 24.8.4, Corollary 6 (`jis-2024-24.8.4-cor-6`).
+The source states it for $k \ge 1$; the case $k = 0$ is derived here. -/
+theorem nondecreasingRectangleTotal_r_by_s (k r s : ℕ) (hr : 1 ≤ r)
     (hs : 1 ≤ s) :
     PowerSeries.mk (fun n => (nondecreasingRectangleTotal k r s n : ℤ)) *
         (1 - PowerSeries.X) ^ (k + 1) =
@@ -509,7 +509,7 @@ theorem nondecreasingRectangleTotal_one_by_s (k s : ℕ) (hk : 1 ≤ k) (hs : 1 
       ∑ i ∈ Finset.range (min (k - 1) (n - s) + 1),
         (-1 : ℤ) ^ i * ((i + s - 2).choose i * (k + s).choose (s + i + 1) *
           (n - s - i + k).choose k : ℕ) := by
-  obtain ⟨hseries, hcoeff⟩ := nondecreasingRectangleTotal_r_by_s k 1 s hk le_rfl hs
+  obtain ⟨hseries, hcoeff⟩ := nondecreasingRectangleTotal_r_by_s k 1 s le_rfl hs
   have hzero : (k + s).choose (s + k + 1) = 0 := Nat.choose_eq_zero_of_lt (by omega)
   simp only [Nat.add_sub_cancel] at hseries hcoeff
   constructor
