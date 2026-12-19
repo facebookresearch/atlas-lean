@@ -1,6 +1,6 @@
 # Multiscale iteration for moment-curve decoupling
 
-Fix an integer $n\ge3$, and let $p<n(n+1)$ be sufficiently close to $n(n+1)$. Assume that for every integer $m$ with $2\le m<n$ and every $\varepsilon>0$, the [decoupling constant](moment-curve-extension-decoupling-constant.md) satisfies $V_{m(m+1),m}(\delta)\lesssim_\varepsilon\delta^{-\varepsilon}$ for $0<\delta\le1$. Fix $K\ge2n!$ and the separated intervals used to define the [multiscale quantity $D_t$](moment-curve-multiscale-decoupling-quantity.md) and the [averaged quantity $A_p$](moment-curve-averaged-decoupling-quantity.md).
+Fix an integer $n\ge3$, and let $p<n(n+1)$ be sufficiently close to $n(n+1)$. Assume that for every integer $m$ with $2\le m<n$ and every $\varepsilon>0$, the [decoupling constant](moment-curve-extension-decoupling-constant.md) satisfies $V_{m(m+1),m}(\delta)\lesssim_\varepsilon\delta^{-\varepsilon}$ for $0<\delta\le1$. Fix $K\ge2n!$ and the separated intervals used to define the [multiscale quantity $D_t$](moment-curve-multiscale-decoupling-quantity.md) and the [averaged quantity $A_p$](moment-curve-ball-average.md).
 
 For every $W>0$, there exist a finite index set $\mathcal I$ and positive real numbers $b_\alpha,\gamma_\alpha$, $\alpha\in\mathcal I$, such that
 
@@ -30,7 +30,7 @@ The implicit constant depends only on $\varepsilon$, $K$, $W$, $n$ and $p$.
 - [Extension operator for the moment curve](moment-curve-extension-operator.md)
 - [Moment-curve extension decoupling constant](moment-curve-extension-decoupling-constant.md)
 - [Multiscale decoupling quantity for separated moment-curve intervals](moment-curve-multiscale-decoupling-quantity.md)
-- [Averaged decoupling quantity for the moment curve](moment-curve-averaged-decoupling-quantity.md)
+- [Averaged decoupling quantity for the moment curve](moment-curve-ball-average.md)
 - [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
 
 ## Proof depends on
