@@ -26,11 +26,11 @@ $R(f)\varphi(x) = \int f(y) \varphi(xy)\, dy$ to it.
 ## Depends on
 
 - [Automorphic forms, cusp forms and automorphic representations](automorphic-forms-and-automorphic-representations.md), for cusp forms, $L^2_0(\omega)$ and cuspidal automorphic representations
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for $G(\mathbb{A})^1$ and the finite volume of $G(k) \backslash G(\mathbb{A})^1$, which makes $L^2_{\mathrm{cusp}}$ meaningful as a space of square-integrable functions
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for $G(\mathbb{A})^1$ and the finite volume of $G(k) \backslash G(\mathbb{A})^1$, which makes $L^2_{\mathrm{cusp}}$ meaningful as a space of square-integrable functions
 
 ## Proof depends on
 
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for the covering of $G(k) \backslash G(\mathbb{A})^1$ by a Siegel set, on which the kernel of $R_{\mathrm{cusp}}(f)$ is estimated
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the covering of $G(k) \backslash G(\mathbb{A})^1$ by a Siegel set, on which the kernel of $R_{\mathrm{cusp}}(f)$ is estimated
 - [Rapid decay of cusp forms](rapid-decay-of-cusp-forms.md), for its item 4, the quantitative uniform bound $\sup_x \lvert (R(f)\varphi)(x) \rvert \le c_f \lVert \varphi \rVert_2$ for cuspidal $\varphi \in L^2$ (Borel, §9.3, (67)–(68)), the estimate that gives the Hilbert–Schmidt property, and for the inclusion $\mathcal{A}_0(\omega) \subset L^2_0(\omega)$ used in item 3
 - [Dixmier–Malliavin theorem](../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/dixmier-malliavin-theorem.md), in its form for functions, writing $f \in C^\infty_c(G(\mathbb{A})^1)$ as a finite sum $\sum_i g_i * h_i$ of convolutions of functions in the same space (after reduction to functions bi-invariant under an open compact subgroup $K_0$ of $G(\mathbb{A}_f)$: the compact support of $f$ meets finitely many double cosets $K_0 g K_0$, on each of which $f$ is given by a function on a translate of the Lie group $G_\infty^1 = G_\infty \cap G(\mathbb{A})^1$, to which the theorem is applied), which turns the Hilbert–Schmidt property of the $R_{\mathrm{cusp}}(g_i)$, $R_{\mathrm{cusp}}(h_i)$ into the trace-class property of $R_{\mathrm{cusp}}(f)$
 - [Harish-Chandra's finiteness theorem for automorphic forms](harish-chandra-finiteness-theorem.md), for the finite multiplicities and for the identification of $\mathcal{A}_0(\omega)$ with the algebraic direct sum, over the irreducible summands of $L^2_0(\omega)$, of their $K$-finite vectors: those are $\mathcal{Z}$-finite, the centre acting on an irreducible summand by scalars, hence cusp forms; conversely, the projections of a cusp form to the summands have its $K$-types and are annihilated by its ideal of finite codimension in $\mathcal{Z}$, and the space of such cuspidal functions is finite-dimensional, so only finitely many projections are non-zero (the $K$-finite vectors of the whole Hilbert sum are not used)
@@ -57,8 +57,10 @@ $R(f)\varphi(x) = \int f(y) \varphi(xy)\, dy$ to it.
   ($\mathcal{A}_0(\omega) = \oplus m(\pi) (V_\pi)_K$; the printed shorthand $\mathcal{A}_0(\omega) = \mathcal{A}^\infty_0(\omega)_K = L^2_0(\omega)_K$ is to be read with
   $(\cdot)_K$ the algebraic direct sum of the $K$-finite vectors of the irreducible summands, since the $K$-finite vectors of
   the whole Hilbert sum can form a larger space).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states item 1 for unitary groups of CM extensions as `GlobalTheory.Published.CuspTraceClass` and
   item 3 for $\mathrm{GL}_n$ as `GlobalTheory.Published.CuspidalSpectrumGL` (discrete decomposition, finite
   vectors and boundedness of cusp forms).

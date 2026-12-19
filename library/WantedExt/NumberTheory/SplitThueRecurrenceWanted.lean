@@ -1,0 +1,159 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import MathlibExt.NumberTheory.SplitThueRecurrenceSplitThueRecurrenceRootsGrowth
+
+/-!
+# Split families of Thue equations with linear recurrence factors
+
+Statements from Tobias Hilgart, *On Split Families of Thue Equations with Linear Recurrence
+Sequences as Factors*, INTEGERS 25 (2025), Article A35.
+
+The integer sequences `G 1, …, G d` are simple linear recurrences, written through their
+closed formulas `G i n = ∑_{r ∈ R i} c i r * r ^ n` (distinct complex roots, nonzero
+coefficients). `γ i` is the dominant root of `G i` (real and nonnegative, as the paper
+assumes), and `δ (d - 1)`, `δ d` are the second dominant roots of `G (d - 1)`, `G d`.
+
+The roots `α⁽ⁱ⁾ = α n i` of `fₙ(x, 1) = ∏ (x - G k n) - 1` are labelled as in the paper,
+`α⁽ⁱ⁾` being the root close to `G i n`. The statements specify their root and proximity
+hypotheses for a labelling `α : ℕ → ℕ → ℝ`. In the auxiliary estimates stated here, the
+half-unit bound keeps the neighbourhoods of distinct integer centres disjoint.
+`splitThue_recurrence_roots_growth` is proved in
+`MathlibExt.NumberTheory.SplitThueRecurrenceSplitThueRecurrenceRootsGrowth`. These estimates use the
+positive dominant roots assumed on page 4 of the paper; the main theorem uses `0 ≤ γ 1`.
+-/
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+/-- **A split Thue recurrence family has at least three sequences.** If $(d, G, \gamma, \delta)$
+is a split Thue recurrence family, then $d \ge 3$.
+
+Source: Tobias Hilgart, *On Split Families of Thue Equations with Linear Recurrence Sequences as
+Factors*, INTEGERS 25 (2025), Article A35, Theorem 1 (the conditions mention `γ (d - 2)`). -/
+public theorem IsSplitThueRecurrenceFamily.three_le {d : ℕ} {G : ℕ → ℕ → ℤ} {γ : ℕ → ℝ}
+    {δ : ℕ → ℂ} (h : IsSplitThueRecurrenceFamily d G γ δ) : 3 ≤ d :=
+  h.1
+
+/-- **Example of a split Thue recurrence family.** Let $G_1(n) = 3^n$, $G_2(n) = 5^n + 1$ and
+$G_i(n) = 5^n + 2^n$ for $i \notin \{1, 2\}$; let $\gamma_1 = 3$ and $\gamma_i = 5$ for
+$i \ne 1$; and let $\delta_2 = 1$ and $\delta_i = 2$ for $i \ne 2$. Then $(3, G, \gamma, \delta)$
+is a split Thue recurrence family: the dominant roots of $G_1, G_2, G_3$ are $3, 5, 5$ and the
+second dominant roots of $G_2, G_3$ are $1, 2$.
+
+Source: Tobias Hilgart, *On Split Families of Thue Equations with Linear Recurrence Sequences as
+Factors*, INTEGERS 25 (2025), Article A35, Theorem 1 (conditions 1-3). -/
+public theorem isSplitThueRecurrenceFamily_example :
+    IsSplitThueRecurrenceFamily 3
+      (fun i n => if i = 1 then 3 ^ n else if i = 2 then 5 ^ n + 1 else 5 ^ n + 2 ^ n)
+      (fun i => if i = 1 then 3 else 5) (fun i => if i = 2 then 1 else 2) := by
+  refine ⟨le_rfl, fun i => if i = 1 then {3} else if i = 2 then {5, 1} else {5, 2},
+    fun _ _ => 1, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro i hi
+    have h3 : i ∈ ({1, 2, 3} : Finset ℕ) :=
+      (by decide : Finset.Icc 1 3 = ({1, 2, 3} : Finset ℕ)) ▸ hi
+    rw [Finset.mem_insert, Finset.mem_insert, Finset.mem_singleton] at h3
+    rcases h3 with rfl | rfl | rfl <;> refine ⟨fun _ _ => one_ne_zero, fun n => ?_⟩ <;>
+      norm_num [Finset.sum_pair]
+  · intro i hi
+    have h3 : i ∈ ({1, 2, 3} : Finset ℕ) :=
+      (by decide : Finset.Icc 1 3 = ({1, 2, 3} : Finset ℕ)) ▸ hi
+    rw [Finset.mem_insert, Finset.mem_insert, Finset.mem_singleton] at h3
+    rcases h3 with rfl | rfl | rfl <;> norm_num
+  · norm_num
+  · intro a ha b hb hab
+    have hb2 : b = 2 := le_antisymm (hb.2 : b ≤ 2) (lt_of_le_of_lt ha.1 hab)
+    have hab2 : a < 2 := hb2 ▸ hab
+    have ha1 : a = 1 := le_antisymm (Nat.le_of_lt_succ hab2) ha.1
+    subst ha1 hb2
+    norm_num
+  · norm_num
+  · norm_num
+  · intro i hi
+    rw [Finset.mem_insert, Finset.mem_singleton] at hi
+    rcases hi with rfl | rfl <;> norm_num
+  · norm_num
+  · norm_num
+  · norm_num
+
+/-- **Hilgart's theorem on split families of Thue equations.** Let $(d, G, \gamma, \delta)$ be a
+split Thue recurrence family. Then there is $\kappa \in \mathbb{R}$ such that for every
+$n \in \mathbb{N}$ and all integers $x, y$ with $|y| \ge 2$ and
+$$(x - G_1(n) y) \cdots (x - G_d(n) y) - y^d = \pm 1$$
+we have $\log |x| \le \kappa$, $\log |y| \le \kappa$ and $n \le \kappa$ (where $\log 0 = 0$).
+
+Source: Tobias Hilgart, *On Split Families of Thue Equations with Linear Recurrence Sequences as
+Factors*, INTEGERS 25 (2025), Article A35, Theorem 1 (`integers-2025-A35-thm-1`). The computability
+of `κ` is not
+recorded. -/
+public theorem_wanted splitThue_recurrence_solutions_bounded {d : ℕ} {G : ℕ → ℕ → ℤ}
+    {γ : ℕ → ℝ} {δ : ℕ → ℂ} (hF : IsSplitThueRecurrenceFamily d G γ δ) :
+    ∃ κ : ℝ, ∀ (n : ℕ) (x y : ℤ), 2 ≤ |y| →
+      ((∏ i ∈ Finset.Icc 1 d, (x - G i n * y)) - y ^ d = 1 ∨
+        (∏ i ∈ Finset.Icc 1 d, (x - G i n * y)) - y ^ d = -1) →
+      Real.log |(x : ℝ)| ≤ κ ∧ Real.log |(y : ℝ)| ≤ κ ∧ (n : ℝ) ≤ κ
+
+/-- **Split Thue families eventually have only trivial solutions.** Let $(d, G, \gamma, \delta)$
+be a split Thue recurrence family. Then there is $n_0$ such that for every $n \ge n_0$ and all
+integers $x, y$,
+$$(x - G_1(n) y) \cdots (x - G_d(n) y) - y^d = \pm 1$$
+holds if and only if $(x, y) = (\pm 1, 0)$ or, for some $1 \le i \le d$,
+$(x, y) = (G_i(n), 1)$ or $(x, y) = (-G_i(n), -1)$.
+
+Source: Tobias Hilgart, *On Split Families of Thue Equations with Linear Recurrence Sequences as
+Factors*, INTEGERS 25 (2025), Article A35, Corollary 1 (`integers-2025-A35-cor-1`). The
+computability of `n₀` is not
+recorded. -/
+public theorem_wanted splitThue_recurrence_solutions_eventually_trivial {d : ℕ}
+    {G : ℕ → ℕ → ℤ} {γ : ℕ → ℝ} {δ : ℕ → ℂ} (hF : IsSplitThueRecurrenceFamily d G γ δ) :
+    ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ x y : ℤ,
+      ((∏ i ∈ Finset.Icc 1 d, (x - G i n * y)) - y ^ d = 1 ∨
+        (∏ i ∈ Finset.Icc 1 d, (x - G i n * y)) - y ^ d = -1) ↔
+      ((x = 1 ∨ x = -1) ∧ y = 0) ∨
+        ∃ i ∈ Finset.Icc 1 d, (x = G i n ∧ y = 1) ∨ (x = -G i n ∧ y = -1)
+
+/-- **Asymptotics of the roots of a split Thue family.** Let $(d, G, \gamma, \delta)$ be a split
+Thue recurrence family with $\gamma_1 > 0$. Call reals $\alpha_i(n)$ ($i, n \in \mathbb{N}$)
+an admissible labelling if there is $N$ such that for all $n \ge N$ and $1 \le i \le d$,
+$\prod_{k=1}^{d} (\alpha_i(n) - G_k(n)) = 1$ and $|\alpha_i(n) - G_i(n)| < 1/2$. Then, first,
+there is $N$ such that for all $n \ge N$ every $z \in \mathbb{C}$ with
+$\prod_{k=1}^{d} (z - G_k(n)) = 1$ is real; second, an admissible labelling exists; third, for
+every admissible labelling $\alpha$ and every $1 \le i \le d$ there are $C \in \mathbb{R}$ and
+$N$ such that for all $n \ge N$
+$$|(\alpha_i(n) - G_i(n)) \prod_{k \ne i} (G_i(n) - G_k(n)) - 1| \le C \Gamma_i^{-n},$$
+where the product is over $1 \le k \le d$ with $k \ne i$, and
+$\Gamma_i = \gamma_i^{i-1} (\prod_{k=i+1}^{d-2} \gamma_k) \gamma_d^2$ if $i \le d - 2$ and
+$\Gamma_i = \gamma_d^{d-2} |\delta_d|$ otherwise.
+
+Source: Tobias Hilgart, *On Split Families of Thue Equations with Linear Recurrence Sequences as
+Factors*, INTEGERS 25 (2025), Article A35, Lemma 1 (`integers-2025-A35-lem-1`). The `O`-term is
+written as
+`|(α⁽ⁱ⁾ - G i n) * ∏_{k ≠ i} (G i n - G k n) - 1| ≤ C * γ_ε⁻ⁿ`; `δ d` enters through its
+modulus. -/
+public theorem_wanted splitThue_recurrence_roots_asymptotic {d : ℕ} {G : ℕ → ℕ → ℤ}
+    {γ : ℕ → ℝ} {δ : ℕ → ℂ} (hF : IsSplitThueRecurrenceFamily d G γ δ)
+    (hγ₁ : 0 < γ 1) :
+    (∃ N : ℕ, ∀ n ≥ N, ∀ z : ℂ, ∏ k ∈ Finset.Icc 1 d, (z - G k n) = 1 → z.im = 0) ∧
+    (∃ α : ℕ → ℕ → ℝ, ∃ N : ℕ, ∀ n ≥ N, ∀ i ∈ Finset.Icc 1 d,
+      ∏ k ∈ Finset.Icc 1 d, (α n i - G k n) = 1 ∧ |α n i - G i n| < 1 / 2) ∧
+    ∀ α : ℕ → ℕ → ℝ, (∃ N : ℕ, ∀ n ≥ N, ∀ i ∈ Finset.Icc 1 d,
+      ∏ k ∈ Finset.Icc 1 d, (α n i - G k n) = 1 ∧ |α n i - G i n| < 1 / 2) →
+      ∀ i ∈ Finset.Icc 1 d, ∃ (C : ℝ) (N : ℕ), ∀ n ≥ N,
+        |(α n i - G i n) * ∏ k ∈ (Finset.Icc 1 d).erase i, ((G i n : ℝ) - G k n) - 1| ≤
+          C * ((if i ≤ d - 2 then γ i ^ (i - 1) * (∏ k ∈ Finset.Icc (i + 1) (d - 2), γ k) *
+            γ d ^ 2 else γ d ^ (d - 2) * ‖δ d‖)⁻¹) ^ n
+
+end
+
+end MetaMathlibExt
