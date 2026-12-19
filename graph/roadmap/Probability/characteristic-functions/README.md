@@ -13,3 +13,5 @@ Characteristic functions, probability generating functions and positive-definite
 - [Gil-Pelaez inversion formula](gil-pelaez-inversion-formula/README.md)
 - [Continuity theorem for moment generating functions](moment-generating-function-continuity/README.md)
 - [Characteristic function of a weighted chi-square mixture](characteristic-function-of-a-weighted-chi-square/README.md)
+- [Criteria for characteristic functions](characteristic-function-criteria/README.md)
+- [Local limit theorems and asymptotic expansions](local-limit-theorems-and-expansions/README.md)
