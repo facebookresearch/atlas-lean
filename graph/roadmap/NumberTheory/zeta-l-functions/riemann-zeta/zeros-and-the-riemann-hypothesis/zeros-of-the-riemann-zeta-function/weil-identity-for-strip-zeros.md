@@ -16,7 +16,7 @@ $$\begin{aligned}
 - [Test transform for the zeta explicit formula](weil-test-transform.md)
 - [The open critical strip](open-critical-strip.md)
 - [Count with multiplicity](count-with-multiplicity.md)
-- [Von Mangoldt function](../../../arithmetic-functions/multiplicative-functions/von-mangoldt-function.md)
+- [Von Mangoldt function](../../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/von-mangoldt-function.md)
 
 ## Proof depends on
 

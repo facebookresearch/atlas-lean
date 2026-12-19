@@ -8,11 +8,11 @@ $$\frac{1}{2\pi}\int_{\mathbb R}H_k(c+it)\left(-\frac{\zeta'(c+it)}{\zeta(c+it)}
 ## Depends on
 
 - [Test transform for the zeta explicit formula](weil-test-transform.md)
-- [Von Mangoldt function](../../../arithmetic-functions/multiplicative-functions/von-mangoldt-function.md)
+- [Von Mangoldt function](../../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/von-mangoldt-function.md)
 
 ## Proof depends on
 
-- [Fourier inversion formula](../../../../Analysis/harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
+- [Fourier inversion formula](../../../../../Analysis/harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 - [Quadratic decay of the Weil transform away from zero](quadratic-decay-of-the-weil-transform.md)
 
 ## Sources

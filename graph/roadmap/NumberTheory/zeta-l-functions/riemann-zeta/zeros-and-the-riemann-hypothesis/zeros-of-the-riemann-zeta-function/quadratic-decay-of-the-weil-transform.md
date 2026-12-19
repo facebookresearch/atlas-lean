@@ -14,7 +14,7 @@ $$
 
 ## Proof depends on
 
-- [Whole-line integration by parts for integrable products](../../../../Analysis/real-functions/integration/improper-integrals/whole-line-integration-by-parts-for-integrable-products.md)
+- [Whole-line integration by parts for integrable products](../../../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/improper-integrals/whole-line-integration-by-parts-for-integrable-products.md)
 
 ## Sources
 

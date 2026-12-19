@@ -13,8 +13,8 @@ $$\int_{\mathbb R}\bigl(H_k(s_t)+H_k(1-s_t)\bigr)D(s_t)\,dt
 
 ## Proof depends on
 
-- [Cauchy–Goursat theorem for rectangles](../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md)
-- [Entireness of the Fourier–Laplace transform for compact support](../../../../Analysis/harmonic-analysis/fourier-transform/fourier-laplace-transform/differentiable-fourier-laplace.md)
+- [Cauchy–Goursat theorem for rectangles](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md)
+- [Entireness of the Fourier–Laplace transform for compact support](../../../../../Analysis/harmonic-analysis/fourier-transform/fourier-laplace-transform/differentiable-fourier-laplace.md)
 - [Uniform bound for the Weil transform in a strip](uniform-weil-transform-bound-in-a-strip.md)
 
 ## Sources
