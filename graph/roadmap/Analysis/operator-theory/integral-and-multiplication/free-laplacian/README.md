@@ -22,6 +22,7 @@ The Fourier transform represents the negative Laplacian on Euclidean space by mu
 - [The free resolvent as a Laplace transform](laplace-transform-formula-for-the-free-resolvent.md)
 - [Binding thresholds for a planar rank-one attraction](binding-thresholds-for-a-planar-rank-one-attraction.md)
 - [Radial Green kernel of the free resolvent](radial-green-kernel-of-the-free-resolvent.md)
+- [Two explicit inverses for convolution with the decaying exponential](two-explicit-inverses-for-exponential-convolution.md)
 - [Hankel kernel for functions of the free Laplacian](hankel-kernel-for-functions-of-the-free-laplacian.md)
 - [Boundary-value limit of the radial free Green kernel](bessel-green-kernel-boundary-limit.md)
 - [Fourier differentiation identity for $L^2$ weak derivatives](fourier-differentiation-for-weak-derivatives.md)
