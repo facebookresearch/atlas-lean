@@ -61,14 +61,4 @@ yes-instance has a polynomially bounded certificate checkable in polynomial time
 public theorem_wanted twoProcessorWeightedCompletionTime_mem_NP :
     twoProcessorWeightedCompletionTimeDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to TWO-PROCESSOR SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME.** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Bruno, Coffman and Sethi (1974), with a simpler proof by
-Lenstra, Rinnooy Kan and Brucker (1977), as recorded in Lawler, *Elements of Scheduling*, §7.3 and
-its historical notes. -/
-public theorem_wanted satDec_polyManyOneRed_twoProcessorWeightedCompletionTime :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec twoProcessorWeightedCompletionTimeDec
-
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorWeightedCompletionTime
