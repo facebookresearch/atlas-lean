@@ -26,7 +26,8 @@ public section
 
 namespace ShortenedSubcodeSupportTest
 
-open Cslib.CodingTheory Cslib.CodingTheory.ShortenedSubcodeSupport Module Finset
+open Cslib.CodingTheory Cslib.CodingTheory.LinearCode Cslib.CodingTheory.ShortenedSubcodeSupport
+  Module Finset
 
 /-- **Binary length-sixteen witness.**
 Every binary length-sixteen code of dimension four contains a rank-two subcode supported on at
@@ -38,13 +39,13 @@ version of August 26, 2025, §7.6, Exercise 7.16(3), p. 156. The exercise asks f
 rate converse. The length-16, dimension-four binary calculation producing a rank-two support of
 size at most 12 is a test derived here. -/
 theorem binary_sixteen (C : LinearCode (ZMod 2) (Fin 16)) (hk : finrank (ZMod 2) C = 4) :
-    ∃ D ≤ C, finrank (ZMod 2) D = 2 ∧ (active D).card ≤ 12 := by
-  obtain ⟨D, hDC, hd, h⟩ := exists_small C (by decide : 0 < 2) (by decide : 2 ≤ 3) (by omega)
+    ∃ D : Submodule (ZMod 2) C, finrank (ZMod 2) D = 2 ∧ (subcodeSupport D).card ≤ 12 := by
+  obtain ⟨D, hd, h⟩ := exists_small C (by decide : 0 < 2) (by decide : 2 ≤ 3) (by omega)
   rw [hk, ZMod.card] at h
-  exact ⟨D, hDC, hd, by omega⟩
+  exact ⟨D, hd, by omega⟩
 
 example : ∃ C : LinearCode (ZMod 2) (Fin 16), finrank (ZMod 2) C = 4 ∧
-    ∃ D ≤ C, finrank (ZMod 2) D = 2 ∧ (active D).card ≤ 12 := by
+    ∃ D : Submodule (ZMod 2) C, finrank (ZMod 2) D = 2 ∧ (subcodeSupport D).card ≤ 12 := by
   let e := Fintype.equivFinOfCardEq (Hadamard.card_positions 4)
   let u := LinearEquiv.piCongrLeft' (ZMod 2) (fun _ : Fin 4 → ZMod 2 ↦ ZMod 2) e
   let C := (Hadamard.code 4).map u.toLinearMap

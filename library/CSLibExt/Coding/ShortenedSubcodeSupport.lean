@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Coding.LinearCode
+public import CSLibExt.Coding.ErasureListWeights
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
@@ -31,46 +31,49 @@ public section
 
 namespace Cslib.CodingTheory.ShortenedSubcodeSupport
 
-open Finset Module
+open Finset Module LinearCode
 open scoped LinearAlgebra.Projectivization
 
 variable {F : Type*} [Field F] [Fintype F] {n : ℕ}
 
-/-- **Active coordinates of a code.**
-For a linear code of finite length $n$, a coordinate is active if some codeword is nonzero there.
-Coordinates outside this set may be discarded without losing a codeword.
+-- The shortening steps below pass between linear codes `D ≤ C`. `supp D` abbreviates the support
+-- of `D` as a subcode of itself, `subcodeSupport (⊤ : Submodule F D)`.
+private noncomputable abbrev supp (C : LinearCode F (Fin n)) : Finset (Fin n) :=
+  subcodeSupport (⊤ : Submodule F C)
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
-Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.15, p. 156, defines a subcode’s support as the
-union of word supports. This is the active-coordinate set used here for shortening. -/
-@[expose] noncomputable def active (C : LinearCode F (Fin n)) : Finset (Fin n) := by
-  classical exact univ.filter fun i ↦ ∃ x ∈ C, x i ≠ 0
+omit [Fintype F] in
+private lemma mem_subcodeSupport {C : LinearCode F (Fin n)} {D : Submodule F C} {i : Fin n} :
+    i ∈ subcodeSupport D ↔ ∃ x ∈ D, x.val i ≠ 0 := by
+  classical simp [LinearCode.subcodeSupport]
 
-private lemma mem_active {C : LinearCode F (Fin n)} {i : Fin n} :
-    i ∈ active C ↔ ∃ x ∈ C, x i ≠ 0 := by classical simp [active]
+omit [Fintype F] in
+private lemma mem_supp {C : LinearCode F (Fin n)} {i : Fin n} :
+    i ∈ supp C ↔ ∃ x ∈ C, x i ≠ 0 := by
+  rw [supp, mem_subcodeSupport]
+  exact ⟨fun ⟨x, _, hx⟩ ↦ ⟨x.val, x.prop, hx⟩, fun ⟨x, hC, hx⟩ ↦ ⟨⟨x, hC⟩, trivial, hx⟩⟩
 
-private lemma active_mono {C D : LinearCode F (Fin n)} (h : D ≤ C) : active D ⊆ active C := by
+omit [Fintype F] in
+private lemma supp_mono {C D : LinearCode F (Fin n)} (h : D ≤ C) : supp D ⊆ supp C := by
   intro i hi
-  obtain ⟨x, hx, hn⟩ := mem_active.mp hi
-  exact mem_active.mpr ⟨x, h hx, hn⟩
+  obtain ⟨x, hx, hn⟩ := mem_supp.mp hi
+  exact mem_supp.mpr ⟨x, h hx, hn⟩
 
 private lemma one_cut (C : LinearCode F (Fin n)) {j : ℕ} (hj : finrank F C = j + 1) :
     let q := Fintype.card F
-    ∃ D ≤ C, finrank F D = j ∧ (active D).card < (active C).card ∧
-      (active D).card * (q ^ (j + 1) - 1) ≤ (active C).card * (q * (q ^ j - 1)) := by
+    ∃ D ≤ C, finrank F D = j ∧ (supp D).card < (supp C).card ∧
+      (supp D).card * (q ^ (j + 1) - 1) ≤ (supp C).card * (q * (q ^ j - 1)) := by
   classical
   let q := Fintype.card F
-  let X := active C
+  let X := supp C
   let f (i : Fin n) : Dual F C := (LinearMap.proj i).comp C.subtype
   have hn i (hi : i ∈ X) : f i ≠ 0 := by
-    obtain ⟨x, hx, hne⟩ := mem_active.mp hi
+    obtain ⟨x, hx, hne⟩ := mem_supp.mp hi
     exact fun he ↦ hne (LinearMap.congr_fun he ⟨x, hx⟩)
   have hX : X.Nonempty := by
     obtain ⟨x, hx, hne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
       (show C ≠ ⊥ by rintro rfl; simp at hj)
     obtain ⟨i, hi⟩ := Function.ne_iff.mp hne
-    exact ⟨i, mem_active.mpr ⟨x, hx, hi⟩⟩
+    exact ⟨i, mem_supp.mpr ⟨x, hx, hi⟩⟩
   let p (i : Fin n) := if h : i ∈ X then Projectivization.mk F (f i) (hn i h)
     else Projectivization.mk F (f hX.choose) (hn _ hX.choose_spec)
   let fiber i := X.filter fun z ↦ p z = p i
@@ -82,22 +85,22 @@ private lemma one_cut (C : LinearCode F (Fin n)) {j : ℕ} (hj : finrank F C = j
     have := Dual.finrank_ker_add_one_of_ne_zero (hn i hi)
     change finrank F (f i).ker = finrank F D at he
     omega
-  have hdis : active D ⊆ X \ fiber i := by
+  have hdis : supp D ⊆ X \ fiber i := by
     intro z hz
-    have hzX : z ∈ X := active_mono hDC hz
+    have hzX : z ∈ X := supp_mono hDC hz
     refine mem_sdiff.mpr ⟨hzX, fun hz' ↦ ?_⟩
     have he : p z = p i := (mem_filter.mp hz').2
     simp only [p, dite_eq_left hzX, dite_eq_left hi] at he
     obtain ⟨c, hc⟩ := (Projectivization.mk_eq_mk_iff' F _ _ _ _).mp he
-    obtain ⟨_, ⟨x, hx, rfl⟩, hne⟩ := mem_active.mp hz
+    obtain ⟨_, ⟨x, hx, rfl⟩, hne⟩ := mem_supp.mp hz
     apply hne
     change f z x = 0
     rw [← hc, LinearMap.smul_apply, show f i x = 0 from hx, smul_zero]
-  have hl : (active D).card + (fiber i).card ≤ X.card :=
+  have hl : (supp D).card + (fiber i).card ≤ X.card :=
     (Nat.add_le_add_right (card_le_card hdis) _).trans_eq
       (card_sdiff_add_card_eq_card (filter_subset ..))
   have hpos : 0 < (fiber i).card := card_pos.mpr ⟨i, mem_filter.mpr ⟨hi, rfl⟩⟩
-  refine ⟨D, hDC, hdim, (show (active D).card < X.card by omega), ?_⟩
+  refine ⟨D, hDC, hdim, (show (supp D).card < X.card by omega), ?_⟩
   let P := ℙ F (Dual F C)
   let : _root_.Finite (Dual F C) := Finite.of_injective (fun g : Dual F C ↦ (g : C → F))
     DFunLike.coe_injective
@@ -125,11 +128,14 @@ private lemma one_cut (C : LinearCode F (Fin n)) {j : ℕ} (hj : finrank F C = j
   rw [Nat.add_mul] at hmain
   have hab := congrArg (X.card * ·) ident
   rw [Nat.mul_add] at hab
-  change (active D).card * (q ^ (j + 1) - 1) ≤ X.card * (q * (q ^ j - 1))
+  change (supp D).card * (q ^ (j + 1) - 1) ≤ X.card * (q * (q ^ j - 1))
   omega
 
-private lemma shorten {s j : ℕ} (C : LinearCode F (Fin n)) (hC : finrank F C = s + j) :
-    ∃ B ≤ C, finrank F B = s ∧ (active B).card + j ≤ (active C).card := by
+omit [Fintype F] in
+private lemma shorten [Finite F] {s j : ℕ} (C : LinearCode F (Fin n))
+    (hC : finrank F C = s + j) :
+    ∃ B ≤ C, finrank F B = s ∧ (supp B).card + j ≤ (supp C).card := by
+  have := Fintype.ofFinite F
   induction j generalizing C with
   | zero => exact ⟨C, le_rfl, by simpa using hC, by simp⟩
   | succ j ih =>
@@ -140,7 +146,7 @@ private lemma shorten {s j : ℕ} (C : LinearCode F (Fin n)) (hC : finrank F C =
 private lemma descend {r j : ℕ} (hr : 0 < r) (C : LinearCode F (Fin n)) (hC : finrank F C = r + j) :
     let q := Fintype.card F
     ∃ D ≤ C, finrank F D = r ∧
-      (active D).card * (q ^ (r + j) - 1) ≤ (active C).card * q ^ j * (q ^ r - 1) := by
+      (supp D).card * (q ^ (r + j) - 1) ≤ (supp C).card * q ^ j * (q ^ r - 1) := by
   let q := Fintype.card F
   induction j generalizing C with
   | zero => exact ⟨C, le_rfl, by simpa using hC, by simp⟩
@@ -151,19 +157,44 @@ private lemma descend {r j : ℕ} (hr : 0 < r) (C : LinearCode F (Fin n)) (hC : 
     let z' := q ^ (r + j + 1) - 1
     have hz : 0 < z := Nat.sub_pos_of_lt (one_lt_pow₀ Fintype.one_lt_card (by omega))
     refine ⟨D, hDE.trans hEC, hdim, Nat.le_of_mul_le_mul_right ?_ hz⟩
-    change (active D).card * z' * z ≤ (active C).card * q ^ (j + 1) * (q ^ r - 1) * z
+    change (supp D).card * z' * z ≤ (supp C).card * q ^ (j + 1) * (q ^ r - 1) * z
     calc
-      _ = (active D).card * z * z' := by ac_rfl
+      _ = (supp D).card * z * z' := by ac_rfl
       _ ≤ _ := Nat.mul_le_mul_right _ hD
-      _ = (active E).card * z' * (q ^ j * (q ^ r - 1)) := by ac_rfl
+      _ = (supp E).card * z' * (q ^ j * (q ^ r - 1)) := by ac_rfl
       _ ≤ _ := Nat.mul_le_mul_right _ he.2
       _ = _ := by rw [pow_succ]; dsimp only [z, q]; ac_rfl
 
+private lemma exists_small_code {r s : ℕ} (C : LinearCode F (Fin n)) (hr : 0 < r) (hrs : r ≤ s)
+    (hsk : s ≤ finrank F C) : let q := Fintype.card F
+    ∃ D ≤ C, finrank F D = r ∧ (supp D).card * (q ^ s - 1) ≤
+      (n - finrank F C + s) * q ^ (s - r) * (q ^ r - 1) := by
+  have hk : finrank F C ≤ n := by simpa using C.finrank_le
+  obtain ⟨B, hBC, hd, hB⟩ := shorten (s := s) (j := finrank F C - s) C (by omega)
+  obtain ⟨D, hDB, hrank, hD⟩ := descend (j := s - r) hr B (by omega)
+  rw [Nat.add_sub_of_le hrs] at hD
+  have hN : (supp C).card ≤ n := (supp C).card_le_univ.trans_eq (Fintype.card_fin n)
+  exact ⟨D, hDB.trans hBC, hrank, hD.trans (by gcongr; omega)⟩
+
+-- A linear code `D ≤ C`, seen as a subcode of `C`, keeps its dimension and its support.
+omit [Fintype F] in
+private lemma comap_finrank {C D : LinearCode F (Fin n)} (h : D ≤ C) :
+    finrank F (D.comap C.subtype) = finrank F D := by
+  rw [← Submodule.finrank_map_subtype_eq, Submodule.map_comap_subtype, inf_eq_right.mpr h]
+
+omit [Fintype F] in
+private lemma comap_support {C D : LinearCode F (Fin n)} (h : D ≤ C) :
+    subcodeSupport (D.comap C.subtype) = supp D := by
+  ext i
+  rw [mem_subcodeSupport, mem_supp]
+  exact ⟨fun ⟨x, hx, hn⟩ ↦ ⟨x.val, hx, hn⟩, fun ⟨x, hx, hn⟩ ↦ ⟨⟨x, h hx⟩, hx, hn⟩⟩
+
 /-- **Shortening bound for a generalized distance.**
 Let $C$ have length $n$ and dimension $k$ over a field of order $q$, with $1\le r\le s\le k$.
-There is an $r$-dimensional subcode of $C$ supported on at most
-$(n-k+s)(1-q^{-r})/(1-q^{-s})$ coordinates. In the integer form below, shorten first to
-dimension $s$ by imposing $k-s$ coordinate constraints; inactive coordinates remain zero.
+There is an $r$-dimensional subcode $D$ of $C$ whose support (`subcodeSupport D`, the
+coordinates where some word of $D$ is nonzero) has at most $(n-k+s)(1-q^{-r})/(1-q^{-s})$
+elements. The statement is in integer form: $|\mathrm{supp}\,D|\,(q^s-1)\le
+(n-k+s)\,q^{s-r}(q^r-1)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -173,18 +204,14 @@ shortening to an intermediate dimension s is proved here.
 -/
 theorem exists_small {r s : ℕ} (C : LinearCode F (Fin n)) (hr : 0 < r) (hrs : r ≤ s)
     (hsk : s ≤ finrank F C) : let q := Fintype.card F
-    ∃ D ≤ C, finrank F D = r ∧ (active D).card * (q ^ s - 1) ≤
+    ∃ D : Submodule F C, finrank F D = r ∧ (subcodeSupport D).card * (q ^ s - 1) ≤
       (n - finrank F C + s) * q ^ (s - r) * (q ^ r - 1) := by
-  have hk : finrank F C ≤ n := by simpa using C.finrank_le
-  obtain ⟨B, hBC, hd, hB⟩ := shorten (s := s) (j := finrank F C - s) C (by omega)
-  obtain ⟨D, hDB, hrank, hD⟩ := descend (j := s - r) hr B (by omega)
-  rw [Nat.add_sub_of_le hrs] at hD
-  have hN : (active C).card ≤ n := (active C).card_le_univ.trans_eq (Fintype.card_fin n)
-  exact ⟨D, hDB.trans hBC, hrank, hD.trans (by gcongr; omega)⟩
+  obtain ⟨D, hDC, hd, h⟩ := exists_small_code C hr hrs hsk
+  exact ⟨D.comap C.subtype, (comap_finrank hDC).trans hd, (comap_support hDC).symm ▸ h⟩
 
 private lemma log_cut {r s : ℕ} (C : LinearCode F (Fin n)) (hr : 0 < r) (hrs : r ≤ s)
     (hsk : s ≤ finrank F C) (hn : n ≤ Fintype.card F ^ s) : let u := Fintype.card F ^ r
-    ∃ D ≤ C, finrank F D = r ∧ (active D).card * u ≤ (n - finrank F C + s) * (u - 1) + u := by
+    ∃ D ≤ C, finrank F D = r ∧ (supp D).card * u ≤ (n - finrank F C + s) * (u - 1) + u := by
   intro u
   let q := Fintype.card F
   let v := q ^ (s - r)
@@ -192,22 +219,22 @@ private lemma log_cut {r s : ℕ} (C : LinearCode F (Fin n)) (hr : 0 < r) (hrs :
   have hq : 0 < q := Fintype.card_pos
   have hv : 0 < v := Nat.pow_pos hq
   have hp : v * u = q ^ s := by dsimp [v, u, q]; rw [← pow_add, Nat.sub_add_cancel hrs]
-  obtain ⟨D, hDC, hd, h⟩ := exists_small C hr hrs hsk
-  have ha := (active D).card_le_univ.trans_eq (Fintype.card_fin n)
+  obtain ⟨D, hDC, hd, h⟩ := exists_small_code C hr hrs hsk
+  have ha := (supp D).card_le_univ.trans_eq (Fintype.card_fin n)
   have H := Nat.add_le_add h (ha.trans hn)
   have hs : q ^ s - 1 + 1 = q ^ s := Nat.sub_add_cancel (Nat.pow_pos hq)
   refine ⟨D, hDC, hd, Nat.le_of_mul_le_mul_left ?_ hv⟩
   calc
-    _ = (active D).card * q ^ s := by rw [← hp]; ac_rfl
-    _ = (active D).card * (q ^ s - 1) + (active D).card := by
+    _ = (supp D).card * q ^ s := by rw [← hp]; ac_rfl
+    _ = (supp D).card * (q ^ s - 1) + (supp D).card := by
       conv_lhs => rw [← hs, Nat.mul_add, Nat.mul_one]
     _ ≤ _ := H
     _ = _ := by change N * v * (u - 1) + q ^ s = v * (N * (u - 1) + u); rw [← hp]; ring
 
 /-- **Dimension-rate converse with logarithmic overhead.**
 For a positive-length linear code of dimension $k$ over $F_q$, fix $r\ge1$ and take
-$s=\max(r,\lceil\log_q n\rceil)\le k$. Suppose every rank-$r$ subcode needs at least $d$
-active coordinates (in particular take $d=d_r$). Then $k/n$ is at most
+$s=\max(r,\lceil\log_q n\rceil)\le k$. Suppose $d\le d_r(C)$, the $r$th generalized Hamming
+weight of $C$ (`generalizedHammingWeight C r`). Then $k/n$ is at most
 $1-(d/n)q^r/(q^r-1)+(s+2)/n$. For fixed $q,r$ the displayed overhead tends to zero.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
@@ -216,7 +243,7 @@ version of August 26, 2025, §7.6, Exercise 7.16(3), p. 156. The requested rate 
 slack. Here the explicit (s+2)/n overhead is derived for s=max(r,⌈log_q n⌉)≤k. -/
 theorem rate_bound (C : LinearCode F (Fin n)) {r d : ℕ} (hn : 0 < n) (hr : 0 < r)
     (hsk : max r (Nat.clog (Fintype.card F) n) ≤ finrank F C)
-    (hd : ∀ D ≤ C, finrank F D = r → d ≤ (active D).card) :
+    (hd : (d : ℕ∞) ≤ generalizedHammingWeight C r) :
     let u : ℝ := Fintype.card F ^ r
     let s := max r (Nat.clog (Fintype.card F) n)
     (finrank F C : ℝ) / n ≤ 1 - (d / n : ℝ) * u / (u - 1) + ((s : ℝ) + 2) / n := by
@@ -225,7 +252,13 @@ theorem rate_bound (C : LinearCode F (Fin n)) {r d : ℕ} (hn : 0 < n) (hr : 0 <
     (Nat.clog_le_iff_le_pow Fintype.one_lt_card).mp (le_max_right ..)
   obtain ⟨D, hDC, hdD, h⟩ := log_cut C hr (le_max_left ..) hsk hs
   let v := Fintype.card F ^ r
-  have hh := (Nat.mul_le_mul_right v (hd D hDC hdD)).trans h
+  have hdD' : d ≤ (supp D).card := by
+    have hw : generalizedHammingWeight C r ≤ ((supp D).card : ℕ∞) := by
+      rw [← comap_support hDC]
+      exact iInf₂_le (f := fun (D : Submodule F C) (_ : finrank F D = r) ↦
+        ((subcodeSupport D).card : ℕ∞)) _ ((comap_finrank hDC).trans hdD)
+    exact_mod_cast hd.trans hw
+  have hh := (Nat.mul_le_mul_right v hdD').trans h
   have hv : 2 ≤ v := one_lt_pow₀ Fintype.one_lt_card hr.ne'
   have hk : finrank F C ≤ n := by simpa using C.finrank_le
   have hvu : (v : ℝ) = u := by simp [v, u]
@@ -269,18 +302,18 @@ theorem erasure_list (C : LinearCode F (Fin n)) {m L : ℕ} (hm : Fintype.card F
   obtain ⟨D, hDC, hd, h⟩ := log_cut C hr hrs (by omega) (Nat.le_pow_clog hq n)
   have hu : 2 ≤ u := one_lt_pow₀ hq hr.ne'
   have hum : u ≤ m := Nat.pow_log_le_self q (by omega)
-  have hcard : (active D).card ≤ n := (active D).card_le_univ.trans_eq (Fintype.card_fin n)
+  have hcard : (supp D).card ≤ n := (supp D).card_le_univ.trans_eq (Fintype.card_fin n)
   have hkn : finrank F C ≤ n := by simpa using C.finrank_le
-  have hh : (active D).card * u ≤ n * (u - 1) := by
+  have hh : (supp D).card * u ≤ n * (u - 1) := by
     have ha : n - finrank F C + s ≤ n - 2 := by omega
     have he := Nat.mul_le_mul_right (u - 1) ha
-    change (active D).card * u ≤ (n - finrank F C + s) * (u - 1) + u at h
+    change (supp D).card * u ≤ (n - finrank F C + s) * (u - 1) + u at h
     have hv := Nat.sub_add_cancel (by omega : 1 ≤ u)
     rw [Nat.sub_mul] at he
     have h2 : 2 * (u - 1) ≤ n * (u - 1) := Nat.mul_le_mul_right _ (by omega)
     omega
-  have hE : (active D).card * m ≤ n * (m - 1) := by
-    have H := Nat.mul_le_mul_left (n - (active D).card) hum
+  have hE : (supp D).card * m ≤ n * (m - 1) := by
+    have H := Nat.mul_le_mul_left (n - (supp D).card) hum
     rw [Nat.sub_mul, Nat.sub_mul] at H
     rw [Nat.mul_sub, Nat.mul_one] at hh ⊢
     have h₁ := Nat.mul_le_mul_right u hcard
@@ -288,12 +321,34 @@ theorem erasure_list (C : LinearCode F (Fin n)) {m L : ℕ} (hm : Fintype.card F
     have h₃ : n ≤ n * u := Nat.le_mul_of_pos_right _ (by omega)
     have h₄ : n ≤ n * m := Nat.le_mul_of_pos_right _ (by omega)
     omega
-  let g (x : D) : {x : C // ∀ i ∉ active D, x.val i = 0} :=
-    ⟨⟨x.val, hDC x.prop⟩, fun i hi ↦ by_contra fun hz ↦ hi (mem_active.mpr ⟨x.val, x.prop, hz⟩)⟩
+  let g (x : D) : {x : C // ∀ i ∉ supp D, x.val i = 0} :=
+    ⟨⟨x.val, hDC x.prop⟩, fun i hi ↦ by_contra fun hz ↦ hi (mem_supp.mpr ⟨x.val, x.prop, hz⟩)⟩
   have H := (Nat.card_le_card_of_injective g (fun x y hxy ↦
     Subtype.ext (congrArg (fun z ↦ z.val.val) hxy))).trans (cap _ hE)
   rw [Module.natCard_eq_pow_finrank (K := F), hd, Nat.card_eq_fintype_card] at H
   refine ⟨H, (Nat.lt_pow_succ_log_self hq m).trans_le ?_⟩
   rw [pow_succ']; exact Nat.mul_le_mul_left _ H
+
+/-- **Erasure list obstruction for erasure list-decodable codes.**
+Let $q\le m\le n$ with $q$ the field size and let $k\ge\lceil\log_q n\rceil+2$. If every
+erasure of at most $\lfloor n(m-1)/m\rfloor$ coordinates leaves at most $L$ codewords
+consistent with each received word (`IsErasureListDecodable`), then
+$L\ge q^{\lfloor\log_q m\rfloor}$ and $m<qL$.
+
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.16(4), p. 157. It asks for Ω(1/ε) list size at
+positive rate. Here ε=1/m and k≥⌈log_q n⌉+2 yield the finite bounds L≥q^⌊log_q m⌋ and m<qL. -/
+theorem erasure_list_of_isErasureListDecodable (C : LinearCode F (Fin n)) {m L : ℕ}
+    (hm : Fintype.card F ≤ m) (hmn : m ≤ n)
+    (hk : Nat.clog (Fintype.card F) n + 2 ≤ finrank F C)
+    (hC : IsErasureListDecodable C (n * (m - 1) / m) L) :
+    Fintype.card F ^ Nat.log (Fintype.card F) m ≤ L ∧ m < Fintype.card F * L := by
+  refine erasure_list C hm hmn hk fun E hE ↦ ?_
+  have hm0 : 0 < m := lt_of_lt_of_le Fintype.card_pos hm
+  have h := hC E ((Nat.le_div_iff_mul_le hm0).mpr hE) 0
+  simp only [Fintype.card_eq_nat_card] at h
+  refine le_of_eq_of_le (Nat.card_congr (Equiv.subtypeEquivRight fun x ↦ ?_)) h
+  exact ⟨fun hx ↦ funext fun i ↦ hx i.val i.prop, fun hx i hi ↦ congrFun hx ⟨i, hi⟩⟩
 
 end Cslib.CodingTheory.ShortenedSubcodeSupport
