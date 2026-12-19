@@ -15,18 +15,18 @@ In particular $V^*_{M_K}(s)\le 2V_{\max}$ when $0\le Q\le V_{\max}$.
 ## Depends on
 
 - [Known state-action MDP](known-state-action-mdp.md)
-- [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic Markov decision process](../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
-- [Optimal value of a discounted Markov decision process](../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
+- [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [Stochastic Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
+- [Optimal value of a discounted Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
 
 ## Proof depends on
 
-- [Value of a policy](../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
-- [Bellman operator of a policy](../../../../heuristic-search-and-planning/value-iteration/policy-bellman.md)
-- [A policy's Bellman operator is monotone](../../../../heuristic-search-and-planning/value-iteration/policy-bellman-mono.md)
-- [A policy's Bellman operator is a contraction](../../../../heuristic-search-and-planning/value-iteration/policy-bellman-contracting.md)
-- [A greedy policy for the optimal value is optimal](../../../../heuristic-search-and-planning/value-iteration/policy-value-greedy.md)
-- [No deterministic policy beats the optimal value](../../../../heuristic-search-and-planning/value-iteration/policy-value-le-optimal-value.md)
+- [Value of a policy](../../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
+- [Bellman operator of a policy](../../../../../heuristic-search-and-planning/value-iteration/policy-bellman.md)
+- [A policy's Bellman operator is monotone](../../../../../heuristic-search-and-planning/value-iteration/policy-bellman-mono.md)
+- [A policy's Bellman operator is a contraction](../../../../../heuristic-search-and-planning/value-iteration/policy-bellman-contracting.md)
+- [A greedy policy for the optimal value is optimal](../../../../../heuristic-search-and-planning/value-iteration/policy-value-greedy.md)
+- [No deterministic policy beats the optimal value](../../../../../heuristic-search-and-planning/value-iteration/policy-value-le-optimal-value.md)
 
 ## Sources
 

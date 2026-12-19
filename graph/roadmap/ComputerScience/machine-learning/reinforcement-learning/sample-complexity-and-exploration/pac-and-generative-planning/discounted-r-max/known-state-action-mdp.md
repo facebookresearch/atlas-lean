@@ -10,8 +10,8 @@ The **known state-action MDP** $M_K$ keeps the actions and discount of $M$. Its 
 
 ## Depends on
 
-- [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic Markov decision process](../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
+- [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [Stochastic Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
 
 ## Proof depends on
 

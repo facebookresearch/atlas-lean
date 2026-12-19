@@ -25,12 +25,12 @@ Here $b$ denotes the input written $\varepsilon_1$ in line 18 of Algorithm 1.
 
 ## Depends on
 
-- [Sample complexity of exploration](sample-complexity-of-exploration.md)
-- [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic Markov decision process](../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
-- [Optimal value of a discounted Markov decision process](../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
-- [Q-value of an action](../../../../heuristic-search-and-planning/value-iteration/q-value.md)
-- [Q-function Bellman optimality operator](../../temporal-difference-learning/return-based-off-policy-learning/q-function-bellman-optimality-operator.md)
+- [Sample complexity of exploration](../sample-complexity-of-exploration.md)
+- [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [Stochastic Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
+- [Optimal value of a discounted Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
+- [Q-value of an action](../../../../../heuristic-search-and-planning/value-iteration/q-value.md)
+- [Q-function Bellman optimality operator](../../../temporal-difference-learning/return-based-off-policy-learning/q-function-bellman-optimality-operator.md)
 
 ## Proof depends on
 

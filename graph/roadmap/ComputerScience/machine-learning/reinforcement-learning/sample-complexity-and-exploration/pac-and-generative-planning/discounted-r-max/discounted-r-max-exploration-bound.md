@@ -18,27 +18,27 @@ with absolute constants. For $U\equiv 1/(1-\gamma)$ the target rate up to logari
 
 ## Depends on
 
-- [Sample complexity of exploration](sample-complexity-of-exploration.md)
+- [Sample complexity of exploration](../sample-complexity-of-exploration.md)
 - [R-max for discounted MDPs](r-max-for-discounted-mdps.md)
-- [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-- [Stochastic Markov decision process](../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
-- [Optimal value of a discounted Markov decision process](../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
-- [Q-value of an action](../../../../heuristic-search-and-planning/value-iteration/q-value.md)
+- [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [Stochastic Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
+- [Optimal value of a discounted Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
+- [Q-value of an action](../../../../../heuristic-search-and-planning/value-iteration/q-value.md)
 
 ## Proof depends on
 
 - [Known state-action MDP](known-state-action-mdp.md)
 - [Value bound for a known state-action MDP](known-state-action-mdp-value-bound.md)
-- [Value of a policy](../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
-- [Value of a stochastic policy](../../stochastic-policies-and-discounted-occupancy/stoch-value.md)
-- [Loss of a greedy policy for an approximate value](../../greedy-policies-of-approximate-values/optimal-value-sub-policy-value-greedy-le.md), specifically the action-value version discussed there.
-- [PAC-MDP theorem for optimistic greedy algorithms](pac-mdp-theorem-for-optimistic-algorithms.md)
-- [Hoeffding's inequality for averages of bounded variables](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
-- [Sample size for an L¹ deviation bound](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-le-empirical-l1-dist-le-of.md)
-- [Azuma-Hoeffding inequality for adaptive processes with bounded conditional ranges](../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/azuma-hoeffding-bounded-conditional-ranges.md)
-- [Bellman's operator is a contraction](../../../../heuristic-search-and-planning/value-iteration/bellman-contracting.md)
-- [The optimal value solves the Bellman optimality equation](../../../../heuristic-search-and-planning/value-iteration/bellman-optimal-value.md)
-- [A policy's value satisfies its Bellman equation](../../../../heuristic-search-and-planning/value-iteration/policy-bellman-policy-value.md)
+- [Value of a policy](../../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
+- [Value of a stochastic policy](../../../stochastic-policies-and-discounted-occupancy/stoch-value.md)
+- [Loss of a greedy policy for an approximate value](../../../greedy-policies-of-approximate-values/optimal-value-sub-policy-value-greedy-le.md), specifically the action-value version discussed there.
+- [PAC-MDP theorem for optimistic greedy algorithms](../pac-mdp-theorem-for-optimistic-algorithms.md)
+- [Hoeffding's inequality for averages of bounded variables](../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
+- [Sample size for an L¹ deviation bound](../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-le-empirical-l1-dist-le-of.md)
+- [Azuma-Hoeffding inequality for adaptive processes with bounded conditional ranges](../../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/azuma-hoeffding-bounded-conditional-ranges.md)
+- [Bellman's operator is a contraction](../../../../../heuristic-search-and-planning/value-iteration/bellman-contracting.md)
+- [The optimal value solves the Bellman optimality equation](../../../../../heuristic-search-and-planning/value-iteration/bellman-optimal-value.md)
+- [A policy's value satisfies its Bellman equation](../../../../../heuristic-search-and-planning/value-iteration/policy-bellman-policy-value.md)
 
 ## Expansion
 

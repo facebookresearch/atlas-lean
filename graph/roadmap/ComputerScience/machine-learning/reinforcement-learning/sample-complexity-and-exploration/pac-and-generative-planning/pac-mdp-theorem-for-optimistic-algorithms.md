@@ -21,7 +21,7 @@ The source concludes "when run on any MDP $M$"; since the hypotheses refer to th
 ## Depends on
 
 - [Sample complexity of exploration](sample-complexity-of-exploration.md)
-- [Known state-action MDP](known-state-action-mdp.md)
+- [Known state-action MDP](discounted-r-max/known-state-action-mdp.md)
 - [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
 - [Stochastic Markov decision process](../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
 - [Optimal value of a discounted Markov decision process](../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
