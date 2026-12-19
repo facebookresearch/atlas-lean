@@ -28,7 +28,7 @@ example : ltScan 5 5 4 = false := by decide
 example : parseNOutcome (bitEncode ((5 : ℕ), [true])) 1 (bitEncode ((5 : ℕ), [true])).length.size =
     some (⟨8, by decide⟩, ⟨5, by decide⟩) := by decide
 
-example : parseNOutcome (delimit [] ++ encodeBoolList []) 1 1 =
+example : parseNOutcome (delimit [] ++ bitEncode ([] : List Bool)) 1 1 =
     some (⟨2, by decide⟩, ⟨0, by decide⟩) := by decide
 
 example : parseNOutcome (delimit [false] ++ [true, false, false, false]) 1 3 =
