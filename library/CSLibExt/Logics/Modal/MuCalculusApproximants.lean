@@ -32,20 +32,22 @@ In particular `μ^{<0} φ = ⊥` and `ν^{<0} φ = ⊤`.
 
 ## Main definitions
 
-* `Cslib.Modal.MuCalculus.FixpointApproximants`: bundles the four ordinal-indexed families `muLt`,
-  `mu`, `nuLt`, `nu : Ordinal.{u} → World → Prop`.
+* `Cslib.Modal.MuCalculus.FixpointApproximants`: unconstrained helper record bundling four
+  ordinal-indexed families `muLt`, `mu`, `nuLt`, `nu : Ordinal.{u} → World → Prop` (the return type
+  of `approximants`).
 * `Cslib.Modal.MuCalculus.approximants`: the approximants of `μ φ` and `ν φ` for a Kripke model
-  `M`, environment `env`, and formula `φ`.
+  `M` on `World : Type u`, environment `env`, and formula `φ`, indexed over the formal ordinal
+  universe `Ordinal.{u}`.
 
 ## Implementation notes
 
 The four families are defined using Mathlib's `OrdinalApprox.lfpApprox` and
 `OrdinalApprox.gfpApprox` applied to `muOp M env φ` from `⊥` and `⊤`, respectively:
 `muLt = OrdinalApprox.lfpApprox F ⊥`, `mu α = F (muLt α)`, `nuLt = OrdinalApprox.gfpApprox F ⊤`,
-and `nu α = F (nuLt α)`. This places the indexing ordinals in `Ordinal.{u}` where `World : Type u`,
-matching Mathlib's `OrdinalApprox` API. The defining simultaneous recursion equations and their
-uniqueness are proved in `approximants_muLt_eq`, `approximants_mu_eq`, `approximants_nuLt_eq`,
-`approximants_nu_eq`, and `eq_approximants_of_rec`.
+and `nu α = F (nuLt α)`. This places the indexing ordinals in the formal ordinal universe
+`Ordinal.{u}` where `World : Type u`, matching Mathlib's `OrdinalApprox` API. The defining
+simultaneous recursion equations and their uniqueness are proved in `approximants_muLt_eq`,
+`approximants_mu_eq`, `approximants_nuLt_eq`, `approximants_nu_eq`, and `eq_approximants_of_rec`.
 
 This module works with Kripke models (a single accessibility relation and nonempty world type) and
 de Bruijn μ-calculus formulas (`CSLibExt.Logics.Modal.MuCalculus`), whereas Bradfield and Stirling
@@ -68,13 +70,13 @@ namespace Cslib.Modal.MuCalculus
 
 universe u v
 
-/-- **Four ordinal-indexed families of sets of worlds.** For a type $W$ of worlds, a record of
-four families, each assigning to every ordinal $\alpha$ in the universe of $W$ a set of worlds
-(a predicate $W \to \mathrm{Prop}$). The record imposes no relation between its families. It is
-the type of the approximants of the fixpoint formulas of the modal $\mu$-calculus defined below,
-where for a formula $\varphi$ its four families hold $\mu^{<\alpha}\varphi$,
-$\mu^{\alpha}\varphi$, $\nu^{<\alpha}\varphi$ and $\nu^{\alpha}\varphi$; the record itself is a
-Lean device that the source does not have. -/
+/-- **Four ordinal-indexed families of sets of worlds.** For a type $W : \mathrm{Type}\ u$ of
+worlds, a record of four families, each assigning to every ordinal $\alpha$ in the formal ordinal
+universe $\mathrm{Ordinal}.\{u\}$ of $W$ a set of worlds (a predicate $W \to \mathrm{Prop}$). The
+record imposes no relation between its families. It is the type of the approximants of the fixpoint
+formulas of the modal $\mu$-calculus defined below, where for a formula $\varphi$ its four families
+hold $\mu^{<\alpha}\varphi$, $\mu^{\alpha}\varphi$, $\nu^{<\alpha}\varphi$ and
+$\nu^{\alpha}\varphi$; the record itself is a Lean device that the source does not have. -/
 @[ext]
 structure FixpointApproximants (World : Type u) : Type (u + 1) where
   /-- The first family; for the approximants defined below, $\mu^{<\alpha}\varphi$. -/
@@ -100,9 +102,9 @@ under $\rho$: it sends a predicate $S : W \to \mathrm{Prop}$ to the set
 $[\![\varphi]\!]_{\rho[0 \mapsto S]}$ of worlds that satisfy $\varphi$ under the extension
 $\rho[0 \mapsto S]$ (sending index $0$ to $S$ and index $n + 1$ to $\rho(n)$).
 
-For every ordinal $\alpha$ in the universe of $W$, the approximants $\mu^{<\alpha}\varphi$ and
-$\mu^{\alpha}\varphi$ of $\mu\varphi$ under $\rho$ are the sets of worlds defined by simultaneous
-recursion on $\alpha$:
+For every ordinal $\alpha$ in the formal ordinal universe $\mathrm{Ordinal}.\{u\}$ of the world
+type $W : \mathrm{Type}\ u$, the approximants $\mu^{<\alpha}\varphi$ and $\mu^{\alpha}\varphi$
+of $\mu\varphi$ under $\rho$ are the sets of worlds defined by simultaneous recursion on $\alpha$:
 
 $$\mu^{< \alpha}\varphi = \bigcup_{\beta < \alpha} \mu^{\beta}\varphi, \qquad
 \mu^{\alpha}\varphi = F\bigl(\mu^{< \alpha}\varphi\bigr).$$
@@ -117,10 +119,11 @@ where the intersection of no sets is $W$ (the everywhere-true predicate). In par
 $\mu^{< 0}\varphi = \emptyset$ (the everywhere-false predicate) and $\nu^{< 0}\varphi = W$.
 
 This states the approximants for Kripke models (with a single accessibility relation and nonempty
-world type), de Bruijn $\mu$-calculus formulas, and ordinals in the universe of the type of worlds,
-whereas Bradfield and Stirling work with labelled transition systems, named variables, and explicit
-approximant formulas $\mu Z^{\alpha}.\varphi$, $\mu Z^{<\alpha}.\varphi$, $\nu Z^{\alpha}.\varphi$
-and $\nu Z^{<\alpha}.\varphi$ (§§3.3–3.4, pp. 7–9).
+world type $W : \mathrm{Type}\ u$), de Bruijn $\mu$-calculus formulas, and ordinals in the formal
+ordinal universe $\mathrm{Ordinal}.\{u\}$ matching $W$, whereas Bradfield and Stirling work with
+labelled transition systems, named variables, and explicit approximant formulas
+$\mu Z^{\alpha}.\varphi$, $\mu Z^{<\alpha}.\varphi$, $\nu Z^{\alpha}.\varphi$ and
+$\nu Z^{<\alpha}.\varphi$ (§§3.3–3.4, pp. 7–9).
 
 Source: [J. Bradfield and C. Stirling, *Modal Mu-Calculi* (authors' preprint of 15 November 2005,
 §3.4, p. 9, the approximants; §§3.3–3.4, pp. 7–8, labelled transition systems and named
