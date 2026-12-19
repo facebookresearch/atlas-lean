@@ -74,14 +74,4 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted unitOpenShopNoWaitPrecedenceTotalCompletion_mem_NP :
     unitOpenShopNoWaitPrecedenceTotalCompletionDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to NO-WAIT OPEN SHOP O|p_ij=1;prec;no-wait|ΣC_i.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Brucker and Knust's classification (strongly NP-hard),
-citing Lenstra and Rinnooy Kan (1978); membership in NP is the certificate argument in the module
-docstring. -/
-public theorem_wanted satDec_polyManyOneRed_unitOpenShopNoWaitPrecedenceTotalCompletion :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec unitOpenShopNoWaitPrecedenceTotalCompletionDec
-
 end MetaMathlibExt.Complexity.NPComplete.UnitOpenShopNoWaitPrecedenceTotalCompletion
