@@ -9,6 +9,13 @@ Convergence and landscape geometry for nonconvex objectives: the Polyak–Łojas
 - [Gradient descent avoids strict saddle points almost surely](gradient-descent-avoids-strict-saddles.md)
 - [Perturbed gradient descent escapes strict saddles in polylog dimension](perturbed-gradient-descent-escapes-saddles.md)
 - [Local PL condition for overparameterized nonlinear systems](overparameterized-nonlinear-least-squares-pl.md)
+- [Benign nonconvexity of the Burer-Monteiro factorization of smooth SDPs](benign-landscape-of-burer-monteiro-factorization.md)
+- [Convergence of descent methods for Kurdyka-Lojasiewicz functions](descent-methods-for-kurdyka-lojasiewicz-functions.md)
+- [Global complexity of cubic-regularized Newton's method](cubic-regularized-newton-method.md)
+- [Lower bounds for finding stationary points with deterministic first-order oracles](lower-bounds-for-finding-stationary-points.md)
+- [Lower bounds for nonconvex stochastic optimization](lower-bounds-for-nonconvex-stochastic-optimization.md)
+- [SPIDER: near-optimal nonconvex stochastic first-order optimization](spider-near-optimal-nonconvex-stochastic-optimization.md)
+- [Stochastic subgradient method for weakly convex functions](stochastic-subgradient-for-weakly-convex-functions.md)
 
 ## Related topics
 

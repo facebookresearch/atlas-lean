@@ -7,3 +7,6 @@
 - [Learnability by ridge regression](ridge-regression-learnability.md)
 - [Oracle inequality for Soft-SVM](soft-svm-oracle-inequality.md)
 - [Nonconvex optimization and loss landscapes](nonconvex-optimization-and-landscapes/README.md)
+- [Adaptive, distributed and minimax methods](adaptive-distributed-and-minimax-methods/README.md)
+- [Stochastic approximation and SGD rates](stochastic-approximation-and-sgd-rates/README.md)
+- [Variance-reduced finite-sum methods](variance-reduced-finite-sum-methods/README.md)
