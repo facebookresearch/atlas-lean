@@ -8,7 +8,7 @@ For every field $F$, $\mathrm{VNP}(F)$ is **not contained** in $\overline{\mathr
 
 ## Proof depends on
 
-- [Approximate gate bounds](hamiltonian-cycle-and-permanent-laurent-gate-bound.md)
+- [Approximate gate bounds](laurent-series-approximation-bounds-for-the-hamiltonian-cycle-polynomial-and-the-permanent.md)
 
 ## Proof outline
 
