@@ -9,4 +9,4 @@
 - [Autocorrelation polynomial at 1](autocorr-at1.md)
 - [Derivative of the autocorrelation polynomial at 1](autocorr-deriv-at1.md)
 - [Exact mean in a stationary Markov text](expected-occurrences-markov.md)
-- [Exact variance in a Bernoulli text](variance-occurrences-bernoulli.md)
+- [Exact second-moment identity for weighted pattern occurrences](variance-occurrences-bernoulli.md)

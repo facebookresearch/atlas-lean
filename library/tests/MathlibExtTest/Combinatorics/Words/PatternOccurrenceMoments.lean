@@ -69,9 +69,7 @@ example :
         bernoulliProb testQ patTT *
           ((2 - 1) * (3 * 2 - 1) * bernoulliProb testQ patTT -
             (2 - 1) * (2 * autocorrAt1 testQ patTT - 1) - 2 * autocorrDerivAt1 testQ patTT) :=
-  variance_occurrences_bernoulli testQ testQ_nonneg testQ_sum 2 (by norm_num) patTT
-    (by simp [bernoulliProb, patTT, testQ, Fin.prod_univ_two])
-    4 (by norm_num)
+  variance_occurrences_bernoulli testQ testQ_sum 2 (by norm_num) patTT 4 (by norm_num)
 
 /-- Concrete check of `variance_occurrences_bernoulli` for the non-overlapping pattern `FT`. -/
 example :
@@ -82,8 +80,6 @@ example :
         bernoulliProb testQ patFT *
           ((2 - 1) * (3 * 2 - 1) * bernoulliProb testQ patFT -
             (2 - 1) * (2 * autocorrAt1 testQ patFT - 1) - 2 * autocorrDerivAt1 testQ patFT) :=
-  variance_occurrences_bernoulli testQ testQ_nonneg testQ_sum 2 (by norm_num) patFT
-    (by simp [bernoulliProb, patFT, testQ, Fin.prod_univ_two])
-    3 (by norm_num)
+  variance_occurrences_bernoulli testQ testQ_sum 2 (by norm_num) patFT 3 (by norm_num)
 
 end MathlibExtTest.Combinatorics.Words.PatternOccurrenceMoments
