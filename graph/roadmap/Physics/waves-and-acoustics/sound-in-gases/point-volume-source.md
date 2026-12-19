@@ -1,6 +1,6 @@
 # Retarded sound from prescribed volume flow at a point
 
-Model a small spherically symmetric emitter by a stationary point at the origin. This is the compact-source approximation: the emitter's size is small relative to the wavelengths of interest. The surrounding gas fills free space, with uniform equilibrium density $\rho_0>0$, zero mean velocity and constant sound speed $c>0$. Neglect viscosity and heat conduction and use the linear adiabatic equations outside the source.
+Treat a spherically symmetric emitter as a fixed point at $x=0$. This compact-source approximation assumes that the relevant wavelengths greatly exceed the emitter's diameter. The background gas is quiescent and unbounded, with uniform density $\rho_0>0$ and constant sound speed $c>0$. Use linear adiabatic acoustics away from the emitter, ignoring viscosity and heat transfer.
 
 For $x\in\mathbb R^3\setminus\{0\}$ set $r=|x|$, and let $t\in\mathbb R$ be time. Suppose the spherical velocity potential $\phi(r,t)$ is purely outgoing: $r\phi(r,t)=F(t-r/c)$ for some real $C^2$ profile $F$ on $\mathbb R$. Write $u_r=\partial_r\phi$ for the outward velocity and $p_1=-\rho_0\partial_t\phi$ for the pressure perturbation. Prescribe the volume emitted per unit time by a real $C^2$ function $Q$ on $\mathbb R$:
 
@@ -29,8 +29,8 @@ $$
 
 ## Related topics
 
-- [Acoustic monopole and dipole radiation power](../acoustic-helmholtz-and-radiation/acoustic-monopole-and-dipole-radiation-power.md)
-- [Helmholtz–Kirchhoff boundary representation](../acoustic-helmholtz-and-radiation/helmholtz-kirchhoff-integral-representation.md)
+- [Acoustic monopole and dipole radiation power](../acoustic-helmholtz-and-radiation/acoustic-monopole-and-dipole-radiation-power.md): see the monopole pressure amplitude for harmonic volume flow with time factor $e^{-i\omega t}$, where $\omega>0$ is angular frequency and $i^2=-1$.
+- [Helmholtz–Kirchhoff boundary representation](../acoustic-helmholtz-and-radiation/helmholtz-kirchhoff-integral-representation.md): for that harmonic pressure, take the exterior of any sphere of positive radius centred on the source.
 
 ## Sources
 
