@@ -24,12 +24,12 @@ Here $f_I$ and $f_{II}$ denote the first and second partial derivatives with res
 
 - [Incidence slope at a SIRS endemic equilibrium](sirs-endemic-incidence-slope-bound.md), Lemma 3.1. Section 3.2, pp. 119–120, explicitly omits the proof of Lemma 3.7 because it is the same as the proof of Lemma 3.1.
 - Section 3.2, pp. 119–120: the SEIRS endemic-equilibrium incidence equality preceding Lemma 3.7.
+- [An interior point attains the SEIRS endemic incidence secant slope](seirs-endemic-incidence-interior-secant-slope.md).
 
 ## Expansion
 
-- Resolve the parameter conventions named in the SEIRS definition, including the denominator $\theta$.
-- Account for the adaptation of Lemma 3.1's mean value theorem steps to the SEIRS equilibrium incidence equality, including the necessary zero-curvature condition.
-- Complete the proof obligations inherited from Lemma 3.1.
+
+The [interior secant-slope lemma](seirs-endemic-incidence-interior-secant-slope.md) identifies the nonzero progression coefficient $\theta$, derives the equilibrium incidence ratio, and supplies the first mean value step. Complete the second mean value comparison between the interior point and $I^*$, following the [SIRS incidence slope bound](sirs-endemic-incidence-slope-bound.md), and justify why equality forces zero curvature throughout $(0,I^*)$.
 
 ## Sources
 
