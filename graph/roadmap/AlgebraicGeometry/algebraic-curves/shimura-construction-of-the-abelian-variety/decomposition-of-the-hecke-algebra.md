@@ -21,19 +21,11 @@ dimensionality, implicit there, comes from that of $\mathrm{End}(J) \otimes \mat
 
 - [Hecke algebra of the Jacobian of a modular curve](hecke-algebra-of-the-modular-jacobian.md)
 - [Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](hecke-operators-and-hecke-endomorphisms-under-mu.md), for the comparison of the $\xi_n$ with the $T_n$
+- [Period-lattice presentation of the modular Jacobian](period-lattice-presentation-of-the-modular-jacobian.md)
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- the finite dimensionality of $\mathrm{End}(J) \otimes \mathbb{Q}$ over $\mathbb{Q}$, hence of $\mathfrak{T}$;
-- the principal theorem of Wedderburn (Malcev) for finite-dimensional algebras over a field of characteristic zero:
-  a semisimple subalgebra complementary to the radical;
-- the commutativity of $\mathfrak{T}$, from which that of $\mathfrak{S}$ follows: the $T_n$ commute on $S_2(\Gamma)$, and
-  $\mu \circ T_n = \delta\xi_n \circ \mu$ together with the injectivity of $\alpha \mapsto \delta\alpha$ on
-  $\mathrm{End}(J) \otimes \mathbb{Q}$ carries this to the $\xi_n$;
-- the structure of a finite-dimensional commutative semisimple algebra as a finite product of fields, its simple
-  components.
+The [period-lattice presentation of the modular Jacobian](period-lattice-presentation-of-the-modular-jacobian.md) gives the complex-torus model for the finite-dimensionality and faithfulness arguments. It remains to show how the action on the lattice gives finite dimensionality of $\mathrm{End}(J)\otimes\mathbb{Q}$ and how the action on holomorphic $1$-forms detects rational endomorphisms; establish commutativity of the $T_n$ and transfer it to the $\xi_n$; and supply the Wedderburn–Malcev splitting and the finite-product-of-fields description of the semisimple complement.
 
 ## Sources
 
