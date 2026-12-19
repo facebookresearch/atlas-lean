@@ -7,3 +7,4 @@ These pages characterize zero Sobolev boundary values using whole-space represen
 - [Exterior ball averages characterize the zero-extension subspace](exterior-ball-average-criterion-for-zero-extensions.md)
 - [Capacity-zero removability for zero boundary values](capacity-zero-removability-for-zero-boundary-values.md)
 - [The zero-boundary Sobolev space on a punctured ball](zero-boundary-space-on-a-punctured-ball.md)
+- [Compact support after a capacitary cutoff](compact-support-after-a-capacitary-cutoff.md)
