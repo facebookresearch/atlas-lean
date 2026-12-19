@@ -16,17 +16,27 @@ On each subarc where $u'$ has fixed nonzero sign this gives $u'=\pm\sqrt{1/(K^2c
 
 ## Depends on
 
-- [Variational extremum](../../convex-analysis-and-variations/euler-lagrange-equation/is-variational-extremum.md)
+- [Variational extremum](../../convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/is-variational-extremum.md)
 
 ## Proof depends on
 
-- [Partial derivative of the Lagrangian in position](../../convex-analysis-and-variations/euler-lagrange-equation/lagrangian-partial-x.md)
-- [Euler–Lagrange equation](../../convex-analysis-and-variations/euler-lagrange-equation/euler-lagrange-equation.md)
+- [Partial derivative of the Lagrangian in position](../../convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/lagrangian-partial-x.md)
+- [Euler–Lagrange equation](../../convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/euler-lagrange-equation.md)
 - [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 
 ## Related topics
 
 - [Refractive snell from stationary](../../../Physics/waves-and-acoustics/geometrical-optics/refractive-snell-from-stationary.md): the related interface problem varies a single crossing point between two regions of constant speed, not a smooth ray in a continuously varying medium.
+
+## Expansion
+
+A good expansion links:
+
+- [Euler–Lagrange equation](../../convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/euler-lagrange-equation.md), applied to the Lagrangian $L(x,y,p)=\sqrt{1+p^2}/c(x,y)$;
+- [Partial derivative of the Lagrangian in position](../../convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/lagrangian-partial-x.md) and [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md), for computing the Euler–Lagrange expression of this Lagrangian;
+- differentiation under the integral sign over a compact interval, for an integrand and parameter derivative continuous on the rectangle (no page yet);
+- the fundamental lemma of the calculus of variations: a continuous $E$ with $\int Eh=0$ for every smooth $h$ vanishing at the endpoints is zero on the open interval (no page yet);
+- the first integral of an Euler–Lagrange equation whose Lagrangian does not depend on $x$, here $1/(c(u)\sqrt{1+u'^2})$ constant along a ray (no page yet).
 
 ## Sources
 
