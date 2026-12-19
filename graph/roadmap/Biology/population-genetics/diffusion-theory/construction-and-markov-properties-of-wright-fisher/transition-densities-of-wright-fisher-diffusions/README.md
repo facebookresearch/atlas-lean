@@ -31,3 +31,6 @@
 - [Parity brackets for a decreasing alternating series](alternating-sum-parity-brackets.md)
 - [Speed weight for the Wright–Fisher diffusion with diploid selection](diploid-selection-speed-weight.md)
 - [Orthogonality of diploid Wright–Fisher eigenfunctions in the speed weight](diploid-selection-eigenfunction-orthogonality.md)
+- [Unique solvability of the Wright–Fisher drift-implicit Euler step](wright-fisher-drift-implicit-euler-step.md)
+- [Uniform fixed-time inverse moments at the Wright–Fisher endpoints](wright-fisher-uniform-endpoint-inverse-moments.md)
+- [Drift integrability for the Wright–Fisher strong error theorem](wright-fisher-transformed-drift-integrability.md)
