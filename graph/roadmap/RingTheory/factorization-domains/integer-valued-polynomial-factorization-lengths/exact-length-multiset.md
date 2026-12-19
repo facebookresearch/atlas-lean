@@ -8,12 +8,14 @@ Let $n\ge1$ and let $1\le m_1\le\cdots\le m_n$ be integers. One can construct $H
 
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) gives the ambient ring $\mathbb Q[X]$, and [Subring containing the identity](../../../Algebra/rings-and-fields/subring-with-identity.md) describes the ring structure on the polynomials that take integer values on $\mathbb Z$.
 - [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md) gives the factor condition in the multiplicative monoid of $\operatorname{Int}(\mathbb Z)$; Frisch counts nonzero nonunits and uses association in that same ring, not in $\mathbb Q[X]$.
+- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md) gives the units of $\operatorname{Int}(\mathbb Z)$ by which matched factors may differ.
+- [Integer-valued rational polynomials in a set of variables](../../ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/integer-valued-polynomials-on-integer-tuples.md) defines $\operatorname{Int}(\mathbb Z^S)$; $\operatorname{Int}(\mathbb Z)$ is its case of one variable.
 
 ## Proof depends on
 
 - For an integer polynomial $g$, its fixed divisor is the nonnegative gcd of the values $g(a)$ for $a\in\mathbb Z$; Lemma 4 describes factorizations of a product of primitive irreducibles divided by a prime $p$ when the fixed divisor of the product is $p$.
 - Lemma 5 uses the [Chinese remainder theorem as an algebra isomorphism](../../ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md) for coprime prime ideals $(q)$ of $\mathbb Z$ to choose representatives modulo $p$ that miss a residue class at every other prime.
-- Lemma 6 uses coefficient congruences and Eisenstein's criterion to replace monic integer polynomials by pairwise nonassociated irreducibles of the same degrees while preserving the fixed divisors of all subproducts.
+- Lemma 6 uses coefficient congruences and [Eisenstein's criterion](../factorization-in-polynomial-rings/eisenstein-criterion.md) to replace monic integer polynomials by pairwise nonassociated irreducibles of the same degrees while preserving the fixed divisors of all subproducts.
 - In the proof of Theorem 9 the blocks of residue classes encode the prescribed integers $m_i$; the minimal selections in Lemma 4 correspond to omitting one entire block of the indexed factors.
 
 ## Expansion
