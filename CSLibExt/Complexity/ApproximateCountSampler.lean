@@ -24,8 +24,10 @@ Theorem 3.3 and its proof, pp. 174–176 (not read; unverified), for the
 sampler that branches in proportion to completion counts and for its exact uniformity. Background
 on approximate DNF counting: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 published December 2012 version, §7.8, Problem 7.4(2), pp. 270–271. Here counts at prefixes are
-supplied; the explicit factor for one-sided, height-dependent estimates in `likelihood` and the
-pathwise form of `support` under such estimates are derived here, without a runtime claim.
+supplied. The factor in `likelihood` multiplies per-level ratio bounds along the path, as
+inequality (3) in Jerrum–Valiant–Vazirani's proof of Theorem 3.3, p. 176, does for a constant
+ratio; the induction on p. 176 there shows that outputs under approximate counts are solutions
+extending the prefix. No runtime claim is made.
 -/
 
 @[expose] public section
@@ -55,9 +57,11 @@ theorem accepts_iff (φ : List (List (ℕ × Bool))) (w : List Bool) :
 /-- **Completion count.** Count the satisfying leaves of the binary trie extending prefix `p`
 by exactly `k` bits, with the given Boolean leaf predicate `V` (in particular `accepts φ`).
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271, concerns multiplicative DNF counts. Here counts of
-restrictions are defined for the sampling analysis. -/
+Source: M. R. Jerrum, L. G. Valiant and V. V. Vazirani, *Random generation of combinatorial
+structures from a uniform distribution*, Theoretical Computer Science 43 (1986), 169–188,
+p. 175 (not read; unverified), the extension-counting function $\mathrm{Ext}_R(x,w)$. Background
+on multiplicative DNF counts: Salil P. Vadhan, *Pseudorandomness*, published December 2012
+version, §7.8, Problem 7.4(2), pp. 270–271. -/
 def count (V : List Bool → Bool) : ℕ → List Bool → ℕ
   | 0, p => (V p).toNat
   | k + 1, p => count V k (p ++ [false]) + count V k (p ++ [true])
@@ -66,9 +70,12 @@ def count (V : List Bool → Bool) : ℕ → List Bool → ℕ
 once per satisfied term: `count V k p` is the number of length-`k` suffixes `z` with
 `V (p ++ z)`.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271. This identifies the finite conditional counts used here with
-counting assignments. -/
+Source: M. R. Jerrum, L. G. Valiant and V. V. Vazirani, *Random generation of combinatorial
+structures from a uniform distribution*, Theoretical Computer Science 43 (1986), 169–188,
+p. 175 (not read; unverified), defines $\mathrm{Ext}_R(x,w)$ as the number of solutions
+extending $w$; this identifies `count V k p` with that cardinality for length-`k` suffixes.
+Background on multiplicative DNF counts: Salil P. Vadhan, *Pseudorandomness*, published December
+2012 version, §7.8, Problem 7.4(2), pp. 270–271. -/
 theorem count_eq (V : List Bool → Bool) (k : ℕ) (p : List Bool) :
     count V k p = #{z : Fin k → Bool | V (p ++ List.ofFn z) = true} := by
   induction k generalizing p with
@@ -205,8 +212,9 @@ hold at infeasible prefixes. In particular they apply to individual leaves or an
 Source: M. R. Jerrum, L. G. Valiant and V. V. Vazirani, *Random generation of combinatorial
 structures from a uniform distribution*, Theoretical Computer Science 43 (1986), 169–188,
 Theorem 3.3 and its proof, pp. 174–176 (not read; unverified), for the
-sampler. The explicit factor `∏_{i<k} α i` for one-sided, height-dependent estimates is derived
-here. -/
+sampler. The factor `∏_{i<k} α i` multiplies per-level ratio bounds along the path, as
+inequality (3) in the proof of Theorem 3.3 (p. 176) does for a constant ratio $r^3$; here both
+bounds are stated, for one-sided, height-dependent estimates and any event `H`. -/
 theorem likelihood {n : ℕ} (V H : List Bool → Bool) (E : ℕ → List Bool → ℕ) (α : ℕ → ℚ)
     (hα : ∀ j, 1 ≤ α j) (h : Accurate n V E α) (k : ℕ) (p : List Bool) (hp : p.length + k = n) :
     let C : ℚ := count V k p
@@ -264,7 +272,8 @@ prefix and length `n`.
 Source: M. R. Jerrum, L. G. Valiant and V. V. Vazirani, *Random generation of combinatorial
 structures from a uniform distribution*, Theoretical Computer Science 43 (1986), 169–188,
 Theorem 3.3 and its proof, pp. 174–176 (not read; unverified), for exact
-counts. The pathwise form under one-sided multiplicative estimates is derived here. -/
+counts. Under approximate counts, the induction on p. 176 of that proof shows that every output
+is a solution extending the prefix (the second conjunct, in probability form). -/
 theorem support {n : ℕ} (V : List Bool → Bool) (E : ℕ → List Bool → ℕ) (α : ℕ → ℚ)
     (h : Accurate n V E α) (roll : ℕ → (N : ℕ) → 0 < N → Fin N) (k : ℕ) (p : List Bool)
     (hp : p.length + k = n) (t : ℕ) :
