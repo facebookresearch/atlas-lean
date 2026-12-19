@@ -13,7 +13,7 @@ Let $H_0=-d^2/dx^2$ on complex $L^2(\mathbb R,dx)$ with domain $H^2(\mathbb R)$ 
 ## Proof depends on
 
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-- [Representation of a densely defined closed nonnegative form](../../spectral-theory/closed-nonnegative-form-representation.md): after KLMN gives closedness and semiboundedness on the free form domain, a lower shift permits nonnegative form representation.
+- [Representation of a densely defined closed nonnegative form](../../spectral-theory/spectral-measures-and-integrals/closed-nonnegative-form-representation.md): after KLMN gives closedness and semiboundedness on the free form domain, a lower shift permits nonnegative form representation.
 
 ## Expansion
 
