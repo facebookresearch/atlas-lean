@@ -11,6 +11,8 @@ Generic sequences of small points, the Szpiro–Ullmo–Zhang arithmetic equidis
 - [Ullmo's theorem: the Bogomolov conjecture for curves](ullmo-bogomolov-conjecture-for-curves.md)
 - [Zhang's theorem: the Bogomolov conjecture for abelian varieties](zhang-bogomolov-conjecture-for-abelian-varieties.md)
 - [Zhang's admissible pairing and positivity of the dualizing sheaf](zhang-admissible-pairing-and-positivity-of-omega.md)
+- [Uniform model approximation of the admissible dualizing height](uniform-model-approximation-of-admissible-dualizing-height.md)
+- [Abel–Jacobi height identity at zero admissible self-intersection](abel-jacobi-height-identity-at-zero-admissible-self-intersection.md)
 - [Adelic line bundles, their heights and intersection numbers (Zhang)](adelic-line-bundles-and-their-heights.md)
 - [Canonical measure of a semipositive metric at a place](canonical-measure-of-a-semipositive-adelic-line-bundle.md)
 - [Model functions are dense among continuous functions on a Berkovich analytification](density-of-model-functions-on-berkovich-spaces.md)
