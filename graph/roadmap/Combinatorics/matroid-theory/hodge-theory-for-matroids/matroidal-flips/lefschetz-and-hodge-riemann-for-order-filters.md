@@ -9,7 +9,7 @@ For the full filter $P=P(M)$ of all nonempty proper flats this concerns every am
 
 ## Expansion
 
-Expand the lexicographic induction on rank and then filter size, starting with the empty filter. For a nonempty filter remove a minimal flat. Separate simplification (Propositions 4.7–4.8 and 6.3, pp. 399, 413), the lower-rank ray stars and the passage to local positivity via Propositions 4.4, 7.7 and 7.13 (pp. 397, 427, 431), including compatibility of degrees. For the one ample class used after hard Lefschetz, separate nonemptiness on the smaller filter (p. 397), ampleness on the contraction star and the two perturbation statements. The contraction has smaller rank; the previous filter has one fewer flat.
+Expand the lexicographic induction on rank and then filter size, starting with the empty filter. For a nonempty filter remove a minimal flat. Separate simplification (Propositions 4.7–4.8 and 6.3, pp. 399, 413), the lower-rank ray stars and the passage to local positivity via Propositions 4.4, 7.7 and 7.13 (pp. 397, 427, 431), including compatibility of degrees. Check the star degree against $[a]\mapsto\deg_P(x_ea)$ on a top generator before transporting positivity from the product. For the one ample class used after hard Lefschetz, separate nonemptiness on the smaller filter (p. 397), ampleness on the contraction star and the two perturbation statements. The contraction has smaller rank; the previous filter has one fewer flat.
 
 ## Depends on
 
@@ -34,6 +34,10 @@ Expand the lexicographic induction on rank and then filter size, starting with t
 - [Hodge–Riemann relations throughout the ample cone](hodge-riemann-throughout-the-ample-cone.md)
 - [An ample perturbation across a matroidal flip](ample-perturbation-at-a-flip.md)
 - [Hodge–Riemann relations for a perturbed pullback](hodge-riemann-perturbation-at-a-flip.md)
+- [Vanishing above the top degree for an order filter](vanishing-above-the-matroid-top-degree.md): supply the higher-degree vanishing required for fan duality.
+- [Nonemptiness of the ample cone for every order filter](ample-classes-exist-for-every-order-filter.md): choose an ample class on the smaller filter before perturbing it.
+- [Ray-star comparison with the induced quotient degree](induced-degree-on-the-ray-quotient.md): transport local positivity using the ray quotient and its induced degree, not just the fan identification.
+- [Hodge–Riemann relations for a tensor product with product degree](hodge-riemann-for-a-tensor-product-with-product-degree.md): use product degrees for the two lower-rank factors of a ray star.
 
 ## Sources
 

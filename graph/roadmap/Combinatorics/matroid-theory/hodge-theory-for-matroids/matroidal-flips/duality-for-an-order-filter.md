@@ -21,6 +21,7 @@ Expand the simultaneous induction on rank and filter size. Separate the Gysin ma
 - [Matroidal flip at a maximal missing flat](matroidal-flip.md)
 - [Pullback across a matroidal flip](pullback-across-a-matroidal-flip.md)
 - [Degree isomorphism for a matroid with an order filter](top-degree-of-an-order-filter.md)
+- [Vanishing above the top degree for an order filter](vanishing-above-the-matroid-top-degree.md): the multiplication pairing covers complementary degrees, while the higher pieces vanish separately.
 
 ## Sources
 

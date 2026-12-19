@@ -14,7 +14,7 @@ Use the respective filter degrees and the full degree for $M/Z$. Suppose $\mathr
 
 ## Expansion
 
-Separate the flip decomposition of Theorem 6.18 (p. 421) and the limiting form of Definitions 8.3–8.4 (pp. 435–436). For center rank at least two, isolate the shifted tensor factor, its sign and the signature calculation in Proposition 8.5. Expand the rescaling of Definition 8.6, the limit of Proposition 8.7 and passage to positive parameters (pp. 437–440). Handle rank-one centers separately: the Gysin sum is empty and Proposition 6.7 (p. 415) gives the pullback isomorphism.
+Use the direct sum and signed limit pairing to derive the limiting Hodge–Riemann form of Definition 8.4 (p. 436). For center rank at least two, isolate the shifted tensor factor, its sign and the signature calculation in Proposition 8.5. Expand the rescaling of Definition 8.6, the limit of Proposition 8.7 and passage to positive parameters (pp. 437–440). Handle rank-one centers separately: the Gysin sum is empty and Proposition 6.7 (p. 415) gives the pullback isomorphism.
 
 ## Depends on
 
@@ -31,7 +31,8 @@ Separate the flip decomposition of Theorem 6.18 (p. 421) and the limiting form o
 
 ## Proof depends on
 
-None.
+- [Flip decomposition and the signed limit of the degree pairing](flip-decomposition-and-the-signed-limit-pairing.md): for center rank at least two, use the shifted summand and the negative sign in the limiting degree pairing. The sign changes $(-1)^q$ to $(-1)^{q-1}$ on that summand.
+- [Hodge–Riemann relations for a tensor product with product degree](hodge-riemann-for-a-tensor-product-with-product-degree.md): combine the class $-X$ on the truncated polynomial factor with the ample class on the contraction.
 
 ## Sources
 

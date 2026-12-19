@@ -22,6 +22,8 @@ Split off surjectivity of the sum of the pullback and Gysin maps in Proposition 
 ## Proof depends on
 
 - [The degree map of a matroid](../exists-unique-is-degree-map.md)
+- [Integral degree and maximal flags in the full filter](integral-degree-of-the-full-filter.md): use the integral generator in the full filter at the end of the chain; the real degree alone does not imply integral generation.
+- [Vanishing above the top degree for an order filter](vanishing-above-the-matroid-top-degree.md): apply to the contraction to eliminate the Gysin terms in degree $r$.
 
 ## Sources
 
