@@ -24,12 +24,15 @@ Its expected excess over training loss, multiplied by $\beta$, is the sum of the
 divergences between the joint training-set/hypothesis law and the product of its marginals.
 Units are nats.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part I, Exercise I.54, displayed generalization-gap identity, pp. 187–188.
-The exercise asks for a symmetrized-divergence formula for expected generalization with
-empirical average loss and common example marginals. The independent-copy identity for an
-arbitrary finite training-set law and whole-set loss, using nats, is proved here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Sources: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, Part I, Exercise I.54, displayed generalization-gap identity, pp. 187–188,
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>. This is the exercise's
+identity with one sample (n = 1), the whole training set taking the place of that sample and its
+loss, restricted to finite sets and a strictly positive prior. The exercise's reference [18]
+states the identity against an independent copy for a training-set law that need not be i.i.d.:
+G. Aminian, Y. Bu, L. Toni, M. R. D. Rodrigues and G. Wornell, *Characterizing the generalization
+error of Gibbs algorithm with symmetrized KL information*, arXiv:2107.13656 (2021), Theorem 1
+with definition (1) (not read; unverified). -/
 public theorem gibbs_generalization_identity {S W : Type*} [Fintype S] [Fintype W] [Nonempty W]
     (p : S → ℝ) (π : W → ℝ) (loss : S → W → ℝ) (p0 : ∀ s, 0 ≤ p s) (pn : ∑ s, p s = 1)
     (prior : ∀ w, 0 < π w) {β : ℝ} (hβ : 0 < β) :
