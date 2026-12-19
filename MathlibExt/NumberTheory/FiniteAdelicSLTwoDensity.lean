@@ -46,7 +46,11 @@ private lemma pivot {K : Type*} [Field K] [NumberField K] (a b c d : FiniteAdele
     b v ∈ v.adicCompletionIntegers K ∧ c v ∈ v.adicCompletionIntegers K ∧
       d v ∈ v.adicCompletionIntegers K
   have ev : ∀ᶠ v in cofinite, ok v := by
-    filter_upwards [a.prop,b.prop,c.prop,d.prop] with v ha hb hc hd; exact ⟨ha,hb,hc,hd⟩
+    filter_upwards [FiniteAdeleRing.cofinite_mem_adicCompletionIntegers a,
+      FiniteAdeleRing.cofinite_mem_adicCompletionIntegers b,
+      FiniteAdeleRing.cofinite_mem_adicCompletionIntegers c,
+      FiniteAdeleRing.cofinite_mem_adicCompletionIntegers d] with v ha hb hc hd
+    exact ⟨ha,hb,hc,hd⟩
   have loc (v : HeightOneSpectrum (𝓞 K)) : ∃ t u : v.adicCompletion K, (a v+t*c v)*u=1 ∧
       (ok v → t ∈ v.adicCompletionIntegers K ∧ u ∈ v.adicCompletionIntegers K) := by
     have eq : a v*d v-b v*c v=1 := congrArg (fun x : FiniteAdeleRing (𝓞 K) K ↦ x v) det
@@ -58,22 +62,40 @@ private lemma pivot {K : Type*} [Field K] [NumberField K] (a b c d : FiniteAdele
     · obtain ⟨t,u,e⟩ := pivotLocal _ _ _ _ eq; exact ⟨t,u,e,fun H ↦ (h H).elim⟩
   choose t u he using loc
   refine ⟨⟨t,ev.mono fun v h ↦ ((he v).2 h).1⟩,⟨u,ev.mono fun v h ↦ ((he v).2 h).2⟩,
-    ?_⟩
-  apply Subtype.ext; funext v; exact (he v).1
+    FiniteAdeleRing.ext K fun v ↦ (he v).1⟩
 
-private def upper {R : Type*} [CommRing R] (x : R) : SL(2,R) :=
-  ⟨!![1,x;0,1],by simp [det_fin_two]⟩
-private def lower {R : Type*} [CommRing R] (x : R) : SL(2,R) :=
-  ⟨!![1,0;x,1],by simp [det_fin_two]⟩
-private lemma elemCont {R : Type*} [CommRing R] [TopologicalSpace R] [IsTopologicalRing R] :
-    Continuous (upper (R := R)) ∧ Continuous (lower (R := R)) := by
-  constructor <;> apply Continuous.subtype_mk <;> apply continuous_pi <;> intro i <;>
-    apply continuous_pi <;> intro j <;> fin_cases i <;> fin_cases j <;>
-    first | exact continuous_id | exact continuous_const
+private lemma transvection_continuous {R : Type*} [CommRing R] [TopologicalSpace R]
+    [IsTopologicalRing R] {i j : Fin 2} (hij : i ≠ j) :
+    Continuous (SpecialLinearGroup.transvection hij : R → SL(2,R)) := by
+  apply Continuous.subtype_mk
+  refine continuous_pi fun k ↦ continuous_pi fun l ↦ ?_
+  simp only [Matrix.transvection, Matrix.add_apply, Matrix.single_apply]
+  split_ifs <;> fun_prop
+
+private lemma map_transvection {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
+    {i j : Fin 2} (hij : i ≠ j) (y : R) :
+    SpecialLinearGroup.map f (SpecialLinearGroup.transvection hij y) =
+      SpecialLinearGroup.transvection hij (f y) := by
+  ext k l
+  simp [SpecialLinearGroup.map, SpecialLinearGroup.transvection_coe, Matrix.single_apply,
+    Matrix.one_apply, apply_ite f]
+
+private lemma upper_coe {R : Type*} [CommRing R] (x : R) :
+    (SpecialLinearGroup.transvection (show (0 : Fin 2) ≠ 1 by decide) x : Matrix (Fin 2) (Fin 2) R)
+      = !![1,x;0,1] := by
+  ext k l; fin_cases k <;> fin_cases l <;> simp [SpecialLinearGroup.transvection_coe]
+
+private lemma lower_coe {R : Type*} [CommRing R] (x : R) :
+    (SpecialLinearGroup.transvection (show (1 : Fin 2) ≠ 0 by decide) x : Matrix (Fin 2) (Fin 2) R)
+      = !![1,0;x,1] := by
+  ext k l; fin_cases k <;> fin_cases l <;> simp [SpecialLinearGroup.transvection_coe]
 
 /-- **The diagonal special linear group is dense over the finite adeles of a number field.**
-Every open neighborhood of a determinant-one matrix over the finite adeles contains a
-matrix coming from a determinant-one matrix over the number field itself.
+For every number field $K$, the image of $\mathrm{SL}_2(K)$ in $\mathrm{SL}_2(\mathbb A_{K,f})$,
+under the map induced by the diagonal embedding of $K$ into its finite adele ring
+$\mathbb A_{K,f}$, is dense. Here $\mathbb A_{K,f}$ carries its restricted-product topology and
+$\mathrm{SL}_2(\mathbb A_{K,f})$ the subspace topology of $2\times2$ matrices, with the product
+topology on the four entries.
 
 Source: Brian Conrad, Math 248B, *Strong approximation in algebraic groups*, Proposition 1.1,
 pp. 1–2, <https://math.stanford.edu/~conrad/248BPage/handouts/strongapprox.pdf>. This is the
@@ -85,18 +107,18 @@ public theorem finite_adelic_sl_two_density (K : Type*) [Field K] [NumberField K
   let A := FiniteAdeleRing (𝓞 K) K; let f := algebraMap K A
   let j := SpecialLinearGroup.map (n := Fin 2) f
   let H := j.range.topologicalClosure
-  have upper_mem (x : A) : upper x ∈ H := by
-    apply (closure_mono (s := upper '' Set.range f) (t := (j.range : Set SL(2,A))) ?_)
-      (elemCont.1.range_subset_closure_image_dense
+  have trans_mem {i k : Fin 2} (hik : i ≠ k) (x : A) :
+      SpecialLinearGroup.transvection hik x ∈ H := by
+    apply (closure_mono (s := SpecialLinearGroup.transvection hik '' Set.range f)
+      (t := (j.range : Set SL(2,A))) ?_)
+      ((transvection_continuous hik).range_subset_closure_image_dense
         (denseRange_algebraMap_finiteAdeleRing K) ⟨x,rfl⟩)
-    rintro _ ⟨_,⟨y,rfl⟩,rfl⟩; refine ⟨upper y,?_⟩
-    ext i k; fin_cases i <;> fin_cases k <;> simp [j,upper,SpecialLinearGroup.map]
-  have lower_mem (x : A) : lower x ∈ H := by
-    apply (closure_mono (s := lower '' Set.range f) (t := (j.range : Set SL(2,A))) ?_)
-      (elemCont.2.range_subset_closure_image_dense
-        (denseRange_algebraMap_finiteAdeleRing K) ⟨x,rfl⟩)
-    rintro _ ⟨_,⟨y,rfl⟩,rfl⟩; refine ⟨lower y,?_⟩
-    ext i k; fin_cases i <;> fin_cases k <;> simp [j,lower,SpecialLinearGroup.map]
+    rintro _ ⟨_,⟨y,rfl⟩,rfl⟩
+    exact ⟨SpecialLinearGroup.transvection hik y, map_transvection f hik y⟩
+  let upper (x : A) := SpecialLinearGroup.transvection (show (0 : Fin 2) ≠ 1 by decide) x
+  let lower (x : A) := SpecialLinearGroup.transvection (show (1 : Fin 2) ≠ 0 by decide) x
+  have upper_mem (x : A) : upper x ∈ H := trans_mem _ x
+  have lower_mem (x : A) : lower x ∈ H := trans_mem _ x
   intro g; change g ∈ H
   let a := g 0 0; let b := g 0 1; let c := g 1 0; let d := g 1 1
   have det : a*d-b*c=1 := (det_fin_two g.val).symm.trans g.prop
@@ -106,17 +128,22 @@ public theorem finite_adelic_sl_two_density (K : Type*) [Field K] [NumberField K
   let D : SL(2,A) := ⟨!![x,0;0,u],by simp [det_fin_two,xu]⟩
   have eqD : D=upper x * lower (-u) * upper x * upper (-1) * lower 1 * upper (-1) := by
     apply Subtype.ext
+    simp only [SpecialLinearGroup.coe_mul, upper, lower, upper_coe, lower_coe]
     change !![x,0;0,u] =
        !![1,x;0,1] * !![1,0;-u,1] * !![1,x;0,1] * !![1,-1;0,1] * !![1,0;1,1] * !![1,-1;0,1]
     simp only [Matrix.mul_fin_two]; apply Matrix.ext; intro i k
     fin_cases i <;> fin_cases k <;> dsimp <;>
       first | linear_combination x*xu | linear_combination -xu | linear_combination xu | ring
   have memD : D ∈ H := by
-    rw [eqD]; repeat' first | apply H.mul_mem | apply upper_mem | apply lower_mem
+    rw [eqD]
+    exact H.mul_mem (H.mul_mem (H.mul_mem (H.mul_mem (H.mul_mem (upper_mem _) (lower_mem _))
+      (upper_mem _)) (upper_mem _)) (lower_mem _)) (upper_mem _)
   have euro : x*d-y*c=1 := by dsimp [x,y]; linear_combination det
   have hy : u+c*u*y=d := by linear_combination d*xu-u*euro
   have eqg : g=upper (-t) * (lower (c*u)*D*upper (u*y)) := by
-    apply Subtype.ext; change g.val=!![1,-t;0,1]*(!![1,0;c*u,1]*!![x,0;0,u]*!![1,u*y;0,1])
+    apply Subtype.ext
+    simp only [SpecialLinearGroup.coe_mul, upper, lower, upper_coe, lower_coe]
+    change g.val=!![1,-t;0,1]*(!![1,0;c*u,1]*!![x,0;0,u]*!![1,u*y;0,1])
     simp only [Matrix.mul_fin_two]; apply Matrix.ext; intro i k
     fin_cases i <;> fin_cases k <;> dsimp
     · change a=_; dsimp only [x] at xu ⊢; linear_combination t*c*xu
