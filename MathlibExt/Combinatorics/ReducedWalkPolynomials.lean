@@ -114,7 +114,7 @@ private lemma ban {u j : V} (e : G.Adj u j) (v : V) (n : ℕ) :
 /-- **Initial terms and the exceptional two-step correction.** For a finite undirected simple
 graph with decidable equality and adjacency and commutative coefficient ring $R$, let $A$ be
 the unnormalized adjacency matrix. Then $N_0=I$, $N_1=A$, and $N_2=A^2-Δ$ where $Δ$ is the
-diagonal of vertex degrees. Thus on a $D$-regular graph the correction is $DI$, not $(D-1)I$.
+diagonal of vertex degrees.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.4(1), p. 123, concerns ordinary returns. The distinction at the first possible
