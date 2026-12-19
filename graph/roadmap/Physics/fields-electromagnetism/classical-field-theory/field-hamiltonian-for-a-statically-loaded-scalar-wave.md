@@ -12,7 +12,7 @@ Let $I$ be an open time interval. Assume $\rho,K,f$ are independent of time and 
 
 ## Depends on
 
-- [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
+- [Surface measure on the boundary](../../../Biology/biophysics/active-matter-and-continuum-mechanics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
 - [Normal derivative along a defining function](../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/normal-deriv.md)
 - [First variation and Euler–Lagrange equations on jet bundles](../../relativity-and-mathematical-physics/lagrangian-field-theory-on-jet-bundles/lagrangian-density-and-euler-lagrange-field-equations.md): specifies stationarity under compactly supported variations.
 - [Legendre transform and hyperregular Lagrangians](../../classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/legendre-transform-and-hyperregular-lagrangian.md): at fixed spatial position and fixed field and gradient, the scalar velocity derivative gives the momentum. This is the pointwise Legendre transform; the finite-dimensional page is not a theorem about an infinite-dimensional phase space.
