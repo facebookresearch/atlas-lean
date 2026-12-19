@@ -31,8 +31,8 @@ some first part passes exactly when `E` satisfies the simple-graph well-formedne
 in both orientations).
 
 The second part is a list `R` of vertex records `(v, w, c, d)` representing a permutation `σ` of
-`Fin n` together with a cycle label `c < K` and a step count `d` toward a chosen root vertex
-(`d = 0`) of each cycle. The check `check i R` verifies that:
+`Fin n` together with a cycle label `c < K` and a rank `d` that decreases strictly along `σ`
+whenever `d > 0` toward a root vertex (`d = 0`) in each cycle. The check `check i R` verifies that:
 
 * `0 < K`;
 * `R` has `n` records whose vertex fields `v` are strictly increasing and below `n`, so every
@@ -42,16 +42,21 @@ The second part is a list `R` of vertex records `(v, w, c, d)` representing a pe
 * for every pair of records `(v, w, c, d)` and `(v', w', c', d')`:
   - `w = w'` implies `v = v'` (injectivity, hence a permutation `σ` of `Fin n`);
   - `w = v'` implies `w' ≠ v` (no cycle of length two), `c = c'` (constant cycle label along `σ`),
-    and either `d = 0` or `d' < d` (iterating `σ` from any vertex reaches a root with `d = 0`);
+    and either `d = 0` or `d' < d` (iterating `σ` from any vertex reaches a root with `d = 0`;
+    accepted ranks need not equal exact distances to a root or stay below `n`);
   - `d = 0`, `d' = 0` and `c = c'` imply `v = v'` (at most one root per cycle label, hence at most
     `K` cycle factors).
 
-Because every vertex of a feasible instance is incident to at least one edge of `E`, `n ≤ 2 |E|`,
-so all four entries of every record stay below `n` and the full certificate has at most
-`180 (|x| + 1)²` bits on an encoding `x` of the instance.
+Because every vertex of a feasible instance is incident to at least one edge of `E`, `n ≤ 2 |E|`.
+The raw verifier does not restrict `d` to be below `n`, so arbitrary accepted certificates can have
+larger ranks; however, in the completeness construction (`check_complete`), choosing `c` from the
+cycle-factor enumeration and `d` as the exact distance to each cycle's chosen root shows that each
+yes-instance admits a passing certificate in which all four entries of every record are below `n`
+and whose full encoding has at most `180 (|x| + 1)²` bits on an encoding `x` of the instance.
 
-* `check_sound`, `check_complete`: equivalence between passing certificates and well-formed feasible
-  instances, with all record fields bounded below `n`.
+* `check_sound`, `check_complete`: soundness of `check` on arbitrary passing certificates, and
+  completeness showing that every well-formed feasible instance admits a passing certificate with
+  all record fields bounded below `n`.
 * `verify`: the bit-string verifier combining `GraphColoring.Verification.gcCheck` and the
   polynomial-time frame loops of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`);
   `checkRaw_eq` relates the raw check to `check`.
@@ -78,8 +83,9 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
 /-! ### The check on decoded instances -/
 
-/-- A vertex record `(v, w, c, d)`: vertex `v`, image `w = σ v`, cycle label `c`, and steps `d`
-from `v` to the root of its cycle. -/
+/-- A vertex record `(v, w, c, d)`: vertex `v`, image `w = σ v`, cycle label `c`, and a descent
+rank `d` toward a root (`d = 0`) of its cycle (chosen as the exact distance to the root in
+`check_complete`, though `check` enforces only strict descent `d' < d` when `d > 0`). -/
 private abbrev VRec := ℕ × ℕ × ℕ × ℕ
 
 /-- The pair `(u, v)` is listed in `E` in either orientation. -/
