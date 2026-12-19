@@ -258,23 +258,6 @@ public theorem_wanted infinite_primary_five_negEleven_of_schinzelH
       IsPrimaryDCarmichael (-11) n ∧
       n.primeFactorsList.map (fun p => jacobiSym (-11) p) = [-1, 1, -1]}.Infinite
 
-/-- **Bi-Carmichael numbers for signatures of opposite signs.** Let $D$ and $D'$ be integers and
-let $n$ be both a $D$-Carmichael and a $D'$-Carmichael number whose Jacobi symbols satisfy
-$\left(\frac{D}{n}\right) \ne \left(\frac{D'}{n}\right)$. Then
-$\left(\frac{D'}{p}\right) = -\left(\frac{D}{p}\right)$ for every prime $p \mid n$, the number of
-distinct prime factors of $n$ is odd, and $3 \nmid n$.
-
-This reads the paper's $n \in C(\sigma) \cap C(\sigma')$ as $n$ being $D$-Carmichael with
-signature $\sigma$ and $D'$-Carmichael with signature $\sigma'$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 12 (`integers-2026-A102-thm-12`). -/
-public theorem_wanted isDCarmichael_opposite_signs {D D' : ℤ} {n : ℕ} (h : IsDCarmichael D n)
-    (h' : IsDCarmichael D' n)
-    (hs : jacobiSym D n ≠ jacobiSym D' n) :
-    (∀ p ∈ n.primeFactors, jacobiSym D' p = -jacobiSym D p) ∧ Odd n.primeFactors.card ∧
-      ¬ 3 ∣ n
-
 /-- **Three-prime-factor $D$-Carmichael numbers have a single Jacobi sign.** Let $D$ and $D'$ be
 integers and let $n$ be a natural number with exactly three distinct prime factors. If $n$ is both
 $D$-Carmichael and $D'$-Carmichael, then the Jacobi symbols agree:
