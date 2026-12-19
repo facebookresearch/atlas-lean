@@ -26,3 +26,5 @@ These pages cover coordinatewise rotation and contraction, convexity in logarith
 - [Weighted modulus representation of complete Reinhardt domains](weighted-modulus-representation.md)
 - [Convergence of the rounded monomial series](rounded-monomial-series-convergence.md)
 - [A Taylor coefficient bound gives convergence on a polydisc](taylor-coefficient-bound-gives-polydisc-convergence.md)
+- [Domains of holomorphy are holomorphically convex](domains-of-holomorphy-are-holomorphically-convex.md)
+- [Amplified separation from a holomorphic hull](amplified-separation-from-a-holomorphic-hull.md)
