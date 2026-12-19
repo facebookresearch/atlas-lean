@@ -18,7 +18,10 @@ Dependence on the parameters: if $\omega_\delta > 0$, $\bar N$ is $\lfloor\rho_T
 
 ## Depends on
 
-- [Optimal radiotherapy fractionation with dose bounds: maximizing tumor effect](optimal-fractionation-maximizing-tumor-effect-under-dose-bounds.md)
+- [Tumor effect of a treatment](../../tumor-effect.md)
+- [Organ-at-risk effect of a treatment](../../oar-effect.md)
+- [Per-fraction tumor effect](../../phi-t.md)
+- [Hyper- versus hypofractionation discriminant](../../omega.md)
 
 ## Expansion
 
