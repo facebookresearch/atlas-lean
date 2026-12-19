@@ -4,6 +4,7 @@ Let $U\subsetneq\mathbb C$ be a simply connected domain, let $p\in U$, and let $
 
 ## Depends on
 
+- [Riemann mapping theorem](riemann-mapping-normalized.md): the normalized mapping theorem supplies the interior biholomorphism, not its boundary regularity.
 - [Biholomorphic maps between open sets of the plane](is-biholomorphic-on.md): the map is a conformal bijection from the given domain onto the open unit disc.
 - [Open unit disc](unit-disk.md): the target is the open unit disc.
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md): the source is a simply connected plane domain other than the whole plane.
@@ -17,7 +18,6 @@ Attach the smooth boundary regularity theorem for the Riemann map and, for the r
 
 ## Related topics
 
-- [Riemann mapping theorem](riemann-mapping-normalized.md): the normalized mapping theorem supplies the interior biholomorphism, not its boundary regularity.
 - [Schwarz reflection principle](../../cauchy-theory/schwarz-reflection.md): reflection across the real axis takes continuous boundary data with real values as input. By itself it supplies neither the boundary values of a Riemann map nor smoothness at a nonanalytic boundary.
 
 ## Sources
