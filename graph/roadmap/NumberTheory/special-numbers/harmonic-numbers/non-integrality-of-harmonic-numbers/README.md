@@ -1,4 +1,4 @@
-# Nonintegrality of harmonic numbers
+# Non-integrality of harmonic numbers
 
 For every natural $n\ge2$, the rational number $H_n=\sum_{j=1}^n 1/j$ is not an integer.
 

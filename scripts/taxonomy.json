@@ -14943,7 +14943,7 @@
   "Mathlib/NumberTheory/Harmonic/Defs": {"to": "NumberTheory/special-numbers/harmonic-numbers", "title": "Harmonic numbers and the Euler–Mascheroni constant"},
   "Mathlib/NumberTheory/Harmonic/EulerMascheroni": {"to": "NumberTheory/special-numbers/harmonic-numbers", "title": "Harmonic numbers and the Euler–Mascheroni constant"},
   "Mathlib/NumberTheory/Harmonic/GammaDeriv": {"to": "NumberTheory/special-numbers/harmonic-numbers", "title": "Generalized harmonic numbers and the Gamma function"},
-  "Mathlib/NumberTheory/Harmonic/Int": {"to": "NumberTheory/special-numbers/harmonic-numbers", "title": "Nonintegrality of harmonic numbers"},
+  "Mathlib/NumberTheory/Harmonic/Int": {"to": "NumberTheory/special-numbers/harmonic-numbers", "title": "Non-integrality of harmonic numbers"},
   "Mathlib/NumberTheory/Harmonic/ZetaAsymp": {"to": "NumberTheory/zeta-l-functions/riemann-zeta", "title": "Laurent expansions of the Riemann zeta function"},
   "Mathlib/NumberTheory/HeckeRing/Defs": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Hecke rings and double cosets"},
   "Mathlib/NumberTheory/Height/Basic": {"to": "NumberTheory/heights-mahler-measure", "title": "Heights of affine and projective points"},
