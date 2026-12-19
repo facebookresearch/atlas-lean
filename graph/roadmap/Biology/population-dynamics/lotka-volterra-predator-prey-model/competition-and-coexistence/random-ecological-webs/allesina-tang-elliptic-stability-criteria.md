@@ -27,14 +27,13 @@ Hence predator–prey antisymmetry ($\rho < 0$) strictly raises the maximum stab
 
 - [May's random ecological community matrix ensemble](may-random-community-matrix-model.md)
 - [May's stability–complexity criterion via the circular law](may-stability-complexity-criterion.md)
+- [Reciprocal correlation of signed half-normal interaction pairs](signed-half-normal-reciprocal-correlation.md)
+- [Distance bound for an independent-entry random vector](elliptic-law-random-vector-distance-bound.md)
 
 ## Expansion
 
-Decompose into three self-contained random-matrix sub-results:
 
-1. Nguyen–O'Rourke elliptic law proving weak convergence of the empirical spectral distribution of correlated i.i.d. pair matrices to the uniform distribution on $\mathcal{E}_\rho$ for $\rho \in (-1, 1)$.
-2. Edge convergence of $\max_k \operatorname{Re}(\lambda_k(r^{-1} A_S)) \to 1 + \rho$ under fourth-moment / sub-Gaussian assumptions.
-3. Specialization to predator–prey ($\rho < 0$, e.g. half-normal opposite signs giving $\rho = -2/\pi$) versus symmetric competitive/mutualistic webs ($\rho > 0$).
+The signed half-normal pair calculation establishes the opposite correlations of the predator–prey ensemble and the centered competition–mutualism mixture. Pure competition and pure mutualism in the same construction have nonzero off-diagonal means; see [Outlier eigenvalue of random community matrices with nonzero mean interaction](nonzero-mean-outlier-eigenvalue-in-random-webs.md). The random-vector distance bound supplies one ingredient in the small-singular-value argument for the bulk law. The remaining steps are to establish the elliptic bulk limit and provide a separate no-outlier estimate at the right edge; weak convergence of the empirical spectral distribution alone does not control that edge.
 
 ## Sources
 

@@ -6,3 +6,5 @@ Spectral stability of large random ecological community matrices: May's circular
 - [May's stability–complexity criterion via the circular law](may-stability-complexity-criterion.md)
 - [Allesina–Tang elliptic-law stability criteria for structured webs](allesina-tang-elliptic-stability-criteria.md)
 - [Outlier eigenvalue of random community matrices with nonzero mean interaction](nonzero-mean-outlier-eigenvalue-in-random-webs.md)
+- [Reciprocal correlation of signed half-normal interaction pairs](signed-half-normal-reciprocal-correlation.md)
+- [Distance bound for an independent-entry random vector](elliptic-law-random-vector-distance-bound.md)
