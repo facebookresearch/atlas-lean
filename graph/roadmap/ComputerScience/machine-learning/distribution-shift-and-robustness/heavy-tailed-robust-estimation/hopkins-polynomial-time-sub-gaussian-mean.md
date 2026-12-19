@@ -13,7 +13,7 @@ This establishes the first polynomial-time algorithm matching the information-th
 ## Depends on
 
 - [Hopkins' degree-2 centrality SDP and certifiable centrality](hopkins-sos-sdp-robust-mean-relaxation.md)
-- [Sub-Gaussian error of the Lugosi–Mendelson radius estimator](tournament-bounds/radius-estimator-bound.md)
+- [Sub-Gaussian mean estimation criterion](sub-gaussian-mean-estimation-criterion.md)
 
 ## Proof depends on
 
@@ -27,6 +27,10 @@ A complete expansion breaks Hopkins (2020) Theorem 1.2 into three modules:
 1. **Certifiable centrality of the true mean (Lemma 2.8).** Show that with probability at least $1 - 2^{-\Omega(k)}$, the true mean $\mu$ is certifiably $(O(\sqrt{\operatorname{Tr}(\Sigma)/k} + \sqrt{\|\Sigma\|_{\mathrm{op}}}), 1/100)$-central with respect to the $k$ block means $Z_1, \dots, Z_k$.
 2. **Degree-8 sum-of-squares identifiability proof.** Convert the dual SDP certificate of $\mu$'s certifiable centrality into a degree-8 sum-of-squares proof that any other certifiably $(r, 1/100)$-central point $x$ satisfies $\|x - \mu\|_2 \le O(r)$.
 3. **Direct rounding via $\tilde{\mathbb{E}}[x]$.** Solve the degree-8 SoS program searching directly for a pseudo-distribution over certifiably central points $x$ (Section 4) and apply SoS Cauchy–Schwarz to prove $\|\tilde{\mathbb{E}}[x] - \mu\|_2 \le O(r)$.
+
+## Related topics
+
+- [Sub-Gaussian error of the Lugosi–Mendelson radius estimator](tournament-bounds/radius-estimator-bound.md): the information-theoretic benchmark whose rate the algorithm matches.
 
 ## Sources
 
