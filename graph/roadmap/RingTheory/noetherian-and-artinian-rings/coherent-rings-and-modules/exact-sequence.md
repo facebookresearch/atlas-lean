@@ -19,14 +19,16 @@ Let $0\to L\to M\to N\to0$ be a short exact sequence of modules over a commutati
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
 - [Range of a linear map as a subspace of its target](../../../Algebra/modules/range-linear-map.md)
+- [Restricted short exact sequence on a submodule of the middle term](restricted-exact-sequence.md)
+- [Extensions of finitely generated modules](../../modules/nakayama-and-finite-modules/finite-extension.md)
+- [Extensions of finitely presented modules](../../modules/nakayama-and-finite-modules/finite-presentation-extension.md)
 
 ## Expansion
 
-The extension direction requires the short exact sequence on a finitely generated submodule of the middle term, its image and its inverse image in the submodule, and the finite-presentation extension rule.
+- Prove that the kernel of a surjection from a finitely generated module onto a finitely presented module is finitely generated (The Stacks Project, Lemma 10.5.3 (5), Tag 0519).
 
 ## Related results
 
-- [Extensions of finitely presented modules](../../modules/nakayama-and-finite-modules/finite-presentation-extension.md)
 - [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
 
 ## Sources
