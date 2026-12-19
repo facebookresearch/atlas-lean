@@ -10,3 +10,6 @@ Excess-risk identities for plug-in rules, margin (low-noise) conditions and fast
 - [Mammen-Tsybakov minimax rates for smooth discrimination analysis](mammen-tsybakov-smooth-discrimination-rates.md)
 - [Ng-Jordan: generative naive Bayes converges in logarithmically many samples](naive-bayes-versus-logistic-regression-sample-complexity.md)
 - [Plug-in classifier excess risk bound](plug-in-classifier-excess-risk-bound.md)
+- [Strong density assumption for classification](strong-density-assumption-for-classification.md)
+- [Local polynomial regression estimator](local-polynomial-regression-estimator.md)
+- [Plug-in risk bound from pointwise regression tails](plug-in-risk-bound-from-pointwise-regression-tails.md)
