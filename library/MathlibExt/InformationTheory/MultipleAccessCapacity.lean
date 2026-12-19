@@ -11,8 +11,8 @@ module
 public import MathlibExt.InformationTheory.RandomCodingBound
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Analysis.Convex.Basic
-public import Mathlib.Analysis.SpecificLimits.Basic
-public import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Logic.Equiv.Fin.Basic
 
 @[expose] public section
 
@@ -33,12 +33,12 @@ first `⌊a n⌋₊` letters followed by a code on the remaining letters.
 
 ## References
 
-* Yury Polyanskiy and Yihong Wu, *Lecture Notes on Information Theory*, MIT 6.441,
-  Spring 2016, Definition 26.1, pp. 268–269. The channel is specialized to the memoryless
-  case, and the two integer message sizes are bounded below by the corresponding real powers.
-  Section 26.3, step 1 of the proof of Theorem 26.1, p. 272, gives the time-sharing argument
-  for equal weights.
-  <https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/5d8f16adc3385c9ff2975b121bd620e4_MIT6_441S16_course_notes.pdf>
+* [Y. Polyanskiy and Y. Wu, *Lecture Notes on Information Theory*, MIT 6.441, Spring 2016
+  (Definition 26.1, pp. 268–269; Section 26.3, step 1 of the proof of Theorem 26.1,
+  p. 272)][polyanskiy2016notes]. Definition 26.1 gives the capacity region; the channel is
+  specialized here to the memoryless case, and the two integer message sizes are bounded below
+  by the corresponding real powers. Step 1 of the proof of Theorem 26.1 gives the time-sharing
+  argument for equal weights.
 * `MathlibExt.InformationTheory.RandomCodingBound.blockTransition` gives the block law;
   its `sum_blockInputProb` uses the same product normalization as the success formula here.
 -/
