@@ -5,4 +5,4 @@ A long record of one observable can be averaged by counting iterates or by integ
 - [Birkhoff averages on infinite measure spaces](birkhoff-averages-on-infinite-measure-spaces/README.md)
 - [Observation windows for a measurable flow](observation-windows-for-a-flow.md)
 - [Reversing time and telescoping differences](reversing-time-and-telescoping-differences.md)
-- [Testing ergodicity with visit frequencies](ergodicity-from-visit-frequencies.md)
+- [Visit-frequency tests of ergodicity](visit-frequency-tests-of-ergodicity/README.md)
