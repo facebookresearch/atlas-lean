@@ -32,9 +32,6 @@ private lemma coeffs (m n : ℤ) : split m n ↔ ∃ u v : ℤ, u+v=m ∧ u*v=n 
     simp at A B; exact ⟨u,v,by nlinarith,A.symm⟩
   · rintro ⟨u,v,rfl,rfl⟩; exact ⟨u,v,by rw [map_add,map_mul]; ring⟩
 
-private lemma parity (x : ℤ) : x^2%2=x%2 := by
-  rw [sq,Int.mul_emod]; rcases (show x%2=0 ∨ x%2=1 by omega) with h|h <;> rw [h] <;> decide
-
 private lemma evenproduct {a b c : ℤ} (E : a ^ 2 + b ^ 2 = c ^ 2) : a*b=2*(a*b/2) := by
   have small (x : ℤ) : x^2%4 = if x%2=0 then 0 else 1 := by
     rw [sq,Int.mul_emod]; have H : x%4=0 ∨ x%4=1 ∨ x%4=2 ∨ x%4=3 := by omega
@@ -45,7 +42,7 @@ private lemma evenproduct {a b c : ℤ} (E : a ^ 2 + b ^ 2 = c ^ 2) : a*b=2*(a*b
 
 private lemma ofdisc {m n d : ℤ} (E : m ^ 2 - 4 * n = d ^ 2) : split m n := by
   have H := congrArg (· % (2:ℤ)) E
-  have dm : d%2=m%2 := by rw [parity] at H; rw [← parity m]; omega
+  have dm : d%2=m%2 := by rw [Int.sq_emod_two] at H; rw [← Int.sq_emod_two m]; omega
   have L : 2*((m-d)/2)=m-d := by omega
   have U : 2*((m+d)/2)=m+d := by omega
   apply (coeffs ..).mpr
@@ -87,8 +84,10 @@ private lemma surj : Function.Surjective fw := by
     rw [Real.sq_sqrt (by norm_num),div_pow,eq_div_iff (by positivity)]
     exact_mod_cast eq.symm
   have lt : d<e := (sq_lt_sq₀ d0 e0).mp (by omega)
-  have dm : d%2=m%2 := by have H := parity d; rw [D] at H; have J := parity m; omega
-  have em : e%2=m%2 := by have H := parity e; rw [E] at H; have J := parity m; omega
+  have dm : d%2=m%2 := by
+    have H := Int.sq_emod_two d; rw [D] at H; have J := Int.sq_emod_two m; omega
+  have em : e%2=m%2 := by
+    have H := Int.sq_emod_two e; rw [E] at H; have J := Int.sq_emod_two m; omega
   let a := (e-d)/2; let b := (e+d)/2
   have A : 2*a=e-d := by dsimp [a]; omega
   have B : 2*b=e+d := by dsimp [b]; omega
@@ -102,10 +101,27 @@ private lemma surj : Function.Surjective fw := by
   have eq := congrArg₂ (·*·) A B; have F : a*b=2*n := by nlinarith
   omega
 
+private lemma fw_inv (t : triples) {u v : ℤ} (hu : 0 ≤ u) (hv : 0 ≤ v)
+    (Hu : u ^ 2 = (fw t).val.1 ^ 2 - 4 * (fw t).val.2)
+    (Hv : v ^ 2 = (fw t).val.1 ^ 2 + 4 * (fw t).val.2) :
+    t.val = ((v - u) / 2, (v + u) / 2, (fw t).val.1) := by
+  obtain ⟨⟨a, b, c⟩, A, B, C, E⟩ := t
+  change u ^ 2 = c ^ 2 - 4 * (a * b / 2) at Hu
+  change v ^ 2 = c ^ 2 + 4 * (a * b / 2) at Hv
+  dsimp only at A B C E
+  change (a, b, c) = ((v - u) / 2, (v + u) / 2, c)
+  have H := evenproduct E
+  have du : u = b - a := (sq_eq_sq₀ hu (by omega)).mp (by nlinarith)
+  have dv : v = a + b := (sq_eq_sq₀ hv (by omega)).mp (by nlinarith)
+  subst du; subst dv
+  rw [show (a + b - (b - a)) / 2 = a by omega, show (a + b + (b - a)) / 2 = b by omega]
+
 /-- **Ordered Pythagorean triples correspond to pairs of split integer quadratics.**
-The triple $(a,b,c)$ gives $(m,n)=(c,ab/2)$ for which both $X^2+mX+n$ and $X^2+mX-n$
-split into monic linear factors over the integers. Conversely $b-a$ and $a+b$ are the
-nonnegative square roots of $m^2-4n$ and $m^2+4n$, recovering the two ordered legs.
+There is a bijection $e$ from the integer triples $(a,b,c)$ with $0<a<b<c$ and
+$a^2+b^2=c^2$ onto the integer pairs $(m,n)$ with $m>0$ and $n>0$ for which both $X^2+mX+n$
+and $X^2+mX-n$ split into monic linear factors over the integers. It sends $(a,b,c)$ to
+$(c,ab/2)$. Its inverse sends $(m,n)$ to $((v-u)/2,(v+u)/2,m)$, where $u\ge0$ and $v\ge0$
+satisfy $u^2=m^2-4n$ and $v^2=m^2+4n$.
 
 Source: K. Conrad, [*Pythagorean triples*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/pythagtriple.pdf),
 §4, p. 7, displayed one-to-one correspondence and table. -/
@@ -115,8 +131,14 @@ public theorem paired_split_quadratics_pythagorean_correspondence :
       0 < s.1 ∧ 0 < s.2 ∧
         (∃ u v : ℤ, X ^ 2 + C s.1 * X + C s.2 = (X + C u) * (X + C v)) ∧
         ∃ u v : ℤ, X ^ 2 + C s.1 * X + C (-s.2) = (X + C u) * (X + C v)},
-      ∀ t, (e t).val = (t.val.2.2, t.val.1 * t.val.2.1 / 2) := by
+      (∀ t, (e t).val = (t.val.2.2, t.val.1 * t.val.2.1 / 2)) ∧
+      ∀ s u v, 0 ≤ u → 0 ≤ v → u ^ 2 = s.val.1 ^ 2 - 4 * s.val.2 →
+        v ^ 2 = s.val.1 ^ 2 + 4 * s.val.2 →
+          (e.symm s).val = ((v - u) / 2, (v + u) / 2, s.val.1) := by
   let E := Equiv.ofBijective fw ⟨inject,surj⟩
-  exact ⟨E,fun _ ↦ rfl⟩
+  refine ⟨E,fun _ ↦ rfl,fun s u v hu hv Hu Hv ↦ ?_⟩
+  have hs : fw (E.symm s) = s := E.apply_symm_apply s
+  have key := fw_inv (E.symm s) hu hv (by rw [hs]; exact Hu) (by rw [hs]; exact Hv)
+  rw [hs] at key; exact key
 
 end MetaMathlibExt
