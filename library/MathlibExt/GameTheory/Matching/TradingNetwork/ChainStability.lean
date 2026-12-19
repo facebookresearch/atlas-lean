@@ -446,7 +446,7 @@ theorem weaklyPrefers_choice_of_subset (i : I) {S S' : Finset X} (h : S ⊆ S') 
 
 section Lattice
 
-noncomputable local instance : CompleteLattice (Finset X) := Fintype.toCompleteLattice _
+attribute [local instance] MathlibExt.GameTheory.Matching.Contracts.Market.instCompleteLatticeFinset
 
 variable (N) in
 /- Ostrovsky's map as a monotone map. -/
