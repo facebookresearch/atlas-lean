@@ -26,5 +26,5 @@ The source states that the proofs are the same as for basic UC emulation ([Compl
 
 ## Sources
 
-- R. Canetti, Y. Dodis, R. Pass and S. Walfish, "Universally Composable Security with Global Setup", *Theory of Cryptography (TCC 2007)*, LNCS 4392, Springer, 2007, pp. 61–85 ([DOI 10.1007/978-3-540-70936-7_4](https://doi.org/10.1007/978-3-540-70936-7_4)) (not read; unverified).
+- R. Canetti, Y. Dodis, R. Pass and S. Walfish, "Universally Composable Security with Global Setup", *Theory of Cryptography (TCC 2007)*, LNCS 4392, Springer, 2007, pp. 61–85, Section 2, Theorems 1 and 2, pp. 71–72, whose proofs, where these formulations are used, are left to the full version ([DOI 10.1007/978-3-540-70936-7_4](https://doi.org/10.1007/978-3-540-70936-7_4)).
 - R. Canetti, Y. Dodis, R. Pass and S. Walfish, "Universally Composable Security with Global Setup", full version dated 3 October 2007, Section 2.2.2, Definition 1, p. 15 (GUC emulation and $\mathrm{GEXEC}$), and Section 2.2.4, proof of Theorem 2.1, p. 19 (clause 2) and proof of Theorem 2.3, p. 20 (clause 1), where both formulations are stated with the remark that their proofs are the same as for basic UC emulation; authors' copy: <https://cs.nyu.edu/~dodis/ps/uc-global.pdf>.

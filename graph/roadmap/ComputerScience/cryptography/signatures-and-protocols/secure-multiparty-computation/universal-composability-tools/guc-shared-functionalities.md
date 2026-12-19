@@ -22,5 +22,5 @@ None.
 
 ## Sources
 
-- R. Canetti, Y. Dodis, R. Pass and S. Walfish, "Universally Composable Security with Global Setup", *Theory of Cryptography (TCC 2007)*, LNCS 4392, Springer, 2007, pp. 61–85 ([DOI 10.1007/978-3-540-70936-7_4](https://doi.org/10.1007/978-3-540-70936-7_4)) (not read; unverified).
+- R. Canetti, Y. Dodis, R. Pass and S. Walfish, "Universally Composable Security with Global Setup", *Theory of Cryptography (TCC 2007)*, LNCS 4392, Springer, 2007, pp. 61–85, Section 2, p. 69 (subroutine respecting protocols) and p. 71 (shared functionalities and $\bar{\mathcal{G}}$-subroutine respecting protocols, described informally; the formal definitions are left to the full version) ([DOI 10.1007/978-3-540-70936-7_4](https://doi.org/10.1007/978-3-540-70936-7_4)).
 - R. Canetti, Y. Dodis, R. Pass and S. Walfish, "Universally Composable Security with Global Setup", full version dated 3 October 2007, Section 2.2.1, p. 13 (ITIs and sessions), Section 2.2.2, pp. 15–16 (shared functionalities), Section 2.2.3, p. 17 (subroutines, sub-parties and $\bar{\mathcal{G}}$-subroutine respecting protocols) and Section 2.2.4, p. 20 (the null functionality); authors' copy: <https://cs.nyu.edu/~dodis/ps/uc-global.pdf>.

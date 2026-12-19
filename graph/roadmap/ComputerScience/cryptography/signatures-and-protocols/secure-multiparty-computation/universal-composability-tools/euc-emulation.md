@@ -6,7 +6,7 @@ Let $\pi$ and $\phi$ be PPT (probabilistic polynomial-time) multi-party protocol
 
 ## Remarks
 
-Other pages state related definitions: [Generalized universal composability (GUC) with global setup](generalized-uc-global-setup.md) defines GUC emulation, against environments that may invoke arbitrary protocols sharing $\bar{\mathcal{G}}$, and describes EUC as its single-session special case.
+Other pages state related definitions: [Generalized universal composability (GUC) with global setup](generalized-uc-global-setup.md) defines GUC emulation, against environments that may invoke arbitrary protocols sharing $\bar{\mathcal{G}}$. EUC emulation is not only GUC emulation with a single challenge session: a $\bar{\mathcal{G}}$-externally constrained environment invokes no ITI other than one adversary, the parties of one challenge session and one instance of $\bar{\mathcal{G}}$, so its external access is limited to that one instance of $\bar{\mathcal{G}}$.
 
 ## Depends on
 
@@ -19,5 +19,5 @@ None.
 
 ## Sources
 
-- R. Canetti, Y. Dodis, R. Pass and S. Walfish, "Universally Composable Security with Global Setup", *Theory of Cryptography (TCC 2007)*, LNCS 4392, Springer, 2007, pp. 61–85 ([DOI 10.1007/978-3-540-70936-7_4](https://doi.org/10.1007/978-3-540-70936-7_4)) (not read; unverified).
+- R. Canetti, Y. Dodis, R. Pass and S. Walfish, "Universally Composable Security with Global Setup", *Theory of Cryptography (TCC 2007)*, LNCS 4392, Springer, 2007, pp. 61–85, Section 2, p. 68 (all machines polynomial-time bounded) and p. 71 (externally constrained environments and EUC emulation, described informally; the formal definition is left to the full version) ([DOI 10.1007/978-3-540-70936-7_4](https://doi.org/10.1007/978-3-540-70936-7_4)).
 - R. Canetti, Y. Dodis, R. Pass and S. Walfish, "Universally Composable Security with Global Setup", full version dated 3 October 2007, Section 2.1, p. 7 (all machines polynomial-time bounded) and Section 2.2.3, Definition 2 and the definition of $\bar{\mathcal{G}}$-EUC secure realization, pp. 17–18; authors' copy: <https://cs.nyu.edu/~dodis/ps/uc-global.pdf>.
