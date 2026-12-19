@@ -67,8 +67,10 @@ of pairs give a short exact sequence of singular chain complexes
 $0\to C_*(A,B;G)\to C_*(X,B;G)\to C_*(X,A;G)\to0$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, pp. 118–119, for integral chains. The version for embeddings and
-coefficients in an abelian category with the required coproducts is derived here. -/
+online edition, §2.1, pp. 118–119, for integral chains; §2.2, p. 153, notes that all of §2.1
+carries over to an arbitrary coefficient group $G$ with no change in the proofs (not read;
+unverified). This declaration allows embeddings and an object $G$ of any abelian category with
+the required coproducts. -/
 theorem chains_shortExact : (chains G T).ShortExact := by
   let F := (singularChainComplexFunctor C).obj G
   have : Mono (F.map (T.obj.map' 1 2)) :=
@@ -88,8 +90,9 @@ relative singular chain complexes. Here $G$ is an object of an abelian category 
 coproducts indexed by sets of singular simplices.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.1, p. 118, for integral coefficients. The abelian-category version is derived
-here. -/
+online edition, §2.1, p. 118, for integral coefficients, and §2.2, p. 153, for an arbitrary
+coefficient group (not read; unverified). This declaration allows an object of any abelian
+category with the required coproducts. -/
 def boundary (n : ℤ) : (relativeSingularHomologyIntFunctor C G n).obj (topTriplePair12.obj T) ⟶
     (relativeSingularHomologyIntFunctor C G (n - 1)).obj (topTriplePair01.obj T) :=
   (chainsInt_shortExact G T).δ n (n - 1) (by simp)
