@@ -20,6 +20,8 @@ Frequency-localized real-variable tools, oscillatory integral decay, Fourier res
 - [Near-optimal multilinear Kakeya inequality](bennett-carbery-tao-multilinear-kakeya.md)
 - [Multilinear restriction scale bootstrapping](multilinear-restriction-scale-bootstrap.md)
 - [Bennett–Carbery–Tao multilinear Fourier restriction theorem](bennett-carbery-tao-multilinear-restriction.md)
+- [Uniform matrix comparison for perturbed Gaussian mixtures](perturbed-gaussian-matrix-absorption.md)
+- [Time-zero Gaussian envelope for perturbed mixtures](perturbed-gaussian-time-zero-envelope.md)
 
 ## Sources
 
