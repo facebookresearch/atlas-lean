@@ -6761,7 +6761,7 @@
   "Mathlib/Algebra/Group/Graph": {"to": "GroupTheory/group-basics", "title": "Graphs of group homomorphisms"},
   "Mathlib/Algebra/Group/Hom/Basic": {"to": "GroupTheory/semigroups-and-monoids/monoid-homomorphisms-and-their-products", "title": "Pointwise monoid of homomorphisms"},
   "Mathlib/Algebra/Group/Hom/Defs": {"to": "GroupTheory/semigroups-and-monoids", "title": "Monoid and group homomorphisms"},
-  "Mathlib/Algebra/Group/Hom/End": {"to": "GroupTheory/semigroups-and-monoids/monoid-homomorphisms-and-their-products", "title": "Endomorphism semiring of an additive monoid"},
+  "Mathlib/Algebra/Group/Hom/End": {"to": "GroupTheory/semigroups-and-monoids/monoid-homomorphisms-and-their-products", "title": "Endomorphism semiring of a commutative additive monoid"},
   "Mathlib/Algebra/Group/Hom/Instances": {"to": "GroupTheory/semigroups-and-monoids", "title": "Algebraic operations on monoid homomorphisms"},
   "Mathlib/Algebra/Group/Ideal": {"to": "GroupTheory/semigroups-and-monoids", "title": "Ideals of semigroups"},
   "Mathlib/Algebra/Group/Idempotent": {"to": "GroupTheory/semigroups-and-monoids", "title": "Idempotents in monoids"},

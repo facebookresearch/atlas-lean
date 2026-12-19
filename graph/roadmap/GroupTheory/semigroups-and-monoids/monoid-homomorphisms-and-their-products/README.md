@@ -5,7 +5,7 @@ Monoid and group homomorphisms and isomorphisms, homomorphisms of monoids with z
 - [Composition of monoid homomorphisms](composition-of-monoid-homomorphisms/README.md)
 - [Homomorphisms from the additive natural numbers](homomorphisms-from-the-additive-natural-numbers/README.md)
 - [Pointwise monoid of homomorphisms](pointwise-monoid-of-homomorphisms/README.md)
-- [Endomorphism semiring of an additive monoid](endomorphism-semiring-of-an-additive-monoid/README.md)
+- [Endomorphism semiring of a commutative additive monoid](endomorphism-semiring-of-a-commutative-additive/README.md)
 - [Direct product of two monoids](direct-product-of-two-monoids/README.md)
 - [Maps out of products with commuting images](maps-out-of-products-with-commuting-images/README.md)
 - [Zero-preserving monoid homomorphisms](zero-preserving-monoid-homomorphisms/README.md)
