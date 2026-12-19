@@ -164,11 +164,9 @@ private theorem pair_optimality {n : ℕ} (a b : Cube n) :
 /-- **Optimal one-bit Hamming reconstructions are characterized by center distance.**
 For every block length, compare all encoders returning one bit and all
 pairs of binary reconstruction words. Sending the choice of the nearer constant word has
-minimum total loss over the cube, equivalently minimum expected loss for a uniform source.
-Ties may be sent as zero. For a given pair `a,b`, its nearest-word decoder attains this
-minimum exactly when `n ≤ 2 * ((hammingDist a b + 1) / 2)`, with natural-number division.
-At odd length the pair must differ everywhere; at even positive length it may agree in one
-coordinate but not in two.
+minimum total loss over the cube; ties are sent to the all-`false` word. For a given pair
+`a,b`, sending each word to the nearer of `a` and `b` attains this minimum exactly when
+`n ≤ 2 * ((hammingDist a b + 1) / 2)`, with natural-number division.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise V.15(b), p. 548, asks for a one-bit compressor with a square-root
