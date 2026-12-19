@@ -629,9 +629,9 @@ private theorem checkRaw_eq {x w : List Bool} {i : MaximumWeightConnectedSubgrap
 
 /-! ### Binary addition is polynomial-time to check -/
 
--- `a + b = c` on raw payloads, decided by the SUBSET-SUM verifier on the numbers `a` and `b`, the
--- target `c` and the mask that selects both numbers.
-private theorem polyNatAdd {a b c : List Bool → List Bool} (ha : IsPolyTime a)
+/-- For three polynomial-time bit-string functions, testing whether the first two decoded
+naturals sum to the third takes polynomial time. The SUBSET-SUM mask selects both summands. -/
+theorem polyNatAdd {a b c : List Bool → List Bool} (ha : IsPolyTime a)
     (hb : IsPolyTime b) (hc : IsPolyTime c) :
     IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
   have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
