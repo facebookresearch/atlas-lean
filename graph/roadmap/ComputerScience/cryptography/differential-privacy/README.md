@@ -120,4 +120,4 @@ A randomized algorithm (a *mechanism*) is differentially private when changing o
 - [Dinur–Nissim reconstruction attack](dinurnissim-reconstruction-attack.md)
 - [Rényi differential privacy of the Gaussian mechanism](renyi-differential-privacy-of-the-gaussian.md)
 - [Fingerprinting codes](fingerprinting-codes.md)
-- [Accuracy of randomized programs is undecidable](accuracy-of-randomized-programs-is-undecidable.md)
+- [Accuracy of randomized programs](randomized-program-accuracy/README.md)
