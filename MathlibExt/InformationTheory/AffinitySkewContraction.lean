@@ -28,9 +28,11 @@ Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, 
 of August 16, 2024, Theorem 33.6(d–e), (33.6), p. 631: for a binary-input channel the KL
 contraction coefficient $\eta_{KL}$ equals the optimized skew Le Cam divergence $LC_{\max}$
 (here the supremum of $F$), and $\tfrac12H^2\le\eta_{KL}\le H^2-H^4/4$, so
-$\tfrac12H^2\le LC_{\max}\le H^2-H^4/4$; here $H^2=2-2A$ by (7.5). The per-bias upper
-bound, the fair-bias lower bound and the identity for $F(t)$ are derived here; the
-identification with the KL coefficient is not proved here.
+$\tfrac12H^2\le LC_{\max}\le H^2-H^4/4$; here $H^2=2-2A$ by (7.5). The fair-bias lower
+bound $1-A\le F(1/2)$ is the left inequality of (7.35), p. 133 (not read; unverified), since
+$F(1/2)$ is the Le Cam divergence (7.7) (not read; unverified). The per-bias upper bound and
+the identity for $F(t)$ are derived here; the identification with the KL coefficient is not
+proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem affinity_skew_contraction {Y : Type*} [Fintype Y] (p q : Y → ℝ)
     (hp : ∀ y, 0 < p y) (hq : ∀ y, 0 < q y) (pn : ∑ y, p y = 1) (qn : ∑ y, q y = 1) :
