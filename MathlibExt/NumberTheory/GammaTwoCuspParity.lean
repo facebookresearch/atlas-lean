@@ -13,7 +13,7 @@ public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic
 
 /-!
-# Parity classes and widths of the three cusps of principal level two
+# Orbits of primitive integer vectors under the principal congruence subgroup of level two
 
 ## References
 
@@ -77,16 +77,16 @@ private lemma width (g : G) (n : ℤ) : g*T^n*g⁻¹ ∈ Gamma 2 ↔ (2:ℤ) ∣
     · intro H; rw [H]; simp
   rw [e,Gamma_mem]; simp [coe_T_zpow,ZMod.intCast_zmod_eq_zero_iff_dvd]
 
-/-- **The three primitive-column cusp classes and their widths at principal level two.**
-Represent a rational cusp by a primitive integral column $(a,c)$, up to sign. Two such
-columns are in the same $\Gamma(2)$-orbit exactly when they agree modulo two. Every orbit
-has exactly one representative among $(1,0),(0,1),(1,1)$, for $\infty,0,1$. For every
-integral determinant-one scaling matrix $g$, the translated element $gT^ng^{-1}$ belongs
-to $\Gamma(2)$ exactly for even integers $n$, giving cusp width two. The matrix $-I$ already
-lies in $\Gamma(2)$, so working with columns does not split either choice of sign.
+/-- **$\Gamma(2)$-orbits of primitive integer vectors and conjugated translations.**
+Let $\Gamma(2)\subseteq SL(2,\mathbb Z)$ act on $\mathbb Z^2$ by matrix-vector multiplication,
+and call $(a,c)\in\mathbb Z^2$ primitive when $a$ and $c$ are coprime. Two primitive vectors
+lie in the same $\Gamma(2)$-orbit exactly when they agree modulo $2$ in both entries. Every
+primitive vector lies in the orbit of exactly one of $(1,0)$, $(0,1)$, $(1,1)$. For every
+$g\in SL(2,\mathbb Z)$ and every integer $n$, with $T=\begin{pmatrix}1&1\\0&1\end{pmatrix}$,
+the element $gT^ng^{-1}$ lies in $\Gamma(2)$ exactly when $n$ is even.
 
-Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), version 1.31 (2017), Examples 2.23 (p. 38) and 4.2 (p. 48), gives the three cusp representatives and the translation period at infinity. The parity test and conjugated translation formula are derived here. -/
-public theorem gamma_two_cusp_parity_classes :
+Source: derived here; motivated by J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), version 1.31 (2017), Examples 2.23 (p. 38) and 4.2 (p. 48), which give the three inequivalent cusps $\infty,0,1$ of $\Gamma(2)$ and the generator of the stabilizer of $\infty$ in $\Gamma(2)$. -/
+public theorem gamma_two_primitive_vector_orbits :
     let R : Fin 3 → Fin 2 → ℤ := ![![1,0],![0,1],![1,1]]
     let equiv := fun u v : Fin 2 → ℤ => ∃ k : SL(2, ℤ), k ∈ Gamma 2 ∧ k.val *ᵥ u = v
     (∀ u v : Fin 2 → ℤ, IsCoprime (u 0) (u 1) → IsCoprime (v 0) (v 1) →

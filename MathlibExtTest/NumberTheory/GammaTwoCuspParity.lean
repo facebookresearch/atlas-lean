@@ -10,4 +10,4 @@ module
 
 import MathlibExt.NumberTheory.GammaTwoCuspParity
 
-#print axioms CongruenceSubgroup.gamma_two_cusp_parity_classes
+#print axioms CongruenceSubgroup.gamma_two_primitive_vector_orbits
