@@ -23,10 +23,12 @@ The differences are taken in the given column order and viewed in $K$; the expon
 
 - [Comparing repeated ordinary differentiation with a Hasse derivative](../hasse-derivatives-and-taylor-expansion/iterated-ordinary-derivative.md) and [The Hasse derivative of a monomial](../hasse-derivatives-and-taylor-expansion/monomials.md), for the falling-factorial coefficients in the Wronskian matrix (Bostan–Dumas, arXiv v1, Lemma 1, p. 2).
 - Bostan–Dumas, arXiv v1, pp. 2–3, use the Vandermonde determinant of the exponents, with factors $d_j-d_i$ for $i<j$. [Pan's theorem on generalized factorial matrices](../../../../LinearAlgebra/determinants-and-matrix-identities/generalized-factorial-matrices/pan-vandermonde.md) gives the same determinant for step-one falling factorials at the distinct integer nodes over $\mathbb R$. For the ordinary Vandermonde determinant over $K$, the corresponding pinned Mathlib result is `Matrix.det_vandermonde`.
+- [Falling-factorial factorization of the monomial Wronskian](falling-factorial-factorization-of-the-monomial-wronskian.md), for separating the monomial factor from the determinant of the exponent matrix.
 
 ## Expansion
 
-Formalize Lemma 1 with the monomials in their original order. Handle repeated exponents separately so that the polynomial identity never requires a negative power of $X$.
+
+For distinct exponents, use the falling-factorial factorization and evaluate the remaining determinant over $K$ by changing from monic falling factorials to powers without reordering the exponent columns (Bostan–Dumas, arXiv v1, proof of Lemma 1, pp. 2–3). Prove vanishing for repeated exponents separately so that no negative power of $X$ is needed.
 
 ## Related results
 
