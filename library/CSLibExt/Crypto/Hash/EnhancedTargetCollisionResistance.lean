@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.HashFunction
 
 /-!
@@ -109,6 +108,11 @@ noncomputable def etcrAdvantage {K X Y R : Type*} (H : HashFamily K X Y)
     (A : ETCRAdversary K X R) : ℝ :=
   winProb (etcrGame H A)
 
+-- Undocumented notation, structure fields and auxiliary functions: they get no pages of their own.
+attribute [nolint docBlame] Bits StageTwoAlgorithm.run TCRAlgorithm.start TCRAlgorithm.finish
+  ETCRAlgorithm.finishKey ETCRAdversary.coins ETCRAdversary.commit ETCRAdversary.find
+  etcrAdvantage
+
 /-- Preserve the target and random tape and return the unchanged challenge key. -/
 def tcrToEtcr {K X R : Type*} (A : TCRAdversary K X R) : ETCRAdversary K X R where
   coins := A.coins
@@ -199,6 +203,32 @@ def EnhancedTargetCollisionResistant {Y : ℕ → Type*} (keys : ℕ → Finset 
     AsymptoticallySecure (fun n A => etcrAdvantage (uniformHashFamily (keys n) (hash n)) A)
       (PPTETCR keys p)
 
+/-- **Enhanced implies ordinary target collision resistance, for keys of any length.** For each
+security parameter $n$, let $K_n$ be a finite nonempty set of bitstrings of arbitrary lengths,
+let $Y_n$ be a type with decidable equality, and let $h_n$ be any function sending a key
+$k \in K_n$ and a bitstring $m$ to $h_n(k, m) \in Y_n$. Suppose that $(h_n)$ is enhanced target
+collision resistant: for every polynomial $p$ with natural coefficients, every uniform PPT
+two-stage algorithm with $p(n)$ fair bits that commits to a message $m_0$ without the key and
+then, given an independent uniform key $k \in K_n$, outputs a key and a message, outputs a key
+$k' \in K_n$ and a message $m'$ with $(k', m') \ne (k, m_0)$ and $h_n(k', m') = h_n(k, m_0)$ only
+with negligible probability. Then $(h_n)$ is target collision resistant for every such $p$: every
+uniform PPT two-stage algorithm with $p(n)$ fair bits that commits to a message $m_0$ without the
+key and then, given an independent uniform key $k \in K_n$, outputs a message $m'$, outputs one
+with $m' \ne m_0$ and $h_n(k, m') = h_n(k, m_0)$ only with negligible probability.
+
+Source: derived here. -/
+theorem EnhancedTargetCollisionResistant.targetCollisionResistant {Y : ℕ → Type*}
+    [∀ n, DecidableEq (Y n)] {keys : ℕ → Finset Bits} [∀ n, Nonempty (Key (keys n))]
+    {hash : (n : ℕ) → Key (keys n) → Bits → Y n}
+    (h : EnhancedTargetCollisionResistant keys hash) (p : Polynomial ℕ) :
+    TargetCollisionResistant (fun n => uniformHashFamily (keys n) (hash n))
+      (fun n => Fin (p.eval n) → Bool) (PPTTCR keys p) :=
+  AsymptoticallySecure.of_reduction (fun A n => tcrToEtcr (A n)) (ppt_tcrToEtcr keys p)
+    negligibleAdv_zero (fun A _ n => by rw [etcrAdvantage_tcrToEtcr, add_zero]) (h p)
+
+-- `EnhancedTargetCollisionResistant.targetCollisionResistant` proves this without the key-length
+-- bound `hkeys`, which the statement keeps from the page.
+set_option linter.unusedVariables false in
 /-- **Enhanced target collision resistance implies target collision resistance.** Keys are
 uniform in a finite nonempty bitstring key space; their lengths are polynomially bounded,
 as for the source's efficiently generated keys. Both notions quantify over uniform PPT
@@ -209,7 +239,8 @@ proof uses `ppt_tcrToEtcr` and `etcrAdvantage_tcrToEtcr`.
 
 Source: S. Halevi and H. Krawczyk, "Strengthening Digital Signatures via Randomized Hashing",
 Advances in Cryptology – CRYPTO 2006, Springer, 2006, pp. 41–59. -/
-theorem_wanted targetCollisionResistant_of_enhancedTargetCollisionResistant
+@[nolint unusedArguments]
+theorem targetCollisionResistant_of_enhancedTargetCollisionResistant
     {Y : ℕ → Type*} [∀ n, DecidableEq (Y n)] (keys : ℕ → Finset Bits)
     [∀ n, Nonempty (Key (keys n))]
     (hkeys : ∃ q : Polynomial ℕ, ∀ n (k : Key (keys n)), k.val.length ≤ q.eval n)
@@ -217,6 +248,7 @@ theorem_wanted targetCollisionResistant_of_enhancedTargetCollisionResistant
     (h : EnhancedTargetCollisionResistant keys hash) :
     ∀ p : Polynomial ℕ, TargetCollisionResistant
       (fun n => uniformHashFamily (keys n) (hash n)) (fun n => Fin (p.eval n) → Bool)
-      (PPTTCR keys p)
+      (PPTTCR keys p) :=
+  h.targetCollisionResistant
 
 end Cslib.EnhancedTargetCollisionResistanceWanted
