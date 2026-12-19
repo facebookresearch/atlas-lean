@@ -1,6 +1,6 @@
 # Universally open morphisms
 
-A scheme morphism X → Y is universally open if for every morphism Y′ → Y the projection X ×ᵧ Y′ → Y′ is an open map on underlying topological spaces.
+A scheme morphism $f:X→Y$ is universally open if for every morphism $Y'→Y$ the projection $X×_Y Y'→Y'$ is an open map on underlying topological spaces.
 
 ## Idea
 
