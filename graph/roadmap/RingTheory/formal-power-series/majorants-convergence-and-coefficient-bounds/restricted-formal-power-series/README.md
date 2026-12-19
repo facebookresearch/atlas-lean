@@ -12,7 +12,7 @@ The series is **restricted at $c$** if for each $\varepsilon>0$ there are only f
 
 Weight each coefficient by its monomial radius. Looking outside finite sets makes the decay condition meaningful without choosing an ordering of monomials.
 
-Related reading: [Tate algebra and generalized polyradius Gauss norm](../../../../AlgebraicGeometry/nonarchimedean-geometry/berkovich-spaces/tate-algebra-and-gauss-norm.md), [A criterion for restrictedness of a formal inverse](../formal-inverses-of-restricted-power-series/eventually-coeff-mem-span-pow-of-subst-e.md), [Restricted Power Series](../../../../NumberTheory/algebraic-number-theory/galois-representations/fontaine-s-crystalline-period-ring/restricted-power-series.md).
+Related reading: [Tate algebra and generalized polyradius Gauss norm](../../../../AlgebraicGeometry/nonarchimedean-geometry/berkovich-spaces/tate-algebra-and-gauss-norm.md), [A criterion for restrictedness of a formal inverse](../formal-inverses-of-restricted-power-series/eventually-coeff-mem-span-pow-of-subst-e.md), [Restricted Power Series](../../../../NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/fontaine-s-crystalline-period-ring/restricted-power-series.md).
 
 ## Statements
 

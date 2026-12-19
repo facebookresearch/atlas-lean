@@ -17,8 +17,8 @@ It follows from the Riemann hypothesis by the conditional bound of the same form
 
 ## Proof depends on
 
-- [Riemann hypothesis](../zeros-of-the-riemann-zeta-function/riemann-hypothesis.md)
-- [Lindelöf bound from the Riemann hypothesis](../../../arithmetic-functions/special-integer-classes/mean-value-of-2-n-over-squareful-numbers/zeta-le-rpow-of-riemann-hypothesis.md)
+- [Riemann hypothesis](../zeros-and-the-riemann-hypothesis/zeros-of-the-riemann-zeta-function/riemann-hypothesis.md)
+- [Lindelöf bound from the Riemann hypothesis](../../../arithmetic-functions/special-integer-classes/powerful-and-power-free-numbers/mean-value-of-2-n-over-squareful-numbers/zeta-le-rpow-of-riemann-hypothesis.md)
 
 ## Sources
 

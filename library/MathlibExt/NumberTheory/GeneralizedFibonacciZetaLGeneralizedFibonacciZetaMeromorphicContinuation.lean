@@ -15,11 +15,34 @@ import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Lagrange
+import MathlibExt.InformationTheory.MethodOfTypes
 
 /-!
-# Meromorphic continuation of the ℓ-generalized Fibonacci zeta function
+# Meromorphic continuation and residues of the ℓ-generalized Fibonacci zeta function
 
-This module proves `MetaMathlibExt.lGeneralizedFibonacciZeta_meromorphicContinuation`.
+This module proves `MetaMathlibExt.lGeneralizedFibonacciZeta_meromorphicContinuation` and
+`MetaMathlibExt.lGeneralizedFibonacciZeta_residue`.
+
+The continuation built here is, near each point, a series holomorphic there plus finitely many
+geometric layers, with one term for each word over the roots other than `α`. At a point `s₀`,
+`(s - s₀) f(s)` tends to the sum, over the words whose denominators vanish at `s₀`, of their
+amplitudes divided by `log α`. Such a word puts `s₀` at the possible pole indexed by its
+multiplicities, so under the uniqueness hypothesis only the words with multiplicities `κ`
+contribute, and there are `k! / ∏ κ(β)!` of them
+(`MathlibExt.InformationTheory.MethodOfTypes.card_typeClass_mul_prod_factorial`). The
+coefficients of the root expansion `F(j + 1) = ∑ c(β) β ^ j` are the Dresden–Du coefficients:
+with `P` the characteristic polynomial, the Lagrange weight of a root `β` is `1 / P'(β)`
+(`Lagrange.eval_nodal_derivative_eval_node_eq`), and differentiating
+`P(X) (X - 1) = X ^ (ℓ + 1) - 2 X ^ ℓ + 1` at `β` gives
+`β ^ (ℓ - 1) / P'(β) = (β - 1) / (2 + (ℓ + 1) (β - 2))`. The possible poles are countable and
+only finitely many lie in each bounded set, so their complement is open and connected, and by
+the identity theorem every function as in the statement agrees with the continuation off them.
+
+The residue computation and its proof are derived here.
+
+Source: Nabin Kumar Meher and Dilip Kumar Sahoo, *Analytic Continuation of the
+ℓ-Generalized Fibonacci Zeta Function*, INTEGERS 24 (2024), Article A85, Theorem 1 (residue
+formula) (not read; unverified).
 -/
 
 namespace MetaMathlibExt
@@ -256,12 +279,82 @@ private lemma recurrence_root_sum {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {F : ℤ → �
             mem_characteristic_roots.mp (Multiset.mem_toFinset.mp hβ), mul_sum, mul_sum]
           exact sum_congr rfl fun i _ => by rw [pow_add]
 
+-- The Lagrange weight of a root `β`, times `β ^ (ℓ - 1)`, is the Dresden–Du coefficient of `β`.
+private lemma rootWeight_mul_pow_eq_coefficient {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {β : ℂ}
+    (hβ : β ∈ (lGeneralizedFibonacciCharacteristic ℓ).roots.toFinset) :
+    rootWeight (lGeneralizedFibonacciCharacteristic ℓ).roots.toFinset β * β ^ (ℓ - 1) =
+      lGeneralizedFibonacciCoefficient ℓ β := by
+  set P := lGeneralizedFibonacciCharacteristic ℓ with hP
+  set R := P.roots.toFinset with hR
+  have hroot : IsRoot P β :=
+    (mem_roots (characteristic_ne_zero ℓ)).mp (Multiset.mem_toFinset.mp hβ)
+  have hβ0 : β ≠ 0 := root_ne_zero (by omega) (mem_characteristic_roots.mp
+    (Multiset.mem_toFinset.mp hβ))
+  -- `P` is the nodal polynomial of its distinct roots, so its derivative at `β` is the product
+  -- of the differences to the other roots
+  have hnodal : P = Lagrange.nodal R id := by
+    have hmonic : P.Monic := by
+      rw [hP, lGeneralizedFibonacciCharacteristic]
+      apply monic_X_pow_sub
+      exact (degree_sum_le _ _).trans_lt ((Finset.sup_lt_iff (WithBot.bot_lt_natCast ℓ)).mpr
+        fun i hi => by simpa using (Finset.mem_range.mp hi))
+    have hnd : P.roots.Nodup := by
+      apply Multiset.nodup_iff_count_le_one.mpr
+      intro z
+      rw [count_roots]
+      by_contra! h
+      obtain ⟨hz, hd⟩ := (one_lt_rootMultiplicity_iff_isRoot
+        (characteristic_ne_zero ℓ)).mp h
+      exact characteristic_simple (by omega) hz hd
+    simpa [hR, Lagrange.nodal_eq, Finset.prod_eq_multiset_prod,
+      Multiset.dedup_eq_self.mpr hnd] using (IsAlgClosed.splits P).eq_prod_roots_of_monic hmonic
+  have hderiv : eval β (derivative P) = ∏ γ ∈ R.erase β, (β - γ) := by
+    have h := Lagrange.eval_nodal_derivative_eval_node_eq (s := R) (v := id) hβ
+    rw [← hnodal, Lagrange.eval_nodal] at h
+    exact h
+  have hsimple : eval β (derivative P) ≠ 0 := characteristic_simple (by omega) hroot
+  -- differentiate `P (X - 1) = X ^ (ℓ + 1) - 2 X ^ ℓ + 1` at `β`
+  have hd' := congrArg (fun Q : ℂ[X] => Q.derivative.eval β) (characteristic_trinomial ℓ)
+  simp only [derivative_mul, eval_add, eval_mul, IsRoot.def] at hd' hroot
+  rw [hroot] at hd'
+  simp only [add_zero, derivative_add, derivative_sub, derivative_one, derivative_X_pow,
+    derivative_C_mul, eval_sub, eval_mul, eval_C, eval_X, eval_pow, Nat.cast_add, Nat.cast_one,
+    derivative_X, sub_zero, eval_one, mul_one] at hd'
+  have hpow : β ^ ℓ = β * β ^ (ℓ - 1) := by
+    rw [← pow_succ', Nat.sub_add_cancel (by omega : 1 ≤ ℓ)]
+  simp only [Nat.add_sub_cancel] at hd'
+  rw [hpow] at hd'
+  -- `P'(β) (β - 1) = β ^ (ℓ - 1) ((ℓ + 1) β - 2 ℓ)`
+  have hkey : eval β (derivative P) * (β - 1) =
+      β ^ (ℓ - 1) * (2 + ((ℓ : ℂ) + 1) * (β - 2)) := by
+    linear_combination hd'
+  have hβ1 : β - 1 ≠ 0 := by
+    intro h1
+    have hb : β = 1 := sub_eq_zero.mp h1
+    rw [h1, mul_zero, hb, one_pow, one_mul] at hkey
+    have : (2 : ℂ) + ((ℓ : ℂ) + 1) * (1 - 2) = 1 - ℓ := by ring
+    rw [this] at hkey
+    have hl' : (ℓ : ℝ) = 1 := by
+      have := congrArg Complex.re hkey
+      simp at this
+      linarith
+    have : (2 : ℝ) ≤ ℓ := by exact_mod_cast hℓ
+    linarith
+  have hden : (2 + ((ℓ : ℂ) + 1) * (β - 2)) ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero] at hkey
+    exact mul_ne_zero hsimple hβ1 hkey
+  rw [rootWeight, ← hderiv, lGeneralizedFibonacciCoefficient, inv_mul_eq_div,
+    div_eq_div_iff hsimple hden]
+  linear_combination -hkey
+
 private lemma recurrence_dominant {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {F : ℤ → ℤ}
     (hF : IsLGeneralizedFibonacci ℓ F) {α : ℝ} (hα : 1 < α)
     (ha : α ^ ℓ = ∑ i ∈ range ℓ, α ^ i) :
-    ∃ (d : ℝ) (c : ℂ → ℂ), 0 < d ∧
+    ∃ d : ℝ, 0 < d ∧ (d : ℂ) = lGeneralizedFibonacciCoefficient ℓ (α : ℂ) ∧
       ∀ j : ℕ, (F ((j : ℤ) + 1) : ℂ) = (d : ℂ) * (α : ℂ) ^ j +
-        ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, c β * β ^ j := by
+        ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α,
+          lGeneralizedFibonacciCoefficient ℓ β * β ^ j := by
   let R := (lGeneralizedFibonacciCharacteristic ℓ).roots.toFinset
   let B := lGeneralizedFibonacciOtherRoots ℓ α
   let c : ℂ → ℂ := fun β => rootWeight R β * β ^ (ℓ - 1)
@@ -304,9 +397,14 @@ private lemma recurrence_dominant {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {F : ℤ → �
     rw [Function.comp_apply, ← Complex.ofReal_intCast, ← Complex.ofReal_pow,
       ← Complex.ofReal_div, ofReal_im]
   have hc : ((c α).re : ℂ) = c α := Complex.ext rfl (by simpa using him.symm)
-  refine ⟨(c α).re, c, hpos.lt_of_ne' ?_, fun j => by simpa only [hc] using hsum j⟩
+  have hcoef : ∀ β ∈ R, c β = lGeneralizedFibonacciCoefficient ℓ β :=
+    fun β hβ => rootWeight_mul_pow_eq_coefficient hℓ hβ
   have hne : c α ≠ 0 := mul_ne_zero (rootWeight_ne_zero _) (pow_ne_zero _ ha0)
-  exact fun h => hne (by rw [← hc, h, ofReal_zero])
+  refine ⟨(c α).re, hpos.lt_of_ne' fun h => hne (by rw [← hc, h, ofReal_zero]),
+    by rw [hc, hcoef _ hmem], fun j => ?_⟩
+  rw [hc, hsum j]
+  congr 1
+  exact sum_congr rfl fun β hβ => by rw [hcoef β (mem_of_mem_erase hβ)]
 
 
 private lemma recurrence_pos {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {F : ℤ → ℤ}
@@ -526,52 +624,47 @@ private lemma differentiable_exponentialRatio (L A : ℂ) :
   fun_prop
 
 private lemma scaled_inverse_limit {L : ℂ} (hL : L ≠ 0) (A s₀ : ℂ) :
-    ∃ r : ℂ, Tendsto (fun s => (s - s₀) * (1 - exponentialRatio L A s)⁻¹)
-      (𝓝[≠] s₀) (𝓝 r) := by
+    Tendsto (fun s => (s - s₀) * (1 - exponentialRatio L A s)⁻¹)
+      (𝓝[≠] s₀) (𝓝 (if exponentialRatio L A s₀ = 1 then L⁻¹ else 0)) := by
   let g : ℂ → ℂ := fun s => 1 - exponentialRatio L A s
-  change ∃ r : ℂ, Tendsto (fun s => (s - s₀) * (g s)⁻¹) (𝓝[≠] s₀) (𝓝 r)
+  change Tendsto (fun s => (s - s₀) * (g s)⁻¹) (𝓝[≠] s₀) _
   by_cases h : g s₀ = 0
   · have he : exponentialRatio L A s₀ = 1 := (sub_eq_zero.mp h).symm
+    simp only [he, ↓reduceIte]
     have hd : HasDerivAt g L s₀ := by
       have ha := (hasDerivAt_const s₀ A).sub (hasDerivAt_id s₀ |>.const_mul L)
       have hh := (hasDerivAt_const s₀ (1 : ℂ)).sub ha.cexp
       change exp (A - L * s₀) = 1 at he
       simpa [g, exponentialRatio, he, Pi.sub_def] using hh
-    refine ⟨L⁻¹, (hd.tendsto_slope.inv₀ hL).congr' ?_⟩
+    refine (hd.tendsto_slope.inv₀ hL).congr' ?_
     exact Eventually.of_forall fun s => by
       simp [slope_def_field, h, div_eq_mul_inv, mul_comm]
-  · have hg : ContinuousAt g s₀ :=
+  · have he : exponentialRatio L A s₀ ≠ 1 := fun he => h (by simp [g, he])
+    simp only [he, ↓reduceIte]
+    have hg : ContinuousAt g s₀ :=
       (continuousAt_const.sub ((differentiable_exponentialRatio L A s₀).continuousAt))
-    refine ⟨0, ?_⟩
     have hh : Tendsto (fun s : ℂ => s - s₀) (𝓝[≠] s₀) (𝓝 0) := by
       have hc : ContinuousAt (fun s : ℂ => s - s₀) s₀ := by fun_prop
       simpa only [sub_self] using hc.tendsto.mono_left nhdsWithin_le_nhds
     simpa using hh.mul ((hg.tendsto.inv₀ h).mono_left nhdsWithin_le_nhds)
 
+-- The residue contributed by one word: the amplitude at `s₀` over `L` when the denominator
+-- vanishes there, and `0` otherwise.
+private noncomputable def wordResidue {ι : Type*} (D : ℂ → ℂ) (L : ℂ) (a b : ι → ℂ)
+    {k : ℕ} (w : Fin k → ι) (s₀ : ℂ) : ℂ :=
+  wordAmplitude D a w s₀ * if exponentialRatio L (wordRate b w) s₀ = 1 then L⁻¹ else 0
+
 private lemma word_limit {ι : Type*} {L : ℂ} (hL : L ≠ 0)
     {D : ℂ → ℂ} (hD : Differentiable ℂ D) (a b : ι → ℂ)
     {k : ℕ} (w : Fin k → ι) (s₀ : ℂ) :
-    ∃ r : ℂ, Tendsto
+    Tendsto
       (fun s => (s - s₀) * (wordAmplitude D a w s / (1 - exponentialRatio L (wordRate b w) s)))
-      (𝓝[≠] s₀) (𝓝 r) := by
-  obtain ⟨r, hr⟩ := scaled_inverse_limit hL (wordRate b w) s₀
+      (𝓝[≠] s₀) (𝓝 (wordResidue D L a b w s₀)) := by
+  have hr := scaled_inverse_limit hL (wordRate b w) s₀
   have hd : Differentiable ℂ (wordAmplitude D a w) :=
     (hD.mul (differentiable_choose k)).mul_const _
-  refine ⟨wordAmplitude D a w s₀ * r, ?_⟩
   have ht := ((hd s₀).continuousAt.tendsto.mono_left nhdsWithin_le_nhds).mul hr
   exact ht.congr fun s => by simp only [div_eq_mul_inv]; ring
-
-
-private lemma scaled_sum_limit {ι : Type*} (t : Finset ι) (g : ι → ℂ → ℂ) (s₀ : ℂ)
-    (h : ∀ i ∈ t, ∃ r : ℂ, Tendsto (fun s => (s - s₀) * g i s) (𝓝[≠] s₀) (𝓝 r)) :
-    ∃ r : ℂ, Tendsto (fun s => (s - s₀) * ∑ i ∈ t, g i s) (𝓝[≠] s₀) (𝓝 r) := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => simp
-  | insert i t hi ih =>
-    obtain ⟨x, hx⟩ := h i (mem_insert_self _ _)
-    obtain ⟨y, hy⟩ := ih (fun j hj => h j (mem_insert_of_mem hj))
-    exact ⟨x + y, by simpa only [sum_insert hi, mul_add] using hx.add hy⟩
 
 private lemma continuation_of_root_expansion {ι : Type*} [Fintype ι]
     {G : ℕ → ℂ} (hG : ∀ j, G j ≠ 0) {D : ℂ → ℂ} (hD : Differentiable ℂ D)
@@ -585,7 +678,9 @@ private lemma continuation_of_root_expansion {ι : Type*} [Fintype ι]
     ∃ f : ℂ → ℂ,
       (∀ s : ℂ, 0 < s.re → f s = ∑' j, G j ^ (-s)) ∧
       (∀ s : ℂ, s ∉ S → DifferentiableAt ℂ f s) ∧
-      ∀ s₀ : ℂ, s₀ ∈ S → ∃ r : ℂ, Tendsto (fun s => (s - s₀) * f s) (𝓝[≠] s₀) (𝓝 r) := by
+      ∀ (s₀ : ℂ) (n : ℕ), ‖exponentialRatio L 0 s₀‖ * q ^ n < 1 →
+        Tendsto (fun s => (s - s₀) * f s) (𝓝[≠] s₀)
+          (𝓝 (∑ k ∈ range n, ∑ w : Fin k → ι, wordResidue D L a b w s₀)) := by
   classical
   -- Subtract the first N Taylor terms and add back their geometric continuations.
   let E := exponentialRatio L 0
@@ -656,52 +751,119 @@ private lemma continuation_of_root_expansion {ι : Type*} [Fintype ι]
       unfold exponentialRatio
       fun_prop
     exact (hnum s).div hden (sub_ne_zero.mpr fun hh => hs (hp k w s hh.symm))
-  · intro s₀ _
-    obtain ⟨n, hn⟩ := hcover s₀
+  · intro s₀ n hn
     have hRlim : Tendsto (fun s => (s - s₀) * ∑' j, R n j s) (𝓝[≠] s₀) (𝓝 0) := by
       have hsub : ContinuousAt (fun s : ℂ => s - s₀) s₀ := by fun_prop
       apply Tendsto.mono_left _ nhdsWithin_le_nhds
       simpa only [sub_self, zero_mul] using
         hsub.tendsto.mul (hR n s₀ hn).2.continuousAt.tendsto
-    obtain ⟨r, hr⟩ := scaled_sum_limit (range n) P s₀ fun k _ =>
-      scaled_sum_limit univ _ s₀ fun w _ => word_limit hL hD a b w s₀
-    refine ⟨r, ?_⟩
-    have ht : Tendsto (fun s => (s - s₀) * fN n s) (𝓝[≠] s₀) (𝓝 r) := by
+    have hr : Tendsto (fun s => (s - s₀) * ∑ k ∈ range n, P k s) (𝓝[≠] s₀)
+        (𝓝 (∑ k ∈ range n, ∑ w : Fin k → ι, wordResidue D L a b w s₀)) := by
+      simp_rw [mul_sum]
+      refine tendsto_finsetSum _ fun k _ => ?_
+      simp_rw [P, polarLayer, mul_sum]
+      exact tendsto_finsetSum _ fun w _ => word_limit hL hD a b w s₀
+    have ht : Tendsto (fun s => (s - s₀) * fN n s) (𝓝[≠] s₀)
+        (𝓝 (∑ k ∈ range n, ∑ w : Fin k → ι, wordResidue D L a b w s₀)) := by
       simpa only [fN, mul_add, zero_add] using hRlim.add hr
     apply ht.congr'
     filter_upwards [(hlocal n s₀ hn).filter_mono nhdsWithin_le_nhds] with s hs
     rw [hs]
 
+-- Multiplicities of the roots in a word over a finite set of roots.
+private noncomputable def wordCount {B : Finset ℂ} {k : ℕ} (w : Fin k → B) (β : ℂ) : ℕ :=
+  (univ.filter fun i : Fin k => (w i : ℂ) = β).card
+
+-- A vanishing denominator of a word puts `s` at the possible pole indexed by the
+-- multiplicities of the word.
+private lemma eq_pole_of_ratio_eq_one {ℓ : ℕ} {α : ℝ} (hα : 1 < α) {k : ℕ}
+    (w : Fin k → lGeneralizedFibonacciOtherRoots ℓ α) {s : ℂ}
+    (hs : exponentialRatio (Complex.log α)
+      (wordRate (fun β : lGeneralizedFibonacciOtherRoots ℓ α =>
+        Complex.log β - Complex.log α) w) s = 1) :
+    ∃ m : ℤ, s = lGeneralizedFibonacciZetaPole ℓ α (wordCount w) m := by
+  have hαpos : 0 < α := by linarith
+  have hL : Complex.log (α : ℂ) ≠ 0 := by
+    rw [← Complex.ofReal_log hαpos.le]
+    exact Complex.ofReal_ne_zero.mpr (Real.log_pos hα).ne'
+  rw [exponentialRatio, ← Complex.exp_zero] at hs
+  obtain ⟨m, hm⟩ := Complex.exp_eq_exp_iff_exists_int.mp hs
+  refine ⟨-m, ?_⟩
+  have hk : ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, wordCount w β = k := by
+    simpa [wordCount] using (Finset.card_eq_sum_card_fiberwise (s := univ)
+      (f := fun i : Fin k => (w i : ℂ)) fun i _ => (w i).property).symm
+  have hrate : wordRate (fun β : lGeneralizedFibonacciOtherRoots ℓ α =>
+      Complex.log β - Complex.log α) w =
+      (∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (wordCount w β : ℂ) * Complex.log β) -
+        (k : ℂ) * Complex.log α := by
+    simpa [wordRate, wordCount, sum_sub_distrib, nsmul_eq_mul] using
+      (sum_fiberwise_of_maps_to' (s := univ) (t := lGeneralizedFibonacciOtherRoots ℓ α)
+        (g := fun i : Fin k => (w i : ℂ)) (fun i _ => (w i).property) Complex.log).symm
+  rw [lGeneralizedFibonacciZetaPole, hk, Int.cast_neg]
+  rw [hrate] at hm
+  apply (mul_right_cancel₀ hL)
+  field_simp [hL]
+  linear_combination -hm
+
+-- Conversely, a word with the multiplicities `κ` has a vanishing denominator at each possible
+-- pole indexed by `κ`.
+private lemma ratio_eq_one_of_wordCount {ℓ : ℕ} {α : ℝ} (hα : 1 < α) {k : ℕ}
+    (w : Fin k → lGeneralizedFibonacciOtherRoots ℓ α) (κ : ℂ → ℕ) (n : ℤ)
+    (hκ : ∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, wordCount w β = κ β) :
+    exponentialRatio (Complex.log α)
+      (wordRate (fun β : lGeneralizedFibonacciOtherRoots ℓ α =>
+        Complex.log β - Complex.log α) w) (lGeneralizedFibonacciZetaPole ℓ α κ n) = 1 := by
+  have hαpos : 0 < α := by linarith
+  have hL : Complex.log (α : ℂ) ≠ 0 := by
+    rw [← Complex.ofReal_log hαpos.le]
+    exact Complex.ofReal_ne_zero.mpr (Real.log_pos hα).ne'
+  have hw : ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, wordCount w β = k := by
+    simpa [wordCount] using (Finset.card_eq_sum_card_fiberwise (s := univ)
+      (f := fun i : Fin k => (w i : ℂ)) fun i _ => (w i).property).symm
+  have hk : ((∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ β : ℕ) : ℂ) = k := by
+    rw [← hw, sum_congr rfl fun β hβ => (hκ β hβ).symm]
+  have hlog : (∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (wordCount w β : ℂ) * Complex.log β) =
+      ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (κ β : ℂ) * Complex.log β :=
+    sum_congr rfl fun β hβ => by rw [hκ β hβ]
+  have hrate : wordRate (fun β : lGeneralizedFibonacciOtherRoots ℓ α =>
+      Complex.log β - Complex.log α) w =
+      (∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (wordCount w β : ℂ) * Complex.log β) -
+        (k : ℂ) * Complex.log α := by
+    simpa [wordRate, wordCount, sum_sub_distrib, nsmul_eq_mul] using
+      (sum_fiberwise_of_maps_to' (s := univ) (t := lGeneralizedFibonacciOtherRoots ℓ α)
+        (g := fun i : Fin k => (w i : ℂ)) (fun i _ => (w i).property) Complex.log).symm
+  rw [exponentialRatio, hrate, hlog, lGeneralizedFibonacciZetaPole, hk,
+    Complex.exp_eq_one_iff]
+  refine ⟨-n, ?_⟩
+  field_simp [hL]
+  push_cast
+  ring
+
 end Helpers
 
-/-- **Meromorphic continuation of the ℓ-generalized Fibonacci zeta function.** Let $\ell \ge 2$,
-let $F$ be an $\ell$-generalized Fibonacci sequence, let $\alpha > 1$ be a real number with
-$\alpha^\ell = \sum_{i=0}^{\ell-1} \alpha^i$, and let $S$ be the set of possible poles determined
-by $\ell$ and $\alpha$. Then there is a function $f : \mathbb{C} \to \mathbb{C}$ such that
-$f(s) = \sum_{n \ge 1} F(n)^{-s}$ for every complex $s$ with $\operatorname{Re} s > 0$, $f$ is
-complex differentiable at every point outside $S$, and for every $s_0 \in S$ the limit of
-$(s - s_0) f(s)$ as $s \to s_0$ with $s \ne s_0$ exists in $\mathbb{C}$.
-
-The last clause says that $f$ has at most simple poles, all lying in $S$; the residues are
-stated separately.
-
-Source: Nabin Kumar Meher and Dilip Kumar Sahoo, *Analytic Continuation of the
-ℓ-Generalized Fibonacci Zeta Function*, INTEGERS 24 (2024), Article A85, Theorem 1. -/
-public theorem lGeneralizedFibonacciZeta_meromorphicContinuation
+-- The continuation together with an explicit form of its residues: at every point, the limit of
+-- `(s - s₀) f(s)` is the sum of the residues of the words whose denominators vanish there.
+private theorem continuation_with_residue
     (ℓ : ℕ) (hℓ : 2 ≤ ℓ) (F : ℤ → ℤ)
     (hF : IsLGeneralizedFibonacci ℓ F) (α : ℝ) (hα : 1 < α)
     (hαroot : α ^ ℓ = ∑ i ∈ Finset.range ℓ, α ^ i) :
+    ∃ d : ℝ, 0 < d ∧ (d : ℂ) = lGeneralizedFibonacciCoefficient ℓ (α : ℂ) ∧
     ∃ f : ℂ → ℂ,
       (∀ s : ℂ, 0 < s.re →
         f s = ∑' j : ℕ, ((F ((j : ℤ) + 1) : ℂ) ^ (-s))) ∧
       (∀ s : ℂ, s ∉ lGeneralizedFibonacciZetaPoleSet ℓ α →
         DifferentiableAt ℂ f s) ∧
-      ∀ s₀ : ℂ, s₀ ∈ lGeneralizedFibonacciZetaPoleSet ℓ α →
-        ∃ r : ℂ,
-          Tendsto (fun s : ℂ => (s - s₀) * f s) (𝓝[≠] s₀) (𝓝 r)
-    := by
+      ∀ s₀ : ℂ, ∃ N : ℕ, ∀ n ≥ N,
+        Tendsto (fun s : ℂ => (s - s₀) * f s) (𝓝[≠] s₀)
+          (𝓝 (∑ k ∈ range n, ∑ w : Fin k → lGeneralizedFibonacciOtherRoots ℓ α,
+            wordResidue (fun s => (d : ℂ) ^ (-s)) (Complex.log α)
+              (fun β : lGeneralizedFibonacciOtherRoots ℓ α =>
+                lGeneralizedFibonacciCoefficient ℓ β / d)
+              (fun β : lGeneralizedFibonacciOtherRoots ℓ α => Complex.log β - Complex.log α)
+              w s₀)) := by
   classical
-  obtain ⟨d, c, hd, hFexp⟩ := recurrence_dominant hℓ hF hα hαroot
+  obtain ⟨d, hd, hdC, hFexp⟩ := recurrence_dominant hℓ hF hα hαroot
+  let c : ℂ → ℂ := lGeneralizedFibonacciCoefficient ℓ
   let B := lGeneralizedFibonacciOtherRoots ℓ α
   let G : ℕ → ℂ := fun j => F ((j : ℤ) + 1)
   let L := Complex.log (α : ℂ)
@@ -752,6 +914,7 @@ public theorem lGeneralizedFibonacciZeta_meromorphicContinuation
       intro β _
       rw [div_pow]
       field_simp [hd0, hα0]
+      exact mul_comm _ _
     have harg : ((d * α ^ j : ℝ) : ℂ).arg = 0 :=
       Complex.arg_ofReal_of_nonneg (by positivity)
     have hαarg : (α : ℂ).arg = 0 := Complex.arg_ofReal_of_nonneg hαpos.le
@@ -768,31 +931,511 @@ public theorem lGeneralizedFibonacciZeta_meromorphicContinuation
   have hE (s : ℂ) (hs : 0 < s.re) : ‖exponentialRatio L 0 s‖ < 1 := by
     rw [exponentialRatio, zero_sub, Complex.norm_exp, Complex.neg_re, hLreal]
     simpa using Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (mul_pos hLpos hs))
-  refine continuation_of_root_expansion hG hD hL a b hq hq' hbq hfac hE _ ?_
-  intro k w s hs
-  -- Group the ordered choices of roots by their multiplicities.
-  let κ (β : ℂ) : ℕ := (univ.filter fun i : Fin k => (w i : ℂ) = β).card
-  have hmaps (i : Fin k) (_ : i ∈ univ) : (w i : ℂ) ∈ B := (w i).property
-  have hk : ∑ β ∈ B, κ β = k := by
-    have hh := sum_fiberwise_of_maps_to' hmaps (fun _ : ℂ => (1 : ℕ))
-    simpa [κ] using hh
-  have hlogs : (∑ β ∈ B, (κ β : ℂ) * Complex.log β) =
-      ∑ i : Fin k, Complex.log (w i : ℂ) := by
-    have hh := sum_fiberwise_of_maps_to' hmaps Complex.log
-    simpa [κ, nsmul_eq_mul] using hh
-  have hrate : wordRate b w = (∑ β ∈ B, (κ β : ℂ) * Complex.log β) - (k : ℂ) * L := by
-    simp [wordRate, b, sum_sub_distrib, hlogs, nsmul_eq_mul]
-  rw [exponentialRatio, ← Complex.exp_zero] at hs
-  obtain ⟨m, hm⟩ := Complex.exp_eq_exp_iff_exists_int.mp hs
-  refine ⟨κ, -m, ?_⟩
-  change s = -((∑ β ∈ B, κ β : ℕ) : ℂ) +
-    (2 * ((-m : ℤ) : ℂ) * (Real.pi : ℂ) * Complex.I +
-      ∑ β ∈ B, (κ β : ℂ) * Complex.log β) / L
-  rw [hk, Int.cast_neg]
-  rw [hrate] at hm
-  apply (mul_right_cancel₀ hL)
-  field_simp [hL]
-  linear_combination -hm
+  obtain ⟨f, hf₁, hf₂, hf₃⟩ := continuation_of_root_expansion hG hD hL a b hq hq' hbq hfac hE
+    (lGeneralizedFibonacciZetaPoleSet ℓ α) fun k w s hs =>
+      ⟨wordCount w, eq_pole_of_ratio_eq_one hα w hs⟩
+  refine ⟨d, hd, hdC, f, hf₁, hf₂, fun s₀ => ?_⟩
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, ‖exponentialRatio L 0 s₀‖ * q ^ N < 1 := by
+    have ht := (tendsto_pow_atTop_nhds_zero_of_lt_one hq.le hq').const_mul
+      ‖exponentialRatio L 0 s₀‖
+    have hev := (tendsto_order.mp ht).2 1 (by simp)
+    exact (eventually_atTop.mp hev).imp fun n hn => hn n le_rfl
+  refine ⟨N, fun n hn => hf₃ s₀ n ?_⟩
+  exact (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hq.le hq'.le hn)
+    (norm_nonneg _)).trans_lt hN
+
+/-- **Meromorphic continuation of the ℓ-generalized Fibonacci zeta function.** Let $\ell \ge 2$,
+let $F$ be an $\ell$-generalized Fibonacci sequence, let $\alpha > 1$ be a real number with
+$\alpha^\ell = \sum_{i=0}^{\ell-1} \alpha^i$, and let $S$ be the set of possible poles determined
+by $\ell$ and $\alpha$. Then there is a function $f : \mathbb{C} \to \mathbb{C}$ such that
+$f(s) = \sum_{n \ge 1} F(n)^{-s}$ for every complex $s$ with $\operatorname{Re} s > 0$, $f$ is
+complex differentiable at every point outside $S$, and for every $s_0 \in S$ the limit of
+$(s - s_0) f(s)$ as $s \to s_0$ with $s \ne s_0$ exists in $\mathbb{C}$.
+
+The last clause says that $f$ has at most simple poles, all lying in $S$; the residues are
+stated separately.
+
+Source: Nabin Kumar Meher and Dilip Kumar Sahoo, *Analytic Continuation of the
+ℓ-Generalized Fibonacci Zeta Function*, INTEGERS 24 (2024), Article A85, Theorem 1. -/
+public theorem lGeneralizedFibonacciZeta_meromorphicContinuation
+    (ℓ : ℕ) (hℓ : 2 ≤ ℓ) (F : ℤ → ℤ)
+    (hF : IsLGeneralizedFibonacci ℓ F) (α : ℝ) (hα : 1 < α)
+    (hαroot : α ^ ℓ = ∑ i ∈ Finset.range ℓ, α ^ i) :
+    ∃ f : ℂ → ℂ,
+      (∀ s : ℂ, 0 < s.re →
+        f s = ∑' j : ℕ, ((F ((j : ℤ) + 1) : ℂ) ^ (-s))) ∧
+      (∀ s : ℂ, s ∉ lGeneralizedFibonacciZetaPoleSet ℓ α →
+        DifferentiableAt ℂ f s) ∧
+      ∀ s₀ : ℂ, s₀ ∈ lGeneralizedFibonacciZetaPoleSet ℓ α →
+        ∃ r : ℂ,
+          Tendsto (fun s : ℂ => (s - s₀) * f s) (𝓝[≠] s₀) (𝓝 r)
+    := by
+  obtain ⟨d, -, -, f, hf₁, hf₂, hf₃⟩ := continuation_with_residue ℓ hℓ F hF α hα hαroot
+  refine ⟨f, hf₁, hf₂, fun s₀ _ => ?_⟩
+  obtain ⟨N, hN⟩ := hf₃ s₀
+  exact ⟨_, hN N le_rfl⟩
+
+section Residue
+
+-- Only the values of `κ` on the other roots enter a possible pole.
+private lemma pole_congr {ℓ : ℕ} {α : ℝ} {κ κ' : ℂ → ℕ} (n : ℤ)
+    (h : ∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ β = κ' β) :
+    lGeneralizedFibonacciZetaPole ℓ α κ n = lGeneralizedFibonacciZetaPole ℓ α κ' n := by
+  have h1 : ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ β =
+      ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ' β := sum_congr rfl h
+  have h2 : ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (κ β : ℂ) * Complex.log β =
+      ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (κ' β : ℂ) * Complex.log β :=
+    sum_congr rfl fun β hβ => by rw [h β hβ]
+  simp only [lGeneralizedFibonacciZetaPole, h1, h2]
+
+private lemma pole_re {ℓ : ℕ} {α : ℝ} (hα : 1 < α) (κ : ℂ → ℕ) (n : ℤ) :
+    (lGeneralizedFibonacciZetaPole ℓ α κ n).re =
+      ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α,
+        (κ β : ℝ) * (Real.log ‖β‖ / Real.log α - 1) := by
+  have hLpos : 0 < Real.log α := Real.log_pos hα
+  rw [lGeneralizedFibonacciZetaPole, ← Complex.ofReal_log (by linarith)]
+  simp [Complex.div_ofReal_re, Complex.log_re, Complex.re_sum]
+  simp only [mul_sub, mul_one, sum_sub_distrib, ← mul_div_assoc, ← sum_div]
+  ring
+
+private lemma pole_im {ℓ : ℕ} {α : ℝ} (hα : 1 < α) (κ : ℂ → ℕ) (n : ℤ) :
+    (lGeneralizedFibonacciZetaPole ℓ α κ n).im * Real.log α =
+      2 * n * Real.pi + ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (κ β : ℝ) * Complex.arg β := by
+  have hLpos : 0 < Real.log α := Real.log_pos hα
+  rw [lGeneralizedFibonacciZetaPole, ← Complex.ofReal_log (by linarith)]
+  simp [Complex.div_ofReal_im, Complex.log_im, Complex.im_sum]
+  field_simp
+
+-- The possible poles in a closed ball of radius one are finitely many: the real part of a pole
+-- is at most `-δ` times the sum of its multiplicities, and its imaginary part controls `n`.
+private lemma finite_poleSet_inter_closedBall {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {α : ℝ} (hα : 1 < α)
+    (hαroot : α ^ ℓ = ∑ i ∈ range ℓ, α ^ i) (z : ℂ) :
+    (lGeneralizedFibonacciZetaPoleSet ℓ α ∩ Metric.closedBall z 1).Finite := by
+  classical
+  have hLpos : 0 < Real.log α := Real.log_pos hα
+  have haRoot : (α : ℂ) ^ ℓ = ∑ i ∈ range ℓ, (α : ℂ) ^ i := by exact_mod_cast hαroot
+  have hneg : ∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α,
+      Real.log ‖β‖ / Real.log α - 1 < 0 := by
+    intro β hβ
+    have hroot := mem_characteristic_roots.mp (Multiset.mem_toFinset.mp (mem_of_mem_erase hβ))
+    have hlt := other_root_norm_lt (by omega) hα haRoot hroot (ne_of_mem_erase hβ)
+    have hβ0 : 0 < ‖β‖ := norm_pos_iff.mpr (root_ne_zero (by omega) hroot)
+    rw [sub_neg, div_lt_one hLpos]
+    exact Real.log_lt_log hβ0 hlt
+  obtain ⟨δ, hδ, hδle⟩ : ∃ δ : ℝ, 0 < δ ∧ ∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α,
+      Real.log ‖β‖ / Real.log α - 1 ≤ -δ := by
+    by_cases hne : (lGeneralizedFibonacciOtherRoots ℓ α).Nonempty
+    · obtain ⟨β₀, hβ₀, hmax⟩ :=
+        exists_max_image _ (fun β : ℂ => Real.log ‖β‖ / Real.log α - 1) hne
+      exact ⟨-(Real.log ‖β₀‖ / Real.log α - 1), by linarith [hneg β₀ hβ₀],
+        fun β hβ => by linarith [hmax β hβ]⟩
+    · exact ⟨1, one_pos, fun β hβ => absurd ⟨β, hβ⟩ hne⟩
+  set ρ := ‖z‖ + 1 with hρ
+  have hρ0 : 0 ≤ ρ := by positivity
+  set K₀ := ⌈ρ / δ⌉₊ with hK₀
+  set N₀ := ⌈(ρ * Real.log α + Real.pi * (ρ / δ)) / (2 * Real.pi)⌉₊ with hN₀
+  let T : Finset ((lGeneralizedFibonacciOtherRoots ℓ α → Fin (K₀ + 1)) × ℤ) :=
+    univ ×ˢ Icc (-(N₀ : ℤ)) N₀
+  let g : (lGeneralizedFibonacciOtherRoots ℓ α → Fin (K₀ + 1)) × ℤ → ℂ := fun p =>
+    lGeneralizedFibonacciZetaPole ℓ α
+      (fun x => if h : x ∈ lGeneralizedFibonacciOtherRoots ℓ α then (p.1 ⟨x, h⟩ : ℕ) else 0) p.2
+  refine (T.image g).finite_toSet.subset ?_
+  rintro s ⟨⟨κ, n, rfl⟩, hs⟩
+  rw [Metric.mem_closedBall, dist_eq_norm] at hs
+  set s := lGeneralizedFibonacciZetaPole ℓ α κ n with hsdef
+  have hnorm : ‖s‖ ≤ ρ := by
+    have := norm_sub_norm_le s z
+    rw [hρ]; linarith
+  set K : ℝ := ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (κ β : ℝ) with hKdef
+  have hK0 : 0 ≤ K := sum_nonneg fun _ _ => Nat.cast_nonneg _
+  -- the real part bounds the multiplicities
+  have hre : -ρ ≤ s.re := by
+    have := abs_re_le_norm s
+    have := neg_abs_le s.re
+    linarith
+  have hreK : s.re ≤ -δ * K := by
+    rw [hsdef, pole_re hα, hKdef, mul_sum]
+    exact sum_le_sum fun β hβ => by
+      have := mul_le_mul_of_nonneg_left (hδle β hβ) (Nat.cast_nonneg (κ β))
+      linarith
+  have hKρ : K ≤ ρ / δ := by
+    rw [le_div_iff₀ hδ]
+    nlinarith
+  have hκle : ∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ β < K₀ + 1 := by
+    intro β hβ
+    have h1 : (κ β : ℝ) ≤ K := single_le_sum (f := fun β => (κ β : ℝ))
+      (fun _ _ => Nat.cast_nonneg _) hβ
+    have h2 : ρ / δ ≤ K₀ := Nat.le_ceil _
+    have : (κ β : ℝ) ≤ K₀ := h1.trans (hKρ.trans h2)
+    exact Nat.lt_succ_of_le (by exact_mod_cast this)
+  -- the imaginary part bounds `n`
+  have him : |s.im| ≤ ρ := (abs_im_le_norm s).trans hnorm
+  have harg : |∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (κ β : ℝ) * Complex.arg β| ≤
+      Real.pi * K := by
+    rw [hKdef, mul_sum]
+    refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun β _ => ?_)
+    rw [abs_mul, Nat.abs_cast, mul_comm]
+    exact mul_le_mul_of_nonneg_right (Complex.abs_arg_le_pi β) (Nat.cast_nonneg _)
+  have hn : |(n : ℝ)| ≤ N₀ := by
+    have hpi : 0 < Real.pi := Real.pi_pos
+    have h1 := pole_im (ℓ := ℓ) hα κ n
+    rw [← hsdef] at h1
+    have h2 : |2 * (n : ℝ) * Real.pi| ≤ ρ * Real.log α + Real.pi * (ρ / δ) := by
+      have e : 2 * (n : ℝ) * Real.pi = s.im * Real.log α -
+          ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (κ β : ℝ) * Complex.arg β := by
+        linarith
+      rw [e]
+      refine (abs_sub _ _).trans ?_
+      rw [abs_mul, abs_of_pos hLpos]
+      have := mul_le_mul_of_nonneg_right him hLpos.le
+      have := mul_le_mul_of_nonneg_left hKρ hpi.le
+      linarith
+    have h3 : |(n : ℝ)| * (2 * Real.pi) ≤ ρ * Real.log α + Real.pi * (ρ / δ) := by
+      rw [show |2 * (n : ℝ) * Real.pi| = |(n : ℝ)| * (2 * Real.pi) by
+        rw [abs_mul, abs_mul, abs_of_pos hpi, abs_two]; ring] at h2
+      exact h2
+    have h4 : |(n : ℝ)| ≤ (ρ * Real.log α + Real.pi * (ρ / δ)) / (2 * Real.pi) := by
+      rw [le_div_iff₀ (by positivity)]
+      exact h3
+    exact h4.trans (Nat.le_ceil _)
+  have hnI : n ∈ Icc (-(N₀ : ℤ)) N₀ := by
+    rw [mem_Icc]
+    have := abs_le.mp hn
+    constructor
+    · have : (-(N₀ : ℝ)) ≤ n := this.1
+      exact_mod_cast this
+    · have : (n : ℝ) ≤ N₀ := this.2
+      exact_mod_cast this
+  refine mem_image.mpr ⟨(fun β => ⟨κ β, hκle β β.property⟩, n), mem_product.mpr
+    ⟨mem_univ _, hnI⟩, ?_⟩
+  exact pole_congr n fun β hβ => by simp [hβ]
+
+private lemma isOpen_compl_poleSet {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {α : ℝ} (hα : 1 < α)
+    (hαroot : α ^ ℓ = ∑ i ∈ range ℓ, α ^ i) :
+    IsOpen (lGeneralizedFibonacciZetaPoleSet ℓ α)ᶜ := by
+  refine isOpen_iff_mem_nhds.mpr fun s hs => ?_
+  have hfin := finite_poleSet_inter_closedBall hℓ hα hαroot s
+  have hs' : s ∉ lGeneralizedFibonacciZetaPoleSet ℓ α ∩ Metric.closedBall s 1 :=
+    fun h => hs h.1
+  filter_upwards [hfin.isClosed.compl_mem_nhds hs', Metric.closedBall_mem_nhds s one_pos]
+    with z hz1 hz2 hzS
+  exact hz1 ⟨hzS, hz2⟩
+
+private lemma eventually_notMem_poleSet {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {α : ℝ} (hα : 1 < α)
+    (hαroot : α ^ ℓ = ∑ i ∈ range ℓ, α ^ i) (z : ℂ) :
+    ∀ᶠ s in 𝓝[≠] z, s ∉ lGeneralizedFibonacciZetaPoleSet ℓ α := by
+  have hfin := (finite_poleSet_inter_closedBall hℓ hα hαroot z).sdiff (t := {z})
+  have hz : z ∉ (lGeneralizedFibonacciZetaPoleSet ℓ α ∩ Metric.closedBall z 1) \ {z} :=
+    fun h => h.2 rfl
+  filter_upwards [nhdsWithin_le_nhds (hfin.isClosed.compl_mem_nhds hz),
+    nhdsWithin_le_nhds (Metric.closedBall_mem_nhds z one_pos), self_mem_nhdsWithin]
+    with s hs1 hs2 hs3 hsS
+  exact hs1 ⟨⟨hsS, hs2⟩, hs3⟩
+
+private lemma countable_poleSet (ℓ : ℕ) (α : ℝ) :
+    (lGeneralizedFibonacciZetaPoleSet ℓ α).Countable := by
+  classical
+  refine (Set.countable_range fun p : (lGeneralizedFibonacciOtherRoots ℓ α → ℕ) × ℤ =>
+    lGeneralizedFibonacciZetaPole ℓ α
+      (fun x => if h : x ∈ lGeneralizedFibonacciOtherRoots ℓ α then p.1 ⟨x, h⟩ else 0)
+      p.2).mono ?_
+  rintro s ⟨κ, n, rfl⟩
+  exact ⟨(fun β => κ β, n), pole_congr n fun β hβ => by simp [hβ]⟩
+
+private lemma re_pole_nonpos {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {α : ℝ} (hα : 1 < α)
+    (hαroot : α ^ ℓ = ∑ i ∈ range ℓ, α ^ i) (κ : ℂ → ℕ) (n : ℤ) :
+    (lGeneralizedFibonacciZetaPole ℓ α κ n).re ≤ 0 := by
+  have hLpos : 0 < Real.log α := Real.log_pos hα
+  have haRoot : (α : ℂ) ^ ℓ = ∑ i ∈ range ℓ, (α : ℂ) ^ i := by exact_mod_cast hαroot
+  rw [pole_re hα]
+  refine sum_nonpos fun β hβ => mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) ?_
+  have hroot := mem_characteristic_roots.mp (Multiset.mem_toFinset.mp (mem_of_mem_erase hβ))
+  have hlt := other_root_norm_lt (by omega) hα haRoot hroot (ne_of_mem_erase hβ)
+  have hβ0 : 0 < ‖β‖ := norm_pos_iff.mpr (root_ne_zero (by omega) hroot)
+  have := Real.log_lt_log hβ0 hlt
+  rw [sub_nonpos, div_le_one hLpos]
+  exact this.le
+
+-- The words of length `k` over `B` with multiplicities `κ` number `k! / ∏ κ(β)!`.
+private lemma card_words_mul_prod_factorial {B : Finset ℂ} (κ : ℂ → ℕ) {k : ℕ}
+    (hk : ∑ β ∈ B, κ β = k) :
+    (univ.filter fun w : Fin k → B => ∀ β ∈ B, wordCount w β = κ β).card *
+      ∏ β ∈ B, (κ β).factorial = k.factorial := by
+  classical
+  let m : Multiset B := ∑ x : B, Multiset.replicate (κ x) x
+  have hm : Multiset.card m = k := by
+    simp only [m, Multiset.card_sum, Multiset.card_replicate]
+    rw [← hk, ← Finset.sum_coe_sort B]
+  let s : Sym B k := ⟨m, hm⟩
+  have hcount (x : B) : (s : Multiset B).count x = κ x := by
+    change m.count x = κ x
+    simp only [m, Multiset.count_sum', Multiset.count_replicate]
+    rw [Finset.sum_eq_single x (fun y _ hy => by simp [hy]) (fun h => absurd (mem_univ x) h)]
+    simp
+  have hwc (w : Fin k → B) (x : B) : wordCount w x = Fintype.card {i // w i = x} := by
+    rw [wordCount, Fintype.card_subtype]
+    congr 1
+    ext i
+    simp only [mem_filter, mem_univ, true_and]
+    exact Subtype.coe_inj
+  have htype : (univ.filter fun w : Fin k → B => ∀ β ∈ B, wordCount w β = κ β) =
+      MathlibExt.InformationTheory.MethodOfTypes.typeClass s := by
+    ext w
+    rw [mem_filter, MathlibExt.InformationTheory.MethodOfTypes.mem_typeClass]
+    simp only [mem_univ, true_and]
+    constructor
+    · intro h
+      apply Sym.ext
+      ext x
+      rw [MathlibExt.InformationTheory.MethodOfTypes.count_seqType, hcount, ← hwc]
+      exact h x x.property
+    · intro h β hβ
+      have := congrArg (fun t : Sym B k => (t : Multiset B).count ⟨β, hβ⟩) h
+      simp only [MathlibExt.InformationTheory.MethodOfTypes.count_seqType, hcount] at this
+      rw [← hwc] at this
+      exact this
+  have hmain := MathlibExt.InformationTheory.MethodOfTypes.card_typeClass_mul_prod_factorial s
+  rw [htype]
+  rw [← hmain]
+  congr 1
+  rw [← Finset.prod_coe_sort B]
+  exact prod_congr rfl fun x _ => by rw [hcount]
+
+-- `α ^ s₀ α ^ k` is the product of the other roots raised to their multiplicities.
+private lemma cpow_pole_mul_pow {ℓ : ℕ} {α : ℝ} (hα : 1 < α) (κ : ℂ → ℕ) (n : ℤ)
+    (h0 : ∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, β ≠ 0) :
+    (α : ℂ) ^ lGeneralizedFibonacciZetaPole ℓ α κ n *
+        (α : ℂ) ^ (∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ β) =
+      ∏ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, β ^ κ β := by
+  have hαpos : 0 < α := by linarith
+  have hα0 : (α : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hαpos.ne'
+  have hL : Complex.log (α : ℂ) ≠ 0 := by
+    rw [← Complex.ofReal_log hαpos.le]
+    exact Complex.ofReal_ne_zero.mpr (Real.log_pos hα).ne'
+  have hαK : (α : ℂ) ^ (∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ β) =
+      Complex.exp (((∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ β : ℕ) : ℂ) *
+        Complex.log α) := by
+    rw [Complex.exp_nat_mul, Complex.exp_log hα0]
+  rw [Complex.cpow_def_of_ne_zero hα0, hαK, ← Complex.exp_add, lGeneralizedFibonacciZetaPole]
+  have he : Complex.log (α : ℂ) * (-((∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ β : ℕ) : ℂ) +
+      (2 * (n : ℂ) * (Real.pi : ℂ) * Complex.I +
+        ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (κ β : ℂ) * Complex.log β) /
+          Complex.log (α : ℂ)) +
+      ((∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ β : ℕ) : ℂ) * Complex.log α =
+      (n : ℂ) * (2 * Real.pi * Complex.I) +
+        ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (κ β : ℂ) * Complex.log β := by
+    field_simp
+    ring
+  rw [he, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, one_mul, Complex.exp_sum]
+  exact prod_congr rfl fun β hβ => by rw [Complex.exp_nat_mul, Complex.exp_log (h0 β hβ)]
+
+-- Rewriting the residue factor with `α ^ s₀ α ^ k = ∏ β ^ κ(β)`.
+private lemma residue_factor {ℓ : ℕ} {α d : ℝ} (hα : 1 < α) (hd : 0 < d) (κ : ℂ → ℕ) (n : ℤ)
+    (c : ℂ → ℂ) (h0 : ∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, β ≠ 0) :
+    (d : ℂ) ^ (-lGeneralizedFibonacciZetaPole ℓ α κ n) *
+        ∏ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (c β / d) ^ κ β =
+      ((d : ℂ) * (α : ℂ)⁻¹) ^ (-lGeneralizedFibonacciZetaPole ℓ α κ n) *
+        ((d : ℂ) * (α : ℂ)⁻¹) ^
+          (-((∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ β : ℕ) : ℂ)) *
+        ∏ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (c β * β⁻¹) ^ κ β := by
+  set s₀ := lGeneralizedFibonacciZetaPole ℓ α κ n with hs₀
+  set K := ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ β with hK
+  have hαpos : 0 < α := by linarith
+  have hα0 : (α : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hαpos.ne'
+  have hd0 : (d : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hd.ne'
+  have harg : (α : ℂ).arg ≠ Real.pi := by
+    rw [Complex.arg_ofReal_of_nonneg hαpos.le]
+    exact Real.pi_ne_zero.symm
+  have hsplit : ((d : ℂ) * (α : ℂ)⁻¹) ^ (-s₀) = (d : ℂ) ^ (-s₀) * (α : ℂ) ^ s₀ := by
+    rw [← Complex.ofReal_inv, Complex.mul_cpow_ofReal_nonneg hd.le (inv_nonneg.mpr hαpos.le),
+      Complex.ofReal_inv, Complex.inv_cpow _ _ harg, Complex.cpow_neg (α : ℂ) s₀, inv_inv]
+  have hKpow : ((d : ℂ) * (α : ℂ)⁻¹) ^ (-((K : ℕ) : ℂ)) = ((d : ℂ) ^ K)⁻¹ * (α : ℂ) ^ K := by
+    rw [Complex.cpow_neg, Complex.cpow_natCast, mul_pow, inv_pow, mul_inv, inv_inv]
+  have hprod1 : ∏ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (c β / d) ^ κ β =
+      (∏ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, c β ^ κ β) / (d : ℂ) ^ K := by
+    simp only [div_pow]
+    rw [prod_div_distrib, prod_pow_eq_pow_sum]
+  have hprod2 : ∏ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, (c β * β⁻¹) ^ κ β =
+      (∏ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, c β ^ κ β) *
+        (∏ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, β ^ κ β)⁻¹ := by
+    simp only [mul_pow, inv_pow]
+    rw [prod_mul_distrib, prod_inv_distrib]
+  have key := cpow_pole_mul_pow hα κ n h0
+  rw [← hs₀, ← hK] at key
+  have hβprod : ∏ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, β ^ κ β ≠ 0 :=
+    prod_ne_zero_iff.mpr fun β hβ => pow_ne_zero _ (h0 β hβ)
+  have hαs : (α : ℂ) ^ s₀ ≠ 0 := by
+    rw [Complex.cpow_def_of_ne_zero hα0]
+    exact Complex.exp_ne_zero _
+  rw [hsplit, hKpow, hprod1, hprod2, ← key]
+  field_simp
+
+end Residue
+
+/-- **Residues of the ℓ-generalized Fibonacci zeta function.** Let $\ell \ge 2$, let $F$ be an
+$\ell$-generalized Fibonacci sequence, and let $\alpha > 1$ be a real number with
+$\alpha^\ell = \sum_{i<\ell} \alpha^i$. Let $R$ be the set of complex roots of
+$X^\ell - \sum_{i<\ell} X^i$ other than $\alpha$, let $s_{\kappa,n}$ be the possible pole and
+$\rho_{\kappa,n}$ the residue expression indexed by a function $\kappa$ from $\mathbb{C}$ to the
+natural numbers and an integer $n$, and let $S$ be the set of all possible poles $s_{\kappa,n}$.
+Fix $\kappa$ and $n$ such that whenever $s_{\kappa',n'} = s_{\kappa,n}$, we have $n' = n$ and
+$\kappa'(\beta) = \kappa(\beta)$ for every $\beta \in R$. Let $f : \mathbb{C} \to \mathbb{C}$
+satisfy $f(s) = \sum_{m \ge 1} F_m^{-s}$ (principal complex powers) for every $s$ with
+$\operatorname{Re} s > 0$, and let $f$ be complex differentiable at every point outside $S$.
+Then $(s - s_{\kappa,n}) f(s)$ tends to $\rho_{\kappa,n}$ as $s$ tends to $s_{\kappa,n}$ with
+$s \ne s_{\kappa,n}$.
+
+The hypothesis that $(\kappa, n)$ is the only index of its pole is not in the paper: when
+different indices give the same pole, their residue contributions add up, a case the printed
+formula does not address.
+
+Source: Nabin Kumar Meher and Dilip Kumar Sahoo, *Analytic Continuation of the
+ℓ-Generalized Fibonacci Zeta Function*, INTEGERS 24 (2024), Article A85, Theorem 1
+(residue formula). -/
+public theorem lGeneralizedFibonacciZeta_residue
+    (ℓ : ℕ) (hℓ : 2 ≤ ℓ) (F : ℤ → ℤ)
+    (hF : IsLGeneralizedFibonacci ℓ F) (α : ℝ) (hα : 1 < α)
+    (hαroot : α ^ ℓ = ∑ i ∈ Finset.range ℓ, α ^ i)
+    (κ : ℂ → ℕ) (n : ℤ)
+    (hunique : ∀ (κ' : ℂ → ℕ) (n' : ℤ),
+      lGeneralizedFibonacciZetaPole ℓ α κ' n' =
+          lGeneralizedFibonacciZetaPole ℓ α κ n →
+        n' = n ∧
+          ∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ' β = κ β)
+    (f : ℂ → ℂ)
+    (hseries : ∀ s : ℂ, 0 < s.re →
+      f s = ∑' j : ℕ, ((F ((j : ℤ) + 1) : ℂ) ^ (-s)))
+    (hregular : ∀ s : ℂ, s ∉ lGeneralizedFibonacciZetaPoleSet ℓ α →
+      DifferentiableAt ℂ f s) :
+    Tendsto
+      (fun s : ℂ =>
+        (s - lGeneralizedFibonacciZetaPole ℓ α κ n) * f s)
+      (𝓝[≠] lGeneralizedFibonacciZetaPole ℓ α κ n)
+      (𝓝 (lGeneralizedFibonacciZetaResidue ℓ α κ n)) := by
+  classical
+  obtain ⟨d, hd, hdC, f₀, hser₀, hdiff₀, hres₀⟩ :=
+    continuation_with_residue ℓ hℓ F hF α hα hαroot
+  set S := lGeneralizedFibonacciZetaPoleSet ℓ α with hS
+  set s₀ := lGeneralizedFibonacciZetaPole ℓ α κ n with hs₀
+  -- `f` agrees with the explicit continuation `f₀` off the possible poles.
+  have hopen : IsOpen Sᶜ := isOpen_compl_poleSet hℓ hα hαroot
+  have hconn : IsPreconnected Sᶜ :=
+    ((countable_poleSet ℓ α).isPathConnected_compl_of_one_lt_rank
+      (by rw [Complex.rank_real_complex]; norm_num)).isConnected.isPreconnected
+  have h1 : (1 : ℂ) ∈ Sᶜ := by
+    rintro ⟨κ', n', h⟩
+    have := re_pole_nonpos hℓ hα hαroot κ' n'
+    rw [← h] at this
+    norm_num at this
+  have hfa : AnalyticOnNhd ℂ f Sᶜ :=
+    DifferentiableOn.analyticOnNhd (fun s hs => (hregular s hs).differentiableWithinAt) hopen
+  have hf₀a : AnalyticOnNhd ℂ f₀ Sᶜ :=
+    DifferentiableOn.analyticOnNhd (fun s hs => (hdiff₀ s hs).differentiableWithinAt) hopen
+  have hnear : f =ᶠ[𝓝 1] f₀ := by
+    filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds
+      (show (0 : ℝ) < (1 : ℂ).re by norm_num)] with s hs
+    rw [hseries s hs, hser₀ s hs]
+  have heq : Set.EqOn f f₀ Sᶜ := hfa.eqOn_of_preconnected_of_eventuallyEq hf₀a hconn h1 hnear
+  -- The limit for `f₀` is the sum of the residues of the words.
+  obtain ⟨N, hN⟩ := hres₀ s₀
+  set k := ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, κ β with hk
+  have hlim := hN (max N (k + 1)) (le_max_left _ _)
+  have hval : (∑ k' ∈ range (max N (k + 1)),
+      ∑ w : Fin k' → lGeneralizedFibonacciOtherRoots ℓ α,
+        wordResidue (fun s => (d : ℂ) ^ (-s)) (Complex.log α)
+          (fun β : lGeneralizedFibonacciOtherRoots ℓ α =>
+            lGeneralizedFibonacciCoefficient ℓ β / d)
+          (fun β : lGeneralizedFibonacciOtherRoots ℓ α => Complex.log β - Complex.log α)
+          w s₀) = lGeneralizedFibonacciZetaResidue ℓ α κ n := by
+    have h0 : ∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, β ≠ 0 := fun β hβ =>
+      root_ne_zero (by omega)
+        (mem_characteristic_roots.mp (Multiset.mem_toFinset.mp (mem_of_mem_erase hβ)))
+    -- a word has a vanishing denominator at `s₀` exactly when its multiplicities are `κ`
+    have hcond : ∀ {k' : ℕ} (w : Fin k' → lGeneralizedFibonacciOtherRoots ℓ α),
+        exponentialRatio (Complex.log α)
+            (wordRate (fun β : lGeneralizedFibonacciOtherRoots ℓ α =>
+              Complex.log β - Complex.log α) w) s₀ = 1 ↔
+          ∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, wordCount w β = κ β := by
+      intro k' w
+      constructor
+      · intro h
+        obtain ⟨m, hm⟩ := eq_pole_of_ratio_eq_one hα w h
+        exact (hunique (wordCount w) m hm.symm).2
+      · exact ratio_eq_one_of_wordCount hα w κ n
+    -- only the words of length `k` contribute
+    rw [Finset.sum_eq_single_of_mem k
+      (mem_range.mpr (lt_of_lt_of_le (Nat.lt_succ_self k) (le_max_right _ _)))]
+    swap
+    · intro k' _ hk'
+      refine sum_eq_zero fun w _ => ?_
+      have hw : ∑ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, wordCount w β = k' := by
+        simpa [wordCount] using (Finset.card_eq_sum_card_fiberwise (s := univ)
+          (f := fun i : Fin k' => (w i : ℂ)) fun i _ => (w i).property).symm
+      have hc : ¬ exponentialRatio (Complex.log α)
+          (wordRate (fun β : lGeneralizedFibonacciOtherRoots ℓ α =>
+            Complex.log β - Complex.log α) w) s₀ = 1 := fun h =>
+        hk' (hw.symm.trans (sum_congr rfl ((hcond w).mp h)))
+      simp only [wordResidue, hc, ↓reduceIte, mul_zero]
+    -- the words with multiplicities `κ` all contribute the same amount
+    have hprodw : ∀ w : Fin k → lGeneralizedFibonacciOtherRoots ℓ α,
+        (∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, wordCount w β = κ β) →
+        ∏ i, lGeneralizedFibonacciCoefficient ℓ (w i) / d =
+          ∏ β ∈ lGeneralizedFibonacciOtherRoots ℓ α,
+            (lGeneralizedFibonacciCoefficient ℓ β / d) ^ κ β := by
+      intro w hw
+      rw [← Finset.prod_fiberwise univ w (fun i => lGeneralizedFibonacciCoefficient ℓ (w i) / d),
+        ← Finset.prod_coe_sort (lGeneralizedFibonacciOtherRoots ℓ α)]
+      refine prod_congr rfl fun x _ => ?_
+      rw [prod_congr rfl fun i hi => by rw [(mem_filter.mp hi).2], prod_const]
+      congr 1
+      rw [← hw x x.property, wordCount]
+      congr 1
+      ext i
+      simp only [mem_filter, mem_univ, true_and]
+      exact Subtype.coe_inj.symm
+    set X : ℂ := (d : ℂ) ^ (-s₀) * Ring.choose (-s₀) k *
+      (∏ β ∈ lGeneralizedFibonacciOtherRoots ℓ α,
+        (lGeneralizedFibonacciCoefficient ℓ β / d) ^ κ β) * (Complex.log α)⁻¹ with hX
+    have hterm : ∀ w : Fin k → lGeneralizedFibonacciOtherRoots ℓ α,
+        wordResidue (fun s => (d : ℂ) ^ (-s)) (Complex.log α)
+            (fun β : lGeneralizedFibonacciOtherRoots ℓ α =>
+              lGeneralizedFibonacciCoefficient ℓ β / d)
+            (fun β : lGeneralizedFibonacciOtherRoots ℓ α => Complex.log β - Complex.log α)
+            w s₀ =
+          if ∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, wordCount w β = κ β then X else 0 := by
+      intro w
+      by_cases hw : ∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, wordCount w β = κ β
+      · have hc := (hcond w).mpr hw
+        rw [ite_eq_left_of_eq_true _ _ (eq_true hw)]
+        simp only [wordResidue, wordAmplitude, hc, ↓reduceIte]
+        rw [hprodw w hw, hX]
+      · have hc : ¬ exponentialRatio (Complex.log α)
+            (wordRate (fun β : lGeneralizedFibonacciOtherRoots ℓ α =>
+              Complex.log β - Complex.log α) w) s₀ = 1 := fun h => hw ((hcond w).mp h)
+        rw [ite_eq_right_of_eq_false _ _ (eq_false hw)]
+        simp only [wordResidue, hc, ↓reduceIte, mul_zero]
+    rw [sum_congr rfl fun w _ => hterm w, Finset.sum_ite, sum_const_zero, add_zero, sum_const,
+      nsmul_eq_mul]
+    -- count the words and compare with the residue expression
+    have hW : (((univ.filter fun w : Fin k → lGeneralizedFibonacciOtherRoots ℓ α =>
+        ∀ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, wordCount w β = κ β).card : ℕ) : ℂ) =
+        (k.factorial : ℂ) / ∏ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, ((κ β).factorial : ℂ) := by
+      have h := card_words_mul_prod_factorial (B := lGeneralizedFibonacciOtherRoots ℓ α) κ hk.symm
+      rw [eq_div_iff (prod_ne_zero_iff.mpr fun β _ =>
+        Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))]
+      exact_mod_cast h
+    have hfac := residue_factor hα hd κ n (lGeneralizedFibonacciCoefficient ℓ) h0
+    rw [← hs₀, ← hk] at hfac
+    rw [hW, hX]
+    simp only [lGeneralizedFibonacciZetaResidue]
+    rw [← hs₀, ← hk, ← hdC]
+    linear_combination ((k.factorial : ℂ) /
+      (∏ β ∈ lGeneralizedFibonacciOtherRoots ℓ α, ((κ β).factorial : ℂ)) *
+        Ring.choose (-s₀) k * (Complex.log α)⁻¹) * hfac
+  rw [hval] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [eventually_notMem_poleSet hℓ hα hαroot s₀] with s hs
+  rw [heq hs]
 
 end
 
