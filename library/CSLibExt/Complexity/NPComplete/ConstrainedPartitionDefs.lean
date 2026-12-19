@@ -16,9 +16,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # CONSTRAINED PARTITION: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.ConstrainedPartitionWanted` uses, moved here from that module so
-that its proof can import them from `CSLibExt`.
+These are the definitions of CONSTRAINED PARTITION used by `constrainedPartition_npComplete` in
+`CSLibExt.Complexity.NPComplete.ConstrainedPartition`.
 
 INSTANCE: a finite set `A`, a size `s(a) ∈ ℤ⁺` for each `a ∈ A`, an element `a₀ ∈ A`, a subset
 `S ⊆ A`, and a positive integer `K`. QUESTION: is there a partition of `A`, i.e. a subset
