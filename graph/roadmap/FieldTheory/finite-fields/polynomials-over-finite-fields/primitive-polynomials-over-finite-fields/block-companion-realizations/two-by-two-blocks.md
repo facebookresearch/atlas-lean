@@ -32,10 +32,14 @@ Here $\varphi$ is Euler’s totient function and $\mu$ is the arithmetic Möbius
 - Corollary 3.3 counts $q^{2n-1}-1$ coprime pairs of nonzero polynomials of degree less than $n$ with the denominator monic. Since $\alpha$ has minimal polynomial of degree $2n$, equality of two such fractions at $\alpha$ forces their cross-products to agree as polynomials; the coprime normalization gives the same pair. These forbidden fractions exclude exactly the ratios $v_2/v_1$ that fail the basis test for $v_1,v_2\ne0$. Lemma 4.2 obtains $(q^{2n}-1)q^{2n-1}(q-1)$ ordered bases (v1, pp. 4–6).
 - [Centralizer of a subset of a group](../../../../../GroupTheory/conjugacy-classes/conjugation-and-the-class-equation/centralizer.md), for the repetition in this count. By Lemma 4.3 each matrix occurs for $q^{2n}-1$ of the ordered bases: the cyclicity of multiplication by $\alpha$ identifies its invertible centralizer with the multiplicative group of $\mathbb F_q[T]\cong E$ (v1, p. 6).
 - Ghorpade–Ram use the primitive/Singer criterion recalled in §2 and the two polynomial counts in (3) to sum the fixed-polynomial counts (v1, pp. 3, 6–7).
+- [Counting bounded-degree coprime polynomial pairs with monic denominator](counting-coprime-pairs-with-monic-denominator.md)
+- [Ordered-basis characterization of the two-by-two block companion fiber](ordered-basis-characterization.md)
+- [Counting ordered bases built from two power sequences](counting-two-power-sequence-bases.md)
+- [Ordered bases giving the same two-by-two block companion matrix](bases-per-block-companion-matrix.md)
 
 ## Expansion
 
-Formalize the characteristic-polynomial counts for block size two in Ghorpade–Ram, Theorem 4.4 (v1, pp. 6–7), distinguishing a single fiber from both totals.
+Obtain the fixed irreducible fiber count from the coprime-pair count, the ordered-basis characterization and count, and the number of bases representing one matrix. To finish the expansion, supply the primitive/Singer criterion and the polynomial enumerations in §2, equation (3), p. 3, then use the disjoint-fiber argument in the proof of Theorem 4.4 (pp. 6–7) to distinguish the fixed primitive fiber from the two totals.
 
 ## Related results
 
