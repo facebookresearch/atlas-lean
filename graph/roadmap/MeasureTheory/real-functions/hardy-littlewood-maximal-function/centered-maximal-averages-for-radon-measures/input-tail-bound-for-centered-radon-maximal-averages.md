@@ -19,7 +19,7 @@ For the Lebesgue-measure case, see [Input-tail bound for centered maximal averag
 ## Proof depends on
 
 - [Essential-supremum bound for centered Radon maximal averages](essential-supremum-bound-for-centered-radon-maximal-averages.md)
-- [Weak type one for centered Radon maximal averages](weak-type-one-for-centered-radon-maximal-averages.md)
+- [Weak type one for centered Radon maximal averages](weak-estimate-from-original-balls-with-bounded-overlap.md)
 
 ## Sources
 
