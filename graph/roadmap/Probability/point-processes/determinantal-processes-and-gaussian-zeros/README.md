@@ -6,3 +6,6 @@ Structure theorems for determinantal point processes: Bernoulli decomposition of
 - [Lyons: determinantal probability measures are negatively associated](lyons-determinantal-negative-association.md)
 - [Peres-Virag: zeros of the hyperbolic Gaussian analytic function are determinantal](peres-virag-hyperbolic-gaf-zeros.md)
 - [Soshnikov's central limit theorem for linear statistics of determinantal processes](soshnikov-clt-determinantal-linear-statistics.md)
+- [Cycle formula for cumulants of determinantal linear statistics](determinantal-linear-statistic-cumulant-cycle-formula.md)
+- [Cumulant growth bound for determinantal linear statistics](determinantal-linear-statistic-cumulant-growth-bound.md)
+- [Gaussian convergence from vanishing high-order cumulants](gaussian-convergence-from-vanishing-high-order-cumulants.md)

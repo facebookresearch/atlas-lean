@@ -12,7 +12,8 @@ $$\frac{S_{f_L}-\mathbb E_LS_{f_L}}{\sqrt{\operatorname{Var}_LS_{f_L}}}\xrightar
 
 ## Expansion
 
-Express the cumulants of linear statistics as alternating sums of traces of products of the kernel operator and multiplication by f. Use Soshnikov's cumulant estimate, which bounds the k-th cumulant for k at least 3 by a constant depending on k times a power of the sup norm of f times quantities controlled by the variance and by the mean of the linear statistic of |f|. Under the three growth conditions these cumulants are of smaller order than the k/2 power of the variance, so the normalized statistic has cumulants converging to those of a standard Gaussian.
+
+Write the cumulants as signed sums of kernel-cycle integrals, or equivalently traces, using Soshnikov's diagonal trace convention (§1, equations (3)–(3′); §2, Lemma 1, equation (14)). Put $V_L=\operatorname{Var}_L S_{f_L}$. For each fixed integer $n>\max\{2,2\delta\}$, Lemma 2 bounds the normalized $n$th cumulant by $O(V_L^{\delta+\varepsilon-n/2})$, which tends to zero for $0<\varepsilon<n/2-\delta$ (§2, Lemma 2 and the normalization in equation (19), pp. 178–180). The appendix criterion then yields Gaussian convergence without requiring the estimate to control the lower orders (Appendix, Lemma 3, p. 185). The derivation of the cycle formula and the appendix argument using Marcinkiewicz's theorem and convergence of moments remain to be expanded.
 
 ## Depends on
 
@@ -22,6 +23,9 @@ Express the cumulants of linear statistics as alternating sums of traces of prod
 
 - [Continuum determinantal point process](../determinantal-spectral-processes/continuum-determinantal-point-process.md)
 - [Fredholm determinant formula for gap probabilities of determinantal point processes](../determinantal-spectral-processes/fredholm-determinant-gap-probability.md)
+- [Cycle formula for cumulants of determinantal linear statistics](determinantal-linear-statistic-cumulant-cycle-formula.md)
+- [Cumulant growth bound for determinantal linear statistics](determinantal-linear-statistic-cumulant-growth-bound.md)
+- [Gaussian convergence from vanishing high-order cumulants](gaussian-convergence-from-vanishing-high-order-cumulants.md)
 
 ## Sources
 
