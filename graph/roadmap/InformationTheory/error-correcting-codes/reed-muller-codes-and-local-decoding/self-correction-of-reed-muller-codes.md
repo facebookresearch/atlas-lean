@@ -11,7 +11,7 @@ The following forms are derived here and are not stated in the cited sources. Wi
 ## Depends on
 
 - [Minimum distance of q-ary Reed-Muller codes](minimum-distance-of-q-ary-reed-muller-codes.md)
-- [Lagrange interpolant](../../../Analysis/approximation-theory/lagrange-interpolation/eval-interpolant.md)
+- [Lagrange interpolant](../../../Analysis/approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/eval-interpolant.md)
 
 ## Sources
 

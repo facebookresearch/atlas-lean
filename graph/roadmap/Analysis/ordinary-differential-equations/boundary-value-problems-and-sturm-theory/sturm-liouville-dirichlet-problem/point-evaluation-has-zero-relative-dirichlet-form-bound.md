@@ -8,7 +8,7 @@ Thus the relative form bound of $q_c$ with respect to $E$ is zero: the coefficie
 
 ## Depends on
 
-- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/weak-h10.md): use the absolutely continuous zero-endpoint representative on the interval; for complex functions take the two real components.
+- [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/weak-h10.md): use the absolutely continuous zero-endpoint representative on the interval; for complex functions take the two real components.
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the energy and the lower-order term are squared Lebesgue norms, respectively of the weak derivative and of the function.
 
 ## Proof depends on
