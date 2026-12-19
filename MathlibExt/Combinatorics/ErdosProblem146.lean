@@ -8977,10 +8977,11 @@ Sources:
   paragraph on the $r=2$ disproof, restates OpenAI's lower bound for a fixed connected bipartite
   $2$-degenerate graph at every sufficiently large order. This is a restatement, not a separate
   proof. The entry does not state the condition on every proper two-coloring; it is proved here.
-- N. Alon, M. Krivelevich and B. Sudakov, *Turán Numbers of Bipartite Graphs and Related
-  Ramsey-Type Questions*, [Corollary 2.3, p. 480](https://people.math.ethz.ch/~sudakovb/bipartite-turan-numbers.pdf#page=4),
-  give the upper bound when the degrees on one side are bounded. They do not give this
-  counterexample. -/
+- OpenAI, Lean companion to *Ten Advances in Mathematics and Theoretical Computer Science*,
+  `CompactnessAndDegeneracy.lean` at commit `94bc0feb`,
+  [lines 18441–18453](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L18441-L18453),
+  states this formulation for the same graph, with the condition on both color classes given
+  through the maximum degree of each class. The proof given here is separate. -/
 public theorem exists_twoDegenerate_extremal_lower_bound :
     ∃ (q : ℕ) (H : SimpleGraph (Fin q)), H.Connected ∧ H.IsBipartite ∧ H.IsDegenerate 2 ∧
       (∀ coloring : H.Coloring (Fin 2), ∀ side, ∃ v, coloring v = side ∧ 3 ≤ H.degree v) ∧
