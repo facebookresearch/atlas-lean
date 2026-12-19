@@ -12,6 +12,9 @@ A positive weight vector compares monomials by taking a dot product with their e
 - [Gröbner basis](../is-groebner-basis.md)
 - [Initial ideal for a monomial order](../../initial-ideals-of-determinantal-ideals/initial-ideal.md)
 - [Minors give a Gröbner basis in a diagonal term order](https://github.com/facebookresearch/atlas-lean/blob/7a71487b27048ecefab2aee9a6a4782050d85a94/graph/roadmap/RingTheory/ideals-and-constructions/initial-ideals-of-determinantal-ideals/diagonal-gr-bner-bases-for-symbolic-powers-of-ge/diagonal-initial-ideal.md)
+- [Initial spaces under weight refinement](initial-spaces-under-weight-refinement.md)
+- [Comparable term-order and weight initial spaces are equal](comparable-term-order-and-weight-initial-spaces.md)
+- [Finite Gröbner bases for ideals of a subalgebra](finite-relative-groebner-bases.md)
 
 ## Sources
 

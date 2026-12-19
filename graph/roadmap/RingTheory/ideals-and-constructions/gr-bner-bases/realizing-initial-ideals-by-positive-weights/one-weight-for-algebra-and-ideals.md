@@ -23,10 +23,12 @@ The ideals on the two sides are taken in the respective initial algebras, which 
 - [A finitely generated commutative algebra over a Noetherian commutative ring is Noetherian](../../../algebras-and-differentials/finitely-generated-algebra-noetherian.md), so the ideals of the finitely generated initial algebra admit finite generating sets.
 
 The proof chooses polynomials whose leading monomials generate the initial algebra (a finite SAGBI basis), and Gröbner bases relative to that algebra for the selected ideals. Proposition 3.10(b) turns inclusion between the two initial spaces of the same subspace into equality.
+- [Comparable term-order and weight initial spaces are equal](comparable-term-order-and-weight-initial-spaces.md), to turn each initial-space inclusion into equality.
+- [Finite Gröbner bases for ideals of a subalgebra](finite-relative-groebner-bases.md), to choose finitely many ideal elements whose leading monomials generate each relative initial ideal.
 
 ## Expansion
 
-Formalize the simultaneous initial-object comparison of Bruns–Conca, Proposition 3.15(b) (pp. 25–26), using Proposition 3.10(b).
+The comparison lemmas explain how a monomial order breaks weight ties and why one inclusion between the initial spaces of the same subspace suffices. The relative Gröbner basis lemma supplies the finite lists for the ideals. Obtain the finite SAGBI basis from Definition 3.6 and the paragraph following it (p. 18), then use Proposition 3.15(a) (pp. 25–26) to choose a single positive weight preserving the leading monomials of all the selected polynomials. In assembling Proposition 3.15(b), establish the initial-algebra inclusion first so that its coefficients can be used to establish the relative initial-ideal inclusions.
 
 ## Related results
 
