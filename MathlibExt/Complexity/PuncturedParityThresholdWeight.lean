@@ -17,17 +17,23 @@ namespace BooleanCube
 open Finset
 open scoped BigOperators
 
-/-- **Flipping one parity value yields a strict threshold with little low-degree energy.**
-For every $k\ge0$, change full parity on $k+1$ bits at the all-positive input. The
-result is the sign of a score of degree at most $k$, with no ties. Its squared Walsh
-mass through degree $k$ is $1-(1-2^{-k})^2$, strictly below $2^{1-k}$. Here the
-threshold is a strict separator: multiplying the score by the target sign is positive.
+-- The witness in the proof is full parity on $k+1$ bits with its value changed at the
+-- all-positive input, and the score is that function minus its top Walsh component.
+/-- **A strict degree-$k$ threshold with little low-degree Fourier weight.**
+For every $k\ge0$ there are a function $f$ on $\{-1,1\}^{k+1}$ taking only the values $1$
+and $-1$, and a real function $g$ on the same cube of multilinear degree at most $k$, such that
+$f(x)g(x)>0$ for every $x$, and the sum of the squared Fourier coefficients
+$\hat f(S)^2$ over all $S$ with $|S|\le k$ equals $1-(1-2^{-k})^2$, which is strictly less than
+$2^{1-k}$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+Sources: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 5.11, p. 135, which asks, for each k≥1, for a degree-k
-polynomial threshold function with Fourier weight below 2^(1−k) through level k. The
-single-error construction, its exact weight a strict separating score, and the k=0 endpoint are
-proved here; the source does not supply that value or construction. -/
+polynomial threshold function with Fourier weight below 2^(1−k) through level k.
+C. Gotsman and N. Linial, *Spectral properties of threshold functions*, Combinatorica 14(1)
+(1994), 35–50, Lemma 3.1, p. 41, and the remark after Theorem 3.3, p. 42, for changing one
+value of parity and taking the function without its top coefficient as the separating score
+(not read; unverified). The exact value $1-(1-2^{-k})^2$ and the case $k=0$ are proved
+here. -/
 theorem punctured_parity_threshold_weight (k : ℕ) :
     ∃ f g : BoolCube (k+1) → ℝ, (∀ x, f x=1 ∨ f x= -1) ∧ MultilinearDegreeLE (k+1) g k ∧
       (∀ x, 0<f x*g x) ∧
