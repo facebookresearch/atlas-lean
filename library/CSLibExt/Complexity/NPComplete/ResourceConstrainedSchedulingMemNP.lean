@@ -728,7 +728,7 @@ private theorem ssCheck_sumInstance (a b c : List Bool) :
 /-- **Testing a sum of binary naturals is polynomial-time**, with the SUBSET-SUM verifier and the
 full mask. For polynomial-time maps `a`, `b` and `c` on bit strings, so is the test whether
 `decodeNat (a s) + decodeNat (b s) = decodeNat (c s)`. -/
-private theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
+theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
     (hc : IsPolyTime c) :
     IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
   have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
@@ -865,7 +865,7 @@ private theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0
     have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
     simp [this]
 
-private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
+theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
     {as : List α} (h : bitDecode (α := List α) x = some as) :
     ∃ bs : List (List Bool), x = (bs.map delimit).flatten ∧
       List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
@@ -953,11 +953,11 @@ private theorem stepPairRaw_eq {p q : List Bool} {e e' : Entry} (hp : bitDecode 
   rfl
 
 -- All pairs of consecutive frames, with an empty frame after the last.
-private def consec (f : List Bool → List Bool → Bool) : List Bool → List (List Bool) → Bool
+def consec (f : List Bool → List Bool → Bool) : List Bool → List (List Bool) → Bool
   | p, [] => f p []
   | p, q :: bs => f p q && consec f q bs
 
-private theorem zip_all_eq_consec (f : List Bool → List Bool → Bool) :
+theorem zip_all_eq_consec (f : List Bool → List Bool → Bool) :
     ∀ (p : List Bool) (bs : List (List Bool)),
       ((p :: bs).zip (bs ++ [[]])).all (fun x => f x.1 x.2) = consec f p bs
   | p, [] => by simp [consec]
@@ -1141,7 +1141,7 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### Passing certificates are short -/
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
