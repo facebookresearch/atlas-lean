@@ -30,8 +30,10 @@ evaluator as a `TM2` program over Boolean stacks and proves it correct and polyn
   restoring the table.
 * `eval_run`: for code with enough levels and a large enough arity bound (`ℓ + qdepth ψ ≤ D`,
   `maxArity ψ ≤ A`), from the entry label of `ψ` the program reaches the exit label of `ψ`'s truth
-  value within `(bndP A k ψ).eval m` steps, with every stack restored. Code without enough levels
-  or with too small a bound takes the false exit at the quantifiers or atoms it cannot handle.
+  value within `(bndP A k ψ).eval m` steps, with every stack restored. Without enough levels, a
+  quantifier beyond level `D` takes its own false exit; with too small a bound, so does a relation
+  atom other than the edge relation with arity above `A` (the edge relation on two variables is
+  read whatever `A` is).
 -/
 
 @[expose] public section
@@ -218,9 +220,10 @@ def relProg (R : ℕ) (ι : RelL R → L) (Tl Fl : L) :
 -- Data of a relation atom. For relation symbol $i$ applied to variables $a_1, \dots, a_r$ at
 -- depth $\ell$: the edge relation ($i = 0$, $r = 2$) reads the table $T$ at the number with digits
 -- $a_1, a_2$ in base $m$; relation $i - 1 < k$ with $r \le A$ reads $W$ at its table position
--- (`tablePos`). Otherwise there is no data and the code goes to the false exit: this is correct
--- for the edge symbol on lists of length other than 2 and for symbols above k, which are false,
--- but not for a relation atom of arity above A, which the code then evaluates as false.
+-- (`tablePos`). The edge relation on two variables is not subject to the bound A. Otherwise there
+-- is no data and the atom's code goes to its own false exit: this is correct for the edge symbol
+-- on lists of length other than 2 and for symbols above k, which are false, but not for a relation
+-- atom other than the edge relation with arity above A, which the code then evaluates as false.
 def atomData (D A k ℓ i : ℕ) (args : List ℕ) : Option (K D × ℕ × List (K D)) :=
   if i = 0 then
     if args.length = 2 then some (.T, 0, args.map (vs D ℓ)) else none
@@ -251,7 +254,9 @@ end Code
 $k$ relations, the code of $\psi$ at depth $\ell$, with its labels embedded by $\iota$ into the
 label type $L$ and exit labels $T$ and $F$. When $\ell$ plus the quantifier depth of $\psi$ is at
 most $D$ and every relation atom of $\psi$ has arity at most $A$, it takes $T$ exactly when $\psi$
-holds; otherwise quantifiers beyond level $D$ and atoms beyond arity $A$ go to $F$. -/
+holds. Otherwise a quantifier beyond level $D$, and a relation atom other than the edge relation
+with arity above $A$, take their own false exits; the edge relation on two variables is read from
+the edge table whatever $A$ is. -/
 def cprog (D A k : ℕ) : (ψ : FaginFO) → (ℓ : ℕ) → {L : Type} → (FL (A + 2) ψ → L) → L → L →
     FL (A + 2) ψ → Stmt D L
   | .eq a b, ℓ, _, ι, Tl, Fl => eqProg (vs D ℓ a) (vs D ℓ b) ι Tl Fl
