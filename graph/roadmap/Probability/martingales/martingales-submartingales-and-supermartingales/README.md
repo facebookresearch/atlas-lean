@@ -17,6 +17,7 @@ $-X$, it says that no such strategy turns a supermartingale, an unfavourable gam
 ## Statements
 
 - [Martingales, submartingales and supermartingales](martingale.md)
+- [Every term of a martingale is integrable](martingale-integrable.md): a basic fact, for the definition indexed by any preordered set
 - [Predictable sequence](predictable-sequence.md): predictable sequences, the strategies of the gambling picture
 - [Bounded nonnegative predictable transforms of a submartingale](sum-mul-sub.md): a basic fact: betting a bounded nonnegative predictable amount on a submartingale gives a submartingale
 - [Martingales indexed by a preordered set](martingale-indexed-by-a-preorder.md): the definition for any preordered index set, in the form Mathlib states it
