@@ -11,3 +11,5 @@ SPRT error-rate and KL expected-time identities, continuum limit to the Wiener d
 - [Speed–accuracy trade-off and optimal reward-rate threshold in the unbiased DDM](ddm-speed-accuracy-tradeoff-and-optimal-reward-rate.md)
 - [Decision-time variance of the unbiased two-boundary Wiener DDM](ddm-variance-of-decision-time.md)
 - [Optimal stopping with time-varying decision boundaries under mixed task difficulty](optimal-stopping-collapsing-boundaries-under-mixed-difficulty.md)
+- [Endpoint sufficiency for a Gaussian drift prior](gaussian-drift-endpoint-sufficiency.md)
+- [Evidence thresholds for symmetric Gaussian-prior belief bounds](gaussian-prior-belief-to-evidence-thresholds.md)
