@@ -18,10 +18,13 @@ is a bijection. In particular these two sets have the same cardinality. The fact
 
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for scaling the variable and its leading coefficient.
 - [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md), for transporting factorizations by invertible change of variable and multiplication by a unit.
+- [Rescaling transports translation invariance](rescaling-transports-translation-invariance.md)
+- [Normalized rescaling is injective on monic irreducibles](normalized-rescaling-injective.md)
 
 ## Expansion
 
-Formalize the degree-preserving bijection for a subspace and its nonzero scalar multiple in Reis, §2, Remark 1 and Lemma 1 (pp. 2–3).
+
+The proof dependencies separate transport of translation invariance from injectivity on monic irreducibles of a fixed degree. Formalize the restriction to $C_S(n)$ and $C_{aS}(n)$ and verify that normalized rescaling by $a^{-1}$ is its inverse.
 
 ## Related results
 
