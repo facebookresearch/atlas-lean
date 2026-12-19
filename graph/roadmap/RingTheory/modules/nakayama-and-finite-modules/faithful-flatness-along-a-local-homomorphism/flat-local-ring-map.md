@@ -7,8 +7,7 @@ Then $B$ is faithfully flat over $A$: extension of scalars $B\otimes_A -$ is an 
 ## Related results
 
 - [Testing faithful flatness over the source for a finite module over the target](finite-module-over-the-target.md), for a finite module over the target, which need not be finite over the source.
-- [Faithfully flat module](https://github.com/facebookresearch/atlas-lean/blob/1768ef0e0a29c734ce2f5eb7e77e7801e43bab38/graph/roadmap/RingTheory/modules/flat-modules-and-exact-tensor-products/faithfully-flat-module.md)
-- [Detecting finite generation of a module after extending scalars](https://github.com/facebookresearch/atlas-lean/blob/da33d4b9c3cc697b113a7ed9e59c3cd7e567df71/graph/roadmap/RingTheory/modules/nakayama-and-finite-modules/faithfully-flat-descent-of-finiteness/module-generators.md), for descent of finite generation in the presence of faithful flatness.
+- [Faithfully flat module](../../flat-modules-and-exact-tensor-products/faithfully-flat-module.md)
 
 ## Sources
 
