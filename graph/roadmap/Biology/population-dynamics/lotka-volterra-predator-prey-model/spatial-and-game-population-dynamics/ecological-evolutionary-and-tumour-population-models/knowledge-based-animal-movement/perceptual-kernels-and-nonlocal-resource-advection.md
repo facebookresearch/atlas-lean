@@ -1,31 +1,28 @@
 # Perceptual kernels and nonlocal resource-perception advection
 
-Let $m(x,t)$ be a resource density on a spatial domain $\Omega$. A perceptual kernel (detection function) with perceptual range $R\ge0$ is a function $g$ that is (i) symmetric about the origin, (ii) normalised, $\int_\Omega g=1$, (iii) concentrates to $\delta$ as $R\to0^+$, and (iv) non-increasing in distance from the origin. Standard one-dimensional examples on $\Omega=\mathbb R$ are
+An animal that moves up the gradient of a resource it perceives through a detection kernel obeys an advection–diffusion equation whose advective potential is the kernel-weighted average of the resource. The page defines when a family of data is a model of this kind; it claims no existence or uniqueness of solutions.
 
-$$g(z)=\frac{1}{2R}\mathbf 1_{[-R,R]}(z),\qquad g(z)=\frac{1}{\sqrt{2\pi}R}e^{-z^2/2R^2},\qquad g(z)=\frac{1}{2R}e^{-|z|/R},$$
+**Model data.** The [data](model-data.md) are a domain $\Omega \subseteq \mathbb{R}$, a perceptual range $R \ge 0$, a diffusivity $d$, an attraction strength $\gamma$, a kernel family $g(r, z)$ with range $r$ and displacement $z$, a resource density $m(x,t)$, a population density $u(x,t)$, a perceived resource $h(x,t)$, a general potential $a(x,t)$ and its perceived potential $b(x,t)$, all as functions of space and time.
 
-the top-hat, Gaussian and exponential kernels. The perception function is
+**Definition.** The data form a *nonlocal perceived-potential advection–diffusion model* if and only if:
 
-$$h(x,t)=\int_\Omega m(y,t)\,g(x-y)\,dy,$$
+1. $\Omega$ is open, $R > 0$, $d \ge 0$ and $\gamma > 0$;
+2. (*perceptual kernels*) for every range $r > 0$ the function $g(r, \cdot)$ is nonnegative, symmetric ($g(r,-z) = g(r,z)$), integrable over $\Omega$ with $\int_\Omega g(r,z)\,dz = 1$, and non-increasing in distance from the origin ($|z| \le |w|$ implies $g(r,w) \le g(r,z)$);
+3. (*concentration*) for every bounded continuous $f : \mathbb{R} \to \mathbb{R}$, $\int_\Omega g(r,z) f(z)\,dz \to f(0)$ as $r \to 0^+$;
+4. for every time $t \ge 0$: $m$ and $u$ are nonnegative on $\Omega$, $u(\cdot,t)$ is integrable over $\Omega$, and for every $x \in \Omega$ the functions $y \mapsto m(y,t)\,g(R, x-y)$ and $y \mapsto a(y,t)\,g(R, x-y)$ are integrable over $\Omega$ with $h(x,t) = \int_\Omega m(y,t)\, g(R, x-y)\,dy, \qquad b(x,t) = \int_\Omega a(y,t)\, g(R, x-y)\,dy$;
+5. for every $t > 0$ and every interior point $x$ of $\Omega$, the functions $u(\cdot,t)$, $\partial_x u(\cdot,t)$, $b(\cdot,t)$ and $u(\cdot,t)\,\partial_x b(\cdot,t)$ are differentiable at $x$, and $u(x,\cdot)$ is differentiable at $t$ with $\partial_t u = d\,\partial_{xx}u - \gamma\,\partial_x\big(u\,\partial_x b\big)$;
+6. (*no flux*) for every $t > 0$ and every boundary point $x$ of $\Omega$, the derivatives $\partial_x u$ and $\partial_x b$ at $x$ within the closure of $\Omega$ (one-sided at an endpoint of an interval) exist and $d\,\partial_x u - \gamma\, u\, \partial_x b = 0$ at $x$;
+7. $\int_\Omega u(x,0)\,dx = 1$, and $\int_\Omega u(x,t)\,dx = \int_\Omega u(x,0)\,dx$ for every $t > 0$.
 
-and the movement model with nonlocal information gathering and attraction strength $\gamma>0$ is
+The *resource model* is the instance $a = m$, $b = h$: if the data with $a = m$ and $b = h$ form a model, then for $t > 0$ the equation $\partial_t u = d\,\partial_{xx}u - \gamma\,\partial_x(u\,\partial_x h)$ holds at the interior points and $d\,\partial_x u - \gamma\,u\,\partial_x h = 0$ at the boundary points. The population drifts up the gradient of the perceived potential $b$, in particular of the perceived resource $h$.
 
-$$\partial_tu=d\,\partial_{xx}u-\gamma\,\partial_x\big(u\,\partial_xh\big),\qquad \int_\Omega u(x,t)\,dx=1,$$
+## Remarks
 
-with the conservation enforced by no-flux boundary conditions. For a general potential $a(x,t)$ the perceived potential is $a_{g,R}=\int_\Omega a(y,t)g(x-y)\,dy$, and $u$ drifts up its gradient.
+The source's claims beyond the statement above.
 
-## Depends on
-
-This node has no prerequisites.
-
-## Proof depends on
-
-None beyond the statement prerequisites; this page is a definition.
-
-## Expansion
-
-Movement models of this form arise from a master equation $u(x,t+\tau)=\int f(x,y,t;\tau)u(y,t)\,dy$ for a redistribution kernel $f$; Taylor expansion in the jump and the limit $\tau\to0^+$ give the Fokker–Planck equation $\partial_tu=-\nabla\cdot(cu)+\sum_{i,j}\partial_{ij}(d_{ij}u)$, with drift $c$ and diffusion $d_{ij}$ equal to the first and half the second moments of the jump per unit time. Biasing jumps up the perceived gradient gives the advection term. As $R\to0^+$, $h\to m$ and the model becomes the local taxis equation $\partial_tu=d\,\partial_{xx}u-\gamma\,\partial_x(u\,\partial_xm)$. For a prescribed resource the equation is linear in $u$; for a constant resource on a periodic domain $\partial_xh=0$ and it is the heat equation for every $R$, so no instability arises. The destabilisation of homogeneous states as $R$ decreases, and the ill-posedness of the local limit at high wavenumbers, which the review discusses in Section 5.2.1, belong to interacting-population systems in which the perceived density is that of a population rather than a prescribed resource.
+- Section 2.1, after Equation (2.2), on the kernels of the [top-hat](top-hat-kernel.md), [Gaussian](gaussian-kernel.md) and [exponential](exponential-kernel.md) forms: "In [16], the authors consider an unbounded, one dimensional spatial domain $\Omega = \mathbb{R}$ with the following possible perceptual kernels:" (Equation (2.3)).
+- Section 2.1, after its conditions i)–iv) on a perceptual kernel (symmetry about the origin, unit integral over $\Omega$, $\lim_{R\to 0^+} g(x) = \delta(x)$, and non-increase from the origin): "All kernels introduced in (2.3) satisfy these conditions."
 
 ## Sources
 
-- H. Wang, Y. Salmaniw, "Open problems in PDE models for knowledge-based animal movement via nonlocal perception and cognitive mapping", J. Math. Biol. (2023), Section 2.1, Equations (2.2)–(2.5), Section 3.1, Equations (3.1)–(3.7), Section 5.2.1, <https://doi.org/10.1007/s00285-023-01905-9>.
+- H. Wang and Y. Salmaniw, "Open problems in PDE models for knowledge-based animal movement via nonlocal perception and cognitive mapping", Journal of Mathematical Biology (2023), Section 2.1, Equations (2.2)–(2.5), Section 3.1, Equations (3.1)–(3.7), Section 5.2.1, <https://doi.org/10.1007/s00285-023-01905-9>. The text read is arXiv:2201.09150v3 (18 March 2023); the locators and quotations are its numbering and text.
