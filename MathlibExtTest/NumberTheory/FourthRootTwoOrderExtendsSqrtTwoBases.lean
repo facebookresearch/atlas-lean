@@ -8,6 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.NumberTheory.QuarticRadicalOrderExtendsQuadraticBases
+import MathlibExt.NumberTheory.FourthRootTwoOrderExtendsSqrtTwoBases
 
-#print axioms MathlibExt.NumberTheory.quartic_radical_order_extends_quadratic_bases
+#print axioms MathlibExt.NumberTheory.fourthRootTwo_order_extends_sqrtTwo_bases

@@ -92,13 +92,14 @@ private lemma onto : Function.Surjective evenOdd := by
 
 /-- **Every quadratic-order basis extends in the real fourth-root-of-two order.**
 Let $\alpha$ be the real fourth root of $2$, $M=\mathbb Z[\alpha]$ and $N=\mathbb
-Z[\alpha^2]=\mathbb Z[\sqrt2]$. Then $M=N\oplus\alpha N$, so $M/N$ is torsion-free and every
-$\mathbb Z$-basis of $N$ extends to one of $M$. The quotient is additive, not a quotient of rings;
-the assertion refers to these orders, not their normalizations.
+Z[\alpha^2]=\mathbb Z[\sqrt2]$. Then $M=N\oplus\alpha N$, so $M/N\cong\mathbb Z^2$ as additive
+groups (in particular it is torsion-free) and every $\mathbb Z$-basis of $N$ extends to one of
+$M$. The quotient is additive, not a quotient of rings; the assertion refers to these orders, not
+their normalizations.
 
 Source: Keith Conrad, *Modules over a PID*, Example 2.10, p. 4,
 <https://kconrad.math.uconn.edu/blurbs/linmultialg/modulesoverPID.pdf>. -/
-public theorem quartic_radical_order_extends_quadratic_bases :
+public theorem fourthRootTwo_order_extends_sqrtTwo_bases :
     let β := Real.sqrt 2
     let t := Real.sqrt β
     let Q := Algebra.adjoin ℤ ({β} : Set ℝ)
