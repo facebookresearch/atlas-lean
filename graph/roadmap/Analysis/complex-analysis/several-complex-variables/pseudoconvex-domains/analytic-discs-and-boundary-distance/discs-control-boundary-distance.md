@@ -15,10 +15,9 @@ All distances use the Euclidean norm $\|z\|=(\sum_{j=1}^n|z_j|^2)^{1/2}$; $\rho(
 
 - [The distance to a set is 1-Lipschitz](../../../../../Topology/metric-spaces/distance-to-a-set.md): distance to the nonempty boundary is continuous.
 - [The distance to a nonempty set vanishes exactly on its closure](../../../../../Topology/metric-spaces/distance-to-a-set-vanishes-exactly-on-the-closure.md): its positivity in the open domain makes the negative logarithm finite.
-
-## Expansion
-
-Attach the directional radii, their logarithmic supremum and the analytic-disc deformation used on pp. 92–93. The proof takes its harmonic comparison function past the boundary by the reduction posed as an exercise in Exercise 2.4.13, p. 82.
+- [Boundary distance is the infimum of the directional disc radii](boundary-distance-is-infimum-of-directional-radii.md)
+- [Disc compactness gives harmonic comparison for the directional negative logarithm](disc-compactness-gives-directional-harmonic-comparison.md)
+- [Plurisubharmonicity on an open set by restriction to complex lines](../../complex-hessian/line-tests-for-plurisubharmonicity/plurisubharmonic-on-an-open-set.md)
 
 ## Sources
 
