@@ -12,7 +12,7 @@ Conversely, for the class $\mathcal H$ of languages of higher-order pushdown aut
 
 ## Proof depends on
 
-- [Coverability is decidable for well-structured transition systems](../../../../Logic/temporal-logic/timed-and-infinite-state-verification/coverability-is-decidable-for-well-structured.md)
+- [Coverability is decidable for well-structured transition systems](../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/coverability-is-decidable-for-well-structured.md)
 
 ## Expansion
 

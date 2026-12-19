@@ -17,7 +17,7 @@ unity.
 - [Structure of the quotients of the ramification filtration](../../ramification-groups-in-the-lower-numbering/structure-of-the-ramification-quotients.md), for $\operatorname{Gal}(L_1/L_0) = G_0/G_1$, cyclic of order $N$ prime to $p$
 - [Ramification groups of a subgroup](../../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-subgroup.md), for the inertia groups of $L/L_0$ and of $L/L_1$
 - [Order of the inertia group](../../../../NumberTheory/algebraic-number-theory/discriminants-ramification/card-inertia-eq-ramification-idx-in-mul.md), for the ramification indices of $L/L_0$ and of $L/L_1$
-- [Kummer theory for abelian extensions of exponent dividing n](../../../../FieldTheory/galois-theory/kummer-theory.md), for $L_1 = L_0(\alpha)$ with $\alpha^N \in L_0$
+- [Kummer theory for abelian extensions of exponent dividing n](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/kummer-theory.md), for $L_1 = L_0(\alpha)$ with $\alpha^N \in L_0$
 - [Teichmüller representatives of a complete discrete valuation ring](teichmuller-representatives.md), for the roots of unity of $L_0$
 
 ## Sources
