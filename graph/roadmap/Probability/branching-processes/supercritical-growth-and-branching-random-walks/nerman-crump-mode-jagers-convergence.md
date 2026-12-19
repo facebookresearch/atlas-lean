@@ -42,7 +42,7 @@ bounds for truncated characteristics.
 
 ## Proof depends on
 
-- [Biggins' martingale convergence theorem for branching random walk](biggins-martingale-convergence.md)
+- [Biggins' martingale convergence theorem for branching random walk](biggins-martingale-convergence-theorem.md)
 - [Independence of disjoint blocks of independent σ-algebras](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-bi-sup-of-pairwise-disjoint.md)
 - [Uniform integrability of conditional expectations](../../martingales/uniform-integrability/uniform-integrable-cond-exp.md)
 - [Lévy's upward theorem](../../martingales/levy-s-upward-theorem/levy-upward-theorem.md)

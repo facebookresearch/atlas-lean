@@ -16,7 +16,9 @@ Growth laws for supercritical branching systems: norming of Galton-Watson proces
 
 ## Other growth laws
 
-- [Biggins' martingale convergence theorem for branching random walk](biggins-martingale-convergence.md)
+- [The additive martingale of a branching random walk](additive-martingale-of-a-branching-random-walk.md)
+- [The size-biased branching random walk and its spine](size-biased-branching-random-walk-and-its-spine.md)
+- [Biggins' martingale convergence theorem for branching random walk](biggins-martingale-convergence-theorem.md)
 - [Hammersley-Kingman-Biggins theorem on the speed of branching random walk](hammersley-kingman-biggins-speed.md)
 - [Nerman's theorem for supercritical Crump-Mode-Jagers processes](nerman-crump-mode-jagers-convergence.md)
 - [Generating-function martingales of a Galton–Watson process](generating-function-martingale-of-a-galton-watson-process.md)

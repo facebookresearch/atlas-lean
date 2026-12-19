@@ -27,7 +27,7 @@ Bound E[number of particles in generation n to the left of a n] by the many-to-o
 - [Monotone convergence](../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md) for particle counts as the displacement cutoff increases.
 - [Markov's inequality](../../stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md) at threshold one for the number of particles at or below $an$ when $a<\gamma$.
 - [First Borel–Cantelli lemma for outer measures](../../foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
-- [Biggins' martingale convergence theorem for branching random walk](biggins-martingale-convergence.md)
+- [Biggins' martingale convergence theorem for branching random walk](biggins-martingale-convergence-theorem.md)
 - [Cramér lower bound on small balls at gradient points](../../large-deviations/cram-r-s-theorem/cramer-lower-bound-ball.md) for the mean displacement over a block under the normalized truncated intensity.
 - [Galton–Watson extinction criterion](../galton-watson-process/extinction-prob-eq-one-iff.md) for positive survival probability of the supercritical embedded process.
 - [Lévy's upward theorem](../../martingales/levy-s-upward-theorem/levy-upward-theorem.md) for the conditional probability that some particle starts a surviving copy.
