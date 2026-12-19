@@ -16,10 +16,7 @@ For every $n$, $\|R_{A_n}(i)-R_A(i)\|\le a_n+b_n$, hence the resolvent differenc
 
 - [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md): at $i$ the absolute values of the spectral multipliers for $R_A(i)$ and $AR_A(i)$ are at most one.
 - [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md): apply the graph estimate to $R_A(i)x$, then the bound for $R_{A_n}(i)$.
-
-## Expansion
-
-Attach the second resolvent identity (6.5), p. 159, on the common operator domain, used in the proof of Lemma 6.34, p. 180.
+- [Second resolvent identity on a common domain](second-resolvent-identity-on-a-common-domain.md): with $B=A_n$ and $z=i$, factor the resolvent difference as $R_{A_n}(i)(A-A_n)R_A(i)$ before applying the graph estimate.
 
 ## Sources
 

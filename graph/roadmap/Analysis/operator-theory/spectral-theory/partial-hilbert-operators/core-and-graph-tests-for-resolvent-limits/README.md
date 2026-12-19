@@ -6,3 +6,4 @@ These pages distinguish three ways to prove convergence of self-adjoint resolven
 - [Projected core test on varying subspaces](projected-core-test-on-varying-subspaces.md)
 - [Weak resolvent convergence at a nonreal parameter](weak-resolvent-convergence-at-a-nonreal-parameter.md)
 - [Spectral contraction for a scaled coordinate multiplier](spectral-contraction-for-a-scaled-coordinate-multiplier.md)
+- [Second resolvent identity on a common domain](second-resolvent-identity-on-a-common-domain.md)
