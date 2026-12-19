@@ -8,7 +8,7 @@ the on-policy $n$-step Bellman target.
 
 ## Remarks
 
-The source's claims beyond the statement above. Espeholt and coauthors, Section 4.1 (p. 1409), after equation (2): "Thus in the on-policy case, V-trace reduces to the on-policy n-steps Bellman update." The supplementary material, Appendix A.2, Theorem 2: "Assume a tabular representation, i.e. the state and action spaces are finite."
+The source's claims beyond the statement above. Espeholt and coauthors note, after equation (2) in Section 4.1 (p. 1409), that in the on-policy case V-trace becomes the on-policy $n$-step Bellman update. Theorem 2 of the supplementary material (Appendix A.2) assumes a tabular representation, with finite state and action spaces.
 
 ## Sources
 
