@@ -40,23 +40,22 @@ directed EVEN LENGTH PATH using the construction and backward soundness in
    `X → Y` once, splitting into two vertex-disjoint simple paths `W ⇝ X` and `Y ⇝ Z`.
 2. **Switch chain and 3-COLOR grid.** Each edge uses nine bipartite 8-internal-vertex switches (an
    analogue of the switch in Fortune, Hopcroft, and Wyllie 1978, Cornell TR 78-342, Lemmas 2 and 3,
-   pp. 6-8). Forward completeness (`fwdP1`, `fwdP2`) turns any proper 3-coloring into a feasible
+   pp. 6-10). Forward completeness (`fwdP1`, `fwdP2`) turns any proper 3-coloring into a feasible
    even-length path, matching `colProper_of_feasible` from `Internal.Construction`.
 3. **Polynomial-time encoding.** A 9-stack `Bool` `TM2` component (`GridMachine`) emits
    `(flags, u, j, u, j)` records for every `(u, j)` cell in cubic time, and finite-state scans
    (`StreamScan.polyScan`) expand each arc template directly into canonical delimited binary
    `EvenLengthPathInstance` arc records.
 
-Rather than reducing through DIRECTED SUBGRAPH HOMEOMORPHISM as in LaPaugh and Papadimitriou (1984)
-(not read; unverified) and Johnson (1982), problem [3] (not read; unverified), this reduction
-combines `Cslib.Complexity.Karp.reduceCol`, the switch chain, and the bipartite parity bridge
-directly.
+This module builds the switch-grid graph directly from `Cslib.Complexity.Karp.reduceCol`
+together with the bipartite parity bridge, without formalizing a separate subgraph homeomorphism
+problem.
 
 ## References
 
 * Steven Fortune, John Hopcroft, and James Wyllie, *The Directed Subgraph Homeomorphism Problem*,
   Department of Computer Science, Cornell University, Technical Report TR 78-342, 1978, Lemmas 2
-  and 3 (pp. 6-8).
+  and 3 (pp. 6-10).
 * Andrea S. LaPaugh and Christos H. Papadimitriou, *The even-path problem for graphs and
   digraphs*, Networks 14 (1984), 507-513 (not read; unverified).
 * David S. Johnson, *The NP-completeness column: an ongoing guide*, Journal of Algorithms 3
@@ -238,45 +237,9 @@ private theorem arc_switch {n : ℕ} {es : List (ℕ × ℕ)} (hn : 0 < n) {j : 
       (vid τ.t₂ (τ.a₂.eval 0) (τ.b₂.eval j)) :=
   arc_of_template hτ hn hj (by simp [hg, Guard.matches])
 
-/-- Helper to concatenate two `IsChainFromTo` lists joined by an arc between `b` and `c`. -/
-private theorem isChainFromTo_append {r : ℕ → ℕ → Prop} {a b c d : ℕ} {p q : List ℕ}
-    (hp : p.IsChainFromTo r a b) (hq : q.IsChainFromTo r c d) (hbc : r b c) :
-    (p ++ q).IsChainFromTo r a d := by
-  refine ⟨List.isChain_append.2 ⟨hp.isChain, hq.isChain, fun x hx y hy => ?_⟩,
-    List.append_ne_nil_of_left_ne_nil hp.ne_nil _,
-    (List.head_append_left hp.ne_nil).trans hp.head_eq,
-    (List.getLast_append_of_ne_nil _ hq.ne_nil).trans hq.getLast_eq⟩
-  have hx' : x = b := by
-    rw [List.getLast?_eq_some_getLast hp.ne_nil, Option.mem_def, Option.some.injEq] at hx
-    exact hx.symm.trans hp.getLast_eq
-  have hy' : y = c := by
-    rw [List.head?_eq_some_head hq.ne_nil, Option.mem_def, Option.some.injEq] at hy
-    exact hy.symm.trans hq.head_eq
-  rwa [hx', hy']
-
-/-- Exact `isChain` on `List.range k` for step-1 relations. -/
-private theorem isChain_range {r : ℕ → ℕ → Prop} (k : ℕ)
-    (h : ∀ i, i + 1 < k → r i (i + 1)) : (List.range k).IsChain r := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [List.range_succ]
-    refine List.isChain_append.2 ⟨ih fun i hi => h i (by omega), List.isChain_singleton _,
-      fun x hx y hy => ?_⟩
-    cases k with
-    | zero => simp at hx
-    | succ k' =>
-      have hx' : x = k' := by
-        rw [List.range_succ] at hx
-        simpa [eq_comm] using hx
-      have hy' : y = k' + 1 := by simpa [eq_comm] using hy
-      rw [hx', hy']
-      exact h k' (by omega)
-
 private theorem isChain_range_reverse {r : ℕ → ℕ → Prop} (k : ℕ)
-    (h : ∀ i, i + 1 < k → r (i + 1) i) : (List.range k).reverse.IsChain r := by
-  rw [List.isChain_reverse]
-  exact isChain_range k fun i hi => h i hi
+    (h : ∀ i, i + 1 < k → r (i + 1) i) : (List.range k).reverse.IsChain r :=
+  List.isChain_reverse.2 ((List.isChain_range _ k).2 fun m hm => h m (by omega))
 
 private theorem arc_sw_in {n : ℕ} {es : List (ℕ × ℕ)} (hn : 0 < n) {j sub : ℕ}
     (hj : j < es.length) (hsub : sub < 9) (t₁ t₂ : VTag)
@@ -374,7 +337,7 @@ private theorem fwdP2_chain {c : ℕ → Fin 3} {n : ℕ} {es : List (ℕ × ℕ
     have hne : List.range 9 ≠ [] := by decide
     have hlink : (List.range 9).IsChain
         (fun s₁ s₂ => Arc n es (vid (.swV (fwdBit c es s₁ j)) s₁ j) (vid .swB s₂ j)) :=
-      isChain_range 9 fun s hs => by
+      (List.isChain_range _ 9).2 fun s hs => by
         simpa [nextSub, nextJ, show s < 8 by omega] using
           hswOut j hj s (by omega) (fwdBit c es s j)
     simpa using isChainFromTo_flatMap_of_segments (fun sub => fwdP2Sw c es sub j)
@@ -386,7 +349,7 @@ private theorem fwdP2_chain {c : ℕ → Fin 3} {n : ℕ} {es : List (ℕ × ℕ
       (vid .swB 0 0) (vid (.swV (fwdBit c es 8 (es.length - 1))) 8 (es.length - 1)) := by
     have hlink : (List.range es.length).IsChain
         (fun j₁ j₂ => Arc n es (vid (.swV (fwdBit c es 8 j₁)) 8 j₁) (vid .swB 0 j₂)) :=
-      isChain_range es.length fun j hj => by
+      (List.isChain_range _ es.length).2 fun j hj => by
         simpa [nextSub, nextJ] using hswOut j (by omega) 8 (by decide) (fwdBit c es 8 j)
     have hres := isChainFromTo_flatMap_of_segments
       (fun j => (List.range 9).flatMap fun sub => fwdP2Sw c es sub j)
@@ -482,7 +445,7 @@ private theorem fwdP2_chain {c : ℕ → Fin 3} {n : ℕ} {es : List (ℕ × ℕ
     have hrow := isChainFromTo_flatMap_of_segments (fun j => fwdGridSeg c es u j)
       (fun j => vid (.ghub (c u)) u j) (fun j => vid (.mid (c u)) u j) hneM
       (fun j hj => hgrid u hu j (List.mem_range.1 hj))
-      (isChain_range es.length fun j hj => hmidExit j (by omega))
+      ((List.isChain_range _ es.length).2 fun j hj => hmidExit j (by omega))
     rw [List.head_range, List.getLast_range] at hrow
     have hIn : Arc n es (vid .vhub u 0) (vid (.ghub (c u)) u 0) := by
       have ht : ⟨.firstEdge, .vhub, .var, .const 0, .ghub (c u), .var, .const 0⟩ ∈
@@ -505,7 +468,7 @@ private theorem fwdP2_chain {c : ℕ → Fin 3} {n : ℕ} {es : List (ℕ × ℕ
     have hres := isChainFromTo_flatMap_of_segments (fun u => fwdVertSeg c es u)
       (fun u => vid .vhub u 0) (fun u => vid (.ghub (c u)) u es.length) hneN
       (fun u hu => hvert u (List.mem_range.1 hu))
-      (isChain_range n fun u hu => hVertExit u (by omega))
+      ((List.isChain_range _ n).2 fun u hu => hVertExit u (by omega))
     rw [List.head_range, List.getLast_range] at hres
     have hLast := hVertExit (n - 1) (by omega)
     rw [Nat.sub_add_cancel hn] at hLast
@@ -538,7 +501,7 @@ private theorem fwdP2_chain {c : ℕ → Fin 3} {n : ℕ} {es : List (ℕ × ℕ
     have hres := isChainFromTo_flatMap_of_segments (fun j => fwdEdgeSeg c es j)
       (fun j => vid .ehub 0 j) (fun j => vid (.emid (c (es.getD j (0, 0)).1)) 0 j) hneM
       (fun j hj => hedge j (List.mem_range.1 hj))
-      (isChain_range es.length fun j hj => hemidExit j (by omega) _)
+      ((List.isChain_range _ es.length).2 fun j hj => hemidExit j (by omega) _)
     rw [List.head_range, List.getLast_range] at hres
     have hEnd1 := hemidExit (es.length - 1) (by omega) (c (es.getD (es.length - 1) (0, 0)).1)
     rw [Nat.sub_add_cancel hm] at hEnd1
@@ -562,7 +525,7 @@ private theorem fwdP2_chain {c : ℕ → Fin 3} {n : ℕ} {es : List (ℕ × ℕ
         (mem_allTemplates_base (by simp [baseTemplates])) (show n - 1 < n by omega) hm
         (by simp [Guard.matches]; omega)
   simpa [fwdP2, List.append_assoc] using
-    isChainFromTo_append (isChainFromTo_append hPart1 hPart2 hB_vhub) hPart3 hvn_ehub
+    (hPart1.append_tail (hPart2.cons hB_vhub)).append_tail (hPart3.cons hvn_ehub)
 
 /-- Partition of the vertices appearing in `fwdP1 ++ fwdP2` into four disjoint blocks:
 `0` (`fwdP1`), `1` (switch prefix of `fwdP2`), `2` (vertex phase of `fwdP2`), and
@@ -2032,11 +1995,8 @@ private theorem reduceCol_spec (x : List Bool) :
 /-- **SAT reduces to EVEN LENGTH PATH (directed).** The reduction is polynomial-time and preserves
 the decision on every bit string.
 
-For the underlying NP-hardness result: LaPaugh and Papadimitriou (1984) (not read; unverified);
-Johnson (1982), problem [3] (not read; unverified). The reduction proved here does not follow their
-transformation from DIRECTED SUBGRAPH HOMEOMORPHISM; it is derived here by composing the library's
-SAT-to-3-COLOR reduction with a switch chain adapted from Fortune, Hopcroft, and Wyllie (1978),
-Cornell TR 78-342, Lemmas 2 and 3 (pp. 6-8), and a parity-breaking bridge arc. -/
+For the underlying NP-hardness result: LaPaugh and Papadimitriou (1984); Johnson (1982), problem
+[3]. -/
 public theorem satDec_polyManyOneRed_evenLengthPath :
     Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec evenLengthPathDec := by
   refine ⟨fun x => reduceFromCol (reduceCol x),
