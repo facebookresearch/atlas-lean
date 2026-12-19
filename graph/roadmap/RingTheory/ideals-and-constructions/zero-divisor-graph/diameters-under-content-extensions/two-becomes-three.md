@@ -23,14 +23,12 @@ Condition 3 concerns two elements at a time. Condition 2 means there is a finite
 - [Two ring-theoretic ways for the zero-divisor graph to have diameter two](diameter-two-test.md)
 - [When a content extension preserves diameter two](two-stays-two.md)
 - [When zero divisors form an ideal in a content extension](primal-transfer.md)
+- [Minimal primes of a content algebra](minimal-primes-extend.md)
+- [The nilradical of a content algebra](nilradical-extends.md)
 
 ## Expansion
 
-For the direction from the ring conditions to the diameter jump, first exclude $Z(R)^2=0$ using failure of Property (A); the pairwise-annihilator condition is not enough by itself to give diameter two. To rule out diameter two upstairs, the proof on p. 10 uses the one- or two-prime alternatives for a diameter-two graph and the onto-content implication of Theorem 18(3). For the converse use the single-ring diameter-two criterion and Theorem 26(1) to exclude the reduced alternative and then Property (A).
-
-## Related results
-
-- [The graph of ideals with nonzero annihilator](https://github.com/facebookresearch/atlas-lean/blob/524b73bb1c92e673fa134b2fc6972709058dbfca/graph/roadmap/RingTheory/ideals-and-constructions/zero-divisor-graph/annihilating-ideals-and-chain-conditions/ideal-vertices.md)
+For the direction from the ring conditions to the diameter jump, first exclude $Z(R)^2=0$ using failure of Property (A); the pairwise-annihilator condition is not enough by itself to give diameter two. To rule out diameter two upstairs, apply the diameter-two criterion to $B$: the primal alternative would make $R$ have Property (A) by Theorem 22(3), and the reduced alternative would make $R$ reduced with exactly two minimal primes by the minimal-prime and nilradical transfers, so $Z(R)$ would be the union of two incomparable primes and not an ideal. For the converse use the single-ring diameter-two criterion and Theorem 26(1) to exclude the reduced alternative and then Property (A).
 
 ## Sources
 

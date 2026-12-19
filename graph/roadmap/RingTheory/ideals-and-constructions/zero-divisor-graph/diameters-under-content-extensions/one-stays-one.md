@@ -7,13 +7,14 @@ Let $R$ be a commutative ring with identity and at least one nonzero zero-diviso
 - [Content of an element and the content-algebra conditions](content-algebra.md)
 - [Distances in the nonempty zero-divisor graph](diameter-range.md)
 - [Vanishing of products of zero divisors transfers to a content algebra](zero-products.md)
-- [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Nilradical of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/nilradical.md), for reduced rings.
 
 ## Proof depends on
 
 - [Vanishing of products of zero divisors transfers to a content algebra](zero-products.md)
 - [Distances in the nonempty zero-divisor graph](diameter-range.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
+- [Diameter one for the zero-divisor graph](diameter-one-criterion.md)
 
 ## Expansion
 
@@ -21,7 +22,7 @@ Use the complete-graph classification cited in the proof of Theorem 25(2)–(3):
 
 ## Related results
 
-- [The common-annihilator lower bound on vertex connectivity](https://github.com/facebookresearch/atlas-lean/blob/c87c882e452511ef8a0b8e9c36403454b731e848/graph/roadmap/RingTheory/ideals-and-constructions/zero-divisor-graph/connectivity-of-finite-local-zero-divisor-graphs/local-connectivity-bounds.md)
+- [The common-annihilator lower bound on vertex connectivity](../connectivity-of-finite-local-zero-divisor-graphs/local-connectivity-bounds.md)
 
 ## Sources
 

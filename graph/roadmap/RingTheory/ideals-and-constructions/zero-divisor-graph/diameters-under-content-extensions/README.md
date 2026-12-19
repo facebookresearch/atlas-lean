@@ -9,10 +9,13 @@ A zero-divisor in a content algebra need not belong to the base ring, but it is 
 - [A scalar witness for a zero divisor in a content algebra](scalar-annihilator.md)
 - [Vanishing of products of zero divisors transfers to a content algebra](zero-products.md)
 - [When zero divisors form an ideal in a content extension](primal-transfer.md)
+- [Minimal primes of a content algebra](minimal-primes-extend.md)
+- [The nilradical of a content algebra](nilradical-extends.md)
 
 ## The graph on elements
 
 - [Distances in the nonempty zero-divisor graph](diameter-range.md)
+- [Diameter one for the zero-divisor graph](diameter-one-criterion.md)
 - [Diameter cannot decrease in a content extension](diameter-monotonicity.md)
 - [Two ring-theoretic ways for the zero-divisor graph to have diameter two](diameter-two-test.md)
 
@@ -23,14 +26,18 @@ A zero-divisor in a content algebra need not belong to the base ring, but it is 
 - [When a content extension preserves diameter two](two-stays-two.md)
 - [Pairwise annihilators and the jump from diameter two to three](two-becomes-three.md)
 
+## Background from Mathlib
+
+- [Minimal prime ideals of a commutative semiring](minimal-primes.md)
+- [The extended diameter of a simple graph](extended-diameter.md)
+
 ## Related results
 
 - [The zero-divisor graph](../zero-divisor-graph.md)
-- [Cut sizes and minimum degree for a zero-divisor graph](https://github.com/facebookresearch/atlas-lean/blob/c87c882e452511ef8a0b8e9c36403454b731e848/graph/roadmap/RingTheory/ideals-and-constructions/zero-divisor-graph/connectivity-of-finite-local-zero-divisor-graphs/cut-parameters.md)
-- [The common-annihilator lower bound on vertex connectivity](https://github.com/facebookresearch/atlas-lean/blob/c87c882e452511ef8a0b8e9c36403454b731e848/graph/roadmap/RingTheory/ideals-and-constructions/zero-divisor-graph/connectivity-of-finite-local-zero-divisor-graphs/local-connectivity-bounds.md)
-- [The graph of ideals with nonzero annihilator](https://github.com/facebookresearch/atlas-lean/blob/524b73bb1c92e673fa134b2fc6972709058dbfca/graph/roadmap/RingTheory/ideals-and-constructions/zero-divisor-graph/annihilating-ideals-and-chain-conditions/ideal-vertices.md)
-- [The content ideal of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/683cb0605545be6abf54517c9defaa9b7e23c9c2/graph/roadmap/RingTheory/factorization-domains/dedekind-mertens-and-gaussian-polynomials/content-ideal.md)
-- [The Dedekind–Mertens content formula](https://github.com/facebookresearch/atlas-lean/blob/683cb0605545be6abf54517c9defaa9b7e23c9c2/graph/roadmap/RingTheory/factorization-domains/dedekind-mertens-and-gaussian-polynomials/dedekind-mertens.md)
+- [Cut sizes and minimum degree for a zero-divisor graph](../connectivity-of-finite-local-zero-divisor-graphs/cut-parameters.md)
+- [The common-annihilator lower bound on vertex connectivity](../connectivity-of-finite-local-zero-divisor-graphs/local-connectivity-bounds.md)
+- [The content ideal of a polynomial](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/content-ideal.md)
+- [The Dedekind–Mertens content formula](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/dedekind-mertens.md)
 
 ## Sources
 

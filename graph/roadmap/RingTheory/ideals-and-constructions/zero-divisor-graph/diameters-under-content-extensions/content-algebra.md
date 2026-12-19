@@ -17,10 +17,8 @@ An ideal to the zeroth power means $R$. The last condition allows the exponent t
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md), for the algebra structure only; no finite-type hypothesis is imposed here.
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [The Jacobson radical of an Artinian ring is nilpotent](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-jacobson-radical-nilpotent.md), for the product convention for powers of an ideal, not an Artinian hypothesis.
 
 ## Proof depends on
 
@@ -32,8 +30,8 @@ Specify extension of an ideal, intersections in the ideal lattice, scalar multip
 
 ## Related results
 
-- [The content ideal of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/683cb0605545be6abf54517c9defaa9b7e23c9c2/graph/roadmap/RingTheory/factorization-domains/dedekind-mertens-and-gaussian-polynomials/content-ideal.md)
-- [The Dedekind–Mertens content formula](https://github.com/facebookresearch/atlas-lean/blob/683cb0605545be6abf54517c9defaa9b7e23c9c2/graph/roadmap/RingTheory/factorization-domains/dedekind-mertens-and-gaussian-polynomials/dedekind-mertens.md)
+- [The content ideal of a polynomial](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/content-ideal.md)
+- [The Dedekind–Mertens content formula](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/dedekind-mertens.md)
 
 ## Sources
 

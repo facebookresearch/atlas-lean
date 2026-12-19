@@ -13,8 +13,8 @@ The lower bound of three nonzero zero-divisors is a standing assumption on $R$, 
 - [Distances in the nonempty zero-divisor graph](diameter-range.md)
 - [Property (A) for ideals contained in the zero divisors](property-a.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Every element of a minimal prime ideal is a zero divisor](../../../local-rings/krull-dimension/minimal-prime-consists-of-zero-divisors.md), for the definition of minimal prime.
-- [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Minimal prime ideals of a commutative semiring](minimal-primes.md)
+- [Nilradical of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/nilradical.md), for reduced rings.
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 
 ## Proof depends on
@@ -23,10 +23,12 @@ The lower bound of three nonzero zero-divisors is a standing assumption on $R$, 
 - [When zero divisors form an ideal in a content extension](primal-transfer.md)
 - [Vanishing of products of zero divisors transfers to a content algebra](zero-products.md)
 - [Diameter cannot decrease in a content extension](diameter-monotonicity.md)
+- [Minimal primes of a content algebra](minimal-primes-extend.md)
+- [The nilradical of a content algebra](nilradical-extends.md)
 
 ## Expansion
 
-For the reduced alternative, the transfer inputs are Corollary 6 (p. 4), giving the correspondence of minimal primes, and Lemma 23(1) (pp. 8–9), identifying the nilradical upstairs. For the primal alternative, use Theorem 22(2) to pass Property (A) upward, Lemma 23(3) for the nonzero square, and Theorem 22(3) with surjectivity of content to recover Property (A) downstairs.
+For the reduced alternative, use the correspondence of minimal primes (Corollary 6, p. 4) and the nilradical upstairs (Lemma 23(1), pp. 8–9). For the primal alternative, use Theorem 22(2) to pass Property (A) upward, Lemma 23(3) for the nonzero square, and Theorem 22(3) with surjectivity of content to recover Property (A) downstairs.
 
 ## Sources
 

@@ -6,7 +6,6 @@ Let $B$ be a content algebra over a commutative ring $R$ with identity. For $b\i
 
 - [Content of an element and the content-algebra conditions](content-algebra.md)
 - [Nonzero zero divisors](../vertex.md)
-- [Over a Noetherian ring, the annihilator of a nonzero element lies in an associated prime](../../../noetherian-and-artinian-rings/associated-primes-of-modules/associated-primes-nonempty.md), for the annihilator of a single module element; no Noetherian hypothesis is needed here.
 
 ## Proof depends on
 
@@ -18,4 +17,5 @@ A proof needs the passage from an annihilator in the algebra to a nonzero scalar
 
 ## Sources
 
+- J. Ohm and D. E. Rush, *Content modules and algebras*, Mathematica Scandinavica 31 (1972), 49–68, 6.1, p. 63 (not read; unverified).
 - P. Nasehpour, [*Zero-divisors of content algebras*](https://arxiv.org/pdf/1006.4290v2), Archivum Mathematicum (Brno) 46 (2010), 237–249; locators in arXiv:1006.4290v2, §3, p. 4, paragraph immediately before Theorem 4, which recalls the McCoy property for content algebras from Ohm–Rush (not a new theorem of §5).

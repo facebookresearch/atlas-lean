@@ -11,8 +11,8 @@ The second condition allows the annihilator to depend on the pair.
 
 - [Distances in the nonempty zero-divisor graph](diameter-range.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Every element of a minimal prime ideal is a zero divisor](../../../local-rings/krull-dimension/minimal-prime-consists-of-zero-divisors.md), for the definition of minimal prime.
-- [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Minimal prime ideals of a commutative semiring](minimal-primes.md)
+- [Nilradical of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/nilradical.md), for reduced rings.
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
 
 ## Proof depends on
@@ -27,4 +27,5 @@ The characterization needs separate arguments for the two-minimal-prime case and
 
 ## Sources
 
+- T. G. Lucas, *The diameter of a zero divisor graph*, Journal of Algebra 301 (2006), 174–193, Theorem 2.6(3) (not read; unverified).
 - P. Nasehpour, [*Zero-divisors of content algebras*](https://arxiv.org/pdf/1006.4290v2), Archivum Mathematicum (Brno) 46 (2010), 237–249; locators in arXiv:1006.4290v2, §5, p. 9, the diameter-two characterization recalled immediately before Theorem 25 from Lucas, Theorem 2.6(3); it is a result about a single ring.
