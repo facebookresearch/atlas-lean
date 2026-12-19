@@ -1,0 +1,67 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# CODE GENERATION FOR PARALLEL ASSIGNMENTS is NP-complete
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [PO6] CODE GENERATION
+FOR PARALLEL ASSIGNMENTS;
+R. Sethi, "A note on implementing parallel assignment instructions",
+Information Processing Letters 2 (1973), 91-95,
+doi:10.1016/0020-0190(73)90024-0.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.CodeGenerationParallelAssignmentsDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.CodeGenerationParallelAssignments
+
+/-!
+# CODE GENERATION FOR PARALLEL ASSIGNMENTS is NP-complete
+
+INSTANCE: a set `V = {v₁, ..., vₙ}` of variables, a set `A = {A₁, ..., Aₙ}` of assignments,
+each `Aᵢ` of the form "`vᵢ ← op(Bᵢ)`" for some subset `Bᵢ ⊆ V`, and a positive integer `K`.
+QUESTION: is there an ordering `v_π(1), ..., v_π(n)` of `V` such that there are at most `K`
+values of `i`, `1 ≤ i ≤ n`, for which `v_π(i) ∈ B_π(j)` for some `j > i`?
+
+Executing the assignments in the order `π`, the counted positions are those whose variable is
+overwritten before a later assignment reads it (each needs a temporary). Variables are
+`Fin n`, `Bᵢ` is the `i`-th list of the instance, the ordering is a permutation `π` of
+`Fin n` (position `i` executes assignment `A_π(i)`, which writes `v_π(i)`), and positions
+are 0-based.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
+-/
+
+/-- **CODE GENERATION FOR PARALLEL ASSIGNMENTS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted codeGenerationParallelAssignments_mem_NP :
+    codeGenerationParallelAssignmentsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CODE GENERATION FOR PARALLEL ASSIGNMENTS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO6]; Sethi (1973). -/
+public theorem_wanted satDec_polyManyOneRed_codeGenerationParallelAssignments :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec codeGenerationParallelAssignmentsDec
+
+end MetaMathlibExt.Complexity.NPComplete.CodeGenerationParallelAssignments

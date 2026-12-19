@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/FinitelyGeneratedDivisibleGroupKourovka1Problem1Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "69f80f21bc6e8921ed8f0e441342833fa32d9c4391198ad5bb9f0b1c371536fe", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a6b3e1bc2524ea1523312b874c66fb30498b38401e1f27056e19b879d3f4967d"}
-  ]
-}

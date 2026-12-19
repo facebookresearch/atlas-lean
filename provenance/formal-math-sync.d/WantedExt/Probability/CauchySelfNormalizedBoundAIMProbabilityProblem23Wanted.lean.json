@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/CauchySelfNormalizedBoundAIMProbabilityProblem23Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe74680b85f8f95fdbb7a929dbb6df547b7dec46c6835a2162017876ec3fc216", "rationale": "Also: Move the proved `cauchySelfNormalizedBound_holds` to MathlibExt/Probability/CauchySelfNormalizedBoundAIMProbabilityProblem23.lean and re-export it here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "81450265b59864ff70b4b9dff58fbbe6b35838599ca2fd32d2c762765d6cf71a"}
-  ]
-}

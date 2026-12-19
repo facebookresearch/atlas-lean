@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SimpleGraph/PartialListColoringProportionalBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "847af5119d243f38a20f3f9c6f023f0648aa9955674df16a1ced4ce4d6019145", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979) Also: moved from WantedExt/Combinatorics/PartialListColoringProportionalBoundWanted.lean when the proportional bound was refuted, preserving the declaration names and statements. Also: the docstring of conjecture_refuted opens with a neutral title instead of a verdict, attributes the open status and reports the claimed counterexample as an unrefereed preprint. Also: the docstring of conjecture_refuted adds a dated line that the Lean statement is proved in this library, with its axiom check."}
-  ]
-}

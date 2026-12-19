@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Words/DumontThomasLeftNumeration.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c739741f179bd48c06a407d477f7a9847dfcde6e93f2626da8ca2f59b13213d8", "rationale": "Prove Labbé and Lepšová Theorem 4.2 via the least depth with enough seed letters, unique proper-prefix expansion, and the strict cutoff before the last seed block; retain the original declaration and documentation."}
-  ]
-}

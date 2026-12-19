@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/MinimalIntersectionsFittingKourovka20Problem122.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "84fd62a9df279e08becd4d5466537fe96c81a7c29e4b307f706e32e1e7371e48", "rationale": "Move the inclusion-minimal refutation and its definitions from WantedExt/GroupTheory/MinimalIntersectionsFittingKourovka20Problem122Wanted.lean when proving the statement, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/MinimalIntersectionsFittingKourovka20Problem122Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Say in the module docstring that the proof uses a group of order 384 instead of the Kinyon-Urban group, as review 6068268946 on #7984 suggested. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
-  ]
-}

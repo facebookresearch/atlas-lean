@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Probability/PaleyZygmund.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6148bf4efd318457f5e76ce86b1c4511198b16891ffef939e872550c248863d3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also: the banner names the local changes and links the backport list at its new path, MathlibExt/BACKPORTS.md.", "upstream_commit": "72611fad8430802bc9a529ab7687c33fb1b5beaa", "upstream_sha256": "bfc1a6d50797b1ba625d698ba51328f62fa312afbf7044ecfeaf8296d405180f"}
-  ]
-}

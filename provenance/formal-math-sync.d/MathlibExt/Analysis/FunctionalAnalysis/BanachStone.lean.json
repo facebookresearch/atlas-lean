@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/FunctionalAnalysis/BanachStone.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "42e47c9d34f870c89c07c6f269b44ea58c33a4aebcb8933087109c344635db2e", "rationale": "Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "34a1cdca69298ce247996a427416e7a4650d348c80d56a71e8a50cd87838cdb6"}
-  ]
-}

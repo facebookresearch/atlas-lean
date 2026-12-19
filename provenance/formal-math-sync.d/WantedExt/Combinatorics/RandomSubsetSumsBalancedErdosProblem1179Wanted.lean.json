@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/RandomSubsetSumsBalancedErdosProblem1179Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "15e7af8623e2aa80a89df52df498ba7a4fc045ecdddd0e44c3bcae0c9a1c5dbe", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: quote erdosproblems.com/1179's bounds, pinned to the teorth/erdosproblems record, beside the Erdős-Hall paper. Drop the internal record tag and status from the module doc. Restore the UnsolvedMath dataset credit (CC BY 4.0) without status. Use the agreed one-line UnsolvedMath dataset credit format. Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_sha256": "6d10ce2c3ef00248c05d6ec1e443f93f7b3f7d62d336fdbbc1a79b30e5ff8a0c"}
-  ]
-}

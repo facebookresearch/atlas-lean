@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/ErdosProblem574.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e764b5da7556e3daeb402603adf50ff9b1f6e06ca6f1405f7de2431f83606389", "rationale": "Moved from WantedExt/Combinatorics/ErdosProblem574Wanted.lean when the wanted statement was proved; same names and statements. Also: At the request of the review of #9525, the docstring of conjecture_refuted adds a paragraph on the k = 3 construction, crediting Construction 4.28 of Füredi–Simonovits (Lazebnik, Ustimenko and Woldar) and their Theorem 4.31 (Füredi, Naor and Verstraëte), as the module docstring now also does; the docstrings of extremalNumber_three_lower, blowGraph_free_five and blowGraph_free_six now state their results; and a redundant local Fact (Nat.Prime 2) instance is dropped. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion). Also: the theorem's docstring adds a dated status line. Also: the theorem's bold title names the statement without a verdict."}
-  ]
-}

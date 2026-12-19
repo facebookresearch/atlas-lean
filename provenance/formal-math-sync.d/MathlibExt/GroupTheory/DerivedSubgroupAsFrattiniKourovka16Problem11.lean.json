@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/DerivedSubgroupAsFrattiniKourovka16Problem11.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ba770cdb12e8d667091a4e4d2ec82fc48dd6d04ec23f543071548a3b9747f72", "rationale": "Moved from WantedExt/GroupTheory/DerivedSubgroupAsFrattiniKourovka16Problem11Wanted.lean when the refutation was proved. The definition and theorem keep their names and statements. Also: The November 25 review by akiezun requested a theorem docstring identifying the permutation-group construction. The earlier ATLAS docstring edits still await backport. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Give the docstring of derivedSubgroupIsFrattini_refuted a neutral bold title naming the statement. Also: Name the conjecture in that title (Berkovich's Frattini-subgroup conjecture, Kourovka 16.11)."}
-  ]
-}

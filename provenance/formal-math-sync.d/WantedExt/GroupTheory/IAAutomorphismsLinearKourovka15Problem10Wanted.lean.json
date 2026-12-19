@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/IAAutomorphismsLinearKourovka15Problem10Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3554c01715ae858144f3a0a5d6fa0159358fa024cb386e0d2ca2bf68a7279887", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: iaAut now uses Group.Abelianization.of, the current name at the pinned Mathlib v4.36.0, instead of its deprecated alias Abelianization.of; the definition is unchanged once the alias is unfolded. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5e54ce5cd54c426cb93612e933796e1a24ab1e7b9fadf6a74edb5300621e5438"}
-  ]
-}

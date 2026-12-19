@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Polynomial/ScottishBook79.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b39adfbe3c77bf4b3268e48d2e73e2bdb528f19312892e81e9059e5946a81c91", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: Moved from WantedExt/Algebra/Polynomial/ScottishBook79Wanted.lean when the refutation was proved, preserving the declaration names, statements and docstrings. Also: give the docstring of `mazurOrlicz79_refuted` a neutral bold title naming the statement.", "upstream_sha256": "3b499095eac22ae9687459f7cf516f6de3db267ee8416476e98d8873e00c5afa"}
-  ]
-}

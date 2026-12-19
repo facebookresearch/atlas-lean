@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/RingTheory/PowerSeries/HermiteLagrangeDiagonal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "298ea589cf31d5e47cfd86f233bfd4af875bddfd26a8dea62efee873b8bae201", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "238ee40662a50b2f6ec86ccd024f86f541e5df48171f2755874d0995d74d57f6"}
-  ]
-}

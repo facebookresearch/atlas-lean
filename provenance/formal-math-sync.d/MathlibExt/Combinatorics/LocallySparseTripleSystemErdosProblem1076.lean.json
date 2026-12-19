@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/LocallySparseTripleSystemErdosProblem1076.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "006e25679d1601608d2ff5913eb1e99bcdb05c204292e2cbaf483da0e3a1dcf8", "rationale": "Move the extremal definitions and the original Erdős Problem 1076 refutation statement from WantedExt with the same names and statements, and prove the refutation by lifting a finite cyclic packing. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: give the docstring of `singleFamilyAsymptotic_refuted` a neutral bold title naming the statement."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/PGroupRankAutomorphismDerivedLengthKourovka13Problem56Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "522a539a3922b0db69d8fe1846d2434c0b108bf0afbe6abf9f7c9e70a1e3d9a9", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6a0d6d34823cdf77e09441c5077135936b383be9479fbee1ba821f0d256d2d88"}
-  ]
-}

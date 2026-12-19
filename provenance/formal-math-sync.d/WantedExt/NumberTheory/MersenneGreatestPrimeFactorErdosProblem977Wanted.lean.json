@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/MersenneGreatestPrimeFactorErdosProblem977Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bc0a1dba8946f6d11b2b169fd6cf20202fb734b27545b3bdbc9a54ee01f1d81f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "daaf72c829090729f4759221261db8e30fa1f80021d6ad5f2f58513e847c5b75"}
-  ]
-}

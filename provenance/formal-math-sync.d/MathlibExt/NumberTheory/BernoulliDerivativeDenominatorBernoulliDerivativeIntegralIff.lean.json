@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/BernoulliDerivativeDenominatorBernoulliDerivativeIntegralIff.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b033a279abc3755e6cdca8f02307b57db94bc293f6fe5760e4be5abe5af0b83d", "rationale": "Move and prove `bernoulli_higher_derivative_denominator` from WantedExt/NumberTheory/BernoulliDerivativeDenominatorWanted.lean beside the first derivative criterion, and expose the shared denominator factorization and coprimality. Also: Use owner-side equations and the prime-divisor characterization instead of unfolding imported definitions, and give the precise page of the proof of Theorem 13."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/HallPronormalNormalClosureKourovka18Problem32.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7597e3a0cd128116486dd42dc6e5a97d1eb87519896fcb4ffc482eee6e5b1f68", "rationale": "Moved from WantedExt/GroupTheory/HallPronormalNormalClosureKourovka18Problem32Wanted.lean when the wanted statement was proved; same declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
-  ]
-}

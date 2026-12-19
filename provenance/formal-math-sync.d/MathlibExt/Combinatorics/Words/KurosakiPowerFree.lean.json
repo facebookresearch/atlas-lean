@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Words/KurosakiPowerFree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6ed4f406dca5d5874007a8d09267e334567f8961eb1d0aa61b46ab53ac3e4dab", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #971). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "0d1537cd4dd59fb6f8f4602e56d95af5f099bb78433bd3c89bca249d9417043a"}
-  ]
-}

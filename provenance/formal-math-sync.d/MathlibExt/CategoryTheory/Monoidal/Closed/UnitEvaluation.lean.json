@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Monoidal/Closed/UnitEvaluation.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "e5fdfa491b23478729223e84be0dba8d979f22a42cb4671eb7ed22b1df20a0d7", "rationale": "Require only closedness of the tensor unit for every evaluation formula, with the same original unitor, evaluation and transpose; expose descriptive coefficient maps. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "8d1f27bbd1b1cadce6d16bcab3c365bcb6ca49d3b38529854d7e8b585dedb411"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/AscentDescent123132.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fcc422dc06f4b54f4b34a6d7337fd7f907d1e55f707769b0855387b31e3a15c3", "rationale": "Prove Corollary 1, Equation (5) in MathlibExt and re-export it from Formal-Math-tracked WantedExt/Combinatorics/Enumerative/TwoPatternAvoidanceCountsWanted.lean. The statement and the ATLAS-side restated docstring are unchanged; the docstring edit still needs backporting."}
-  ]
-}

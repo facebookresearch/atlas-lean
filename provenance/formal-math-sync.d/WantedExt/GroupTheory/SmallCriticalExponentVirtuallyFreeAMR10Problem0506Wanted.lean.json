@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SmallCriticalExponentVirtuallyFreeAMR10Problem0506Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9526ef2bc233a91ba64cff411cf5de5e5e7118579e0088e8c0dae0fc78956a7d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7f1d100c8637f7b287e5d99e826bfa30e60ba3b20bb688b4070501aff0a5371e"}
-  ]
-}

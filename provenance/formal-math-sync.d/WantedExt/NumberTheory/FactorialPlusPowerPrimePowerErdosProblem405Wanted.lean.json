@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/FactorialPlusPowerPrimePowerErdosProblem405Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "803fdea3ac6f0ad13434f1504e6166dd2f72783e82aaf375b0967d10f4472f0f", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "93caa4bac614ae485c11bbe9ec00a25dbb525fa9801833042f760d08ae182bfa"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/CookLevin.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "702110905d24629343aaefe5e8b2233807d2f25cc998e6f23429207384ae18f3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: ATLAS-side edit for the v4.36.0 toolchain bump: it now refers to the declarations formerly in the namespace `Cslib.Logic.PL` by their names in `Cslib.Logic.LegacyPL`, because CSLib v4.36.0 declares its new `Proposition` as `Cslib.Logic.PL.Proposition`; formal-math needs the same renaming when it moves to v4.36.0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "bb033fd74a2b30530ebfc470dc7d98cfc34906e6a7e6c48903434b3445c6bb42"}
-  ]
-}

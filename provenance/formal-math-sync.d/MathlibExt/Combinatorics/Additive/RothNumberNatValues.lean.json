@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/RothNumberNatValues.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d87ebe4f8abcb46b88025106025def723a16677d6d6bb39d60dd887d2eb7d6d3", "rationale": "Move the Roth number theorem from WantedExt/Combinatorics/Additive/ThreeAPFreeValuesWanted.lean and prove it with the same name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Additive/ThreeAPFreeValuesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
-  ]
-}

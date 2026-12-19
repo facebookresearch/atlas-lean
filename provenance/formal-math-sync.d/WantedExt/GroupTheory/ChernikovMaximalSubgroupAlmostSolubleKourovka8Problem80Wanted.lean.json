@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/ChernikovMaximalSubgroupAlmostSolubleKourovka8Problem80Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "612132c7e84b96ac50e8a6569db43a85bbbb8764e052f1af22152ca1fa3f630a", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8de5fe483 (Share IsPolycyclic, IsChernikov, the braid group and prenex sentences). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "32103f1fe695d28c719adc1b3ca661738a684da2a998b85fb57c453e5a28ad39"}
-  ]
-}

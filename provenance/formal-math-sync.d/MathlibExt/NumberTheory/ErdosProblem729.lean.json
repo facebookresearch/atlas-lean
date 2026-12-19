@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ErdosProblem729.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "939022822a255df1311ed5d0c4da1a34d10308322e9d74252e785975313801ad", "rationale": "Moved from WantedExt/NumberTheory/ErdosProblem729Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/ErdosProblem729Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year. Also: Add a dated status line to the docstring of conjecture_holds: the Lean statement is proved in this library. Also: Give the docstring of conjecture_holds a neutral bold title."}
-  ]
-}

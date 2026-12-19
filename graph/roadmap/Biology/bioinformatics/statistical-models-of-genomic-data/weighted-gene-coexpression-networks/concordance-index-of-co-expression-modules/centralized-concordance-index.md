@@ -1,0 +1,15 @@
+# Centralized concordance index
+
+Let $G \in \mathbb{R}^{n \times N}$ have rows $g_1, \dots, g_n$. Centre each row by its own mean, $g_i^c = g_i - \bar g_i \mathbf{1}^{\mathsf T}$ with $\bar g_i = \frac{1}{N} \sum_{k=1}^{N} g_{ik}$, and divide it by its Euclidean length, $\hat g_i = g_i^c / \|g_i^c\|$, a row of zero centred length (a constant row) giving the zero row. With $\hat S_{11}$ the largest [singular value](../../../../../LinearAlgebra/matrix-decompositions/singular-values/singular-values.md) of the matrix $\hat G$ with rows $\hat g_1, \dots, \hat g_n$, the **centralized concordance index** of $G$ is
+
+$$\mathrm{CCI}(G) = \frac{\hat S_{11}^2}{n}.$$
+
+Each division by zero in these formulas gives zero.
+
+## Remarks
+
+The source's claims beyond the statement above. Han, Zhang, Sun, Liu and Huang set up the index for the expression profiles of $n \ge 2$ genes over $N \ge 3$ samples (Methods, "Rank condition of the expression profile data matrix for co-expressed genes", Eq. (1)) and standardize each centred row to norm one (Methods, "Data transformation and centralized concordance index", Eq. (8)). Proposition 1 of Han, Zhang, Sun, Liu and Huang (Methods, "Rank condition of the expression profile data matrix for co-expressed genes", Eqs. (2)–(4)), its invariance under shifting and rescaling rows, and its consequence Eq. (6) (Methods, "SVD based methods for estimating the rank of G") are stated on [Raw rank le two](../../../../../Probability/linear-models-multivariate/principal-component-analysis/raw-rank-le-two.md), [Raw top two ratio](../../../../../Probability/linear-models-multivariate/principal-component-analysis/raw-top-two-ratio.md) and [Abs pearson affine](../../../../../Probability/linear-models-multivariate/principal-component-analysis/abs-pearson-affine.md), and their Proposition 2 with Eqs. (9) and (11) (Methods, "Data transformation and centralized concordance index") on [Gram eq pearson](../../../../../Probability/linear-models-multivariate/principal-component-analysis/gram-eq-pearson.md), [Frob Sq standardized](../../../../../Probability/linear-models-multivariate/principal-component-analysis/frob-sq-standardized.md), [Perfect iff signed](../../../../../Probability/linear-models-multivariate/principal-component-analysis/perfect-iff-signed.md), [Signed iff rank](../../../../../Probability/linear-models-multivariate/principal-component-analysis/signed-iff-rank.md) and [Perfect spectrum](../../../../../Probability/linear-models-multivariate/principal-component-analysis/perfect-spectrum.md). Under "Estimate the significance of the CCI" the source judges an observed index against the indices obtained after permuting the entries of each standardized row at random, and against those of random gene sets of the same size through a z-score.
+
+## Sources
+
+- Z. Han, J. Zhang, G. Sun, G. Liu and K. Huang, "A matrix rank based concordance index for evaluating and detecting conditional specific co-expressed gene modules", BMC Genomics (2016), Methods, Eqs. (1)–(11), Propositions 1–2, <https://doi.org/10.1186/s12864-016-2912-y>, PMCID PMC5001231.

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/RelativelyFreeNilpotentSubsetsTorsionKourovka8Problem56Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe66d2c7baa4631ea499888f3fb05797877644bb0ead105d5ad95212a065343d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fdd368b67d7aa80587b493536513cf9672f224e228eeecab1e338c22a2efabce"}
-  ]
-}

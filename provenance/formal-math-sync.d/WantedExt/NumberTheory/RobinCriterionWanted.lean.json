@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/RobinCriterionWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8d8d7de4a62d3fc2a5a571191672faffee0d65e292b63e49f5d97ce08bb79448", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #987) Also: Add dated status lines for the Riemann hypothesis to the docstrings (Lean proof in Alpöge's library, certified by the Lean FRO and the Mathlib Initiative on 21 November 2026).", "upstream_sha256": "d205eae597bc7de2b3abe51904cb3a4ddb6f339a7cb703dc57be2bfcdd529f38"}
-  ]
-}

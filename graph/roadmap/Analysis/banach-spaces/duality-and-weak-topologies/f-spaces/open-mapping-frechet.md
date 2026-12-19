@@ -1,0 +1,20 @@
+# Open mapping theorem for Fréchet spaces
+
+Let $E$ and $F$ be Fréchet spaces over the same field $\mathbb K=\mathbb R$ or $\mathbb C$: they are locally convex topological vector spaces whose topologies are induced by complete translation-invariant metrics. Precisely, the underlying real vector space of each is a [space of type (F)](is-type-f.md), so that addition and real scalar multiplication are continuous and some translation-invariant metric induces the topology and is complete; it is locally convex; and multiplication by scalars of $\mathbb K$ is continuous. Type (F) alone does not require local convexity. Neither a defining norm nor a countable dense subset is required, and completeness is asked of one such metric, not of every metric inducing the topology.
+
+**Open mapping theorem.** A surjective continuous linear map $T:E\to F$ takes every open subset of $E$ to an open subset of $F$. For such $T$ and $N=\ker T$, the kernel $N$ is closed, the quotient $E/N$ with its quotient topology is again Fréchet, and the map $x+N\mapsto Tx$ is a linear homeomorphism from $E/N$ onto $F$. If $T:E\to F$ is continuous and linear but not surjective, its range is meagre **in $F$**. The range need not be closed: there are Fréchet spaces $E_0$ and $F_0$ over $\mathbb K$ and a continuous linear map $T_0:E_0\to F_0$ whose range is not closed in $F_0$. The zero map is included: it is surjective exactly when $F=\{0\}$.
+
+A continuous linear bijection between Fréchet spaces has continuous inverse. If two norms $\|\cdot\|_1$ and $\|\cdot\|_2$ on one vector space over $\mathbb K$ are both complete and $\|x\|_2\le C\|x\|_1$ for all $x$ and some $C\ge0$, then $\|x\|_1\le D\|x\|_2$ for all $x$ and some $D\ge0$.
+
+For an everywhere-defined linear map $S:E\to F$, continuity is equivalent to each of the following conditions: its graph is closed in $E\times F$; whenever $x_n\to0$ in $E$ and $Sx_n\to y$ in $F$, one has $y=0$; and $S$ is continuous from $E$ with the weak topology $\sigma(E,E')$ to $F$ with the weak topology $\sigma(F,F')$, where the primes denote [continuous linear duals](../../../../Topology/topological-modules/dual-space.md).
+
+## Remarks
+
+The source's claims beyond the statement above. For Banach spaces, Paulin, Porism 6.27, p. 198: [Bounded inverse theorem](../../../operator-theory/bounded-operators/bounded-inverse-theorem.md). Paulin's proof of Theorem 6.29 (p. 198) recalls, from E.77, fourth part (stated p. 277, solution p. 293), that every continuous map into a Hausdorff space has a closed graph.
+
+## Sources
+
+- Frédéric Paulin, *Topologie, analyse et calcul différentiel*, ENS, preliminary course notes, 2008–2009, [Theorem 6.26, its proper-range remark and the end of its proof (closed kernel and Fréchet quotient), Porisms 6.27–6.28, Theorem 6.29 with its sequential criterion, and Proposition 6.30, pp. 197–199](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=197).
+- Same notes, [Definition 3.15 and Propositions 3.16–3.17, pp. 113–115](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=113); [E.45(i), stated p. 116, with its solution pp. 119–120](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=119), on closed-subspace quotients; [E.77, fourth part, solution p. 293](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=293), on graphs of continuous maps into Hausdorff spaces.
+- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, [ch. 5, Examples 5.3 and 5.28, pp. 92 and 104](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=15), as numbered in the authors' online copy of the chapter: the continuous functions on the unit interval with the supremum norm form a Banach space, on which the Volterra integral operator is bounded and has a range that is not closed.
+- The zero-map criterion is not a separate assertion of Paulin; an `example` in `MathlibExtTest/Analysis/LocallyConvex/FrechetOpenMapping.lean`, lines 45–54, proves it over any nontrivially normed field.

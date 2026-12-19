@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqBasicMembers.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c11020d185be68b06895683a9ce4c54d0cd6e1dd0f49bdf0a79ee511155f391f", "rationale": "Move the integer group determinant definition, identity case, and Lemma 20 statement from WantedExt, and prove the four witness families. Also: Use the standard determinant and circulant map lemmas directly for the integer-to-complex cast."}
-  ]
-}

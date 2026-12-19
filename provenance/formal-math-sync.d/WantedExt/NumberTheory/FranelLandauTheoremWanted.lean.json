@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/FranelLandauTheoremWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "147dde7a39c82ddd996219d99ca83fc0ecd66aec0df69047d50e68ff0f8fc46d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #984) Also: Add dated status lines for the Riemann hypothesis to the docstrings (Lean proof in Alpöge's library, certified by the Lean FRO and the Mathlib Initiative on 21 November 2026).", "upstream_sha256": "1b168c663281e7d1f0bcbe05960004d8791f7889a92827c8beda4fbda8b4dcbf"}
-  ]
-}

@@ -1,0 +1,676 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Algebra.Polynomial.FieldDivision
+public import Mathlib.Algebra.Polynomial.Reverse
+public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.MeasureTheory.Integral.CircleIntegral
+public import Mathlib.NumberTheory.MulChar.Basic
+public import Mathlib.RingTheory.UniqueFactorizationDomain.Moebius
+public import MathlibExt.NumberTheory.FunctionField.BFreeConvolution
+public import MathlibExt.NumberTheory.FunctionField.KappaPowMoebius
+public import MathlibExt.NumberTheory.FunctionField.MonicConvolution
+public import MathlibExt.NumberTheory.FunctionField.MonicCount
+public import MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumOneIsBigO
+
+/-!
+# Dirichlet convolutions over `𝔽_q[T]`
+
+Self-contained identities from Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and
+Divisor Problems over B-Free Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80:
+Perron's formula (Lemma 1), the convolution identities of Lemmas 2-5 and Theorem 6, the Möbius
+sums of Lemmas 6 and 7, the bounds of Lemma 8, the Euler-product asymptotics of Propositions 1-3,
+the character-sum bound of Proposition 5, the `m = 1` exact sums of Proposition 4, and the
+`B_κ`-free divisor-sum asymptotics of Theorems 1-5 (Theorems 2 and 4 for `h ≤ 2`).
+`bFreeDivisorSum_one_isBigO` is proved in
+`MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumOneIsBigO`, which also
+defines `fqNorm`, `monicDivisorCount` and `bFreeDivisorSum`.
+
+Throughout, `F` is a finite field with `q = Fintype.card F` elements, `M` is the set of monic
+polynomials, `|f| = q ^ deg f`, `μ` is `UniqueFactorizationMonoid.moebius`, and the primes `P`
+of `F[T]` are the monic irreducible polynomials.
+-/
+
+open Polynomial UniqueFactorizationMonoid Filter Asymptotics
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+/-- **Perron's formula for monic polynomials over a finite field.** Let $F$ be a finite field, let
+$a$ be a complex-valued function on $F[T]$, and let $\rho$ be a real number with $0 < \rho < 1$ such
+that the series $\sum_f |a(f)| \rho^{\deg f}$ over all monic $f \in F[T]$ converges. Put
+$A(u) = \sum_f a(f) u^{\deg f}$, the sum again over all monic $f$. Then for every natural number
+$n$, with the circle $|u| = \rho$ traversed counterclockwise,
+
+$$\sum_{f \text{ monic},\ \deg f \le n} a(f) = \frac{1}{2 \pi i} \oint_{|u| = \rho}
+\frac{A(u)}{u^n (1 - u)} \, \frac{du}{u}.$$
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 1 (Perron's Formula)
+(`integers-2026-A80-lem-1`). -/
+public theorem_wanted monic_perron_formula {F : Type*} [Field F] [Finite F]
+    (a : F[X] → ℂ) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
+    (habs : Summable fun f : {f : F[X] // f.Monic} => ‖a f‖ * ρ ^ (f : F[X]).natDegree)
+    (n : ℕ) :
+    ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f.natDegree ≤ n}, a f =
+      (2 * Real.pi * Complex.I)⁻¹ •
+        ∮ u in C(0, ρ),
+          (∑' f : {f : F[X] // f.Monic}, a f * u ^ (f : F[X]).natDegree) /
+            (u ^ n * (1 - u)) * u⁻¹
+
+/-- **Summatory divisor function for monic polynomials over a finite field.** Let $F$ be a finite
+field with $q$ elements. For monic $f \in F[T]$, the Dirichlet convolution $(1 * 1)(f)$ of the
+constant function $1$ with itself is the number of monic divisors of $f$. Then for every natural
+number $N$,
+
+$$\sum_{f \text{ monic},\ \deg f \le N} (1 * 1)(f) =
+\frac{(N + 1) q^{N + 2} - (N + 2) q^{N + 1} + 1}{(q - 1)^2}.$$
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Proposition 4
+(`integers-2026-A80-prop-4`), case `h = 2`, `m = 1`. -/
+public theorem_wanted monic_sum_divisorCount_natDegree_le {F : Type*} [Field F] [Fintype F]
+    (N : ℕ) :
+    ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f.natDegree ≤ N},
+        monicDirichletConv (fun _ => (1 : ℂ)) (fun _ => 1) f =
+      (((N + 1 : ℂ) * (Fintype.card F : ℂ) ^ (N + 2) - (N + 2) * (Fintype.card F : ℂ) ^ (N + 1)
+          + 1) / ((Fintype.card F : ℂ) - 1) ^ 2)
+
+/-- **The norm of a nonzero polynomial.** Let $F$ be a finite field with $q$ elements. For every
+nonzero $f \in F[T]$, the norm of $f$ is $|f| = q^{\deg f}$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, definition of the
+norm. -/
+public theorem fqNorm_of_ne_zero {F : Type*} [Field F] [Fintype F] {f : F[X]} (hf : f ≠ 0) :
+    fqNorm f = (Fintype.card F : ℝ) ^ f.natDegree := by
+  classical
+  simp [fqNorm, hf]
+
+/-- **Multiplicativity of the norm.** Let $F$ be a finite field with $q$ elements, and let
+$|f| = q^{\deg f}$ be the norm of a nonzero $f \in F[T]$. For all nonzero $f, g \in F[T]$,
+$|fg| = |f| \, |g|$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, definition of the
+norm. -/
+public theorem fqNorm_mul {F : Type*} [Field F] [Fintype F] {f g : F[X]} (hf : f ≠ 0)
+    (hg : g ≠ 0) : fqNorm (f * g) = fqNorm f * fqNorm g := by
+  rw [fqNorm_of_ne_zero (mul_ne_zero hf hg), fqNorm_of_ne_zero hf, fqNorm_of_ne_zero hg,
+    natDegree_mul hf hg, pow_add]
+
+/-- **The polynomial $1$ is $B_\kappa$-free.** Let $F$ be a field and let $\kappa$ assign to each
+polynomial in $F[T]$ a natural number, with $\kappa(P) \ne 0$ for every monic irreducible $P$.
+Then $1$ is $B_\kappa$-free: $P^{\kappa(P)}$ does not divide $1$ for any monic irreducible $P$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, definition of
+`B_κ`-free polynomials. -/
+public theorem isBFree_one {F : Type*} [Field F] (κ : F[X] → ℕ)
+    (hκ : ∀ P : F[X], P.Monic → Irreducible P → κ P ≠ 0) : IsBFree κ (1 : F[X]) := by
+  intro P hm hP hdvd
+  exact hP.not_isUnit ((isUnit_pow_iff (hκ P hm hP)).mp (isUnit_of_dvd_one hdvd))
+
+/-- **The divisor functions at $1$.** Let $F$ be a field and $h$ a natural number. Then
+$d_h(1) = 1$, where $d_h(f)$ is the number of $h$-tuples of monic polynomials in $F[T]$ whose
+product is $f$: the only such tuple for $f = 1$ has every entry equal to $1$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, definition of
+`d_h`. -/
+public theorem monicDivisorCount_one {F : Type*} [Field F] (h : ℕ) :
+    monicDivisorCount h (1 : F[X]) = 1 := by
+  rw [monicDivisorCount, Nat.card_eq_one_iff_exists]
+  refine ⟨⟨fun _ => 1, fun _ => monic_one, by simp⟩, ?_⟩
+  rintro ⟨v, hv, hprod⟩
+  apply Subtype.ext
+  funext i
+  have hdvd : v i ∣ 1 := hprod ▸ Finset.dvd_prod_of_mem v (Finset.mem_univ i)
+  exact (hv i).isUnit_iff.mp (isUnit_of_dvd_one hdvd)
+
+/-- **The divisor function $d_0$ vanishes away from $1$.** Let $F$ be a field and let $f \in F[T]$
+with $f \ne 1$. Then $d_0(f) = 0$, where $d_h(f)$ is the number of $h$-tuples of monic
+polynomials in $F[T]$ whose product is $f$: the only $0$-tuple is the empty one, whose product
+is $1$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, definition of
+`d_h`. -/
+public theorem monicDivisorCount_zero_of_ne_one {F : Type*} [Field F] {f : F[X]} (hf : f ≠ 1) :
+    monicDivisorCount 0 f = 0 := by
+  rw [monicDivisorCount, Nat.card_eq_zero]
+  left
+  refine ⟨?_⟩
+  rintro ⟨v, _, hv⟩
+  exact hf (by simpa using hv.symm)
+
+/-- **The divisor function $d_1$ on monic polynomials.** Let $F$ be a field. For every monic
+$f \in F[T]$, $d_1(f) = 1$, where $d_h(f)$ is the number of $h$-tuples of monic polynomials in
+$F[T]$ whose product is $f$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, definition of
+`d_h`. -/
+public theorem monicDivisorCount_one_left {F : Type*} [Field F] {f : F[X]} (hf : f.Monic) :
+    monicDivisorCount 1 f = 1 := by
+  rw [monicDivisorCount, Nat.card_eq_one_iff_exists]
+  refine ⟨⟨fun _ => f, fun _ => hf, by simp⟩, ?_⟩
+  rintro ⟨v, hv, hprod⟩
+  apply Subtype.ext
+  funext i
+  obtain rfl := Subsingleton.elim i 0
+  simpa using hprod
+
+
+/-- **Divisor-count bound over $\kappa$-th powers of monic polynomials.** Let $F$ be a finite
+field with $q$ elements and let $\kappa$ assign a natural number to each polynomial in $F[T]$,
+with $\kappa(P) \ge 2$ for every monic irreducible $P$. For monic $r = \prod_P P^{\nu_P}$ write
+$r^\kappa = \prod_P P^{\nu_P \kappa(P)}$, and let $\kappa_{\min}$ be the minimum of $\kappa(P)$
+over the monic irreducible $P$. Then for every $\varepsilon > 0$, as $N \to \infty$,
+
+$$\sum_{r \text{ monic},\ \deg r^\kappa \le N} \ \sum_{f \mid r^\kappa} \ \sum_{\ell \mid f} 1 =
+O\left(q^{(1/\kappa_{\min} + \varepsilon) N}\right),$$
+
+where $f$ runs over the monic divisors of $r^\kappa$ and $\ell$ over the monic divisors of $f$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 8, eq. (7)
+(`integers-2026-A80-lem-8`). -/
+public theorem_wanted sum_divisors_kappaPow_isBigO {F : Type*} [Field F] [Fintype F]
+    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {ε : ℝ} (hε : 0 < ε) :
+    (fun N : ℕ => ((∑ᶠ r ∈ {r : F[X] | r.Monic ∧ (kappaPow κ r).natDegree ≤ N},
+        ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f ∣ kappaPow κ r},
+          Nat.card {ℓ : F[X] // ℓ.Monic ∧ ℓ ∣ f} : ℕ) : ℝ)) =O[atTop]
+      fun N : ℕ => (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε) * N)
+
+/-- **Euler-product asymptotic with the $(h-1)$-divisor function over $\kappa$-th powers.** Let
+$F$ be a finite field with $q$ elements, write $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let
+$\mu$ be the Möbius function of $F[T]$. Let $\kappa$ assign a natural number to each polynomial in
+$F[T]$, with $\kappa(P) \ge 2$ for every monic irreducible $P$. For monic $r = \prod_P P^{\nu_P}$
+write $r^\kappa = \prod_P P^{\nu_P \kappa(P)}$, and let $\kappa_{\min}$ be the minimum of
+$\kappa(P)$ over the monic irreducible $P$. Let $m \in F[T]$ be monic, let $h \ge 1$, let
+$d_{h-1}$ be the $(h-1)$-divisor function, and put $C_P = \binom{h + \kappa(P) - 1}{\kappa(P)}$.
+Then for every $\varepsilon > 0$, as $N \to \infty$,
+
+$$\sum_{\substack{r \text{ monic},\ \deg r^\kappa \le N \\ \gcd(r, m) = 1}}
+\frac{\mu(r)}{|r^\kappa|} \sum_{f \mid r^\kappa} d_{h-1}(f) \sum_{g \mid f} \frac{\mu(g)}{|g|} =
+\prod_{P \nmid m} \left(1 - \frac{1}{|P|^{\kappa(P)}}
+\left(C_P + \frac{1}{|P|} (1 - C_P)\right)\right) +
+O\left(q^{(1/\kappa_{\min} + \varepsilon - 1)(N + 1)}\right),$$
+
+where $f$ runs over the monic divisors of $r^\kappa$, $g$ over the monic divisors of $f$, and $P$
+over the monic irreducible polynomials not dividing $m$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Proposition 1
+(`integers-2026-A80-prop-1`). -/
+public theorem_wanted sum_moebius_kappaPow_divisorCount_isBigO {F : Type*} [Field F] [Fintype F]
+    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {m : F[X]}
+    (hm : m.Monic) {h : ℕ} (hh : 1 ≤ h) {ε : ℝ} (hε : 0 < ε) :
+    (fun N : ℕ =>
+      (∑ᶠ r ∈ {r : F[X] | r.Monic ∧ (kappaPow κ r).natDegree ≤ N ∧ IsCoprime r m},
+          (moebius r : ℝ) / fqNorm (kappaPow κ r) *
+            ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f ∣ kappaPow κ r}, (monicDivisorCount (h - 1) f : ℝ) *
+              ∑ᶠ g ∈ {g : F[X] | g.Monic ∧ g ∣ f}, (moebius g : ℝ) / fqNorm g) -
+        ∏' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
+          (1 - 1 / fqNorm (P : F[X]) ^ κ P *
+            ((Nat.choose (h + κ P - 1) (κ P) : ℝ) +
+              1 / fqNorm (P : F[X]) * (1 - (Nat.choose (h + κ P - 1) (κ P) : ℝ))))) =O[atTop]
+      fun N : ℕ => (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε - 1) * (N + 1))
+
+/-- **Euler-product asymptotic for a degree-weighted Möbius sum over $\kappa$-th powers.** Let
+$F$ be a finite field with $q$ elements, write $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let
+$\mu$ be the Möbius function of $F[T]$. Let $\kappa$ assign a natural number to each polynomial in
+$F[T]$, with $\kappa(P) \ge 2$ for every monic irreducible $P$. For monic $r = \prod_P P^{\nu_P}$
+write $r^\kappa = \prod_P P^{\nu_P \kappa(P)}$, and let $\kappa_{\min}$ be the minimum of
+$\kappa(P)$ over the monic irreducible $P$. Let $m \in F[T]$ be monic. Then for every
+$\varepsilon > 0$, as $N \to \infty$,
+
+$$\sum_{\substack{r \text{ monic},\ \deg r^\kappa \le N \\ \gcd(r, m) = 1}}
+\frac{\mu(r)}{|r^\kappa|} \sum_{f \mid r^\kappa} \sum_{g \mid f} \frac{\mu(g) \deg g}{|g|} =
+\prod_{P \nmid m} \left(1 - \frac{\kappa(P) + 1}{|P|^{\kappa(P)}} +
+\frac{\kappa(P)}{|P|^{\kappa(P) + 1}}\right)
+\sum_{P \nmid m} \frac{\kappa(P) \deg P}{|P|^{\kappa(P) + 1} - |P| (\kappa(P) + 1) + \kappa(P)} +
+O\left(q^{(1/\kappa_{\min} + \varepsilon - 1)(N + 1)}\right),$$
+
+where $f$ runs over the monic divisors of $r^\kappa$, $g$ over the monic divisors of $f$, and $P$
+in the product and in the sum over the monic irreducible polynomials not dividing $m$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Proposition 2
+(`integers-2026-A80-prop-2`). -/
+public theorem_wanted sum_moebius_kappaPow_moebius_natDegree_isBigO {F : Type*} [Field F]
+    [Fintype F] (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {m : F[X]}
+    (hm : m.Monic) {ε : ℝ} (hε : 0 < ε) :
+    (fun N : ℕ =>
+      (∑ᶠ r ∈ {r : F[X] | r.Monic ∧ (kappaPow κ r).natDegree ≤ N ∧ IsCoprime r m},
+          (moebius r : ℝ) / fqNorm (kappaPow κ r) *
+            ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f ∣ kappaPow κ r},
+              ∑ᶠ g ∈ {g : F[X] | g.Monic ∧ g ∣ f}, (moebius g : ℝ) * g.natDegree / fqNorm g) -
+        (∏' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
+            (1 - (κ P + 1 : ℝ) / fqNorm (P : F[X]) ^ κ P +
+              (κ P : ℝ) / fqNorm (P : F[X]) ^ (κ P + 1))) *
+          ∑' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
+            (κ P : ℝ) * (P : F[X]).natDegree /
+              (fqNorm (P : F[X]) ^ (κ P + 1) - fqNorm (P : F[X]) * (κ P + 1) + κ P)) =O[atTop]
+      fun N : ℕ => (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε - 1) * (N + 1))
+
+/-- **Euler-product asymptotic for a Möbius sum weighted by $\deg r^\kappa$.** Let $F$ be a finite
+field with $q$ elements, write $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let $\mu$ be the
+Möbius function of $F[T]$. Let $\kappa$ assign a natural number to each polynomial in $F[T]$, with
+$\kappa(P) \ge 2$ for every monic irreducible $P$. For monic $r = \prod_P P^{\nu_P}$ write
+$r^\kappa = \prod_P P^{\nu_P \kappa(P)}$, and let $\kappa_{\min}$ be the minimum of $\kappa(P)$
+over the monic irreducible $P$. Let $m \in F[T]$ be monic. Then for every $\varepsilon > 0$, as
+$N \to \infty$,
+
+$$\sum_{\substack{r \text{ monic},\ \deg r^\kappa \le N \\ \gcd(r, m) = 1}}
+\frac{\mu(r) \deg r^\kappa}{|r^\kappa|} \sum_{f \mid r^\kappa} \sum_{g \mid f} \frac{\mu(g)}{|g|}
+= -\prod_{P \nmid m} \left(1 - \frac{\kappa(P) + 1}{|P|^{\kappa(P)}} +
+\frac{\kappa(P)}{|P|^{\kappa(P) + 1}}\right)
+\sum_{P \nmid m} \frac{\kappa(P) \deg P \, (|P| (\kappa(P) + 1) - \kappa(P))}
+{|P|^{\kappa(P) + 1} - |P| (\kappa(P) + 1) + \kappa(P)} +
+O\left(q^{(1/\kappa_{\min} + \varepsilon - 1)(N + 1)}\right),$$
+
+where $f$ runs over the monic divisors of $r^\kappa$, $g$ over the monic divisors of $f$, and $P$
+in the product and in the sum over the monic irreducible polynomials not dividing $m$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Proposition 3
+(`integers-2026-A80-prop-3`). -/
+public theorem_wanted sum_moebius_natDegree_kappaPow_isBigO {F : Type*} [Field F] [Fintype F]
+    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {m : F[X]}
+    (hm : m.Monic) {ε : ℝ} (hε : 0 < ε) :
+    (fun N : ℕ =>
+      (∑ᶠ r ∈ {r : F[X] | r.Monic ∧ (kappaPow κ r).natDegree ≤ N ∧ IsCoprime r m},
+          (moebius r : ℝ) * (kappaPow κ r).natDegree / fqNorm (kappaPow κ r) *
+            ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f ∣ kappaPow κ r},
+              ∑ᶠ g ∈ {g : F[X] | g.Monic ∧ g ∣ f}, (moebius g : ℝ) / fqNorm g) +
+        (∏' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
+            (1 - (κ P + 1 : ℝ) / fqNorm (P : F[X]) ^ κ P +
+              (κ P : ℝ) / fqNorm (P : F[X]) ^ (κ P + 1))) *
+          ∑' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
+            (κ P : ℝ) * (P : F[X]).natDegree * (fqNorm (P : F[X]) * (κ P + 1) - κ P) /
+              (fqNorm (P : F[X]) ^ (κ P + 1) - fqNorm (P : F[X]) * (κ P + 1) + κ P)) =O[atTop]
+      fun N : ℕ => (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε - 1) * (N + 1))
+
+/-- **Character sums of the $h$-divisor function over monic polynomials.** Let $F$ be a finite
+field with $q$ elements, let $m \in F[T]$ be monic, and let $\chi$ be a non-principal Dirichlet
+character modulo $m$: a multiplicative character of $F[T]/(m)$, vanishing off the units, other
+than the principal one, evaluated at $f \in F[T]$ through the class of $f$ modulo $m$. Let
+$h \ge 1$ be a natural number and let $d_h$ be the $h$-divisor function, so that $d_h(f)$ is the
+number of $h$-tuples of monic polynomials with product $f$. Then for every natural number $N$,
+
+$$\left| \sum_{f \text{ monic},\ \deg f \le N} \chi(f) \, d_h(f) \right| \le
+(\sqrt{q} + 1)^{h (\deg m - 1)}.$$
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Proposition 5
+(`integers-2026-A80-prop-5`); `χ^{(h)}` as in eq. (8). -/
+public theorem_wanted norm_sum_mulChar_divisorCount_le {F : Type*} [Field F] [Fintype F]
+    {m : F[X]} (hm : m.Monic) (χ : MulChar (F[X] ⧸ Ideal.span {m}) ℂ) (hχ : χ ≠ 1) {h : ℕ}
+    (hh : 1 ≤ h) (N : ℕ) :
+    ‖∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f.natDegree ≤ N},
+        χ (Ideal.Quotient.mk (Ideal.span {m}) f) * (monicDivisorCount h f : ℂ)‖ ≤
+      (Real.sqrt (Fintype.card F) + 1) ^ (h * (m.natDegree - 1))
+
+/-- **The $B_\kappa$-free divisor sum at degree zero.** Let $F$ be a field and let $\kappa$ assign
+to each polynomial in $F[T]$ a natural number, with $\kappa(P) \ne 0$ for every monic irreducible
+$P$. Call $f \in F[T]$ $B_\kappa$-free when $P^{\kappa(P)}$ does not divide $f$ for any monic
+irreducible $P$, let $d_h(f)$ be the number of $h$-tuples of monic polynomials with product $f$,
+and let $\tilde D_{B_\kappa,h}(N)$ be the sum of $d_h(f)$ over the $B_\kappa$-free monic
+$f \in F[T]$ of degree at most $N$. Then $\tilde D_{B_\kappa,h}(0) = 1$ for every natural number
+$h$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, definition of
+`D̃_{B_κ,h}(N)`. -/
+public theorem bFreeDivisorSum_zero {F : Type*} [Field F] (κ : F[X] → ℕ)
+    (hκ : ∀ P : F[X], P.Monic → Irreducible P → κ P ≠ 0) (h : ℕ) :
+    bFreeDivisorSum κ h 0 = 1 := by
+  have hset : {f : F[X] | f.Monic ∧ f.natDegree ≤ 0 ∧ IsBFree κ f} = {1} := by
+    ext f
+    rw [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨hm, hd, -⟩
+      exact monic_natDegree_le_zero_iff.mp ⟨hm, hd⟩
+    · rintro rfl
+      exact ⟨monic_one, by simp, isBFree_one κ hκ⟩
+  rw [bFreeDivisorSum, hset, finsum_mem_singleton, monicDivisorCount_one]
+
+/-- **B-free divisor sum in an arithmetic progression.** For a field $F$, a function
+$\kappa : F[T] \to \mathbb{N}$, natural numbers $h$ and $N$, and $a, m \in F[T]$, the natural
+number $\tilde D_{\kappa,h}(N, a, m)$ is the sum of $d_h(f)$ over the monic $B_\kappa$-free
+$f \in F[T]$ of degree at most $N$ with $f \equiv a \pmod m$, that is, with $m$ dividing $f - a$.
+Here $d_h(f)$ is the number of $h$-tuples of monic polynomials with product $f$, and $f$ is
+$B_\kappa$-free when no $P^{\kappa(P)}$ with $P$ monic irreducible divides it. The sum is finite
+when $F$ is finite; it is taken to be $0$ if infinitely many of its terms are nonzero.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, definition of
+`D̃_{B_κ,h}(N, a, m)`. -/
+public noncomputable def bFreeDivisorSumMod {F : Type*} [Field F] (κ : F[X] → ℕ) (h N : ℕ)
+    (a m : F[X]) : ℕ :=
+  ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f.natDegree ≤ N ∧ IsBFree κ f ∧ m ∣ f - a}, monicDivisorCount h f
+
+/-- **The progression sum modulo 1 is the full sum.** Let $F$ be a field, let
+$\kappa : F[T] \to \mathbb{N}$, and let $h$ and $N$ be natural numbers. Write
+$\tilde D_{\kappa,h}(N)$ for the sum of $d_h(f)$ over the monic $B_\kappa$-free $f \in F[T]$ of
+degree at most $N$, and for $a, m \in F[T]$ write $\tilde D_{\kappa,h}(N, a, m)$ for the same sum
+restricted to the $f$ with $f \equiv a \pmod m$. Here $d_h(f)$ is the number of $h$-tuples of
+monic polynomials with product $f$, $f$ is $B_\kappa$-free when no $P^{\kappa(P)}$ with $P$ monic
+irreducible divides it, and a sum with infinitely many nonzero terms is taken to be $0$. Then
+for every $a \in F[T]$, $\tilde D_{\kappa,h}(N, a, 1) = \tilde D_{\kappa,h}(N)$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Section 1, definition of
+`D̃_{B_κ,h}(N, a, m)`. -/
+public theorem bFreeDivisorSumMod_one {F : Type*} [Field F] (κ : F[X] → ℕ) (h N : ℕ)
+    (a : F[X]) : bFreeDivisorSumMod κ h N a 1 = bFreeDivisorSum κ h N := by
+  simp [bFreeDivisorSumMod, bFreeDivisorSum]
+
+/-- **Asymptotic for the $B_\kappa$-free sum of the divisor function.** Let $F$ be a finite field
+with $q$ elements and let $\kappa$ assign to each polynomial in $F[T]$ a natural number, with
+$\kappa(P) \ge 2$ for every monic irreducible $P$. A polynomial $f$ is $B_\kappa$-free when
+$P^{\kappa(P)}$ does not divide $f$ for any monic irreducible $P$; $d_2(f)$ is the number of
+ordered pairs of monic polynomials with product $f$; $\tilde D_{B_\kappa,2}(N)$ is the sum of
+$d_2(f)$ over the $B_\kappa$-free monic $f$ of degree at most $N$; $\kappa_{\min}$ is the minimum
+of $\kappa(P)$ over the monic irreducible $P$; and for a monic irreducible $P$ we write
+$\kappa_P = \kappa(P)$ and $|P| = q^{\deg P}$ for its norm. Then for every $\varepsilon > 0$, as
+$N \to \infty$,
+$$
+\tilde D_{B_\kappa,2}(N) = \frac{q^N}{1 - 1/q}
+\prod_P \left( 1 - \frac{\kappa_P + 1}{|P|^{\kappa_P}} + \frac{\kappa_P}{|P|^{\kappa_P + 1}} \right)
+\left( N + 1 - \frac{1}{q - 1} +
+\sum_P \frac{\kappa_P (\kappa_P + 1) \deg(P) (|P| - 1)}{|P|^{\kappa_P + 1} - |P| (\kappa_P + 1) +
+\kappa_P} \right) + O\left( q^{(1/\kappa_{\min} + \varepsilon) N} \right),
+$$
+where the product and the sum run over the monic irreducible polynomials $P$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Theorem 1, second formula
+(`integers-2026-A80-thm-1`). -/
+public theorem_wanted bFreeDivisorSum_two_isBigO {F : Type*} [Field F] [Fintype F]
+    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {ε : ℝ} (hε : 0 < ε) :
+    (fun N : ℕ => (bFreeDivisorSum κ 2 N : ℝ) -
+        (Fintype.card F : ℝ) ^ N / (1 - 1 / (Fintype.card F : ℝ)) *
+          (∏' P : {P : F[X] // P.Monic ∧ Irreducible P},
+            (1 - (κ P + 1 : ℝ) / fqNorm (P : F[X]) ^ κ P +
+              (κ P : ℝ) / fqNorm (P : F[X]) ^ (κ P + 1))) *
+          ((N : ℝ) + 1 - 1 / ((Fintype.card F : ℝ) - 1) +
+            ∑' P : {P : F[X] // P.Monic ∧ Irreducible P},
+              (κ P : ℝ) * (κ P + 1) * (P : F[X]).natDegree * (fqNorm (P : F[X]) - 1) /
+                (fqNorm (P : F[X]) ^ (κ P + 1) - fqNorm (P : F[X]) * (κ P + 1) + κ P)))
+      =O[atTop] fun N : ℕ => (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε) * N)
+
+/-- **Asymptotic for B-free divisor sums when h is at most 2.** Let $F$ be a finite field with $q$
+elements, write $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let $\kappa$ assign a natural
+number to each polynomial in $F[T]$, with $\kappa(P) \ge 2$ for every monic irreducible $P$. Let
+$h \in \{1, 2\}$ and let $\tilde D_{\kappa,h}(N)$ be the sum of $d_h(f)$ over the monic
+$B_\kappa$-free $f$ of degree at most $N$, where $d_h(f)$ is the number of $h$-tuples of monic
+polynomials with product $f$, and $f$ is $B_\kappa$-free when no $P^{\kappa(P)}$ with $P$ monic
+irreducible divides it. Put $C_P = \binom{h + \kappa(P) - 1}{\kappa(P)}$ and
+$$
+M(N) = \frac{q^N N^{h-1}}{1 - 1/q}
+\prod_P \Bigl(1 - |P|^{-\kappa(P)} \bigl(C_P + |P|^{-1} (1 - C_P)\bigr)\Bigr),
+$$
+the product running over the monic irreducible $P$. Then
+$\tilde D_{\kappa,h}(N) - M(N) = O(M(N)/N)$ as $N \to \infty$.
+
+The paper states this for every $h \ge 1$, but its main term is not correct for $h \ge 3$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Theorem 2, cases `h = 1, 2`
+(`integers-2026-A80-thm-2`). -/
+public theorem_wanted bFreeDivisorSum_isBigO_of_le_two {F : Type*} [Field F] [Fintype F]
+    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {h : ℕ} (hh1 : 1 ≤ h)
+    (hh2 : h ≤ 2) :
+    (fun N : ℕ => (bFreeDivisorSum κ h N : ℝ) -
+        (Fintype.card F : ℝ) ^ N * (N : ℝ) ^ (h - 1) / (1 - 1 / (Fintype.card F : ℝ)) *
+          ∏' P : {P : F[X] // P.Monic ∧ Irreducible P},
+            (1 - 1 / fqNorm (P : F[X]) ^ κ P *
+              ((Nat.choose (h + κ P - 1) (κ P) : ℝ) +
+                1 / fqNorm (P : F[X]) * (1 - (Nat.choose (h + κ P - 1) (κ P) : ℝ)))))
+      =O[atTop] fun N : ℕ =>
+        (Fintype.card F : ℝ) ^ N * (N : ℝ) ^ (h - 1) / (1 - 1 / (Fintype.card F : ℝ)) *
+          (∏' P : {P : F[X] // P.Monic ∧ Irreducible P},
+            (1 - 1 / fqNorm (P : F[X]) ^ κ P *
+              ((Nat.choose (h + κ P - 1) (κ P) : ℝ) +
+                1 / fqNorm (P : F[X]) * (1 - (Nat.choose (h + κ P - 1) (κ P) : ℝ))))) / N
+
+/-- **Asymptotic count of B-free polynomials in an arithmetic progression.** Let $F$ be a finite
+field with $q$ elements, write $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let $\kappa$
+assign a natural number to each polynomial in $F[T]$, with $\kappa(P) \ge 2$ for every monic
+irreducible $P$; let $\kappa_{\min}$ be the minimum of $\kappa(P)$ over the monic irreducible $P$.
+Let $m \ne 0$ and $a$ be polynomials in $F[T]$ with $a$ coprime to $m$, and let
+$\tilde D_{\kappa,1}(N, a, m)$ be the sum of $d_1(f)$ (which is $1$ for monic $f$) over the monic
+$B_\kappa$-free $f$ of degree at most $N$ with $f \equiv a \pmod m$, where $f$ is $B_\kappa$-free
+when no $P^{\kappa(P)}$ with $P$ monic irreducible divides it. Then for every $\varepsilon > 0$,
+$$
+\tilde D_{\kappa,1}(N, a, m) -
+\frac{q^N}{(1 - 1/q) \, |m|} \prod_{P \nmid m} \bigl(1 - |P|^{-\kappa(P)}\bigr) =
+O\bigl(q^{(1/\kappa_{\min} + \varepsilon) N}\bigr)
+$$
+as $N \to \infty$, the product running over the monic irreducible $P$ not dividing $m$.
+
+The paper's statement does not list the hypothesis $m \ne 0$; it is implicit, since $m$ is the
+modulus of a progression.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Theorem 3, first formula
+(`integers-2026-A80-thm-3`). -/
+public theorem_wanted bFreeDivisorSumMod_one_isBigO {F : Type*} [Field F] [Fintype F]
+    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {a m : F[X]}
+    (hm : m ≠ 0) (ham : IsCoprime a m) {ε : ℝ} (hε : 0 < ε) :
+    (fun N : ℕ => (bFreeDivisorSumMod κ 1 N a m : ℝ) -
+        (Fintype.card F : ℝ) ^ N / ((1 - 1 / (Fintype.card F : ℝ)) * fqNorm m) *
+          ∏' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
+            (1 - 1 / fqNorm (P : F[X]) ^ κ P))
+      =O[atTop] fun N : ℕ => (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε) * N)
+
+/-- **Asymptotic for the B-free divisor function in an arithmetic progression.** Let $F$ be a
+finite field with $q$ elements, write $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let
+$\kappa$ assign a natural number to each polynomial in $F[T]$, with $\kappa(P) \ge 2$ for every
+monic irreducible $P$; let $\kappa_{\min}$ be the minimum of $\kappa(P)$ over the monic
+irreducible $P$. Let $m \ne 0$ and $a$ be polynomials in $F[T]$ with $a$ coprime to $m$, and let
+$\tilde D_{\kappa,2}(N, a, m)$ be the sum of $d_2(f)$ over the monic $B_\kappa$-free $f$ of degree
+at most $N$ with $f \equiv a \pmod m$, where $d_2(f)$ is the number of pairs of monic polynomials
+with product $f$, and $f$ is $B_\kappa$-free when no $P^{\kappa(P)}$ with $P$ monic irreducible
+divides it. Writing $\kappa$ for $\kappa(P)$ inside sums and products over $P$, put
+$$
+M(N) = \frac{q^N}{(1 - 1/q) \, |m|} \prod_{P \mid m} \Bigl(1 - \frac{1}{|P|}\Bigr)
+\prod_{P \nmid m} \Bigl(1 - \frac{\kappa + 1}{|P|^{\kappa}} + \frac{\kappa}{|P|^{\kappa + 1}}\Bigr)
+\times \Bigl(N + 1 - \frac{1}{q - 1} + 2 \sum_{P \mid m} \frac{\deg P}{|P| - 1} +
+\sum_{P \nmid m}
+\frac{\kappa (\kappa + 1) \deg P \, (|P| - 1)}{|P|^{\kappa + 1} - |P| (\kappa + 1) + \kappa}\Bigr),
+$$
+where $P$ runs over the monic irreducible polynomials dividing, respectively not dividing, $m$.
+Then for every $\varepsilon > 0$,
+$\tilde D_{\kappa,2}(N, a, m) - M(N) = O\bigl(q^{(1/\kappa_{\min} + \varepsilon) N}\bigr)$ as
+$N \to \infty$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Theorem 3, second formula
+(`integers-2026-A80-thm-3`); `Φ` as defined after Theorem 3. -/
+public theorem_wanted bFreeDivisorSumMod_two_isBigO {F : Type*} [Field F] [Fintype F]
+    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {a m : F[X]}
+    (hm : m ≠ 0) (ham : IsCoprime a m) {ε : ℝ} (hε : 0 < ε) :
+    (fun N : ℕ => (bFreeDivisorSumMod κ 2 N a m : ℝ) -
+        (Fintype.card F : ℝ) ^ N *
+            (∏ᶠ P ∈ {P : F[X] | P.Monic ∧ Irreducible P ∧ P ∣ m}, (1 - 1 / fqNorm P)) /
+            ((1 - 1 / (Fintype.card F : ℝ)) * fqNorm m) *
+          (∏' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
+            (1 - (κ P + 1 : ℝ) / fqNorm (P : F[X]) ^ κ P +
+              (κ P : ℝ) / fqNorm (P : F[X]) ^ (κ P + 1))) *
+          ((N : ℝ) + 1 - 1 / ((Fintype.card F : ℝ) - 1) +
+            2 * (∑ᶠ P ∈ {P : F[X] | P.Monic ∧ Irreducible P ∧ P ∣ m},
+              (P.natDegree : ℝ) / (fqNorm P - 1)) +
+            ∑' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
+              (κ P : ℝ) * (κ P + 1) * (P : F[X]).natDegree * (fqNorm (P : F[X]) - 1) /
+                (fqNorm (P : F[X]) ^ (κ P + 1) - fqNorm (P : F[X]) * (κ P + 1) + κ P)))
+      =O[atTop] fun N : ℕ => (Fintype.card F : ℝ) ^ ((1 / (kappaMin κ : ℝ) + ε) * N)
+
+/-- **Asymptotic for B-free divisor sums in progressions when h is at most 2.** Let $F$ be a
+finite field with $q$ elements, write $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let
+$\kappa$ assign a natural number to each polynomial in $F[T]$, with $\kappa(P) \ge 2$ for every
+monic irreducible $P$. Let $m \ne 0$ and $a$ be polynomials in $F[T]$ with $a$ coprime to $m$, let
+$h \in \{1, 2\}$, and let $\tilde D_{\kappa,h}(N, a, m)$ be the sum of $d_h(f)$ over the monic
+$B_\kappa$-free $f$ of degree at most $N$ with $f \equiv a \pmod m$, where $d_h(f)$ is the number
+of $h$-tuples of monic polynomials with product $f$, and $f$ is $B_\kappa$-free when no
+$P^{\kappa(P)}$ with $P$ monic irreducible divides it. Put
+$C_P = \binom{h + \kappa(P) - 1}{\kappa(P)}$ and
+$$
+M(N) = \frac{q^N N^{h-1}}{(h-1)!} \cdot
+\frac{\bigl(\prod_{P \mid m} (1 - 1/|P|)\bigr)^{h-1}}{|m| \, (1 - 1/q)}
+\prod_{P \nmid m} \Bigl(1 - |P|^{-\kappa(P)} \bigl(C_P + |P|^{-1} (1 - C_P)\bigr)\Bigr),
+$$
+the products running over the monic irreducible $P$ dividing, respectively not dividing, $m$.
+Then $\tilde D_{\kappa,h}(N, a, m) - M(N) = O(M(N)/N)$ as $N \to \infty$.
+
+The paper states this for every $h \ge 1$, but its main term is not correct for $h \ge 3$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Theorem 4, cases `h = 1, 2`
+(`integers-2026-A80-thm-4`); `Φ` as defined after Theorem 3. -/
+public theorem_wanted bFreeDivisorSumMod_isBigO_of_le_two {F : Type*} [Field F] [Fintype F]
+    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {a m : F[X]}
+    (hm : m ≠ 0) (ham : IsCoprime a m) {h : ℕ} (hh1 : 1 ≤ h) (hh2 : h ≤ 2) :
+    (fun N : ℕ => (bFreeDivisorSumMod κ h N a m : ℝ) -
+        (Fintype.card F : ℝ) ^ N * (N : ℝ) ^ (h - 1) / (h - 1).factorial *
+          (∏ᶠ P ∈ {P : F[X] | P.Monic ∧ Irreducible P ∧ P ∣ m}, (1 - 1 / fqNorm P)) ^ (h - 1) /
+          fqNorm m / (1 - 1 / (Fintype.card F : ℝ)) *
+          ∏' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
+            (1 - 1 / fqNorm (P : F[X]) ^ κ P *
+              ((Nat.choose (h + κ P - 1) (κ P) : ℝ) +
+                1 / fqNorm (P : F[X]) * (1 - (Nat.choose (h + κ P - 1) (κ P) : ℝ)))))
+      =O[atTop] fun N : ℕ =>
+        (Fintype.card F : ℝ) ^ N * (N : ℝ) ^ (h - 1) / (h - 1).factorial *
+          (∏ᶠ P ∈ {P : F[X] | P.Monic ∧ Irreducible P ∧ P ∣ m}, (1 - 1 / fqNorm P)) ^ (h - 1) /
+          fqNorm m / (1 - 1 / (Fintype.card F : ℝ)) *
+          (∏' P : {P : F[X] // P.Monic ∧ Irreducible P ∧ ¬ P ∣ m},
+            (1 - 1 / fqNorm (P : F[X]) ^ κ P *
+              ((Nat.choose (h + κ P - 1) (κ P) : ℝ) +
+                1 / fqNorm (P : F[X]) * (1 - (Nat.choose (h + κ P - 1) (κ P) : ℝ))))) / N
+
+/-- **Divisor sums over $B_\kappa$-free polynomials in short intervals.** Let $F$ be a finite field
+with $q$ elements and let $\kappa$ assign to each polynomial in $F[T]$ a natural number, with
+$\kappa(P) \ge 2$ for every monic irreducible $P$. Suppose that $\kappa$ is symmetric:
+$\kappa(P^*) = \kappa(P)$ for every monic irreducible $P$ with $P(0) \ne 0$, where $P^*$ is the
+monic scalar multiple of $T^{\deg P} P(1/T)$. Let $h \ge 1$ be an integer, let $c$ be a real
+number with $c > (h + 2/\kappa_{\min})/(h + 2)$, and let $\varepsilon > 0$. Then there is a constant
+$C$ such that for every sufficiently large $N$, every monic $A \in F[T]$ of degree $N$ and every
+integer $\Delta$ with $cN \le \Delta \le N - 2$,
+$$
+\left| \tilde N_{B_\kappa,h}(A, \Delta) - q^{-(N - \Delta - 1)} \left( \tilde D_{B_\kappa,h}(N) -
+\tilde D_{B_\kappa,h}(N - 1) \right) \right| \le
+C q^{h (N - \Delta)/2 + (1/\kappa_{\min} + \varepsilon) N}.
+$$
+Here $\tilde N_{B_\kappa,h}(A, \Delta)$ is the sum of $d_h(f)$ over the $B_\kappa$-free
+$f \in F[T]$ with $\deg(f - A) \le \Delta$ (where $\deg 0 = -\infty$), $d_h(f)$ is the number of
+$h$-tuples of monic polynomials with product $f$, $\tilde D_{B_\kappa,h}(N)$ is the sum of $d_h(f)$
+over the $B_\kappa$-free monic $f$ of degree at most $N$, and $\kappa_{\min}$ is the minimum of
+$\kappa(P)$ over the monic irreducible $P$.
+
+The paper's $\kappa(P^*)$ leaves $P^*$ unnormalized and undefined for $P = T$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Theorem 5, general formula
+(`integers-2026-A80-thm-5`). -/
+public theorem_wanted bFreeDivisorSum_shortInterval {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P)
+    (hsymm : ∀ P : F[X], P.Monic → Irreducible P → P.coeff 0 ≠ 0 →
+      κ (normalize P.reverse) = κ P)
+    {h : ℕ} (hh : 1 ≤ h) {c : ℝ} (hc : (h + 2 / (kappaMin κ : ℝ)) / (h + 2) < c) {ε : ℝ}
+    (hε : 0 < ε) :
+    ∃ C : ℝ, ∀ᶠ N in atTop, ∀ A : F[X], A.Monic → A.natDegree = N → ∀ Δ : ℕ,
+      c * N ≤ Δ → Δ + 2 ≤ N →
+        |(∑ᶠ f ∈ {f : F[X] | (f - A).degree ≤ Δ ∧ IsBFree κ f}, (monicDivisorCount h f : ℝ)) -
+            ((bFreeDivisorSum κ h N : ℝ) - bFreeDivisorSum κ h (N - 1)) /
+              (Fintype.card F : ℝ) ^ (N - Δ - 1)| ≤
+          C * (Fintype.card F : ℝ) ^ (h * ((N : ℝ) - Δ) / 2 + (1 / (kappaMin κ : ℝ) + ε) * N)
+
+/-- **B-free polynomials in short intervals.** Let $F$ be a finite field with $q$ elements, write
+$|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let $\kappa$ assign a natural number to each
+polynomial in $F[T]$, with $\kappa(P) \ge 2$ for every monic irreducible $P$; let $\kappa_{\min}$
+be the minimum of $\kappa(P)$ over the monic irreducible $P$. Assume $\kappa$ is symmetric:
+$\kappa(P^*) = \kappa(P)$ for every monic irreducible $P$ with $P(0) \ne 0$, where $P^*$ is the
+monic scalar multiple of the reversed polynomial $T^{\deg P} P(1/T)$. Let
+$c > (1 + 2/\kappa_{\min})/3$ and $\varepsilon > 0$. Then there is a constant $C$ such that for
+all sufficiently large $N$, every monic $A \in F[T]$ of degree $N$ and every natural number
+$\Delta$ with $cN \le \Delta \le N - 2$,
+$$
+\Bigl|\sum_f d_1(f) - q^{\Delta + 1} \prod_P \bigl(1 - |P|^{-\kappa(P)}\bigr)\Bigr| \le
+C q^{(N - \Delta)/2 + (1/\kappa_{\min} + \varepsilon) N},
+$$
+where $f$ runs over the $B_\kappa$-free $f \in F[T]$ with $f = A$ or $\deg(f - A) \le \Delta$,
+$d_1(f)$ is $1$ if $f$ is monic and $0$ otherwise, $f$ is $B_\kappa$-free when no $P^{\kappa(P)}$
+with $P$ monic irreducible divides it, and $P$ runs over the monic irreducible polynomials.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Theorem 5, case `h = 1`
+(`integers-2026-A80-thm-5`). -/
+public theorem_wanted bFreeDivisorSum_shortInterval_one {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P)
+    (hsymm : ∀ P : F[X], P.Monic → Irreducible P → P.coeff 0 ≠ 0 →
+      κ (normalize P.reverse) = κ P)
+    {c : ℝ} (hc : (1 + 2 / (kappaMin κ : ℝ)) / 3 < c) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, ∀ᶠ N in atTop, ∀ A : F[X], A.Monic → A.natDegree = N → ∀ Δ : ℕ,
+      c * N ≤ Δ → Δ + 2 ≤ N →
+        |(∑ᶠ f ∈ {f : F[X] | (f - A).degree ≤ Δ ∧ IsBFree κ f}, (monicDivisorCount 1 f : ℝ)) -
+            (Fintype.card F : ℝ) ^ (Δ + 1) *
+              ∏' P : {P : F[X] // P.Monic ∧ Irreducible P}, (1 - 1 / fqNorm (P : F[X]) ^ κ P)| ≤
+          C * (Fintype.card F : ℝ) ^ (((N : ℝ) - Δ) / 2 + (1 / (kappaMin κ : ℝ) + ε) * N)
+
+/-- **The B-free divisor function in short intervals.** Let $F$ be a finite field with $q$
+elements, write $|f| = q^{\deg f}$ for nonzero $f \in F[T]$, and let $\kappa$ assign a natural
+number to each polynomial in $F[T]$, with $\kappa(P) \ge 2$ for every monic irreducible $P$; let
+$\kappa_{\min}$ be the minimum of $\kappa(P)$ over the monic irreducible $P$. Assume $\kappa$ is
+symmetric: $\kappa(P^*) = \kappa(P)$ for every monic irreducible $P$ with $P(0) \ne 0$, where $P^*$
+is the monic scalar multiple of the reversed polynomial $T^{\deg P} P(1/T)$. Let
+$c > (2 + 2/\kappa_{\min})/4$ and $\varepsilon > 0$. Then there is a constant $C$ such that for
+all sufficiently large $N$, every monic $A \in F[T]$ of degree $N$ and every natural number
+$\Delta$ with $cN \le \Delta \le N - 2$,
+$$
+\Bigl|\sum_f d_2(f) - q^{\Delta + 1}
+\prod_P \Bigl(1 - \frac{\kappa + 1}{|P|^{\kappa}} + \frac{\kappa}{|P|^{\kappa + 1}}\Bigr)
+\Bigl(N + 1 + \sum_P
+\frac{\kappa \deg P \, (\kappa + 1) (|P| - 1)}{|P|^{\kappa + 1} - |P| (\kappa + 1) + \kappa}\Bigr)
+\Bigr| \le C q^{N - \Delta + (1/\kappa_{\min} + \varepsilon) N},
+$$
+where $f$ runs over the $B_\kappa$-free $f \in F[T]$ with $f = A$ or $\deg(f - A) \le \Delta$,
+$d_2(f)$ is the number of pairs of monic polynomials with product $f$, $f$ is $B_\kappa$-free when
+no $P^{\kappa(P)}$ with $P$ monic irreducible divides it, $P$ runs over the monic irreducible
+polynomials, and $\kappa$ stands for $\kappa(P)$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Theorem 5, case `h = 2`
+(`integers-2026-A80-thm-5`). -/
+public theorem_wanted bFreeDivisorSum_shortInterval_two {F : Type*} [Field F] [Fintype F]
+    [DecidableEq F] (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P)
+    (hsymm : ∀ P : F[X], P.Monic → Irreducible P → P.coeff 0 ≠ 0 →
+      κ (normalize P.reverse) = κ P)
+    {c : ℝ} (hc : (2 + 2 / (kappaMin κ : ℝ)) / 4 < c) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, ∀ᶠ N in atTop, ∀ A : F[X], A.Monic → A.natDegree = N → ∀ Δ : ℕ,
+      c * N ≤ Δ → Δ + 2 ≤ N →
+        |(∑ᶠ f ∈ {f : F[X] | (f - A).degree ≤ Δ ∧ IsBFree κ f}, (monicDivisorCount 2 f : ℝ)) -
+            (Fintype.card F : ℝ) ^ (Δ + 1) *
+              (∏' P : {P : F[X] // P.Monic ∧ Irreducible P},
+                (1 - (κ P + 1 : ℝ) / fqNorm (P : F[X]) ^ κ P +
+                  (κ P : ℝ) / fqNorm (P : F[X]) ^ (κ P + 1))) *
+              ((N : ℝ) + 1 + ∑' P : {P : F[X] // P.Monic ∧ Irreducible P},
+                (κ P : ℝ) * (P : F[X]).natDegree * (κ P + 1) * (fqNorm (P : F[X]) - 1) /
+                  (fqNorm (P : F[X]) ^ (κ P + 1) - fqNorm (P : F[X]) * (κ P + 1) + κ P))| ≤
+          C * (Fintype.card F : ℝ) ^ ((N : ℝ) - Δ + (1 / (kappaMin κ : ℝ) + ε) * N)
+
+end
+
+end MetaMathlibExt
