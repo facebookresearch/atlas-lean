@@ -11,7 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.BinPacking
+public import CSLibExt.Computability.Complexity.Karp.BinPacking
 import CSLibExt.Computability.Complexity.Karp.EqualCardinalityPartition
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -307,7 +307,8 @@ private theorem exists_load_le_iff (ls : List ℕ) {m : ℕ} (D : ℕ) :
 
 -- For `m ≥ 1`, tasks of lengths `l₁, …, lₙ` have an `m`-processor schedule that meets the
 -- deadline `D` exactly when the lengths fit into `m` bins of capacity `D`.
-private theorem feasible_iff_binPackingFeasible (ls : List ℕ) {m : ℕ} (D : ℕ) (hm : 0 < m) :
+-- Public, without a page, for `MultiprocessorSchedulingHardness`.
+public theorem feasible_iff_binPackingFeasible (ls : List ℕ) {m : ℕ} (D : ℕ) (hm : 0 < m) :
     MultiprocessorSchedulingFeasible (ls, m, D) ↔ BinPackingFeasible (ls, D, m) := by
   rw [← exists_load_le_iff]
   constructor
@@ -377,7 +378,8 @@ private theorem eq_frames_of_bitDecode {A : List Bool} {ls : List ℕ}
   exact (Option.some.inj has).symm
 
 -- The decoder of instances `(lengths, a, b)`, on three frames.
-private theorem bitDecode_triple (A B C : List Bool) :
+-- Public, without a page, for `MultiprocessorSchedulingTwoProcessors`.
+public theorem bitDecode_triple (A B C : List Bool) :
     bitDecode (α := List ℕ × ℕ × ℕ) (delimit A ++ (delimit B ++ C)) =
       (bitDecode (α := List ℕ) A).map fun ls => (ls, decodeNat B, decodeNat C) := by
   rw [bitDecode_prod_eq, undelimit_delimit]

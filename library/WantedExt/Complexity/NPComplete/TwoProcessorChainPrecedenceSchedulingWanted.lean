@@ -53,7 +53,7 @@ of task pairs, `D`) and the feasibility are that module's: an `m`-processor sche
 of [SS8] (at every time `u` at most `m` tasks `t` with `σ(t) ≤ u < σ(t) + l(t)`), every task
 ending by `D`, and `σ(t) + l(t) ≤ σ(t')` for every listed pair `(t, t')`. Here the listed pairs
 are the arcs of the chains (`t` the immediate predecessor of `t'`) rather than the whole order:
-`WellFormed` asks for `m = 2`, positive lengths (as in [SS8], `MultiprocessorSchedulingWanted`),
+`WellFormed` asks for `m = 2`, positive lengths (as in [SS8], `MultiprocessorSchedulingDefs`),
 arcs forming chains on the tasks (`F3UnitChainsLateJobs.ChainsWellFormed`: distinct arcs naming
 tasks, no task with two immediate successors or two immediate predecessors, no cycle) and
 `0 < D`. The precedence relation
