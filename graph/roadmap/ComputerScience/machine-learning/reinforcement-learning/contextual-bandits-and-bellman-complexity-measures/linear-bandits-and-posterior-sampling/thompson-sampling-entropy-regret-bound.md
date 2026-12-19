@@ -12,7 +12,7 @@ where $H(A^*)$ is the Shannon entropy of the **prior** law of the optimal action
 
 ## Expansion
 
-- Give the chain rule for a finite target and observations that need not be discrete, extending the finite-alphabet [Chain rule for mutual information](../../../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-mutual-information-chain-rule.md).
+- Establish the chain rule of Fact 5 for the finite target $A^*$ and the history of action-observation pairs, including continuous observations; [Chain rule for mutual information](../../../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-mutual-information-chain-rule.md) covers only finite alphabets.
 - Isolate the bound $\sum_{t=1}^T\mathbb E[g_t]\le H(A^*)$ on total expected information gain.
 - State the regret specialisations for finite actions, full information and linear bandits, retaining the prior entropy before using [Entropy is at most the logarithm of the alphabet size](../../../../../InformationTheory/entropy-and-mutual-information/finite-information-measures-agreement-with-mathl/shannon-entropy-le-logb-card.md) in nats.
 

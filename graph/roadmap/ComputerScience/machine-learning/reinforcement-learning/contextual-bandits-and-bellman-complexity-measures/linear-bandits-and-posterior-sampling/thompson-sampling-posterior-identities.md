@@ -20,7 +20,8 @@ where $D$ denotes relative entropy in nats. Only positive posterior masses enter
 ## Expansion
 
 - Separate the conditional independence of the sampled action from the pair consisting of the optimal action and the current outcome vector.
-- Give the relative entropy representation of mutual information for a finite target and a general observation, and the chain rule for adjoining the sampled action.
+- Establish the chain rule for adjoining the sampled action to an observation that need not be discrete (Fact 5).
+- Prove the posterior KL decomposition $I_t(A^*;Y_{t,a})=\sum_{b\in S}q_b D(Q_{a\mid b}\,\|\,Q_a)$ for each $a\in S$ and general observations (Fact 6, Appendix C).
 
 ## Depends on
 
@@ -35,7 +36,7 @@ where $D$ denotes relative entropy in nats. Only positive posterior masses enter
 
 - [Independent random variables](../../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Measure Mutual Information prod eq zero](../../../../../InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence/reference-output-kl-identity/measure-mutual-information-prod-eq-zero.md)
-- [Conditional Mutual Information](../../../../../InformationTheory/entropy-and-mutual-information/measure-theoretic-conditional-mutual-information/conditional-mutual-information.md)
+- [Conditional Mutual Information](../../../../../InformationTheory/entropy-and-mutual-information/measure-theoretic-conditional-mutual-information/conditional-mutual-information.md): the definition for the chain rule, not the posterior KL decomposition.
 
 ## Sources
 

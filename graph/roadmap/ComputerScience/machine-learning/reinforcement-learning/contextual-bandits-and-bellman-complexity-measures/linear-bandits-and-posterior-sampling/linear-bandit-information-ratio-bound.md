@@ -16,7 +16,7 @@ that is, the information ratio is at most $d/2$.
 
 ## Expansion
 
-- Separate the upper bound on the trace of a real square matrix by its Frobenius norm times the square root of its rank.
+- Prove the trace bound $\operatorname{tr}(M)\le\sqrt{\operatorname{rank}(M)}\,\|M\|_F$ for every real square matrix $M$, without assuming symmetry, where $\|M\|_F$ is the Frobenius norm (Fact 10, Appendix A.2).
 - Give the rank bound for the matrix of posterior mean differences weighted by the square roots of the optimal-action probabilities.
 
 ## Depends on
@@ -31,7 +31,7 @@ that is, the information ratio is at most $d/2$.
 - [Pinsker's inequality for probability measures](../../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/of-real-two-mul-total-variation-dist-sq.md)
 - [Expectations of bounded test functions differ by at most twice the total variation](../../../../../Probability/convergence-of-measures/integral-sub-integral-le-two-mul-total-v.md): applied to a centred and rescaled reward in the bounded-mean comparison.
 - [Rank of a product of matrices](../../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-matrix-product/rank-of-a-product.md)
-- [Squared Frobenius norm as the sum of squared singular values](../../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/sum-sq-singular-values-eq-sum-sq-norm-of.md)
+- [Squared Frobenius norm as the sum of squared singular values](../../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/sum-sq-singular-values-eq-sum-sq-norm-of.md): the norm identity in (8), not the trace bound.
 
 ## Sources
 
