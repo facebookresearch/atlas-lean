@@ -16,6 +16,7 @@ Linear fractional and Möbius transformations of the complex plane and of the ex
 - [Stereographic projection onto the extended complex plane](stereographic-projection.md)
 - [Formula for the stereographic projection and its inverse](stereographic-projection-formula.md)
 - [Stereographic projection maps circles on the sphere to circles in the extended plane](stereographic-projection-of-circles.md)
+- [Möbius transformations form a group under composition](mobius-group.md)
 
 ## Related topics
 
