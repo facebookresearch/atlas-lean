@@ -9,10 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitClawFreeDefs
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
+import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
 /-!
@@ -34,7 +38,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitClawFree
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open HamiltonianCycleUndirected (Graph HamiltonianCycleUndirectedInstance
   HamiltonianCycleUndirectedFeasible)
-open MaximumLeafSpanningTree (ascending ascending_iff gcInst gcCheck_eq decode_shift)
+open MaximumLeafSpanningTree (ascending ascending_iff gcInst)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
@@ -159,6 +163,24 @@ private theorem noClaw_iff {n : ℕ} {E V : Bits} {es : Edges} {vs : List (Fin n
 
 /-! ### Verifying the vertex order -/
 
+open Cslib.Complexity.PolynomialEncoding in
+/-- Compare each vertex with the next and the last with the sentinel. The payloads need not
+be canonical encodings, so shift the original frames before decoding them. -/
+private theorem all2Next {X S C : Bits} {xs : List ℕ} {s : ℕ}
+    {P : Bits → Bits → Bits → Bool} {Q : ℕ → ℕ → Bool}
+    (hx : bitDecode X = some xs) (hs : bitDecode S = some s)
+    (h : ∀ x y a b, decodeNat x = a → decodeNat y = b → P C x y = Q a b) :
+    all2 P C X (afterFrame X ++ delimit S) = (decide (xs.length = (xs.tail ++ [s]).length) &&
+      (xs.zip (xs.tail ++ [s])).all fun p => Q p.1 p.2) := by
+  refine all2_decode hx ?_ fun x y a b ha hb => h x y a b (Option.some.inj ha) (Option.some.inj hb)
+  rw [decode_list_nat] at hx ⊢
+  obtain ⟨blocks, hb, rfl⟩ := Option.map_eq_some_iff.mp hx
+  rw [blocks_decode_sound hb]
+  have shift : afterFrame (blocks.map delimit).flatten ++ delimit S =
+      ((blocks.tail ++ [S]).map delimit).flatten := by cases blocks <;> simp
+  rw [shift, undelimitBlocks_flatten_delimit]
+  simp [Option.some.inj hs]
+
 private def covers (N L V : Bits) : Bool :=
   frameCountEq N L && frameCountEq N V &&
     all2 (fun _ a b => decide (decodeNat a < decodeNat b)) [] L (afterFrame L ++ delimit N) &&
@@ -177,8 +199,7 @@ private theorem covers_iff {N L V : Bits} {n : ℕ} {l vs : List ℕ}
       rw [Option.some.inj hi]
   unfold covers
   rw [frameCountEq_decode hl, frameCountEq_decode hv, Option.some.inj hn,
-    all2_decode (Q := fun a b => decide (a < b)) hl (decode_shift hl hn)
-      (fun _ _ _ _ ha hb => by rw [Option.some.inj ha, Option.some.inj hb]),
+    all2Next (Q := fun a b => decide (a < b)) hl hn (fun _ _ _ _ ha hb => by rw [ha, hb]),
     allF_decode (Q := fun a => decide (a ∈ vs)) hl
       (fun a _ ha => by rw [hsub a, Option.some.inj ha])]
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, ascending, id_eq,
@@ -206,8 +227,7 @@ private theorem tour_iff {n : ℕ} {E V : Bits} {es : Edges} {vs : List (Fin n)}
   have hfirst : bitDecode (α := ℕ) (frameAt [] V) = some v.val :=
     frameAt_decode hv (j := []) (by change 0 < _; simp)
   unfold tour
-  rw [all2_decode (Q := linked es) hv (decode_shift hv hfirst)
-    (fun _ _ _ _ ha hb => adjacent_eq he (Option.some.inj ha) (Option.some.inj hb))]
+  rw [all2Next (Q := linked es) hv hfirst (fun _ _ _ _ ha hb => adjacent_eq he ha hb)]
   have h := List.isChain_cons_append_singleton_iff_forall₂
     (R := fun x y => linked es x y = true) (a := v.val) (l := vs.map Fin.val) (b := v.val)
   rw [List.forall₂_iff_zip] at h
@@ -237,8 +257,13 @@ private theorem verify_iff {x w : Bits} {n : ℕ} {es : Edges} {l vs : List ℕ}
       tour (afterFrame x) (afterFrame w) = true ∧ noClaw (afterFrame x) (afterFrame w) = true := by
   obtain ⟨hn, he⟩ := decode_pair_fields hx
   have htwo : decodeNat (bitEncode (2 : ℕ)) = 2 := rfl
+  have hself : GraphColoring.Verification.gcCheck (gcInst (firstFrame x) (afterFrame x))
+      (afterFrame x) = GraphColoring.Verification.ok n n es es := by
+    simp only [GraphColoring.Verification.gcCheck, gcInst, List.append_assoc,
+      Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
+      Option.bind_some, hn, he, Option.map_some]
   simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, fields, htwo, Option.some.inj hn,
-    gcCheck_eq hn he he, Bool.and_eq_true, decide_eq_true_eq, selfColor_iff, and_assoc]
+    hself, Bool.and_eq_true, decide_eq_true_eq, selfColor_iff, and_assoc]
   rfl
 
 private theorem check_sound {x w : Bits} {n : ℕ} {es : Edges} {l vs : List ℕ}
