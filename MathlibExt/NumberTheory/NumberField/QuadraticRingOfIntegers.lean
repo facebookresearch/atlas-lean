@@ -345,7 +345,10 @@ private lemma trace_eq_zero_of_sq_eq (hK : finrank ℚ K = 2) {θ : K} {m : ℤ}
     Algebra.leftMulMatrix_eq_repr_mul, h0, h1, b.repr_self, map_smul, b.repr_self]
   simp
 
-private lemma trace_add_mul (hK : finrank ℚ K = 2) {θ : K} {m : ℤ}
+/-- **Trace in a quadratic field.** Let $K$ be a number field of degree $2$ over $\mathbb{Q}$,
+let $m\ne1$ be a squarefree integer and let $\theta\in K$ satisfy $\theta^2=m$. Then for all
+rationals $r,s$, the trace from $K$ to $\mathbb{Q}$ of $r+s\theta$ is $2r$. -/
+theorem trace_add_mul (hK : finrank ℚ K = 2) {θ : K} {m : ℤ}
     (hθ : θ ^ 2 = m) (hm : Squarefree m) (hm1 : m ≠ 1) (r s : ℚ) :
     Algebra.trace ℚ K ((r : K) + s * θ) = 2 * r := by
   rw [map_add, ← Rat.smul_def, map_smul, trace_eq_zero_of_sq_eq hK hθ hm hm1,

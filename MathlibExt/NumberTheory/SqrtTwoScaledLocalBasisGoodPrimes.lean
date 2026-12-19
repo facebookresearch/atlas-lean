@@ -24,38 +24,13 @@ namespace MetaMathlibExt
 open NumberField Matrix
 open scoped NumberField Matrix
 
-private lemma coord_trace {K : Type*} [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2)
-    (m : ℤ) (hm : ¬IsSquare m) (θ : K) (hθ : θ ^ 2 = m) (a b : ℚ) :
-    Algebra.trace ℚ K ((a:K)+b*θ) = 2*a := by
-  classical
-  have ind : LinearIndependent ℚ ![(1:K),θ] := by
-    apply LinearIndependent.pair_iff.mpr; intro r s h
-    simp only [Algebra.smul_def,mul_one,eq_ratCast] at h
-    by_cases hs : s=0
-    · subst s; simpa using h
-    · exfalso; have hs' : (s:K)≠0 := by exact_mod_cast hs
-      have he : θ=(((-r/s:ℚ):K)) := by
-        push_cast; apply (eq_div_iff hs').mpr; linear_combination h
-      have hh : (-r/s)^2=(m:ℚ) := by
-        apply Rat.cast_injective (α := K); push_cast at he ⊢; rw [← he]; exact hθ
-      exact hm (Rat.isSquare_intCast_iff.mp ⟨_,by simpa [sq] using hh.symm⟩)
-  let e := basisOfLinearIndependentOfCardEqFinrank ind (by simp [hK])
-  have he : ⇑e = ![(1:K),θ] := coe_basisOfLinearIndependentOfCardEqFinrank ..
-  let M : Matrix (Fin 2) (Fin 2) ℚ := !![a,m*b;b,a]
-  let z := (a:K)+b*θ
-  have H (j : Fin 2) : z*e j=(M 0 j) • e 0 + (M 1 j) • e 1 := by
-    simp only [he,Algebra.smul_def]; fin_cases j <;> dsimp [M,z] <;> push_cast
-    · change ((a:K)+b*θ)*1=(a:K)*1+(b:K)*θ; ring
-    · norm_num [eq_ratCast]; linear_combination (b:K)*hθ
-  have hM : Algebra.leftMulMatrix e z=M := by
-    ext i j; rw [Algebra.leftMulMatrix_eq_repr_mul,H]; fin_cases i <;> simp [Module.Basis.repr_self]
-  change Algebra.trace ℚ K z=_
-  rw [Algebra.trace_eq_matrix_trace e,hM,trace_fin_two]; dsimp [M]; ring
-
 /-- **A scaled basis of the square-root-of-two field gives the same lattice at good primes.**
-For $t=\sqrt2$, the trace Gram matrix of $(1/3,2t)$ is diagonal with entries $2/9,16$.
-Its determinant is $32/9$. After extending scalars to $\mathbb Q_p$ for $p\ne2,3$, this
-basis spans the same $\mathbb Z_p$-lattice as the integral basis $(1,t)$.
+Let $K$ be a number field of degree $2$ over $\mathbb Q$ and $t\in K$ with $t^2=2$. The trace
+Gram matrix of $(1/3,2t)$ over $\mathbb Q$ is diagonal with entries $2/9$ and $16$, and its
+discriminant is $32/9$. For every prime $p\ne2,3$, in $\mathbb Q_p\otimes_{\mathbb Q}K$ the
+$\mathbb Z_p$-span of $(1/3)\cdot1$ and $2\cdot(1\otimes t)$ equals the $\mathbb Z_p$-span of $1$
+and $1\otimes t$. This is the change-of-basis part of the source example; the declaration does
+not identify either span with the product of the valuation rings at the primes above $p$.
 
 Source: W. Stein, [*Algebraic Number Theory, a Computational Approach*](https://wstein.org/books/ant/ant.pdf),
 §18.1, Example 18.1.7, p. 184, following Lemma 18.1.6. -/
@@ -68,7 +43,7 @@ public theorem sqrt_two_scaled_local_basis_good_primes {K : Type*} [Field K] [Nu
       let u : V := TensorProduct.tmul ℚ (1 : ℚ_[p]) t
       Submodule.span ℤ_[p] ({(1 / 3 : ℚ_[p]) • (1 : V), (2 : ℚ_[p]) • u} : Set V) =
         Submodule.span ℤ_[p] ({1, u} : Set V) := by
-  have tr := coord_trace hK 2 (by norm_num) t (by simpa using ht)
+  have tr := trace_add_mul hK (m := 2) (by simpa using ht) Int.prime_two.squarefree (by norm_num)
   have gram : Algebra.traceMatrix ℚ ![(1/3:K),2*t]=!![2/9,0;0,16] := by
     ext i j; fin_cases i <;> fin_cases j <;> simp only [Algebra.traceMatrix_apply,
       Algebra.traceForm_apply,of_apply]
