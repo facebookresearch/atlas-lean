@@ -14,7 +14,10 @@ then $f$ is irreducible in $\mathbb Q[X]$. The base of the negative powers is po
 
 ## Proof depends on
 
-- [An annulus without roots gives an irreducibility test](annulus.md), for the factor-value estimate when all the roots lie on the inner side.
+- [Gauss's lemma: a factorization over the field of fractions gives one over the ring](../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/gauss-lemma-factorization.md), applied to $\mathbb Z\subset\mathbb Q$.
+- [A small factor value when the product is a prime multiple](a-factor-value-dividing-the-cofactor.md)
+- [Root distances on either side of a gap in moduli](distance-on-either-side-of-the-gap.md) using the inner inequality.
+- [A lower bound for an integer polynomial evaluated away from its roots](evaluation-away-from-all-roots.md)
 - The proof of Proposition 1.5 on p. 516 divides the root equation by the highest power of the root and uses the triangle inequality to exclude roots of modulus at least $|m|-|q|$.
 
 ## Expansion

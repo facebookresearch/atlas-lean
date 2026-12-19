@@ -14,7 +14,10 @@ then $f$ is irreducible in $\mathbb Q[X]$. Here there is no requirement that $|m
 
 ## Proof depends on
 
-- [An annulus without roots gives an irreducibility test](annulus.md), for the **factor-value argument in its proof**, not the hypothesis on the inner radius.
+- [Gauss's lemma: a factorization over the field of fractions gives one over the ring](../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/gauss-lemma-factorization.md), applied to $\mathbb Z\subset\mathbb Q$.
+- [A small factor value when the product is a prime multiple](a-factor-value-dividing-the-cofactor.md)
+- [Root distances on either side of a gap in moduli](distance-on-either-side-of-the-gap.md) using the outer inequality.
+- [A lower bound for an integer polynomial evaluated away from its roots](evaluation-away-from-all-roots.md)
 - Bonciocat–Bonciocat, proof of Proposition 1.4, p. 516: the triangle inequality excludes roots throughout the closed disk of radius $|m|+|q|$. The proof then uses the outer-root estimate from Lemma 1.1.
 
 ## Expansion
