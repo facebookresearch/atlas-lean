@@ -12,4 +12,4 @@ Adding a two-term contractible complex far above a proposed upper bound need not
 
 ## In Mathlib
 
-- [Size bounds for shifted morphisms between bounded objects (`CategoryTheory.HasExt.hasSmallLocalizedShiftedHom_of_isLE_of_isGE`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/Ext/TStructure.lean#L41 "CategoryTheory.HasExt.hasSmallLocalizedShiftedHom_of_isLE_of_isGE")
+- [If $\mathrm{Ext}$ is $w$-small, shifted morphisms between two complexes, each cohomologically concentrated in a single degree, form a $w$-small type](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/Ext/TStructure.lean#L41 "CategoryTheory.HasExt.hasSmallLocalizedShiftedHom_of_isLE_of_isGE")
