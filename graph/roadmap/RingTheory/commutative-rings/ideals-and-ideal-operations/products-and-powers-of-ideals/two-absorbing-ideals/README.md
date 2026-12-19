@@ -37,6 +37,7 @@ For a nonzero proper ideal in a nonzero commutative ring with identity, two abso
 - [The sum step transfers colon membership outside the minimal primes](radical-colon-sum-transfer.md)
 - [Mixed products with one factor in both minimal primes](mixed-products-with-an-intersection-factor.md)
 - [Choosing a pair through a factor inside the radical](pair-through-factor-in-radical.md)
+- [Multiplier transfer outside a prime radical](multiplier-transfer-outside-prime-radical.md)
 
 ## Sources
 
