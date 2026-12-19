@@ -25,7 +25,7 @@ Justify the off-patch annular deformation with a uniform exterior radius as in t
 ## Proof depends on
 
 - [Laurent coefficients from a log-modulus fibre](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficients-on-a-fibre.md)
-- [Residue theorem for a curve winding once around its inside](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu.md)
+- [Residue theorem for a curve winding once around its inside](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu.md)
 
 ## Sources
 

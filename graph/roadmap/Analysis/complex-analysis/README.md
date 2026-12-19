@@ -2,6 +2,8 @@
 
 Holomorphic and meromorphic functions of one and several complex variables: Cauchy theory, entire functions, conformal and univalent maps, zeros of polynomials, and Hilbert and Banach spaces of analytic functions.
 
+- [Convex hulls of rectangular products in the plane](convex-hulls-of-rectangular-products-in-the-plan/README.md)
+- [Rotations by unit complex numbers](rotations-by-unit-complex-numbers/README.md)
 - [Polynomial hulls of compact sets in the complex plane](polynomial-hulls-in-one-variable/README.md)
 - [Complex integration, residues and singularities](cauchy-theory/README.md)
 - [Taylor radii for a bounded complex differential equation](taylor-radii-for-a-bounded-complex-differential/README.md)
@@ -15,3 +17,4 @@ Holomorphic and meromorphic functions of one and several complex variables: Cauc
 - [Undecidable zero problems for exponential terms](undecidable-zero-problems-for-exponential-terms/README.md)
 - [Phragmen-Lindelof principle](phragmen-lindelof-principle/README.md)
 - [Differential equations in the complex domain](differential-equations-in-the-complex-domain/README.md)
+- [Unit Four Sum](one-add-add-add-eq-zero-iff.md)

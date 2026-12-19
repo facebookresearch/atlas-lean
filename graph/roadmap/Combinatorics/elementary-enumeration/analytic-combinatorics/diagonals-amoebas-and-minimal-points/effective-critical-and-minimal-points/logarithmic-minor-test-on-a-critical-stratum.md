@@ -5,11 +5,11 @@ Let a complex stratum $S$ of codimension $c$ pass through a torus point $p$. Tak
 ## Depends on
 
 - [Stratified critical point of logarithmic height](stratified-critical-point-of-logarithmic-height.md)
-- [The rank of a matrix is the largest order of a nonzero minor](../../../../../LinearAlgebra/matrix-algebra/rank-of-block-matrices-and-the-fixed-rank-locus/rank-is-the-largest-order-of-a-nonzero-minor.md)
+- [The rank of a matrix is the largest order of a nonzero minor](../../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/rank-is-the-largest-order-of-a-nonzero-minor.md)
 
 ## Proof depends on
 
-- [A linear form vanishing on the common kernel of finitely many linear forms lies in their span](../../../../../LinearAlgebra/linear-maps-and-duality/form-vanishing-on-common-kernel-lies-in-span.md)
+- [A linear form vanishing on the common kernel of finitely many linear forms lies in their span](../../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/form-vanishing-on-common-kernel-lies-in-span.md)
 - [Rank–nullity theorem](../../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 
 ## Proof outline

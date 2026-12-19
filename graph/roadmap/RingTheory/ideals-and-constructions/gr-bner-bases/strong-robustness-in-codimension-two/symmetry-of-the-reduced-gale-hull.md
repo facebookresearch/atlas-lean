@@ -24,7 +24,7 @@ $$
 ## Proof depends on
 
 - In the cyclic order of the reduced rays, let $U$ be the union of the Hilbert bases of the cones between adjacent rays (minimal additive generators of their lattice points) and put $H_A=U\cap(-U)$; Lemma 2.7 puts $-\widetilde b_i$ in $H_A$ for every reduced row under strong robustness.
-- By [Extreme points of a convex hull lie in the generating set](../../../../Analysis/convex-analysis-and-variations/convex-hulls-of-finite-sets/extreme-points-of-convex-hull-lie-in-generating-set.md), a vertex $v$ is a reduced row; using the visible lattice points of Proposition 2.4, the proof on pp. 5–6 shows that if $-v$ were not a vertex, reflecting a triangle containing $-v$ would express $v$ as a nontrivial convex combination in $P$.
+- By [Extreme points of a convex hull lie in the generating set](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-hulls-of-finite-sets/extreme-points-of-convex-hull-lie-in-generating-set.md), a vertex $v$ is a reduced row; using the visible lattice points of Proposition 2.4, the proof on pp. 5–6 shows that if $-v$ were not a vertex, reflecting a triangle containing $-v$ would express $v$ as a nontrivial convex combination in $P$.
 
 ## Related results
 
