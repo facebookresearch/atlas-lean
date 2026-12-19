@@ -2,6 +2,13 @@
 
 Spectra and spectral radius in Banach algebras, the Riesz holomorphic and continuous functional calculi, exponentials and square roots, operator monotone functions, and the Gelfand transform and character spaces of nonunital Banach algebras.
 
+- [Continuous functional calculus](continuous-functional-calculus/README.md)
+- [Self-adjoint elements as differences of positive parts](self-adjoint-elements-as-differences-of-positive/README.md)
+- [The formal exponential series in an algebra](the-formal-exponential-series-in-an-algebra/README.md)
+- [Absolute value in the continuous functional calculus](absolute-value-in-the-continuous-functional-calc/README.md)
+- [An operator norm bound for algebra characters](an-operator-norm-bound-for-algebra-characters/README.md)
+- [Spectral radius from the quasispectrum](spectral-radius-from-the-quasispectrum/README.md)
+- [Uniform convergence in continuous functional calculus](uniform-convergence-in-continuous-functional-cal/README.md)
 - [Exponential limits and the Lie–Trotter formula](exponential-limits-and-the-lie-trotter-formula/README.md)
 - [Inverses as limits of polynomials in Banach algebras](inverses-as-limits-of-polynomials-in-banach-alge/README.md)
 - [Powers and square roots of positive operators](powers-and-square-roots-of-positive-operators/README.md)
