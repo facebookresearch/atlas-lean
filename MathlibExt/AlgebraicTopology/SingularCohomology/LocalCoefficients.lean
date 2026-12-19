@@ -109,8 +109,9 @@ degree $n$ is identified, by evaluation at the first vertex, with the product of
 $L_{\sigma(v_0)}$ indexed by all singular $n$-simplices $\sigma$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.H, pp. 331 and 333, for determination of a simplex lift by a single value and
-for cochains assigning lifts. The product description for a functor on paths is derived here. -/
+online edition, §3.H, p. 331 (a lift of a simplex is determined by its value at one point,
+which may be chosen freely, and first-vertex coefficients) and p. 333 (cochains assign a lift
+to each simplex). The local system is encoded here as a functor on the fundamental groupoid. -/
 def coordinates (n : ℕ) : Cochains L ⦋n⦌ ≃+ ((s : C(Simplex ⦋n⦌, X)) → L.obj ⟨s (first _)⟩) :=
   AddEquiv.piCongrRight fun s => atPoint L s (first _)
 
