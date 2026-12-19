@@ -18,7 +18,7 @@ Answer each query with the Gaussian mechanism at noise level about $\sqrt{k}/(\a
 
 ## Proof depends on
 
-- [Posterior-based proof of the transfer theorem for adaptive data analysis](posterior-transfer-theorem.md)
+- [Transfer theorem for (ε, δ)-differential privacy](posterior-transfer-theorem.md)
 - [Advanced composition](../../differential-privacy/differentially-private-pi-advanced.md)
 - [The Gaussian mechanism](../../differential-privacy/gaussian-mechanism-differentially-privat.md)
 - [Private multiplicative weights answers exponentially many counting queries](private-multiplicative-weights.md)
