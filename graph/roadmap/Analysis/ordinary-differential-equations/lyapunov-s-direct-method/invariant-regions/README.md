@@ -4,6 +4,10 @@
 
 - [Linear invariants](linear-invariant-of-has-deriv-at.md)
 
+## Nonlinear characteristic invariants
+
+- [Logarithmic first integrals of a planar characteristic center and saddle](logarithmic-invariants-of-planar-characteristics.md)
+
 ## B. Mass-action kinetics and the boundary sign
 
 - [Mass-action vector field](mass-action-field.md)
