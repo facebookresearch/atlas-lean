@@ -6,3 +6,4 @@ Two different questions about a rotated profile have answers in its radius funct
 - [Profiles with prescribed or bounded curvature](curvature-models.md)
 - [Geodesic equations and Clairaut’s relation](clairaut.md)
 - [Geodesic parallels, helices and returning paths](distinguished-paths.md)
+- [Tangent-plane side of the focal points on an elliptic parallel](elliptic-parallel-focal-side.md)
