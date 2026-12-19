@@ -4,18 +4,29 @@ Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discre
 
 ## Depends on
 
-- [Sen's operator of a C-representation](sen-operator.md), for $\Theta$ and $W_\infty$
-- [Tate's normalized traces](tate-normalized-traces.md), for $K_\infty$ and $\Gamma$
+- [Continuous semilinear representation](../../../../../../../RepresentationTheory/lie-and-topological-representations/is-continuous-semilinear-representation.md)
+- [Tate's normalized traces on a totally ramified Z_p-extension](tate-normalized-traces.md)
+- [Sen's almost étale descent and decompletion for C-representations](sen-decompletion.md)
+- [Sen's operator of a C-representation](sen-operator.md)
 
 ## Proof depends on
 
-- [Sen's operator as the derivative of the Γ-action](sen-operator-as-a-derivative.md), for $\sigma\Theta = \Theta\sigma$ on $W_\infty$, so that $U_\sigma\sigma(\Theta) = \Theta U_\sigma$ and $\Theta$ and $\sigma(\Theta)$ are similar for every $\sigma \in \Gamma$
-- linear algebra: the invariant factors of $\Theta$ then lie in $K_\infty^\Gamma = K$, and a matrix whose invariant factors have coefficients in $K$ is similar to a matrix with coefficients in $K$ (rational canonical form)
-- [Sen's operator of a C-representation](sen-operator.md), for (4.17): in such a basis, $\sigma$ acts by $\exp\bigl(\log(\sigma)\Theta\bigr)$, a matrix with coefficients in $K$, for $\sigma$ in an open subgroup of $\Gamma$, which gives the second assertion
+- [Tate's normalized traces on a totally ramified Z_p-extension](tate-normalized-traces.md)
+- [Sen's almost étale descent and decompletion for C-representations](sen-decompletion.md)
+- [Sen's operator as the derivative of the Γ-action](sen-operator-as-a-derivative.md)
+- [Degree gives Euclidean division over a field](../../../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/euclidean-division-over-a-field.md)
+- [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md)
+- [Structure theorem for finitely generated modules over a principal ideal domain, invariant factor form](../../../../../../../Algebra/modules/structure-theorem-invariant-factor-form.md)
+- [Monic generator of a nonzero polynomial ideal over a field](../../../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/monic-generator-of-a-polynomial-ideal.md)
+- [Uniqueness of the rank and the invariant factors over a principal ideal domain](../../../../../../../Algebra/modules/uniqueness-of-invariant-factors.md)
+- [Associated monic polynomials are equal](../../../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/associated-monic-polynomials-are-equal.md)
+- [Elements fixed by the full Galois group](../../../../../../../FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups/elements-fixed-by-the-full-galois-group.md)
+- [Power basis of a polynomial quotient over a field](../../../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/power-basis-of-a-polynomial-quotient.md)
+- [Sen's operator of a C-representation](sen-operator.md)
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by S. Sen, Invent. Math. 62 (1980), 89–116 (locator to be checked).
+Verify both the existence of the basis and the open-subgroup stability of its $K$-span in a published source for arbitrary totally ramified $\mathbb{Z}_p$-extensions. The draft below is for context only.
 
 ## Sources
 
