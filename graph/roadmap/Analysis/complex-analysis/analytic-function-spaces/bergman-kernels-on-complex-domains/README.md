@@ -12,3 +12,4 @@ These pages cover square-integrable holomorphic functions on domains, uniform co
 - [The volume Bergman kernel is bounded on compact products](compact-product-bound.md)
 - [Orthonormal expansion of a Bergman kernel slice in norm](kernel-slice-orthonormal-expansion-in-norm.md)
 - [The Bergman kernel diagonal is the sum of squared basis values](kernel-diagonal-basis-sum.md)
+- [Volume mean-value identity on a polydisc](polydisc-volume-mean-value.md)
