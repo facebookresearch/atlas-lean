@@ -17,12 +17,12 @@ Geometrically, for fixed $(g, \mu)$ with $r > 0$, the Hurwitz stack $\mathcal{H}
 ## Depends on
 
 - [Genus of a compact Riemann surface](../../jacobians-of-compact-riemann-surfaces/genus.md)
-- [Branch Model](../../../not-yet-classified/hurwitz-branch-models/branch-model.md)
+- [Branch Model](../../../enumerative-geometry/stable-maps-and-quasimaps/hurwitz-branch-models/branch-model.md)
 
 ## Proof depends on
 
 - [Genus of a compact Riemann surface](../../jacobians-of-compact-riemann-surfaces/genus.md)
-- [Branch Model](../../../not-yet-classified/hurwitz-branch-models/branch-model.md)
+- [Branch Model](../../../enumerative-geometry/stable-maps-and-quasimaps/hurwitz-branch-models/branch-model.md)
 
 ## Sources
 

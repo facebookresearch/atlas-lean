@@ -19,6 +19,7 @@ Discrete valuation rings and general valuation rings, their completions and fini
 - [Valuation at infinity of a rational function field](valuation-at-infinity-of-a-rational-function/README.md)
 - [Inertia, residue fields and places above a prime](inertia-and-places-above-a-prime/README.md)
 - [Valuation subrings of field extensions](valuation-subrings-of-field-extensions/README.md)
+- [Valuations trivial on the base ring](valuations-trivial-on-the-base-ring/README.md)
 - [Quotients and finite algebras of discrete valuation rings](quotients-and-finite-algebras-of-dvrs/README.md)
 - [A finite free algebra over a discrete valuation ring splits over a finite extension](a-finite-free-algebra-over-a-discrete-valuation/README.md)
 - [Henselian local ring criteria](henselian-local-ring-criteria/README.md)
