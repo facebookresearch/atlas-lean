@@ -23,10 +23,11 @@ which belongs to $L^p(B)$ as a function of $x$. Here $\delta_{ij}$ is one for $i
 ## Proof depends on
 
 - [Nikodym’s characterization by absolute continuity on coordinate lines](nikodym-characterization-on-coordinate-lines.md): identifies the classical line derivatives with the weak partial derivatives from their integrability.
+- [An integrable bound for radial projection derivatives](integrable-bound-for-radial-projection-derivatives.md): computes the classical partial derivatives off the origin and gives an $L^p$ majorant for $1\le p<n$.
 
 ## Expansion
 
-Supply the coordinate derivative calculation off the origin and its $L^p$ estimate near the origin in Example 2.40 (p. 60).
+The [derivative bound](integrable-bound-for-radial-projection-derivatives.md) supplies the off-origin calculation and the $L^p$ estimate near the origin. It remains to show that the line based at $z=0$ is the only one that can meet the singularity, justify absolute continuity on the other coordinate segments, and apply Nikodym’s characterization on relatively compact subballs to identify the weak partial derivatives on $B$.
 
 ## Sources
 
