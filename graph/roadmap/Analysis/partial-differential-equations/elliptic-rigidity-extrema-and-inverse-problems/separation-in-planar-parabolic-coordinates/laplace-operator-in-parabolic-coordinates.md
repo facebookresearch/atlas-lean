@@ -16,10 +16,7 @@ Thus the pullback of a harmonic function (one with $\Delta u=0$) satisfies the f
 ## Proof depends on
 
 - [Jacobian matrix](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md): the columns of $D\Phi$ are $(\tau,\sigma)$ and $(\sigma,-\tau)$. Their Gram matrix is $g=(\sigma^2+\tau^2)I$, so the line element is conformal and on the regular patch $\sqrt{\det g}\,g^{-1}=I$.
-
-## Expansion
-
-Attach Ivrii’s metric-coordinate Laplacian formula (6.3.9), §6.3.3, p. 223, specialized to this conformal two-dimensional metric to obtain (6.3.15).
+- [Laplacian in planar coordinates with a common metric factor](laplacian-in-planar-coordinates-with-a-common-metric-factor.md): apply the lemma with $a=\sigma^2+\tau^2$, which is positive everywhere on the regular patch.
 
 ## Sources
 
