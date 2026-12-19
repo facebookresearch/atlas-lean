@@ -30,14 +30,10 @@ Consider the [systemic risk measure with scenario-dependent allocations](systemi
 - [Jensen's inequality](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md): Appendix A.1, (A.1), showing $\rho(X) > -\infty$.
 - [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): proof of Proposition 2.4, showing $\rho(X) < +\infty$.
 - [Fenchel–Moreau theorem](../../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-moreau.md): the convex conjugate and the Fenchel inequality used for the penalty.
+- [Regularity and uniqueness of systemic risk measures](regularity-and-uniqueness-of-systemic-risk-measures.md)
+- [Dual representation of systemic risk measures](dual-representation-of-systemic-risk-measures.md)
+- [Duality between systemic risk measures and utility maximization](duality-between-systemic-risk-measures-and-utility-maximization.md)
 
-## Expansion
-
-A sound expansion replaces this node by one result page for each of parts 1–3, each with the hypotheses that part needs, and gives those pages the following prerequisites as pages they link.
-
-- Biagini–Frittelli extension of the Namioka–Klee theorem: a convex monotone function on a Fréchet lattice is continuous and subdifferentiable on the interior of its domain, with a maximum representation over positive functionals (BFFM20 Theorem A.2).
-- Frittelli–Scandolo (2006), Propositions 3.9 and 3.11, used for the dual representation of part 2.
-- Duality between the Orlicz heart $M^\Phi$ and the Orlicz space $L^{\Phi^*}$.
 
 ## Sources
 
