@@ -26,10 +26,13 @@ $$
 
 - [Dyson's hierarchical spin model and exact block-spin recursion](dyson-hierarchical-spin-model.md): action of $\mathcal{R}_c$ on Gaussian and Hermite-polynomial perturbations
 - [Linearized RG operator, scaling dimensions, and Widom scaling](linearized-rg-and-scaling-dimensions.md): stable-manifold and bifurcation analysis around $g^*$
+- [Gaussian solution of the main integral equation of hierarchical models](hierarchical-gaussian-solution.md): the Gaussian fixed point of item 1
+- [Bleher–Sinai critical point with a Gaussian limit for asymptotically hierarchical models](bleher-sinai-gaussian-critical-point.md): the critical point and the Gaussian limit in item 2, for Dyson's form
+- [Bleher–Sinai non-Gaussian solutions of the hierarchical equation](bleher-sinai-non-gaussian-hierarchical-fixed-points.md): the non-Gaussian fixed point in item 3, for Dyson's form
 
 ## Expansion
 
-Expand into: (1) explicit diagonalization of $D\mathcal{R}_c(g^*)$ in the even Hermite basis (variance $v = c/(4a_0(c-1))$) showing $\lambda_{2k} = 2 c^{-k}$; (2) Banach-space contraction proof of Gaussian critical-point convergence for $\sqrt{2} < c < 2$; (3) Lyapunov–Schmidt / center-manifold bifurcation at $c = \sqrt{2}$ in weighted $L^2$ / analytic function spaces constructing $f^*_\varepsilon$ for $c = \sqrt{2} - \varepsilon$ to order $\varepsilon$ and proving hyperbolicity of $D\mathcal{R}_{\sqrt{2}-\varepsilon}(f^*_\varepsilon)$.
+Break into what the pages above leave: (1) the passage from the recursion $\mathcal{R}_c$ of Dyson's model to Bleher and Sinai's main integral equation with $r = 2$, $g = c/2$ and $h = 0$, for which their $a_0(\beta) = (g + h)\beta/(r - c)$ is the $a_0 = \beta c / (2(2 - c))$ above, and from their form $c((t_1 + t_2)/2)^2$ to this one; (2) the spectrum of item 1, the eigenvalues $2c^{-k}$ with Hermite eigenvectors of the linearization at the Gaussian solution in the weighted space $L^2_{ev}(\mathbb R; e^{-\gamma z^2})$ (Bleher–Sinai 1975, §2, and 1973, §2, which state it citing Bateman and Erdélyi, *Higher transcendental functions*, Vol. II); (3) the mean-field critical behaviour of item 2 away from $\beta_{cr}$ (Bleher–Sinai 1973, Theorems 2 and 3 and Corollary 2; the source states them without proof and says that these cases "were considered by the first author"); (4) the hyperbolicity of the linearization at $f^*_\varepsilon$ claimed in item 3 (Bleher–Sinai 1975, Theorem 3.1, applied at the non-Gaussian solution, and the count of unstable eigenspaces in §2); (5) the thermodynamic stability of the branch $k = 1$ and its non-mean-field indices in item 3 (Bleher–Sinai 1975, §8, Theorems 8.1–8.5, whose proofs the source omits as following "the same way as the proof of the basic theorem" and the technique of Bleher's earlier paper).
 
 ## Sources
 
