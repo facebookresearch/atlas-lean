@@ -49,7 +49,8 @@ example (xs : List (Fin 2)) : ¬ (path false).Successful xs := by
     simp [Position.Successful, List.foldlM, Position.press?, path]
 
 -- Use each terminal position's stored adjacency decision to inspect its edges.
-private instance (s : Position (Fin 2)) (xs : List (Fin 2)) : Decidable (s.Successful xs) := by
+private instance instDecidableSuccessfulFinTwo (s : Position (Fin 2)) (xs : List (Fin 2)) :
+    Decidable (s.Successful xs) := by
   unfold Position.Successful
   generalize xs.foldlM Position.press? s = result
   cases result with
