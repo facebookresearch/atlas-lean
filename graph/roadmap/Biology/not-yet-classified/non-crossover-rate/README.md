@@ -2,7 +2,6 @@
 
 - [Non-crossover rate](nco-rate.md)
 - [Naive estimate](naive-estimate.md)
-- [Stratified estimate](stratified-estimate.md)
 
 ## The rate as the expected converted fraction
 
