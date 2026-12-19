@@ -10,16 +10,15 @@ module
 
 public import Mathlib.NumberTheory.NumberField.ClassNumber
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.RingTheory.Localization.NumDen
-import Mathlib.RingTheory.DedekindDomain.Factorization
+import MathlibExt.NumberTheory.CoprimeFractionsClassNumber
 import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # Reduced fractions and class number one
 
-A pair of coprime algebraic integers completes to a determinant-one matrix. Conversely,
-reducing the slope of two generators of an ideal produces a single generator of the ideal.
+A pair of coprime algebraic integers completes to a determinant-one matrix, and the first column
+of such a matrix is a coprime pair. Together with `classNumber_one_iff_coprime_fractions` this
+characterizes class number one.
 
 ## References
 
@@ -28,35 +27,6 @@ reducing the slope of two generators of an ideal produces a single generator of 
 -/
 
 namespace NumberField
-
--- The coprime-fraction form of class number one, used for the first-column statement below.
-private lemma classNumber_one_iff_reduced (K : Type*) [Field K] [NumberField K] :
-    classNumber K = 1 ↔ ∀ x : K, ∃ a b : 𝓞 K, b ≠ 0 ∧ IsCoprime a b ∧ (a : K)/b = x := by
-  rw [classNumber_eq_one_iff]; constructor
-  · intro h x
-    exact ⟨IsFractionRing.num (𝓞 K) x, IsFractionRing.den (𝓞 K) x,
-      nonZeroDivisors.coe_ne_zero _, (IsFractionRing.num_den_reduced _ _).isCoprime,
-      IsFractionRing.mk'_num_den' _ _⟩
-  · intro H; constructor; intro I
-    by_cases hz : I = ⊥
-    · subst I; infer_instance
-    obtain ⟨b,hb,hb0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hz
-    obtain ⟨a,ha⟩ := IsDedekindDomain.exists_eq_span_pair hb hb0
-    have hai : a ∈ I := ha ▸ Ideal.subset_span (by simp)
-    obtain ⟨u,v,hv,⟨s,t,hst⟩,hdiv⟩ := H ((a:K)/b)
-    have h : u*b = a*v := by
-      apply Subtype.ext
-      change (u : K) * (b : K) = (a : K) * (v : K)
-      exact (div_eq_div_iff (by exact_mod_cast hv) (by exact_mod_cast hb0)).mp hdiv
-    let g := s*a+t*b
-    have hga : g*u = a := by dsimp [g]; linear_combination a*hst+t*h
-    have hgb : g*v = b := by dsimp [g]; linear_combination b*hst-s*h
-    refine ⟨g,le_antisymm ?_ ?_⟩
-    · rw [ha,Ideal.span_le]; rintro z (rfl | rfl) <;> apply Ideal.mem_span_singleton.mpr
-      · exact ⟨v,hgb.symm⟩
-      · exact ⟨u,hga.symm⟩
-    · exact (I.span_singleton_le_iff_mem).mpr
-        (I.add_mem (I.mul_mem_left _ hai) (I.mul_mem_left _ hb))
 
 /-- **Class number one by first columns of $\mathrm{SL}_2$.**
 Let $K$ be a number field with ring of integers $O$. Its class number is one if and only
@@ -68,11 +38,11 @@ Source: K. Conrad, *Ideal classes and SL₂*, Theorem 2.1 and surrounding discus
 public theorem classNumber_one_iff_SL2_first_column (K : Type*) [Field K] [NumberField K] :
     classNumber K = 1 ↔ ∀ x : K,
       ∃ M : Matrix.SpecialLinearGroup (Fin 2) (𝓞 K), M 1 0 ≠ 0 ∧ (M 0 0 : K) / M 1 0 = x := by
-  rw [classNumber_one_iff_reduced]; constructor
+  rw [classNumber_one_iff_coprime_fractions]; constructor
   · intro H x; obtain ⟨a,b,hb,⟨u,v,h⟩,hx⟩ := H x
-    exact ⟨⟨!![a,-v;b,u],by simpa [Matrix.det_fin_two,mul_comm] using h⟩,hb,hx⟩
+    exact ⟨⟨!![a,-v;b,u],by simpa [Matrix.det_fin_two,mul_comm] using h⟩,hb,hx.symm⟩
   · intro H x; obtain ⟨M,hb,hx⟩ := H x
-    refine ⟨M 0 0,M 1 0,hb,⟨M 1 1,-M 0 1,?_⟩,hx⟩
+    refine ⟨M 0 0,M 1 0,hb,⟨M 1 1,-M 0 1,?_⟩,hx.symm⟩
     have hd := M.property; rw [Matrix.det_fin_two] at hd
     simpa only [sub_eq_add_neg, neg_mul, mul_comm] using hd
 
