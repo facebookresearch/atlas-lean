@@ -156,9 +156,10 @@ def Possible (a b : X) : Tree X → Finset X → Prop
 there is one leaf list that is possible for every two of the three. At each branch, the
 majority answer of the three messages agrees with at least one member of any pair.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.5, Problem 5.7, pp. 162–163, describes the ambiguity between two secrets. This common-output
-statement for arbitrary adaptive trees is proved here. -/
+Sources: F. Chung, R. Graham and T. Leighton, *Guessing secrets*, SODA 2001, extended abstract,
+§2 (not read; unverified), for the three-secret majority argument.
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§5.5, Problem 5.7, pp. 162–163, for the two-secret game. The tree model is formalized here. -/
 theorem triangle (a b c : X) (t : Tree X) : ∃ out, Possible a b t out ∧
     Possible b c t out ∧ Possible a c t out := by
   induction t with
@@ -174,9 +175,11 @@ contains three distinct values, no strategy whose every possible list hits the s
 can guarantee lists of size at most one. The two secrets here are distinct, and the lower
 bound holds even if questions depend on preceding answers.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: F. Chung, R. Graham and T. Leighton, *Guessing secrets*, SODA 2001, extended abstract,
+§2 (not read; unverified), for the three-secret majority argument against adaptive questioners.
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.7, pp. 162–163, observes that pinning down one secret cannot always be done. The
-adaptive lower bound with explicit quantifiers is proved here. -/
+tree model is formalized here. -/
 theorem two_needed (a b c : X) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (t : Tree X)
     (hits : ∀ u v, u ≠ v → ∀ L, Possible u v t L → u ∈ L ∨ v ∈ L) :
     ∃ L, Possible a b t L ∧ 2 ≤ L.card := by
@@ -207,14 +210,16 @@ square of the message count, not polynomially many bit queries. -/
 def membership [DecidableEq X] (x : X) (q : X × X) : Bool := decide (x = q.1 ∨ x = q.2)
 
 /-- **Two candidates suffice with a finite message alphabet.** With decidable equality, ask
-all ordered-pair membership questions. Given a transcript, any pair consistent with it is a
-list of at most two messages hitting every other consistent pair. Thus one list works for
-all explanations at once, rather than having a different list for each hidden pair. Transcripts
-without a consistent explanation impose no correctness requirement.
+all ordered-pair membership questions. For every assignment $r$ of answers to these questions
+there is a list $L$ of at most two messages such that every pair $(a,b)$ explaining $r$ with no
+lies (each answer is that of $a$ or that of $b$) has $a\in L$ or $b\in L$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.5, Problem 5.7, pp. 162–163, notes that list size two is possible. This quadratic-size family
-of questions and its simultaneous guarantee are proved here. -/
+Sources: F. Chung, R. Graham and T. Leighton, *Guessing secrets*, SODA 2001, extended abstract,
+§2 (not read; unverified), for the observation that the questioner is done once the surviving
+secret pairs pairwise intersect.
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§5.5, Problem 5.7, pp. 162–163, notes that list size two is possible. The pair-membership
+question family and its guarantee are formalized here. -/
 theorem two_suffice [Fintype X] [DecidableEq X] (r : X × X → Bool) : ∃ L : Finset X,
     L.card ≤ 2 ∧ ∀ a b, lies (membership a) (membership b) r = 0 → a ∈ L ∨ b ∈ L := by
   classical
