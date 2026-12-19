@@ -1,6 +1,6 @@
 # Optimal SOR parameter
 
-Let $A = \begin{pmatrix} D_1 & A_{12} \\ A_{21} & D_2 \end{pmatrix}$ be an $n \times n$ matrix whose diagonal blocks $D_1$ and $D_2$ are nonsingular diagonal matrices. Suppose that all eigenvalues of its Jacobi iteration matrix $G_J$ are real and that $\mu = \rho(G_J) < 1$. Then among nonzero real parameters $\omega$ the spectral radius of the [SOR iteration matrix](sor-iteration.md) $G_\omega$ is smallest for
+Let $A = \begin{pmatrix} D_1 & A_{12} \\ A_{21} & D_2 \end{pmatrix}$ be an $n \times n$ matrix whose diagonal blocks $D_1$ and $D_2$ are nonsingular diagonal matrices. Suppose that all eigenvalues of its Jacobi iteration matrix $G_J$ are real and that $\mu = \rho(G_J) < 1$. Then among nonzero real parameters $\omega$ the spectral radius of the SOR iteration matrix $G_\omega = M^{-1}N$, for the [SOR splitting](sor-iteration.md) $A = M - N$ with parameter $\omega$, is smallest for
 
 $$\omega_{\mathrm{opt}} = \frac{2}{1 + \sqrt{1 - \mu^2}}, \qquad \text{with} \qquad \rho(G_{\omega_{\mathrm{opt}}}) = \omega_{\mathrm{opt}} - 1 = \frac{\mu^2}{\bigl(1 + \sqrt{1 - \mu^2}\bigr)^2}.$$
 

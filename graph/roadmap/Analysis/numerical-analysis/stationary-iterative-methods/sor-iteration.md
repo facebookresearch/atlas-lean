@@ -1,19 +1,14 @@
 # Successive overrelaxation
 
-Let $A = D - E - F$ be an $n \times n$ real or complex matrix with nonzero diagonal, split as for the [Jacobi and Gauss–Seidel iterations](jacobi-and-gauss-seidel-iteration-matrices.md), and let $\omega \ne 0$ be a real parameter. The *successive overrelaxation* (SOR) iteration for $Ax = b$ takes a weighted combination of the old value and the Gauss–Seidel update, component by component:
+Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$, let the index set $\{1, \dots, n\}$ be finite and linearly ordered, and let $A$ be an $n \times n$ matrix over $\mathbb{K}$ with every diagonal entry $a_{ii} \ne 0$. For a real $\omega \ne 0$, the *successive overrelaxation* (SOR) [splitting](splitting-iteration.md) $A = M - N$ has left matrix
 
-$$x_{k+1, i} = (1 - \omega)\, x_{k, i} + \frac{\omega}{a_{ii}} \Bigl(b_i - \sum_{j < i} a_{ij} x_{k+1, j} - \sum_{j > i} a_{ij} x_{k, j}\Bigr), \qquad i = 1, \dots, n.$$
+$$M_{ij} = \begin{cases} a_{ij} & j < i, \\ a_{ii}/\omega & j = i, \\ 0 & j > i, \end{cases}$$
 
-It is the [splitting iteration](splitting-iteration.md) with $M = \tfrac{1}{\omega}(D - \omega E)$, and its iteration matrix is
+the [lower part of $A$ with the diagonal replaced](../classical-stationary-splittings/lower-with-diagonal.md) by $a_{ii}/\omega$, which is nonsingular, and right matrix $N = M - A$.
 
-$$G_\omega = (D - \omega E)^{-1}\bigl(\omega F + (1 - \omega) D\bigr).$$
+## Remarks
 
-For $\omega = 1$ it is the Gauss–Seidel iteration; $\omega > 1$ is overrelaxation and $\omega < 1$ underrelaxation.
-
-## Depends on
-
-- [Splitting iteration](splitting-iteration.md)
-- [Jacobi and Gauss–Seidel iterations](jacobi-and-gauss-seidel-iteration-matrices.md)
+[Sor one](../classical-stationary-splittings/sor-one.md) states that for $\omega = 1$ the SOR splitting is the [Gauss–Seidel splitting](../classical-stationary-splittings/gauss-seidel.md).
 
 ## Sources
 
