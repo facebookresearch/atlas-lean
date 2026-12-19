@@ -8,5 +8,5 @@ Mathlib's [IsIntegrallyClosed](https://github.com/leanprover-community/mathlib4/
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Definition (10.30), p. 64, for the normalization of a domain and normal domains.
-- The Stacks Project Authors, *The Stacks Project*, Definition 10.37.1, Tag 0309, https://stacks.math.columbia.edu/tag/0309 (version 58aa526; read 10 December 2026), for a normal domain as one integrally closed in its field of fractions, with Definition 10.36.9, Tag 00GP, https://stacks.math.columbia.edu/tag/00GP, for being integrally closed.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, 2013 edition, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Definition (10.21), p. 63, for integral dependence, and Definition (10.30), p. 64, for normalization and normal domains.
+- The Stacks Project Authors, *The Stacks Project*, Definition 10.37.1, Tag 0309, https://stacks.math.columbia.edu/tag/0309 (revision 58aa526), for a normal domain as one integrally closed in its field of fractions, with Definition 10.36.9, Tag 00GP, https://stacks.math.columbia.edu/tag/00GP, for being integrally closed.

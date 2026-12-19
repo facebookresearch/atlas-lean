@@ -4,6 +4,6 @@ Let $R$ and $S$ be commutative rings with identity and let $S$ be an $R$-algebra
 
 ## Sources
 
-- The Stacks Project Authors, *The Stacks Project*, Lemma 10.36.17, Tag 00GQ, https://stacks.math.columbia.edu/tag/00GQ (version 58aa526; read 10 December 2026), for an integral extension $R \subseteq S$, stated as the surjectivity of $\operatorname{Spec}(S) \to \operatorname{Spec}(R)$.
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Theorem (14.3)(3), pp. 84–85, for an integral extension $R \subseteq R'$; Definition (14.2), p. 84, for primes lying over a prime.
+- The Stacks Project Authors, *The Stacks Project*, Lemma 10.36.17, Tag 00GQ, https://stacks.math.columbia.edu/tag/00GQ (revision 58aa526), for an integral extension $R \subseteq S$, stated as the surjectivity of $\operatorname{Spec}(S) \to \operatorname{Spec}(R)$.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, 2013 edition, author-hosted copy https://web.mit.edu/18.705/www/13Ed.pdf: Theorem (14.3)(3), pp. 84–85, for an integral extension $R \subseteq R'$; Definition (14.2), p. 84, for primes lying over a prime.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [Ideal.nonempty_primesOver](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/GoingUp.lean#L356 "Ideal.nonempty_primesOver"), which states that the set of prime ideals of $S$ lying over a prime $\mathfrak p$ of $R$ is nonempty when $S$ is integral over $R$ and $R$ acts faithfully on $S$.
