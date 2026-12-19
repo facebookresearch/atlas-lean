@@ -1,14 +1,10 @@
 # Weakly self-dual binary code
 
-Let $n$ be a positive even integer and let $C$ be a linear subspace of $\mathbb F_2^n$, where $\mathbb F_2$ is the field with two elements. Write $1_n=(1,\ldots,1)$ and take the dual $C^\perp$ with respect to the coordinate dot product over $\mathbb F_2$. The code $C$ is weakly self-dual if $\langle 1_n\rangle\subseteq C\subseteq C^\perp$, where angle brackets denote linear span.
+Let $n$ be a natural number and let $C$ be a linear subspace of $\mathbb F_2^n$, where $\mathbb F_2$ is the field with two elements. Write $1_n=(1,\ldots,1)$ and take the dual $C^\perp$ with respect to the coordinate dot product over $\mathbb F_2$. The code $C$ is weakly self-dual if $\langle 1_n\rangle\subseteq C\subseteq C^\perp$, where angle brackets denote linear span.
 
-## Depends on
+## Remarks
 
-- [Dual code](../../../InformationTheory/error-correcting-codes/linear-codes/dual.md)
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. The source takes the term from MacWilliams et al. and uses counts of weakly self-dual codes containing a given code to show that such codes meet the Gilbert–Varshamov bound; see [Counting weakly self-dual codes](counting-weakly-self-dual-codes.md) (Calderbank and Shor, 1996, Section V, (27)–(28) and the following paragraphs).
 
 ## Sources
 
