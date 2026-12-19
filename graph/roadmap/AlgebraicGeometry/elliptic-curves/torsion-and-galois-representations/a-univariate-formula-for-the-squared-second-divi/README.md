@@ -4,7 +4,7 @@ For a Weierstrass model with coefficients $a_1,a_2,a_3,a_4,a_6$ over a commutati
 
 ## Idea
 
-Reducing modulo the Weierstrass equation eliminates y from the square. The resulting expression is cubic in x and does not require division by two.
+Reducing modulo the Weierstrass equation eliminates y from the square. The resulting expression is of degree at most three in x; its cubic coefficient 4 vanishes in characteristic two. It does not require division by two.
 
 ## Statements
 
