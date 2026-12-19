@@ -13,3 +13,4 @@ Fracture energy and peel mechanics of hydrogels and adhesives, and empirical res
 - [Rheology of injectable nanocomposite hydrogels (empirical)](injectable-nanocomposite-hydrogel-rheology.md)
 - [Microsphere surface coverage as an aldehyde-affinity proxy](microsphere-surface-coverage-as-an-aldehyde-affinity-proxy.md)
 - [Adhesive-regime area per unit interfacial length](adhesive-regime-area-per-unit-interfacial-length.md)
+- [Sealant-to-colon friction coefficient ratio](sealant-to-colon-friction-coefficient-ratio.md)
