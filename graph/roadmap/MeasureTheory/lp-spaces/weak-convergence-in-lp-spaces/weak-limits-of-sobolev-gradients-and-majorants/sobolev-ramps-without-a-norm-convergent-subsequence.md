@@ -18,7 +18,7 @@ where $u_i'$ is the weak derivative. In $L^1(I)$ the sequence tends to the funct
 
 ## Proof depends on
 
-- [Lipschitz functions are the absolutely continuous functions with bounded derivative](../../../real-functions/absolutely-continuous-functions/lipschitz-functions/lipschitz-with-iff-absolutely-continuous.md): apply to the same clipped affine formula on the real line with Lipschitz constant $i$.
+- `LipschitzOnWith.absolutelyContinuousOnInterval`: use the $i$-Lipschitz bound for the clipped affine formula on each compact subinterval of $(0,2)$.
 - [Interval Sobolev membership from a locally absolutely continuous representative](../../../real-functions/absolutely-continuous-functions/sobolev-functions-on-coordinate-lines/interval-sobolev-membership-from-a-locally-absolutely-continuous-representative.md): identify the weak derivative with the ordinary derivative off the breakpoints.
 - [Lebesgue measure of an open interval](../../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/open-interval.md): the interval on which the derivative is $i$ has length $1/i$.
 - [Dominated convergence theorem along a countably generated filter](../../../integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): apply to the absolute differences from the step, bounded by one on the finite interval.
@@ -27,3 +27,4 @@ where $u_i'$ is the weak derivative. In $L^1(I)$ the sequence tends to the funct
 ## Sources
 
 - Juha Kinnunen, *Sobolev Spaces*, Aalto University (PDF of 20 September 2026), [§2.3, Example 2.22, p. 44](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=47) for the ramps, uniform bound, step limit and failure of norm subsequence convergence. See also [§2.6, Example 2.35(1), p. 55](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=58) for Lipschitz functions and [Remark 2.37(2), p. 56](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=59) for the one-dimensional Sobolev criterion.
+- Mathlib, [`LipschitzOnWith.absolutelyContinuousOnInterval`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/AbsolutelyContinuous.lean#L310), for the implication from Lipschitz continuity to absolute continuity on an interval.
