@@ -141,8 +141,7 @@ private lemma repeated (b j : ℕ) :
 /-- **Exact total common support over distinct samples.**
 For a finite code $C$ and a natural $L$, write $b_i$ for the number of its words nonzero at $i$.
 The sum of the common support sizes over all $L$-element subsets of $C$ equals
-$\sum_i\binom{b_i}{L}$. For $L\le|C|$, dividing by $\binom{|C|}{L}$ gives the expectation
-for a uniformly chosen subset without replacement. No common-weight assumption is needed.
+$\sum_i\binom{b_i}{L}$. No common-weight assumption is needed.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
