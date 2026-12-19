@@ -1753,5 +1753,343 @@ class ClaimsListedLater(unittest.TestCase):
         self.assertEqual(outcome(sooner), daily[-1])
 
 
+class ReadBudget(unittest.TestCase):
+    """The details phase reads the pull requests the list holds no row for whatever it costs, then the others while
+    the points left stay at RATE_RESERVE or more and for DETAIL_SECONDS at most; the pending and updated ones it leaves
+    keep their rows and are carried in `pending`, which the next run reads first. Queries go PACE seconds apart, and
+    one that GitHub's rate limits refuse is sent again after the wait its headers ask for, within bounds."""
+    LATER = NOW + timedelta(minutes=15)
+
+    class GitHub(FakeGitHub):
+        """FakeGitHub with GitHub's points and a clock: each query costs a point of `remaining` and takes *seconds*;
+        those of the ranks in *refused* (from 1) raise Limited, as GraphQL does once its retries run out."""
+
+        def __init__(self, prs, remaining=10_000, seconds=0.0, refused=()):
+            super().__init__(prs)
+            self.remaining, self.seconds, self.refused, self.sent, self.now = remaining, seconds, set(refused), 0, 0.0
+
+        def __call__(self, query, variables):
+            self.sent += 1
+            self.now += self.seconds
+            if self.sent in self.refused:
+                raise work_in_progress.Limited("refused")
+            self.remaining -= 1
+            return super().__call__(query, variables)
+
+        def clock(self):
+            return self.now
+
+        def batches(self):
+            """The numbers each query that read pull requests in full asked for, in order."""
+            return [[int(n) for n in re.findall(r"p(\d+): pullRequest\(", query)] for query, _ in self.queries
+                    if "pullRequest(number" in query]
+
+    class Clock:
+        """time.time, time.monotonic and time.sleep without the wait: `slept` keeps each sleep."""
+
+        def __init__(self):
+            self.now, self.slept = 1_800_000_000.0, []
+
+        def time(self):
+            return self.now
+
+        def monotonic(self):
+            return self.now - 1_799_000_000.0
+
+        def sleep(self, seconds):
+            self.slept.append(seconds)
+            self.now += seconds
+
+    @staticmethod
+    def answers(*script):
+        """A stand-in for request, and the URLs it was called with: each call answers the next (status, headers,
+        GraphQL answer[, body]) of *script*, an HTTP error raised as urllib raises it, with that body, when the status
+        is not 200."""
+        calls = []
+
+        def request(url, token=None, data=None, method=None, received=None):
+            status, headers, answer, *body = script[len(calls)]
+            calls.append(url)
+            if status != 200:
+                raise work_in_progress.urllib.error.HTTPError(url, status, "refused", headers,
+                                                              io.BytesIO(body[0]) if body else None)
+            if received is not None:
+                received.update(headers)
+            return json.dumps(answer).encode()
+        return request, calls
+
+    @staticmethod
+    def served(github, refusals):
+        """A stand-in for request that answers GraphQL from *github* (a FakeGitHub), but the calls whose rank (from 1)
+        *refusals* maps to an HTTP status, refused with it and no header."""
+        sent = []
+
+        def request(url, token=None, data=None, method=None, received=None):
+            sent.append(url)
+            if len(sent) in refusals:
+                raise work_in_progress.urllib.error.HTTPError(url, refusals[len(sent)], "refused", {}, None)
+            asked = json.loads(data)
+            answer = github(asked["query"], asked["variables"])
+            return json.dumps({"data": {"rateLimit": {"cost": 1, "remaining": 900}, "repository": answer}}).encode()
+        return request
+
+    @staticmethod
+    def changed(numbers=range(1, 26)):
+        """The pull requests *numbers*, each updated five minutes after NOW to claim T2."""
+        return [pr(n, body=f"Tasks: {T2}", updated=work_in_progress.stamp(NOW + timedelta(minutes=5))) for n in numbers]
+
+    def later(self, github, previous, now=LATER):
+        """The run at *now* after *previous* against *github*, and what it printed."""
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said):
+            built = work_in_progress.index(github, tasks_json(), copy.deepcopy(previous), None, None, OWNERS, now,
+                                           entries=ENTRIES, required=REQUIRED, clock=github.clock)
+        return work_in_progress.check(built, tasks_json(), NAMES), said.getvalue()
+
+    def test_what_the_points_or_the_time_left_do_not_cover_is_carried_and_the_window_moves_on(self):
+        first = run(FakeGitHub([pr(n) for n in range(1, 26)]))
+        for github, why in ((self.GitHub(self.changed(), remaining=work_in_progress.RATE_RESERVE + 2), "points"),
+                            (self.GitHub(self.changed(), seconds=work_in_progress.DETAIL_SECONDS * 0.4), "time")):
+            with self.subTest(why=why):  # the listing and two queries of details, then the budget is spent
+                second, said = self.later(github, first)
+                self.assertEqual(github.batches(), [list(range(1, 11)), list(range(11, 21))])  # by verified_at, number
+                self.assertEqual((second["pending"], second["indexed_through"]),
+                                 ([21, 22, 23, 24, 25], work_in_progress.stamp(self.LATER)))
+                # No claim is dropped: a row carried is its previous row, claims included; a row read is new.
+                self.assertEqual([rows(second)[n] for n in range(21, 26)], [rows(first)[n] for n in range(21, 26)])
+                self.assertEqual(rows(second)[1]["claims"]["tasks"], [T2])
+                self.assertIn(f"details: read 20, carried 5 (budget: {why})\n", said)
+
+    def test_the_next_run_reads_the_carried_rows_first_and_they_leave_pending_once_read(self):
+        first = run(FakeGitHub([pr(n) for n in range(1, 26)]))
+        second, _ = self.later(self.GitHub(self.changed(), remaining=work_in_progress.RATE_RESERVE + 2), first)
+        github = self.GitHub(self.changed())
+        third, said = self.later(github, second, self.LATER + timedelta(minutes=15))
+        self.assertEqual(github.batches(), [[21, 22, 23, 24, 25, 1]])  # then the daily read
+        self.assertEqual((third["pending"], [rows(third)[n]["claims"]["tasks"] for n in range(21, 26)]),
+                         ([], [[T2]] * 5))
+        self.assertIn("details: read 6, carried 0\n", said)
+
+    def test_pull_requests_with_no_row_to_keep_are_read_whatever_the_budget(self):
+        first = run(FakeGitHub([pr(n) for n in range(1, 13)]))
+        later = work_in_progress.stamp(NOW + timedelta(minutes=5))
+        github = self.GitHub([p for p in self.changed(range(1, 13)) if p["number"] != 3]
+                             + [pr(3, state="MERGED", merged=later, updated=later, body=f"Tasks: {T3}"),  # merged
+                                pr(40, body=f"Tasks: {T4}", created=later)],  # opened
+                             remaining=work_in_progress.RATE_RESERVE)  # below the reserve once the listing is read
+        second, said = self.later(github, first)
+        self.assertEqual(github.batches(), [[40, 3]])  # in queries of their own: no row with a row rides along
+        merged = [(m["pr"], m["claims"]["tasks"]) for m in second["merged"]]
+        self.assertEqual((rows(second)[40]["claims"]["tasks"], merged), ([T4], [(3, [T3])]))
+        known = [1, 2] + list(range(4, 13))
+        self.assertEqual(second["pending"], known)
+        self.assertEqual([rows(second)[n] for n in known], [rows(first)[n] for n in known])
+        self.assertIn("details: read 2, carried 11 (budget: points)\n", said)
+
+    def test_a_refusal_past_its_retries_fails_the_listing_and_cuts_the_details_short(self):
+        first = run(FakeGitHub([pr(n) for n in range(1, 26)]))
+        with self.assertRaises(work_in_progress.Limited):  # in the listing: the run publishes nothing
+            self.later(self.GitHub(self.changed(), refused={1}), first)
+        github = self.GitHub(self.changed(), refused={3})  # the second query of details
+        second, said = self.later(github, first)
+        self.assertEqual(github.batches(), [list(range(1, 11))])
+        self.assertEqual((second["pending"], second["indexed_through"]),
+                         (list(range(11, 26)), work_in_progress.stamp(self.LATER)))
+        self.assertEqual([rows(second)[n] for n in range(11, 26)], [rows(first)[n] for n in range(11, 26)])
+        self.assertIn("details: read 10, carried 15 (budget: rate limit)\n", said)
+
+    def test_a_query_the_rate_limits_refuse_is_sent_again_no_sooner_than_asked(self):
+        ok = (200, {}, {"data": {"rateLimit": {"cost": 1, "remaining": 900}, "repository": {"x": 1}}})
+        wall = self.Clock().time()
+        reset = {"x-ratelimit-remaining": "0", "x-ratelimit-reset": str(int(wall) + 20)}
+        secondary = b'{"message": "You have exceeded a secondary rate limit."}'
+        cases = {"403, Retry-After": ((403, {"Retry-After": "7"}, None), 7.0),
+                 "429, Retry-After": ((429, {"Retry-After": "3"}, None), 3.0),
+                 "Retry-After with leading zeros": ((403, {"Retry-After": "000045"}, None), 45.0),
+                 "Retry-After as a date": ((403, {"Retry-After": work_in_progress.email.utils.formatdate(
+                     wall + 30, usegmt=True)}, None), 30.0),
+                 "no points left": ((403, reset, None), 20.0),
+                 "secondary limit": ((403, {}, None, secondary), 60.0),
+                 "RATE_LIMITED": ((200, reset, {"errors": [{"type": "RATE_LIMITED", "message": "x"}]}), 20.0)}
+        for case, (refusal, wait) in cases.items():
+            with self.subTest(case=case):
+                clock = self.Clock()
+                request, calls = self.answers(refusal, ok, ok)
+                api = work_in_progress.GraphQL("t", sleep=clock.sleep, clock=clock.monotonic, wall=clock.time)
+                with mock.patch.object(work_in_progress, "request", request), mock.patch("sys.stderr"):
+                    self.assertEqual((api("q", {}), api("q", {})), ({"x": 1}, {"x": 1}))
+                # The wait asked for, then PACE between the two queries.
+                self.assertEqual((clock.slept, len(calls), api.remaining), ([wait, work_in_progress.PACE], 3, 900))
+
+    def test_a_wait_past_the_bounds_gives_the_query_up_at_once_and_other_refusals_stop_the_run(self):
+        for after, slept in (("600", []), ("0000000600", []), ("9" * 20, []), ("200", []), ("50", [50.0, 50.0, 50.0]),
+                             ("110", [110.0, 110.0])):
+            with self.subTest(after=after):  # over RETRY_WAIT, however written; RETRIES; then past RETRY_TOTAL
+                clock, said = self.Clock(), io.StringIO()
+                request, calls = self.answers(*[(403, {"Retry-After": after}, None)] * 5)
+                api = work_in_progress.GraphQL("t", sleep=clock.sleep, clock=clock.monotonic, wall=clock.time)
+                with mock.patch.object(work_in_progress, "request", request), contextlib.redirect_stderr(said), \
+                        self.assertRaises(work_in_progress.Limited):
+                    api("q", {})
+                self.assertEqual((clock.slept, len(calls)), (slept, len(slept) + 1))
+                self.assertIn("graphql: rate limited (HTTP 403); x-ratelimit-remaining -, x-ratelimit-reset -, "
+                              f"retry-after {after if len(after) <= 12 else '-'}\n", said.getvalue())
+        for status in (403, 502):  # a 403 that names no rate limit refuses the token itself: no retry
+            with self.subTest(status=status):
+                clock = self.Clock()
+                request, calls = self.answers((status, {}, None, b'{"message": "Resource not accessible"}'))
+                with mock.patch.object(work_in_progress, "request", request), \
+                        self.assertRaisesRegex(work_in_progress.Failure, f"HTTP {status}") as caught:
+                    work_in_progress.GraphQL("t", sleep=clock.sleep, clock=clock.monotonic, wall=clock.time)("q", {})
+                self.assertEqual((type(caught.exception), clock.slept, len(calls)), (work_in_progress.Failure, [], 1))
+
+    def test_a_403_that_names_no_rate_limit_fails_the_run_in_the_listing_and_in_the_details(self):
+        first = run(FakeGitHub([pr(n) for n in range(1, 4)]))
+        for rank in (1, 2):  # the listing's page; the first query of details
+            with self.subTest(rank=rank):
+                clock = self.Clock()
+                api = work_in_progress.GraphQL("t", sleep=clock.sleep, clock=clock.monotonic, wall=clock.time)
+                request = self.served(self.GitHub(self.changed(range(1, 4))), {rank: 403})
+                with mock.patch.object(work_in_progress, "request", request), mock.patch("sys.stderr"), \
+                        self.assertRaisesRegex(work_in_progress.Failure, "HTTP 403") as caught:
+                    work_in_progress.index(api, tasks_json(), copy.deepcopy(first), None, None, OWNERS, self.LATER,
+                                           entries=ENTRIES, required=REQUIRED)
+                self.assertIs(type(caught.exception), work_in_progress.Failure)  # no carry: the run publishes nothing
+
+    @staticmethod
+    def before_the_prefix():
+        """The list the indexer wrote before the stage labels took their prefix, for three open pull requests that
+        carry the old awaiting-review label: this indexer's, with its labels as they were then, the one difference in
+        that format (as a list that indexer made shows)."""
+        old = work_in_progress.LABEL_PREFIX + "awaiting-review"
+        progress = run(FakeGitHub([pr(n, labels=[old]) for n in (1, 2, 3)]))
+        for row in progress["rows"]:
+            row["labels"] = [label.removeprefix(work_in_progress.LABEL_PREFIX) for label in row["labels"]]
+        return progress
+
+    def test_carried_and_untouched_rows_of_a_list_from_before_the_stage_prefix_drop_its_labels(self):
+        old = self.before_the_prefix()
+        self.assertEqual([row["labels"] for row in old["rows"]], [["awaiting-review"]] * 3)
+        later = work_in_progress.stamp(NOW + timedelta(minutes=5))  # the old labels deleted, which updates the PRs
+        github = self.GitHub([pr(1, updated=later), pr(2, updated=later), pr(3)],
+                             remaining=work_in_progress.RATE_RESERVE + 1)  # the listing and one query of details
+        with mock.patch.object(work_in_progress, "HEAVY", 1):
+            second, _ = self.later(github, old)  # check() passed
+        self.assertEqual((github.batches(), second["pending"]), ([[1]], [2]))  # #1 read, #2 carried, #3 untouched
+        self.assertEqual([rows(second)[n]["labels"] for n in (1, 2, 3)], [[], [], []])
+        self.assertEqual([rows(second)[n]["claims"] for n in (2, 3)], [rows(old)[n]["claims"] for n in (2, 3)])
+
+    def test_a_carried_draft_pushed_just_before_its_lapse_keeps_its_claim(self):
+        import next_task
+        pushed = work_in_progress.stamp(NOW - work_in_progress.DRAFT_LAPSE + timedelta(minutes=10))
+        first = run(FakeGitHub([pr(1, body=f"Tasks: {T2}"),
+                                pr(9, draft=True, created=ago(days=8), committed=pushed, updated=pushed)]))
+        pushed = work_in_progress.stamp(NOW + timedelta(minutes=5))  # pushed again: a full read sees it, a carry not
+        changed = [pr(1, body=f"Tasks: {T2}", updated=pushed),
+                   pr(9, draft=True, created=ago(days=8), committed=pushed, updated=pushed)]
+        with mock.patch.object(work_in_progress, "HEAVY", 1):
+            carried, _ = self.later(self.GitHub(changed, remaining=work_in_progress.RATE_RESERVE + 1), first)
+            control, _ = self.later(self.GitHub(changed), first)
+        self.assertEqual((carried["pending"], control["pending"]), ([9], []))
+        for progress in (first, carried, control):
+            self.assertEqual((rows(progress)[9]["lapsed"], T1 in next_task.claimed(progress)[0]), (False, True))
+
+    @staticmethod
+    def asked(number, acted, **fields):
+        """Awaiting its author, after a change request at its head nine days ago; last pushed at *acted*."""
+        return pr(number, created=ago(days=10), committed=work_in_progress.stamp(acted),
+                  updated=work_in_progress.stamp(acted), **fields,
+                  verdicts=[("akiezun", "CHANGES_REQUESTED", ago(days=9), f"{number:040x}")])
+
+    def test_a_carried_row_is_not_newly_offered_or_handed_over_and_one_taken_over_stays_so(self):
+        asked = self.asked
+        silent = NOW - work_in_progress.AUTHOR_LAPSE + timedelta(minutes=10)  # not quite a week
+        first = run(FakeGitHub([asked(5, NOW - timedelta(days=10)), pr(6, "outsider"),
+                                asked(9, silent, body=f"Tasks: {T3}"),
+                                asked(11, NOW - timedelta(days=10), body=f"Tasks: {T4}")]))  # offered
+        self.assertEqual([(rows(first)[n]["takeover"], rows(first)[n]["taken_over_by"]) for n in (5, 9, 11)],
+                         [(False, 6), (False, None), (True, None)])
+        replied = NOW + timedelta(minutes=5)  # their authors push: rows a run cannot afford to read again
+        opened = work_in_progress.stamp(replied)
+        github = self.GitHub([asked(5, replied), pr(6, "outsider"), asked(9, replied, body=f"Tasks: {T3}"),
+                              asked(11, replied, body=f"Tasks: {T4}"),
+                              pr(20, "outsider", body=f"Tasks: {T3}", created=opened),
+                              pr(21, "outsider", body=f"Tasks: {T4}", created=opened)],
+                             remaining=work_in_progress.RATE_RESERVE + 1)  # the listing and the new pull requests
+        second, _ = self.later(github, first)
+        self.assertEqual((github.batches(), second["pending"]), ([[21, 20]], [5, 9, 11]))
+        self.assertEqual([(rows(second)[n]["takeover"], rows(second)[n]["taken_over_by"]) for n in (5, 9, 11)],
+                         [(False, 6), (False, None), (True, None)])
+
+    def test_a_handover_stands_only_while_its_taker_takes_it_over_and_a_carried_claim_starts_none(self):
+        import next_task
+        later, stalling = NOW + timedelta(minutes=5), NOW - work_in_progress.AUTHOR_LAPSE + timedelta(minutes=10)
+        long_silent, changed = NOW - timedelta(days=10), work_in_progress.stamp(NOW + timedelta(minutes=5))
+        cases = {  # before, then the run's pull requests, the one carried, and the tasks a control holds
+            "its taker closed": ([self.asked(5, long_silent), pr(6, "outsider")],
+                                 [self.asked(5, later), pr(6, "outsider", state="CLOSED", updated=changed)], 5, {T1}),
+            "its taker, read, no longer claims its task": (
+                [pr(6, "outsider"), self.asked(7, long_silent)],
+                [pr(6, "outsider", body="No claim.", updated=changed), self.asked(7, later)], 7, {T1}),
+            "a carried claim, dropped since": (
+                [self.asked(5, stalling, body=f"Tasks: {T1} {T2}"), pr(6, "outsider")],  # #5 stalls in between
+                [self.asked(5, stalling, body=f"Tasks: {T1} {T2}"), pr(6, "outsider", body="No claim.",
+                                                                       updated=changed)], 6, {T1, T2}),
+        }
+        for case, (before, after, carried, held) in cases.items():
+            with self.subTest(case=case), mock.patch.object(work_in_progress, "HEAVY", 1):
+                first = run(FakeGitHub(before))
+                budget = work_in_progress.RATE_RESERVE + (carried == 7)  # the listing, and #6 for the second case
+                short, _ = self.later(self.GitHub(after, remaining=budget), first)
+                control, _ = self.later(self.GitHub(after), first)
+                self.assertEqual((carried in short["pending"], carried in control["pending"]), (True, False))
+                # The picker holds what a full read holds, and these tasks.
+                self.assertEqual(next_task.claimed(short)[0], next_task.claimed(control)[0])
+                self.assertLessEqual(held, next_task.claimed(short)[0])
+
+    def test_rows_least_recently_read_go_first_so_a_carried_one_is_read_on_the_next_run(self):
+        running = guard(None)  # a required check still running at every read
+        first = run(FakeGitHub([pr(n, checks=running) for n in range(1, 11)] + [pr(11)]))
+        later = work_in_progress.stamp(NOW + timedelta(minutes=5))
+
+        def github():  # one query of details a run
+            return self.GitHub([pr(n, checks=running) for n in range(1, 11)] + [pr(11, body=f"Tasks: {T2}",
+                                                                                   updated=later)],
+                               remaining=work_in_progress.RATE_RESERVE + 1)
+        second, _ = self.later(github(), first)
+        self.assertEqual(second["pending"], list(range(1, 12)))  # #11 carried
+        third_github = github()
+        third, _ = self.later(third_github, second, self.LATER + timedelta(minutes=15))
+        self.assertEqual(third_github.batches(), [[11] + list(range(1, 10))])
+        self.assertEqual((third["pending"], rows(third)[11]["claims"]["tasks"]), (list(range(1, 11)), [T2]))
+
+    def test_a_run_that_carries_publishes_its_new_indexed_through_even_with_nothing_else_new(self):
+        first = run(FakeGitHub([pr(n) for n in range(1, 4)]), required=PINNED)
+        github = self.GitHub(self.changed(range(1, 4)), remaining=work_in_progress.RATE_RESERVE)  # no points to read
+
+        def request(url, token=None, *more, **named):
+            if url.startswith(work_in_progress.RELEASE):  # no cut or legacy claims published
+                raise work_in_progress.urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+            return json.dumps(RULES).encode()  # main's rules
+        written, mark = [], work_in_progress.stamp(NOW + timedelta(minutes=30))
+        token = mock.patch.dict(work_in_progress.os.environ, dict.fromkeys(["GITHUB_TOKEN"], "t"))
+        with tempfile.TemporaryDirectory() as temp, token, mock.patch.object(work_in_progress, "request", request), \
+                mock.patch.object(work_in_progress, "GraphQL", lambda token: github), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            folder, previous = Path(temp), first
+            (folder / "tasks.json.gz").write_bytes(work_tasks.dump(tasks_json()))
+            for _ in range(2):  # the second run lists from `mark`, finds nothing new and carries the same rows
+                (folder / "previous.json").write_text(json.dumps(previous))
+                (folder / "out.json.gz").unlink(missing_ok=True)
+                self.assertEqual(work_in_progress.main(["--output", str(folder / "out.json.gz"), "--tasks",
+                                                        str(folder / "tasks.json.gz"), "--previous",
+                                                        str(folder / "previous.json")]), 0)
+                written.append(json.loads(gzip.decompress((folder / "out.json.gz").read_bytes())))
+                previous = dict(written[-1], indexed_through=mark)
+        self.assertEqual([progress["pending"] for progress in written], [[1, 2, 3], [1, 2, 3]])
+        self.assertTrue(work_in_progress.unchanged(written[1], written[0]))  # nothing new but the checkpoint
+        self.assertGreater(written[1]["indexed_through"], mark)
+
+
 if __name__ == "__main__":
     unittest.main()
