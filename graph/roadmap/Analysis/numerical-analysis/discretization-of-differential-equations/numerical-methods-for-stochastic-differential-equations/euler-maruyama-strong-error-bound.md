@@ -45,7 +45,7 @@ The source's claims beyond the statement above.
 - [Itô isometry for progressive integrands](../../../../Probability/stochastic-calculus/it-integral/lintegral-ito-integral-sq-of-is-progress.md)
 - [Martingale property for progressive integrands](../../../../Probability/stochastic-calculus/it-integral/martingale-ito-integral-of-is-progressiv.md), so that Doob's inequality applies to the stochastic integral of the coefficient differences.
 - [Doob's $L^2$ maximal inequality in continuous time](../../../../Probability/martingales/doob-s-maximal-inequalities/lintegral-i-sup-sq-le-of-continuous.md)
-- [Gronwall inequality in integral form](../../../ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md), applied to $\phi(t) = \mathbb{E}\bigl[\sup_{0 \le s \le t}|\widehat X_s - X_s|^2\bigr]$.
+- [Gronwall inequality in integral form](../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md), applied to $\phi(t) = \mathbb{E}\bigl[\sup_{0 \le s \le t}|\widehat X_s - X_s|^2\bigr]$.
 - [Cauchy–Schwarz inequality](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md), for the drift integral and for the terminal $L^1$ bound against the constant $1$.
 
 ## Sources

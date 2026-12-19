@@ -41,7 +41,7 @@ A good expansion separates uniqueness, from the stability estimate of Larsson's 
 - [Itô isometry for progressive integrands](../../../../Probability/stochastic-calculus/it-integral/lintegral-ito-integral-sq-of-is-progress.md)
 - [Martingale property for progressive integrands](../../../../Probability/stochastic-calculus/it-integral/martingale-ito-integral-of-is-progressiv.md), so that Doob's inequality applies to the stochastic integral.
 - [Doob's $L^2$ maximal inequality in continuous time](../../../../Probability/martingales/doob-s-maximal-inequalities/lintegral-i-sup-sq-le-of-continuous.md)
-- [Gronwall inequality in integral form](../../../ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality in integral form](../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 - [Cauchy–Schwarz inequality](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md), for the drift term.
 
 ## Sources

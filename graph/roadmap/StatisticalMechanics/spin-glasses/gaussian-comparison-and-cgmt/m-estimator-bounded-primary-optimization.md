@@ -19,7 +19,7 @@ Work in the setting of [regularized M-estimation in the proportional regime](reg
 ## Proof depends on
 
 - [Largest singular value of a standard Gaussian matrix](../../../Probability/high-dimensional-probability/measure-real-sigma-max-ge-le.md): part 3, the operator norm of $\sqrt{n} A$ is at most a constant times $\sqrt{n}$ with high probability
-- [Fenchel–Moreau theorem](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-moreau.md): part 4, $f$ equals its Fenchel biconjugate
+- [Fenchel–Moreau theorem](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-moreau.md): part 4, $f$ equals its Fenchel biconjugate
 
 ## Proof sketch
 
