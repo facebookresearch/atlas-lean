@@ -13,10 +13,14 @@ almost surely for every $x$.
 ## Proof depends on
 
 - [Measurability of the affine hull of a conditional support](measurability-of-the-affine-hull-of-a-conditional-support.md)
+- [Measurability of a projected one-step strategy](measurability-of-a-projected-one-step-strategy.md)
+- [Rational-value coding of nondecreasing concave utilities](rational-value-coding-of-nondecreasing-concave-utilities.md)
+- [Disintegrating the conditional law of utility and price increment](disintegrating-the-conditional-law-of-utility-and-price-increment.md)
 
 ## Expansion
 
-A proof must establish: measurability of $\hat\xi$, by the measurable selection theorem of Dellacherie and Meyer (III.44); that $(V, Y)$ is a random element of a Lusin space, with the nondecreasing concave functions identified with a Borel subset of $\mathbb R^{\mathbb N}$ through their values at the rationals (Remark 4.1); the disintegration of its conditional law (Dellacherie and Meyer III.70–73); and the equality, from $\langle \xi, y \rangle = \langle \hat\xi, y \rangle$ for $y$ in $D$, which carries the conditional law of $Y$. The cited results need their own pages. Until these are in place, this page is not ready.
+
+The proof separates measurability of the projected strategy from the conditional-law calculation. The rational-value coding puts the random utility in a Borel state space, and the disintegration writes its joint conditional law with the price increment using the conditional marginal of the increment. That marginal is carried by $D(\omega)$, where $\langle \xi(\omega),y\rangle=\langle\hat\xi(\omega),y\rangle$, so the two utility integrals agree for each fixed starting wealth. The remaining prerequisites are the proof of affine-hull measurability and standalone statements of the measurable-selection, regular conditional probability, and measure decomposition results invoked in Proposition 4.6.
 
 ## Sources
 
