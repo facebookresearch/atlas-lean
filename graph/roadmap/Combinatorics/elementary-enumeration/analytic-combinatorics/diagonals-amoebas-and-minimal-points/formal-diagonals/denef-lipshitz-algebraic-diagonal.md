@@ -4,7 +4,7 @@ For every algebraic power series $g(\boldsymbol x)$ over $\mathbb C$ in $d\ge1$ 
 
 $$[\boldsymbol x^{\boldsymbol k}]g=[\boldsymbol x^{\boldsymbol k}\boldsymbol y^{\boldsymbol k}]R\qquad(\boldsymbol k\in\mathbb N^d).$$
 
-This uses the [ordinary elementary diagonal](../../../../riordan-arrays-transforms/holonomic-and-p-recursive-theory/lipshitz-diagonal-theorem.md) on each disjoint pair $(x_i,y_i)$, retaining $x_i$. It is not the univariate main diagonal of $R$.
+This uses the [ordinary elementary diagonal](../../../../riordan-arrays-transforms/holonomic-and-p-recursive-theory/elementary-diagonal.md) on each disjoint pair $(x_i,y_i)$, retaining $x_i$. It is not the univariate main diagonal of $R$.
 
 ## Expansion
 
