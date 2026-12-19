@@ -20,8 +20,8 @@ $\phi$ of complementary degree. In particular a function has degree zero.
 
 ## Depends on
 
-- [Current](../../../not-yet-classified/analytic-currents/current.md), for the real components
-- [Differential Functional](../../../not-yet-classified/analytic-currents/differential-functional.md), for the differential on currents
+- [Current](../../../hodge-theory/analytic-currents/current.md), for the real components
+- [Differential Functional](../../../hodge-theory/analytic-currents/differential-functional.md), for the differential on currents
 
 ## Sources
 
