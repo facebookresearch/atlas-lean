@@ -8,6 +8,14 @@ This is the statement that, if weak MTW holds, then $I_x$ is linearly convex in 
 
 Villani conjectured that every injectivity domain of a smooth compact Riemannian manifold satisfying the (weak) Ma–Trudinger–Wang condition (MTW) is convex. Figalli, Gallouët and Rifford (2015) stated this as "Villani's Conjecture" and proved it for nonfocal manifolds (their Theorem 1.7), which they called "a partial answer". A proof of the statement here has been claimed in an OpenAI preprint, "Global Support and Convex Injectivity Domains under Weak MTW" (25 September 2026).
 
+## Depends on
+
+- [Injectivity Domain](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-exponential-map-injectivity-radius-an/injectivity-domain.md)
+
+## Expansion
+
+The settled [nonfocal convexity theorem](nonfocal-weak-mtw-implies-convex-injectivity-domains.md) proves the conclusion under the additional assumption of [nonfocality at the tangent cut locus](nonfocality-at-the-tangent-cut-locus.md). Its proof uses the [extended MTW tensor](extended-mtw-tensor.md) and a [uniform lower bound near the injectivity domain](extended-mtw-lower-bound-near-the-injectivity-domain.md). The unrestricted endpoint still needs a proof that does not assume this nonfocal neighborhood exists.
+
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.WeakMTWGlobalSupport.current_main_convexity` in the challenge file [lean/ComparatorChallenges/WeakMTWGlobalSupport.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/WeakMTWGlobalSupport.lean), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/WeakMTWGlobalSupport.json), which permits only the axioms propext, Quot.sound and Classical.choice.
