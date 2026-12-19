@@ -18,17 +18,20 @@ open Finset
 open scoped BigOperators
 
 /-- **Output covariance is the Gram sum of the nonconstant vector Walsh coefficients.**
-On a uniform binary cube take a score with finitely many real components. Each covariance
-entry is the sum of the corresponding products of component coefficients at nonempty
-frequencies. For any contrast $v$, its covariance quadratic form is the sum of the squared
-nonconstant Walsh contrasts. It vanishes exactly when $v$ annihilates all those vectors,
-or equivalently when the scalar contrast is constant on the cube.
+Let $n\ge0$, let $I$ be a finite index set (possibly empty), and let $f_i$ for $i\in I$ be real
+functions on the Boolean cube $\{-1,1\}^n$ with the uniform distribution. Frequencies are the
+subsets $S$ of the $n$ input coordinates, and $\hat f_i(S)$ is the Walsh coefficient of $f_i$ at
+$S$. Let $C_{ij}=\mathbb E[f_if_j]-\mathbb E[f_i]\,\mathbb E[f_j]$. Then for all $i,j\in I$,
+$C_{ij}=\sum_{S\ne\emptyset}\hat f_i(S)\hat f_j(S)$, a sum over the nonempty frequencies (empty
+when $n=0$). For $v\in\mathbb R^I$ let $a(S)=\sum_i v_i\hat f_i(S)$ and
+$Q=\sum_{i,j}v_iv_jC_{ij}$. Then $Q=\sum_{S\ne\emptyset}a(S)^2$. Moreover $Q=0$ holds if and
+only if $a(S)=0$ for every nonempty $S$, and also if and only if the function
+$x\mapsto\sum_i v_if_i(x)$ is constant on the cube.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.33(a), p. 240, which asks for vector-valued product-space
-Fourier identities including Plancherel. For finite real output coordinates on the uniform
-binary cube the covariance factorization and the equivalence between zero-variance contrasts,
-constant contrasts and vanishing nonconstant Walsh contrasts are proved here. -/
+Sources: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+May 2021 arXiv edition, Proposition 8.16 (not read; unverified), for the covariance of two real
+functions as a sum over nonempty frequencies, and Exercise 8.33(a), p. 240, for vector-valued
+Fourier identities. The two equivalences for $Q=0$ are derived here. -/
 theorem walsh_output_covariance_kernel {n : ℕ} {I : Type*} [Fintype I] (f : I → BoolCube n → ℝ)
     (v : I → ℝ) :
     let m := fun i => 𝔼 x, f i x
