@@ -25,6 +25,13 @@ length `m`, or a whole set of siblings lacks this color. The construction is use
 * With three colors, put a copy of the first construction at each branching. The top
   arcs of lenses pick out paths, and the bottom arcs of smaller lenses recover the
   quadratic tests on siblings. Thus even in the second case there is a monochromatic range.
+
+The lens is `x² < 1 + y` and `x² < 1 - y`. All placements are made before seeing the
+coloring. At each branching we leave a small patch about a point of each new top arc,
+above the competing top arcs and outside all the sibling ranges. The construction can
+continue independently in each patch: `Fan.force` adds the other patches to the compact
+set that subsequent ranges must avoid. In both games the scale can be made arbitrarily
+small, by strict inequalities at the limiting configuration and compactness (`small_on`).
 -/
 
 @[expose] public section
@@ -442,8 +449,8 @@ lemma cap_configuration (m : ℕ) :
   exact ⟨E, ⟨F k, Finset.mem_image_of_mem _ (Finset.mem_univ k), he⟩, hd, hcard, j,
     fun q hq h ↦ by simpa [extend, hq, k] using hj q hq h⟩
 
--- Parametrize a copy of the lens x² < 1 ± y by normalized coordinates
--- X = kx + l, Y = dky + v. Multiplying both inequalities by d² avoids divisions.
+-- Test x² < 1 ± y at ((kx + l)/d, (dky + v)/d²). This is a translation and a
+-- common positive scaling by k/d. Clearing the denominators makes the limit at d = 0 easy.
 def lensRange (E : Set Site) : Prop :=
   ∃ d k l v : ℝ, 0 < d ∧ 0 < k ∧
     E = {q | (k * q.1 + l) ^ 2 < d ^ 2 + (d * k * q.2 + v) ∧
@@ -480,8 +487,9 @@ lemma tilt_eval (f : Quad) (t d : ℝ) (p : Site) (x : ℝ) :
   unfold tilt Quad.eval
   ring
 
--- Reproduce a quadratic test F at the *bottom* of a small lens. R is the
--- horizontal scale factor, B fixes the slope, and Y measures height above the bottom.
+-- Reproduce a quadratic test F at the *bottom* of a small lens. The lower arc must
+-- pass through the images of (x, F(x)) under `place`. Comparing quadratic and linear
+-- coefficients gives `scale` and `slope`; `height_place` verifies the sign exactly.
 def scale (f F : Quad) (d : ℝ) := 1 + d * (f.a - F.a)
 
 def slope (f F : Quad) (t d : ℝ) := f.a * t + f.b / 2 - d ^ 2 * F.b / 2
@@ -521,7 +529,232 @@ lemma height_place (f F : Quad) (t d : ℝ) (p : Site) :
   rw [h, height_eq]
   ring
 
-/-
+variable (s₀ : Position lenses)
+
+-- Displace the new pivot slightly from its sibling, while staying strictly nearer
+-- to that sibling than to any other one.
+lemma offsets {S : Finset Site} (hi : InjOn Prod.fst (S : Set Site)) :
+    ∃ e : ℝ, 0 < e ∧ ∀ i j : S, i ≠ j → e ^ 2 < (i.val.1 + e - j.val.1) ^ 2 := by
+  apply small_pos
+  refine eventually_all.mpr fun i ↦ eventually_all.mpr fun j ↦ eventually_all.mpr fun h ↦ ?_
+  have hne : i.val.1 ≠ j.val.1 := fun h' ↦ h (Subtype.ext (hi i.property j.property h'))
+  exact small_lt (fun e ↦ e ^ 2) (fun e ↦ (i.val.1 + e - j.val.1) ^ 2)
+    (by fun_prop) (by fun_prop) (by simpa using sq_pos_of_ne_zero (sub_ne_zero.mpr hne))
+
+-- Old path vertices stay inside the tilted lens. The new vertex is exactly d⁴ below
+-- its upper boundary, and the unused room between the arcs tends to a positive limit.
+lemma tilt_good (p : Site) (w : ℝ) :
+    ∀ᶠ d in 𝓝 (0 : ℝ),
+      place s₀.f s₀.t d p ∈ s₀.U ∧
+      (tilt s₀.f s₀.t d p).graph (s₀.t + d ^ 2 * w) ∈ s₀.U ∧
+      (∀ q ∈ s₀.K, (tilt s₀.f s₀.t d p).eval q.1 < q.2) ∧
+      (0 < d → lenses.valid (tilt s₀.f s₀.t d p) (s₀.t + d ^ 2 * w)
+        (insert (place s₀.f s₀.t d p) s₀.p)) := by
+  obtain ⟨ha, hw, hp⟩ := s₀.valid
+  let g (d) := tilt s₀.f s₀.t d p
+  refine (small_mem s₀.room (fun d ↦ place s₀.f s₀.t d p)
+    (by unfold place Quad.eval; fun_prop) (by simpa [place, Quad.graph] using s₀.pivot)).and ?_
+  refine (small_mem s₀.room (fun d ↦ (g d).graph (s₀.t + d ^ 2 * w))
+    (by unfold g tilt Quad.graph Quad.eval; fun_prop)
+    (by simpa [g, tilt, Quad.graph, Quad.eval] using s₀.pivot)).and ?_
+  refine (small_on s₀.compact (fun d q ↦ (g d).eval q.1) (fun _ q ↦ q.2)
+    (by unfold g tilt Quad.eval; fun_prop) (by fun_prop)
+    (by simpa [g, tilt, Quad.eval] using s₀.outside)).and ?_
+  have old : ∀ᶠ d in 𝓝 (0 : ℝ), ∀ q ∈ s₀.p,
+      q.2 < (g d).eval q.1 ∧ (g d).eval q.1 < q.2 + width (g d) q.1 := by
+    refine (eventually_all_finite s₀.p.finite_toSet).mpr fun q hq ↦ ?_
+    exact (small_lt (fun _ ↦ q.2) (fun d ↦ (g d).eval q.1) continuous_const
+      (by unfold g tilt Quad.eval; fun_prop) (by simpa [g, tilt, Quad.eval] using (hp q hq).1)).and
+      (small_lt (fun d ↦ (g d).eval q.1) (fun d ↦ q.2 + width (g d) q.1)
+        (by unfold g tilt Quad.eval; fun_prop) (by unfold width g tilt; fun_prop)
+        (by simpa [width, g, tilt, Quad.eval] using (hp q hq).2))
+  filter_upwards [old, small_lt (fun _ ↦ 0) (fun d ↦ width (g d) (s₀.t + d ^ 2 * w))
+    continuous_const (by unfold width g tilt; fun_prop) (by simpa [width, g, tilt] using hw),
+    small_lt (fun d ↦ d ^ 4) (fun d ↦ width (g d) (s₀.t + d ^ 2 * p.1))
+      (by fun_prop) (by unfold width g tilt; fun_prop) (by simpa [width, g, tilt] using hw)]
+    with d h₁ h₂ h₃ hd
+  refine ⟨ha, h₂, fun q hq ↦ ?_⟩
+  rcases Finset.mem_insert.mp hq with rfl | hq
+  · unfold g at h₃
+    simp only [place, tilt_eval]
+    constructor <;> linarith only [h₃, pow_pos hd 4]
+  · exact h₁ q hq
+
+lemma tilt_separates (p q : Site) (hne : p.1 ≠ q.1) (e : ℝ)
+    (he : e ^ 2 < (p.1 + e - q.1) ^ 2) :
+    ∀ᶠ d in 𝓝 (0 : ℝ), 0 < d →
+      (tilt s₀.f s₀.t d p).eval (place s₀.f s₀.t d q).1 < (place s₀.f s₀.t d q).2 ∧
+      (tilt s₀.f s₀.t d q).eval (s₀.t + d ^ 2 * (p.1 + e)) <
+        (tilt s₀.f s₀.t d p).eval (s₀.t + d ^ 2 * (p.1 + e)) := by
+  filter_upwards [small_lt (fun d ↦ d * (1 - p.2 + q.2)) (fun _ ↦ (q.1 - p.1) ^ 2)
+    (by fun_prop) continuous_const (by simpa using sq_pos_of_ne_zero (sub_ne_zero.mpr hne.symm)),
+    small_lt (fun d ↦ e ^ 2 + d * (p.2 - q.2)) (fun _ ↦ (p.1 + e - q.1) ^ 2)
+      (by fun_prop) continuous_const (by simpa using he)] with d h₁ h₂ hd
+  simp only [place, tilt_eval]
+  constructor
+  · linarith only [mul_lt_mul_of_pos_left h₁ (pow_pos hd 3)]
+  · linarith only [mul_lt_mul_of_pos_left h₂ (pow_pos hd 3)]
+
+-- The finite set of tests on siblings is realized exactly. At a displaced pivot
+-- the tangent deficit e² dominates the term of order d, so every test misses it.
+lemma bottom_good (F : Quad) (p : Site) (e : ℝ) (he : 0 < e) :
+    ∀ᶠ d in 𝓝 (0 : ℝ), 0 < d →
+      (place s₀.f s₀.t d p ∈ bottom s₀.f F s₀.t d ↔ p.2 < F.eval p.1) ∧
+      Y s₀.f F s₀.t d ((tilt s₀.f s₀.t d p).graph (s₀.t + d ^ 2 * (p.1 + e))) < 0 := by
+  obtain ⟨ha, hw, _⟩ := s₀.valid
+  let R := scale s₀.f F
+  let Z (d) := R d * d * p.1 + slope s₀.f F s₀.t d
+  have hw₀ : 0 < 2 * (1 - Z 0 ^ 2) := by
+    unfold Z slope
+    rw [ha]
+    unfold width at hw
+    linarith only [hw]
+  filter_upwards [small_lt (fun _ ↦ 0) R continuous_const (by unfold R scale; fun_prop)
+    (by simp [R, scale]),
+    small_lt (fun d ↦ R d * d ^ 3 * (F.eval p.1 - p.2)) (fun d ↦ 2 * (1 - Z d ^ 2))
+      (by unfold R scale; fun_prop) (by unfold Z R scale slope; fun_prop) (by simpa using hw₀),
+    small_lt (fun d ↦ d * (1 - p.2 + F.eval (p.1 + e))) (fun _ ↦ e ^ 2)
+      (by fun_prop) continuous_const (by simpa using pow_pos he 2)] with d hr h₁ h₂ hd
+  have hx : X s₀.f F s₀.t d (place s₀.f s₀.t d p) = d * Z d := by
+    unfold X place Z R
+    ring
+  change 0 < scale s₀.f F d at hr
+  constructor
+  · simp only [bottom, mem_ofPred_eq, height_place, hx]
+    have hpos := mul_pos hr (pow_pos hd 5)
+    rw [mul_pos_iff_of_pos_left hpos, sub_pos]
+    unfold R at h₁
+    exact and_iff_left (by linarith only [mul_lt_mul_of_pos_left h₁ (pow_pos hd 2)])
+  · simp only [Quad.graph, tilt_eval]
+    rw [show (p.1 + e) ^ 2 - (p.1 + e - p.1) ^ 2 + d * (1 - p.2) =
+      (p.1 + e) ^ 2 + (-e ^ 2 + d * (1 - p.2)) by ring, height_eq]
+    exact mul_neg_of_pos_of_neg (mul_pos hr (pow_pos hd 4)) (by linarith only [h₂])
+
+lemma bottom_avoids (F : Quad) :
+    ∀ᶠ d in 𝓝 (0 : ℝ), 0 < scale s₀.f F d ∧
+      Disjoint (bottom s₀.f F s₀.t d) (s₀.K ∪ (s₀.p : Set Site)) := by
+  refine (small_lt (fun _ ↦ 0) (scale s₀.f F) continuous_const
+    (by unfold scale; fun_prop) (by simp [scale])).and ?_
+  have h : ∀ᶠ d in 𝓝 (0 : ℝ), ∀ q ∈ s₀.K ∪ (s₀.p : Set Site), d ^ 2 < X s₀.f F s₀.t d q ^ 2 := by
+    refine small_on (s₀.compact.union s₀.p.finite_toSet.isCompact) (fun d _ ↦ d ^ 2)
+      (fun d q ↦ X s₀.f F s₀.t d q ^ 2) (by fun_prop) (by unfold X scale slope; fun_prop) ?_
+    intro q hq
+    simpa [X, scale, Quad.graph] using
+      sq_pos_of_ne_zero (sub_ne_zero.mpr (s₀.fresh _ s₀.pivot q hq).symm)
+  filter_upwards [h] with d hd
+  exact disjoint_left.mpr fun q hq hk ↦ by linarith only [hd q hk, hq.1, hq.2]
+
+lemma lens_fan {S : Finset Site} (hi : InjOn Prod.fst (S : Set Site)) {J : Finset Quad}
+    (tests : ∀ c : Site → Color, (∀ q ∈ S, c q ≠ 0) →
+      Wins (fun E ↦ ∃ F ∈ J, E = {q | q.2 < F.eval q.1}) m S c ∅) :
+    Nonempty (Fan s₀ m univ 0 S) := by
+  obtain ⟨e, he, hsep⟩ := offsets hi
+  let w (i : S) := i.val.1 + e
+  have hne {i j : S} (hij : i ≠ j) : i.val.1 ≠ j.val.1 :=
+    fun h ↦ hij (Subtype.ext (hi i.property j.property h))
+  obtain ⟨d, hd, htilt, hpair, havoid, hbottom⟩ := small_pos <|
+    (eventually_all.mpr fun i : S ↦ tilt_good s₀ i.val (w i)).and <|
+    (eventually_all.mpr fun i : S ↦ eventually_all.mpr fun j : S ↦
+      eventually_all.mpr fun h : i ≠ j ↦
+        tilt_separates s₀ i.val j.val (hne h) e (hsep i j h)).and <|
+    (eventually_all.mpr fun F : J ↦ bottom_avoids s₀ F.val).and <|
+    eventually_all.mpr fun F : J ↦ eventually_all.mpr fun i : S ↦ bottom_good s₀ F.val i.val e he
+  let v := place s₀.f s₀.t d
+  let g (i : S) := tilt s₀.f s₀.t d i.val
+  let u (i : S) := s₀.t + d ^ 2 * w i
+  let V : Set Site := {q | ∀ F : J, Y s₀.f F.val s₀.t d q < 0}
+  have hv : InjOn v (S : Set Site) := by
+    intro p hp q hq h
+    exact hi hp hq (mul_left_cancel₀ (pow_ne_zero 2 hd.ne') (add_left_cancel (congrArg Prod.fst h)))
+  refine ⟨⟨fun i ↦ v i.val, g, u, V, ?_, fun i ↦ (htilt i).1, ?_,
+    fun i ↦ (htilt i).2.2.2 hd, fun i ↦ (htilt i).2.2.1,
+    fun i j h ↦ (hpair i j h hd).1, fun i ↦ ⟨(htilt i).2.1, fun F ↦ (hbottom F i hd).2⟩,
+    ?_, fun i j h ↦ (hpair i j h hd).2, ?_⟩⟩
+  · simp only [V, Set.ofPred_forall]
+    exact isOpen_iInter_of_finite fun F ↦ isOpen_lt (by unfold Y X; fun_prop) continuous_const
+  · intro i j hij
+    exact Subtype.ext (hi i.property j.property (mul_left_cancel₀ (pow_ne_zero 2 hd.ne')
+      (add_left_cancel hij)))
+  · intro i j h
+    have hx : i.val.1 + e = j.val.1 := mul_left_cancel₀ (pow_ne_zero 2 hd.ne') (add_left_cancel h)
+    by_cases hij : i = j
+    · subst j; linarith
+    · have := hsep i j hij
+      rw [hx, sub_self] at this
+      nlinarith
+  · intro c _ hc
+    obtain ⟨_, ⟨F, hF, rfl⟩, _, ⟨T, hT, ht⟩, k, hk⟩ :=
+      tests (c ∘ v) (fun q hq ↦ hc ⟨q, hq⟩)
+    let j : J := ⟨F, hF⟩
+    refine ⟨_, bottom_range s₀.f F s₀.t d hd (havoid j).1, disjoint_left.mpr ?_,
+      ⟨T.image v, ?_, ?_⟩, k, ?_⟩
+    · rintro q hq (hold | hV)
+      · exact disjoint_left.mp (havoid j).2 hq hold
+      · exact lt_asymm (show 0 < Y s₀.f F s₀.t d q from hq.1) (hV j)
+    · rw [Finset.card_image_of_injOn (hv.mono fun _ h ↦ (ht h).1), hT]
+    · intro q hq
+      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
+      let i : S := ⟨p, (ht hp).1⟩
+      exact ⟨Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩,
+        (hbottom j i hd).1.mpr (ht hp).2⟩
+    · intro q hq h
+      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hq
+      exact hk i.val i.property ((hbottom j i hd).1.mp h)
+
+lemma lens_configuration (m : ℕ) :
+    ∃ S : Finset Site, ∀ c : Site → Color, Wins lensRange m S c ∅ := by
+  obtain ⟨S, hi, J, tests⟩ := cap_configuration m
+  obtain ⟨T, _, hT⟩ := force_from_empty (fun s ↦ lens_fan s hi tests) ⟨-1, 0, 0⟩
+    (by refine ⟨rfl, ?_, by simp⟩; norm_num [width])
+  exact ⟨T, fun c ↦ hT c fun _ _ ↦ mem_univ _⟩
+
+-- Return to Euclidean coordinates and the original definition of homothets.
+def point (p : Site) : Point := WithLp.toLp 2 ![p.1, p.2]
+
+lemma point_injective : Function.Injective point := by
+  intro p q h
+  exact Prod.ext (congrArg (fun x : Point ↦ x 0) h) (congrArg (fun x : Point ↦ x 1) h)
+
+def lens : Set Point := {p | p 0 ^ 2 < 1 + p 1 ∧ p 0 ^ 2 < 1 - p 1}
+
+lemma lens_convex : Convex ℝ lens := by
+  rintro p ⟨hp, hp'⟩ q ⟨hq, hq'⟩ a b ha hb hab
+  have h : (a * p 0 + b * q 0) ^ 2 ≤ a * p 0 ^ 2 + b * q 0 ^ 2 := by
+    have h₁ := mul_nonneg (mul_nonneg ha hb) (sq_nonneg (p 0 - q 0))
+    linear_combination h₁ + (a * p 0 ^ 2 + b * q 0 ^ 2) * hab
+  simp only [lens, mem_ofPred_eq, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  constructor
+  · apply h.trans_lt
+    rcases ha.eq_or_lt with he | he
+    · rw [← he] at hab ⊢; simp at hab; simpa [hab] using hq
+    linarith only [mul_lt_mul_of_pos_left hp he, mul_le_mul_of_nonneg_left hq.le hb, hab]
+  · apply h.trans_lt
+    rcases ha.eq_or_lt with he | he
+    · rw [← he] at hab ⊢; simp at hab; simpa [hab] using hq'
+    linarith only [mul_lt_mul_of_pos_left hp' he, mul_le_mul_of_nonneg_left hq'.le hb, hab]
+
+lemma lens_homothet {E : Set Site} (hE : lensRange E) :
+    ∃ a r, 0 < r ∧ ∀ p, point p ∈ homothet lens a r ↔ p ∈ E := by
+  obtain ⟨d, k, l, v, hd, hk, rfl⟩ := hE
+  let a := point (-l / k, -v / (d * k))
+  let r := d / k
+  have hr : 0 < r := div_pos hd hk
+  refine ⟨a, r, hr, fun p ↦ ?_⟩
+  let z := point ((k * p.1 + l) / d, (d * k * p.2 + v) / d ^ 2)
+  have hz : a + r • z = point p := by
+    ext i
+    fin_cases i <;> simp [a, r, point, z] <;> field_simp <;> ring
+  have hm : point p ∈ homothet lens a r ↔ z ∈ lens := by
+    constructor
+    · rintro ⟨x, hx, he⟩
+      have : x = z := (smul_right_injective Point hr.ne') (add_left_cancel (he.trans hz.symm))
+      exact this ▸ hx
+    · exact fun h ↦ ⟨z, h, hz⟩
+  rw [hm]
+  simp only [lens, z, point, mem_ofPred_eq, Matrix.cons_val_zero, Matrix.cons_val_one, div_pow]
+  field_simp
+
+/--
 Resolved false: Damasdi and Palvolgyi (Combinatorica 42 (2022), arXiv:2011.12187) proved that
 for every m there is a finite planar point set such that every 3-coloring leaves a disk
 containing exactly m points, all of one color; taking D a disk refutes the statement. The
@@ -530,6 +763,29 @@ m-uniform four-chromatic hypergraph with disks, Combinatorica 42 (2022) 1027-104
 arXiv:2011.12187, https://arxiv.org/abs/2011.12187. Moved from
 `OpenConjectures/Geometry/ConvexHomothetThreeColoring`.
 -/
+public theorem conjecture_refuted : ¬ conjecture := by
+  classical
+  intro h
+  obtain ⟨m, _, hcolor⟩ := h lens lens_convex
+  obtain ⟨S, hS⟩ := lens_configuration m
+  let T := S.image point
+  obtain ⟨c, hc⟩ := hcolor T
+  let col (p : Site) := if hp : point p ∈ T then c ⟨point p, hp⟩ else 0
+  obtain ⟨E, hE, _, ⟨w, hw, hw'⟩, k, hk⟩ := hS col
+  obtain ⟨a, r, hr, hmem⟩ := lens_homothet hE
+  have hsub : ↑(w.image point) ⊆ (T : Set Point) ∩ homothet lens a r := by
+    intro z hz
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hz
+    exact ⟨Finset.mem_image_of_mem _ (hw' hp).1, (hmem p).mpr (hw' hp).2⟩
+  have hm := ncard_le_ncard hsub (T.finite_toSet.inter_of_left _)
+  rw [Set.ncard_coe_finset, Finset.card_image_of_injective _ point_injective, hw] at hm
+  have same (z : T) (hz : (z : Point) ∈ homothet lens a r) : c z = k := by
+    obtain ⟨z, hzT⟩ := z
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hzT
+    simpa [col, hzT] using hk p hp ((hmem p).mp hz)
+  obtain ⟨x, y, hx, hy, hne⟩ := hc a r hr hm
+  exact hne ((same x hx).trans (same y hy).symm)
+
 end
 
 end MathlibExt.Geometry.ConvexHomothetThreeColoringWanted
