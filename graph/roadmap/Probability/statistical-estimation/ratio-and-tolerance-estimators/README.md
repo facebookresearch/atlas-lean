@@ -4,3 +4,4 @@ Classical estimators for applied measurement problems: the Spearman–Kärber es
 
 - [Discretization error of the Spearman–Kärber estimator of the mean tolerance](spearman-karber-estimator-of-the-mean-tolerance.md)
 - [The Spearman–Kärber estimator](spearman-karber/README.md)
+- [Mean tolerance as a weighted sum of interval means](weighted-interval-means.md)
