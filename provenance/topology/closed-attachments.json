@@ -1,0 +1,65 @@
+{
+  "changes": "The realization presentation uses the pinned dense-at-Yoneda interface. Required copyright headers and the boundary-descent adaptation credit are retained; other mathematical definitions and proof bodies are preserved.",
+  "client_lean_lines": 76,
+  "clients": {
+    "MathlibExtTest/AlgebraicTopology/SimplicialSet/RealizationAttachments.lean": "3bc589aa7a32ba8d9417e8be1b40bf5209ed5d3a8c278e5c8a97f64ce79a3efe",
+    "MathlibExtTest/Topology/Category/TopCat/ClosedAttachments.lean": "0d6a0f74fe3da822e2c11800b0d9e5871db3d9d5a1fb1358e4d89adfbdeb2724"
+  },
+  "formalization_sources": [
+    {
+      "authors": [
+        "Jo\u00ebl Riou",
+        "Nick Ward"
+      ],
+      "license": "Apache-2.0",
+      "path": "Mathlib/AlgebraicTopology/SimplicialSet/HornColimits.lean",
+      "project": "leanprover-community/mathlib4",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "role": "Adapted multicoequalizer descent for boundaries."
+    }
+  ],
+  "native_model_or_SM7_completion_claimed": false,
+  "original_supplied_source_sha256": {
+    "MathlibExt/AlgebraicTopology/SimplicialSet/BoundaryDesc.lean": "b2cacd18745d7de61c85222f965cc89658142e7bdb20694304ce311d84cdfb13",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/RealizationPresentation.lean": "83adff4752a8d4837b36c1815640a87818f8ada8e20e9015862de47ea6298a43",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/RealizedBoundaryZeroRangeEmpty.lean": "4109ae7a8b30e56f99c758bf6d0995f6e62ae148ebfa1bb560bc9f021a84a4c8",
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedEmbedding.lean": "2389ada1043a433e7fbed42f5e7a299d7181fafbf0f1c1f2513c5de164084780",
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedEmbeddingColimits.lean": "c61986287c3b55e0f7079d98c978bc82e2701f00d79683a235d1a138649e31f4",
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedEmbeddingTransfinite.lean": "3780cfaaf0c4747132711fb94cb685366482456d9850691c6dc185ed09608a72",
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedT1Embedding.lean": "b46ea4cb9f8f1d6c4647b4cff11828b483f121a7aec0cdc1297c5714043efa46",
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedT1EmbeddingCoproducts.lean": "015247f7098d903cf38e3dca9bb224375811261141e76e034d52be8a4a056b4b"
+  },
+  "production_lean_lines": 1665,
+  "qualification": {
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "baseline": "Trusted matching pinned stock artifacts; no production project prerequisite is duplicated.",
+    "kernel_type_checking": true,
+    "lean": "v4.36.0",
+    "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "meaningful_examples": 6,
+    "memory_mib": 8192,
+    "production_sources": 8,
+    "public_clients": 2,
+    "sdk_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "sorry_rejected": true,
+    "threads": 1,
+    "type_axiom_readbacks": 18,
+    "warnings_as_errors": true
+  },
+  "schema": 1,
+  "scope": "Closed attachments and nondegenerate simplex realization presentations.",
+  "source_sha256": {
+    "MathlibExt/AlgebraicTopology/SimplicialSet/BoundaryDesc.lean": "c3a5c3780abdca5cc782c2f38582be6b7efd1ef77c39c6182311e4e2a0fbf526",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/RealizationPresentation.lean": "9f3fcbf63cc9ca6174afcf81ecfc22d9b9fb84699bdc9bb45feda8c3c4bdae1f",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/RealizedBoundaryZeroRangeEmpty.lean": "01bd8d321391a3efb8b3f6c3d73b1565ae10b5a3164d833b9c5cdb40925109fb",
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedEmbedding.lean": "bbb9894b08985a713d1f7a875bacf6872f286b5095694188a00a6b8b7f10209b",
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedEmbeddingColimits.lean": "05f7acc01afa7d645f70a32f968ac9b38f38415fbb106ea84b69f9f82afb750f",
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedEmbeddingTransfinite.lean": "e70da0345c3bc4d3524547eb49ff76b7fb76f1bd8134697ec8062308e22173b8",
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedT1Embedding.lean": "8557ff0d7f2d783355ab93f1efcbe2503c11b7f943e63dd7af6f9b894dcc2d0d",
+    "MathlibExt/Topology/Category/TopCat/Embedding/ClosedT1EmbeddingCoproducts.lean": "82080ebd5557f870b05ca56d063242c54cea90c33bcd0435a62156d55efecb91"
+  }
+}
