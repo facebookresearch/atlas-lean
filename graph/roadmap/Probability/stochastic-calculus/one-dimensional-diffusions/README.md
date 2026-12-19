@@ -10,3 +10,4 @@
 - [Threshold passages of a one-dimensional diffusion](threshold-passages-and-overshoot-free-paths.md)
 - [Brownian local time, Ray–Knight theorems, and Itô excursion theory](brownian-local-time-and-excursions/README.md)
 - [Persistence exponents, Brownian excursions, Airy area, and Feynman–Kac functionals](persistence-and-brownian-functionals/README.md)
+- [One-dimensional SDEs: existence, explosion, and Bessel structure](one-dimensional-sde-existence-and-explosion/README.md)
