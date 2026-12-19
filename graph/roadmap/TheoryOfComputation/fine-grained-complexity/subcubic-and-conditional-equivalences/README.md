@@ -11,6 +11,8 @@ Core fine-grained equivalences and conditional lower bounds: Vassilevska William
 - [Gajentaan–Overmars 3SUM-hardness of GeomBase and point collinearity](3sum-hardness-of-collinearity-and-geombase.md)
 - [Pătrașcu's reduction from Convolution-3SUM to triangle listing](patrascu-conv3sum-and-3sum-to-triangle-listing.md)
 - [Williams's $n^3 / 2^{\Omega(\sqrt{\log n})}$ algorithm for All-Pairs Shortest Paths](williams-all-pairs-shortest-paths-subcubic-log-improvement.md)
+- [Blocking a square min-plus product into rectangular products](blocking-square-min-plus-products.md)
+- [Fast rectangular matrix multiplication over $\mathbb{F}_2$ at inner dimension $n^{1/10}$](rectangular-matrix-multiplication-over-f2.md)
 - [Nondeterministic certificates for oracle answers](certifying-oracle-answers.md)
 - [Fine-grained reductions with zero error](zero-error-fine-grained-reductions.md)
 - [The nondeterministic strong exponential time hypothesis](nondeterministic-strong-exponential-time-hypothesis.md)
