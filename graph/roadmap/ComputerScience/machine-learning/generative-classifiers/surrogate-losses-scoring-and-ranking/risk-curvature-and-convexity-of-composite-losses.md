@@ -42,9 +42,9 @@ The score derivatives concern only $J=\psi(I)$. For $q=\psi^{-1}$ the reciprocal
 - [Reid-Williamson derivative criterion for proper composite losses](proper-composite-loss-derivatives.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 - [Derivative of a product of functions with values in a normed algebra](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md)
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
-- [Finite sums of convex functions are convex](../../../../Analysis/convex-analysis-and-variations/convex-on-finset-sum.md)
-- [Second-order characterization of convexity](../../../../Analysis/convex-analysis-and-variations/second-order-condition-for-convexity/convex-on-iff-hessian-nonneg.md)
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+- [Finite sums of convex functions are convex](../../../../Analysis/convex-analysis-and-variations/convex-functions/convex-on-finset-sum.md)
+- [Second-order characterization of convexity](../../../../Analysis/convex-analysis-and-variations/convex-functions/second-order-condition-for-convexity/convex-on-iff-hessian-nonneg.md)
 - [Inverse function theorem](../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
 
 ## Sources
