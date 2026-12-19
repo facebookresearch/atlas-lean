@@ -17,10 +17,12 @@ All distances use the Euclidean norm $\|z\|=(\sum_{j=1}^n|z_j|^2)^{1/2}$; $\rho(
 - [The distance to a nonempty set vanishes exactly on its closure](../../../../../Topology/metric-spaces/distance-to-a-set-vanishes-exactly-on-the-closure.md): it is positive at an interior point and zero on the boundary.
 - [Max](../../../../potential-theory/subharmonic-functions/max.md): on each complex-line slice the maximum preserves continuous subharmonicity.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): the norm term bounds the sublevels in the unbounded case and the distance term keeps their closures away from the boundary.
+- [The squared Euclidean norm is a plurisubharmonic exhaustion of ℂⁿ](squared-euclidean-norm-exhaustion.md)
 
 ## Expansion
 
-Attach plurisubharmonicity of the squared Euclidean norm used in Example 2.5.5 and the unbounded-domain construction in Theorem 2.5.6, p. 92.
+
+The squared Euclidean norm supplies the continuous plurisubharmonic term in the maximum from Theorem 2.5.6(i) ⇒ (ii), p. 92. Complete the unbounded-domain argument by showing that the two strict inequalities defining a sublevel of the maximum bound it in norm and keep its closure away from the boundary.
 
 ## Sources
 

@@ -8,3 +8,4 @@ These pages describe the boundary-distance function, hulls tested by plurisubhar
 - [A continuous plurisubharmonic exhaustion controls plurisubharmonic hulls](exhaustion-controls-hulls.md)
 - [Plurisubharmonic hull convexity traps the images of analytic discs](hulls-control-discs.md)
 - [Disc compactness forces plurisubharmonicity of the boundary-distance function](discs-control-boundary-distance.md)
+- [The squared Euclidean norm is a plurisubharmonic exhaustion of ℂⁿ](squared-euclidean-norm-exhaustion.md)
