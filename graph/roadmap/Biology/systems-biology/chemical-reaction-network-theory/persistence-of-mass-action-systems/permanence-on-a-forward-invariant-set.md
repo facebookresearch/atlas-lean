@@ -20,7 +20,8 @@ None.
 
 ## Expansion
 
-- Define forward invariant sets and forward trajectories of a dynamical system on $\mathbb R_{\geq0}^d$ (§2.3).
+
+The [compact-set characterization of permanence](compact-set-characterization-of-permanence.md) gives an equivalent formulation using one compact set for all trajectories under consideration. Define forward trajectories and forward invariant sets for general dynamical systems on the nonnegative orthant (§2.3).
 
 ## Sources
 
