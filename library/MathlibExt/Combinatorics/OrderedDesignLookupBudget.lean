@@ -17,10 +17,10 @@ import Mathlib.Tactic
 /-!
 # Ordering seed blocks by lookup cost
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.4.2, Definition 7.21 and proof of Theorem 7.24, pp. 233–235. Vadhan bounds intersections and
-uses lookup tables for restricted predicates. The ordering criterion for their total table lengths
-is proved here, not a PRG circuit-size result.
+Source: [S. P. Vadhan, *Pseudorandomness* (§7.4.2, Def. 7.21 and proof of Thm. 7.24,
+pp. 233–235)][vadhan2012pseudorandomness]. Vadhan bounds intersections and uses lookup tables for
+restricted predicates. The ordering criterion for their total table lengths is proved here, not a
+PRG circuit-size result.
 -/
 
 @[expose] public section
@@ -33,18 +33,18 @@ fixing leaves only their common sites variable in the earlier query. Count one e
 possible assignment to those common sites. This charges an uncompressed table, even if the
 predicate happens to ignore some of its inputs.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.4.2, Definition 7.21 and proof of Theorem 7.24, pp. 233–235. Vadhan uses bounded overlaps to
-realize earlier bits by lookup tables. This cost counts entries rather than circuit gates. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§7.4.2, Def. 7.21 and proof of Thm. 7.24,
+pp. 233–235)][vadhan2012pseudorandomness]. Vadhan uses bounded overlaps to realize earlier bits by
+lookup tables. This cost counts entries rather than circuit gates. -/
 def entries [DecidableEq U] (blocks : I → Finset U) (i j : I) : ℕ := 2 ^ (blocks i ∩ blocks j).card
 
 /-- **Load seen by the last block.** For natural-number costs $w$, a block $i$ and a finite
 subfamily $S$, the load is $\sum_{j\in S,\,j\ne i} w(i,j)$: block $i$ pays the row $w(i,\cdot)$
 over all other members of $S$. Costs may be asymmetric. The self-cost is never counted.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.4.2, Definition 7.21 and proof of Theorem 7.24, pp. 233–235. The proof of Theorem 7.24 budgets
-previous queries. This set-indexed sum is local and allows general costs. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§7.4.2, Def. 7.21 and proof of Thm. 7.24,
+pp. 233–235)][vadhan2012pseudorandomness]. The proof of Theorem 7.24 budgets previous queries. This
+set-indexed sum is local and allows general costs. -/
 def load (w : I → I → ℕ) (i : I) (S : Finset I) := ∑ j ∈ S.erase i, w i j
 
 /-- **Reverse construction of an order.** Read the list from last block to first. The empty
@@ -52,9 +52,9 @@ list fits. A list with head $i$ and tail $L$ fits when $i$ does not occur in $L$
 block $i$ pays $\sum_{j} w(i,j)$ over the distinct earlier blocks $j$ of $L$ and this is at most
 its budget $\mathrm{cap}(i)$, and $L$ itself fits.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.4.2, Definition 7.21 and proof of Theorem 7.24, pp. 233–235. The source fixes an output order.
-This admissibility criterion for choosing an order is defined here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§7.4.2, Def. 7.21 and proof of Thm. 7.24,
+pp. 233–235)][vadhan2012pseudorandomness]. The source fixes an output order. This admissibility
+criterion for choosing an order is defined here. -/
 def Fits (w : I → I → ℕ) (cap : I → ℕ) : List I → Prop
   | [] => True
   | i::L => i ∉ L ∧ (∑ j ∈ L.toFinset, w i j) ≤ cap i ∧ Fits w cap L
@@ -66,9 +66,9 @@ exactly $S$ fits (each block's cost against the earlier ones is within its budge
 every nonempty subfamily $T\subseteq S$ has a block $i\in T$ with $\sum_{j\in T,\,j\ne i} w(i,j)
 \le \mathrm{cap}(i)$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.4.2, Definition 7.21 and proof of Theorem 7.24, pp. 233–235. The source bounds table sizes in
-a specified order. The obstruction criterion and reverse greedy proof are derived here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§7.4.2, Def. 7.21 and proof of Thm. 7.24,
+pp. 233–235)][vadhan2012pseudorandomness]. The source bounds table sizes in a specified order. The
+obstruction criterion and reverse greedy proof are derived here. -/
 theorem criterion (w : I → I → ℕ) (cap : I → ℕ) (S : Finset I) :
     (∃ L : List I, L.toFinset = S ∧ Fits w cap L) ↔
       ∀ T ⊆ S, T.Nonempty → ∃ i ∈ T, load w i T ≤ cap i := by
@@ -101,9 +101,9 @@ nonempty subfamilies $T\subseteq S$, of $\min_{i\in T}\sum_{j\in T,\,j\ne i} w(i
 when $S$ is empty. Then some order of $S$ meets the uniform budget $b$ for every block exactly
 when $b\ge\beta$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.4.2, Definition 7.21 and proof of Theorem 7.24, pp. 233–235. The source gives a bound from a
-uniform overlap cap. The optimal uniform budget over all orders is proved here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§7.4.2, Def. 7.21 and proof of Thm. 7.24,
+pp. 233–235)][vadhan2012pseudorandomness]. The source gives a bound from a uniform overlap cap. The
+optimal uniform budget over all orders is proved here. -/
 theorem optimum (w : I → I → ℕ) (S : Finset I) (b : ℕ) :
     let best := S.powerset.sup fun T ↦ if h : T.Nonempty then T.inf' h (fun i ↦ load w i T) else 0
     (∃ L : List I, L.toFinset = S ∧ Fits w (fun _ ↦ b) L) ↔ best ≤ b := by

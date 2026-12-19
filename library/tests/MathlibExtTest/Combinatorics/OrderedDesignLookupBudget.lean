@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Ordering seed blocks by lookup cost
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.4.2, Definition 7.21 and proof of Theorem 7.24, pp. 233–235. Vadhan bounds intersections and uses lookup tables for restricted predicates. The ordering criterion for their total table lengths is proved here, not a PRG circuit-size result. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§7.4.2, Def. 7.21 and proof of Thm. 7.24, pp. 233–235)][vadhan2012pseudorandomness]. Vadhan bounds intersections and uses lookup tables for restricted predicates. The ordering criterion for their total table lengths is proved here, not a PRG circuit-size result. -/
 
 open MathlibExt.Combinatorics.OrderedDesignLookupBudget Finset
 namespace OrderedDesignLookupBudgetTest
