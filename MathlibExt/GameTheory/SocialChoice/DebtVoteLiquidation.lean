@@ -18,23 +18,27 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.DebtVoteLiquidation
 open Finset
 
-/-- **Investor receipt at a realized firm value.** Senior debt takes up to face $f$;
-the rest belongs to equity. An investor owns fraction $d$ of debt and fraction $e$
-of equity. Liquidation realizes one for certain; continuation pays zero or four
-with equal chances, so the efficient total-value decision is always continuation.
+/-- **Investor receipt at a realized firm value.** At firm value $x$, senior debt of face $f$
+receives $\min(f, x)$ and equity receives the rest, $x - \min(f, x)$. An investor holding
+fraction $d$ of the debt and fraction $e$ of the equity receives
+$d \min(f, x) + e\,(x - \min(f, x))$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 12.3.3, p. 208, describes voting by
 shares. The cash flows and two security classes are specified here. -/
 def receipt (f d e x : ℝ) := d * min f x + e * (x - min f x)
 
-/-- **One quarter is the sharp safe debt fraction of the franchise.** The face lies
-between zero and two. Split voting weight between debt (fraction $v$ from zero to
-one half) and equity (the rest). Each class of claims is fully held by nonnegative
-portfolios. Some electorate has a strict majority that strictly prefers liquidation
-exactly for face values strictly between $2-4v$ and $4v$. Two investors suffice
-throughout this open window. Thus at or below one quarter *all* ownership tables
-are safe at every face; above it even the face-one project can be liquidated.
+/-- **One quarter is the sharp safe debt fraction of the franchise.** A firm has senior debt of
+face $f \in [0, 2]$ and equity. Liquidation realizes firm value $1$; continuation realizes $0$
+or $4$ with equal chances. At firm value $x$, an investor holding fractions $d$ of the debt
+and $e$ of the equity receives $d \min(f, x) + e\,(x - \min(f, x))$, and it strictly prefers
+liquidation when its receipt at $x = 1$ exceeds the average of its receipts at $x = 0$ and
+$x = 4$. Debt carries voting weight $v \in [0, 1/2]$ and equity $1 - v$, so an investor's
+weight is $v d + (1 - v) e$. Call $f$ bad for $n$ investors when some nonnegative holdings
+$(d_i, e_i)_{i < n}$ with $\sum_i d_i = \sum_i e_i = 1$ admit a set of investors of total
+weight greater than $1/2$, each of whom strictly prefers liquidation. Then, for every
+$f \in [0, 2]$, $f$ is bad for some $n$ exactly when $2 - 4v < f < 4v$, and exactly when it
+is bad for two investors. Some $f \in [0, 2]$ is bad for some $n$ exactly when $v > 1/4$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 12.3.3, p. 208, gives a weighted-vote
