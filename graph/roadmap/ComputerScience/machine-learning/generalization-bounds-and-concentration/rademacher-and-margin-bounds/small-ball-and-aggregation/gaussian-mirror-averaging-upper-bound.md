@@ -19,7 +19,6 @@ Here the expectation averages over the sample and $\log$ is natural. The uniform
 
 ## Depends on
 
-- [Model-selection, convex, and linear aggregation problems](statistical-aggregation-problems.md)
 - [Mirror averaging with uniform initial weights](uniform-mirror-averaging.md)
 - [Weight vectors of the standard simplex](../../../../../Geometry/convex-geometry/convex-spaces/the-standard-simplex/mem-range-weights-iff.md)
 - [Independent random variables](../../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)

@@ -29,7 +29,8 @@ where $\mathbb E_g$ uses the sample law for regression function $g$.
 
 - [Fano minimax lower bound for estimation over a separated packing](../../../../../Probability/statistical-estimation/minimax-lower-bounds/fano-and-two-point-minimax-rates/fano-minimax-risk-lower-bound.md)
 - [Kullback–Leibler divergence between real Gaussians](../../../../../InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence/kullback-leibler-divergence-between-real-gaussia/kl-div-gaussian-real.md)
-- Integration over the common design law and additivity of log likelihood ratios for independent observations.
+- The relative entropy of the one-observation law under $g$ from the one-observation law under the centre $g_0$, with the common design law $P_X$: it is $\int D(\mathcal N(g(x),\sigma^2)\,\|\,\mathcal N(g_0(x),\sigma^2))\,dP_X(x)=\|g-g_0\|_2^2/(2\sigma^2)\le\varepsilon^2/2$.
+- [Chain rule for the relative entropy](../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div-comp-prod-eq-add.md), with kernels that do not depend on the earlier observations, and the [divergence of two products with a common first factor](../../../../../InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence/reference-output-kl-identity/kl-div-prod-prod-eq-kl-div.md): by induction on the number of observations they give additivity of the relative entropy over the $n$ independent observations, so each sample law is within $n\varepsilon^2/2$ of the sample law under $g_0$. This divergence to the centre $g_0$ is the divergence bound of the Fano lemma; the pairwise separation condition enters only through the loss.
 
 ## Sources
 

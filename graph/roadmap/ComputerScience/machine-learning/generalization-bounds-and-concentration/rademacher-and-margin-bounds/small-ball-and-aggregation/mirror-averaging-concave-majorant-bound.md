@@ -26,8 +26,9 @@ The outer expectation is over the first $n-1$ observations. The logarithm is nat
 ## Proof depends on
 
 - [Finite Jensen inequality for concave functions](../../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md)
+- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - The log-sum-exp increment identity and telescoping bound in (4.2)–(4.5).
-- Fubini’s theorem and Jensen’s inequality for the logarithm on the positive half-line in (4.6).
+- Jensen's inequality for integrals with the concave logarithm on the positive half-line, applied to the integral over the last observation in the first step of (4.6).
 
 ## Sources
 
