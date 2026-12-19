@@ -21,3 +21,4 @@ Which branch does an orbit visit next, and can its sequence of visits recover it
 - [Escape from outside the unit interval under the real tent map](escape-from-outside-the-unit-interval-under-the-real-tent-map.md)
 - [Finite itinerary cells of the golden fold are intervals](golden-fold-itinerary-intervals.md)
 - [Transfer duality for the golden fold](golden-fold-transfer-duality.md)
+- [Monotone escape below the quadratic map's fixed points](monotone-escape-below-quadratic-fixed-points.md)
