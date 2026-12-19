@@ -29,14 +29,17 @@ Conventions: a Turing machine $T$ is, as in Section 2 of the source, a finite li
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [If T halts, the variety of A'(T) has definable principal subcongruences](moore-varieties-of-halting-machines-have-definable-principal-subcongruences.md)
+- [Without halting, the finitely subdirectly irreducible members of the variety of A'(T) are not axiomatizable](finitely-subdirectly-irreducible-members-of-moore-varieties-are-not-axiomatizable-without-halting.md)
+- [Definable principal subcongruences axiomatize the finitely subdirectly irreducible members](definable-principal-subcongruences-axiomatize-the-finitely-subdirectly-irreducible-members.md)
+- [The residual bound of the variety of A'(T) is finite exactly when T halts](residual-bound-of-moore-varieties-is-finite-exactly-for-halting-machines.md)
 
 ## Expansion
 
-McKenzie's algebra $A(T)$ has residual bound $\kappa(\mathcal{V}(A(T))) < \omega$ exactly when $T$ halts, and Moore checks that the extra operation preserves this. If $T$ halts, a long case analysis of the polynomials of $A'(T)$ shows that the finitely many finite subdirectly irreducible members of $\mathcal{V}(A'(T))$ admit uniform congruence formulas, so the variety has DPSC; by the Baker–Wang theorem, a variety with DPSC whose subdirectly irreducible members form a finitely axiomatizable class (here a finite set of finite algebras) is finitely based. If $T$ does not halt, an infinite subdirectly irreducible algebra $S_\omega$ lies in the variety, an ultrapower argument shows that the class of finitely subdirectly irreducible members is not axiomatizable, while DPSC would axiomatize it by one sentence; and the algebra $S_{\mathbb{Z}}$ containing $S_\omega$, which McKenzie used to show that $A(T)$ is inherently nonfinitely based when $T$ does not halt, lies in $\mathcal{V}(A'(T))$ as well. Since the halting problem is undecidable and $T \mapsto A'(T)$ is computable, both properties are undecidable.
-
-The linked undecidability theorem is about a different model: some single-tape machine $M$ over its own alphabet has an undecidable set of inputs on which it halts. Passing to the machines of the theorem needs one more computable step: from each input $w$, build a binary five-tuple machine $T_w$ that writes a binary code of $w$ on the empty tape and then simulates $M$ on it (each symbol of $M$'s alphabet coded by a fixed block of bits), so that $T_w$ halts on the empty tape exactly when $M$ halts on $w$; hence halting on the empty tape is undecidable for the machines of the theorem.
-
-A good expansion adds and links pages for the undecidability of halting on the empty tape for binary five-tuple machines (the step from the linked theorem just described), McKenzie's construction of $A(T)$ and the computation of its [residual bound](residual-bound-of-a-variety.md), the Baker–Wang finite basis theorem for varieties with DPSC, and the non-axiomatizability of finitely [subdirectly irreducible](subdirectly-irreducible-algebras.md) members when $T$ does not halt.
+- Prove that halting on the empty tape is undecidable for the binary five-tuple Turing machines of the statement (not covered in Moore, 2015).
+- Prove that a variety of finite type with definable principal subcongruences is finitely based if and only if its class of [subdirectly irreducible](subdirectly-irreducible-algebras.md) members is finitely axiomatizable (used without proof in Moore, 2015, Theorem 5.27, citing K. A. Baker and J. Wang, "Definable principal subcongruences", 2002).
+- Prove that a variety of finite type with finite [residual bound](residual-bound-of-a-variety.md) has a finitely axiomatizable class of subdirectly irreducible members (stated without proof in Moore, 2015, before Corollary 5.28).
+- Prove that if $T$ does not halt, then $A'(T)$ is not finitely based (used without proof in Moore, 2015, Section 6, citing R. McKenzie, "The residual bound of a finite algebra is not computable", 1996).
 
 ## Sources
 
