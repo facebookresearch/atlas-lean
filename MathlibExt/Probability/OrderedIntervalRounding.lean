@@ -19,7 +19,10 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3(1), p. 169. Vadhan measures discrepancy over all events of
 two fixed laws. Here the allowed tests are ordered intervals or prefixes, and the optimization
-chooses a finite-seed approximation to a given rational target.
+chooses a finite-seed approximation to a given rational target. The common-phase rounding and its
+realization by a seed map follow the construction in the proof of Lemma 6.10, §6.1.2, p. 174
+(not read; unverified), which the chapter notes, §6.5, p. 211, attribute to Kalai
+(not read; unverified).
 -/
 
 @[expose] public section
@@ -43,8 +46,10 @@ $0≤a<D$, round every $MC_j/D$ down after adding $a/D$. The same phase is used 
 cut.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2, p. 169, compares event probabilities. The common phase construction for a
-finite rational target is defined here. -/
+§6.1.1, Definition 6.2, p. 169, compares event probabilities. The common phase is the shared
+rotation of evenly spaced points in the construction in the proof of Lemma 6.10, §6.1.2, p. 174
+(not read; unverified), specialized to a finite rational target; the chapter notes, §6.5,
+p. 211, attribute that proof to Kalai (not read; unverified). -/
 def rounded {n : ℕ} (C : Fin (n + 1) → ℤ) (M D a : ℤ) (j : Fin (n + 1)) := (M*C j+a)/D
 
 private theorem realize {M n : ℕ} (K : Fin (n + 1) → ℤ) (mono : Monotone K)
@@ -82,8 +87,10 @@ the rounded counts at a phase $0≤a<D$ are exactly the prefix counts of one map
 alphabet. A zero target atom cannot receive a spurious jump in these counts.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2, p. 169, uses distributions on a common finite universe. Realizing the
-integer target approximation by finite seed fibers is proved here. -/
+§6.1.1, Definition 6.2, p. 169, uses distributions on a common finite universe. The realization
+of the rounded counts by a seed map follows the construction in the proof of Lemma 6.10,
+§6.1.2, p. 174 (not read; unverified), which the chapter notes, §6.5, p. 211, attribute to Kalai
+(not read; unverified). -/
 theorem generator {M n : ℕ} (C : Fin (n + 1) → ℤ) (mono : Monotone C) {D a : ℤ}
     (hd : 0 < D) (zero : C 0 = 0) (last : C (Fin.last n) = D) (ha : 0 ≤ a) (hlt : a < D) :
     ∃ G : Fin M → Fin n, counts G = rounded C M D a := by
