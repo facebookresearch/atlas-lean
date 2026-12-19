@@ -28,13 +28,17 @@ $\det J\cdot p_0^{a-1}\prod_i p_i^{\alpha_i-1}=p_0^{a}\prod_i p_i^{\alpha_i}$.
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
 University Press (2003), online version 7.2, fourth printing (March 28, 2005), §23.5, the
 softmax-basis paragraph, (23.30)–(23.34), pp. 316–317, gives the Dirichlet density in the
-softmax basis with centered logits. Y. Polyanskiy
-and Y. Wu, *Information Theory: From Coding to Learning*, author edition of August 16, 2024,
-§13.4, (13.16), p. 250, gives the Dirichlet density in simplex coordinates for positive
-shapes. The reference-logit Jacobian, its determinant and the power identity, including the
-real-exponent form, are derived here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> The statement and proof here
-are this formalization’s own. -/
+softmax basis with centered logits. Y. Polyanskiy and Y. Wu, *Information Theory: From Coding
+to Learning*, author edition of August 16, 2024, §13.4, (13.16), p. 250,
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>, gives the Dirichlet density
+in simplex coordinates for positive shapes. D. J. C. MacKay, *Choice of basis for Laplace
+approximation*, Machine Learning 33(1) (1998), §2, (10) and (13), and Appendix A, (34)–(37)
+(not read; unverified), gives the softmax Jacobian entries and the reduced Jacobian
+determinant (the number of categories times the product of all the probabilities, for the
+chart with a fixed logit sum), and notes that the $-1$ exponents of the Dirichlet density
+disappear in the softmax basis. The statement here uses the chart with the reference logit fixed
+at $0$, where the same computation gives $p_0\prod_i p_i$, and allows arbitrary real exponents.
+-/
 public theorem dirichlet_logit_volume {I : Type*} [Fintype I] [DecidableEq I] (z : I → ℝ)
     (α : I → ℝ) (a : ℝ) :
     let Z := fun (v : I → ℝ) => 1 + ∑ i, exp (v i)
