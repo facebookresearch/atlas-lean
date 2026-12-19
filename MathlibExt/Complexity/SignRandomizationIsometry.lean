@@ -31,8 +31,8 @@ gives the second moment of $f$.
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
 2021 arXiv edition, Definition 10.32 and equation (10.10), and the identity at every fixed input
 stated after Remark 10.33, p. 298; Proposition 10.34, p. 299, for the averaged identity. The
-source states these for the orthogonal decomposition of $f$; allowing any pairwise orthogonal
-family summing to $f$ is derived here. -/
+source states these for the orthogonal decomposition of $f$; its argument uses only that the
+components are pairwise orthogonal, and the statement here is given in that generality. -/
 theorem sign_randomization_isometry {A : Type*} [Fintype A] (n : ℕ)
     (law : {p : A → ℝ // (∀ a, 0 < p a) ∧ ∑ a, p a = 1})
     (u : Finset (Fin n) → (Fin n → A) → ℝ) (f : (Fin n → A) → ℝ)
