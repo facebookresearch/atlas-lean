@@ -4,18 +4,23 @@ On $\mathbb R^3$ with unit wave speed, let $h(r)=\sin(r)/r$ for $0<r<\pi$, $h(0)
 
 $$u_D(r,t)=\frac{H(r+t)+H(r-t)}{2r},\qquad u_V(r,t)=\frac{P(r+t)-P(r-t)}{2r}.$$
 
-These are distributional solutions across the fronts from the cutoff; no classical regularity there is asserted. Both vanish when $|r-|t||>\pi$. At fixed $t$ the radial limit as $r\downarrow0$ is $H(t)$ for $u_V$, and for $u_D$ it is $\cos t$ if $|t|<\pi$, zero if $|t|>\pi$, and $-1/2$ if $|t|=\pi$. The last value is a spatial limit at fixed time, not a joint continuity claim.
+These are solutions in the distributional sense: writing $u(x,t)$ for $u_D(|x|,t)$ or $u_V(|x|,t)$, defined for $x\ne0$, for every smooth compactly supported function $\varphi$ on $\mathbb R^3\times\mathbb R$,
+
+$$\int_0^\infty\int_{\mathbb R^3}u\,(\varphi_{tt}-\Delta\varphi)\,dx\,dt=\int_{\mathbb R^3}\bigl(u_1(x)\varphi(x,0)-u_0(x)\varphi_t(x,0)\bigr)\,dx,$$
+
+where $(u_0,u_1)$ is $(h(|x|),0)$ for $u_D$ and $(0,h(|x|))$ for $u_V$, and the same holds with the time integral over $t\le0$ and the right-hand side negated; in particular $u_{tt}=\Delta u$ holds in the distributional sense on all of $\mathbb R^3\times\mathbb R$. No classical regularity is asserted on the fronts, the spheres where $|r+t|=\pi$ or $|r-t|=\pi$. Both vanish when $|r-|t||>\pi$. At fixed $t$ the radial limit as $r\downarrow0$ is $H(t)$ for $u_V$, and for $u_D$ it is $\cos t$ if $|t|<\pi$, zero if $|t|>\pi$, and $-1/2$ if $|t|=\pi$. The last value is a spatial limit at fixed time, not a joint continuity claim.
 
 ## Depends on
 
 - [Euclidean three-space](../../../../potential-theory/harmonic-extension-to-a-half-space/r3.md): the radius is the Euclidean distance from the origin.
+- [Classical wave Cauchy problem in Euclidean space](classical-wave-cauchy-problem.md): the wave equation $u_{tt}=\Delta u$ with displacement and velocity data; here the solutions are distributional, not classical.
 - [Test function on an open set](../../../weak-solutions-of-elliptic-equations/is-test-function-on.md): the wave equation in the distributional sense is tested against smooth compactly supported space-time functions.
 
 ## Proof depends on
 
-- [D'Alembert's formula for the wave equation on the line](../../../wave-equation-on-the-line/d-alembert-s-formula.md): for a smooth radial wave $U$, the signed-radius unknown $w=rU$ continued oddly solves $w_{tt}=w_{rr}$, since $(rU)_{rr}=r(U_{rr}+2U_r/r)$. The compact datum corresponds to $rh(r)=H(r)$ for $r>0$. For smooth odd approximations to $H$, the line formula averages the two translates for displacement, and integrates between $r-t$ and $r+t$ for velocity. Oddness gives smooth radial quotients at zero for these smooth data (a smooth odd function divided by its argument extends as a smooth even function). In the limit the integral for the second formula is evaluated by $P^\prime=H$. Outside the stated shell the two $H$ values are zero and both $P$ values equal $2$.
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): to justify the cutoff, convolve $H$ on the line with even nonnegative smooth mollifiers of unit mass supported in $[-\varepsilon,\varepsilon]$. It is Lipschitz, so these odd approximations converge uniformly and retain a common Lipschitz bound and sup norm. The displacement numerator is a difference of translates $H(t+r)-H(t-r)$; the velocity numerator is a difference of the even primitive at the same two arguments. The quotients for the smooth approximations are therefore locally uniformly bounded even near $r=0$. They converge for $r>0$, and their radial initial data converge there to $h$ with the same bounds. Passing to the limit in the integrated wave equation against a test on $t\ge0$ gives both initial traces: the boundary terms use the initial displacement and velocity, not derivatives of the cutoff. Time reflection gives the corresponding negative-time solution. Finally the center limits are the symmetric derivative of $H$ and the ordinary derivative of $P$ at $t$. At either cutoff point the two one-sided slopes of $H$ are $-1$ and $0$, yielding their average.
+- [D'Alembert's formula for the wave equation on the line](../../../wave-equation-on-the-line/d-alembert-s-formula.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=303), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026). The Cauchy problems with cutoff sinc data are posed as an exercise in Chapter 9, Problem 1(a–b), printed p. 293, including the signed-radius reduction hint.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=303), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026). The two Cauchy problems with the cutoff sinc data on $\mathbb R^3$ are posed as an exercise, with no printed solution, in Chapter 9, Problem 1(a–b), printed p. 293. The main result is derived here.
