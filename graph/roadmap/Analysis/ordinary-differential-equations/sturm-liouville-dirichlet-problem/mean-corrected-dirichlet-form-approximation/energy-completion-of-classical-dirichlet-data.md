@@ -15,10 +15,12 @@ Complete $D_0=\{f\in C^2[0,\pi]:f(0)=f(\pi)=0\}$ in $\|f\|_A=(\|f'\|_2^2+\|f\|_2
 - [Smooth compactly supported functions are dense in $L^p$](../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md): extend the derivative by zero to the real line and approximate its real and imaginary parts in $L^2$; restrict the smooth approximants to the interval before subtracting their means.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): convergence in $L^2$ of derivatives implies uniform convergence of their left primitives on this finite interval.
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
+- [Identification of Dirichlet limits by left primitives](identification-of-dirichlet-limits-by-left-primitives.md)
 
 ## Expansion
 
-Attach the forward inclusion after (2.55), p. 78: completeness of complex $L^2(0,\pi)$ gives limits $f$ and $h$ of the Cauchy sequences of functions and derivatives. Their left primitives converge uniformly to $F(x)=\int_0^x h(t)\,dt$, so $F=f$ almost everywhere, $F(0)=F(\pi)=0$, and (2.117)–(2.120) give $F'=h$ almost everywhere. This identifies the $L^2$ class, not an arbitrary pointwise representative.
+
+By (2.55), an energy-Cauchy sequence is Cauchy in $L^2(0,\pi)$ both in its values and in its derivatives. The left-primitive lemma identifies the spatial limit with the absolutely continuous representative obtained from the derivative limit, with both endpoint values zero. To apply the lemma to every energy-Cauchy sequence, link the completeness of complex $L^2(0,\pi)$ for these two limits. The converse uses the smooth mean-corrected primitives from the argument on p. 79.
 
 ## Sources
 
