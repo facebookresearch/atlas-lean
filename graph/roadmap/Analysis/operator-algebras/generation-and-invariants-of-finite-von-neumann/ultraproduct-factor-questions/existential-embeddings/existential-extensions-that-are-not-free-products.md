@@ -25,7 +25,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+The note after Problem 39 on p. 5 gives a [free-product obstruction for tracial ultrapowers](tracial-ultrapowers-do-not-split-as-nontrivial-free-products.md). By the existential-embedding definition preceding Problem 7 on p. 2, the obstruction applies to the ambient $L(\mathbb F_2)^{\mathcal U}$, whereas Problem 7 asks for a separable subalgebra $N$ containing the diagonal copy of $L(\mathbb F_2)$ and having no nontrivial free-product decomposition of its own. The free-complementation result cited after Problem 7 on p. 2 is evidence for a negative answer, not a resolution. What remains is to construct such a separable existential extension or prove that every separable existential extension admits a nontrivial free-product decomposition.
 
 ## Sources
 
