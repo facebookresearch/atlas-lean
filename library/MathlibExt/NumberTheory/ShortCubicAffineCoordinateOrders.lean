@@ -46,8 +46,8 @@ sense of `HasAffineCoordinateOrders`):
 * the order of $y$ is $1$ if $b = 0$ and $0$ if $b \ne 0$;
 * $y$ generates the maximal ideal if $b = 0$, and $x - a$ does if $b \ne 0$.
 
-Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 24,
-Examples 24.8 and 24.12, pp. 3 and 5, <https://math.mit.edu/classes/18.783/2019/LectureNotes24.pdf>.
+Source: [A. V. Sutherland, *Elliptic Curves (MIT 18.783), Lecture 24*
+(Examples 24.8 and 24.12, pp. 3 and 5)][sutherland2019lecture24].
 Only the affine rows of the tables are asserted; not the pole orders at infinity. -/
 public theorem short_cubic_affine_coordinate_orders {K : Type*} [Field K] [IsAlgClosed K]
     [NeZero (2 : K)] [DecidableEq K] (W : Affine K) [W.IsElliptic] [W.IsShortNF]
