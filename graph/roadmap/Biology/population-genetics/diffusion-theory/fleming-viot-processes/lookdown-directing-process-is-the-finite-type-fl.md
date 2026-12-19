@@ -10,9 +10,13 @@ Let $E$ be a finite type space with $K$ types and parent-independent mutation. T
 - [Uniqueness in law for the K-allele martingale problem with general bounded Q](../neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-k-allele-martingale-pr.md)
 - [Finite-type Fleming–Viot and Wright–Fisher martingale problems](finite-type-fleming-viot-k-allele-wright-fisher.md)
 
+## Proof depends on
+
+- [Initial simplex law of the finite-type lookdown directing process](fleming-viot-duality-and-lookdown/initial-simplex-law-of-the-finite-type-lookdown.md)
+
 ## Expansion
 
-A full proof page must still check that the initial law, the mutation parameters and the path space of the identification and of the uniqueness result match, and that the limit is the $K$-allele diffusion of the finite-type correspondence.
+The initial simplex law is matched by [initializing the levels from the prescribed law](fleming-viot-duality-and-lookdown/initial-simplex-law-of-the-finite-type-lookdown.md). It remains to match the mutation and resampling normalizations in the identified martingale problem with those of the finite-type correspondence, and to check that the uniqueness result applies on the directing process’s path space.
 
 ## Sources
 
