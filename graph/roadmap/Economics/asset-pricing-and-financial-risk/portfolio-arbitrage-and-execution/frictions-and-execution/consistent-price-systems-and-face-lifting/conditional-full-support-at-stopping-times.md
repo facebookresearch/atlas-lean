@@ -10,10 +10,13 @@ Let $(S_t)_{t \in [0, T]}$ be a continuous adapted $\mathbb R^d_{++}$-valued pro
 ## Proof depends on
 
 - [Filtrations and stopping times](../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [Rational-time localization of a stopping-time path tube](rational-time-localization-of-a-stopping-time-path-tube.md)
+- [Recentering a stopping-time path tube at a deterministic time](recentering-a-stopping-time-path-tube-at-a-deterministic-time.md)
 
 ## Expansion
 
-The proof proceeds by contradiction. A proof must establish: if a tube of paths around $f_\omega$ has conditional probability zero on a set $A \in \mathcal F_\tau$ of positive probability, then $(f_\omega, \eta_\omega)$ can be chosen measurably in $\omega$, by the measurable selection theorem of Dellacherie and Meyer, *Probabilities and Potential*, Sections III.44–45, which needs its own page linked here; and there is a rational time $q$ close to $\tau$ at which a tube has conditional probability zero on a set of positive probability, contradicting conditional full support at $q$. Until these are in place, this page is not ready.
+
+If strong conditional full support fails at a stopping time $\tau$, the remaining step is to choose an $\mathcal F_\tau$-measurable normalized positive vector path $f$ and radius $\eta>0$ whose tube about the coordinatewise center $f(s-\tau)\odot S_\tau$ has zero conditional mass on an event $A\in\mathcal F_\tau$ of positive probability contained in $\{\tau<T\}$. The Appendix proof of Lemma 2.9 (p. 515) invokes Dellacherie and Meyer, *Probabilities and Potential*, Sections III.44–45, for this selection. Once the tube is selected, rational-time localization gives a deterministic rational $q<T$ and an event $A_q\subseteq A$ of positive probability in $\mathcal F_q$. On $A_q$, recentering gives a tube whose center and radius are known at time $q$. Its center starts at $S_q$, and staying in this tube after $q$ forces the full path from $\tau$ onward to lie in the original tube. Conditional full support at $q$ therefore gives positive probability to the recentered tube intersected with $A_q$, contradicting the zero probability of the original tube intersected with $A$ (p. 516).
 
 ## Sources
 
