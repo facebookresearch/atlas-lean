@@ -19,6 +19,6 @@ example := by
   have h := type_information_defect 2 (by decide) bit bit p W (by norm_num [p])
     (by norm_num [p]) (by intro x y; dsimp [W]; split <;> norm_num)
     (by intro x; cases x <;> norm_num [W])
-  have eq := h.2.2 (by
+  have eq := h.2 (by
     funext x; cases x <;> norm_num [bit,p,Fin.sum_univ_succ] <;> decide)
   exact eq.2

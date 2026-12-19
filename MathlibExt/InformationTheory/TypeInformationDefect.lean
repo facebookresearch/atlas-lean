@@ -21,24 +21,26 @@ The normalized log likelihood ratio of the actual output word given the input wo
 the product reference $v$ is $\sum_{x,y}T_{xy}\log(W_{xy}/v_y)$. If $T_X=p$, this is at most
 the empirical mutual information. More precisely the difference is the joint KL divergence
 from $T$ to $pW$ (the joint table) minus the output KL from $T_Y$ to $v$. Logs are natural;
-unobserved empirical cells contribute zero.
+unobserved empirical cells contribute zero. The hypotheses that $p$ sums to $1$ and that each
+row of $W$ sums to $1$ are the source's normalizations; the identities and the inequality do not
+use them.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part IV, Exercise IV.9(a–b) and its hint, pp. 462–463, asks for the type
-representation and matching-composition inequality of a memoryless channel. The finite
-positive-channel product formula and its exact divergence gap in nats are proved here.
+of August 16, 2024, Part IV, Exercise IV.9(a–b) and its hint, pp. 462–463. The gap identity is
+the hint's identity at matching composition, with the conditional divergence written as the joint
+divergence; the source leaves the proofs as an exercise, and they are given here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem type_information_defect {X Y : Type*} [Fintype X] [DecidableEq X]
     [Fintype Y] [DecidableEq Y] (n : ℕ) (hn : 0 < n) (a : Fin n → X) (b : Fin n → Y)
-    (p : X → ℝ) (W : X → Y → ℝ) (pp : ∀ x, 0 < p x) (pn : ∑ x, p x = 1)
-    (wp : ∀ x y, 0 < W x y) (wn : ∀ x, ∑ y, W x y = 1) :
+    (p : X → ℝ) (W : X → Y → ℝ) (pp : ∀ x, 0 < p x) (_pn : ∑ x, p x = 1)
+    (wp : ∀ x y, 0 < W x y) (_wn : ∀ x, ∑ y, W x y = 1) :
     let v := fun y => ∑ x, p x * W x y
     let T := fun x y => (∑ i, if a i = x ∧ b i = y then (1 : ℝ) else 0) / n
     let u := fun x => ∑ y, T x y
     let s := fun y => ∑ x, T x y
     let L := log ((∏ i, W (a i) (b i)) / ∏ i, v (b i)) / n
     let I := ∑ y, ∑ x, T x y * log (T x y / (u x * s y))
-    (∑ y, v y) = 1 ∧ L = ∑ x, ∑ y, T x y * log (W x y / v y) ∧
+    L = ∑ x, ∑ y, T x y * log (W x y / v y) ∧
       (u = p → I - L = (∑ y, ∑ x, T x y * log (T x y / (p x * W x y))) -
         (∑ y, s y * log (s y / v y)) ∧ L ≤ I) := by
   classical
@@ -58,8 +60,7 @@ public theorem type_information_defect {X Y : Type*} [Fintype X] [DecidableEq X]
   have ll : L = ∑ x,∑ y,T x y*log (W x y/v y) := by
     rw [group]; dsimp only [L]
     rw [← prod_div_distrib,log_prod (fun i _ => (div_pos (wp _ _) (vp _)).ne')]
-  refine ⟨?_,ll,?_⟩
-  · dsimp only [v]; rw [sum_comm]; simp_rw [← mul_sum,wn,mul_one,pn]
+  refine ⟨ll,?_⟩
   · intro matching
     have atom x y : T x y*log (T x y/(u x*s y))-T x y*log (W x y/v y) =
         T x y*log (T x y/(p x*W x y))-T x y*log (s y/v y) := by
