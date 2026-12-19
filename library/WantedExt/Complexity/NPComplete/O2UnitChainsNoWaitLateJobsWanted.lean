@@ -71,11 +71,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **NO-WAIT OPEN SHOP `O2|p_ij=1;chains;no-wait|ΣU_i` belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted o2UnitChainsNoWaitLateJobs_mem_NP :
-    o2UnitChainsNoWaitLateJobsDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to NO-WAIT OPEN SHOP `O2|p_ij=1;chains;no-wait|ΣU_i`.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 
