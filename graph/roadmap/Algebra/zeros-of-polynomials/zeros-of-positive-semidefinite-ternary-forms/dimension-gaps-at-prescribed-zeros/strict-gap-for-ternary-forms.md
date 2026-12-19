@@ -17,7 +17,7 @@ $$
 
 ## Depends on
 
-- [Projective vanishing set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/vanishing-set.md) distinguishes vanishing at prescribed real points from the common zero set taken over the complex numbers in the first independence condition.
+- [Projective vanishing set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/degrees-intersections-and-resultants/b-zout-s-theorem/vanishing-set.md) distinguishes vanishing at prescribed real points from the common zero set taken over the complex numbers in the first independence condition.
 - [Finite sums of squares](../../../rings-and-fields/sums-of-squares-and-orderable-fields/sum-of-squares.md) is used in the real polynomial ring; when a sum of real squares vanishes at a real point, each squared form vanishes there.
 
 ## Proof depends on

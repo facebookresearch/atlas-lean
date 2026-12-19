@@ -12,8 +12,8 @@ Given a finite set of marked points $D \subset X(k)$, a **semistable model of th
 
 - [Admissible formal model and Raynaud generic fiber](admissible-formal-model-and-generic-fiber.md)
 - [Reduction map to the special fiber](reduction-map-to-special-fiber.md)
-- [Component Chart](../../algebraic-curves/divisors-on-curves/component-charts-and-annuli-of-a-semistable-redu/component-chart.md)
-- [Is Attached](../../algebraic-curves/divisors-on-curves/component-charts-and-annuli-of-a-semistable-redu/is-attached.md)
+- [Component Chart](../../algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/component-charts-and-annuli-of-a-semistable-redu/component-chart.md)
+- [Is Attached](../../algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/component-charts-and-annuli-of-a-semistable-redu/is-attached.md)
 
 ## Proof depends on
 

@@ -10,7 +10,7 @@ Generalize the GM-MDS machinery from polynomials to Riemann-Roch spaces of divis
 
 - [List-decodable code](../list-decoding/is-list-decodable.md)
 - [Linear code](../linear-codes/linear-code.md)
-- [Genus](../../../AlgebraicGeometry/algebraic-curves/coherent-curve-linear-series/genus.md)
+- [Genus](../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/coherent-curve-linear-series/genus.md)
 - [Prime number](../../../NumberTheory/primes-primality/prime-number.md)
 
 ## Proof depends on

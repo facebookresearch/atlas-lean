@@ -22,7 +22,7 @@ $$
 
 ## Depends on
 
-- In each factor of [Projective space](../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/proj-space.md) of dimension one, the two homogeneous coordinates may be scaled together; the coordinates in the other factor are scaled independently.
+- In each factor of [Projective space](../../../../AlgebraicGeometry/varieties-and-projective-geometry/degrees-intersections-and-resultants/b-zout-s-theorem/proj-space.md) of dimension one, the two homogeneous coordinates may be scaled together; the coordinates in the other factor are scaled independently.
 - [Quotient Grading](../../../commutative-rings/homogeneous-ideals-and-their-radicals/quotient-grading.md) and [Quotient Piece](../../../not-yet-classified/multigraded-hilbert-series/quotient-piece.md) give the bidegree pieces whose dimensions define the bigraded Hilbert function in the position hypothesis.
 - [Sum, intersection and product of two ideals](../../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md) gives the intersection and ordinary multiplication used in the two power constructions.
 - [The symbolic power of a prime ideal](../../../commutative-rings/products-and-powers-of-ideals/symbolic-powers-of-prime-ideals/symbolic-power.md) defines the localization convention for a prime; §2.1 gives the displayed intersection of ordinary powers of point primes for the reduced set, whose ideal need not be prime.

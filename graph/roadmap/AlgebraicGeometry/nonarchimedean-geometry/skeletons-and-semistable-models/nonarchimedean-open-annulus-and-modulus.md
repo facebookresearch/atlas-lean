@@ -20,7 +20,7 @@ equipped with the hyperbolic metric $\rho_{\mathbb{H}}(\zeta_{0, r}, \zeta_{0, s
 
 - [Berkovich affine line and projective line](../berkovich-spaces/berkovich-affine-and-projective-line.md)
 - [Real tree structure and hyperbolic metric on the Berkovich projective line](../berkovich-spaces/real-tree-structure-of-berkovich-projective-line.md)
-- [Annulus](../../algebraic-curves/divisors-on-curves/component-charts-and-annuli-of-a-semistable-redu/annulus.md)
+- [Annulus](../../algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/component-charts-and-annuli-of-a-semistable-redu/annulus.md)
 
 ## Proof depends on
 

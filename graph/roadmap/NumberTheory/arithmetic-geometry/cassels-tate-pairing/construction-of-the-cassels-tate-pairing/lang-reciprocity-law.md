@@ -38,7 +38,7 @@ This node is still to be broken down. A good expansion states and links:
   class of $D(x)$ in $\operatorname{Pic}(W_{\bar k})$ depends on $x$ through a homomorphism to $\operatorname{Pic}^0$ plus a
   constant (Poonen and Stoll refer to the proof of Lang's Theorem 10 for this);
 - the reciprocity itself, Lang, *Abelian Varieties*, Chapter VI, §4, Theorem 10;
-- [Weil reciprocity](../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/evaluation-at-rational-places/weil-reciprocity.md),
+- [Weil reciprocity](../../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/evaluation-at-rational-places/weil-reciprocity.md),
   for the case of curves, with the comparison of the two formulations.
 
 ## Depends on
