@@ -14,13 +14,13 @@ where $\mu$ is the arithmetic Möbius function and $d$ ranges over positive divi
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
 - [Polynomial shift](../../../Analysis/special-functions/bernoulli-polylog-clausen/inverting-shift-and-difference-operators/chapter5-polynomial-shift.md)
-- [Möbius function](../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
+- [Möbius function](../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 - [Irreducibles fixed by the unit shift as Artin–Schreier compositions](unit-shift-irreducibles.md)
 
 ## Proof depends on
 
 - [The polynomial ring fixed by a translation subspace](the-fixed-polynomial-ring.md)
-- [Möbius inversion formula for divisor sums](../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
+- [Möbius inversion formula for divisor sums](../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
 - [Trace of an element of a commutative algebra](../../algebras-and-differentials/norm-and-trace-of-algebras/algebra-trace.md)
 - [The Artin–Schreier map](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/artin-schreier-map.md)
 
