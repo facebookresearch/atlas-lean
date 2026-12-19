@@ -25,7 +25,7 @@ are linearly independent over $\Lambda$ in $F$. No differential on $F$ is assume
 - [Periodic Hamiltonian orbits and fixed points of the return map](periodic-orbits-and-fixed-points-of-the-return-map.md)
 - [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md)
 - [Hamiltonian vector fields and the symplectic Poisson bracket](../hamiltonian-dynamics-and-symplectic-symmetries/hamiltonian-vector-field-and-symplectic-poisson-bracket.md)
-- [Novikov rings and Novikov fields in symplectic topology](novikov-rings-and-novikov-fields.md)
+- [Novikov rings and Novikov fields in symplectic topology](novikov-rings-and-novikov-fields.md) (series with the support condition above, not the spherical ring graded by Chern number).
 - [Morse function](../../../differential-topology/morse-theory/is-morse-function.md)
 - [Homology modules of a chain complex of $R$-modules: $H_n(C) = \ker \partial_n / \operatorname{im} \partial_{n+1}$, the $n$-cycles modulo the $n$-boundaries](../../../../../../CategoryTheory/homological-algebra/classes-of-concrete-module-cycles/homology-of-chain-complex.md)
 - [Singular homology functor](../../../../../../Topology/algebraic-topology/homology-cohomology/singular-homology-functor.md)
@@ -36,14 +36,17 @@ are linearly independent over $\Lambda$ in $F$. No differential on $F$ is assume
 
 ## Proof depends on
 
-- [Tensor Bifunctor At flip obj preserves Homology](../../../../../../Algebra/categories-of-algebraic-structures/modules/tensor-products-of-modules-in-independent-univer/homology-preservation-by-flat-factors-in-indepen/tensor-bifunctor-at-flip-obj-preserves-h.md)
+- [Every vector space has a basis](../../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-basis.md)
+- [Extending a linearly independent set within a larger set](../../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-linear-indep-on-extension.md)
+- [Tensor Bifunctor At flip obj preserves Homology](../../../../../../Algebra/categories-of-algebraic-structures/modules/tensor-products-of-modules-in-independent-univer/homology-preservation-by-flat-factors-in-indepen/tensor-bifunctor-at-flip-obj-preserves-h.md) (alternatively, using flatness of the coefficient field over $\mathbb Q$).
 - [A product basis for the tensor product of free modules](../../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/basis.md)
 - [Interchanging the two factors of a tensor product](../../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md)
 
 ## Expansion
 
-- Describe the Morse differential by signed counts and compare rational Morse homology with singular homology. Separate scalar extension of cycles and boundaries from the use of the chain automorphism.
-- Isolate the implication of the homotopy identity for linear relations among the images. Treat the construction of the four maps as a separate problem.
+- Define the rational Morse differential by oriented counts of isolated trajectories. To supply the required $k$ classes for the orbit count, identify Morse homology with rational singular homology in every degree, as in §3.2 after (4).
+- In each degree extend a basis of boundaries to a basis of cycles, then to a basis of chains. Track the isomorphism from the last complement to the boundaries one degree lower under tensoring with $\Lambda$. This is the splitting needed to compare homology before and after extension of scalars.
+- Use the chain automorphism and the homotopy identity on relations among the images. The construction of $P,S,\iota,h$ is a separate input to the Arnold bound, not a conclusion of this implication.
 
 ## Sources
 
