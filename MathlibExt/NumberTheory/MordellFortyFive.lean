@@ -81,7 +81,7 @@ public theorem mordell_forty_five_no_integral_points (x y : ℤ) : y^2≠x^3+45 
     have H : (y:ZMod 3)^2=0 := by
       simpa [show (3:ZMod 3)=0 by decide,show (45:ZMod 3)=0 by decide] using E
     exact (by decide : ∀ a : ZMod 3, a^2=0 → a=0) _ H
-  have d3 (sg : ℤ) (hsg : sg=1 ∨ sg= -1) : ¬3∣x^2+sg*3*x+9 := by
+  have d3 (sg : ℤ) : ¬3∣x^2+sg*3*x+9 := by
     intro d; apply nx; have H := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mpr d
     push_cast at H; have e : (x:ZMod 3)^2=0 := by
       simpa [show (3:ZMod 3)=0 by decide,show (9:ZMod 3)=0 by decide] using H
@@ -89,12 +89,12 @@ public theorem mordell_forty_five_no_integral_points (x y : ℤ) : y^2≠x^3+45 
   rcases res with r|r
   · let D := x^2+3*x+9
     refine obstruct D 6 y (by dsimp [D]; nlinarith [sq_nonneg (2*x+3)]) (Or.inl ?_)
-      (by simpa [D] using d3 1 (Or.inl rfl)) (Or.inr rfl) ?_
+      (by simpa [D] using d3 1) (Or.inr rfl) ?_
     · apply (ZMod.intCast_eq_intCast_iff D 3 8).mp; push_cast [D]; rw [r]; decide
     · exact ⟨x-3,by dsimp [D]; linear_combination h⟩
   · let D := x^2-3*x+9
     refine obstruct D 3 y (by dsimp [D]; nlinarith [sq_nonneg (2*x-3)]) (Or.inr ?_)
-      (by simpa [D,sub_eq_add_neg] using d3 (-1) (Or.inr rfl)) (Or.inl rfl) ?_
+      (by simpa [D,sub_eq_add_neg] using d3 (-1)) (Or.inl rfl) ?_
     · apply (ZMod.intCast_eq_intCast_iff D 5 8).mp; push_cast [D]; rw [r]; decide
     · exact ⟨x+3,by dsimp [D]; linear_combination h⟩
 
