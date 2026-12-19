@@ -4,12 +4,10 @@ No other ``autoform_cli`` module starts Lake or Lean. This one imports nothing
 from ``autoform_cli``, so any module can import it without a cycle.
 ``lean_libraries`` reads each ``lean_lib`` target's layout from the Lake
 configuration, through ``read_snapshot_file``. ``run_probe`` runs one probe
-with ``lake env lean`` after Lake's freshness check; ``impact`` and
-``library.generate`` call it directly. For ``skeleton``, ``render_probe``
-renders one probe per root module, ``default_runner`` checks freshness once and
-builds the probe's helper module, and ``run_module_probes`` runs the probes in
-a bounded pool. ``run_node`` runs ``site check``'s Node.js typesetting under
-the same bounds.
+with ``lake env lean`` after Lake's freshness check. For ``skeleton``,
+``render_probe`` renders one probe per root module, ``default_runner`` checks
+freshness once and builds the probe's helper module, and ``run_module_probes``
+runs the probes in a bounded pool.
 
 Resources. Probes run one per CPU available to the process, at most eight; on
 Python 3.13 and later ``PYTHON_CPU_COUNT`` sets that count. Each probe's
@@ -24,9 +22,7 @@ Failure reasons. When the Lake freshness check fails other than as stale, the
 error keeps the first 20 lines of the failed Lake run's output and counts the
 rest. A reason quotes at most 2,000 characters of Lean's output, shows the
 probe's temporary directory as ``<scratch>`` and project paths relative to the
-project, and so reads the same on every run. The impact probe's refusal of a
-root-package module the source inventory lacks is the exception: it is quoted
-alone, as Lean printed it.
+project, and so reads the same on every run.
 """
 
 from __future__ import annotations
@@ -79,9 +75,6 @@ _CORE_MODULE_ROOTS = ("Init", "Lean", "Std", "Lake")
 _SHADOWED_CORE_MODULE = re.compile(
     r"object file '[^']*' of module ((?:" + "|".join(_CORE_MODULE_ROOTS) + r")(?:\.\S+)?) does not exist"
 )
-#: The impact probe's refusal of a loaded or glob-built module the source
-#: inventory lacks; the project is built, so the refusal gets no `lake build` hint.
-_UNCAPTURED_ROOT_MODULE = re.compile(r"the impact probe (?:loaded|found) root-package module .*")
 #: A module Lake reports built whose .olean is missing, as when its artifact
 #: cache is enabled without restoring artifacts into .lake/build.
 _MISSING_OBJECT_FILE = re.compile(r"object file '[^']*' of module (\S+) does not exist")
@@ -113,8 +106,7 @@ class SkeletonError(RuntimeError):
     This module raises it for Lake configuration, command, probe-run and
     snapshot failures; ``skeleton`` for malformed skeleton-probe records,
     blueprints, article selections, inputs that change mid-run and the
-    output it prepares; ``_managed_output`` for output publication;
-    ``impact`` for malformed impact-probe records and its project inventory.
+    output it prepares; ``_managed_output`` for output publication.
     """
 
     def __init__(self, issues: list[str] | tuple[str, ...]) -> None:
@@ -624,101 +616,6 @@ def _run_registered_command(
             # A re-raised exception retains this frame.  Drop Popen so its
             # Windows process handle does not keep an exited PID allocated.
             process = None
-
-
-def find_program(name: str) -> str | None:
-    """The executable ``name`` names on PATH, as the work loop looks up ``gh``, ``claude`` and ``codex``."""
-
-    return shutil.which(name)
-
-
-def run_command(
-    command: list[str],
-    *,
-    cwd: Path | None = None,
-    timeout: float,
-    env: dict[str, str] | None = None,
-    output_limit: int = DEFAULT_PROBE_OUTPUT_LIMIT,
-    context: str | None = None,
-) -> subprocess.CompletedProcess[str]:
-    """Run one command to completion with bounded time, output and descendants, as Lake commands run.
-
-    The exit status is returned, not checked. A SkeletonError says why there is
-    none: the time limit, the output limit, descendants left running, or a
-    termination signal, which then reaches the caller's own handler too.
-    """
-
-    return _run_bounded_command(
-        command, cwd=cwd or Path.cwd(), timeout=timeout, env=env, output_limit=output_limit,
-        context=context or f"`{Path(command[0]).name}`",
-    )
-
-
-@dataclass(slots=True)
-class Session:
-    """A long-running command in its own process group, tagged so that escaped descendants can be found."""
-
-    process: subprocess.Popen[str]
-    token: str
-
-
-def start_session(
-    command: list[str],
-    *,
-    cwd: Path | None = None,
-    env: dict[str, str] | None = None,
-    stdin: int | None = None,
-    stdout: object = None,
-    stderr: object = None,
-) -> Session:
-    """Start a command that outlives this call, such as a coding agent: :func:`end_session` stops it and all
-    it started. Its output goes where ``stdout`` and ``stderr`` say (files, or the caller's)."""
-
-    token = secrets.token_hex(16)
-    process_env = os.environ.copy() if env is None else dict(env)
-    process_env[_PROCESS_TOKEN_ENV] = token
-    process = subprocess.Popen(
-        command,
-        cwd=None if cwd is None else str(cwd),
-        env=process_env,
-        stdin=stdin,
-        stdout=stdout,  # type: ignore[arg-type]
-        stderr=stderr,  # type: ignore[arg-type]
-        text=True,
-        close_fds=True,
-        start_new_session=os.name == "posix",
-        creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
-    )
-    return Session(process, token)
-
-
-def end_session(session: Session, *, grace: float = 15.0) -> None:
-    """Stop a session's process group and every descendant that carries its tag, then reap it."""
-
-    descendants: dict[tuple[int, float], psutil.Process] = {}
-    _terminate_process_tree(
-        session.process,  # type: ignore[arg-type]
-        descendants,
-        deadline=time.perf_counter() + grace,
-        token=session.token,
-    )
-
-
-def run_node(arguments: list[str], *, cwd: Path, timeout: float) -> str:
-    """Run Node.js on *arguments* in *cwd*, as a Lake command runs, and return its stdout.
-
-    A SkeletonError says why it did not finish: no Node.js on PATH, the time
-    limit, or a failure, named by the last line the script wrote to stderr.
-    """
-
-    node = shutil.which("node")
-    if node is None:
-        raise SkeletonError(["Node.js is not on PATH"])
-    result = _run_bounded_command([node, *arguments], cwd=cwd, timeout=timeout, context="Node.js")
-    if result.returncode:
-        said = result.stderr.strip().splitlines() or [f"exit status {result.returncode}"]
-        raise SkeletonError([f"Node.js stopped: {said[-1]}"])
-    return result.stdout
 
 
 # --------------------------------------------------------------------------- #
@@ -1325,10 +1222,6 @@ def run_probe(
         raw = (result.stderr or result.stdout).strip()
         detail = _stable_detail(raw, lean_root, *filter(None, (Path(scratch), helper)))
         _raise_if_core_module_shadowed(raw, detail, label)
-        # Searched in the whole output: the shortened reason could cut the refusal off.
-        uncaptured = _UNCAPTURED_ROOT_MODULE.search(raw)
-        if uncaptured:
-            raise SkeletonError([uncaptured.group()])
         missing = _MISSING_OBJECT_FILE.search(raw)
         if missing:
             raise SkeletonError(
