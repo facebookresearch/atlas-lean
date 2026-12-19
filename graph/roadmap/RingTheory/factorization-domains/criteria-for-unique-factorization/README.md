@@ -8,6 +8,7 @@ Primality and irreducibility need not agree. In $\mathbb Z[\sqrt{-5}]$, the irre
 - [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
 - [Unique factorization tested by products of primes](prime-factor-test.md)
 - [Kaplansky’s prime-ideal criterion for unique factorization](kaplansky-criterion.md)
+- [Equal-length factorizations](equal-length-factorizations/README.md)
 
 ## Localizing and recovering factorization
 
