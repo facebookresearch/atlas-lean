@@ -19,6 +19,11 @@ import Mathlib.Tactic
 /-!
 # The six pair sums for the quartic with linear coefficient eight
 
+The quartic $X^4+8X+12$ has no cubic term, so its four roots sum to zero. Hence the two sums of
+complementary pairs are negatives of each other and have the same square, and the three square
+identities of the main theorem, one per partition of the roots into two pairs, cover all six
+pair sums.
+
 ## References
 
 * Keith Conrad, *Galois groups as permutation groups*, Example 4.15.
@@ -74,9 +79,12 @@ private lemma marks {E : Type*} [Field E] [CharZero E] (s p q : E)
     _ = 0 := by rw [h₁]; norm_num
 
 /-- **The six pair sums of a marked quartic generate sextic fields over a cubic resolvent.**
-Given the four distinct roots of $X^4+8X+12$, the six unordered sums have the common minimal
-polynomial $X^6-48X^2-64$. The square of each is the resolvent value of its partition, with
-minimal polynomial $X^3-48X-64$; each corresponding sextic field is quadratic over that cubic.
+Let $E$ be a field of characteristic zero and let $a, b, c, d \in E$ be pairwise distinct with
+$(X-a)(X-b)(X-c)(X-d) = X^4+8X+12$ in $E[X]$. Then the six pair sums $a+b$, $a+c$, $a+d$, $b+c$,
+$b+d$, $c+d$ are pairwise distinct; for the three partitions of the roots into two pairs,
+$(a+b)^2 = ab+cd$, $(a+c)^2 = ac+bd$ and $(a+d)^2 = ad+bc$; and for each of the six pair sums $s$,
+the minimal polynomial of $s$ over $\mathbb{Q}$ is $X^6-48X^2-64$, the minimal polynomial of $s^2$
+over $\mathbb{Q}$ is $X^3-48X-64$, and $\mathbb{Q}(s)$ has degree $2$ over $\mathbb{Q}(s^2)$.
 
 Source: Keith Conrad, [*Galois groups as permutation groups*](https://kconrad.math.uconn.edu/blurbs/galoistheory/galoisaspermgp.pdf), Example 4.15, pp. 8–9. The pair-sum and pair-product identities indicated for checking there are derived here. -/
 public theorem quartic_eight_twelve_pair_sum_minpolys {E : Type*} [Field E] [CharZero E]
