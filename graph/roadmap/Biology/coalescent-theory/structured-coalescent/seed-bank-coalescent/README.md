@@ -25,6 +25,7 @@
 - [Seed bank coalescent with simultaneous switching](seed-bank-coalescent-with-simultaneous-switching/README.md)
 - [F_ST and site frequency spectrum of seed-bank coalescents](fst-and-site-frequency-spectrum-of-seed-bank-coalescents/README.md)
 - [Equilibrium of a single seed-bank lineage](equilibrium-of-a-single-seed-bank-lineage.md)
+- [Generator identity on seed-bank monomials](generator-identity-on-seed-bank-monomials.md)
 
 ## Sources
 
