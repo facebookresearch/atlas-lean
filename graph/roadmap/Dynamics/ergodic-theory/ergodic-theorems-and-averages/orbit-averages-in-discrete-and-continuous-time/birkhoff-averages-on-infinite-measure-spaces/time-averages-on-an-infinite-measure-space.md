@@ -20,6 +20,7 @@ Let $T$ be a measurable transformation preserving a $\sigma$-finite measure $\mu
 - [Contraction of differences of averages in $L^1$](../../birkhoff-ergodic-theorem/integral-norm-birkhoff-average-sub-le.md)
 - [Fatou's lemma](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
 - [The Hilbert-space mean ergodic theorem](../../von-neumann-mean-ergodic-theorem/tendsto-birkhoff-average-koopman.md)
+- [One-step shift of a Birkhoff average](birkhoff-average-one-step-shift.md)
 
 ## Expansion
 
@@ -30,6 +31,8 @@ The statement still needs settled sources when $\mu(X)=\infty$. A good expansion
 - a page for $g(T^n x)/n\to0$ almost everywhere for $g\in L^1(\mu)$, which two pages of the parent folder use. The [finite-measure case](../../kingman-s-subadditive-ergodic-theorem/tendsto-comp-div-at-top.md) has its own page, and Paulin's Lemme 2.10 (pp. 51–52) states it for a probability measure.
 
 Two related statements appear in the sources only as exercises: for a measurable map whose preimages of null sets are null, every almost-everywhere invariant function $X\to\mathbb C$ agrees almost everywhere with a function invariant at every point (Benoist and Paulin, E.4.14, p. 33); and $\|P f\|_{L^2}\le\|f\|_{L^2}$ for $f\in L^2(\mu)$ (Benoist and Paulin, E.4.17(1), p. 34, whose hint on p. 36 says to repeat the arguments of the proof of convergence in $L^1$; Paulin, E.15(1), p. 67, whose solution on p. 73 says only that the proof is similar to the case of $L^1$).
+
+The [one-step shift identity](birkhoff-average-one-step-shift.md) records the invariance calculation from Benoist and Paulin's proof of Théorème 4.3(ii), p. 30.
 
 ## Sources
 
