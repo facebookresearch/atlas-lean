@@ -7,3 +7,5 @@ Transfer of amino groups by transamination, disposal of amino-group nitrogen in 
 - [Amino acid products](amino-acid-products/README.md)
 - [Purine synthesis](purine-synthesis/README.md)
 - [Pyrimidine nucleotide synthesis](pyrimidine-nucleotide-synthesis/README.md)
+- [Amino acid reactions](amino-acid-reactions/README.md): reactions of single enzymes that act on amino acids.
+- [Degradation and detoxification](degradation-and-detoxification/README.md): reactions of single enzymes that break down or remove compounds.

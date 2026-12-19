@@ -43,6 +43,10 @@ The stereochemistry of simple sugars, then stoichiometric bookkeeping of the cen
 
 - [Net reaction of the polyol pathway](net-reaction-of-the-polyol-pathway.md)
 
+## Carbohydrate conversions
+
+- [Carbohydrate conversions](carbohydrate-conversions/README.md): reactions of single enzymes that act on sugars and related compounds.
+
 ## Existing foundations to reuse
 
 - [Biochemical thermodynamics at specified pH and pMg](../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/README.md), for apparent equilibrium constants, transformed reaction Gibbs energies and the additivity of coupled reactions.
