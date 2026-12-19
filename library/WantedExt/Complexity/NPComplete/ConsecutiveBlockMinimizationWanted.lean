@@ -22,12 +22,4 @@ The decision problem uses the matrix and block ends defined in
 
 namespace MetaMathlibExt.Complexity.NPComplete.ConsecutiveBlockMinimization
 
-/-- **SAT reduces to CONSECUTIVE BLOCK MINIMIZATION.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SR17]; Kou (1977). -/
-public theorem_wanted satDec_polyManyOneRed_consecutiveBlockMinimization :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec consecutiveBlockMinimizationDec
-
 end MetaMathlibExt.Complexity.NPComplete.ConsecutiveBlockMinimization
