@@ -8,6 +8,7 @@
 
 - [Coprime degrees give linear disjointness](coprime-degrees-give-linear-disjointness.md)
 - [The degree of a linearly disjoint compositum](degree-of-a-linearly-disjoint-compositum.md)
+- [Relative degrees in a linearly disjoint compositum](relative-degrees-in-a-disjoint-compositum/README.md)
 
 ## Galois extensions
 
