@@ -49,8 +49,11 @@ maximum at a different input; a zero column contributes zero. For a stochastic c
 quantity governs the worst multiplicative improvement in correct-guess probability.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.4, Problem 6.7, p. 206, defines a guessing quantity for one joint law. The factor depending
-only on the channel is defined here. -/
+§6.4, Problem 6.7, p. 206, defines a guessing quantity for one joint law.
+C. Braun, K. Chatzikokolakis and C. Palamidessi, *Quantitative notions of leakage for one-try
+attacks*, MFPS 2009, §5, Proposition 5.1 (not read; unverified),
+gives this sum as the largest ratio of posterior to prior guessing probability when the secret
+is the input. -/
 noncomputable def factor {X Y : Type*} [Fintype X] [Nonempty X] [Fintype Y] (W : X → Y → ℚ) :=
   ∑ y, peak (fun x ↦ W x y)
 
@@ -92,8 +95,11 @@ Normalization is unnecessary for this homogeneous inequality; in particular it a
 Markov chain from the secret through the input into the observed output.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.4, Problem 6.7(1)–(3), p. 206, asks about guessing and entropy bounds. This channel-specific
-multiplicative factor is derived here. -/
+§6.4, Problem 6.7(1)–(3), p. 206, asks about guessing and entropy bounds.
+C. Braun, K. Chatzikokolakis and C. Palamidessi, *Quantitative notions of leakage for one-try
+attacks*, MFPS 2009, §5, Proposition 5.1 (not read; unverified),
+states this bound when the secret is the input. The extension to a secret correlated with the
+input is derived here. -/
 theorem gain_bound {S X Y : Type*} [Fintype S] [Nonempty S] [Fintype X] [Nonempty X] [Fintype Y]
     (p : S → X → ℚ) (W : X → Y → ℚ) (hp : ∀ s x, 0 ≤ p s x) (hW : ∀ x y, 0 ≤ W x y) :
     (scores p W).2 ≤ (scores p W).1 * factor W := by
@@ -110,11 +116,14 @@ prescribe a positive integer count $n_x$ at every input and let $D$ be their sum
 $x$ into $n_x$ distinct equiprobable secret labels, all of which project back to $x$. This
 keeps the input marginal $n_x/D$ unchanged, including skewed marginals. Before observing the
 channel the best single-guess probability is $1/D$; afterwards it is the channel factor
-divided by $D$. Applying the result on the support handles omitted zero-mass inputs.
+divided by $D$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.4, Problem 6.7(1), p. 206, asks about guessing for a given law. The auxiliary-label
-construction giving the sharp factor at a fixed rational marginal is proved here. -/
+§6.4, Problem 6.7(1), p. 206, asks about guessing for a given law.
+C. Braun, K. Chatzikokolakis and C. Palamidessi, *Quantitative notions of leakage for one-try
+attacks*, MFPS 2009, §5, Proposition 5.1 (not read; unverified),
+states attainment at the uniform prior when the secret is the input. Attainment at a fixed
+rational marginal by splitting inputs into labels is proved here. -/
 theorem split_input {X Y : Type*} [Fintype X] [DecidableEq X] [Nonempty X] [Fintype Y]
     (W : X → Y → ℚ) (n : X → ℕ) (hn : ∀ x, 0 < n x) :
     let S := (x : X) × Fin (n x)
@@ -236,8 +245,7 @@ theorem successive {X Y Z : Type*} [Fintype X] [Nonempty X] [Fintype Y] [Fintype
 
 /-- **Range and the no-gain case.** For a nonnegative row-stochastic finite channel with a
 nonempty input set, its column-maximum sum lies between one and the smaller alphabet size.
-It equals one precisely when all inputs give the same output law. The upper bound need not
-be reached, even if no output column is identically zero.
+It equals one precisely when all inputs give the same output law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.4, Problem 6.7(1)–(3), p. 206, asks about guessing from side information. The exact no-gain
