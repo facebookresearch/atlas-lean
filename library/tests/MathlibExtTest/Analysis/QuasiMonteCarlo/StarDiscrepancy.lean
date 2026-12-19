@@ -67,6 +67,30 @@ example (n : ℕ) (hn : 0 < n) (x : Fin n → Fin 0 → ℝ) (a : Fin 0 → ℝ)
   have : ∀ y : Fin 0 → ℝ, y ∈ anchoredBox a := fun y => by simp [anchoredBox]
   simp [localDiscrepancy, this, (Nat.cast_pos.2 hn).ne']
 
+-- Points are counted with multiplicity. The one-dimensional sample `(0, 0, 1)` puts two
+-- of its three points in `[0, 1/2)`, so `δ(1/2) = 2/3 - 1/2 = 1/6`.
+example : localDiscrepancy (![![0], ![0], ![1]] : Fin 3 → Fin 1 → ℝ) ![1 / 2] = 1 / 6 := by
+  classical
+  have h : (Finset.univ.filter fun i : Fin 3 =>
+      (![![0], ![0], ![1]] : Fin 3 → Fin 1 → ℝ) i ∈ anchoredBox ![(1 / 2 : ℝ)]) = {0, 1} := by
+    ext i
+    fin_cases i <;> norm_num [anchoredBox]
+  unfold localDiscrepancy
+  rw [h]
+  norm_num
+
+-- The upper face is excluded: the point `1` is not in `[0, 1)`, while the denominator is
+-- still the full sample size `3`, so `δ(1) = 2/3 - 1 = -1/3`.
+example : localDiscrepancy (![![0], ![0], ![1]] : Fin 3 → Fin 1 → ℝ) ![1] = -1 / 3 := by
+  classical
+  have h : (Finset.univ.filter fun i : Fin 3 =>
+      (![![0], ![0], ![1]] : Fin 3 → Fin 1 → ℝ) i ∈ anchoredBox ![(1 : ℝ)]) = {0, 1} := by
+    ext i
+    fin_cases i <;> norm_num [anchoredBox]
+  unfold localDiscrepancy
+  rw [h]
+  norm_num
+
 /-! ### Star discrepancy -/
 
 example (x : Fin 5 → Fin 2 → ℝ) : starDiscrepancy x ∈ Set.Icc (0 : ℝ) 1 :=
