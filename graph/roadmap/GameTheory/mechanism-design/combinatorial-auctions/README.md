@@ -256,7 +256,6 @@
 - [Exists is Walrasian welfare lt primal Objective](exists-is-walrasian-welfare-lt-primal-ob.md)
 - [Complementary slackness](is-walrasian-of-dual-objective-eq.md)
 - [Optimal dual prices support an LP-optimal allocation](is-walrasian.md)
-- [Second welfare theorem](exists-is-walrasian-of-is-primal-optimal.md)
 - [Integral fractional allocation](is-integral.md)
 - [Allocation Of](allocation-of.md)
 - [Rows of a feasible integral solution](eq-ite-of-eq-one.md)
