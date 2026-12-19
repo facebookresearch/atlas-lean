@@ -50,7 +50,7 @@ $\prod_\sigma \sum_n a_n^\sigma n^{-s}$ up to finitely many Euler factors; neith
 ## Depends on
 
 - [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md)
-- [Jacobian of a smooth proper curve](../../../../AlgebraicGeometry/algebraic-curves/jacobians-of-curves/jacobian.md), for $J$
+- [Jacobian of a smooth proper curve](../../../../AlgebraicGeometry/algebraic-curves/jacobians-and-compactified-jacobians/jacobians-of-curves/jacobian.md), for $J$
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md)
 - [Cusp form](../modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for $S_2(\Gamma)$

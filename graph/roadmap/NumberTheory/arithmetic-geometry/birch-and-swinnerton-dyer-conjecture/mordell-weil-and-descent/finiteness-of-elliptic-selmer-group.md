@@ -19,7 +19,7 @@ Choose a finite set $S$ of places of $K$ containing all archimedean places, all 
 
 ## Depends on
 
-- [Selmer Group](../../../../AlgebraicGeometry/elliptic-curves/the-selmer-group-of-an-elliptic-curve/selmer-group.md), for the definition of $\operatorname{Sel}^{(n)}(E/K)$
+- [Selmer Group](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/the-selmer-group-of-an-elliptic-curve/selmer-group.md), for the definition of $\operatorname{Sel}^{(n)}(E/K)$
 
 ## Proof depends on
 
