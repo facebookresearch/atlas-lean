@@ -16,10 +16,12 @@ Unlike the annihilator-witness criterion for equality of all the parameters, thi
 
 - [Common annihilators lie in every separating vertex cut](vertices-required-in-a-cut.md)
 - [Minimum edge cuts in a graph with a dominant vertex](edge-cuts-at-a-dominant-vertex.md)
+- [Nonzero common annihilators are dominant vertices](common-annihilators-are-dominant.md)
 
 ## Expansion
 
-Find a dominant vertex in the nonzero common annihilator of the maximal ideal. Apply the edge-cut theorem for a graph with such a vertex; no bound in the reverse direction for vertex-connectivity is asserted here.
+
+Use [Nonzero common annihilators are dominant vertices](common-annihilators-are-dominant.md) to choose a dominant vertex of the zero-divisor graph $\Gamma_R$. The remaining applicability check is to derive that $\Gamma_R$ has at least two vertices from $\mathfrak m^2\ne 0$, as needed for the minimum over disconnecting edge sets (Akhtar and Lee, §2, p. 417, and §3, p. 418). Then [Minimum edge cuts in a graph with a dominant vertex](edge-cuts-at-a-dominant-vertex.md) applied to $\Gamma_R$ gives $\lambda_R=\delta_R$.
 
 ## Sources
 

@@ -24,6 +24,7 @@ In a finite local ring, common annihilators of the maximal ideal give vertices t
 - [Nonzero zero divisors](../vertex.md)
 - [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
+- [Nonzero common annihilators are dominant vertices](common-annihilators-are-dominant.md)
 
 ## Sources
 
