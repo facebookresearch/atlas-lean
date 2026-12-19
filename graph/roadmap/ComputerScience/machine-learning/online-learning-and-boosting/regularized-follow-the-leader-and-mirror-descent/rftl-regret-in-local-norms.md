@@ -35,19 +35,19 @@ If $D_R=0$ or $G_R=0$, the left side is at most $0$ for every $\eta>0$.
 - [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
 - [Closed set](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
 - [Gradient of a function on Euclidean coordinate space](../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
-- [Subdifferential of a convex function](../../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
-- [Bregman divergence (prox-function) of a distance-generating function](../../../../Analysis/convex-analysis-and-variations/mirror-descent/bregman.md)
+- [Subdifferential of a convex function](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
+- [Bregman divergence (prox-function) of a distance-generating function](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/bregman.md)
 - [Hessian matrix](../../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix.md)
 - [Positive definite matrix](../../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def.md)
 - [Inverse of a square matrix](../../../../LinearAlgebra/matrix-algebra/invertible-matrices/inv.md)
 
 ## Proof depends on
 
-- [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [First-order condition for convexity](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 - [Be-the-leader: FTRL regret is at most regularizer range plus stability](../online-convex-optimization-algorithms/ftrl-be-the-leader-lemma.md)
-- [Optimality criterion for convex problems](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
-- [Taylor's theorem with the Lagrange remainder](../../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
-- [Cauchy–Schwarz inequality for a positive semidefinite form](../../../../LinearAlgebra/positive-definite-matrices/hadamard-s-inequality-and-determinant-bounds-for/dot-product-mul-vec-sq-le.md)
+- [Optimality criterion for convex problems](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
+- [Taylor's theorem with the Lagrange remainder](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
+- [Cauchy–Schwarz inequality for a positive semidefinite form](../../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/dot-product-mul-vec-sq-le.md)
 
 ## Background
 

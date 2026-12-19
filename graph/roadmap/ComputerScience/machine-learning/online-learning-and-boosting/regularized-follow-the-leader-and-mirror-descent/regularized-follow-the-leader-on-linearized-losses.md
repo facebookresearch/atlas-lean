@@ -21,7 +21,7 @@ $$
 - [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
 - [Closed set](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
 - [Gradient of a function on Euclidean coordinate space](../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
-- [Subdifferential of a convex function](../../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 
 ## Proof depends on
 
