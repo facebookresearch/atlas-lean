@@ -9,7 +9,6 @@ The inspiral, merger and ringdown of two black holes: the chirp mass and the lea
 - [Radiated energy and the remnant-mass bound in a binary black-hole merger](radiated-energy-and-remnant-mass-bound.md)
 - [Damped Kerr ringdown model](damped-kerr-ringdown-model.md)
 - [Derived-observable map of a binary black-hole coalescence](coalescence-derived-observable-map.md)
-- [Chirp Mass](chirp-mass.md)
 - [Symmetric Ratio eq reduced div total](symmetric-ratio-eq-reduced-div-total.md)
 - [Chirp Mass comm](chirp-mass-comm.md)
 - [Chirp Mass eq component](chirp-mass-eq-component.md)
