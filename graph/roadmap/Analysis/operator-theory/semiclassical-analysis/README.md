@@ -21,3 +21,4 @@ Semiclassical symbol classes and Weyl quantization, Moyal commutator calculus, s
 - [Meromorphic continuation of the cutoff resolvent](meromorphic-continuation-of-cutoff-resolvent.md)
 - [Scattering resonances and resonance multiplicity](scattering-resonances-and-multiplicity.md)
 - [Semiclassical resonance-free regions and fractal Weyl laws](resonance-free-strips-and-fractal-weyl-laws.md)
+- [Upper Minkowski dimension of a semiclassical trapped set](trapped-set-minkowski-dimension.md)
