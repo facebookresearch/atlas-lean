@@ -25,12 +25,13 @@ variable {ι : Type w} {c : ComplexShape ι}
 /-- The product-difference operator on the limiting Fan of a sequential
 family of complexes: identity minus the shifted bonding map.
 -/
-noncomputable def sequentialComplexProductDifference
+@[expose] noncomputable def sequentialComplexProductDifference
     (K : ℕ → HomologicalComplex C c)
     (b : ∀ n : ℕ, K (n + 1) ⟶ K n) (p : Fan K) (hp : IsLimit p) :
-    p.pt ⟶ p.pt :=
-  𝟙 p.pt - (hp.lift
-    (Fan.mk p.pt (fun n : ℕ => p.proj (n + 1) ≫ b n)) : p.pt ⟶ p.pt)
+    p.pt ⟶ p.pt := by
+  let shift : p.pt ⟶ p.pt := hp.lift
+    (Fan.mk p.pt (fun n : ℕ => p.proj (n + 1) ≫ b n))
+  exact (𝟙 p.pt : p.pt ⟶ p.pt) - shift
 
 /-- Projection to factor `n` reads the product difference as the `n`th
 projection minus the next projection followed by its bonding map.
@@ -41,6 +42,9 @@ theorem sequentialComplexProductDifference_projection
     sequentialComplexProductDifference K b p hp ≫ p.proj n =
       p.proj n - p.proj (n + 1) ≫ b n := by
   unfold sequentialComplexProductDifference
+  change ((𝟙 p.pt : p.pt ⟶ p.pt) -
+    (hp.lift (Fan.mk p.pt (fun k : ℕ => p.proj (k + 1) ≫ b k)) : p.pt ⟶ p.pt)) ≫
+      p.proj n = p.proj n - p.proj (n + 1) ≫ b n
   rw [Preadditive.sub_comp, Category.id_comp]
   have h := hp.fac (Fan.mk p.pt (fun k : ℕ => p.proj (k + 1) ≫ b k)) (Discrete.mk n)
   change (hp.lift (Fan.mk p.pt (fun k : ℕ => p.proj (k + 1) ≫ b k)) : p.pt ⟶ p.pt) ≫
@@ -82,6 +86,8 @@ theorem splitSequentialComplexProductTermSection_comp_difference
     (Fan.mk (p.pt.X i) (fun n : ℕ => ((p.proj n).f i : p.pt.X i ⟶ (K n).X i)))
     (hp i) (δ.f i)
   intro n
+  change δ.f i ≫ (p.proj n).f i =
+    (p.proj n).f i - (p.proj (n + 1)).f i ≫ (b n).f i
   have h := congrArg (fun u : p.pt ⟶ K n => u.f i) (hδ n)
   simpa only [HomologicalComplex.comp_f, HomologicalComplex.sub_f_apply] using h
 
@@ -108,6 +114,8 @@ theorem splitSequentialComplexProductDifference_epi
     (Fan.mk (p.pt.X i) (fun n : ℕ => ((p.proj n).f i : p.pt.X i ⟶ (K n).X i)))
     (hp i) (δ.f i)
   intro n
+  change δ.f i ≫ (p.proj n).f i =
+    (p.proj n).f i - (p.proj (n + 1)).f i ≫ (b n).f i
   have h := congrArg (fun a : p.pt ⟶ K n => a.f i) (hδ n)
   simpa only [HomologicalComplex.comp_f, HomologicalComplex.sub_f_apply] using h
 

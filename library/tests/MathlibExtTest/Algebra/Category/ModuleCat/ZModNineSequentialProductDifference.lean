@@ -140,15 +140,18 @@ instance difference_isIso : IsIso difference :=
   squareZeroSequentialProductDifference_isIso_of_projection X (fun _ => bond)
     (fun _ => bond_comp_bond) difference difference_π
 
+/-- The categorical product as a module over ℤ/9. -/
+abbrev productObject : ModuleCat (ZMod 9) := ∏ᶜ X
+
 /-- The chosen product has the concrete function-module chart supplied by ModuleCat. -/
-private def productChart : (∏ᶜ X : ModuleCat (ZMod 9)) ≅
+private def productChart : productObject ≅
     ModuleCat.of (ZMod 9) (ℕ → ZMod 9) :=
   ModuleCat.piIsoPi.{0, 0, 0} (R := ZMod 9) X
 
 /-- The product chart encodes the concrete constant-r
 sequence in P. Its inverse is the ModuleCat.piIsoPi inverse.
 -/
-def constant (r : ZMod 9) : ∏ᶜ X :=
+def constant (r : ZMod 9) : productObject :=
   productChart.inv (show ℕ → ZMod 9 from fun _ => r)
 
 /-- Reading any projection of the encoded constant sequence returns r.
@@ -161,13 +164,13 @@ lemma constant_π (r : ZMod 9) (n : ℕ) : Pi.π X n (constant r) = r := by
   simpa only [constant, productChart, ModuleCat.comp_apply, ModuleCat.hom_ofHom,
     LinearMap.proj_apply] using h
 
-private lemma product_element_ext (x y : ∏ᶜ X)
+private lemma product_element_ext (x y : productObject)
     (h : ∀ n, Pi.π X n x = Pi.π X n y) : x = y := by
   apply productChart.toLinearEquiv.injective
   funext n
-  have hx := congrArg (fun f : ∏ᶜ X ⟶ V => f x)
+  have hx := congrArg (fun f : productObject ⟶ V => f x)
     (ModuleCat.piIsoPi_hom_ker_subtype (R := ZMod 9) X n)
-  have hy := congrArg (fun f : ∏ᶜ X ⟶ V => f y)
+  have hy := congrArg (fun f : productObject ⟶ V => f y)
     (ModuleCat.piIsoPi_hom_ker_subtype (R := ZMod 9) X n)
   have hx' : (productChart.hom x) n = Pi.π X n x := by
     simpa only [productChart, ModuleCat.comp_apply, ModuleCat.hom_ofHom,
@@ -183,7 +186,7 @@ the coordinate formula before any concrete residue arithmetic is specialized.
 -/
 lemma difference_constant_π (r : ZMod 9) (n : ℕ) :
     Pi.π X n (difference (constant r)) = r - 3 * r := by
-  have h := congrArg (fun f : ∏ᶜ X ⟶ V => f (constant r)) (difference_π n)
+  have h := congrArg (fun f : productObject ⟶ V => f (constant r)) (difference_π n)
   simpa only [ModuleCat.comp_apply, ModuleCat.hom_sub, LinearMap.sub_apply,
     constant_π, bond_apply] using h
 
@@ -193,7 +196,7 @@ constant sequence, without any inverse or value conclusion as a hypothesis.
 -/
 lemma inverse_constant_π (r : ZMod 9) (n : ℕ) :
     Pi.π X n (differenceIso.inv (constant r)) = r + 3 * r := by
-  have h := congrArg (fun f : ∏ᶜ X ⟶ V => f (constant r)) (inverse_π n)
+  have h := congrArg (fun f : productObject ⟶ V => f (constant r)) (inverse_π n)
   simpa only [ModuleCat.comp_apply, ModuleCat.hom_add, LinearMap.add_apply,
     constant_π, bond_apply] using h
 
@@ -253,7 +256,7 @@ difference does not. Projection zero reads seven versus one.
 -/
 lemma difference_constant_one_ne_original : difference (constant 1) ≠ constant 1 := by
   intro h
-  have hv := congrArg (fun x : ∏ᶜ X => Pi.π X 0 x) h
+  have hv := congrArg (fun x : productObject => Pi.π X 0 x) h
   rw [difference_constant_one, constant_π, constant_π] at hv
   exact constant_one_detects_transition_and_sign.1 hv
 
@@ -264,7 +267,7 @@ give distinct product elements on this same input.
 lemma difference_constant_one_ne_plus :
     difference (constant 1) ≠ differenceIso.inv (constant 1) := by
   intro h
-  have hv := congrArg (fun x : ∏ᶜ X => Pi.π X 0 x) h
+  have hv := congrArg (fun x : productObject => Pi.π X 0 x) h
   rw [difference_constant_one, plus_constant_one, constant_π, constant_π] at hv
   exact constant_one_detects_transition_and_sign.2 hv
 

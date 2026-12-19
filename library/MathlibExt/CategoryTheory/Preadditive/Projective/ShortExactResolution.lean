@@ -13,7 +13,7 @@ public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
 public import MathlibExt.Algebra.Homology.HomologySequenceMiddle
 
-public section
+@[expose] public section
 
 universe u v
 
