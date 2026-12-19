@@ -13,17 +13,21 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # The contour error kernel of the trapezoidal rule
 
-For a positive integer `n`, Javed and Trefethen write the error of the `n`-point composite
-trapezoidal rule on `[0, 1]` as a contour integral of the integrand against the kernel
-`S_n(z) = (2i)⁻¹ cot(π n z) - u(z)`, where `u` is `-1/2` on the upper half-plane and `1/2` on
-the lower half-plane. This module defines `S_n` (`TrapezoidalContour.errorKernel`) on all of
-`ℂ`; the source uses it only off the real axis.
+For a positive integer `n`, let `Iₙ` be the composite trapezoidal rule on `[0, 1]` with `n`
+subintervals, for the integral `I` of a function over `[0, 1]`: the nodes are `k / n` for
+`k = 0, …, n`, with half weights at both endpoints. Under the paper's analyticity conditions on
+the rectangle `0 ≤ Re z ≤ 1`, `-a < Im z < a`, Javed and Trefethen write the error `Iₙ - I` as a
+contour integral of the integrand against the kernel `S_n(z) = (2i)⁻¹ cot(π n z) - u(z)` over
+the boundary of the rectangle, the integrals along the vertical sides being taken in the
+principal value sense; here `u` is `-1/2` on the upper half-plane and `1/2` on the lower
+half-plane. This module defines `S_n` (`TrapezoidalContour.errorKernel`) on all of `ℂ`; the
+source uses it only off the real axis.
 
 ## References
 
 * [M. Javed and L. N. Trefethen, *A trapezoidal rule error bound unifying the Euler–Maclaurin
   formula and geometric convergence for periodic functions*
-  (§4, (4.3)–(4.5), pp. 4–5)][javed2014trapezoidal]
+  (§1, (1.2), p. 1; §4, (4.1)–(4.5), pp. 4–5)][javed2014trapezoidal]
 -/
 
 @[expose] public section
