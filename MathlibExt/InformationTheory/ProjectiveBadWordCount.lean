@@ -96,9 +96,8 @@ theorem two (u v : ℙ F (Fin k → F)) (hu : u ≠ v) (w : (Fin n → F) × (Fi
   intro y; obtain ⟨M, hM⟩ := assign f ind ![y.1, y.2]; exact ⟨M, Prod.ext (hM 0) (hM 1)⟩
 
 /-- **Count of bad projective message lines.**
-For each line test just one representative under the given coefficient matrix. This
-is a line event independent of the representative whenever $B$ is invariant under units;
-the moment formulas for this fixed choice work even for a non-invariant test set.
+For a test set $B$ and a coefficient matrix $M$, the number of projective message lines whose
+chosen representative $v$ satisfies $Mv\in B$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(5), p. 161;
 the exercise asks about low-weight linear images. This projective count is defined here to avoid
@@ -159,9 +158,7 @@ theorem moments (B : Finset (Fin n → F)) (k : ℕ) :
     first, second]; ring
 
 /-- **Scalar-invariant output test.**
-Membership in $B$ is unchanged by multiplication by a nonzero field element. This holds
-for a weight ball about zero and for the singleton zero; arbitrary translated balls need
-not have this property.
+Membership in $B$ is unchanged by multiplication by a nonzero field element.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2),(5), pp. 160–161; this condition isolates the feature of low weight used by the projective count here. -/
 @[expose] def Invariant (B : Finset (Fin n → F)) : Prop := ∀ (u : Fˣ) y, u • y ∈ B ↔ y ∈ B
@@ -200,8 +197,8 @@ theorem multiples [DecidableEq F] (B : Finset (Fin n → F)) (hb : Invariant B)
 /-- **First- and second-moment bounds on the probability of a witness.**
 Let $P=\Pr[X>0]$, $a=Lp$, and $b=a^2+a(1-p)$. The union bound gives $P\le a$, while
 Cauchy–Schwarz gives $a^2\le Pb$. Integrality gives $(2t+1)a\le b+t(t+1)P$ at every
-integer $t\ge0$. The upper bound $LP\le(L+1)a-b$ sharpens the union bound by exploiting
-$X\le L$. All are stated without division, so zero density or dimension is allowed.
+integer $t\ge0$, and $LP\le(L+1)a-b$. These hold without positivity assumptions on the density
+or the dimension.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(5), p. 161;
 the exercise asks for existence. The two-sided and integer refinements for a uniformly chosen
@@ -250,9 +247,7 @@ theorem risks (B : Finset (Fin n → F)) (k : ℕ) :
 
 /-- **Two-sided bounds on avoiding every bad line.**
 For $L>0$ and $0<p\le1$, the first two moments bound the clean fraction between
-$1-Lp+(L-1)p^2$ and $(1-p)/(1-p+Lp)$. The lower bound improves the ordinary union bound;
-the upper bound uses Cauchy–Schwarz on the witness event. These are not assertions that
-all individual line tests can be modeled by independent trials.
+$1-Lp+(L-1)p^2$ and $(1-p)/(1-p+Lp)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(5), p. 161; these two-sided finite probabilities are local refinements beyond the requested linear-code existence. -/
 theorem clean_bounds (B : Finset (Fin n → F)) (k : ℕ) :
@@ -279,8 +274,7 @@ theorem clean_bounds (B : Finset (Fin n → F)) (k : ℕ) :
     apply le_of_mul_le_mul_left (a := L * p) _ (mul_pos hL hp); linarith only [cs]
 
 /-- **An open integer weight ball for the random encoder.**
-For a positive integer cutoff $d$, zero weight is bad and weight exactly $d$ is good.
-For $d=0$ the set is empty and avoiding it does not imply injectivity.
+The set of words of length $n$ over $F$ of Hamming weight strictly less than $d$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2),(5), pp. 160–161
 and §5.1, Theorem 5.8(1), p. 136; this uses absolute counts rather than relative distance, with
@@ -289,15 +283,20 @@ the same strict bad-radius convention. -/
     Finset (Fin n → F) :=
   univ.filter fun y ↦ hammingNorm y < d
 
-private lemma ball_inv [DecidableEq F] (d : ℕ) : Invariant (ball F n d) := by
+/-- **The open weight ball is scalar-invariant.**
+The set of words of Hamming weight less than $d$ is unchanged by multiplication by a nonzero
+field element.
+
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §5.5,
+Problem 5.4(2),(5), pp. 160–161; this invariance is derived here. -/
+lemma invariant_ball [DecidableEq F] (d : ℕ) : Invariant (ball F n d) := by
   intro u y; simp only [ball, mem_filter, mem_univ, true_and, Units.smul_def]
   rw [hammingNorm_smul (fun _ ↦ smul_right_injective F u.ne_zero)]
 
 /-- **Zero witnesses characterize labeled minimum distance.**
 Over a finite field with $q$ elements, for the open weight ball, having no bad projective line is
 equivalent to separating every two distinct message labels by at least $d$ coordinates. If $d>0$
-this forces the matrix to be injective, so the image code has all $q^k$ words rather than a
-collapsed message set.
+this forces the matrix to be injective.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2),(5), pp. 160–161;
 the source asks to use minimum weight for a linear code. This equivalence retains the
@@ -305,7 +304,7 @@ labeled-message injectivity requirement for a random map. -/
 theorem distance [DecidableEq F] (M : Matrix (Fin n) (Fin k) F) (d : ℕ) :
     (bad (ball F n d) M = 0 ↔ ∀ x y, x ≠ y → d ≤ hammingDist (M.mulVec x) (M.mulVec y)) ∧
     (0 < d → bad (ball F n d) M = 0 → Function.Injective M.mulVec) := by
-  have mult := (multiples _ (ball_inv d) M).2
+  have mult := (multiples _ (invariant_ball d) M).2
   have hq : 0 < Fintype.card F - 1 := Nat.sub_pos_of_lt Fintype.one_lt_card
   have clean : bad (ball F n d) M = 0 ↔ ∀ v ≠ 0, d ≤ hammingNorm (M.mulVec v) := by
     have E := congrArg (· = 0) mult
