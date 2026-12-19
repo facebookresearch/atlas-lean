@@ -15,10 +15,11 @@ For a commutative algebra $A$ over a commutative ring $k$, the sequences of any 
 - [Series maps and the group law for higher derivations](composition.md)
 - [Scaling, truncating and spacing the coefficient maps](changes-of-parameter.md)
 - [Extending a fixed sequence and integrating a derivation](integrals-of-sequences.md)
+- [Right composition by a logarithmic Hasse–Schmidt sequence](right-logarithmic-composition.md)
 
 ## Expansion
 
-Control the inverse sequence as well as compositions for ideal preservation. For the submodule, take the first component after composition for addition and after scaling the parameter for scalar multiplication.
+For finite sequences, right composition by a logarithmic sequence preserves the ideal below the last coefficient and changes the last coefficient by a linear map that preserves the ideal. The subgroup proof still needs to show that the inverse preserves the ideal at every length. The submodule proof still needs to show that composition and parameter scaling give addition and scalar multiplication on first components.
 
 ## Sources
 
