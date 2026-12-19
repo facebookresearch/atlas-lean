@@ -1,11 +1,11 @@
 # Lattice points of the triangle with vertices $0$, $v_{i-2}$, $v_i$
 
 Let $a \ge 1$ and $n$ be natural numbers, let $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of $n / a$, where
-$m$ is the least index at which it terminates, and let $v_j$ be its convergent vectors. For every
-integer $i$ with $0 \le i \le m$, let $T_i$ be the closed triangle with vertices $0$, $v_{i-2}$
-and $v_i$. Then the segment $[v_{i-2}, v_i]$ contains exactly $q_i + 1$ lattice points, the
-interior of $T_i$ contains no lattice point, and every lattice point of $T_i$ other than its
-vertices lies on the segment $[v_{i-2}, v_i]$.
+$m$ is the least index at which it terminates, and let $v_j$ be its convergent vectors. For every integer $i$ with $0 \le i \le m$, let $T_i$ be the convex hull in the real plane of
+$0$, $v_{i-2}$ and $v_i$ (allowing those points to coincide when $q_i = 0$). Then the segment
+$[v_{i-2}, v_i]$ contains exactly $q_i + 1$ lattice points, the interior of $T_i$ in the plane
+contains no lattice point, and every lattice point of $T_i$ other than these defining points lies
+on the segment $[v_{i-2}, v_i]$.
 
 ## Sources
 
