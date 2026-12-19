@@ -3,6 +3,8 @@
 An exact form can lose its primitive when both are required to have compact support. On the line, a compactly supported one-form has a compactly supported primitive precisely when its integral is zero. This local obstruction leads to a pairing on an oriented manifold: wedge an ordinary closed form with a compactly supported one of complementary degree, then integrate. Extension by zero is what lets these local integrals fit together.
 
 - [Proper pullback and gluing by zero](proper-pullback-and-gluing-by-zero.md)
+- [Proper homotopy invariance of compactly supported cohomology](proper-homotopy-invariance-compact-cohomology.md)
+- [Compactly supported Mayer–Vietoris sequence](compactly-supported-mayer-vietoris.md)
 - [Integration along a line and the local compact class](line-integration-and-local-classes.md)
 - [Wedge duality from a finite smooth cover](finite-cover-wedge-duality.md)
 - [De Rham cohomology and Poincaré duality](de-rham-cohomology/README.md)
