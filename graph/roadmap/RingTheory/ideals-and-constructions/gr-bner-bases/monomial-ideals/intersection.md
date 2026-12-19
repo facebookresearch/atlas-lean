@@ -15,7 +15,7 @@ each variable $x_h$.
 
 - [Monomial ideals in a polynomial ring](monomial-ideal.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
+- [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 
 ## Proof depends on
 

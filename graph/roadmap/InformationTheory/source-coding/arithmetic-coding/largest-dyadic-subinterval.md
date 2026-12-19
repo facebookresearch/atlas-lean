@@ -2,7 +2,7 @@
 
 The largest dyadic subinterval of a block is the longest dyadic interval inside the interval of the block, the leftmost one when two have that length.
 
-Let $\mathcal{X}$ be a finite alphabet with a [strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md), let $n \ge 1$ be an integer, order the blocks $x^n \in \mathcal{X}^n$ by the [lexicographic order](lexicographic-order-on-blocks.md), and let $Q_{X^n}$ be a [probability distribution](../../../Probability/not-yet-classified/is-dist.md) on $\mathcal{X}^n$. Let $x^n \in \mathcal{X}^n$ be a block with $Q_{X^n}(x^n) > 0$, and consider the [dyadic intervals](../../../Analysis/harmonic-analysis/real-variable-methods/dyadic-maximal-function/dyadic-interval.md) $[m 2^{-k}, (m+1) 2^{-k})$, for integers $k$ and $m$, that are contained in the [interval](interval-of-a-block.md) $I_{x^n}$ of $x^n$. The *largest dyadic subinterval* $D_{x^n}$ of $x^n$ is the leftmost of those of greatest length $2^{-k}$: among them, the one with the least $k$, and for that $k$ the one with the least $m$.
+Let $\mathcal{X}$ be a finite alphabet with a [strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md), let $n \ge 1$ be an integer, order the blocks $x^n \in \mathcal{X}^n$ by the [lexicographic order](lexicographic-order-on-blocks.md), and let $Q_{X^n}$ be a [probability distribution](../../../Probability/not-yet-classified/is-dist.md) on $\mathcal{X}^n$. Let $x^n \in \mathcal{X}^n$ be a block with $Q_{X^n}(x^n) > 0$, and consider the [dyadic intervals](../../../Analysis/harmonic-analysis/real-variable-methods/dyadic-maximal-function/dyadic-interval.md) $[m 2^{-k}, (m+1) 2^{-k})$, for integers $k$ and $m$, that are contained in the [interval](interval-of-a-block.md) $I_{x^n}$ of $x^n$. The *largest dyadic subinterval* $D_{x^n}$ of $x^n$ is the leftmost of those of greatest length $2^{-k}$: among them, the one with the least $k$, and for that $k$ the one with the least $m$.
 
 The page assumes that $Q_{X^n}(x^n) > 0$, that the alphabet $\mathcal{X}$ is finite and that its ordering is a strict total order.
 
@@ -12,7 +12,7 @@ The page assumes that $Q_{X^n}(x^n) > 0$, that the alphabet $\mathcal{X}$ is fin
 - [Dyadic interval](../../../Analysis/harmonic-analysis/real-variable-methods/dyadic-maximal-function/dyadic-interval.md)
 - [Lexicographic order on blocks](lexicographic-order-on-blocks.md)
 - [Probability distributions on a finite set](../../../Probability/not-yet-classified/is-dist.md)
-- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 
 ## Sources
 
