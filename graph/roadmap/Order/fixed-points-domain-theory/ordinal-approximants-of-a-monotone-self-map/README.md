@@ -4,7 +4,7 @@ Given a complete lattice, a monotone self-map $f$ and an initial element $x$, de
 
 ## Idea
 
-The join with the seed matters: at stage zero the supremum is empty, so the construction starts at $x$ without assuming that $x$ is the lattice bottom.
+If $x\le f(x)$, each successor stage applies $f$ once more, while a limit stage takes the supremum of earlier stages. The sequence is increasing. By the initial ordinal of the successor cardinal of the lattice’s cardinality it has reached the least fixed point above $x$. This uses monotonicity, not preservation of suprema by $f$.
 
 ## Statements
 

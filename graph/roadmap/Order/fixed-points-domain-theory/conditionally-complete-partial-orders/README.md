@@ -4,7 +4,7 @@ A conditionally complete partial order has a partial order and two operations as
 
 ## Idea
 
-Directedness is tested inside the subset; the bound need only lie in the ambient order. The two requirements serve different purposes.
+Every conditionally complete lattice satisfies these laws. A [directed-complete partial order](../directed-complete-partial-orders/README.md) already supplies the supremum half. The conditional laws do not require every pair to have a join: a pair of incomparable elements is not directed within itself.
 
 ## Statements
 
