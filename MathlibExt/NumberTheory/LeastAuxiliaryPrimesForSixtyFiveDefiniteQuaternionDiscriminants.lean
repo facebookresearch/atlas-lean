@@ -155,22 +155,34 @@ private theorem localC (i : Fin 65) (p : ℕ) (hp : p.Prime) :
 
 /-- **Determine the least auxiliary primes for sixty-five definite quaternion discriminants**
 
-For squarefree $2\le D\le210$ with an odd number of prime factors, take $b=-D$ and choose the
-least prime $q$ with $-q\equiv5\pmod8$ if $D$ is even and $-q\equiv1\pmod8$ otherwise, and
-with $(-q/p)=-1$ at every odd prime $p\mid D$. These conditions suffice for the definite
-algebra $(-q,-D)$ to have discriminant $D$. Its real sign is negative since both entries are
-negative. Explicit evaluation of the odd and dyadic Hilbert-symbol formulas gives sign $-1$ at
-each prime dividing $D$ and $+1$ at every other finite prime.
+The theorem fixes $65$ indexed pairs $(D,q)$. The values of $D$ are exactly the squarefree
+integers $2\le D\le210$ with an odd number of prime factors. For each pair, $q$ is the least
+natural number that is prime, satisfies $q\equiv3\pmod8$ if $D$ is even and $q\equiv7\pmod8$ if
+$D$ is odd (that is, $-q\equiv5$, resp. $1\pmod8$), and has $(-q/p)=-1$ at every odd prime
+$p\mid D$. Here $(n/p)$ is computed by Euler's criterion: it is $0$ if $p\mid n$, $1$ if
+$n^{(p-1)/2}\equiv1\pmod p$, and $-1$ otherwise.
 
-There are 65 such discriminants. The least primes $3,7,11,19,23,31,43,47,67,79,103,127,139$
-occur $3,24,1,3,13,6,5,2,3,1,1,1,2$ times. Only $D=102,105,138,165$ require a prime greater
-than 100, respectively $139,127,139,103$. Minimality refers to the stated congruence
-conditions, not to every other way to describe the algebra.
+For each pair and each prime $p$, write $-q=p^{\alpha}u$ and $-D=p^{\beta}v$ with $p\nmid uv$.
+The value $(-1)^{\alpha\beta(p-1)/2}(u/p)^{\beta}(v/p)^{\alpha}$ at odd $p$, and
+$(-1)^{\varepsilon(u)\varepsilon(v)+\beta\omega(u)}$ at $p=2$, where $\varepsilon(u)=(u-1)/2$
+and $\omega(u)=(u^2-1)/8$, is $-1$ when $p\mid D$ and $+1$ otherwise.
+
+The pairs, grouped by $q$: $q=3$ for $D=2,110,170$; $q=7$ for
+$D=3,5,13,17,19,31,41,47,59,61,73,83,89,97,101,103,131,139,157,167,173,181,195,199$; $q=11$ for
+$D=182$; $q=19$ for $D=78,174,186$; $q=23$ for
+$D=7,11,37,43,53,67,79,107,109,113,137,149,191$; $q=31$ for $D=23,29,127,151,179,197$; $q=43$
+for $D=30,42,70,114,190$; $q=47$ for $D=163,193$; $q=67$ for $D=66,130,154$; $q=79$ for
+$D=71$; $q=103$ for $D=165$; $q=127$ for $D=105$; $q=139$ for $D=102,138$. Counted over the
+indices, the values $q=3,7,11,19,23,31,43,47,67,79,103,127,139$ occur
+$3,24,1,3,13,6,5,2,3,1,1,1,2$ times. Every $q$ is at most $139$; $q=139$ exactly when
+$D=102$ or $D=138$, and $q>100$ exactly for $(D,q)=(102,139),(105,127),(138,139),(165,103)$.
 
 Source: John Voight, [*Quaternion Algebras*](https://jvoight.github.io/quat-book.pdf#page=248)
 author edition v1.0.7u (5 August 2026), Exercise 14.9(b), p. 228, and Proposition 14.2.7 for
 the ramification construction. Exercise 14.9(b) asks for a construction with prescribed
-ramification. The finite specialization and least-prime multiplicities are derived here. -/
+ramification; with $b=-D$, its conditions on $q$ are the ones above, and they make the definite
+algebra $(-q,-D)$ have discriminant $D$. That link to quaternion algebras is not formalized
+here. The finite specialization and least-prime multiplicities are derived here. -/
 public theorem least_auxiliary_primes_for_sixty_five_definite_quaternion_discriminants :
     let disc (i : Fin 65) : ℕ :=
       ![2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 30, 31, 37, 41, 42, 43, 47, 53, 59, 61, 66, 67,
