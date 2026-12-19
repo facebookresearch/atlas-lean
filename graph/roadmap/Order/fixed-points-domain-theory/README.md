@@ -12,6 +12,8 @@ Least and greatest fixed points of monotone and Scott-continuous maps, Kleene it
 - [Kleene iteration reaches the least fixed point under the ascending chain condition](lfp-eq-i-sup-iterate-of-well-founded-gt.md)
 - [Scott's inverse-limit theorem](scott-s-inverse-limit-theorem.md)
 - [Knaster–Tarski fixed-point theorem](knaster-tarski-fixed-point-theorem/README.md)
+- [Inflationary Iterate Fixed](exists-is-fixed-pt-iterate-of-le-self.md)
+- [Bounded Height Least Fixed Point](exists-is-least-fixed-point-of-chain-len.md)
 
 ## Related topics
 

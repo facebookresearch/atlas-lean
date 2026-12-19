@@ -13,7 +13,7 @@ Let $(X, \mathcal{B}, \mu)$ be a probability space, $\phi : X \to X$ a measurabl
 - [The Pinsker algebra is closed under finite unions](pinsker-algebra-closed-under-finite-unions.md)
 - [The Pinsker algebra is closed under increasing countable unions](pinsker-algebra-closed-under-increasing-unions.md)
 - [The Pinsker algebra is closed under preimages by the map](pinsker-algebra-closed-under-preimages.md)
-- [Monotone class theorem](../../../../MeasureTheory/not-yet-classified/monotone-class-theorem/generate-monotone-class-eq.md)
+- [Monotone class theorem](../../../../MeasureTheory/measurable-spaces/monotone-class-theorem/generate-monotone-class-eq.md)
 
 ## Sources
 
