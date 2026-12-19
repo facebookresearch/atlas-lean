@@ -23,3 +23,7 @@ Solvability of equations and systems of equations with constants in metabelian, 
 - [Laurent divisibility encodes integer addition](laurent-divisibility-encodes-addition.md)
 - [Laurent divisibility encodes integer multiplication](laurent-divisibility-encodes-product.md)
 - [A fixed system of Laurent divisibility constraints is undecidable](laurent-divisibility-undecidable.md)
+- [Finite verbal width makes a verbal subgroup definable by equations](finite-verbal-width-gives-equational-definability.md)
+- [Quotients by normal subgroups definable by equations are interpretable by equations](quotients-by-equationally-definable-normal-subgroups.md)
+- [Finitely generated metabelian groups are verbally elliptic](finitely-generated-metabelian-groups-are-verbally-elliptic.md)
+- [Maximal nilpotent subgroups of fixed class are definable by equations when finitely generated](maximal-nilpotent-subgroups-e-definable.md)
