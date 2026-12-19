@@ -443,19 +443,6 @@ theorem polyIter {init ex step : List Bool → List Bool} (p : Polynomial ℕ) (
   funext x
   simp only [Function.comp_apply, iterWrap_iter, afterFrame_delimit]
 
-private theorem polyId : IsPolyTime (fun x : List Bool => x) := by
-  have h : ∀ x : List Bool,
-      scan (fun (_ : Unit) (b : Bool) => ((), [b])) (fun _ => []) () x = x := by
-    intro x
-    induction x with
-    | nil => rfl
-    | cons b x ih => simp [scan, ih]
-  have hf : (fun x : List Bool => x) =
-      scan (fun (_ : Unit) (b : Bool) => ((), [b])) (fun _ => []) () :=
-    funext fun x => (h x).symm
-  rw [hf]
-  exact polyScan _ _ _
-
 theorem fuel_steps_le (p : Polynomial ℕ) (init : List Bool → List Bool) (x : List Bool) :
     p.eval x.length ≤
       (bitEncode (delimit (List.replicate (p.eval x.length) false) ++ init x)).length + 1 := by
@@ -471,7 +458,7 @@ def getFrame (k : ℕ) (s : List Bool) : List Bool := firstFrame (dropFrames k s
 
 private theorem polyDropFrames (k : ℕ) : IsPolyTime (dropFrames k) := by
   induction k with
-  | zero => exact polyId
+  | zero => exact ⟨Turing.idComputableInPolyTime _⟩
   | succ k ih => exact polyAfterFrame.comp ih
 
 private theorem polyGetFrame (k : ℕ) : IsPolyTime (getFrame k) :=
@@ -658,7 +645,7 @@ private theorem poly_execInstr (p : ℕ) (ins : Instr) : IsPolyTime (execInstr p
       IsPolyTime (fun s => List.replicate k true ++ f s) := fun k _ hf =>
     polyAppend (polyConst (List.replicate k true)) hf
   cases ins with
-  | halt => exact polyId
+  | halt => exact ⟨Turing.idComputableInPolyTime _⟩
   | copyOut src unit next =>
     refine polyIte ((poly_readReg src).comp polyIsEmpty)
       (polyRebuild next _ _ (fun i => by
@@ -957,7 +944,7 @@ theorem poly_rmStep (prog : List Instr) : IsPolyTime (rmStep prog) := by
       IsPolyTime (fun s => runProgAux p rest (f s) s) := by
     intro p rest
     induction rest generalizing p with
-    | nil => intro _ _; exact polyId
+    | nil => intro _ _; exact ⟨Turing.idComputableInPolyTime _⟩
     | cons ins rest ih =>
       intro f hf
       exact polyIte (hf.comp polyIsEmpty) (poly_execInstr p ins)
