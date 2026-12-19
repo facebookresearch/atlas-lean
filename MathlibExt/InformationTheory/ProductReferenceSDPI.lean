@@ -39,10 +39,10 @@ its first marginal and its second-coordinate conditional law, without any factor
 assumption beyond the probability chain rule.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §33.4, Proposition 33.11 and its two-use proof, pp. 638–639. The proposition
-states tensorization of the fixed-reference KL coefficient for repeated channels. The
-two-coordinate equivalence for every real candidate bound with strictly positive finite laws and
-transitions is proved here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, §33.4, Proposition 33.11 and its proof for n = 2, pp. 638–639. The
+restriction to strictly positive finite laws and transitions, the statement as an equivalence of
+bounds for every real c, and the proof via the KL chain rule and the log-sum inequality are
+derived here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem product_reference_sdpi {X Y : Type u} [Fintype X] [Nonempty X] [Fintype Y]
     (q : X → ℝ) (W : X → Y → ℝ) (qp : ∀ x, 0 < q x) (qn : ∑ x, q x = 1)
     (wp : ∀ x y, 0 < W x y) (wn : ∀ x, ∑ y, W x y = 1) (c : ℝ) :
