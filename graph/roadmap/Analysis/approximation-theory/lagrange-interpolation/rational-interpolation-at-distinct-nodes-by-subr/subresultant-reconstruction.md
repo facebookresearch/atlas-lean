@@ -17,7 +17,7 @@ Assume some $S_j\ne0$ for $0\le j\le a$, and choose the largest such index $d$. 
 
 - [The Euclidean algorithm for a pair of elements](../../../../RingTheory/factorization-domains/euclidean-domains/euclidean-algorithm.md), for the remainder sequence in the reconstruction argument.
 - [Bézout’s identity for a greatest common divisor](../../../../RingTheory/factorization-domains/euclidean-domains/bezout.md)
-- [Uniqueness of a bounded-degree rational interpolant](uniqueness-at-distinct-nodes.md), to identify the rational function once its values and degree bounds are verified.
+- [Uniqueness of a bounded-degree rational interpolant](uniqueness-of-the-interpolating-rational-function.md), to identify the rational function once its values and degree bounds are verified.
 
 ## Expansion
 
