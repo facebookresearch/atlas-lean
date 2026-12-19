@@ -5,3 +5,4 @@
 - [Cardinality of a union of two finite sets](card-union-le.md)
 - [Cardinality after inserting a new element](card-insert-of-not-mem.md)
 - [Choosing a subset of a prescribed size](subset-of-a-given-size.md)
+- [Cardinality after removing a finite subset](cardinality-after-removing-a-subset.md)

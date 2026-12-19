@@ -13,11 +13,11 @@ has total degree $d$, has degree $a_i-y_i\le a_i-b_i$ in $t_i$, and is nonzero a
 - [Commutative ring with identity](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 - [Condition (D) on a finite grid](condition-d.md)
-- [A sharp lower bound for nonzero evaluations on a finite grid](lower-bound.md)
 - [Evaluation of a regular function at a point](../../../../Algebra/polynomials/polynomial-maps-between-affine-spaces/aeval.md)
 
 ## Proof depends on
 
+- [A function on a nonempty finite set attains its maximum](../../../../SetTheory/finite-sets/bounds-and-extrema-of-finite-sets/exists-max-image.md), applied with the order on the product values reversed to attain the minimum on the finite nonempty set of admissible tuples.
 - [Choosing a subset of a prescribed size](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/subset-of-a-given-size.md)
 - [Degrees of the coordinate-factor product](degrees-of-coordinate-factors.md)
 - [Nonzero evaluations of the coordinate-factor product](count-outside-selected-slices.md)
@@ -28,6 +28,7 @@ Construct an admissible tuple by distributing the prescribed sum above the lower
 
 ## Related results
 
+- [A sharp lower bound for nonzero evaluations on a finite grid](lower-bound.md)
 - [Covering the cube minus a vertex by hyperplanes (Alon–Füredi)](../../../../Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/le-card-of-covers.md)
 - [Minimum distance of q-ary Reed-Muller codes](../../../../InformationTheory/error-correcting-codes/reed-muller-codes-and-local-decoding/minimum-distance-of-q-ary-reed-muller-codes.md)
 

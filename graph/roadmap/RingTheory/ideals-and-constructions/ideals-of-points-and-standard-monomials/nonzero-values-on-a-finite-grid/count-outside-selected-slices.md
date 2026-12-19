@@ -23,6 +23,7 @@ $$
 
 - [Evaluation of a finite product of multivariate polynomials](../../../../Algebra/polynomials/evaluation-of-a-product.md)
 - [A finite product of non-zero-divisors](../../../../Algebra/divisibility-and-gcd/product-of-non-zero-divisors.md)
+- [Cardinality after removing a finite subset](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/cardinality-after-removing-a-subset.md), for $|A_i\setminus S_i|=a_i-|S_i|=y_i$ before multiplying the cardinalities.
 - [Counting tuples with independent finite coordinate sets](../../../../Algebra/big-operators/cardinality-of-a-product-of-finite-sets.md)
 
 ## Sources
