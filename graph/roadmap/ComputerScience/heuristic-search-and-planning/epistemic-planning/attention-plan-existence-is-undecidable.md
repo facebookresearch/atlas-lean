@@ -13,13 +13,9 @@ The agent set $I$ and the attention bound $N$ are fixed throughout the source; t
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The proof is a reduction from DEL-based epistemic planning. Bolander, Charrier, Pinchinat and Schwarzentruber show that plan existence for epistemic actions whose preconditions have modal depth at most $n$ and that have no postconditions is undecidable for $n \ge 2$. Every epistemic state has an attention state satisfying the same formulas without attention atoms (Proposition 14 of the source: add any attention resource function), and every epistemic action without postconditions has an equivalent attention action with trivial questions: the same events, relations and preconditions, every question $\top$ and $Q^\ast_i$ the identity (Proposition 18). Its update is the product update of the epistemic action. So each such epistemic planning task becomes an equivalent task in $\mathcal{T}_{\mathsf{triv}}$, computably, and a decision procedure for $\mathsf{PlanEx}$-$\mathcal{T}_{\mathsf{triv}}$ would decide the DEL problem.
-
-A good expansion links the undecidability of DEL plan existence with preconditions of modal depth at most $2$ and no postconditions (Bolander, Charrier, Pinchinat and Schwarzentruber, 2020) and the two embedding results (Propositions 14 and 18 of the source).
+- [Plan existence for S5 epistemic actions without postconditions is undecidable for two or more agents](del-plan-existence-is-undecidable-without-postconditions.md)
+- [Epistemic states embed in attention states](epistemic-states-embed-in-attention-states.md)
+- [Epistemic actions without postconditions embed in attention actions](epistemic-actions-without-postconditions-embed-in-attention-actions.md)
 
 ## Sources
 
