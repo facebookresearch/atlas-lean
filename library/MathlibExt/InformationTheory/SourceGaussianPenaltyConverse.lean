@@ -121,12 +121,11 @@ where $I_{\rm nats}$ is the mutual information in nats. In particular, when $e\l
 $\max\{0,\tfrac12\ln(v/D)\}$ is at most the same sum. No Gaussian source law or absolute
 continuity is assumed; the additive form never subtracts two infinite divergences.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §26.1.2, Theorem 26.3 and its converse proof, pp. 511–512, give the lower
-bound for a centered source of variance `v`. The proof here uses the second moment about zero,
-retains the actual error term, and allows infinite KL. The Gaussian comparison upper bound
-and the asymptotic statement (26.4) are not asserted.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*
+(§26.1.2, Theorem 26.3, pp. 511–512)][polyanskiy2024itbook]: the theorem and its converse proof
+give the lower bound for a centered source of variance `v`. The proof here uses the second
+moment about zero, retains the actual error term, and allows infinite KL. The Gaussian
+comparison upper bound and the asymptotic statement (26.4) are not asserted. -/
 public theorem source_gaussian_penalty_converse (P : ProbabilityMeasure (ℝ × ℝ))
     (v D : ℝ≥0) (hv : (0 : ℝ) < v) (hD : (0 : ℝ) < D)
     (hx : Integrable (fun z : ℝ × ℝ => z.2 ^ 2) (P : Measure (ℝ × ℝ)))
