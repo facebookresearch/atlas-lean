@@ -33,8 +33,8 @@ private noncomputable def halfSign (u : I) : ℝ := if u ≤ halfPoint then 1 el
 On $[0,1]^2$, the function is one if both coordinates belong to $[0,1/2]$ or both belong to
 $(1/2,1]$. It is minus one otherwise.
 
-Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
-Exercise 11.12, p. 99, hint p. 434. -/
+Source: R. F. Bass, *Real Analysis for Graduate Students*, v5.0, hint to Exercise 11.12 of
+§11.4, p. 434, which gives this signed checkerboard, with the same convention at the midpoint. -/
 @[expose] noncomputable def unitSquareCheckerboard (p : I × I) : ℝ :=
   (if (p.1 : ℝ) ≤ 1 / 2 then 1 else -1) * (if (p.2 : ℝ) ≤ 1 / 2 then 1 else -1)
 
@@ -63,8 +63,8 @@ For $a,b\in[0,1]$, integrating the checkerboard over $[0,a]\times[0,b]$, first i
 coordinate, yields $\min(a,1-a)\min(b,1-b)$. In particular the lower-left quarter has integral
 $1/4$ although rectangles that fill either side of the unit square have integral zero.
 
-Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
-Exercise 11.12, p. 99, hint p. 434. -/
+Source: derived here for every initial rectangle. The checkerboard is from R. F. Bass, *Real
+Analysis for Graduate Students*, v5.0, hint to Exercise 11.12 of §11.4, p. 434. -/
 theorem integral_unitSquareCheckerboard_rectangle (a b : I) :
     (∫ x in Iic a, ∫ y in Iic b, unitSquareCheckerboard (x, y)) =
       min (a : ℝ) (1 - a) * min (b : ℝ) (1 - b) := by
@@ -76,8 +76,9 @@ There exists a real integrable function on the Lebesgue unit square that is not 
 everywhere zero. For all $a,b\in[0,1]$, its iterated integrals over $[0,a]\times[0,1]$ and
 $[0,1]\times[0,b]$, integrating in the second coordinate first, are both zero.
 
-Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
-Exercise 11.12, p. 99, hint p. 434. -/
+Source: R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4, Exercise 11.12, p. 99,
+which poses this existence claim with both families of strips; the hint, p. 434, gives the
+checkerboard used here. -/
 theorem exists_integrable_nonzero_zero_marginal_rectangles :
     ∃ f : I × I → ℝ, Integrable f (volume.prod volume) ∧ ¬(f =ᵐ[volume.prod volume] 0) ∧
       (∀ a : I, (∫ x in Iic a, ∫ y : I, f (x, y)) = 0) ∧
