@@ -3,7 +3,10 @@
 Timed automata with parameters in place of constants: emptiness and universality of reachability, liveness, deadlock and cycle properties, and preservation of the untimed language or traces, are undecidable already with few clocks and parameters.
 
 - [AF-emptiness of closed bounded L/U parametric timed automata is undecidable](af-emptiness-of-closed-bounded-l-u-parametric.md)
-- [Cycle-existence emptiness of parametric timed automata is undecidable](cycle-existence-emptiness-of-parametric-timed.md)
+- [Cycle-existence emptiness of parametric timed automata is undecidable](pta-cycle-existence-emptiness-undecidable.md)
+- [Boundedness of two-counter machines is undecidable](two-counter-machine-boundedness-undecidable.md)
+- [One-parameter PTA encoding of a two-counter machine](one-parameter-pta-encoding-of-2cm.md)
+- [The one-parameter encoding simulates a two-counter machine for small parameter values](one-parameter-encoding-simulates-2cm.md)
 - [Deadlock-existence emptiness of bounded L/U parametric timed automata is undecidable](deadlock-existence-emptiness-of-bounded-l-u.md)
 - [EF-emptiness of closed bounded parametric timed automata is undecidable](ef-emptiness-of-closed-bounded-parametric-timed.md)
 - [EF-universality of parametric timed automata is undecidable](ef-universality-of-parametric-timed-automata.md)
