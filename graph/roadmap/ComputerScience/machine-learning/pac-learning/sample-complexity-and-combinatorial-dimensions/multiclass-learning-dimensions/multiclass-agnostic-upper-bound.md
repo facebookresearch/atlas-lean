@@ -14,7 +14,7 @@ Derived (not stated in the cited sources, which give only absolute constants): i
 ## Depends on
 
 - [Multiclass fundamental theorem (Natarajan bounds)](../../../generalization-bounds-and-concentration/vc-and-natarajan-classes/multiclass-fundamental-theorem.md)
-- [Learners and agnostic PAC learnability](../../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+- [Agnostic PAC learnability with one learner for all sample sizes](../../agnostic-pac-learning-and-uniform-convergence/agnostic-pac-sample-complexity.md)
 - [Natarajan's lemma](natarajans-lemma.md)
 
 ## Proof depends on

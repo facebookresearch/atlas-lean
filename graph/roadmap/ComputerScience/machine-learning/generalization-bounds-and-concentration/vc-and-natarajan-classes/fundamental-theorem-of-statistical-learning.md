@@ -15,7 +15,8 @@ This node states a precise result. A good expansion adds a page for each pending
 ## Depends on
 
 - [Uniform convergence property and eps-representative samples](../../pac-learning/agnostic-pac-learning-and-uniform-convergence/uniform-convergence-property-and-eps-representative-samples.md)
-- [Learners and agnostic PAC learnability](../../pac-learning/agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+- [Agnostic PAC learnability with one learner for all sample sizes](../../pac-learning/agnostic-pac-learning-and-uniform-convergence/agnostic-pac-sample-complexity.md)
+- [The realizable distribution family](../../pac-learning/occam-bound-for-consistent-learners/realizable-family.md)
 
 ## Proof depends on
 

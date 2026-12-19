@@ -4,8 +4,13 @@ Let $H \subseteq Y^X$ and $k \ge 1$. A **$k$-list predictor** (a $k$-menu) is a 
 
 ## Depends on
 
-- [Learners and agnostic PAC learnability](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+- [Learners and proper outputs for a general loss](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-proper-outputs.md)
+- [Proper and improper PAC learners and sample complexity](../improper-learning-and-multiclass-separations/proper-and-improper-pac-sample-complexity.md)
 - [The realizable distribution family](../../../occam-bound-for-consistent-learners/realizable-family.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

@@ -19,7 +19,8 @@ A good expansion adds a page for each pending prerequisite below and links it un
 ## Depends on
 
 - [Uniform convergence property and eps-representative samples](uniform-convergence-property-and-eps-representative-samples.md)
-- [Learners and agnostic PAC learnability](learners-and-agnostic-pac-learnability.md)
+- [Learners and proper outputs for a general loss](learners-and-proper-outputs.md)
+- [Agnostic PAC learnability with one learner for all sample sizes](agnostic-pac-sample-complexity.md)
 
 ## Proof depends on
 

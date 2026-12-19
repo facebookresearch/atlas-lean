@@ -13,7 +13,7 @@ A finite set $B \subseteq Y^d$ corresponds to a $d$-colored complex whose vertic
 
 ## Proof depends on
 
-- [DS dimension characterizes multiclass PAC learnability](../../../ds-dimension-characterizes-multiclass-pac-learnability.md)
+- [The k-DS dimension characterizes k-list learnability](k-ds-dimension-characterizes-list-learnability.md): the case $k = 1$, for the necessity of finite DS dimension.
 
 ## Sources
 

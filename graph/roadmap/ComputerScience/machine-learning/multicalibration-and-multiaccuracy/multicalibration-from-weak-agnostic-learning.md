@@ -8,7 +8,7 @@ The signed residual $\pm(y - v)$ on the level set $\{p = v\}$, with the sign of 
 
 ## Depends on
 
-- [Learners and agnostic PAC learnability](../pac-learning/agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+- [Learners and proper outputs for a general loss](../pac-learning/agnostic-pac-learning-and-uniform-convergence/learners-and-proper-outputs.md)
 - [Multicalibrated predictors](multicalibrated-predictor.md)
 - [Multiaccurate predictors](multiaccurate-predictor.md)
 
