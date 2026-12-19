@@ -25,10 +25,7 @@ where $\operatorname{PV}$ denotes the principal value at $y=0$.
 ## Proof depends on
 
 - [Exponential form of the trapezoidal contour error kernel](exponential-form-of-the-trapezoidal-contour-error-kernel.md)
-
-## Expansion
-
-- Prove that $S_n(1+iy)=S_n(iy)$ for $0<|y|<a$ (Javed–Trefethen, Section 4, immediately before (4.12), p. 5).
+- [Unit shift of the trapezoidal contour kernel](unit-shift-of-the-trapezoidal-contour-kernel.md)
 
 ## Sources
 
