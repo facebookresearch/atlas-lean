@@ -1,19 +1,6 @@
 # The number of variables of a Noether normalization is the dimension
 
-Let $K$ be a field and $R$ a nonzero finitely generated commutative $K$-algebra. Suppose that a $K$-algebra embedding $P=K[z_1,\ldots,z_n]\hookrightarrow R$ makes $R$ a finitely generated $P$-module. Then $\dim R=\dim P=n$. In particular, the Krull dimension of every nonzero finitely generated commutative $K$-algebra is a nonnegative integer.
-
-## Depends on
-
-- [Krull dimension of a commutative semiring](krull-dimension.md)
-- [Field](../../../Algebra/rings-and-fields/field.md)
-- [Finitely generated algebra](../../algebras-and-differentials/finitely-generated-algebra.md)
-- [Noether normalization for nonzero finite-type commutative algebras over a field](../../integral-extensions/noether-normalization.md)
-- [Finitely generated module](../../modules/finitely-generated-module.md)
-
-## Proof depends on
-
-- [Injective integral maps preserve Krull dimension](ring-krull-dim-eq-of-integral-of-injecti.md)
-- [A polynomial ring in n variables over a field has dimension n](dimension-of-polynomial-ring-over-field.md)
+Let $K$ be a [field](../../../Algebra/rings-and-fields/field.md) and $R$ a nonzero [finitely generated](../../algebras-and-differentials/finitely-generated-algebra.md) commutative $K$-algebra. Suppose that a $K$-algebra embedding $P=K[z_1,\ldots,z_n]\hookrightarrow R$ makes $R$ a [finitely generated](../../modules/finitely-generated-module.md) $P$-module, as in [Noether normalization](../../integral-extensions/noether-normalization.md). Then $\dim R=\dim P=n$, where $\dim$ is the [Krull dimension](krull-dimension.md). In particular, the Krull dimension of every nonzero finitely generated commutative $K$-algebra is a nonnegative integer.
 
 ## Remarks
 
