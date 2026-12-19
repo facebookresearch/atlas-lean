@@ -16,7 +16,7 @@ where $0^0 = 1$, so that for an equation without variables the bound reads $2^{q
 
 ## Proof depends on
 
-- [Soundness and completeness of recompression](../recompression/recompression-is-sound-and-complete.md)
+- [A phase bound in terms of variable occurrences](../recompression/phase-bound-by-variable-occurrences.md)
 - [Size of minimal natural solutions of linear Diophantine systems](minimal-solutions-of-linear-diophantine-systems.md)
 
 ## Expansion
