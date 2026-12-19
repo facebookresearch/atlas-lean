@@ -4,7 +4,7 @@ Let $R$ be a commutative ring, $S$ a commutative integral domain and $S$ an $R$-
 
 ## Idea
 
-Inertia preserves each residue class. The root-count bound leaves at most one pair of distinct roots in the same class, limiting the room for a nontrivial permutation. See the [pinned proof](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/Morse.lean#L51 "Polynomial.Splits.toPermHom_apply_eq_one_or_isSwap_of_ncard_le_of_mem_inertia").
+The inertia element $g$ preserves the residue class of each root. The [root-count bound](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/Morse.lean#L51 "Polynomial.Splits.toPermHom_apply_eq_one_or_isSwap_of_ncard_le_of_mem_inertia") allows at most one class to contain two roots and none to contain more. Thus $g$ fixes every root in a singleton class. It either fixes every root or swaps the two roots in the exceptional class.
 
 ## Statements
 

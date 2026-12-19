@@ -4,7 +4,7 @@ An extension $L/K$ is abelian Galois when it is algebraic and both normal and se
 
 ## Idea
 
-For an intermediate field $E$, the automorphisms fixing $E$ form a subgroup of the Galois group. In an abelian group every subgroup is normal, so [the intermediate extension $E/K$ is itself Galois](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Galois/Abelian.lean#L27 "IsAbelianGalois.tower_bot").
+The infinite Galois correspondence pairs an intermediate field $E$ with the closed subgroup $H$ of automorphisms fixing $E$. The [normality criterion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Galois/Infinite.lean#L257 "InfiniteGalois.normal_iff_isGalois") says that $E/K$ is Galois exactly when $H$ is normal. Every subgroup of an abelian group is normal, so [each intermediate field is Galois over the base](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Galois/Abelian.lean#L27 "IsAbelianGalois.tower_bot").
 
 ## Statements
 
