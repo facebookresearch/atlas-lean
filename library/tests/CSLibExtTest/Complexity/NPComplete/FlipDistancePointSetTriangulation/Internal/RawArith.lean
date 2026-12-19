@@ -43,11 +43,26 @@ example :
 example :
     allSuffixes (fun _ x r => r.isEmpty || decide (decodeNat (firstFrame r) < decodeNat x))
       [] frames3 = false := by decide
+-- A suffix predicate that rejects the empty remainder fails on nonempty lists, confirming the
+-- final frame is checked with `r = []` rather than skipped.
+example : allSuffixes (fun _ _ r => !r.isEmpty) [] frames3 = false := by decide
+example : allSuffixes (fun _ _ r => !r.isEmpty) [] (delimit (encodeNat 1)) = false := by decide
+example : allSuffixes (fun _ _ r => !r.isEmpty) [] [] = true := by decide
+-- A valid first frame followed by a truncated tail is rejected by `allSuffixes` and yields `[]`
+-- from `lastFrame`.
+private def validThenTruncated : List Bool := delimit (encodeNat 1) ++ [true]
+example : allSuffixes (fun _ _ _ => true) [] validThenTruncated = false := by decide
+example : lastFrame validThenTruncated = [] := by decide
 
 example : lastFrame [] = [] := by decide
 example : lastFrame [true] = [] := by decide
 example : lastFrame (delimit [true, false]) = [true, false] := by decide
 example : lastFrame frames3 = encodeNat 5 := by decide
+-- A valid nonempty list whose final frame has empty payload (`encodeNat 0 = []`) also yields
+-- `lastFrame = []`, showing that a `[]` result cannot itself certify validity or nonemptiness.
+private def framesLastEmpty : List Bool := delimit (encodeNat 1) ++ delimit []
+example : bitDecode (α := List ℕ) framesLastEmpty = some [1, 0] ∧
+    lastFrame framesLastEmpty = [] := by decide
 
 -- Coordinate equality across distinct `(p, q)` encodings of the same signed integer point.
 private def encPt (p q r s : ℕ) : List Bool :=
@@ -55,6 +70,8 @@ private def encPt (p q r s : ℕ) : List Bool :=
 
 example : coordEqRaw (encPt 5 2 0 3) (encPt 3 0 2 5) = true := by decide
 example : coordEqRaw (encPt 5 2 0 3) (encPt 4 2 0 3) = false := by decide
+-- `coordEqRaw` is not a validity check: empty inputs compare equal despite failing to decode.
+example : bitDecode (α := (ℕ × ℕ) × (ℕ × ℕ)) [] = none ∧ coordEqRaw [] [] = true := by decide
 
 -- Orientation sign on CCW, CW and collinear triples (including negative coordinates).
 private def ptO : List Bool := encPt 0 0 0 0

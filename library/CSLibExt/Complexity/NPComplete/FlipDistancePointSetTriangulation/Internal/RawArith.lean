@@ -771,6 +771,10 @@ private theorem stepLast_iterate : ∀ (k : ℕ) (b : List Bool) (bs : List (Lis
       simp
 
 -- Payload of the last frame of a raw list of self-delimiting frames, or `[]` if empty or invalid.
+-- Not a validity check: `[]` is returned for empty input, for malformed frame sequences, and for a
+-- valid nonempty list whose final frame has empty payload (such as `[0]` encoded as `delimit []`).
+-- Callers must establish `bitDecode` validity and nonemptiness separately before applying
+-- `lastFrame_decode`.
 def lastFrame (x : List Bool) : List Bool :=
   match undelimitBlocks x with
   | some bs => bs.getLastD []
@@ -852,6 +856,10 @@ def crossesInt (a b c d : ℤ × ℤ) : Bool :=
     ((decide (0 < o3) && decide (o4 < 0)) || (decide (o3 < 0) && decide (0 < o4)))
 
 -- Raw coordinate equality on two encoded coordinate pairs `((p₁, q₁), (r₁, s₁))`.
+-- Precondition: not a validity check. `firstFrame`, `afterFrame`, and `decodeNat` map missing or
+-- malformed sub-frames to `[]` (value `0`), so e.g. `coordEqRaw [] [] = true` even though `[]`
+-- does not decode as a point `((ℕ × ℕ) × (ℕ × ℕ))`. Callers must establish `bitDecode p = some a`
+-- and `bitDecode q = some b` before using `coordEqRaw_eq`.
 def coordEqRaw (p q : List Bool) : Bool :=
   let px := firstFrame p
   let py := afterFrame p
@@ -901,6 +909,8 @@ theorem polyCoordEq {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : Is
   rfl
 
 -- Positive terms of the expanded orientation determinant `(b - a) × (c - a)`.
+-- Precondition: not a validity check; callers must establish `bitDecode` of all three points
+-- before using the orientation predicates below.
 def orientPosSum (a b c : List Bool) : List Bool :=
   let ax := firstFrame a; let ay := afterFrame a
   let bx := firstFrame b; let by_ := afterFrame b
@@ -916,6 +926,7 @@ def orientPosSum (a b c : List Bool) : List Bool :=
   addRaw (addRaw (mulRaw dxp eyp) (mulRaw dxm eym)) (addRaw (mulRaw dyp exm) (mulRaw dym exp))
 
 -- Negative terms of the expanded orientation determinant `(b - a) × (c - a)`.
+-- Precondition: not a validity check; callers must establish `bitDecode` of all three points.
 def orientNegSum (a b c : List Bool) : List Bool :=
   let ax := firstFrame a; let ay := afterFrame a
   let bx := firstFrame b; let by_ := afterFrame b
@@ -1000,18 +1011,31 @@ theorem polyOrientNegSum {fa fb fc : List Bool → List Bool} (ha : IsPolyTime f
   rfl
 
 -- Raw test for `orientInt a b c = 0`.
+-- Precondition: not a validity check; callers must establish `bitDecode` on `a`, `b`, and `c`
+-- before applying `orientZeroRaw_eq`.
 def orientZeroRaw (a b c : List Bool) : Bool :=
   decide (decodeNat (orientPosSum a b c) = decodeNat (orientNegSum a b c))
 
 -- Raw test for `0 < orientInt a b c`.
+-- Precondition: not a validity check; callers must establish `bitDecode` on `a`, `b`, and `c`
+-- before applying `orientPosRaw_eq`.
 def orientPosRaw (a b c : List Bool) : Bool :=
   decide (decodeNat (orientNegSum a b c) < decodeNat (orientPosSum a b c))
 
 -- Raw test for `orientInt a b c < 0`.
+-- Precondition: not a validity check; callers must establish `bitDecode` on `a`, `b`, and `c`
+-- before applying `orientNegRaw_eq`.
 def orientNegRaw (a b c : List Bool) : Bool :=
   decide (decodeNat (orientPosSum a b c) < decodeNat (orientNegSum a b c))
 
--- Raw proper crossing test for segments `[a, b]` and `[c, d]`.
+-- Raw strict segment-crossing test for `[a, b]` and `[c, d]`: checks that endpoints strictly
+-- straddle each other's supporting lines (`orientInt` signs strictly opposite in both directions).
+-- Preconditions: (1) not a validity check; callers must establish `bitDecode` of all four points
+-- before applying `crossesRaw_eq`; (2) this tests strict crossing only, not the full permitted
+-- intersection condition (`SegmentsMeetAtEndpoints`). Degenerate non-endpoint intersections like a
+-- T-junction (one endpoint lying on the interior of the other segment) or collinear overlap return
+-- `false`. Callers must independently establish general position (distinct points, no three
+-- collinear) to equate `¬ crossesInt` with permitted endpoint-only segment intersections.
 def crossesRaw (a b c d : List Bool) : Bool :=
   ((orientPosRaw c d a && orientNegRaw c d b) || (orientNegRaw c d a && orientPosRaw c d b)) &&
     ((orientPosRaw a b c && orientNegRaw a b d) || (orientNegRaw a b c && orientPosRaw a b d))
