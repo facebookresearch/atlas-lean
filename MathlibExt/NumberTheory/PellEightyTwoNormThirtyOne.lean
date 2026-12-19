@@ -68,13 +68,14 @@ private lemma modular (m : ℕ) (hm : 0 < m) : ∃ x y : ZMod m, x^2-82*y^2=31 :
   refine ⟨f.symm (u,s), f.symm (v,t'), f.injective ?_⟩
   simp only [map_sub,map_pow,map_mul,map_ofNat,RingEquiv.apply_symm_apply]; exact Prod.ext hu hs
 
-/-- **Norm 31 in the field of radicand 82 has rational and modular but no integral witnesses.**
+/-- **$x^2-82y^2=31$ is solvable over $\mathbb Q$ and modulo every positive integer, but not over
+$\mathbb Z$.**
 The equation $x^2-82y^2=31$ has the rational points $(101/3,11/3)$ and $(149/11,15/11)$.
 It has solutions modulo every positive integer, but it has no solution over the integers.
 
 Source: Brian Conrad, Math 154, *Generalized Pell equation*, Example 3.2, p. 4,
 <https://math.stanford.edu/~conrad/154Page/handouts/genpell.pdf>. -/
-public theorem pell_eighty_two_local_obstruction :
+public theorem pell_eighty_two_norm_thirty_one_locally_solvable_not_integral :
     (101/3 : ℚ)^2-82*(11/3)^2=31 ∧ (149/11 : ℚ)^2-82*(15/11)^2=31 ∧
     (∀ m : ℕ, 0 < m → ∃ x y : ZMod m, x^2-82*y^2=31) ∧
     ∀ x y : ℤ, x^2-82*y^2≠31 := by

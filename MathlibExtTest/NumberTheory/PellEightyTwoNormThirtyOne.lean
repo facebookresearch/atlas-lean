@@ -8,6 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.NumberTheory.PellEightyTwoLocalObstruction
+import MathlibExt.NumberTheory.PellEightyTwoNormThirtyOne
 
-#print axioms MathlibExt.NumberTheory.pell_eighty_two_local_obstruction
+#print axioms MathlibExt.NumberTheory.pell_eighty_two_norm_thirty_one_locally_solvable_not_integral
