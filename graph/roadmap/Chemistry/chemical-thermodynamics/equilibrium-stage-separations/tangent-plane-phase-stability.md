@@ -20,7 +20,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Supporting gradient](../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/supporting-gradient/is-supporting-gradient.md): the nonnegative tangent-plane condition is the affine support inequality on the composition simplex. The reverse implication uses the first-order expansion at the feed, not convexity of the phase model.
+- [Supporting gradient](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/supporting-gradient/is-supporting-gradient.md): the nonnegative tangent-plane condition is the affine support inequality on the composition simplex. The reverse implication uses the first-order expansion at the feed, not convexity of the phase model.
 
 ## Sources
 

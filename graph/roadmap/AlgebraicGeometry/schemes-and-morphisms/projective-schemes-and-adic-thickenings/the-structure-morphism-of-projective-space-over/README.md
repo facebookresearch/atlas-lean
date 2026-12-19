@@ -7,4 +7,4 @@
 - [Prod Over Aux](prod-over-aux.md)
 - [Prod Over](prod-over.md)
 - [Prod Overπ](prod-over-2.md)
-- [Structure morphism of a projective spectrum](../../../not-yet-classified/projective-space/proj-to-spec.md)
+- [Structure morphism of a projective spectrum](../projective-space/proj-to-spec.md)

@@ -10,3 +10,7 @@ Topos theory studies elementary and Grothendieck toposes, categories with finite
 
 - [Topos theory: a graduate reading guide](curriculum/README.md)
 - [Realizability toposes](realizability-toposes/README.md)
+- [Sieves classify subpresheaves](sieves-classify-subpresheaves/README.md)
+- [Subobject classifier data](subobject-classifier-data/README.md)
+- [Subterminal objects](subterminal-objects/README.md)
+- [The presheaf of subobjects](the-presheaf-of-subobjects/README.md)

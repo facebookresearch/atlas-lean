@@ -16,7 +16,7 @@ Each $L_a$ is the Lagrange basis polynomial of degree $|H| - 1$ that is $1$ at $
 
 ## Depends on
 
-- [Lagrange interpolant](../../../Analysis/approximation-theory/lagrange-interpolation/eval-interpolant.md)
+- [Lagrange interpolant](../../../Analysis/approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/eval-interpolant.md)
 
 ## Proof depends on
 
