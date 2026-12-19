@@ -31516,7 +31516,6 @@
   "WantedExt/Complexity/NPComplete/BayesianStackelbergCommitmentWanted": {"to": "TheoryOfComputation/np-completeness/set-systems-and-location/social-choice-games-and-stable-matching", "title": "Optimal mixed strategy to commit to in two-player Bayesian games"},
   "WantedExt/Complexity/NPComplete/BendNumberWanted": {"to": "TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs", "title": "Graph class recognition and order dimension"},
   "WantedExt/Complexity/NPComplete/BetweennessWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability/constraint-satisfaction-problems", "title": "Betweenness"},
-  "WantedExt/Complexity/NPComplete/BicliqueEdgeCoverWanted": {"to": "TheoryOfComputation/np-completeness/graph-covering-and-domination/cliques-independent-sets-and-bicliques", "title": "Biclique edge cover"},
   "WantedExt/Complexity/NPComplete/BiclusterEditingWanted": {"to": "TheoryOfComputation/np-completeness/graph-covering-and-domination", "title": "Bicluster editing"},
   "WantedExt/Complexity/NPComplete/BiconnectivityAugmentationWanted": {"to": "TheoryOfComputation/np-completeness/network-design-and-routing", "title": "Biconnectivity augmentation"},
   "WantedExt/Complexity/NPComplete/BinPackingFixedBinsWanted": {"to": "TheoryOfComputation/np-completeness/number-and-packing-problems", "title": "Bin packing"},
