@@ -77,8 +77,8 @@ theorem switchAt_switchAt (s : Fin N → Bool) (i : Fin N) : switchAt (switchAt 
   funext j
   by_cases hj : j = i
   · subst hj
-    simp [switchAt_apply_self]
-  · rw [switchAt_apply_of_ne hj, switchAt_apply_of_ne hj]
+    simp [switchAt]
+  · rw [switchAt, switchAt, Function.update_of_ne hj, Function.update_of_ne hj]
 
 theorem eq_switchAt_iff {s t : Fin N → Bool} {i : Fin N} :
     t = switchAt s i ↔ s = switchAt t i :=
@@ -91,7 +91,8 @@ private theorem sum_apply_not (i : Fin N) (f : Bool → ℝ) :
   let e : Equiv.Perm (Fin N → Bool) :=
     Function.Involutive.toPerm (fun s => switchAt s i) fun s => switchAt_switchAt s i
   calc ∑ s : Fin N → Bool, f (!s i) = ∑ s : Fin N → Bool, f (e s i) :=
-        sum_congr rfl fun s _ => by rw [show e s = switchAt s i from rfl, switchAt_apply_self]
+        sum_congr rfl fun s _ => by
+          rw [show e s = switchAt s i from rfl, switchAt, Function.update_self]
     _ = ∑ s : Fin N → Bool, f (s i) := Equiv.sum_comp e (fun s => f (s i))
 
 private theorem card_profiles : (Fintype.card (Fin N → Bool) : ℝ) = 2 ^ N := by
@@ -159,10 +160,10 @@ private theorem poissonFn_switchAt (g : Fin N → ℝ → ℝ) (s : Fin N → Bo
       if s i then -(2 * g i 0)⁻¹ else (2 * g i 0)⁻¹ := by
   simp only [poissonFn, ← sum_sub_distrib]
   rw [sum_eq_single i]
-  · rw [switchAt_apply_self]
+  · rw [switchAt, Function.update_self]
     cases s i <;> simp
   · intro j _ hj
-    rw [switchAt_apply_of_ne hj, sub_self]
+    rw [switchAt, Function.update_of_ne hj, sub_self]
   · simp
 
 -- For `N ≥ 1` and `g_i(0) ≠ 0` for every `i`, `h - P₀ h = #{i | s_i = A} / N - 1/2`.
