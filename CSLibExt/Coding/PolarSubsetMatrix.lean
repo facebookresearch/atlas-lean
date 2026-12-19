@@ -228,9 +228,10 @@ $U+V$; the upper output uses $V$ alone. Addition is in $\mathbb F_2$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, which starts the recursion at
-length two. The length-one base case is a convention adopted here; it gives the definition's
-length-two base case. -/
+version of August 26, 2025, §16.4, Definition 16.4.1, p. 320 (the recursion on halves, with
+base case at length two). The base case at length one, which returns its input, is in §16.4.2,
+Algorithm 16.4.1, p. 321, lines 3–4 (not read; unverified); footnote 7, p. 324, notes that
+starting from length one gives the same definition (not read; unverified). -/
 @[expose] def transform : (t : ℕ) → (Fin (2 ^ t) → ZMod 2) → Fin (2 ^ t) → ZMod 2
   | 0, z => z
   | t + 1, z => fun j ↦
@@ -265,8 +266,8 @@ Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, and §16.8, Exercise 16.8, p. 342.
 The book defines the transform recursively and asks for an explicit matrix description. Here
-its ordinary-order subset matrix is proved to act by that recursion, with the added identity
-base at length one. -/
+its ordinary-order subset matrix is proved to act by that recursion, with the length-one base
+case of §16.4.2, Algorithm 16.4.1, p. 321 (not read; unverified). -/
 theorem transform_eq_vecMul (t : ℕ) (z : Fin (2 ^ t) → ZMod 2) :
     transform t z = z ᵥ* polarMatrix t := by
   induction t with
