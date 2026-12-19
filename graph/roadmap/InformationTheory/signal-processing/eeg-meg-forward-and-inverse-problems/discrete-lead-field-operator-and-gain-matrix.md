@@ -13,18 +13,19 @@ where $q \in \mathbb{R}^p$ stacks the dipole amplitudes, $y \in \mathbb{R}^m$ is
 ## Depends on
 
 - [Existence and uniqueness of the quasistatic EEG potential up to reference](eeg-poisson-uniqueness-up-to-reference.md)
-- [Geselowitz boundary integral equation for the EEG potential](geselowitz-electric-boundary-integral-equation.md)
-- [Geselowitz formula for the magnetic field outside a piecewise-homogeneous conductor](geselowitz-magnetic-field-formula.md)
 - [Sarvas closed-form MEG formula for a spherically symmetric head](sarvas-spherical-head-meg-formula.md)
 - [Source ambiguity in an EEG or MEG lead field](../../../Biology/mathematical-neuroscience/part-02/part-04/brain-and-cognitive-science/neural-measurement/eeg-meg-lead-field.md)
 
 ## Proof depends on
 
 - [Existence and uniqueness of the quasistatic EEG potential up to reference](eeg-poisson-uniqueness-up-to-reference.md)
-- [Geselowitz boundary integral equation for the EEG potential](geselowitz-electric-boundary-integral-equation.md)
-- [Geselowitz formula for the magnetic field outside a piecewise-homogeneous conductor](geselowitz-magnetic-field-formula.md)
 - [Sarvas closed-form MEG formula for a spherically symmetric head](sarvas-spherical-head-meg-formula.md)
 - [Source ambiguity in an EEG or MEG lead field](../../../Biology/mathematical-neuroscience/part-02/part-04/brain-and-cognitive-science/neural-measurement/eeg-meg-lead-field.md)
+
+## Related topics
+
+- [Geselowitz boundary integral equation for the EEG potential](geselowitz-electric-boundary-integral-equation.md): stated for a smooth primary current; a point dipole is not covered there.
+- [Geselowitz formula for the magnetic field outside a piecewise-homogeneous conductor](geselowitz-magnetic-field-formula.md): stated for a smooth primary current; a point dipole is not covered there.
 
 ## Sources
 

@@ -6,6 +6,7 @@ Quasistatic electromagnetic forward modeling and linear inverse localization for
 - [Existence and uniqueness of the quasistatic EEG potential up to reference](eeg-poisson-uniqueness-up-to-reference.md)
 - [Potential of a nested piecewise-homogeneous volume conductor](nested-piecewise-homogeneous-conductor-potential.md)
 - [Jump relation of the double-layer potential](double-layer-potential-jump-relation.md)
+- [Continuity of the single-layer potential and the jump of its normal derivative](single-layer-potential-continuity-and-normal-jump.md)
 - [Representation of a piecewise-harmonic function by its jumps across nested surfaces](piecewise-harmonic-representation-by-interface-jumps.md)
 - [Geselowitz boundary integral equation for the EEG potential](geselowitz-electric-boundary-integral-equation.md)
 - [Geselowitz formula for the magnetic field outside a piecewise-homogeneous conductor](geselowitz-magnetic-field-formula.md)

@@ -26,8 +26,11 @@ $$
 
 ## Proof depends on
 
-- [Geselowitz formula for the magnetic field outside a piecewise-homogeneous conductor](geselowitz-magnetic-field-formula.md)
 - [Equivalent current dipole and infinite-homogeneous-medium fields](current-dipole-forward-potential-and-infinite-field.md)
+
+## Related topics
+
+- [Geselowitz formula for the magnetic field outside a piecewise-homogeneous conductor](geselowitz-magnetic-field-formula.md): the general formula, stated for a smooth primary current; the dipole case used here is not covered there.
 
 ## Sources
 

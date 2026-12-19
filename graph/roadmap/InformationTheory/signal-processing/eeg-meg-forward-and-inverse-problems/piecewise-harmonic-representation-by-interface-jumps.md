@@ -37,7 +37,8 @@ For $N = 1$ there is a single surface $S_1$, with $u$ harmonic inside and outsid
 
 - [Green's second identity](../../../Analysis/potential-theory/green-s-identities-and-green-s-functions/second-green-identity.md)
 - [Green's representation formula with the free-space kernel](../../../Analysis/potential-theory/green-s-identities-and-green-s-functions/representation-by-the-free-space-kernel.md): the representation in each bounded region, and in the exterior intersected with a large ball, whose boundary term vanishes in the limit by the decay of $u$ and $G$.
-- [Jump relation of the double-layer potential](double-layer-potential-jump-relation.md): the boundary values in item 2.
+- [Jump relation of the double-layer potential](double-layer-potential-jump-relation.md): the jump of the double-layer term in item 2.
+- [Continuity of the single-layer potential and the jump of its normal derivative](single-layer-potential-continuity-and-normal-jump.md): the single-layer term is continuous across each surface, so it contributes no jump in item 2.
 
 ## Remarks
 
