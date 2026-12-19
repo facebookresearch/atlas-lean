@@ -20,7 +20,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TwoMachineOpenShopEqualDelaysDefs
 
