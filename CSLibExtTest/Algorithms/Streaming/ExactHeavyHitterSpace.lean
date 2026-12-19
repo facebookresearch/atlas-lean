@@ -18,7 +18,7 @@ namespace CSLibExtTest.Algorithms.Streaming.ExactHeavyHitterSpace
 -- makes the repeated item the unique majority. The four-item universe requires four states.
 example {State : Type*} [Fintype State] (init : State) (step : State → Fin 2 × Bool → State)
     (report : State → Finset (Fin 2 × Bool))
-    (h : ∀ (s : List (Fin 2 × Bool)) (a : Fin 2 × Bool),
+    (h : ∀ (s : List (Fin 2 × Bool)), s.length < 2 * 2 → ∀ a : Fin 2 × Bool,
       a ∈ report (s.foldl step init) ↔ s.length < 2 * s.count a) :
     let a : Fin 2 × Bool := (0, true)
     let b : Fin 2 × Bool := (1, true)
@@ -29,13 +29,13 @@ example {State : Type*} [Fintype State] (init : State) (step : State → Fin 2 �
   · apply Finset.ext
     intro x
     change x ∈ report ([a, b].foldl step init) ↔ _
-    rw [h]
+    rw [h _ (by decide)]
     revert x
     decide
   · apply Finset.ext
     intro x
     change x ∈ report ([a, b, a].foldl step init) ↔ _
-    rw [h]
+    rw [h _ (by decide)]
     revert x
     decide
 

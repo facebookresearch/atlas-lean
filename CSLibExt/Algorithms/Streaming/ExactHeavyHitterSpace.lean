@@ -45,9 +45,9 @@ private lemma query_majority {m : ℕ} (hm : 1 ≤ m) (b : Fin m → Bool) (j : 
 /-- **State lower bound for exact majority reporting.** Let the item universe consist of the $2m$
 pairs $(j,b)$ for $j<m$ and a bit $b$, with $m\ge1$. A deterministic one-pass algorithm with a
 finite state set starts at `init`, applies `step` once per insertion, then reads a set of items
-from `report`. If on every stream this set consists exactly of the items occurring more than
-half the time, the state set has at least $2^m$ elements. Thus a fixed-width state
-representation requires at least $m$ bits.
+from `report`. If on every stream of length at most $2m-1$ this set consists exactly of the
+items occurring more than half the time, the state set has at least $2^m$ elements. Thus a
+fixed-width state representation requires at least $m$ bits.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -58,7 +58,7 @@ explicit m-bit bound. -/
 public theorem two_pow_le_card_of_exact_majority {m : ℕ} (hm : 1 ≤ m) {State : Type*}
     [Fintype State] (init : State) (step : State → Fin m × Bool → State)
     (report : State → Finset (Fin m × Bool))
-    (hexact : ∀ (s : List (Fin m × Bool)) (a : Fin m × Bool),
+    (hexact : ∀ (s : List (Fin m × Bool)), s.length < 2 * m → ∀ a : Fin m × Bool,
       a ∈ report (s.foldl step init) ↔ s.length < 2 * s.count a) :
     2 ^ m ≤ Fintype.card State := by
   let state (b : Fin m → Bool) := (bitPrefix b).foldl step init
@@ -66,13 +66,17 @@ public theorem two_pow_le_card_of_exact_majority {m : ℕ} (hm : 1 ≤ m) {State
     intro b c he
     funext j
     let tail := List.replicate (m - 1) (j, true)
+    have hlen (d : Fin m → Bool) : (bitPrefix d ++ tail).length < 2 * m := by
+      simp only [List.length_append, List.length_replicate, tail,
+        show (bitPrefix d).length = m by simp [bitPrefix]]
+      omega
     have hstate : (bitPrefix b ++ tail).foldl step init = (bitPrefix c ++ tail).foldl step init :=
       by simpa only [List.foldl_append] using congrArg (tail.foldl step) he
     have hbit : b j = true ↔ c j = true := calc
       b j = true ↔ (j, true) ∈ report ((bitPrefix b ++ tail).foldl step init) :=
-        (query_majority hm b j).symm.trans (hexact _ _).symm
+        (query_majority hm b j).symm.trans (hexact _ (hlen b) _).symm
       _ ↔ (j, true) ∈ report ((bitPrefix c ++ tail).foldl step init) := by rw [hstate]
-      _ ↔ c j = true := (hexact _ _).trans (query_majority hm c j)
+      _ ↔ c j = true := (hexact _ (hlen c) _).trans (query_majority hm c j)
     exact Bool.eq_iff_iff.mpr hbit
   simpa using Fintype.card_le_of_injective state hinj
 
