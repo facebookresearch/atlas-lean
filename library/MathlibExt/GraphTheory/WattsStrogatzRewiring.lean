@@ -254,11 +254,16 @@ private noncomputable def visit (p : I) : List (Slots n k) → Target n k → PM
 private def schedule (n k : ℕ) : List (Slots n k) :=
   (List.finRange k).flatMap (fun r ↦ (List.finRange n).map (fun i ↦ (i, r)))
 
-/-- **Watts–Strogatz graph law.** For $k\ge1$ and $n>2k$, start from the $2k$-regular ring. In
-increasing order of clockwise offset and then of vertex, independently attempt to rewire each
-slot with probability $p$. On an attempt choose uniformly among vertices other than the source
-that are not adjacent to it before deletion. If there are none, or the coin fails, keep the old
-edge. This gives a probability distribution on undirected simple graphs.
+/-- **Watts–Strogatz graph law.** Let $k\ge1$ and $n>2k$, and let $p\in[0,1]$. The vertices are
+the residues $0,\dots,n-1$ modulo $n$. Start from the $2k$-regular ring lattice, in which distinct
+vertices are adjacent when they differ by $1,\dots,k$ modulo $n$. Its $nk$ edges are the clockwise
+slots $(i,r)$, one for each vertex $i$ and each offset $1\le r\le k$: slot $(i,r)$ joins its fixed
+source $i$ to its target, initially $i+r$ modulo $n$. In increasing order of $r$ and then of $i$,
+independently attempt to rewire each slot with probability $p$. On an attempt choose uniformly
+among vertices other than the source that are not adjacent to it before deletion, and make that
+vertex the slot's new target. If there are none, or the coin fails, keep the old edge. The
+outcome is the simple graph whose edges join each slot's source to its target. This gives a
+probability distribution on undirected simple graphs.
 
 Sources:
 - D. Watts and S. Strogatz, *Collective dynamics of small-world networks*,
