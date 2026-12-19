@@ -30,7 +30,7 @@ The expansion is a stochastic analogue of the delta method: write $\mathbf N = \
 
 ## Proof depends on
 
-- [Discrete Lyapunov equation for convergent matrices](../../../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/discrete-lyapunov-equation.md)
+- [Discrete Lyapunov equation for convergent matrices](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/discrete-lyapunov-equation.md)
 
 ## Sources
 

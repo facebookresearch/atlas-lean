@@ -33,6 +33,7 @@ In the [technique choice under uncertainty and equilibrium](technique-choice-und
 ## Depends on
 
 - [Efficient networks maximize mean-variance welfare](efficient-networks-maximize-mean-variance-welfare.md)
+- [Technique choice under uncertainty and equilibrium](technique-choice-under-uncertainty-and-equilibrium.md)
 
 ## Proof depends on
 
