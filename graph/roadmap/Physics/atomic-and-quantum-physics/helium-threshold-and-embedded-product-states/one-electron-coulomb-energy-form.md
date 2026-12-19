@@ -14,6 +14,9 @@ Use the weak gradient, Euclidean distance and Lebesgue measure. Values at the or
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): $H^k(\mathbb R^d;\mathbb C)$ means order $k$, exponent two, applied to the real and imaginary parts.
 - [Weak partial derivative on an open set](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Inverse-square Hardy bound in three dimensions](hardy-bound-in-three-dimensions.md): for the $L^2$ norm of $u/|x|$.
+- [Hölder’s inequality for nonnegative functions](../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): Cauchy–Schwarz with $p=q=2$ for $|u|$ and $|u|/|x|$.
+- [Cauchy–Schwarz inequality in an inner product space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): for the product in the Coulomb integral.
 
 ## Sources
 
