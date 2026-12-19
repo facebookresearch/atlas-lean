@@ -63,11 +63,6 @@ def_wanted finite_correspondence_product_functor (k : Type) [Field k]
     (D : CompositionSystem k) (G : GraphSystem k) [CorrespondenceLaws D G]
     (P : SmoothProductSystem k) (E : ExternalSystem P) : CorrespondenceProductModel D G P E
 
-/-- The source represented presheaves retain their actual finite-correspondence actions. -/
-def_wanted finite_transfer_representable_system (k : Type) [Field k]
-    (D : CompositionSystem k) (G : GraphSystem k) [CorrespondenceLaws D G]
-    [CorrespondenceAdditivity D G] : RepresentableSystem D G
-
 /-- Extend the same native sheafification and its actual unit to every finite-transfer map. -/
 def_wanted finite_transfer_sheafification (k : Type) [Field k]
     (D : CompositionSystem k) (G : GraphSystem k) [CorrespondenceLaws D G]
