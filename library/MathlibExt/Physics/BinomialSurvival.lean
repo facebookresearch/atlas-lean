@@ -55,7 +55,7 @@ public noncomputable def survivingAtoms {Ω : Type*} {N₀ : ℕ}
   exact (Finset.univ.filter (fun i => t < T i ω)).card
 
 private theorem subsetLaw {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (n : ℕ) (T : Fin n → Ω → ℝ)
+    (μ : Measure Ω) (n : ℕ) (T : Fin n → Ω → ℝ)
     (hm : ∀ i, Measurable (T i)) (hi : iIndepFun T μ)
     (rate s t : ℝ) (hr : 0 < rate) (hs : 0 ≤ s) (hst : s ≤ t)
     (hprob : ∀ i u, 0 ≤ u → μ.real {ω | u < T i ω} = Real.exp (-(rate * u)))
@@ -79,7 +79,6 @@ private theorem subsetLaw {Ω : Type*} [MeasurableSpace Ω]
   have hci : iIndepFun T (cond μ C) :=
     iIndepFun.cond hm (hi.comp (fun _ r => (r, r)) (fun _ => measurable_id.prodMk measurable_id))
       hBi hB
-  have := cond_isProbabilityMeasure (μ := μ) hA
   have hq : Real.exp (-(rate * (t - s))) ∈ Icc (0 : ℝ) 1 :=
     ⟨(Real.exp_pos _).le, Real.exp_le_one_iff.2 (by nlinarith)⟩
   let e : Fin A.card → Fin n := fun j => (A.equivFin.symm j).val

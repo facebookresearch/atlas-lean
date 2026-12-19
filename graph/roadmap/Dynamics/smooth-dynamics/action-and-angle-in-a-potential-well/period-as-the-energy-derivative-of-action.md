@@ -13,7 +13,7 @@ Thus the energy in this family can be written as a function $K:I(J)\to J$ of the
 - [Action of a periodic oscillation](action-of-a-periodic-oscillation.md)
 - [Action integral between the turning points](action-between-the-turning-points.md)
 - [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 - [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 

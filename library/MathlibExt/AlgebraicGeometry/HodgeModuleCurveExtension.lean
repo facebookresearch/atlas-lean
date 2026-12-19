@@ -117,9 +117,6 @@ def minimalModule : Submodule LocalPowerSeries (Fin r → LocalMeromorphicSeries
   sInf {P | deligneLattice r ≤ P ∧
     ∀ v, v ∈ P → formalConnection C e H b v ∈ P}
 
-theorem lattice_le_minimal : deligneLattice r ≤ minimalModule C e H b :=
-  le_sInf fun _ hP ↦ hP.1
-
 theorem connection_mem_minimal {v : Fin r → LocalMeromorphicSeries}
     (hv : v ∈ minimalModule C e H b) :
     formalConnection C e H b v ∈ minimalModule C e H b := by
@@ -196,8 +193,9 @@ theorem hodgeFiltration_le_minimal (E : PeriodExtension C e H b) (p : ℤ) :
     hodgeFiltration C e H b E p ≤ minimalModule C e H b := by
   apply Submodule.span_le.mpr
   rintro v ⟨i, u, hu, rfl⟩
-  have huM := (lattice_le_minimal C e H b)
-    ((hodgeLattice_le_lattice C e H b E (p - i)) hu)
+  have huM : u ∈ minimalModule C e H b :=
+    (le_sInf fun _ hP ↦ hP.1 : deligneLattice r ≤ minimalModule C e H b)
+      ((hodgeLattice_le_lattice C e H b E (p - i)) hu)
   clear hu
   induction i with
   | zero => simpa using huM

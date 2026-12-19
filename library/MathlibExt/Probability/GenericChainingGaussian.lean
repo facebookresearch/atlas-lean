@@ -88,7 +88,7 @@ Stochastic Processes*, 2nd ed., 2021, remark after (2.4)). If the law of `(X_t)_
 `T → ℝ` is Gaussian and every `X_t` is integrable and centred, then for all `s, t` and `u > 0`,
 `P(|X_s - X_t| ≥ u) ≤ 2 exp(-u² / (2 E(X_s - X_t)²))`. -/
 theorem measureReal_abs_sub_ge_le_of_isGaussian {Ω T : Type*} [MeasurableSpace Ω] [Finite T]
-    (P : Measure Ω) [IsProbabilityMeasure P] (X : T → Ω → ℝ) (hX : ∀ t, Measurable (X t))
+    (P : Measure Ω) (X : T → Ω → ℝ) (hX : ∀ t, Measurable (X t))
     (hG : IsGaussian (P.map fun ω t => X t ω)) (hint : ∀ t, Integrable (X t) P)
     (hcen : ∀ t, ∫ ω, X t ω ∂P = 0) (s t : T) {u : ℝ} (hu : 0 < u) :
     P.real {ω | u ≤ |X s ω - X t ω|} ≤
@@ -157,7 +157,7 @@ theorem edist_eq_canonicalDist {Ω T : Type*} [MeasurableSpace Ω] [MetricSpace 
 `T → ℝ` is Gaussian, every increment `X_s - X_t` is in `L²(P)`, as the image of the law under a
 continuous linear functional. -/
 theorem memLp_sub_of_isGaussian {Ω T : Type*} [MeasurableSpace Ω] [Finite T] (P : Measure Ω)
-    [IsProbabilityMeasure P] (X : T → Ω → ℝ) (hX : ∀ t, Measurable (X t))
+    (X : T → Ω → ℝ) (hX : ∀ t, Measurable (X t))
     (hG : IsGaussian (P.map fun ω t => X t ω)) (s t : T) :
     MemLp (fun ω => X s ω - X t ω) 2 P := by
   have := Fintype.ofFinite T

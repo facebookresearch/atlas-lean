@@ -13,7 +13,7 @@ For $\mu, \nu$ in the set $\mathcal M$ of the page on [convex order for finite m
 
 - [Elementary relations in the convex order](elementary-relations-in-the-convex-order.md)
 - [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
-- [Dominated convergence theorem](../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Dominated convergence theorem](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 
 ## Proof
 

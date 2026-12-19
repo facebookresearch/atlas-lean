@@ -20,6 +20,7 @@ public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.Order.Atoms
+public import MathlibExt.GroupTheory.NonClosedMaximalSubgroupSL
 
 @[expose] public section
 
@@ -38,41 +39,11 @@ and does not specify `n`; each case is stated as existence of some `n ≥ 2` (fo
 trivial).
 -/
 
-/-- A set of matrices of determinant `1` is closed in the Zariski topology on `SL(n, k)`: it is
-the set of common zeros in `SL(n, k)` of some family of polynomials in the `n²` matrix entries. -/
-def IsZariskiClosed {k : Type} [Field k] {n : ℕ}
-    (S : Set (Matrix.SpecialLinearGroup (Fin n) k)) : Prop :=
-  ∃ P : Set (MvPolynomial (Fin n × Fin n) k),
-    S = {A : Matrix.SpecialLinearGroup (Fin n) k |
-      ∀ f ∈ P, MvPolynomial.eval (fun ij => (A : Matrix (Fin n) (Fin n) k) ij.1 ij.2) f = 0}
-
-/-- `SL(n, k)` has a maximal subgroup that is not closed in the Zariski topology. -/
-def HasNonClosedMaximalSubgroup (k : Type) [Field k] (n : ℕ) : Prop :=
-  ∃ M : Subgroup (Matrix.SpecialLinearGroup (Fin n) k), IsCoatom M ∧
-    ¬ IsZariskiClosed (M : Set (Matrix.SpecialLinearGroup (Fin n) k))
-
-/-- Kourovka 2.54 (V. P. Platonov) over `ℚ`: some `SL(n, ℚ)`, `n ≥ 2`, has a maximal subgroup that
-is not Zariski closed. -/
-def rationalSLHasNonClosedMaximalSubgroup : Prop :=
-  ∃ n : ℕ, 2 ≤ n ∧ HasNonClosedMaximalSubgroup ℚ n
-
 /-- Kourovka 2.54 over algebraically closed fields of characteristic `0`: for every such field
 `k`, some `SL(n, k)`, `n ≥ 2`, has a maximal subgroup that is not Zariski closed. -/
 def algClosedSLHasNonClosedMaximalSubgroup : Prop :=
   ∀ (k : Type) [Field k] [IsAlgClosed k] [CharZero k], ∃ n : ℕ, 2 ≤ n ∧
     HasNonClosedMaximalSubgroup k n
-
-/--
-Resolved true: the Kourovka Archive answers 2.54 "Yes, it can if `k` is either `ℚ` or an
-algebraically closed field of characteristic zero" (Romanovskii, 1967-1968); this is the case `k =
-ℚ`. Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.54 (V. P.
-Platonov); resolution: N. S. Romanovskii, Algebra i Logika 6 (1967), no. 4, 75-82; 7 (1968), no. 3,
-123, Kourovka Archive, Problem 2.54: Yes, it can if k is either Q or an algebraically closed field
-of characteristic zero (Romanovskii), https://arxiv.org/abs/1401.0300v49.
--/
-public theorem_wanted rationalSLHasNonClosedMaximalSubgroup_holds :
-    rationalSLHasNonClosedMaximalSubgroup
 
 /--
 Resolved true: the Kourovka Archive answers 2.54 "Yes, it can if `k` is either `ℚ` or an

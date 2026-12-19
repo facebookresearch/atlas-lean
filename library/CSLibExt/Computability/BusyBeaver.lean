@@ -875,10 +875,6 @@ halting at every number of states. -/
 noncomputable def firstUndecidable (T : FormalTheory) : ℕ :=
   sInf {n | ¬ DecidesHalting T n}
 
-theorem firstUndecidable_le_of_not_decides {T : FormalTheory} {n : ℕ}
-    (h : ¬ DecidesHalting T n) : firstUndecidable T ≤ n :=
-  Nat.sInf_le h
-
 theorem not_decides_firstUndecidable {T : FormalTheory}
     (h : ∃ n, ¬ DecidesHalting T n) :
     ¬ DecidesHalting T (firstUndecidable T) :=

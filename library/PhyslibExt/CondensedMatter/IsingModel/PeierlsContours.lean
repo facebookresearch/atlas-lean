@@ -332,9 +332,6 @@ def minusGraph (σ : ConfigSpace (Site d)) : SimpleGraph (Site d) where
 def minusCluster (σ : ConfigSpace (Site d)) (o : Site d) : Set (Site d) :=
   {x | (minusGraph σ).Reachable o x}
 
-lemma origin_mem_minusCluster {σ : ConfigSpace (Site d)} (o : Site d) :
-    o ∈ minusCluster σ o := SimpleGraph.Reachable.refl o
-
 lemma minusCluster_subset_minusSet {σ : ConfigSpace (Site d)} {o : Site d}
     (ho : o ∈ minusSet σ) : minusCluster σ o ⊆ minusSet σ := by
   intro x hx

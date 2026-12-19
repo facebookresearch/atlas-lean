@@ -23,7 +23,7 @@ The map $\mathcal F:L^1(\mathbb T,m)\to c_0(\mathbb Z,\mathbb C)$ is bounded, co
 - [Fourier coefficients along an orthonormal family tend to $0$](../../../hilbert-spaces/weak-convergence-of-orthonormal-sequences/tendsto-inner-cofinite-zero.md): Bessel's inequality for square-integrable functions.
 - [A Fourier coefficient is bounded by the L¹ norm](norm-fourier-coeff-le-integral-norm.md)
 - [Stone–Weierstrass theorem for star subalgebras](../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Bounded inverse theorem](../../../operator-theory/bounded-operators/bounded-inverse-theorem.md)
 - [The Dirichlet kernels have divergent $L^1$ norms and bounded Fourier coefficients](dirichlet-kernels-test-the-circle-coefficient-norm.md)
 

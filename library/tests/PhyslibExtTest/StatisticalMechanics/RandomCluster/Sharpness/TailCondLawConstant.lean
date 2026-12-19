@@ -14,7 +14,7 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.TailCondLa
 /-!
 # Tests for `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.TailCondLawConstant`
 
-* non-vacuity of `atl_TailSelMP`: `atl_tailSelMP_of_stop_le` at `s = n`, using `stopVal_le`,
+* non-vacuity of `atl_TailSelMP`: `atl_tailSelMP_of_stop_le` at `s = n`, using `Nat.find_le`,
   for the FK mass on `K₂` at `p = 1/2`, `q = 2`;
 * `atl_tailCondLaw_const_switch` for the same mass and the constant observable `0`, whose
   stopping value is `0` (head-determined);
@@ -32,7 +32,7 @@ open _root_.StatMech.OSSS.MonotonicFK _root_.StatMech.OSSS.AdaptMConditional
 example {n : ℕ} (σ : Fin n ≃ Sym2 (Fin 2)) (f : ConfigSpace (Sym2 (Fin 2)) → ℝ) (t : ℕ)
     (A : {i : Fin n // (i : ℕ) < t} → ℝ) :
     atl_TailSelMP (fkMass (⊤ : SimpleGraph (Fin 2)) (1 / 2) 2) σ f t n A :=
-  atl_tailSelMP_of_stop_le σ t n A (fun _ => stopVal_le _ σ f _)
+  atl_tailSelMP_of_stop_le σ t n A (fun _ => Nat.find_le (detAtC_card σ f _))
 
 /-- A constant observable is determined at step `0`. -/
 theorem stopVal_zero {n : ℕ} (σ : Fin n ≃ Sym2 (Fin 2)) (U : Fin n → ℝ) :

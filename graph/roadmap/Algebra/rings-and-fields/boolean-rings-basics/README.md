@@ -8,6 +8,10 @@ A Boolean ring requires all elements, not just a chosen family, to be idempotent
 - [Doubling an element of a Boolean ring gives zero](adding-an-element-to-itself.md)
 - [Multiplication in a Boolean ring is commutative](commutative-multiplication.md)
 
+## Signed idempotents modulo nilpotents
+
+- [When every element is a nilpotent plus or minus an idempotent](signed-nilpotent-idempotent-decompositions/README.md)
+
 ## Changing between rings and lattices
 
 - [The Boolean algebra of a Boolean ring](boolean-algebra-from-a-ring.md)
@@ -18,6 +22,7 @@ A Boolean ring requires all elements, not just a chosen family, to be idempotent
 ## Ideals and prime quotients
 
 - [Finitely generated ideals of a Boolean ring are principal](finitely-generated-ideals.md)
+- [A Boolean quotient test for strongly nil-clean rings](strongly-nil-clean-rings.md)
 - [Idempotents in a monoid with zero and left cancellation away from zero](idempotents-under-cancellation.md)
 - [Prime quotients of Boolean rings are two-element fields](quotient-at-a-prime.md)
 
