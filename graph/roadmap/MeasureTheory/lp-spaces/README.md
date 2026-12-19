@@ -18,3 +18,8 @@ The spaces Lp of p-th power integrable functions: membership criteria, inclusion
 - [Weak convergence in Lp spaces](weak-convergence-in-lp-spaces/README.md)
 - [Finite dimension of L2 subspaces with a uniform pointwise bound](finite-dimensional-and-finrank-le-of-for.md)
 - [Integral inequality for p-th powers with 0 < p < 1](lp-spaces-with-exponent-below-one/README.md)
+- [Approximation in Lᵖ by compactly supported continuous functions](compact-approximation/README.md)
+- [Equality in Hölder's inequality at the endpoint exponents](endpoint-holder-equality/README.md)
+- [Continuous functions on $[0,1]$ are not complete for the $L^2$ norm](injective-and-not-is-complete.md)
+- [Norming pairings and the isometric dual embedding of Lᵖ](lp-norm-pairing/README.md)
+- [Power estimates for Lᵖ norms of sums](lp-power-sums/README.md)
