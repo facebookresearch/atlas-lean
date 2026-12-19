@@ -19,10 +19,7 @@ $$
 
 - [Plancherel inner-product identity on $L^2$](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
 - [Fourier transform on the Schwartz space](../../../harmonic-analysis/fourier-transform/fourier-transform-clm.md)
-
-## Expansion
-
-Attach the Fourier differentiation identity for weak derivatives, Teschl §7.2, (7.21)–(7.23), p. 195.
+- [Fourier differentiation identity for $L^2$ weak derivatives](fourier-differentiation-for-weak-derivatives.md)
 
 ## Sources
 
