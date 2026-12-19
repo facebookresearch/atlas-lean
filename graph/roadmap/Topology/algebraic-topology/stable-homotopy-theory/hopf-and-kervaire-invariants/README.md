@@ -63,6 +63,9 @@ the second differential rules out every index from four onward.
 - [Hill–Hopkins–Ravenel Periodicity Theorem](hill-hopkins-ravenel-periodicity-theorem.md)
 - [Hill–Hopkins–Ravenel Detection Theorem](hill-hopkins-ravenel-detection-theorem.md)
 - [Hill–Hopkins–Ravenel Kervaire invariant one theorem](hill-hopkins-ravenel-kervaire-theorem.md)
+- [Bernoulli evaluation on a complex Bott generator](bernoulli-evaluation-of-bott-generator.md)
+- [Odd-primary generation by the complex J Thom extension](odd-primary-complex-j-thom-extension.md)
+- [Odd-primary Adams–Novikov detection of the real J-image](odd-primary-adams-novikov-j-detection.md)
 
 ## Sources for Hopf invariant one
 
