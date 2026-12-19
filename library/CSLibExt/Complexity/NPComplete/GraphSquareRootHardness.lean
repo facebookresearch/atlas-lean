@@ -46,7 +46,7 @@ transducers built on `Cslib.Complexity.PolynomialEncoding.UnaryNat`.
 * [R. Motwani and M. Sudan, *Computing Roots of Graphs is Hard* (Theorem 2, p. 3; Lemma 4, pp.
 6–7)][motwani1994roots]
   (published in *Discrete Applied Mathematics* 54 (1994), 81–88,
-  doi:10.1016/0166-218X(94)00023-9, not read; unverified).
+  doi:10.1016/0166-218X(94)00023-9 (not read; unverified)).
 * [B. Farzad, L. C. Lau, V. B. Le, and N. N. Tuy, *Computing Graph Roots Without Short Cycles*
 (Section 4, pp. 405–406)][farzad2009shortcycles].
 * [N. T. Nguyen, *Graph Powers: Hardness Results, Good Characterizations and Efficient Algorithms*
@@ -90,12 +90,8 @@ private theorem pairBits_length_le (a b : ℕ) :
     (delimit (bitEncode (a, b))).length ≤ 4 * a + 2 * b + 11 := by
   have ha := EmitSS.encodeNat_length_le a
   have hb := EmitSS.encodeNat_length_le b
-  have hdel : ∀ l : List Bool, (delimit l).length = 2 * l.length + 1 := fun l => by
-    induction l with
-    | nil => rfl
-    | cons _ l ih => simp [delimit, ih]; omega
   change (delimit (delimit (Computability.encodeNat a) ++ Computability.encodeNat b)).length ≤ _
-  rw [hdel, List.length_append, hdel]
+  rw [length_delimit, List.length_append, length_delimit]
   omega
 
 private theorem bitEncode_pair_eq (a b : ℕ) :
@@ -241,7 +237,7 @@ private inductive GridMode | rect | tri | diag
 private inductive GridOwn | inp | a | b | c0 | d0 | c | d | tmp | acc
   deriving DecidableEq
 
-private instance : Fintype GridOwn where
+private instance instFintypeGridOwn : Fintype GridOwn where
   elems := ⟨↑[GridOwn.inp, .a, .b, .c0, .d0, .c, .d, .tmp, .acc], by decide⟩
   complete x := by cases x <;> decide
 
@@ -292,7 +288,7 @@ private def gridLabEquiv : GridLab ≃ Fin 25 ⊕ UnaryNat.Lab ⊕ UnaryNat.Lab 
     · rfl
     · rfl
 
-private instance : Fintype GridLab := Fintype.ofEquiv _ gridLabEquiv.symm
+private instance instFintypeGridLab : Fintype GridLab := Fintype.ofEquiv _ gridLabEquiv.symm
 
 private def gridEmb : SEmb EmitSS.Γ GridΓ where
   e := Sum.inl
@@ -1263,7 +1259,7 @@ private theorem isPolyTime_gridOut (mode : GridMode) (s₁ s₂ : ℕ)
 private inductive StepOwn | inp | base | c | u | tmp | acc
   deriving DecidableEq
 
-private instance : Fintype StepOwn where
+private instance instFintypeStepOwn : Fintype StepOwn where
   elems := ⟨↑[StepOwn.inp, .base, .c, .u, .tmp, .acc], by decide⟩
   complete x := by cases x <;> decide
 
@@ -1305,7 +1301,7 @@ private def stepLabEquiv : StepLab ≃ Fin 16 ⊕ UnaryNat.Lab ⊕ UnaryNat.Lab 
     · rfl
     · rfl
 
-private instance : Fintype StepLab := Fintype.ofEquiv _ stepLabEquiv.symm
+private instance instFintypeStepLab : Fintype StepLab := Fintype.ofEquiv _ stepLabEquiv.symm
 
 private def stepEmb : SEmb EmitSS.Γ StepΓ where
   e := Sum.inl

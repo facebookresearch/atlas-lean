@@ -17,9 +17,9 @@ public import MathlibExt.Combinatorics.SimpleGraph.Square
 /-!
 # GRAPH SQUARE ROOT: definitions
 
-These are the definitions that the statements of
-`WantedExt.Complexity.NPComplete.GraphSquareRootWanted` use, moved here from that module so that
-their proofs can import them from `CSLibExt`.
+These are the definitions of GRAPH SQUARE ROOT used by
+`CSLibExt.Complexity.NPComplete.GraphSquareRootMemNP` and
+`CSLibExt.Complexity.NPComplete.GraphSquareRootHardness`.
 
 INSTANCE: a graph `G = (V, E)` (finite, simple, undirected). QUESTION: is there a graph `H` on the
 same vertex set `V` with `H² = G`, that is, distinct `u` and `v` are adjacent in `G` exactly when
