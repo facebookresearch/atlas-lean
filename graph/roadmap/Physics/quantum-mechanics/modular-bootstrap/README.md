@@ -29,3 +29,5 @@ Virasoro primary-gap bounds at zero angular potential. The setting is positive s
 - [Attainment by the explicit detuned Fourier-odd functional](attainment-by-detuned-functional.md)
 - [The large-charge primary-gap bound for admissible theories](primary-gap-bound-for-theories.md)
 - [Rigidity of the limiting zero law for slope-attaining functionals](rigidity-of-the-zero-law.md)
+- [Negative Cardy mass at a weakly feasible threshold](weak-feasibility-half-mass.md)
+- [Compactly supported temperature distributions give odd radial functionals](finite-order-crossing-functionals.md)
