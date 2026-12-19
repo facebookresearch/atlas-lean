@@ -19,6 +19,7 @@ import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.Data.Nat.Factorial.BigOperators
 import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Tactic.FieldSimp
+import MathlibExt.Combinatorics.Enumerative.CompositionFirstPart
 
 /-!
 # The Hoggatt–Lind formula for colored compositions
@@ -46,94 +47,6 @@ open Finset PowerSeries
 
 namespace coloredCompositionCount_eq_partialBell
 
-section Compositions
-
-variable {M : Type*} [AddCommMonoid M]
-
-/-- A sum over the compositions of `0` is the value at the empty composition. -/
-private theorem sum_zero (f : List ℕ → M) : ∑ c : Composition 0, f c.blocks = f [] := by
-  simp [(Composition.blocks_eq_nil _).mpr rfl, composition_card]
-
-/-- Remove the first part `a + 1` of a composition. -/
-private def tailComp {m k : ℕ} (a : ℕ) (c : Composition m) (ha : c.blocks.headI = a + 1)
-    (h : a + 1 + k = m) : Composition k where
-  blocks := c.blocks.tail
-  blocks_pos hi := c.blocks_pos (List.mem_of_mem_tail hi)
-  blocks_sum := by
-    have hs := c.blocks_sum
-    cases hc : c.blocks with
-    | nil => rw [hc] at ha; simp at ha
-    | cons b t =>
-      rw [hc] at ha hs
-      simp only [List.headI_cons] at ha
-      simp only [List.sum_cons] at hs
-      simp only [List.tail_cons]
-      omega
-
-/-- Prepend the part `a + 1` to a composition. -/
-private def consComp {m k : ℕ} (a : ℕ) (c : Composition m) (h : a + 1 + m = k) :
-    Composition k where
-  blocks := (a + 1) :: c.blocks
-  blocks_pos hi := by
-    rcases List.mem_cons.mp hi with rfl | hi
-    · exact Nat.succ_pos a
-    · exact c.blocks_pos hi
-  blocks_sum := by
-    rw [List.sum_cons, c.blocks_sum, h]
-
-/-- A composition of `n + 1` has a first part. -/
-private theorem exists_blocks_eq_cons {n : ℕ} (c : Composition (n + 1)) :
-    ∃ a t, c.blocks = (a + 1) :: t ∧ a + 1 + t.sum = n + 1 := by
-  have hs := c.blocks_sum
-  rcases hc : c.blocks with _ | ⟨b, t⟩
-  · rw [hc] at hs; simp at hs
-  · have hb : 0 < b := c.blocks_pos (by rw [hc]; exact List.mem_cons_self)
-    refine ⟨b - 1, t, by rw [Nat.sub_add_cancel hb], ?_⟩
-    rw [hc, List.sum_cons] at hs
-    omega
-
-/-- A sum over the compositions of `n + 1`, split according to the first part `a + 1`. -/
-private theorem sum_succ (n : ℕ) (f : List ℕ → M) :
-    ∑ c : Composition (n + 1), f c.blocks =
-      ∑ p ∈ antidiagonal n, ∑ c : Composition p.2, f ((p.1 + 1) :: c.blocks) := by
-  rw [← Finset.sum_fiberwise_of_maps_to
-    (g := fun c : Composition (n + 1) => (c.blocks.headI - 1, n + 1 - c.blocks.headI))
-    (t := antidiagonal n) (fun c _ => by
-      obtain ⟨a, t, hc, hs⟩ := exists_blocks_eq_cons c
-      simp only [mem_antidiagonal, hc, List.headI_cons]
-      omega)]
-  refine Finset.sum_congr rfl fun p hp => ?_
-  have hp' : p.1 + p.2 = n := mem_antidiagonal.mp hp
-  refine Finset.sum_bij'
-    (fun c hc => tailComp p.1 c (by
-        obtain ⟨a, t, hct, hs⟩ := exists_blocks_eq_cons c
-        simp only [mem_filter, mem_univ, true_and, hct, List.headI_cons, Prod.ext_iff] at hc ⊢
-        omega) (by omega))
-    (fun c _ => consComp p.1 c (by omega)) ?_ ?_ ?_ ?_ ?_
-  · intro c _
-    exact mem_univ _
-  · intro c _
-    simp only [mem_filter, mem_univ, true_and, consComp, List.headI_cons, Prod.ext_iff]
-    omega
-  · intro c hc
-    obtain ⟨a, t, hct, hs⟩ := exists_blocks_eq_cons c
-    simp only [mem_filter, mem_univ, true_and, hct, List.headI_cons, Prod.ext_iff] at hc
-    ext1
-    simp only [consComp, tailComp, hct, List.tail_cons]
-    congr 1
-    omega
-  · intro c _
-    ext1
-    simp [consComp, tailComp]
-  · intro c hc
-    obtain ⟨a, t, hct, hs⟩ := exists_blocks_eq_cons c
-    simp only [mem_filter, mem_univ, true_and, hct, List.headI_cons, Prod.ext_iff] at hc
-    simp only [tailComp, hct, List.tail_cons]
-    congr 2
-    omega
-
-end Compositions
-
 /-- The colored weight of a list of parts, counted only when the list has `k` parts. -/
 private def weight (γ : ℕ → ℕ) (k : ℕ) (l : List ℕ) : ℕ :=
   if l.length = k then (l.map γ).prod else 0
@@ -145,19 +58,19 @@ private theorem count_eq_sum (γ : ℕ → ℕ) (n k : ℕ) :
 
 private theorem count_zero_left (γ : ℕ → ℕ) (k : ℕ) :
     coloredCompositionCount γ 0 k = if k = 0 then 1 else 0 := by
-  rw [count_eq_sum, sum_zero]
+  rw [count_eq_sum, Composition.sum_univ_zero]
   rcases k with _ | k <;> simp [weight]
 
 private theorem count_succ_zero (γ : ℕ → ℕ) (n : ℕ) :
     coloredCompositionCount γ (n + 1) 0 = 0 := by
-  rw [count_eq_sum, sum_succ]
+  rw [count_eq_sum, Composition.sum_univ_succ]
   simp [weight]
 
 /-- Splitting off the first part: $c_{n+1,k+1} = \sum_{a + b = n} \gamma_{a+1}\, c_{b,k}$. -/
 private theorem count_succ_succ (γ : ℕ → ℕ) (n k : ℕ) :
     coloredCompositionCount γ (n + 1) (k + 1) =
       ∑ p ∈ antidiagonal n, γ (p.1 + 1) * coloredCompositionCount γ p.2 k := by
-  rw [count_eq_sum, sum_succ]
+  rw [count_eq_sum, Composition.sum_univ_succ]
   refine sum_congr rfl fun p _ => ?_
   rw [count_eq_sum, mul_sum]
   refine sum_congr rfl fun c _ => ?_
