@@ -6,6 +6,7 @@ Two parties exchange ordinary bit strings. Their adversary has a quantum compute
 
 - [Gröbner-Basis Complexity and Algebraic System Solving](groebner-basis-complexity/README.md)
 - [Multivariate Quadratic Cryptography and MinRank Cryptanalysis](multivariate-quadratic-and-minrank/README.md)
+- [Non-Commutative Group-Based Post-Quantum Cryptography](group-based-cryptography/README.md)
 
 ## 1. What changes when the adversary has a quantum computer?
 
