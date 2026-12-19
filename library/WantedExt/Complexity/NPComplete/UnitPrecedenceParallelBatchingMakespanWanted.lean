@@ -73,11 +73,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **PARALLEL BATCHING `1|prec;p_i=1;p-batch;b<n|C_max` belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted unitPrecedenceParallelBatchingMakespan_mem_NP :
-    unitPrecedenceParallelBatchingMakespanDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to PARALLEL BATCHING `1|prec;p_i=1;p-batch;b<n|C_max`.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 
