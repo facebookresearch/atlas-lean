@@ -23,7 +23,7 @@ the sum running over the partitions $\mu$ of $n$ with $\mu \ge \lambda$, where $
 - [Young projectors of lexicographically ordered partitions](young-projectors-lexicographic-vanishing.md)
 - [The product of the Young projectors is proportional to an idempotent](young-symmetrizer-quasi-idempotent.md)
 - [Specht modules are the irreducible representations of the symmetric group](classification-of-irreducible-representations.md)
-- [Maschke's theorem](../maschke-decomposition.md)
+- [Maschke's theorem](../maschke-s-theorem/maschke-decomposition.md)
 - [Multiplicity equals the dimension of the intertwining space](../schur-s-lemma-and-multiplicities/multiplicity-eq-finrank-intertwining-map.md)
 
 ## Sources

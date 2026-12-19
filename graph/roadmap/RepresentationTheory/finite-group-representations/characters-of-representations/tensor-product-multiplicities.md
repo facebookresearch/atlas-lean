@@ -14,7 +14,7 @@ $$
 
 ## Proof depends on
 
-- [Maschke's theorem](../maschke-decomposition.md), for a decomposition of $V_i \otimes V_j$ into irreducible representations
+- [Maschke's theorem](../maschke-s-theorem/maschke-decomposition.md), for a decomposition of $V_i \otimes V_j$ into irreducible representations
 - [Multiplicity equals the dimension of the intertwining space](../schur-s-lemma-and-multiplicities/multiplicity-eq-finrank-intertwining-map.md), for each multiplicity as $\dim \operatorname{Hom}_G(V_k, V_i \otimes V_j)$
 - [The inner product of two characters is the dimension of the intertwiners](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/character-inner-product-is-the-dimension-of-intertwiners.md), for that dimension through characters
 - [Character of a tensor product of representations](char-tensor.md), for $\chi_{V_i \otimes V_j} = \chi_i \chi_j$
