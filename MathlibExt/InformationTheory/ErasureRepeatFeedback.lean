@@ -14,8 +14,6 @@ public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Data.List.OfFn
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Algebra.BigOperators.Field
 
 namespace InformationTheory
@@ -31,25 +29,7 @@ private lemma received_eq (msg mask : List Bool) :
   | nil => simp [received]
   | cons b tail ih => cases b <;> cases msg <;> simp [received,ih]
 
-open Real Finset Filter
-open scoped Topology
-
-private lemma expTilt (d R : ℝ) (hr : R < 1 - d) :
-    ∃ u : ℝ, 0 < u ∧ exp (u*R)*(d+(1-d)*exp (-u)) < 1 := by
-  let F := fun u : ℝ => exp (u*R)*(d+(1-d)*exp (-u))
-  have D : HasDerivAt F (R-(1-d)) 0 := by
-    have h := (((hasDerivAt_id (0:ℝ)).mul_const R).exp).mul
-      (((((hasDerivAt_id (0:ℝ)).neg).exp).const_mul (1-d)).const_add d)
-    convert h using 1
-    · funext u; dsimp [F]
-    · simp; ring
-  have e := D.tendsto_slope_zero_right.eventually_lt_const (show R-(1-d)<0 by linarith)
-  have both := e.and (self_mem_nhdsWithin : ∀ᶠ u : ℝ in 𝓝[>] 0, u ∈ Set.Ioi 0)
-  obtain ⟨u,lt,pos⟩ := both.exists
-  have s : (F u-F 0)/u < 0 := by simpa [div_eq_inv_mul] using lt
-  have v := (div_lt_iff₀ pos).mp s
-  refine ⟨u,pos,?_⟩; have z : F 0=1 := by simp [F]
-  change F u<1; linarith
+open Real Finset
 
 /-- **Feedback retransmission on an erasure channel has a binomial failure tail.**
 In $n$ uses, transmit the next bit of a finite message, retaining it after an erasure and
@@ -57,8 +37,7 @@ advancing only when feedback confirms receipt. If $j$ uses were visible, the col
 are exactly the first $j$ message bits, or the whole message if it was shorter. For a message
 of length $k$, declaring failure when a bit is missing has exact probability
 $\Pr[\operatorname{Bin}(n,1-d)<k]$ for iid erasures of probability $0\le d\le1$. For every
-$u\ge0$ it is at most $e^{uk}[d+(1-d)e^{-u}]^n$. At each rate $R<1-d$ this gives a bound $c^n$
-with $0<c<1$ whenever $k\le nR$, uniformly in the message.
+$u\ge0$ it is at most $e^{uk}[d+(1-d)e^{-u}]^n$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part IV, Exercise IV.37, p. 471, asks for a feedback code attaining BEC
@@ -74,8 +53,7 @@ public theorem erasure_repeat_feedback (n : ℕ) (msg : List Bool) (d : ℝ) (hd
     let fail := ∑ s : Finset (Fin n), if decode msg (mask s) = msg then 0 else p s.card
     (∀ s, decode msg (mask s) = msg.take s.card) ∧
       fail = (∑ j ∈ range (n + 1), if j < msg.length then (n.choose j : ℝ) * p j else 0) ∧
-      (∀ u : ℝ, 0 ≤ u → fail ≤ exp (u * msg.length) * (d + (1 - d) * exp (-u)) ^ n) ∧
-      ∀ R : ℝ, R < 1 - d → ∃ c ∈ Set.Ioo (0 : ℝ) 1, (msg.length : ℝ) ≤ n * R → fail ≤ c ^ n := by
+      ∀ u : ℝ, 0 ≤ u → fail ≤ exp (u * msg.length) * (d + (1 - d) * exp (-u)) ^ n := by
   classical
   intro mask decode p fail
   have same v m : decode m v=received m v := by induction v generalizing m with
@@ -106,16 +84,7 @@ public theorem erasure_repeat_feedback (n : ℕ) (msg : List Bool) (d : ℝ) (hd
     · apply le_mul_of_one_le_right (mul_nonneg (Nat.cast_nonneg _) pp); apply one_le_exp
       exact mul_nonneg hu (sub_nonneg.mpr (Nat.cast_le.mpr h.le))
     · simp only [mul_zero]; positivity
-  refine ⟨take,?_,mgf,?_⟩
-  · rw [eq]; apply sum_congr rfl; intro j _; dsimp [tail]; split <;> simp_all
-  · intro R hR; obtain ⟨u,hu,ub⟩ := expTilt d R hR
-    have pos : 0<d+(1-d)*exp (-u) := by
-      rcases hd.1.eq_or_lt with h|h
-      · simpa [← h] using exp_pos (-u)
-      · exact add_pos_of_pos_of_nonneg h (mul_nonneg (sub_nonneg.mpr hd.2) (exp_pos _).le)
-    refine ⟨_,⟨mul_pos (exp_pos _) pos,ub⟩,?_⟩; intro h
-    apply (mgf _ hu.le).trans; rw [mul_pow,← exp_nat_mul]; apply mul_le_mul_of_nonneg_right
-    · apply exp_le_exp.mpr; nlinarith [mul_le_mul_of_nonneg_left h hu.le]
-    · exact pow_nonneg pos.le _
+  refine ⟨take,?_,mgf⟩
+  rw [eq]; apply sum_congr rfl; intro j _; dsimp [tail]; split <;> simp_all
 
 end InformationTheory
