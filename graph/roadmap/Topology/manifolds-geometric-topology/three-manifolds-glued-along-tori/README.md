@@ -13,3 +13,5 @@ A torus can separate two solid tori, or it can be a fibre that one meets again a
 - [Second homology when the torus return has trace different from two](second-homology-away-from-trace-two.md)
 - [Integral homology of the worked trace-three torus bundle](homology-of-the-worked-trace-three-bundle.md)
 - [Integral homology of the three-torus](integral-homology-of-the-three-torus.md)
+- [Universal cover of a linear genus-one gluing](universal-cover-of-a-linear-genus-one-gluing.md)
+- [Counting connected covers of a linear genus-one gluing](counting-connected-covers-of-a-linear-genus-one-gluing.md)
