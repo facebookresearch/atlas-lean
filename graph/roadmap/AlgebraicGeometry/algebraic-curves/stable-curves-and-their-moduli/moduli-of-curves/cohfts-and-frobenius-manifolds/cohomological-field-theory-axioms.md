@@ -23,13 +23,13 @@ A CohFT has a **flat unit** $\mathbf{1} \in V$ if in addition $\Omega_{0,3}(v_1,
 
 - [Boundary clutching morphisms on $\overline{\mathcal{M}}_{g,n}$](../stable-curves-and-deligne-mumford/boundary-clutching-morphisms.md)
 - [Universal curve isomorphism and forgetful morphism $\pi \colon \overline{\mathcal{M}}_{g,n+1} \to \overline{\mathcal{M}}_{g,n}$](../stable-curves-and-deligne-mumford/universal-curve-and-forgetful-morphism.md)
-- [Rational Chow Group](../../../../algebraic-stacks/stack-chow-groups/rational-chow-group.md)
+- [Rational Chow Group](../../../../algebraic-stacks/chow-groups-of-stacks-and-intrinsic-normal-cones/stack-chow-groups/rational-chow-group.md)
 
 ## Proof depends on
 
 - [Boundary clutching morphisms on $\overline{\mathcal{M}}_{g,n}$](../stable-curves-and-deligne-mumford/boundary-clutching-morphisms.md)
 - [Universal curve isomorphism and forgetful morphism $\pi \colon \overline{\mathcal{M}}_{g,n+1} \to \overline{\mathcal{M}}_{g,n}$](../stable-curves-and-deligne-mumford/universal-curve-and-forgetful-morphism.md)
-- [Rational Chow Group](../../../../algebraic-stacks/stack-chow-groups/rational-chow-group.md)
+- [Rational Chow Group](../../../../algebraic-stacks/chow-groups-of-stacks-and-intrinsic-normal-cones/stack-chow-groups/rational-chow-group.md)
 
 ## Sources
 

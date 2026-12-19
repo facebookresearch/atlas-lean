@@ -14,13 +14,13 @@ In particular, the canonical morphism $B \to BG$ classifies the trivial $G$-tors
 ## Depends on
 
 - [Equivalence of the group quotient stack with the stack of equivariant torsors](group-quotient-stack-and-torsor-description.md)
-- [Algebraic Space Over](../general-stack-geometry/algebraic-space-over.md)
-- [Torsor](../../group-schemes/group-torsor-geometry/torsor.md)
+- [Algebraic Space Over](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/algebraic-space-over.md)
+- [Torsor](../../group-schemes/torsors-and-quotients/group-torsor-geometry/torsor.md)
 
 ## Proof depends on
 
 - [Equivalence of the group quotient stack with the stack of equivariant torsors](group-quotient-stack-and-torsor-description.md)
-- [Torsor](../../group-schemes/group-torsor-geometry/torsor.md)
+- [Torsor](../../group-schemes/torsors-and-quotients/group-torsor-geometry/torsor.md)
 - [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md)
 
 ## Sources

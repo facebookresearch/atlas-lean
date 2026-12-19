@@ -15,9 +15,9 @@ In particular, since unramified morphisms are stable under base change, any alge
 ## Depends on
 
 - [Inertia stack and relative inertia of an algebraic stack](inertia-stack-of-an-algebraic-stack.md)
-- [Is Deligne Mumford Stack](../general-stack-geometry/is-deligne-mumford-stack.md)
-- [Etale Atlas](../general-stack-geometry/etale-atlas.md)
-- [Is Artin Stack of is Deligne Mumford Stack](../general-stack-geometry/is-artin-stack-of-is-deligne-mumford-sta.md)
+- [Is Deligne Mumford Stack](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/is-deligne-mumford-stack.md)
+- [Etale Atlas](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/etale-atlas.md)
+- [Is Artin Stack of is Deligne Mumford Stack](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/is-artin-stack-of-is-deligne-mumford-sta.md)
 
 ## Proof depends on
 

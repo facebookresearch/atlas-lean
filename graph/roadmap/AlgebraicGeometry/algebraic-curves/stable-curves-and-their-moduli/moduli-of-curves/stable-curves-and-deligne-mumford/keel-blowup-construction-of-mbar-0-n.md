@@ -16,14 +16,14 @@ $$\sum_{\substack{i, j \in S \\ k, l \notin S}} D_S = \sum_{\substack{i, k \in S
 
 - [Deligne–Mumford–Knudsen compactification $\overline{\mathcal{M}}_{g,n}$](deligne-mumford-stack-of-stable-curves.md)
 - [Normal-crossings boundary divisor and dual-graph stratification](normal-crossings-boundary-stratification.md)
-- [Rational Chow Group](../../../../algebraic-stacks/stack-chow-groups/rational-chow-group.md)
+- [Rational Chow Group](../../../../algebraic-stacks/chow-groups-of-stacks-and-intrinsic-normal-cones/stack-chow-groups/rational-chow-group.md)
 
 ## Proof depends on
 
 - [Deligne–Mumford–Knudsen compactification $\overline{\mathcal{M}}_{g,n}$](deligne-mumford-stack-of-stable-curves.md)
 - [Explicit structure of $\overline{\mathcal{M}}_{0,3}$, $\overline{\mathcal{M}}_{0,4}$, and $\overline{\mathcal{M}}_{0,5}$](genus-zero-base-cases-mbar-0-3-0-4-0-5.md)
 - [Normal-crossings boundary divisor and dual-graph stratification](normal-crossings-boundary-stratification.md)
-- [Rational Chow Group](../../../../algebraic-stacks/stack-chow-groups/rational-chow-group.md)
+- [Rational Chow Group](../../../../algebraic-stacks/chow-groups-of-stacks-and-intrinsic-normal-cones/stack-chow-groups/rational-chow-group.md)
 
 ## Sources
 

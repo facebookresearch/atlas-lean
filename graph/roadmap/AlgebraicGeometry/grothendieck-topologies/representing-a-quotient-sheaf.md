@@ -25,7 +25,7 @@ presentation and surjective, and $R \cong U \times_M U$.
 ## Depends on
 
 - [Quotient sheaf of a pre-relation](quotient-sheaf-of-a-pre-relation.md), for $U/R$
-- [Represented](../algebraic-stacks/etale-space-presentations/represented.md), for the fppf sheaves $h_U$, $h_M$, $h_R$ and $h_{U \times_M U}$
+- [Represented](../algebraic-stacks/fppf-stacks-atlases-and-small-sites/etale-space-presentations/represented.md), for the fppf sheaves $h_U$, $h_M$, $h_R$ and $h_{U \times_M U}$
 
 ## Proof depends on
 

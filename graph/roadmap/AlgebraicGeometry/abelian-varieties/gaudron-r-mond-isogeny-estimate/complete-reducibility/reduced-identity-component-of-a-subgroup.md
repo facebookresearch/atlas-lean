@@ -4,7 +4,7 @@ Let $A$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abeli
 perfect field $k$, $G$ a closed subgroup scheme of $A$, and $G^0$ the connected component of $G$ that
 contains $0$, an open and closed subscheme of $G$. Then the reduced closed subscheme $(G^0)_{\mathrm{red}}$
 of $A$ on the underlying space of $G^0$ is an
-[abelian subvariety](../../quotient-by-an-abelian-subvariety.md) of $A$; in particular
+[abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md) of $A$; in particular
 $\dim (G^0)_{\mathrm{red}} = \dim G^0$.
 
 The perfect field is used in the argument below, to make $(G^0)_{\mathrm{red}}$ geometrically
@@ -33,7 +33,7 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Abelian Scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
-- [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
+- [Quotient of an abelian variety by an abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
 
 ## Proof depends on

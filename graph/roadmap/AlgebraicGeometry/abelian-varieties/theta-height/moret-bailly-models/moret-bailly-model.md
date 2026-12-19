@@ -84,7 +84,7 @@ This node is still to be broken down. A good expansion states and links:
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over $\overline{\mathbb{Q}}$
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for the group
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for the group
   $K(L^{\otimes 2})$
 
 ## Sources
