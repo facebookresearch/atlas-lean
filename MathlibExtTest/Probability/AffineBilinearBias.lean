@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.AffineBilinearBias
 public import Mathlib.Algebra.Algebra.Bilinear
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -85,5 +86,107 @@ theorem preimage_sign :
   have hf : B.ker = ⊥ := le_antisymm (by simpa [l] using hker) bot_le
   have rank := B.finrank_range_add_finrank_ker; rw [hf] at rank; simp at rank
   simpa [rank,sign,l] using H
+
+/-! ### The same parallel-lines values through the affine adapters -/
+
+open scoped Classical in
+/-- The ordinary dot product on binary three-space, as a bilinear map. -/
+noncomputable def dotM : (F × F × F) →ₗ[F] Dual F (F × F × F) :=
+  LinearMap.mk₂ F (fun x y ↦ x.1*y.1 + x.2.1*y.2.1 + x.2.2*y.2.2)
+    (fun _ _ _ ↦ by simp only [Prod.fst_add, Prod.snd_add]; ring)
+    (fun _ _ _ ↦ by simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring)
+    (fun _ _ _ ↦ by simp only [Prod.fst_add, Prod.snd_add]; ring)
+    (fun _ _ _ ↦ by simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring)
+
+/-- Directions of the plane: last coordinate zero. -/
+noncomputable def planeDir : Submodule F (F × F × F) :=
+  LinearMap.ker ((LinearMap.snd F F F).comp (LinearMap.snd F F (F × F)))
+/-- Directions of the lines: last two coordinates zero. -/
+noncomputable def lineDir : Submodule F (F × F × F) := LinearMap.ker (LinearMap.snd F F (F × F))
+
+private lemma mem_planeDir (x : F × F × F) : x ∈ planeDir ↔ x.2.2 = 0 := Iff.rfl
+private lemma mem_lineDir (y : F × F × F) : y ∈ lineDir ↔ y.2 = 0 := Iff.rfl
+
+noncomputable instance : Fintype planeDir := Fintype.ofFinite _
+noncomputable instance : Fintype lineDir := Fintype.ofFinite _
+
+private lemma lineDir_finrank : finrank F lineDir = 1 := by
+  have h := (LinearMap.snd F F (F × F)).finrank_range_add_finrank_ker
+  rw [LinearMap.range_eq_top.mpr Prod.snd_surjective, finrank_top] at h
+  simp only [Module.finrank_prod, Module.finrank_self] at h
+  change _ + finrank F lineDir = _ at h
+  omega
+
+-- With the line through `(0,0,1)`, the adapters give bias `-1/2`, as in `parallel_lines`.
+example : letI := Fintype.ofEquiv planeDir (cosetEquiv planeDir ((0, 0, 1) : F × F × F))
+    letI := Fintype.ofEquiv lineDir (cosetEquiv lineDir ((0, 0, 1) : F × F × F))
+    bias (fun (z : {x : F × F × F // x - (0, 0, 1) ∈ planeDir})
+      (w : {y : F × F × F // y - (0, 0, 1) ∈ lineDir}) ↦ dotM z.val w.val) = -1/2 := by
+  rw [coset_bias]
+  have H := (translates dotM planeDir lineDir (0, 0, 1) (0, 0, 1)).2 0 (by
+    ext y; obtain ⟨⟨y1, y2, y3⟩, hy⟩ := y
+    simp only [mem_lineDir, Prod.mk_eq_zero] at hy
+    simp [dotM, hy.1, hy.2])
+  rw [H]; split_ifs with hc
+  swap
+  · exact absurd (by
+      intro x _; obtain ⟨⟨x1, x2, x3⟩, hx⟩ := x
+      simp only [mem_planeDir] at hx; simp [dotM, hx]) hc
+  set B := (dotM.domRestrict planeDir).compl₂ lineDir.subtype
+  have hr : finrank F B.range = 1 := by
+    have le : finrank F B.range ≤ 1 := by
+      rw [← lineDir_finrank, ← Subspace.dual_finrank_eq]; exact Submodule.finrank_le _
+    have ne : B.range ≠ ⊥ := by
+      intro h
+      have h0 := LinearMap.congr_fun (LinearMap.congr_fun (LinearMap.range_eq_bot.mp h)
+        ⟨(1, 0, 0), by simp [mem_planeDir]⟩) ⟨(1, 0, 0), by simp [mem_lineDir]⟩
+      simp [B, dotM] at h0
+    have := mt Submodule.finrank_eq_zero.mp ne; omega
+  rw [hr]; norm_num [dotM, sign]
+
+-- Moving the line to `(0,1,1)` adds the term `t`, and the adapters give bias `0`.
+example : letI := Fintype.ofEquiv planeDir (cosetEquiv planeDir ((0, 0, 1) : F × F × F))
+    letI := Fintype.ofEquiv lineDir (cosetEquiv lineDir ((0, 1, 1) : F × F × F))
+    bias (fun (z : {x : F × F × F // x - (0, 0, 1) ∈ planeDir})
+      (w : {y : F × F × F // y - (0, 1, 1) ∈ lineDir}) ↦ dotM z.val w.val) = 0 := by
+  rw [coset_bias]
+  have H := (translates dotM planeDir lineDir (0, 0, 1) (0, 1, 1)).2 0 (by
+    ext y; obtain ⟨⟨y1, y2, y3⟩, hy⟩ := y
+    simp only [mem_lineDir, Prod.mk_eq_zero] at hy
+    simp [dotM, hy.1, hy.2])
+  rw [H]; split_ifs with hk
+  swap
+  · rfl
+  exfalso
+  have hx : (⟨(0, 1, 0), by simp [mem_planeDir]⟩ : planeDir) ∈
+      ((dotM.domRestrict planeDir).compl₂ lineDir.subtype).ker := by
+    rw [LinearMap.mem_ker]; ext y; obtain ⟨⟨y1, y2, y3⟩, hy⟩ := y
+    simp only [mem_lineDir, Prod.mk_eq_zero] at hy
+    simp [dotM, hy.1, hy.2]
+  have := hk hx; rw [LinearMap.mem_ker] at this
+  simp [dotM] at this
+
+/-! ### A right offset outside the range, and a rank-zero singleton -/
+
+-- `B(x)(y₁,y₂) = x*y₁` and `r(y₁,y₂) = y₂`: the right offset misses the range, so bias `0`.
+example : bias (form (LinearMap.smulRight (LinearMap.id (R := F) (M := F))
+    (LinearMap.fst F F F)) 0 (LinearMap.snd F F F) 0) = 0 := by
+  refine (rank_law _ _ _ _).1 ?_
+  rintro ⟨x, hx⟩
+  have := LinearMap.congr_fun hx (0, 1)
+  simp at this
+
+-- With rank zero on a singleton and constant `1`, the bias is `-1` and the output is always one.
+example : bias (form (0 : Unit →ₗ[F] Dual F Unit) 0 0 1) = -1 ∧
+    (#{z : Unit × Unit | form (0 : Unit →ₗ[F] Dual F Unit) 0 0 1 z.1 z.2 = 1} : ℝ) /
+      ((Fintype.card Unit : ℝ) * Fintype.card Unit) = 1 := by
+  have H := (rank_law (0 : Unit →ₗ[F] Dual F Unit) 0 0 1).2 () rfl
+  have hb : bias (form (0 : Unit →ₗ[F] Dual F Unit) 0 0 1) = -1 := by
+    rw [H]; split_ifs with hc
+    · rw [LinearMap.range_zero, finrank_bot]; norm_num [sign]
+    · exact absurd (fun x _ ↦ by simp) hc
+  refine ⟨hb, ?_⟩
+  have := (counts (form (0 : Unit →ₗ[F] Dual F Unit) 0 0 1) 1).2
+  rw [this, hb]; norm_num [sign]
 
 end AffineBilinearBiasTest

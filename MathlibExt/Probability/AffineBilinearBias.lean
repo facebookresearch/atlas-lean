@@ -13,6 +13,8 @@ public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.Algebra.Group.AddChar
+public import Mathlib.GroupTheory.Coset.Basic
 import Mathlib.FieldTheory.Finiteness
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.FieldSimp
@@ -49,7 +51,13 @@ def sign (t : F) : ℝ := if t = 0 then 1 else -1
 
 private lemma cases_bit (t : F) : t = 0 ∨ t = 1 := by decide +revert
 
-private lemma sign_add (a b : F) : sign (a+b) = sign a * sign b := by
+/-- **The character sign turns sums into products.** For bits $a,b$ in the two-element field,
+`sign (a + b) = sign a * sign b`.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Proposition 5.13, p. 139, uses equal agreement and disagreement for nonzero linear differences.
+This identity for the sign convention is checked here. -/
+lemma sign_add (a b : F) : sign (a+b) = sign a * sign b := by
   rcases cases_bit a with rfl|rfl <;> rcases cases_bit b with rfl|rfl <;> norm_num [sign]; decide
 
 private lemma char_two (a b : F) : a+b = 0 ↔ a = b := by decide +revert
@@ -66,16 +74,34 @@ noncomputable def bias {U V : Type*} [Fintype U] [Fintype V] (f : U → V → F)
 
 variable {U V : Type*} [AddCommGroup U] [AddCommGroup V] [Module F U] [Module F V]
 
+/-- **The character sign as an additive character.** The map `sign` from the two-element field
+to the reals, sending $0$ to $1$ and $1$ to $-1$, as an additive character: it sends $0$ to $1$ and
+sums to products.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Proposition 5.13, p. 139, uses equal agreement and disagreement for nonzero linear differences.
+Packaging the sign as a character is done here. -/
+noncomputable def signChar : AddChar F ℝ where
+  toFun := sign
+  map_zero_eq_one' := by simp [sign]
+  map_add_eq_mul' := sign_add
+
 open scoped Classical in
 private lemma character [Fintype V] (h : Dual F V) :
     (∑ y, sign (h y)) = if h = 0 then (Fintype.card V : ℝ) else 0 := by
   classical
-  split_ifs with he
-  · subst h; simp [sign]
-  · obtain ⟨z,hz⟩ : ∃ z, h z ≠ 0 := by contrapose! he; exact LinearMap.ext he
-    have S := Equiv.sum_comp (Equiv.addRight z) (fun y ↦ sign (h y))
-    change (∑ y, sign (h (y+z))) = ∑ y, sign (h y) at S
-    simp_rw [map_add, sign_add] at S; rw [← sum_mul] at S; simp [sign,hz] at S ⊢; linarith
+  let ψ := signChar.compAddMonoidHom h.toAddMonoidHom
+  -- `sign` is `1` only at zero, so the composite character is trivial exactly when `h = 0`.
+  have hψ : ψ = 0 ↔ h = 0 := by
+    rw [AddChar.eq_zero_iff]; constructor
+    · intro H; ext y
+      have := H y; change sign (h y) = 1 at this
+      unfold sign at this; split_ifs at this with hy
+      · simpa using hy
+      · norm_num at this
+    · rintro rfl y; simp [ψ, signChar]
+  change (∑ y, ψ y) = _
+  rw [ψ.sum_eq_ite]; simp only [hψ]
 
 /-- **Coordinate expression.** On two binary vector spaces take a bilinear map into the field,
 a linear functional on each input, and a binary constant. No rank or nondegeneracy assumption
@@ -233,11 +259,10 @@ Thus sampling direction vectors uniformly and adding $a$ has no multiplicity dis
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Definition 6.1, p. 168, concerns classes of input distributions. This parametrization identifies
 the actual uniform affine sources used here. -/
-def cosetEquiv (P : Submodule F A) (a : A) : P ≃ {z : A // z-a ∈ P} where
-  toFun x := ⟨a+x,by simpa only [add_sub_cancel_left] using x.property⟩
-  invFun z := ⟨z.val-a,z.property⟩
-  left_inv x := by ext1; simp
-  right_inv z := by ext1; change a + (z.val-a) = z.val; abel
+def cosetEquiv (P : Submodule F A) (a : A) : P ≃ {z : A // z-a ∈ P} :=
+  (AddSubgroup.leftCosetEquivAddSubgroup (s := P.toAddSubgroup) a).symm.trans
+    (Equiv.subtypeEquivRight fun z ↦ by
+      rw [mem_leftAddCoset_iff, neg_add_eq_sub]; exact Iff.rfl)
 
 /-- **Independent uniform sampling of the cosets themselves.** For a binary bilinear form
 on ambient spaces and two finite direction subspaces, give every point in each translated
@@ -258,8 +283,9 @@ theorem coset_bias (M : A →ₗ[F] Dual F D) (P : Submodule F A) (Q : Submodule
       bias (fun (u : P) (v : Q) ↦ M (a+u) (b+v)) := by
   intro e g; let _ := Fintype.ofEquiv P e; let _ := Fintype.ofEquiv Q g
   unfold bias; rw [← Fintype.card_congr e, ← Fintype.card_congr g]; congr 1
-  rw [← e.sum_comp (fun z ↦ ∑ w : {y : D // y-b ∈ Q}, sign (M z.val w.val))]
-  exact sum_congr rfl fun u _ ↦ (g.sum_comp (fun w ↦ sign (M (e u).val w.val))).symm
+  refine (Fintype.sum_equiv e (fun u ↦ ∑ v : Q, sign (M (a+u) (b+v)))
+    (fun z ↦ ∑ w : {y : D // y-b ∈ Q}, sign (M z.val w.val)) fun u ↦ ?_).symm
+  exact Fintype.sum_equiv g _ (fun w ↦ sign (M (e u).val w.val)) fun v ↦ rfl
 
 open scoped Classical in
 /-- **Nonzero magnitude and the choice of preimage.** For independent uniform vectors in two
