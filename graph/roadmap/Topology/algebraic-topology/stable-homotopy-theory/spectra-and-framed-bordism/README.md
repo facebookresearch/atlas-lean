@@ -24,3 +24,4 @@ This chapter complements the foundational spectrum definitions in Stable homotop
 - [Distinguished triangles of spectra](distinguished-triangles-of-spectra.md) — the cofiber diagram and its connecting map.
 - [Rotation of distinguished triangles of spectra](rotation-of-distinguished-triangles.md) — swapping the suspension pushout legs accounts for the rotation sign.
 - [Octahedral cofiber triangle for spectra](octahedral-cofiber-triangle.md) — pushout pasting relates the cofibers of two maps and their composite.
+- [Adjoint structure maps via free symmetric spectra](adjoint-structure-maps-free-symmetric-spectra.md)
