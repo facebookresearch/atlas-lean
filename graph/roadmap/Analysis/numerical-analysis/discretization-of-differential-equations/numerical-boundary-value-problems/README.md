@@ -7,7 +7,9 @@ Discretizations of steady problems, where boundary conditions are imposed at mor
 - [Discrete maximum principle for the five-point Laplacian](discrete-maximum-principle-for-the-five-point-laplacian.md)
 - [Maximum-norm stability of the five-point Laplacian](max-norm-stability-of-the-five-point-laplacian.md)
 - [Convergence of the five-point Laplacian](convergence-of-the-five-point-laplacian.md)
+- [Discrete stability estimate](norm-discrete-error-le.md)
 - [Consistency and stability imply convergence](consistency-and-stability-imply-convergence.md)
+- [Error order under uniform inverse stability](discrete-error-is-big-o-of-consistency.md)
 - [Eigenvectors of the one-dimensional discrete Dirichlet Laplacian](eigenvectors-of-the-one-dimensional-discrete-dirichlet-laplacian.md)
 - [Shooting method for two-point boundary value problems](shooting-method-for-two-point-boundary-value-problems.md)
 
