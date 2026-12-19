@@ -8,19 +8,11 @@ $$
 E_{a,d}:\ ax^2+y^2=1+dx^2y^2 .
 $$
 
-An *Edwards curve* is a twisted Edwards curve with $a=1$. Under these conditions the affine curve is nonsingular. $E_{a,d}$ is a quadratic twist of the Edwards curve $\bar x^2+y^2=1+(d/a)\bar x^2y^2$ via $\bar x=\sqrt a\,x$, an isomorphism over $k(\sqrt a)$, and over $k$ when $a$ is a square. Bernstein and Lange use the Edwards curves $x^2+y^2=c^2(1+dx^2y^2)$ with $c,d\ne0$, $dc^4\ne1$; the case $c=1$ is $E_{1,d}$. The [twisted Edwards addition law](twisted-edwards-addition-law.md) is defined on the points of $E_{a,d}$.
+The curve is given by its coefficients $a$ and $d$; its points are the pairs $(x,y)\in k^2$ that satisfy this equation. An *Edwards curve* is a twisted Edwards curve with $a=1$.
 
-## Depends on
+## Remarks
 
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Non-singularity of the affine curve is Galbraith's Exercise 9.12.15, which also asks to show that the affine curve has a singular point when one of the conditions $a\ne0$, $d\ne0$, $a\ne d$ fails; for instance $a=d\ne0$ gives $(1-y^2)(1-ax^2)=0$, a union of four lines over $k(\sqrt a)$, and $a=d=0$ gives the two lines $y=\pm1$, while $a\ne0$ and $d=0$ give the smooth conic $ax^2+y^2=1$. The points at infinity of the closure in the projective plane are singular (Galbraith, Exercise 9.12.17); a smooth projective model in $\mathbb{P}^3$ has four points at infinity (Galbraith, Lemma 9.12.18).
+The [twisted Edwards addition law](twisted-edwards-addition-law.md) is defined on the points of $E_{a,d}$.
 
 ## Sources
 

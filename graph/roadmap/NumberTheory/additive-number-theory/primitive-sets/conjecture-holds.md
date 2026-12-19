@@ -11,9 +11,9 @@ term for $a = 1$, where $\log a = 0$, is taken to be $0$.
 
 **The source's claims beyond the statement above.**
 
-Alexeev, Barreto, Li, Lichtman, Price, Shah, Tang and Tao, arXiv:2605.00301v1 (submitted 1 May 2026), Theorem 1.1: "If $A$ is a primitive set contained in $[x, \infty)$ for some $x \ge 2$, then $f(A) \le 1 + O\left(\frac{1}{\log x}\right)$" (display set inline).
+Alexeev, Barreto, Li, Lichtman, Price, Shah, Tang and Tao, arXiv:2605.00301v1 (submitted 1 May 2026), Theorem 1.1: a primitive set $A$ lying in $[x, \infty)$, for some $x \ge 2$, satisfies $f(A) \le 1 + O\left(\frac{1}{\log x}\right)$ (display set inline).
 
-Alexeev, Barreto, Li, Lichtman, Price, Shah, Tang and Tao, arXiv:2605.00301v1 (submitted 1 May 2026), Section 1, the display before Eq. (1.1) and Eq. (1.1): "If we exclude the degenerate case $A = \{1\}$, it is natural to measure the size of such sets by the doubly logarithmic size $f(A) := \sum_{a \in A} \nu_0(a)$" (display set inline), "where $\nu_0: \mathbb{N}_{\ge 1} \to [0, +\infty)$ is the doubly harmonic weight $\nu_0(a) := \frac{\mathrm{d}}{\mathrm{d}a}(\log \log a) = \frac{1}{a \log a}$" (display set inline).
+Alexeev, Barreto, Li, Lichtman, Price, Shah, Tang and Tao, arXiv:2605.00301v1 (submitted 1 May 2026), Section 1, the display before Eq. (1.1) and Eq. (1.1): leaving aside the degenerate set $A = \{1\}$, such sets are naturally measured by their doubly logarithmic size $f(A) := \sum_{a \in A} \nu_0(a)$ (display set inline), with $\nu_0: \mathbb{N}_{\ge 1} \to [0, +\infty)$ the doubly harmonic weight $\nu_0(a) := \frac{\mathrm{d}}{\mathrm{d}a}(\log \log a) = \frac{1}{a \log a}$ (display set inline).
 
 The source is an unrefereed preprint.
 
