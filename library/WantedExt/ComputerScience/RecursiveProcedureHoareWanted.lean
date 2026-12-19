@@ -32,11 +32,13 @@ Validity is partial correctness for terminating big-step executions, and asserti
 arbitrary predicates of an auxiliary value and a state. Atomic actions may have arbitrary
 sets of successor states, so the result holds for unbounded nondeterminism.
 
+The absence of nonemptiness assumptions on the state and auxiliary types is a convention
+of this statement, not a claim about the source's types.
+
 Source: [T. Nipkow, *Hoare Logics for Recursive Procedures and Unbounded Nondeterminism*
 (author's copy, §1.1 for adaptation, §2 for commands and semantics; §3, pp. 5–7 for the consequence
 rule, soundness specialised to the empty context and completeness via the most general
-triple)][nipkow2002hoareAuthor]. The absence of nonemptiness assumptions on the state and
-auxiliary types is a convention of this statement, not a claim about the source's types.
+triple)][nipkow2002hoareAuthor].
 [T. Nipkow, *Hoare Logics for Recursive Procedures and
 Unbounded Nondeterminism* (CSL 2002, LNCS 2471, pp. 103–119)][nipkow2002hoare]
 (not read; unverified). Background: [C. A. R. Hoare, *Procedures and parameters: An axiomatic

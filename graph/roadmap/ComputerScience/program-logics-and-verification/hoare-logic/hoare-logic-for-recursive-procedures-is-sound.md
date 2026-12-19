@@ -1,7 +1,7 @@
 # Hoare logic for recursive procedures is sound and relatively complete
 
 Fix a type $S$ of program states and a body for one parameterless recursive procedure.
-Use the commands, big-step semantics and rules of [Soundness of the recursion rule](soundness-of-the-recursion-rule.md).
+Use the [commands](cmd.md) and [big-step semantics](exec.md) for this procedure.
 An atomic action can have any set of successors at each state, including the empty set or an infinite set.
 In particular there is no bound on nondeterminism.
 
@@ -18,9 +18,24 @@ Nipkow's consequence rule for adaptation of the auxiliary value, with no separat
 
 The source's claims beyond the statement above.
 
-Nipkow (§3, pp. 6–7 of the author's copy) defines the most general triple $\mathrm{MGT}(c)$ by the precondition
-$z=s$ and the postcondition that $c$ can terminate in $t$ from $z$. The MGT-lemma says that any context deriving
-$\mathrm{MGT}(\mathbf{call})$ derives $\mathrm{MGT}(c)$ for every command $c$.
+Nipkow (§3, pp. 6–7 of the author's copy) takes the auxiliary type to be $S$ for the most general
+triple $\mathrm{MGT}(c)$. Its precondition $z=s$ saves the initial state in $z \in S$; its postcondition
+says that $c$ can terminate in $t$ from $z$. In the MGT-lemma, the context consists of triples whose
+assertions are likewise predicates on $S \times S$. If that context derives
+$\mathrm{MGT}(\mathbf{call})$, it derives $\mathrm{MGT}(c)$ for every command $c$.
+
+## Depends on
+
+- [Cmd](cmd.md)
+- [Exec](exec.md)
+- [Assertion](assertion-2.md)
+- [Triple](triple-2.md)
+- [Valid](valid-3.md)
+- [Derivable](derivable-3.md)
+
+## Proof depends on
+
+- [Soundness of the recursion rule](soundness-of-the-recursion-rule.md)
 
 ## Sources
 
