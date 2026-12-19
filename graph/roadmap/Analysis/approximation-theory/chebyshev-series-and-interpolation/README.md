@@ -14,6 +14,7 @@ The convergence theory of Chebyshev series and Chebyshev interpolants, following
 - [Aliasing of Chebyshev polynomials at the Chebyshev points](cheb-interp-t-of-mod-eq.md)
 - [Chebyshev interpolation error and the coefficient tail](norm-sub-cheb-interp-le-of-lipschitz.md)
 - [Chebyshev coefficients of analytic functions](norm-cheb-coeff-le-of-analytic.md)
+- [Sharp mean-square continuation to confocal ellipses](sharp-continuation-of-mean-square-data-to-confocal-ellipses.md)
 - [Convergence of Chebyshev projections for analytic functions](norm-sub-cheb-proj-le-of-analytic.md)
 - [Convergence of Chebyshev interpolants for analytic functions](norm-sub-cheb-interp-le-of-analytic.md)
 - [Existence and equioscillation of the best approximation](exists-equioscillates-of-continuous-on.md)
