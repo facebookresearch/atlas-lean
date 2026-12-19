@@ -79,10 +79,22 @@ Rounding real numbers to floating-point values and the error it introduces, toge
 - [Addition is not associative](not-add-assoc.md)
 - [Multiplication is not associative](not-mul-assoc.md)
 - [Double rounding through an extended precision](double-rounding-through-an-extended-precision.md)
-- [Semantics preservation of floating-point compilation](semantics-preservation-of-floating-point-compilation.md)
 - [IEEE operations agree with rounding in the normal range](ieee-operations-agree-with-rounding-in-the-normal-range.md)
 - [Core floating-point operations in the normal range](core-float-model-in-the-normal-range/README.md)
 - [Rational values of the core binary64 model](rational-values-of-the-core-binary64-model/README.md)
+
+## Semantics preservation of floating-point compilation
+
+Which compiler transformations preserve floating-point semantics, in a model where each operation is a single IEEE
+operation with a fixed rounding mode. Results are compared bit for bit or modulo NaN equivalence. Constant folding is
+sound, and so is commuting the operands of [addition](eval-add-comm.md) and [multiplication](eval-mul-comm.md) in the
+canonical-NaN model. [Reassociation](not-add-assoc.md), contraction of a multiply and an add into a fused multiply-add,
+and [evaluation in extended precision followed by rounding](double-rounding-through-an-extended-precision.md) are not.
+
+- [Bit-for-bit and NaN-equivalent floating-point results](bit-for-bit-and-nan-equivalent-floating-point-results.md)
+- [Constant folding preserves floating-point results](constant-folding-preserves-floating-point-results.md)
+- [Contracting a multiply and an add into a fused multiply-add can change the result](contracting-a-multiply-and-an-add-into-a-fused-multiply-add.md)
+- [Semantic preservation for floating-point programs in CompCert](compcert-semantic-preservation-for-floating-point-programs.md)
 
 ## Veltkamp splitting in binary floating-point arithmetic
 
