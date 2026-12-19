@@ -18,6 +18,7 @@ For the finite index sets, $I\cong J$ means a bijection. The matching of factors
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
 - [Finite-order independence and lifting unitaries](../independence-and-lifting-conventions.md)
+- [Elementary-equivalence matching of finite factor families](elementary-equivalence-matching-of-finite-factor-families.md)
 
 ## Proof depends on
 
@@ -25,7 +26,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+In Problem 50 (p. 6), the same nonprincipal ultrafilter $\mathcal U$ on $\mathbb N$ is used to form every factor's ultrapower in both free products, under the convention on p. 1. In [elementary-equivalence matching](elementary-equivalence-matching-of-finite-factor-families.md), the witness ultrafilters may vary by matched pair and need not equal $\mathcal U$. The open question is whether the free-product isomorphism forces equal cardinalities and a bijection with this matching property.
 
 ## Sources
 
