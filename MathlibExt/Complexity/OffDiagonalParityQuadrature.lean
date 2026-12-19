@@ -37,9 +37,11 @@ For every nonnegative coefficient vector, some sampling law of this kind attains
 with $Q-E=e((\sum_S |a_S|)^2-E)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 edition, Corollary 6.39, p. 157, gives the second-moment estimate before subtracting
-diagonal terms. Exercise 6.32(a), p. 168, asks for the sharpened inequality. The off-diagonal
-bound and the stated attainment are proved here. -/
+May 2021 edition, Corollary 6.39, p. 157, gives the second-moment estimate with bound
+$\varepsilon\|\hat f\|_1^2$. Exercise 6.32(a), p. 168, states the sharpened bound
+$\varepsilon(\|\hat f\|_1^2-\|f\|_2^2)$; the notes on p. 171 (not read; unverified) attribute
+Exercise 6.32 to Ben-Sasson, Sudan, Vadhan and Wigderson. The book does not state the
+attainment clause. -/
 theorem off_diagonal_parity_quadrature (n : ℕ) (a : Finset (Fin n) → ℝ) (e : ℝ)
     (he : 0 ≤ e) (le : e ≤ 1) :
     let score := fun x => ∑ S,a S*cubeChi n S x
