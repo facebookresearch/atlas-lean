@@ -11,6 +11,8 @@ With the symmetric angular normalization on $\mathbb R^n$ instead, the Fourier t
 
 ## Depends on
 
+- [Delta distribution](../tempered-distributions/definitions-and-examples/delta-distribution.md)
+- [Regular tempered distributions of polynomially weighted integrable functions](../tempered-distributions/definitions-and-examples/regular-tempered-distribution.md)
 - [Angular Fourier transforms on tempered distributions](angular-fourier-transforms-on-tempered-distributions.md)
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)

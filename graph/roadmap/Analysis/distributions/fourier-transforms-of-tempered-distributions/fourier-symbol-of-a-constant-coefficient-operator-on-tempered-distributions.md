@@ -10,6 +10,7 @@ The distribution derivative acts on tests by $\langle\partial^\alpha T,\varphi\r
 
 ## Depends on
 
+- [Tempered distribution](../tempered-distributions/definitions-and-examples/tempered-distribution.md)
 - [Angular Fourier transforms on tempered distributions](angular-fourier-transforms-on-tempered-distributions.md)
 - [Multi-index monomial](../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/monomial-2.md)
 - [Mixed Partial](../spaces-of-test-functions/mixed-partial.md)

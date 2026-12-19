@@ -4,6 +4,8 @@ On $\mathbb R$ use the forward Fourier transform with phase $e^{-2\pi i x\xi}$ a
 
 ## Depends on
 
+- [Regular tempered distributions of polynomially weighted integrable functions](../tempered-distributions/definitions-and-examples/regular-tempered-distribution.md)
+- [Delta distribution](../tempered-distributions/definitions-and-examples/delta-distribution.md)
 - [Angular Fourier transforms on tempered distributions](angular-fourier-transforms-on-tempered-distributions.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)

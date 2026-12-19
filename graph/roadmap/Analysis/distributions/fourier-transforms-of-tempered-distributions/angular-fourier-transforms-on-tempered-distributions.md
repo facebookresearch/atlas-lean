@@ -18,6 +18,9 @@ The pairing is bilinear, and a function representing a regular distribution is p
 
 ## Depends on
 
+- [Schwartz functions and their seminorm topology](../tempered-distributions/definitions-and-examples/schwartz-space.md)
+- [Tempered distribution](../tempered-distributions/definitions-and-examples/tempered-distribution.md)
+- [Regular tempered distributions of polynomially weighted integrable functions](../tempered-distributions/definitions-and-examples/regular-tempered-distribution.md)
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
 - [Mixed Partial](../spaces-of-test-functions/mixed-partial.md)
