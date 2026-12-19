@@ -30,27 +30,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
--- Reflect the order to turn the right-end recurrence into a left-end recurrence.
-private theorem oddSilent_leftRec (x : ℤ → ℤ) (a b : ℤ) :
-    extendedContinuant x a b =
-      x b * extendedContinuant x (a - 1) (b + 1) + extendedContinuant x (a - 2) (b + 2) := by
-  have reflect (j : ℤ) :
-      extendedContinuant x (a - j) (b + j) =
-        ((1 - a + j).negOnePow : ℤ) * extendedContinuant x (-a - 4 + j) (b + a + 2) := by
-    convert extendedContinuant_neg_order x (b + j) (j - a) using 1 <;> ring_nf
-  have r := extendedContinuant_recurrence x (-a - 2) (b + a + 2)
-  have h₀ := reflect 0
-  have h₁ := reflect 1
-  have h₂ := reflect 2
-  simp only [sub_zero, add_zero] at h₀
-  rw [show 1 - a + 2 = (1 - a + 1) + 1 by ring, Int.negOnePow_succ, Int.negOnePow_succ,
-    neg_neg] at h₂
-  rw [Int.negOnePow_succ, Units.val_neg] at h₁
-  rw [h₀, h₁, h₂]
-  ring_nf at r ⊢
-  rw [r]
-  ring
-
 -- East of the origin the difference of the two sequences kills both continuants in the
 -- determinant identity, so the sequences agree.
 private theorem oddSilent_east (x y : ℤ → ℤ)
@@ -226,20 +205,20 @@ private theorem oddSilent_boundary (x z : ℤ → ℤ) (σ : ℤ) (hσ : Odd σ)
   have B : extendedContinuant x (σ - 2) (-σ) = z 1 * z 0 + 1 := by
     linear_combination -R3 + W1n
   have E : extendedContinuant x (σ - 1) (-σ) = -z 1 := by linear_combination R5 - W1d
-  have LA := oddSilent_leftRec x (σ - 3) (-σ + 1)
+  have LA := extendedContinuant_recurrence_left x (σ - 3) (-σ + 1)
   rw [show σ - 3 - 1 = σ - 4 by ring, show -σ + 1 + 1 = -σ + 2 by ring,
     show σ - 3 - 2 = σ - 5 by ring, show -σ + 1 + 2 = -σ + 3 by ring] at LA
-  have LC := oddSilent_leftRec x (σ - 2) (-σ + 1)
+  have LC := extendedContinuant_recurrence_left x (σ - 2) (-σ + 1)
   rw [show σ - 2 - 1 = σ - 3 by ring, show -σ + 1 + 1 = -σ + 2 by ring,
     show σ - 2 - 2 = σ - 4 by ring, show -σ + 1 + 2 = -σ + 3 by ring] at LC
-  have LB := oddSilent_leftRec x (σ - 2) (-σ)
+  have LB := extendedContinuant_recurrence_left x (σ - 2) (-σ)
   rw [show σ - 2 - 1 = σ - 3 by ring, show σ - 2 - 2 = σ - 4 by ring] at LB
-  have LE := oddSilent_leftRec x (σ - 1) (-σ)
+  have LE := extendedContinuant_recurrence_left x (σ - 1) (-σ)
   rw [show σ - 1 - 1 = σ - 2 by ring, show σ - 1 - 2 = σ - 3 by ring] at LE
-  have LH1 := oddSilent_leftRec x (σ - 4) (-σ + 2)
+  have LH1 := extendedContinuant_recurrence_left x (σ - 4) (-σ + 2)
   rw [show σ - 4 - 1 = σ - 5 by ring, show -σ + 2 + 1 = -σ + 3 by ring,
     show σ - 4 - 2 = σ - 6 by ring, show -σ + 2 + 2 = -σ + 4 by ring] at LH1
-  have LH2 := oddSilent_leftRec x (σ - 3) (-σ + 2)
+  have LH2 := extendedContinuant_recurrence_left x (σ - 3) (-σ + 2)
   rw [show σ - 3 - 1 = σ - 4 by ring, show -σ + 2 + 1 = -σ + 3 by ring,
     show σ - 3 - 2 = σ - 5 by ring, show -σ + 2 + 2 = -σ + 4 by ring] at LH2
   have P4 : x (-σ) = -extendedContinuant x (σ - 3) (-σ + 2) - z 1 := by

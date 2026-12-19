@@ -419,10 +419,22 @@ public theorem threeSilent_terms (x y z : ℤ → ℤ)
     rw [neg_smul]
     exact eq_neg_of_add_eq_zero_left r
 
--- Reflect the order to turn the right-end recurrence into a left-end recurrence.
-private theorem silentTerms_table_five_mod_six.leftRecurrence (x : ℤ → ℤ) (a b : ℤ) :
+/-- **Recurrence at the left end of the extended continuant.** Let $x : \mathbb{Z} \to \mathbb{Z}$
+be a bi-infinite integer sequence. For integers $a$ and $b$, let $K_a(x)_b$ (written
+$K_a(x)_b^{a+b}$ in the source) be the extended continuant of order $a$ starting at $b$: the
+integers with $K_{-2}(x)_b = 0$, $K_{-1}(x)_b = 1$,
+$K_a(x)_b = x_{b+a} K_{a-1}(x)_b + K_{a-2}(x)_b$ for $a \ge 0$ and
+$K_a(x)_b = K_{a+2}(x)_b - x_{b+a+2} K_{a+1}(x)_b$ for $a \le -3$. Then
+$K_a(x)_b = x_b K_{a-1}(x)_{b+1} + K_{a-2}(x)_{b+2}$ for all integers $a$ and $b$, negative orders
+included.
+
+Source: [D. J. Jones, *Extended Continuants and Bi-infinite Periodic Continued Fractions*
+(§3, (9) and Definitions 3–4 (LA), pp. 5–7)][jones2026extended]. -/
+public theorem extendedContinuant_recurrence_left (x : ℤ → ℤ) (a b : ℤ) :
     extendedContinuant x a b =
       x b * extendedContinuant x (a - 1) (b + 1) + extendedContinuant x (a - 2) (b + 2) := by
+  -- Reverse the order with `extendedContinuant_neg_order`, then use
+  -- `extendedContinuant_recurrence`.
   have reflect (j : ℤ) :
       extendedContinuant x (a - j) (b + j) =
         ((1 - a + j).negOnePow : ℤ) * extendedContinuant x (-a - 4 + j) (b + a + 2) := by
@@ -469,8 +481,8 @@ public theorem silentTerms_table_five_mod_six (x : ℤ → ℤ) (σ : ℤ) (hσ 
   let F (m : ℤ) := extendedContinuant x (m - 2) (-m) + z * extendedContinuant x (m - 1) (-m)
   have step (m : ℤ) : F m = x (-m) * F (m - 1) + F (m - 2) := by
     dsimp only [F]
-    rw [silentTerms_table_five_mod_six.leftRecurrence x (m - 2) (-m),
-      silentTerms_table_five_mod_six.leftRecurrence x (m - 1) (-m)]
+    rw [extendedContinuant_recurrence_left x (m - 2) (-m),
+      extendedContinuant_recurrence_left x (m - 1) (-m)]
     ring_nf
   have f₀ : F 0 = z := by
     simp [F, extendedContinuant_neg_two, extendedContinuant_neg_one]
