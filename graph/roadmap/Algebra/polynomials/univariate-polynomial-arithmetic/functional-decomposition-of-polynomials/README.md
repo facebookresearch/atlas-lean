@@ -7,6 +7,9 @@ A complete functional decomposition writes a polynomial as a composition of inde
 - [Substitution of one univariate polynomial into another](composition.md)
 - [Natural degree is multiplicative under polynomial composition](degree.md)
 - [Complete functional decomposition over a coefficient field](complete.md)
+- [Absolute indecomposability under polynomial composition](absolute-indecomposability.md)
+- [Monic normalization of a two-factor polynomial decomposition](monic-bidecomposition-normalization.md)
+- [Normalized polynomial factors descend in the tame case](tame-normal-bidecomposition-descent.md)
 
 ## Sources
 
