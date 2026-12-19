@@ -93,8 +93,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 def charge [Fintype S] (fee : Bool → ℕ) (q : S → Bool) : ℚ := 𝔼 s, (fee (q s) : ℚ)
 
 /-- **Finite work recurrence.** Pay the mean charge of the first slot plus its miss probability
-times the tail work; pay nothing for an empty schedule. In particular, permuting unequal-cost
-slots can change the cost even when it does not change the final abstention probability.
+times the tail work; pay nothing for an empty schedule.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.3, p. 41. This recurrence for the finite race is proved below from actual
@@ -143,7 +142,7 @@ theorem laws [Fintype S] [Nonempty S] [Fintype R] [Nonempty R] (fire : Bool → 
 
 /-- **Correct-side miss rate of a mixed trial.** Suppose only label `b` can fire and its test
 hits with probability `p`. A selector choosing `b` with probability `λ` misses with probability
-`1-λp`. In particular a lower bound on the success rate gives an upper bound on this miss rate.
+`1-λp`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.3, p. 41. This explicit mixture formula is derived here. -/
@@ -186,15 +185,13 @@ probability `λ`. The guaranteed hit rate is the smaller of `λp` and `(1-λ)q`.
 `λ₀=q/(p+q)` maximizes it, equalizing both rates. For positive prices `a,c`, it also minimizes
 the mean-charge-per-guaranteed-hit ratio, with optimum `a/p+c/q`. The cost inequality is stated
 without division by a possibly zero guaranteed hit rate. These objectives concern iid schedules
-and worst-side guarantees, not every adaptive scheduling rule. The hypothesis $0\le\lambda\le1$
-is not used by the proof; the displayed identities and inequalities hold for every rational
-$\lambda$, and it is kept because $\lambda$ is a probability.
+and worst-side guarantees, not every adaptive scheduling rule. The identities and inequalities
+hold for every rational $\lambda$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.3, p. 41, asks only for a class identity. The optimal mix and its unequal-price
 guarantee are finite algebraic consequences derived here. -/
-theorem optimal_mix (p q a c mix : ℚ) (hp : 0 < p) (hq : 0 < q) (ha : 0 ≤ a) (hc : 0 ≤ c)
-    (_hmix : mix ∈ Set.Icc (0 : ℚ) 1) :
+theorem optimal_mix (p q a c mix : ℚ) (hp : 0 < p) (hq : 0 < q) (ha : 0 ≤ a) (hc : 0 ≤ c) :
     let star := q / (p + q)
     let z := p * q / (p + q)
     let v := min (mix * p) ((1 - mix) * q)
@@ -215,19 +212,16 @@ theorem optimal_mix (p q a c mix : ℚ) (hp : 0 < p) (hq : 0 < q) (ha : 0 ≤ a)
   · dsimp [u, z]; field_simp; ring
 
 /-- **Minimax abstention at a fixed horizon.**
-Under positive success guarantees `p,q≤1`, no alternative iid mixing probability has a smaller
+For positive success guarantees `p,q` with `p≤1`, no rational mixing value has a smaller
 worst-side `N`-round miss bound than the equalizing choice: its bound is $(1-pq/(p+q))^N$.
-Equality is attainable when the active-side success rates equal the stated guarantees. This is a
-miss probability, not a wrong verdict. The proof does not use $q\le1$; this bound is retained
-because $q$ is a success probability.
+This is a miss probability, not a wrong verdict.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.3, p. 41. This quantitative finite-horizon optimum is not part of the exercise
 statement. -/
-theorem minimax_horizon (p q mix : ℚ) (hp : 0 < p) (hq : 0 < q) (hp' : p ≤ 1) (_hq' : q ≤ 1)
-    (hmix : mix ∈ Set.Icc (0 : ℚ) 1) (N : ℕ) :
+theorem minimax_horizon (p q mix : ℚ) (hp : 0 < p) (hq : 0 < q) (hp' : p ≤ 1) (N : ℕ) :
     (1 - p * q / (p + q)) ^ N ≤ max ((1 - mix * p) ^ N) ((1 - (1 - mix) * q) ^ N) := by
-  have h := (optimal_mix p q 0 0 mix hp hq le_rfl le_rfl hmix).2.2.1
+  have h := (optimal_mix p q 0 0 mix hp hq le_rfl le_rfl).2.2.1
   have hz : p * q / (p + q) ≤ 1 := (div_le_iff₀ (by positivity)).2 (by
     nlinarith [mul_le_mul_of_nonneg_right hp' hq.le])
   rcases le_total (mix * p) ((1 - mix) * q) with hle | hle
@@ -273,9 +267,7 @@ private theorem cap_eq (fire : Bool → R → Bool) (fee : Bool → ℕ) (qs : L
 /-- **Markov cutoff converse with abstention.** Fix a charged schedule and integer budget `B`.
 Its budgeted answer is the original verdict when the stopped cost fits and `none` otherwise;
 no new erroneous verdict can arise. The budgeted abstention probability is at most the original
-exhaustion probability plus expected stopped charge divided by `B+1`. In particular an always
-certifying, sound algorithm of mean charge at most `(B+1)/3` gives one-sided tests with success
-at least `2/3` by accepting only the desired certificate.
+exhaustion probability plus expected stopped charge divided by `B+1`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.3, p. 41, asks for both class inclusions. This finite Markov estimate uses actual
