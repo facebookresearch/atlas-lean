@@ -89,8 +89,9 @@ theorem self_dual_iff (A : Matrix I I F) :
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.33(1), p. 50 (the source states it over finite
-fields; the extension to arbitrary fields is derived here). -/
+version of August 26, 2025, §2.7, Exercise 2.33(1), p. 50 (the source states it for codes over
+a finite field $\mathbb F_q$; Exercise 2.31 notes that dimension and duals carry over to
+$\mathbb R$, and the proof of Lemma 2.2.8 counts dimensions by rank–nullity). -/
 theorem length_eq_twice_dimension {ι : Type*} [Fintype ι] (C : LinearCode F ι)
     (hc : C = dual C) : Fintype.card ι = 2 * finrank F C := by
   have h := finrank_add_finrank_dual C
