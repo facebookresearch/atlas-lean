@@ -25,6 +25,7 @@ public import Mathlib.RingTheory.PowerSeries.Exp
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.PowerSeries.Substitution
 public import MathlibExt.GroupTheory.Perm.ConjClassesPartition
+public import MathlibExt.NumberTheory.MultipleZeta.BiBracketPartition
 public import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoQuasiShuffle
 public import MathlibExt.NumberTheory.MultipleZeta.CyclicSumFormula
 public import MathlibExt.NumberTheory.MultipleZeta.OOZDuality
@@ -370,22 +371,6 @@ public theorem biBracket_nil : biBracket [] = 1 := by
   ext N
   simp [biBracket, biBracketPartial]
 
-/-- **Generating series of bi-brackets.** For $r \in \mathbb{N}$, the generating series of the
-bi-brackets of depth $r$ is the formal power series in the variables $X_1, \dots, X_r$,
-$Y_1, \dots, Y_r$ with coefficients in $\mathbb{Q}[[q]]$
-$$
-g(X_1, \dots, X_r; Y_1, \dots, Y_r) =
-\sum_{k_1, \dots, k_r \ge 1} \, \sum_{d_1, \dots, d_r \ge 1}
-g(k_1, \dots, k_r; d_1 - 1, \dots, d_r - 1) \prod_{j=1}^{r} X_j^{k_j - 1} Y_j^{d_j - 1},
-$$
-where $g(k_1, \dots, k_r; d_1, \dots, d_r)$ is the bi-bracket. Equivalently, the coefficient of
-$\prod_{j=1}^{r} X_j^{a_j} Y_j^{b_j}$ is $g(a_1 + 1, \dots, a_r + 1; b_1, \dots, b_r)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 11 (definition of the generating series). -/
-public noncomputable def biBracketGen (r : ℕ) : MvPowerSeries (Fin r ⊕ Fin r) ℚ⟦X⟧ :=
-  fun e => biBracket (List.ofFn fun j => (e (Sum.inl j) + 1, e (Sum.inr j)))
-
 /-- **Coefficients of the bi-bracket generating series.** For $r \in \mathbb{N}$ and exponents
 $a_1, \dots, a_r, b_1, \dots, b_r \ge 0$, the coefficient of $\prod_{j=1}^{r} X_j^{a_j} Y_j^{b_j}$
 in the generating series $g(X_1, \dots, X_r; Y_1, \dots, Y_r)$ of bi-brackets of depth $r$ is
@@ -468,26 +453,6 @@ public theorem_wanted coeff_biBracketGen_eq_sum_exp (r N : ℕ) :
         ∏ j : Fin r,
           PowerSeries.subst ((mn.1 j : ℚ) • MvPowerSeries.X (Sum.inr j)) (exp ℚ) *
             PowerSeries.subst ((mn.2 j : ℚ) • MvPowerSeries.X (Sum.inl j)) (exp ℚ)
-
-/-- **Partition relation for bi-brackets.** For every natural number $r$, the generating series
-$g(X_1, \dots, X_r; Y_1, \dots, Y_r)$ of bi-brackets of depth $r$ satisfies
-$$g(X_1, \dots, X_r; Y_1, \dots, Y_r) = g(Y_1 + \dots + Y_r, \dots, Y_1 + Y_2, Y_1;
-X_r, X_{r-1} - X_r, \dots, X_1 - X_2),$$
-where the right side substitutes linear forms into $g$ simultaneously: for $1 \le i \le r$, the
-variable $X_i$ is replaced by $Y_1 + \dots + Y_{r+1-i}$ and the variable $Y_i$ by
-$X_{r+1-i} - X_{r+2-i}$, with $X_{r+1} := 0$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 12 (partition relation, after Bachmann) (`integers-2024-A6-thm-12`). -/
-public theorem_wanted biBracketGen_partition_relation (r : ℕ) :
-    biBracketGen r = MvPowerSeries.subst
-      (Sum.elim
-        (fun i : Fin r => ∑ j ∈ Finset.univ.filter (fun j : Fin r => j.val < r - i.val),
-          MvPowerSeries.X (Sum.inr j))
-        (fun i : Fin r => MvPowerSeries.X (Sum.inl i.rev) -
-          ∑ j ∈ Finset.univ.filter (fun j : Fin r => j.val = r - i.val),
-            MvPowerSeries.X (Sum.inl j)))
-      (biBracketGen r)
 
 /-- **Translation between bi-brackets and the Schlesinger–Zudilin model.** Let $r$ be a natural
 number, let $g(X_1, \dots, X_r; Y_1, \dots, Y_r)$ be the generating series of bi-brackets of depth
