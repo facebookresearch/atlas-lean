@@ -7,7 +7,7 @@
 - [Fingerprinting lemma for estimating a random coin bias](fingerprinting-lemma.md)
 - [Robust tracing turns accurate private marginals into a contradiction](fingerprinting-tracing-privacy-reduction.md)
 - [Efficient algorithms cannot answer quadratically many adaptive statistical queries](interactive-fingerprinting-adaptive-query-lower-bound.md)
-- [Posterior-based proof of the transfer theorem for adaptive data analysis](posterior-transfer-theorem.md)
+- [Transfer theorem for (ε, δ)-differential privacy](posterior-transfer-theorem.md)
 - [Sample complexity of privately answering one-way marginals](private-one-way-marginals-lower-bound.md)
 - [The price of approximate privacy for large families of counting queries](private-counting-queries-lower-bound.md)
 - [Approximately private release of quadratically many marginals is impossible](private-marginals-quadratic-barrier.md)
