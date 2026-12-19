@@ -9,37 +9,27 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.List.Infix
+public import MathlibExt.Combinatorics.InfiniteWord.FibonacciWordReversal
 import Mathlib.Tactic
 
 /-! # Four local exclusions for the finite Fibonacci words -/
 
 @[expose] public section
 namespace FibExclusions
-
-/-- **Finite Fibonacci words in the older-block-first orientation.**
-The index is shifted down by one: the first two words are the singleton zero and singleton
-one. To form the next word, concatenate the older of the two previous words before the newer.
-
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-Exercise 26(c–f), pp. 15–16,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This follows the
-recurrence of the exercise with zero-based indices. -/
-def word : Nat → List Bool
-  | 0 => [false]
-  | 1 => [true]
-  | n+2 => word n ++ word (n+1)
+open MetaMathlibExt
 
 private def forbidden : List (List Bool) :=
   [[false,false],[true,true,true],[false,true,false,true,false],
    [true,true,false,true,true,false,true,true]]
 
-private def tile (b : Bool) := if b then word 6 else word 5
-private theorem tiles (n : Nat) : ∃ bs : List Bool, word (5+n) = bs.flatMap tile := by
+private def tile (b : Bool) := if b then ericksonFibWord 6 else ericksonFibWord 5
+private theorem tiles (n : Nat) : ∃ bs : List Bool, ericksonFibWord (5+n) = bs.flatMap tile := by
   induction n using Nat.twoStepInduction with
   | zero => exact ⟨[false],by simp [tile]⟩
   | one => exact ⟨[true],by simp [tile]⟩
   | more n ih jh => obtain ⟨u,hu⟩ := ih; obtain ⟨v,hv⟩ := jh
-                    exact ⟨u++v,by rw [List.flatMap_append,←hu,←hv]; rfl⟩
+                    refine ⟨u++v,?_⟩; rw [List.flatMap_append,←hu,←hv]
+                    exact ericksonFibWord_add_two (5 + n)
 
 private theorem no_tiles (p : List Bool) (hp : p ∈ forbidden) (bs : List Bool) :
     ¬p <:+: bs.flatMap tile := by
@@ -64,7 +54,8 @@ private theorem no_tiles (p : List Bool) (hp : p ∈ forbidden) (bs : List Bool)
         apply pair b c; exact List.infix_append_iff.mpr (.inr (.inr ⟨u,v,uv,hu,pre⟩))
 
 /-- **Four forbidden factors, including an independent fourth obstruction.**
-No finite word in this Fibonacci recurrence contains 00, 111, 01010 or 11011011 contiguously.
+For every $n$, the finite Fibonacci word `ericksonFibWord n` (older word first, starting
+from the one-letter words 0 and 1) contains none of 00, 111, 01010 and 11011011 contiguously.
 The last pattern itself contains none of the first three. Thus merely forbidding the first
 three does not describe all factors. The proof uses two consecutive Fibonacci words as
 tiles, whose lengths exceed or equal the largest tested pattern length.
@@ -77,7 +68,7 @@ additional exercise. -/
 theorem exclusions (n : Nat) :
     let f : List Bool := [true,true,false,true,true,false,true,true]
     let ps : List (List Bool) := [[false,false],[true,true,true],[false,true,false,true,false]]
-    (∀ p ∈ f::ps, ¬p <:+: word n) ∧ (∀ p ∈ ps, ¬p <:+: f) := by
+    (∀ p ∈ f::ps, ¬p <:+: ericksonFibWord n) ∧ (∀ p ∈ ps, ¬p <:+: f) := by
   intro f ps; refine ⟨?_,by decide⟩; intro p hp
   have good : p ∈ forbidden := by simpa [forbidden,f,ps,or_comm,or_left_comm,or_assoc] using hp
   by_cases h : n < 5

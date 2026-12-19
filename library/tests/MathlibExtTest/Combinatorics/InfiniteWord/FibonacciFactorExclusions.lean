@@ -11,9 +11,9 @@ module
 public import MathlibExt.Combinatorics.InfiniteWord.FibonacciFactorExclusions
 public meta import MathlibExt.Combinatorics.InfiniteWord.FibonacciFactorExclusions
 
-open FibExclusions
-#guard word 0 == [false]
-#guard word 4 == [false,true,true,false,true]
-example : [false,true,false,true] <:+: word 6 := by decide
-example (n : Nat) : ¬[true,true,false,true,true,false,true,true] <:+: word n :=
+open FibExclusions MetaMathlibExt
+#guard ericksonFibWord 0 == [false]
+#guard ericksonFibWord 4 == [false,true,true,false,true]
+example : [false,true,false,true] <:+: ericksonFibWord 6 := by decide
+example (n : Nat) : ¬[true,true,false,true,true,false,true,true] <:+: ericksonFibWord n :=
   (exclusions n).1 _ (by simp)
