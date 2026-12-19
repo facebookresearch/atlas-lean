@@ -82,4 +82,12 @@ example (t : Affine.Triangle ℝ P) :
     rw [h]
   · simp
 
+/-- The affine combination of the vertices with equal weights lies on the line from each
+vertex to the midpoint of the opposite side. -/
+example (t : Affine.Triangle ℝ P) (i : Fin 3) :
+    Finset.univ.affineCombination ℝ t.points (fun _ => (1 / 3 : ℝ)) ∈ line[ℝ, t.points i,
+      AffineMap.lineMap (t.points (i + 1)) (t.points (i + 2)) (1 / 2 : ℝ)] :=
+  Affine.Triangle.affineCombination_mem_line_lineMap t _ _ i
+    (by norm_num [Fin.sum_univ_three]) (by norm_num)
+
 end MathlibExtTest.CevaConverse
