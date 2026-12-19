@@ -19,12 +19,11 @@ $$
 ## Depends on
 
 - [Pollicott–Ruelle resonant states and wavefront sets](pollicott-ruelle-resonant-states-and-wavefront-set.md)
-- [Ergodicity of volume-preserving Anosov flows and mixing of contact Anosov flows](../anosov-and-contact-flows/anosov-ergodicity-and-transitivity-of-contact-flows.md)
 
 ## Proof depends on
 
 - [Pollicott–Ruelle resonant states and wavefront sets](pollicott-ruelle-resonant-states-and-wavefront-set.md)
-- [Ergodicity of volume-preserving Anosov flows and mixing of contact Anosov flows](../anosov-and-contact-flows/anosov-ergodicity-and-transitivity-of-contact-flows.md)
+- [Ergodicity of volume-preserving Anosov flows and mixing of contact Anosov flows](../anosov-and-contact-flows/volume-ergodicity-and-contact-mixing.md)
 - [Smooth Livšic regularity theorem](../anosov-and-contact-flows/smooth-livsic-theorem.md)
 
 ## Sources
