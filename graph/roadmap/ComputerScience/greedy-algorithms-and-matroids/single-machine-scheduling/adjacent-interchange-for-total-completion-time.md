@@ -1,22 +1,12 @@
 # Adjacent interchange for total completion time
 
-Consider a single-machine schedule of jobs with real processing times $p_j\ge 0$, all available at time $0$. The machine runs the jobs from time $0$, without idle time or preemption. Let $\sigma'$ be obtained from $\sigma$ by exchanging two adjacent jobs $a,b$ with $a$ before $b$ in $\sigma$. If $F(\sigma)=\sum_j C_j(\sigma)$ is the total completion time, then
+Consider a single-machine [schedule](is-schedule.md) of jobs with real processing times $p_j\ge 0$, all available at time $0$. The machine runs the jobs from time $0$, without idle time or preemption. Let $\sigma'$ be obtained from $\sigma$ by exchanging two adjacent jobs $a,b$ with $a$ before $b$ in $\sigma$. If $F(\sigma)=\sum_j C_j(\sigma)$ is the [total completion time](total-weighted-completion-time.md), with [completion times](completion-time.md) $C_j$, then
 
 $$
 F(\sigma')-F(\sigma)=p_b-p_a.
 $$
 
 The interchange strictly decreases the objective if $p_a>p_b$ and leaves it unchanged if $p_a=p_b$.
-
-## Depends on
-
-- [Single-machine schedule](is-schedule.md)
-- [Completion time on a single machine](completion-time.md)
-- [Total weighted completion time](total-weighted-completion-time.md)
-
-## Proof depends on
-
-- [Total completion time as a position-weighted sum](total-completion-time-by-position.md)
 
 ## Proof sketch
 
