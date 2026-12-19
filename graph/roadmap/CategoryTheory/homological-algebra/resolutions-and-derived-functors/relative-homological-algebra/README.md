@@ -15,3 +15,4 @@ Homological algebra relative to an adjunction or comonad: relative projectivity 
 - [Restricted contraction of the adjunction Bar](restricted-contraction-of-the-adjunction-bar/README.md)
 - [Comparison maps from the bar resolution of an adjunction](adjunction-bar-relative-resolution-comparison/README.md)
 - [Homology of mapped bar resolution comparisons](adjunction-bar-relative-resolution-homology/README.md)
+- [Functorial left resolutions](functorial-left-resolutions/README.md)
