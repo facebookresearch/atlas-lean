@@ -17,15 +17,8 @@ isogeny with kernel $K(\imath^* L)$).
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
 
-- the identity $\phi_{f^* L} = f^\vee \circ \phi_L \circ f$ for a homomorphism $f \colon B \to A$ of
-  abelian varieties: the Mumford bundle of $f^* L$ on $B \times B$ is the pull-back by $f \times f$
-  of that of $L$, as $m \circ (f \times f) = f \circ m$, and the defining property of $f^\vee$ in item
-  3 of the dual abelian variety, with the uniqueness in its universal property (item 1), identifies
-  the homomorphisms these families define;
-- the ampleness of the restriction of an ample invertible sheaf to a closed subvariety (Milne,
-  Proposition I.6.6 (b)).
+The [pullback formula for $\phi_L$](pullback-formula-for-phi-l.md) proves item 1 by taking $f=\imath$. The remaining proof dependency is the restriction of ampleness to a closed subvariety (Milne, *Abelian Varieties*, Chapter I, Proposition 6.6(b), p. 31). In item 2 this makes $\imath^*L$ ample, so the finite-kernel assertion for the homomorphism attached to an ample sheaf applies.
 
 ## Depends on
 
@@ -43,6 +36,7 @@ This node is still to be broken down. A good expansion states and links:
   property of dual homomorphisms (item 3)
 - [Homomorphisms of abelian schemes and commutativity](../../homomorphisms-of-abelian-schemes.md), for
   $\imath$ as a homomorphism of abelian varieties
+- [Pullback formula for $\phi_L$](pullback-formula-for-phi-l.md), applied to the inclusion $\imath$ in item 1
 
 ## Sources
 
