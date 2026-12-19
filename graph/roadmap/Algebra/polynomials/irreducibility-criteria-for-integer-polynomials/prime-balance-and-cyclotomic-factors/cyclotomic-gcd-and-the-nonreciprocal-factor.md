@@ -23,7 +23,7 @@ where the sign is $1$ or $-1$ according to the sign of the indicated integer. Th
 
 - For a [Primitive polynomial](../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/primitive-polynomial.md) over the integers, a nonunit constant cannot be a factor; [Gauss's lemma: a factorization over the field of fractions gives one over the ring](../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/gauss-lemma-factorization.md) relates positive-degree factors over $\mathbb Q$ to those over $\mathbb Z$.
 - A [Reciprocal polynomial](../../../../NumberTheory/heights-mahler-measure/lehmer-s-mahler-measure-problem/is-reciprocal.md) of degree $d$ agrees up to sign with its reverse $X^df(1/X)$; nonreciprocal means that neither sign works.
-- The cyclotomic polynomial $\Phi_m$ is the monic minimal polynomial over $\mathbb Q$ of a primitive $m$th root of unity, for $m\ge1$; the gcd above is taken in $\mathbb Q[X]$ with leading coefficient one.
+- For $m\ge1$, the cyclotomic polynomial $\Phi_m$ is the [Modified cyclotomic polynomial over an integral domain](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial.md) with $R=\mathbb C$ and $n=m$. By [Irreducibility of the cyclotomic polynomials over the rationals](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-irreducible-over-rationals.md) it is the monic minimal polynomial over $\mathbb Q$ of each primitive $m$th root of unity. The gcd above is taken in $\mathbb Q[X]$ with leading coefficient one.
 
 ## Proof depends on
 
