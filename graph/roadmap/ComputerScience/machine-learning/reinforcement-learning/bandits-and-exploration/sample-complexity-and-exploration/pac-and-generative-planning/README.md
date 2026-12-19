@@ -27,6 +27,7 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 - [Error of in-place value iteration and of its greedy policy](in-place-value-iteration-and-its-greedy-policy.md)
 - [Known state-action MDPs are optimistic](known-state-action-mdps-are-optimistic.md)
 - [Values in an empirical known state-action MDP](values-in-an-empirical-known-state-action-mdp.md)
+- [Discounted R-max](discounted-r-max/README.md)
 - [Sample complexity of exploration of R-max](r-max-sample-complexity-of-exploration.md)
 
 ## Planning with a generative model

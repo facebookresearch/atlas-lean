@@ -26,14 +26,29 @@ With $U(s, a) = V_{\max} = 1/(1-\gamma)$ the counted set has at most $SA$ pairs 
 
 ## Depends on
 
+- [R-max for discounted MDPs](discounted-r-max/r-max-for-discounted-mdps.md)
+- [Known state-action MDP](discounted-r-max/known-state-action-mdp.md)
 - [Sample complexity of exploration](sample-complexity-of-exploration.md)
 
 ## Proof depends on
 
+- [Value bound for a known state-action MDP](discounted-r-max/known-state-action-mdp-value-bound.md)
 - [PAC-MDP theorem for optimistic greedy algorithms](pac-mdp-theorem-for-optimistic-algorithms.md)
 - [Error of in-place value iteration and of its greedy policy](in-place-value-iteration-and-its-greedy-policy.md)
 - [Known state-action MDPs are optimistic](known-state-action-mdps-are-optimistic.md)
 - [Values in an empirical known state-action MDP](values-in-an-empirical-known-state-action-mdp.md)
+
+## Expansion
+
+Write $D_\varepsilon=|\{(s,a):U(s,a)\ge V^*(s)-\varepsilon\}|$. With the sweep tolerance $b=\varepsilon_1(1-\gamma)/2$ in the discounted algorithm, the number of sweeps agrees with the one above. The following checks concern the stated bound, not the unmodified printed version of Theorem 11.
+
+1. For $K_t$ the set of pairs visited at least $m$ times before action $t$, compare $M_{K_t}$ built with $U$ to $\widehat M_{K_t}$, which replaces the reward means and transitions on $K_t$ by their first-$m$ sample means and frequencies and keeps the same absorbing states and payoffs.
+2. Justify Event A1 at confidence $1-\delta/2$ (all stationary policy values within $\varepsilon/8$ of their counterparts, simultaneously for all states and times) for an absolute $C>0$, including adaptive visits and $S=1$, under the threshold suggested by Lemmas 12–15:
+
+    $$m\ge C\frac{S+\ln(2SA/\delta)}{(\varepsilon/8)^2(1-\gamma)^4}.$$
+
+3. For $\varepsilon_1=\varepsilon/16$, justify the in-place sweep error $b$ and the resulting greedy policy loss $\varepsilon_1$ separately (Propositions 3 and 4).
+4. Verify optimism, accuracy and a bound of $2mD_\varepsilon$ on updates plus escapes, and justify applying Theorem 10 at $\varepsilon/4$ and $\delta/2$.
 
 ## Remarks
 
