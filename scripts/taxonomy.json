@@ -29697,7 +29697,7 @@
   "WantedExt/Complexity/NPComplete/MultipleSequenceAlignmentSPScoreWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Multiple sequence alignment"},
   "WantedExt/Complexity/NPComplete/MultiprocessorSchedulingSpeedFactorsWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Parallel machine scheduling"},
   "WantedExt/Complexity/NPComplete/MultiprocessorSchedulingTwoProcessorsWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Parallel machine scheduling"},
-  "WantedExt/Complexity/NPComplete/MultiprocessorSchedulingWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Parallel machine scheduling"},
+  "CSLibExt/Complexity/NPComplete/MultiprocessorSchedulingHardness": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Parallel machine scheduling"},
   "WantedExt/Complexity/NPComplete/MultiprocessorTaskFlowShopTreeLatenessWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Multiprocessor-task flow shop"},
   "WantedExt/Complexity/NPComplete/MultiprocessorTaskFlowShopTreeReleaseMakespanWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Multiprocessor-task flow shop"},
   "WantedExt/Complexity/NPComplete/MultiprocessorTaskOpenShopTreeLatenessWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Multiprocessor-task open shop"},
