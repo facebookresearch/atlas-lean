@@ -29,16 +29,16 @@ Decompose the proof (Bridson–Haefliger, Chapter II.7) into:
 
 ## Depends on
 
-- [CAT(0) space](../../../../Geometry/metric-geometry/cat-0-spaces/is-catzero.md)
-- [When a geodesic triangle is flat](../../../../Geometry/metric-geometry/cat-0-spaces/when-a-comparison-triangle-is-flat.md)
-- [Displacement function and axes of an isometry](../../../../Geometry/metric-geometry/cat-0-spaces/displacement-and-axes-of-an-isometry.md)
+- [CAT(0) space](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/is-catzero.md)
+- [When a geodesic triangle is flat](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/when-a-comparison-triangle-is-flat.md)
+- [Displacement function and axes of an isometry](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/displacement-and-axes-of-an-isometry.md)
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 
 ## Proof depends on
 
-- [When a geodesic triangle is flat](../../../../Geometry/metric-geometry/cat-0-spaces/when-a-comparison-triangle-is-flat.md)
+- [When a geodesic triangle is flat](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/when-a-comparison-triangle-is-flat.md)
 - [Metric convexity, uniqueness of geodesics, and CN inequality in CAT(0) spaces](cat-0-comparison-and-metric-convexity.md)
-- [Displacement function and axes of an isometry](../../../../Geometry/metric-geometry/cat-0-spaces/displacement-and-axes-of-an-isometry.md)
+- [Displacement function and axes of an isometry](../../../metric-geometry/nonpositive-curvature/cat-0-spaces/displacement-and-axes-of-an-isometry.md)
 
 ## Sources
 
