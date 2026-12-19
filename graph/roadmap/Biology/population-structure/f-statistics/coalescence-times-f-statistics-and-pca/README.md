@@ -31,3 +31,4 @@
 - [Identifiability of structured population histories](identifiability-of-structured-population-histories/README.md)
 - [Estimated effective migration surfaces](estimated-effective-migration-surfaces/README.md)
 - [Admixture pulses, coalescence times and f-statistics](admixture-pulse-ancestry-and-f-statistic-bridges.md)
+- [Expected coalescence time between a parent and an admixed population](parent-admixed-coalescence-time.md)
