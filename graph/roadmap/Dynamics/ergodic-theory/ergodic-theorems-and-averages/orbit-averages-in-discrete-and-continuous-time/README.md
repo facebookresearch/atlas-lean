@@ -7,3 +7,4 @@ A long record of one observable can be averaged by counting iterates or by integ
 - [Reversing time and telescoping differences](reversing-time-and-telescoping-differences.md)
 - [Visit-frequency tests of ergodicity](visit-frequency-tests-of-ergodicity/README.md)
 - [Finite-measure norm convergence of flow averages](finite-measure-norm-convergence-of-flow-averages.md)
+- [Backward Birkhoff averages have the forward limit](backward-birkhoff-averages.md)
