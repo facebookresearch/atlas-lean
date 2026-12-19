@@ -27,6 +27,7 @@
 - [Curve Integral circle Path](curve-integral-circle-path.md)
 - [Winding number of a circle around an exterior point](winding-number-circle-path-of-not-mem-cl.md)
 
-## Continuous arguments along paths
+## Continuous arguments and logarithm branches
 
+- [A continuous logarithm on a simply connected open set](continuous-logarithm-on-a-simply-connected-open-set.md)
 - [Continuous arguments can be chosen uniformly close on nearby paths](continuous-arguments-can-be-chosen-uniformly-close-on-nearby-paths.md)
