@@ -32,43 +32,7 @@ namespace MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
 
 open MetaMathlibExt PowerSeries Finset
 open scoped goldenRatio
-
-private noncomputable def fibSeries : PowerSeries ℝ :=
-  mk fun j => (Nat.fib (j + 1) : ℝ) / (j + 1 : ℕ) / j.factorial
-
-/-- The exponential generating series of `√5^k B_k`. -/
-private noncomputable abbrev bernSeries :=
-  rescale (Real.sqrt 5) (bernoulliPowerSeries ℝ)
-
-/-- The exponential series of `a t`. -/
-private noncomputable abbrev expSeries (a : ℝ) := rescale a (exp ℝ)
-
-/-- Binet's formula: `√5 t` times the series of `F_(j+1) / (j+1)` is `e^(φ t) - e^(ψ t)`. -/
-private theorem fibSeries_mul_scaled_X :
-    fibSeries * (C (Real.sqrt 5) * X) = expSeries φ - expSeries ψ := by
-  rw [← mul_assoc]
-  ext n
-  cases n with
-  | zero =>
-    simp only [coeff_zero_mul_X, map_sub, expSeries, coeff_rescale, pow_zero, one_mul, sub_self]
-  | succ n =>
-    rw [coeff_succ_mul_X, coeff_mul_C, fibSeries, coeff_mk, Real.coe_fib_eq]
-    simp [expSeries, Nat.factorial_succ, field]
-
-private theorem fibSeries_mul_bernSeries : fibSeries * bernSeries = expSeries ψ := by
-  have hB : bernSeries * (expSeries (Real.sqrt 5) - 1) = C (Real.sqrt 5) * X := by
-    simpa [bernSeries, expSeries] using
-      congrArg (rescale (Real.sqrt 5)) (bernoulliPowerSeries_mul_exp_sub_one ℝ)
-  have hφ : expSeries (Real.sqrt 5) * expSeries ψ = expSeries φ := by
-    rw [expSeries, expSeries, exp_mul_exp_eq_exp_add, ← Real.goldenRatio_sub_goldenConj,
-      sub_add_cancel]
-  have hne : C (Real.sqrt 5) * (X : PowerSeries ℝ) ≠ 0 :=
-    mul_ne_zero (by simp [Real.sqrt_ne_zero'.mpr (by norm_num : 0 < (5 : ℝ))]) X_ne_zero
-  apply mul_right_cancel₀ hne
-  calc
-    _ = (expSeries φ - expSeries ψ) * bernSeries := by rw [← fibSeries_mul_scaled_X]; ring
-    _ = expSeries ψ * (bernSeries * (expSeries (Real.sqrt 5) - 1)) := by rw [← hφ]; ring
-    _ = _ := by rw [hB]
+open FibonacciBernoulliSeries
 
 private theorem sum_pair_coeff (f b : PowerSeries ℝ) (q n : ℕ) :
     (∑ p ∈ (univ : Finset ((Fin q → Fin (n + 1)) × (Fin q → Fin (n + 1)))).filter
