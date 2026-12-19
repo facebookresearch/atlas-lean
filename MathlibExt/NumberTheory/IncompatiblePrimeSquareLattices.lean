@@ -56,13 +56,19 @@ private lemma axis {p : ℕ} (pr : Nat.Prime p) (t : ℤ) (v w : V) (r s : ℤ)
   · exact ⟨v,Or.inl rfl,pick v r h ((aligned _).mpr ⟨1,0,by simp [combo]⟩)⟩
 
 /-- **Two index-prime-square lattices with cyclic quotients need not share a Smith basis.**
-In $\mathbb Z^2$ take the lattice $L_0$ given by $y=0\pmod{p^2}$ and the lattice $L_p$
-by $y=px\pmod{p^2}$. Both quotients are cyclic of order $p^2$. There is no single
-unimodular basis whose two coordinate directions can be scaled to generate each lattice.
+Let $p$ be a prime. There are subgroups $L_t$ of $\mathbb Z^2$, one for every integer $t$,
+such that $(x,y)\in L_t$ exactly when $p^2\mid y-tx$, and for every integer $t$ the quotient
+$\mathbb Z^2/L_t$ is isomorphic as an additive group to $\mathbb Z/p^2\mathbb Z$. For the two
+slopes $t=0$ and $t=p$ there is no common basis: there are no $v,w\in\mathbb Z^2$ with
+$v_1w_2-v_2w_1$ a unit (that is, $\pm1$) such that for each $t\in\{0,p\}$ some integers
+$r,s$, which may differ between the two slopes, make $L_t$ exactly the set of the vectors
+$i\,r\,v+j\,s\,w$ with $i,j\in\mathbb Z$.
 
 Source: Keith Conrad, *Simultaneously aligned bases*, Example 1, pp. 1–2,
-<https://kconrad.math.uconn.edu/blurbs/linmultialg/alignedbases.pdf>. This is the
-integer specialization of the example over a principal ideal domain. -/
+<https://kconrad.math.uconn.edu/blurbs/linmultialg/alignedbases.pdf>, for the pair of
+lattices $L_0$, $L_p$ without a common aligned basis, here specialized from a principal
+ideal domain to the integers. The membership and quotient clauses for an arbitrary integer
+slope $t$ are derived here. -/
 public theorem incompatible_prime_square_lattices (p : ℕ) (hp : p.Prime) :
     ∃ L : ℤ → AddSubgroup (ℤ × ℤ),
       (∀ t (x y : ℤ), (x,y) ∈ L t ↔ (p:ℤ)^2 ∣ y-t*x) ∧
