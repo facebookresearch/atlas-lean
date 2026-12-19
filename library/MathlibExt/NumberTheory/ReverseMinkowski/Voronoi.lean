@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 For a `ℤ`-submodule `L` of a finite-dimensional real inner product space `E`, the Voronoi cell
 `voronoiCell L` is the set of points at least as close to `0` as to every point of `L`. This file
 proves the facts about Voronoi cells used in the proof of the reverse Minkowski theorem of Regev
-and Stephens-Davidowitz.
+and Stephens-Davidowitz (not read; unverified).
 
 ## Main results
 
@@ -42,11 +42,11 @@ and Stephens-Davidowitz.
   `MathlibExt.GeometryOfNumbers.volume_voronoiCell_eq_latticeDet` restates this volume as the
   determinant of the lattice.
 * `MathlibExt.GeometryOfNumbers.latticeMass_mul_gaussMass_voronoiCell_le`: the inequality
-  `ρ_s(L) γ_s(V(L)) ≤ 1` (Lemma 4.1 of Regev and Stephens-Davidowitz), here for every
-  `ℤ`-submodule.
+  `ρ_s(L) γ_s(V(L)) ≤ 1` (Lemma 4.1 of Regev and Stephens-Davidowitz (not read; unverified)), here
+  for every `ℤ`-submodule.
 * `MathlibExt.GeometryOfNumbers.gaussMass_le_gaussMass_voronoiCell`: among null-measurable sets
   whose nonzero lattice translates meet them in null sets, the Voronoi cell has the largest
-  Gaussian mass ("Voronoi wins").
+  Gaussian mass.
 * `MathlibExt.GeometryOfNumbers.gaussMass_voronoiCell_mul_le`: for a primitive sublattice `L'`
   of `L`, the product of the Gaussian masses of the Voronoi cells of `L'` (in the span `W` of
   `L'`) and of the quotient lattice `L / L'` (in `Wᗮ`) is at most the Gaussian mass of the

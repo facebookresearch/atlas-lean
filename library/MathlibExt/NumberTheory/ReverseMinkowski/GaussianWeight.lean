@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 This file collects the basic facts about the Gaussian weight
 `gaussWeight s x = exp (-π ‖x‖² / s²)` and the Gaussian measure
 `gaussMass s S = ∫_S s⁻ⁿ exp (-π ‖x‖² / s²) dx` that the proof of the reverse Minkowski theorem
-of Regev and Stephens-Davidowitz uses.
+of Regev and Stephens-Davidowitz (not read; unverified) uses.
 
 ## Main results
 

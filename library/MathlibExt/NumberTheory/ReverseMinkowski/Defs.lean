@@ -19,8 +19,9 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 # Lattices, Gaussian masses and Voronoi cells for the reverse Minkowski theorem
 
 This file fixes the objects that the proof of the reverse Minkowski theorem of Regev and
-Stephens-Davidowitz works with. Throughout, `E` is a finite-dimensional real inner product
-space and a *lattice* is a discrete `ℤ`-submodule `L` of `E`, not necessarily of full rank.
+Stephens-Davidowitz (not read; unverified) works with. Throughout, `E` is a finite-dimensional real
+inner product space and a *lattice* is a discrete `ℤ`-submodule `L` of `E`, not necessarily of full
+rank.
 
 * `gaussWeight s x = exp (-π ‖x‖² / s²)` and `latticeMass s L = ∑' y : L, gaussWeight s y`,
   the Gaussian mass `ρ_s(L)` of a lattice;
@@ -135,7 +136,7 @@ def IsPrimitive (L L' : Submodule ℤ E) : Prop :=
 $L, L' \subseteq E$ be two $\mathbb{Z}$-submodules and $W = \operatorname{span}_{\mathbb{R}} L'$.
 The quotient lattice $L/L'$ is the image $\pi(L)$ of $L$ under the orthogonal projection $\pi$ of
 $E$ onto the orthogonal complement $W^\perp$. The definition makes sense for every $L'$; it is the
-quotient lattice of the source when $L'$ is a primitive sublattice of $L$.
+quotient lattice of the source when $L'$ is a primitive sublattice of $L$ (not read; unverified).
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 2.1, the definition of the quotient lattice
@@ -294,10 +295,10 @@ $$\int_S e^{-\pi \lVert x\rVert^2/s^2} \langle x, u\rangle \langle x, v\rangle\,
 
 for all $u, v \in E$: the second-moment matrix of the Gaussian weight on $S$ is a positive multiple
 of the identity. For $s > 0$ the substitution $x = sy$ turns this into the condition of the source,
-where the $\alpha$ of this definition is $s^{n+2}$ times the source's constant and $n = \dim E$.
-Only $s \neq 0$ is meaningful: for
-$s = 0$ the convention $a/0 = 0$ makes the weight equal to $1$, and an integrand that is not
-integrable, which can only occur for $s = 0$, has integral $0$ by convention.
+where the $\alpha$ of this definition is $s^{n+2}$ times the source's constant and $n = \dim E$
+(not read; unverified). Only $s \neq 0$ is meaningful: for $s = 0$ the convention $a/0 = 0$ makes
+the weight equal to $1$, and an integrand that is not integrable, which can only occur for $s = 0$,
+has integral $0$ by convention.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 4.1, the definition of isotropic Gaussian position at the

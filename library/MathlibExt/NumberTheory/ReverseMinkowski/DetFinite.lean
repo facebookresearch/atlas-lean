@@ -26,9 +26,10 @@ import Mathlib.Tactic.LinearCombination
 # Determinants of sublattices form a discrete set
 
 Let `L` be a lattice (a discrete `ℤ`-submodule) of a finite-dimensional real inner product space
-`E`. The determinants of the sublattices of `L` take only finitely many values below any bound.
-This is the fact behind the remark of Regev and Stephens-Davidowitz (Section 2.4) that for every
-rank `k` some sublattice of rank `k` has minimal determinant among the sublattices of that rank.
+`E`. The determinants of the sublattices of `L` take only finitely many values below any bound. This
+is the fact behind the remark of Regev and Stephens-Davidowitz (Section 2.4 (not read; unverified))
+that for every rank `k` some sublattice of rank `k` has minimal determinant among the sublattices of
+that rank.
 
 The proof is the Plücker (Cauchy–Binet) argument. Fix a `ℤ`-basis `e₁, …, eₙ` of `L` and an
 orthonormal basis of `E`. For `v₁, …, v_k ∈ L`, the Gram determinant `det (⟪vᵢ, vⱼ⟫)` is the value

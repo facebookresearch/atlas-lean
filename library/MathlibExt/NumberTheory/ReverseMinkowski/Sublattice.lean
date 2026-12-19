@@ -37,7 +37,7 @@ facts about sublattices and quotient lattices that the reverse Minkowski theorem
 * `liftLattice`: every sublattice `M` of `L / L'` is the quotient `liftLattice L L' M / L'` of a
   sublattice between `L'` and `L`, with `det (liftLattice L L' M) = det L' * det M`;
 * `finrank_inf_add_finrank_sup`, `latticeDet_inf_mul_latticeDet_sup_le`: the uncrossing lemma
-  (Lemma 2.4 of Regev and Stephens-Davidowitz);
+  (Lemma 2.4 of Regev and Stephens-Davidowitz (not read; unverified));
 * `sqrt_det_transpose_mul_eq_latticeDet`: the basis-matrix formula `√(det (Bᵀ B))` for the
   determinant of a lattice in `ℝⁿ` agrees with `latticeDet`.
 
