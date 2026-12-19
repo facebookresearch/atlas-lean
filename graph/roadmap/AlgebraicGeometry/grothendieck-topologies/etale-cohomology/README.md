@@ -8,3 +8,7 @@ Cohomology of sheaves on the small étale site with torsion coefficients: the Ku
 - [Finite Galois pointed neighborhoods](finite-galois-pointed-neighborhoods/README.md)
 - [Finite Galois section colimits and geometric stalks](finite-galois-section-colimits-and-geometric-sta/README.md)
 - [Geometric points and independent coefficient heights](geometric-points-and-independent-coefficient-hei/README.md)
+- [Derived categories of étale sheaves](derived-categories-of-tale-sheaves/README.md)
+- [Constructible étale sheaves](constructible-tale-sheaves/README.md)
+- [Tate twists and Kummer theory](tate-twists-and-kummer-theory/README.md)
+- [Purity, traces and corestriction in étale cohomology](purity-traces-and-corestriction-in-tale-cohomolo/README.md)

@@ -51,7 +51,7 @@ $\varphi(\sigma x)(t) = \varphi(x)(\sigma^{-1} t)$ for $t \in T_\ell A$, which i
 
 - [The ℓ-adic first cohomology of an abelian variety is the dual of its Tate module](../l-adic-first-cohomology-and-the-tate-module.md),
   for the isomorphism $\varphi$
-- [Galois Scheme Operator](../../../not-yet-classified/geometric-adic-galois-operators/galois-scheme-operator.md),
+- [Galois Scheme Operator](../../l-adic-cohomology/l-adic-cohomology-and-the-galois-action/galois-and-geometric-frobenius-operators-on-adic/galois-scheme-operator.md),
   for the automorphism $\mathrm{id}_A \times \operatorname{Spec} \sigma$ of $A_K$
 - [Map](../../../../Algebra/not-yet-classified/tate-module/map.md), for the map of Tate modules induced
   by the action of $\sigma$ on $A(K)$

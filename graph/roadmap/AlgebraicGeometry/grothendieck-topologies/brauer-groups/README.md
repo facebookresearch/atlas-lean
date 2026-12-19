@@ -1,4 +1,4 @@
-# Brauer Corestriction
+# Brauer groups
 
 - [Transversal Word](transversal-word.md)
 - [Transversal Word mem](transversal-word-mem.md)

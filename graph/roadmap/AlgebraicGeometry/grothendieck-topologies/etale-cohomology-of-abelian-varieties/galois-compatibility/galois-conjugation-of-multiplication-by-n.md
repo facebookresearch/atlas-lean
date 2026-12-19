@@ -6,7 +6,7 @@ $k$, and $n = \ell^m$ for an integer $m \ge 1$. An automorphism $\sigma$ of $K$ 
 $P \mapsto \sigma P = P \circ \operatorname{Spec} \sigma$, which applies $\sigma$ to coordinates,
 and so on $A_n(K)$; write $s \colon A_n(K) \to A_n(K)$ for this action and
 $\alpha = \mathrm{id}_A \times \operatorname{Spec} \sigma$, an
-[automorphism](../../../not-yet-classified/geometric-adic-galois-operators/galois-scheme-operator.md)
+[automorphism](../../l-adic-cohomology/l-adic-cohomology-and-the-galois-action/galois-and-geometric-frobenius-operators-on-adic/galois-scheme-operator.md)
 of the scheme $A_K$. Write
 $t_b$ for the translation by $b \in A(K)$ and $n_{A_K}$ for multiplication by $n$ on $A_K$.
 
@@ -43,7 +43,7 @@ item 2, and [Inverse image of torsor classes](../../etale-fundamental-group/tors
 ## Depends on
 
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
-- [Galois Scheme Operator](../../../not-yet-classified/geometric-adic-galois-operators/galois-scheme-operator.md),
+- [Galois Scheme Operator](../../l-adic-cohomology/l-adic-cohomology-and-the-galois-action/galois-and-geometric-frobenius-operators-on-adic/galois-scheme-operator.md),
   for the automorphism $\alpha = \mathrm{id}_A \times \operatorname{Spec} \sigma$ of $A_K$
 - [Multiplication by n as a Galois covering](../multiplication-by-n-as-a-galois-covering.md), for
   the torsor given by $n_{A_K}$
