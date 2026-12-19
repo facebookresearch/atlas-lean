@@ -4,6 +4,7 @@
 - [Eigenbasis reduction for forced first-order systems](forced-eigenbasis/README.md)
 
 - [Forward uniqueness of the Duhamel solution](forward-duhamel-eq-on.md)
+- [Recovering the input of a one-sided exponential integral](inverting-one-sided-exponential-kernels.md)
 - [Exponential inputs to planar systems](exponential-inputs-to-planar-systems/README.md)
 - [The range of the interval Laplacian with three endpoint conditions](range-of-the-overdetermined-interval-laplacian.md)
 - [Polynomial forcing and characteristic roots](polynomial-forcing-and-characteristic-roots/README.md)
