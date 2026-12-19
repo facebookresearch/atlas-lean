@@ -11,7 +11,12 @@ In the binary-structure flipper game a single partition into at most $k$ parts s
 
 ## Expansion
 
-Extend the uncontraction strategy to binary structures for the forward implication. For the converse, compare the binary-structure game with the cut-flip game on intervals (Lemma 7.2); then use the rich-division obstruction to show that bounded radius-one ordered cut-flip width bounds twin-width (Lemma 7.5). That radius-one parameter belongs to the cut-flip game, not the ordinary graph game.
+For the forward implication, extend the uncontraction strategy of Theorem 7.1 to binary structures, testing homogeneity for both the edge relation and the order. For the converse, Lemma 7.2 bounds radius-one ordered cut-flip width by radius-five binary-structure flip-width, and the runner argument in Lemma 7.5 turns a radius-one cut-flip bound of $k$ into exclusion of $(k+1)$-rich divisions. To conclude, use the rich-division theorem cited in Section 7 (Theorem 21 of [BGOdM+22]) to bound the twin-width of the ordered structure in terms of the excluded richness parameter. The radius-one bound here is for the cut-flip game, not the ordinary graph game.
+
+## Proof depends on
+
+- [Comparison of binary flip-width and ordered cut-flip width](ordered-flip-width-comparison.md)
+- [Rich divisions obstruct radius-one cut flips](rich-division-obstructs-cut-flips.md)
 
 ## Sources
 

@@ -1,6 +1,10 @@
 # Flip-width containments
 
 The radius determines what flip-width measures. At radius one, excluding a fixed biclique recovers bounded degeneracy; at every fixed finite radius, the same exclusion recovers bounded expansion. At infinite radius the comparison is with clique-width, even for dense graphs.
+- [Ordered cut-flip width](ordered-cut-flip-width.md)
+- [Short paths between cuts in a flipped order](flipped-order-short-paths.md)
+- [Comparison of binary flip-width and ordered cut-flip width](ordered-flip-width-comparison.md)
+- [Rich divisions obstruct radius-one cut flips](rich-division-obstructs-cut-flips.md)
 
 ## Sparse classes
 
