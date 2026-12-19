@@ -15,7 +15,7 @@ Fix an integer $n\ge1$. Let $T\in\mathcal D'(\mathbb R^n)$ be a distribution: a 
 - [Complex Distribution](../../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/complex-distribution.md)
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Mixed Partial](../../spaces-of-test-functions/mixed-partial.md)
-- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
+- [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on

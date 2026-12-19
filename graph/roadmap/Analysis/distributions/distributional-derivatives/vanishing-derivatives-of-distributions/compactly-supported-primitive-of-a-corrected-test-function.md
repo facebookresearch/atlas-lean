@@ -1,6 +1,6 @@
 # Compactly supported primitive after subtracting the coordinate integral
 
-Write $x=(y,z)\in\mathbb R^{n-1}\times\mathbb R$. Let $\varphi\in C_c^\infty(\mathbb R^n;\mathbb C)$ and choose $\theta\in C_c^\infty(\mathbb R;\mathbb C)$ with $\int_{\mathbb R}\theta(t)\,dt=1$. Set $A(y)=\int_{\mathbb R}\varphi(y,t)\,dt$. Then
+Fix an integer $n\ge1$. Write $x=(y,z)\in\mathbb R^{n-1}\times\mathbb R$. Let $\varphi\in C_c^\infty(\mathbb R^n;\mathbb C)$ and choose $\theta\in C_c^\infty(\mathbb R;\mathbb C)$ with $\int_{\mathbb R}\theta(t)\,dt=1$. Set $A(y)=\int_{\mathbb R}\varphi(y,t)\,dt$. Then
 
 $$
 h(y,z)=\int_{-\infty}^{z}\bigl(\varphi(y,t)-A(y)\theta(t)\bigr)\,dt
@@ -11,9 +11,9 @@ is smooth and compactly supported on $\mathbb R^n$, with $\partial_z h(y,z)=\var
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Variable-order neighbourhoods in the space of test functions](../../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md): supplies the compactly supported smooth test-function space.
+- [Complex Distribution](../../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/complex-distribution.md)
 - [Mixed Partial](../../spaces-of-test-functions/mixed-partial.md)
-- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
+- [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
