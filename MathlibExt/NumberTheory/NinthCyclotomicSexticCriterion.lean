@@ -8,11 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-public import Mathlib.FieldTheory.Finite.Basic
-public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
-public import Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity
-import Mathlib.Tactic
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.ZMod.Defs
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.ComputeDegree
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-!
 # The prime root criterion for the sextic associated to the ninth cyclotomic field
@@ -34,16 +41,14 @@ private lemma trace9 {p : ℕ} [Fact p.Prime] (hp : p ≠ 3) {L : Type*} [Field 
     calc
       _ = -((a*z)^3-3*(a*z)*z^2-z^3) := by rw [show a*z= -(z^2+1) by linear_combination q]; ring
       _ = 0 := by linear_combination -(z^3)*h
-  have n : z^9=1 := by linear_combination (z^3-1)*six
-  have not3 : z^3≠1 := by
-    intro e; rw [show z^6=(z^3)^2 by ring,e] at six
-    have ch : (3:L)=0 := by linear_combination six
-    have d := (CharP.cast_eq_zero_iff L p 3).mp ch
-    exact hp (((Nat.dvd_prime Nat.prime_three).mp d).resolve_left (Fact.out : p.Prime).ne_one)
-  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have o := orderOf_eq_prime_pow (p := 3) (n := 1) (x := z) (by simpa using not3) (by simpa using n)
-  have O : orderOf z=9 := o
-  exact ⟨O ▸ IsPrimitiveRoot.orderOf z,atz⟩
+  have nine : NeZero ((9 : ℕ) : L) := ⟨fun e => hp ((Nat.prime_dvd_prime_iff_eq Fact.out
+    Nat.prime_three).mp ((Fact.out : p.Prime).dvd_of_dvd_pow
+      (show p ∣ 3 ^ 2 from (CharP.cast_eq_zero_iff L p 9).mp e)))⟩
+  have cyc : cyclotomic 9 L = X^6+X^3+1 := by
+    rw [show 9 = 3^(1+1) by norm_num, cyclotomic_prime_pow_eq_geom_sum Nat.prime_three]
+    simp [Finset.sum_range_succ]; ring
+  refine ⟨isRoot_cyclotomic_iff.mp ?_,atz⟩
+  rw [cyc]; simpa using six
 
 private lemma primitive_trace_fixed {p : ℕ} [Fact p.Prime] {L : Type*} [Field L] [CharP L p]
     (z : L) (hz : IsPrimitiveRoot z 9) :
@@ -62,12 +67,13 @@ private lemma primitive_trace_fixed {p : ℕ} [Fact p.Prime] {L : Type*} [Field 
     rcases mul_eq_zero.mp m with m|m
     · have q := (pp p 1).mp (show z^p=z^1 by simpa using sub_eq_zero.mp m)
       exact Or.inl q
-    · have d := hz.dvd_of_pow_eq_one (p+1) (by rw [pow_succ]; exact sub_eq_zero.mp m); omega
+    · have d := (hz.pow_eq_one_iff_dvd (p+1)).mp (by rw [pow_succ]; exact sub_eq_zero.mp m)
+      omega
   · rintro (h|h)
     · rw [show z^p=z from ((pp p 1).mpr (show p ≡ 1 [MOD 9] from h)).trans (pow_one z)]
     · have d : 9 ∣ p+1 := by omega
       have inv : z^p=z⁻¹ := eq_inv_of_mul_eq_one_left (by
-        rw [←pow_succ]; exact orderOf_dvd_iff_pow_eq_one.mp (order ▸ d))
+        rw [←pow_succ]; exact (hz.pow_eq_one_iff_dvd (p+1)).mpr d)
       rw [inv,inv_inv,add_comm]
 
 private lemma square_root_of_cubic {p : ℕ} [Fact p.Prime] (a : ZMod p) (h : a ^ 3 - 3 * a - 1 = 0) :
