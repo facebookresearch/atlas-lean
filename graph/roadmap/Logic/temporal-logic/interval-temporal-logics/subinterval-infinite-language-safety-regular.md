@@ -1,6 +1,6 @@
 # Safety automaton for the infinite two-counter computation language
 
-**Lemma (Marcinkowski and Michaliszyn).** For every two-counter automaton $A$ with a single final state $q_f$ that runs forever if $q_f$ is not reached, there exists a finite-state [safety automaton on infinite words](subinterval-infinite-two-counter-language.md) over $\Sigma$ that accepts every word of its [infinite computation-encoding language](subinterval-infinite-two-counter-language.md) $L_A^d \subseteq \Sigma^\omega$, and such that any other infinite word it accepts consists of only finitely many configurations whose last configuration ends in infinitely many empty symbols.
+**Lemma (Marcinkowski and Michaliszyn).** For every deterministic two-counter automaton $A$ with a single final state $q_f$ such that every configuration with state $q \neq q_f$ has a unique enabled instruction, there exists a finite-state [safety automaton on infinite words](subinterval-infinite-two-counter-language.md) over $\Sigma$ that accepts every word of its [infinite computation-encoding language](subinterval-infinite-two-counter-language.md) $L_A^d \subseteq \Sigma^\omega$, and such that any other infinite word it accepts consists of only finitely many configurations whose last configuration ends in infinitely many empty symbols.
 
 ## Depends on
 
