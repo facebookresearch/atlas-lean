@@ -199,8 +199,9 @@ theorem unit_treeLoads_iff_pairwiseDisjoint {V E I : Type*} [Fintype V] [Finite 
 Each unit of packed tree weight uses $|V|-1$ units of edge capacity, counted over all edge
 identities. Thus $(|V|-1)P$ is at most the sum of the capacities for any packing of value $P$.
 
-Source: Karger, [§2.1, Definition 2.2, p. 5](https://arxiv.org/pdf/cs/9812007#page=5),
-for the edge constraints. This summed inequality is not stated there and is proved here. -/
+Source: Karger, §2, the Nash-Williams–Tutte formula for the maximum tree-packing value
+(not read; unverified), applied to the partition of $V$ into single vertices, with
+[§2.1, Definition 2.2, p. 5](https://arxiv.org/pdf/cs/9812007#page=5), for weighted packings. -/
 theorem packingValue_mul_treeSize_le {V E : Type*} [Fintype V] [Fintype E]
     (G : EdgeIndexedMultigraph V E) {w : E → ℝ≥0}
     {y : {T : Set E // G.IsSpanningTree T} → ℝ≥0} (pack : G.IsFractionalTreePacking w y) :
@@ -341,8 +342,11 @@ noncomputable def treePackingNumber {V : Type*} [Fintype V] (G : _root_.SimpleGr
 simple graph on at least two vertices with strictly positive edge capacities, the packing number
 $\tau(G)$ is positive.
 
-Source: Karger, [§2.1, Definition 2.2, p. 5](https://arxiv.org/pdf/cs/9812007#page=5),
-for the capacity inequalities. Positivity in this form is their consequence, proved here. -/
+Source: Karger, §2, Theorem 2.1 (Nash-Williams), extended to weighted packings in §2.1
+(not read; unverified): a tree packing of value at least half the minimum cut, which is positive
+under these hypotheses. Karger,
+[§2.1, Definition 2.2, p. 5](https://arxiv.org/pdf/cs/9812007#page=5), for the capacity
+inequalities. -/
 theorem treePackingNumber_pos {V : Type*} [Fintype V] (G : _root_.SimpleGraph V)
     (w : G.edgeSet → ℝ≥0) (hconn : G.Connected) (hcard : 2 ≤ Fintype.card V) (hw : ∀ e, 0 < w e) :
     0 < (treePackingNumber G w hconn hcard hw).val := by
