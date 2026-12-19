@@ -8,19 +8,19 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Complexity.NPComplete.LongestCycleMemNP
+import all CSLibExt.Complexity.NPComplete.LongestCycleMemNP
 
 /-!
 # LONGEST CYCLE NP membership tests
 
-The tests decide a square with a chord, whose longest simple cycle has four vertices, against the
-bounds four and five, and a triangle among a million vertices, most of them isolated. They extract
-the verifier that NP membership provides and check that it accepts a short certificate exactly for
-the accepted instances.
-
-The well-formedness, feasibility and infeasibility proofs are adapted from the triangle tests of
-`CSLibExtTest.Complexity.NPComplete.LongestCycleDefs`, and the extraction of the verifier from the
-last test of `CSLibExtTest.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
+The tests run the check of the module on the square `0, 1, 2, 3` with the chord `(0, 2)`. The
+check passes the square, in both directions, and the triangle `0, 1, 2` that the chord closes; it
+fails the square against the bound five, a list that repeats a vertex, a list with two consecutive
+vertices that are not joined, a list with a vertex out of range, a list of two vertices, and an
+instance whose edge list has a loop. A triangle among a million vertices, most of them isolated,
+passes with its three vertices. On raw strings, the check fails a certificate with a frame that is
+not the canonical form of its number and a canonical certificate that repeats a vertex, whatever the
+instance, and passes the canonical encoding of the square.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.LongestCycleMemNP
@@ -32,67 +32,49 @@ open MetaMathlibExt.Complexity.NPComplete.LongestCycle
 private abbrev square (K : ℕ) : LongestCycleInstance :=
   (4, [(0, 1), (1, 2), (2, 3), (3, 0), (0, 2)], K)
 
--- Well-formedness does not read the bound.
-private theorem square_wellFormed (K : ℕ) : WellFormed (square K) :=
-  (by unfold WellFormed; decide : WellFormed (square 0))
+-- The square, in both directions, and the triangle `0, 1, 2`, which uses the chord.
+example : check (square 4) [0, 1, 2, 3] = true := by decide
 
--- The square itself is a simple cycle with four vertices.
-private theorem square_accepted : longestCycleDec (bitEncode (square 4)) = true := by
-  classical
-  simp only [longestCycleDec, bitDecode_bitEncode, decide_eq_true_eq]
-  refine ⟨square_wellFormed 4, [0, 1, 2, 3], by decide, le_rfl, by decide, fun j h => ?_,
-    fun _ => ?_⟩
-  · simp only [List.length_cons, List.length_nil] at h
-    rcases j with _ | _ | _ | j
-    · simp [Graph, Cslib.Complexity.Karp.edgeGraph]
-    · simp [Graph, Cslib.Complexity.Karp.edgeGraph]
-    · simp [Graph, Cslib.Complexity.Karp.edgeGraph]
-    · omega
-  · simp [Graph, Cslib.Complexity.Karp.edgeGraph]
+example : check (square 4) [3, 2, 1, 0] = true := by decide
 
--- Four vertices carry no simple cycle with five vertices.
-private theorem square_rejected : longestCycleDec (bitEncode (square 5)) = false := by
-  classical
-  simp only [longestCycleDec, bitDecode_bitEncode, decide_eq_false_iff_not, not_and]
-  rintro - ⟨c, hnd, hK, -⟩
-  have := hnd.length_le_card
-  simp only [Fintype.card_fin] at this
-  change 5 ≤ c.length at hK
-  omega
+example : check (square 3) [0, 1, 2] = true := by decide
 
-/-- A triangle on the vertices `3`, `500000` and `999999` of a million vertices. -/
-private abbrev sparse : LongestCycleInstance :=
-  (1000000, [(3, 500000), (500000, 999999), (999999, 3)], 3)
+-- So the square has a simple cycle with four vertices.
+example : LongestCycleFeasible (square 4) := (check_sound (c := [0, 1, 2, 3]) (by decide)).2
 
-private theorem sparse_accepted : longestCycleDec (bitEncode sparse) = true := by
-  classical
-  simp only [longestCycleDec, bitDecode_bitEncode, decide_eq_true_eq]
-  refine ⟨by unfold WellFormed; decide, [3, 500000, 999999], by decide, le_rfl, le_rfl,
-    fun j h => ?_, fun _ => ?_⟩
-  · simp only [List.length_cons, List.length_nil] at h
-    rcases j with _ | _ | j
-    · simp [Graph, Cslib.Complexity.Karp.edgeGraph]
-    · simp [Graph, Cslib.Complexity.Karp.edgeGraph]
-    · omega
-  · simp [Graph, Cslib.Complexity.Karp.edgeGraph]
+-- Five vertices are more than the square has, `0` and `1` repeat, `1` and `3` are not joined, `4`
+-- is no vertex, and two vertices make no cycle.
+example : check (square 5) [0, 1, 2, 3] = false := by decide
 
--- The verifier that NP membership provides accepts a short certificate for the accepted
--- instances and rejects every short certificate for the rejected one.
-example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
-    MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧
-    (∃ w : List Bool, w.length ≤ p.eval (bitEncode (square 4)).length ∧
-      R (bitEncode (square 4), w) = true) ∧
-    (∃ w : List Bool, w.length ≤ p.eval (bitEncode sparse).length ∧
-      R (bitEncode sparse, w) = true) ∧
-    (∀ w : List Bool, w.length ≤ p.eval (bitEncode (square 5)).length →
-      R (bitEncode (square 5), w) = false) := by
-  obtain ⟨p, R, hR, h⟩ := longestCycle_mem_NP
-  refine ⟨p, R, hR, (h _).mp square_accepted, (h _).mp sparse_accepted, fun w hw => ?_⟩
-  cases hr : R (bitEncode (square 5), w) with
-  | false => rfl
-  | true =>
-    have ha := (h _).mpr ⟨w, hw, hr⟩
-    rw [square_rejected] at ha
-    contradiction
+example : check (square 3) [0, 1, 0, 1] = false := by decide
+
+example : check (square 3) [0, 2, 1, 3] = false := by decide
+
+example : check (square 3) [0, 1, 4] = false := by decide
+
+example : check (square 2) [0, 1] = false := by decide
+
+-- The loop `(1, 1)` makes the instance malformed.
+example : check ((3, [(0, 1), (1, 1), (1, 2), (2, 0)], 3) : LongestCycleInstance) [0, 1, 2] =
+    false := by decide
+
+-- A triangle among a million vertices: the certificate lists its three vertices only.
+example : check ((1000000, [(3, 500000), (500000, 999999), (999999, 3)], 3) :
+    LongestCycleInstance) [3, 500000, 999999] = true := by decide
+
+-- The frames `[]`, `[true]`, `[false]` and `[true, true]` decode to `0`, `1`, `2` and `3`, but the
+-- canonical form of `2` is `[false, true]`, so the raw check fails, whatever the instance.
+example (x : List Bool) :
+    checkRaw x (delimit [] ++ delimit [true] ++ delimit [false] ++ delimit [true, true]) = false :=
+  rfl
+
+-- The canonical frames of `0, 1, 2, 1` repeat the frame of `1`.
+example (x : List Bool) :
+    checkRaw x (delimit [] ++ delimit [true] ++ delimit [false, true] ++ delimit [true]) = false :=
+  rfl
+
+-- The canonical encoding of the square passes the raw check on the encoded instance.
+example : checkRaw (bitEncode (square 4)) (bitEncode ([0, 1, 2, 3] : List ℕ)) = true :=
+  (checkRaw_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)).mpr ⟨rfl, by decide⟩
 
 end CSLibExtTest.Complexity.NPComplete.LongestCycleMemNP
