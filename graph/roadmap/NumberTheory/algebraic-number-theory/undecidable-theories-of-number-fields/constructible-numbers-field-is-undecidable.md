@@ -18,7 +18,7 @@ The same argument gives undecidability of the first-order theory of each of the 
 ## Proof depends on
 
 - [Rings of integers of non-big algebraic fields have undecidable first-order theory](integers-of-non-big-fields-are-undecidable.md)
-- [The first-order theory of the integers is undecidable](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/first-order-theory-of-the-integers-is-undecidable.md)
+- [The first-order theory of the integers is undecidable](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/undecidability-of-the-ring-of-integers/the-ring-of-integers-has-undecidable-theory.md)
 
 ## Expansion
 

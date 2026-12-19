@@ -10,11 +10,15 @@
 
 ## Proof depends on
 
+
 - [Quasi-tree model property over Γ₂](gamma-two-quasi-tree-model-property.md)
+- [Subformula type of a world](unimodal-subformula-type.md)
+- [Positive modal successor checks in the quasi-tree search](quasi-tree-modal-successor-checks.md)
+- [Repetition bound for subformula subsets](subformula-type-repeat-bound.md)
 
 ## Expansion
 
-The source describes an alternating polynomial-space test for a quasi-tree model. It guesses the current and successor types, recording which subformulas of the input hold. It checks successor obligations from the current world and box obligations inherited from ramified ancestors, branches universally over the guessed successors, and uses a counter to bound the search along each branch. An expansion states the acceptance test and its correctness, including the information needed to reuse a type after reaching the counter bound, and links the conversion from the alternating procedure to a decision procedure.
+Specify the full alternating acceptance test. Give the admissibility conditions for the root and recursive type guesses, including Boolean consistency and truth of the input at each world. Explain how the guessed successors determine the underlying tree and its ramified worlds, and how inherited box obligations are carried forward. State the universal branching rule over the guessed successors, including the case of no successors, and the counter-based stopping rule. Prove soundness and completeness for quasi-tree models: the bound for repetition of a type does not by itself justify reuse, so give a reuse criterion that accounts for inherited box obligations and justify the cutoff for that criterion. Establish the polynomial space bound for the full test and link the conversion from alternating polynomial space to a decision procedure in the stated machine model.
 
 ## Sources
 
