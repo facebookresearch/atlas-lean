@@ -21,6 +21,7 @@ infinitely often.
 ## Divisor conditions and perfect powers
 
 - [Amicable numbers](amicable-reciprocal-sum.md), with reciprocal sum less than $215$.
+- [Proof steps for the reciprocal sum of the amicable numbers](amicable-reciprocal-sum-proof/README.md)
 - [Primitive nondeficient numbers](primitive-nondeficient-reciprocal-sum.md), including all perfect numbers, even or odd.
 - [Powerful numbers](powerful-reciprocal-sum.md), with an exact zeta quotient.
 - [Perfect powers](goldbach-euler-sum-over-perfect-powers.md): the Goldbach–Euler identity for shifted reciprocals, and convergence of the unshifted reciprocal sum.
