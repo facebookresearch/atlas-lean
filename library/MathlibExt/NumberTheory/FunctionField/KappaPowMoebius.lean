@@ -115,7 +115,7 @@ private theorem finite_monic_dvd [Finite F] {f : F[X]} (hf : f ≠ 0) :
     {r : F[X] | r.Monic ∧ r ∣ f}.Finite :=
   (finite_natDegree_le f.natDegree).subset fun _ hr ↦ natDegree_le_of_dvd hr.2 hf
 
-private theorem kappaPow_monic (κ : F[X] → ℕ) (r : F[X]) :
+theorem kappaPow_monic (κ : F[X] → ℕ) (r : F[X]) :
     (kappaPow κ r).Monic := by
   classical
   apply monic_multiset_prod_of_monic
@@ -124,7 +124,7 @@ private theorem kappaPow_monic (κ : F[X] → ℕ) (r : F[X]) :
   · simp at hp
   exact ((Polynomial.mem_normalizedFactors_iff hr).mp hp).2.1.pow _
 
-private theorem kappaPow_mul (κ : F[X] → ℕ) {p r : F[X]} (hp : p ≠ 0) (hr : r ≠ 0) :
+theorem kappaPow_mul (κ : F[X] → ℕ) {p r : F[X]} (hp : p ≠ 0) (hr : r ≠ 0) :
     kappaPow κ (p * r) = kappaPow κ p * kappaPow κ r := by
   classical
   simp [kappaPow, normalizedFactors_mul hp hr]
