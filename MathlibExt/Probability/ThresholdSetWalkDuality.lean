@@ -15,10 +15,13 @@ import Mathlib.Tactic
 /-!
 # Threshold-set duality for a finite stationary walk
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: the threshold-set chain is the evolving-set process of B. Morris and Y. Peres,
+*Evolving sets, mixing and heat kernel bounds*, Probab. Theory Related Fields 133 (2005),
+245–266 (pages of arXiv:math/0305349v2), and of D. A. Levin, Y. Peres and E. L. Wilmer,
+*Markov Chains and Mixing Times*, 2nd ed. (2017), Chapter 17; each declaration names its
+locators. Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, pp. 35–37; §4.1, Definition 4.13, p. 88. Vadhan describes Markov matrix evolution and
-relates edge expansion of a regular graph to one-step escape from a set. The threshold-set process
-and its duality identities are proved here.
+relates edge expansion of a regular graph to one-step escape from a set.
 -/
 
 public section
@@ -64,22 +67,26 @@ private lemma cdf (s : Finset ℝ) (h : ∀ u ∈ s, 0 ≤ u) (r : ℝ) (hr : r 
   exact greatest t (mem_filter.mpr ⟨hr, le_rfl⟩) (fun _ e ↦ (mem_filter.mp e).2) (h _ hr)
 
 /-- **Incoming stationary-flow ratio.** On a finite vertex type with decidable equality, for
-real row kernel $P$ and positive stationary masses $π$, the score at $y$ is the total flow
-from $S$ into $y$ divided by $π(y)$. It uses incoming, not outgoing, transitions.
+real row kernel $P$ and masses $π$ (intended to be positive and stationary), the score at $y$
+is the total flow from $S$ into $y$ divided by $π(y)$. It uses incoming, not outgoing, transitions.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.1 p. 88 discusses stationary cut flow for regular graphs; the vertexwise ratio here allows a
-nonuniform law. -/
+Sources: B. Morris and Y. Peres, *Evolving sets, mixing and heat kernel bounds*, Probab. Theory
+Related Fields 133 (2005), 245–266 (pages of arXiv:math/0305349v2), "Definition: Evolving sets",
+p. 3; D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (2017),
+(17.13), p. 250. Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§4.1 p. 88 discusses stationary cut flow for regular graphs. -/
 @[expose] noncomputable def score (S : Finset V) (y : V) := (∑ x ∈ S, π x * P x y) / π y
 
 /-- **Finite common-threshold transition.** For a finite type with decidable equality and real
 scores in $[0,1]$, collect every distinct score and the endpoint $1$. Give each level $u$ the
-length from its predecessor (or zero) to $u$; send that mass to $\\{y:r_y≥u\\}$. This is exactly
-one uniform threshold on $(0,1]$, not independent inclusion trials; equal scores are tied.
+length from its predecessor (or zero) to $u$; send that mass to $\\{y:r_y≥u\\}$. All scores are
+compared with one common level, not with independent inclusion trials; equal scores are tied.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2 pp. 35–37 gives finite row-walk context. The level-spacing transition and its cumulative
-probabilities are proved here. -/
+Sources: the uniform-threshold rule is in Morris and Peres, *Evolving sets, mixing and heat
+kernel bounds* (2005), "Definition: Evolving sets", p. 3, and in Levin, Peres and Wilmer,
+*Markov Chains and Mixing Times*, 2nd ed., (17.13), p. 250. The level-spacing formula is derived
+here. Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.4.2 pp. 35–37 gives finite row-walk context. -/
 @[expose] noncomputable def draw (r : V → ℝ) (T : Finset V) : ℝ :=
   let L := insert 1 (univ.image r)
   ∑ u ∈ L, if univ.filter (fun y ↦ u ≤ r y) = T then
@@ -103,9 +110,10 @@ private lemma interval (r : V → ℝ) (h : ∀ y, r y ∈ Set.Icc 0 1) (u : ℝ
 and scores in $[0,1]$, the finite masses on sets are nonnegative, sum to one, and give
 inclusion probability exactly $r_y$ at each vertex, including scores zero and one.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.1 p. 88 gives the regular cut interpretation. This finite threshold law follows by telescoping
-distinct level spacings, not by assuming marginals. -/
+Sources: the marginals are Morris and Peres, *Evolving sets, mixing and heat kernel bounds*
+(2005), (12), p. 4, and Levin, Peres and Wilmer, *Markov Chains and Mixing Times*, 2nd ed.,
+(17.14), p. 250. Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§4.1 p. 88 gives the regular cut interpretation. -/
 theorem threshold_law (r : V → ℝ) (h : ∀ y, r y ∈ Set.Icc 0 1) :
     (∀ T, 0 ≤ draw r T) ∧ ∑ T, draw r T = 1 ∧ ∀ y, (∑ T with y ∈ T, draw r T) = r y := by
   have nn u hu := (interval r h u hu).1
@@ -170,9 +178,10 @@ define the set kernel by applying `draw` to its incoming-flow scores. It is stoc
 preserves the stationary volume of the current set in conditional expectation, at every lag.
 Normalization of $π$ is not required for this statement.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.1 Definition 4.13 and discussion p. 88 give stationary escape for regular walks. The volume
-martingale for this set transition is derived here. -/
+Sources: Morris and Peres, *Evolving sets, mixing and heat kernel bounds* (2005), Lemma 6,
+p. 8; Levin, Peres and Wilmer, *Markov Chains and Mixing Times*, 2nd ed., Lemma 17.13,
+pp. 250–251. Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§4.1 Definition 4.13 and discussion p. 88 give stationary escape for regular walks. -/
 theorem martingale (hp : P ∈ rowStochastic ℝ V) (hπ : ∀ y, 0 < π y) (hs : π ᵥ* P = π) :
     let k : Matrix (Finset V) (Finset V) ℝ := fun S T ↦ draw (score P π S) T
     k ∈ rowStochastic ℝ _ ∧ ∀ n S, ∑ T, (k ^ n) S T * (∑ y ∈ T, π y) = ∑ y ∈ S, π y := by
@@ -193,9 +202,10 @@ positive stationary weights $π$ and real stochastic row kernel $P$, start the t
 at the singleton $\\{x\\}$. Then $(P^n)_{xy}$ is $π(y)/π(x)$ times the probability that $y$ belongs
 to the set after $n$ steps. No detailed balance, irreducibility or aperiodicity is needed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2 pp. 35–37 gives row matrix evolution. This subset-event representation of all its powers
-is derived here. -/
+Sources: Morris and Peres, *Evolving sets, mixing and heat kernel bounds* (2005),
+Proposition 7, p. 8; Levin, Peres and Wilmer, *Markov Chains and Mixing Times*, 2nd ed.,
+Lemma 17.12, p. 250. Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.4.2 pp. 35–37 gives row matrix evolution. -/
 theorem duality (hp : P ∈ rowStochastic ℝ V) (hπ : ∀ y, 0 < π y) (hs : π ᵥ* P = π)
     (n : ℕ) (x y : V) : let k : Matrix (Finset V) (Finset V) ℝ := fun S T ↦ draw (score P π S) T
     (P ^ n) x y = π y / π x * ∑ T with y ∈ T, (k ^ n) {x} T := by
@@ -213,20 +223,23 @@ stationary weights and a stochastic real row kernel, multiply each ordinary thre
 transition by the new volume divided by the old. Empty sets have zero biased mass from a
 nonempty set; define their otherwise unused row to stay empty. Volume means total $π$ mass.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.1 p. 88 interprets escape conditional on the starting set in a regular graph. The
-volume-biased chain here is a separate construction. -/
+Sources: Morris and Peres, *Evolving sets, mixing and heat kernel bounds* (2005), (28), p. 11;
+Levin, Peres and Wilmer, *Markov Chains and Mixing Times*, 2nd ed., (17.36), p. 256. The row of
+the empty set is a convention of this file. Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§4.1 p. 88 interprets escape conditional on the starting set in a regular graph. -/
 @[expose] noncomputable def biased : Matrix (Finset V) (Finset V) ℝ := fun S T ↦
   if S = ∅ then (if T = ∅ then 1 else 0) else
     draw (score P π S) T * (∑ y ∈ T, π y) / ∑ x ∈ S, π x
 
-/-- **Stationary sampling link.** For finite vertices with decidable equality and a strictly
-positive probability law $π$, sample $y$ from $π$ conditioned to the current nonempty set.
+/-- **Stationary sampling link.** For finite vertices with decidable equality and weights $π$
+(intended to be a strictly positive probability law), sample $y$ from $π$ conditioned to the
+current nonempty set.
 Use $π$ itself on the auxiliary empty state of the biased chain.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.1 p. 88 uses a stationary starting point conditioned on a set; the link to this particular set
-chain is established here. -/
+Sources: Levin, Peres and Wilmer, *Markov Chains and Mixing Times*, 2nd ed., Theorem 17.23,
+p. 257, uses this link (π conditioned on the set) for the volume-biased evolving-set chain. The
+value on the empty state is a convention of this file. Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§4.1 p. 88 uses a stationary starting point conditioned on a set. -/
 @[expose] noncomputable def link : Matrix (Finset V) V ℝ := fun S y ↦
   if S = ∅ then π y else (if y ∈ S then π y else 0) / ∑ x ∈ S, π x
 
@@ -239,9 +252,12 @@ positive stationary probability law and decidable state equality, the volume-bia
 is stochastic, as is the link from sets to vertices. Evolving the biased set $n$ steps and
 sampling by the link equals sampling by the link and taking $n$ steps of the original walk.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2 p. 36 gives row evolution; this intertwining and its finite power identity for the biased
-threshold chain are proved here. -/
+Sources: Morris and Peres, *Evolving sets, mixing and heat kernel bounds* (2005), p. 11 (rows
+of the biased kernel sum to one; Fill's identification of it with a strong stationary dual);
+Levin, Peres and Wilmer, *Markov Chains and Mixing Times*, 2nd ed., Theorem 17.23, p. 257, which
+gives the intertwining in coupling form and credits it to Diaconis and Fill (1990).
+Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.4.2 p. 36 gives row evolution. -/
 theorem linked (hp : P ∈ rowStochastic ℝ V) (hπ : ∀ y, 0 < π y) (hs : π ᵥ* P = π)
     (h1 : ∑ y, π y = 1) : biased P π ∈ rowStochastic ℝ _ ∧
     ((∀ S y, 0 ≤ link π S y) ∧ ∀ S, ∑ y, link π S y = 1) ∧
@@ -282,9 +298,9 @@ stochastic row matrix and positive stationary weights, multiplying the biased $n
 by the initial volume gives the ordinary $n$-step mass times the terminal volume. No division
 by zero is needed, even for empty endpoint sets; the weights need not sum to one.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2 p. 36 gives row matrix evolution. The exact change of weights at arbitrary horizons for
-the set chain is derived here. -/
+Sources: Morris and Peres, *Evolving sets, mixing and heat kernel bounds* (2005), p. 11.
+Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.4.2 p. 36 gives row matrix evolution. -/
 theorem bias_powers (hp : P ∈ rowStochastic ℝ V) (hπ : ∀ y, 0 < π y) (hs : π ᵥ* P = π)
     (n : ℕ) (S T : Finset V) :
     let k : Matrix (Finset V) (Finset V) ℝ := fun U W ↦ draw (score P π U) W
@@ -304,12 +320,13 @@ theorem bias_powers (hp : P ∈ rowStochastic ℝ V) (hπ : ∀ y, 0 < π y) (hs
 /-- **Absorption and the separation bound.** On a finite nonempty state space with decidable
 equality, a stochastic row kernel and a strictly positive stationary probability $π$, the
 full set is absorbing for the biased chain. From a singleton, its probability of not being
-full by time $n$ bounds $1-P^n(x,y)/π(y)$ for every endpoint $y$, hence also their maximum.
+full by time $n$ bounds $1-P^n(x,y)/π(y)$ for every endpoint $y$.
 No assertion of eventual absorption is required.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2 pp. 35–37 treats row-matrix mixing. This finite-time bound from absorption of the biased
-set chain is derived here. -/
+Sources: absorption at the full set is in Morris and Peres, *Evolving sets, mixing and heat
+kernel bounds* (2005), p. 4. The bound is Levin, Peres and Wilmer, *Markov Chains and Mixing
+Times*, 2nd ed., Corollary 17.24, p. 258, with Lemma 6.12, p. 79. Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.4.2 pp. 35–37 treats row-matrix mixing. -/
 theorem separation (hp : P ∈ rowStochastic ℝ V) (hπ : ∀ y, 0 < π y) (hs : π ᵥ* P = π)
     (h1 : ∑ y, π y = 1) (n : ℕ) (x y : V) :
     (∀ T, biased P π univ T = if T = univ then 1 else 0) ∧

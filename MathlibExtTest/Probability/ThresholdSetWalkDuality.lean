@@ -13,9 +13,11 @@ import Mathlib.Tactic
 
 /-! # Common-threshold inclusion is not independent inclusion
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
-published December 2012, §2.4.2 p. 36 and §4.1 p. 88 give row-walk and cut-flow context.
-These nonuniform two-state probabilities and the sharp absorption comparison are derived here. -/
+Source: the chain tested here is the evolving-set process of B. Morris and Y. Peres,
+*Evolving sets, mixing and heat kernel bounds* (2005), and of D. A. Levin, Y. Peres and
+E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (2017), Chapter 17. The two-state values
+are computed here. Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012, §2.4.2 p. 36 and §4.1 p. 88 give row-walk and cut-flow context. -/
 
 open Finset Matrix MathlibExt.Probability.ThresholdSetWalk
 
