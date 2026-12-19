@@ -11,6 +11,8 @@ Allocation of indivisible goods without money in which agents are matched by cle
 
 - [Housing markets](../housing-markets/README.md): top trading cycles with endowments.
 - [Justified envy in priority-based matching](../school-choice-and-priority-design/justified-envy-in-priority-based-matching/README.md): top trading cycles with object priorities.
+- [Top trading cycles gives the unique strict-core allocation](ttc-unique-strict-core.md)
+- [Ma’s characterization of the Core mechanism](ma-core-mechanism-characterization.md)
 
 ## Sources
 
