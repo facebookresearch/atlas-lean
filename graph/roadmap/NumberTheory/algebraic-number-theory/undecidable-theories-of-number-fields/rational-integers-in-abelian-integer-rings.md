@@ -14,8 +14,8 @@ The formula may depend on $A$.
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Number fields and the integral closure of $\mathbb Z$](../number-fields-embeddings/ring-of-integers.md)
-- [Galois groups and the finite Galois criterion](../../../FieldTheory/galois-theory/galois-extension-characterization.md)
-- [Normal field extension](../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/normal-field-extension.md)
+- [Galois groups and the finite Galois criterion](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md)
+- [Normal field extension](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/normal-field-extension.md)
 - [Boundedness of primes by the $q$-part of local degrees](local-degree-boundedness.md)
 - [Complete theory of a first-order structure](../../../Logic/first-order-logic/theory-of-structure.md)
 

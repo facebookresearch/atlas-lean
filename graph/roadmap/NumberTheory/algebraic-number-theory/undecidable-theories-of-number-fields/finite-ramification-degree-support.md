@@ -8,10 +8,10 @@ Then $A$ is contained in the field generated over $\mathbb Q$ by all the $\ell^n
 
 - [Number fields and the integral closure of $\mathbb Z$](../number-fields-embeddings/ring-of-integers.md)
 - [Degree of a field extension](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md)
-- [Normal field extension](../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/normal-field-extension.md)
-- [Galois groups and the finite Galois criterion](../../../FieldTheory/galois-theory/galois-extension-characterization.md)
+- [Normal field extension](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/normal-field-extension.md)
+- [Galois groups and the finite Galois criterion](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md)
 - [Boundedness of primes by the $q$-part of local degrees](local-degree-boundedness.md)
-- [Galois group of a rational cyclotomic field](../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/galois-group-of-rational-cyclotomic-field.md)
+- [Galois group of a rational cyclotomic field](../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/galois-group-of-rational-cyclotomic-field.md)
 
 ## Proof depends on
 

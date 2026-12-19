@@ -7,8 +7,8 @@ Then $\mathbb Z$ is existentially definable in $R=R(A;H,S)$, the integral closur
 ## Depends on
 
 - [Number fields and the integral closure of $\mathbb Z$](../number-fields-embeddings/ring-of-integers.md)
-- [Normal field extension](../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/normal-field-extension.md)
-- [Galois groups and the finite Galois criterion](../../../FieldTheory/galois-theory/galois-extension-characterization.md)
+- [Normal field extension](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/normal-field-extension.md)
+- [Galois groups and the finite Galois criterion](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md)
 - [Boundedness of primes by the $q$-part of local degrees](local-degree-boundedness.md)
 - [Integral closure of a ring of $S$-integers in an algebraic extension](integral-closure-of-s-integers.md)
 - [Complete theory of a first-order structure](../../../Logic/first-order-logic/theory-of-structure.md)

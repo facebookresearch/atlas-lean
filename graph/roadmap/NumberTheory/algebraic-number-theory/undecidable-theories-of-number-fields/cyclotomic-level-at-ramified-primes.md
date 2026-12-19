@@ -7,9 +7,9 @@ There is an integer $m\ge 1$ such that $K\subseteq\mathbb Q(\zeta_m)$ and every 
 ## Depends on
 
 - [Number fields and their rings of integers](../number-fields-embeddings/ring-of-integers.md)
-- [Galois groups and the finite Galois criterion](../../../FieldTheory/galois-theory/galois-extension-characterization.md)
+- [Galois groups and the finite Galois criterion](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md)
 - [Ramification index and residue degree in a tower](local-degree-boundedness.md)
-- [Rational cyclotomic fields and their Galois groups](../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/galois-group-of-rational-cyclotomic-field.md)
+- [Rational cyclotomic fields and their Galois groups](../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/galois-group-of-rational-cyclotomic-field.md)
 
 ## Expansion
 

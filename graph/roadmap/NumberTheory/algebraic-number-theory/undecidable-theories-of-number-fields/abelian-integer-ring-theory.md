@@ -8,8 +8,8 @@ Let $\mathcal O_A$ be the integral closure of $\mathbb Z$ in $A$. The complete f
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Number fields and the integral closure of $\mathbb Z$](../number-fields-embeddings/ring-of-integers.md)
-- [Galois groups and the finite Galois criterion](../../../FieldTheory/galois-theory/galois-extension-characterization.md)
-- [Normal field extension](../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/normal-field-extension.md)
+- [Galois groups and the finite Galois criterion](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md)
+- [Normal field extension](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/normal-field-extension.md)
 - [Boundedness of primes by the $q$-part of local degrees](local-degree-boundedness.md)
 - [Complete theory of a first-order structure](../../../Logic/first-order-logic/theory-of-structure.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
@@ -17,10 +17,10 @@ Let $\mathcal O_A$ be the integral closure of $\mathbb Z$ in $A$. The complete f
 ## Proof depends on
 
 - [Defining the rational integers among the algebraic integers in abelian fields with finite ramification](rational-integers-in-abelian-integer-rings.md)
-- [Defining the rational integers in the field](rational-integers-in-abelian-fields.md), with parameters removed by the [primitive element theorem](../../../FieldTheory/extensions-and-closure/primitive-element-theorem.md), [transitivity on conjugate roots](../../../FieldTheory/galois-theory/solvability-by-radicals/cubic-and-quartic-galois-groups/transitivity-on-roots.md) and [surjectivity of restriction to the splitting field](../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/fixing-subgroup-restrict-surjective.md).
+- [Defining the rational integers in the field](rational-integers-in-abelian-fields.md), with parameters removed by the [primitive element theorem](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/primitive-element-theorem.md), [transitivity on conjugate roots](../../../FieldTheory/galois-theory/finite-galois-extensions/solvability-by-radicals/cubic-and-quartic-galois-groups/transitivity-on-roots.md) and [surjectivity of restriction to the splitting field](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/fixing-subgroup-restrict-surjective.md).
 - [Fraction classes and their operations](../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md) and the [canonical embedding](../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md) for the transfer to $\mathcal O_A$ without naming any parameters.
 - The integral closure of $\mathbb Z$ in $A$ has fraction field $A$ (Mathlib, `integralClosure.isFractionRing_of_algebraic`).
-- [Undecidability of the first-order theory of the ring of integers](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/first-order-theory-of-the-integers-is-undecidable.md)
+- [Undecidability of the first-order theory of the ring of integers](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/undecidability-of-the-ring-of-integers/the-ring-of-integers-has-undecidable-theory.md)
 
 ## Expansion
 

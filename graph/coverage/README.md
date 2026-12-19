@@ -67,7 +67,7 @@ Computer-science developments, including algorithms applied to other domains.
 
 **Related mathematical topics:**
 
-- [Intuitionistic propositional logic](../roadmap/Logic/propositional-logic/intuitionistic-propositional-logic/README.md)
+- [Intuitionistic propositional logic](../roadmap/Logic/propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/README.md)
 - [Proof theory](../roadmap/Logic/proof-theory/README.md)
 - [Type-theoretic foundations](../roadmap/Logic/type-theoretic-foundations/README.md)
 - [Propositional dynamic logic](../roadmap/Logic/modal-logic/propositional-dynamic-logic/README.md)
@@ -89,7 +89,7 @@ Physics developments. **Implemented examples:**
 
 **Related mathematical topics:**
 
-- [Linear-system stability](../roadmap/Analysis/ordinary-differential-equations/stability-of-linear-systems/README.md)
+- [Linear-system stability](../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/README.md)
 - [Controllability](../roadmap/Analysis/control-theory/controllability-of-linear-systems/README.md)
 - [Observability](../roadmap/Analysis/control-theory/observability-of-linear-systems/README.md)
 - [Realization theory](../roadmap/Analysis/control-theory/realization-theory/README.md)
