@@ -17,6 +17,13 @@ the distance-hereditary graphs.
 - [Rank-width does not increase under vertex-minors](has-rank-width-at-most-3.md): the easy
   direction.
 
+## Informally uses
+
+- [Size bound for minimal graphs of rank-width greater than $k$ for pivot-minors](has-rank-width-at-most-iff-forall-is-ver-proof/card-le-of-pivot-minor-minimal.md):
+  Theorem 5.4, which the source's proof of Corollary 5.5 uses for the converse direction.
+- [Rank-width does not increase under vertex-minors](has-rank-width-at-most-3.md): Corollary 2.7,
+  for the direct implication.
+
 ## Sources
 
 - S. Oum, *Rank-width and vertex-minors*, J. Combin. Theory Ser. B 95 (2005) 79–100; read in the author's revised preprint of 18 April 2005 (https://sangil.dimag.kr/pdf/vertexminor-revision.pdf), whose numbering is cited here, Theorem 5.4 and Corollary 5.5 (the main theorem, stated in Section 1); Section 7 for $k = 1$.
