@@ -18,13 +18,13 @@ $$
 
 - [Fourier spectral projection and interpolation estimates in periodic Sobolev spaces](fourier-spectral-approximation-in-periodic-sobolev-spaces.md)
 - [Chebyshev spectral projection and interpolation estimates in weighted Sobolev spaces](chebyshev-projection-sobolev-and-analytic-convergence.md)
-- [Céa's lemma, infimum form](../c-a-s-lemma/norm-sub-galerkin-solution-le-i-inf.md)
+- [Céa's lemma, infimum form](../discretization-of-differential-equations/c-a-s-lemma/norm-sub-galerkin-solution-le-i-inf.md)
 
 ## Proof depends on
 
 - [Fourier spectral projection and interpolation estimates in periodic Sobolev spaces](fourier-spectral-approximation-in-periodic-sobolev-spaces.md)
 - [Chebyshev spectral projection and interpolation estimates in weighted Sobolev spaces](chebyshev-projection-sobolev-and-analytic-convergence.md)
-- [Céa's lemma, infimum form](../c-a-s-lemma/norm-sub-galerkin-solution-le-i-inf.md)
+- [Céa's lemma, infimum form](../discretization-of-differential-equations/c-a-s-lemma/norm-sub-galerkin-solution-le-i-inf.md)
 
 ## Expansion
 

@@ -26,7 +26,7 @@ The finite threshold is inclusive whether or not its supremum is attained. An in
 
 ## Depends on
 
-- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../../harmonic-analysis/fourier-series/convolutions-and-translates-on-the-circle/t.md): use the quotient by $L\mathbb Z$ instead of $2\pi\mathbb Z$. Its distance is $d(x,y)=\min_{k\in\mathbb Z}|x-y-kL|$ on lifts. Mean zero makes the integral of $u_0$ periodic, and changing its additive constant changes $U$ and $m$ equally.
+- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../../harmonic-analysis/fourier-series/fourier-coefficients/convolutions-and-translates-on-the-circle/t.md): use the quotient by $L\mathbb Z$ instead of $2\pi\mathbb Z$. Its distance is $d(x,y)=\min_{k\in\mathbb Z}|x-y-kL|$ on lifts. Mean zero makes the integral of $u_0$ periodic, and changing its additive constant changes $U$ and $m$ equally.
 - [Kružkov entropy solution of a multidimensional scalar conservation law](kruzkov-entropy-solution.md): the periodic problem can be lifted to the line with bounded data. The entropy selection matters after shock formation; arbitrary weak continuations are not asserted to have this profile.
 
 ## Proof depends on

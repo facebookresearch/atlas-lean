@@ -16,7 +16,7 @@ Both equations concern the open region away from the center; no regularity at $r
 
 ## Proof depends on
 
-- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): mixed partials commute, so $v_{tt}=r^{-1}\partial_r u_{tt}$. Differentiating the equation gives $c^{-2}v_{tt}=u_{rrr}/r+(n-1)u_{rr}/r^2-(n-1)u_r/r^3$. On the other hand $v_r=u_{rr}/r-u_r/r^2$ and $v_{rr}=u_{rrr}/r-2u_{rr}/r^2+2u_r/r^3$. Adding $(n+1)v_r/r$ gives exactly the same expression.
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): mixed partials commute, so $v_{tt}=r^{-1}\partial_r u_{tt}$. Differentiating the equation gives $c^{-2}v_{tt}=u_{rrr}/r+(n-1)u_{rr}/r^2-(n-1)u_r/r^3$. On the other hand $v_r=u_{rr}/r-u_r/r^2$ and $v_{rr}=u_{rrr}/r-2u_{rr}/r^2+2u_r/r^3$. Adding $(n+1)v_r/r$ gives exactly the same expression.
 
 ## Related topics
 
