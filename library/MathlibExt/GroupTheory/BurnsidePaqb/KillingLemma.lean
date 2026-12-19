@@ -179,14 +179,11 @@ $G$ on a finite-dimensional complex vector space, with character $\chi$. Then $\
 algebraic integer for every $g \in G$.
 
 Each value $\chi(g)$ is a sum of roots of unity. -/
+@[deprecated "Use `Representation.isIntegral_character`." (since := "2026-12-15")]
 theorem character_isIntegral {V : Type*} [AddCommGroup V] [Module ℂ V]
     [FiniteDimensional ℂ V] [Finite G] (ρ : Representation ℂ G V) (g : G) :
-    IsIntegral ℤ (ρ.character g) := by
-  rw [character_eq_sum_roots ρ g]
-  refine IsIntegral.multiset_sum (fun μ hμ => ?_)
-  apply IsIntegral.of_pow (orderOf_pos g)
-  rw [charpoly_root_pow_orderOf ρ g μ hμ]
-  exact isIntegral_one
+    IsIntegral ℤ (ρ.character g) :=
+  ρ.isIntegral_character g
 
 /-- **Integrality of the normalized character value at a coprime class.** Let $G$ be a finite
 group, let $\rho$ be an irreducible representation of $G$ on a nonzero finite-dimensional complex
@@ -205,7 +202,7 @@ theorem charDivDeg_isIntegral_of_coprime {V : Type*} [AddCommGroup V] [Module �
     rw [hχ1]
     exact_mod_cast ne_of_gt hpos
   have hω := classSum_centralScalar_isIntegral ρ g
-  have hχ := character_isIntegral ρ g
+  have hχ := ρ.isIntegral_character g
   obtain ⟨a, b, hab⟩ := hcop.symm.isCoprime
   have habC : (a : ℂ) * Module.finrank ℂ V + (b : ℂ) * (conjClass g).card = 1 := by
     exact_mod_cast hab

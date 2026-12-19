@@ -50,7 +50,7 @@ example (hY : Y.PosDef) (x : Fin g → ℝ) (c : ℝ)
 
 example (hY : Y.PosDef) (c : ℝ) (h : ∀ x : Fin g → ℝ, hY.intLatticeDist x ≤ c) :
     hY.inhomogeneousMinimum ≤ c :=
-  hY.inhomogeneousMinimum_le h
+  ciSup_le h
 
 /-- The infimum defining `ψ_Y(x)` is a minimum: some `m ∈ ℤ^g` has `ψ_Y(x) = ‖x - m‖_Y`, and
 `‖x - m‖_Y ≤ ‖x - n‖_Y` for every `n ∈ ℤ^g`. -/
