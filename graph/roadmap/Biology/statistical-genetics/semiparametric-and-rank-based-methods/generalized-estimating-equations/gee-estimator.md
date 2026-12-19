@@ -1,24 +1,26 @@
 # Generalized estimating equations for clustered data
 
-Observe $K$ independent clusters (subjects); cluster $i$ has an outcome vector $Y_i = (y_{i1}, \dots, y_{in_i})^\top$ and covariate vectors $x_{it} \in \mathbb{R}^p$. Only the first two marginal moments are modelled:
+On a probability space, let $Y_i$ for $1\le i\le K$ be independent response vectors of lengths $n_i$, with square-integrable entries. The cluster lengths need not be equal. For fixed covariates $x_{it}\in\mathbb R^p$, an inverse link $h$ and a variance function $v$, let $\mu_{it}(\beta)=h(x_{it}^{\top}\beta)$. At the true parameter $\beta_\star\in\mathbb R^p$ and scale $\phi>0$, the marginal moments satisfy
 
-$$\mathbb{E}[y_{it}] = \mu_{it} = h(x_{it}^\top \beta), \qquad \operatorname{Var}(y_{it}) = \phi\, v(\mu_{it}),$$
+$$\mathbb E[Y_{it}]=\mu_{it}(\beta_\star),\qquad \operatorname{Var}(Y_{it})=\phi\,v(\mu_{it}(\beta_\star)).$$
 
-with a known inverse link $h$, a known variance function $v$, a regression parameter $\beta \in \mathbb{R}^p$ and a scale $\phi > 0$, as in a generalized linear model. The dependence within a cluster is described by a working correlation matrix $R_i(\alpha)$ ($n_i \times n_i$, depending on a finite-dimensional parameter $\alpha$), giving the working covariance
+The joint distribution within each cluster is not specified by the moment conditions. Fix an outcome and write $y_i$ for its observed response vector. Each working correlation $R_i(\alpha)$ is an $n_i\times n_i$ real matrix with unit diagonal, indexed by $\alpha\in\mathbb R^q$. At a candidate $\beta\in\mathbb R^p$, the estimates $\hat\alpha(\beta)$ and $\hat\phi(\beta)$ are prescribed functions of the complete array of [Pearson residuals](pearson-residuals.md), with entries $(y_{it}-\mu_{it}(\beta))/\sqrt{v(\mu_{it}(\beta))}$.
 
-$$V_i = \phi\, A_i^{1/2} R_i(\alpha) A_i^{1/2}, \qquad A_i = \operatorname{diag}\bigl(v(\mu_{i1}), \dots, v(\mu_{in_i})\bigr).$$
+Call $\beta$ *admissible* when every mean map $\mu_i$ is differentiable at $\beta$, every variance factor $v(\mu_{it}(\beta))$ and the estimate $\hat\phi(\beta)$ are positive, and every $R_i(\hat\alpha(\beta))$ is positive definite. For such $\beta$, write $D_i(\beta)$ for the [Jacobian](../../../../Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/mean-jacobian.md) of $\mu_i$, $A_i(\beta)=\operatorname{diag}_t(v(\mu_{it}(\beta)))$, and
 
-With $\mu_i(\beta) = (\mu_{i1}, \dots, \mu_{in_i})^\top$ and $D_i = \partial \mu_i / \partial \beta^\top$ ($n_i \times p$), the generalized estimating equation (GEE) estimator $\hat\beta$ solves
+$$V_i(\beta)=\hat\phi(\beta)\,A_i(\beta)^{1/2}R_i(\hat\alpha(\beta))A_i(\beta)^{1/2}.$$
 
-$$U(\beta) = \sum_{i=1}^K D_i^\top V_i^{-1} \bigl(Y_i - \mu_i(\beta)\bigr) = 0,$$
+The wanted definition specifies a pair consisting of a function $U$ and a solution set. On the admissible domain, the function is the [GEE estimating function](../../../../Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/gee-est-fun.md)
 
-where $\alpha$ and $\phi$ are replaced by estimates $\hat\alpha(\beta), \hat\phi(\beta)$ computed from Pearson residuals $(y_{it} - \mu_{it}) / v(\mu_{it})^{1/2}$.
+$$U(\beta)=\sum_{i=1}^K D_i(\beta)^\top V_i(\beta)^{-1}(y_i-\mu_i(\beta)).$$
 
-When $R_i = I$ the equation is the independence (quasi-likelihood) score of an ordinary generalized linear model; when $n_i = 1$ for all $i$ it reduces to the usual quasi-likelihood equation.
+The solution set consists of all admissible $\beta$ for which $U(\beta)=0$. It may be empty; no value for $U$ outside the admissible domain or rule for selecting a unique estimator is specified.
 
-## Expansion
+At an admissible $\beta$, if $R_i(\hat\alpha(\beta))=I$ for every cluster, the independence quasi-score is
 
-$U$ is unbiased, $\mathbb{E}\,U(\beta) = 0$ at the true $\beta$, using only the mean model; the working correlation enters only as a weight. A common iteration is Fisher scoring, $\beta \leftarrow \beta + \bigl(\sum_i D_i^\top V_i^{-1} D_i\bigr)^{-1} \sum_i D_i^\top V_i^{-1}(Y_i - \mu_i)$, alternated with moment updates of $\alpha$ and $\phi$. Common choices of $R(\alpha)$ are independence, exchangeable, first-order autoregressive and unstructured.
+$$U(\beta)_k=\sum_i\sum_t\frac{(D_i(\beta))_{tk}\,[y_{it}-\mu_{it}(\beta)]}{\hat\phi(\beta)\,v(\mu_{it}(\beta))}.$$
+
+If every cluster has size one, the unit diagonal makes each working correlation the $1\times1$ identity, regardless of $\hat\alpha(\beta)$. The score then has one scalar-response term per cluster.
 
 ## Sources
 
