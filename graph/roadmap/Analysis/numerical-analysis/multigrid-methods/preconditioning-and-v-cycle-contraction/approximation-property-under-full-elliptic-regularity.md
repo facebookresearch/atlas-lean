@@ -20,8 +20,8 @@ None.
 
 ## Proof depends on
 
-- [Higher-dimensional H¹ and L² a priori error estimates for conforming Lagrange FEM](../../higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/lagrange-fem-h1-and-l2-error-estimates.md)
-- [Inverse inequalities on shape-regular finite-element meshes](../../higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/inverse-inequalities-on-shape-regular-meshes.md)
+- [Higher-dimensional H¹ and L² a priori error estimates for conforming Lagrange FEM](../../discretization-of-differential-equations/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/lagrange-fem-h1-and-l2-error-estimates.md)
+- [Inverse inequalities on shape-regular finite-element meshes](../../discretization-of-differential-equations/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/inverse-inequalities-on-shape-regular-meshes.md)
 
 ## Related topics
 

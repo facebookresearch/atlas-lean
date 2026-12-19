@@ -18,8 +18,8 @@ Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)
 - [Unit-circle integral of the exponential divided by sine](unit-circle-integral-of-the-exponential-divided-by-sine.md): the first small-circle integral in the decomposition.
 - [Circle integral of the exponential divided by sine around $\pi$](circle-integral-of-the-exponential-divided-by-sine-around-pi.md): the second small-circle integral in the decomposition.
 - [Winding number of a circle around an exterior point](../../winding-numbers-of-closed-piecewise-c1-paths/winding-number-circle-path-of-not-mem-cl.md): Alternative formal proof input: each exterior zero contributes winding number zero.
-- [Cauchy's theorem for a curve minus small circles](../../residue-theorem/curve-integral-eq-sum-circle-integral.md): Alternative formal proof input: the winding numbers of the two inner circles add to that of the outer circle at every sine zero.
-- [Circle integrals of functions with simple poles](../../residue-theorem/circle-integral-eq-sum-residue-of-simple.md): Alternative formal proof input: for the kernel $z\mapsto 1/(z-b)$ with an interior point $b$, the coefficient of its single simple pole is one, so its normalized integral is one.
+- [Cauchy's theorem for a curve minus small circles](../../isolated-singularities-laurent-series-and-residues/residue-theorem/curve-integral-eq-sum-circle-integral.md): Alternative formal proof input: the winding numbers of the two inner circles add to that of the outer circle at every sine zero.
+- [Circle integrals of functions with simple poles](../../isolated-singularities-laurent-series-and-residues/residue-theorem/circle-integral-eq-sum-residue-of-simple.md): Alternative formal proof input: for the kernel $z\mapsto 1/(z-b)$ with an interior point $b$, the coefficient of its single simple pole is one, so its normalized integral is one.
 
 ## Expansion
 

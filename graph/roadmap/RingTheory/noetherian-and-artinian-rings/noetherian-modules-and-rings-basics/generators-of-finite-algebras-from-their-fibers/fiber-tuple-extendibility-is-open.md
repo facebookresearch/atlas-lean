@@ -10,7 +10,7 @@ Fix integers $0\le i\le n$ and a tuple $(a_1,\ldots,a_i)$ in $A$. The primes $\m
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Submodule](../../../../Algebra/modules/submodule.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
-- [Tensoring a module with a quotient of its base ring](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md)
+- [Tensoring a module with a quotient of its base ring](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md)
 
 ## Proof depends on
 
