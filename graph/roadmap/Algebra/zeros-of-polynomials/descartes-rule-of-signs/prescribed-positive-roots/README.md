@@ -4,6 +4,8 @@ For a sum of real powers on the positive half-line, fixing the exponents and coe
 
 - [Which positive roots can a sum of real powers have?](positive-root-multiset.md)
 - [When is a trinomial with a negative middle coefficient positive?](strict-trinomial-positivity.md)
+- [Differentiation after a power shift removes a chosen sign change](power-shift-removes-sign-change.md)
+- [The first sign blocks give an invertible root interpolation matrix](sign-block-interpolation-matrix.md)
 
 ## Sources
 

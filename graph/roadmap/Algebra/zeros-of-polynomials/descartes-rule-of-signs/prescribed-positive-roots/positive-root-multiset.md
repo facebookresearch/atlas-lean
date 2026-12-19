@@ -20,10 +20,12 @@ form exactly $M$, counted with their orders of vanishing, **if and only if** $p\
 - [Iterated derivatives of complex powers at nonzero reals](../../../../Analysis/asymptotic-analysis/asymptotic-expansions-of-power-sums/ch7-entry1-iterated-deriv-cpow.md), with real exponent and positive argument. Differentiating $x^{-u}Y(x)$ with $u$ between the two exponents at a sign change removes one variation. The signs near $0$ and $+\infty$ give the parity condition (§2, pp. 2–3).
 - [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md), for the homogeneous equations in §3. Group consecutive terms of like sign. The evaluations of the resulting $k+1$ block sums at the desired zeros give $p$ linear conditions, using derivative rows for repeated zeros.
 - Albouy–Fu, §3, pp. 3–4: when $p=k$, any nonzero kernel vector has nonzero entries of alternating sign by the root bound. For $0<p<k$ the same bound shows the first $p$ columns are independent; a small perturbation supplies the remaining signs without introducing other positive roots. The proof treats the empty multiset separately.
+- [Differentiation after a power shift removes a chosen sign change](power-shift-removes-sign-change.md)
+- [The first sign blocks give an invertible root interpolation matrix](sign-block-interpolation-matrix.md)
 
 ## Expansion
 
-Formalize Proposition 1 for real exponents on the positive half-line. In the existence direction, impose successive derivative conditions at repeated roots and exclude additional positive roots; a solution of the evaluation equations alone does not give the exact multiset.
+The power-shift lemma isolates the induction step for the root bound, and the sign-block matrix gives the linear solve for prescribed derivative conditions. Complete the necessary bound and parity using Rolle's theorem and the endpoint signs. For existence, handle the maximal case by the kernel argument and justify that the small-coefficient constructions give exactly the prescribed multiplicities and no other positive roots, including when the multiset is empty.
 
 ## Related results
 
