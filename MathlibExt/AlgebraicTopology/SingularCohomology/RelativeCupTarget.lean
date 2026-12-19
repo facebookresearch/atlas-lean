@@ -343,6 +343,8 @@ variable {Y : TopCat.{u}} (x : X) (y : Y)
 abbrev awayLeft (Y : TopCat.{u}) : Set (TopCat.of (X × Y)) := Prod.fst ⁻¹' {x}ᶜ
 abbrev awayRight (X : TopCat.{u}) : Set (TopCat.of (X × Y)) := Prod.snd ⁻¹' {y}ᶜ
 
+/-- Corollary of `Set.compl_prod_eq_union`: the points whose first coordinate is not `x` or
+whose second coordinate is not `y` form the complement of `(x, y)`. -/
 lemma away_union : awayLeft x Y ∪ awayRight y X = ({(x, y)}ᶜ : Set (X × Y)) := by
   simpa only [Set.singleton_prod_singleton, Set.prod_univ, Set.univ_prod] using
     (Set.compl_prod_eq_union ({x} : Set X) ({y} : Set Y)).symm
