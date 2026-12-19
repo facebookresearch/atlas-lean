@@ -16,14 +16,32 @@ public import Mathlib.Order.Interval.Set.OrdConnected
 /-!
 # Maxwell's equations in a homogeneous linear medium
 
+The source-free Maxwell system for an electric field and a magnetic field intensity.
+
 ## i. Overview
 
-`solvesMaxwell` specifies the system for the electric field and the magnetic field intensity.
+The fields are continuously differentiable on the product of a spatial region and a time
+interval. The two divergence equations and two curl equations use constant permittivity,
+permeability and conductivity.
+
+## ii. Key results
+
+- `solvesMaxwell` specifies the domain, material parameters, regularity and field equations.
+
+## iii. Table of contents
+
+- A. Source-free fields
+
+## iv. References
+
+- ATLAS, *Maxwell's equations in a homogeneous linear medium*, rectangular waveguides.
 -/
 
 open Set
 
 namespace WantedExt.Physics.MaxwellHomogeneousLinearMedium
+
+/-! ## A. Source-free fields -/
 
 /-- A pair of continuously differentiable fields `E, H : Ω × J → ℝ³` solves the
 source-free Maxwell equations in a homogeneous isotropic linear medium of
