@@ -5,7 +5,10 @@ $[0,1]^d$, $d\ge 1$, into $S_1=(x_0,\ldots,x_m)$ and $S_2=(x_{m+1},\ldots,x_{2m}
 For an integer $1\le K\le m$, take the Euclidean distance to the $K$-th neighbor:
 $R_{S_1}(x_i)$ excludes index $i$ from the first block and $R_{S_2}(\eta)$ uses the
 entire second block for the test point $\eta$ in the cube. Count distances with
-multiplicity.
+multiplicity. In terms of the linked $K$-th nearest-neighbour distance,
+$R_{S_1}(x_i)$ is that distance at index $i$ of the family $S_1$, and
+$R_{S_2}(\eta)$ is that distance at the index of $\eta$ in the family $S_2$ with
+$\eta$ added.
 
 For a uniform mixing density, the **split-sample score** in the K-LPE analysis
 uses the following sum of indicators:
