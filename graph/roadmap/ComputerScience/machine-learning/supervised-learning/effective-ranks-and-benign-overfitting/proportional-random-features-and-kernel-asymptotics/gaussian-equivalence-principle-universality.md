@@ -22,12 +22,12 @@ and symmetrically with $A$ and $B$ swapped; in particular $\Phi_A(\tau_1, \tau_2
 ## Depends on
 
 - [Gaussian linearized random-feature model](gaussian-linearized-feature-model.md)
-- [Asymptotic spectrum of nonlinear random-feature Gram matrices](nonlinear-random-feature-gram-spectrum.md)
+- [Asymptotic spectrum of nonlinear random-feature Gram matrices](asymptotic-spectrum-of-nonlinear-random-feature-gram.md)
 
 ## Proof depends on
 
 - [Gaussian linearized random-feature model](gaussian-linearized-feature-model.md)
-- [Asymptotic spectrum of nonlinear random-feature Gram matrices](nonlinear-random-feature-gram-spectrum.md)
+- [Asymptotic spectrum of nonlinear random-feature Gram matrices](asymptotic-spectrum-of-nonlinear-random-feature-gram.md)
 
 ## Expansion
 

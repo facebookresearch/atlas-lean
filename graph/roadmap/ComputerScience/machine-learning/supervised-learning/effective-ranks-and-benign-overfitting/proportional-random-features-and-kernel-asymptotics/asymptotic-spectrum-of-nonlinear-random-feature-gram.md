@@ -9,24 +9,29 @@ In the proportional limit $N/d \to \psi_1 \in (0, \infty)$ and $n/d \to \psi_2 \
 ## Depends on
 
 - [Gaussian linearized random-feature model](gaussian-linearized-feature-model.md)
-- [Marchenko–Pastur theorem for sample covariance matrices](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/marchenko-pastur-law-for-sample-covariance.md)
 - [Stieltjes transforms and weak convergence](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-weak-convergence-criterion.md)
 
 ## Proof depends on
 
-- [Marchenko–Pastur theorem for sample covariance matrices](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/marchenko-pastur-law-for-sample-covariance.md)
+- [Limiting spectral law for the Taylor polynomials of an analytic activation](spectral-law-for-polynomial-activations-of-growing-degree.md)
+- [Polynomial approximation of analytic activations in nonlinear random-feature matrices](polynomial-approximation-of-analytic-activations.md)
 - [Stieltjes transforms and weak convergence](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-weak-convergence-criterion.md)
 
 ## Expansion
 
-A complete expansion develops the nonlinear random-matrix spectral proof of Pennington–Worah (2017) and Benigni–Péché (2021):
+The pages above split Benigni and Péché's proof, in their notation: $X \in \mathbb R^{n_0 \times m}$ is the data,
+$W \in \mathbb R^{n_1 \times n_0}$ the weights, $M = \frac1m Y Y^*$ with $Y = f(W X / \sqrt{n_0})$, and
+$n_0 / m \to \phi$, $n_0 / n_1 \to \psi$; in the statement's notation $d = n_0$, $N = n_1$, $n = m$, $\psi_1 = 1/\psi$
+and $\psi_2 = 1/\phi$. The moment method gives the limiting law and its fixed-point equation for polynomial
+activations, and a Taylor approximation passes to analytic ones. A good expansion still adds:
 
-1. **Moment / cumulant expansion of nonlinear entries.** Expand $\operatorname{Tr}((\frac{1}{n} Z^\top Z)^k)$ using the Hermite expansion of $\sigma(\langle x_i, \theta_j \rangle / \sqrt{d})$ under Gaussian or sub-Gaussian entries.
-2. **Vanishing of degree-$\ge 2$ cross-correlations.** Show that off-diagonal cumulants of order $\ge 2$ between distinct pairs $(i, j)$ contribute $o_d(1)$ to normalized traces while diagonal variances sum to $\mu_*^2$, matching the independent Gaussian noise matrix $\mu_* W$.
-3. **Self-consistent Stieltjes equation.** Deduce the deterministic limiting Stieltjes transform and conclude weak convergence of the empirical spectral distribution via the Stieltjes convergence criterion.
+1. A page for Péché's Theorem 1.4 (p. 3 of the published note), which identifies the limit with the limiting
+   empirical eigenvalue distribution of an information-plus-noise sample covariance matrix.
+2. A page showing that the limit of that linear-plus-noise matrix does not depend on the distribution of the
+   entries, from a source that settles it.
 
 ## Sources
 
 - J. Pennington and P. Worah, *Nonlinear random matrix theory for deep learning*, Advances in Neural Information Processing Systems 30 (NeurIPS 2017), 2637–2646, Theorem 1. <https://proceedings.neurips.cc/paper_files/paper/2017/hash/0f3d014eead934bbdbacb62a01dc4831-Abstract.html>
 - L. Benigni and S. Péché, *Eigenvalue distribution of some nonlinear models of random matrices*, Electronic Journal of Probability 26 (2021), Paper no. 150, 1–37 (arXiv:1904.03090v3, Equations (2.2)–(2.5), Theorems 2.2–2.3, and Remark 2.4). <https://doi.org/10.1214/21-EJP699>
-- S. Péché, *A note on the Pennington–Worah distribution*, Electronic Communications in Probability 24 (2019), Paper no. 66, 1–7, Theorem 1.4. <https://doi.org/10.1214/19-ECP262>
+- S. Péché, *A note on the Pennington–Worah distribution*, Electronic Communications in Probability 24 (2019), Paper no. 66, 1–7, Theorem 1.4 (p. 3). <https://doi.org/10.1214/19-ECP262>
