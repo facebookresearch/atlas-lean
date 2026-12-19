@@ -1,15 +1,11 @@
 # One revealed polynomial-hash digest predicts another
 
-Let $H_k(m_1, \dots, m_\ell) = k^{\ell+1} + m_1 k^{\ell} + \cdots + m_\ell k$ be the variable-length polynomial hash over a finite field $\mathbb{F}$ (the variant with the leading monomial $k^{\ell+1}$, so the empty message hashes to $k$). An adversary that queries the empty message, obtaining $t = k$, and then predicts the digest $t^2$ of the one-block message $(0)$ wins with probability $1$. Hence this hash is not pairwise unpredictable, although it is difference universal for bounded lengths.
+Let $H_k(m_1, \dots, m_v) = k^{v+1} + m_1 k^{v} + \cdots + m_v k$ be the [variable-length polynomial hash](../universal-hash-macs/carter-wegman-macs/xpoly-hash.md) over a finite commutative ring $F$ (for instance a finite field), on messages of length at most $\ell$ with $\ell \ge 1$; the leading monomial $k^{v+1}$ makes the empty message hash to $k$. An adversary that queries the empty message, obtaining $t = k$, and then predicts the digest $t^2$ of the one-block message $(0)$ wins with probability $1$, for every key.
 
-## Proof sketch
+## Remarks
 
-$H_k(()) = k$ and $H_k((0)) = k^2 + 0\cdot k = k^2$.
-
-## Depends on
-
-- [A difference-universal hash with a uniform offset is pairwise unpredictable](pairwise-unpredictable-from-difference-universal.md)
+Over a finite field, $H$ on messages of length at most $\ell$ [is difference unpredictable](../universal-hash-macs/carter-wegman-macs/xpoly-hash-is-difference-unpredictable.md), with bound $(\ell + 1)/|F|$, and [adding a uniform offset](pairwise-unpredictable-from-difference-universal.md) to a difference-universal hash makes it pairwise unpredictable.
 
 ## Sources
 
-- D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography", draft textbook, version 0.6, 2023.
+- D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography", draft textbook, version 0.6, 2023, Exercise 7.29.
