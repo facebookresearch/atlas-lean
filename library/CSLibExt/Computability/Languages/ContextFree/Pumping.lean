@@ -720,7 +720,7 @@ theorem IsContextFree.pumping {L : Language T} (hL : L.IsContextFree) :
     obtain ⟨u, v, x, y, z, hsplit, hvy, hvxy, hpump⟩ :=
       pump_aux_phase1 (S := g'.initial) (W := w)
         (⟨hne, hunit⟩ : IsReduced g') hR k hY hmin
-        initial_mem_grammarNTs [] [] (YieldsContext.refl _) (by simp) hk
+        (by classical exact Finset.mem_insert_self _ _) [] [] (YieldsContext.refl _) (by simp) hk
     refine ⟨u, v, x, y, z, hsplit, hvy, hvxy, fun i => ?_⟩
     have hmem := (hlang _).mp (mem_language_iff_yields.mpr (hpump i))
     simpa [List.append_assoc] using hmem.1
