@@ -24,3 +24,4 @@ Which probability laws can an orbit see, and how do they change when some of the
 - [Krylov–Bogolyubov theorem for semiflows](exists-mem-invariant-probability-measure-3.md)
 - [Invariant measures are carried by attracting sets](measure-eq-one-of-forall-eventually-mem.md)
 - [Integrable coboundaries have integral zero](integral-coboundary-eq-zero.md)
+- [Past coordinates generate the history sigma-algebra](past-coordinates-generate-history.md)
