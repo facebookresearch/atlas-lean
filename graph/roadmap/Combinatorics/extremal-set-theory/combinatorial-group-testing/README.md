@@ -1,4 +1,4 @@
-# Singleton Group Testing
+# Combinatorial group testing
 
 - [Boolean OR outcome](outcome.md)
 - [Component outcome](outcome-eq-true-iff.md)

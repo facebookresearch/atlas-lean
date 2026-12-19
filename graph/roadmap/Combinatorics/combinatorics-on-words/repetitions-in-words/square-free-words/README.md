@@ -9,3 +9,4 @@
 - [Factors of square-free words are square-free](of-is-infix.md)
 - [Square-freeness via prefixes of suffixes](is-square-free-word-iff-inits-tails.md)
 - [Crochemore's square-freeness test](crochemore-squarefree-test-set.md)
+- [Binary Square Free Word](binary-square-free-word/README.md)

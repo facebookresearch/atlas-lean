@@ -1,4 +1,4 @@
-# Binary Bigram Run Fiber Count
+# Binary words with prescribed bigram counts
 
 - [The profile records the number of switches and the stay counts at both bits](profile.md)
 - [The run counts track blocks at the start bit and at its opposite](runs.md)

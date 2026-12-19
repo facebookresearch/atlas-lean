@@ -17,3 +17,5 @@ Properties of finite words: Lyndon and primitive words, equilibrious words, Ulam
 - [Universal cycles for k-subsets](universal-cycles-for-k-subsets/README.md)
 - [Universal hitting sets of words](universal-hitting-sets-of-words/README.md)
 - [Finite enumeration of ascent sequences avoiding 001 and 210](apk-card-succ-eq-card-image.md)
+- [Binary words with prescribed bigram counts](binary-words-with-prescribed-bigram-counts/README.md)
+- [Palindromes](palindromes/README.md)
