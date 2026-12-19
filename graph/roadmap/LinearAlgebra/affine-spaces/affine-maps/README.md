@@ -12,4 +12,4 @@ On a real affine line, the map that doubles a coordinate and then adds three sen
 
 ## In Mathlib
 
-- [Restricting an affine map to affine subspaces of its domain and target (`AffineMap.restrict`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/AffineSpace/Restrict.lean#L40 "AffineMap.restrict").
+- [`AffineMap.restrict`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/AffineSpace/Restrict.lean#L40 "AffineMap.restrict"): restricting an affine map to affine subspaces of its domain and target.

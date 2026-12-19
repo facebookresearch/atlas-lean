@@ -12,4 +12,4 @@ The extra value separates an empty space from one consisting of a single point, 
 
 ## In Mathlib
 
-- [Finite dimensionality of the direction spanned by finitely many points (`finiteDimensional_direction_affineSpan_of_finite`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/AffineSpace/FiniteDimensional.lean#L71 "finiteDimensional_direction_affineSpan_of_finite").
+- [`finiteDimensional_direction_affineSpan_of_finite`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/AffineSpace/FiniteDimensional.lean#L71 "finiteDimensional_direction_affineSpan_of_finite"): finite dimensionality of the direction spanned by finitely many points.
