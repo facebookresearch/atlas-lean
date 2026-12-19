@@ -1,15 +1,10 @@
 # Malleability of random-IV stream encryption
 
-Let a cipher encrypt $m$ as $c = \mathrm{IV} \,\|\, (\mathrm{ks}(k, \mathrm{IV}, |m|) \oplus m)$ for a uniform IV and any keystream function (randomized CTR, OFB and the one-block PRF cipher have this form). For every mask $\Delta$ with $|\Delta| \ge |m|$, the ciphertext obtained by keeping the IV and XORing $\Delta$ (truncated) into the body is a valid encryption of $m \oplus \Delta$ under the same key and IV, and it decrypts to $m \oplus \Delta$. The transformation uses neither the key nor the keystream and runs in polynomial time; hence such ciphers are not CCA secure.
+Let $n \in \mathbb{N}$ be an IV length, $K$ a set of keys with a key distribution, and $\mathrm{ks}$ a keystream function, giving an $\ell$-bit string $\mathrm{ks}(k, \mathrm{IV}, \ell)$ for each key $k \in K$, $n$-bit string $\mathrm{IV}$ and length $\ell$. The random-IV stream cipher, a [private-key encryption scheme](../../security-games/generic-security-games/symm-enc-scheme.md) on bit strings of any length, encrypts a message $m$ under the key $k$ as $c = \mathrm{IV} \,\|\, (\mathrm{ks}(k, \mathrm{IV}, |m|) \oplus m)$ for a uniform $n$-bit $\mathrm{IV}$, where $a \oplus b$ is the bitwise exclusive or of $a$ and $b$, as long as the shorter of the two. It decrypts a ciphertext of at least $n$ bits by XORing the rest of it with the keystream of the same length that its first $n$ bits give, and fails on shorter ciphertexts. Let $T(c, \Delta)$ keep the first $n$ bits of a ciphertext $c$, the IV, and XOR a mask $\Delta$ into the rest. Then:
 
-## Proof sketch
-
-XOR commutes: $(\mathrm{ks} \oplus m) \oplus \Delta = \mathrm{ks} \oplus (m \oplus \Delta)$, and decryption recomputes the same keystream from the unchanged IV.
-
-## Depends on
-
-- [Private-key encryption scheme](../../security-games/generic-security-games/symm-enc-scheme.md)
-- [CCA indistinguishability experiment](../../security-games/generic-security-games/cca-game.md)
+1. for every key $k$, IV, message $m$ and mask $\Delta$ with $|\Delta| \ge |m|$, $T$ sends the ciphertext $\mathrm{IV} \,\|\, (\mathrm{ks}(k, \mathrm{IV}, |m|) \oplus m)$ to $\mathrm{IV} \,\|\, (\mathrm{ks}(k, \mathrm{IV}, |m|) \oplus (m \oplus \Delta))$, the encryption of $m \oplus \Delta$ ($m$ XORed with the first $|m|$ bits of $\Delta$) under the same key and IV, which decrypts to $m \oplus \Delta$;
+2. $T$, a function of the ciphertext and the mask alone, which involves neither the key nor the keystream function, is [computable in polynomial time](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time.md), for the canonical bitstring encodings of pairs and lists;
+3. for any two distinct messages $m_0$ and $m_1$ of equal length, the adversary that challenges with $(m_0, m_1)$, asks for the decryption of the challenge ciphertext with the first bit of its body flipped by $T$, flips that bit back in the answer and outputs whether it got $m_1$ makes at most one decryption query and wins the [CCA indistinguishability experiment](../../security-games/generic-security-games/cca-game.md) with probability $1$, so its [CCA advantage](../../security-games/generic-security-games/cca-advantage.md) $|\Pr[\text{win}] - 1/2|$ is $1/2$.
 
 ## Sources
 
