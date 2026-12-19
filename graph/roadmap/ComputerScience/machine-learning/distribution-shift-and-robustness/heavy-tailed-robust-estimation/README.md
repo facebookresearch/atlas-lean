@@ -14,7 +14,7 @@ Sub-Gaussian mean and covariance estimation under minimal moment assumptions: fa
 - [Geometric median-of-means estimator](geometric-median-of-means-estimator.md)
 - [Deviation bound for the geometric median-of-means estimator](geometric-median-of-means-suboptimal-bound.md)
 - [Lugosi–Mendelson median-of-means tournament estimator](median-of-means-tournament-estimator.md)
-- [Sub-Gaussian optimality of the Lugosi–Mendelson median-of-means tournament](lugosi-mendelson-tournament-sub-gaussian-bound.md)
+- [Median-of-means tournament bounds](tournament-bounds/README.md)
 - [Minimax high-probability lower bound for finite-variance mean estimation](gaussian-minimax-lower-bound-multivariate-mean.md)
 - [Hopkins' degree-2 centrality SDP and certifiable centrality](hopkins-sos-sdp-robust-mean-relaxation.md)
 - [Polynomial-time sub-Gaussian multivariate mean estimation via sum-of-squares SDP](hopkins-polynomial-time-sub-gaussian-mean.md)
