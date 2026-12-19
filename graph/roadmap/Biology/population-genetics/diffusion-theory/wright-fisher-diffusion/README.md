@@ -46,7 +46,8 @@
 - [Convergence and PDEs of the neutral Gegenbauer series](kimura-1955-eigen-series-convergence-and-pde-for.md)
 - [Spatial and time integrals of the neutral spectral series](distribution-of-absorption-time-from-the-spectra.md)
 
-- [Robertson's limit of artificial selection](robertson-s-limit-of-artificial-selection.md)
+- [Weak-selection expansion of Kimura's fixation probability](weak-selection-expansion-of-kimura-s-fixation-probability.md)
+- [Robertson's limit of artificial selection](robertson-s-total-advance-under-weak-selection.md)
 
 - [The neutral Gegenbauer series identifies the Wright–Fisher kernel](identification-of-the-kimura-series-with-the-neu.md)
 
