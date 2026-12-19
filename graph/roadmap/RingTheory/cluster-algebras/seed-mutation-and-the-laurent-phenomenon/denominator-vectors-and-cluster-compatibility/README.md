@@ -4,3 +4,7 @@ The least exponents in a cluster variable’s Laurent expansion detect which oth
 
 - [What a denominator coordinate tells us about two cluster variables](denominator-coordinate-trichotomy.md)
 - [Pairwise compatible cluster variables lie in a common cluster](pairwise-compatibility-and-common-clusters.md)
+- [Mutation preserves denominator coordinates at unchanged positions](denominator-coordinates-under-reference-mutation.md)
+- [Seeds containing prescribed cluster variables form a connected subgraph](exchange-graph-fixed-variable-connectivity.md)
+- [Denominator matrices follow a recurrence independent of coefficients](denominator-matrix-mutation-recurrence.md)
+- [The omitted row of a relative g-vector matrix detects cluster membership](omitted-row-g-pair-sign-test.md)
