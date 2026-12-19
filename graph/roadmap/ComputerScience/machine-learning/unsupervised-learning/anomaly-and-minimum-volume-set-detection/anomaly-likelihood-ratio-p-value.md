@@ -4,7 +4,7 @@ Let $P_0$ have density $f_0$ on $[0,1]^d$, with $d\ge 1$, and let $f_1$ be a kno
 $P_0$-measurable mixing density on the same cube, both with respect to Lebesgue
 measure. Write $r(x)=f_1(x)/f_0(x)$
 where $f_0(x)>0$, and $r(x)=+\infty$ where $f_0(x)=0<f_1(x)$. Assume there is
-no open ball in the cube on which $r$ is constant and nonzero.
+no open ball in the cube on which $f_0>0$ and $r$ is constant and nonzero.
 
 For a test point $\eta$ in the cube where $r$ is defined, the **multivariate p-value**
 is the nominal mass of the upper tail, including ties:
