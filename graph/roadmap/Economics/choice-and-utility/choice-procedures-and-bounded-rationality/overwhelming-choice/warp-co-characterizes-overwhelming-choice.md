@@ -1,16 +1,8 @@
 # WARP under choice overload characterizes overwhelming choice
 
-Let $X$ be a nonempty set and $\mathcal X$ the set of its nonempty subsets. A *choice function* is a map $c : \mathcal X \to X$ with $c(S) \in S$ for every $S \in \mathcal X$. A map $\Gamma : \mathcal X \to \mathcal X$ with $\Gamma(S) \subseteq S$ is a *competition filter* if $x \in S \subseteq T$ and $x \in \Gamma(T)$ imply $x \in \Gamma(S)$. A choice function $c$ is an *overwhelming choice* if there are a strict linear order $\succ$ on $X$ and a competition filter $\Gamma$ with $c(S)$ the $\succ$-greatest element of $\Gamma(S)$ for every $S \in \mathcal X$. The choice function satisfies *WARP under choice overload* (WARP-CO) if for every $S \in \mathcal X$ there is $b^* \in S$ such that for every $T \in \mathcal X$ containing $b^*$: if $c(T) \in S$ and $b^* = c(T')$ for some superset $T'$ of $T$, then $c(T) = b^*$.
+Let $X$ be a finite, nonempty set and $\mathcal X$ the set of its nonempty subsets. A _choice function_ is a map $c : \mathcal X \to X$ with $c(S) \in S$ for every $S \in \mathcal X$. A map $\Gamma : \mathcal X \to \mathcal X$ with $\Gamma(S) \subseteq S$ is a _competition filter_ if $x \in S \subseteq T$ and $x \in \Gamma(T)$ imply $x \in \Gamma(S)$. A choice function $c$ is an _overwhelming choice_ if there are a strict linear order $\succ$ on $X$ and a competition filter $\Gamma$ with $c(S)$ the $\succ$-greatest element of $\Gamma(S)$ for every $S \in \mathcal X$. Here $x \succ y$ means that $x$ is preferred to $y$, and being $\succ$-greatest means belonging to $\Gamma(S)$ and being preferred to each of its other elements. The choice function satisfies _WARP under choice overload_ (WARP-CO) if for every $S \in \mathcal X$ there is $b \in S$ such that for every $T \in \mathcal X$ containing $b$: if $c(T) \in S$ and $b = c(T')$ for some superset $T'$ of $T$, then $c(T) = b$.
 
 **Theorem.** A choice function satisfies WARP-CO if and only if it is an overwhelming choice.
-
-## Depends on
-
-None beyond the definitions on this page.
-
-## Proof depends on
-
-The source's proof uses the Szpilrajn extension theorem (E. Szpilrajn, 1930: every partial order on a set extends to a linear order).
 
 ## Sources
 
