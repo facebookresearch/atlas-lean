@@ -16,7 +16,6 @@
 - [Gallai-Edmonds structure theorem for maximum matchings](gallai-edmonds-structure-theorem.md)
 - [Correctness and running time of Edmonds' cardinality blossom algorithm](edmonds-cardinality-blossom-algorithm.md)
 - [Duan-Pettie linear-time approximation for maximum weight matching in general graphs](duan-pettie-linear-time-approximation.md)
-- [Vertex Set Deficiency](vertex-set-deficiency.md)
 - [Tutte Deficiency](tutte-deficiency.md)
 - [Tutte deficiency properties](tutte-deficiency-properties.md)
 - [Matching Weight](matching-weight.md)
