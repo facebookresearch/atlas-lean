@@ -1,5 +1,11 @@
 # Holonomically constrained mechanical systems
 
+## Motion with Lagrange multipliers
+
+- [Position, velocity and acceleration constraints](holonomic-constraint-levels.md)
+- [Acceleration and multiplier at a regular configuration](acceleration-and-multiplier.md)
+- [Propagation of the position and velocity constraints](propagation-of-holonomic-constraints.md)
+- [Virtual work in a constraint chart](virtual-work-in-a-constraint-chart.md)
 - [Lagrange-multiplier form of holonomically constrained motion is well posed](lagrange-multiplier-form-of-holonomically-constrained-motion.md)
 
 ## Oscillations of a simple pendulum
