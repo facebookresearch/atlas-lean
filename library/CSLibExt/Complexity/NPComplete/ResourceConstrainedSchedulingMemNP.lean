@@ -728,7 +728,7 @@ private theorem ssCheck_sumInstance (a b c : List Bool) :
 /-- **Testing a sum of binary naturals is polynomial-time**, with the SUBSET-SUM verifier and the
 full mask. For polynomial-time maps `a`, `b` and `c` on bit strings, so is the test whether
 `decodeNat (a s) + decodeNat (b s) = decodeNat (c s)`. -/
-private theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
+theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
     (hc : IsPolyTime c) :
     IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
   have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
@@ -1141,12 +1141,12 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### Passing certificates are short -/
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
-private theorem length_encode_loads_le (Q : List (ℕ × ℕ)) (a : ℕ)
+theorem length_encode_loads_le (Q : List (ℕ × ℕ)) (a : ℕ)
     (h : ∀ q ∈ Q, q.1.size ≤ a ∧ q.2.size ≤ a) :
     (bitEncode Q).length ≤ Q.length * (6 * a + 3) := by
   induction Q with
