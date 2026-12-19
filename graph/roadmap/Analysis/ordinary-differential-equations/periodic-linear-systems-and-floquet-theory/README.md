@@ -6,6 +6,7 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Shift invariance of the principal matrix solution of a periodic linear system](principal-matrix-solution-of-a-periodic-system-is-shift-invariant.md)
 - [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
 - [Floquet's theorem](floquet-s-theorem.md)
+- [Peak spatial attenuation in a two-layer periodic string](peak-attenuation-in-a-two-layer-periodic-string.md)
 - [Real Floquet factorization with twice the period](real-floquet-factorization-with-twice-the-period.md)
 - [Floquet transformation to a constant-coefficient system](floquet-transformation-to-a-constant-coefficient-system.md)
 - [Stability of periodic linear systems from Floquet multipliers](stability-of-periodic-linear-systems-from-floquet-multipliers.md)
