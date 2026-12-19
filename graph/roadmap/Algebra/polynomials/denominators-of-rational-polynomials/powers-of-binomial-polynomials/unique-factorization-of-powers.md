@@ -3,10 +3,10 @@
 Work in the ring
 
 $$
-\operatorname{Int}(\mathbb Z)=\{f\in\mathbb Q[x]:f(a)\in\mathbb Z\text{ for every }a\in\mathbb Z\},
+\operatorname{Int}(\mathbb Z)=\{f\in\mathbb Q[x]:f(a)\in\mathbb Z\text{ for every }a\in\mathbb Z\}.
 $$
 
-whose units are the constant polynomials $1$ and $-1$. For an integer $n\ge1$ define
+For an integer $n\ge1$ define
 
 $$
 B_n(x)=\binom{x}{n}=\frac{1}{n!}\prod_{i=0}^{n-1}(x-i).
@@ -14,13 +14,14 @@ $$
 
 This polynomial takes integer values because the product of $n$ consecutive integers is divisible by $n!$.
 
-**Every $B_n$ is absolutely irreducible in $\operatorname{Int}(\mathbb Z)$.** Here this means that $B_n$ is irreducible in that ring and that, for every integer $m\ge1$, the only factorization of $B_n^m$ into irreducibles is the product of $m$ copies of $B_n$, up to order and units. Explicitly, if $B_n^m=F_1\cdots F_r$ with each $F_j$ irreducible in $\operatorname{Int}(\mathbb Z)$, then $r=m$ and each $F_j$ equals $B_n$ or $-B_n$, with the signs multiplying to $1$. This includes $B_1=x$ (Remark 3.3). It concerns powers in the same ring, not factorization after extending the coefficient field.
+**Every $B_n$ is absolutely irreducible in $\operatorname{Int}(\mathbb Z)$.** Here this means that $B_n$ is irreducible in that ring and that, for every integer $m\ge1$, the only factorization of $B_n^m$ into irreducibles is the product of $m$ copies of $B_n$, up to order and units. Explicitly, if $B_n^m=F_1\cdots F_r$ with each $F_j$ irreducible in $\operatorname{Int}(\mathbb Z)$, then $r=m$ and each $F_j$ is $B_n$ times a unit of $\operatorname{Int}(\mathbb Z)$. This includes $B_1=x$ (Remark 3.3). It concerns powers in the same ring, not factorization after extending the coefficient field.
 
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) gives the ambient polynomial ring with coefficient field $\mathbb Q$; it is the values at integers, not the coefficients, that must be integral.
 - The [Binomial polynomial](../../../../Combinatorics/polytopes-simplicial-complexes/ehrhart-polynomials-with-roots-on-the-canonical/binomial-polynomial.md) with shift zero and degree $n$ is the image of the displayed polynomial under $\mathbb Q[x]\hookrightarrow\mathbb R[x]$.
-- [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md) gives the factorization condition in the multiplicative monoid of $\operatorname{Int}(\mathbb Z)$; associated nonzero factors here differ only by sign.
+- [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md) gives the factorization condition in the multiplicative monoid of $\operatorname{Int}(\mathbb Z)$.
+- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md) defines the units of a ring, here of $\operatorname{Int}(\mathbb Z)$; the irreducible factors are compared up to them.
 
 ## Proof depends on
 
