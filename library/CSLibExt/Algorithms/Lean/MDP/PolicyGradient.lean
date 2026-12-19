@@ -118,4 +118,53 @@ theorem hasFDerivAt_policyObjective_log (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (h
   simp only [mul_comm ((π x).prob _ _), ← smul_smul, hs]
   exact hasFDerivAt_policyObjective hM hγ0 hγ1 μ hD
 
+/-- **Policy gradient theorem.** Let $S$ and $A$ be finite sets of states and actions, let an MDP
+on them have real rewards $r(s, a)$ and transition probabilities $P(s' \mid s, a)$, each
+$P(\cdot \mid s, a)$ a probability vector, let $0 \le \gamma < 1$ and let $\mu$ be a real weight on
+the states. For a stationary stochastic policy $\pi$, with action probabilities
+$\pi(a \mid s)$, let $V^\pi$ be its discounted value, the solution of
+$V^\pi(s) = \sum_a \pi(a \mid s) \bigl(r(s, a) + \gamma \sum_{s'} P(s' \mid s, a) V^\pi(s')\bigr)$,
+let $Q^\pi(s, a) = r(s, a) + \gamma \sum_{s'} P(s' \mid s, a) V^\pi(s')$ be its action value, let
+$V^\pi(\mu) = \sum_{s_0} \mu(s_0) V^\pi(s_0)$, and let
+$d^\pi_\mu(s) = \sum_{s_0} \mu(s_0)\, d^\pi_{s_0}(s)$, where
+$d^\pi_{s_0}(s) = (1 - \gamma) \sum_{t \ge 0} \gamma^t \Pr^\pi(s_t = s \mid s_0)$ is the normalized
+discounted occupancy of $s$ by the chain that $\pi$ runs from $s_0$. Let $\theta \mapsto \pi_\theta$
+be a family of such policies indexed by a real normed space, and let $\theta_0$ be a parameter at
+which every map $\theta \mapsto \pi_\theta(a \mid s)$ is differentiable. Then
+$\theta \mapsto V^{\pi_\theta}(\mu)$ is differentiable at $\theta_0$, with
+
+$$\nabla_\theta V^{\pi_\theta}(\mu) = \frac{1}{1 - \gamma} \sum_s d^{\pi_\theta}_\mu(s) \sum_a
+Q^{\pi_\theta}(s, a)\, \nabla_\theta \pi_\theta(a \mid s)$$
+
+at $\theta = \theta_0$, the right side taken at $\theta_0$. If moreover
+$\pi_{\theta_0}(a \mid s) > 0$ for every $s$ and $a$, the same derivative is also
+
+$$\frac{1}{1 - \gamma} \sum_s d^{\pi_\theta}_\mu(s) \sum_a \pi_\theta(a \mid s)\,
+Q^{\pi_\theta}(s, a)\, \nabla_\theta \log \pi_\theta(a \mid s)$$
+
+at $\theta = \theta_0$. Here a derivative is a Fréchet derivative, a continuous linear map on the
+parameter space; on $\mathbb{R}^n$ its coordinates are the partial derivatives. The hypotheses
+concern the single parameter $\theta_0$: differentiability on an open set gives them at each of its
+points, and positivity is needed at $\theta_0$ only. The weight $\mu$ is any real vector.
+
+Sources:
+- [R. S. Sutton, D. McAllester, S. Singh and Y. Mansour, *Policy gradient methods for
+  reinforcement learning with function approximation* (Theorem 1)][sutton1999policy] (not read;
+  unverified).
+- [A. Agarwal, N. Jiang, S. M. Kakade and W. Sun, *Reinforcement Learning: Theory and
+  Algorithms* (Section 9.1)][agarwal-rltheorybook] (not read; unverified). -/
+theorem hasFDerivAt_policyObjective_and_log (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
+    (μ : S → ℝ) {π : E → StochasticPolicy S A} {x : E}
+    (hπ : ∀ s a, DifferentiableAt ℝ (fun t => (π t).prob s a) x) :
+    HasFDerivAt (fun t => policyObjective hM hγ0 hγ1 μ (π t))
+        ((1 - γ)⁻¹ • ∑ s, (∑ s₀, μ s₀ * occupancy hM hγ0 hγ1 (π x) s₀ s) •
+          ∑ a, stochQValue hM hγ0 hγ1 (π x) s a • fderiv ℝ (fun t => (π t).prob s a) x) x ∧
+      ((∀ s a, 0 < (π x).prob s a) →
+        HasFDerivAt (fun t => policyObjective hM hγ0 hγ1 μ (π t))
+          ((1 - γ)⁻¹ • ∑ s, (∑ s₀, μ s₀ * occupancy hM hγ0 hγ1 (π x) s₀ s) •
+            ∑ a, ((π x).prob s a * stochQValue hM hγ0 hγ1 (π x) s a) •
+              fderiv ℝ (fun t => Real.log ((π t).prob s a)) x) x) :=
+  ⟨hasFDerivAt_policyObjective hM hγ0 hγ1 μ fun s a => (hπ s a).hasFDerivAt,
+    hasFDerivAt_policyObjective_log hM hγ0 hγ1 μ fun s a => (hπ s a).hasFDerivAt⟩
+
 end Cslib.Algorithms.Lean.MarkovDecision.Simplex
