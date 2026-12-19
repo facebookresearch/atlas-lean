@@ -12,16 +12,19 @@ import CSLibExt.MachineLearning.UCBV.Basic
 /-!
 # UCB-V tests
 
-* The empirical variance has divisor $s$: the rewards $0, 2$ have mean $1$ and variance $1$; it is
-  $0$ with no reward and for a constant sequence, and it is the mean of the squares minus the
-  square of the mean.
+* The empirical variance, the library's plug-in sample variance, has divisor $s$: the rewards $0, 2$
+  have mean $1$ and variance $1$; it is $0$ with no reward and for a constant sequence, and it is
+  the mean of the squares minus the square of the mean.
 * The bound with the rewards $0, 2$: the square-root term, the term in $c$, and a negative
   exploration value, whose square root is $0$.
-* An arm not played has index $+\infty$, so after the empty history every arm ties and the
-  least arm is played; after one round on arm $1$, the arm not yet played, arm $0$, is played.
-* With equal means, the variance decides: after the rewards $0, 2$ on arm $0$ and $1, 1$ on arm
-  $1$, arm $0$ has the larger index and is played, by every UCB-V policy.
-* Ties between played arms go to the least arm; the larger mean wins without exploration.
+* An arm not played has index $+\infty$, so after the empty history every arm ties and `ucbvArm`,
+  the arm of `ucbv`, which breaks ties toward the least arm, is arm $0$; after one round on arm $1$,
+  it is the arm not yet played, arm $0$.
+* With $b = 1$, $c = 0$ and $\mathcal E \equiv 2$, the variance decides between equal means: after
+  the rewards $0, 2$ on arm $0$ and $1, 1$ on arm $1$, arm $0$ has the larger index, $1 + \sqrt 2$
+  against $1$, so every UCB-V policy with these constants plays it.
+* With $b = c = 0$ and $\mathcal E \equiv 0$, `ucbvArm` breaks a tie between played arms toward
+  the least arm, and the larger mean wins.
 * The specification: the least-arm policy satisfies it; with one arm every policy satisfies it; the
   policy that always plays arm $1$ of two does not; every UCB-V policy plays the arm not yet played.
 * Round robin: on any reward stacks, the least-arm rule plays each of three arms once in the first
@@ -43,39 +46,40 @@ theorem empMean_zeroTwo : empMean zeroTwo 2 = 1 := by
   norm_num [empMean, sum_range_succ, zeroTwo]
 
 /-- The empirical variance of $0, 2$ is $1$: the divisor is $2$, not $1$. -/
-theorem empVariance_zeroTwo : empVariance zeroTwo 2 = 1 := by
-  norm_num [empVariance, empMean_zeroTwo, sum_range_succ, zeroTwo]
+theorem empiricalVar_zeroTwo : Bootstrap.empiricalVar zeroTwo 2 = 1 := by
+  norm_num [Bootstrap.empiricalVar, Bootstrap.sampleMean_range, sum_range_succ, zeroTwo]
 
 /-- With no reward the empirical variance is $0$. -/
-example (r : ℕ → ℝ) : empVariance r 0 = 0 := by simp [empVariance]
+example (r : ℕ → ℝ) : Bootstrap.empiricalVar r 0 = 0 := by simp [Bootstrap.empiricalVar]
 
 /-- A constant sequence has empirical variance $0$. -/
-example (a : ℝ) (s : ℕ) : empVariance (fun _ ↦ a) s = 0 := by
+example (a : ℝ) (s : ℕ) : Bootstrap.empiricalVar (fun _ ↦ a) s = 0 := by
   rcases Nat.eq_zero_or_pos s with rfl | hs
-  · simp [empVariance]
+  · simp [Bootstrap.empiricalVar]
   · have hs' : (s : ℝ) ≠ 0 := by positivity
-    have hm : empMean (fun _ ↦ a) s = a := by
-      simp [empMean]
+    have hm : MathlibExt.Probability.Causality.sampleMean (fun _ ↦ a) (range s) = a := by
+      rw [Bootstrap.sampleMean_range]
+      simp
       field_simp
-    simp [empVariance, hm]
+    simp [Bootstrap.empiricalVar, hm]
 
 /-- The mean of the squares minus the square of the mean: $(0 + 4)/2 - 1 = 1$. -/
 example : (∑ m ∈ range 2, zeroTwo m ^ 2) / ((2 : ℕ) : ℝ) - empMean zeroTwo 2 ^ 2 = 1 := by
-  rw [← empVariance_eq_sub_sq, empVariance_zeroTwo]
+  rw [← empiricalVar_eq_sub_sq, empiricalVar_zeroTwo]
 
 /-- With $b = 1$, $c = 0$ and $\mathcal E = 2$, the bound of $0, 2$ is $1 + \sqrt 2$. -/
 example (τ : ℕ) : ucbvBound 1 0 (fun _ _ ↦ 2) zeroTwo 2 τ = 1 + √2 := by
-  rw [ucbvBound, empMean_zeroTwo, empVariance_zeroTwo]
+  rw [ucbvBound, empMean_zeroTwo, empiricalVar_zeroTwo]
   norm_num
 
 /-- With $b = 1$, $c = 1$ and $\mathcal E = 2$, the term in $c$ adds $3 \cdot 1 \cdot 2 / 2 = 3$. -/
 example (τ : ℕ) : ucbvBound 1 1 (fun _ _ ↦ 2) zeroTwo 2 τ = 1 + √2 + 3 := by
-  rw [ucbvBound, empMean_zeroTwo, empVariance_zeroTwo]
+  rw [ucbvBound, empMean_zeroTwo, empiricalVar_zeroTwo]
   norm_num
 
 /-- A negative exploration value $\mathcal E = -1$ makes the square-root term $0$. -/
 example (τ : ℕ) : ucbvBound 1 0 (fun _ _ ↦ -1) zeroTwo 2 τ = 1 := by
-  rw [ucbvBound, empMean_zeroTwo, empVariance_zeroTwo]
+  rw [ucbvBound, empMean_zeroTwo, empiricalVar_zeroTwo]
   norm_num [Real.sqrt_eq_zero']
 
 /-! ## The index and the arm -/
@@ -159,9 +163,10 @@ theorem ucbvIndex_fourRounds_lt :
     pullCount_fourRounds, pullCount_fourRounds, nthReward_fourRounds_zero, EReal.coe_lt_coe_iff]
   have hm : empMean (nthReward 1 fourRounds) 2 = 1 := by
     norm_num [empMean, sum_range_succ, nthReward_fourRounds_one]
-  have hv : empVariance (nthReward 1 fourRounds) 2 = 0 := by
-    norm_num [empVariance, hm, sum_range_succ, nthReward_fourRounds_one]
-  rw [ucbvBound, ucbvBound, hm, hv, empMean_zeroTwo, empVariance_zeroTwo]
+  have hv : Bootstrap.empiricalVar (nthReward 1 fourRounds) 2 = 0 := by
+    norm_num [Bootstrap.empiricalVar, Bootstrap.sampleMean_range, sum_range_succ,
+      nthReward_fourRounds_one]
+  rw [ucbvBound, ucbvBound, hm, hv, empMean_zeroTwo, empiricalVar_zeroTwo]
   norm_num
 
 /-- So every UCB-V policy with these constants plays arm $0$ after these four rounds. -/

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.UCB.Basic
+public import MathlibExt.Probability.Statistics.Bootstrap
 
 /-!
 # UCB-V
@@ -22,15 +23,15 @@ where $s$ is the number of plays of arm $i$, $\bar X_{i,s}$ and $V_{i,s}$ are th
 and the empirical variance of its rewards, $\mathcal E$ is the exploration function, and the bound
 of an arm not yet played is $+\infty$.
 
-This file defines the empirical variance of the first $s$ terms of a real sequence, with divisor
-$s$, the bound $B$, and the index of each arm after a history, read off the rewards of that arm in
-the history. A policy is a UCB-V policy when, after every history, the law of the next arm is
-concentrated on the arms of largest index; every rule among arms of equal index, deterministic or
-randomized, is allowed. The policy that breaks ties toward the least arm is one of them, and it is
-measurable. A UCB-V policy plays an arm not yet played while there is one, and it plays the arm
-of largest index when that arm is unique. A deterministic rule that always plays an arm of largest
-index plays each arm once in the first $k$ rounds on any reward stacks, and each arm at least once
-from then on.
+This file takes the empirical variance of the first $s$ terms of a real sequence, with divisor $s$,
+from the library's plug-in sample variance, and defines the bound $B$ and the index of each arm
+after a history, read off the rewards of that arm in the history. A policy is a UCB-V policy when,
+after every history, the law of the next arm is concentrated on the arms of largest index; every
+rule among arms of equal index, deterministic or randomized, is allowed. The policy that breaks ties
+toward the least arm is one of them, and it is measurable. A UCB-V policy plays an arm not yet
+played while there is one, and it plays the arm of largest index when that arm is unique. A
+deterministic rule that always plays an arm of largest index plays each arm once in the first $k$
+rounds on any reward stacks, and each arm at least once from then on.
 
 ## Conventions
 
@@ -54,37 +55,22 @@ variable {k : ℕ}
 
 /-! ### The empirical variance and the bound -/
 
-/- The empirical variance `(∑ m < s, (r m - r̄)²) / s` of the first `s` terms of the sequence `r`,
-where `r̄` is their mean `UCB.empMean r s`; it is `0` for `s = 0`. -/
-noncomputable def empVariance (r : ℕ → ℝ) (s : ℕ) : ℝ :=
-  (∑ m ∈ range s, (r m - UCB.empMean r s) ^ 2) / s
-
-theorem empVariance_nonneg (r : ℕ → ℝ) (s : ℕ) : 0 ≤ empVariance r s :=
-  div_nonneg (sum_nonneg fun _ _ ↦ sq_nonneg _) (Nat.cast_nonneg s)
-
-/- The empirical variance is the mean of the squares minus the square of the mean, for every `s`,
-both sides being `0` for `s = 0`. -/
-theorem empVariance_eq_sub_sq (r : ℕ → ℝ) (s : ℕ) :
-    empVariance r s = (∑ m ∈ range s, r m ^ 2) / s - UCB.empMean r s ^ 2 := by
+/- The empirical variance `Bootstrap.empiricalVar r s` of the first `s` terms of `r`, with
+divisor `s`, is the mean of the squares minus the square of the mean `UCB.empMean r s`, for every
+`s`, both sides being `0` for `s = 0`. -/
+theorem empiricalVar_eq_sub_sq (r : ℕ → ℝ) (s : ℕ) :
+    Bootstrap.empiricalVar r s = (∑ m ∈ range s, r m ^ 2) / s - UCB.empMean r s ^ 2 := by
   rcases Nat.eq_zero_or_pos s with rfl | hs
-  · simp [empVariance, UCB.empMean]
-  have hs' : (s : ℝ) ≠ 0 := by positivity
-  have hsum : ∑ m ∈ range s, r m = s * UCB.empMean r s := by
-    rw [UCB.empMean]
-    field_simp
-  have hsq : ∑ m ∈ range s, (r m - UCB.empMean r s) ^ 2 =
-      ∑ m ∈ range s, r m ^ 2 - s * UCB.empMean r s ^ 2 := by
-    simp only [sub_sq, sum_add_distrib, sum_sub_distrib, ← sum_mul, ← mul_sum, sum_const,
-      card_range, nsmul_eq_mul, hsum]
-    ring
-  rw [empVariance, hsq]
-  field_simp
+  · simp [Bootstrap.empiricalVar, UCB.empMean]
+  rw [Bootstrap.empiricalVar_eq hs.ne', Bootstrap.sampleMean_range, UCB.empMean, div_eq_inv_mul,
+    div_eq_inv_mul]
 
 /- The UCB-V bound `r̄ + √(2 V E s τ / s) + c * (3 b E s τ / s)` of an arm whose rewards are the
-sequence `r`, after `s` plays, at time `τ`, where `r̄` and `V` are the empirical mean and the
-empirical variance of the first `s` rewards. -/
+sequence `r`, after `s` plays, at time `τ`, where `r̄ = UCB.empMean r s` and
+`V = Bootstrap.empiricalVar r s` are the empirical mean and the empirical variance, with divisor
+`s`, of the first `s` rewards. -/
 noncomputable def ucbvBound (b c : ℝ) (E : ℕ → ℕ → ℝ) (r : ℕ → ℝ) (s τ : ℕ) : ℝ :=
-  UCB.empMean r s + √(2 * empVariance r s * E s τ / s) + c * (3 * b * E s τ / s)
+  UCB.empMean r s + √(2 * Bootstrap.empiricalVar r s * E s τ / s) + c * (3 * b * E s τ / s)
 
 private theorem empMean_congr {r r' : ℕ → ℝ} {s : ℕ} (h : ∀ m < s, r m = r' m) :
     UCB.empMean r s = UCB.empMean r' s := by
@@ -92,8 +78,9 @@ private theorem empMean_congr {r r' : ℕ → ℝ} {s : ℕ} (h : ∀ m < s, r m
 
 private theorem ucbvBound_congr (b c : ℝ) (E : ℕ → ℕ → ℝ) {r r' : ℕ → ℝ} {s : ℕ}
     (h : ∀ m < s, r m = r' m) (τ : ℕ) : ucbvBound b c E r s τ = ucbvBound b c E r' s τ := by
-  have hv : empVariance r s = empVariance r' s := by
-    rw [empVariance, empVariance, empMean_congr h,
+  have hv : Bootstrap.empiricalVar r s = Bootstrap.empiricalVar r' s := by
+    rw [Bootstrap.empiricalVar, Bootstrap.empiricalVar, Bootstrap.sampleMean_range,
+      Bootstrap.sampleMean_range, sum_congr rfl fun m hm ↦ h m (mem_range.1 hm),
       sum_congr rfl fun m hm ↦ by rw [h m (mem_range.1 hm)]]
   rw [ucbvBound, ucbvBound, empMean_congr h, hv]
 
@@ -332,9 +319,11 @@ private theorem measurable_empMean_nthReward {t : ℕ} (i : Fin k) (s : ℕ) :
 
 private theorem measurable_ucbvBound_nthReward (b c : ℝ) (E : ℕ → ℕ → ℝ) {t : ℕ} (i : Fin k)
     (s τ : ℕ) : Measurable fun h : History k t ↦ ucbvBound b c E (nthReward i h) s τ := by
-  have hv : Measurable fun h : History k t ↦ empVariance (nthReward i h) s :=
-    (Finset.measurable_sum _ fun m _ ↦
-      ((measurable_nthReward i m).sub (measurable_empMean_nthReward i s)).pow_const 2).div_const _
+  have hv : Measurable fun h : History k t ↦ Bootstrap.empiricalVar (nthReward i h) s := by
+    simp only [Bootstrap.empiricalVar, Bootstrap.sampleMean_range]
+    exact (Finset.measurable_sum _ fun m _ ↦ ((measurable_nthReward i m).sub
+      ((Finset.measurable_sum _ fun m' _ ↦ measurable_nthReward i m').const_mul _)).pow_const
+        2).const_mul _
   exact ((measurable_empMean_nthReward i s).add
     (((hv.const_mul 2).mul_const _).div_const _).sqrt).add measurable_const
 
