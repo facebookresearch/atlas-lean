@@ -41,12 +41,12 @@ private noncomputable def shell (n : ℕ) : ℝ := 1 / ((n : ℝ) * (n+1))
 /-- **Exponential clock on a rare prefix of each length shell.**
 For a binary word of width $n$ with numerical index $x$, charge $2^n$ if the first
 $\min(n,\lfloor\log_2 n\rfloor^2)$ bits are zero, otherwise charge $n^2$. Words retain leading
-zeros. The index test is also defined at width zero, which has zero mass in the length law.
+zeros. The index test is also defined at width zero.
 
 Source: Arora and Barak, 8 January 2007 draft, first clock example on p. 277,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft uses exceptional fraction
-$n^{-\log n}$. Here the prefix uses an integer number of bits; at $n=2^k$ with $k^2\le n$ the
-fraction is exactly the draft's with logarithm base two. -/
+$n^{-\log n}$. Here the prefix uses an integer number of bits; see `dyadic_timeout_fraction`
+for $n=2^k$, $k\ge4$. -/
 def time (n : ℕ) (x : Fin (2 ^ n)) : ℕ := if x.val < cut n then 2 ^ n else n ^ 2
 
 private theorem count (n : ℕ) :
@@ -189,10 +189,8 @@ private theorem shell_lower (c n : ℕ) :
 
 /-- **No positive inverse-integer runtime moment is finite for this clock.**
 For every positive integer $c$, the length-normalized expectation of $t^{1/c}$ diverges under
-the same distribution. Already on the subsequence of lengths $n=2^k$, the contribution from
-exceptional words alone is eventually at least one. This concerns this particular runtime
-profile, not all algorithms for a decision problem. An integer root index suffices to test
-existence of a positive fractional moment since the clock is at least one on positive widths.
+the same distribution. This concerns this particular runtime profile, not all algorithms for a
+decision problem.
 
 Source: Arora and Barak, 8 January 2007 draft, Definition 15.4, p. 273, and the first clock
 separation on p. 277, <https://theory.cs.princeton.edu/complexity/book.pdf>. This proves the
@@ -235,11 +233,10 @@ theorem no_root_moment (c : ℕ) (hc : 0 < c) : ¬ Summable (fun n : ℕ ↦
 /-- **The length-normalized moment diverges for every positive real exponent.**
 For each real $a>0$, the weighted sum of $t(x)^a/|x|$ is not summable under the same length law
 and uniform conditional words. Thus no choice of positive fractional exponent satisfies the
-average-time condition for this runtime profile, despite its polynomially negligible timeouts.
+average-time condition for this runtime profile.
 
 Source: Arora and Barak, 8 January 2007 draft, Definition 15.4, p. 273, and first separation
-example on p. 277, <https://theory.cs.princeton.edu/complexity/book.pdf>. Passing from integer
-roots to arbitrary positive powers uses monotonicity on runtimes at least one. -/
+example on p. 277, <https://theory.cs.princeton.edu/complexity/book.pdf>. -/
 theorem no_positive_moment {a : ℝ} (ha : 0 < a) : ¬ Summable (fun n : ℕ ↦
     (1 / ((n : ℝ) * (n+1))) * ((∑ x : Fin (2^n), (time n x : ℝ)^a) / (2:ℝ)^n) / n) := by
   intro hs
