@@ -3,7 +3,8 @@
 Temporal logics whose formulas take real satisfaction values, such as discounted LTL, and the undecidability of their extensions.
 
 - [Discounted LTL](discounted-ltl.md)
-- [Validity of discounted LTL with the average operator is undecidable](validity-of-discounted-ltl-with-average-is.md)
+- [Zero-halting of two-counter machines reduces to co-validity of discounted LTL with averaging](zero-halting-reduces-to-discounted-ltl-co-validity.md)
+- [Validity of discounted LTL with the average operator is undecidable](discounted-ltl-with-average-validity-undecidable.md)
 - [Without Average of LTL](without-average-of-ltl.md)
 - [Witness Score le until Score](witness-score-le-until-score.md)
 - [Until Score le](until-score-le.md)
