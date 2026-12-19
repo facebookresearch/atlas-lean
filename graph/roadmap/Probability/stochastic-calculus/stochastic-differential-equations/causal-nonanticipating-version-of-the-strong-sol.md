@@ -13,10 +13,12 @@ Consequently, let $(\Omega',\mathcal A',P',(\mathcal F'_t))$ be a filtered proba
 
 - [Regular conditional distributions](../../foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Martingales and martingale problems are preserved by the usual augmentation](../../martingales/stopping-times-and-martingale-problems/martingales-and-martingale-problems-are-preserve.md)
+- [Conditional law of the past of a weak solution](conditional-law-of-the-past-of-a-weak-solution.md)
 
 ## Expansion
 
-A full proof uses that, in the glued construction, $Q(x_0,w;A)$ is measurable for the completion of $\sigma(x_0,w|_{[0,t]})$ whenever $A\in\sigma(y|_{[0,t]})$, together with $Q=\delta_{F}$, to obtain the causal measurability of $F|_{[0,t]}$. The transfer uses completeness of $\mathcal F'_t$ to absorb the $\nu$-null modification, and the equality of the laws of $(\xi,B',X')$ and $(X_0,B,X)$ to transfer the integral equation. It should exhibit the guard: on $[0,T]$, the map $F(w)_t=w_T$ for $t<T$ is measurable but anticipating, and is excluded by the conclusion.
+
+Apply [the conditional law of the past](conditional-law-of-the-past-of-a-weak-solution.md), after [usual augmentation](weak-solutions-under-usual-augmentation.md) if needed. It includes the random initial value. Use a countable generating class of prefix events and the Dirac kernel to get a past-measurable version at each fixed time, allowing all ambient $\nu$-null sets. A full proof must also justify transfer of the Itô equation under equality of the joint laws. The guard is the future-value map $F(w)_s=w_T$ for $s<T$: mere path-space measurability does not establish causality.
 
 ## Sources
 
