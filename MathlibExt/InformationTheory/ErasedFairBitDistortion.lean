@@ -186,17 +186,16 @@ private theorem ber_true (u : ℝ) (hu : u ∈ Icc (0 : ℝ) 1) : (ber u hu true
 $\delta/2\le D\le1/2$, and put $t=(D-\delta/2)/(1-\delta)$. Take the observation law on
 `Option Bool` with mass $\delta$ on the erasure and $(1-\delta)/2$ on each observed bit, and the
 surrogate distortion that is the Hamming distortion on an observed bit and $1/2$ on an erasure
-(the conditional probability, given the observation, that a reconstruction differs from the fair
-source bit; the reduction of the remote problem to this distortion is not formalized here). The
-infimum, over all channels from observations to binary reconstructions with expected distortion
-at most $D$, of the mutual information in bits between observation and reconstruction equals
+(the reduction of the remote problem to this distortion is not formalized here). The infimum,
+over all channels from observations to binary reconstructions with expected distortion at most
+$D$, of the mutual information in bits between observation and reconstruction equals
 $(1-\delta)(\log 2-h(t))/\log 2$, where $h$ is the binary entropy in nats.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part V, Exercise V.18(b), p. 548, asks for the difference of two ternary
-entropies on this distortion interval. The value of the finite single-letter problem in this
-closed form is proved here; no operational coding limit is asserted.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, Part V, Exercise V.18(b), p. 548 (this value, written there as a difference
+of two ternary entropies), with Exercise V.17 and its hint, p. 548 (not read; unverified), for
+the single-letter characterization and the surrogate distortion. No operational coding limit is
+asserted. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem erased_fair_bit_distortion (δ D : ℝ) (hδ : δ ∈ Ico 0 1)
     (hD : D ∈ Icc (δ / 2) (1 / 2)) :
     finiteRateDistortion (erasedFairBitLaw δ (Ico_subset_Icc_self hδ)) erasureSurrogateDistortion
