@@ -59,8 +59,9 @@ $\mathbb Q(\sqrt{-m})$, the ideal $(2)$ is the product of two distinct prime ide
 absolute norm $2$. For every prime ideal above two, it is principal if and only if $m=7$.
 
 Source: F. Lemmermeyer, [*Algebraic Number Theory*](http://www.fen.bilkent.edu.tr/~franz/ant06/ant.pdf),
-§3.3, Proposition 3.10, pp. 41–42, for the principality. The splitting of $2$ is derived here
-from the general decomposition law. -/
+§2.5, Exercise, p. 32, and Exercise 2.19, p. 34 (not read; unverified), for the splitting of $2$;
+§3.3, p. 41 (not read; unverified), for the norm $2$; and §3.3, Proposition 3.10, pp. 41–42, for
+the principality. -/
 public theorem imaginary_quadratic_split_dyadic_principal_seven
     {K : Type*} [Field K] [NumberField K]
     (hK : Module.finrank ℚ K = 2) (m : ℕ) (hs : Squarefree m) (hm : m % 8 = 7)
