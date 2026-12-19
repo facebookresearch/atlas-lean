@@ -27,7 +27,7 @@
 - [Squares of the form $p^x + (2^{2k}(2p - 1))^y$ for prime pairs](prime-pair-pow-add-two-pow-even-mul-pow.md)
 - [Squares of the form $(2p - 1)^x - p^y$ for prime pairs](prime-pair-pow-sub-pow-eq-sq-iff.md)
 - [Squares of the form $(2^{2k}(2p - 1))^x - p^y$ for prime pairs](prime-pair-two-pow-even-mul-pow-sub-pow.md)
-- [Squares of the form $(2^{2k+1}(2p - 1))^x - p^y$ for prime pairs](prime-pair-two-pow-odd-mul-pow-sub-pow-e.md)
+- [Squares of the form $(2^{2k+1}(2p - 1))^x - p^y$ for $p \equiv 5 \pmod 8$](prime-pair-two-pow-odd-mul-pow-sub-pow-e.md)
 - [Squares of the form $p^x - (2^{2k+1}(2p - 1))^y$ for prime pairs](prime-pair-pow-sub-two-pow-odd-mul-pow-e.md)
 - [The exponential equations for the prime pair (2, 3)](two-pow-three-pow-six-pow-eq-sq-solution.md)
 - [Solutions of $2 + 7^y = z^2$](two-add-seven-pow-eq-sq-iff.md)
