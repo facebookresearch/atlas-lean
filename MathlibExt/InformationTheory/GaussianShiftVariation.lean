@@ -20,12 +20,14 @@ open scoped NNReal ENNReal
 
 /-- **Total variation of an equal-variance Gaussian shift is attained at the midpoint.**
 For Gaussian laws with ordered real means $a\le b$ and common variance $v>0$, total variation
-is the difference between their probabilities of the half-line ending at $(a+b)/2$. Its
-value is $2\Phi((b-a)/(2\sqrt v))-1$, where $\Phi$ is the standard normal distribution
-function. The formula includes coincident means.
+(the supremum of $|P(B)-Q(B)|$ over measurable sets $B$) is the difference between their
+probabilities of the half-line ending at $(a+b)/2$. Its value is $2\Phi((b-a)/(2\sqrt v))-1$,
+where $\Phi$ is the standard normal distribution function. The formula includes coincident
+means.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.7, (7.40), p. 134, translated to arbitrary ordered means.
+of August 16, 2024, §7.7, (7.40), p. 134, for the value. The half-line identity and the
+translation to arbitrary ordered means are derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem gaussian_shift_variation (a b : ℝ) (hab : a ≤ b) (v : ℝ≥0) (hv : 0 < v) :
     let m := (a+b)/2
@@ -66,3 +68,59 @@ public theorem gaussian_shift_variation (a b : ℝ) (hab : a ≤ b) (v : ℝ≥0
   rw [ea,eb,cdf_gaussianReal_neg]; ring
 
 end InformationTheory
+
+namespace WantedExt.Probability.ShiftedGaussianTotalVariationWanted
+
+open MeasureTheory ProbabilityTheory Set
+open MathlibExt.Probability.TotalVariationDistance
+open MathlibExt.InformationTheory.MeasurePinsker
+
+/-- **Exact total-variation distance between shifted real Gaussians.** For `σ > 0` and `h ∈ ℝ`,
+let `Φ(t) = cdf (gaussianReal 0 1) t` be the standard normal cumulative distribution function.
+The total-variation distance (supremum of `|μ(B) - ν(B)|` over measurable `B`) between `N(0, σ²)`
+and `N(h, σ²)` is `2Φ(|h|/(2σ)) - 1`; equivalently the total-variation (`L¹`) norm is
+`4Φ(|h|/(2σ)) - 2`; and for `h > 0` the supremum is attained at the half-line `[h/2, ∞)`.
+Gaussian laws are probability measures, so no further hypotheses are needed.
+
+Sources: E. Torgersen, _Comparison of Statistical Experiments_, Cambridge University Press,
+1991, Section 7.5, https://doi.org/10.1017/CBO9780511666353; A. B. Tsybakov, _Introduction to
+Nonparametric Estimation_, Springer, 2009, Chapter 2, Section 2.4,
+https://doi.org/10.1007/b13794. -/
+public theorem totalVariationDist_gaussianReal_shift (σ h : ℝ) (hσ : 0 < σ) :
+    totalVariationDist (gaussianReal 0 (σ ^ 2).toNNReal)
+      (gaussianReal h (σ ^ 2).toNNReal)
+      = 2 * cdf (gaussianReal 0 1) (|h| / (2 * σ)) - 1
+    ∧ tvDist (gaussianReal 0 (σ ^ 2).toNNReal)
+      (gaussianReal h (σ ^ 2).toNNReal)
+      = 4 * cdf (gaussianReal 0 1) (|h| / (2 * σ)) - 2
+    ∧ (0 < h →
+      |((gaussianReal 0 (σ ^ 2).toNNReal) (Set.Ici (h / 2))).toReal
+        - ((gaussianReal h (σ ^ 2).toNNReal) (Set.Ici (h / 2))).toReal|
+        = totalVariationDist (gaussianReal 0 (σ ^ 2).toNNReal)
+          (gaussianReal h (σ ^ 2).toNNReal)) := by
+  set v := (σ ^ 2).toNNReal with hvdef
+  have hv : 0 < v := by rw [hvdef]; exact Real.toNNReal_pos.mpr (by positivity)
+  have hsq : √(v : ℝ) = σ := by
+    rw [hvdef, Real.coe_toNNReal _ (sq_nonneg σ), Real.sqrt_sq hσ.le]
+  have value : totalVariationDist (gaussianReal 0 v) (gaussianReal h v)
+      = 2 * cdf (gaussianReal 0 1) (|h| / (2 * σ)) - 1 := by
+    rcases le_or_gt 0 h with hh | hh
+    · rw [(InformationTheory.gaussian_shift_variation 0 h hh v hv).2, hsq, abs_of_nonneg hh,
+        sub_zero]
+    · rw [totalVariationDist_comm, (InformationTheory.gaussian_shift_variation h 0 hh.le v hv).2,
+        hsq, abs_of_neg hh, zero_sub]
+  refine ⟨value, ?_, fun hh => ?_⟩
+  · rw [tvDist_eq_two_mul_totalVariationDist, value]; ring
+  · have hl := (InformationTheory.gaussian_shift_variation 0 h hh.le v hv).1
+    simp only [zero_add] at hl
+    have compl (μ : ℝ) : ((gaussianReal μ v) (Set.Ici (h / 2))).toReal
+        = 1 - (gaussianReal μ v).real (Iic (h / 2)) := by
+      have := nullSingletonClass_gaussianReal (μ := μ) hv.ne'
+      rw [← measure_congr Ioi_ae_eq_Ici, ← compl_Iic, ← measureReal_def,
+        probReal_compl_eq_one_sub measurableSet_Iic]
+    rw [compl 0, compl h, hl]
+    rw [show 1 - (gaussianReal 0 v).real (Iic (h / 2)) - (1 - (gaussianReal h v).real (Iic (h / 2)))
+      = -((gaussianReal 0 v).real (Iic (h / 2)) - (gaussianReal h v).real (Iic (h / 2))) by ring,
+      abs_neg, ← hl, abs_of_nonneg totalVariationDist_nonneg]
+
+end WantedExt.Probability.ShiftedGaussianTotalVariationWanted
