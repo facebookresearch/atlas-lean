@@ -19,6 +19,7 @@ Theorem 4.1 of the same source concerns global stability for separable incidence
 - [SIR disease-free global stability](../../../sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/sir-disease-free-globally-stable.md)
 - [SEIR endemic global stability](../../../sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/seir-endemic-globally-stable.md)
 - [SEIR disease-free global stability](../../../sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/seir-disease-free-globally-stable.md)
+- [Equilibrium equations for SEIRS with concave incidence](seirs-equilibrium-equations-with-concave-incidence.md)
 
 ## Sources
 
