@@ -10,7 +10,7 @@ g_3(\Lambda) = 140 \sum_{\lambda \in \Lambda \setminus \{0\}} \frac{1}{\lambda^6
 and $E_\Lambda$ is the curve $Y^2 = 4X^3 - g_2(\Lambda) X - g_3(\Lambda)$ over $\mathbb{C}$. For
 $\tau$ in the upper half-plane $\mathbb{H}$ write $\Lambda_\tau = \mathbb{Z} + \mathbb{Z}\tau$; then
 $g_2(\Lambda_\tau)$ and $g_3(\Lambda_\tau)$ are the $g_2(\tau)$ and $g_3(\tau)$ of
-[Jacobi's product formula](../../../NumberTheory/modular-forms-q-series/modular-forms/lattice-discriminant-eta-product.md),
+[Jacobi's product formula](../../../NumberTheory/modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/kronecker-limit-formulas-and-the-discriminant/lattice-discriminant-eta-product.md),
 and $\Delta(\tau) = g_2(\tau)^3 - 27 g_3(\tau)^2$.
 
 **Theorem.**
@@ -34,7 +34,7 @@ and $\Delta(\tau) = g_2(\tau)^3 - 27 g_3(\tau)^2$.
 
 - [Homothetic period pairs](../../../Analysis/special-functions/elliptic-functions/homothetic-complex-period-lattices/is-homothetic.md),
   for homothety of lattices
-- [Jacobi's product formula for the discriminant of a lattice](../../../NumberTheory/modular-forms-q-series/modular-forms/lattice-discriminant-eta-product.md),
+- [Jacobi's product formula for the discriminant of a lattice](../../../NumberTheory/modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/kronecker-limit-formulas-and-the-discriminant/lattice-discriminant-eta-product.md),
   for $g_2(\tau)$, $g_3(\tau)$ and $\Delta(\tau)$
 
 ## Proof depends on
