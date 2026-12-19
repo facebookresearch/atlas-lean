@@ -10,11 +10,6 @@ $$F_c(u)=\lim_{b\downarrow c}\int_b^u\frac{dv}{f(v)}$$
 
 where this limit exists in $\mathbb R$.
 
-## Depends on
-
-- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-
 ## Sources
 
 - Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=20), AMS Graduate Studies in Mathematics 140, §1.3, (1.20)–(1.23), p. 9, and (1.30)–(1.32), p. 10.
