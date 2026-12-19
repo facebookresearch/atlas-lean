@@ -8,7 +8,7 @@ A *randomized algorithm* is an algorithm, for example a Turing machine or a rand
 
 ## Background
 
-- [Error amplification by independent repetition](error-amplification-by-independent-repetition.md)
+- [Error amplification by independent repetition](error-amplification/error-amplification-by-independent-repetition.md)
 
 ## Related topics
 
