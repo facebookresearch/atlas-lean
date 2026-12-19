@@ -71,7 +71,8 @@ public theorem mem_edges {n u v : ℕ} {bits : List Bool}
     subst b
     exact ⟨((u, v), true), he, rfl⟩
 
-private theorem edge_increasing {n : ℕ} {bits : List Bool} {e : ℕ × ℕ}
+/-- Each edge read from the pair bits has strictly increasing endpoints below the vertex count. -/
+public theorem edge_increasing {n : ℕ} {bits : List Bool} {e : ℕ × ℕ}
     (he : e ∈ edgesOfBits n bits) : e.1 < e.2 ∧ e.2 < n := by
   have h : e ∈ pairs n := (edges_sublist n bits).subset he
   obtain ⟨u, v⟩ := e
