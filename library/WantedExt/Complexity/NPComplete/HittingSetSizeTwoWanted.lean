@@ -56,13 +56,4 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted hittingSetSizeTwo_mem_NP :
     hittingSetSizeTwoDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to HITTING SET with subsets of size at most 2.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SP8], comment; Karp (1972),
-VERTEX COVER. -/
-public theorem_wanted satDec_polyManyOneRed_hittingSetSizeTwo :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec hittingSetSizeTwoDec
-
 end MetaMathlibExt.Complexity.NPComplete.HittingSetSizeTwo
