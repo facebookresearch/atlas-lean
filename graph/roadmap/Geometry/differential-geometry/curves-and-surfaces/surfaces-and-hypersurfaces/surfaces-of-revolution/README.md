@@ -4,5 +4,9 @@ Two different questions about a rotated profile have answers in its radius funct
 
 - [Bending along the two coordinate curves](principal-bends.md)
 - [Profiles with prescribed or bounded curvature](curvature-models.md)
-- [Geodesic equations and Clairaut’s relation](clairaut.md)
+- [The signed first integral of the angular equation](signed-angular-momentum-of-a-geodesic.md)
+- [The meridian equation at unit speed](unit-speed-meridian-equation.md)
+- [Meridians at zero angular momentum](meridians-at-zero-angular-momentum.md)
+- [The geodesic trace in longitude](geodesic-trace-in-longitude.md)
+- [Clairaut’s relation with the parallel line](clairaut-angle-with-a-parallel.md)
 - [Geodesic parallels, helices and returning paths](distinguished-paths.md)

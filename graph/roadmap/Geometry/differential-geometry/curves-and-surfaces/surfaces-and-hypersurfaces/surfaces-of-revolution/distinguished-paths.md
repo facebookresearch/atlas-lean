@@ -13,7 +13,11 @@ A meridian is always a geodesic when traversed in arclength. A circle of latitud
 
 ## Depends on
 
-- [Geodesic equations and Clairaut’s relation](clairaut.md)
+- [The signed first integral of the angular equation](signed-angular-momentum-of-a-geodesic.md)
+- [The meridian equation at unit speed](unit-speed-meridian-equation.md)
+- [Meridians at zero angular momentum](meridians-at-zero-angular-momentum.md)
+- [The geodesic trace in longitude](geodesic-trace-in-longitude.md)
+- [Clairaut’s relation with the parallel line](clairaut-angle-with-a-parallel.md)
 - [Bending along the two coordinate curves](principal-bends.md)
 - [Geodesic velocity curves in Euclidean space](../../../differentiable-manifolds/riemannian-geometry/geodesic-flow/is-geodesic-velocity-curve-vector-space.md) (on the flat cover of the cylinder)
 - [The fundamental group of the circle is infinite cyclic](../../../../../Topology/algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md) (for the two winding numbers of the torus)
