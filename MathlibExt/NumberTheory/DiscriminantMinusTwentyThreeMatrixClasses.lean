@@ -66,17 +66,17 @@ private lemma normred (i : Fin 3) :
   fin_cases i <;> norm_num [normal,q,IsGaussReduced,discrim]
 private lemma table {A B C : ℤ} (r : IsGaussReduced A B C) (d : discrim A B C = -23) :
     ∃ i, (A,B,C)=q (normal i) := by
-  have aa := r.pos; have cc := r.le; obtain ⟨bl,br⟩ := r.loose_bounds
-  change B^2-4*A*C= -23 at d
-  have bound : A≤2 := by
-    nlinarith [mul_nonneg (by omega : 0≤A-B) (by omega : 0≤A+B),
-      mul_nonneg aa.le (sub_nonneg.mpr cc)]
-  have bnd := r.boundary
-  have c : C=3 ∨ C=6 := by
-    interval_cases A <;> interval_cases B <;> norm_num at d <;> omega
-  rcases c with rfl|rfl <;> interval_cases A <;> interval_cases B <;>
-    norm_num at d <;> norm_num at bnd <;>
-    first | exact ⟨0,by decide⟩ | exact ⟨1,by decide⟩ | exact ⟨2,by decide⟩
+  have hm : (A,B,C) ∈ MetaMathlibExt.reducedFormsOfDiscriminant (-23) :=
+    MetaMathlibExt.GaussClassNumberTotient.mem_reducedForms.mpr ⟨r,d⟩
+  have hset : MetaMathlibExt.reducedFormsOfDiscriminant (-23) =
+      {(1,1,6),(2,-1,3),(2,1,3)} := by
+    decide +kernel
+  rw [hset] at hm
+  simp only [Finset.mem_insert,Finset.mem_singleton] at hm
+  rcases hm with h|h|h <;> rw [h]
+  · exact ⟨0,by decide⟩
+  · exact ⟨2,by decide⟩
+  · exact ⟨1,by decide⟩
 private lemma classifyPos {M : Mat} (pos : 0 < (q M).1)
     (disc : discrim (q M).1 (q M).2.1 (q M).2.2 = -23)
     (tr : M.trace = 1) : ∃ i, rel M (normal i) := by
@@ -101,7 +101,7 @@ private lemma uniqueNormal {i j : Fin 3} (h : rel (normal i) (normal j)) : i=j :
     have v := substitute_fst_pos (normred i).pos (normred i).discrim_neg g
     rw [← e] at v; exact False.elim ((not_lt_of_ge (neg_nonpos.mpr (normred j).pos.le)) v)
 
-/-- **Three integral conjugacy classes have quadratic discriminant minus twenty-three.**
+/-- **Three integral conjugacy classes with characteristic polynomial `T² − T + 6`.**
 The matrices $\begin{pmatrix}0&-6\\1&1\end{pmatrix}$, $\begin{pmatrix}0&-3\\2&1\end{pmatrix}$ and
 $\begin{pmatrix}-6&-12\\4&7\end{pmatrix}$ solve $A^2-A+6I=0$. Every integral two-by-two matrix
 solving that equation is conjugate under $\mathrm{GL}_2(\mathbb Z)$ to exactly one of them.
