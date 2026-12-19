@@ -78,13 +78,15 @@ private theorem row_tv_le {Y : Type*} [Fintype Y] [MeasurableSpace Y]
   linarith
 
 /-- **An in-family finite grid for universal channel coding.**
-For a family
-of discrete memoryless channels with finite alphabets $X,Y$ and integer
-$K>0$, there is a subfamily of at most $(K+1)^{|X||Y|}$ channels with the
-following property. Each original channel has one representative such that,
-for every length $n$, every input word, and every output event, the two
-conditional probabilities differ by at most $n|Y|/(2K)$. In particular the
-representative does not depend on the input word or the decoding region.
+Let $X,Y$ be finite alphabets, let $F$ be a set of discrete memoryless channels from $X$ to
+$Y$, each assigning a probability distribution on $Y$ to every input letter, and let $K>0$ be
+an integer; $F$, $X$ and $Y$ may be empty. Then there is a finite subset $S$ of $F$ with at
+most $(K+1)^{|X||Y|}$ elements (empty when $F$ is) such that every $W$ in $F$ has a
+representative $V$ in $S$ with the following property. For every blocklength $n\ge0$, every
+input word $x$ of length $n$ and every set $E$ of output words of length $n$, the
+probabilities of $E$ under the product laws $\prod_i W(x_i)$ and $\prod_i V(x_i)$ differ by at
+most $n|Y|/(2K)$. The same representative serves every blocklength, input word and event; at
+$n=0$ both laws are the point mass on the empty word.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,
