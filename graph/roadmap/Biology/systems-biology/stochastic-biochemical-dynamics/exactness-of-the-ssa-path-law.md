@@ -20,8 +20,8 @@ A good expansion adds a page for each pending prerequisite below and links it un
 ## Depends on
 
 - [Gillespie direct method (stochastic simulation algorithm)](gillespie-direct-method.md)
-- [Stochastic mass-action propensity](../stochastic-mass-action-metabolic-control-and-flu/propensity.md)
-- [State after one reaction firing](../stochastic-mass-action-metabolic-control-and-flu/fire.md)
+- [Stochastic mass-action propensity](../stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/propensity.md)
+- [State after one reaction firing](../stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/fire.md)
 
 ## Related topics
 

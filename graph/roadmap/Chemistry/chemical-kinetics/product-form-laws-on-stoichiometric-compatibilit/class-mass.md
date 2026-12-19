@@ -3,7 +3,7 @@
 Let `S` be a finite set, `c ∈ ℝ^S` and `Γ ⊆ ℕ^S` a set of states, possibly empty or infinite. The
 mass of `Γ` under the product-form weights is `π_c(Γ) = ∑_{x ∈ Γ} π_c(x)`, where
 `π_c(x) = ∏_s c_s^{x_s} e^{-c_s} / x_s!` is the
-[Poisson weight](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/poisson-weight.md)
+[Poisson weight](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/poisson-weight.md)
 of `x`. It is defined for every real `c` and every `Γ`: the sum is an unconditional sum over `ℕ^S`,
 with the convention that a family that is not summable sums to `0`, and `π_c(∅) = 0`.
 

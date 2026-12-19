@@ -11,7 +11,7 @@ L V(x) = \sum_{r \in \rho} \lambda_r(x)
 $$
 
 where $x - \mathrm{src}(r) + \mathrm{prod}(r)$ is the
-[state after $r$ fires](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/fire.md),
+[state after $r$ fires](../../../Biology/systems-biology/stochastic-reaction-networks-and-simulation/stochastic-mass-action-metabolic-control-and-flu/fire.md),
 computed coordinatewise with natural-number subtraction truncated at $0$. A reaction whose
 reactants are missing at $x$ has $\lambda_r(x) = 0$ and contributes nothing, so only reactions with
 $\mathrm{src}(r) \le x$, for which the subtraction is exact, enter the sum.
