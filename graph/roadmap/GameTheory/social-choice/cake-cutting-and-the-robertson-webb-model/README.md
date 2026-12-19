@@ -7,7 +7,6 @@
 - [Eval zero one](eval-zero-one.md)
 - [Additivity of evaluation queries](eval-add-eval.md)
 - [Total value of a partition of the cake](measure-real-add-measure-real-eq-one.md)
-- [Proportionality and envy-freeness coincide for two agents](is-proportional-iff-is-envy-free-of-fin.md)
 - [Half Cut](half-cut.md)
 - [Half Cut eq cut](half-cut-eq-cut.md)
 - [Is Least half Cut](is-least-half-cut.md)
