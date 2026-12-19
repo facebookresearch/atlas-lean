@@ -4,7 +4,7 @@ A bundled preorder consists of a carrier type and a preorder on it, with a refle
 
 ## Idea
 
-Two distinct objects can be mutually comparable in both directions without being identified.
+An object is a whole preordered type. Two distinct elements of its carrier may each be at most the other; this is a comparison inside that object, not a comparison of objects.
 
 ## Statements
 

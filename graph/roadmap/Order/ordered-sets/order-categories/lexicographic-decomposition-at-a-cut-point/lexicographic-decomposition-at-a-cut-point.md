@@ -1,6 +1,6 @@
 # Lexicographic decomposition at a cut point
 
-For a decidable transitive trichotomous relation $r$ and a point $x$, the relation is isomorphic to the lexicographic sum of its restrictions to elements related to $x$ and to the complementary elements. The forward map forgets the tag; its inverse tests whether an element is related to $x$.
+Let $r$ be a decidable transitive relation on a type $A$, and fix $x\in A$. Assume inclusive trichotomy: for any $a,b\in A$, at least one of $r(a,b)$, $a=b$ or $r(b,a)$ holds. Split $A$ at $x$ into the elements $a$ satisfying $r(a,x)$ and their complement. The map from the tagged lexicographic sum of the two restricted relations to $(A,r)$ forgets the tag and is a relation isomorphism. Its inverse sends $a$ to the first summand if $r(a,x)$ holds and to the second otherwise.
 
 ## Sources
 
