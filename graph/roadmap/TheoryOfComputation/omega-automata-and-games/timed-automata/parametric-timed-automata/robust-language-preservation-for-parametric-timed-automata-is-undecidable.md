@@ -20,8 +20,13 @@ $$
 **Theorem.** The robust language preservation problem for PTAs with one parameter is undecidable, also when the parameter
 is bounded.
 
-The same holds for the robust trace preservation problem. Over bounded time (properties that must hold within a given time
-$T$), robust language preservation is undecidable for PTAs with two parameters.
+## Remarks
+
+The source's claims beyond the statement above.
+
+- Definition 2.7: “The continuous versions of those problems additionally require that the language (resp. set of traces) is preserved under any other valuation of the form λ · v + (1 − λ) · v′, for λ ∈ [0, 1] (with the classical definition of addition and scalar multiplication).”
+- Theorem 3.11: “The robust trace-preservation problem is undecidable for PTA with one (possibly bounded) parameter.”
+- Theorem 3.13: “The robust language-preservation problem for PTA with two (possibly bounded) parameters is undecidable over bounded time.”
 
 ## Depends on
 
@@ -32,15 +37,6 @@ $T$), robust language preservation is undecidable for PTAs with two parameters.
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
-## Expansion
-
-The discrete reductions need only one preserving valuation, so they do not give robustness. This proof uses rational
-parameters and dense time and starts from a reduction of two-counter machine halting to EF-emptiness for one-parameter
-PTAs: a clock $t$ ticks every time unit and two parametric clocks satisfy $x_i = 1 - p \cdot c_i$ whenever $t = 0$, with
-$p \in (0, 1)$, so that a valuation $p$ can represent counter values below $1/p$. Zero-tests check $x_i = 1$ at $t = 0$, and an
-increment resets $x_i$ when it reaches $1 + p$ while the other clocks are reset at $1$. This encoding is then adapted to the
-language preservation problem as in the trace preservation proof.
 
 ## Sources
 
