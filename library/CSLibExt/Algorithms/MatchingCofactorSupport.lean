@@ -15,11 +15,10 @@ import Mathlib.Tactic
 /-!
 # Simultaneous certificates for all edges of perfect assignments
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Lemma 2.4, p. 14; §2.1.1, Algorithm 2.7, pp. 15–16. Vadhan bounds polynomial identity
-testing error and uses an Edmonds determinant to decide if a bipartite graph has a perfect
-matching. The all-edge certificate, deletion equivalence and simultaneous error estimate are
-proved here.
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.1, Lemma 2.4, p. 14; §2.1.1, Algorithm 2.7,
+pp. 15–16)][vadhan2012pseudorandomness]. Vadhan bounds polynomial identity testing error and uses an
+Edmonds determinant to decide if a bipartite graph has a perfect matching. The all-edge certificate,
+deletion equivalence and simultaneous error estimate are proved here.
 -/
 
 @[expose] public section
@@ -36,9 +35,9 @@ local notation "Coord" => Fin ((n + 1) * (n + 1))
 assignment if some permutation of columns onto rows sends `j` to `i` and uses present edges
 at every column. Being present in `G` alone is not sufficient.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1.1, Definition 2.5 and Algorithm 2.7, pp. 15–16, identifies perfect matchings with supported
-permutations. The fixed-edge requirement is imposed here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.1.1, Definition 2.5 and Algorithm 2.7,
+pp. 15–16)][vadhan2012pseudorandomness] identifies perfect matchings with supported permutations.
+The fixed-edge requirement is imposed here. -/
 def Allowed (G : Side → Side → Prop) (e : Edge) : Prop :=
   ∃ σ : Equiv.Perm Side, σ e.2 = e.1 ∧ ∀ j, G (σ j) j
 
@@ -47,9 +46,9 @@ mask; the remaining `n` columns and `n` rows are indexed in order, skipping thos
 A perfect assignment through the proposed edge exists exactly when that edge is present AND
 the remaining mask has a perfect assignment. For `n=0` the remainder is the empty assignment.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1.1, pp. 15–16, considers existence of a supported permutation. The edgewise restriction and
-extension bijections used here are local. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.1.1, pp. 15–16)][vadhan2012pseudorandomness] considers
+existence of a supported permutation. The edgewise restriction and extension bijections used here
+are local. -/
 theorem deletion (G : Side → Side → Prop) (i j : Side) : Allowed G (i, j) ↔ G i j ∧
     ∃ τ : Equiv.Perm (Fin n), ∀ c, G (i.succAbove (τ c)) (j.succAbove c) := by
   constructor
@@ -77,9 +76,9 @@ pair using `finProdFinEquiv`. A present edge gets the Edmonds determinant of the
 endpoint-deleted mask in those same variables (an unsigned minor); an absent edge gets zero, even
 if deleting its endpoints would leave a matching.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1.1, Algorithm 2.7, p. 16, uses the full symbolic determinant. The edge-masked minors are the
-support certificates introduced here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.1.1, Algorithm 2.7,
+p. 16)][vadhan2012pseudorandomness] uses the full symbolic determinant. The edge-masked minors are
+the support certificates introduced here. -/
 noncomputable def certificate (F : Type*) [Field F] (G : Side → Side → Prop) [DecidableRel G]
     (e : Edge) : MvPolynomial Coord F :=
   if G e.1 e.2 then rename (fun p : Fin n × Fin n =>
@@ -90,9 +89,9 @@ noncomputable def certificate (F : Type*) [Field F] (G : Side → Side → Prop)
 for an edge is nonzero iff some actual perfect permutation uses the edge; its total degree is
 at most `n` for parts of size `n+1`. Injective variable naming is important for this claim.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1.1, Algorithm 2.7, p. 16, gives the determinant criterion and degree for graph decision. Its
-application to each forced edge is proved here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.1.1, Algorithm 2.7,
+p. 16)][vadhan2012pseudorandomness] gives the determinant criterion and degree for graph decision.
+Its application to each forced edge is proved here. -/
 theorem generic (F : Type*) [Field F] (G : Side → Side → Prop) [DecidableRel G] (e : Edge) :
     (certificate F G e ≠ 0 ↔ Allowed G e) ∧ (certificate F G e).totalDegree ≤ n := by
   obtain ⟨i,j⟩ := e
@@ -117,8 +116,8 @@ adjugate of this matrix. Report precisely the present edges `(i,j)` with nonzero
 adjugate entry `(j,i)`. This does not divide by the determinant or by the edge weight: it is
 meaningful at singular matrices and zero weights.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1.1, Algorithm 2.7, p. 16, evaluates the whole determinant for a decision test. The
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.1.1, Algorithm 2.7,
+p. 16)][vadhan2012pseudorandomness] evaluates the whole determinant for a decision test. The
 one-adjugate readout for all edges is derived here. -/
 noncomputable def reported (G : Side → Side → Prop) [DecidableRel G] (w : Coord → F) :
     Finset Edge := by
@@ -131,9 +130,9 @@ noncomputable def reported (G : Side → Side → Prop) [DecidableRel G] (w : Co
 variables, membership in the returned set is exactly nonvanishing of the corresponding
 specialized polynomial. The cofactor sign does not affect the test, in any characteristic.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1.1, pp. 15–16, uses weighted edge substitutions. This relationship between specialized
-unsigned minors and masked adjugate entries is proved here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.1.1, pp. 15–16)][vadhan2012pseudorandomness] uses
+weighted edge substitutions. This relationship between specialized unsigned minors and masked
+adjugate entries is proved here. -/
 theorem readout (G : Side → Side → Prop) [DecidableRel G] (w : Coord → F) (e : Edge) :
     e ∈ reported G w ↔ eval w (certificate F G e) ≠ 0 := by
   obtain ⟨i,j⟩ := e
@@ -151,9 +150,8 @@ Over a field `F`, any set reported by the numerical estimator is contained in th
 perfect assignments, for every choice of weights, not only random ones. An edge outside this
 union has the zero polynomial; a numerical zero on an allowed edge is inconclusive.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1.1, p. 16, gives a one-sided graph test. The simultaneous edge-support soundness statement is
-local. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.1.1, p. 16)][vadhan2012pseudorandomness] gives a
+one-sided graph test. The simultaneous edge-support soundness statement is local. -/
 theorem sound (G : Side → Side → Prop) [DecidableRel G] (w : Coord → F) (e : Edge)
     (h : e ∈ reported G w) : Allowed G e := by
   apply (generic F G e).1.mp; intro hz; exact (readout G w e).mp h (by simp [hz])
@@ -161,9 +159,9 @@ theorem sound (G : Side → Side → Prop) [DecidableRel G] (w : Coord → F) (e
 /-- **True support.** The set of present edges used by at least one supported permutation
 between the two finite parts, with no optimality requirement.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1.1, pp. 15–16, models a perfect matching by a permutation. The union over such matchings is
-the target of the edge-support estimator here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.1.1, pp. 15–16)][vadhan2012pseudorandomness] models a
+perfect matching by a permutation. The union over such matchings is the target of the edge-support
+estimator here. -/
 noncomputable def allowedSet (G : Side → Side → Prop) : Finset Edge := by
   classical exact univ.filter (Allowed G)
 
@@ -174,8 +172,9 @@ minor size. No independence of different adjugate entries is assumed; they share
 Nonemptiness is needed for the uniform sampling interpretation, not the algebraic proof of
 the inequality. The bound may be vacuous for small samples.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Lemma 2.4, p. 14, bounds vanishing of one polynomial, and Algorithm 2.7, p. 16, tests graph
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.1, Lemma 2.4, p. 14)][vadhan2012pseudorandomness]
+bounds vanishing of one polynomial, and
+[S. P. Vadhan, *Pseudorandomness* (Algorithm 2.7, p. 16)][vadhan2012pseudorandomness] tests graph
 decision. The union bound here is over allowed edges. -/
 theorem simultaneous (G : Side → Side → Prop) [DecidableRel G] (S : Finset F)
     (_hs : S.Nonempty) :
@@ -213,9 +212,9 @@ has at least `2mn` elements, the probability of reporting an incorrect support i
 half. The single evaluated matrix suffices, including when there are
 no perfect assignments.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1.1, p. 16, selects a sampling size for a single existence test. This larger sampling budget
-certifies all allowed edges simultaneously. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.1.1, p. 16)][vadhan2012pseudorandomness] selects a
+sampling size for a single existence test. This larger sampling budget certifies all allowed edges
+simultaneously. -/
 theorem half_error (G : Side → Side → Prop) [DecidableRel G] (S : Finset F)
     (hs : S.Nonempty) (size : 2 * #{e : Edge | G e.1 e.2} * n ≤ S.card) :
     (#{w ∈ Fintype.piFinset (fun _ : Coord => S) | reported G w ≠ allowedSet G} : ℚ≥0) /

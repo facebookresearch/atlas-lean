@@ -13,9 +13,9 @@ import Mathlib.Tactic
 
 /-! # Masked cofactors on triangular and complete bipartite masks
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
-published December 2012, §2.1, Lemma 2.4, p. 14, and §2.1.1, Algorithm 2.7, p. 16. These
-examples distinguish all-edge support from graph decision and are supplied here.
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.1, Lemma 2.4, p. 14, and §2.1.1, Algorithm 2.7,
+p. 16)][vadhan2012pseudorandomness]. These examples distinguish all-edge support from graph
+decision and are supplied here.
 -/
 
 open MatchingCofactorSupport Finset Matrix
