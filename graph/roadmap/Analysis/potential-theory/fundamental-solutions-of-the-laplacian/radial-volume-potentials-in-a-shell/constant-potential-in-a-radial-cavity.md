@@ -14,7 +14,7 @@ The gradient in the open cavity therefore vanishes; the constant potential need 
 ## Proof depends on
 
 - [The Newtonian kernel is harmonic away from the origin](../harmonic-on-nhd-one-div-norm-pow-sub-two.md)
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): in polar coordinates at the center the Newtonian power times the volume factor leaves one power of the source radius.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): in polar coordinates at the center the Newtonian power times the volume factor leaves one power of the source radius.
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): at a boundary observation point, truncate the volume source to radii larger than $R+\varepsilon$, then let $\varepsilon\downarrow0$; the absolute Newtonian integrand dominates the truncated ones.
 
 ## Expansion
