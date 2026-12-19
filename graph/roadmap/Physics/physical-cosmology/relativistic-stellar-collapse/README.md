@@ -1,9 +1,10 @@
 # Relativistic stellar collapse
 
-The two 1939 papers of J. R. Oppenheimer, with G. M. Volkoff and with H. Snyder, on the end states of stars: the equilibrium sequence of cold ideal neutron cores and its maximum mass, and the exact collapse of a homogeneous dust ball, with the distinction between comoving clocks, exterior Schwarzschild time, the event horizon and the apparent horizon.
+The two 1939 papers of J. R. Oppenheimer, with G. M. Volkoff and with H. Snyder, on the end states of stars: the equilibrium sequence of cold ideal neutron cores and its numerically estimated mass limit, and the exact collapse of a homogeneous dust ball, with the distinction between comoving clocks, exterior Schwarzschild time, the event horizon and the apparent horizon.
 
 - [Equation of state of a cold ideal neutron gas](ideal-neutron-gas-equation-of-state.md)
-- [Oppenheimer–Volkoff sequence of ideal neutron cores](oppenheimer-volkoff-neutron-core-sequence.md)
+- [Low-density adiabatic index of the cold neutron gas](low-density-adiabatic-index-of-the-cold-neutron-gas.md)
+- [Finite-radius Oppenheimer–Volkoff sequence for an ideal neutron gas](finite-radius-equilibria-of-ideal-neutron-cores.md)
 - [Oppenheimer–Snyder model of homogeneous dust collapse](oppenheimer-snyder-dust-collapse.md)
 - [Comoving and Schwarzschild clocks on the Oppenheimer–Snyder surface](oppenheimer-snyder-surface-clocks.md)
 - [Interior light ray to the Oppenheimer–Snyder surface crossing](oppenheimer-snyder-interior-light-ray-to-the-surface-crossing.md)
