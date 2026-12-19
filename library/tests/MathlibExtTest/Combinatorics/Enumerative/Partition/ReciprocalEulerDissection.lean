@@ -9,13 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Tactic.Linarith
+import MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 
 open MetaMathlibExt PowerSeries
 
 local notation "𝔣" => qEulerProduct
 
-open MetaMathlibExt.one_div_f1_pow_four_eight_twelve_two_dissection in
+open MetaMathlibExt.QSeriesTransfer in
 example : Represents (X + C (2 : ℤ)) (fun q : ℂ ↦ q + 2) := by
   simpa using represents_X.add (represents_const 2)
 
