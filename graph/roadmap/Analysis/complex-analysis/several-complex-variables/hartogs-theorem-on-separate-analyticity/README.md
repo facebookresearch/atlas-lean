@@ -12,3 +12,4 @@
 - [Hartogs' lemma for sub-mean-value functions](hartogs-eventually-uniform-of-submean.md)
 - [Hartogs' theorem on separate analyticity](hartogs-separate-analyticity.md)
 - [Holomorphy across a function’s own zero set in several variables](holomorphy-across-a-functions-own-zero-set-in-several-variables.md)
+- [Osgood's lemma on open subsets of complex coordinate space](osgood-lemma-on-open-subsets-of-complex-coordinate-space.md)
