@@ -15,12 +15,12 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Cslib.Foundations.Data.List.IsChainFromTo
-import MathlibExt.Computability.TuringMachine.Composition
+public import Cslib.Foundations.Data.List.IsChainFromTo
+public import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # MINIMUM EQUIVALENT DIGRAPH belongs to NP
@@ -62,9 +62,10 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 /-! ### Reachability along chains -/
 
 /-- The arcs of `E`, read as a relation on vertices. -/
-private abbrev Arc (E : List (ℕ × ℕ)) (a b : ℕ) : Prop := DAdj E a b = true
+abbrev Arc (E : List (ℕ × ℕ)) (a b : ℕ) : Prop := DAdj E a b = true
 
-private theorem arc_iff {E : List (ℕ × ℕ)} {a b : ℕ} : Arc E a b ↔ (a, b) ∈ E := by
+/-- Adjacency along the given list of arcs is membership of the ordered pair. -/
+theorem arc_iff {E : List (ℕ × ℕ)} {a b : ℕ} : Arc E a b ↔ (a, b) ∈ E := by
   simp [Arc, DAdj]
 
 /-- Bounded reachability from `u` to `v` is a chain from `u` to `v` along the arcs with at most
@@ -114,7 +115,7 @@ private theorem length_le_of_nodup {F : List (ℕ × ℕ)} {c : List ℕ} {u v :
   simpa using (hnd.subperm hsub).length_le
 
 /-- The vertices of a chain from `u < n` along arcs with endpoints below `n` are below `n`. -/
-private theorem lt_of_mem_chain {n : ℕ} {F : List (ℕ × ℕ)} (hF : ∀ e ∈ F, e.1 < n ∧ e.2 < n)
+theorem lt_of_mem_chain {n : ℕ} {F : List (ℕ × ℕ)} (hF : ∀ e ∈ F, e.1 < n ∧ e.2 < n)
     {c : List ℕ} {u v : ℕ} (hc : c.IsChainFromTo (Arc F) u v) (hu : u < n) :
     ∀ x ∈ c, x < n := by
   intro x hx
@@ -141,11 +142,11 @@ private theorem reachable_of_reflTransGen {n : ℕ} {F : List (ℕ × ℕ)}
 /-! ### Walks along the kept arcs -/
 
 /-- A step of a walk along `F`: stay, or follow an arc of `F`. -/
-private def stepOk (F : List (ℕ × ℕ)) (x y : ℕ) : Bool := decide (x = y) || DAdj F x y
+def stepOk (F : List (ℕ × ℕ)) (x y : ℕ) : Bool := decide (x = y) || DAdj F x y
 
 /-- `W` is a walk along `F` from the tail of the arc `e` to its head: `W` starts at the tail,
 each vertex of `W` steps to the next one, and the last one steps to the head. -/
-private def walkOk (F : List (ℕ × ℕ)) (e : ℕ × ℕ) (W : List ℕ) : Bool :=
+def walkOk (F : List (ℕ × ℕ)) (e : ℕ × ℕ) (W : List ℕ) : Bool :=
   decide (W.headD 0 = e.1) && (decide (W.length = (W.tail ++ [e.2]).length) &&
     (W.zip (W.tail ++ [e.2])).all fun p => stepOk F p.1 p.2)
 
@@ -174,7 +175,7 @@ private theorem reflTransGen_of_steps {F : List (ℕ × ℕ)} :
     · exact .head h₁ ih
 
 /-- A passing walk joins the tail of its arc to the head. -/
-private theorem walkOk_reflTransGen {F : List (ℕ × ℕ)} {e : ℕ × ℕ} {W : List ℕ}
+theorem walkOk_reflTransGen {F : List (ℕ × ℕ)} {e : ℕ × ℕ} {W : List ℕ}
     (h : walkOk F e W = true) : Relation.ReflTransGen (Arc F) e.1 e.2 := by
   simp only [walkOk, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨hhead, hlen, hall⟩ := h
@@ -203,7 +204,7 @@ private theorem steps_of_chain {F : List (ℕ × ℕ)} {b : ℕ} :
 
 /-- A chain along the arcs of `F` from the tail of an arc `e` to its head passes as the walk of
 `e` along `F`. -/
-private theorem walkOk_of_chain {F : List (ℕ × ℕ)} {e : ℕ × ℕ} {c : List ℕ}
+theorem walkOk_of_chain {F : List (ℕ × ℕ)} {e : ℕ × ℕ} {c : List ℕ}
     (hc : c.IsChainFromTo (Arc F) e.1 e.2) : walkOk F e c = true := by
   have hne := hc.ne_nil
   obtain ⟨x, c', rfl⟩ := List.exists_cons_of_ne_nil hne
@@ -219,7 +220,7 @@ instance, in order. -/
 private abbrev Certificate := List (ℕ × ℕ) × List (List ℕ)
 
 /-- An arc with distinct endpoints below `n`. -/
-private def arcOk (n : ℕ) (e : ℕ × ℕ) : Bool :=
+def arcOk (n : ℕ) (e : ℕ × ℕ) : Bool :=
   decide (e.1 < n) && decide (e.2 < n) && !decide (e.1 = e.2)
 
 /-- The check of a certificate against a decoded instance. -/
@@ -323,12 +324,12 @@ private theorem check_complete {i : MinimumEquivalentDigraphInstance} (hw : Well
 
 /-- The raw arcs `k` and `e`, read on `delimit k ++ e`, have the same endpoints as decoded
 naturals. -/
-private def pairEqRaw (k e : List Bool) : Bool :=
+def pairEqRaw (k e : List Bool) : Bool :=
   decide (decodeNat (firstFrame e) = decodeNat (firstFrame k)) &&
     decide (decodeNat (afterFrame e) = decodeNat (afterFrame k))
 
 /-- An arc `a`, read on `delimit N ++ a`, has distinct endpoints below `N`. -/
-private def arcOkRaw (N a : List Bool) : Bool :=
+def arcOkRaw (N a : List Bool) : Bool :=
   decide (decodeNat (firstFrame a) < decodeNat N) &&
     decide (decodeNat (afterFrame a) < decodeNat N) &&
       !decide (decodeNat (firstFrame a) = decodeNat (afterFrame a))
@@ -337,14 +338,14 @@ private def arcOkRaw (N a : List Bool) : Bool :=
 private def memRaw (E f : List Bool) : Bool := anyF pairEqRaw f E
 
 /-- A step from `p` to `q`, read on `delimit F ++ delimit p ++ q`, stays or follows a kept arc. -/
-private def stepOkRaw (F p q : List Bool) : Bool :=
+def stepOkRaw (F p q : List Bool) : Bool :=
   decide (decodeNat p = decodeNat q) || anyF pairEqRaw (delimit p ++ q) F
 
 /-- The walk check, read on `delimit F ++ delimit a ++ W`: `W` is a nonempty concatenation of
 frames, its first payload and the payload of the first frame of `a` (the tail) have the same
 value, and `stepOkRaw F` passes from each payload of `W` to the next one and from the last one
 to the bits after the first frame of `a` (the head). -/
-private def walkOkRaw (F a W : List Bool) : Bool :=
+def walkOkRaw (F a W : List Bool) : Bool :=
   decide (decodeNat (firstFrame W) = decodeNat (firstFrame a)) &&
     all2 stepOkRaw F W (afterFrame W ++ delimit (afterFrame a))
 
@@ -528,7 +529,8 @@ private theorem any_pairEq {E : List (ℕ × ℕ)} (x y : ℕ) :
   · intro h
     exact ⟨(x, y), h, by simp⟩
 
-private theorem arcOkRaw_eq (N : List Bool) {a : List Bool} {e : ℕ × ℕ}
+/-- The endpoint test on a decoded arc agrees with the test on its bits. -/
+theorem arcOkRaw_eq (N : List Bool) {a : List Bool} {e : ℕ × ℕ}
     (ha : bitDecode a = some e) : arcOkRaw N a = arcOk (decodeNat N) e := by
   obtain ⟨ha₁, ha₂⟩ := decode_pair_fields ha
   simp only [arcOkRaw, arcOk, Option.some.inj ha₁, Option.some.inj ha₂]
@@ -548,7 +550,7 @@ private theorem stepOkRaw_eq {Fw : List Bool} {F : List (ℕ × ℕ)} (hF : bitD
 /-- Dropping the first frame of a bit string that decodes to a list of naturals, and appending
 the frame `delimit s`, gives a bit string that decodes to the tail of that list followed by
 `decodeNat s`. -/
-private theorem decode_tail_append {W : List Bool} {Ws : List ℕ}
+theorem decode_tail_append {W : List Bool} {Ws : List ℕ}
     (h : bitDecode (α := List ℕ) W = some Ws) (s : List Bool) :
     bitDecode (α := List ℕ) (afterFrame W ++ delimit s) = some (Ws.tail ++ [decodeNat s]) := by
   rw [Cslib.Complexity.PolynomialEncoding.decode_list_nat] at h ⊢
@@ -573,7 +575,8 @@ private theorem firstFrame_decode {W : List Bool} {Ws : List ℕ}
   | nil => rfl
   | cons p ps => simp
 
-private theorem walkOkRaw_eq {Fw a W : List Bool} {F : List (ℕ × ℕ)} {e : ℕ × ℕ}
+/-- The walk test on decoded arcs, endpoints and walk agrees with the test on their bits. -/
+theorem walkOkRaw_eq {Fw a W : List Bool} {F : List (ℕ × ℕ)} {e : ℕ × ℕ}
     {Ws : List ℕ} (hF : bitDecode Fw = some F) (ha : bitDecode a = some e)
     (hW : bitDecode W = some Ws) : walkOkRaw Fw a W = walkOk F e Ws := by
   obtain ⟨ha₁, ha₂⟩ := decode_pair_fields ha
@@ -613,27 +616,38 @@ private theorem verify_of_decode_none_right {w : List Bool}
 
 /-! ### The verifier is polynomial-time -/
 
+private theorem polyPairEqRaw : IsPolyTime fun s => pairEqRaw (firstFrame s) (afterFrame s) := by
+  have hF := polyFirstFrame
+  have hA := polyAfterFrame
+  exact combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF)) (polyNatEq (hA.comp hA) (hF.comp hA))
+
+/-- Testing an encoded arc for distinct endpoints below an encoded bound takes polynomial time. -/
+theorem polyArcOkRaw : IsPolyTime fun s => arcOkRaw (firstFrame s) (afterFrame s) := by
+  have hF := polyFirstFrame
+  have hA := polyAfterFrame
+  exact combine Bool.and (combine Bool.and (polyNatLt (hA.comp hF) hF) (polyNatLt (hA.comp hA) hF))
+    (polyNotB (polyNatEq (hA.comp hF) (hA.comp hA)))
+
+/-- Checking a walk against a list of arcs and an endpoint pair takes polynomial time. -/
+theorem polyWalkOkRaw : IsPolyTime fun s => walkOkRaw (firstFrame s) (firstFrame (afterFrame s))
+    (afterFrame (afterFrame s)) := by
+  have hF := polyFirstFrame
+  have hA := polyAfterFrame
+  have hStep : IsPolyTime fun s => stepOkRaw (firstFrame s) (firstFrame (afterFrame s))
+      (afterFrame (afterFrame s)) :=
+    combine Bool.or (polyNatEq (hA.comp hF) (hA.comp hA))
+      (polyAnyF polyPairEqRaw (polyPack (hA.comp hF) (hA.comp hA)) hF)
+  exact combine Bool.and (polyNatEq ((hA.comp hA).comp hF) ((hA.comp hF).comp hF))
+      (polyAll2 hStep hF (hA.comp hA)
+        (Cslib.Complexity.PolynomialEncoding.StreamScan.polyAppend ((hA.comp hA).comp hA)
+          (((hA.comp hF).comp hA).comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit)))
+
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame
-  have hPair : IsPolyTime fun s => pairEqRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF)) (polyNatEq (hA.comp hA) (hF.comp hA))
-  have hArc : IsPolyTime fun s => arcOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (polyNatLt (hA.comp hF) hF) (polyNatLt (hA.comp hA) hF))
-      (polyNotB (polyNatEq (hA.comp hF) (hA.comp hA)))
   have hMem : IsPolyTime fun s => memRaw (firstFrame s) (afterFrame s) :=
-    polyAnyF hPair hA hF
-  have hStep : IsPolyTime fun s => stepOkRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    combine Bool.or (polyNatEq (hA.comp hF) (hA.comp hA))
-      (polyAnyF hPair (polyPack (hA.comp hF) (hA.comp hA)) hF)
-  have hWalk : IsPolyTime fun s => walkOkRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    combine Bool.and (polyNatEq ((hA.comp hA).comp hF) ((hA.comp hF).comp hF))
-      (polyAll2 hStep hF (hA.comp hA)
-        (Cslib.Complexity.PolynomialEncoding.StreamScan.polyAppend ((hA.comp hA).comp hA)
-          (((hA.comp hF).comp hA).comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit)))
+    polyAnyF polyPairEqRaw hA hF
   have hN := hX.comp hF
   have hE := (hX.comp hA).comp hF
   have hK := (hX.comp hA).comp hA
@@ -646,8 +660,8 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
       (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
       (Cslib.Complexity.PolynomialEncoding.FrameCount.isPolyTime_countCheck false)
   exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (polyAllF hArc hN hE) hCount) (polyAllF hMem hE hFw)) (polyNotB (polyFrameLt hK hFw)))
-    (polyAll2 hWalk hFw hE hWs)
+    (polyAllF polyArcOkRaw hN hE) hCount) (polyAllF hMem hE hFw)) (polyNotB (polyFrameLt hK hFw)))
+    (polyAll2 polyWalkOkRaw hFw hE hWs)
 
 private theorem polyVerify : IsPolyTime verify := by
   have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
