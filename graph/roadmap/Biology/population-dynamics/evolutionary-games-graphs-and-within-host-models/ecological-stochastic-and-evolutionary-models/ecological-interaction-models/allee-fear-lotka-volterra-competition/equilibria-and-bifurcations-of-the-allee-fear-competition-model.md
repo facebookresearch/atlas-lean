@@ -1,39 +1,32 @@
 # Equilibria and bifurcations of the Lotka–Volterra competition model with Allee and fear effects
 
-**Model.** Two competitors $x$ (subject to a strong Allee effect and to fear of its competitor) and $y$ (logistic) evolve, after nondimensionalization, by
+**Model.** Two competitors $x$ (subject to a strong Allee effect and to fear of its competitor) and $y$ (logistic) evolve, after nondimensionalization, by the [vector field](../../field.md)
 
 $$\frac{dx}{dt} = x\Big[(1-x)(x-p)\frac{1}{1+qy} - a y\Big],\qquad \frac{dy}{dt} = b\,y\,(1 - y - c x),$$
 
-with all parameters positive, Allee threshold $0 < p < 1$, fear coefficient $q > 0$, and initial data $x(0) > 0$, $y(0) > 0$.
-
-**Basic properties.** Solutions stay positive and bounded, with $\limsup_{t\to\infty} y(t) \le 1$ and $x(t) \le \max\{x(0), 1\}$. If $0 < x(0) \le p$, $y(0) \ge 0$ and $(x(0), y(0)) \ne (p, 0)$, then $x(t) \to 0$, and $(x(t), y(t)) \to (0,1) = E_3$ if $y(0) > 0$, $(x(t), y(t)) \to (0,0) = E_0$ if $y(0) = 0$: below the Allee threshold the first species collapses.
-
-**Equilibria.** Besides $E_0 = (0,0)$, the boundary equilibria are $E_1 = (1,0)$, $E_2 = (p,0)$ and $E_3 = (0,1)$. Interior equilibria $(x_*, 1 - c x_*)$ have $x_*$ a root of
+with $a, b > 0$, Allee threshold $0 < p < 1$, and $c, q > 0$ except where one of them is the bifurcation parameter. A [forward solution](../../is-forward-solution.md) satisfies the system at every $t \ge 0$ (one-sided at $t = 0$). Along the line $y = 1 - cx$ the interior equilibria are governed by the [quadratic](../../quad-a.md)
 
 $$A_1 x^2 + A_2 x + A_3 = 0,\qquad A_1 = a c^2 q + 1,\quad A_2 = -(2acq + ac + p + 1),\quad A_3 = a + aq + p,$$
 
-with discriminant $\Delta = A_2^2 - 4A_1A_3$. When $\Delta > 0$, $2A_1 + A_2 > 0$ and $0 < c < 1$ there are two interior equilibria $E_{1*}$ (smaller $x$) and $E_{2*}$; when $\Delta = 0$, $2A_1 + A_2 > 0$ and $0 < c < 1$ they merge into a single $E_{3*}$; in the remaining listed cases ($c = 1$ with $a + p < 1$, that is, $\Delta > 0$ and $2A_1 + A_2 > 0$ at $c = 1$; or $1 < c \le 1 + 1/q$ with $0 < p < 1/c$) there is exactly one interior equilibrium $E_{1*}$. (At $c = 1$ the roots are $x = 1$ and $x = (a + aq + p)/(aq + 1)$, so for $a + p \ge 1$ there is no interior equilibrium.)
+with discriminant $\Delta = A_2^2 - 4A_1A_3$ and quadratic-formula values $x_1 = (-A_2 - \sqrt{\Delta})/(2A_1)$ and $x_2 = (-A_2 + \sqrt{\Delta})/(2A_1)$, where $\sqrt{\Delta}$ is read as $0$ for $\Delta < 0$ and a quotient by $0$ as $0$. [Linear types](../../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/linear-type-2.md) (stable node, unstable node, saddle, degenerate) are read from the trace and determinant of the [Jacobian](../../jacobian.md) $J$ of the field.
 
-**Stability.**
+**Theorem.**
 
-- $E_1$ is a stable node if $c > 1$ and a saddle if $0 < c < 1$; at $c = 1$ it is an attracting saddle-node when $p \ne 1 - a$ and a nonhyperbolic saddle when $p = 1 - a$.
-- $E_2$ is an unstable node if $0 < p < 1/c$, a saddle if $p > 1/c$, and a repelling saddle-node if $p = 1/c$.
-- Interior equilibria: $E_{1*}$ is a saddle, $E_{2*}$ a stable node, $E_{3*}$ a saddle-node.
+1. *Basic properties* ($c, q > 0$). For a forward solution with $x(0), y(0) > 0$: for every $t \ge 0$, $x(t), y(t) > 0$, $x(t) \le \max\{x(0), 1\}$, $y(t) \le \max\{y(0), 1\}$, and $y(t)$ is at most the solution of the [logistic equation](../../../../logistic-growth-equation/logistic.md) $y' = by(1-y)$ with the same initial value; for every $\varepsilon > 0$, eventually $y(t) \le 1 + \varepsilon$, and $\limsup_{t\to\infty} y(t) \le 1$. If $0 < x(0) \le p$, $y(0) \ge 0$ and $(x(0), y(0)) \ne (p, 0)$, then $x(t) \to 0$, and $(x(t), y(t)) \to (0,1)$ if $y(0) > 0$, $(x(t), y(t)) \to (0,0)$ if $y(0) = 0$: below the Allee threshold the first species collapses.
+2. *Equilibria* ($c, q > 0$). The equilibria with $x = 0$ or $y = 0$ are exactly $E_0 = (0,0)$, $E_1 = (1,0)$, $E_2 = (p,0)$ and $E_3 = (0,1)$. The [interior equilibria](../../interior-equilibria.md) are the points $(x, 1 - cx)$ with $x > 0$, $1 - cx > 0$ and $A_1x^2 + A_2x + A_3 = 0$.
+3. *Number of interior equilibria* ($c, q > 0$).
+    - If $\Delta > 0$, $2A_1 + A_2 > 0$ and $c < 1$: $x_1 < x_2$, and the interior equilibria are exactly $E_{1*} = (x_1, 1 - cx_1)$ and $E_{2*} = (x_2, 1 - cx_2)$.
+    - If $\Delta = 0$, $2A_1 + A_2 > 0$ and $c < 1$: $x_1 = x_2$, and $E_{3*} = (x_1, 1 - cx_1)$ is the only interior equilibrium.
+    - If $c > 1$ and $p < 1/c$: $\Delta > 0$, and $E_{1*}$ is the only interior equilibrium.
+    - At $c = 1$: the roots of the quadratic are $1$ and $(a + aq + p)/(aq + 1)$; $a + p < 1$ if and only if $\Delta > 0$ and $2A_1 + A_2 > 0$; if $a + p < 1$, then $x_1 = (a + aq + p)/(aq + 1)$ and $E_{1*}$ is the only interior equilibrium; if $a + p \ge 1$, there is none.
+4. *Linearization* ($c, q > 0$). Wherever $1 + qy \ne 0$ the field has derivative $J(x, y)$. The eigenvalues of $J(E_1)$ are $p - 1$ and $b(1 - c)$: $E_1$ is a stable node for $c > 1$ and a saddle for $c < 1$. The eigenvalues of $J(E_2)$ are $p(1-p)$ and $b(1 - cp)$: $E_2$ is an unstable node for $p < 1/c$ and a saddle for $p > 1/c$. At an interior equilibrium $(x, 1 - cx)$, $J$ is a saddle if $x = x_1$ and $\Delta > 0$, a stable node if $x = x_2$ and $\Delta > 0$, and degenerate with negative trace if $\Delta = 0$.
+5. *Transcritical bifurcation at $c = 1$* ($q > 0$, $a + p \ne 1$). There are $\delta, r > 0$ and a branch $E(c)$ with $E(1) = E_1$, continuous at $c = 1$, such that for $|c - 1| < \delta$ the equilibria within distance $r$ of $E_1$ are exactly $E_1$ and $E(c)$. The second coordinate of $E(c)$ has the sign of $(1 - c)(1 - a - p)$. For $c < 1$, $E_1$ is a saddle and $E(c)$ a stable node; for $c > 1$, $E_1$ is a stable node and $E(c)$ a saddle.
+6. *Saddle-node bifurcation in $q$* ($0 < c < 1$). Let
 
-**Bifurcations.** At $c_{TR} = 1$ (with $p \ne 1 - a$) the system undergoes a transcritical bifurcation at $E_1$. With the fear coefficient as parameter, under $2A_1 + A_2 > 0$ and $0 < c < 1$, a saddle-node bifurcation occurs at $E_{3*}$ when
+    $$q_* = \frac{a^2c^2 + 2acp + 2ac + p^2 - 4a - 2p + 1}{4a\,(c^2p - cp - c + 1)}.$$
 
-$$q = q_* = \frac{a^2c^2 + 2acp + 2ac + p^2 - 4a - 2p + 1}{4a\,(c^2p - cp - c + 1)},$$
-
-the value where $\Delta = 0$: as $q$ crosses $q_*$ the number of interior equilibria changes between $0$ and $2$.
-
-## Depends on
-
-- [Logistic growth equation](../../../../logistic-growth-equation/logistic.md)
-
-## Expansion
-
-Positivity follows from writing each component as its initial value times an exponential of an integral. Boundedness of $y$ comes from comparison with the logistic equation; for $x$, the vector field points left on $\{x = 1\}$ and to the right of it. Interior equilibria are intersections of the line $y = 1 - cx$ with the fear-modified Allee nullcline, which reduces to the stated quadratic; root location in $(0,1)$ with $1 - cx \in (0,1)$ gives the case split. Hyperbolic stability is read off the Jacobian; the nonhyperbolic cases at $c = 1$ and $p = 1/c$ use center-manifold normal forms, and the bifurcations are verified with Sotomayor's transversality conditions. Because the fear term multiplies only the Allee growth factor, raising $q$ shrinks the region where both interior equilibria exist, so fear can remove the coexistence state entirely.
+    Then $\Delta = 0$ if and only if $q = q_*$, and $\Delta > 0$ if and only if $q < q_*$. For $q > 0$: if $2A_1 + A_2 > 0$, there are exactly two interior equilibria when $q < q_*$ and exactly one when $q = q_*$; there is none when $q > q_*$. If $2A_1 + A_2 > 0$ at $q = q_*$, then $2A_1 + A_2 > 0$ at every $q < q_*$. If $q_* > 0$, then $x_1 = x_2$ at $q = q_*$, and $x_1, x_2$ are continuous in $q$ at $q_*$.
 
 ## Sources
 
-- Shangming Chen, Fengde Chen, Vaibhava Srivastava and Rana D. Parshad, "Dynamical analysis of a Lotka–Volterra competition model with both Allee and fear effects", International Journal of Biomathematics 17 (2023), 2350077, <https://doi.org/10.1142/s1793524523500778>; numbering as in arXiv:2303.04919: Propositions 2.1, 2.3 and 2.4, Theorems 3.1, 4.1, 4.2, 4.3, 5.1 and 5.2.
+- Shangming Chen, Fengde Chen, Vaibhava Srivastava and Rana D. Parshad, "Dynamical analysis of a Lotka–Volterra competition model with both Allee and fear effects", International Journal of Biomathematics 17 (2023), 2350077, <https://doi.org/10.1142/s1793524523500778>; numbering as in arXiv:2303.04919: Propositions 2.1, 2.3 and 2.4, Theorems 3.1, 4.1, 4.2, 4.3, 5.1 and 5.2, the Jacobian (4.1) and Section 5.2. Items 5 and 6 state the two bifurcations through the equilibria on either side of the bifurcation value and their linear types; the source verifies them with Sotomayor's transversality conditions and classifies the nonhyperbolic equilibria ($E_1$ at $c = 1$, $E_2$ at $p = 1/c$, the interior equilibrium for $\Delta = 0$) as saddle-nodes or a nonhyperbolic saddle by center-manifold normal forms. Derived here, not stated in the source: the bounds $y(t) \le \max\{y(0), 1\}$ and $y(t)$ below the logistic solution; that the four points of item 2 are the only equilibria on the whole axes; $\Delta > 0$ for $c > 1$ and $p < 1/c$; at $c = 1$, the root $(a + aq + p)/(aq + 1)$ (Section 5.1 notes that $E_{2*}$ merges with $E_1$ there), the equivalence of $a + p < 1$ with $\Delta > 0$ and $2A_1 + A_2 > 0$, and the absence of interior equilibria for $a + p \ge 1$; that the matrix (4.1) is the derivative of the field wherever $1 + qy \ne 0$; the negative trace at the interior equilibrium for $\Delta = 0$ (Section 4.2 gives its zero determinant); the monotonicity of $2A_1 + A_2$ in item 6; and items 5 and 6 in the form stated. The source's own versions, where they differ: Section 3 lists $(0,0)$, $(1,0)$, $(p,0)$ and $(0,1)$ as the equilibria on the boundary of the first quadrant; Proposition 2.4 prints the limit $(0,0)$ for every $y(0) \ge 0$; Theorem 3.1 states the case $c > 1$ in three parts, each with $\Delta > 0$ and $0 < p < 1/c$ and each giving exactly one positive equilibrium $E_{1*}$ (Case I.1(c) for $2A_1 + A_2 > 0$ and $1 < c \le 1 + 1/q$, Case I.2(a) for $2A_1 + A_2 < 0$ and $1 < c < 1 + 1/q$, Case I.3(a) for $2A_1 + A_2 = 0$ and $c > 1$); Section 5.2 states that for $2A_1 + A_2 > 0$ and $0 < c < 1$ there are $0$, $1$ and $2$ positive equilibria when $\Delta < 0$, $\Delta = 0$ and $\Delta > 0$.

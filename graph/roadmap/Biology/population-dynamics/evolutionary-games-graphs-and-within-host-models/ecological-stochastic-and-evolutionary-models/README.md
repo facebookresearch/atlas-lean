@@ -19,7 +19,6 @@ Deterministic models of predation, competition, resource use and dispersal, and 
 - [Allee–fear competition model: the value `q⋆`](q-star.md)
 - [Allee–fear competition model: interior equilibria](interior-equilibria.md)
 - [Allee–fear competition model: forward solutions](is-forward-solution.md)
-- [Allee–fear competition model: dynamics, equilibria, stability and bifurcations](dynamics-equilibria-bifurcations.md)
 - [Allelopathic phytoplankton model with fear: vector field](field-2.md)
 - [Allelopathic phytoplankton model with fear: Jacobian matrix](jacobian-2.md)
 - [Allelopathic phytoplankton model with fear: the cubic `P`](cubic.md)
