@@ -39,3 +39,4 @@
 ## Complexified defining equations
 
 - [The Segre germ of a factored real hypersurface](the-segre-germ-of-a-factored-real-hypersurface.md)
+- [Holomorphic uniqueness on the conjugate diagonal](holomorphic-uniqueness-on-the-conjugate-diagonal.md)
