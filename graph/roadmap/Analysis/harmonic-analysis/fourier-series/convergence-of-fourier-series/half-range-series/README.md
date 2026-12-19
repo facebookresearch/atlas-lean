@@ -5,3 +5,4 @@ These pages cover piecewise smooth interval data, the normalization of real Four
 - [Piecewise smooth real data on a finite interval](piecewise-smooth-interval-data.md)
 - [Real Fourier coefficients on a symmetric period](real-coefficients-on-a-symmetric-period.md)
 - [Half-range Fourier series by odd and even reflection](half-range-series-by-reflection.md)
+- [Odd-harmonic sine series for the constant $\pi$](odd-sine-series-for-the-constant-pi.md)

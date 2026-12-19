@@ -16,12 +16,9 @@ $$
 
 ## Proof depends on
 
-- [Sine-series solution of the rectangular Dirichlet problem](sine-series-solution.md)
-
-## Expansion
-
-Attach the identity $\sum_{n\ge1,\ n\text{ odd}}(4/n)\sin(nx)=\pi$ for $0<x<\pi$ used in Lebl, §4.9, Example 4.9.1, p. 261.
+- [Odd-harmonic sine series for the constant $\pi$](../half-range-series/odd-sine-series-for-the-constant-pi.md): this is the required bottom-edge expansion at each $0<x<\pi$.
+- [Sine-series solution of the rectangular Dirichlet problem](sine-series-solution.md): set $a=b=\pi$, so $k_n=n$. Use $c_n=4/n$ for odd $n$ and $c_n=0$ otherwise. This gives the displayed series and the assigned values on the four open sides.
 
 ## Sources
 
-- [Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*, ed. 6, v6.11](https://www.jirka.org/diffyqs/diffyqs.pdf), §4.9, Example 4.9.1 and Figure 4.25, p. 261.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://github.com/jirilebl/diffyqs/releases/download/v6.11/diffyqs.pdf), ed. 6, version 6.11 (18 May 2026), §4.9, the rectangular series after (4.25), p. 260, and Example 4.9.1 and Figure 4.25, p. 261.
