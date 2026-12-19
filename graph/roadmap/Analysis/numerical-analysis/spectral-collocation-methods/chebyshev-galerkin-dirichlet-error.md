@@ -25,6 +25,8 @@ Since $a_\omega(w, v) = -(w'', v)_\omega$ for $w, v \in V_N$, the discrete equat
 ## Depends on
 
 - [Continuity and coercivity of the Chebyshev-weighted Dirichlet form](chebyshev-weighted-dirichlet-form-coercivity.md)
+- [Solution of a coercive variational problem](../discretization-of-differential-equations/c-a-s-lemma/variational-solution.md)
+- [Galerkin solution](../discretization-of-differential-equations/c-a-s-lemma/galerkin-solution.md)
 
 ## Proof depends on
 
@@ -32,6 +34,7 @@ Since $a_\omega(w, v) = -(w'', v)_\omega$ for $w, v \in V_N$, the discrete equat
 - [Error of the projection associated with the Chebyshev-weighted Dirichlet form](chebyshev-dirichlet-form-projection-error.md)
 - [Error of the weighted $H^1_0$ Jacobi projection](jacobi-weighted-h10-projection-error.md)
 - [Céa's lemma, infimum form](../discretization-of-differential-equations/c-a-s-lemma/norm-sub-galerkin-solution-le-i-inf.md)
+- [Aubin–Nitsche lemma, infimum form](../discretization-of-differential-equations/aubin-nitsche-lemma/aubin-nitsche-core.md), for the $L^2_\omega$ part by duality.
 
 ## Remarks
 
