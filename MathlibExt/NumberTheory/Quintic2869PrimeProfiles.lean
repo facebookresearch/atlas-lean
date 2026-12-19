@@ -28,10 +28,11 @@ private lemma box {K : Type*} [Field K] [NumberField K] (a : 𝓞 K) (p : ℕ) [
     (h : Algebra.adjoin ℤ {a} = ⊤) (s : Multiset (ZMod p)[X])
     (fac : (minpoly ℤ a).map (Int.castRingHom (ZMod p)) = s.prod)
     (good : ∀ f ∈ s, Irreducible f ∧ f.Monic) :
-    ∃ e : (_root_.Ideal.span ({(p:ℤ)} : Set ℤ)).primesOver (𝓞 K) ≃ ↥s.toFinset,
-      ∀ Q, Q.val.ramificationIdx ℤ=s.count (e Q).val ∧ Q.val.inertiaDeg ℤ=(e Q).val.natDegree ∧
-        ∀ g : ℤ[X], g.map (Int.castRingHom (ZMod p))=(e Q).val →
-          Q.val=_root_.Ideal.span {(p:𝓞 K),aeval a g} := by
+    ∃ e : (_root_.Ideal.span ({(p : ℤ)} : Set ℤ)).primesOver (𝓞 K) ≃ ↥s.toFinset,
+      ∀ Q, Q.val.ramificationIdx ℤ = s.count (e Q).val ∧
+        Q.val.inertiaDeg ℤ = (e Q).val.natDegree ∧
+        ∀ g : ℤ[X], g.map (Int.castRingHom (ZMod p)) = (e Q).val →
+          Q.val = _root_.Ideal.span {(p : 𝓞 K), aeval a g} := by
   classical
   have hp : ¬p∣RingOfIntegers.exponent a := by
     rw [RingOfIntegers.exponent_eq_one_iff.mpr h]; exact (Fact.out : p.Prime).not_dvd_one
@@ -66,11 +67,13 @@ private lemma rootFree4027 : ∀ z : ZMod 4027, z^3+174*z^2+3499*z+790≠0 := by
 
 set_option maxRecDepth 18000 in
 /-- **The three prime-ideal profiles in the quintic field of discriminant 2869.**
-In the integral power presentation for $X^5-X-1$, the factorizations $(X+6)^2(X^3+7X^2+13X+10)$
-modulo $19$, $(X+9)(X+39)^2(X^2+64X+61)$ modulo $151$ and $(X+1261)(X+2592)(X^3+174X^2+3499X+790)$
-modulo $4027$ index all primes above these three primes. Multiplicity is ramification index; degree
-is residue degree. Lifting a factor gives the two generators of its prime ideal, including the
-ramified linear factors.
+Let $K$ be a number field and $a$ an algebraic integer of $K$ with $\mathcal O_K = \mathbb Z[a]$
+and minimal polynomial $X^5-X-1$. Take the factorizations $(X+6)^2(X^3+7X^2+13X+10)$ modulo $19$,
+$(X+9)(X+39)^2(X^2+64X+61)$ modulo $151$ and $(X+1261)(X+2592)(X^3+174X^2+3499X+790)$ modulo
+$4027$. For each of these primes $p$, the prime ideals of $\mathcal O_K$ above $p$ correspond
+bijectively to the distinct factors $F$ of its factorization. For the prime $Q$ matched to $F$,
+the ramification index of $Q$ is the multiplicity of $F$, its residue degree is the degree of
+$F$, and $Q = (p, g(a))$ for every $g \in \mathbb Z[X]$ reducing to $F$ modulo $p$.
 
 Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf),
 v3.08, Example 3.51, p. 65. The cubic cofactor at 19 is calculated here by polynomial
@@ -78,13 +81,15 @@ division. The theorem uses the integral power presentation of Example 2.39. -/
 public theorem quintic_2869_prime_ideal_profiles {K : Type*} [Field K] [NumberField K]
     (a : 𝓞 K) (h : Algebra.adjoin ℤ {a} = ⊤) (minp : minpoly ℤ a = X ^ 5 - X - 1)
     (p : ℕ) (hp : p = 19 ∨ p = 151 ∨ p = 4027) :
-    let s : Multiset (ZMod p)[X] := if p=19 then
-      {X+6,X+6,X^3+7*X^2+13*X+10} else if p=151 then
-      {X+9,X+39,X+39,X^2+64*X+61} else {X+1261,X+2592,X^3+174*X^2+3499*X+790}
-    ∃ e : (_root_.Ideal.span ({(p:ℤ)} : Set ℤ)).primesOver (𝓞 K) ≃ ↥s.toFinset,
-      ∀ Q, Q.val.ramificationIdx ℤ=s.count (e Q).val ∧ Q.val.inertiaDeg ℤ=(e Q).val.natDegree ∧
-        ∀ g : ℤ[X], g.map (Int.castRingHom (ZMod p))=(e Q).val →
-          Q.val=_root_.Ideal.span {(p:𝓞 K),aeval a g} := by
+    let s : Multiset (ZMod p)[X] := if p = 19 then
+      {X + 6, X + 6, X ^ 3 + 7 * X ^ 2 + 13 * X + 10} else if p = 151 then
+      {X + 9, X + 39, X + 39, X ^ 2 + 64 * X + 61} else
+      {X + 1261, X + 2592, X ^ 3 + 174 * X ^ 2 + 3499 * X + 790}
+    ∃ e : (_root_.Ideal.span ({(p : ℤ)} : Set ℤ)).primesOver (𝓞 K) ≃ ↥s.toFinset,
+      ∀ Q, Q.val.ramificationIdx ℤ = s.count (e Q).val ∧
+        Q.val.inertiaDeg ℤ = (e Q).val.natDegree ∧
+        ∀ g : ℤ[X], g.map (Int.castRingHom (ZMod p)) = (e Q).val →
+          Q.val = _root_.Ideal.span {(p : 𝓞 K), aeval a g} := by
   classical
   have pr : p.Prime := by rcases hp with rfl|rfl|rfl <;> norm_num
   let : Fact p.Prime := ⟨pr⟩
