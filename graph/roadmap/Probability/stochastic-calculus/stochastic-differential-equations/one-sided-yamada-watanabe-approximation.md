@@ -30,7 +30,7 @@ For every $x\in\mathbb R$, $F_n(x)$ increases to $x^+=\max(x,0)$ as $n\to\infty$
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
