@@ -67,8 +67,8 @@ Problem 5.5(3), pp. 161–162, suggests this inclusive threshold. -/
 def flips (D : ℕ) (S : Finset L) := univ.filter fun x => 2 * D ≤ 3 * votes G (syndrome G S) x
 
 /-- **Expansion with loss `1/C`.**
-For each subset `S` containing at most `K` bit positions, require
-`|N(S)| ≥ (1-1/C)D|S|`, written without division. All applications assume `C≥24` and `D>0`.
+Every set `S` of at most `K` bit positions satisfies `C·D·|S| ≤ C·|N(S)| + D·|S|`. This always
+holds at `C = 0`; for `C > 0` it says `|N(S)| ≥ (1-1/C)D|S|`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problems 4.10 and 5.5(3), pp. 126, 161–162. The integer calibration used in the contraction proof
@@ -146,9 +146,11 @@ private theorem outside (reg : ∀ x, (G x).card = D) (hD : 0 < D) (hex : Expand
   have ho := (mem_filter.mp hr).2
   exact mem_filter.mpr ⟨mem_univ _, by change degree G E r % 2 = 1 at ho; omega⟩
 
-/-- **Outside vertices with many contacts.** For loss `1/C`, positive left degree `D`, and
-`2|E|≤K`, at most half as many bits outside `E` as in `E` see at least `3D/C` checks in its
-neighborhood. The conclusion is about all touched checks, not just those with odd degree.
+/-- **Outside vertices with many contacts.** Suppose `D > 0`, each bit has exactly `D` distinct
+checks, `C > 0`, sets of at most `K` bits expand with loss `1/C`, and `2|E| ≤ K`. Then twice the
+number of bits `x` outside `E` with `3D ≤ C·v(x)` is at most `|E|`, where `v(x)` counts the
+checks of `x` in the neighborhood of `E` (all touched checks, not just those with odd degree).
+Equivalently, at most `|E|/2` bits outside `E` see at least `3D/C` checks of that neighborhood.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.10(2), p. 126, asks for this with threshold of order `ε D`. The explicit choice
@@ -209,9 +211,10 @@ theorem contraction (reg : ∀ x, (G x).card = D) (hD : 0 < D) (hC : 24 ≤ C)
   omega
 
 omit [Fintype L] [DecidableEq L] in
-/-- **Unique-neighbor bound.** With degree `D` and expansion loss `1/C`, at least
-`(1-2/C)D|S|` checks see exactly one bit whenever the chosen bit set has size at most `K`,
-for positive `C`. The division-free statement includes the empty set.
+/-- **Unique-neighbor bound.** Suppose each bit has exactly `D` distinct checks and sets of at
+most `K` bits expand with loss `1/C`. Then every set `S` of at most `K` bits satisfies
+`C·D·|S| ≤ C·u + 2·D·|S|`, where `u` is the number of checks that see exactly one bit of `S`.
+This is trivial at `C = 0`; for `C > 0` it says `u ≥ (1-2/C)D|S|`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 4.10(1), p. 126, asks for this unique-neighbor inequality. Here the finite graph is

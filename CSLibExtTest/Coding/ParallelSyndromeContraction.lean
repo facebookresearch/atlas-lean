@@ -33,12 +33,14 @@ example : let E : Finset (Fin 3) := {0, 1}
     0 ∉ syndrome sparse E ∧ (syndrome sparse E).card = 22 ∧ flips sparse 12 E = E ∧
       decode sparse 12 1 E = ∅ := by decide +kernel
 
--- A degree-three graph with two shared checks but no such expansion. One bad bit fools the
--- two other bits exactly at the inclusive threshold. Two bad bits instead cancel on the shared
--- checks and stall. Both effects would be masked by re-evaluating checks after each single flip.
+-- A degree-three graph with two shared checks but no such expansion. One bad bit, `0`, fools
+-- the two other bits exactly at the inclusive threshold: the simultaneous round flips all three
+-- bits and leaves the errors `{1, 2}`, whereas correcting bit `0` alone would clear the
+-- syndrome. Two bad bits, `{0, 1}`, cancel on the shared checks: no bit reaches the threshold,
+-- so the decoder stalls (a sequential decoder with the same threshold would stall as well).
 private def dense (x : Fin 3) := univ.filter fun r : Fin 5 => r.val < 2 ∨ r.val = 2 + x.val
 example : (∀ x, (dense x).card = 3) ∧ ¬Expands dense 3 3 24 ∧
-    flips dense 3 {0} = univ ∧ (decode dense 3 1 {0}).card = 2 ∧
+    flips dense 3 {0} = univ ∧ decode dense 3 1 {0} = {1, 2} ∧
     flips dense 3 {0, 1} = ∅ ∧ decode dense 3 3 {0, 1} = {0, 1} := by unfold Expands; decide +kernel
 
 -- A nonzero codeword: both variables meet one shared check. Compare syndromes after adding
