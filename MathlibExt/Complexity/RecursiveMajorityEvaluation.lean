@@ -101,8 +101,8 @@ private lemma flipOut (d) (x : Addr d → Bool) : truth d (fun a => !x a)= !trut
 /-- **Query bounds for recursive ternary majority at every height.**
 On any fixed labeling of the $3^d$ leaves, independent uniform ternary order choices across
 levels give expected query count at most $(8/3)^d$. For every fixed order, independent fair
-leaf bits give expected count exactly $(5/2)^d$. Orders may be shared by all gates on the
-same level. For every order, the returned bit is the recursive ternary majority
+leaf bits give expected count exactly $(5/2)^d$. One order choice is shared by all gates on
+the same level. For every order, the returned bit is the recursive ternary majority
 `recursiveMajority` of the leaf bits. These are evaluator costs, not assertions of optimality
 over decision trees.
 
