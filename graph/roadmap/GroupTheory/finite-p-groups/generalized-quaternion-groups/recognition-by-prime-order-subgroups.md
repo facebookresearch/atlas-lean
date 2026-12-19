@@ -25,10 +25,18 @@ Suppose $P$ is a nontrivial finite $p$-group, where $p$ is prime. The following 
 - [Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../permutation-groups/symmetric-groups/cauchy-theorem-groups.md)
 - [A group of order p² is abelian for a prime p](../basic-structure-of-finite-p-groups/a-group-of-order-p-squared-is-abelian.md)
 - [Invariant factor decomposition of finite abelian groups](../../abelian-groups/structure-of-finitely-generated-abelian-groups/equiv-direct-sum-invariant-factors-of-fi.md)
+- [A group of order pⁿ has a normal subgroup of order pᵐ for each m ≤ n](../basic-structure-of-finite-p-groups/a-group-of-order-p-to-the-n-has-a-normal-subgroup-of-order-p-to-the-m-for-each-m-at-most-n.md)
+- [The generalized quaternion presentation defines a group of order $2^n$](../../presentations-and-decision-problems/presentations-of-standard-groups/generalized-quaternion-presentation-order.md)
+- [Homomorphisms out of a presented group (von Dyck's theorem)](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md)
 
 ## Expansion
 
-Remaining proof inputs: the central cyclic subgroup and the index-two cyclic subgroup in the nonabelian case, and the action on that subgroup identified in Appendix A (pp. 12–14).
+- Prove that if a nontrivial finite $p$-group has exactly one subgroup of order $p$, then every abelian subgroup of it is cyclic (Conrad, Appendix A, p. 12).
+- Prove that if $G$ is a nonabelian finite $p$-group all of whose abelian subgroups are cyclic, then $p=2$ and the center of $G$ has order $2$ (Conrad, Appendix A, pp. 12–13).
+- Prove that if $G$ is a nonabelian finite $2$-group all of whose abelian subgroups are cyclic and $N$ is a [normal subgroup](../../group-basics/normal-subgroup.md) of $G$ of order $4$, then the kernel $K$ of the conjugation action of $G$ on $N$ has index $2$ in $G$ and is cyclic (Conrad, Appendix A, p. 14).
+- Prove that, for such $G$ and $K$, some element $y\in G\setminus K$ has order $4$ (Conrad, Appendix A, p. 14).
+- Prove that, for such $G$, $K$ and $y$, writing $|G|=2^n$ and $K=\langle x\rangle$, one has $y^2=x^{2^{n-2}}$ (Conrad, Appendix A, p. 14).
+- Prove that, for such $G$, $K=\langle x\rangle$ and $y$, one has $yxy^{-1}=x^{-1}$ (Conrad, Appendix A, p. 14).
 
 ## Sources
 
