@@ -42,6 +42,9 @@ collapse for register automata over `(ℕ →₀ ZMod 2, +, 0)`:
   `cl = addSpan`, `clBound n = 2 ^ n`, and `univBound N = 2 ^ N`.
 * `hasAtMostOrbits_config_vecF2`: configurations `Config Q (ℕ →₀ ZMod 2) r` have at most
   `Nat.card Q * 2 ^ r * 2 ^ (2 ^ r)` orbits under `RelAut vecF2Structure`.
+* `hasAtMostOrbits_nerodeClass_of_configLang_cover_vecF2`: the orbit bound for every language
+  whose left quotients, and those of its complement, are finite unions of equivariant
+  configuration languages; the register-automaton results below are instances.
 * `hasAtMostOrbits_nerodeClass_of_complementary_nras_vecF2` and
   `orbitFinite_nerodeClass_of_complementary_nras_vecF2`: for **every** complementary pair of
   multi-register nondeterministic register automata `L, Lᶜ ∈ NRA(𝔽₂^(ℕ), +, 0)`, the Myhill–Nerode
@@ -1507,8 +1510,10 @@ theorem hasAtMostOrbits_config_vecF2 (Q : Type*) [Finite Q] (r : ℕ) :
         exact congrArg some hgw₀
 
 private theorem supports_configLang_vecF2 {S Q : Type*} {r : ℕ}
-    (A : RegisterAutomaton vecF2Structure S Q r) (c : Config Q VecF2 r) :
-    MulAction.Supports VecF2Aut (c.atoms : Set VecF2) (DataWord.ofLang (A.configLang c)) := by
+    (K : Config Q VecF2 r → Language (S × VecF2))
+    (hK : ∀ (g : VecF2Aut) (c : Config Q VecF2 r), K (g • c) = actLang g (K c))
+    (c : Config Q VecF2 r) :
+    MulAction.Supports VecF2Aut (c.atoms : Set VecF2) (DataWord.ofLang (K c)) := by
   intro g hg
   have hgc : g • c = c := Config.ext rfl (funext fun i => by
     change Option.map (g • ·) (c.regs i) = c.regs i
@@ -1517,31 +1522,37 @@ private theorem supports_configLang_vecF2 {S Q : Type*} {r : ℕ}
     | some a =>
       have ha : a ∈ c.atoms := Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i, by simp [h]⟩
       exact congrArg some (hg (Finset.mem_coe.mpr ha)))
-  have h1 := A.configLang_smul g c
+  have h1 := hK g c
   rw [hgc] at h1
-  exact (DataWord.smul_ofLang g (A.configLang c)).trans (congrArg DataWord.ofLang h1.symm)
+  exact (DataWord.smul_ofLang g (K c)).trans (congrArg DataWord.ofLang h1.symm)
 
-/-- Configuration language of `c` over `vecF2Structure` packaged as a `DclFSSet`. -/
+/-- The language `K c` of a configuration `c` over `vecF2Structure` packaged as a `DclFSSet`. -/
 private def configVecF2FSSet {S Q : Type*} {r : ℕ}
-    (A : RegisterAutomaton vecF2Structure S Q r) (c : Config Q VecF2 r) :
+    (K : Config Q VecF2 r → Language (S × VecF2))
+    (hK : ∀ (g : VecF2Aut) (c : Config Q VecF2 r), K (g • c) = actLang g (K c))
+    (c : Config Q VecF2 r) :
     DclFSSet VecF2Aut VecF2 (DataWord S VecF2) where
-  carrier := DataWord.ofLang (A.configLang c)
-  finiteSupport := ⟨c.atoms, supports_configLang_vecF2 A c⟩
+  carrier := DataWord.ofLang (K c)
+  finiteSupport := ⟨c.atoms, supports_configLang_vecF2 K hK c⟩
 
 private theorem configVecF2FSSet_smul {S Q : Type*} {r : ℕ}
-    (A : RegisterAutomaton vecF2Structure S Q r) (g : VecF2Aut) (c : Config Q VecF2 r) :
-    configVecF2FSSet A (g • c) = g • configVecF2FSSet A c := by
+    (K : Config Q VecF2 r → Language (S × VecF2))
+    (hK : ∀ (g : VecF2Aut) (c : Config Q VecF2 r), K (g • c) = actLang g (K c))
+    (g : VecF2Aut) (c : Config Q VecF2 r) :
+    configVecF2FSSet K hK (g • c) = g • configVecF2FSSet K hK c := by
   ext w
-  change w ∈ DataWord.ofLang (A.configLang (g • c)) ↔ w ∈ g • DataWord.ofLang (A.configLang c)
-  rw [A.configLang_smul, DataWord.smul_ofLang]
+  change w ∈ DataWord.ofLang (K (g • c)) ↔ w ∈ g • DataWord.ofLang (K c)
+  rw [hK, DataWord.smul_ofLang]
 
 private theorem card_clSupp_configVecF2FSSet_le {S Q : Type*} {r : ℕ}
-    (A : RegisterAutomaton vecF2Structure S Q r) (c : Config Q VecF2 r) :
-    (VecF2.modClosureSystem_vecF2.clSupp (configVecF2FSSet A c)).card ≤ 2 ^ r := by
-  have hsup : MulAction.Supports VecF2Aut (c.atoms : Set VecF2) (configVecF2FSSet A c) :=
-    DclFSSet.supports_iff_carrier.mpr (supports_configLang_vecF2 A c)
+    (K : Config Q VecF2 r → Language (S × VecF2))
+    (hK : ∀ (g : VecF2Aut) (c : Config Q VecF2 r), K (g • c) = actLang g (K c))
+    (c : Config Q VecF2 r) :
+    (VecF2.modClosureSystem_vecF2.clSupp (configVecF2FSSet K hK c)).card ≤ 2 ^ r := by
+  have hsup : MulAction.Supports VecF2Aut (c.atoms : Set VecF2) (configVecF2FSSet K hK c) :=
+    DclFSSet.supports_iff_carrier.mpr (supports_configLang_vecF2 K hK c)
   have hsub := VecF2.modClosureSystem_vecF2.clSupp_subset_cl hsup
-  calc (VecF2.modClosureSystem_vecF2.clSupp (configVecF2FSSet A c)).card
+  calc (VecF2.modClosureSystem_vecF2.clSupp (configVecF2FSSet K hK c)).card
       ≤ (VecF2.addSpan c.atoms).card := Finset.card_le_card hsub
     _ ≤ 2 ^ c.atoms.card := VecF2.card_addSpan_le c.atoms
     _ ≤ 2 ^ r := Nat.pow_le_pow_right (by decide) c.card_atoms_le
@@ -1592,33 +1603,49 @@ theorem vecF2NerodeOrbitBound_le_elementary (q₁ r₁ q₂ r₂ : ℕ) :
       _ = 2 ^ (A₁ + A₂) * 2 := (Nat.mul_two _).symm
   exact ModClosureSystem.modSplitOrbitBound_pow2_le_elementary hl
 
-/-- **Orbit bound for the Myhill–Nerode quotient over $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** Let
-$A$ and $B$ be register automata over `vecF2Structure` with finite state types $Q_1$, $Q_2$ and
-$r_1$, $r_2$ registers, such that the language of $B$ is the complement of the language of $A$. Then
-the Myhill–Nerode quotient of the language of $A$ has at most
-$\mathrm{vecF2NerodeOrbitBound}(|Q_1|, r_1, |Q_2|, r_2)$ orbits under
-$\mathrm{Aut}(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$. -/
-theorem hasAtMostOrbits_nerodeClass_of_complementary_nras_vecF2
+/-- **Orbit bound for a Myhill–Nerode quotient covered by configuration languages over
+$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** Let $G = \mathrm{Aut}(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$,
+let $Q_1$ and $Q_2$ be finite sets, $r_1, r_2 \in \mathbb{N}$, and let $L$ be a $G$-invariant
+language of data words over $S \times \mathbb{F}_2^{(\mathbb{N})}$. For $i = 1, 2$, let $K_i$ assign
+a language $K_i(c)$ to every configuration $c$, a state in $Q_i$ together with $r_i$ optional
+register values in $\mathbb{F}_2^{(\mathbb{N})}$, such that $K_i(g c) = g K_i(c)$ for every
+$g \in G$, and let $R_i$ assign to every word $v$ a finite set $R_i(v)$ of configurations, such that
+$$
+v^{-1} L = \bigcup_{c \in R_1(v)} K_1(c) \quad\text{and}\quad
+v^{-1} L^{\complement} = \bigcup_{c \in R_2(v)} K_2(c),
+$$
+where $v^{-1} M = \{w : v w \in M\}$. Then the Myhill–Nerode quotient of $L$ has at most
+$\mathrm{vecF2NerodeOrbitBound}(|Q_1|, r_1, |Q_2|, r_2)$ orbits under $G$. For a register
+automaton, $K(c)$ is the language accepted from $c$ and $R(v)$ the set of configurations reached
+by reading $v$.
+
+Source: derived here. -/
+theorem hasAtMostOrbits_nerodeClass_of_configLang_cover_vecF2
     {S Q₁ Q₂ : Type*} [Finite Q₁] [Finite Q₂] {r₁ r₂ : ℕ}
-    (A : RegisterAutomaton vecF2Structure S Q₁ r₁)
-    (B : RegisterAutomaton vecF2Structure S Q₂ r₂)
-    (hcompl : B.language = A.languageᶜ) :
-    HasAtMostOrbits VecF2Aut
-      (Set.univ : Set (DataNerodeClass A.language A.language_equivariant))
+    {L : Language (S × VecF2)} (hL : IsEquivariantLang VecF2Aut L)
+    (K₁ : Config Q₁ VecF2 r₁ → Language (S × VecF2))
+    (hK₁ : ∀ (g : VecF2Aut) (c : Config Q₁ VecF2 r₁), K₁ (g • c) = actLang g (K₁ c))
+    (K₂ : Config Q₂ VecF2 r₂ → Language (S × VecF2))
+    (hK₂ : ∀ (g : VecF2Aut) (c : Config Q₂ VecF2 r₂), K₂ (g • c) = actLang g (K₂ c))
+    (R₁ : List (S × VecF2) → Set (Config Q₁ VecF2 r₁)) (hR₁ : ∀ v, (R₁ v).Finite)
+    (R₂ : List (S × VecF2) → Set (Config Q₂ VecF2 r₂)) (hR₂ : ∀ v, (R₂ v).Finite)
+    (hL₁ : ∀ v, (L.leftQuotient v : Set (List (S × VecF2))) =
+      ⋃ c ∈ R₁ v, (K₁ c : Set (List (S × VecF2))))
+    (hL₂ : ∀ v, (Lᶜ.leftQuotient v : Set (List (S × VecF2))) =
+      ⋃ c ∈ R₂ v, (K₂ c : Set (List (S × VecF2)))) :
+    HasAtMostOrbits VecF2Aut (Set.univ : Set (DataNerodeClass L hL))
       (vecF2NerodeOrbitBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂) := by
   classical
-  let L := A.language
-  have hL_eqv := A.language_equivariant
-  have hLc_eqv : IsEquivariantLang VecF2Aut Lᶜ := hcompl ▸ B.language_equivariant
+  have hLc_eqv : IsEquivariantLang VecF2Aut Lᶜ := hL.compl
   let cfgToFS : Config Q₁ VecF2 r₁ ⊕ Config Q₂ VecF2 r₂ →
       DclFSSet VecF2Aut VecF2 (DataWord S VecF2)
-    | .inl c => configVecF2FSSet A c
-    | .inr c => configVecF2FSSet B c
+    | .inl c => configVecF2FSSet K₁ hK₁ c
+    | .inr c => configVecF2FSSet K₂ hK₂ c
   have hcfg_eqv : ∀ (g : VecF2Aut) (c : Config Q₁ VecF2 r₁ ⊕ Config Q₂ VecF2 r₂),
       cfgToFS (g • c) = g • cfgToFS c := by
     intro g c; cases c with
-    | inl c => exact configVecF2FSSet_smul A g c
-    | inr c => exact configVecF2FSSet_smul B g c
+    | inl c => exact configVecF2FSSet_smul K₁ hK₁ g c
+    | inr c => exact configVecF2FSSet_smul K₂ hK₂ g c
   let ℱ := Set.range cfgToFS
   have hℱinv : ∀ g : VecF2Aut, ∀ {F}, F ∈ ℱ → g • F ∈ ℱ := by
     rintro g _ ⟨c, rfl⟩; exact ⟨g • c, hcfg_eqv g c⟩
@@ -1637,10 +1664,10 @@ theorem hasAtMostOrbits_nerodeClass_of_complementary_nras_vecF2
     rintro _ ⟨c, rfl⟩
     cases c with
     | inl c =>
-      exact (card_clSupp_configVecF2FSSet_le A c).trans
+      exact (card_clSupp_configVecF2FSSet_le K₁ hK₁ c).trans
         (Nat.pow_le_pow_right (by decide) (le_max_left r₁ r₂))
     | inr c =>
-      exact (card_clSupp_configVecF2FSSet_le B c).trans
+      exact (card_clSupp_configVecF2FSSet_le K₂ hK₂ c).trans
         (Nat.pow_le_pow_right (by decide) (le_max_right r₁ r₂))
   have hSplitsOrb := VecF2.modClosureSystem_vecF2.hasAtMostOrbits_splits hℱinv hℱorb hℱdim
   have hwordSplit : ∀ v : List (S × VecF2),
@@ -1654,18 +1681,18 @@ theorem hasAtMostOrbits_nerodeClass_of_complementary_nras_vecF2
         Set.univ := by
       ext w; simp only [Set.mem_union, DataWord.mem_ofLang, Language.mem_leftQuotient,
         Set.mem_univ, iff_true]; exact Classical.em _
-    have hAfin := A.reachable_finite v
-    have hBfin := B.reachable_finite v
+    have hAfin := hR₁ v
+    have hBfin := hR₂ v
     refine ⟨hcov, hdisj, ?_, ?_⟩
-    · refine ⟨hAfin.toFinset.image fun c => DataWord.ofLang (A.configLang c), ?_, ?_⟩
+    · refine ⟨hAfin.toFinset.image fun c => DataWord.ofLang (K₁ c), ?_, ?_⟩
       · intro K hK
         obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
-        exact ⟨configVecF2FSSet A c, ⟨Sum.inl c, rfl⟩, rfl⟩
+        exact ⟨configVecF2FSSet K₁ hK₁ c, ⟨Sum.inl c, rfl⟩, rfl⟩
       · ext w
         rw [DataWord.mem_ofLang]
-        have hq := congrArg (w.toList ∈ ·) (A.leftQuotient_language v)
+        have hq := congrArg (w.toList ∈ ·) (hL₁ v)
         change (w.toList ∈ L.leftQuotient v) =
-          (w.toList ∈ ⋃ c ∈ A.reachable v, (A.configLang c : Set (List (S × VecF2)))) at hq
+          (w.toList ∈ ⋃ c ∈ R₁ v, (K₁ c : Set (List (S × VecF2)))) at hq
         rw [hq]
         exact ⟨fun hw => by
             obtain ⟨_, hK, hwK⟩ := Set.mem_iUnion₂.mp hw
@@ -1673,17 +1700,17 @@ theorem hasAtMostOrbits_nerodeClass_of_complementary_nras_vecF2
             exact Set.mem_iUnion₂.mpr ⟨c, hAfin.mem_toFinset.mp hc, hwK⟩,
           fun hw => by
             obtain ⟨c, hc, hwc⟩ := Set.mem_iUnion₂.mp hw
-            exact Set.mem_iUnion₂.mpr ⟨DataWord.ofLang (A.configLang c),
+            exact Set.mem_iUnion₂.mpr ⟨DataWord.ofLang (K₁ c),
               Finset.mem_image_of_mem _ (hAfin.mem_toFinset.mpr hc), hwc⟩⟩
-    · refine ⟨hBfin.toFinset.image fun c => DataWord.ofLang (B.configLang c), ?_, ?_⟩
+    · refine ⟨hBfin.toFinset.image fun c => DataWord.ofLang (K₂ c), ?_, ?_⟩
       · intro K hK
         obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hK)
-        exact ⟨configVecF2FSSet B c, ⟨Sum.inr c, rfl⟩, rfl⟩
+        exact ⟨configVecF2FSSet K₂ hK₂ c, ⟨Sum.inr c, rfl⟩, rfl⟩
       · ext w
-        rw [← hcompl, DataWord.mem_ofLang]
-        have hq := congrArg (w.toList ∈ ·) (B.leftQuotient_language v)
-        change (w.toList ∈ B.language.leftQuotient v) =
-          (w.toList ∈ ⋃ c ∈ B.reachable v, (B.configLang c : Set (List (S × VecF2)))) at hq
+        rw [DataWord.mem_ofLang]
+        have hq := congrArg (w.toList ∈ ·) (hL₂ v)
+        change (w.toList ∈ Lᶜ.leftQuotient v) =
+          (w.toList ∈ ⋃ c ∈ R₂ v, (K₂ c : Set (List (S × VecF2)))) at hq
         rw [hq]
         exact ⟨fun hw => by
             obtain ⟨_, hK, hwK⟩ := Set.mem_iUnion₂.mp hw
@@ -1691,9 +1718,9 @@ theorem hasAtMostOrbits_nerodeClass_of_complementary_nras_vecF2
             exact Set.mem_iUnion₂.mpr ⟨c, hBfin.mem_toFinset.mp hc, hwK⟩,
           fun hw => by
             obtain ⟨c, hc, hwc⟩ := Set.mem_iUnion₂.mp hw
-            exact Set.mem_iUnion₂.mpr ⟨DataWord.ofLang (B.configLang c),
+            exact Set.mem_iUnion₂.mpr ⟨DataWord.ofLang (K₂ c),
               Finset.mem_image_of_mem _ (hBfin.mem_toFinset.mpr hc), hwc⟩⟩
-  let toSplit : DataNerodeClass L hL_eqv →
+  let toSplit : DataNerodeClass L hL →
       Set (DataWord S VecF2) × Set (DataWord S VecF2) := fun q =>
     Quotient.lift (s := nerodeSetoid L)
       (fun v => (DataWord.ofLang (L.leftQuotient v), DataWord.ofLang (Lᶜ.leftQuotient v)))
@@ -1703,7 +1730,7 @@ theorem hasAtMostOrbits_nerodeClass_of_complementary_nras_vecF2
           ext z; exact not_congr ((nerodeRel_iff.mp huv) z)
         exact Prod.ext (congrArg DataWord.ofLang h1) (congrArg DataWord.ofLang h2))
       q.toNerode
-  have htoSplit_eqv : ∀ (g : VecF2Aut) (q : DataNerodeClass L hL_eqv),
+  have htoSplit_eqv : ∀ (g : VecF2Aut) (q : DataNerodeClass L hL),
       toSplit (g • q) = g • toSplit q := by
     rintro g ⟨q⟩
     induction q using Quotient.inductionOn with
@@ -1717,8 +1744,8 @@ theorem hasAtMostOrbits_nerodeClass_of_complementary_nras_vecF2
           Language.mem_leftQuotient, Language.mem_leftQuotient]
         have h := isEquivariantLang_iff.mp hK g⁻¹ (actWord g v ++ w.toList)
         simpa [actWord_append, actWord_inv_cancel] using h.symm
-      exact Prod.ext (hleft L hL_eqv) (hleft Lᶜ hLc_eqv)
-  have htoSplit_inj : Set.InjOn toSplit (Set.univ : Set (DataNerodeClass L hL_eqv)) := by
+      exact Prod.ext (hleft L hL) (hleft Lᶜ hLc_eqv)
+  have htoSplit_inj : Set.InjOn toSplit (Set.univ : Set (DataNerodeClass L hL)) := by
     rintro ⟨q₁⟩ _ ⟨q₂⟩ _ hEq
     induction q₁ using Quotient.inductionOn with
     | _ v₁ =>
@@ -1730,6 +1757,25 @@ theorem hasAtMostOrbits_nerodeClass_of_complementary_nras_vecF2
       induction q using Quotient.inductionOn with
       | _ v => exact hwordSplit v)
     htoSplit_inj (fun _ _ _ => Set.mem_univ _)
+
+/-- **Orbit bound for the Myhill–Nerode quotient over $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** Let
+$A$ and $B$ be register automata over `vecF2Structure` with finite state types $Q_1$, $Q_2$ and
+$r_1$, $r_2$ registers, such that the language of $B$ is the complement of the language of $A$. Then
+the Myhill–Nerode quotient of the language of $A$ has at most
+$\mathrm{vecF2NerodeOrbitBound}(|Q_1|, r_1, |Q_2|, r_2)$ orbits under
+$\mathrm{Aut}(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$. -/
+theorem hasAtMostOrbits_nerodeClass_of_complementary_nras_vecF2
+    {S Q₁ Q₂ : Type*} [Finite Q₁] [Finite Q₂] {r₁ r₂ : ℕ}
+    (A : RegisterAutomaton vecF2Structure S Q₁ r₁)
+    (B : RegisterAutomaton vecF2Structure S Q₂ r₂)
+    (hcompl : B.language = A.languageᶜ) :
+    HasAtMostOrbits VecF2Aut
+      (Set.univ : Set (DataNerodeClass A.language A.language_equivariant))
+      (vecF2NerodeOrbitBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂) :=
+  hasAtMostOrbits_nerodeClass_of_configLang_cover_vecF2 A.language_equivariant
+    A.configLang A.configLang_smul B.configLang B.configLang_smul
+    A.reachable A.reachable_finite B.reachable B.reachable_finite
+    A.leftQuotient_language (fun v => by rw [← hcompl]; exact B.leftQuotient_language v)
 
 /-- **Orbit-finite Myhill–Nerode quotient over $(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** If a data
 language $L$ over `vecF2Structure` and its complement are both NRA-recognizable
