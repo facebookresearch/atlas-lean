@@ -11,3 +11,5 @@ These pages cover relative operator bounds, tests using resolvents, and compactn
 - [Second resolvent identity on a common domain](second-resolvent-identity.md)
 - [Ordered factorization of the perturbation–resolvent product](perturbation-times-perturbed-resolvent.md)
 - [Transfer of a left resolvent product under a relatively bounded perturbation](ordered-resolvent-product-transfer.md)
+- [Closedness of a full-domain resolvent product](closedness-of-a-full-domain-resolvent-product.md)
+- [First resolvent identity with a left operator factor](first-resolvent-identity-with-a-left-operator-factor.md)
