@@ -29,7 +29,8 @@ For $n$ pairs of decisions remaining, starting at pair index $k$, each player su
 Boolean actions, with true meaning take. At pair $k$ the first player can stop at $(k+4,k)$;
 after a pass the second can stop at $(k+1,k+4)$. Two passes advance the pair index by one.
 With no decisions left each receives $k+2$. All dollar payoffs and indices are nonnegative
-integers. The textbook game starts at $k=0$ with $n=48$; this recursion also describes tails.
+integers. The textbook game starts at $k=0$ with $n=48$; for $k+n=48$ the recursion
+describes the tail starting at pair $k$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Example 6.1.6, p. 116, and Figure 6.4, p. 118, supply
