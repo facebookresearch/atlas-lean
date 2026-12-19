@@ -41,12 +41,22 @@ private lemma hinge_slopes (a b t : ℝ) (hb : 0 < b) :
       exact min_eq_left ((div_lt_iff₀ hb).mp hs).le
 
 /-- **The slope jumps of the optimal testing risk recover the likelihood-ratio masses.**
-For two laws $p,q$ on a finite alphabet, assume $q$ is positive at every letter. Weight false
-acceptance by $t\ge0$ and false rejection by one. The least risk over randomized tests is
-$B(t)=\sum_x\min(p_x,tq_x)$. The right slope is the $q$-mass of ratios strictly above $t$;
-the left slope includes the ties. Consequently the slope drop at $t$ equals the mass of
-that likelihood ratio under $q$, and multiplying it by $t$ recovers its mass under $p$.
-At zero the left slope refers to the displayed piecewise-linear extension to the real line.
+Let $X$ be a finite type, possibly empty, let $p:X\to\mathbb R$ be arbitrary and
+$q:X\to\mathbb R$ positive at every point; neither needs to sum to one. Write
+$L_x=p_x/q_x$ and $B(s)=\sum_x\min(p_x,sq_x)$ for $s\in\mathbb R$. For every real $t$:
+the minimum of $\sum_x\bigl(p_x(1-f_x)+tq_xf_x\bigr)$ over all $f:X\to\mathbb R$ with
+$0\le f_x\le1$ for every $x$ exists and equals $B(t)$; the right derivative of $B$ at $t$
+(within $[t,\infty)$) is $\sum_{x:\,L_x>t}q_x$; the left derivative (within
+$(-\infty,t]$) is $\sum_{x:\,L_x\ge t}q_x$; their difference is $\sum_{x:\,L_x=t}q_x$;
+and $t$ times this difference is $\sum_{x:\,L_x=t}p_x$.
+
+In the probability case, $p$ and $q$ are laws on $X$, $t\ge0$ weighs an error under $q$
+against an error under $p$, and $f_x$ is the chance that a randomized test choosing between
+the two hypotheses picks $p$ on observing $x$; then $B(t)$ is the least weighted risk. The
+slope drops of $B$ give the law of the likelihood ratio $L$ under $q$, and $t$ times them
+its law under $p$; this recovers the distributions of the ratio, not the laws $p$ and $q$ on
+$X$ themselves. At $t=0$ the left derivative is taken for the formula of $B$ on all of
+$\mathbb R$; a negative weight has no meaning in this interpretation.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §14.4, proof preceding Theorem 14.11, p. 284, computes the support value
