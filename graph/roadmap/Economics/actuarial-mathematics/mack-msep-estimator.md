@@ -17,13 +17,18 @@ These are estimators derived under the stated assumptions with approximations fo
 ## Depends on
 
 - [Chain-ladder forecast under Mack's conditional-mean assumptions](mack-chain-ladder-conditional-forecast.md)
+- [Conditional prediction-error decomposition for a chain-ladder reserve](mack-reserve-prediction-error-decomposition.md)
+- [Exact conditional process variance under Mack's assumptions](mack-conditional-process-variance.md)
+
+## Proof depends on
+
+- [Conditional unbiasedness of a Mack development factor](mack-development-factor-conditional-unbiasedness.md)
+- [Mack's approximation to squared chain-ladder parameter error](mack-squared-parameter-error-approximation.md)
 
 ## Expansion
 
-This page becomes ready once:
 
-- the exact process-variance formula $\operatorname{Var}(C_{i,n} \mid \mathcal D) = C_{i,n-i} \sum_{k=n-i}^{n-1} \bigl(\prod_{j=n-i}^{k-1} f_j\bigr)\, \sigma_k^2 \bigl(\prod_{j=k+1}^{n-1} f_j^2\bigr)$ and the decomposition of the conditional mean squared error of prediction into process variance plus squared estimation error are stated as results (statement prerequisite)
-- unbiasedness of $\hat f_k$ and $\hat\sigma_k^2$ given the past, and the approximation used for the parameter-error term, are stated as separate results
+The conditional prediction-error decomposition, exact process variance, conditional unbiasedness of the fitted development factors, and conditional moments used in the single-year parameter-error approximation are stated separately. What remains is to state conditional unbiasedness of the weighted residual variance estimator and to derive the shared-factor cross terms for the total reserve.
 
 ## Sources
 
