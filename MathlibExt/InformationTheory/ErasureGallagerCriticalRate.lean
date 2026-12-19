@@ -203,10 +203,15 @@ private theorem endpoint_iff {e : ℝ} (h₀ : 0 ≤ e) (h₁ : e ≤ 1) (R : �
     exact hmono hz ⟨zero_le_one, le_rfl⟩ hz.2
 
 /-- **Critical rate of the binary erasure channel's random-coding bound.**
-Let $e$ be its erasure probability. For every $\rho\ge0$, a fair input attains
-the largest Gallager value $-\log(e+(1-e)2^{-\rho})$. Over both the input law
-and $0\le\rho\le1$, a fair input and $\rho=1$ maximize $E_0-\rho R$ exactly
-when $R\le (1-e)\log(2)/(1+e)$. Rates and exponents use natural logarithms.
+Let $e$, with $0\le e\le1$ (both endpoints allowed), be the erasure probability
+of the binary erasure channel: each transmitted bit is erased with probability $e$
+and is otherwise received as the transmitted bit. For every $\rho\ge0$, every input
+law $p$ on the two bits satisfies $E_0(\rho,p)\le-\log(e+(1-e)2^{-\rho})$, with
+equality for the fair input. For every real rate $R$, the fair input together with
+$\rho=1$ attains the maximum of $E_0(\rho,p)-\rho R$ over all input laws $p$ and
+all $0\le\rho\le1$ if and only if $R\le (1-e)\log(2)/(1+e)$. This asserts
+attainment at $\rho=1$, not that $\rho=1$ is the only maximizer. Rates and
+exponents use natural logarithms.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,
