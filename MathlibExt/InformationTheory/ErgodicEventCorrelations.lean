@@ -44,10 +44,13 @@ private lemma correlation_identity {Ω : Type*} [MeasurableSpace Ω] {P : Measur
     hT integrable_g n).integrableOn (integrable_const _),avg,setIntegral_const];rfl
 
 /-- **Ergodicity is equivalent to Cesàro decorrelation of events.**
-For a probability-preserving transformation $T$ and each fixed measurable event $B$, average
-$P(A\cap T^{-k}B)$ over $0\le k<n$. Ergodicity is equivalent to convergence to $P(A)P(B)$
-for every measurable $A,B$. Moreover, for fixed $B$ the convergence is uniform over $A$:
-the same sample length works for every test event. This does not assert ordinary mixing.
+Let $T$ be a measurable map preserving a probability measure $P$; no invertibility is assumed.
+For events $A, B$ write $T^{-k}B$ for the preimage of $B$ under the $k$-fold iterate of $T$, and
+let $c_n(A,B) = \frac1n\sum_{k=0}^{n-1} P(A\cap T^{-k}B)$, which is $0$ at $n = 0$. Then $T$ is
+ergodic if and only if $c_n(A,B) \to P(A)P(B)$ for all measurable $A$ and $B$. Moreover, if $T$
+is ergodic, then for every measurable $B$ and every $\varepsilon > 0$ there is $N$ such that
+$|c_n(A,B) - P(A)P(B)| < \varepsilon$ for all $n \ge N$ and all measurable $A$: the threshold
+depends on $B$ and $\varepsilon$ only.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part II, Exercise II.12, p. 268, asks for the event-correlation criterion.
