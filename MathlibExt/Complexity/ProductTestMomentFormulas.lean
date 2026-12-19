@@ -20,12 +20,18 @@ open Finset
 open scoped BigOperators
 
 open Classical in
-/-- **Five moment identities for finite-product Fourier coefficients.**
-Take independent draws from a full-support law on a finite alphabet, and a real
-orthonormal product Fourier basis whose all-constant index is zero. A response mean is
-its zero coefficient. Its second moment sums all squared coefficients; its variance omits
-zero. For two real responses, summing coefficient products gives their cross moment,
-and omitting zero gives their covariance. Coefficients are product-law correlations.
+/-- **Mean, Parseval, variance, Plancherel and covariance in an orthonormal basis containing
+the constant function.**
+Let `A` and `B` be finite types, `n` a natural number, `o` an element of `B`, and `p` give
+each letter of `A` a weight in `(0, 1]` (the weights need not sum to one). Let `F` be a basis,
+indexed by `B^n`, of the real functions on `A^n` that is orthonormal for the product weights
+`w x = ∏ i, p (x i)` (the sum over `x` of `w x * F u x * F v x` is `1` if `u = v` and `0`
+otherwise) and whose element at the all-`o` index `z` is the constant function `1`. Write
+`E h = ∑ x, w x * h x` and `c h v = E (h * F v)` for the coefficient of `h` at `v`. Then for all
+real functions `f` and `g` on `A^n`: `E f = c f z`; `E (f ^ 2)` is the sum over all `v` of
+`(c f v) ^ 2`; `E ((f - E f) ^ 2)` is the same sum over `v ≠ z`; `E (f * g)` is the sum over all
+`v` of `c f v * c g v`; and `E ((f - E f) * (g - E g))` is the same sum over `v ≠ z`. Product
+Fourier bases whose all-`o` element is constant are one instance of such a basis.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 8.16, p. 211. -/
