@@ -23,3 +23,6 @@
 
 - [Neutral drift of the mean of an additive trait under the infinitesimal model](neutral-drift-of-a-quantitative-trait-mean.md)
 - [Infinitesimal inheritance kernels in hermaphroditic populations](infinitesimal-inheritance-kernels-in-hermaphroditic-populations/README.md)
+- [Mouse coat-color phenotype map](mouse-coat-color-phenotype-map.md)
+- [Summer squash fruit-color phenotype map](summer-squash-fruit-color-phenotype-map.md)
+- [Shepherd's purse seed-shape phenotype map](shepherds-purse-seed-shape-phenotype-map.md)

@@ -19,11 +19,19 @@ The [Mendelian offspring law at one locus](mendel-law.md) in this folder is the 
 
 ## Depends on
 
+
+- [Mouse coat-color phenotype map](mouse-coat-color-phenotype-map.md)
+- [Summer squash fruit-color phenotype map](summer-squash-fruit-color-phenotype-map.md)
+- [Shepherd's purse seed-shape phenotype map](shepherds-purse-seed-shape-phenotype-map.md)
+
 ## Proof depends on
+
+
+- [Dihybrid F2 ratio 9:3:3:1 from independent assortment](dihybrid-f2-ratio-from-independent-assortment.md)
 
 ## Expansion
 
-Items 1 to 3 are the source's three examples (Figure 12.20 for the mouse). Item 4 is the source's stated assumption.
+Order the four offspring classes by the presence of dominant alleles: both loci, first locus only, second locus only, neither. The phenotype maps specify which classes to combine: first only and neither for albino in mice, both and first only for white in squash, and all but neither for triangular seeds in shepherd's purse. With class weights $9,3,3,1$, these mergers contribute $3+1=4$, $9+3=12$, and $9+3+3=15$ parts, respectively. The remaining prerequisite is the shared derivation of those four weights under independent assortment (OpenStax, §12.3, “Independent Assortment,” Figure 12.16).
 
 ## Sources
 
