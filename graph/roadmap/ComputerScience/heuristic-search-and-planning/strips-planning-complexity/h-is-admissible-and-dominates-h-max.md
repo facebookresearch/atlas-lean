@@ -8,7 +8,9 @@ goal is not relaxed reachable from $s$, and then $h^*(s) = \infty$.
 
 ## Depends on
 
-- [Delete relaxation](delete-relaxation.md)
+- [Positive normal form of a STRIPS task](positive-normal-form-of-a-strips-task.md)
+- [Delete relaxation](delete-relaxation-of-strips-tasks.md)
+- [Relaxed reachable set](relaxed-reachable-set.md)
 - [h_max and h_add](h-max-and-h-add.md)
 
 ## Proof depends on

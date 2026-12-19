@@ -23,7 +23,8 @@ A good expansion adds a page for the pending prerequisite below and links it und
 
 ## Depends on
 
-- [Delete relaxation](delete-relaxation.md)
+- [Positive normal form of a STRIPS task](positive-normal-form-of-a-strips-task.md)
+- [Relaxed reachable set](relaxed-reachable-set.md)
 
 ## Sources
 
