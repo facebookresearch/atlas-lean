@@ -13,7 +13,18 @@ public import Mathlib.Data.Finset.Max
 public import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Tactic
 
-/-! # Endpoint readouts of marked occurrences during adjacent swaps -/
+/-! # Endpoint readouts of marked occurrences during adjacent swaps
+
+Repeated symbols can be tagged by stable rank, so that the orders in this file are orders of
+occurrence tags.
+
+Two remarks that no declaration of this file proves:
+- on a script all of whose steps are `direct q` steps, each marked first answer changes at most
+  once, with no transient answer;
+- if equal letters keep their order between the endpoints, no shortest script exchanges two
+  equal letters, since each step of a shortest script should remove an inversion of the
+  endpoints.
+-/
 
 @[expose] public section
 namespace ProjectedEnds
@@ -23,7 +34,7 @@ variable {I : Type*} {n : ℕ}
 /-- **One physical edit exchanges two neighboring occurrences.**
 A word order is a bijection of its named occurrences onto the positions of the word. The
 first designated tag is immediately before the second; the new order interchanges their
-positions and keeps every other tag fixed. Repeated symbols can be tagged by stable rank.
+positions and keeps every other tag fixed.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, strings and languages, pp. 6–7,
@@ -32,10 +43,9 @@ supplies indexed strings. The occurrence swap convention is local. Defined here.
 def Step [DecidableEq I] (u v : I ≃ Fin n) := ∃ x y, (u x).val+1=(u y).val ∧
   v=(Equiv.swap x y).trans u
 
-/-- **A script records the number of consecutive permitted physical edits.**
-For the specified relation each step begins in the preceding step's exact ending order.
-Zero steps leave the order unchanged. The relation can also impose conditions on every
-subset's readout at the tick.
+/-- **A script is a chain of a given number of steps of a relation.**
+For a relation `R` on a type `A`, `Script R a c k` says that `c` is reached from `a` by exactly
+`k` `R`-steps, each starting where the previous one ended; with zero steps, `c = a`.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, strings and languages, pp. 6–7,
@@ -59,7 +69,6 @@ def winner (p : I ≃ Fin n) (S : Finset I) (a : I) := a∈S ∧ ∀ i∈S,p a �
 /-- **A change in a projected first answer must go directly to the final first answer.**
 For each choice of marked occurrence tags, compare its first answers before and after the
 tick. A changed answer must already be first in that set in the prescribed target word.
-This forces at most one change of answer on the whole script, with no transient answer.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, strings and languages, pp. 6–7,
@@ -167,7 +176,7 @@ private theorem findMove {u q : I ≃ Fin n} (ne : u ≠ q) :
 
 /-- **One shortest script changes every projected first answer directly to its target.**
 On two orders of a finite roster of named occurrences, use adjacent exchanges. There is
-one shortest script, of length exactly the number of inverted occurrence pairs, on which
+a shortest script, of length exactly the number of inverted occurrence pairs, on which
 every subset's first answer changes directly to its final answer or stays put. No script
 can use fewer moves, even if it need not respect any projected readouts.
 
@@ -232,10 +241,9 @@ private theorem reverseCard [Fintype I] (u q : I ≃ Fin n) :
     · rintro ⟨⟨c,d⟩,m,h⟩; change (d,c)=(a,b) at h; cases h; exact (inside ..).mp m
   rw [eq,card_map]
 
-/-- **There is also one shortest script protecting all last answers simultaneously.**
-For two orders on a finite roster of occurrence tags, the marked last answers on one
-shortest adjacent-exchange script always change directly to their target values. This
-need not be the particular script which protects all marked first answers.
+/-- **There is also a shortest script protecting all last answers simultaneously.**
+For two orders on a finite roster of occurrence tags, the marked last answers on some
+shortest adjacent-exchange script always change directly to their target values.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, strings and languages, pp. 6–7,
@@ -340,8 +348,6 @@ For two orders on a finite roster of named occurrences, require that every marke
 first and last answers change only directly to the final answer. Such a physical script
 exists, without any limit on its length, exactly when no triple appears in opposite order
 at the endpoints. When this holds every shortest script meets the two readout requirements.
-This uses occurrence tags: if equal letters preserve their order between endpoints, then no
-shortest script exchanges two equal letters, since it removes an inversion on each step.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, strings and languages, pp. 6–7,
