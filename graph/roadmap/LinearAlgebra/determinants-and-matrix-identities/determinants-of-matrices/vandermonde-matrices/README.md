@@ -9,3 +9,7 @@ For a polynomial of degree less than $n$, put its $n$ coefficients in a column i
 ## Statements
 
 - [Rows of successive powers](rows-of-successive-powers.md)
+
+## In Mathlib
+
+- [`Matrix.det_vandermonde`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Vandermonde.lean#L220 "Matrix.det_vandermonde"): its determinant is $\prod_{0\le i<j<n}(v_j-v_i)$.
