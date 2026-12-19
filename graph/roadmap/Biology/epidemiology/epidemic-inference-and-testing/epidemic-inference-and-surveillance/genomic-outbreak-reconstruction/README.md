@@ -2,7 +2,6 @@
 
 - [Genetic pseudo-likelihood of a transmission ancestry](genetic-pseudo-likelihood-of-a-transmission-ancestry.md)
 - [Generation Density](generation-density.md)
-- [Epidemiological Factor](epidemiological-factor.md)
 - [Case Factor](case-factor.md)
 - [Full Pseudo Likelihood](full-pseudo-likelihood.md)
 - [Joint Posterior](joint-posterior.md)
