@@ -5,7 +5,7 @@ The [irreducibility of the Galois representation of a weight-one cusp form](irre
 and the estimates of their prime sums near $s = 1$ contradict Rankin's bound.
 
 - [Irreducibility of the Galois representation of a weight-one cusp form](irreducibility-of-the-galois-representation-of-a-weight-one-cusp-form.md)
-- [Characters of Gal(Q̄/Q) of finite order unramified outside N come from Dirichlet characters](galois-characters-unramified-outside-n.md)
+- [Characters of Gal(Q̄/Q) of finite order unramified outside N come from Dirichlet characters](characters-unramified-outside-n-come-from-dirichlet-characters.md)
 - [A reducible two-dimensional representation with finite image is a sum of two characters](reducible-two-dimensional-representation-with-finite-image.md)
 - [Rankin's bound (5.1.1) in weight one](rankin511.md)
 - [Eq of is Arith Frob At](eq-of-is-arith-frob-at.md)
