@@ -4,9 +4,10 @@ A map of sequential spectra is a sequence of based maps $f_n\colon E_n \to F_n$ 
 
 The map $f$ is a *stable equivalence* if $f_*\colon \pi_k E \to \pi_k F$ is an isomorphism for every $k \in \mathbb{Z}$.
 
-## Expansion
+## Depends on
 
-A good expansion of this node links each notion it is built from: maps of directed systems and the induced maps of direct limits; maps of sequential spectra; Homotopy groups of a sequential spectrum.
+- [Sequential spectra of based spaces](../stable-homotopy-theory/sequential-spectra.md)
+- [Homomorphism of direct limits induced by a map of directed systems of abelian groups](../../../GroupTheory/abelian-groups/direct-limit-induced-homomorphism.md)
 
 ## Sources
 
