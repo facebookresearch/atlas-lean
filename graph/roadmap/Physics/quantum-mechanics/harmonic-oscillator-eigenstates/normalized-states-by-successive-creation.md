@@ -13,7 +13,7 @@ where $A_+^n$ applies $A_+$ successively $n$ times, starting with the identity a
 - [Unit-frequency oscillator on polynomial multiples of a Gaussian](unit-frequency-oscillator-on-polynomial-gaussians.md)
 - [Harmonic-oscillator ground state](../particle-in-a-box-and-one-dimensional-models/osc-fun0.md)
 - [Creation operator on Schwartz space](../particle-in-a-box-and-one-dimensional-models/creation.md)
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Sources
 
