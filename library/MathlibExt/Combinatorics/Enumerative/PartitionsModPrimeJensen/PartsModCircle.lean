@@ -27,27 +27,25 @@ public import MathlibExt.Combinatorics.Enumerative.ColoredPartitionsJensen.Assem
 /-!
 # the circle method for partitions into parts `≡ a (mod p)`
 
-`b(n) = #{π ⊢ n : every part ≡ a mod p}`, `F(q) = ∑ b(n) qⁿ = ∏_k (1 − q^{pk+a})⁻¹ = exp L(τ)` (`q =
-e^{−τ}`,
-`hasSum_partsMod`). With `A = π²/(6p)`, `s₀ = 1/2 − a/p` and the model
+For `p > 0`, `a > 0`, and `Re τ > 0` (`q = e^{−τ}`), `exp L(τ) = ∏_{k ≥ 0} (1 − q^{pk+a})⁻¹`; when
+`0 < a < p`, this equals `∑ b(n) qⁿ` (`hasSum_partsMod`) where `b(n) = bPM p a n` counts partitions
+of `n` whose parts `i` satisfy `i % p = a`. With `A = π²/(6p)`, `s₀ = 1/2 − a/p`, and the model
 `partsMain A s₀ q J x = ∑_{j ≤ J} q_j x^{s₀−j−1} bT(s₀−j, A x)`:
 
-* `coeff_eq_integral_tsum`: the Cauchy formula on `|q| = e^{−y}` for any power series whose
-coefficients are
-  absolutely summable there (term-by-term integration; no analyticity argument).
-* `major_expansion`: from `cone_expansion` (order `J+1`) and the Taylor expansion of the entire
-function
-  `exp(∑_j c_j w^j)`: on the cone near `0`,
-  `‖exp L(τ) − e^{A/τ} τ^{−s₀} ∑_{j ≤ J} e_j τ^j‖ ≤ K ‖e^{A/τ}‖ ‖τ^{−s₀}‖ ‖τ‖^{J+1}`, and `Re e₀ >
-  0`, `Im e₀ = 0`
-  (from `exp L(y) > 0` on the real axis).
+* `coeff_eq_integral_tsum`: the Cauchy formula on `|q| = e^{−y}` (`y > 0`) for any power series
+  whose coefficients are absolutely summable there (term-by-term integration; no analyticity).
+* `major_expansion` (for `p > 0, a > 0`): from `cone_expansion` (order `J + 1`) and the Taylor
+  expansion of `exp(∑_j c_j w^j)`, on the punctured cone `|Im τ| ≤ Re τ`, `0 < ‖τ‖ ≤ δ`:
+  `‖exp L(τ) − e^{A/τ} τ^{−s₀} ∑_{j ≤ J} e_j τ^j‖ ≤ K ‖e^{A/τ}‖ ‖τ^{−s₀}‖ ‖τ‖^{J+1}` with
+  `e₀ ≠ 0`. Under `0 < a < p`, `major_expansion_pos` uses `exp L(y) > 0` on the real axis via
+  `e0_re_im` to establish `Im e₀ = 0` and `Re e₀ ≥ 0`, hence `Re e₀ > 0`.
 * major arc `|θ| ≤ y`: the main part is `∑_j e_j I_y(s₀ − j)`, which is `∑_j e_j S(s₀ − j)`
   (`sSer`) up to `e^{A/(2y)+ny}·poly` (`norm_iArc_sub_sSer_le`, descending from `s₀ + 2`);
-* minor arcs `y ≤ |θ| ≤ π`: `minorArc_partsMod_prime`, `‖F‖ ≤ F(e^{−y}) e^{−c/y}`.
+* minor arcs `y ≤ |θ| ≤ π` with `0 < y ≤ 1/(2p)`: for `p` prime and `1 ≤ a < p`,
+  `minorArc_partsMod_prime` gives `‖exp L(y + iθ)‖ ≤ ‖exp L(y)‖ e^{−c/y}`.
 
-At `y = √A/t`, `n = t²`, the rung's statement `partsMod_asymp`: there is `c₀` such that for every
-`J` there are
-real `q_j` with `q₀ > 0` and `C` with, for all large `n`,
+At `y = √A/t`, `n = t²`, for `p` prime and `1 ≤ a < p`, `partsMod_asymp` gives `c₀` such that for
+every `J` there exist real `q_j` with `q₀ > 0` and `C` with, for all sufficiently large `n`,
 `b(n) = partsMain A s₀ q J n · (1 + ρ(n))`, `|ρ(n)| ≤ C n^{c₀ − J/2}`.
 -/
 
@@ -154,9 +152,9 @@ theorem neg_half_lt_pS {p a : ℕ} (hap : a < p) : -(1 / 2) < pS p a := by
   have : (a : ℝ) / p < 1 := by rw [div_lt_one hp]; exact_mod_cast hap
   unfold pS; linarith
 
-/-- **Major-arc expansion.** On the cone near `0`,
-`‖exp L(τ) − e^{A/τ} τ^{−s₀} ∑_{j ≤ J} e_j τ^j‖ ≤ K ‖e^{A/τ}‖ ‖τ^{−s₀}‖ ‖τ‖^{J+1}`, with `e₀ ≠ 0`.
--/
+/-- **Major-arc expansion.** For `p > 0`, `a > 0`, and `J : ℕ`, there exist `e : ℕ → ℂ` with
+`e 0 ≠ 0`, `K : ℝ`, and `0 < δ ≤ 1` such that on the punctured cone `|τ.im| ≤ τ.re`, `0 < ‖τ‖ ≤ δ`:
+`‖exp L(τ) − e^{A/τ} τ^{−s₀} ∑_{j ≤ J} e_j τ^j‖ ≤ K ‖e^{A/τ}‖ ‖τ^{−s₀}‖ ‖τ‖^{J+1}`. -/
 theorem major_expansion {p a : ℕ} (hp : 0 < p) (ha : 0 < a) (J : ℕ) :
     ∃ e : ℕ → ℂ, e 0 ≠ 0 ∧ ∃ K δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ ∀ τ : ℂ, |τ.im| ≤ τ.re → τ ≠ 0 → ‖τ‖ ≤ δ →
       ‖cexp (Lp p a τ) - cexp ((pA p : ℂ) / τ) * τ ^ (-(pS p a : ℂ)) *
@@ -312,7 +310,9 @@ theorem e0_re_im {e : ℕ → ℂ} {N : ℕ} {K δ : ℝ} (hδ : 0 < δ) (hN : 0
     change 0 ≤ (S y).re + K * y ^ N
     linarith
 
-/-- **Major-arc expansion with `Re e₀ > 0`.** -/
+/-- **Major-arc expansion with `Re e₀ > 0`.** For `0 < a < p` and `J : ℕ`, refines
+`major_expansion` (on the punctured cone `|τ.im| ≤ τ.re`, `0 < ‖τ‖ ≤ δ`, with `0 < δ ≤ 1`) to
+obtain `0 < (e 0).re` (using reality and positivity of `exp L(y)` on `(0, δ)`). -/
 theorem major_expansion_pos {p a : ℕ} (hp : 0 < p) (ha : 0 < a) (hap : a < p) (J : ℕ) :
     ∃ e : ℕ → ℂ, 0 < (e 0).re ∧ ∃ K δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ ∀ τ : ℂ, |τ.im| ≤ τ.re → τ ≠ 0
       → ‖τ‖ ≤ δ →
@@ -367,7 +367,7 @@ theorem continuous_circP {p a : ℕ} (hp : 0 < p) (ha : 0 < a) (hap : a < p) {y 
     ((summable_bPM hp ha hap hy).mul_right (Real.exp (n
       * y))) (fun m θ => (norm_circ_term _ m n y θ).le)
 
-/-- `e^{A/τ} τ^{−s₀} τ^j e^{nτ} = vInt A n y (s₀ − j) θ`. -/
+/-- For `y > 0` (so `τ = tauL y θ ≠ 0`), `e^{A/τ} τ^{−s} τ^j e^{nτ} = vInt A n y (s − j) θ`. -/
 theorem vInt_eq (A s : ℝ) (n j : ℕ) {y : ℝ} (hy : 0 < y) (θ : ℝ) :
     cexp ((A : ℂ) / tauL y θ) * tauL y θ ^ (-(s : ℂ)) * tauL y θ ^ j * cexp (n * tauL y θ) =
       vInt A n y (s - j) θ := by
@@ -813,7 +813,8 @@ theorem pm_t_pt {p a : ℕ} (hp : 0 < p) (ha : 0 < a) (hap : a < p) {e : ℕ →
 
 /-! ### Lower bound for the main term -/
 
-/-- `bT(s, A x) ≥ L (√x)^ν e^{2√A √x}` far out. -/
+/-- For `A > 0` and any real `s`, there exist real `ν` and `L > 0` such that eventually
+`bT s (A * x) ≥ L * √x ^ ν * e^{2√A √x}`. -/
 theorem bT_lower {A : ℝ} (hA : 0 < A) (s : ℝ) :
     ∃ ν L : ℝ, 0 < L ∧ ∀ᶠ x : ℝ in atTop, L * √x ^ ν * Real.exp (2 * √A * √x) ≤ bT s (A * x) := by
   obtain ⟨α, cc, c', R, hα, hR, hev⟩ := logModel hA s

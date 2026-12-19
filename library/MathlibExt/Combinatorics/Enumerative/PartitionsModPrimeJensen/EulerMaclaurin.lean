@@ -410,7 +410,8 @@ private theorem sum_Ioc_floor_aux {p : ℕ} (hp : p ≠ 0) {F : ℕ → ℝ → 
     linear_combination (norm := module) ih' - hstep
 
 /-- **The Euler-Maclaurin summation formula** for real end points, for a family `F : ℕ → ℝ → E` of
-successive derivatives. Let `a ≤ b` be real numbers, `p ≥ 1`, and suppose that for `k < p` the
+successive derivatives valued in a real Banach space `E`. Let `a ≤ b` be real numbers, `p ≥ 1`,
+and suppose that for `k < p` the
 function `F k` has derivative `F (k + 1)` within `[a, b]`, and that `F p` is interval integrable on
 `[a, b]`. Then the sum of `F 0 i` over the integers `i ∈ (a, b]` equals
 $$\int_a^b F_0 + \sum_{k < p} \frac{(-1)^{k + 1}}{(k + 1)!}
@@ -429,8 +430,9 @@ theorem sum_Ioc_eq_integral_add_of_hasDerivWithinAt {p : ℕ} (hp : p ≠ 0) {F 
   sum_Ioc_floor_aux hp (⌊b⌋ - ⌊a⌋).toNat hab
     (Int.toNat_of_nonneg (sub_nonneg.2 (Int.floor_mono hab))).symm hF hFp
 
-/-- **The Euler-Maclaurin summation formula** for real end points and a `C^p` function. Let
-`a ≤ b` be real numbers and `p ≥ 1`. If `f` is `C^p` on `[a, b]`, then the sum of `f i` over the
+/-- **The Euler-Maclaurin summation formula** for real end points and a `C^p` function `f : ℝ → E`
+valued in a real Banach space `E`. Let `a ≤ b` be real numbers and `p ≥ 1`. If `f` is `C^p` on
+`[a, b]`, then the sum of `f i` over the
 integers `i ∈ (a, b]` equals
 $$\int_a^b f + \sum_{k < p} \frac{(-1)^{k + 1}}{(k + 1)!}
   \bigl(P_{k + 1}(b) f^{(k)}(b) - P_{k + 1}(a) f^{(k)}(a)\bigr)
@@ -469,7 +471,8 @@ private theorem sum_bernoulli'_smul_sub {p : ℕ} (u v : ℕ → E) :
   module
 
 /-- **The Euler-Maclaurin summation formula** for integer end points, for a family
-`F : ℕ → ℝ → E` of successive derivatives. Let `a ≤ b` be integers, `p ≥ 1`, and suppose that for
+`F : ℕ → ℝ → E` of successive derivatives valued in a real Banach space `E`. Let `a ≤ b` be
+integers, `p ≥ 1`, and suppose that for
 `k < p` the function `F k` has derivative `F (k + 1)` within `[a, b]`, and that `F p` is interval
 integrable on `[a, b]`. Then `∑ i ∈ Finset.Ioc a b, F 0 i` equals
 $$\int_a^b F_0 + \sum_{k < p} \frac{B'_{k + 1}}{(k + 1)!} (F_k(b) - F_k(a))
@@ -550,9 +553,9 @@ theorem sum_Ioc_zero_natCast (g : ℝ → E) (M : ℕ) :
     push_cast
     rfl
 
-/-- **Euler–Maclaurin to order `N ≥ 1` on `[0, ∞)`**, for a family `F k` of successive derivatives
-within
-`[0, ∞)`: if `F k → 0` at `∞` for `k < N`, and `F 0`, `F N` are integrable on `(0, ∞)`, then
+/-- **Euler–Maclaurin to order `N ≥ 1` on `[0, ∞)`**, for a family `F : ℕ → ℝ → E` of successive
+derivatives within `[0, ∞)` valued in a real Banach space `E`: if `F k → 0` at `∞` for `k < N`,
+and `F 0`, `F N` are integrable on `(0, ∞)`, then
 `∑_{n < M} F 0 n` tends to
 `∫_0^∞ F 0 + F 0 0 − ∑_{k<N} B'_{k+1}/(k+1)! • F k 0 + (−1)^{N+1}/N! • ∫_0^∞ P_N • F N`
 (`B'_j = bernoulli' j`, `P_N = periodizedBernoulli N`). States convergence of the partial sums
@@ -615,9 +618,10 @@ theorem hasSum_of_summable {N : ℕ} (hN : N ≠ 0) {F : ℕ → ℝ → E}
   rw [← tendsto_nhds_unique hs.hasSum.tendsto_sum_nat (tendsto_sum_range hN hF hlim hF0 hFN)]
   exact hs.hasSum
 
-/-- **Euler–Maclaurin to order `N ≥ 1` on `[0, ∞)`** for a function that is `C^N` on `[0, ∞)`, with
-the derivatives
-taken within `[0, ∞)` (one-sided at `0`). -/
+/-- **Euler–Maclaurin to order `N ≥ 1` on `[0, ∞)`** for a real Banach-space-valued function
+`f : ℝ → E` that is `C^N` on `[0, ∞)` (with derivatives taken within `[0, ∞)`, one-sided at `0`),
+assuming `iteratedDerivWithin k f (Set.Ici 0) → 0` at `∞` for all `k < N` and that both `f` and
+`iteratedDerivWithin N f (Set.Ici 0)` are integrable on `(0, ∞)`. -/
 theorem tendsto_sum_range_of_contDiffOn {N : ℕ} (hN : N ≠ 0) {f : ℝ → E}
     (hf : ContDiffOn ℝ N f (Set.Ici 0))
     (hlim : ∀ k < N, Tendsto (iteratedDerivWithin k f (Set.Ici 0)) atTop (𝓝 0))

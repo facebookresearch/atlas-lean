@@ -26,7 +26,8 @@ import Mathlib.Analysis.Calculus.SmoothSeries
 /-!
 # the main-term model for partitions into parts `≡ a (mod p)`
 
-For parts `≡ a (mod p)` there is no η transformation, so the circle-method main term is a finite sum
+The argument here does not use an η transformation; instead the circle-method main term is a finite
+sum
 `M(x) = ∑_{j ≤ J} q_j x^{s₀ − j − 1} bT(s₀ − j, A x)` (`s₀ = 1/2 − a/p`, `A = π²/(6p)`), with `s₀ −
 j`
 in general neither an integer nor a half-integer. This file shows that `log M ∈ S_{1/2}` and is
@@ -111,11 +112,11 @@ end MetaMathlibExt.PartitionsModPrimeJensen
 
 namespace MetaMathlibExt.ColoredPartitionsJensen
 
-theorem inS_const (c : ℝ) {β : ℝ} (hβ : 0 ≤ β) (d : ℕ) : InS β d (fun _ => c) :=
+private theorem inS_const (c : ℝ) {β : ℝ} (hβ : 0 ≤ β) (d : ℕ) : InS β d (fun _ => c) :=
   (((inS_rpow_self 0 d).const_mul c).mono hβ).congr (a := 0) fun x _ => by
     simp only [Real.rpow_zero, mul_one]
 
-theorem inS_zero (β : ℝ) (d : ℕ) : InS β d (fun _ => (0 : ℝ)) :=
+private theorem inS_zero (β : ℝ) (d : ℕ) : InS β d (fun _ => (0 : ℝ)) :=
   ((inS_rpow_self β d).const_mul 0).congr (a := 0) fun x _ => by simp only [zero_mul]
 
 theorem inS_log {ε : ℝ} (hε : 0 < ε) (d : ℕ) : InS ε d Real.log := by
@@ -138,7 +139,7 @@ theorem inS_log {ε : ℝ} (hε : 0 < ε) (d : ℕ) : InS ε d Real.log := by
     hderiv
   exact h.of_le (Nat.le_succ d)
 
-theorem InS.congr_eventually {β : ℝ} {d : ℕ} {f g : ℝ → ℝ} (h : InS β d f)
+private theorem InS.congr_eventually {β : ℝ} {d : ℕ} {f g : ℝ → ℝ} (h : InS β d f)
     (hfg : ∀ᶠ x in atTop, f x = g x) : InS β d g := by
   obtain ⟨b, hb⟩ := eventually_atTop.1 hfg
   exact h.congr (a := b) fun x hx => hb x (le_of_lt hx)
@@ -230,7 +231,7 @@ open MetaMathlibExt.ColoredPartitionsJensen
 
 /-! ### The base ratio, from `besselInt` -/
 
-/-- `d/dz besselInt a z = besselInt a z · (1 − bM a 1 z)`. -/
+/-- For `a ≥ 0`, `d/dz besselInt a z = besselInt a z · (1 − bM a 1 z)`. -/
 theorem hasDerivAt_besselInt {a : ℝ} (ha : 0 ≤ a) (z : ℝ) :
     HasDerivAt (besselInt a) (besselInt a z * (1 - bM a 1 z)) z := by
   have hfun : besselInt a = fun z => Real.exp z * bN a 0 z := funext (besselInt_eq ha)
@@ -242,7 +243,7 @@ theorem hasDerivAt_besselInt {a : ℝ} (ha : 0 ≤ a) (z : ℝ) :
   field_simp
   ring
 
-/-- `(z/2) · bT(a+5/2, z²/4) = bT(a+3/2, z²/4) · (1 − bM a 1 z)`. -/
+/-- For `a ≥ 0`, `(z/2) · bT(a+5/2, z²/4) = bT(a+3/2, z²/4) · (1 − bM a 1 z)`. -/
 theorem bT_base_identity {a : ℝ} (ha : 0 ≤ a) (z : ℝ) :
     z / 2 * bT (a + 3 / 2 + 1) (z ^ 2 / 4) = bT (a + 3 / 2) (z ^ 2 / 4) * (1 - bM a 1 z) := by
   set K := bMom a 0 * Real.Gamma (a + 3 / 2) with hK
@@ -364,7 +365,7 @@ theorem ratioGood_of_nat (k : ℕ) : ∀ s : ℝ, 3 / 2 ≤ s + k → RatioGood 
 theorem ratioGood (s : ℝ) : RatioGood s :=
   ratioGood_of_nat ⌈3 / 2 - s⌉₊ s (by linarith [Nat.le_ceil (3 / 2 - s)])
 
-/-! ### In the variable `x`, `z = 2√A √x` (so `z²/4 = A x`) -/
+/-! ### In the variable `x ≥ 0` with `A ≥ 0` (and `A > 0` below), `z = 2√A √x` (`z²/4 = A x`) -/
 
 private theorem sq_kappa_sqrt {A x : ℝ} (hA : 0 ≤ A) (hx : 0 ≤ x) :
     (2 * Real.sqrt A * Real.sqrt x) ^ 2 / 4 = A * x := by
@@ -397,7 +398,8 @@ theorem bT_eq_ratio {A x : ℝ} (hA : 0 < A) (hx : 0 < x) (s : ℝ) (hT : bT (s 
   rw [div_eq_iff hT] at h
   rw [h]; ring
 
-/-- `log bT(s, A x) = besselModel a (2√A) x + c log x + c' + R x` far out, with `R ∈ S_{−1/2}`. -/
+/-- There exist `a ≥ 0`, `c, c' : ℝ`, and `R` in `S_{−1/2}` to all orders `d` such that eventually
+as `x → ∞`, `log bT(s, A x) = besselModel a (2√A) x + c log x + c' + R x`. -/
 def LogModel (A s : ℝ) : Prop :=
   ∃ a c c' : ℝ, ∃ R : ℝ → ℝ, 0 ≤ a ∧ (∀ d, InS (-(1 / 2)) d R) ∧
     ∀ᶠ x in atTop, Real.log (bT s (A * x)) =
@@ -443,8 +445,9 @@ theorem logModel_of_nat {A : ℝ} (hA : 0 < A) (k : ℕ) : ∀ s : ℝ, 3 / 2 �
     intro s hs
     exact logModel_step hA (ih (s + 1) (by push_cast at hs; linarith))
 
-/-- **Every real `s`:** `log bT(s, A x) = besselModel a (2√A) x + c log x + c' + R x`, `R ∈
-S_{−1/2}`. -/
+/-- **Every real `s` (for `A > 0`):** there exist `a ≥ 0`, `c, c' : ℝ`, and `R ∈ S_{−1/2}` (to all
+orders) such that eventually as `x → ∞`,
+`log bT(s, A x) = besselModel a (2√A) x + c log x + c' + R x`. -/
 theorem logModel {A : ℝ} (hA : 0 < A) (s : ℝ) : LogModel A s :=
   logModel_of_nat hA ⌈3 / 2 - s⌉₊ s (by linarith [Nat.le_ceil (3 / 2 - s)])
 
@@ -462,7 +465,7 @@ theorem eventually_bT_shift_pos {A : ℝ} (hA : 0 < A) (s₀ : ℝ) (j : ℕ) :
     ∀ᶠ x in atTop, 0 < bT (s₀ - j) (A * x) := by
   filter_upwards [eventually_bT_pos hA (s₀ - j)] with x hx using hx.1
 
-/-- `Q_j ∈ S_{−j/2}`. -/
+/-- For `A > 0`, any real `s₀`, and all `j, d : ℕ`, `qRatio A s₀ j ∈ S_{−j/2}` to order `d`. -/
 theorem inS_qRatio {A : ℝ} (hA : 0
   < A) (s₀ : ℝ) : ∀ (j d : ℕ), InS (-((j : ℝ) / 2)) d (qRatio A s₀ j)
   | 0, d => by
@@ -505,7 +508,9 @@ theorem partsMain_eq {A x s₀ : ℝ} (hx : 0 < x) (q : ℕ → ℝ) (hq : q 0 �
     Real.rpow_add hx]
   field_simp
 
-/-- `log M = besselModel a (2√A) x + c log x + c' + G x` with `G ∈ S_{−1/2}`, far out. -/
+/-- For `A > 0`, `q 0 > 0`, any real `s₀`, and any `J : ℕ`, there exist `a ≥ 0`, `c, c' : ℝ`, and
+`G ∈ S_{−1/2}` (to all orders) such that eventually as `x → ∞`, `partsMain A s₀ q J x > 0` and
+`log (partsMain A s₀ q J x) = besselModel a (2√A) x + c log x + c' + G x`. -/
 theorem log_partsMain {A : ℝ} (hA : 0 < A) (s₀ : ℝ) (q : ℕ → ℝ) (hq : 0 < q 0) (J : ℕ) :
     ∃ a c c' : ℝ, ∃ G : ℝ → ℝ, 0 ≤ a ∧ (∀ d, InS (-(1 / 2)) d G) ∧
       (∀ᶠ x in atTop, 0 < partsMain A s₀ q J x) ∧

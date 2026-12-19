@@ -36,17 +36,20 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 /-!
 # the cone expansion of `log F_{a,p}(e^{−τ})` to every order
 
-`lf z = −log(1 − e^{−z})`, so that `∑_k lf((p k + a) τ)` is a logarithm of `∏_k (1 −
-e^{−(pk+a)τ})⁻¹`.
-On the closed cone `cone = {τ : |Im τ| ≤ Re τ}` (minus `0`) we show, for every `J ≥ 1`,
+For `p > 0`, `a > 0`, and `Re τ > 0`, `lf z = −log(1 − e^{−z})` gives `∑_k lf((p k + a) τ)` as a
+logarithm of `∏_{k ≥ 0} (1 − e^{−(pk+a)τ})⁻¹` (and for `0 < a < p`, `hasSum_partsMod` identifies
+its exponential with the generating function of partitions into parts `i` with `i % p = a`).
+On the punctured cone `cone \ {0} = {τ : |Im τ| ≤ Re τ, τ ≠ 0}` we show, for `p > 0`, `a > 0`,
+and every `J ≥ 1`,
 
 `∑_k lf((p k + a) τ) = π²/(6 p τ) + (a/p − 1/2) log τ + ∑_{j<J} c_j τ^j + O(‖τ‖^J)`
 
-with existential `c_j` and ONE constant in the `O` for the whole cone (`cone_expansion`).
+with existential `c_j` and ONE constant in the `O` for the punctured cone (`cone_expansion`).
 
-Route: Euler–Maclaurin to order `N = J + 2` for `x ↦ lf((x+α)w)`;
-the end terms and the remainder are controlled by the functions `gk k z = z^k lf^{(k)}(z)` and
-`lf z + log z`, which are analytic at `0` after removing `log` (`hh = −log((1−e^{−z})/z)`), bounded
+Route: Euler–Maclaurin to order `N = J + 2` for `x ↦ lf((x+α)w)` (`α > 0`);
+the end terms and the remainder are controlled by `u0 z = lf z + log z` (analytic at `0`, since
+`hh = −log((1−e^{−z})/z)`) and, for `k ≥ 1`, `gk k z = z^k lf^{(k)}(z)` (extending analytically
+through `0` via `ghat`, whereas `gk 0 = lf` has a logarithmic singularity at `0`), bounded
 (resp. linearly bounded) away from `0` on the cone by Cauchy estimates, hence "polynomial +
 O(‖z‖^J)" on
 the whole cone (`ConeExp`). The remainder `∫ P_N (t) w^N lf^{(N)}((t+α)w) dt` is then
@@ -223,10 +226,8 @@ theorem exists_norm_iter_deriv_lf_le (k : ℕ) {δ : ℝ} (hδ : 0 < δ) :
 /-- `E1 z = (1 − e^{−z})/z`, continued by `1` at `0`. -/
 noncomputable def E1 : ℂ → ℂ := dslope (fun z => 1 - Complex.exp (-z)) 0
 
-theorem E1_analyticAt_zero : AnalyticAt ℂ E1 0 := by
-  have : AnalyticAt ℂ (fun z : ℂ => 1 - Complex.exp (-z)) 0 := by fun_prop
-  obtain ⟨p, hp⟩ := this
-  exact ⟨_, hp.dslope_fslope⟩
+private theorem E1_analyticAt_zero : AnalyticAt ℂ E1 0 :=
+  (by fun_prop : AnalyticAt ℂ (fun z : ℂ => 1 - Complex.exp (-z)) 0).dslope 0
 
 theorem E1_zero : E1 0 = 1 := by
   have h : HasDerivAt (fun z : ℂ => 1 - Complex.exp (-z)) 1 0 := by
@@ -234,10 +235,8 @@ theorem E1_zero : E1 0 = 1 := by
     simpa using this
   rw [E1, dslope_same, h.deriv]
 
-theorem mul_E1 (z : ℂ) : z * E1 z = 1 - Complex.exp (-z) := by
-  rcases eq_or_ne z 0 with rfl | hz
-  · simp
-  · rw [E1, dslope_of_ne _ hz, slope_def_field]; field_simp; simp; ring
+private theorem mul_E1 (z : ℂ) : z * E1 z = 1 - Complex.exp (-z) := by
+  simpa [E1] using sub_smul_dslope (fun z : ℂ => 1 - Complex.exp (-z)) 0 z
 
 /-- `hh = −log E1`: analytic at `0`, and `lf = −log + hh` near `0` on the right half-plane. -/
 noncomputable def hh (z : ℂ) : ℂ := -Complex.log (E1 z)
@@ -524,7 +523,8 @@ variable {w : ℂ}
 /-- The `k`-th derivative family: `Fk α w k x = w^k lf^{(k)}((x+α)w)`. -/
 noncomputable def Fk (α : ℝ) (w : ℂ) (k : ℕ) (x : ℝ) : ℂ := w ^ k * deriv^[k] lf (((x : ℂ) + α) * w)
 
-theorem shift_eq (x β : ℝ) (w : ℂ) : ((x : ℂ) + β) * w = ((x + β : ℝ) : ℂ) * w := by push_cast; ring
+private theorem shift_eq (x β : ℝ) (w : ℂ) : ((x : ℂ) + β) * w = ((x + β : ℝ) : ℂ) * w := by
+  push_cast; ring
 
 theorem shift_mem_cone (hw : w ∈ cone) {x β : ℝ} (h : 0 ≤ x + β) : ((x : ℂ) + β) * w ∈ cone := by
   rw [shift_eq]; exact ofReal_mul_mem_cone h hw
@@ -533,8 +533,9 @@ theorem shift_re_pos (hw : w ∈ cone) (hw0 : w ≠ 0) {x β : ℝ} (h : 0 < x +
     0 < (((x : ℂ) + β) * w).re := by
   rw [shift_eq, re_ofReal_mul]; exact mul_pos h (cone_re_pos hw hw0)
 
-theorem norm_shift (x β : ℝ) (h : 0 ≤ x + β) (w : ℂ) : ‖((x : ℂ) + β) * w‖ = (x + β) * ‖w‖ := by
-  rw [shift_eq, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg h]
+private theorem norm_shift (x β : ℝ) (h : 0 ≤ x + β) (w : ℂ) :
+    ‖((x : ℂ) + β) * w‖ = (x + β) * ‖w‖ := by
+  rw [shift_eq, norm_mul, Complex.norm_of_nonneg h]
 
 theorem hasDerivAt_shift (hw : w ∈ cone) (hw0 : w ≠ 0) (k : ℕ) {x β : ℝ} (h : 0 < x + β) :
     HasDerivAt (fun x : ℝ => w ^ k * deriv^[k] lf (((x : ℂ) + β) * w))
@@ -549,8 +550,9 @@ theorem hasDerivAt_shift (hw : w ∈ cone) (hw0 : w ≠ 0) (k : ℕ) {x β : ℝ
   have := ((hd.comp (x : ℂ) hlin).const_mul (w ^ k)).comp_ofReal
   exact this.congr_deriv (by rw [pow_succ]; ring)
 
-/-- Decay of the shifted derivatives: `‖w^k lf^{(k)}((x+β)w)‖ ≤ B ‖w‖^k e^{−(x+β)‖w‖/2}` once
-`(x+β)‖w‖ ≥ 1`. -/
+/-- Decay of the shifted derivatives on the cone: for every `k : ℕ`, there is `B ≥ 0` such that for
+all `w ∈ cone` and `x, β : ℝ` with `0 ≤ x + β` and `1 ≤ (x + β)‖w‖`,
+`‖w^k lf^{(k)}((x+β)w)‖ ≤ B ‖w‖^k e^{−(x+β)‖w‖/2}`. -/
 theorem exists_norm_shift_le (k : ℕ) : ∃ B : ℝ, 0 ≤ B ∧ ∀ w ∈ cone, ∀ x β : ℝ, 0 ≤ x + β →
     1 ≤ (x + β) * ‖w‖ →
       ‖w ^ k * deriv^[k] lf (((x : ℂ) + β) * w)‖ ≤ B * ‖w‖ ^ k * Real.exp (-((x + β) * ‖w‖ / 2)) :=
@@ -574,7 +576,8 @@ theorem continuousOn_shift (hw : w ∈ cone) (hw0 : w ≠ 0) (k : ℕ) {β : ℝ
     ContinuousOn (fun x : ℝ => w ^ k * deriv^[k] lf (((x : ℂ) + β) * w)) {x | 0 < x + β} :=
   fun _ hx => (hasDerivAt_shift hw hw0 k hx).continuousAt.continuousWithinAt
 
-/-- Integrability of the shifted derivatives on `(a, ∞)`, `a ≥ 0`, `a + β > 0`. -/
+/-- Integrability of the shifted derivatives on `(a, ∞)` for `w ∈ cone`, `w ≠ 0`, `a ≥ 0`, `β ≥ 0`,
+and `a + β > 0`. -/
 theorem integrableOn_shift (hw : w ∈ cone) (hw0 : w ≠ 0) (k : ℕ) {a β : ℝ} (_ha : 0 ≤ a) (hβ : 0
   ≤ β)
     (haβ : 0 < a + β) :
@@ -639,7 +642,8 @@ theorem summable_shift (hw : w ∈ cone) (hw0 : w ≠ 0) {α : ℝ} (hα : 0 < �
   refine this.trans (le_of_eq ?_)
   rw [mul_assoc, ← Real.exp_nat_mul, ← Real.exp_add]; ring_nf
 
-/-- **Euler–Maclaurin for `∑_n lf((n+α)w)`**, any order `N ≥ 1`, any `w` in the punctured cone. -/
+/-- **Euler–Maclaurin for `∑_n lf((n+α)w)`**, for `α > 0`, any order `N ≥ 1`, and any `w` in the
+punctured cone (`w ∈ cone`, `w ≠ 0`). -/
 theorem hasSum_lf_EM (hw : w ∈ cone) (hw0 : w ≠ 0) {α : ℝ} (hα : 0 < α) {N : ℕ} (hN : N ≠ 0) :
     HasSum (fun n : ℕ => lf (((n : ℂ) + α) * w))
       ((∫ t in Ioi (0 : ℝ), Fk α w 0 t) + Fk α w 0 0 -
@@ -700,8 +704,8 @@ theorem Fk_eq_gk (hα : 0 < α) (w : ℂ) (m : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     exact_mod_cast (show (0 : ℝ) < t + α by linarith).ne'
   rw [Fk, gk]; push_cast; rw [mul_pow]; field_simp
 
-/-- **The remainder of Euler–Maclaurin is "polynomial + `O(‖w‖^J)`" uniformly on the cone**, for `N
-≥ J + 2`. -/
+/-- **The remainder of Euler–Maclaurin is "polynomial + `O(‖w‖^J)`" uniformly on the punctured
+cone**, for `α > 0`, `J ≥ 1`, and `N ≥ J + 2`. -/
 theorem coneExp_remainder (hα : 0 < α) {N J : ℕ} (hJ : 1 ≤ J) (hJN : J + 2 ≤ N) :
     ConeExp J (fun w => ∫ t in Ioi (0 : ℝ), periodizedBernoulli N t • Fk α w N t) := by
   obtain ⟨m, rfl⟩ : ∃ m, N = m + 1 := ⟨N - 1, by omega⟩
@@ -812,8 +816,8 @@ theorem coneExp_remainder (hα : 0 < α) {N J : ℕ} (hJ : 1 ≤ J) (hJN : J + 2
 
 end Remainder
 
-/-! ### The integral term: `∫_0^∞ lf((x+α)w) dx = π²/(6w) + α log w + const − (polynomial +
-O(‖w‖^J))` -/
+/-! ### The integral term (`α > 0`, `w ∈ cone`, `w ≠ 0`): `∫_0^∞ lf((x+α)w) dx = π²/(6w) + α log w
++ const − (polynomial + O(‖w‖^J))` -/
 
 section MainIntegral
 
@@ -987,7 +991,8 @@ section Assembly
 
 variable {w : ℂ} {α : ℝ}
 
-/-- `Λ α = ∫_0^α log s ds` (a constant; its value is not needed). -/
+/-- The set integral `Λ α = ∫ s in Ioc 0 α, (Real.log s : ℂ)` over `(0, α]` (equal to `0` for
+`α ≤ 0`, and to `∫_0^α log s ds` for `α > 0`; its exact value is not needed). -/
 noncomputable def Λ (α : ℝ) : ℂ := ∫ s in Ioc (0 : ℝ) α, ((Real.log s : ℝ) : ℂ)
 
 theorem integral_Fk0 (hw : w ∈ cone) (hw0 : w ≠ 0) (hα : 0 < α) :

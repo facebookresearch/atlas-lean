@@ -26,12 +26,14 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # the minor arc for `F_{a,p}(q) = ∏_{k ≥ 0} (1 − q^{pk+a})⁻¹`
 
-With `L(τ) := ∑_k lf((pk+a)τ)` (so `F_{a,p}(e^{−τ}) = exp L(τ)`, `PartsModCone.hasSum_partsMod`),
-this file proves:
+For `p > 0`, `a > 0`, and `Re τ > 0`, with `L(τ) := ∑_k lf((pk+a)τ)` (whose exponential is
+`∏_{k ≥ 0} (1 − e^{−(pk+a)τ})⁻¹`, equal to the remainder-count generating function `F_{a,p}(e^{−τ})`
+when `0 < a < p` by `PartsModCone.hasSum_partsMod`), this file proves:
 
-* `re_lf_le`: per factor, `Re lf(z) ≤ lf(Re z) − (e^{−Re z} − Re e^{−z})` (first Lambert term).
-* `re_L_le_sub_saving`: `Re L(y+iθ) ≤ Re L(y) − S`, `S = e^{−ay}/(1−e^{−py}) − Re[q^a/(1−q^p)]`, `q
-= e^{−(y+iθ)}`.
+* `re_lf_le`: for `Re z > 0`, `Re lf(z) ≤ (lf (Re z)).re − (e^{−Re z} − Re e^{−z})` (first
+  Lambert term).
+* `re_L_le_sub_saving`: for `p > 0` and `Re τ > 0` (`y = Re τ`, `q = e^{−τ}`),
+  `Re L(τ) ≤ Re L(y) − S`, where `S = e^{−ay}/(1−e^{−py}) − Re[q^a/(1−q^p)]`.
 * `saving_ge`: for `0 < a < p`, `gcd(a,p) = 1`, there is `c > 0` with `S ≥ c/y` whenever
   `0 < y ≤ 1/(2p)` and `y ≤ |θ| ≤ π`. Far from the arcs `θ ≈ 2πj/p` the denominator wins
   (`‖1−q^p‖ ≥ (1+δ)(1−e^{−py})`); near one, `j ≠ 0` is forced by `|θ| ≥ y`, and `p ∤ ja` makes the
@@ -92,8 +94,8 @@ private theorem hasSum_arith_pow {p a : ℕ} (hp : 0 < p) {q : ℂ} (hq : ‖q�
   · funext k; rw [← pow_mul, ← pow_add]; ring_nf
   · rw [div_eq_mul_inv]
 
-/-- **Saving.** `Re L(τ) ≤ Re L(Re τ) − (e^{−a y}/(1−e^{−p y}) − Re[q^a/(1−q^p)])`, `y = Re τ`, `q =
-e^{−τ}`. -/
+/-- **Saving.** For `p > 0` and `Re τ > 0` (`y = Re τ`, `q = e^{−τ}`),
+`Re L(τ) ≤ Re L(y) − (e^{−a y}/(1−e^{−p y}) − Re[q^a/(1−q^p)])`. -/
 theorem re_L_le_sub_saving {p a : ℕ} (hp : 0 < p) {τ : ℂ} (hτ : 0 < τ.re) :
     (∑' k : ℕ, lf (((p * k + a : ℕ) : ℂ) * τ)).re ≤
       (∑' k : ℕ, lf (((p * k + a : ℕ) : ℂ) * (τ.re : ℂ))).re -
@@ -189,11 +191,13 @@ theorem exists_gamma {p : ℕ} (hp : 2 ≤ p) :
 
 /-! ### The near-arc and far-arc bounds -/
 
-theorem w_re (R φ : ℝ) : (1 - (R : ℂ) * Complex.exp (-(φ : ℂ) * I)).re = 1 - R * Real.cos φ := by
+private theorem w_re (R φ : ℝ) :
+    (1 - (R : ℂ) * Complex.exp (-(φ : ℂ) * I)).re = 1 - R * Real.cos φ := by
   rw [show -(φ : ℂ) * I = ((-φ : ℝ) : ℂ) * I by push_cast; ring, Complex.exp_mul_I]
   simp [← Complex.ofReal_cos, ← Complex.ofReal_sin]
 
-theorem w_im (R φ : ℝ) : (1 - (R : ℂ) * Complex.exp (-(φ : ℂ) * I)).im = R * Real.sin φ := by
+private theorem w_im (R φ : ℝ) :
+    (1 - (R : ℂ) * Complex.exp (-(φ : ℂ) * I)).im = R * Real.sin φ := by
   rw [show -(φ : ℂ) * I = ((-φ : ℝ) : ℂ) * I by push_cast; ring, Complex.exp_mul_I]
   simp [← Complex.ofReal_cos, ← Complex.ofReal_sin]
 
@@ -269,7 +273,9 @@ theorem normSq_w (R φ : ℝ) :
 
 /-! ### The saving bound -/
 
-/-- In the near case the angle defect is small: `|φ| ≤ (γ/4)(1−R)`. -/
+/-- In the near case (`1/2 ≤ R < 1`, `0 < γ ≤ 1`, reduced `|φ| ≤ π`, and
+`(1 − R)² + 2 R (1 − cos φ) < ((1 + δ)(1 − R))²` with `δ = γ²/240`), the angle defect satisfies
+`|φ| ≤ (γ/4)(1 − R)`. -/
 theorem phi_small {R φ γ : ℝ} (hRh : 1 / 2 ≤ R) (hR1 : R < 1) (hγ : 0 < γ) (hγ1 : γ ≤ 1)
     (hφπ : |φ| ≤ π)
     (hnorm2 : (1 - R) ^ 2 + 2 * R * (1 - Real.cos φ) < ((1 + γ ^ 2 / 240) * (1 - R)) ^ 2) :
@@ -324,7 +330,7 @@ theorem round_facts {p : ℕ} (hp : 2 ≤ p) {θ : ℝ} (hθ2 : |θ| ≤ π) :
       linarith
     exact_mod_cast hjr
 
-/-- The phase split `e^{−iaθ} = e^{−2πi ja/p} · e^{−i aφ/p}` for `pθ = φ + 2πj`. -/
+/-- For `p > 0`, the phase split `e^{−iaθ} = e^{−2πi ja/p} · e^{−i aφ/p}` where `φ = pθ − 2πj`. -/
 theorem phase_split {p a : ℕ} (hp0 : (0 : ℝ) < p) (θ : ℝ) (j : ℤ) :
     Complex.exp (-((a * θ : ℝ) : ℂ) * I) =
       Complex.exp (((-(2 * π * (j * a : ℤ) / p)) : ℝ) * I) *
@@ -336,8 +342,10 @@ theorem phase_split {p a : ℕ} (hp0 : (0 : ℝ) < p) (θ : ℝ) (j : ℤ) :
   field_simp
   ring
 
-/-- **Near an arc.** With `φ := pθ − 2πj`, `j = round(pθ/2π)`, and `‖w‖ < (1+δ)(1−R)`, the
-phase bound holds with `1 − γ/2`. -/
+/-- **Near an arc.** For `2 ≤ p`, `0 < a < p` coprime to `p`, `0 < γ ≤ 1` with cosine gap
+`∀ m, ¬ (p : ℤ) ∣ m → cos(2πm/p) ≤ 1 − γ`, `0 < y ≤ |θ| ≤ π`, `R = exp(−py)` in `[1/2, 1)`, and
+`‖1 − R e^{−ipθ}‖ < (1 + γ²/240)(1 − R)`, we have
+`Re(e^{−iaθ} / (1 − R e^{−ipθ})) ≤ (1 − γ/2) / (1 − R)`. -/
 theorem near_case {p a : ℕ} (hp : 2 ≤ p) (ha : 0 < a) (hap : a < p) (hcop : Nat.Coprime a p)
     {γ : ℝ} (hγ : 0 < γ) (hγ1 : γ ≤ 1)
     (hγm : ∀ m : ℤ, ¬ (p : ℤ) ∣ m → Real.cos (2 * π * m / p) ≤ 1 - γ)
