@@ -1,22 +1,18 @@
 # Universality of the chase for functional dependencies
 
-Let $S$ be a finite set of atoms, $\Sigma$ a finite set of functional dependencies with $\mathrm{Chase}(S, \Sigma) \ne \bot$, and
-$S'$ a set of atoms that satisfies $\Sigma$. If $(S, \bar u) \to (S', \bar v)$ for tuples $\bar u, \bar v$, then
+Let $S$ be a finite set of atoms, $\Sigma$ a set of [functional dependencies](../../functional-dependencies/fd.md) on its
+schema, and take a successful [chase sequence](the-chase-for-functional-dependencies-on-sets-of-atoms.md) of $S$ by
+$\Sigma$, with final set of atoms $\mathrm{Chase}(S, \Sigma)$ and chase homomorphism $h_{S, \Sigma}$. Let $S'$ be a set of
+atoms that [satisfies](../../functional-dependencies/holds-in.md) $\Sigma$, read as a database by treating its variables
+as constants. If a map $g$ of terms sends every atom of $S$ to an atom of $S'$ and a tuple $\bar u$ to $\bar v$, then $g$
+sends every atom of $\mathrm{Chase}(S, \Sigma)$ to an atom of $S'$ and $h_{S, \Sigma}(\bar u)$ to $\bar v$. In particular,
+if there is a [homomorphism](../../conjunctive-queries/cores-and-minimization/containment-equivalence-and-homomorphisms-of-conjunctive-queries.md)
+$(S, \bar u) \to (S', \bar v)$, then
 
 $$\bigl(\mathrm{Chase}(S, \Sigma), h_{S, \Sigma}(\bar u)\bigr) \to (S', \bar v).$$
 
 So the chase result maps homomorphically to every set of atoms that satisfies $\Sigma$ and receives a homomorphism from
 $S$. The tableau version for functional and join dependencies is the [tableau chase](../../dependencies-and-the-chase/chasing-tableau-queries-with-functional-and-join-dependencie.md).
-
-## Depends on
-
-- [The chase for functional dependencies on sets of atoms](the-chase-for-functional-dependencies-on-sets-of-atoms.md)
-- [Containment, equivalence and homomorphisms of conjunctive queries](../../conjunctive-queries/cores-and-minimization/containment-equivalence-and-homomorphisms-of-conjunctive-queries.md)
-- [A functional dependency holds in a relation](../../functional-dependencies/holds-in.md)
-
-## Proof depends on
-
-- [The chase for functional dependencies terminates with a unique result](the-fd-chase-terminates-with-a-unique-result.md)
 
 ## Sources
 
