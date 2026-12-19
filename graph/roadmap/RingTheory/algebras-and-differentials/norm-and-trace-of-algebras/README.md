@@ -6,6 +6,7 @@
 - [The trace commutes with base change](trace-base-change.md)
 - [Conjugation, trace and norm in quadratic algebras](quadratic-algebra-trace-and-norm/README.md)
 - [Norm in a product algebra is the product of norms](norm-prod.md)
+- [Trace-dual bases in separable extensions](trace-dual-bases-in-separable-extensions/README.md)
 - [Norm on a subsingleton algebra is one](norm-of-subsingleton.md)
 
 Multiplication by an element gives a linear endomorphism of the algebra. Its trace and determinant are the starting point for the field trace and norm. In the field results below, finiteness means finite degree, not finite cardinality.
