@@ -10,3 +10,5 @@ Verification of systems made of arbitrarily many copies of one finite-state proc
 - [Wait-only rendez-vous protocols](wait-only-rendez-vous-protocol.md)
 - [An incorrect zero test prevents synchronization](rendez-vous-zero-test-soundness.md)
 - [At most one witness can finish in a synchronizing execution](rendez-vous-witness-uniqueness.md)
+- [Neighbor addressing in an identity-indexed process array](identity-indexed-array-neighbor-addressing.md)
+- [Tape-cell states in a parameterized process array](tape-cell-states-in-a-process-array.md)
