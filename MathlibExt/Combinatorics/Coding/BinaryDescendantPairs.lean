@@ -119,7 +119,9 @@ returns at least one parent. The output is allowed to contain additional labels.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.5(2), p. 300 (finite list property only). -/
+version of August 26, 2025, §14.4, Exercise 14.5(2), p. 300, asks for a polynomial-time list
+of size at most $\ell$. Only the fact that a complete list at radius $(1/4+\varepsilon/2)n$
+contains a parent is proved here. -/
 theorem decoder_hits {M : Type*} {n : ℕ} (E : M → Fin n → Bool) (ε : ℝ)
     (D : (Fin n → Bool) → Finset M)
     {a b : M} {r : Fin n → Bool} (h : Desc E a b r)
@@ -314,12 +316,14 @@ private lemma partner {M : Type*} [DecidableEq M] {P : Finset M} {x : M} (hc : P
 /-- **The only obstruction to a common parent is a triangle.**
 For a binary encoder separating disjoint pairs on a finite roster, fix a word with a nonempty
 consistent family. Either one label occurs in every possible parent pair, or the family is
-exactly the three edges on three distinct labels. In the latter case two labels are necessary.
+exactly the three edges on three distinct labels. In the latter case each of the three labels
+misses the opposite edge, so no single label meets every pair.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §14.4, Exercise 14.5(1),(4), pp. 299–300 (classification refining
-the hitting-set conclusion). -/
+version of August 26, 2025, §14.4, Exercise 14.5(1),(4), pp. 299–300, gives the single-parent
+obstruction and the two-label hitting set. The classification of the consistent family as a star
+or a triangle is derived here. -/
 theorem star_or_triangle {M : Type*} [DecidableEq M] {n : ℕ} (E : M → Fin n → Bool)
     (U : Finset M) (sep : Separates E U) (r : Fin n → Bool) (hn : (family E U r).Nonempty) :
     let F := family E U r
