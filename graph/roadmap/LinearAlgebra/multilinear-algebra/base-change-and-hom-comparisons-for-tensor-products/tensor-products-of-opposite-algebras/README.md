@@ -1,6 +1,6 @@
 # Tensor products of opposite algebras
 
-Let $R,S$ be commutative semirings with $S$ an $R$-algebra. Suppose $A$ is an $S$-algebra with compatible $R$-action and $B$ an $R$-algebra. The tensor product over $R$ of the opposite algebras of $A$ and $B$ is $S$-algebra equivalent to the opposite of $A\otimes_R B$.
+Let $R$ and $S$ be commutative semirings with $S$ an $R$-algebra. Let $A$ be both an $R$-algebra and an $S$-algebra, and let $B$ be an $R$-algebra. Assume the scalar tower condition (`IsScalarTower R S A`): the given map $R\to A$ agrees with the composite $R\to S\to A$. Then $A^{\mathrm{op}}\otimes_R B^{\mathrm{op}}$ and $(A\otimes_R B)^{\mathrm{op}}$ are equivalent as $S$-algebras, where the opposite algebra reverses multiplication.
 
 ## Idea
 
