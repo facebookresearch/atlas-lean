@@ -1,6 +1,17 @@
 # Sites, arrangements and subdivisions
 
-- TOPP 2: [Changes of a moving Voronoi diagram](changes-of-a-moving-voronoi-diagram.md)
+## TOPP 2: Changes of a moving Voronoi diagram
+
+The points move continuously, but the question counts only changes in the combinatorial structure of their Euclidean Voronoi diagram.
+
+- [General position for moving planar sites](general-position-for-moving-planar-sites.md)
+- [Events in a moving Delaunay triangulation](events-in-a-moving-delaunay-triangulation.md)
+- [Incidence bounds for straight unit-speed motions](unit-speed-incidence-bounds.md)
+- [Counting empty-circle events and hull collinearities](counting-empty-circles-and-hull-collinearities.md)
+- [A near-quadratic bound for unit-speed Voronoi changes](unit-speed-voronoi-change-bound.md)
+
+## Other problems
+
 - TOPP 3: [Spatial Voronoi diagrams of lines and segments](spatial-voronoi-diagrams-of-lines-and-segments.md)
 - TOPP 4: [Union complexity of fat solids](union-complexity-of-fat-solids.md)
 - TOPP 5: [Euclidean minimum spanning trees in higher dimensions](euclidean-minimum-spanning-trees-in-higher-dimensions.md)
