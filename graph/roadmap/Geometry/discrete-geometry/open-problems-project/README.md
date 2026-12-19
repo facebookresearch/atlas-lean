@@ -7,3 +7,4 @@ The numbers refer to [The Open Problems Project](https://topp.openproblem.net/pr
 - [Incidences, distances and graph drawings](incidences-and-drawings/README.md)
 - [Unfoldings and polyhedra](unfoldings-and-polyhedra/README.md)
 - [Polygons, packings and partitions](polygons-and-partitions/README.md)
+- [Open conjectures](open-conjectures/README.md)
