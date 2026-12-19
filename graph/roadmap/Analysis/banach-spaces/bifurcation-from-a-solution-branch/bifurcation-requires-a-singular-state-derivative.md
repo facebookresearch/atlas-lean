@@ -27,4 +27,4 @@ Indeed, an invertible state derivative would make the zeros in a neighborhood of
 
 ## Related topics
 
-- [Implicit function theorem](../../real-functions/multivariable-calculus/implicit-function-theorem.md): the graph page gives local uniqueness for Euclidean spaces, not for general Banach spaces.
+- [Implicit function theorem](../../real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): the graph page gives local uniqueness for Euclidean spaces, not for general Banach spaces.

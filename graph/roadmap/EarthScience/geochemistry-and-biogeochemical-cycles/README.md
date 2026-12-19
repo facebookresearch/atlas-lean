@@ -7,5 +7,6 @@ Chemical processes in the Earth system: melting and partitioning of trace elemen
 - [Carbon cycle reservoirs](carbon-cycle-reservoirs/README.md)
 - [Carbon-cycle feedbacks and impulse response](carbon-cycle-feedbacks-and-impulse-response/README.md)
 - [Closed nutrient–biomass model](closed-nutrient-biomass-model/README.md)
+- [Magma dynamics and metamorphic phase rules](magma-dynamics-and-metamorphic-phase-rules/README.md)
 - [Oceanography and marine biogeochemistry](oceanographic-sections/README.md): read a hydrographic section.
 - [Rayleigh fractionation](rayleigh-fractionation/README.md)
