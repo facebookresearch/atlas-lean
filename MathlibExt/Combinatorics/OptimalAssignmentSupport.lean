@@ -188,10 +188,12 @@ $(a,b)$ for equality is not the extension condition.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
-§17.1, Theorem 17.1.1 and proof, pp. 299–300, use a tight perfect matching to certify the
-value for a nonnegative matrix and a minimum nonnegative cover. Exercise 17.1, p. 310,
-asks about the union of optimal matchings. The edge-extension criterion for signed values
-and any potentials with the stated witness is derived here. -/
+§17.2, Lemma 17.2.2 and its proof and Corollary 17.2.3, p. 301 (not read; unverified), prove
+for nonnegative values and a minimum nonnegative cover that a perfect matching has maximum
+weight exactly when all its pairs are tight; §17.1, Theorem 17.1.1 and proof, pp. 299–300,
+supply the minimum cover with a tight perfect matching. Exercise 17.1, p. 310, concerns the
+union of maximum matchings. The version for signed values and arbitrary real potentials with
+a tight witness, and its per-edge form, are derived here. -/
 theorem optimalEdge_iff_tight_extension (v : Matrix ι ι ℝ) (u p : ι → ℝ)
     (cover : ∀ i j, v i j ≤ u i + p j) (cert : ∃ τ : Equiv.Perm ι, ∀ i, v i (τ i) = u i + p (τ i))
     (a b : ι) : optimalEdge v a b ↔
