@@ -158,7 +158,7 @@ independently mixing players with ordered prize values $0<t<s<l<2s$, equal choic
 the chosen prize. Put $H=3ls/(2(l+s))$. There is exactly one symmetric Nash lottery. For
 $t\le H$ it assigns weights $(2l-s)/(l+s),(2s-l)/(l+s),0$ in decreasing prize order. For
 $t>H$ the weight on each value $v$ is $2(1-U/v)$, with $U=5lst/(2(ls+lt+st))$.
-At $t=H$ the smallest prize is a best reply but receives no mass.
+At $t=H$ the smallest prize still receives no mass.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 4.2.2, equation (4.1), p. 78, gives the first
