@@ -19,10 +19,12 @@ where $C(n,p)$ is independent of $f$ and $\mu$.
 - [Weak type one for centered Radon maximal averages](weak-type-one-for-centered-radon-maximal-averages.md)
 - [Layer-cake formula for powers](../../../integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md)
 - [Tonelli's theorem for iterated integrals](../../../integration/iterated-integrals/lintegral-lintegral-swap.md)
+- [Input-tail bound for centered Radon maximal averages](input-tail-bound-for-centered-radon-maximal-averages.md)
 
 ## Expansion
 
-Complete the passage from weak type one and the essential-supremum bound to strong type $p$ for the Radon-measure operator, as directed in Kinnunen, Theorem 4.36, p. 111.
+
+The essential-supremum estimate bounds the part of the input with $|f|\le\lambda/2$, and the input-tail estimate bounds the superlevel set at height $\lambda$ using weak type one. Complete the weak type one prerequisite for Radon measures, then apply the layer-cake formula and Tonelli's theorem to the tail estimate to obtain the $L^p(\mu)$ norm bound.
 
 ## Sources
 
