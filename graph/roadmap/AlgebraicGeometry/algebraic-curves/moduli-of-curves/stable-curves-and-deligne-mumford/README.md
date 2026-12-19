@@ -26,3 +26,6 @@ For pinned foundational definitions in Mathlib, see [`ProjectiveSpectrum.basicOp
 - [Harer–Zagier orbifold Euler characteristic of $\mathcal{M}_{g,n}$](orbifold-euler-characteristic-of-m-gn.md)
 - [Compatibility of forgetful and boundary clutching morphisms](stabilization-and-gluing-compatibility-for-forgetful-maps.md)
 - [Extended Torelli morphism $\overline{\mathcal{M}}_g \to \overline{\mathcal{A}}_g$ and Hodge bundle identification](torelli-morphism-and-hodge-bundle-pullback.md)
+- [Kollár’s finite cover carrying a moduli family](kollar-finite-family-cover.md)
+- [Kollár’s determinant ampleness criterion for complete moduli](kollar-determinant-ampleness-criterion.md)
+- [Cornalba–Harris ampleness criterion for Hodge–boundary classes](cornalba-harris-hodge-boundary-ampleness.md)
