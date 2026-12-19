@@ -21,6 +21,13 @@ $$
 
 The logarithm is natural. For $\delta\ge 1$ the confidence requirement is vacuous.
 
+This page covers only algorithms whose choices depend on the previous loss functions, and a risk that attains
+its minimum on $K$. For choices that may depend on the previous examples, the bound in expectation against
+each fixed comparator is [online-to-batch conversion in expectation](online-to-batch-in-expectation.md). A
+regret bound $R_T$ valid against every comparator on every sequence bounds each expected regret $R_T(u)$
+there, so it gives $\mathbb E[L_D(\bar w_T)]-\inf_{u\in K}L_D(u)\le R_T/T$ without assuming that the infimum
+is attained.
+
 ## Depends on
 
 - [Online learning on i.i.d. examples](online-learning-on-independent-examples.md)
@@ -47,6 +54,7 @@ The logarithm is natural. For $\delta\ge 1$ the confidence requirement is vacuou
 
 ## Related results
 
+- [Online-to-batch conversion in expectation](online-to-batch-in-expectation.md): any fixed comparator, choices from the previous examples.
 - [Measure Real risk average gt le zero one](online-learning/measure-real-risk-average-gt-le-zero-one.md): risk of the average against a fixed comparator.
 - [Zinkevich's regret bound for projected online gradient descent](online-convex-optimization-algorithms/zinkevich-ogd-regret-bound.md): a regret guarantee for a particular algorithm.
 - [Azuma–Hoeffding inequality for conditionally sub-Gaussian increments](../../../Probability/concentration-inequalities/sub-gaussian-random-variables-and-tail-bounds/measure-sum-ge-le-of-has-cond-subgaussian-mgf.md)
@@ -54,3 +62,4 @@ The logarithm is natural. For $\delta\ge 1$ the confidence requirement is vacuou
 ## Sources
 
 - Elad Hazan, [*Introduction to Online Convex Optimization*](https://arxiv.org/pdf/1909.05207v3), 2nd ed., author’s copy (arXiv:1909.05207v3, 2023), §1.1, (1.1) (pp. 2–3), §9.2, Algorithm 29 and Theorem 9.5 (p. 158), Theorem 9.7 (p. 160) and §9.2.2, (9.4)–(9.5) and the final display of the proof (pp. 160–162).
+- Shai Shalev-Shwartz, [*Online Learning and Online Convex Optimization*](https://www.cs.huji.ac.il/~shais/papers/OLsurvey.pdf), Foundations and Trends in Machine Learning 4(2) (2011), §5, Corollary 5.2 and the remark after it (p. 189), for the bound in expectation from a uniform regret bound.
