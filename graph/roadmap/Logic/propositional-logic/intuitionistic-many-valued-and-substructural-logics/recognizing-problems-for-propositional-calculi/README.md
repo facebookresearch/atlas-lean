@@ -3,7 +3,7 @@
 Finitely axiomatized propositional calculi with modus ponens and substitution, and the undecidability of recognizing their extensions, completeness and axiomatizations.
 
 - [Propositional calculi with modus ponens and substitution](propositional-calculi-with-modus-ponens-and.md)
-- [Recognizing axiomatizations of superintuitionistic implicational calculi is undecidable](recognizing-axiomatizations-of-implicational.md)
+- [Recognizing axiomatizations of superintuitionistic implicational calculi](recognizing-axiomatizations-of-superintuitionist/README.md)
 - [Recognizing extensions of a propositional calculus is undecidable](recognizing-extensions-of-a-propositional.md)
 - [Classifying Hilbert calculi in the Leibniz and Frege hierarchies is undecidable](classifying-hilbert-calculi-in-the-leibniz-and.md)
 - [Non-deterministic logical matrices and their decision problems](non-deterministic-logical-matrices.md)
