@@ -14,3 +14,7 @@ Selberg trace formula for compact quotients, orbital integrals and Shalika germs
 - [Potential automorphy theorem for regular algebraic polarized Galois representations](potential-automorphy-theorem.md)
 - [Global Langlands correspondence for GLᵣ over function fields (Drinfeld, L. Lafforgue)](laurent-lafforgue-global-langlands-glr-function-fields.md)
 - [Vincent Lafforgue's automorphic-to-Galois correspondence for reductive groups over function fields](vincent-lafforgue-automorphic-to-galois-function-fields.md)
+- [Relative Dieudonné parametrization of one-dimensional ϖ-divisible modules](relative-dieudonne-parametrization-of-varpi-divisible-modules.md)
+- [Drinfeld level structures on one-dimensional ϖ-divisible modules](drinfeld-level-structures-on-varpi-divisible-modules.md)
+- [Geometry of Scholze's Drinfeld level deformation spaces](scholze-drinfeld-level-deformation-space-geometry.md)
+- [Equivariant algebraization of Scholze's Drinfeld level deformation spaces](scholze-equivariant-algebraization-of-drinfeld-level-spaces.md)
