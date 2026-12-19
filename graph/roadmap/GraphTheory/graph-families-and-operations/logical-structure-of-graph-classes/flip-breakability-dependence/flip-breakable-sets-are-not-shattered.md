@@ -1,6 +1,6 @@
 # Large flip-breakable sets are not monadically shattered
 
-Let $\varphi(x, y)$ be a first-order formula over the signature of coloured graphs and let $k\in\mathbb N$. There are numbers $r_\varphi$ and $m_{\varphi,k}$ in $\mathbb N$, where $r_\varphi$ depends only on $\varphi$ and not on $k$, such that no simple undirected graph $G$ contains a set $W$ of at least $m_{\varphi,k}$ vertices with both of the following properties:
+Let $\varphi(x, y)$ be a first-order formula over the signature of coloured graphs and let $k\in\mathbb N$. There are numbers $r_\varphi$ and $m_{\varphi,k}$ in $\mathbb N$, where $r_\varphi$ depends only on $\varphi$ and not on $k$, such that no simple undirected graph $G$ contains a finite set $W$ of at least $m_{\varphi,k}$ vertices with both of the following properties:
 
 - $\varphi$ [monadically shatters](monadic-shattering.md) $W$ in $G$;
 - $W$ is [$(r_\varphi,k)$-flip-breakable](flip-breakable-vertex-sets.md) in $G$.
