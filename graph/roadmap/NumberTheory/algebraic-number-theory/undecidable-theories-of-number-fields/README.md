@@ -14,3 +14,7 @@ Undecidability of the first-order theory, or of a fragment of it, of the rationa
 - [The field of constructible numbers has undecidable first-order theory](constructible-numbers-field-is-undecidable.md)
 - [Totally imaginary quadratic extensions of certain abelian totally real fields have undecidable first-order theory](imaginary-quadratic-over-abelian-totally-real.md)
 - [The non-integers are Diophantine over the rationals with 32 unknowns, so ∀⁹∃³² sentences over the rationals are undecidable](q-minus-z-diophantine-with-32-unknowns.md)
+- [Daans’ local identity for reciprocals of rational non-integers](daans-local-identity-for-reciprocals-of-non-integers.md)
+- [The rational non-integers have a 30-witness normal form with square tests](rational-non-integers-are-30-good.md)
+- [One rational witness can certify simultaneous squareness of nonzero rationals](rational-relation-combining-for-squares.md)
+- [Sun’s polynomial representations of recursively enumerable sets with restricted integer witnesses](sun-restricted-integer-witnesses-for-recursively-enumerable-sets.md)
