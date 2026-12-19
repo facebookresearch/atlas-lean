@@ -33,3 +33,5 @@ The pages here define analytic initial-value problems, regular singular points o
 - [Regular singular two-dimensional systems can have arbitrarily high coefficient poles](regular-singular-systems-with-arbitrarily-high-coefficient-poles.md)
 - [Frobenius recurrence and the residue eigenvector](frobenius-recurrence-and-the-residue-eigenvector.md)
 - [Leading coefficients in a logarithmic Frobenius chain](leading-coefficients-in-a-logarithmic-frobenius-chain.md)
+- [A holomorphic matrix power solves the Euler system](holomorphic-matrix-power-solves-the-euler-system.md)
+- [The determinant bounds the poles of a holomorphic matrix inverse](determinant-bounds-poles-of-holomorphic-matrix-inverse.md)
