@@ -34,12 +34,11 @@ them against a pinned edition.
 
 ## Expansion
 
-A good expansion also states and links:
-
-- the Grothendieck group $R_F(G)$ of finitely generated $F[G]$-modules and the induction maps $\operatorname{Ind}_H^G$ (Neukirch–Schmidt–Wingberg, (7.3.4), where it is written $K_0'(F[G])$), for the statement
-- Artin's induction theorem in characteristic $0$ (item 1; Serre, Theorem 26 of §12.5, as Neukirch–Schmidt–Wingberg cite it in the proof of (7.3.4)), for the deduction of the statement (item 4)
-- the rationalised decomposition map of item 2, a surjection $R_{\mathbb{Q}_\ell}(G) \otimes \mathbb{Q} \to R_{\mathbb{F}_\ell}(G) \otimes \mathbb{Q}$ natural in $G$ (Neukirch–Schmidt–Wingberg, proof of (7.3.4), citing Serre, Theorem 33 of §16.1), for the passage from $\mathbb{Q}_\ell$ to $\mathbb{F}_\ell$ in that deduction
-- the identity $[\operatorname{Ind}_{H_{\ell'}}^H \operatorname{Res}^H_{H_{\ell'}} M] = |H_\ell| \, [M]$ of item 3 (Neukirch–Schmidt–Wingberg, proof of (7.3.4)), for the restriction to cyclic subgroups of order prime to $\ell$ in that deduction
+- Define, for a subgroup $H\le G$ and a field $F$, the induction map $\operatorname{Ind}_H^G\colon R_F(H)\to R_F(G)$ by $[M]\mapsto[F[G]\otimes_{F[H]}M]$, and extend it $\mathbb Q$-linearly to $R_F(H)\otimes\mathbb Q\to R_F(G)\otimes\mathbb Q$ (Neukirch–Schmidt–Wingberg, (7.3.4), p. 395, where $R_F(G)$ is written $K_0'(F[G])$).
+- Prove that for a field $F$ of [characteristic](../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) $0$, the sum of the induction maps $\bigoplus_H R_F(H)\otimes\mathbb Q\to R_F(G)\otimes\mathbb Q$, over the cyclic subgroups $H$ of $G$, is surjective (used without proof in Neukirch–Schmidt–Wingberg, proof of (7.3.4), pp. 395–396, citing Serre, *Linear Representations of Finite Groups*, §12.5, Theorem 26).
+- Prove that there is a surjective homomorphism $R_{\mathbb Q_\ell}(G)\otimes\mathbb Q\to R_{\mathbb F_\ell}(G)\otimes\mathbb Q$ that commutes with the induction maps $\operatorname{Ind}_H^G$ for [subgroups](../group-basics/subgroup.md) $H\le G$ (used without proof in Neukirch–Schmidt–Wingberg, proof of (7.3.4), pp. 395–396, citing Serre, *Linear Representations of Finite Groups*, §16.1, Theorem 33).
+- Prove that if $H=H_{\ell'}\times H_\ell$ is a finite [cyclic group](../group-basics/cyclic-groups/cyclic-group.md) with $H_\ell$ its $\ell$-Sylow subgroup and $M$ is a [simple](../../Algebra/modules/simple-module.md) $\mathbb F_\ell[H]$-module, then $H_\ell$ acts trivially on $M$ (Neukirch–Schmidt–Wingberg, proof of (7.3.4), pp. 395–396).
+- Prove that, for such $H$ and $M$, $[\operatorname{Ind}_{H_{\ell'}}^H\operatorname{Res}^H_{H_{\ell'}}M]=|H_\ell|\,[M]$ in $R_{\mathbb F_\ell}(H)$ (Neukirch–Schmidt–Wingberg, proof of (7.3.4), pp. 395–396).
 
 ## Sources
 
