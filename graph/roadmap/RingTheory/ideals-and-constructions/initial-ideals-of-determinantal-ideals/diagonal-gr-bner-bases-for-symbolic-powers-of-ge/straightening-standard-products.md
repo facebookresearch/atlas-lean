@@ -26,11 +26,14 @@ For a minor $\gamma$ of size $t$ with rows $a_1<\dots<a_t$ and columns $b_1<\dot
 
 ## Proof depends on
 
+- The degree-preserving Knuth–Robinson–Schensted bijection: standard bitableaux without empty padding and ordinary monomials have equal counts in each total degree (Bruns and Conca, Definition 4.4, p. 29, and Theorem 4.5 and the following paragraph, p. 30).
+- Controlled two-factor straightening before specialization: preservation of two maximal factors and their combined column multiset, with the first output bounded above by the first input (pp. 5–7). Bare spanning does not include these controls.
+- Uniqueness of the standard expansion from (a), applied to the swapped inputs and to the reverse column order for the final nonzero terms. Preservation of the combined row and column multisets under specialization is needed to exclude equality for a nonstandard pair (index exchanges on p. 5 and specialization and bounds on pp. 6–7).
 - [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), for comparison with ordinary monomials in each degree.
 
 ## Expansion
 
-Handle $m>n$ by transposing the matrix, including the induced isomorphism of polynomial rings and preservation of standard products. Transfer maximal-minor straightening by specializing the extra columns. For (a), compare the homogeneous pieces with the counts of monomials of each total degree via the Knuth–Robinson–Schensted correspondence. For (b), distinguish bounds on intermediate products from bounds on the final nonzero coefficients; formalize the reversed column order and the use of uniqueness. For (c), track the successive two-factor replacements through specialization.
+Handle $m>n$ by transposing the matrix, including the induced isomorphism of polynomial rings and preservation of standard products. Transfer maximal-minor straightening by specializing the extra columns. For (a), compare the homogeneous pieces with the counts of monomials of each total degree via the Knuth–Robinson–Schensted correspondence. For (b), distinguish bounds on intermediate products from bounds on the final nonzero coefficients; formalize the reversed column order and the use of uniqueness. Keep two slots, allowing the empty minor after specialization. Verify that equality in either requested bound would force the other factor by multiset cancellation. For (c), track the successive two-factor replacements through specialization.
 
 ## Sources
 

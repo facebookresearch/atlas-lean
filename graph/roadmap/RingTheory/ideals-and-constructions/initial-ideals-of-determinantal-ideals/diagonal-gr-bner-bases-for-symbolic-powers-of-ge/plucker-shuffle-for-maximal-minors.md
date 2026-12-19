@@ -19,11 +19,13 @@ The sum ranges over permutations of $\{1,\ldots,s\}$ with $\pi(1)<\cdots<\pi(t)$
 
 ## Proof depends on
 
+- [The canonical map into the field of fractions is injective](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md), applied to the polynomial domain $K[X]$ and its fraction field $K(X)$.
+- Vanishing of an alternating $s$-linear form on $K(X)^m$ when $s>m$, using vanishing on repeated arguments, not only the sign under transposition (Bruns and Conca, Lemma 1.2, p. 5).
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
 ## Expansion
 
-Regard the shuffled columns as vector arguments over the rational function field. Show that the sum is multilinear and alternating, including for repeated columns and in characteristic two. Apply the dimension bound to the $s$ arguments and return to the polynomial ring.
+Regard the shuffled columns as vector arguments over the rational function field. Show that the sum is multilinear and alternating, including for repeated columns and in characteristic two. For equal arguments separate shuffles placing them together from those placing them apart. In the latter case pair shuffles by exchanging the positions and reordering each block, tracking both sorting signs. Expand in the coordinate basis, where $s>m$ forces a repetition, and use injectivity to return to the polynomial ring.
 
 ## Sources
 
