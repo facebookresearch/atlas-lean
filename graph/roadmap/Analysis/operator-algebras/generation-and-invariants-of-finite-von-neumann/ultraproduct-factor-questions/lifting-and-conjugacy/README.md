@@ -8,3 +8,6 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Problem 33: Nonamenable factors with unique ultrapower embeddings](nonamenable-factors-with-unique-ultrapower-embeddings.md) (Open (source-reported))
 - [Problem 34: Automorphism conjugacy and the hyperfinite factor](automorphism-conjugacy-and-the-hyperfinite-factor.md) (Open (source-reported))
 - [Problem 35: II₁-factor stability of the pentagon right-angled Artin group](factor-stability-of-the-pentagon-artin-group.md) (Open (source-reported))
+- [Simultaneous finite-order lifts of freely independent Haar unitaries](simultaneous-finite-order-lifts-of-haar-unitaries.md)
+- [Finite-dimensional abelian lifts](finite-dimensional-abelian-lifts.md)
+- [Even alternating moment criterion](even-alternating-moment-criterion.md)

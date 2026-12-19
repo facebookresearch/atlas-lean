@@ -26,10 +26,12 @@ No separability or finiteness hypotheses beyond those in the question are assume
 ## Proof depends on
 
 No solution is assumed by this question node. A selected resolution must supply its own proof prerequisites.
+- [Simultaneous finite-order lifts of freely independent Haar unitaries](simultaneous-finite-order-lifts-of-haar-unitaries.md)
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+For freely independent Haar unitaries, [the ultrafilter-large form of Patchell and Shiner's Theorem A](simultaneous-finite-order-lifts-of-haar-unitaries.md) gives one pair of lifts such that, for each fixed $k$, the generated coordinate algebras are $k$-independent on a set in $\mathcal U$ (§2, pp. 8–9). The proof uses [finite-dimensional abelian lifts](finite-dimensional-abelian-lifts.md), whose proof in turn uses the [even alternating moment criterion](even-alternating-moment-criterion.md). The remaining work is to expand the finite-dimensional lifting construction invoked in the proof of Theorem C (§2, p. 8) and to distinguish the Haar, ultrafilter-large conclusion from readings of the survey question that omit the Haar hypothesis or require independence at every index.
 
 ## Sources
 
