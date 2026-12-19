@@ -46,9 +46,11 @@ law is $q^{n-t}-q^n$. For every budget $k$, a coalition of at most $k$ bits has 
 $q^{n-\min(k,n)}-q^n$, and when $w>0$ some coalition of at most $k$ bits attains this bound.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 9.25(d,g), pp. 274–275, which asks about forcing monotone
-scores and coalitional influence for tribes. The finite product probabilities and optimal
-downward gain for a budget of touched bits are proved here; no asymptotic choice of the balanced
+May 2021 arXiv edition. Fact 4.10, p. 96, gives the acceptance probability $1-(1-2^{-w})^n$
+when no coordinate is fixed, which is the case $S_i=\emptyset$ of the first two formulas. The
+formulas with fixed coordinates extend it tribe by tribe. Exercise 9.25(d,g), pp. 274–275, defines
+coalitional influence toward a value and asks for asymptotic bounds on it for tribes. The optimal
+downward gain for a budget of touched bits is proved here; no asymptotic choice of the balanced
 tribes parameters is assumed. -/
 theorem tribes_coalition_gains {n w : ℕ} (S : Fin n → Finset (Fin w)) :
     let t := (univ.filter (fun i => (S i).Nonempty)).card
