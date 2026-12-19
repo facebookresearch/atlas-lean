@@ -4,3 +4,4 @@ Filters on a set as an order-theoretic structure: the lattice of filters, filter
 
 - [Suprema of tails, limit superior and limit inferior](stable-tail-extrema/README.md)
 - [Filters, filter bases and convergence](filter-bases/README.md)
+- [Constructions on filters](filter-constructions/README.md)
