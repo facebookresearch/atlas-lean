@@ -15,3 +15,5 @@ These pages cover excursions between the vertical half-axes of a planar oscillat
 - [Energy loss between the outer crossings](energy-loss-between-the-outer-crossings.md)
 - [Backward exclusion of outer graph contact](backward-exclusion-of-outer-graph-contact.md)
 - [Shifted-circle confinement of right-half-plane arcs](shifted-circle-confinement-of-right-half-plane-arcs.md)
+- [Energy derivative along a Liénard trajectory](energy-derivative-along-a-lienard-trajectory.md)
+- [Reflection of a half-return across the origin](reflection-of-a-half-return-across-the-origin.md)
