@@ -281,7 +281,7 @@ private theorem S1_ne_zero_of_close (α : LaurentSeries K)
   exact (ne_of_lt hclose) hord_eq
 
 private theorem S2_ne_zero_of_close [Fintype K] (α : LaurentSeries K)
-    (hα : LaurentIsIrrational α) (C D P Q : Polynomial K) (hC : C ≠ 0) (hQ : Q ≠ 0)
+    (C D P Q : Polynomial K) (hC : C ≠ 0) (hQ : Q ≠ 0)
     (hclose : (α ^ Fintype.card K + polyToLaurentInv D / polyToLaurentInv C).order <
       Fintype.card K * (α - polyToLaurentInv P / polyToLaurentInv Q).order) :
     C * P ^ Fintype.card K + D * Q ^ Fintype.card K ≠ 0 := by
@@ -306,8 +306,6 @@ private theorem S2_ne_zero_of_close [Fintype K] (α : LaurentSeries K)
       (α - polyToLaurentInv P / polyToLaurentInv Q) ^ Fintype.card K := by
     rw [hpow, hfrac_pow]
     ring
-  have hαPQ : α - polyToLaurentInv P / polyToLaurentInv Q ≠ 0 :=
-    alpha_sub_frac_ne_zero α hα P Q hQ
   have hord : (α ^ Fintype.card K + polyToLaurentInv D / polyToLaurentInv C).order =
       Fintype.card K * (α - polyToLaurentInv P / polyToLaurentInv Q).order := by
     rw [heq, HahnSeries.order_pow, nsmul_eq_mul]
@@ -540,7 +538,7 @@ private theorem mobius_order_second_aux [Fintype K] (A B C D : Polynomial K)
   have hΔe : polyToLaurentInv (A * D - B * C) ≠ 0 :=
     polyToLaurentInv_ne_zero _ hΔ
   have hS2 : C * P ^ Fintype.card K + D * Q ^ Fintype.card K ≠ 0 :=
-    S2_ne_zero_of_close α hα C D P Q hC hQ hclose
+    S2_ne_zero_of_close α C D P Q hC hQ hclose
   have hQαP : polyToLaurentInv Q * α - polyToLaurentInv P ≠ 0 := by
     have h := hα P Q hQ
     exact sub_ne_zero.mpr h
