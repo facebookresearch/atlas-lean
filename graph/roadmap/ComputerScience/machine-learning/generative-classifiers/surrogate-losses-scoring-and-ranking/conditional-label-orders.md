@@ -26,7 +26,7 @@ $$
 ## Proof depends on
 
 - [Joint law of a finite independent family of random variables](../../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
-- [Uniqueness from measurable rectangles](../../../../MeasureTheory/integration/iterated-integrals/product-measure-uniqueness.md)
+- [Uniqueness from measurable rectangles](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-measure-uniqueness.md)
 - [Uniqueness of the conditional expectation](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/ae-eq-cond-exp-of-forall-set-integral-eq.md)
 
 ## Sources
