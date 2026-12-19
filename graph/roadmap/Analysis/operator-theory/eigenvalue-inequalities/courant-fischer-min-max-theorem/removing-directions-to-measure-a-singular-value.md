@@ -9,7 +9,7 @@ The minimum is attained by choosing the first $j-1$ orthonormal right singular v
 ## Depends on
 
 - [Compact operators as a closed star ideal](../../compact-and-fredholm/calkin/compact-endomorphism-closed-star-ideal.md): $K$ is a bounded endomorphism that maps the unit ball into a relatively compact set. In particular $K^*K$ is compact.
-- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/hilbert-adjoint-operator.md): $K^*$ is the Hilbert adjoint, so $K^*K$ is nonnegative self-adjoint and its quadratic form at $x$ is $\|Kx\|^2$.
+- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): $K^*$ is the Hilbert adjoint, so $K^*K$ is nonnegative self-adjoint and its quadratic form at $x$ is $\|Kx\|^2$.
 - [Orthogonal complement in a Hilbert space](../../../hilbert-spaces/hilbert-projection-theorem/orthogonal-complement.md): the remaining directions are the unit sphere of the orthogonal complement of the span of the chosen vectors. The existence of the $j$th positive singular value ensures this sphere is nonempty.
 
 ## Proof depends on

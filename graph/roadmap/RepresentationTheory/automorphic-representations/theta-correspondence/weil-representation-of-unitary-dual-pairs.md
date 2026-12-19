@@ -7,7 +7,7 @@ $\mathrm{N}_{E/F}(E^\times)$: the quadratic character given by
 [local class field theory](../../../NumberTheory/p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md) when $E$ is a
 field and $F$ is non-archimedean, the sign character when $F = \mathbb{R}$ and $E = \mathbb{C}$, and the trivial
 character when $E = F \times F$. Let $(V, (\ ,\ ))$ be a non-degenerate
-[Hermitian space](../../../NumberTheory/quadratic-forms-sums-of-squares/hermitian-local-global-principle.md)
+[Hermitian space](../../../NumberTheory/quadratic-forms-sums-of-squares/hermitian-lattices/hermitian-local-global-principle.md)
 of dimension $m$ over $E$ and $(W, \langle\ ,\ \rangle)$ a non-degenerate skew-Hermitian space of
 dimension $n$, both forms $E$-linear in the first variable and conjugate-linear in the second, and let
 $\mathrm{U}(V)$ and $\mathrm{U}(W)$ be their isometry groups. On the $F$-vector space
@@ -99,7 +99,7 @@ $\chi_V|_{\mathbb{A}_F^\times} = \chi_E^{m}$.
 
 - [Metaplectic group and the local Weil representation](metaplectic-group-and-local-weil-representation.md), for $\mathrm{Mp}(\mathbb{W})$ and $\omega_\psi$
 - [Global Weil representation and theta functions](global-weil-representation-and-theta-functions.md), for the global metaplectic group, its splitting over the rational points and the theta distribution
-- [Local–global principle for Hermitian spaces over a quadratic extension](../../../NumberTheory/quadratic-forms-sums-of-squares/hermitian-local-global-principle.md), for Hermitian spaces
+- [Local–global principle for Hermitian spaces over a quadratic extension](../../../NumberTheory/quadratic-forms-sums-of-squares/hermitian-lattices/hermitian-local-global-principle.md), for Hermitian spaces
 - [Local class field theory: the local Artin map](../../../NumberTheory/p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), for the quadratic character $\varepsilon_{E/F}$ with kernel the norms
 - [Global reciprocity law](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reciprocity-law/global-reciprocity-law.md), for the quadratic character $\chi_E$ with kernel $F^\times \mathrm{N}_{E/F}(\mathbb{A}_E^\times)$
 - [Meromorphic continuation of Hecke L-functions](../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/hecke-l-function-meromorphic-continuation.md), for Hecke characters of $E$
