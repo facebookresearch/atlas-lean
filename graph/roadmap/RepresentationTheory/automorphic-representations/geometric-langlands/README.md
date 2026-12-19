@@ -20,3 +20,5 @@ The moduli stack Bun_G of principal G-bundles and Weil's adelic uniformization, 
 - [Rational-slope bundles on the Fargues–Fontaine curve](ff-rational-slope-bundles.md)
 - [The algebraic Fargues–Fontaine curve as a Frobenius Proj](ff-algebraic-curve-proj.md)
 - [Banach–Colmez functor of a two-term complex](ff-banach-colmez-two-term-complex.md)
+- [Integral Tannakian reconstruction for the Satake category](integral-tannakian-reconstruction-for-the-satake-category.md)
+- [Chevalley identification of the integral Satake group](chevalley-identification-of-the-integral-satake-group.md)
