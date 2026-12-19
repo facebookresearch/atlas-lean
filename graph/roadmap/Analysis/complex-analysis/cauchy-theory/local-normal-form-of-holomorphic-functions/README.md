@@ -12,6 +12,7 @@
 - [Identity theorem for agreement on a sequence](identity-theorem-for-agreement-on-a-sequence.md)
 - [Weak and strong relative extrema on a plane region](relative-extrema-on-a-plane-region.md)
 - [Strong relative extrema of the modulus of a zero-free function](strong-relative-extrema-of-a-zero-free-modulus.md)
+- [Maximum principle for the real part of a holomorphic function on a disc](maximum-real-part-on-a-disc.md)
 - [Maximum-modulus theorem at a local maximum](maximum-modulus-at-a-local-maximum.md)
 - [Boundary maximum of the modulus on a bounded region](boundary-maximum-of-the-modulus.md)
 - [Minimum-modulus theorem at a local minimum](minimum-modulus-at-a-local-minimum.md)
