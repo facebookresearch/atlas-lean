@@ -54,22 +54,22 @@ private lemma order_index {a b : ℤ} (z : QuadraticAlgebra ℤ a b) :
   rw [ker,AddSubgroup.index_ker,AddMonoidHom.range_eq_top.mpr sur,
     Nat.card_congr AddSubgroup.topEquiv.toEquiv,Nat.card_zmod]
 
-/-- **Prime norms and signed trace coordinates in an imaginary quadratic order.**
-Use the integral basis $1,\omega$ with $\omega^2=b\omega+a$, so $D=b^2+4a<0$.
-For an odd prime $p$ not dividing $D$, norm-$p$ elements correspond bijectively to
-signed pairs $(t,v)$ satisfying $4p=t^2-Dv^2$. Here $t$ is the trace and $v$ is the
-coefficient of $\omega$, so $2\lambda=t+v(2\omega-b)$. The trace is prime to $p$ and
-$\mathbb Z[\lambda]$ has additive index $|v|$ in the given order.
+/-- **Norm-$n$ elements of a quadratic order and signed trace coordinates.**
+Let $a,b,n$ be integers, and use the integral basis $1,\omega$ with $\omega^2=b\omega+a$
+and $D=b^2+4a$. There is a bijection $e$ from the elements $\lambda$ of norm $n$ to the
+integer pairs $(t,v)$ with $4n=t^2-Dv^2$, given by $e(\lambda)=(t,v)$ where $t$ is the
+trace of $\lambda$ and $v$ its coefficient of $\omega$. For every such $\lambda$,
+the subring $\mathbb Z[\lambda]$ has additive index $|v|$ in the given order (index $0$
+meaning infinite index, when $v=0$).
 
-Source: Andrew Sutherland, [MIT 18.783, Lecture 21](https://math.mit.edu/classes/18.783/2025/LectureNotes21.pdf), Fall 2025, Theorem 21.5(i),(iv), pp. 4–5 and the trace/norm calculation on p. 8. The integral coordinate bijection isolates the algebraic part of the argument, without any ring-class-field or unramifiedness assumption. -/
-public theorem cm_order_prime_norm_trace_coordinates (a b : ℤ) (p : ℕ) (hp : p.Prime)
-    (hodd : p ≠ 2) (_hD : discr a b < 0) (hun : ¬(p:ℤ) ∣ discr a b) :
+Source: Andrew Sutherland, [MIT 18.783, Lecture 21](https://math.mit.edu/classes/18.783/2025/LectureNotes21.pdf), Fall 2025, Theorem 21.5(i),(iv), pp. 4–5 and the trace/norm calculation on p. 8. -/
+public theorem norm_trace_coordinates (a b n : ℤ) :
     let O := QuadraticAlgebra ℤ a b; let D := discr a b
-    ∃ e : {z : O // z.norm=(p:ℤ)} ≃ {q : ℤ × ℤ // 4*(p:ℤ)=q.1^2-D*q.2^2},
-      ∀ z, (e z).val=(trace z.val,z.val.im) ∧ ¬(p:ℤ) ∣ (e z).val.1 ∧
+    ∃ e : {z : O // z.norm=n} ≃ {q : ℤ × ℤ // 4*n=q.1^2-D*q.2^2},
+      ∀ z, (e z).val=(trace z.val,z.val.im) ∧
         (Algebra.adjoin ℤ {z.val}).toSubring.toAddSubgroup.index=(e z).val.2.natAbs := by
   intro O D
-  let S := {z : O // z.norm=(p:ℤ)}; let T := {q : ℤ × ℤ // 4*(p:ℤ)=q.1^2-D*q.2^2}
+  let S := {z : O // z.norm=n}; let T := {q : ℤ × ℤ // 4*n=q.1^2-D*q.2^2}
   have parity (q : T) : 2 ∣ q.val.1-b*q.val.2 := by
     have E := congrArg (Int.castRingHom (ZMod 2)) q.2
     simp only [map_mul,map_sub,map_pow,map_ofNat,D,discr_def,map_add] at E
@@ -90,10 +90,33 @@ public theorem cm_order_prime_norm_trace_coordinates (a b : ℤ) (p : ℕ) (hp :
       let z : O := ⟨u,q.val.2⟩
       have tr : trace z=q.val.1 := by change 2*u+b*q.val.2=q.val.1; omega
       have H := four_mul_norm_eq z; rw [tr] at H
-      have eqn : 4*z.norm=4*(p:ℤ) := H.trans q.2.symm
+      have eqn : 4*z.norm=4*n := H.trans q.2.symm
       exact ⟨⟨z,by omega⟩,Subtype.ext (Prod.ext tr rfl)⟩
-  let e := Equiv.ofBijective f bij
-  refine ⟨e,fun z => ⟨rfl,?_,order_index z.val⟩⟩
+  exact ⟨Equiv.ofBijective f bij,fun z => ⟨rfl,order_index z.val⟩⟩
+
+-- No sign condition on `D` is needed: the imaginary case `D < 0` of the source (a CM
+-- order) is a special case, and the sign only restricts the setting, not the algebra.
+-- The prime hypotheses are used only for the trace nondivisibility; the bijection and
+-- the index formula hold for every norm (`norm_trace_coordinates`).
+/-- **Prime norms and signed trace coordinates in a quadratic order.**
+Let $a,b$ be integers, use the integral basis $1,\omega$ with $\omega^2=b\omega+a$, and let
+$D=b^2+4a$. For an odd prime $p$ not dividing $D$, there is a bijection $e$ from the
+elements $\lambda$ of norm $p$ to the integer pairs $(t,v)$ with $4p=t^2-Dv^2$, given by
+$e(\lambda)=(t,v)$ where $t$ is the trace of $\lambda$ and $v$ its coefficient of $\omega$.
+For every such $\lambda$, $p$ does not divide $t$, and the subring $\mathbb Z[\lambda]$ has
+additive index $|v|$ in the given order.
+
+Source: Andrew Sutherland, [MIT 18.783, Lecture 21](https://math.mit.edu/classes/18.783/2025/LectureNotes21.pdf), Fall 2025, Theorem 21.5(i),(iv), pp. 4–5 and the trace/norm calculation on p. 8. -/
+public theorem cm_order_prime_norm_trace_coordinates (a b : ℤ) (p : ℕ) (hp : p.Prime)
+    (hodd : p ≠ 2) (hun : ¬(p:ℤ) ∣ discr a b) :
+    let O := QuadraticAlgebra ℤ a b; let D := discr a b
+    ∃ e : {z : O // z.norm=(p:ℤ)} ≃ {q : ℤ × ℤ // 4*(p:ℤ)=q.1^2-D*q.2^2},
+      ∀ z, (e z).val=(trace z.val,z.val.im) ∧ ¬(p:ℤ) ∣ (e z).val.1 ∧
+        (Algebra.adjoin ℤ {z.val}).toSubring.toAddSubgroup.index=(e z).val.2.natAbs := by
+  intro O D
+  obtain ⟨e,he⟩ := norm_trace_coordinates a b (p:ℤ)
+  refine ⟨e,fun z => ⟨(he z).1,?_,(he z).2⟩⟩
+  rw [(he z).1]
   change ¬(p:ℤ)∣trace z.val; intro hpt
   have pr : Prime (p:ℤ) := Nat.prime_iff_prime_int.mp hp
   have H := four_mul_norm_eq z.val; rw [z.2] at H
@@ -109,6 +132,5 @@ public theorem cm_order_prime_norm_trace_coordinates (a b : ℤ) (p : ℕ) (hp :
     ⟨_,mul_left_cancel₀ (by exact_mod_cast hp.ne_zero : (p:ℤ)≠0) eqn⟩
   have d2 : p ∣ 2 := hp.dvd_of_dvd_pow (show p ∣ 2^2 from bad)
   exact hodd (((Nat.dvd_prime Nat.prime_two).mp d2).resolve_left hp.ne_one)
-
 
 end QuadraticAlgebra
