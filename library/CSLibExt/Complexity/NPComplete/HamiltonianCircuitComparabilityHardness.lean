@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.HamPath
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitComparabilityDefs
 
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
@@ -30,22 +31,21 @@ This module proves that SAT has a polynomial-time many-one reduction to HAMILTON
 comparability graphs (`satDec_polyManyOneRed_hamiltonianCircuitComparability`).
 
 The reduction composes the library's SAT-to-HAMPATH map (`Cslib.Complexity.Karp.reduceHam`,
-following Sipser's Theorem 7.46) with a polynomial-time map from directed Hamiltonian path
-instances `(s, t, n, es)` to undirected bipartite Hamiltonian circuit instances on `4n + 2`
+following Sipser's Theorem 7.46) with a polynomial-time map `reduceComp` from directed Hamiltonian
+path instances `(s, t, n, es)` to undirected bipartite Hamiltonian circuit instances on `4n + 2`
 vertices (derived here):
 
 * Each vertex `v < n` splits into a 4-vertex path `4v - (4v + 1) - (4v + 2) - (4v + 3)`.
 * Two bridge vertices `4n` and `4n + 1` form the path `(4t + 3) - 4n - (4n + 1) - 4s`.
 * Each directed arc `(u, v)` becomes the undirected edge `{4v, 4u + 3}`.
 
-This construction is derived here and differs from the reductions of Krishnamoorthy (1975),
-Akiyama, Nishizeki and Saito (1980), and Müller (1996).
-
 Every edge connects an even vertex to an odd vertex, so orienting every edge from even to odd gives
 a strict partial order whose comparable pairs are precisely the edges of the graph; thus the graph
 is always a comparability graph. The degree-2 vertices `4v + 1`, `4v + 2`, `4n` and `4n + 1` force
-any Hamiltonian cycle to traverse every 4-vertex path and the bridge coherently, so Hamiltonian
-cycles correspond bijectively to directed Hamiltonian paths from `s` to `t`.
+any Hamiltonian cycle to traverse every 4-vertex path and the bridge coherently: fixing the start
+vertex at `4n` and the first step to `4n + 1` reads off a directed Hamiltonian path from `s` to
+`t`, and conversely any such path expands to a Hamiltonian cycle. Hence the constructed graph has a
+Hamiltonian cycle if and only if the input digraph has a directed Hamiltonian path from `s` to `t`.
 
 Polynomial time: the second map extracts `s`, `t`, `n` and `es` by finite-state scans
 (`Cslib.Complexity.PolynomialEncoding.StreamScan.polyScan`), enumerates six unary copies of each
@@ -85,20 +85,21 @@ open Turing Function MetaMathlibExt.TM2Program
 
 /-! ### Graph construction and well-formedness -/
 
-private def bridgeEdges (s t n : ℕ) : List (ℕ × ℕ) :=
+@[expose] public def bridgeEdges (s t n : ℕ) : List (ℕ × ℕ) :=
   [(4 * n, 4 * t + 3), (4 * n, 4 * n + 1), (4 * s, 4 * n + 1)]
 
-private def internalEdges (n : ℕ) : List (ℕ × ℕ) :=
+@[expose] public def internalEdges (n : ℕ) : List (ℕ × ℕ) :=
   (List.range n).reverse.flatMap fun v =>
     [(4 * v, 4 * v + 1), (4 * v + 2, 4 * v + 1), (4 * v + 2, 4 * v + 3)]
 
-private def arcEdges (es : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+@[expose] public def arcEdges (es : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
   es.reverse.map fun e => (4 * e.2, 4 * e.1 + 3)
 
-private def compEdges (s t n : ℕ) (es : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+@[expose] public def compEdges (s t n : ℕ) (es : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
   bridgeEdges s t n ++ internalEdges n ++ arcEdges es
 
-private abbrev compInst (s t n : ℕ) (es : List (ℕ × ℕ)) : HamiltonianCycleUndirectedInstance :=
+public abbrev compInst (s t n : ℕ) (es : List (ℕ × ℕ)) :
+    HamiltonianCycleUndirectedInstance :=
   (4 * n + 2, compEdges s t n es)
 
 private theorem mem_internalEdges_iff {n : ℕ} {e : ℕ × ℕ} :
@@ -1695,13 +1696,16 @@ private theorem polyEncFramedEdge {f g : List Bool → List Bool} (hf : IsPolyTi
     (hg : IsPolyTime g) : IsPolyTime (encFramedEdge f g) :=
   (polyAppend (hf.comp polyDelimit) hg).comp polyDelimit
 
-private def reduceComp (x : List Bool) : List Bool :=
+public def reduceComp (x : List Bool) : List Bool :=
   delimit (mul4Add 2 (encSingle 2 x)) ++
     (encFramedEdge (mul4Add 0 ∘ encSingle 2) (mul4Add 3 ∘ encSingle 1) x ++
       (encFramedEdge (mul4Add 0 ∘ encSingle 2) (mul4Add 1 ∘ encSingle 2) x ++
         encFramedEdge (mul4Add 0 ∘ encSingle 0) (mul4Add 1 ∘ encSingle 2) x)) ++
     roleScan internalRole (unarySeqToBinRev (stairs6 (extractField 2 x))) ++
     roleScan arcRole (unarySeqToBinRev (extractField 3 x))
+
+@[expose] public def reduceSat (x : List Bool) : List Bool :=
+  reduceComp (reduceHam x)
 
 private theorem polyReduceComp : IsPolyTime reduceComp := by
   have h0 := polyEncSingle 0
@@ -1725,7 +1729,7 @@ private theorem polyReduceComp : IsPolyTime reduceComp := by
     ((polyExtractField 3).comp polyUnarySeqToBinRev).comp (polyRoleScan arcRole)
   exact polyAppend (polyAppend (polyAppend hhdr hbr) hint) harc
 
-private theorem reduceComp_encodeP (s t n : ℕ) (es : List (ℕ × ℕ)) :
+public theorem reduceComp_encodeP (s t n : ℕ) (es : List (ℕ × ℕ)) :
     reduceComp (encodeP s t n es) = bitEncode (compInst s t n es) := by
   obtain ⟨-, -, hn, hes⟩ := extractField_encodeP s t n es
   obtain ⟨hS, hT, hN⟩ := encSingle_encodeP s t n es
@@ -1783,7 +1787,7 @@ private theorem reduceComp_encodeP (s t n : ℕ) (es : List (ℕ × ℕ)) :
     hinst]
   simp only [internalEdges, Fin.val_two, List.append_assoc]
 
-private theorem reduceComp_correct {s t n : ℕ} {es : List (ℕ × ℕ)} (hs : s < n) (ht : t < n)
+public theorem reduceComp_correct {s t n : ℕ} {es : List (ℕ × ℕ)} (hs : s < n) (ht : t < n)
     (hnd : es.Nodup) (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n) :
     hamPathDec (encodeP s t n es) =
       hamiltonianCircuitComparabilityDec (reduceComp (encodeP s t n es)) := by
@@ -1800,17 +1804,17 @@ For the underlying NP-hardness result: Garey and Johnson (1979), [GT37], comment
 public theorem satDec_polyManyOneRed_hamiltonianCircuitComparability :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec hamiltonianCircuitComparabilityDec := by
-  refine ⟨reduceComp ∘ reduceHam, isPolyTime_reduceHam.comp polyReduceComp, fun x => ?_⟩
+  refine ⟨reduceSat, isPolyTime_reduceHam.comp polyReduceComp, fun x => ?_⟩
   apply (satDec_eq_hamPathDec_reduceHam x).trans
   cases hd : Cslib.CookLevin.decodeCNF x with
   | some φ =>
-    simp only [Function.comp_apply, reduceHam, hd, toHam]
+    simp only [reduceSat, reduceHam, hd, toHam]
     exact reduceComp_correct (Nat.lt_succ_of_le (hpT_mono (Nat.zero_le _)))
       (Nat.lt_succ_self _) (hamEdges_nodup φ) (fun e he =>
         let h := EmitHam.hamEdges_bound φ e he
         ⟨Nat.lt_succ_of_le h.1, Nat.lt_succ_of_le h.2⟩)
   | none =>
-    simp only [Function.comp_apply, reduceHam, hd, noHam]
+    simp only [reduceSat, reduceHam, hd, noHam]
     exact reduceComp_correct (by decide) (by decide) List.nodup_nil (by simp)
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitComparability

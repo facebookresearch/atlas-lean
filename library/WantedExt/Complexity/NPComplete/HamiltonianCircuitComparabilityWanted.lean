@@ -46,7 +46,7 @@ restriction adds that the graph is a comparability graph.
 
 A comparability graph (a transitively orientable graph) is the comparability graph of a partial
 order: `ComparabilityGraphSandwich.IsComparabilityGraph` from
-`CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs` (some strict partial order `r`
+`MathlibExt.Combinatorics.SimpleGraph.Comparability` (some strict partial order `r`
 on the vertices, Mathlib's `IsStrictOrder`, makes two vertices adjacent exactly when they are
 comparable under `r`), as in `FeedbackVertexSetComparabilityWanted`.
 

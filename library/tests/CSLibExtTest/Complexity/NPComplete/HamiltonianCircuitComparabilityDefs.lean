@@ -9,6 +9,12 @@ module
 
 import CSLibExt.Complexity.NPComplete.HamiltonianCircuitComparabilityDefs
 import CSLibExt.Complexity.NPComplete.HamiltonianCircuitComparabilityHardness
+import CSLibExt.Computability.Complexity.Karp.HamPathComplete
+meta import CSLibExt.Complexity.NPComplete.HamiltonianCircuitComparabilityHardness
+meta import CSLibExt.Computability.CookLevin
+meta import CSLibExt.Computability.Complexity.Karp.HamPath
+meta import MathlibExt.Computability.BinaryNatEncoding
+meta import MathlibExt.Computability.Complexity
 
 namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitComparability
 
@@ -184,6 +190,128 @@ example : ¬ WellFormed (3, [(0, 0)]) := fun h =>
 example : hamiltonianCircuitComparabilityDec [true] = false := by
   have h : bitDecode (α := HamiltonianCycleUndirectedInstance) [true] = none := rfl
   simp [hamiltonianCircuitComparabilityDec, h]
+
+/-- Adding an out-of-range edge `(0, 4)` to the accepted square does not change `Graph` (whose
+constructor `edgeGraph` ignores endpoints outside `Fin 4`), so comparability and Hamiltonicity still
+hold, while `WellFormed` and the decision problem reject the instance. -/
+private abbrev squareOutOfRange : HamiltonianCycleUndirectedInstance :=
+  (4, [(0, 1), (1, 2), (2, 3), (3, 0), (0, 4)])
+
+private theorem graph_squareOutOfRange : Graph squareOutOfRange = Graph square := by
+  ext u v
+  fin_cases u <;> fin_cases v <;> simp [Graph, Cslib.Complexity.Karp.edgeGraph]
+
+example : ComparabilityGraphSandwich.IsComparabilityGraph (Graph squareOutOfRange) ∧
+    HamiltonianCycleUndirectedFeasible squareOutOfRange ∧
+    ¬ WellFormed squareOutOfRange ∧
+    hamiltonianCircuitComparabilityDec (bitEncode squareOutOfRange) = false := by
+  have hcomp : ComparabilityGraphSandwich.IsComparabilityGraph (Graph squareOutOfRange) := by
+    rw [graph_squareOutOfRange]
+    exact square_wellFormed.2
+  have hfeas : HamiltonianCycleUndirectedFeasible squareOutOfRange := by
+    refine ⟨square_feasible.1, ?_⟩
+    rw [graph_squareOutOfRange]
+    exact square_feasible.2
+  have hnotwf : ¬ WellFormed squareOutOfRange := fun h =>
+    absurd h.1 (by unfold HamiltonianCycleUndirected.WellFormed; decide)
+  exact ⟨hcomp, hfeas, hnotwf,
+    by simp [hamiltonianCircuitComparabilityDec, bitDecode_bitEncode, hnotwf]⟩
+
+-- Direct reduction tests on concrete inputs.
+
+-- Empty CNF (`encodeCNF [] = [false]`): reduces to the 6-vertex cycle `compInst 0 0 1 []` and is
+-- accepted.
+#guard reduceSat (Cslib.CookLevin.encodeCNF []) == bitEncode (compInst 0 0 1 [])
+
+example : bitDecode (α := HamiltonianCycleUndirectedInstance)
+    (reduceSat (Cslib.CookLevin.encodeCNF [])) =
+    some (6, [(4, 3), (4, 5), (0, 5), (0, 1), (2, 1), (2, 3)]) := by
+  have hred : reduceSat (Cslib.CookLevin.encodeCNF []) = bitEncode (compInst 0 0 1 []) := by
+    have hham : Cslib.Complexity.Karp.reduceHam (Cslib.CookLevin.encodeCNF []) =
+        Cslib.Complexity.Path.encodeP 0 0 1 [] := rfl
+    rw [reduceSat, hham, reduceComp_encodeP]
+  rw [hred, bitDecode_bitEncode]
+  rfl
+
+example : hamiltonianCircuitComparabilityDec
+    (reduceSat (Cslib.CookLevin.encodeCNF [])) = true := by
+  have hham : Cslib.Complexity.Karp.reduceHam (Cslib.CookLevin.encodeCNF []) =
+      Cslib.Complexity.Path.encodeP 0 0 1 [] := rfl
+  rw [reduceSat, hham,
+    ← reduceComp_correct (s := 0) (t := 0) (n := 1) (es := [])
+      (by decide) (by decide) List.nodup_nil (by simp)]
+  exact (Cslib.Complexity.Karp.hamPathDec_encodeP 0 0 1 []).2
+    ⟨[0], by simp [Cslib.Complexity.Karp.IsHamPath]⟩
+
+-- Directed two-vertex fixture with forward arc `(0, 1)` from `s = 0` to `t = 1`: reduces to the
+-- 10-vertex comparability Hamiltonian cycle `compInst 0 1 2 [(0, 1)]` and is accepted.
+#guard reduceComp (Cslib.Complexity.Path.encodeP 0 1 2 [(0, 1)]) ==
+  bitEncode (compInst 0 1 2 [(0, 1)])
+
+example : bitDecode (α := HamiltonianCycleUndirectedInstance)
+    (reduceComp (Cslib.Complexity.Path.encodeP 0 1 2 [(0, 1)])) =
+    some (10, [(8, 7), (8, 9), (0, 9), (4, 5), (6, 5), (6, 7), (0, 1), (2, 1), (2, 3), (4, 3)]) := by
+  rw [reduceComp_encodeP, bitDecode_bitEncode]
+  rfl
+
+example : hamiltonianCircuitComparabilityDec
+    (reduceComp (Cslib.Complexity.Path.encodeP 0 1 2 [(0, 1)])) = true := by
+  rw [← reduceComp_correct (s := 0) (t := 1) (n := 2) (es := [(0, 1)])
+    (by decide) (by decide) (by decide) (by simp)]
+  exact (Cslib.Complexity.Karp.hamPathDec_encodeP 0 1 2 [(0, 1)]).2
+    ⟨[0, 1], by simp [Cslib.Complexity.Karp.IsHamPath, Cslib.Complexity.Path.arc]⟩
+
+-- Directed two-vertex fixture with reverse arc `(1, 0)` from `s = 0` to `t = 1`: reduces to the
+-- well-formed 10-vertex comparability graph `compInst 0 1 2 [(1, 0)]` and is rejected.
+#guard reduceComp (Cslib.Complexity.Path.encodeP 0 1 2 [(1, 0)]) ==
+  bitEncode (compInst 0 1 2 [(1, 0)])
+
+example : bitDecode (α := HamiltonianCycleUndirectedInstance)
+    (reduceComp (Cslib.Complexity.Path.encodeP 0 1 2 [(1, 0)])) =
+    some (10, [(8, 7), (8, 9), (0, 9), (4, 5), (6, 5), (6, 7), (0, 1), (2, 1), (2, 3), (0, 7)]) := by
+  rw [reduceComp_encodeP, bitDecode_bitEncode]
+  rfl
+
+example : hamiltonianCircuitComparabilityDec
+    (reduceComp (Cslib.Complexity.Path.encodeP 0 1 2 [(1, 0)])) = false := by
+  rw [← reduceComp_correct (s := 0) (t := 1) (n := 2) (es := [(1, 0)])
+    (by decide) (by decide) (by decide) (by simp)]
+  rw [Bool.eq_false_iff, Ne, Cslib.Complexity.Karp.hamPathDec_encodeP]
+  rintro ⟨p, -, hlen, -, hhd, hlast, hch⟩
+  match p with
+  | [a, b] =>
+    simp only [List.head?_cons, List.getLast?_cons_cons, List.getLast?_singleton,
+      Option.some.injEq] at hhd hlast
+    subst hhd hlast
+    simp [Cslib.Complexity.Path.arc] at hch
+  | [] | [_] | _ :: _ :: _ :: _ => simp at hlen
+
+-- Malformed SAT input (`[true]`, where `decodeCNF [true] = none`): hits the `noHam` fallback
+-- `compInst 0 0 2 []` and is rejected.
+#guard reduceSat [true] == bitEncode (compInst 0 0 2 [])
+
+example : bitDecode (α := HamiltonianCycleUndirectedInstance) (reduceSat [true]) =
+    some (10, [(8, 3), (8, 9), (0, 9), (4, 5), (6, 5), (6, 7), (0, 1), (2, 1), (2, 3)]) := by
+  have hham : Cslib.Complexity.Karp.reduceHam [true] =
+      Cslib.Complexity.Path.encodeP 0 0 2 [] := rfl
+  rw [reduceSat, hham, reduceComp_encodeP, bitDecode_bitEncode]
+  rfl
+
+example : hamiltonianCircuitComparabilityDec (reduceSat [true]) = false := by
+  have hham : Cslib.Complexity.Karp.reduceHam [true] =
+      Cslib.Complexity.Path.encodeP 0 0 2 [] := rfl
+  rw [reduceSat, hham,
+    ← reduceComp_correct (s := 0) (t := 0) (n := 2) (es := [])
+      (by decide) (by decide) List.nodup_nil (by simp)]
+  rw [Bool.eq_false_iff, Ne, Cslib.Complexity.Karp.hamPathDec_encodeP]
+  rintro ⟨p, hnd, hlen, -, hhd, hlast, -⟩
+  match p with
+  | [a, b] =>
+    simp only [List.head?_cons, List.getLast?_cons_cons, List.getLast?_singleton,
+      Option.some.injEq] at hhd hlast
+    subst hhd hlast
+    simp at hnd
+  | [] | [_] | _ :: _ :: _ :: _ => simp at hlen
 
 /-- The main reduction theorem has the expected type. -/
 example : Cslib.Complexity.PolyManyOneRed

@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.SimpleGraph.Comparability
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs
 public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 /-!
@@ -24,7 +24,7 @@ The instance, its well-formedness and the question are those of
 `Fin n` given by an edge list; a Hamiltonian circuit needs at least three vertices). The
 restriction adds that the graph is a comparability graph
 (`ComparabilityGraphSandwich.IsComparabilityGraph`, from
-`CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs`).
+`MathlibExt.Combinatorics.SimpleGraph.Comparability`).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

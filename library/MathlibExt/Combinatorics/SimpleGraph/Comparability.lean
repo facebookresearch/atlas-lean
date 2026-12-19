@@ -17,6 +17,10 @@ public import Mathlib.Order.Defs.Unbundled
 A comparability graph (a transitively orientable graph) is a simple graph whose edges are the
 comparable pairs of some strict partial order on its vertex set.
 
+The declaration name
+`MetaMathlibExt.Complexity.NPComplete.ComparabilityGraphSandwich.IsComparabilityGraph` is
+preserved for existing callers.
+
 Source:
 M. C. Golumbic, H. Kaplan and R. Shamir, "Graph sandwich problems", Journal of Algorithms 19(3)
 (1995), 449-473, doi:10.1006/jagm.1995.1047 (not read; unverified).
