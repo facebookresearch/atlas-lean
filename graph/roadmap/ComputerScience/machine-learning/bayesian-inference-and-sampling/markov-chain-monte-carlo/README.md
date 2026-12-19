@@ -9,7 +9,9 @@
 - [Detailed balance for Metropolis–Hastings](mh-detailed-balance.md)
 - [The Metropolis–Hastings kernel is reversible](is-reversible-mh-kernel.md)
 - [The target is stationary for Metropolis–Hastings](invariant-mh-kernel.md)
-- [Metropolis–Hastings with densities is reversible](general-state-metropolis-hastings-reversibility.md)
+- [Metropolis–Hastings acceptance probability for densities](mh-density-acceptance.md)
+- [Metropolis–Hastings transition with densities](mh-density-transition.md)
+- [Reversibility of the Metropolis–Hastings transition with densities](mh-density-reversibility.md): this includes normalized target densities on standard Borel spaces. For stationarity of the target, see [Reversibility of a Markov kernel implies invariance](../../../../Probability/markov-chains/construction-of-markov-chains/reversible-kernel-invariance.md).
 - [Normalizer of the conditional law](cond-norm.md)
 - [Conditional law of a coordinate](cond-law.md)
 - [Gibbs update](gibbs-step.md)

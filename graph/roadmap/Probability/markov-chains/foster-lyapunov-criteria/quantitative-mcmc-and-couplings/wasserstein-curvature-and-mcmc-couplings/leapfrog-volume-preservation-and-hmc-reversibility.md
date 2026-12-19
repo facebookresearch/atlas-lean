@@ -21,15 +21,19 @@ Each of the three shear substeps of $\Phi_h$ is upper- or lower-triangular with 
 ## Depends on
 
 - [Hamiltonian Monte Carlo and the leapfrog transition kernel](hamiltonian-monte-carlo-and-leapfrog-kernel.md)
-- [Metropolis–Hastings with densities is reversible](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/general-state-metropolis-hastings-reversibility.md)
+- [Markov kernel](../../../construction-of-markov-chains/markov-kernel.md)
 - [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/discretization-of-differential-equations/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
 
 ## Proof depends on
 
 - [Hamiltonian Monte Carlo and the leapfrog transition kernel](hamiltonian-monte-carlo-and-leapfrog-kernel.md)
-- [Metropolis–Hastings with densities is reversible](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/general-state-metropolis-hastings-reversibility.md)
-- [Detailed balance for Metropolis–Hastings](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/mh-detailed-balance.md)
+- [Reversibility of a Markov kernel implies invariance](../../../construction-of-markov-chains/reversible-kernel-invariance.md)
 - [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/discretization-of-differential-equations/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
+
+## Background
+
+- [Detailed balance for Metropolis–Hastings](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/mh-detailed-balance.md)
+- [Reversibility of the Metropolis–Hastings transition with densities](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/mh-density-reversibility.md)
 
 ## Sources
 

@@ -1,5 +1,7 @@
 # Construction of Markov chains
 
+- [Markov kernel](markov-kernel.md)
+- [Reversibility of a Markov kernel implies invariance](reversible-kernel-invariance.md)
 - [Lifting a kernel to histories](markov-lift-kernel.md)
 - [Canonical Markov chain measure](markov-chain-measure.md)
 - [Initial distribution of the canonical Markov chain measure](markov-chain-measure-initial-distributio.md)
