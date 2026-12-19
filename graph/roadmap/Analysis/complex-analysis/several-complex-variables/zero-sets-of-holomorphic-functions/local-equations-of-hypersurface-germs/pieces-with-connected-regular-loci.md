@@ -15,11 +15,19 @@ Every pure codimension-one analytic germ $(X,p)$ has a representative in some ne
 - [A pure codimension-one analytic germ has one equation generating its vanishing ideal](one-equation-generating-the-vanishing-ideal.md)
 - [Is Connected set Of ne zero](../is-connected-set-of-ne-zero.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
+- [A polydisc with permitted whole-plane factors](../../wirtinger-derivatives-and-the-cauchy-green-trans/dolbeault-exactness-on-product-discs/possibly-unbounded-polydisc.md)
 
 ## Expansion
 
-Attach the identification of each factor’s zero set with the relative closure of its connected regular sheet component in the proof of Corollary 6.6.3, p. 189.
+- Define, in the setting of the proof of Theorem 6.6.1 with $p=0$: $X$ a pure codimension-one subvariety of a [polydisc](../../wirtinger-derivatives-and-the-cauchy-green-trans/dolbeault-exactness-on-product-discs/possibly-unbounded-polydisc.md) $U'\times D\subset\mathbb C^{n-1}\times\mathbb C$, a Weierstrass polynomial $P$ of degree $m$ vanishing on $X$ with all zeros of $z_n\mapsto P(z',z_n)$ in $D$, and $E\subset U'$ its discriminant set (Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 188).
+- Prove that $X\setminus(E\times D)$ has at most $m$ topological components (Lebl, 2026, §6.6, proof of Theorem 6.6.1, pp. 188–189).
+- Prove that for each topological component $X'$ of $X\setminus(E\times D)$ there is a monic polynomial $F\in\mathcal O(U')[z_n]$ whose zero set in $U'\times D$ is the closure of $X'$ in $U'\times D$ (Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 188).
+- Prove that no nonempty relatively open subset of $X_{\mathrm{reg}}$ lies in $E\times D$ (stated without proof in Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 189).
+- Prove that the closure of $X\setminus(E\times D)$ in $U'\times D$ contains $X$ (Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 189).
+- Prove that the zero set of a holomorphic function on a domain in $\mathbb C^n$ that is neither empty nor the whole domain is a subvariety of pure codimension one (Lebl, 2026, §6.5, Theorem 6.5.9, p. 187, and §1.6, Theorem 1.6.2, p. 42).
+- Prove that each topological component $X'$ of $X\setminus(E\times D)$ is a connected dense subset of the regular locus of its closure in $U'\times D$ (stated without proof in Lebl, 2026, §6.6, proof of Corollary 6.6.3, p. 189).
 
 ## Sources
 
 - Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.6, Corollary 6.6.3 and proof, p. 189, using the component construction on pp. 188–189.
+- Read in the author-hosted v4.5 copy, https://www.jirka.org/scv/scv.pdf (SHA-256 f64e4f8bb49adbe770fa5db59a83bd9d15b7ce8db674e001abecb5c79c1c25b4); step locators follow its printed page numbers.
