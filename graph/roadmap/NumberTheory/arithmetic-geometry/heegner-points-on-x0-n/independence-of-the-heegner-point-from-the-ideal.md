@@ -29,7 +29,7 @@ This node is still to be broken down. A good expansion states and links:
   finite order, and the trace over $\operatorname{Gal}(K_1/K)$ gives the statement with the sign $\varepsilon_d$.
 
 For odd $D_K$ the identity of the second item is a case of the simple transitivity of
-[the Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md).
+[the Galois and Atkin–Lehner action on Heegner points](simple-transitivity-on-heegner-points.md).
 
 ## Depends on
 
