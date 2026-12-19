@@ -10,4 +10,5 @@ The pages here give heat convolution for data of Gaussian growth, the Duhamel fo
 - [Interior smoothness for a heat equation with smooth forcing](interior-smoothness-for-a-heat-equation-with-smooth-forcing.md)
 - [Whole-space maximum principle under a one-sided Gaussian bound](whole-space-maximum-principle-under-gaussian-growth.md)
 - [Uniqueness for the heat equation under a Gaussian growth bound](uniqueness-under-gaussian-growth.md)
+- [Recovering planar heat data from two sensor lines](recovering-planar-heat-data-from-two-sensor-lines.md)
 - [Tychonoff’s nonuniqueness example for the heat equation](tychonoff-nonuniqueness-for-the-heat-equation.md)
