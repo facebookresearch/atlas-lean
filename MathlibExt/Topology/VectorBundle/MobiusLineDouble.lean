@@ -40,8 +40,10 @@ private lemma continuous_part : Continuous (fun p : Circle × ℂ ↦ (part p.1 
   change Continuous (fun p : Circle × ℂ ↦ (p.2 + (p.1 : ℂ) * conj p.2) / 2); fun_prop
 
 /-- **Two copies of a reflection line give a real plane.**
-The direct sum of the real fixed line of a twisted conjugation with itself is
-continuously real-linearly equivalent to the complex plane regarded as a real space.
+For a unit complex number $z$, let $L_z=\{v\in\mathbb C : z\bar v=v\}$, a real line. This is
+the continuous real-linear equivalence $(v,w)\mapsto v+iw$ from $L_z\times L_z$ onto
+$\mathbb C$ (as a real space), with inverse
+$t\mapsto\bigl((t+z\bar t)/2,\ (-it+z\overline{(-it)})/2\bigr)$.
 
 Source: Derived here for the twisted-line example in J. Davis and P. Kirk, *Lecture Notes
 in Algebraic Topology*, Graduate Studies in Mathematics 35 (2001), §2.2, p. 31
@@ -78,9 +80,11 @@ local notation "Doubled" T:arg a:arg => {p : T × (ℂ × ℂ) //
   Prod.fst (Prod.snd p) ∈ line (a (Prod.fst p)) ∧ Prod.snd (Prod.snd p) ∈ line (a (Prod.fst p))}
 
 /-- **Global coordinates for the doubled pullback line.**
-For a continuous circle-valued function on any topological space, the total space of
-two copies of its fixed-line family has a global homeomorphism to the product of the
-base and the complex plane.
+Let $a$ be a continuous map from a topological space $X$ to the unit circle, and write
+$L_z=\{v\in\mathbb C : z\bar v=v\}$. This is the homeomorphism $(x,v,w)\mapsto(x,v+iw)$ from
+the triples with $v,w\in L_{a(x)}$ (subspace topology of $X\times(\mathbb C\times\mathbb C)$) onto
+$X\times\mathbb C$. It commutes with the projections to $X$, and on the fibre over $x$ it is
+`doubleFiber (a x)`, the map $(v,w)\mapsto v+iw$.
 
 Source: Derived here for the twisted-line example in J. Davis and P. Kirk, *Lecture Notes
 in Algebraic Topology*, Graduate Studies in Mathematics 35 (2001), §2.2, p. 31

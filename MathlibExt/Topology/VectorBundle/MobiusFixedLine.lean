@@ -48,8 +48,9 @@ private lemma real_coord {z u : Circle} (hu : u ^ 2 = z) (v : line z) :
   exact Complex.conj_eq_iff_re.mp h
 
 /-- **Real coordinates on a complex reflection line.**
-For a unit complex number and a chosen square root, the real fixed line of its twisted
-conjugation is continuously real-linearly equivalent to the real numbers.
+For a unit complex number $z$ and a unit complex number $u$ with $u^2=z$, the continuous
+real-linear equivalence $r\mapsto ru$ from $\mathbb R$ onto the real line
+$\{v\in\mathbb C : z\bar v=v\}$, with inverse $v\mapsto\operatorname{Re}(v\bar u)$.
 
 Source: Derived here for the twisted-line example in J. Davis and P. Kirk, *Lecture Notes
 in Algebraic Topology*, Graduate Studies in Mathematics 35 (2001), §2.2, p. 31

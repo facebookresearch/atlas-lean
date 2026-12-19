@@ -64,13 +64,16 @@ public theorem power_product (m : ℤ) :
       ∀ p, (e p).1 = p.val.1) ↔ Even m := (product_iff_root (power m)).trans (power_root m)
 
 /-- **The Möbius line has no nonvanishing section, but its double is a product.**
-The universal real fixed line over the circle has no continuous nowhere-zero section.
-The total space of two copies of this line admits global product coordinates over the
-circle with the complex plane as fiber.
+For a unit complex number $z$ write $L_z=\{v\in\mathbb C : z\bar v=v\}$. There is no
+continuous map $f$ from the circle to $\mathbb C$ with $f(z)\in L_z$ and $f(z)\ne0$ for every
+$z$. The map $(z,v,w)\mapsto(z,v+iw)$ is a homeomorphism from the set of triples with
+$v,w\in L_z$ (subspace topology of $S^1\times(\mathbb C\times\mathbb C)$) onto $S^1\times\mathbb C$.
 
-Source: Follows J. Davis and P. Kirk, *Lecture Notes in Algebraic Topology*, Graduate
+Sources: Follows J. Davis and P. Kirk, *Lecture Notes in Algebraic Topology*, Graduate
 Studies in Mathematics 35 (2001), §2.2, p. 31, the example preceding Exercise 23
-([author PDF](https://pkirk.pages.iu.edu/papers/gsm35.pdf#page=48)). -/
+([author PDF](https://pkirk.pages.iu.edu/papers/gsm35.pdf#page=48)). Also A. Hatcher,
+*Vector Bundles and K-Theory*, version 2.2 (November 2017),
+§1.1, pp. 8 and 10 (not read; unverified). -/
 public theorem mobius_double :
     (¬ ∃ f : C(Circle, ℂ), ∀ z, f z ∈ line z ∧ f z ≠ 0) ∧
     (∃ e : {p : Circle × (ℂ × ℂ) // p.2.1 ∈ line p.1 ∧ p.2.2 ∈ line p.1} ≃ₜ Circle × ℂ,
