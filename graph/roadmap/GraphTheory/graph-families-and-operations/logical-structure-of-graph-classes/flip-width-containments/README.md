@@ -1,6 +1,10 @@
 # Flip-width containments
 
 The radius determines what flip-width measures. At radius one, excluding a fixed biclique recovers bounded degeneracy; at every fixed finite radius, the same exclusion recovers bounded expansion. At infinite radius the comparison is with clique-width, even for dense graphs.
+- [Induced exact-subdivision density](induced-exact-subdivision-density.md)
+- [Hideout in the flipper game](flip-width-hideout.md)
+- [A hideout gives a flip-width lower bound](hideout-implies-large-flip-width.md)
+- [Neighborhood transfer under a flip of a bipartite graph](bipartite-flip-neighbor-transfer.md)
 
 ## Sparse classes
 
