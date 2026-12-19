@@ -25,10 +25,7 @@ with its composition with Stages 1 and 2 (`colorToMPM`, `colorToMPM_wellFormed`,
 `colorToMPM_feasible_iff`).
 
 The 3-COLOR to 3-DIMENSIONAL MATCHING construction (free, pass, absorb, and port triples) and the
-resulting combined reduction `colorToMPM` are derived here. For the 3-DIMENSIONAL MATCHING
-definitions imported via `ThreeDMToFourBin`: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), 3-DIMENSIONAL MATCHING (not read; unverified), and R. M. Karp,
-Reducibility among combinatorial problems (1972) (not read; unverified).
+resulting combined reduction `colorToMPM` are derived here.
 -/
 
 @[expose] public section
@@ -46,7 +43,7 @@ open MetaMathlibExt.Complexity.NPComplete.ThreeDimensionalMatching
 def dummyRank (u v w : ℕ) : ℕ :=
     w - (if u < w then 1 else 0) - (if v < w then 1 else 0)
 
--- The `3 * m` edge-free triples (color `c`).
+-- The `m` edge-free triples for color `c`.
 def freeTriples (n m c : ℕ) : List (ℕ × ℕ × ℕ) :=
   (List.range m).map fun e =>
     (3 * n * m + e * (n + 1) + 2, 3 * n * m + e * (n + 1) + c, 3 * n * m + e * (n + 1) + n)
@@ -85,7 +82,8 @@ def colorTriples (n : ℕ) (es : List (ℕ × ℕ)) : List (ℕ × ℕ × ℕ) :
   (absorbTriples n m 0 ++ absorbTriples n m 1 ++ absorbTriples n m 2) ++
   (portTriples n es 0 ++ portTriples n es 1 ++ portTriples n es 2)
 
--- The `4 * p` items of the exact 4-bin packing instance produced from `(n, es)`.
+-- The `4 * (9 * n + 3) * es.length` items of the exact 4-bin packing instance produced from
+-- `(n, es)`.
 def colorItems (n : ℕ) (es : List (ℕ × ℕ)) : List ℕ :=
   fourBinItems ((4 * n + 1) * es.length) (3 * n * es.length) (colorTriples n es)
 
@@ -728,47 +726,6 @@ private theorem colorTriples_mults (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 �
               rw [h]; exact hk_eq.symm⟩
         rw [hf0, hp1]
 
-private theorem feasible_of_finset (q : ℕ) (ts : List (ℕ × ℕ × ℕ))
-    (hwf : ∀ t ∈ ts, t.1 < q ∧ t.2.1 < q ∧ t.2.2 < q) (M : Finset (Fin ts.length))
-    (hMcard : M.card = q)
-    (hMx : ∀ i : Fin q, ∃ r ∈ M, (ts.get r).1 = i.1)
-    (hMy : ∀ j : Fin q, ∃ r ∈ M, (ts.get r).2.1 = j.1)
-    (hMz : ∀ k : Fin q, ∃ r ∈ M, (ts.get r).2.2 = k.1) :
-    ThreeDimensionalMatchingFeasible (q, ts) := by
-  classical
-  let idxL : List (Fin ts.length) := (List.finRange ts.length).filter (· ∈ M)
-  let matching : List (ℕ × ℕ × ℕ) := idxL.map (fun r => ts.get r)
-  have hsub : matching.Sublist ts := by
-    have h2 := (List.filter_sublist (l := List.finRange ts.length)
-      (p := fun r => decide (r ∈ M))).map (fun r => ts.get r)
-    have h3 : (List.finRange ts.length).map (fun r => ts.get r) = ts :=
-      List.ext_getElem (by simp) fun i hi1 hi2 => by simp
-    rwa [h3] at h2
-  have hlen : matching.length = q := by
-    have hnd : idxL.Nodup := (List.nodup_finRange ts.length).filter _
-    have htf : idxL.toFinset = M := by ext r; simp [idxL]
-    rw [List.length_map, ← List.toFinset_card_of_nodup hnd, htf, hMcard]
-  have huniq : ∀ (coord : ℕ × ℕ × ℕ → ℕ), (∀ t ∈ ts, coord t < q) →
-      (∀ a : Fin q, ∃ r ∈ M, coord (ts.get r) = a.1) →
-      ∀ a < q, ∃! t ∈ matching, coord t = a := by
-    intro coord hlt hcov a ha
-    have himg : (M.image fun r : Fin ts.length => coord (ts.get r)) = Finset.range q := by
-      ext x; simp only [Finset.mem_image, Finset.mem_range]
-      exact ⟨fun ⟨r, _, h⟩ => h ▸ hlt _ (List.get_mem _ r), fun hx => hcov ⟨x, hx⟩⟩
-    have hinj : Set.InjOn (fun r : Fin ts.length => coord (ts.get r)) M :=
-      Finset.injOn_of_card_image_eq (by rw [himg, Finset.card_range, hMcard])
-    obtain ⟨r₀, hr₀M, hr₀⟩ := hcov ⟨a, ha⟩
-    refine ⟨ts.get r₀, ⟨List.mem_map.2 ⟨r₀, List.mem_filter.2
-      ⟨List.mem_finRange r₀, by simpa using hr₀M⟩, rfl⟩, hr₀⟩, ?_⟩
-    rintro t ⟨ht, hct⟩
-    obtain ⟨r, hr, rfl⟩ := List.mem_map.1 ht
-    have hrM : r ∈ M := by simpa using (List.mem_filter.1 hr).2
-    rw [hinj hrM hr₀M (hct.trans hr₀.symm)]
-  exact ⟨matching, hsub, hlen,
-    huniq Prod.fst (fun t ht => (hwf t ht).1) hMx,
-    huniq (fun t => t.2.1) (fun t ht => (hwf t ht).2.1) hMy,
-    huniq (fun t => t.2.2) (fun t ht => (hwf t ht).2.2) hMz⟩
-
 private theorem colorable_to_threeDM (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 ≤ n) (hm : 1 ≤ es.length)
     (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) (hcol : (edgeGraph n es).Colorable 3) :
     ThreeDimensionalMatchingFeasible ((4 * n + 1) * es.length, colorTriples n es) := by
@@ -1352,7 +1309,7 @@ private theorem colorable_to_threeDM (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 
             (Finset.mem_union_right _ (Finset.mem_image.2 ⟨(v, e), Finset.mem_univ _, rfl⟩))), ?_⟩
           rw [(hpSpec (col v) v e).2]; exact hk_eq
   obtain ⟨hMx, hMy, hMz⟩ := hM
-  exact feasible_of_finset q ts (colorTriples_bounds n es hn hm hes) M hM_card hMx hMy hMz
+  exact threeDMFeasible_of_finset q ts (colorTriples_bounds n es hn hm hes) M hM_card hMx hMy hMz
 
 private theorem threeDM_to_colorable (n : ℕ) (es : List (ℕ × ℕ)) (hn : 3 ≤ n) (hm : 1 ≤ es.length)
     (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
