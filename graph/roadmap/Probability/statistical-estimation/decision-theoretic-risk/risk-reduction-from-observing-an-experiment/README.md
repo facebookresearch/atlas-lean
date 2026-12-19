@@ -1,6 +1,6 @@
 # Risk reduction from observing an experiment
 
-For a nonnegative extended loss, an experiment kernel $P$ and a prior, risk increase on discarding the observation is the Bayes risk of the experiment followed by the one-point discard kernel minus the Bayes risk of $P$, with extended nonnegative subtraction.
+For a nonnegative extended loss, an experiment kernel $P$ and a prior measure (not necessarily a probability measure), risk increase on discarding the observation is the Bayes risk of the experiment followed by the one-point discard kernel minus the Bayes risk of $P$, computed in $[0,\infty]$ with truncated subtraction, so it is $0$ whenever the Bayes risk of $P$ is infinite.
 
 ## Idea
 
