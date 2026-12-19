@@ -2,7 +2,9 @@
 
 Let $k$ be a field, $\mathfrak g$ a finite-dimensional [Lie algebra](lie-algebra.md) over $k$, $\mathfrak n$ an [ideal](../../lie-algebra-ideal.md) of $\mathfrak g$ and $\mathfrak h$ a [Lie subalgebra](lie-subalgebra.md) of $\mathfrak g$. If $\mathfrak n$ and $\mathfrak h$ are both [solvable](solvable-lie-algebra.md), then the Lie subalgebra $\mathfrak h + \mathfrak n = \{ y + z : y \in \mathfrak h, z \in \mathfrak n \}$ of $\mathfrak g$ is solvable.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Lie algebra](lie-algebra.md)
 - [Field](../../../rings-and-fields/field.md)
@@ -11,7 +13,7 @@ Let $k$ be a field, $\mathfrak g$ a finite-dimensional [Lie algebra](lie-algebra
 - [Lie subalgebra](lie-subalgebra.md)
 - [Solvable Lie algebra](solvable-lie-algebra.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Quotient of a Lie algebra by an ideal](quotient-lie-algebra.md), for the two quotient algebras; their isomorphism is Milne, Proposition 1.14 (p. 15).
 - [The image of a solvable Lie algebra under a surjective homomorphism is solvable](solvable-image.md), for the solvability of $\mathfrak h/(\mathfrak h \cap \mathfrak n)$
