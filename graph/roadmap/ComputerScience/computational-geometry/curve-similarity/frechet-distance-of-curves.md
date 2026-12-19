@@ -1,10 +1,18 @@
 # Fréchet distance of curves
 
-A *curve* in $\mathbb{R}^d$ is a continuous map $\pi : [0, 1] \to \mathbb{R}^d$; it is *polygonal* if it is a concatenation of finitely many segments, each traversed at constant speed. A *reparameterization* is a continuous bijection $f : [0, 1] \to [0, 1]$ with $f(0) = 0$ and $f(1) = 1$. The *Fréchet distance* between curves $\pi$ and $\sigma$ is
+Let $E$ be a pseudometric space with distance $\operatorname{dist}$; the source's case is $E = \mathbb{R}^d$ with the Euclidean distance $\operatorname{dist}(x, y) = \|x - y\|$. A *curve* in $E$ is a continuous map $\pi : [0, 1] \to E$. A *reparameterization* ([Curve Reparameterization](curve-reparameterization.md)) is a continuous bijection $f : [0, 1] \to [0, 1]$ with $f(0) = 0$ and $f(1) = 1$. For curves $\pi, \sigma$ and reparameterizations $f, g$, the *leash length* ([Frechet Leash Length](frechet-leash-length.md); the source's height of the walk $(f, g)$) is
 
-$$d_F(\pi, \sigma) = \inf_{f, g} \max_{t \in [0,1]} \|\pi(f(t)) - \sigma(g(t))\|,$$
+$$h_{\pi,\sigma}(f, g) = \max_{t \in [0,1]} \operatorname{dist}\big(\pi(f(t)), \sigma(g(t))\big),$$
 
-the infimum over pairs of reparameterizations $f, g$.
+and the *Fréchet distance* between $\pi$ and $\sigma$ is
+
+$$d_F(\pi, \sigma) = \inf_{f, g} h_{\pi,\sigma}(f, g),$$
+
+the infimum over all pairs of reparameterizations $f, g$, a nonempty set of leash lengths (it contains the pair of identities) bounded below by $0$.
+
+## Remarks
+
+The source's claims beyond the statement above. Har-Peled writes: "We usually deal with polygonal curves which are formed by a sequence of segments" (Section 33.1.3).
 
 ## Sources
 
