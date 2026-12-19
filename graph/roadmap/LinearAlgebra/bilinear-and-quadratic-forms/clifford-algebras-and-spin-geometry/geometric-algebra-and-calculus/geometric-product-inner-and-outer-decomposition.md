@@ -1,35 +1,26 @@
 # Inner and outer decomposition of the geometric product
 
-In a Clifford algebra over a field of characteristic not two, the geometric product of two vectors decomposes into the sum of their symmetric inner product and antisymmetric outer product, extending to any vector multiplying a homogeneous $r$-vector and to the general multivector outer product.
+Let $K$ be a field of characteristic different from two and $Q$ a quadratic form on a $K$-vector space $V$, not necessarily finite-dimensional, with Clifford algebra $C\ell(V, Q)$ under the convention $a^2 = Q(a)$ for embedded vectors $a \in V$. Write $B(a, b) = \frac{1}{2}(Q(a + b) - Q(a) - Q(b))$, and let $\Phi : C\ell(V, Q) \to \Lambda(V)$ be the canonical linear isomorphism onto the exterior algebra. Define the grade projections $\langle \cdot \rangle_k$, the outer product $X \wedge Y$ and the contraction $a \lrcorner X$ of a multivector by a vector $a$ by transporting through $\Phi$ the grade projections of $\Lambda(V)$, its multiplication, and its contraction by $B(a, \cdot)$; $X$ has grade $r$ when $\Phi(X) \in \Lambda^r V$.
 
-Let $K$ be a field with $\operatorname{char}(K) \ne 2$, let $(V, Q)$ be a finite-dimensional quadratic space over $K$ with polar symmetric bilinear form $B_Q(a, b) = \frac{1}{2}(Q(a + b) - Q(a) - Q(b))$, and let $\langle \cdot \rangle_k : C\ell(V, Q) \to C\ell^{(k)}(V, Q)$ be the multivector grade projection. For homogeneous multivectors $A_r \in C\ell^{(r)}(V, Q)$ and $B_s \in C\ell^{(s)}(V, Q)$, define the **outer (wedge) product** $A_r \wedge B_s = \langle A_r B_s \rangle_{r + s}$ (extended bilinearly to all of $C\ell(V, Q)$, matching the exterior product transported through $\Phi_Q : C\ell(V, Q) \xrightarrow{\sim} \Lambda(V)$).
+1. For $X, Y$ of grades $r, s$, $\langle XY \rangle_{r+s} = X \wedge Y$.
+2. **Vector–vector decomposition.** For vectors $a, b \in V$,
 
-1. **Vector–vector decomposition:** For all vectors $a, b \in V \subset C\ell(V, Q)$, writing $a \cdot b = \langle a b \rangle_0 = \frac{1}{2}(a b + b a) = B_Q(a, b)$ and $a \wedge b = \langle a b \rangle_2 = \frac{1}{2}(a b - b a)$,
+    $$a b = B(a, b) + a \wedge b,$$
 
-$$
-a b = a \cdot b + a \wedge b.
-$$
+    where $\langle ab \rangle_0 = B(a, b) = \frac{1}{2}(ab + ba)$ and $\langle ab \rangle_2 = \frac{1}{2}(ab - ba)$. Moreover $a$ and $b$ commute if and only if they are linearly dependent, if and only if $a \wedge b = 0$, and they anticommute if and only if they are $Q$-orthogonal.
+3. **Vector–$r$-vector decomposition.** For a vector $a$ and $X$ of grade $r \ge 0$,
 
-In particular, $a$ and $b$ commute ($a b = b a$) if and only if they are linearly dependent ($a \wedge b = 0$), and they anticommute ($a b = -b a$) if and only if they are $Q$-orthogonal ($a \cdot b = 0$).
+    $$a X = a \lrcorner X + a \wedge X,$$
 
-2. **Vector–$r$-vector decomposition:** For any vector $a \in V$ and any homogeneous $r$-vector $A_r \in C\ell^{(r)}(V, Q)$ ($r \ge 0$), the geometric product $a A_r$ contains only grades $r - 1$ and $r + 1$:
+    with $\langle aX \rangle_{r-1} = a \lrcorner X = \frac{1}{2}\bigl(aX - (-1)^r X a\bigr)$ (here $r - 1$ is read as $0$ when $r = 0$, and $a \lrcorner X = 0$ for $r = 0$), $\langle aX \rangle_{r+1} = a \wedge X = \frac{1}{2}\bigl(aX + (-1)^r X a\bigr)$, and $\langle aX \rangle_k = 0$ for every other $k$.
 
-$$
-a A_r = a \lrcorner A_r + a \wedge A_r,
-$$
+## Related topics
 
-where the **left contraction** $a \lrcorner A_r = \langle a A_r \rangle_{r - 1} = \frac{1}{2}\bigl(a A_r - (-1)^r A_r a\bigr)$ (zero for $r = 0$) and the **outer product** $a \wedge A_r = \langle a A_r \rangle_{r + 1} = \frac{1}{2}\bigl(a A_r + (-1)^r A_r a\bigr)$ match the interior product and exterior product transported through $\Phi_Q$.
-
-## Depends on
-
-- [Multivector grade projection in a Clifford algebra](../clifford-structure-and-classification/multivector-grade-projection.md)
-
-## Proof depends on
-
-- [Multivector grade projection in a Clifford algebra](../clifford-structure-and-classification/multivector-grade-projection.md)
+- [Multivector grade projection in a Clifford algebra](../clifford-structure-and-classification/multivector-grade-projection.md): for a finite-dimensional quadratic space, transporting the grading of the exterior algebra through $\Phi_Q$ defines the grade-$k$ subspaces and the grade projections of the Clifford algebra.
 
 ## Sources
 
+- D. Hestenes, H. Li and A. Rockwood, *New Algebraic Tools for Classical Geometry*, §1.2, pp. 3–7, <https://davidhestenes.net/geocalc/pdf/CompGeom-ch1.pdf>, for finite-dimensional real geometric algebra: (1.4)–(1.13) for the decomposition and grade projections, (1.26) and (1.29) for the parity signs, and the paragraph after Fig. 1.1 for the exterior product and linear dependence. The formulas over any field with two invertible and no dimension bound, their identification with transported exterior multiplication and contraction, the expansion $aX = a \lrcorner X + a \wedge X$ with no components in other grades, and the two equivalences for vectors in this generality are derived here.
 - D. Hestenes and G. Sobczyk, [*Clifford Algebra to Geometric Calculus*](https://doi.org/10.1007/978-94-009-6292-7), D. Reidel / Springer, 1984, Ch. 1.
 - C. Doran and A. Lasenby, [*Geometric Algebra for Physicists*](https://doi.org/10.1017/CBO9780511807497), Cambridge University Press, 2003, Ch. 4, §4.1 (p. 85).
 - L. Dorst, D. Fontijne, and S. Mann, [*Geometric Algebra for Computer Science*](https://doi.org/10.1016/B978-0-12-369465-2.X5000-2), Morgan Kaufmann, 2007, Ch. 6.
