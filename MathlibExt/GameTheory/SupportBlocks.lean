@@ -34,16 +34,17 @@ namespace MathlibExt.GameTheory.SupportBlocks
 open Convexity LemkeHowsonWanted SupportEnumeration
 open scoped Matrix
 
-variable {K M N : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+variable {K M N : Type*} [Ring K]
 variable [Fintype M] [Fintype N] [DecidableEq M] [DecidableEq N]
 
 /-- **One probability block for a guessed pair of bimatrix supports.**
-For payoff table $A$ with rows $M$, columns $N$, selected rows $I$, allowed columns $J$, and
-floor $r$, return the coefficient matrix and bounds of inequalities on a nonnegative column
-lottery $y$. Two rows impose unit mass. Coordinate rows force zero off $J$ and $y_j\ge r$ on
-$J$. For each selected row $i$ and challenger $k$, a row bounds $(A_k-A_i)y$ by zero. Unused
-comparison rows are zero. A zero floor permits unused allowed actions; a positive floor does
-not. The construction uses no division by payoff differences and no unsigned payoff variables.
+For a ring $K$ (no order or division is assumed), a payoff table $A$ over $K$ with rows $M$,
+columns $N$, selected rows $I$, allowed columns $J$, and floor $r \in K$, return the coefficient
+matrix and bounds of inequalities on a nonnegative column lottery $y$. Two rows impose unit mass.
+Coordinate rows force zero off $J$ and $y_j\ge r$ on $J$. For each selected row $i$ and
+challenger $k$, a row bounds $(A_k-A_i)y$ by zero. Unused comparison rows are zero. A zero floor
+permits unused allowed actions; a positive floor does not. The construction uses no division by
+payoff differences and no unsigned payoff variables.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, Lemma 4.3.7, p. 84, gives the common-best-payoff condition; Exercise 4.12,
@@ -60,17 +61,21 @@ def block (A : M → N → K) (I : Finset M) (J : Finset N) (r : K) :
     | .inr (.inl k) => if k ∈ J then -r else 0
     | .inr (.inr _) => 0)
 
+variable [PartialOrder K]
+
 /-- **Feasible weights for a support block.**
-For a finite payoff array, a selected set of own actions, an allowed set of opponent actions
-and a weight floor, a nonnegative weight vector must satisfy every matrix inequality of the
-corresponding block. The vector is for the opponent alone; it has total mass one, and the
-selected own actions all weakly outperform every challenger. Ties are permitted.
+For a payoff array over a partially ordered ring $K$, a selected set of own actions, an allowed
+set of opponent actions and a weight floor, a nonnegative weight vector must satisfy every matrix
+inequality of the corresponding block. The vector is for the opponent alone; it has total mass
+one, and the selected own actions all weakly outperform every challenger. Ties are permitted.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, Exercise 4.12, p. 96, asks to use linear programming with Lemma 4.3.7, p. 84.
 This separate-block feasibility predicate and the optional mass floor are defined here. -/
 def Fits (A : M → N → K) (I : Finset M) (J : Finset N) (r : K) (y : N → K) : Prop :=
   0 ≤ y ∧ (block A I J r).1 *ᵥ y ≤ (block A I J r).2
+
+variable [IsOrderedRing K]
 
 private def val (A : M → N → K) (y : N → K) (i : M) := ∑ j, A i j * y j
 
