@@ -20,6 +20,9 @@ including when $\sigma' \bullet \sigma$ is undefined, where the left side is $\e
 
 - [Footprints of local functions](footprints-of-local-functions.md)
 - [Abstract separation logic](../abstract-separation-logic/abstract-separation-logic-rules.md)
+- [Determinism constancy of allocation and deallocation in the stack-and-heap model](determinism-constancy-of-allocation-and-deallocation.md)
+- [Allocation satisfies the locality condition in the heap model with a free set](allocation-is-local-with-a-free-set.md)
+- [The heap model with a free set](heap-model-with-a-free-set.md)
 
 ## Expansion
 
