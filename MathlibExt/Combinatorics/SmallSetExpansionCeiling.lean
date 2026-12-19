@@ -130,8 +130,7 @@ def chain (P : (X × K) ≃ (Y × K)) : ℕ → Finset X
 /-- **Direct finite bound without an infinite tree.** In a bipartite port bijection with
 finite ordered left side of size $N$ and finite port set of size $D\ge2$, every prefix of
 length $k\le N$ has exactly $k$ vertices and at most $(D-1)k+1$ distinct neighbors. This
-remains true with parallel edges and disconnected components. In particular an expansion
-factor valid at size $k>0$ cannot exceed $D-1+1/k$.
+remains true with parallel edges and disconnected components.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.3(1)–(3), p. 122, asks for a comparison with the regular tree and an asymptotic
@@ -156,8 +155,7 @@ theorem profile (P : (X × K) ≃ (Y × K)) (hD : 2 ≤ Fintype.card K) (k : ℕ
 
 /-- **Real expansion factor at a single size.** In the finite ordered-left port model with
 $D\ge2$, suppose every $k$-element left set has at least $a k$ neighbors, where
-$1\le k\le |X|$. Then $a\le D-1+1/k$. In particular any fixed positive fraction of a
-growing left side forces the additive excess over $D-1$ to tend to zero.
+$1\le k\le |X|$. Then $a\le D-1+1/k$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.3(3), p. 122, asks for a vanishing additive term. The exact bound from the nested
@@ -195,8 +193,8 @@ Hence the additive one in the finite upper bound cannot be uniformly deleted eve
 the graph is connected and the degree equals two.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.3, p. 122, asks about regular-tree obstructions. The tight degree-two example at
-every proper positive size is proved here. -/
+§4.5, Problem 4.3, p. 122, asks about regular-tree obstructions. The strict lower bound for
+this degree-two example at every proper positive size is proved here. -/
 theorem cyclic_lower (n : ℕ) [NeZero n] (S : Finset (ZMod n)) (hS : S.Nonempty)
     (hs : S ≠ univ) : S.card < (neighborhood (cyclic n) S).card := by
   have inc (x : ZMod n) (h : x ∈ S) (b : Bool) :
