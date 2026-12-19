@@ -60,9 +60,8 @@ charts with discrete model fiber $F$ around every base point exactly when it is 
 and each of its fibers has the cardinality of $F$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, Example 4.42, p. 377, for discrete-fiber bundles and coverings with
-equicardinal fibers. The formulation for a prescribed model, including the empty model, is
-derived here. -/
+author's online edition, the definition of a fiber bundle with fiber $F$ and Example 4.42,
+p. 377; §1.3, p. 56, for coverings with empty fibers. -/
 theorem discreteCharts_iff [DiscreteTopology F] :
     (∀ b, ∃ t : Trivialization F p, b ∈ t.baseSet) ↔ IsCoveringMap p ∧
       ∀ b, Cardinal.lift.{w} (Cardinal.mk (p ⁻¹' {b})) = Cardinal.lift.{u} (Cardinal.mk F) := by
@@ -142,7 +141,7 @@ topology and projection; the construction gives local charts, not a global trivi
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Example 4.42, p. 377, for the bundle conclusion. The realization
-on the indexed family of subspace fibers, including zero sheets, is derived here. -/
+on the indexed family of subspace fibers is derived here. -/
 @[instance_reducible] def bundle [DiscreteTopology F] (hp : IsCoveringMap p)
     (size : ∀ b, Cardinal.lift.{w} (Cardinal.mk (p ⁻¹' {b})) = Cardinal.lift.{u} (Cardinal.mk F)) :
     FiberBundle F (fun b ↦ p ⁻¹' {b}) where
