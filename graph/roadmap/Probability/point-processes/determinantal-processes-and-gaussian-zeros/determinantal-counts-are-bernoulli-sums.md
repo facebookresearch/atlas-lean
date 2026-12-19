@@ -10,7 +10,8 @@ where the $\xi_k$ are independent Bernoulli variables with $\Pr(\xi_k=1)=\lambda
 
 ## Expansion
 
-Note that the restriction of a determinantal process to D is determinantal with kernel the compression, which is trace class because the operator is locally trace class. Write the spectral decomposition of the compression and show that the process with kernel sum of lambda_k phi_k phi_k-bar equals in law the process obtained by first selecting each index k independently with probability lambda_k and then taking the projection determinantal process on the selected eigenfunctions. A projection process of finite rank has exactly that many points, which gives the Bernoulli-sum law of the count; apply the same argument on all of E when the full operator is trace class.
+
+Restrict the process to $D$ and use the spectral decomposition of the trace-class compression. The projection-density lemma constructs the conditional process for any nonempty finite set of selected eigenfunctions, and the Bernoulli-averaging lemma computes the mixture's joint intensities for a finite spectrum. For a countable spectrum, use trace summability to show that only finitely many eigenfunctions are selected almost surely, justify passage from finite truncations to the full determinant, and show that the matching joint intensities determine the law. The rank of the chosen projection gives the conditional total count. The same argument applies on all of $E$ when $\mathcal K$ is trace class.
 
 ## Depends on
 
@@ -20,6 +21,8 @@ Note that the restriction of a determinantal process to D is determinantal with 
 
 - [Continuum determinantal point process](../determinantal-spectral-processes/continuum-determinantal-point-process.md)
 - [Fredholm determinant formula for gap probabilities of determinantal point processes](../determinantal-spectral-processes/fredholm-determinant-gap-probability.md)
+- [Determinant density for a finite-rank determinantal projection](finite-rank-determinantal-projection-density.md)
+- [Bernoulli averaging of finite-rank determinantal intensities](bernoulli-averaging-determinantal-intensities.md)
 
 ## Sources
 
