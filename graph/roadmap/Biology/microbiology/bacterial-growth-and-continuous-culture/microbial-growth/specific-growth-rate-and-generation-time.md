@@ -11,7 +11,7 @@ $t_0\in I$ it has the form $N(t)=N(t_0)2^{(t-t_0)/g}$ on $I$, with $g=\ln 2/\mu$
 $N(t+g)=2N(t)$ whenever $t,t+g\in I$.
 
 The relation holds during balanced exponential growth with a positive, constant per-capita rate. Other phases of a
-[batch culture](batch-culture-growth-phases.md) need not satisfy that assumption: the rate may vary, a stationary population
+[batch culture](growth-phases-of-a-batch-culture.md) need not satisfy that assumption: the rate may vary, a stationary population
 may have zero net growth, and an exponentially declining population has a negative constant rate rather than a positive
 doubling rate. No positive generation time is defined by this model in those cases.
 
