@@ -2,7 +2,9 @@
 
 Let $G$ be a [solvable group](../solvable-group.md), with [derived series](derived-series.md) $G = G^{(0)} \ge G^{(1)} \ge G^{(2)} \ge \cdots$. The *derived length* of $G$, also called its *solvable length*, is the least integer $n \ge 0$ such that $G^{(n)} = 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Solvable group](../solvable-group.md), for the existence of such an $n$
 - [Derived series](derived-series.md), for the terms $G^{(n)}$
