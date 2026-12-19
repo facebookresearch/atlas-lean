@@ -12,13 +12,11 @@ $$
 
 A configuration $y$ is called **stress-free** when $\nabla y(x)^{\mathsf{T}} \nabla y(x) = \bar g(x)$ almost everywhere on $\Omega$, so that $\mathcal{E}_{\bar g}[y] = 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The isotropic elastic energy is nonnegative](../../isotropic-elastic-energy/elastic-energy-nonneg.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
