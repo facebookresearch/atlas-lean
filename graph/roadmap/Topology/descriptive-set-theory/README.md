@@ -8,6 +8,7 @@ The topology of Polish spaces and their definable subsets: classical characteriz
 - [Self-complementary graphs on ω](self-complementary-graphs-on/README.md)
 - [Brouwer's characterization of the Cantor space](brouwer-cantor-space-characterization.md)
 - [Existence of a Bernstein set](bernstein-set-exists.md)
+- [Lusin–Novikov uniformization of countable sections](lusin-novikov-uniformization-of-countable-sections.md)
 - [Sierpinski's characterization of the rationals](sierpinski-rationals-characterization.md)
 - [Polish subspaces and embeddings into the Hilbert cube](polish-subspaces-and-embeddings-into-the-hilbert-cube/README.md)
 

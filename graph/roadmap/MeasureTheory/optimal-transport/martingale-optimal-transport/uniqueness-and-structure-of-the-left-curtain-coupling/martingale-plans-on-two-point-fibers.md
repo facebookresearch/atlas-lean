@@ -8,7 +8,7 @@ Let $\mu \preceq_C \nu$ be probability measures with finite first moment, and le
 
 ## Proof depends on
 
-- [Borel sets with fibers of at most two points are two graphs](borel-sets-with-two-point-fibers-are-two-graphs.md)
+- [Borel sets with fibers of at most two points are two graphs](ordered-borel-graphs-of-two-point-sections.md)
 
 ## Proof
 

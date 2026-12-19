@@ -11,7 +11,7 @@ If a left-monotone plan sent the mass to the left of some point to a target diff
 - [Uniqueness of the left-monotone martingale coupling](uniqueness-of-the-left-monotone-coupling.md)
 - [Right ends of supports in the convex order](right-ends-of-supports-in-the-convex-order.md)
 - [A positive tent integral for signed measures of mass zero](positive-tent-integral-for-signed-measures.md)
-- [Borel sets with fibers of at most two points are two graphs](borel-sets-with-two-point-fibers-are-two-graphs.md)
+- [Borel sets with fibers of at most two points are two graphs](ordered-borel-graphs-of-two-point-sections.md)
 - [The left-curtain coupling from a continuous law lives on two graphs](left-curtain-coupling-lives-on-two-graphs.md)
 - [Convex sets of martingale plans on two-point fibers are singletons](martingale-plans-on-two-point-fibers.md)
 
