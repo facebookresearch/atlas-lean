@@ -25,7 +25,7 @@ No policy satisfies all three requirements for all choices of $N,R,\delta,\Omega
 
 ## Remarks
 
-The source's claims beyond the statement above. Ghodsi et al. conclude that the [Dominant resource fairness mechanism](dominant-resource-fairness-mechanism.md) fails resource monotonicity, since it has the sharing incentive and Pareto efficiency (§6.1.3, p. 8, and Appendix A.2, Theorems 9 and 10, p. 13). They draw the same conclusion for competitive equilibrium from equal incomes (Table 2, p. 7, and §6.1.3, p. 8); the paper records that this policy has the sharing incentive and Pareto efficiency in Table 2 but does not prove it.
+The source's claims beyond the statement above. Ghodsi et al. conclude that the [Dominant resource fairness mechanism](dominant-resource-fairness-mechanism.md) fails resource monotonicity, since it has the sharing incentive and Pareto efficiency (§6.1.3, p. 8, and Appendix A.2, Theorems 9 and 10, p. 13); those two properties are part of [Dominant resource fairness is Pareto optimal, envy-free and strategyproof](dominant-resource-fairness-is-pareto-optimal-envy-free-and-strategyproof.md). They draw the same conclusion for competitive equilibrium from equal incomes (Table 2, p. 7, and §6.1.3, p. 8); the paper records that this policy has the sharing incentive and Pareto efficiency in Table 2 but does not prove it.
 
 ## Sources
 
