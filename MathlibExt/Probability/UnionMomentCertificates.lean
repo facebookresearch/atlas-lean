@@ -18,8 +18,11 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Computational Problem 2.33, Theorem 2.34 and Algorithm 2.35, pp. 29–30. Vadhan estimates
-the size of a satisfying-assignment union by randomized sampling of clause occurrences. The
-deterministic extremal problem, adjacent positive counts and attaining law are proved here.
+the size of a satisfying-assignment union by randomized sampling of clause occurrences; this
+motivates summing occurrences. The two-moment lower bound on the union is credited separately to
+the Dawson–Sankoff inequality (not read; unverified), in its Dawson–Sankoff form with $S_1 = μ$ and
+$S_2 = ν/2$, since $ν$ here counts ordered pairs. The weighted version, the adjacent positive
+counts and the three-point realization with a fixed number of event labels are proved here.
 -/
 
 @[expose] public section
@@ -53,13 +56,14 @@ private lemma gap (j k : ℕ) : 0 ≤ ((j : ℝ)-k) * (j-(k+1)) := by
     exact mul_nonneg (by linarith) (by linarith)
 
 /-- **Sharp two-moment lower certificates.** Give each point of a finite space a nonnegative
-real weight and record a natural hit count. For every natural number $k$, covered mass
-times $k(k+1)$ is at least $2k$ times the first moment minus the ordered second moment.
-At a positive hit count $j$, the pointwise slack per unit mass is $(j-k)(j-k-1)$.
+real weight and record a natural hit count, and let $μ$ and $ν$ be the first and ordered second
+moments. For every natural number $k$, $2kμ - ν \le k(k+1) \cdot (\text{covered mass})$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30, give a randomized estimator. The
-deterministic moment inequalities are proved here. -/
+§2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30, give a randomized estimator that sums clause
+occurrences; it motivates the moments only. The lower bound itself is credited to the
+Dawson–Sankoff inequality (not read; unverified), which is this inequality with $S_1 = μ$ and
+$S_2 = ν/2$, since $ν$ counts ordered pairs. The weighted inequality is proved here. -/
 theorem certificate {X : Type*} [Fintype X] (w : X → ℝ) (hw : ∀ x, 0 ≤ w x)
     (z : X → ℕ) (k : ℕ) :
     let (μ, ν) := moments w z
@@ -145,11 +149,13 @@ theorem bracket {X : Type*} [Fintype X] (w : X → ℝ) (hw : ∀ x, 0 ≤ w x)
     · simpa only [Nat.cast_add,Nat.cast_one] using (Nat.lt_floor_add_one r).le
     · exact rM
 
-/-- **Attain the smallest possible union at fixed moments.** Take a nonnegative finite mass
-table of natural hit counts. For any integer $k≥1$ bracketing its ratio of ordered pairs
-to single hits, replace the table by three masses at $0,k,k+1$. This preserves total mass
-and both supplied moments. No other nonnegative table with those moments has a smaller
-covered mass. The construction does not claim to preserve the individual event marginals.
+/-- **Attain the smallest possible union at fixed moments.** Take nonnegative weights $w$ and
+natural hit counts $z$ on a finite space, with first hit moment $μ$ and ordered second moment $ν$,
+and a natural number $k \ge 1$ with $(k-1)μ \le ν$ and $ν \le kμ$ (this includes
+$μ = ν = 0$). Then there are nonnegative weights $u$ on three points with hit counts $0$, $k$ and
+$k+1$ such that the total weight of $u$ equals that of $w$, $u$ has the same two moments,
+$k(k+1)$ times the covered mass of $u$ equals $2kμ - ν$, and every finite table with nonnegative
+weights and the same two moments has covered mass at least that of $u$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30, sample clause occurrences. This extremal
@@ -192,16 +198,18 @@ theorem sharp {X : Type*} [Fintype X] (w : X → ℝ) (hw : ∀ x, 0 ≤ w x) (z
     rw [ju]; exact le_of_mul_le_mul_left (opt.trans_le H) (by positivity)
 
 
-/-- **Sharpness with the original number of event labels.** For any finite family of $m≥2$
-events on a finite nonnegatively weighted space with positive expected hit mass, there is a
-family with the same $m$ labels on just three weighted points. Total weight, the sum of event
-masses and the sum of ordered pair-intersection masses are unchanged. The new union attains
-a two-moment lower certificate and has mass no larger than the original union. Event masses
-need not match label by label.
+/-- **Sharpness with the original number of event labels.** Take $m \ge 2$ event labels, a
+finite space with nonnegative weights, and for each point the set of labels it hits. Assume the
+first hit moment $μ$ (the weighted sum of the numbers of hits) is positive, and let $ν$ be the
+ordered second moment. Then there are a natural number $k$ with $0 < k < m$, nonnegative weights
+on three points and, for each of them, a set of labels among the same $m$, such that the total
+weight, $μ$ and $ν$ are unchanged, $k(k+1)$ times the new covered mass equals $2kμ - ν$, and the
+new covered mass is at most the original one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Theorem 2.34, pp. 29–30, estimates the number of distinct satisfying assignments. The
-extremizer preserving two aggregate moments is constructed here. -/
+§2.3.3, Theorem 2.34, pp. 29–30, estimates the number of distinct satisfying assignments. This
+weighted realization with a fixed number of labels is constructed here; it is distinct from the
+Dawson–Sankoff lower bound. -/
 theorem realization {X : Type*} [Fintype X] {m : ℕ} (hm : 2 ≤ m) (w : X → ℝ)
     (hw : ∀ x, 0 ≤ w x) (hits : X → Finset (Fin m))
     (hp : 0 < (moments w (fun x ↦ (hits x).card)).1) :
