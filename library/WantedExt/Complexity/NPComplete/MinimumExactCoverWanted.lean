@@ -59,12 +59,4 @@ checkable in polynomial time. -/
 public theorem_wanted minimumExactCover_mem_NP :
     minimumExactCoverDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MINIMUM EXACT COVER.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM EXACT COVER; Karp (1972). -/
-public theorem_wanted satDec_polyManyOneRed_minimumExactCover :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumExactCoverDec
-
 end MetaMathlibExt.Complexity.NPComplete.MinimumExactCover
