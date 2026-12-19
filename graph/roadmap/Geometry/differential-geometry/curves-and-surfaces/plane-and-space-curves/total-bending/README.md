@@ -25,3 +25,5 @@ Unsigned total bending counts every change of forward direction, including a rev
 - [Endpoint estimate for an arc in a ball](confined-arc-endpoint-bound.md)
 - [Sharp total curvature bound for a smooth closed curve in a ball](smooth-closed-ball-bound.md)
 - [Strict total curvature bound for a closed polygon in a ball](closed-polygon-ball-bound.md)
+- [Unsigned corner angle at a joint](unsigned-corner-angle.md)
+- [Total bend of a planar cusp example](planar-cusp-bend.md)
