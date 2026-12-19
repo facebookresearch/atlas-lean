@@ -27,6 +27,10 @@ Palm theory and structural characterizations of point processes: Palm distributi
 - [Rényi’s theorem for void tests on a dissecting ring](renyi-dissecting-ring.md)
 - [Rényi’s characterization of a Poisson process by void probabilities](renyi-poisson-characterization.md)
 - [Slivnyak's theorem on Palm distributions of Poisson processes](slivnyak-palm-distribution-of-poisson-process.md)
+- [Iterated add-one differences](iterated-add-one-differences.md)
+- [Fock space isometry for Poisson functionals](poisson-fock-space-isometry.md)
+- [Orthogonality of compensated Poisson multiple integrals](poisson-multiple-integral-orthogonality.md)
+- [Wiener–Itô chaos expansion for Poisson functionals](poisson-wiener-ito-chaos-expansion.md)
 
 ## Weights in interpoint intervals
 
