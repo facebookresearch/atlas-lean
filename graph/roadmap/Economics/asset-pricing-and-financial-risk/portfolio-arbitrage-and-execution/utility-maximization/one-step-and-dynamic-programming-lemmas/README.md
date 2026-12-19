@@ -14,6 +14,9 @@ One-step strategies can be projected onto the conditional support of the price i
 - [Convergent random subsequences](convergent-random-subsequences.md)
 - [Continuously differentiable versions of conditional expectations](continuously-differentiable-versions-of-conditional-expectations.md)
 - [The growth bounds as asymptotic elasticity conditions](growth-bounds-as-asymptotic-elasticity-conditions.md)
+- [Measurability of a projected one-step strategy](measurability-of-a-projected-one-step-strategy.md)
+- [Rational-value coding of nondecreasing concave utilities](rational-value-coding-of-nondecreasing-concave-utilities.md)
+- [Disintegrating the conditional law of utility and price increment](disintegrating-the-conditional-law-of-utility-and-price-increment.md)
 
 ## Sources
 
