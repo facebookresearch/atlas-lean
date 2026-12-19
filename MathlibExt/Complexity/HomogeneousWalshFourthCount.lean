@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
 public import Mathlib.Data.Finset.Powerset
+import MathlibExt.Data.Finset.PowersetCardOverlap
 import Mathlib.Tactic
 
 @[expose] public section
@@ -33,17 +34,18 @@ private lemma counts {n : ℕ} (S R : Finset (Fin n)) :
   have eq := card_sdiff_add_card_inter R S; rw [inter_comm R S] at eq; omega
 
 /-- **Squared pair counts give the fourth moment of the complete homogeneous Walsh sum.**
-On $n$ fair signs take the sum of all characters of degree $k$. For each mask $R$, count
-those $k$-subsets $S$ for which $S\mathbin{\triangle}R$ also has size $k$. The fourth
-moment is the sum of the squares of these counts. Odd masks contribute zero. At size
-$2j$ with $j\le k$, the count is $\binom{2j}{j}\binom{n-2j}{k-j}$, with out-of-range
-binomial coefficients equal to zero. No limiting estimate is used.
+Let $f$ be the sum of all characters $\chi_S$ with $|S| = k$ on $n$ signs, and take the
+expectation under the uniform law on the cube (independent fair signs). For each mask $R$, let
+$N(R)$ be the number of $k$-subsets $S$ for which $S\mathbin{\triangle}R$ also has size $k$.
+Then the fourth moment $\mathbb{E}[f^4]$ equals $\sum_R N(R)^2$; $N(R) = 0$ when $|R|$ is
+odd; and when $|R| = 2j$ with $j \le k$, $N(R) = \binom{2j}{j}\binom{n-2j}{k-j}$, a
+binomial coefficient with lower index above its upper index being zero. The formula is stated
+only for $j \le k$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 9.3(a), p. 270, which asks for a fourth-moment lower bound by
-counting even quadruples on a homogeneous level. The exact collision count and explicit
-contribution from each even symmetric-difference shell are proved here. The Stirling estimate in
-part (b) is not claimed. -/
+May 2021 arXiv edition, Exercise 9.3(a), p. 270, which asks for a lower bound on this fourth
+moment by counting even quadruples on a homogeneous level; the equality and the exact count for
+each even mask are derived here. The Stirling estimate in part (b) is not claimed. -/
 theorem homogeneous_walsh_fourth_count (n k : ℕ) :
     let A := (univ : Finset (Fin n)).powersetCard k
     let f := fun x : BoolCube n => ∑ S∈A,cubeChi n S x
@@ -79,39 +81,12 @@ theorem homogeneous_walsh_fourth_count (n k : ℕ) :
   · intro R odd; apply card_eq_zero.mpr; apply eq_empty_iff_forall_notMem.mpr
     intro S h; obtain ⟨m,hm⟩ := odd; have := (stat h).1; omega
   · intro R j hr jk
-    let B := R.powersetCard j ×ˢ Rᶜ.powersetCard (k-j)
-    have back {U V : Finset (Fin n)} (h : (U,V)∈B) : U∪V∈A.filter (fun S => (S ∆ R).card=k) ∧
-        (U∪V)∩R=U ∧ (U∪V)\R=V := by
-      obtain ⟨hU,hV⟩ := mem_product.mp h
-      obtain ⟨ur,uj⟩ := mem_powersetCard.mp hU; obtain ⟨vr,vk⟩ := mem_powersetCard.mp hV
-      have dis : Disjoint U V := disjoint_left.mpr fun i hu hv => (mem_compl.mp (vr hv)) (ur hu)
-      have cut : (U∪V)∩R=U := by
-        ext i; simp only [mem_inter,mem_union]; constructor
-        · rintro ⟨u|v,t⟩
-          · exact u
-          · exact ((mem_compl.mp (vr v)) t).elim
-        · intro u; exact ⟨Or.inl u,ur u⟩
-      have out : (U∪V)\R=V := by
-        ext i; simp only [mem_sdiff,mem_union]; constructor
-        · rintro ⟨u|v,t⟩
-          · exact (t (ur u)).elim
-          · exact v
-        · intro v; exact ⟨Or.inr v,mem_compl.mp (vr v)⟩
-      refine ⟨mem_filter.mpr ⟨(mem _).mpr ?_,?_⟩,cut,out⟩
-      · rw [card_union_of_disjoint dis,uj,vk]; omega
-      · rw [counts,cut,out,vk,uj,hr]; omega
-    have size : N R=B.card := by
-      apply card_bij (fun S _ => (S∩R,S\R))
-      · intro S hs; have z := stat hs; apply mem_product.mpr; constructor
-        · exact mem_powersetCard.mpr ⟨inter_subset_right,by change (S∩R).card=j; omega⟩
-        · exact mem_powersetCard.mpr ⟨fun i h => mem_compl.mpr (mem_sdiff.mp h).2,
-            by change (S \ R).card=k-j; omega⟩
-      · intro S _ T _ e; have h₁ := congrArg Prod.fst e; have h₂ := congrArg Prod.snd e
-        change S∩R=T∩R at h₁; change S\R=T\R at h₂
-        ext i; by_cases hi : i∈R
-        · have := (Finset.ext_iff.mp h₁) i; simpa [hi] using this
-        · have := (Finset.ext_iff.mp h₂) i; simpa [hi] using this
-      · rintro ⟨U,V⟩ h; exact ⟨U∪V,(back h).1,Prod.ext (back h).2.1 (back h).2.2⟩
-    rw [size]; simp [B,card_powersetCard,card_compl,hr]
+    have filt : A.filter (fun S => (S ∆ R).card=k) = A.filter (fun S => (S∩R).card=j) := by
+      apply filter_congr; intro S hs; rw [mem] at hs; rw [counts]
+      have h₁ := card_sdiff_add_card_inter S R
+      have h₂ := card_le_card (inter_subset_right (s₁ := S) (s₂ := R)); omega
+    change (A.filter _).card=_
+    rw [filt,card_filter_powersetCard_inter_eq_choose (subset_univ R) jk,hr,card_univ,
+      Fintype.card_fin]
 
 end BooleanCube
