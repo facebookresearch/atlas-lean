@@ -8,25 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.Control.RecursiveLeastSquares
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.Probability.Process.Adapted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import MathlibExt.Analysis.Control.RecursiveLeastSquaresEnergy
 
 /-!
-# Wanted: strong consistency of recursive least squares in stochastic regression
+# Convergence rate of recursive least squares
 
-The convergence theorem of least squares for stochastic regression models with feedback,
-attributed by the source below to Lai and Wei (Ann. Statist. 10 (1982)) and to Chen and Guo
-(*Identification and Stochastic Adaptive Control*, Birkhäuser 1991): for the model
-`y_{k+1} = φ_kᵀ θ + w_{k+1}` with martingale-difference noise and adapted regressors, the RLS
-estimate satisfies
-`|θ_{t+1} - θ|² = O(log r_t / λ_min(t))` almost surely, without any excitation assumption. It is
-stated here in the single-sensor form of Xie, Zhang and Guo (*Convergence of a distributed least
-squares*, IEEE Trans. Automat. Control, accepted version 2020, DOI 10.1109/TAC.2020.3047989,
-Theorem 3.3 with `n = 1` sensor and graph diameter `D_G = 1`, as in their Remark 3.3).
+`rls_error_sq_le_log_div_lambdaMin` bounds the squared estimation error times any lower
+bound for the smallest information eigenvalue by a logarithm of the regressor energy.
 -/
 
 open MeasureTheory Filter Matrix
@@ -55,7 +48,7 @@ with the source, this statement also assumes `E|w_{k+1}|^β < ∞` (Mathlib's co
 expectation of a non-integrable function is zero), and it is restricted to the event
 `∑ |φ_k|² → ∞`, on which `log(1 + ∑ |φ_k|²)` and the source's
 `log r_t = log(λ_max(P_0⁻¹) + ∑ |φ_k|²)` differ by a factor tending to one. -/
-theorem_wanted rls_error_sq_le_log_div_lambdaMin {Ω : Type*} {m₀ : MeasurableSpace Ω}
+public theorem rls_error_sq_le_log_div_lambdaMin {Ω : Type*} {m₀ : MeasurableSpace Ω}
     (μ : Measure Ω) [IsProbabilityMeasure μ] (ℱ : Filtration ℕ m₀) {d : ℕ}
     (θ : Fin d → ℝ) (φ : ℕ → Ω → Fin d → ℝ) (w y : ℕ → Ω → ℝ)
     (hφ : Adapted ℱ φ) (hw : Adapted ℱ w) {β : ℝ} (hβ : 2 < β)
@@ -72,5 +65,22 @@ theorem_wanted rls_error_sq_le_log_div_lambdaMin {Ω : Type*} {m₀ : Measurable
         lam * (((rls (fun k => φ k ω) (fun k => y k ω) θ₀ P₀ (t + 1)).1 - θ) ⬝ᵥ
             ((rls (fun k => φ k ω) (fun k => y k ω) θ₀ P₀ (t + 1)).1 - θ)) ≤
           C * Real.log (1 + ∑ k ∈ Finset.range (t + 1), φ k ω ⬝ᵥ φ k ω)
+    := by
+  filter_upwards [rls_energy_add_half_sum_le_log μ ℱ θ φ w y hφ hw hβ hint hmart hmom hy θ₀ hP₀]
+    with ω hω hdiv
+  obtain ⟨C₀, C₁, h₀, _, henergy⟩ := hω
+  have hlog : Tendsto (fun t => Real.log (1 + ∑ k ∈ Finset.range (t + 1),
+      φ k ω ⬝ᵥ φ k ω)) atTop atTop :=
+    Real.tendsto_log_atTop.comp (tendsto_atTop_mono
+      (fun _ => le_add_of_nonneg_left zero_le_one) hdiv)
+  refine ⟨C₀ + C₁, ?_⟩
+  filter_upwards [henergy, hlog.eventually (eventually_ge_atTop 1)] with t ht hlarge lam hlam
+  refine (hlam _).trans ((le_add_of_nonneg_right ?_).trans (ht.trans ?_))
+  · refine mul_nonneg (by norm_num) (Finset.sum_nonneg fun k _ => div_nonneg (sq_nonneg _) ?_)
+    rw [rls_snd_eq_inv hP₀]
+    exact add_nonneg zero_le_one
+      ((posDef_rlsInformation hP₀ _ k).inv.posSemidef.dotProduct_mulVec_nonneg _)
+  · rw [add_mul]
+    exact add_le_add_left (le_mul_of_one_le_right h₀ hlarge) _
 
 end MathlibExt.Analysis.Control.RecursiveLeastSquaresWanted
