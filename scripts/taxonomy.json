@@ -27121,6 +27121,7 @@
   "WantedExt/Biology/EffectiveSampleSizeWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
   "WantedExt/Biology/EggerRegressionDilutionWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/EigenRotationWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
+  "WantedExt/Biology/EigenvalueRatioWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Michaelis–Menten kinetics and the quasi-steady state"},
   "WantedExt/Biology/Epidemiology/AgeStructuredSIRVaccinationWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/Epidemiology/AgentSEIRMeanFieldWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/Epidemiology/TimeModulatedHawkesWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
