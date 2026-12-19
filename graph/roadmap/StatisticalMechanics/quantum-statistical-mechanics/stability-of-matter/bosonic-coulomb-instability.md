@@ -26,9 +26,14 @@ In particular $E_0^{\mathrm{Bose}}(N)/N \to -\infty$: the energy per particle di
 
 - [Stability of matter of the first and second kind](stability-of-first-and-second-kind.md): the fermionic notion of stability of the second kind that this instability contrasts with
 
+## Proof depends on
+
+- [Coulomb–Yukawa comparison with a localization cutoff](coulomb-yukawa-comparison-with-localization-cutoff.md)
+- [Low-occupancy box estimate for charged bosons](low-occupancy-box-estimate-for-charged-bosons.md)
+
 ## Expansion
 
-Expand into: (1) Bogoliubov-type paired trial state construction (Dyson 1967) showing $E_0^{\mathrm{Bose}}(N) \le -c_1 N^{7/5}$ for two-component mobile bosons (and the simpler product trial state showing $E_0 \le -c N^{5/3}$ for static nuclei); (2) Conlon–Lieb–Yau lower bound $E_0^{\mathrm{Bose}}(N) \ge -c_2 N^{7/5}$ via the Fefferman–de la Llave Coulomb decomposition and bosonic kinetic localization, which they prove for equal masses ($\hbar^2/2m = 1$ for all particles) and large $N$; the bound for masses $(m_+, m_-)$ follows from monotonicity of the energy in the masses and scaling, and for the finitely many small $N$ by enlarging $c_2$.
+The lower-bound argument uses a Coulomb–Yukawa comparison to control the electrostatic cost of localization and a separate estimate to bound the energy loss from boxes with few particles. Develop the averaged kinetic localization bound and the sharp estimate for boxes with many particles, then combine the bounds and extend the equal-mass, large-particle-number result to arbitrary positive masses and all particle numbers. For the upper bounds, develop Dyson's paired trial state for mobile charges and the product trial state for static nuclei.
 
 ## Sources
 
