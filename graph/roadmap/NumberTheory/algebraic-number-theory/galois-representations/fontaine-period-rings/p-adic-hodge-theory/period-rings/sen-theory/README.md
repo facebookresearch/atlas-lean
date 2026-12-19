@@ -25,3 +25,4 @@ Tate's normalized traces on a totally ramified $\mathbb{Z}_p$-extension, Sen's d
 - [Continuous cohomology of the cyclotomic Z_p-quotient on the twists of the completed tower](cohomology-of-gamma-on-twists-of-the-completed-tower.md)
 - [Vanishing in degrees at least two of the continuous cohomology of the cyclotomic Z_p-quotient on the completed tower](continuous-cohomology-of-z-p-in-degrees-at-least-two.md)
 - [Two-term continuous cohomology and the completed cyclotomic tower](two-term-cohomology-of-the-completed-cyclotomic-tower.md)
+- [Determinant specialization for equivariant C-linear isomorphisms](determinant-specialization-for-equivariant-isomorphisms.md)

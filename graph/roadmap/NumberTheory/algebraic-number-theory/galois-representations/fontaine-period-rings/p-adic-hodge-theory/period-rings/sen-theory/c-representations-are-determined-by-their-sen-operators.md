@@ -11,10 +11,12 @@ Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discre
 - [Sen's operator of direct sums, tensor products, Hom and subrepresentations](sen-operator-of-sums-tensor-products-and-homs.md), for (3): for $W = \operatorname{Hom}_C(W^1, W^2)$ with its usual action of $G$ and Sen operator $\Theta_W$, a $C$-linear map $f \colon W^1 \to W^2$ lies in $\operatorname{Ker}\Theta_W$ if and only if $\Theta^2 \circ f = f \circ \Theta^1$
 - [Kernel of Sen's operator and C-admissibility](kernel-of-the-sen-operator.md), for $\operatorname{Ker}\Theta_W = C \otimes_K W^G$: an isomorphism $F \in W^G$ is a similarity, and a similarity $f \in C \otimes_K W^G$, written in a $K$-basis $f_1, \dots, f_m$ of $W^G$, makes $\det(t_1 \bar f_1 + \dots + t_m \bar f_m)$, with $\bar f_i$ the matrix of $f_i$ in fixed bases of $W^1$ and $W^2$, a nonzero polynomial in $t_1, \dots, t_m$
 - a nonzero polynomial over the infinite field $K$ takes a nonzero value at some point of $K^m$, which gives $\lambda_1, \dots, \lambda_m \in K$ with $F = \lambda_1 f_1 + \dots + \lambda_m f_m$ an isomorphism in $W^G$
+- [Determinant specialization for equivariant C-linear isomorphisms](determinant-specialization-for-equivariant-isomorphisms.md), to pass from an invertible map in the $C$-span of the $G$-equivariant maps to a $G$-equivariant isomorphism
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by S. Sen, Invent. Math. 62 (1980), 89–116 (locator to be checked).
+
+The [determinant specialization lemma](determinant-specialization-for-equivariant-isomorphisms.md) isolates the last step of Fontaine–Ouyang, §4.3.4, Theorem 4.42, pp. 104–105: after the Hom formula and the kernel theorem put a similarity in the $C$-span of the $G$-equivariant maps, the lemma produces a $G$-equivariant isomorphism. The locator for the classification in Sen, *Invent. Math.* 62 (1980), 89–116, remains to be verified.
 
 ## Sources
 
