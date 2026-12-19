@@ -37,6 +37,7 @@ For the distinct Jacobson-ring condition on all prime quotients, see [Jacobson r
 - [Primes strictly below the inverse-relation ideal are zero](primes-below-the-inverse-relation-ideal.md)
 - [Scaling a ring generator of a field to an integral element](scaling-a-ring-generator-to-an-integral-element.md)
 - [A product of generator denominators gives the fraction field](product-of-generator-denominators.md)
+- [Minimal primes over a nonzero pseudo-radical element](minimal-primes-over-pseudo-radical-element.md)
 
 ## Sources
 
