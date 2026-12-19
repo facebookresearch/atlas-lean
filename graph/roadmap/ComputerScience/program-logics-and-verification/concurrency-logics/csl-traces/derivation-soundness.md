@@ -28,7 +28,16 @@ invariant may mention identifiers outside its protection list.
 - Separate Reynolds's counterexample with invariant $\mathrm{true}$ and a
   one-cell precondition from the soundness result with precise invariants.
 - For the operational alternative, identify exactly which rules require
-  precision in the setting of [Step-indexed safety for concurrent separation logic](../step-indexed-safety-for-concurrent-separation.md).
+  precision in the setting of [Step-indexed safety for concurrent separation logic](../concurrent-ptr/README.md).
+
+## Related topics
+
+For comparison, concurrent PTR uses atomic blocks with one shared invariant in
+place of named critical regions:
+
+- [Step-indexed safety and weak triples](../concurrent-ptr/safety.md)
+- [Frame rule for weak concurrent triples](../concurrent-ptr/frame-rule.md)
+- [Parallel composition and race freedom for weak triples](../concurrent-ptr/parallel-safety.md)
 
 ## Sources
 
@@ -42,7 +51,8 @@ invariant may mention identifiers outside its protection list.
   *Theoretical Computer Science* 375 (2007), pp. 271–307, §§2.4 and 5
   (rules) and §11 (Reynolds's example, precision and soundness) (not read; unverified).
 - X. Leroy, [*Program logics*, fourth lecture, *Shared-memory concurrency: concurrent separation logic*](https://xavierleroy.org/CdF/2020-2021/4.pdf),
-  Collège de France, 25 March 2021, slides 32–34 (atomic-block version of
+  Collège de France, 25 March 2021, slides 21–22 and 25–28 (critical regions
+  and the simplified atomic calculus), 32–34 (atomic-block version of
   Reynolds's example) and 48 (precision in the operational proof).
 - V. Vafeiadis, [*Concurrent separation logic and operational semantics*](https://people.mpi-sws.org/~viktor/papers/mfps2011-cslsound.pdf),
   MFPS 2011, author copy from the author's MPI-SWS page, §2, Figure 2,
