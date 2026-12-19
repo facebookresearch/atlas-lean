@@ -5,6 +5,7 @@ Korobeinikov and Maini's Section 3 treats local stability for the SIRS and SEIRS
 - [Local stability for SIRS and SEIRS models with concave incidence](korobeinikov-maini-lyapunov-global-stability-for-sir-seir-with-concave.md)
 - [Basic reproduction number for SIRS with concave incidence](sirs-basic-reproduction-number-with-concave-incidence.md)
 - [Incidence slope at a SIRS endemic equilibrium](sirs-endemic-incidence-slope-bound.md)
+- [Jacobian determinant and trace at a SIRS endemic equilibrium](sirs-endemic-jacobian-determinant-and-trace.md)
 - [Equilibrium threshold for SIRS with concave incidence](sirs-equilibrium-threshold-with-concave-incidence.md)
 - [Local stability for SIRS with concave incidence](sirs-local-stability-with-concave-incidence.md)
 - [Basic reproduction number for SEIRS with concave incidence](seirs-basic-reproduction-number-with-concave-incidence.md)
