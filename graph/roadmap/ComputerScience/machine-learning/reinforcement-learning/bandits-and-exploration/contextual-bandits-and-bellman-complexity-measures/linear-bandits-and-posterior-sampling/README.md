@@ -9,3 +9,4 @@ Minimax lower bounds for stochastic linear bandits and regret guarantees for pos
 - [The entropy budget for learning the optimal action](optimal-action-entropy-budget.md) — expected information gains telescope to the drop in optimal-action entropy.
 - [Posterior regret and information identities for Thompson sampling](probability-matching-posterior-identities.md) — expresses regret and information gain using posterior predictive laws.
 - [The information ratio bound for linear bandits](linear-bandit-information-ratio-bound.md) — linear mean rewards bound the posterior information ratio by half the feature dimension.
+- [Squared-distance regret on the unit sphere](squared-distance-regret-on-the-unit-sphere.md)
