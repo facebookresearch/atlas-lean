@@ -38,3 +38,4 @@ $I$-adic filtrations behind them, stable filtrations and the Rees algebra are us
 ## Related result
 
 - [Multigraded Hilbert–Serre theorem](../../../../AlgebraicGeometry/not-yet-classified/hilbert-serre.md)
+- [Length bound for the graded pieces of a parameter ideal](parameter-ideal-graded-piece-length-bound.md)
