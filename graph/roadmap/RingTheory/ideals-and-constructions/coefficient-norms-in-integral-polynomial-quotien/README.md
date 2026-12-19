@@ -2,6 +2,7 @@
 
 - [Coefficient supremum norm](coeff-sup-norm.md)
 - [Coefficient norm of a polynomial class](coeff-sup-norm-mk.md)
+- [Bounded-coefficient representatives](bounded-coefficient-representatives/README.md)
 - [Operator norm of multiplication](mul-coeff-op-norm.md)
 - [A ratio is bounded by the multiplication norm](div-le-mul-coeff-op-norm.md)
 - [Upper bounds on the multiplication norm](mul-coeff-op-norm-le-iff.md)
