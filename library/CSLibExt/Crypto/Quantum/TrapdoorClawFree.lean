@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.FairSampling
 public import MathlibExt.Probability.HellingerDistance
 
@@ -16,6 +15,23 @@ public import MathlibExt.Probability.HellingerDistance
 # Trapdoor claw-free function family specifications
 
 Exact, adaptive-hardcore-bit, and noisy families, with uniform computational requirements.
+
+## Main definitions
+
+* `Family`: the data shared by the three variants, with `Family.Exact`, `Family.AdaptiveExact`
+  and `Family.Noisy`, the requirements of each variant.
+* `trapdoorClawFreeFamily`: the three requirements, indexed by the variant.
+
+## Implementation notes
+
+The value of `trapdoorClawFreeFamily` sends each variant to its requirement, so its specification
+holds by `Iff.rfl`. The other declarations move unchanged from the wanted module.
+
+## References
+
+* [Z. Brakerski, P. Christiano, U. Mahadev, U. Vazirani and T. Vidick, *A cryptographic test of
+  quantumness and certifiable randomness from a single quantum device* (§2.2, equation (3), p. 13;
+  §3, Definition 3.1 and equations (13) and (14), pp. 17–18)][brakerski2018cryptographic]
 -/
 
 @[expose] public section
@@ -294,6 +310,13 @@ inductive Variant where
   | adaptiveExact
   | noisy
 
+-- These declarations move unchanged from the wanted module, without docstrings; the docstrings of
+-- `QuantumProgram`, `Family` and `trapdoorClawFreeFamily` describe them.
+attribute [nolint docBlame] Bits Context instMeasurableSpaceBits QuantumProgram.ancillas
+  QuantumProgram.gates QuantumProgram.output Family.keys Family.domain Family.codomain Family.width
+  Family.eval Family.invert Family.density Family.approximation Family.matching Family.injection
+  Family.decodeInjection Family.good
+
 /-- **Trapdoor claw-free function family definitions**, including the adaptive-hardcore-bit
 and noisy refinements. The requested data are predicates with their complete specifications;
 this does not assert that any cryptographic family exists. Finite, nonempty spaces and
@@ -310,11 +333,15 @@ ancillary state, interpreting efficient preparation as preparation to negligible
 Source: Z. Brakerski, P. Christiano, U. Mahadev, U. Vazirani and T. Vidick,
 "A cryptographic test of quantumness and certifiable randomness from a single quantum device",
 arXiv:1804.00640, §3, Definition 3.1 and equations (3), (13), (14). -/
-def_wanted trapdoorClawFreeFamily :
+def trapdoorClawFreeFamily :
     {P : Variant → Family → Prop // ∀ v S, P v S ↔
       match v with
       | .exact => S.Exact
       | .adaptiveExact => S.AdaptiveExact
-      | .noisy => S.Noisy}
+      | .noisy => S.Noisy} :=
+  ⟨fun v S => match v with
+    | .exact => S.Exact
+    | .adaptiveExact => S.AdaptiveExact
+    | .noisy => S.Noisy, fun _ _ => Iff.rfl⟩
 
 end Cslib.TrapdoorClawFreeWanted
