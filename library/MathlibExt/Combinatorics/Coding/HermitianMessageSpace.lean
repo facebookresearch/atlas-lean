@@ -66,8 +66,8 @@ private noncomputable def indices (p ℓ : ℕ) : {d : Fin 2 →₀ ℕ // d 0 �
 
 /-- **Dimension for every degree cutoff.** For a field $K$ and natural numbers $p,ℓ$, put
 $s=\min(p,ℓ)$. The message space has dimension $\sum_{a=0}^s(ℓ+1-a)$, or equivalently
-$(s+1)(ℓ+1)-s(s+1)/2$. The summands and the final subtraction are nonnegative. In particular,
-when $ℓ<p$ the full triangle contributes, rather than $p+1$ rows.
+$(s+1)(ℓ+1)-s(s+1)/2$. In particular, when $ℓ<p$ the full triangle contributes, rather than
+$p+1$ rows.
 
 Source: [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory*
 (26 August 2025, §5.4, Exercise 5.23(4), p. 111)][guruswami2025coding].
@@ -209,6 +209,8 @@ private lemma affine_form {K : Type*} [Field K] (f : MvPolynomial (Fin 2) K)
     rw [coeff_eq_zero_of_totalDegree_lt (h.trans_lt hd), ite_eq_right (fun he ↦ hh ⟨0, he.symm⟩),
       ite_eq_right (fun he ↦ hh ⟨1, he.symm⟩), zero_add]
 
+-- A nonvertical line meets the curve in at most `p+1` points by substitution into the
+-- equation; a vertical line meets it in at most `p` points.
 private lemma affine_zeros {K : Type*} [Field K] [Fintype K] [DecidableEq K] {p : ℕ} (hp : 1 < p)
     (f : messages K p 1) (hf : f.val ≠ 0) :
     (univ.filter (fun z : Points K p ↦ eval z.val f.val = 0)).card ≤ p + 1 := by
@@ -274,8 +276,7 @@ private lemma affine_zeros {K : Type*} [Field K] [Fintype K] [DecidableEq K] {p 
 /-- **Designed distance for affine messages.** Over a quadratic extension $K/F$ of finite
 fields with $|F|=p$, take cutoff $ℓ=1$ and enumerate $K$ with decidable equality. Distinct
 words in the Hermitian evaluation code disagree on at least $p^3-(p+1)$ affine points
-(the difference is nonnegative). A nonvertical line meets the curve in at most $p+1$ points
-by substitution into the equation; a vertical line meets it in at most $p$ points.
+(the difference is nonnegative).
 
 Source: [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory*
 (26 August 2025, §5.4, Exercise 5.23(3),(5), p. 111)][guruswami2025coding].
