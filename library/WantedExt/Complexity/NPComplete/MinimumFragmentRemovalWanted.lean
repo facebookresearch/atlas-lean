@@ -23,7 +23,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Combinatorics.SimpleGraph.Maps
-public import WantedExt.Complexity.NPComplete.MinimumErrorCorrectionWanted
+public import CSLibExt.Complexity.NPComplete.MinimumErrorCorrectionDefs
 
 @[expose] public section
 
@@ -47,7 +47,7 @@ an SNP matrix, Lemma 7, which reduces node deletion to a bipartite graph); a set
 with a 2-colouring of the rest is a short certificate.
 
 The instance and its well-formedness are those of MINIMUM ERROR CORRECTION
-(`MinimumErrorCorrectionWanted`): the number `m` of columns, the rows with entries `0` (`A`),
+(`MinimumErrorCorrectionDefs`): the number `m` of columns, the rows with entries `0` (`A`),
 `1` (`B`) and `2` (a hole `-`), and `K`. Fragments are the row positions `Fin n`. Conflicts
 depend only on pairs of rows, so the conflict graph of the matrix `M[F - R]` without the rows `R`
 is the subgraph of `G_F(M)` induced on the remaining rows; bipartiteness is Mathlib's

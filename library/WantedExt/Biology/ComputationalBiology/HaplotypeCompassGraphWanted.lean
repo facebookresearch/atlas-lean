@@ -24,7 +24,7 @@ shared tracts*, Bioinformatics 29 (2013), i352–i360,
 PMCID PMC3694639, Section 3.1: Theorem 1 (MWVR is NP-hard), Theorem 2 (MWER is NP-hard) and
 membership of both problems in NP.
 
-An SNP–fragment matrix is encoded as in `MinimumErrorCorrectionWanted`: the number `m` of SNPs,
+An SNP–fragment matrix is encoded as in `MinimumErrorCorrectionDefs`: the number `m` of SNPs,
 the rows (fragments) with entries `0`, `1` and `2` for `-`, and a bound `K`. The matrix
 `matrixOf i` reads entry `0` as `some false`, `1` as `some true` and every other value as `none`.
 

@@ -16,8 +16,7 @@ public import Mathlib.Data.Fintype.Basic
 /-!
 # MINIMUM ERROR CORRECTION: definitions
 
-The decision model shared by the SAT reduction and the NP membership statement, moved
-unchanged from `WantedExt.Complexity.NPComplete.MinimumErrorCorrectionWanted`.
+The decision model shared by the SAT reduction and the NP membership proof.
 -/
 
 @[expose] public section

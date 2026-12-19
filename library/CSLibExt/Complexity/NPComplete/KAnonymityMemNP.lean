@@ -10,11 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.KAnonymityDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
+public import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
+public import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.SSVerifierSum
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.EncodingConverters
@@ -58,9 +58,11 @@ open Computability (decodeNat encodeNat)
 
 /-! ### Scans on entries -/
 
-private def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
+/-- Copy the input bit and remember it as the latest bit of a binary numeral. -/
+def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
 
-private def natFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
+/-- Append a high bit exactly when the last input bit was zero. -/
+def natFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
 
 private theorem scan_nat_aux (p : List Bool) (q : Option Bool) :
     scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q) := by
@@ -70,7 +72,8 @@ private theorem scan_nat_aux (p : List Bool) (q : Option Bool) :
     simp only [scan, natStep, ih, List.cons_append]
     cases p <;> simp [List.getLast?_cons]
 
-private theorem scan_nat (p : List Bool) : scan natStep natFinish none p = normalizeNat p := by
+/-- The numeral scan normalizes the bit string it reads. -/
+theorem scan_nat (p : List Bool) : scan natStep natFinish none p = normalizeNat p := by
   rw [scan_nat_aux, normalizeNat]
   cases h : p.getLast? with
   | none => simp [natFinish]
@@ -113,15 +116,16 @@ private def markC : Bool → List Bool := fun b => if b then [true] else []
 /-! ### Two levels of frames -/
 
 /-- The raw encoding of a table of payloads: rows of frames, framed. -/
-private def enc2 (pss : List (List (List Bool))) : List Bool :=
+def enc2 (pss : List (List (List Bool))) : List Bool :=
   (pss.map fun ps => delimit (ps.map delimit).flatten).flatten
 
 /-- Run a scan on every entry of a table. -/
-private def map2 {Q : Type} (step : Q → Bool → Q × List Bool) (finish : Q → List Bool) (q₀ : Q) :
+def map2 {Q : Type} (step : Q → Bool → Q × List Bool) (finish : Q → List Bool) (q₀ : Q) :
     List Bool → List Bool :=
   frameMap (frameStep step finish q₀) (fun _ => []) (false, q₀)
 
-private theorem map2_enc2 {Q : Type} (step : Q → Bool → Q × List Bool) (finish : Q → List Bool)
+/-- On a framed table, the two-level scan acts independently on each entry. -/
+theorem map2_enc2 {Q : Type} (step : Q → Bool → Q × List Bool) (finish : Q → List Bool)
     (q₀ : Q) (pss : List (List (List Bool))) :
     map2 step finish q₀ (enc2 pss) = enc2 (pss.map (·.map (scan step finish q₀))) := by
   unfold map2 enc2
@@ -137,7 +141,7 @@ private theorem map2_enc2 {Q : Type} (step : Q → Bool → Q × List Bool) (fin
   rfl
 
 /-- The rows with their entries normalized. -/
-private def canonRows : List Bool → List Bool := map2 natStep natFinish none
+def canonRows : List Bool → List Bool := map2 natStep natFinish none
 
 /-- The table of the certificate without its marks. -/
 private def stripRows : List Bool → List Bool := map2 (entStep (fun _ => true) stripC)
@@ -153,26 +157,27 @@ private def markBits (A : List Bool) : List Bool :=
     (entFinish (fun _ => false) markC) none A))
 
 /-- The row lengths, in unary, framed. -/
-private def rowLengths : List Bool → List Bool := frameMap marksStep (fun _ => []) false
+def rowLengths : List Bool → List Bool := frameMap marksStep (fun _ => []) false
 
 /-- A bit list contains `true`. -/
-private def hasTrue (x : List Bool) : Bool := x.any id
+def hasTrue (x : List Bool) : Bool := x.any id
 
 /-- A bit list is a table: a sequence of frames whose payloads are sequences of frames. -/
-private def tableOK (R : List Bool) : Bool :=
+def tableOK (R : List Bool) : Bool :=
   (undelimitBlocks R).isSome && !hasTrue (frameMap framesStep framesFinish 0 R)
 
 /-! ### Comparing a unary count with binary numbers -/
 
 /-- The SUBSET-SUM instance `(1, …, 1, q; p)` with `|u|` ones. -/
-private def guardSS (p q u : List Bool) : List Bool :=
+def guardSS (p q u : List Bool) : List Bool :=
   delimit (normalizeNat p) ++ (u.map fun _ => delimit [true]).flatten ++ delimit (normalizeNat q)
 
 /-- `|u| + q = p`, decided by the SUBSET-SUM verifier with the full mask. -/
-private def guard (p q u : List Bool) : Bool :=
+def guard (p q u : List Bool) : Bool :=
   Karp.SSVerify.ssCheck (guardSS p q u) (u.map (fun _ => true) ++ [true])
 
-private theorem guard_iff (p q u : List Bool) :
+/-- The guard accepts exactly when the unary length plus the second number equals the first. -/
+theorem guard_iff (p q u : List Bool) :
     guard p q u = true ↔ u.length + decodeNat q = decodeNat p := by
   have he : guardSS p q u = Karp.encodeSS (List.replicate u.length 1 ++ [decodeNat q])
       (decodeNat p) := by
@@ -215,18 +220,21 @@ private def verify (q : List Bool × List Bool) : Bool := verifyRaw q.1 q.2
 
 /-! ### Frames, tables and decoding -/
 
-private theorem flatten_delimit_inj {X Y : List (List Bool)}
+/-- A sequence of complete frames determines all its payloads. -/
+theorem flatten_delimit_inj {X Y : List (List Bool)}
     (h : (X.map delimit).flatten = (Y.map delimit).flatten) : X = Y := by
   have h' := congrArg undelimitBlocks h
   rw [undelimitBlocks_flatten_delimit, undelimitBlocks_flatten_delimit] at h'
   exact Option.some.inj h'
 
-private theorem enc2_eq (pss : List (List (List Bool))) :
+/-- The table encoding is a framed list of framed rows. -/
+theorem enc2_eq (pss : List (List (List Bool))) :
     enc2 pss = ((pss.map fun ps => (ps.map delimit).flatten).map delimit).flatten := by
   rw [enc2, List.map_map]
   rfl
 
-private theorem enc2_inj {X Y : List (List (List Bool))} (h : enc2 X = enc2 Y) : X = Y := by
+/-- The table encoding determines the list of lists of payloads. -/
+theorem enc2_inj {X Y : List (List (List Bool))} (h : enc2 X = enc2 Y) : X = Y := by
   rw [enc2_eq, enc2_eq] at h
   exact List.map_injective_iff.mpr (fun _ _ hab => flatten_delimit_inj hab)
     (flatten_delimit_inj h)
@@ -241,7 +249,8 @@ private theorem countCheck_frames (dir : Bool) (L : List (List Bool)) (u : List 
       L.all fun s => decide (u.length ≤ L.count s) == dir := by
   simp [countCheck, undelimitBlocks_flatten_delimit]
 
-private theorem unframeBits_frames (zs : List (List Bool)) :
+/-- Removing the frames concatenates their payloads. -/
+theorem unframeBits_frames (zs : List (List Bool)) :
     unframeBits (zs.map delimit).flatten = zs.flatten := by
   induction zs with
   | nil => simp [unframeBits]
@@ -251,7 +260,8 @@ private theorem unframeBits_frames (zs : List (List Bool)) :
     rw [blocks_frame, ih]
     simp
 
-private theorem tableOK_enc2 (pss : List (List (List Bool))) : tableOK (enc2 pss) = true := by
+/-- Every encoded table passes the framing test. -/
+theorem tableOK_enc2 (pss : List (List (List Bool))) : tableOK (enc2 pss) = true := by
   rw [tableOK, enc2_eq, undelimitBlocks_flatten_delimit, frameMap_frames]
   have he (ps : List (List Bool)) :
       scan framesStep framesFinish 0 (ps.map delimit).flatten = [] := by
@@ -260,7 +270,8 @@ private theorem tableOK_enc2 (pss : List (List (List Bool))) : tableOK (enc2 pss
     rfl
   simp [he, hasTrue, delimit]
 
-private theorem exists_of_tableOK {R : List Bool} (h : tableOK R = true) :
+/-- Every string passing the framing test encodes a table. -/
+theorem exists_of_tableOK {R : List Bool} (h : tableOK R = true) :
     ∃ pss, R = enc2 pss := by
   simp only [tableOK, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨bs, hbs⟩ := Option.isSome_iff_exists.mp h.1
@@ -313,7 +324,9 @@ private theorem forall₂_nat_iff (bs : List (List Bool)) (l : List ℕ) :
       rw [List.forall₂_cons, ih, show bitDecode (α := ℕ) b = some (decodeNat b) from rfl]
       simp [eq_comm]
 
-private theorem decode_rows_iff (R : List Bool) (rows : List (List ℕ)) :
+/-- A string decodes to a list of lists of naturals exactly when it encodes a table
+whose entries decode to those naturals. -/
+theorem decode_rows_iff (R : List Bool) (rows : List (List ℕ)) :
     bitDecode R = some rows ↔ ∃ pss, R = enc2 pss ∧ rows = pss.map (·.map decodeNat) := by
   rw [bitDecode_list_iff]
   constructor
@@ -334,6 +347,7 @@ private theorem decode_rows_iff (R : List Bool) (rows : List (List ℕ)) :
       exact List.Forall₂.cons ((bitDecode_list_iff _ _).mpr ⟨ps, rfl,
         (forall₂_nat_iff ps _).mpr rfl⟩) ih
 
+/-- Decoding a pair with a complete first frame decodes its payload and the suffix. -/
 theorem bitDecode_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (p r : List Bool) : bitDecode (α := α × β) (delimit p ++ r) =
       (bitDecode (α := α) p).bind fun a => (bitDecode (α := β) r).map fun b => (a, b) := by
@@ -418,7 +432,8 @@ private theorem canon_iff (pss : List (List (List Bool))) :
   · intro h a _
     have := h a; omega
 
-private theorem all_count_iff {L : List (List Bool)} :
+/-- Every element occurs at least as often as the list length iff all elements agree. -/
+theorem all_count_iff {L : List (List Bool)} :
     (∀ s ∈ L, L.length ≤ L.count s) ↔ ∀ s ∈ L, ∀ t ∈ L, s = t := by
   constructor
   · intro h s hs
@@ -457,7 +472,9 @@ private theorem undelimit_enc2 (pss : List (List (List Bool))) :
   | nil => rfl
   | cons ps pss => simp [enc2, undelimit_delimit]
 
-private theorem first_iff (Mp : List Bool) (pss : List (List (List Bool))) :
+/-- Checking the first row against the width accepts the empty table or a table whose
+first row has that width. -/
+theorem first_iff (Mp : List Bool) (pss : List (List (List Bool))) :
     (!(undelimit (enc2 pss)).isSome || guard Mp [] (field true false (rowLengths (enc2 pss)))) =
       true ↔ (pss = [] ∨ (pss.headD []).length = decodeNat Mp) := by
   rw [undelimit_enc2]
@@ -573,7 +590,8 @@ private theorem exists_of_verifyRaw {x w : List Bool} (h : verifyRaw x w = true)
 
 /-! ### Tables as functions -/
 
-private theorem eq_ofFn_getD {n m : ℕ} (ess : List (List (List Bool))) (hn : ess.length = n)
+/-- A rectangular table is recovered by reading its entries over the two finite index sets. -/
+theorem eq_ofFn_getD {n m : ℕ} (ess : List (List (List Bool))) (hn : ess.length = n)
     (hm : ∀ es ∈ ess, es.length = m) :
     ess = List.ofFn fun v : Fin n => List.ofFn fun a : Fin m => (ess.getD v []).getD a [] := by
   subst hn
@@ -745,7 +763,8 @@ private theorem sound {Mp Kp Lp Uk Sl : List Bool} {pss ess : List (List (List B
 private theorem polyHead : IsPolyTime (fun x : List Bool => x.headD false) :=
   isPolyTime_dup.comp (isPolyTime_heads fun a _ => a)
 
-private theorem polyNot : IsPolyTime Bool.not :=
+/-- Boolean negation takes polynomial time. -/
+theorem polyNot : IsPolyTime Bool.not :=
   isPolyTime_singleton.comp (isPolyTime_dup.comp (isPolyTime_heads fun b _ => !b))
 
 private theorem polyHasTrue : IsPolyTime hasTrue := by
@@ -763,15 +782,18 @@ private theorem polyHasTrue : IsPolyTime hasTrue := by
   simp only [Function.comp_def, he, Bool.false_or, List.headD_cons] at h
   exact h
 
-private theorem polyTableOK : IsPolyTime tableOK :=
+/-- Checking both levels of framing takes polynomial time. -/
+theorem polyTableOK : IsPolyTime tableOK :=
   IsPolyTime.combine Bool.and polyUndelimitBlocksIsSome
     ((polyFrameMap framesStep framesFinish 0).comp (polyHasTrue.comp polyNot))
 
-private theorem polyMap2 {Q : Type} [Finite Q] (step : Q → Bool → Q × List Bool)
+/-- A finite-state scan on each cell of a framed table takes polynomial time. -/
+theorem polyMap2 {Q : Type} [Finite Q] (step : Q → Bool → Q × List Bool)
     (finish : Q → List Bool) (q₀ : Q) : IsPolyTime (map2 step finish q₀) :=
   polyFrameMap _ _ _
 
-private theorem polyGuard {f g h : List Bool → List Bool} (hf : IsPolyTime f)
+/-- The unary length and binary sum guard preserves polynomial-time computability. -/
+theorem polyGuard {f g h : List Bool → List Bool} (hf : IsPolyTime f)
     (hg : IsPolyTime g) (hh : IsPolyTime h) : IsPolyTime (fun z => guard (f z) (g z) (h z)) := by
   have ones (u : List Bool) :
       scan (fun (_ : Unit) (_ : Bool) => ((), delimit [true])) (fun _ => []) () u =
@@ -793,7 +815,8 @@ private theorem polyGuard {f g h : List Bool → List Bool} (hf : IsPolyTime f)
       hh.comp (polyScan (fun (_ : Unit) (_ : Bool) => ((), [true])) (fun _ => [true]) ())
   exact (polyPair hs hm).comp Karp.isPolyTime_ssCheck
 
-private theorem polyCount (dir : Bool) {f g : List Bool → List Bool} (hf : IsPolyTime f)
+/-- The frame multiplicity test preserves polynomial-time computability. -/
+theorem polyCount (dir : Bool) {f g : List Bool → List Bool} (hf : IsPolyTime f)
     (hg : IsPolyTime g) : IsPolyTime (fun z => countCheck dir (f z) (g z)) :=
   (polyPair hf hg).comp (isPolyTime_countCheck dir)
 
@@ -872,19 +895,20 @@ private theorem length_le_enc2 (X : List (List (List Bool))) : X.length ≤ (enc
   | nil => simp
   | cons xs X ih => simp only [List.map_cons, List.sum_cons, List.length_cons]; omega
 
-private theorem length_enc2_le {n m : ℕ} (f g : Fin n → Fin m → List Bool)
-    (h : ∀ v a, (f v a).length ≤ (g v a).length + 1) :
+/-- Adding at most `d` bits to each cell increases the encoded length of a rectangular
+matrix by at most a factor of `2 * d + 1`. -/
+theorem length_enc2_le {n m : ℕ} (f g : Fin n → Fin m → List Bool) (d : ℕ)
+    (h : ∀ v a, (f v a).length ≤ (g v a).length + d) :
     (enc2 (List.ofFn fun v => List.ofFn (f v))).length ≤
-      3 * (enc2 (List.ofFn fun v => List.ofFn (g v))).length := by
+      (2 * d + 1) * (enc2 (List.ofFn fun v => List.ofFn (g v))).length := by
   simp only [length_enc2, List.map_ofFn, List.sum_ofFn, Function.comp_def]
-  have hv (v : Fin n) : 2 * ∑ a, (2 * (f v a).length + 1) + 1 ≤
-      3 * (2 * ∑ a, (2 * (g v a).length + 1) + 1) := by
-    have hs : ∑ a, (2 * (f v a).length + 1) ≤ ∑ a, 3 * (2 * (g v a).length + 1) :=
-      Finset.sum_le_sum fun a _ => by have := h v a; omega
-    rw [← Finset.mul_sum] at hs
-    omega
-  calc _ ≤ ∑ v, 3 * (2 * ∑ a, (2 * (g v a).length + 1) + 1) := Finset.sum_le_sum fun v _ => hv v
-    _ = _ := by rw [Finset.mul_sum]
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro v _
+  have hs : ∑ a, (2 * (f v a).length + 1) ≤ ∑ a, (2 * d + 1) * (2 * (g v a).length + 1) :=
+    Finset.sum_le_sum fun a _ => by nlinarith [h v a]
+  rw [← Finset.mul_sum] at hs
+  nlinarith
 
 private theorem complete {x : List Bool} (h : kAnonymityDec x = true) :
     ∃ w : List Bool, w.length ≤ 4 * x.length + 3 ∧ verifyRaw x w = true := by
@@ -927,7 +951,7 @@ private theorem complete {x : List Bool} (h : kAnonymityDec x = true) :
     · -- the certificate is short
       have hA : (enc2 ess).length ≤ 3 * (enc2 pss).length := by
         conv_rhs => rw [hpssF]
-        exact length_enc2_le _ _ fun v a => by simp [hEd]
+        exact length_enc2_le _ _ 1 fun v a => by simp [hEd]
       have hU : Uk.length ≤ (enc2 pss).length := by
         by_cases hp : pss = []
         · simp [hUk, hp]
