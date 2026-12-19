@@ -24,7 +24,7 @@ Learning to act in an unknown finite MDP from the learner's own trajectories: re
 - [Number of episodes started by UCRL2](ucrl2-episode-count.md)
 - [Square-root bound for increments weighted by previous totals](square-root-bound-for-weighted-increments.md)
 - [UCRL2 confidence sets contain the true MDP with high probability](ucrl2-confidence-sets-contain-true-mdp.md)
-- [Regret bound for UCRL2](ucrl2-regret-bound.md)
+- [Regret bound for UCRL2](regret-bound-for-ucrl2.md)
 - [Regret lower bound for MDPs with a given diameter](regret-lower-bound-for-given-diameter.md)
 - [Reward-free exploration](reward-free-exploration.md)
 - [Sample complexity of reward-free exploration](reward-free-exploration-upper-bound.md)

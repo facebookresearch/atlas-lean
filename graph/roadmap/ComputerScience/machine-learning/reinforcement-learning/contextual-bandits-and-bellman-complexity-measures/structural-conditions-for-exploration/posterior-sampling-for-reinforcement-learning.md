@@ -16,11 +16,11 @@ The key observation is that, conditioned on the history at the start of an episo
 
 ## Depends on
 
-- [Regret bound for UCRL2](../../online-regret-and-exploration/ucrl2-regret-bound.md)
+- [Regret bound for UCRL2](../../online-regret-and-exploration/regret-bound-for-ucrl2.md)
 
 ## Proof depends on
 
-- [Regret bound for UCRL2](../../online-regret-and-exploration/ucrl2-regret-bound.md)
+- [Regret bound for UCRL2](../../online-regret-and-exploration/regret-bound-for-ucrl2.md)
 
 ## Sources
 
