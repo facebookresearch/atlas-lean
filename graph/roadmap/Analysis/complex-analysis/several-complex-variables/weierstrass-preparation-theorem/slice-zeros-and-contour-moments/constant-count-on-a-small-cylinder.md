@@ -17,10 +17,8 @@ where the circle is oriented counterclockwise.
 
 - [A holomorphic function not identically zero has finitely many zeros in a disc](../../../cauchy-theory/finite-zeros-in-ball-of-not-identically.md): shrink the initial circle around the finite-order zero to avoid other zeros.
 - [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md): the contour integral counts the zeros of each holomorphic slice, with no poles inside.
-
-## Expansion
-
-Attach the continuity in the parameter of the logarithmic-derivative integral on a common zero-free boundary and constancy of its integer value on the connected parameter polydisc, used on pp. 170–171.
+- [A zero-free slice boundary persists for nearby parameters](zero-free-boundary-persists.md)
+- [The slice zero count is constant on a fixed disc with zero-free boundary](constant-count-on-a-fixed-disc.md)
 
 ## Related topics
 
