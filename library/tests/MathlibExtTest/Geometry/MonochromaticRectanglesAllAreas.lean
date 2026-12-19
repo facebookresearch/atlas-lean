@@ -61,3 +61,33 @@ example : (⌊(scaledSquare b).re⌋ % 5, ⌊(scaledSquare b).im⌋ % 5) = ((0, 
 
 example (h : colourClassContainsRectanglesOfEveryArea) : False :=
   colourClassContainsRectanglesOfEveryArea_refuted h
+
+-- Kovač's colouring at `1`, `i` and `1 + i`, where `(3 / 10) z ^ 2` is `3 / 10`, `-3 / 10` (with
+-- fractional part `7 / 10`) and `(3 / 5) i`; the imaginary part `3 / 5` is the closed end of the
+-- fifth `[3 / 5, 4 / 5)`.
+example : kovacSquareMapColouring 1 = (1, 0) := by
+  rw [kovacSquareMapColouring_eq_iff]
+  have hre : ((3 / 10 : ℂ) * 1 ^ 2).re = 3 / 10 := by norm_num
+  have him : ((3 / 10 : ℂ) * 1 ^ 2).im = 0 := by norm_num
+  have hfract : Int.fract (3 / 10 : ℝ) = 3 / 10 := Int.fract_eq_self.2 ⟨by norm_num, by norm_num⟩
+  rw [hre, him, hfract]
+  norm_num
+
+example : kovacSquareMapColouring Complex.I = (3, 0) := by
+  rw [kovacSquareMapColouring_eq_iff]
+  have hre : ((3 / 10 : ℂ) * Complex.I ^ 2).re = -3 / 10 := by norm_num
+  have him : ((3 / 10 : ℂ) * Complex.I ^ 2).im = 0 := by norm_num
+  have hfract : Int.fract (-3 / 10 : ℝ) = 7 / 10 :=
+    Int.fract_eq_iff.2 ⟨by norm_num, by norm_num, -1, by norm_num⟩
+  rw [hre, him, hfract]
+  norm_num
+
+example : kovacSquareMapColouring (1 + Complex.I) = (0, 3) := by
+  rw [kovacSquareMapColouring_eq_iff]
+  have hre : ((3 / 10 : ℂ) * (1 + Complex.I) ^ 2).re = 0 := by
+    norm_num [pow_two, Complex.mul_re, Complex.mul_im]
+  have him : ((3 / 10 : ℂ) * (1 + Complex.I) ^ 2).im = 3 / 5 := by
+    norm_num [pow_two, Complex.mul_re, Complex.mul_im]
+  have hfract : Int.fract (3 / 5 : ℝ) = 3 / 5 := Int.fract_eq_self.2 ⟨by norm_num, by norm_num⟩
+  rw [hre, him, hfract]
+  norm_num

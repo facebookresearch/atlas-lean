@@ -4,7 +4,7 @@ Let $E$ be a finite field and $F$ a field with an embedding $F \to E$, through w
 
 ## Remarks
 
-See [Primitive element theorem for finite separable field extensions](../../extensions-and-closure/primitive-element-theorem.md).
+See [Primitive element theorem for finite separable field extensions](../../extensions-and-closure/separable-and-purely-inseparable-extensions/primitive-element-theorem.md).
 
 ## Sources
 
