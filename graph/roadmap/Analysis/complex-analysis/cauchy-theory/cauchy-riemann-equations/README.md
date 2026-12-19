@@ -13,4 +13,4 @@
 - [Complex differentiability of a cubic map on two lines](complex-differentiability-of-a-cubic-on-two-lines.md)
 - [Complex conjugation is nowhere complex-differentiable](not-differentiable-at-conj.md)
 - [A holomorphic function with holomorphic conjugate is constant](exists-eq-on-const-of-differentiable-on.md)
-- [Holomorphic functions are continuous](holomorphic-implies-continuous.md)
+- [Holomorphic functions are continuous](continuity-of-holomorphic-functions-on-open-sets.md)
