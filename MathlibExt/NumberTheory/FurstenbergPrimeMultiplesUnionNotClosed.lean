@@ -34,10 +34,13 @@ private abbrev τ : TopologicalSpace ℤ where
     exact ⟨m,N,U.trans (Set.subset_sUnion_of_mem M)⟩
 
 /-- **The union of the prime-multiple sets is not closed in the progression topology.**
-Give $\mathbb Z$ the topology in which an open neighborhood of $a$ contains a whole
-progression $a+m\mathbb Z$ with $m>0$. Each such progression is clopen, and a nonempty
-open set is infinite. Finite unions of prime-multiple sets are clopen, but the full union,
-the complement of $\{-1,1\}$, is not closed.
+There is a topology on the set $\mathbb Z$ of all integers (not the usual discrete topology)
+in which a set $U$ is open if and only if for every $a \in U$ there is an integer $m > 0$ such
+that the whole two-sided progression $\{z \in \mathbb Z : z \equiv a \pmod m\}$ lies in $U$.
+In this topology every such progression with $m > 0$ is both open and closed, and every
+nonempty open set is infinite. For every finite set $S$ of primes, the union over $p \in S$ of
+the sets $p\mathbb Z$ of multiples of $p$ is both open and closed. The union of $p\mathbb Z$ over
+all primes $p$ equals $\mathbb Z \setminus \{-1, 1\}$, and this union is not closed.
 
 Source: K. Conrad, [*The “topological” proof of the infinitude of primes*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/primestopology.pdf),
 §§2–3, pp. 1–2, equation (2.1). -/
