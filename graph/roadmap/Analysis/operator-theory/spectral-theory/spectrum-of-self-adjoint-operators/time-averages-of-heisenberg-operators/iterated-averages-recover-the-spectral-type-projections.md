@@ -12,14 +12,14 @@ The time limit is taken for each fixed $n$ before sending $n$ to infinity. The $
 
 - [Compactness relative to a self-adjoint generator](compactness-relative-to-a-self-adjoint-generator.md)
 - [An operator in the Heisenberg picture](an-operator-in-the-heisenberg-picture.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Orthogonal projection](../../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
 - [Long-time average retains whole eigenvalue blocks](long-time-average-retains-whole-eigenvalue-blocks.md): apply the block limit to $K_n$; the complementary average is the original vector minus this average and does not require $I-K_n$ to be relatively compact.
-- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md): the common operator-norm bound controls the tail left after restricting to finitely many eigenspace components.
+- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/uniform-boundedness-principle/uniform-boundedness-principle.md): the common operator-norm bound controls the tail left after restricting to finitely many eigenspace components.
 
 ## Sources
 
