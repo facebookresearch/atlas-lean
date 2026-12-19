@@ -144,10 +144,9 @@ def cellChart (s : Finset ι) : (s → Ioo (0 : ℝ) 1) ≃ₜ cell s := by
   · exact continuous_pi fun i => ((continuous_apply i.val).comp continuous_subtype_val).subtype_mk _
 
 /-- **The closed cube on a finite set of torus coordinates.**
-Let $I$ be an index set and $s\subseteq I$ finite. Map $[0,1]^s$ into $(\mathbb R/\mathbb Z)^I$
-by reducing each active coordinate modulo one and setting the others to zero. Its image is the
-coordinate subtorus supported on $s$. For finite $I$ this is the closure of the cell labeled
-by $s$; opposite endpoints in each active coordinate have the same image.
+Let $I$ be an index set and $s\subseteq I$ finite. This is the continuous map
+$[0,1]^s\to(\mathbb R/\mathbb Z)^I$ that reduces each coordinate in $s$ modulo one and sets
+every coordinate outside $s$ to zero.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.2, Example 3.23, pp. 227–228, for the finite torus as a cube with opposite
@@ -166,7 +165,8 @@ omit [Fintype ι] in
     cubeMap s u i = 0 := by classical simp [cubeMap, fill, hi]
 
 /-- **The image of the characteristic cube of a torus cell.**
-The image in the torus of the closed cube on a finite coordinate set $s$ is exactly the
+Let $I$ be a finite index set and $s\subseteq I$. The image in the torus
+$(\mathbb R/\mathbb Z)^I$ of the closed cube $[0,1]^s$ under the cube map is exactly the
 closure of the cell labeled by $s$. Endpoints are identified modulo one, not retained as
 distinct boundary points.
 
@@ -293,9 +293,11 @@ def classification : PreAbstractSimplicialComplex ι ≃o CellUnions ι where
     (classification K).val = carrier K := by unfold classification; rfl
 
 /-- **A small simplex slice in the quotient cube of a torus.**
-For an index set $I$ and a real number $\epsilon$, send finitely supported nonnegative
-barycentric weights $t_i$ of sum one to $(\epsilon t_i\bmod 1)_{i\in I}$. For finite $I$
-and $0<\epsilon<1$, this parametrizes the image of the cube section $\sum_i x_i=\epsilon$.
+For an index set $I$ and a real number $\epsilon$, this is the continuous map sending finitely
+supported nonnegative barycentric weights $t_i$ of sum one to $(\epsilon t_i\bmod 1)_{i\in I}$.
+For finite $I$ and $0<\epsilon<1$ it is a closed embedding (`isClosedEmbedding_slice`), and the
+inverse image of the toric subspace of a simplicial complex $K$ consists of the weights whose
+support is a face of $K$ (`preimage_carrier`).
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.2, Example 3.23, p. 228, for a small positive slice of a finite cube.
