@@ -12,7 +12,7 @@ Dirichlet characters, conductors, primitive and quadratic characters, Dirichlet 
 - [Oesterlé's fundamental identity](oesterl-s-fundamental-identity/README.md)
 - [Perron's formula](perron-s-formula/README.md)
 - [Subconvexity bounds for Dirichlet L-functions](subconvexity-bounds-for-dirichlet-l-functions/README.md)
-- [Zeros of Dirichlet L-functions](zeros-of-dirichlet-l-functions/README.md)
+- [Zeros of Dirichlet L-functions and the generalized Riemann hypothesis](zeros-and-the-generalized-riemann-hypothesis/README.md)
 - [Meromorphic continuation of Hecke L-functions](hecke-l-function-meromorphic-continuation.md)
 - [Functional equation of Hecke L-functions](hecke-l-function-functional-equation.md)
 - [Non-vanishing of Hecke L-functions on the line Re s = 1](hecke-l-function-nonvanishing-on-re-one.md)
@@ -21,14 +21,6 @@ Dirichlet characters, conductors, primitive and quadratic characters, Dirichlet 
 - [Dedekind zeta function of a quadratic field as $\zeta(s) L(s, \chi_D)$](dedekind-zeta-quadratic-field-factorization.md)
 - [Lerch's formula for the Hurwitz zeta function at $s = 0$](lerch-formula-hurwitz-zeta.md)
 - [The derivative at $s = 0$ of a Dirichlet $L$-function through the gamma function](dirichlet-l-derivative-at-zero-gamma.md)
-
-## Zeros of Dirichlet L-functions
-
-- [Generalized Riemann hypothesis for Dirichlet L-functions, half-plane form](grh-dirichlet-half-plane.md)
-- [Generalized Riemann hypothesis for Dirichlet L-functions, critical-strip form](grh-dirichlet-critical-strip.md)
-- [Primitive Dirichlet L-functions have no zero of real part greater than 1/2](primitive-dirichlet-l-functions-zero-free-half-plane.md)
-
-## Explicit formulas
-
-- [Truncated explicit formula for $\psi(x, \chi)$](truncated-explicit-formula.md)
-- [Log-free truncated explicit formula for Dirichlet characters](log-free-truncated-explicit-formula.md)
+- [The Jacobi symbol as a character](jacobi-character/README.md)
+- [Two lacunary Dirichlet series with opposite absolute convergence at the boundary](lacunary-absolute-boundary.md)
+- [Dirichlet series of power-free integers](power-free/README.md)

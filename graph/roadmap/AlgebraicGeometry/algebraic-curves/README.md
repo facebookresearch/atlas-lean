@@ -36,3 +36,4 @@ Algebraic curves and their invariants, including divisors, the genus, coherent c
 - [Gluing of curves along stable graphs and product stack points](stable-graph-curve-gluing/README.md)
 - [Universal numerical stability conditions on stable graphs](universal-curve-stability/README.md)
 - [Stable marked nodal curves and the stability inequality on their components](stable-marked-curve/README.md)
+- [The affine coordinate ring of a smooth complex elliptic cubic has uncountable class group](uncountable-affine-elliptic-coordinate-c.md)
