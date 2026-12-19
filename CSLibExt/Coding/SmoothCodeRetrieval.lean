@@ -125,10 +125,10 @@ theorem retrieval [NeZero N] [Fintype A] [Nonempty A] (h : Smooth D) :
   · simp [UniformScheme.communication, uniformCommunication]
 
 /-- **One server's complete visible exchange.**
-For a fixed database, the joint law of the coordinate a given server receives and the symbol
-it returns is obtained by sampling a uniform coordinate and reading the codeword there.
-Thus this whole exchange is independent of the desired index, even though two different
-servers' exchanges need not be jointly independent of it.
+For a smooth decoder and a fixed database, the joint law of the coordinate a given server
+receives and the symbol it returns is obtained by sampling a uniform coordinate and reading
+the codeword there. Thus this whole exchange is independent of the desired index. The
+statement concerns one server's exchange only.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(2), pp. 272–273;
 the source requires the marginal query law to hide the index. The joint query-and-answer law of
@@ -261,9 +261,10 @@ theorem damaged [NeZero N] [DecidableEq A] (h : Smooth D) (x : Fin n → Bool) (
   · exact union_bound D h i E
 
 /-- **Error at a specified relative damage level.**
-At relative Hamming distance at most $\delta$ from the encoding, each requested bit has
-error probability at most $\min(1,q\delta)$ under the original decoder, including if some
-or all of its coordinate queries are repeated.
+For a smooth decoder with $q>0$ queries and positive block length, at relative Hamming
+distance at most $\delta$ from the encoding, each requested bit has error probability at most
+$\min(1,q\delta)$ under the original decoder, including if some or all of its coordinate
+queries are repeated.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(1), p. 273;
 the exercise asks for the particular radius $1/(3q)$. Here the error is bounded at an arbitrary
