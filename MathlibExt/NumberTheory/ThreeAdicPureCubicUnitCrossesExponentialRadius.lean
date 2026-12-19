@@ -21,14 +21,20 @@ import Mathlib.Tactic.NormNum
 
 namespace MetaMathlibExt
 
-/-- **Cubing a pure cubic unit crosses the three-adic exponential threshold.**
-In $\mathbb Q_3(\sqrt[3]2)$ put $t=\sqrt[3]2$, $\pi=1+t$ and $v=t-1$. Both $\pi$ and
-$v-1$ have cubed absolute value $1/3$, whereas $v^3-1=-3tv$ has absolute value $1/3$.
-Thus $|v^3-1|_3^2<1/3<|v-1|_3^2$.
+/-- **Cubing $\sqrt[3]2-1$ moves it inside the 3-adic analyticity bound $3^{-1/2}$.**
+Let $K$ be a normed field that is a normed algebra over $\mathbb Q_3$, with an ultrametric
+absolute value and of dimension $3$ over $\mathbb Q_3$, and let $t\in K$ satisfy $t^3=2$, so
+that $K=\mathbb Q_3(t)$ is $\mathbb Q_3(\sqrt[3]2)$. Put $\pi=1+t$ and $v=t-1$. Then
+$|\pi|^3=1/3$ and $|v-1|^3=1/3$, while $v^3-1=-3tv$ and $|v^3-1|=1/3$. Hence
+$|v^3-1|^2<1/3<|v-1|^2$: the distance from $v$ to $1$ exceeds $3^{-1/2}$, and the distance from
+$v^3$ to $1$ is below it. The degree hypothesis records the source's field
+$\mathbb Q_3(\sqrt[3]2)$; the proof does not use it, and the conclusion holds in any ultrametric
+normed field extension of $\mathbb Q_3$ containing a cube root of $2$.
 
 Source: K. Conrad, [*Integral solutions of $x^3-2y^3=1$*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/x3-2y3=1.pdf),
-§5, Example 5.1 and equation (5.1), p. 7. -/
-public theorem three_adic_pure_cubic_unit_crosses_exponential_radius {K : Type*} [NormedField K]
+§5, Example 5.1, the paragraph after it, and equation (5.1), p. 7. There the bound
+$(1/3)^{1/(3-1)}=3^{-1/2}$ is the condition for $a^x$ to be analytic. -/
+public theorem norm_cbrt_two_sub_one_pow_three_sub_one_sq_lt {K : Type*} [NormedField K]
     [NormedAlgebra ℚ_[3] K] [IsUltrametricDist K] (_hK : Module.finrank ℚ_[3] K = 3)
     (t : K) (ht : t ^ 3 = 2) : let π := 1 + t; let v := t - 1
     ‖π‖ ^ 3 = 1 / 3 ∧ ‖v - 1‖ ^ 3 = 1 / 3 ∧ v ^ 3 - 1 = -3 * t * v ∧
