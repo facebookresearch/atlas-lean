@@ -40,5 +40,34 @@ example :
   have hmass := congrArg (fun f : Bool → PMF Bool => ((f true) false).toReal) heq
   norm_num [W, PMF.pure_apply, PMF.uniformFintype_apply, ENNReal.toReal_inv] at hmass
 
+-- With the fair selector, the repeated input `true` and output `false` give marginal `1/4`, joint
+-- diagonal mass `1/8`, and selector variance `1/16`, equal to the diagonal gap `1/8 - (1/4)^2`.
+example :
+    ((PMF.uniformFintype Bool).bind (fun s => W s true) false).toReal = 1 / 4 ∧
+      (∑ s : Bool, (PMF.uniformFintype Bool s).toReal *
+        ((W s true false).toReal * (W s true false).toReal)) = 1 / 8 ∧
+      (∑ s : Bool, (PMF.uniformFintype Bool s).toReal * ((W s true false).toReal - 1 / 4) ^ 2) =
+        1 / 16 := by
+  rw [PMF.toReal_bind_apply_of_fintype]
+  norm_num [W, PMF.pure_apply, PMF.uniformFintype_apply, ENNReal.toReal_inv]
+
+-- The same two different channels with a point-mass selector on `false`: the unused uniform
+-- channel differs from the active one, yet every block law factors into its one-use marginals.
+example (n : ℕ) (x : Fin n → Bool) (y : Fin n → Bool) :
+    (∑ s : Bool, (PMF.pure false s).toReal * ∏ i, ((W s (x i)) (y i)).toReal) =
+      ∏ i, (((PMF.pure false).bind (fun s => W s (x i))) (y i)).toReal := by
+  classical
+  have h := InformationTheory.shared_channel_selector_memory (PMF.pure false) W
+  refine h.2.2.2.1.mpr (h.2.2.2.2.mpr fun s hs => ?_) n x y
+  have hs' : s = false := by simpa [PMF.pure_apply] using hs
+  subst hs'
+  funext a
+  simp [PMF.pure_bind]
+
+-- The unused channel is indeed different from the active one.
+example : W true ≠ W false := by
+  intro heq
+  have hmass := congrArg (fun f : Bool → PMF Bool => ((f true) false).toReal) heq
+  norm_num [W, PMF.pure_apply, PMF.uniformFintype_apply, ENNReal.toReal_inv] at hmass
 
 end SharedChannelSelectorTest

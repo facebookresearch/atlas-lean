@@ -40,18 +40,20 @@ private theorem selector_variance {A : Type*} [Fintype A]
   rw [h, hc, selector_mass_sum]
   ring
 
-/-- **Stationarity and memory in a blockwise mixture of finite channels.**
-Draw a finite selector once for an entire block, then use its channel
-independently on each coordinate. The resulting block probabilities are
-consistent under deletion and invariant under simultaneous coordinate
-permutations. For a repeated input $a$, the excess probability of a
-repeated output $b$ over the product of its marginals equals the selector
-variance of $W_s(b\mid a)$.
-
-All block laws factor into their one-use marginals if and only if the
-two outputs for each repeated input admit a product law, even allowing
-two different factors. This holds exactly when every positive-weight
-component is the averaged channel.
+/-- **Block laws of a channel selected once per block.**
+Let $S$ and $Y$ be finite types and $X$ any type, let $\pi$ be a law on $S$, and for each
+selector $s$ and input $a$ let $W_s(\cdot\mid a)$ be a law on $Y$. For an input word $x$ of
+length $n$, the block mass of an output word $y$ is
+$B_n(x,y)=\sum_s\pi(s)\prod_i W_s(y_i\mid x_i)$: one selector is drawn from $\pi$, with the same
+law for every input word, and given that draw the outputs are independent. Let
+$\mu_a=\sum_s\pi(s)W_s(\cdot\mid a)$ be the averaged channel. Then:
+- for any prepended input, summing $B_{n+1}$ over the prepended output gives $B_n(x,y)$;
+- applying the same permutation to the input and output coordinates leaves $B_n(x,y)$ unchanged;
+- for every input $a$ and output $b$, $B_2((a,a),(b,b))-\mu_a(b)^2$ equals
+  $\sum_s\pi(s)\,(W_s(b\mid a)-\mu_a(b))^2$;
+- $B_n(x,y)=\prod_i\mu_{x_i}(y_i)$ for all $n$, $x$, $y$ if and only if for each input $a$ there
+  are laws $u$, $v$ on $Y$ with $B_2((a,a),(b,c))=u(b)\,v(c)$ for all outputs $b$, $c$;
+- the latter holds if and only if $W_s=\mu$ for every selector $s$ with $\pi(s)\ne0$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,
