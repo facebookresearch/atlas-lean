@@ -19,6 +19,7 @@ $$
 For a class $\mathcal F$ of square-integrable predictors and a real square-integrable response $Y$,
 let $f^*\in\mathcal F$ minimize $\mathbb E(f(X)-Y)^2$, where $X$ has law $\mu$.
 Write $\beta_N^*(\kappa)=\beta_N(\{f-f^*:f\in\mathcal F\},\kappa)$; all these slices contain zero.
+The supremum and $A_N(H,r)$ take values in $[0,\infty]$, and $A_N(H,r)=+\infty$ makes $r$ inadmissible.
 The infimum is in $[0,\infty]$: it may be zero, and an empty set of admissible radii gives $+\infty$.
 
 ## Depends on

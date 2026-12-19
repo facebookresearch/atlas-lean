@@ -25,13 +25,20 @@ $$
 - [Rademacher distribution](../../../../../Analysis/banach-spaces/geometry-of-banach-spaces/rademacher-type-and-cotype/rademacher-distribution.md)
 - [Mendelson's small-ball condition](mendelson-small-ball-condition.md)
 - [Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
-- [Rademacher complexity](../../../../../Probability/high-dimensional-probability/uniform-laws-and-rademacher-complexity/rademacher-complexity.md) with the expectation here required to be finite.
+- [Rademacher complexity](../../../../../Probability/high-dimensional-probability/uniform-laws-and-rademacher-complexity/rademacher-complexity.md) with the expectation in $[0,\infty]$ and an infinite supremum counted as $+\infty$, not as $0$.
 
 ## Proof depends on
 
 - [McDiarmid's inequality, upper tail](../../../../../Probability/concentration-inequalities/mcdiarmid-s-inequality/measure-real-sub-integral-ge-le-of-bound.md) with change at most $1/N$ per coordinate.
 - Giné–Zinn symmetrization in expectation for the bounded cutoff class, with measurable suprema (see [Symmetrization bound](../../../../../Probability/high-dimensional-probability/uniform-laws-and-rademacher-complexity/integral-uniform-deviation-le-two-mul-ra.md) for the countable case).
 - Rademacher contraction for absolute suprema with a $1/\tau$-Lipschitz map vanishing at zero, with factor $2/\tau$ (compare [The contraction lemma](../../rademacher-complexity/rademacher-complexity-coord-map-le.md) for the one-sided convention).
+
+## Expansion
+
+The statement follows the cited Theorem 5.3. Its proof needs two results that the graph states only in narrower forms.
+
+- Giné–Zinn symmetrization in expectation for a bounded class with measurable suprema. The graph states it for countable classes ([Symmetrization bound](../../../../../Probability/high-dimensional-probability/uniform-laws-and-rademacher-complexity/integral-uniform-deviation-le-two-mul-ra.md)) and, one-sided, for pointwise-separable classes ([Rademacher symmetrization in expectation](../../rademacher-complexity/integral-sup-one-sided-gap-le-two-mul-po.md)). A good expansion adds the measurable-class form, or restricts the statement to a class for which one of these applies.
+- Rademacher contraction for absolute suprema: for a $1/\tau$-Lipschitz map vanishing at zero, the expected absolute supremum of the contracted process is at most $2/\tau$ times that of the original. [The contraction lemma](../../rademacher-complexity/rademacher-complexity-coord-map-le.md) states the one-sided form without absolute values and names the absolute form in its sources.
 
 ## Sources
 

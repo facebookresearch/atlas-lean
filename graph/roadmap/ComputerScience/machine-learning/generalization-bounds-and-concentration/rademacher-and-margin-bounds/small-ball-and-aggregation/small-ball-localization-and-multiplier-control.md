@@ -46,9 +46,10 @@ of any empirical minimizer from $f^*$ without a uniform bound on the predictors 
 
 ## Expansion
 
-- For $r>0$, pass from $Q_N(f)>|M_N(f)|$ on the sphere $\|f-f^*\|_2=r$ to positive empirical excess risk outside it by radial scaling.
+- The empirical excess loss is $Q_N(f)+M_N(f)$, with the factor $2$ kept in $M_N$. Convexity of $\mathcal F$ and optimality of $f^*$ give $\mathbb E[\xi d]\ge0$ for $\xi=f^*(X)-Y$ and $d=f(X)-f^*(X)$, so $M_N(f)\ge 2\bigl(\frac1N\sum_{i=1}^N\xi_id_i-\mathbb E[\xi d]\bigr)$. It therefore suffices to bound the lower tail of the centered multiplier process: show $Q_N(f)>2\bigl(\mathbb E[\xi d]-\frac1N\sum_{i=1}^N\xi_id_i\bigr)$ on the sphere $\|f-f^*\|_2=r$, then pass to positive empirical excess loss outside it by radial scaling.
 - Apply the uniform count to normalized differences at a fixed radius strictly above $\beta_N^*(\tau q/16)$ to bound the quadratic term from below.
-- Specify a second-moment threshold for passing from the signed multiplier quantile to a centered empirical bound, and track its contribution to the error radius and failure probability.
+- State separately a uniform second-moment condition on the products $\xi d$ over the class. Square integrability of $\xi$ and $d$ makes $\xi d$ integrable but need not give it a finite second moment. Under that condition, specify the deviation threshold at which symmetrization in probability passes from the quantile of the signed multiplier process to the lower tail of the centered process, and derive explicitly the resulting error radius and failure probability.
+- Track the complexity conventions. The radii use the expectation in $[0,\infty]$, so an infinite expected supremum makes a radius inadmissible and does not give radius zero. The linked [Rademacher complexity](../../../../../Probability/high-dimensional-probability/uniform-laws-and-rademacher-complexity/rademacher-complexity.md) page sets an infinite supremum and a non-integrable expectation to $0$, which can change the radius, so use it only where the supremum is integrable.
 - Identify assumptions on the class and finite moments of order $p>2$ under which chaining bounds the multiplier radius.
 - For smooth strongly convex losses, combine the Taylor lower bound with control of the multiplier weighted by the derivative of the loss.
 

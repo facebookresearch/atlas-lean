@@ -17,7 +17,7 @@ $$
 \alpha_N^*(\gamma,\delta)=\inf\{s>0:\mathbb P(\phi_N(s)\le\gamma s^2\sqrt N)\ge 1-\delta\}.
 $$
 
-The probability is over the joint draw of sample and signs. Each slice includes $f^*$.
+Here $\phi_N(s)$ takes values in $[0,\infty]$. The probability is over the joint draw of sample and signs. Each slice includes $f^*$.
 The infimum in $[0,\infty]$ need not be positive and is $+\infty$ if no radius qualifies.
 
 ## Depends on
