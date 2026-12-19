@@ -12,3 +12,4 @@
 - [Sinkless orientation and Delta-colouring of trees separate randomness from determinism](sinkless-orientation-randomized-deterministic-separation.md)
 - [A LOCAL time hierarchy: complexities n^(1/k) for every k](local-time-hierarchy-n-to-one-over-k.md)
 - [Complete classification of LCL complexities on bounded-degree trees](lcl-complexity-classification-trees.md)
+- [Maximal fractional matching needs $\Omega(\Delta)$ rounds in the LOCAL model](goos-hirvonen-suomela-linear-in-delta.md)

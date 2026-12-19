@@ -15,3 +15,6 @@
 - [Rt Before](rt-before.md)
 - [Linearizable of forall proj](linearizable-of-forall-proj.md)
 - [Linearizable iff forall proj](linearizable-iff-forall-proj.md)
+- [Complexity of concurrent objects](complexity-of-concurrent-objects/README.md)
+- [Register constructions and timestamps](register-constructions-and-timestamps/README.md)
+- [Transactional memory limits](transactional-memory-limits/README.md)

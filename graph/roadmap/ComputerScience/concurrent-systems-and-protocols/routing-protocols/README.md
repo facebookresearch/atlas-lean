@@ -10,3 +10,6 @@ In distance-vector routing, neighbors exchange only their estimates of distances
 - [Suppressing an index of a dispute wheel](suppress.md)
 - [Minimal dispute wheel](is-minimal.md)
 - [Sub-wheel](is-sub-wheel.md)
+- [Compact routing with stretch $4k-5$, or $2k-1$ after handshaking, using $\tilde O(n^{1/k})$-bit tables](thorup-zwick-compact-routing.md)
+- [Space–stretch trade-off for routing tables in general networks](peleg-upfal-routing-tradeoff.md)
+- [Sparse covers: every ball of radius $\rho$ inside a cluster of diameter $(4k-2)\rho$, with overlap $2k\,n^{1/k}$](awerbuch-peleg-sparse-partitions.md)

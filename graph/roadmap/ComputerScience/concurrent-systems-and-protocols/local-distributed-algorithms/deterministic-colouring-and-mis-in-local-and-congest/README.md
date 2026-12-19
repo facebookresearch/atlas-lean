@@ -14,3 +14,8 @@
 - [Randomized (Delta+1)-list colouring in CONGEST in O(log^5 log n) rounds](randomized-colouring-congest.md)
 - [Randomized MIS in O(log Delta) + polylog-size deterministic time](randomized-mis-log-delta-shattering.md)
 - [Distributed algorithms for the Lovász local lemma](distributed-lovasz-local-lemma.md)
+- [Kuhn–Wattenhofer dominating set approximation in $O(k^2)$ rounds](kuhn-wattenhofer-constant-time-dominating-set.md)
+- [Schneider–Wattenhofer maximal independent set in $O(\log^* n)$ rounds on bounded-independence graphs](schneider-wattenhofer-mis-bounded-independence.md)
+- [Deterministic maximal matching and $(2\Delta-1)$-edge colouring in $O(\Delta + \log^* n)$ rounds](panconesi-rizzi-maximal-matching.md)
+- [Israeli–Itai randomized maximal matching in O(log n) rounds](israeli-itai-randomized-maximal-matching.md)
+- [Randomized $(\Delta+1)$-colouring in $O(\sqrt{\log \Delta}) + 2^{O(\sqrt{\log\log n})}$ rounds](harris-schneider-su-sublogarithmic-coloring.md)

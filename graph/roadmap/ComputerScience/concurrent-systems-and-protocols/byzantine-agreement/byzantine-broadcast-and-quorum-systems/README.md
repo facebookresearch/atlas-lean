@@ -11,3 +11,4 @@
 - [Safety of Basic HotStuff](safety-of-basic-hotstuff.md)
 - [Liveness, optimistic responsiveness, and linear view change of HotStuff](hotstuff-responsiveness-and-linear-view-change.md)
 - [Three-chain commit rule and safety of Chained HotStuff](chained-hotstuff-three-chain-commit-rule.md)
+- [FaB Paxos: two-step Byzantine consensus with 5f + 1 acceptors](martin-alvisi-fast-byzantine-consensus.md)

@@ -10,3 +10,4 @@
 - [Herlihy's wait-free universal construction with helping](herlihy-wait-free-universal-construction.md)
 - [Consensus number of m-register atomic assignment](m-register-assignment-consensus-number.md)
 - [Non-robustness of wait-free consensus hierarchies](non-robustness-of-the-wait-free-consensus-hierarchy.md)
+- [Ruppert's characterization of consensus numbers of read-modify-write and readable types](ruppert-determining-consensus-numbers.md)

@@ -24,6 +24,7 @@ Consensus in synchronous rounds when processes may crash. The model on these pag
 - [Consensus with $f$ crash failures needs $f + 1$ rounds](f-add-one-le-of-solves.md)
 - [Flood Set](flood-set.md)
 - [Flood Set solves](flood-set-solves.md)
+- [Dwork–Moses optimal simultaneous Byzantine agreement under crash failures in t + 1 − w rounds](dwork-moses-knowledge-crash-failures.md)
 
 ## Related topics
 
