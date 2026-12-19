@@ -28,7 +28,7 @@ The zero extension lets us evaluate `f` on the ambient space without changing it
 Completeness specifies the Banach space setting but is not needed to express the limits.
 
 Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis*
-(§13.3, Definition 13.9, (13.15), p. 389) (not read; unverified)][hunter2001applied]. -/
+(§13.3, Definition 13.9, (13.15), p. 389) (not read; unverified)][hunter2001applied] (not read; unverified). -/
 def HasGateauxDerivAt {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [_hX : CompleteSpace X] [NormedAddCommGroup Y] [NormedSpace ℝ Y] [_hY : CompleteSpace Y]
     {U : TopologicalSpace.Opens X} (f : U → Y) (D : X →ₗ[ℝ] Y) (x : U) : Prop :=
