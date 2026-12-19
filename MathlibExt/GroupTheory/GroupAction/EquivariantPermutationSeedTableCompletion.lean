@@ -15,15 +15,13 @@ import Mathlib.Tactic
 /-! # Integer seed banks intertwining a reversible state action -/
 
 @[expose] public section
-namespace EquivariantSeeds
+namespace EquivariantBijections
 open Finset
 
 /-- **A prescribed point image fixes the reversible map on transitive blocks.**
 Two nonempty state blocks carry transitive actions of a group. Fix one state in each block.
 There is a unique bijection sending the first to the second and commuting with every group
 instruction precisely when their point stabilizers coincide as subgroups of the same group.
-Having the same number of states or abstractly isomorphic stabilizers does not suffice for
-these particular pointed states.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions and word runs, pp. 3–4,
@@ -155,13 +153,15 @@ transitions between whole fibers. Each candidate is a bijection intertwining the
 group instructions. A nonnegative count is prescribed for each candidate; the incident
 counts at every source and every destination add to the same finite bank size. One can
 select exactly those counts using that many seeds. Each seed visits every block once on
-both sides and gives an actual bijection of the disjoint unions commuting with all actions.
+both sides and gives an actual bijection of the disjoint unions commuting with all actions,
+which acts on each source block by the candidate the seed picks there.
 Multiple different admissible phase maps between the same blocks may have distinct counts.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions and word runs, pp. 3–4,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies reversible instructions. The integral bank compilation is local. Proved here. -/
+supplies deterministic transitions; their reversibility and the bank compilation are local.
+Proved here. -/
 theorem compile (G : Type*) [Group G] (X : I → Type*) (Y : J → Type*)
     [∀ i, MulAction G (X i)] [∀ j, MulAction G (Y j)] (a : E → I) (b : E → J)
     (rule : (e : E) → X (a e) ≃ Y (b e)) (com : ∀ e (g : G) x, rule e (g • x) = g • rule e x)
@@ -293,8 +293,7 @@ integer count for every ordered pair. Counts are unchanged by simultaneous actio
 positive entry joins points with equal stabilizers. There is a stock for each intertwining
 bijection such that, for every prescribed pair, the sum of stocks of maps sending the first
 point to the second is its entry. The total phase stock equals every row sum and every column
-sum. Thus pointwise balanced tables on multiple blocks give exactly the balanced orbit stocks
-needed for compilation, without an increase in bank size.
+sum.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions and word runs, pp. 3–4,
@@ -366,4 +365,4 @@ theorem restrictions {G A B K : Type*} [Group G] [Fintype A] [Fintype B] [Fintyp
     ext g; change g • a = a ↔ g • b = b
     rw [←eq,←com,(P k).injective.eq_iff]
 
-end EquivariantSeeds
+end EquivariantBijections

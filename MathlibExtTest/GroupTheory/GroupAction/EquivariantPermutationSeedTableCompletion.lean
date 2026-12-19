@@ -7,11 +7,11 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import CSLibExt.Computability.Automata.EquivariantPermutationSeedTableCompletion
-public meta import CSLibExt.Computability.Automata.EquivariantPermutationSeedTableCompletion
+public import MathlibExt.GroupTheory.GroupAction.EquivariantPermutationSeedTableCompletion
+public meta import MathlibExt.GroupTheory.GroupAction.EquivariantPermutationSeedTableCompletion
 
 import Mathlib.Tactic
-open EquivariantSeeds
+open EquivariantBijections
 
 private def toggle (i : Fin 3) : Fin 3 := ![0,2,1] i
 example : ¬∃ e : Fin 3 → Fin 3, e 0 ≠ 0 ∧ ∀ i, e (toggle i) = toggle (e i) := by decide +kernel
