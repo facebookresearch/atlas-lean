@@ -12,19 +12,25 @@ Separately, in the regime $\alpha\beta\le d$, no classifier attains a faster rat
 
 ## Expansion
 
-Define Hölder classes, the strong density assumption and the margin condition. Prove an exponential deviation inequality for the local polynomial estimator, uniform in $x$. Combine it with the excess-risk identity of plug-in rules, splitting the integral over layers $\{2^{j}\delta<|\eta-1/2|\le2^{j+1}\delta\}$ and applying the margin condition on each layer. The lower bound in the regime $\alpha\beta\le d$ is an Assouad-type construction over hypercube perturbations of $\eta$ near $1/2$.
+
+The strong density assumption and the underlying local polynomial fit are defined, and the dyadic argument shows how pointwise regression tails yield an excess-risk bound under the margin condition. What remains is to specify the Hölder class and the clipped, eigenvalue-screened estimator, prove its pointwise exponential deviation bound (Theorem 3.2 and Section 6.1), and give the Assouad construction for the strong-density lower bound when $\alpha\beta\le d$ (Theorem 3.5 and Section 6.2).
 
 ## Depends on
 
 - [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
 - [Bernstein class condition for fast excess-risk rates](../../generalization-bounds-and-concentration/rademacher-and-margin-bounds/localized-rademacher-and-fast-rates/bernstein-class-condition.md)
 - [Plug-in classifier excess risk bound](plug-in-classifier-excess-risk-bound.md)
+- [Strong density assumption for classification](strong-density-assumption-for-classification.md)
+- [Local polynomial regression estimator](local-polynomial-regression-estimator.md)
 
 ## Proof depends on
 
 - [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
 - [Bernstein class condition for fast excess-risk rates](../../generalization-bounds-and-concentration/rademacher-and-margin-bounds/localized-rademacher-and-fast-rates/bernstein-class-condition.md)
 - [Plug-in classifier excess risk bound](plug-in-classifier-excess-risk-bound.md)
+- [Strong density assumption for classification](strong-density-assumption-for-classification.md)
+- [Local polynomial regression estimator](local-polynomial-regression-estimator.md)
+- [Plug-in risk bound from pointwise regression tails](plug-in-risk-bound-from-pointwise-regression-tails.md)
 
 ## Sources
 
