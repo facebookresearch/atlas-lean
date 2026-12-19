@@ -62,13 +62,4 @@ bounded certificate checkable in polynomial time. -/
 public theorem_wanted codeGenerationWithUnlimitedRegisters_mem_NP :
     codeGenerationWithUnlimitedRegistersDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to CODE GENERATION WITH UNLIMITED REGISTERS.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [PO5]; Aho, Johnson, and Ullman
-(1977). -/
-public theorem_wanted satDec_polyManyOneRed_codeGenerationWithUnlimitedRegisters :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec codeGenerationWithUnlimitedRegistersDec
-
 end MetaMathlibExt.Complexity.NPComplete.CodeGenerationWithUnlimitedRegisters
