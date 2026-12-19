@@ -14,4 +14,5 @@
 - [Binomial square of the Lucas generating function](binomial-product-lucas-v-generating-func.md)
 - [Binomial products of series with a cubic denominator](binomial-product-cubic-denominator.md)
 - [Hadamard products of rational series](hadamard-product-rational.md)
+- [Rational series with geometric coefficients on residue classes](rational-series-with-geometric-coefficients-on-r/README.md)
 - [Resultant identity for pairwise products](prod-one-sub-mul-eq-resultant.md)
