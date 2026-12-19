@@ -21,9 +21,10 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.8(4), pp. 273–274; §6.2, Definition 6.19, p. 182. The exercise asks for a
-definition and an equivalence with dispersers at unbounded reduction time. The ordered
-enumeration, finite advice counts, endpoint conventions and reconstruction procedures are made
-explicit here; no efficient reconstruction bound is claimed.
+definition and an equivalence with dispersers at unbounded reduction time. §7.7, Construction 7.71
+and Proposition 7.72, pp. 266–267, prove the corresponding characterization for black-box PRG
+constructions, and Chapter 8, p. 286, leaves the hitting-set generator case as an exercise. No
+efficient reconstruction bound is claimed.
 -/
 
 @[expose] public section
@@ -93,8 +94,8 @@ integer order, retaining a candidate when every one of its generator outputs fai
 The order is fixed independently of the test and of the advice.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.8(4), p. 274, asks about unbounded reconstruction. This exhaustive candidate list
-is constructed here. -/
+§7.8, Problem 7.8(4), p. 274, asks about unbounded reconstruction. The proof of Proposition 7.72,
+pp. 266–267, uses any fixed enumeration of the list; this one fixes the integer order. -/
 def listing (G : Table n,d,m) (T : Fin m → Bool) : List (Truth n) :=
   (List.ofFn (fun i : Fin (2 ^ n) => fun j => finTwoEquiv (finFunctionFinEquiv.symm i j))).filter
     fun f => decide (∀ s, T (G f s) = false)
@@ -119,8 +120,8 @@ missed truth table, defaulting to the all-false table on unused ranks. Return it
 function and the cache length (one test answer per slot). No `f` is an input to this decoder.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.8(4), p. 274, allows unbounded time. The explicit rank decoder and oracle-answer
-cache are supplied here; exhaustive search is not efficient. -/
+§7.8, Problem 7.8(4), p. 274, allows unbounded time. The proof of Proposition 7.72, pp. 266–267,
+decodes advice `z` as the `z`-th element of a fixed enumeration of the list. -/
 def recover (G : Table n,d,m) (T : Fin m → Bool) {K : ℕ} (z : Fin K) : (Truth n) × ℕ :=
   let cache := Vector.ofFn T
   let rows := listing G (fun i => cache[i])
@@ -130,8 +131,10 @@ def recover (G : Table n,d,m) (T : Fin m → Bool) {K : ℕ} (z : Fin K) : (Trut
 advice values exists exactly when every strictly dense test misses at most `K` truth tables.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.8(4), p. 274, asks for the hitting-generator/disperser connection. This finite
-advice-capacity characterization is established here. -/
+§7.8, Problem 7.8(4), p. 274, asks for the hitting-generator/disperser connection. §7.7,
+Proposition 7.72, pp. 266–267, proves the corresponding characterization of (∞, k, ε) black-box
+PRG constructions, |LIST(T, µ(T) + ε)| ≤ K; Chapter 8, p. 286, leaves the black-box hitting-set
+generator case (Problem 7.8, pp. 273–274) as an exercise. -/
 theorem capacity_iff (G : Table n,d,m) (K : ℕ) (ε : ℝ) : Reconstructs G K ε ↔
     ∀ T, Dense ε T → (missed G T).card ≤ K := by
   constructor
@@ -153,8 +156,9 @@ theorem capacity_iff (G : Table n,d,m) (K : ℕ) (ε : ℝ) : Reconstructs G K �
 values, reconstruction is equivalent to dispersion on every support of size at least `K+1`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.8(4), p. 274, asks for equivalence with Definition 6.19, p. 182. The strict
-inequality and the integer endpoint are specified and proved here. -/
+§7.8, Problem 7.8(4), p. 274, asks for equivalence with Definition 6.19, p. 182. Problem 7.8,
+p. 273, uses tests accepting more than an ε fraction, and Definition 6.19 asks for support of
+size at least (1 − ε)·2^m. -/
 theorem disperser_iff (G : Table n,d,m) (K : ℕ) (ε : ℝ) :
     Reconstructs G K ε ↔ Flat G (K + 1) ε := by
   -- If a support of size at least `K+1` violates dispersion, the complement of its reachable
@@ -276,8 +280,8 @@ is at most `K`. Thus equality suffices, while one fewer value does not suffice a
 optimum.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.8(4), p. 274, asks for the correspondence. The exact minimum and endpoint in this
-advice-value convention are proved here. -/
+§7.8, Problem 7.8(4), p. 274, asks for the correspondence. This restates `capacity_iff` through
+`needed`; compare Proposition 7.72, pp. 266–267. -/
 theorem optimal (G : Table n,d,m) (ε : ℝ) (K : ℕ) : Reconstructs G K ε ↔ needed G ε ≤ K := by
   classical
   rw [capacity_iff, needed, Finset.sup_le_iff]
