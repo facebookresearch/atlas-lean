@@ -61,3 +61,25 @@ example : let x (i : Bool) : ℝ := if i ∈ ({false} : Finset Bool) then 1 else
   have h := parity alternating (D := 3) (by decide) (by decide +kernel) {false}
     (by decide +kernel) (by decide +kernel)
   exact h.2
+
+-- A regular, non-normal count matrix of degree 6: first row `(0,0,3,3)`, three rows
+-- `(2,2,1,1)`. At vertex zero `M Mᵀ` and `Mᵀ M` differ, fixing the common-successor order.
+private def B (i j : Fin 4) : ℕ := if i = 0 then (if j.val < 2 then 0 else 3)
+  else (if j.val < 2 then 2 else 1)
+private lemma colB (j : Fin 4) : ∑ i, B i j = 6 := by revert j; decide +kernel
+
+example : let M := walk B 6
+    (M * Mᵀ) 0 0 = 1 / 2 ∧ (Mᵀ * M) 0 0 = 1 / 3 := by
+  norm_num [walk, Matrix.mul_apply, Fin.sum_univ_four, B]
+
+-- The exact-half cut `{0, 1}`: incoming counts `(2,2,4,4)` give `∑ r (6 - r) = 32`, so the
+-- cut mass is `32 / 36 = 8 / 9`.
+example : let M := walk B 6
+    (∑ u ∈ ({0, 1} : Finset (Fin 4)), ∑ v ∈ ({0, 1} : Finset (Fin 4))ᶜ, (M * Mᵀ) u v) = 8 / 9 := by
+  intro M
+  have e : ((6 : ℕ) : ℝ) ^ 2 *
+      (∑ u ∈ ({0, 1} : Finset (Fin 4)), ∑ v ∈ ({0, 1} : Finset (Fin 4))ᶜ, (M * Mᵀ) u v) = 32 := by
+    have h := cut_identity B (by decide : 0 < 6) colB {0, 1}
+    dsimp only at h
+    rw [h]; norm_num [Fin.sum_univ_four, B]
+  push_cast at e; linarith

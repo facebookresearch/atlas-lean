@@ -19,8 +19,16 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Theorem 4.9, pp. 85–86. Vadhan states the converse expansion bound up to a universal
-constant. The two-step cut identity and explicit finite constants established here are not
-credited to that asymptotic statement.
+constant. The reduction to the symmetric matrix $MM^{\mathsf T}$ is Problem 2.10(2) of the same
+book (not read; unverified). The exact two-step cut identity and the explicit finite constants
+are derived here and are not credited to either statement.
+
+Orientation: `neighbors` is the outgoing support (destinations reached from $S$), whereas
+Definition 4.1 there takes $N(S)$ to be the vertices $u$ with an edge $(u,v)$, $v \in S$, the
+incoming support under the row-walk convention. The two expansions differ in general. The
+results here transfer to incoming expansion by applying them to the transposed counts
+$A^{\mathsf T}$: transposition keeps both degrees equal to $D$, and the walk of $A^{\mathsf T}$
+is $M^{\mathsf T}$, whose norm on centred vectors equals that of $M$.
 -/
 
 public section
@@ -33,19 +41,22 @@ open MathlibExt.Probability.MulticommodityFlowWanted
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- **Outgoing support of a set of vertices.**
-For a directed multigraph on a finite vertex
-set with decidable equality and natural dart counts $A_{ij}$, retain each destination with
-positive total incoming multiplicity from $S$. Include a source if reached, even by a loop.
+For a directed multigraph on a finite vertex set with decidable equality and natural dart
+counts $A_{ij}$, `neighbors A S` is the set of destinations $j$ with $\sum_{i\in S}A_{ij}>0$,
+that is, the vertices reached from $S$ by one dart (a source is included if reached, even by a
+loop). This is outgoing support; the cited definition uses incoming support.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.1, Definition 4.1, p. 81. Here the neighborhood is computed by summing counts rather than
-counting repeated labels as different neighbors. -/
+§4.1, Definition 4.1, p. 81, with the edge orientation reversed (outgoing rather than incoming
+support). Here the neighborhood is computed by summing counts rather than counting repeated
+labels as different neighbors. -/
 @[expose] def neighbors (A : V → V → ℕ) (S : Finset V) := univ.filter fun j ↦ 0 < ∑ i ∈ S, A i j
 
 /-- **Row transition matrix.**
-For a positive common degree $D$ and directed multiplicities,
-the entry from $i$ to $j$ is $A_{ij}/D$. Equal row and column degrees are hypotheses of the
-spectral result, not an assumption that reverse edges have the same multiplicities.
+For natural counts $A$ and a natural $D$, `walk A D` has entry $A_{ij}/D$ from $i$ to $j$. It
+is defined for every $D$: at $D = 0$ every entry is zero. It is stochastic only when every row
+of $A$ sums to $D > 0$; positivity of $D$ alone does not suffice. Equal row and column sums are
+hypotheses of the spectral results.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, pp. 35–37, uses a row-distribution convention. Here the directed matrix is built from the
@@ -206,8 +217,8 @@ private lemma rayleigh {K : Matrix V V ℝ} (hk : K ∈ doublyStochastic ℝ V) 
 
 omit [DecidableEq V] in
 /-- **Squared singular estimate for a directed half-set vertex expander.**
-Let an $N$-vertex directed multigraph with decidable vertex equality have $N\ge2$ and positive
-common indegree and outdegree $D$, with arbitrary integral multiplicities, including loops.
+Let an $N$-vertex directed multigraph have $N\ge1$ and positive common indegree and outdegree
+$D$, with arbitrary integral multiplicities, including loops.
 Assume $δ>0$ and $|Γ(S)|\ge(1+δ)|S|$ whenever $2|S|\le N$. For each real zero-sum row $x$, the
 squared Euclidean norm of $xM$ is at most $(1-(δ/D)^2/2)\|x\|_2^2$. This is a singular-value
 statement, not a bound inferred from the eigenvalues of a nonsymmetric matrix.
@@ -216,7 +227,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §4.1, Theorem 4.9, p. 86, states order $Ω((δ/D)^2)$ for the spectral gap. Here the finite
 coefficient in the squared estimate follows by applying reversible Cheeger to the
 common-successor cut identity, excluding a nonconstant fixed mode separately. -/
-theorem squared [Nontrivial V] (A : V → V → ℕ) {D : ℕ} (hd : 0 < D)
+theorem squared [Nonempty V] (A : V → V → ℕ) {D : ℕ} (hd : 0 < D)
     (row : ∀ i, ∑ j, A i j = D) (col : ∀ j, ∑ i, A i j = D) {δ : ℝ} (hδ : 0 < δ)
     (expands : ∀ S : Finset V, 2 * S.card ≤ Fintype.card V →
       (1 + δ) * S.card ≤ (neighbors A S).card)
@@ -245,8 +256,8 @@ theorem squared [Nontrivial V] (A : V → V → ℕ) {D : ℕ} (hd : 0 < D)
 
 omit [DecidableEq V] in
 /-- **Explicit absolute singular gap.**
-For a finite directed multigraph of common positive in- and outdegree $D$, on $N\ge2$ vertices
-with decidable equality, suppose every set of size at most $N/2$ expands by a factor at least
+For a finite directed multigraph of common positive in- and outdegree $D$, on $N\ge2$ vertices,
+suppose every set of size at most $N/2$ expands by a factor at least
 $1+δ$ in distinct outgoing neighbors, with $δ>0$. The row walk contracts every real
 centered signal in Euclidean norm by at most $1-(δ/D)^2/4$. A singleton's support size cannot
 exceed $D$, ensuring this coefficient is nonnegative. Vertex counts and edge degrees here are
@@ -284,12 +295,11 @@ theorem singular_gap [Nontrivial V] (A : V → V → ℕ) {D : ℕ} (hd : 0 < D)
   apply mul_le_mul_of_nonneg_right _ (nn x); dsimp [c]; nlinarith only [sq_nonneg ((δ / D) ^ 2)]
 
 /-- **Alternating half-sets obstruct positive vertex gain.**
-Suppose a nonempty finite vertex
-set with decidable equality has a nonempty class $S$ of exactly half its vertices. If every
-dart switches classes, the support reached from $S$ has at most $|S|$ vertices. When each
-indegree is $D>0$, the signed row equal to $+1$ on $S$ and $-1$ elsewhere is centered and
-is sent to its negative. With outdegree also $D$, this is an actual periodic walk mode of
-singular norm ratio one, regardless of parallel multiplicities.
+Let a finite vertex set with decidable equality have a class $S$ of exactly half its vertices,
+and suppose every dart switches classes. Then the support reached from $S$ has at most $|S|$
+vertices. If moreover each indegree is $D>0$, the signed row $x$ equal to $+1$ on $S$ and $-1$
+elsewhere is centred and $xM = -x$. When the vertex set is empty, $x$ is the zero vector and
+the statement is trivial; only for a nonempty vertex set is $x$ a nonzero periodic mode.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Theorem 4.9, p. 86, assumes expansion through half the vertices. This explicit parity
