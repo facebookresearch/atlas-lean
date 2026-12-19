@@ -15,6 +15,7 @@ When these conditions hold, choose a realization regular at infinity and write $
 ## Depends on
 
 - The coefficient [Field](../../../../Algebra/rings-and-fields/field.md) is algebraically closed. [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md) concerns generation of $D$ as an algebra, not as a vector space; [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md) gives the prime-chain convention for dimension one.
+- [Domain](../../../../Algebra/rings-and-fields/domain.md) gives the integral domain $D$, and [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md) gives $F=\operatorname{Frac}(D)$, the field in which the whole statement takes place.
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md) specifies the ring generated inside $F$ by the reciprocals; it need not contain $D$. The [Affine coordinate ring](../../../../AlgebraicGeometry/varieties-and-projective-geometry/regular-functions-on-algebraic-sets/affine-coordinate-ring.md) of the chosen realization is identified with $D$.
 - [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md) is the criterion at each boundary point. Normalization here is the finite birational morphism from the normal projective curve, so a boundary point on $\bar X$ can have several preimages on $Y$.
 - For the integral closure use [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../../integral-extensions/integral-extension.md): keep the elements of $F$ satisfying a monic equation over $R(D)$.
@@ -25,6 +26,10 @@ When these conditions hold, choose a realization regular at infinity and write $
 - With more than one boundary point on a realization regular at infinity, Spirito uses the center of each proper valuation ring of $F$ containing $k$ and, at a boundary center, the affineness of the complement of another point, to find a nonzero $f\in D$ vanishing at the center, so $1/f$ lies outside that valuation ring.
 - For an arbitrary realization, resolving only the points at infinity leaves $X$ unchanged and identifies the boundary of the resulting regular-at-infinity model with the branches in $\nu^{-1}(B_X)$.
 - In the single-branch case all other places are excluded by reciprocals of functions vanishing at their centers, so intersecting the valuation overrings of $R(D)$ in $F$ leaves exactly $\mathcal O_{\bar X,p}$ as its integral closure.
+
+## Expansion
+
+A good expansion adds pages for the prerequisites that the statement and proof (Theorem 2.1 and its proof, pp. 2–3 of the arXiv copy) use but that have no page yet: algebraically closed fields; classical projective space and the projective closure of an affine curve; the local ring $\mathcal O_{\bar X,p}$ of a variety at a point; the normalization of a projective curve; the center of a valuation ring on a projective curve; the affineness of a projective curve minus a point; resolving the points at infinity by blow-ups; and the integral closure of a domain as the intersection of its valuation overrings. It then states the three equivalent conditions and the identification of the integral closure from these pieces.
 
 ## Sources
 
