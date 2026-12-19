@@ -24,7 +24,7 @@ $$
 
 ## Proof depends on
 
-None.
+- [Characteristic polynomial of the transpose of an endomorphism of a finite free module](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/charpoly-dual-transpose.md), for passing from the controller form of the source to its transpose $C_q$: the transpose of a matrix is the matrix of the transposed map in the dual basis.
 
 ## Sources
 
