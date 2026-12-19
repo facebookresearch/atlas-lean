@@ -44,7 +44,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 -- The projection formula and the unit norm give a bound by the Sasaki metric.
 example (q : ↥(Manifold.unitTangentBundle I M)) (ξ : TangentSpace J q) :
-    let p := (canonicalContactStructure hdim hι hinj cov htor hmet).val
+    let p := (canonicalContactStructure (hdim := hdim) (htor := htor) hι hinj cov hmet).val
     (p.2.2 q ξ) ^ 2 ≤ p.2.1.inner q ξ ξ := by
   let s := canonicalContactStructure hdim hι hinj cov htor hmet
   change (s.val.2.2 q ξ) ^ 2 ≤ s.val.2.1.inner q ξ ξ
