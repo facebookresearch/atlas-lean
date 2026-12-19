@@ -83,7 +83,8 @@ private lemma exists_cyclicCoords_involution {R : Type*} [CommRing R] (σ : R �
       rw [← ht]
       exact congrArg (Ideal.Quotient.mk (I i)) (map_mul σ c t)
 
-/-- A semilinear self-equivalence for an involution of a PID admits an involutive replacement. -/
+/-- On a finitely generated module over a PID, a semilinear self-equivalence for an involution
+`σ` of the ring can be replaced by an involutive one for the same `σ`. -/
 private theorem exists_involutive_semilinear_of_pid
     {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
     {M : Type*} [AddCommGroup M] [Module R M] [Module.Finite R M]
