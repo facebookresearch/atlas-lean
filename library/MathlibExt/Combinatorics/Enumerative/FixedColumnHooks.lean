@@ -194,6 +194,33 @@ public theorem columnHook_size_genFun_limit (m : ℕ) (hm : 2 ≤ m) (n : ℕ) :
   apply PowerSeries.mul_inv_cancel
   simp [constantCoeff_qPoch, Nat.ne_of_gt ha]
 
+/-- **Gaussian binomials agree with an inverse Pochhammer symbol to low order.** Let
+$q \in \mathbb{Q}[[X]]$ be a formal power series with constant term $0$, let $f \in \mathbb{Q}[[X]]$
+and let $r, n \in \mathbb{N}$. Write $\binom{M}{k}_q$ for the Gaussian binomial coefficient and
+$(q;q)_r = \prod_{i=1}^{r} (1 - q^i)$ for the finite $q$-Pochhammer symbol. Then the coefficients
+of $X^n$ in $f \binom{r+n}{n}_q$ and in $f \, (q;q)_r^{-1}$ are equal.
+
+Source: derived here. -/
+public theorem coeff_mul_gaussBinom_eq_coeff_mul_inv_qPochFin {q : ℚ⟦X⟧}
+    (hq : constantCoeff q = 0) (r n : ℕ) (f : ℚ⟦X⟧) :
+    coeff n (f * gaussBinom q (r + n) n) = coeff n (f * (qPochFin q r)⁻¹) := by
+  have hp (m : ℕ) : constantCoeff (qPochFin q m) = 1 := by simp [qPochFin, map_prod, hq]
+  have he : gaussBinom q (r + n) n =
+      (qPochFin q r)⁻¹ * ∏ i ∈ range r, (1 - q ^ (n + 1 + i)) := by
+    rw [mul_comm ((qPochFin q r)⁻¹)]
+    apply (PowerSeries.eq_mul_inv_iff_mul_eq (by simp [hp])).mpr
+    have hn : IsUnit (qPochFin q n) := PowerSeries.isUnit_iff_constantCoeff.mpr (by simp [hp])
+    apply hn.mul_right_cancel
+    have hg := gaussBinom_mul_qPochFin_mul_qPochFin q (r + n) n (by omega)
+    rw [Nat.add_sub_cancel, mul_right_comm] at hg
+    rw [hg, add_comm r n, qPochFin, prod_range_add]
+    simp [qPochFin, Nat.add_assoc, Nat.add_comm 1, mul_comm]
+  rw [he, ← mul_assoc]
+  apply coeff_mul_prod_one_sub_of_lt_order
+  intro i _
+  exact lt_of_lt_of_le (by exact_mod_cast (by omega : n < n + 1 + i))
+    (le_order_pow_of_constantCoeff_eq_zero _ hq)
+
 end
 
 @[expose] public section
