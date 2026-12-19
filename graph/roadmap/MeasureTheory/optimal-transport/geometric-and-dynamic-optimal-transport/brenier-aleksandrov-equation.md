@@ -20,7 +20,7 @@ Here $\partial u$ is taken on $\mathbb R^n$ and the measure is restricted to $X$
 ## Proof depends on
 
 - [Monge–Ampère equation for Brenier's convex potential](monge-ampere-equation-for-brenier-potential.md)
-- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md)
+- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md)
 
 ## Expansion
 

@@ -15,7 +15,7 @@ where $\partial w(E)$ is the union of the subdifferentials of $w$ at points of $
 
 ## Proof depends on
 
-- [Subdifferential of a convex function](../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 
 ## Sources
 

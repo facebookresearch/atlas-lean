@@ -11,7 +11,7 @@ If $W$ contains two distinct points, no point of $W$ is extreme: each lies in th
 ## Depends on
 
 - [Aleksandrov solution of the Monge–Ampère equation](aleksandrov-solution.md)
-- [Subdifferential of a convex function](../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 - [Convex set](../../../Geometry/convex-geometry/convex-set.md)
 
 ## Proof depends on

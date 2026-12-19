@@ -19,7 +19,7 @@ Then $v=0$ on $\partial A(S)$ and $\lambda\,dx\le\mu_v\le\lambda^{-1}dx$ in $A(S
 - [Aleksandrov solution of the Monge–Ampère equation](aleksandrov-solution.md)
 - [Convex and strictly convex functions](../../../Analysis/hilbert-spaces/weak-lower-semicontinuity-and-minimization/convex-and-strictly-convex-functions.md)
 - [Normalized convex domain](normalized-convex-domain.md)
-- [Subdifferential of a convex function](../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 
 ## Proof depends on
 

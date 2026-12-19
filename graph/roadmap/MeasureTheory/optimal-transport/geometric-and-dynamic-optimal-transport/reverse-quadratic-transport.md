@@ -14,7 +14,7 @@ $$
 ## Proof depends on
 
 - [Brenier's theorem](../brenier-s-theorem/brenier.md)
-- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md)
+- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md)
 
 ## Sources
 

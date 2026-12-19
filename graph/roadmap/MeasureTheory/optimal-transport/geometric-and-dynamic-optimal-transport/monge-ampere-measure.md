@@ -18,7 +18,7 @@ where $|\cdot|$ denotes Lebesgue volume in $\mathbb R^n$.
 
 - [Convex set](../../../Geometry/convex-geometry/convex-set.md)
 - [Convex and strictly convex functions](../../../Analysis/hilbert-spaces/weak-lower-semicontinuity-and-minimization/convex-and-strictly-convex-functions.md)
-- [Subdifferential of a convex function](../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 - [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 
