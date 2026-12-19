@@ -118,24 +118,18 @@ Project, Tags 0E8S, 0BDC and 0BDG).
   for the construction of the Čech complex of a finite affine open covering in the separated case,
   where the intersections of the covering are affine; its comparison with the cohomology of a
   quasi-coherent sheaf (Stacks Project, Lemma 30.2.6) is a further step of flat base change in 2
+- [Projection formula for finite locally free modules](../schemes-and-morphisms/sheaves-of-modules-on-schemes/projection-formula-for-finite-locally-free-modules.md)
+- [Degenerate cases of the Leray spectral sequence](../schemes-and-morphisms/sheaves-of-modules-on-schemes/degenerate-cases-of-the-leray-spectral-sequence.md)
+- [Serre vanishing for relatively ample invertible sheaves](../schemes-and-morphisms/sheaves-of-modules-on-schemes/serre-vanishing-for-relatively-ample-invertible-sheaves.md)
+- [Global generation of twists by an ample invertible sheaf](../schemes-and-morphisms/sheaves-of-modules-on-schemes/global-generation-of-twists-by-an-ample-invertible-sheaf.md)
+- [Coherence of higher direct images under proper morphisms](../schemes-and-morphisms/sheaves-of-modules-on-schemes/coherence-of-higher-direct-images-under-proper-morphisms.md)
+- [Flat base change for quasi-compact quasi-separated morphisms](../schemes-and-morphisms/sheaves-of-modules-on-schemes/flat-base-change-for-quasi-compact-quasi-separated-morphisms.md)
 
 ## Expansion
 
-A good expansion also states and links:
-
-- the dévissage of coherent sheaves and Chow's lemma (EGA III, proof of Théorème (3.2.1)), for the
-  finiteness theorem in 2
-- the comparison of the Čech complex of a finite affine open covering with the cohomology of a
-  quasi-coherent sheaf on a separated scheme, where the intersections of the covering are affine,
-  the base change of that complex and the reduction from quasi-separated schemes (Stacks Project,
-  proof of Lemma 30.5.2, Tag 02KH, with Lemmas 30.2.6 and 30.5.1), for flat base change in 2
-- Kleiman's criterion for nef line bundles (Keeler, Proposition 2.11) and the nonnegativity of the
-  products $L^i \cdot N^{d-i} \cdot V$ of two nef classes on a $d$-dimensional integral $V$
-  contracted by $\pi$ (Keeler, Lemma 2.12), as a page of its own, for 5 and 6; the page on
-  intersection numbers of nef line bundles states the nonnegativity for any number of nef classes
-  but depends on this node, so this step needs a proof independent of it
-- the growth estimates that Esnault and Viehweg take from Mori (Esnault–Viehweg, Properties 5.4),
-  for 9 and 10
+- Prove that for a proper morphism $\pi : X \to S$ with $S$ Noetherian, an invertible sheaf $L$ on $X$ is $\pi$-nef if and only if $(L^{\dim V} \cdot V) \geq 0$ for every closed $\pi$-contracted integral subscheme $V \subset X$ (stated without proof in Keeler, Proposition 2.11, citing Kollár–Mori, Theorem 1.43).
+- Prove that, in that setting, if $L$ and $N$ are $\pi$-nef then $(L^i \cdot N^{\dim V - i} \cdot V) \geq 0$ for every closed $\pi$-contracted integral subscheme $V$ and $i = 1, \ldots, \dim V$ (stated without proof in Keeler, Lemma 2.12, citing Kleiman, p. 320, Theorem 1).
+- Prove that for an invertible sheaf $L$ on a projective variety $X$ with $H^0(X, L^\nu) \neq 0$ for some $\nu > 0$ there are real $a, b > 0$ with $a \cdot \mu^{\kappa(L)} \leq \dim H^0(X, L^{\nu\mu}) \leq b \cdot \mu^{\kappa(L)}$ for all $\mu \geq 1$ (stated without proof in Esnault–Viehweg, Properties 5.4 b), citing Mori, §1).
 
 ## Sources
 
