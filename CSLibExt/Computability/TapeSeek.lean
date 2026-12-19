@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Nat.Digits.Defs
 import Mathlib.Tactic.Linarith
 
 /-! # Moving a second tape head to a binary address
@@ -61,14 +62,17 @@ data-head offset and address-head convention are specified here. -/
 @[no_expose] def start (w : List Bool) (p : ℕ) : Mode × Cursor × ℕ := (.borrow,front [] w,p)
 
 /-- **One physical transition of the binary-address machine.**
-In borrow mode change a low zero to one and move right. On a one, clear that digit, move left,
-and advance the data head one cell. At the right delimiter start the final cleanup instead.
-The two return phases move one cell left at a time, then step back onto the low-bit position.
-The data tape is never written. Halts and ill-placed control/delimiter pairs have no successor.
+This machine writes on its address tape. In borrow mode change a low zero to one and move
+right. On a one, clear that digit, move left, and advance the data head one cell. At the right
+delimiter start the final cleanup instead, which overwrites every digit with zero. The two return
+phases move one cell left at a time, then step back onto the low-bit position. The data tape is
+never written. Halts and ill-placed control/delimiter pairs have no successor.
 
 Source: two-tape addressing assertion of Arora–Barak, 8 January 2007 joint draft, §1.2.3,
-Example 1.12, p. 22, <https://theory.cs.princeton.edu/complexity/book.pdf>. The transitions,
-destructive counter and cleanup convention are supplied here, not specified by the book. -/
+Example 1.12, p. 22, <https://theory.cs.princeton.edu/complexity/book.pdf>. This is a
+writable-address variant: the address is consumed, not kept as a read-only input. The
+transitions, destructive counter and cleanup convention are supplied here, not specified by the
+book. -/
 @[no_expose] def step : Mode × Cursor × ℕ → Option (Mode × Cursor × ℕ)
   | (.borrow,.digit l false r,p) => some (.borrow,front (true::l) r,p)
   | (.borrow,.digit l true r,p) => some (.rewind,back l (false::r),p+1)
@@ -130,13 +134,14 @@ private theorem finish (k p : ℕ) :
   simpa [zeros] using clear (List.replicate k true) [] p
 
 /-- **Address denoted by the first tape.**
-Interpret a finite unsigned little-endian row in base two, with zero for the empty row.
+Interpret a finite unsigned little-endian row in base two, with zero for the empty row:
+`Nat.ofDigits 2` of the row read as digits `0` and `1`, so high zeros do not change the value.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §1.2.3, Example 1.12, p. 22,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
 The source states that a binary address on one tape can position the other head. The bit
 orientation used to read the numerical address is specified here. -/
-def address : List Bool → ℕ | [] => 0 | b::r => b.toNat+2*address r
+def address (w : List Bool) : ℕ := Nat.ofDigits 2 (w.map Bool.toNat)
 private theorem split_low (w : List Bool) : w = zeros w.length ∨ ∃ k r, w = zeros k++true::r := by
   induction w with
   | nil => exact Or.inl rfl
@@ -146,14 +151,16 @@ private theorem split_low (w : List Bool) : w = zeros w.length ∨ ∃ k r, w = 
                · exact Or.inl (congrArg (false::·) h)
                · exact Or.inr ⟨k+1,r,rfl⟩
 private theorem value_zero (k : ℕ) : address (zeros k) = 0 := by
-  induction k with | zero => rfl | succ k ih => simp [zeros_succ,address,ih]
+  induction k with
+  | zero => rfl
+  | succ k ih => simpa [zeros_succ,address,Nat.ofDigits_cons] using ih
 private theorem decr_value (k : ℕ) (r : List Bool) :
     address (zeros k++true::r) = address (List.replicate k true++false::r)+1 := by
-  induction k with | zero => simp [zeros,address,Nat.add_comm] | succ k ih =>
-    simp only [zeros_succ,List.replicate_succ,List.cons_append,address,Bool.toNat_false,
-      Bool.toNat_true,Nat.zero_add]; omega
+  induction k with | zero => simp [zeros,address,Nat.ofDigits_cons,Nat.add_comm] | succ k ih =>
+    simp only [zeros_succ,List.replicate_succ,List.cons_append,address,List.map_cons,
+      Nat.ofDigits_cons,Bool.toNat_false,Bool.toNat_true,Nat.zero_add] at ih ⊢; omega
 private theorem zero_count (k : ℕ) : (List.replicate k false).count true = 0 := by
-  induction k with | zero => rfl | succ k ih => simpa [List.replicate_succ] using ih
+  simp [List.count_replicate]
 private theorem seek (w : List Bool) (p : ℕ) : ∃ t,
     t+2*w.count true = 4*address w+2*w.length+2 ∧
     run t (start w p) = some (.halt,front [] (zeros w.length),p+address w) := by
@@ -183,7 +190,9 @@ address width alone. Taking a further step fails, so this clock is not padded by
 
 Source: Arora–Barak, joint 8 January 2007 draft, §1.2.3, Example 1.12, p. 22,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source asserts the head-positioning
-behavior; the transition table, bit orientation, cleanup and cost identity are supplied here. -/
+behavior. This theorem is for a writable-address variant: the machine (`step`) rewrites the
+address tape and leaves it cleared, so the address is not kept as a read-only input. The
+transition table, bit orientation, cleanup and cost identity are supplied here. -/
 theorem seek_correct (w : List Bool) (p : ℕ) : ∃ t,
     t+2*w.count true = 4*address w+2*w.length+2 ∧
     run t (start w p) = some (.halt,(start (List.replicate w.length false) 0).2.1,p+address w) ∧

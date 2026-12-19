@@ -24,3 +24,10 @@ private def doneAt (w : List Bool) (p t : Nat) := match run t (start w p) with
 #guard run 1 (start [false,true] 9) == some (.borrow,.digit [true] true [],9)
 #guard run 2 (start [false,true] 9) == some (.rewind,.digit [] true [false],10)
 #guard run 3 (start [false,true] 9) == some (.rewind,.leftEnd [true,false],10)
+-- Terminal configurations: a nonzero address `1` padded with two high zeros halts after
+-- `4*1+2*3+2-2*1 = 10` transitions at `p+1`, on a cleared width-three row with the head on the
+-- low bit; the all-zero row of width two halts after `6` transitions at `p`.
+#guard run 10 (start [true,false,false] 5) == some (.halt,.digit [] false [false,false],6)
+#guard run 11 (start [true,false,false] 5) == none
+#guard run 6 (start [false,false] 5) == some (.halt,.digit [] false [false],5)
+#guard run 7 (start [false,false] 5) == none
