@@ -10,3 +10,4 @@ Capacity of finite-state channels with memory, which no algorithm can compute or
 - [Output From apply](output-from-apply.md)
 - [Joint From apply](joint-from-apply.md)
 - [Density probabilities ne zero](density-probabilities-ne-zero.md)
+- [Blahut Arimoto](blahut-arimoto/README.md)

@@ -1,4 +1,4 @@
-# Krichevsky Trofimov
+# Krichevsky–Trofimov universal coding
 
 - [Krichevsky–Trofimov binary assignment](kt-probability.md)
 - [KT add-half prediction rule](kt-probability-snoc.md)

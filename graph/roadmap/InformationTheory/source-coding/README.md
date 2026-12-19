@@ -27,3 +27,4 @@ Lossless compression of information sources by variable-length codes, including 
 - [The Gaussian rate-distortion function at every distortion level](the-gaussian-rate-distortion-function-at-every-d/README.md)
 - [Slepian-Wolf core: chain rule and random binning](slepian-wolf-core-chain-rule-and-random-binning/README.md)
 - [Prefix-Free Compression Bounds](prefix-free-compression-bounds/README.md)
+- [Krichevsky–Trofimov universal coding](krichevsky-trofimov-universal-coding/README.md)
