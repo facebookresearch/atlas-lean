@@ -15,9 +15,9 @@ By $B(2s)$, the quadrature rule $\int_0^1 \varphi(x)\, dx \approx \sum_i b_i\, \
 
 ## Proof depends on
 
-- [Gaussian quadrature](../../../numerical-quadrature/gaussian-quadrature.md)
-- [Gaussian quadrature is exact to degree 2n + 1](../../../numerical-quadrature/gaussian-quadrature-is-exact-to-degree-2n-plus-1.md)
-- [Interpolatory quadrature rules](../../../numerical-quadrature/interpolatory-quadrature.md): by $B(s)$ and the distinct nodes, $b$ is the vector of interpolatory weights, so the rule is the Gaussian quadrature.
+- [Gaussian quadrature](../../../quadrature-interpolation-and-differentiation/numerical-quadrature/gaussian-quadrature.md)
+- [Gaussian quadrature is exact to degree 2n + 1](../../../quadrature-interpolation-and-differentiation/numerical-quadrature/gaussian-quadrature-is-exact-to-degree-2n-plus-1.md)
+- [Interpolatory quadrature rules](../../../quadrature-interpolation-and-differentiation/numerical-quadrature/interpolatory-quadrature.md): by $B(s)$ and the distinct nodes, $b$ is the vector of interpolatory weights, so the rule is the Gaussian quadrature.
 - Uniqueness of the solution of a linear system whose matrix is the Vandermonde matrix of distinct nodes.
 
 ## Related topics

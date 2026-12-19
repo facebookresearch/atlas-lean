@@ -39,13 +39,13 @@ since $(\hat R^\top \hat R)_{ii} = I_d$ gives $\operatorname{tr}(\Lambda Z) = \o
 ## Depends on
 
 - [Translational Schur elimination in SE-Sync](translational-schur-elimination-in-se-sync.md)
-- [Factored certificate gives a lower bound for the semidefinite program](../../../Analysis/convex-analysis-and-variations/factored-semidefinite-programming-lower-bound/factored-certificate-mem-lower-bounds.md)
+- [Factored certificate gives a lower bound for the semidefinite program](../../../Analysis/convex-analysis-and-variations/convex-programs-and-certificates/factored-semidefinite-programming-lower-bound/factored-certificate-mem-lower-bounds.md)
 
 ## Proof depends on
 
 - [Translational Schur elimination in SE-Sync](translational-schur-elimination-in-se-sync.md)
-- [Factored certificate gives a lower bound for the semidefinite program](../../../Analysis/convex-analysis-and-variations/factored-semidefinite-programming-lower-bound/factored-certificate-mem-lower-bounds.md)
-- [Strong duality under Slater's condition](../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-eq-primal-value-of-slater.md)
+- [Factored certificate gives a lower bound for the semidefinite program](../../../Analysis/convex-analysis-and-variations/convex-programs-and-certificates/factored-semidefinite-programming-lower-bound/factored-certificate-mem-lower-bounds.md)
+- [Strong duality under Slater's condition](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/dual-value-eq-primal-value-of-slater.md)
 
 ## Sources
 

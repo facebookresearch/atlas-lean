@@ -28,5 +28,5 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
   mean-value property used here, as well as the maximum principles and Harnack's inequality.
 - [Liouville-type theorems](../../complex-analysis/entire-functions/liouville-type-theorems/README.md): the
   corresponding rigidity results for entire functions.
-- [Weak solutions of elliptic equations](../../partial-differential-equations/weak-solutions-of-elliptic-equations/README.md):
+- [Weak solutions of elliptic equations](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/README.md):
   interior regularity for general elliptic equations.

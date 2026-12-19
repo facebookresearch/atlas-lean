@@ -12,7 +12,7 @@ The $s$-stage Gauss method is the implicit Runge–Kutta method whose nodes are 
 
 ## Related topics
 
-- [Gaussian quadrature](../../../numerical-quadrature/gaussian-quadrature.md): the quadrature rule with the same nodes.
+- [Gaussian quadrature](../../../quadrature-interpolation-and-differentiation/numerical-quadrature/gaussian-quadrature.md): the quadrature rule with the same nodes.
 - [Runge–Kutta methods preserving quadratic invariants](../../geometric-numerical-integration/runge-kutta-methods-preserving-quadratic-invariants.md) and [symplectic Runge–Kutta methods](../../geometric-numerical-integration/symplectic-runge-kutta-methods.md): two further properties of the Gauss methods.
 
 ## Sources

@@ -20,8 +20,8 @@ Necessity follows from the Baillon–Haddad theorem. For sufficiency, define con
 
 - [Baillon–Haddad theorem](baillon-haddad-equivalence.md)
 - [Convex interpolability via piecewise-linear extension](convex-interpolability-via-piecewise-linear-extension.md)
-- [Fenchel conjugate](../../../fenchel-moreau-theorem/fenchel-conj.md)
-- [Fenchel–Moreau theorem](../../../fenchel-moreau-theorem/fenchel-moreau.md)
+- [Fenchel conjugate](../../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md)
+- [Fenchel–Moreau theorem](../../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-moreau.md)
 
 ## Sources
 

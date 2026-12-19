@@ -1,6 +1,6 @@
 # Gauss–Legendre Runge–Kutta method
 
-Let $s \ge 1$, and let $q$ be a nonzero real polynomial of degree $s$ that is [orthogonal](../../../numerical-quadrature/orthogonal-polynomial-for-a-weight.md) for the weight $w \equiv 1$ on $[0, 1]$ to every polynomial of degree at most $s - 1$, for instance the Legendre polynomial $P_s$ transplanted to $[0, 1]$ by $t = 2x - 1$. Any two such polynomials are proportional, and by the [zeros of orthogonal polynomials](../../../numerical-quadrature/zeros-of-orthogonal-polynomials.md) the zeros of $q$ are $s$ real numbers $0 < c_1 < \dots < c_s < 1$. The *$s$-stage Gauss method* (Gauss–Legendre Runge–Kutta method) is the [Runge–Kutta method](../runge-kutta-method.md) with these nodes whose matrix $A$ and weights $b$ satisfy the [simplifying conditions](simplifying-conditions.md) $C(s)$ and $B(s)$:
+Let $s \ge 1$, and let $q$ be a nonzero real polynomial of degree $s$ that is [orthogonal](../../../quadrature-interpolation-and-differentiation/numerical-quadrature/orthogonal-polynomial-for-a-weight.md) for the weight $w \equiv 1$ on $[0, 1]$ to every polynomial of degree at most $s - 1$, for instance the Legendre polynomial $P_s$ transplanted to $[0, 1]$ by $t = 2x - 1$. Any two such polynomials are proportional, and by the [zeros of orthogonal polynomials](../../../quadrature-interpolation-and-differentiation/numerical-quadrature/zeros-of-orthogonal-polynomials.md) the zeros of $q$ are $s$ real numbers $0 < c_1 < \dots < c_s < 1$. The *$s$-stage Gauss method* (Gauss–Legendre Runge–Kutta method) is the [Runge–Kutta method](../runge-kutta-method.md) with these nodes whose matrix $A$ and weights $b$ satisfy the [simplifying conditions](simplifying-conditions.md) $C(s)$ and $B(s)$:
 
 $$\sum_{j=1}^{s} a_{ij}\, c_j^{k-1} = \frac{c_i^k}{k}, \qquad \sum_{j=1}^{s} b_j\, c_j^{k-1} = \frac1k, \qquad i, k = 1, \dots, s .$$
 
@@ -14,8 +14,8 @@ $$c = \left(\tfrac12 - \tfrac{\sqrt3}{6},\ \tfrac12 + \tfrac{\sqrt3}{6}\right), 
 
 - [Runge–Kutta method with a general Butcher tableau](../runge-kutta-method.md)
 - [Simplifying conditions B(p), C(l) and D(m)](simplifying-conditions.md)
-- [Orthogonal polynomial for a weight](../../../numerical-quadrature/orthogonal-polynomial-for-a-weight.md)
-- [Zeros of orthogonal polynomials](../../../numerical-quadrature/zeros-of-orthogonal-polynomials.md)
+- [Orthogonal polynomial for a weight](../../../quadrature-interpolation-and-differentiation/numerical-quadrature/orthogonal-polynomial-for-a-weight.md)
+- [Zeros of orthogonal polynomials](../../../quadrature-interpolation-and-differentiation/numerical-quadrature/zeros-of-orthogonal-polynomials.md)
 
 ## Proof depends on
 
@@ -23,7 +23,7 @@ None.
 
 ## Related topics
 
-- [Gaussian quadrature](../../../numerical-quadrature/gaussian-quadrature.md): the quadrature rule with the same nodes.
+- [Gaussian quadrature](../../../quadrature-interpolation-and-differentiation/numerical-quadrature/gaussian-quadrature.md): the quadrature rule with the same nodes.
 
 ## Sources
 
