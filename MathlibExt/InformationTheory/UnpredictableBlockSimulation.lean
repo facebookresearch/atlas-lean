@@ -86,9 +86,9 @@ private lemma total (p : Kernel) (h : List Bool) (l : ℕ) :
     rw [peel]; simp only [List.ofFn_cons, mass, ← mul_sum, ih, mul_one, Fintype.sum_bool]; simp
 
 /-- **Conditional law of any contiguous block.**
-After every history $h$, the next $\ell$ bits have total probability one. The ratio of the
-extended cylinder to the prefix cylinder equals the block mass and is at most
-$(1-\delta)^\ell$. Every prefix has positive mass under the stated two-sided bounds.
+For a $\delta$-unpredictable bit kernel and every history $h$, the next $\ell$ bits have total
+probability one. The ratio of the extended cylinder to the prefix cylinder equals the block mass
+and is at most $(1-\delta)^\ell$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.3.1, after Definition 6.26, p. 189
 and before Theorem 6.29, p. 191; the stated block entropy is $\ell\log_2(1/(1-\delta))$. Here its
@@ -140,9 +140,11 @@ private noncomputable abbrev row {l d m : ℕ} (E : Bits l → Fin d → Fin m) 
     (w : Bits l) := (univ.filter fun i ↦ E w i ∈ T).card / (d : ℝ)
 
 /-- **Supplied finite seeded extractor.**
-For positive seed and output sizes, a table on $\ell$ bits and a uniform seed must send
-each normalized law with atom cap $c$ within additive $e$ of uniform on every output event.
-One-sided upper bounds suffice since every complementary event is also tested.
+A table on $\ell$ bits with $d$ seeds and $m$ outputs must send each nonnegative law of total
+mass one with atom cap $c$, together with a uniform seed, to a law giving every output event $T$
+mass at most $|T|/m+e$. The definition imposes no size condition: it holds trivially for $e\ge0$
+when $d=0$, and it is used below only with $d>0$. For $d>0$, one-sided upper bounds suffice since
+every complementary event is also tested.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.3, Definition 6.13, p. 176; here all output events are tested in finite uniform probability units. The table is an assumption, not the explicit construction in Theorem 6.29. -/
 abbrev Extracts {l d m : ℕ} (E : (Fin l → Bool) → Fin d → Fin m) (c e : ℝ) :=
