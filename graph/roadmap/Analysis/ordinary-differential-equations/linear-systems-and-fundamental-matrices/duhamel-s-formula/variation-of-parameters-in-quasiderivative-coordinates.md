@@ -19,10 +19,12 @@ If the two initial columns $(u_j(c),u_j^{[1]}(c))$ are $(1,0)$ and $(0,1)$ respe
 
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): for an existing solution invert the two columns: $A=f u_2^{[1]}-f^{[1]}u_2$ and $B=u_1 f^{[1]}-u_1^{[1]} f$. Their almost-everywhere derivatives are $u_2rg$ and $-u_1rg$. Apply the interval theorem to real and imaginary parts to recover the primitives.
 - [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): on intervals use the one-dimensional real product rule on the real and imaginary components of each complex product, almost everywhere.
+- [Wronskian increment for a forced Sturm–Liouville equation](wronskian-increment-for-forced-sturm-liouville.md): apply the identity with $u=u_2$ and $u=u_1$ to recover the increments of $A=-W(u_2,f)$ and $B=W(u_1,f)$, respectively.
 
 ## Expansion
 
-Attach the two absolute-continuity facts used in both directions, on each compact subinterval: a product of absolutely continuous functions is absolutely continuous, and the primitive $x\mapsto\int_c^x h$ of a locally integrable $h$ is absolutely continuous with derivative $h$ almost everywhere.
+
+The Wronskian increment recovers the two integral coefficients from an existing solution. To justify the converse construction on each compact subinterval, attach the closure of absolute continuity under products and the theorem that the primitive of an integrable function is absolutely continuous with that function as its derivative almost everywhere.
 
 ## Sources
 
