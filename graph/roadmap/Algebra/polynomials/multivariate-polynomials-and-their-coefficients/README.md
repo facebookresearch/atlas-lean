@@ -19,3 +19,5 @@
 - [Rigidity of a binary rational polynomial under a dilation](exists-eq-c-mul-x-add-x-pow-of-total-deg.md)
 - [Kronecker’s zero certificate for bivariate integer polynomials](kronecker-zero.md)
 - [Polynomial coefficient tests over commutative rings](polynomial-coefficient-tests/README.md)
+- [Regrouping a formal series by a distinguished variable](series-in-one-distinguished-variable.md)
+- [Joint and iterated coefficients of a formal series](joint-and-iterated-series-coefficients.md)
