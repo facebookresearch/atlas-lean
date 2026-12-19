@@ -1,6 +1,6 @@
 # The Liouville class of a Lagrangian immersion
 
-Let $Q$ and $L$ be smooth real manifolds without boundary of the same dimension $n\ge 1$. Write $\pi:T^*Q\to Q$ for the cotangent projection and $\lambda$ for the tautological one-form, so $\lambda_a(v)=a(d\pi_a(v))$ for $a\in T^*Q$ and $v\in T_a(T^*Q)$. Let $i:L\to T^*Q$ be a smooth Lagrangian immersion, meaning $i^*(d\lambda)=0$.
+Let $Q$ and $L$ be smooth real manifolds without boundary of the same dimension $n\ge 1$. Write $\pi:T^*Q\to Q$ for the cotangent projection and $\lambda$ for the tautological one-form, so $\lambda_a(v)=a(d\pi_a(v))$ for $a\in T^*Q$ and $v\in T_a(T^*Q)$. Let $i:L\to T^*Q$ be a smooth immersion: its differential is injective at every point. Assume also that $i^*(d\lambda)=0$, the Lagrangian condition.
 
 Then the one-form $i^*\lambda$ on $L$ is closed:
 
@@ -12,6 +12,7 @@ Its class $[i^*\lambda]\in H^1_{\mathrm{dR}}(L;\mathbb R)$ is called the **Liouv
 
 ## Depends on
 
+- [Immersions](../differential-topology/immersions/immersion/immersion.md)
 - [Canonical symplectic structure on a cotangent bundle](symplectic-and-contact-topology/linear-and-local-symplectic-geometry/canonical-symplectic-structure-on-cotangent-bundle.md)
 - [Lagrangian submanifolds and graphs of symplectomorphisms](symplectic-and-contact-topology/linear-and-local-symplectic-geometry/lagrangian-submanifold.md)
 - [Smooth one-forms](weinstein-conjecture/one-form.md)
@@ -21,6 +22,7 @@ Its class $[i^*\lambda]\in H^1_{\mathrm{dR}}(L;\mathbb R)$ is called the **Liouv
 
 ## Proof depends on
 
+- Naturality under smooth pullback: for a smooth map $f$ and a smooth one-form $\eta$ on its target, $d(f^*\eta)=f^*(d\eta)$ (Paulin, Theorem 2.30, (49), p. 179). The manifold comparison in charts is still needed.
 - [Calculus of real differential forms up to a smooth boundary](../differential-forms-and-integration/differential-forms-up-to-a-smooth-boundary/boundary-form-c1-calculus-2.md), for the coordinate expression for exterior differentiation on the interior
 
 ## Expansion

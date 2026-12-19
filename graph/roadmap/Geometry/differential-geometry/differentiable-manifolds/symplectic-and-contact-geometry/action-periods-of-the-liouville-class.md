@@ -1,6 +1,6 @@
 # Action periods of the Liouville class
 
-On a Lagrangian submanifold of a cotangent bundle, such as an invariant torus of an integrable system, the action $\oint p\cdot dq$ around a closed curve depends only on the curve's homology class, so the quantum condition $\oint p\cdot dq\in h\mathbb Z$ is a statement about the torus, not about coordinates.
+On a Lagrangian submanifold of a cotangent bundle, such as an invariant torus of an integrable system, the action $\oint p\cdot dq$ around a piecewise $C^1$ closed curve depends only on the curve's homology class, so the quantum condition $\oint p\cdot dq\in h\mathbb Z$ is a statement about the torus, not about coordinates.
 
 Let $Q$ be a smooth manifold of dimension $n\ge1$, $M=T^*Q$ with its Liouville one-form $\lambda$ (in canonical coordinates $\lambda=\sum_ip_i\,dq^i$) and symplectic form $\omega=d\lambda$. Let $\Lambda\subset M$ be an embedded $n$-dimensional submanifold with $\omega|_\Lambda=0$ (Lagrangian). Then:
 
@@ -9,11 +9,10 @@ Let $Q$ be a smooth manifold of dimension $n\ge1$, $M=T^*Q$ with its Liouville o
     $$\oint_{\gamma_0}\lambda=\oint_{\gamma_1}\lambda ;$$
 
 2. integration extends additively to piecewise smooth $1$-cycles: $[\sum_j n_j\gamma_j]\mapsto\sum_j n_j\int_{\gamma_j}\lambda$ is a well-defined homomorphism $H_1(\Lambda;\mathbb Z)\to\mathbb R$. This formulation also applies when $\Lambda$ is disconnected;
-3. if $\Lambda$ is diffeomorphic to the torus $T^n$ and $\gamma_1,\dots,\gamma_n$ represent a basis of $H_1(\Lambda;\mathbb Z)\cong\mathbb Z^n$, then for $h>0$ the condition $\oint_\gamma\lambda\in h\mathbb Z$ for every closed curve $\gamma$ in $\Lambda$ holds if and only if $\oint_{\gamma_k}\lambda\in h\mathbb Z$ for $k=1,\dots,n$.
+3. if $\Lambda$ is diffeomorphic to the torus $T^n$ and piecewise $C^1$ closed curves $\gamma_1,\dots,\gamma_n$ represent a basis of $H_1(\Lambda;\mathbb Z)\cong\mathbb Z^n$, then for $h>0$ the condition $\oint_\gamma\lambda\in h\mathbb Z$ for every piecewise $C^1$ closed curve $\gamma$ in $\Lambda$ holds if and only if $\oint_{\gamma_k}\lambda\in h\mathbb Z$ for $k=1,\dots,n$.
 
 ## Depends on
 
-- [The Liouville class of a Lagrangian immersion](liouville-class-of-a-lagrangian-immersion.md), for the class of the restricted one-form whose periods are being tested
 - [Canonical symplectic structure on a cotangent bundle](symplectic-and-contact-topology/linear-and-local-symplectic-geometry/canonical-symplectic-structure-on-cotangent-bundle.md)
 - [Lagrangian submanifolds and graphs of symplectomorphisms](symplectic-and-contact-topology/linear-and-local-symplectic-geometry/lagrangian-submanifold.md)
 - [Smooth one-forms](weinstein-conjecture/one-form.md)
@@ -23,6 +22,10 @@ Let $Q$ be a smooth manifold of dimension $n\ge1$, $M=T^*Q$ with its Liouville o
 
 ## Proof depends on
 
+- [The Liouville class of a Lagrangian immersion](liouville-class-of-a-lagrangian-immersion.md), for closedness after pullback by the inclusion
+- [Smooth Singular Chains](../../../../AlgebraicGeometry/not-yet-classified/smooth-manifold-singular-models/smooth-singular-chains.md), for the chain model before passing to ordinary homology
+- [Smooth Singular Inclusion](../../../../AlgebraicGeometry/not-yet-classified/smooth-manifold-singular-models/smooth-singular-inclusion.md), for the comparison map on simplices
+- Still needed over $\mathbb Z$: after compatible subdivision, the inclusion of smooth singular chains into continuous singular chains must induce an isomorphism on $H_1$. Compare piecewise $C^1$ loops with smooth cycles representing the same integral class and check equality of their periods.
 - [Detecting and prescribing real cohomology classes by their periods](../differential-forms-and-integration/periods-of-differential-forms/detecting-and-prescribing-periods.md), for smooth representatives and the real period pairing
 - [De Rham's theorem](../differential-forms-and-integration/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-theorem.md), for integration and the cochain identity on smooth simplices
 - [First homology is the abelianized fundamental group](../../../../Topology/algebraic-topology/homology-cohomology/hurewicz-theorem/hurewicz-h1-abelianization.md), for the first homology calculation on a torus
