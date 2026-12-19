@@ -9,5 +9,6 @@
 - [Trace form criterion for étale algebras](trace-form-nondegenerate-iff-etale.md)
 - [Discriminant and nondegeneracy of the trace form](discr-ne-zero-iff-trace-form-nondegenera.md)
 - [Étale algebras are detected by the discriminant](discr-ne-zero-iff-etale.md)
+- [Discriminant algebras and orientations](discriminant-algebras-and-orientations/README.md)
 - [Étale algebras have nonzero discriminant](discr-ne-zero-of-etale.md)
 - [A nonzero discriminant forces étaleness](etale-of-discr-ne-zero.md)
