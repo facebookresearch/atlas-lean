@@ -24,7 +24,7 @@ Here $I$ is the identity on $L$, $V_n^0=I$, and only the limiting family $T$ is 
 
 ## Proof depends on
 
-- [Range criterion for a core of a semigroup generator](core-criterion-for-semigroup-generators.md)
+- [Range criterion for a core of a semigroup generator](dense-range-test-for-a-generator-core.md)
 - [Hille–Yosida necessity: resolvent bounds and the Laplace transform formula](../../Probability/markov-chains/markov-processes-from-transition-semigroups/laplace-resolvent-of-contraction-semigroups.md)
 - [Integrability of a decaying exponential on a half-line](../real-functions/integration/evaluations-of-definite-and-improper-integrals/improper-integrals/integrability-of-a-decaying-exponential-on-a-half-line.md)
 - [Dominated convergence for vector-valued integrals](../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
