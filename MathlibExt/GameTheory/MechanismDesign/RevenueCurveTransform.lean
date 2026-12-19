@@ -122,6 +122,9 @@ lemma tailor_eq_of_ge (hr : ConcaveOn ℝ (Icc 0 1) r) (h1 : 0 ≤ r 1) (ha0 : 0
     {q : ℝ} (haq : a ≤ q) (hq1 : q ≤ 1) : tailor r a q = chord r a q :=
   min_eq_right (chord_le hr h1 ha0 ha1 haq hq1)
 
+/-- Tailoring never raises the curve. -/
+lemma tailor_le (q : ℝ) : tailor r a q ≤ r q := min_le_left _ _
+
 /-- For a concave `r` with `r(1) ≥ 0` and `0 ≤ a < 1`, tailoring keeps `r(0)`. -/
 lemma tailor_zero (hr : ConcaveOn ℝ (Icc 0 1) r) (h1 : 0 ≤ r 1) (ha0 : 0 ≤ a) (ha1 : a < 1) :
     tailor r a 0 = r 0 :=
@@ -166,8 +169,7 @@ require a largest selling quantile to exist. -/
 theorem tailor_sellQuantile_le (hr : ConcaveOn ℝ (Icc 0 1) r) (h0 : 0 ≤ r 0) (h1 : 0 ≤ r 1)
     (ha0 : 0 ≤ a) (ha1 : a < 1) (p : ℝ) :
     sellQuantile (tailor r a) p ≤ sellQuantile r p :=
-  sellQuantile_mono (by change 0 ≤ tailor r a 0; rw [tailor_zero hr h1 ha0 ha1]; exact h0)
-    (fun _ _ => min_le_left _ _) p
+  sellQuantile_mono (by rw [tailor_zero hr h1 ha0 ha1]; exact h0) (fun q _ => tailor_le q) p
 
 private lemma rightSlope_eq_of_eventuallyEq {f g : ℝ → ℝ} {u : ℝ} (h : f =ᶠ[𝓝[Ioi u] u] g)
     (hu : f u = g u) : rightSlope f u = rightSlope g u :=

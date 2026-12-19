@@ -7,7 +7,7 @@
 - [Finitely many cycle codes of each length](cycle-code-finite.md)
 - [Rate of a cycle code](cycle-code-rate.md)
 - [Shannon capacity of the modular cycle](shannon-capacity-cycle.md)
-- [Lower bound on an indexed supremum from one term](cycle-code-rate-le-shannon-capacity.md)
+- [Code rates are at most the cycle capacity](cycle-code-rate-le-shannon-capacity.md)
 - [Codes give lower bounds on the cycle capacity](cycle-construction-implies-lower-bound.md)
 - [Polak–Schrijver code of size 367 for the 7-cycle](polak-schrijver-lower-bound.md)
 - [Shannon's upper bound for the capacity of the 7-cycle](shannon1956-upper-bound.md)

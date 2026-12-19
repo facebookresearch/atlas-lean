@@ -184,6 +184,12 @@ section Grid
 variable {U us δ ζ : ℝ} {m : ℕ} (H : GridParams U us δ ζ m)
 include H
 
+/-- For the `m + 1` independent triangular buyers of a `GridParams` instance, the supremum of
+the common-price expected receipts is at most one. No price attaining one is required. -/
+theorem GridParams.anonymousPricingRevenue_le_one :
+    anonymousPricingRevenue (fun i => (H.law i : Measure ℝ)) ≤ 1 :=
+  csSup_le (range_nonempty _) (by rintro _ ⟨p, rfl⟩; exact H.expectedAnonymousRevenue_le_one p)
+
 /-- The common-price benchmark of the finite triangular buyers in a `GridParams` instance is
 strictly positive. This allows division by that benchmark. -/
 theorem GridParams.anonymousPricingRevenue_pos :
@@ -232,8 +238,7 @@ theorem isLUB_exAnteRevenue_div_anonymousPricingRevenue :
     obtain ⟨U, us, δ, ζ, m, H, hge⟩ := exists_gridParams_ge hε'
     have hEAR := hge.trans H.exAnteRevenue_law_ge
     have hAP0 := H.anonymousPricingRevenue_pos
-    have hAP1 : anonymousPricingRevenue (fun i => (H.law i : Measure ℝ)) ≤ 1 :=
-      csSup_le (range_nonempty _) (by rintro _ ⟨p, rfl⟩; exact H.expectedAnonymousRevenue_le_one p)
+    have hAP1 := H.anonymousPricingRevenue_le_one
     have hmem : exAnteRevenue (fun i => revenueCurve (H.law i : Measure ℝ)) /
         anonymousPricingRevenue (fun i => (H.law i : Measure ℝ)) ∈ exAnteToAnonymousRatios :=
       ⟨m + 1, H.law, H.law_Iio_zero, H.law_isRegular, hAP0, rfl⟩

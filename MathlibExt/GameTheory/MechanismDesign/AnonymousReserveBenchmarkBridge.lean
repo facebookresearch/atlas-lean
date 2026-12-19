@@ -31,7 +31,7 @@ are genuinely zero also gives `0` on both sides. An informative comparison needs
 extended benchmark: then the real benchmark, read in `ℝ≥0∞`, is the extended one
 (`PersonalizedReserve.ofReal_anonymousReserveBenchmark_pi`). Separately, when almost every bid is
 nonnegative and every bid has a finite mean, the real benchmark is the least upper bound of the
-expected revenues (`isLUB_ciSup`).
+expected revenues (`PersonalizedReserve.isLUB_anonymousReserveBenchmark`).
 
 The equation is about the product law: for a correlated joint law the real benchmark need not
 equal the extended benchmark of its marginals.

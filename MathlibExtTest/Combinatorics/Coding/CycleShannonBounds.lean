@@ -27,9 +27,7 @@ example : ENNReal.rpow 108 ((4 : ℝ)⁻¹) ≤ shannonCapacityCycle 7 :=
 example (A : CycleCode 7 1) : A.1.card ≤ 3 := by
   have hrate : (A.1.card : ENNReal) ≤ (7 : ENNReal) / 2 := by
     simpa [cycleCodeRate] using
-      (show cycleCodeRate 7 ⟨1, le_rfl⟩ A ≤ shannonCapacityCycle 7 from
-        le_iSup_of_le (⟨1, le_rfl⟩ : PositiveNat)
-          (le_iSup (cycleCodeRate 7 ⟨1, le_rfl⟩) A)).trans shannon1956UpperBound
+      (cycleCodeRate_le_shannonCapacity 7 ⟨1, le_rfl⟩ A).trans shannon1956UpperBound
   have hcut : (7 : ENNReal) / 2 < 4 :=
     (ENNReal.div_lt_iff (Or.inl two_ne_zero) (Or.inl ENNReal.ofNat_ne_top)).2 (by
       exact_mod_cast (show (7 : ℕ) < 4 * 2 by decide))

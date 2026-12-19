@@ -1,5 +1,5 @@
-# Lower bound on an indexed supremum from one term
+# Code rates are at most the cycle capacity
 
-Let $f \colon \iota \to \alpha$ be a family of elements in a complete lattice and let
-$a \in \alpha$. If $a \le f(i)$ for some index $i \in \iota$, then
-$a \le \sup_{j \in \iota} f(j)$.
+For every natural number $q$, every positive
+integer $n$ and every cycle code $A$ of length $n$ modulo $q$, the rate of $A$ is at most the
+Shannon capacity of the $q$-cycle.

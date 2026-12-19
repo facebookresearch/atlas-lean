@@ -25,9 +25,6 @@ example : ENNReal.rpow 367 ((5 : ℝ)⁻¹) ≤ lovaszThetaCycleSeven :=
 
 example (n : PositiveNat) (A : CycleCode 7 n.1) :
     cycleCodeRate 7 n A ≤ lovaszThetaCycleSeven :=
-  le_trans
-    (show cycleCodeRate 7 n A ≤ shannonCapacityCycle 7 from
-      le_iSup_of_le n (le_iSup (cycleCodeRate 7 n) A))
-    lovasz1979UpperBound
+  le_trans (cycleCodeRate_le_shannonCapacity 7 n A) lovasz1979UpperBound
 
 end MathlibExtTest.Combinatorics.Coding.CycleShannonBoundsLovasz1979UpperBound

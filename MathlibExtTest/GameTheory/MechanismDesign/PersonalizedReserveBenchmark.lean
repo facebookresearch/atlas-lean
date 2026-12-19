@@ -115,4 +115,4 @@ example : (⨆ p : ℝ, ∫ v, anonymousReceipt p v ∂μU) ≤ 5 / 12 ∧
 example : IsLUB (range fun ρ : {ρ : ℝ // 0 ≤ ρ} => eagerReserveRevenue μU (fun _ => (ρ : ℝ)))
     (5 / 12) := by
   rw [← anonymousReserveBenchmark_uniformTwo]
-  exact isLUB_ciSup (bddAbove_anonymousReserveRevenue hnnU hintU)
+  exact isLUB_anonymousReserveBenchmark hnnU hintU

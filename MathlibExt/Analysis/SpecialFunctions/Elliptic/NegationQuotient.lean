@@ -34,6 +34,7 @@ sphere are not used.
 ## Main declarations
 
 * `PeriodPair.negSetoid`, `PeriodPair.NegQuotient`.
+* `PeriodPair.tendsto_cobounded_weierstrassP`.
 * `PeriodPair.weierstrassPOnePoint`, the map into `OnePoint ℂ` equal to `℘` off the lattice and
   to `∞` on it, with
   `PeriodPair.continuous_weierstrassPOnePoint`.
@@ -99,11 +100,15 @@ theorem weierstrassPOnePoint_neg (z : ℂ) :
     rw [L.weierstrassPOnePoint_of_notMem hz, L.weierstrassPOnePoint_of_notMem hz',
       L.weierstrassP_neg]
 
+/-- Near a lattice point, `℘` tends to infinity, since it has a pole of order `2` there. -/
+theorem tendsto_cobounded_weierstrassP {l : ℂ} (hl : l ∈ L.lattice) :
+    Tendsto L.weierstrassP (𝓝[≠] l) (Bornology.cobounded ℂ) :=
+  tendsto_cobounded_of_meromorphicOrderAt_neg (by rw [L.order_weierstrassP l hl]; decide)
+
 /-- Near a lattice point `l`, `|℘(z)| → ∞`. -/
 theorem tendsto_norm_weierstrassP_atTop {l : ℂ} (hl : l ∈ L.lattice) :
     Tendsto (fun z => ‖L.weierstrassP z‖) (𝓝[≠] l) atTop :=
-  tendsto_norm_atTop_iff_cobounded.2
-    (tendsto_cobounded_of_meromorphicOrderAt_neg (by rw [L.order_weierstrassP l hl]; decide))
+  tendsto_norm_atTop_iff_cobounded.2 (L.tendsto_cobounded_weierstrassP hl)
 
 /-- The Weierstrass function with values in the Riemann sphere is continuous. -/
 theorem continuous_weierstrassPOnePoint : Continuous L.weierstrassPOnePoint := by
@@ -125,7 +130,7 @@ theorem continuous_weierstrassPOnePoint : Continuous L.weierstrassPOnePoint := b
       exact h'
     have hco : Tendsto (L.weierstrassP) (𝓝[≠] z) (coclosedCompact ℂ) := by
       rw [coclosedCompact_eq_cocompact, ← Metric.cobounded_eq_cocompact]
-      exact tendsto_cobounded_of_meromorphicOrderAt_neg (by rw [L.order_weierstrassP z hz]; decide)
+      exact L.tendsto_cobounded_weierstrassP hz
     refine (tendsto_coe_infty.comp hco).congr' ?_
     filter_upwards [hnot] with w hw
     exact (L.weierstrassPOnePoint_of_notMem hw).symm

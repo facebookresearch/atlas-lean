@@ -30,7 +30,7 @@ makes them finite by itself. A single bidder whose value is `4 ^ k` with probabi
 `μ`-almost every bid profile is nonnegative and every coordinate is `μ`-integrable, every revenue
 is between `0` and the sum of the coordinate integrals. Thus the families are bounded, and the
 benchmarks are their least upper bounds
-(`isLUB_ciSup`, `isLUB_personalizedReserveBenchmark`). All results in
+(`isLUB_anonymousReserveBenchmark`, `isLUB_personalizedReserveBenchmark`). All results in
 the section `Bounded` assume these two moment conditions; no density, regularity, independence or
 bounded support is assumed.
 
@@ -182,7 +182,8 @@ theorem integral_reserveReceipt_eq {r : ℝ} (hr : 0 ≤ r) :
 /-- **Anonymous-reserve benchmark (AR).** The supremum over common reserves `ρ ≥ 0` of the
 integrated revenue of the second-price auction with anonymous reserve `ρ`, as a real `iSup`: it is
 `0` by convention when these revenues are not bounded above. If `μ`-almost every bid profile is
-nonnegative and every coordinate `t ↦ t i` is `μ`-integrable, it is their least upper bound. -/
+nonnegative and every coordinate `t ↦ t i` is `μ`-integrable, it is their least upper bound
+(`isLUB_anonymousReserveBenchmark`). -/
 noncomputable def anonymousReserveBenchmark (μ : Measure (Fin n → ℝ)) : ℝ :=
   ⨆ ρ : {ρ : ℝ // 0 ≤ ρ}, eagerReserveRevenue μ (fun _ => (ρ : ℝ))
 
@@ -209,6 +210,13 @@ theorem bddAbove_personalizedReserveRevenue :
   ⟨∑ i, ∫ t, t i ∂μ, by
     rintro _ ⟨r, rfl⟩
     exact eagerReserveRevenue_le r.2 hnn hint⟩
+
+/-- **AR is the least upper bound** of the anonymous-reserve revenues, if `μ`-almost every bid
+profile is nonnegative and every coordinate `t ↦ t i` is `μ`-integrable. -/
+theorem isLUB_anonymousReserveBenchmark :
+    IsLUB (range fun ρ : {ρ : ℝ // 0 ≤ ρ} => eagerReserveRevenue μ (fun _ => (ρ : ℝ)))
+      (anonymousReserveBenchmark μ) :=
+  isLUB_ciSup (bddAbove_anonymousReserveRevenue hnn hint)
 
 /-- **The personalized benchmark is the least upper bound** of the personalized revenues, if
 `μ`-almost every bid profile is nonnegative and every coordinate `t ↦ t i` is `μ`-integrable. -/

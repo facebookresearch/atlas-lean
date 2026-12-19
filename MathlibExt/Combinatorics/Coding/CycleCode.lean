@@ -84,6 +84,14 @@ integers $n$ and all cycle codes $A$ of length $n$ modulo $q$. -/
 noncomputable def shannonCapacityCycle (q : ℕ) : ENNReal :=
   ⨆ (n : PositiveNat) (A : CycleCode q n.1), cycleCodeRate q n A
 
+/-- **Code rates are at most the cycle capacity.** For every natural number $q$, every positive
+integer $n$ and every cycle code $A$ of length $n$ modulo $q$, the rate of $A$ is at most the
+Shannon capacity of the $q$-cycle. -/
+theorem cycleCodeRate_le_shannonCapacity (q : ℕ) (n : PositiveNat)
+    (A : CycleCode q n.1) :
+    cycleCodeRate q n A ≤ shannonCapacityCycle q :=
+  le_iSup_of_le n (le_iSup (cycleCodeRate q n) A)
+
 /-- **Codes give lower bounds on the cycle capacity.** Let $q$, $n$ and $M$ be natural numbers
 with $n \ge 1$. If some finite set of words of length $n$ over $\mathbb{Z}/q\mathbb{Z}$ is an
 independent code for the $q$-cycle and has exactly $M$ elements, then $M^{1/n}$ is at most the
@@ -92,7 +100,7 @@ theorem cycleConstruction_implies_lowerBound (q n M : ℕ) (hn : 1 ≤ n) :
     (∃ A : Finset (Fin n → ZMod q), IsCycleCode q A ∧ A.card = M) →
       ENNReal.rpow (M : ENNReal) ((n : ℝ)⁻¹) ≤ shannonCapacityCycle q := by
   rintro ⟨A, hA, rfl⟩
-  simpa [cycleCodeRate, shannonCapacityCycle] using
-    le_iSup_of_le (⟨n, hn⟩ : PositiveNat) (le_iSup (cycleCodeRate q ⟨n, hn⟩) ⟨A, hA⟩)
+  simpa [cycleCodeRate] using
+    cycleCodeRate_le_shannonCapacity q ⟨n, hn⟩ ⟨A, hA⟩
 
 end MathlibExt.Combinatorics.Coding.CycleGraphCode
