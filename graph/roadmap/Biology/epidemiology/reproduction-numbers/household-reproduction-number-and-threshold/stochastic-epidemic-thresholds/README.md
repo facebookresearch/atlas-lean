@@ -11,4 +11,5 @@
 - [Reverse traversal gives the same excess-degree law for both edge types](reverse-edge-excess-degree-pgfs.md)
 - [In-component edge generating functions equal the bond-percolation edge generating function](edge-in-component-bond-pgf.md)
 - [The root in-component and bond cluster have the same size generating function](root-in-component-bond-pgf.md)
+- [Collision-free uniform draws avoiding a fixed set](collision-free-uniform-draws-avoiding-a-fixed-set.md)
 - [Size of the root out-component of an epidemic percolation network](root-out-component-size-generating-function.md)
