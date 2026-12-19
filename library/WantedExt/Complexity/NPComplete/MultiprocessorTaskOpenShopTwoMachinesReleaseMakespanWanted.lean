@@ -83,13 +83,4 @@ checkable in polynomial time. -/
 public theorem_wanted multiprocessorTaskOpenShopTwoMachinesReleaseMakespan_mem_NP :
     multiprocessorTaskOpenShopTwoMachinesReleaseMakespanDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to `OMPT2|r_i|C_max`.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Brucker and Knust, *Complexity results for scheduling
-problems*; Lawler, Lenstra, and Rinnooy Kan (1981, 1982); Brucker (2007), Chapter 11. -/
-public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopTwoMachinesReleaseMakespan :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multiprocessorTaskOpenShopTwoMachinesReleaseMakespanDec
-
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesReleaseMakespan
