@@ -29,6 +29,7 @@ which yields $\phi_0$ in closed form for the one- and two-dimensional lattices a
 ## Depends on
 
 - [Public-goods diffusion equilibrium on a weighted graph](public-goods-diffusion-equilibrium.md)
+- [Public-goods diffusion on a weighted graph: stationary state and retention fractions](../../stationary-state-spec.md)
 
 ## Expansion
 

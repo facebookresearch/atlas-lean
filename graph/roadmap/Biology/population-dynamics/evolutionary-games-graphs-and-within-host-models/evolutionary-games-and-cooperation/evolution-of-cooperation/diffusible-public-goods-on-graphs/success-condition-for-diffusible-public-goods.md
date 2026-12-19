@@ -31,6 +31,7 @@ so the threshold rises with the diffusion parameter and with the [Simpson degree
 ## Depends on
 
 - [Public-goods diffusion equilibrium on a weighted graph](public-goods-diffusion-equilibrium.md)
+- [Public-goods diffusion on a weighted graph: stationary state and retention fractions](../../stationary-state-spec.md)
 - [Retention fraction from a random-walk generating function](retention-fraction-from-a-random-walk-generating-function.md)
 
 ## Expansion
