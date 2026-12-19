@@ -4,6 +4,7 @@
 - [The two-point Bonami inequality](the-two-point-bonami-inequality/README.md)
 - [Comparing exponential decay rates](comparing-exponential-decay-rates/README.md)
 - [The p-biased two-point inequality, reduced to one variable](the-p-biased-two-point-inequality-reduced-to-one/README.md)
+- [Comparing uniform L^p norms on the Boolean cube](comparing-uniform-l-p-norms-on-the-boolean-cube/README.md)
 - [Integrating a noise-stability bound over the noise parameter](integrating-a-noise-stability-bound-over-the-noi/README.md)
 - [A log-Sobolev inequality on the two-point space](a-log-sobolev-inequality-on-the-two-point-space/README.md)
 - [The one-variable p-biased inequality from a pointwise bound](the-one-variable-p-biased-inequality-from-a-poin/README.md)
