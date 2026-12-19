@@ -39,9 +39,12 @@ reaches. Expected path length times $\ln 2$ minus entropy in nats equals
 $\sum_t p_t\log(p_t/q_t)$, with a zero-mass term taken as zero. This excess is at least
 one half of $(\sum_t|p_t-q_t|)^2$, and is zero precisely when every $p_t=q_t$.
 
-Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
-The statement and proof here are this formalization’s own. -/
+Source: A. Rao and A. Yehudayoff, *Communication Complexity* (authors' public draft, ch. 6,
+proof of Theorem 6.1, pp. 74–75; Lemma 6.6, p. 79) (not read; unverified), for the identity
+expected length minus entropy equals the divergence from the fair-branch leaf weights
+$2^{-\ell}$, and for Pinsker's inequality (in bits, with statistical distance). Derived here:
+the leaf weights sum to exactly one over all leaves of a protocol tree, the nats/$\ell^1$ form
+of the bound, and the equality case. -/
 theorem transcript_kraft_deficit {X Y : Type*} (P : Protocol X Y) (p : P.leaves → ℝ)
     (non : ∀ t, 0 ≤ p t) (mass : ∑ t, p t = 1) :
     let q := fun t : P.leaves => (1/2:ℝ)^t.val.length
