@@ -3,6 +3,8 @@
 The Fréchet derivative and the derivative of functions of one variable over a normed field: rules for sums, products, compositions, inverses and linear and bilinear maps, strict differentiability, mean value inequalities, tangent cones and unique differentiability, and line (Gateaux) derivatives.
 
 - [Fréchet derivative at a point](derivative-at-a-point.md)
+- [Derivative within a set under a fixed scalar action](derivative-within-a-set-under-a-fixed-scalar-action.md)
+- [Derivative within a set of a finite sum](derivative-within-a-set-of-a-finite-sum.md)
 - [Fréchet differentiability](fr-chet-differentiability/README.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](chain-rule-holomorphic.md)
 - [Product rule for holomorphic functions](product-rule-holomorphic.md)

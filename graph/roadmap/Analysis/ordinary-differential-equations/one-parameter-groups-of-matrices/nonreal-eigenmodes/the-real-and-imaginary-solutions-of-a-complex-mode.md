@@ -17,13 +17,11 @@ For $n=2$, every real solution is $C u+D w$ for real constants $C,D$.
 
 ## Proof depends on
 
+- [Independence of eigenvectors for injectively indexed eigenvalues](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/independence-of-eigenvectors-for-injectively-indexed-eigenvalues.md): use the two distinct eigenvalues $\lambda,\bar\lambda$ of the complexified matrix.
+- [Superposition and spanning for a homogeneous linear system](../superposition-and-spanning-for-a-homogeneous-linear-system.md): the two independent real solutions span the planar solution space.
 - [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiating the exponential mode brings down its eigenvalue.
+- [Addition law for the complex exponential](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md): split off $e^{at}$.
 - [Identities of planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): multiplication by $e^{ibt}$ supplies the sine and cosine terms in the displayed pair.
-- [Global existence and uniqueness for homogeneous linear ODEs](../../linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): in dimension two a linear combination matching an initial vector gives the corresponding solution for all real times.
-
-## Expansion
-
-Attach the superposition and spanning principle of §3.3, Theorem 3.3.1, p. 137, used for the real and imaginary combinations and the planar general solution in §3.4.3, pp. 144–145.
 
 ## Related topics
 
@@ -31,4 +29,5 @@ Attach the superposition and spanning principle of §3.3, Theorem 3.3.1, p. 137,
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §3.4.3, pp. 143–145, especially Theorem 3.4.2 and the two-dimensional general solution immediately below it on p. 145; §3.3, Theorem 3.3.1 and (3.2), p. 137 (superposition and spanning); §2.2.2, Theorem 2.2.2, p. 87 (Euler’s formula).
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.12 (11 December 2026), §3.4.3, pp. 143 to 145 (conjugation and the real and imaginary parts on p. 144, Theorem 3.4.2 and the planar general solution on p. 145); §3.3, Theorem 3.3.1 and (3.2), p. 137 (spanning); §2.2.2, Theorem 2.2.2, p. 87 (Euler’s formula).
+- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [`Module.End.eigenvectors_linearIndependent'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Eigenspace/Basic.lean#L744) (independence of the eigenvectors for $\lambda$ and $\bar\lambda$).

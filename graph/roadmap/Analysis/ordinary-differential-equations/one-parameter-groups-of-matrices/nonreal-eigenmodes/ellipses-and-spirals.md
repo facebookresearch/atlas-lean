@@ -19,7 +19,7 @@ Here “winds around the origin” means that the direction $x(t)/\|x(t)\|$ make
 
 ## Proof depends on
 
-- [Real solutions from a nonreal eigenmode](real-solutions-from-a-nonreal-eigenmode.md): every planar solution is a real linear combination of the two sine–cosine modes with common factor $e^{at}$.
+- [Real solutions from a nonreal eigenmode](the-real-and-imaginary-solutions-of-a-complex-mode.md): every planar solution is a real linear combination of the two sine–cosine modes with common factor $e^{at}$.
 - [Decaying exponential tends to zero](../../linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md): for $a<0$ the factor tends to zero, and for $a>0$ its reciprocal does.
 
 ## Related topics

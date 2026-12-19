@@ -2,6 +2,7 @@
 
 - [Eigenvalues and eigenvectors](eigenvalues-and-eigenvectors/README.md)
 - [Roots of a minimal polynomial are values of algebra homomorphisms](exists-alg-hom-apply-eq-of-aeval-eq-zero.md)
+- [Independence of eigenvectors for injectively indexed eigenvalues](independence-of-eigenvectors-for-injectively-indexed-eigenvalues.md)
 - [Eigenvalues of a base change are roots of the minimal polynomial](aeval-minpoly-eq-zero-of-has-eigenvalue.md)
 - [Eigenvalues of commuting endomorphisms lie in one finite extension](exists-finite-dimensional-intermediate-f.md)
 - [The eigenvalue character, assuming eigenvalues multiply](exists-alg-hom-of-forall-mem-span-single.md)

@@ -10,6 +10,7 @@
 - [Weissinger's fixed-point theorem](weissinger-fixed-point-theorem.md)
 - [Improved Picard–Lindelöf theorem with an integrated existence time](improved-picard-lindelof-theorem.md)
 - [Picard–Lindelöf theorem with an explicit existence interval](picard-lindelof-theorem.md)
+- [Uniqueness from an interior time on a closed interval](uniqueness-from-an-interior-time-on-a-closed-interval.md)
 - [Solutions of initial value problems with a $C^k$ right-hand side are $C^{k+1}$](solutions-of-c-k-equations-are-c-k-plus-one.md)
 - [Generalized Gronwall inequality](generalized-gronwall-inequality.md)
 - [Global existence of solutions under a linear growth bound](global-existence-under-linear-growth.md)
