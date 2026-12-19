@@ -11,9 +11,15 @@ Castillejos, Evington, Tikuisis and White (2022) showed that "for C*-algebras as
 - [Strict comparison of tracial ranks in the matrix stabilization](strict-comparison-of-tracial-ranks.md).
 - [Uniform tracial quotient and all-order trace splitting](uniform-tracial-quotient-and-trace-splitting.md).
 
+## Proof depends on
+
+- [Finite-set criteria for uniform property Gamma](finite-set-criteria-for-uniform-gamma.md).
+- [Single-projection criterion for uniform property Gamma](single-projection-criterion-for-uniform-gamma.md).
+
 ## Expansion
 
-Build the finite trace-splitting data and prove compatibility with the quotient and all sequence traces.
+
+The [finite-set criteria](finite-set-criteria-for-uniform-gamma.md) identify the uniform trace estimates on orthogonal positive contractions that are equivalent to all-order splitting in the quotient. The [single-projection criterion](single-projection-criterion-for-uniform-gamma.md) gives a second route: one nontrivial scalar split on constant elements against every limit trace suffices, by reindexing and iteration. It remains to derive either form of splitting data from strict comparison under the stated hypotheses.
 
 ## Sources
 
