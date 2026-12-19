@@ -18,13 +18,24 @@ $$
 
 ## Proof depends on
 
-- [The sine Hilbert basis of $L^2([0, 1])$](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md)
+- [The sine Hilbert basis of $L^2([0, 1])$](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md)
 - [Weak maximum principle for harmonic functions](../../../potential-theory/maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-harmoni.md)
 - [Eckart–Young theorem in operator norm](../../eigenvalue-inequalities/eckart-young-best-rank-approx-operator-n.md)
 
 ## Related topics
 
 - [Finite-rank approximation of compact operators](exists-finite-rank-approx.md): gives existence of finite-rank approximants in operator norm, without the trace map’s exact error or its information bound.
+
+## Expansion
+
+A good expansion links:
+
+- a page solving the half-strip Dirichlet problem with zero side values for a finite sine sum by separation of variables (Ivrii, §6.2.3), giving $T_h$ the factor $e^{-j\pi h/L}$ on the $j$-th sine mode;
+- a page stating that a bounded harmonic function on the half-strip, continuous up to the edges and zero on all three edges, vanishes;
+- a page stating that a bounded linear map on a dense subspace of a normed space with values in a Banach space has exactly one continuous extension;
+- a page stating that a diagonal operator on a Hilbert basis with multipliers tending to zero is compact;
+- a page stating that no algorithm of $N$ adaptive linear measurements and any deterministic reconstruction recovers a bounded operator on the unit ball with worst-case error below its $(N+1)$-th singular value;
+- [Eckart–Young theorem in operator norm](../../eigenvalue-inequalities/eckart-young-best-rank-approx-operator-n.md), for the rank-at-most-$N$ clause.
 
 ## Sources
 
