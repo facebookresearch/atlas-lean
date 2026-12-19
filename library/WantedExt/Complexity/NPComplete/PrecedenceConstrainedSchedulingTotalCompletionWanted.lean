@@ -64,11 +64,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **PRECEDENCE CONSTRAINED SCHEDULING with total completion time (`P|prec;p_i=1|ΣC_i`) belongs
-to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted precedenceConstrainedSchedulingTotalCompletion_mem_NP :
-    precedenceConstrainedSchedulingTotalCompletionDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to PRECEDENCE CONSTRAINED SCHEDULING with total completion time
 (`P|prec;p_i=1|ΣC_i`).** The reduction is polynomial-time and preserves the decision on every bit
 string.
