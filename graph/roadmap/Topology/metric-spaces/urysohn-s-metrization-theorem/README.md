@@ -1,6 +1,6 @@
 # Urysohn's metrization theorem
 
-Every second-countable $T_3$ space admits a metric inducing the original topology. Here $T_3$ means a regular $T_0$ space, equivalently a regular Hausdorff space.
+Let $X$ be a topological space with a countable basis of open sets. Suppose $X$ is $T_3$: distinct points can be distinguished by an open set, and a point and a closed set not containing it have disjoint open neighbourhoods. Then there exists a metric on $X$ inducing its given topology.
 
 ## Idea
 

@@ -1,6 +1,6 @@
 # Compactness of all closed balls
 
-A pseudometric space is proper if every closed ball, for every centre and every real radius, is compact. A negative radius gives the empty ball.
+Let $X$ be a pseudometric space with distance $d$, so distinct points may have distance zero. It is proper if, for every $x\in X$ and every real $r$, the closed ball $\{y\in X:d(x,y)\le r\}$ is compact: every open cover of the ball has a finite subcover. Negative radii give the empty ball.
 
 ## Sources
 

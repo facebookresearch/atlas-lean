@@ -1,6 +1,6 @@
 # Integer distance as a real absolute difference
 
-For any integers $m,n$ the metric distance equals $|(m:\mathbb R)-(n:\mathbb R)|$, where the notation denotes their real images.
+For integers $m$ and $n$, their metric distance is the absolute value of the difference of their images in the reals: $d(m,n)=|(m:\mathbb R)-(n:\mathbb R)|$.
 
 ## Sources
 
