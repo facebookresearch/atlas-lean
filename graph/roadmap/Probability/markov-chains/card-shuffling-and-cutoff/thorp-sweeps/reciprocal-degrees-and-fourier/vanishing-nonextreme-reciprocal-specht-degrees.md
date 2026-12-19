@@ -18,7 +18,9 @@ Pointers to the OpenAI formalization: [Claimed statement: the `Tendsto exception
 
 ## Proof depends on
 
-- [Complex Specht modules and their character degrees](specht-polytabloid-character-degrees.md)
+- [Complex Specht modules classify the irreducible representations of a symmetric group](specht-modules-classify-complex-irreducibles.md)
+- [Character of a representation](../../../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md)
+- [One-row and one-column Specht modules](specht-row-and-column-shapes.md)
 - [Inverse-power sum of symmetric-group character degrees](symmetric-group-inverse-character-degrees.md)
 
 ## Sources
