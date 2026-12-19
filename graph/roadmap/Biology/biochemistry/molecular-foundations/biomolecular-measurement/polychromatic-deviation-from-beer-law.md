@@ -16,14 +16,6 @@ When a detector measures the summed power of two wavelengths at which an analyte
 
 3. *Negative deviation for unequal absorptivities.* If $\varepsilon' > \varepsilon''$ and $C > 0$, then $A(C) < \varepsilon' b C$.
 
-## Depends on
-
-- [Beer–Lambert law and additivity of absorbance](beer-lambert-law.md)
-
-## Proof depends on
-
-- [Beer–Lambert law and additivity of absorbance](beer-lambert-law.md)
-
 ## Sources
 
 - D. Harvey, *Instrumental Analysis* (textbook lecture notes, page modified 2023-02-22), Section 13.2 "Beer's Law" (<https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Instrumental_Analysis_%28LibreTexts%29/13:_Introduction_to_Ultraviolet_Visible_Absorption_Spectrometry/13.02:_Beer's_Law>): subsection "Instrumental Limitations to Beer's Law", Eq. IL1 together with the single-wavelength relation $P_T = P_0\,10^{-\varepsilon b C}$ and the paragraph following Eq. IL2 (reduction to $A = \varepsilon b C$ when $\varepsilon' = \varepsilon''$ and smaller-than-expected absorbance when $\varepsilon' > \varepsilon''$).
