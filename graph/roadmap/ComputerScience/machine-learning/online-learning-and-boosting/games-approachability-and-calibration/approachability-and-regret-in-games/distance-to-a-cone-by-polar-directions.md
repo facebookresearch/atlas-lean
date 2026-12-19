@@ -15,14 +15,14 @@ $$
 - [Closed set](../../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
 - [Convex set](../../../../../Geometry/convex-geometry/convex-set.md)
 - [Closed unit ball of $\mathbb{R}^n$](../../../../../Analysis/function-spaces/radial-sobolev-embedding/closed-unit-ball.md)
-- [Negative polar cone](../../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/polar-cone.md)
+- [Negative polar cone](../../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/polar-cone.md)
 - [The distance to a set is 1-Lipschitz](../../../../../Topology/metric-spaces/distance-to-a-set.md)
 
 ## Proof depends on
 
 - [The convex projection minimizes the distance to the set](../../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection-norm-eq-i-inf.md)
-- [Cone projection residual lies in the negative polar](../../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/sub-convex-projection-mem-polar-cone.md)
-- [Cone projection residual is orthogonal to the projection](../../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/convex-projection-inner-self.md)
+- [Cone projection residual lies in the negative polar](../../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/sub-convex-projection-mem-polar-cone.md)
+- [Cone projection residual is orthogonal to the projection](../../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/convex-projection-inner-self.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Sources

@@ -25,7 +25,7 @@ Extensions of Blackwell approachability and regret minimization in games: equiva
 - [Blackwell's characterization: response condition iff every containing halfspace is forceable](../blackwell-response-halfspace-equivalence.md) treats finite action sets with mixed play.
 - [Blackwell's approachability theorem](../../../../../GameTheory/noncooperative-games/blackwell-approachability/blackwell-approachability.md) concerns the almost sure behaviour of realised payoffs.
 - [Von Neumann's minimax theorem](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-minimax.md) gives the scalar matrix game counterpart.
-- [Telescoped mirror descent bound](../../../../../Analysis/convex-analysis-and-variations/mirror-descent/mirror-descent-sum-le.md) gives a regret bound for linear losses.
+- [Telescoped mirror descent bound](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/mirror-descent-sum-le.md) gives a regret bound for linear losses.
 
 ## Sources
 

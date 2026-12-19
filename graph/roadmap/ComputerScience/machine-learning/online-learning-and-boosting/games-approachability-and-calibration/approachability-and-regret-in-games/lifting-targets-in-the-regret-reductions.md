@@ -46,7 +46,7 @@ $$
 - [Response-satisfiability and halfspace oracles](response-satisfiability-and-halfspace-oracles.md)
 - [The distance to a set is 1-Lipschitz](../../../../../Topology/metric-spaces/distance-to-a-set.md)
 - [Regret for online linear optimization on a compact convex set](online-linear-optimization-regret.md)
-- [Negative polar cone](../../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/polar-cone.md)
+- [Negative polar cone](../../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/polar-cone.md)
 - [Regret from an approachability strategy](regret-from-approachability.md)
 - [Approaching a convex cone by online linear optimization](approaching-a-cone-from-regret.md)
 
@@ -55,7 +55,7 @@ $$
 - [Sion's minimax theorem in saddle point form](sion-minimax-saddle-point.md) for the scalar biaffine payoff in Corollary 3.
 - [Strict separation of disjoint closed and compact convex sets](strict-separation-closed-compact.md) for the reverse implication of Lemma 7.
 - [Distance to a closed convex cone by polar directions](distance-to-a-cone-by-polar-directions.md)
-- [Bipolar theorem for closed convex cones](../../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/polar-cone-polar-cone.md)
+- [Bipolar theorem for closed convex cones](../../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/polar-cone-polar-cone.md)
 
 ## Sources
 

@@ -29,12 +29,12 @@ $$
 - [Blackwell games and approachability of a target](blackwell-game-and-approachability.md)
 - [Response-satisfiability and halfspace oracles](response-satisfiability-and-halfspace-oracles.md)
 - [Regret for online linear optimization on a compact convex set](online-linear-optimization-regret.md)
-- [Negative polar cone](../../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/polar-cone.md)
+- [Negative polar cone](../../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/polar-cone.md)
 
 ## Proof depends on
 
 - [Distance to a closed convex cone by polar directions](distance-to-a-cone-by-polar-directions.md)
-- [Bipolar theorem for closed convex cones](../../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/polar-cone-polar-cone.md)
+- [Bipolar theorem for closed convex cones](../../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/polar-cone-polar-cone.md)
 
 ## Sources
 
