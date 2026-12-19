@@ -201,7 +201,7 @@ private def rotQEquiv : RotQ ≃ (Fin 7 × Fin 128) ⊕ Fin 128 where
   left_inv | .rd _ _ => rfl | .cp _ => rfl
   right_inv | .inl _ => rfl | .inr _ => rfl
 
-private instance : Fintype RotQ := Fintype.ofEquiv _ rotQEquiv.symm
+private instance instFintypeRotQ : Fintype RotQ := Fintype.ofEquiv _ rotQEquiv.symm
 
 private def rotStep : RotQ → Bool → RotQ × List Bool
   | .rd i acc, b =>
@@ -315,7 +315,7 @@ private def inpPhaseEquiv : InpPhase ≃ Fin 4 where
   left_inv | .start => rfl | .firstPay => rfl | .copyMark => rfl | .copyPay => rfl
   right_inv i := by fin_cases i <;> rfl
 
-private instance : Fintype InpPhase := Fintype.ofEquiv _ inpPhaseEquiv.symm
+private instance instFintypeInpPhase : Fintype InpPhase := Fintype.ofEquiv _ inpPhaseEquiv.symm
 
 private inductive RegPhase
   | entry | copyA | copyB | drainPosA | drainZeroB | clearA | clearB
@@ -333,7 +333,7 @@ private def regPhaseEquiv : RegPhase ≃ Fin 7 where
     | .drainZeroB => rfl | .clearA => rfl | .clearB => rfl
   right_inv i := by fin_cases i <;> rfl
 
-private instance : Fintype RegPhase := Fintype.ofEquiv _ regPhaseEquiv.symm
+private instance instFintypeRegPhase : Fintype RegPhase := Fintype.ofEquiv _ regPhaseEquiv.symm
 
 private inductive SQ
   | rd (i : Fin 7) (acc : Fin 128)
@@ -359,7 +359,7 @@ private def sqEquiv : SQ ≃
     | .inl _ => rfl | .inr (.inl _) => rfl
     | .inr (.inr (.inl _)) => rfl | .inr (.inr (.inr _)) => rfl
 
-private instance : Fintype SQ := Fintype.ofEquiv _ sqEquiv.symm
+private instance instFintypeSQ : Fintype SQ := Fintype.ofEquiv _ sqEquiv.symm
 
 private def nextReg (pc : Fin 128) (j : Fin 4) (br : Fin 3) : SQ :=
   if h : j.1 < 3 then .reg pc ⟨j.1 + 1, by omega⟩ .entry br else .out pc br
@@ -984,7 +984,7 @@ private def extQEquiv : ExtQ ≃ Fin 7 ⊕ Bool ⊕ Fin 8 ⊕ Unit where
     | .inl _ => rfl | .inr (.inl false) => rfl | .inr (.inl true) => rfl
     | .inr (.inr (.inl _)) => rfl | .inr (.inr (.inr ())) => rfl
 
-private instance : Fintype ExtQ := Fintype.ofEquiv _ extQEquiv.symm
+private instance instFintypeExtQ : Fintype ExtQ := Fintype.ofEquiv _ extQEquiv.symm
 
 private def extStep : ExtQ → Bool → ExtQ × List Bool
   | .pc i, _ => if h : i.1 < 6 then (.pc ⟨i.1 + 1, by omega⟩, []) else (.inpM, [])
