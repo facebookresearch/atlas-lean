@@ -28,11 +28,16 @@ its norm can be computed there. Injectivity of Frobenius removes this auxiliary 
 namespace MathlibExt.NumberTheory
 
 /-- **The norm is a product over embeddings, raised to the inseparable degree.**
-For a finite field extension, each embedding into an algebraic closure contributes its
-value on the given element once, with the inseparable degree as the common exponent.
+Let $L/K$ be a finite field extension and let $C$ be an algebraically closed field that is a
+$K$-algebra (not necessarily algebraic over $K$). For every $x∈L$, the image in $C$ of the norm
+$N_{L/K}(x)$ equals the product of $\sigma(x)$ over all $K$-algebra embeddings
+$\sigma\colon L→C$, raised to the inseparable degree $[L:K]_i$. The product has one factor per
+embedding, even when several embeddings take the same value at $x$.
 
 Source: Brian Conrad, Math 210B, *Norm and trace*, proof of Theorem 3.2, pp. 4–5,
-<https://math.stanford.edu/~conrad/210BPage/handouts/normtrace.pdf>. -/
+<https://math.stanford.edu/~conrad/210BPage/handouts/normtrace.pdf>, for embeddings into an
+algebraic closure of $K$. The version for an arbitrary algebraically closed $K$-algebra $C$ is
+derived here. -/
 public theorem inseparable_embedding_norm (K L C : Type*) [Field K] [Field L] [Field C]
     [Algebra K L] [Algebra K C] [FiniteDimensional K L] [IsAlgClosed C] (x : L) :
     algebraMap K C (Algebra.norm K x) = (∏ σ : L →ₐ[K] C, σ x) ^ Field.finInsepDegree K L := by
