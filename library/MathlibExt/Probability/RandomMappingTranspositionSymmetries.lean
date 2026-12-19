@@ -62,7 +62,7 @@ open Finset Function Equiv Filter Topology ProbabilityTheory
 open scoped NNReal
 open MathlibExt.Probability.OccupancyAsymptotics (binomInvCoeff abs_binomInvCoeff_le
   sum_choose_mul_binomInvCoeff_of_le expTerm poissonWeight hasSum_expTerm_mul_binomInvCoeff
-  tendsto_descFactorial_div_pow)
+  tendsto_descFactorial_div_pow poissonWeight_eq_poissonMeasure_real_singleton)
 namespace MathlibExt.Probability.RandomMappingTranspositionSymmetries
 
 private abbrev pairs (V : Type*) [Fintype V] := (univ : Finset V).powersetCard 2
@@ -1538,11 +1538,6 @@ public theorem covariance_limit : Tendsto (fun n ↦
   rw [avgCD, avgC, avgD]
   ring
 
-private lemma pm (u : ℝ≥0) (a : ℕ) : poissonWeight u a = (poissonMeasure u).real {a} := by
-  rw [poissonMeasure_real_singleton]
-  unfold poissonWeight expTerm
-  ring
-
 /-- **Joint law of isolated loops and bare two-cycles.** For a uniform map on $n$ labels, as
 $n\to\infty$, the numbers $A$ of isolated fixed points and $B$ of bare two-cycle components converge
 jointly to independent Poisson variables of means $e^{-1}$ and $e^{-2}/2$: for all $a$, $b$, the
@@ -1554,7 +1549,8 @@ public theorem bare_cycle_limits (a b : ℕ) : Tendsto (fun n ↦ average n (fun
     if bareLoops f = a ∧ bareTwos f = b then (1 : ℝ) else 0)) atTop
       (𝓝 ((poissonMeasure ⟨Real.exp (-1), (Real.exp_pos _).le⟩).real {a} *
           (poissonMeasure ⟨Real.exp (-2) / 2, by positivity⟩).real {b})) := by
-  erw [← pm, ← pm]
+  erw [← poissonWeight_eq_poissonMeasure_real_singleton,
+    ← poissonWeight_eq_poissonMeasure_real_singleton]
   exact atom_lim a b
 
 -- The limiting sum over the number i of isolated loops includes both i = 0 and i = 1 when d = 0.
@@ -1572,7 +1568,8 @@ public theorem residual_limit (d : ℕ) : Tendsto (fun n ↦ average n (fun f �
   apply tendsto_finsetSum
   intro i _
   by_cases le : i.choose 2 ≤ d <;> simp only [le, ite_true, ite_false]
-  · erw [← pm, ← pm]
+  · erw [← poissonWeight_eq_poissonMeasure_real_singleton,
+    ← poissonWeight_eq_poissonMeasure_real_singleton]
     exact atom_lim i (d - i.choose 2)
   · exact tendsto_const_nhds
 

@@ -56,7 +56,9 @@ derived here using the rook numbers and hit numbers of `RookTheory`.
 
 open Finset Function Filter Topology Equiv
 open MathlibExt.Probability.OccupancyAsymptotics (expTerm tendsto_descFactorial_div_pow
-  tendsto_div_zero_of_div_sqrt eventually_two_mul_add_lt weierstrass_product_bounds)
+  tendsto_div_zero_of_div_sqrt eventually_two_mul_add_lt weierstrass_product_bounds
+  hasSum_natCast_mul_expTerm tendsto_exp_neg_sq_half_of_exp_bounds
+  sub_eq_neg_mul_one_sub_prod_of_eq_prod tendsto_natCast_mul_sub_of_eq_prod)
 namespace MathlibExt.Probability.RandomPermutationExtremeDisplacements
 
 private abbrev Board (n : ℕ) := Finset (Fin n × Fin n)
@@ -797,28 +799,6 @@ private lemma mass_bounds {n k : ℕ} (h : k < n) :
     apply div_le_div_of_nonneg_left (by linarith) (by linarith)
     linarith [Nat.cast_nonneg (α := ℝ) i]
 
-private lemma mass_lim {k : ℕ → ℕ} {a : ℝ}
-    (h : Tendsto (fun n ↦ (k n : ℝ) / Real.sqrt n) atTop (𝓝 a)) :
-    Tendsto (fun n ↦ mass n (k n)) atTop (𝓝 (Real.exp (-a ^ 2 / 2))) := by
-  have t := (tri_lim h).neg
-  have low := t.div ((tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_div_zero_of_div_sqrt h))
-    (by norm_num)
-  rw [sub_zero, div_one] at low
-  rw [neg_div]
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
-      (Real.continuous_exp.continuousAt.tendsto.comp low)
-      (Real.continuous_exp.continuousAt.tendsto.comp t) _ _ <;>
-      filter_upwards [eventually_two_mul_add_lt (tendsto_div_zero_of_div_sqrt h)
-        (tendsto_div_zero_of_div_sqrt h)] with n fit
-  · apply le_trans _ (mass_bounds (by omega : k n < n)).1
-    apply le_of_eq
-    apply congrArg Real.exp
-    change - (tri (k n) / n) / (1 - (k n : ℝ) / n) = _
-    have p : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-    rw [show 1 - (k n : ℝ) / n = (n - k n : ℝ) / n by field_simp]
-    field_simp
-  · exact (mass_bounds (by omega : k n < n)).2.trans_eq (by simp [neg_div])
-
 private def d (n k j i : ℕ) : ℝ := j * ((k : ℝ) - i) / (((n : ℝ) - k) * ((n : ℝ) - j - i))
 
 private def total (n k j) := ∑ i ∈ range k, d n k j i
@@ -859,13 +839,6 @@ private lemma delta_ok {n k j i : ℕ} (fit : k + j < n) (lt : i < k) :
     by_contra! no
     nlinarith only [mul_nonpos_of_nonneg_of_nonpos l.le (by linarith : 1 - d n k j i ≤ 0), p]
 
-private lemma mass_change {n k j : ℕ} (fit : k + j < n) :
-    mass (n - j) k - mass n k = -(mass n k) * loss n k j := by
-  unfold loss
-  rw [mass_prod (by omega : k ≤ n - j), mass_prod (by omega : k ≤ n), prod_congr rfl (fun i hi ↦
-    ratio_row fit (mem_range.mp hi)), prod_mul_distrib]
-  ring
-
 private lemma total_bounds {n k j : ℕ} (fit : k + j < n) :
     (j : ℝ) * tri k / n ^ 2 ≤ total n k j ∧ total n k j ≤ j * tri k / (n - k - j : ℝ) ^ 2 := by
   have a : (k : ℝ) + j < n := by
@@ -889,54 +862,9 @@ private lemma total_bounds {n k j : ℕ} (fit : k + j < n) :
     rw [sq]
     apply mul_le_mul _ _ pos.le v.le <;> linarith [Nat.cast_nonneg (α := ℝ) j]
 
-private lemma total_lim {k : ℕ → ℕ} {a : ℝ}
-    (hk : Tendsto (fun n ↦ (k n : ℝ) / Real.sqrt n) atTop (𝓝 a))
-    (j : ℕ) : Tendsto (fun n : ℕ ↦ (n : ℝ) * total n (k n) j) atTop (𝓝 (j * (a ^ 2 / 2))) := by
-  have v : Tendsto (fun n : ℕ ↦ (j : ℝ) / n) atTop (𝓝 0) :=
-      tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
-  have sm := tendsto_div_zero_of_div_sqrt hk
-  have lo := (tri_lim hk).const_mul (j : ℝ)
-  have den := ((tendsto_const_nhds (x := (1 : ℝ))).sub sm).sub v
-  have hi := lo.div (den.pow 2) (by norm_num)
-  norm_num only [sub_zero, one_pow, div_one] at hi
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' lo hi _ _ <;>
-      filter_upwards [eventually_two_mul_add_lt sm v] with n hn <;>
-      have p : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-  · apply le_trans _ (mul_le_mul_of_nonneg_left (total_bounds (by omega : k n + j < n)).1 p.le)
-    apply le_of_eq
-    field_simp
-  · apply (mul_le_mul_of_nonneg_left (total_bounds (by omega : k n + j < n)).2 p.le).trans
-    apply le_of_eq
-    change _ = (_ * (_ / _)) / (1 - (k n : ℝ) / n - (j : ℝ) / n) ^ 2
-    rw [show 1 - (k n : ℝ) / n - (j : ℝ) / n = (n - k n - j : ℝ) / n by field_simp]
-    field_simp
-
 private lemma loss_sieve {n k j : ℕ} (fit : k + j < n) :
     0 ≤ loss n k j ∧ loss n k j ≤ total n k j ∧ total n k j - loss n k j ≤ (total n k j) ^ 2 :=
     weierstrass_product_bounds (range k) (d n k j) (fun _ hi ↦ delta_ok fit (mem_range.mp hi))
-
-private lemma change_lim {k : ℕ → ℕ} {a : ℝ} (hk : Tendsto (fun n ↦ (k n : ℝ) /
-    Real.sqrt n) atTop (𝓝 a)) (j : ℕ) : Tendsto (fun n : ℕ ↦ (n :
-    ℝ) * (mass (n - j) (k n) - mass n (k n))) atTop (𝓝 (-(Real.exp (-a ^ 2 / 2)) * (j * (a ^ 2 /
-    2)))) := by
-  have fit := eventually_two_mul_add_lt (tendsto_div_zero_of_div_sqrt hk)
-    (tendsto_const_nhds.div_atTop (a := (j : ℝ)) tendsto_natCast_atTop_atTop)
-  have v := total_lim hk j
-  have e := (v.pow 2).div_atTop (tendsto_natCast_atTop_atTop (R := ℝ))
-  have lo := v.sub e
-  rw [sub_zero] at lo
-  have l : Tendsto (fun n : ℕ ↦ (n : ℝ) * loss n (k n) j) atTop (𝓝 (j * (a ^ 2 / 2))) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' lo v _ _ <;> filter_upwards [fit] with n hn <;>
-        have p : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-    · obtain ⟨_, _, b⟩ := loss_sieve (by omega : k n + j < n)
-      change _ - ((n : ℝ) * total n (k n) j) ^ 2 / n ≤ _
-      rw [mul_pow, pow_two (n : ℝ), mul_assoc, mul_div_cancel_left₀ _ p.ne']
-      nlinarith only [mul_le_mul_of_nonneg_left b p.le]
-    · exact mul_le_mul_of_nonneg_left (loss_sieve (by omega : k n + j < n)).2.1 p.le
-  apply ((mass_lim hk).neg.mul l).congr'
-  filter_upwards [fit] with n hn
-  rw [mass_change (by omega : k n + j < n)]
-  ring
 
 private lemma change_bd {n k j : ℕ} (hn : 2 * (k + j) < n) :
     ‖(n : ℝ) * (mass (n - j) k - mass n k)‖ ≤ 4 * j * (tri k / n) := by
@@ -952,8 +880,9 @@ private lemma change_bd {n k j : ℕ} (hn : 2 * (k + j) < n) :
       (Real.exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr
       (by unfold tri; positivity)) p.le))
   have ⟨lp, lt, _⟩ := loss_sieve fit
-  rw [mass_change fit, Real.norm_eq_abs, abs_mul, abs_mul, abs_neg, abs_of_nonneg p.le,
-    abs_of_nonneg mpos, abs_of_nonneg lp]
+  rw [show mass (n - j) k - mass n k = -(mass n k) * loss n k j from
+    sub_eq_neg_mul_one_sub_prod_of_eq_prod mass_prod ratio_row fit, Real.norm_eq_abs, abs_mul,
+    abs_mul, abs_neg, abs_of_nonneg p.le, abs_of_nonneg mpos, abs_of_nonneg lp]
   apply (mul_le_mul_of_nonneg_left ((mul_le_of_le_one_left lp ml).trans (lt.trans
       (total_bounds fit).2)) p.le).trans
   have ds : (n : ℝ) / 2 ≤ (n : ℝ) - k - j := by
@@ -985,18 +914,6 @@ private lemma coeff_bd {n l j : ℕ} (hj : j ≤ l) (hn : 2 * l < n) :
   exact r_upper l j
 /-! ## Summing the first dependence term -/
 
-private lemma marked_sum (x : ℝ) : HasSum (fun j : ℕ ↦ j * expTerm x j) (x * Real.exp x) := by
-  let f (j : ℕ) := (j : ℝ) * expTerm x j
-  have h : HasSum (fun j ↦ f (j + 1)) (x * Real.exp x) := by
-    rw [Real.exp_eq_exp_ℝ]
-    apply ((NormedSpace.expSeries_div_hasSum_exp x).mul_left x).congr_fun
-    intro j
-    unfold f expTerm
-    rw [pow_succ, Nat.factorial_succ]
-    push_cast
-    field_simp
-  simpa [f] using (hasSum_nat_add_iff 1).mp h
-
 private def summand (n k l j : ℕ) :=
     (-1 : ℝ) ^ j * coeff n l j * ((n : ℝ) * (mass (n - j) k - mass n k))
 
@@ -1013,10 +930,12 @@ private lemma cov_lim {k l : ℕ → ℕ} {a b : ℝ} (hk : Tendsto (fun n ↦ (
   have Cp : 0 ≤ C := by
     unfold C B
     positivity
-  have dom := ((marked_sum C).summable.mul_left H)
+  have dom := ((hasSum_natCast_mul_expTerm C).summable.mul_left H)
   have point (j : ℕ) : Tendsto (fun n ↦ summand n (k n) (l n) j) atTop (𝓝 (g j)) := by
     unfold summand
-    have v := ((coeff_lim hl j).const_mul ((-1 : ℝ) ^ j)).mul (change_lim hk j)
+    have v := ((coeff_lim hl j).const_mul ((-1 : ℝ) ^ j)).mul
+      (tendsto_natCast_mul_sub_of_eq_prod mass_bounds mass_prod ratio_row delta_ok total_bounds hk
+        (tri_lim hk) j)
     have eq : g j = (-1 : ℝ) ^ j * ((b ^ 2 / 2) ^ j / j.factorial) *
         (-(Real.exp (-a ^ 2 / 2)) * (j * (a ^ 2 / 2))) := by
       unfold g expTerm A B
@@ -1055,7 +974,7 @@ private lemma cov_lim {k l : ℕ → ℕ} {a b : ℝ} (hk : Tendsto (fun n ↦ (
       unfold H A expTerm
       positivity
   have t := tendsto_tsum_of_dominated_convergence dom point bound
-  have val := (marked_sum (-B)).mul_left (-A * Real.exp (-A))
+  have val := (hasSum_natCast_mul_expTerm (-B)).mul_left (-A * Real.exp (-A))
   change HasSum g _ at val
   rw [val.tsum_eq] at t
   rw [show (a ^ 2 / 2) * (b ^ 2 / 2) * Real.exp (-(a ^ 2 / 2 + b ^ 2 / 2)) = (-A * Real.exp (-A)) *
@@ -1293,7 +1212,7 @@ private lemma pr_one_lim {k : ℕ → ℕ} {a : ℝ}
     (b : Bool) :
     Tendsto (fun n ↦ probability n (fun σ ↦ k n ≤ deficit σ b)) atTop (𝓝 (Real.exp (-a ^ 2 /
         2))) := by
-  apply (mass_lim h).congr'
+  apply (tendsto_exp_neg_sq_half_of_exp_bounds mass_bounds h (tri_lim h)).congr'
   filter_upwards [eventually_two_mul_add_lt (tendsto_div_zero_of_div_sqrt h)
     (tendsto_div_zero_of_div_sqrt h)] with n hn
   exact (pr_one (by omega) b).symm
