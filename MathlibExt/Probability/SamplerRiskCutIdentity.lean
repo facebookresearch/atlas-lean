@@ -27,9 +27,10 @@ namespace MathlibExt.Probability.SamplerRiskCutIdentity
 open Finset
 variable {R I : Type*} [Fintype R] [Fintype I] [DecidableEq I]
 
-/-- **Squared integration risk.** For finite seeds and population, subtract the desired
-population weights from each seed's empirical weights to give a signed row of errors. Average
-the square of the row's evaluation at a test function using the supplied seed weights.
+/-- **Weighted squared integration risk.** For finite seeds and population, real seed weights
+$p$, rows $d_r$ supplied as data and a test $f$, the sum over seeds of $p_r$ times the square
+of $\sum_i d_{r,i} f_i$. When $p$ is nonnegative with total mass one and each row is a seed's
+empirical weights minus the target weights, this is the expected squared error on $f$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Definition 3.29 and Theorem 3.30, p. 71. The book defines a tail guarantee. The
@@ -37,8 +38,9 @@ expectation of squared error is the loss studied here. -/
 noncomputable def risk (p : R → ℝ) (d : R → I → ℝ) (f : I → ℝ) :=
   ∑ r, p r * (∑ i, d r i * f i)^2
 
-/-- **Gram entry of two sampling errors.** Average their product over the finite seed space.
-The rows need not have mean zero over seeds: this includes both bias and variability.
+/-- **Gram entry of two sampling-error coordinates.** For real seed weights $p$ and rows $d_r$,
+the sum over seeds of $p_r\,d_{r,i}\,d_{r,j}$. When $p$ is nonnegative with total mass one
+this is the expected product of the two errors; the rows need not have mean zero over seeds.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Definition 3.29 and Theorem 3.30, p. 71. The source's sampler need not be expressed as
@@ -47,10 +49,11 @@ noncomputable def gram (p : R → ℝ) (d : R → I → ℝ) (i j : I) := ∑ r,
 
 private def bit (S : Finset I) (i : I) : ℝ := if i ∈ S then 1 else 0
 
-/-- **Risk of an indicator is a cut sum.** Assume each error row sums to zero over the
-finite population, as it does for two probability weight vectors. The squared error on the
-indicator of a set equals the negative sum of cross-set Gram entries. No seed-unbiasedness
-or independence between sampled sites is assumed.
+/-- **Risk of an indicator is a cut sum.** Assume each row sums to zero over the finite
+population, as it does for the difference of two probability weight vectors. Then for any
+real seed weights, possibly signed, the weighted risk of the indicator of a set $S$ equals
+minus the sum of the Gram entries with $i\in S$ and $j\notin S$. No seed-unbiasedness or
+independence between sampled sites is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Definition 3.29 and Theorem 3.30, p. 71. The book considers Boolean sampler tests. This
