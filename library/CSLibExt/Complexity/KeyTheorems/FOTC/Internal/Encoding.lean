@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.KeyTheorems.FOTC.Internal.Arithmetic
+public import CSLibExt.Computability.Complexity.PairEncodingConverter
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 public import MathlibExt.Computability.BinaryNatEncoding
 
@@ -106,26 +107,10 @@ theorem size_decodeNat_le (b : List Bool) :
   rw [length_encodeNat] at h
   exact h ▸ length_normalizeNat_le b
 
--- Canonical list-of-booleans encoding (`[true, b, false]` per bit) and `TCOrderedGraph` decoding.
-
-def encodeBoolList (T : List Bool) : List Bool :=
-  ((T.map fun b => [b]).map delimit).flatten
-
-theorem bitEncode_list_bool (T : List Bool) : bitEncode T = encodeBoolList T := rfl
-
-@[simp] theorem encodeBoolList_nil : encodeBoolList [] = [] := rfl
-
-@[simp] theorem encodeBoolList_cons (b : Bool) (T : List Bool) :
-    encodeBoolList (b :: T) = true :: b :: false :: encodeBoolList T := rfl
-
-@[simp] theorem length_encodeBoolList (T : List Bool) :
-    (encodeBoolList T).length = 3 * T.length := by
-  induction T with
-  | nil => rfl
-  | cons b T ih => simp [ih]; omega
+-- Decoding of `List Bool` and `TCOrderedGraph` bitstring encodings.
 
 theorem bitDecode_list_bool_eq_some_iff (y T : List Bool) :
-    bitDecode (α := List Bool) y = some T ↔ y = encodeBoolList T := by
+    bitDecode (α := List Bool) y = some T ↔ y = bitEncode T := by
   change (undelimitBlocks y).bind (·.mapM (bitDecode (α := Bool))) = some T ↔ _
   simp only [Option.bind_eq_some_iff]
   constructor
@@ -157,16 +142,16 @@ theorem bitDecode_list_bool_eq_some_iff (y T : List Bool) :
 
 theorem bitDecode_tcOrderedGraph_eq_some_iff (x : List Bool) (n : ℕ) (T : List Bool) :
     bitDecode (α := TCOrderedGraph) x = some (n, T) ↔
-      ∃ b : List Bool, x = delimit b ++ encodeBoolList T ∧ Computability.decodeNat b = n := by
+      ∃ b : List Bool, x = delimit b ++ bitEncode T ∧ Computability.decodeNat b = n := by
   constructor
   · intro h
     obtain ⟨b, rest, rfl, hb, hrest⟩ := decoded_pair_parts h
     have hn : Computability.decodeNat b = n := Option.some.inj hb
-    have ht : rest = encodeBoolList T := (bitDecode_list_bool_eq_some_iff rest T).mp hrest
+    have ht : rest = bitEncode T := (bitDecode_list_bool_eq_some_iff rest T).mp hrest
     exact ⟨b, ht ▸ rfl, hn⟩
   · rintro ⟨b, rfl, hdec⟩
     have hdecN : bitDecode (α := ℕ) b = some n := congrArg some hdec
-    have hdecT : bitDecode (α := List Bool) (encodeBoolList T) = some T :=
+    have hdecT : bitDecode (α := List Bool) (bitEncode T) = some T :=
       (bitDecode_list_bool_eq_some_iff _ _).mpr rfl
     unfold bitDecode MetaMathlibExt.BitstringEncoding.instProd
     simp [hdecN, hdecT]
@@ -174,7 +159,7 @@ theorem bitDecode_tcOrderedGraph_eq_some_iff (x : List Bool) (n : ℕ) (T : List
 theorem tcEncodings_eq_true_iff (K : Set TCOrderedGraph) (x : List Bool) :
     tcEncodings K x = true ↔
       ∃ (n : ℕ) (T : List Bool), (n, T) ∈ K ∧ T.length = n * n ∧
-        ∃ b : List Bool, x = delimit b ++ encodeBoolList T ∧ Computability.decodeNat b = n := by
+        ∃ b : List Bool, x = delimit b ++ bitEncode T ∧ Computability.decodeNat b = n := by
   simp only [tcEncodings, decide_eq_true_eq]
   constructor
   · rintro ⟨⟨n, T⟩, hK, hdec, hlen⟩
@@ -182,7 +167,7 @@ theorem tcEncodings_eq_true_iff (K : Set TCOrderedGraph) (x : List Bool) :
   · rintro ⟨n, T, hK, hlen, hb⟩
     exact ⟨(n, T), hK, (bitDecode_tcOrderedGraph_eq_some_iff x n T).mpr hb, hlen⟩
 
--- Length and element indexing of `delimit`, `encodeBoolList`, and `bitEncode G`.
+-- Length and element indexing of `delimit`, `bitEncode T`, and `bitEncode G`.
 
 theorem delimit_getElem? (b : List Bool) (i : ℕ) :
     (delimit b)[i]? =
@@ -208,21 +193,24 @@ theorem delimit_getElem? (b : List Bool) (i : ℕ) :
       · rfl
       · rfl
 
-theorem encodeBoolList_getElem? (T : List Bool) (i : ℕ) :
-    (encodeBoolList T)[i]? =
+theorem bitEncode_list_bool_getElem? (T : List Bool) (i : ℕ) :
+    (bitEncode T)[i]? =
       if i < 3 * T.length then
         if i % 3 = 0 then some true
         else if i % 3 = 1 then T[i / 3]?
         else some false
       else none := by
   induction T generalizing i with
-  | nil => simp [encodeBoolList]
+  | nil =>
+    have hnil : bitEncode ([] : List Bool) = [] := rfl
+    simp [hnil]
   | cons c T ih =>
+    have hcons : bitEncode (c :: T) = true :: c :: false :: bitEncode T := rfl
     rcases i with _ | _ | _ | i
-    · rfl
-    · rfl
-    · rfl
-    · simp only [encodeBoolList_cons, List.getElem?_cons_succ, List.length_cons, ih i]
+    · rw [hcons]; rfl
+    · rw [hcons]; rfl
+    · rw [hcons]; rfl
+    · simp only [hcons, List.getElem?_cons_succ, List.length_cons, ih i]
       have hmod : (i + 3) % 3 = i % 3 := by omega
       have hdiv : (i + 3) / 3 = i / 3 + 1 := by omega
       rw [hmod, hdiv]
@@ -234,8 +222,9 @@ theorem encodeBoolList_getElem? (T : List Bool) (i : ℕ) :
 
 theorem length_bitEncode_tcOrderedGraph (G : TCOrderedGraph) :
     (bitEncode G).length = 2 * G.1.size + 1 + 3 * G.2.length := by
-  change (delimit (Computability.encodeNat G.1) ++ encodeBoolList G.2).length = _
-  rw [List.length_append, length_delimit, length_encodeNat, length_encodeBoolList]
+  change (delimit (Computability.encodeNat G.1) ++ bitEncode G.2).length = _
+  rw [List.length_append, length_delimit, length_encodeNat,
+    Cslib.Complexity.DenseSAT.Converter.length_bitEncode_list]
 
 theorem length_bitEncode_tcOrderedGraph_lt_cube {G : TCOrderedGraph}
     (hT : G.2.length = G.1 * G.1) (h5 : 5 ≤ G.1) :
@@ -261,7 +250,7 @@ theorem bitEncode_tcOrderedGraph_getElem? (G : TCOrderedGraph) (i : ℕ) :
         else if off % 3 = 1 then G.2[off / 3]?
         else some false
       else none := by
-  change (delimit (Computability.encodeNat G.1) ++ encodeBoolList G.2)[i]? = _
+  change (delimit (Computability.encodeNat G.1) ++ bitEncode G.2)[i]? = _
   have hdl : (delimit (Computability.encodeNat G.1)).length = 2 * G.1.size + 1 := by
     rw [length_delimit, length_encodeNat]
   by_cases h1 : i < 2 * G.1.size
@@ -277,7 +266,7 @@ theorem bitEncode_tcOrderedGraph_getElem? (G : TCOrderedGraph) (i : ℕ) :
       rw [List.getElem?_append_left hlt, delimit_getElem?, length_encodeNat,
         ite_eq_right h1, ite_eq_left h2, ite_eq_right h1, ite_eq_left h2]
     · have hge : (delimit (Computability.encodeNat G.1)).length ≤ i := by omega
-      rw [List.getElem?_append_right hge, hdl, encodeBoolList_getElem?,
+      rw [List.getElem?_append_right hge, hdl, bitEncode_list_bool_getElem?,
         ite_eq_right h1, ite_eq_right h2]
       by_cases h3 : i < 2 * G.1.size + 1 + 3 * G.2.length
       · have h3' : i - (2 * G.1.size + 1) < 3 * G.2.length := by omega
@@ -374,12 +363,12 @@ theorem tcEval_inputLenF (G : TCOrderedGraph) (hT : G.2.length = G.1 * G.1) (h5 
   · intro hlen
     have hcube := length_bitEncode_tcOrderedGraph_lt_cube hT h5
     rw [length_bitEncode_tcOrderedGraph, hT] at hcube
-    let v₁ := ofNatTuple (by omega : 0 < G.1) 3 (2 * G.1.size)
-    let v₂ := ofNatTuple (by omega : 0 < G.1) 3 (2 * G.1.size + 1)
+    let v₁ := ofNatTuple (n := G.1) 3 (2 * G.1.size) (by omega)
+    let v₂ := ofNatTuple (n := G.1) 3 (2 * G.1.size + 1) (by omega)
     let v₃ : Fin 3 → Fin G.1 := fun i =>
       if i.val = 0 then ⟨3, by omega⟩ else ⟨0, by omega⟩
-    have hv1 : tupleVal v₁ = 2 * G.1.size := tupleVal_ofNatTuple _ 3 _ (by omega)
-    have hv2 : tupleVal v₂ = 2 * G.1.size + 1 := tupleVal_ofNatTuple _ 3 _ (by omega)
+    have hv1 : tupleVal v₁ = 2 * G.1.size := tupleVal_ofNatTuple 3 _ _
+    have hv2 : tupleVal v₂ = 2 * G.1.size + 1 := tupleVal_ofNatTuple 3 _ _
     have hv3 : tupleVal v₃ = 3 * (G.1 * G.1) := by
       rw [tupleVal_three]; simp [v₃, Nat.pow_two]
     refine ⟨v₁, v₂, v₃, ⟨hv1, hv2⟩, by simp [extendEnv, v₃], by simp [extendEnv, v₃],
@@ -568,12 +557,12 @@ theorem tcEval_bitEncodeAtF (G : TCOrderedGraph) (hT : G.2.length = G.1 * G.1) (
         simp only [hmod, show (2 : ℕ) ≠ 0 by omega, show (2 : ℕ) ≠ 1 by omega, ↓reduceIte]
         cases b <;> simp at hb ⊢
   · intro hget
-    let v₁ := ofNatTuple (by omega : 0 < G.1) 3 (2 * G.1.size)
-    let v₂ := ofNatTuple (by omega : 0 < G.1) 3 (2 * G.1.size + 1)
-    let v₃ := ofNatTuple (by omega : 0 < G.1) 3 (bitEncode G).length
-    have hv1 : tupleVal v₁ = 2 * G.1.size := tupleVal_ofNatTuple _ 3 _ (by omega)
-    have hv2 : tupleVal v₂ = 2 * G.1.size + 1 := tupleVal_ofNatTuple _ 3 _ (by omega)
-    have hv3 : tupleVal v₃ = (bitEncode G).length := tupleVal_ofNatTuple _ 3 _ (by omega)
+    let v₁ := ofNatTuple (n := G.1) 3 (2 * G.1.size) (by omega)
+    let v₂ := ofNatTuple (n := G.1) 3 (2 * G.1.size + 1) (by omega)
+    let v₃ := ofNatTuple (n := G.1) 3 (bitEncode G).length (by omega)
+    have hv1 : tupleVal v₁ = 2 * G.1.size := tupleVal_ofNatTuple 3 _ _
+    have hv2 : tupleVal v₂ = 2 * G.1.size + 1 := tupleVal_ofNatTuple 3 _ _
+    have hv3 : tupleVal v₃ = (bitEncode G).length := tupleVal_ofNatTuple 3 _ _
     by_cases h1 : k < 2 * G.1.size
     · rw [ite_eq_left h1] at hget
       refine ⟨v₁, v₂, v₃, ⟨hv1, hv2⟩, hv3, by omega, Or.inl ⟨by omega, ?_⟩⟩
@@ -603,11 +592,11 @@ theorem tcEval_bitEncodeAtF (G : TCOrderedGraph) (hT : G.2.length = G.1 * G.1) (
         · rw [ite_eq_left h3] at hget
           refine ⟨v₁, v₂, v₃, ⟨hv1, hv2⟩, hv3, by omega, Or.inr (Or.inr ?_)⟩
           set offN := k - (2 * G.1.size + 1)
-          let off := ofNatTuple (by omega : 0 < G.1) 3 offN
-          let e := ofNatTuple (by omega : 0 < G.1) 3 (offN / 3)
+          let off := ofNatTuple (n := G.1) 3 offN (by omega)
+          let e := ofNatTuple (n := G.1) 3 (offN / 3) (by omega)
           let r : Fin G.1 := ⟨offN % 3, by omega⟩
-          have hoff : tupleVal off = offN := tupleVal_ofNatTuple _ 3 _ (by omega)
-          have he : tupleVal e = offN / 3 := tupleVal_ofNatTuple _ 3 _ (by omega)
+          have hoff : tupleVal off = offN := tupleVal_ofNatTuple 3 _ _
+          have he : tupleVal e = offN / 3 := tupleVal_ofNatTuple 3 _ _
           refine ⟨off, e, r, by rw [hv2, hoff]; omega,
             ⟨by simp [r]; omega, by simp [r, hoff, he]; omega⟩, ?_⟩
           by_cases hm0 : offN % 3 = 0
@@ -671,9 +660,9 @@ theorem tcEval_inputSymbolF (G : TCOrderedGraph) (hT : G.2.length = G.1 * G.1) (
         · rfl
         · exact List.getElem?_eq_none (by omega)
     · intro h
-      have hlenVal : tupleVal (ofNatTuple (by omega : 0 < G.1) 3 (bitEncode G).length) =
-          (bitEncode G).length := tupleVal_ofNatTuple _ 3 _ (by omega)
-      refine ⟨ofNatTuple (by omega : 0 < G.1) 3 (bitEncode G).length, hlenVal, ?_⟩
+      have hlenVal : tupleVal (ofNatTuple (n := G.1) 3 (bitEncode G).length (by omega)) =
+          (bitEncode G).length := tupleVal_ofNatTuple 3 _ _
+      refine ⟨ofNatTuple (n := G.1) 3 (bitEncode G).length (by omega), hlenVal, ?_⟩
       by_cases h0 : tupleVal (ρ ∘ pos) = 0
       · exact Or.inl h0
       · rw [ite_eq_right h0] at h
@@ -700,8 +689,8 @@ theorem tcEval_inputSymbolF (G : TCOrderedGraph) (hT : G.2.length = G.1 * G.1) (
       · rw [ite_eq_right h0] at h
         have hlt : tupleVal (ρ ∘ pos) - 1 < G.1 ^ 3 :=
           lt_of_le_of_lt (Nat.sub_le _ _) (tupleVal_lt (ρ ∘ pos))
-        refine ⟨ofNatTuple (by omega : 0 < G.1) 3 (tupleVal (ρ ∘ pos) - 1), ?_, ?_⟩
-        · rw [tupleVal_ofNatTuple _ 3 _ hlt]; omega
-        · rwa [tupleVal_ofNatTuple _ 3 _ hlt]
+        refine ⟨ofNatTuple 3 (tupleVal (ρ ∘ pos) - 1) hlt, ?_, ?_⟩
+        · rw [tupleVal_ofNatTuple]; omega
+        · rwa [tupleVal_ofNatTuple]
 
 end Cslib.Complexity.FOTC.Internal
