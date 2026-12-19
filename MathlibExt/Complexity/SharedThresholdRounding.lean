@@ -11,6 +11,7 @@ module
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Tactic
+import Mathlib.Topology.UnitInterval
 
 @[expose] public section
 
@@ -18,23 +19,17 @@ namespace MathlibExt.Complexity
 open Set MeasureTheory Finset
 open scoped symmDiff
 
-private lemma massGap {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasure μ]
-    {A B : Set Ω} (ma : MeasurableSet A) (mb : MeasurableSet B) :
-    |μ.real A-μ.real B| ≤ μ.real (A ∆ B) := by
-  have a := measureReal_sdiff_add_inter (μ := μ) (s := A) mb
-  have b := measureReal_sdiff_add_inter (μ := μ) (s := B) ma
-  rw [inter_comm B A] at b
-  have h : Disjoint (A\B) (B\A) := Set.disjoint_left.mpr fun _ hx hy => hx.2 hy.1
-  rw [Set.symmDiff_def,measureReal_union h (mb.diff ma)]; apply abs_le.mpr
-  constructor <;> linarith only [a,b,measureReal_nonneg (μ := μ) (s := A\B),
-    measureReal_nonneg (μ := μ) (s := B\A)]
-
 /-- **One uniform threshold minimizes all pairwise rounding disagreements simultaneously.**
-Clip each real score to $[-1,1]$, then declare its bit true below the corresponding
-rank $(1+s)/2$ in the unit interval. With one threshold shared by all scores, the
-expected weighted number of mismatches is half the weighted sum of absolute clipped
-score differences. It is minimal over joint laws with those output marginals. A target
-sign already in $\{-1,1\}$ therefore costs at most half its original absolute error.
+Let $I$ be a finite index set with nonnegative weights $w_i$ and two real scores $a_i$, $b_i$
+for each index. Clip a score $x$ to $c(x)=\max(-1,\min(1,x))$ and set its rank
+$r(x)=(1+c(x))/2$. A threshold $t$ in $(0,1]$ makes the bit of $x$ true exactly on the event
+$0<t\le r(x)$. Let $\nu$ be Lebesgue measure restricted to $(0,1]$, and let the cost be
+$\frac12\sum_i w_i|c(a_i)-c(b_i)|$. Then $\nu$ is a probability measure and each event
+$0<t\le r(x)$ has $\nu$-measure $r(x)$. The $\nu$-integral of
+$\sum_i w_i$ times the indicator that the bits of $a_i$ and $b_i$ differ equals the cost. For
+every probability measure $\mu$ and measurable events $A_i$, $B_i$ with $\mu(A_i)=r(a_i)$ and
+$\mu(B_i)=r(b_i)$, the cost is at most $\sum_i w_i\,\mu(A_i\mathbin{\triangle}B_i)$. If every
+$a_i$ is $1$ or $-1$, the cost is at most $\frac12\sum_i w_i|a_i-b_i|$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.34, p. 89, which asks for an expected sign-classification
@@ -46,6 +41,8 @@ theorem shared_threshold_rounding {I : Type*} [Fintype I] (w a b : I → ℝ) (h
     let rank := fun x : ℝ => (1+clip x)/2
     let E := fun x => Set.Ioc 0 (rank x)
     let cost := (∑ i,w i*|clip (a i)-clip (b i)|)/2
+    (IsProbabilityMeasure (volume.restrict (Set.Ioc (0:ℝ) 1)) ∧
+      ∀ x, (volume.restrict (Set.Ioc (0:ℝ) 1)).real (E x) = rank x) ∧
     (∫ t in Set.Ioc (0:ℝ) 1, ∑ i,w i*(E (a i) ∆ E (b i)).indicator (fun _ => (1:ℝ)) t) = cost ∧
       (∀ {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
         (A B : I → Set Ω), (∀ i,MeasurableSet (A i)) → (∀ i,MeasurableSet (B i)) →
@@ -72,6 +69,10 @@ theorem shared_threshold_rounding {I : Type*} [Fintype I] (w a b : I → ℝ) (h
   have prob i : (volume.restrict (Set.Ioc (0:ℝ) 1)).real (E (a i) ∆ E (b i))=
       |clip (a i)-clip (b i)|/2 := by
     rw [measureReal_restrict_apply (meas i),Set.inter_eq_left.mpr (subset _ _),length,diff]
+  refine ⟨⟨⟨by simp⟩,fun x => ?_⟩,?_⟩
+  · rw [measureReal_restrict_apply measurableSet_Ioc,
+      Set.inter_eq_left.mpr (Set.Ioc_subset_Ioc_right (bounds x).2),
+      Real.volume_real_Ioc_of_le (bounds x).1,sub_zero]
   constructor
   · rw [integral_finsetSum]
     · dsimp only [cost]; rw [sum_div]; apply sum_congr rfl; intro i _
@@ -81,11 +82,14 @@ theorem shared_threshold_rounding {I : Type*} [Fintype I] (w a b : I → ℝ) (h
   refine ⟨?_,?_⟩
   · intro Ω _ μ _ A B ma mb pa pb; dsimp only [cost]; rw [sum_div]; apply sum_le_sum; intro i _
     rw [mul_div_assoc,← diff,← pa,← pb]
-    exact mul_le_mul_of_nonneg_left (massGap μ (ma i) (mb i)) (hw i)
-  · intro sign; dsimp only [cost]; apply div_le_div_of_nonneg_right _ (by norm_num)
+    exact mul_le_mul_of_nonneg_left
+      (abs_measureReal_sub_le_measureReal_symmDiff (ma i).nullMeasurableSet
+        (mb i).nullMeasurableSet) (hw i)
+  · -- Clipping is the projection onto `[-1,1]`, which is 1-Lipschitz.
+    intro _; dsimp only [cost]; apply div_le_div_of_nonneg_right _ (by norm_num)
     apply sum_le_sum; intro i _; apply mul_le_mul_of_nonneg_left _ (hw i)
-    rcases sign i with h|h <;> rw [h] <;> dsimp only [clip] <;> simp only [min_def,max_def]
-    all_goals split_ifs <;> rw [abs_le] <;> constructor <;>
-      grind [le_abs_self (1-b i),neg_le_abs (1-b i),le_abs_self (-1-b i),neg_le_abs (-1-b i)]
+    have h : (-1:ℝ) ≤ 1 := by norm_num
+    have e x : clip x = projIcc (-1) 1 h x := (coe_projIcc (-1) 1 h x).symm
+    rw [e,e]; exact abs_projIcc_sub_projIcc h
 
 end MathlibExt.Complexity
