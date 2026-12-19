@@ -18,9 +18,9 @@ import Mathlib.Tactic.Ring
 import Mathlib.Combinatorics.Colex
 
 /-!
-Internal reduction from 3-COLOR to EXACT COVER BY 3-SETS (X3C). The second step goes from
-X3C with $q\ge2$, triples $a<b<c<3q$ and pairwise distinct $(a,b)$ pairs to
-ADDITION CHAIN FOR A SEQUENCE. This construction is derived here.
+Internal reduction from 3-COLOR on the graphs produced by `Cslib.Complexity.Karp.reduceCol` to
+EXACT COVER BY 3-SETS (X3C). The second step goes from X3C with $q\ge2$, triples $a<b<c<3q$ and
+pairwise distinct $(a,b)$ pairs to ADDITION CHAIN FOR A SEQUENCE. This construction is derived here.
 -/
 
 @[expose] public section
@@ -1412,8 +1412,8 @@ theorem x3cToACS_wellFormed {q : ℕ} (hq : 2 ≤ q) (S : List (ℕ × ℕ × �
   · simp only [x3cToACS, x3cBound]; omega
 
 -- Any finite set `A ⊆ ℕ` containing `1` in which every `x ∈ A` with `x ≠ 1` is `y + z` for some
--- `y, z ∈ A` with `y < x` and `z < x` yields a strictly increasing addition chain of length
--- `A.card`.
+-- `y, z ∈ A` with `y < x` and `z < x` yields a strictly increasing addition chain with
+-- `A.card` entries.
 private theorem isAdditionChain_of_closed_finset {A : Finset ℕ} (h1 : 1 ∈ A)
     (hpos : ∀ x ∈ A, 1 ≤ x)
     (hstep : ∀ x ∈ A, x ≠ 1 → ∃ y ∈ A, ∃ z ∈ A, y < x ∧ z < x ∧ x = y + z) :
