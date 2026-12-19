@@ -1,6 +1,6 @@
 # The singular point of a coefficient-free cluster algebra of type B
 
-Let $K$ be a field of characteristic $p$ (possibly zero), let $n\ge2$, and let $\mathcal A(B_n)$ be the cluster algebra over $K$ of Dynkin type $B_n$ with trivial coefficients. Put $X=\operatorname{Spec}\mathcal A(B_n)$. To specify coordinates, let $P_j=P_j(z_1,\ldots,z_j)$ be the determinant of the $j\times j$ tridiagonal matrix with diagonal $z_1,\ldots,z_j$, both adjacent diagonals equal to $-1$, and zeros elsewhere; put $P_0=1$. The presentation of Lemma 5.1 is
+Let $K$ be a field of characteristic $p$ (possibly zero), let $n\ge2$, and let $\mathcal A(B_n)$ be the coefficient-free cluster algebra over $K$ of the seed whose exchange matrix $B=(b_{ij})$ has $b_{i,i+1}=1$ and $b_{i+1,i}=-1$ for $1\le i\le n-2$, $b_{n-1,n}=1$, $b_{n,n-1}=-2$, and all other entries $0$ (the type $B_n$ convention of §5.1; with it the acyclic exchange relations end with $x_{n-1}x_{n-1}'=x_n^2+x_{n-2}$ and $x_nx_n'=x_{n-1}+1$). Put $X=\operatorname{Spec}\mathcal A(B_n)$. To specify coordinates, let $P_j=P_j(z_1,\ldots,z_j)$ be the determinant of the $j\times j$ tridiagonal matrix with diagonal $z_1,\ldots,z_j$, both adjacent diagonals equal to $-1$, and zeros elsewhere; put $P_0=1$. The presentation of Lemma 5.1 is
 
 $$
 \mathcal A(B_n)\cong K[z_1,\ldots,z_{n-1},u_1,u_2,u_3]/(g_n,h_n),
@@ -31,6 +31,10 @@ $$
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md) gives the meaning of the two defining relations in the coordinates of Lemma 5.1 (v2, p. 24).
 - [Regular local ring](../../local-rings/regular-local-rings/regular-local-ring.md) gives the local criterion for regularity; a singular point of $X$ is one whose local ring is not regular.
 - [Completion at a maximal ideal via localization](../../local-rings/adic-completion-scalars-inverse-limits-and-local/exists-adic-completion-localization-ring.md) identifies the maximal-ideal completion in the authors' definition of the local $A_1$ type (v2, p. 2).
+- [Seed mutation without frozen variables](../seed-mutation-and-the-laurent-phenomenon/seed-mutation.md) gives the mutation of the seed with the exchange matrix above.
+- [Cluster variables of a seed pattern](../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md) gives the cluster variables that generate $\mathcal A(B_n)$.
+- [Skew-symmetrizable integer matrix](../seed-mutation-and-the-laurent-phenomenon/is-skew-symmetrizable.md) is the class of the exchange matrix $B$.
+- [Field](../../../Algebra/rings-and-fields/field.md) is the base $K$ of characteristic $p$.
 
 ## Proof depends on
 
@@ -44,4 +48,4 @@ Formalize the characteristic and rank criterion for singularity, the coordinates
 
 ## Sources
 
-- Angélica Benito, Eleonore Faber, Hussein Mourtada and Bernd Schober, [*Classification of singularities of cluster algebras of finite type: the case of trivial coefficients*](https://doi.org/10.1017/S0017089522000209), *Glasgow Mathematical Journal* **65** (2023), no. 1, 170–204. Locators for [arXiv:2106.10290v2](https://arxiv.org/abs/2106.10290v2): notation and completed-local-ring convention, p. 2; Theorem A(2), p. 3; Definition 3.1 and continuant results, pp. 12–15; Lemma 5.1 and Proposition 5.2 with proof, pp. 24–25.
+- Angélica Benito, Eleonore Faber, Hussein Mourtada and Bernd Schober, [*Classification of singularities of cluster algebras of finite type: the case of trivial coefficients*](https://doi.org/10.1017/S0017089522000209), *Glasgow Mathematical Journal* **65** (2023), no. 1, 170–204. Locators for [arXiv:2106.10290v2](https://arxiv.org/abs/2106.10290v2): notation and completed-local-ring convention, p. 2; Theorem A(2), p. 3; Definition 3.1 and continuant results, pp. 12–15; type $B_n$ exchange matrix, §5.1, p. 24; Lemma 5.1 and Proposition 5.2 with proof, pp. 24–25.
