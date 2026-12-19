@@ -15,12 +15,13 @@ The empty sum gives $E_0(w)=1-w$. For an infinite list, the product converges un
 
 ## Proof depends on
 
-- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../cauchy-theory/isolated-singularities/riemann-removable-singularity.md): at each listed zero the numerator and the canonical product including the origin factor have equal vanishing orders. Cancelling the common power leaves a quotient of holomorphic functions with nonzero values there, so the quotient extends with nonzero value.
+- [Factorization at a zero of a holomorphic function](../../cauchy-theory/local-normal-form-of-holomorphic-functions/factorization-at-a-holomorphic-zero.md): at each listed zero the numerator and the canonical product including the origin factor have equal vanishing orders $k$. Factor both as $(z-a)^k$ times a holomorphic function that does not vanish at $a$; cancelling $(z-a)^k$ leaves a quotient of these two factors, which is holomorphic near $a$ with nonzero value there.
+- [Primitive of a function on a plane region](../../cauchy-theory/contour-integrals-and-antiderivatives/primitive-on-a-plane-region.md): the entire function $h^{\prime}/h$ below has a primitive on the whole plane.
 - [A function with zero derivative on a region is constant](../../cauchy-theory/cauchy-riemann-equations/zero-derivative-on-region-is-constant.md): for the resulting zero-free entire quotient $h$, take an entire primitive $G$ of $h^{\prime}/h$. Then $he^{-G}$ has zero derivative and is a nonzero constant. Adding a logarithm of that constant to $G$ gives an entire logarithm of $h$.
 
 ## Expansion
 
-Attach the canonical-product construction in Theorem 8.2.4 (p. 201): for the repeated list of nonzero zeros it supplies elementary-factor indices giving uniform absolute convergence on compact sets and exactly the prescribed orders.
+Attach the canonical-product construction in Theorem 8.2.4 (p. 201): for the repeated list of nonzero zeros it supplies elementary-factor indices giving uniform absolute convergence on compact sets and exactly the prescribed orders. Attach also the holomorphic logarithm of a zero-free entire function (Corollary 4.3.4, p. 100), which needs three facts: the derivative of a holomorphic function is holomorphic, so $h^{\prime}/h$ is entire; every entire function has an entire primitive; and every nonzero complex number $c$ satisfies $e^{\operatorname{Log} c}=c$.
 
 ## Related topics
 
