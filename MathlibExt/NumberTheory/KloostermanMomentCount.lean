@@ -75,6 +75,7 @@ Let $p$ be prime and $e$ a nontrivial complex additive character of $\mathbb F_p
 positive integer $n$, let $C$ count ordered $n$-tuples of nonzero field elements whose sum
 and whose sum of inverses are both zero. For $K(a,b)=\sum_{x\ne0}e(ax+b/x)$, the moment
 $S_n=\sum_{b\ne0}K(1,b)^n$ satisfies $(p-1)S_n=p^2C-(p-1)^n-2(p-1)(-1)^n$.
+The hypothesis $0<n$ follows the source; the proof does not use it.
 
 Source: posed as an exercise in N. Elkies, *An application of Kloosterman sums*, Exercise 5, p. 3,
 <https://people.math.harvard.edu/~elkies/M229.19/kloos.pdf>. The formulation with any
