@@ -32,6 +32,8 @@ for every smooth compactly supported test function $\varphi$.
 
 Attach the differentiation identity on Schwartz test functions used in (7.22) and the uniqueness of a locally integrable weak derivative (Teschl, Lemmas 7.1, pp. 187–188, and 0.41, p. 36).
 
+- Prove that for every $f$ in the Schwartz space $\mathcal S(\mathbb R^n)$ and every multi-index $\alpha$, $(\partial_\alpha f)^\wedge(p) = (ip)^\alpha \hat f(p)$ and $(x^\alpha f(x))^\wedge(p) = i^{|\alpha|}\partial_\alpha \hat f(p)$, and that the Fourier transform maps $\mathcal S(\mathbb R^n)$ into itself (Teschl, 2014, §7.1, Lemma 7.1, equation (7.4), pp. 187–188).
+- Prove that a locally integrable function $f$ on $\mathbb R^n$ satisfies $\int_{\mathbb R^n} \varphi(x) f(x)\,dx = 0$ for every $\varphi \in C_c^\infty(\mathbb R^n)$ if and only if $f = 0$ almost everywhere (stated without proof in Teschl, 2014, §0.6, Lemma 0.41, equation (0.78), pp. 36–37).
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., AMS, Graduate Studies in Mathematics 157, §7.2, (7.21)–(7.23), p. 195; §7.1, Lemma 7.1, (7.4), pp. 187–188.
