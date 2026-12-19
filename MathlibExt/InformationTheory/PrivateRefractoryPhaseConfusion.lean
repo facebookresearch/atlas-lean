@@ -28,12 +28,16 @@ public abbrev active (x y : ℕ → Bool) (i : ℕ) : Prop :=
 @[expose] public def link (L : ℕ) (x y : ℕ → Bool) (i j : ℕ) : Prop :=
   active x y i ∧ active x y j ∧ near L i j
 
-/-- A walk between change boundaries, carrying its length parity as a Boolean. -/
+/-- `Walk E o i b` holds when there is a walk from `o` to `i`, each step going from `u` to `v`
+with `E u v`, whose number of steps is odd exactly when `b = true`; the empty walk gives
+`Walk E o o false`. -/
 public inductive Walk (E : ℕ → ℕ → Prop) (o : ℕ) : ℕ → Bool → Prop
   | start : Walk E o o false
   | hop {i j b} : Walk E o i b → E i j → Walk E o j (!b)
 
-/-- At a change, the designated private phase must be allowed to flip there. -/
+/-- `admits x y A B i b` says: if the relative bit `x ⊕ y` changes at boundary `i`
+(`active x y i`), then the phase that `b` designates may flip at `i`, that is `A i` (the first
+tape's permission) holds when `b = true` and `B i` holds when `b = false`. -/
 @[expose] public def admits (x y : ℕ → Bool) (A B : ℕ → Prop) (i : ℕ) (b : Bool) :=
   active x y i → if b then A i else B i
 
