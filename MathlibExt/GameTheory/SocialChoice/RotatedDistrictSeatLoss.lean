@@ -17,11 +17,13 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.RotatedDistrictSeatLoss
 open Finset
 
-/-- **Majority seats before or after the boundary shift.** In each district of
-$2k+1$ voters split the street into a leading block of $s$ residents and a staying
-block. Their yes counts are $a_i,b_i$. After every boundary moves $s$ addresses,
-the staying block retains its votes but receives the *next* leading block.
-Exactly $k+1$ votes suffice to win. The last leading count wraps to the first.
+/-- **Majority seats before or after the boundary shift.** For $a, b : \mathbb{N} \to \mathbb{N}$,
+`seats k n a b false` is the number of $i < n$ with $a_i + b_i \ge k + 1$, and
+`seats k n a b true` is the number of $i < n$ with $b_i + a_{i+1} \ge k + 1$. For $i = n - 1$
+the second count reads $a_n$, so it is the seat count after a cyclic shift only when
+$a_n = a_0$. Intended reading: district $i$ of $2k+1$ voters splits into a leading block of $s$
+residents with $a_i$ yes votes and a staying block with $b_i$ yes votes; after every boundary
+moves $s$ addresses, the staying block receives the next leading block, and $k+1$ votes win.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Chapter 13, p. 216, describes binary majority.
@@ -30,12 +32,11 @@ def seats (k n : ℕ) (a b : ℕ → ℕ) (shift : Bool) :=
   ∑ i ∈ range n, if k<b i + a (if shift then i + 1 else i) then 1 else 0
 
 /-- **A shift of $s$ places can cost exactly $s$ of every $s+1$ seats.** Suppose
-$1≤s≤k$ and there are $n$ cyclic districts, each with $2k+1$ voters. All ballots
-stay fixed. Whatever their distribution, $(s+1)$ times the net seat loss is at
-most $ns$. A single periodic voting pattern attains the bound for every town of
-$m(s+1)$ districts: it wins $ms$ seats before redistricting and none afterward.
-In particular the loss can approach the entire chamber even while the shift is
-an arbitrarily small fraction of each sufficiently large district.
+$1\le s\le k$. For $n$ districts and $a, b : \mathbb{N} \to \mathbb{N}$, assume $a_n = a_0$, and
+$a_i \le s$ and $b_i + s \le 2k + 1$ for every $i < n$. Then $(s+1)$ times the seat count before
+the shift is at most $ns$ plus $(s+1)$ times the seat count after it (counts as in `seats`).
+Conversely, there are $a, b$ such that for every $m$, with $n = m(s+1)$, these assumptions hold,
+and $a, b$ win $ms$ seats before the shift and none after it.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Chapter 13, p. 216, supplies majority choice.
