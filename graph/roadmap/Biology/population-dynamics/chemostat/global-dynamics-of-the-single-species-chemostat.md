@@ -11,10 +11,11 @@ For the chemostat with dilution rate $D > 0$, feed concentration $S_f > 0$, yiel
 - [Chemostat: the total substrate equivalent relaxes to the feed](chemostat-total-substrate-reduction.md)
 - [Washout of the single-species chemostat](washout-of-the-single-species-chemostat.md)
 - [Convergence to the positive equilibrium of the single-species chemostat](convergence-of-the-single-species-chemostat.md)
+- [Feed-growth criterion for chemostat break-even](vector-control-chemostats-and-microbial-populations/chemostat-feed-growth-criterion.md)
 
 ## Expansion
 
-- Prove that for strictly increasing $\mu$ with $\mu(0) = 0$, $\lambda < S_f$ holds if and only if $D < \mu(S_f)$ (Rapaport and Veruete, 2019, Section 2, Definition 1).
+The [feed-growth criterion](vector-control-chemostats-and-microbial-populations/chemostat-feed-growth-criterion.md) identifies $\lambda<S_f$ with $D<\mu(S_f)$. The remaining proof steps are [convergence to washout](washout-of-the-single-species-chemostat.md) when $\lambda\ge S_f$, including equality, and [convergence to the positive equilibrium](convergence-of-the-single-species-chemostat.md) when $\lambda<S_f$.
 
 For $D > \mu(S_f)$ washout is strengthened by the [exponential attraction to chemostat washout above the critical dilution rate](exponential-attraction-to-chemostat-washout.md); the boundary case $\lambda = S_f$, that is $D = \mu(S_f)$, gives convergence to washout without an exponential rate.
 
