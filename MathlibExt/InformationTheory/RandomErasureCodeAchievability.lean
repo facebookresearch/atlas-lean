@@ -40,14 +40,13 @@ For $M>0$ equiprobable messages and $n$ binary channel uses, let each coordinate
 independently with probability $d\in[0,1]$. There is a deterministic codebook and a decoder
 using only the visible positions and their values for which mean error is at most
 $\mathbb E[\min\{1,(M-1)2^{-S}/2\}]$, where $S$ is the number of visible bits and has law
-$\mathrm{Bin}(n,1-d)$. Codewords need not be distinct. The decoder can choose the first
-message consistent with the received bits; distinct earlier rivals are charged individually.
+$\mathrm{Bin}(n,1-d)$. Codewords need not be distinct.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part IV, Exercise IV.4(c), (IV.2), p. 460, asks for a dependence-testing
-upper bound for $M=2^k$ and $0\le d<1$, whose collision term before capping is $M2^{-S}/2$.
-The finite ensemble proof with $M-1$ in that numerator, arbitrary positive message counts and
-both erasure endpoints is proved here.
+of August 16, 2024, Theorem 18.6 (DT bound), (18.11), p. 356 (not read; unverified), specialized
+to $n$ uses of the erasure channel with uniform input; Exercise IV.4(c), (IV.2), p. 460, is its
+corollary for $M=2^k$. The evaluation of the information density as $S\log 2$ for the erasure
+channel is derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem random_erasure_code_achievability (n M : ℕ) (hM : 0 < M) (d : ℝ)
     (hd : d ∈ Set.Icc 0 1) :
@@ -58,6 +57,8 @@ public theorem random_erasure_code_achievability (n M : ℕ) (hM : 0 < M) (d : �
         if D s (fun t => K t i) = i then (0:ℝ) else 1)/M)) ≤
       ∑ j ∈ range (n+1),(n.choose j:ℝ)*weight j*ub j := by
   classical
+  -- The decoder chooses the first message consistent with the received bits, and distinct
+  -- earlier rivals are charged individually.
   intro weight ub
   let U := Fin n → Fin M → Bool
   let C : ℝ := Fintype.card U
