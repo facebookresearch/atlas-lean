@@ -11,3 +11,5 @@
 - [Irreducible components under algebraic base field extensions](image-fst-mem-irreducible-components-of.md)
 - [Irreducible component through a point from the algebraic closure](exists-unique-mem-irreducible-components.md)
 - [A connected scheme over a separably closed field is geometrically connected](connected-scheme-over-separably-closed-field.md)
+- [Over a separably closed field, an algebra is geometrically connected exactly when its spectrum is connected](geometrically-connected-algebra-over-separably-closed-field.md)
+- [A product with a geometrically connected scheme has the same connected components](connected-components-of-a-product-with-a-geometrically-connected-scheme.md)
