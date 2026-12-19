@@ -11,6 +11,7 @@ module
 public import Mathlib.NumberTheory.JacobiSum.Basic
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 public import Mathlib.Analysis.Complex.Basic
+import MathlibExt.NumberTheory.JacobiSum.CubicCharacter
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -18,32 +19,6 @@ import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt
 open Finset
-
-private lemma doubled {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-    (h : ringChar K ≠ 2) (χ : MulChar K ℂ) (C : χ ≠ 1) :
-    jacobiSum χ ((quadraticChar K).ringHomComp (Int.castRingHom ℂ))=χ 4*jacobiSum χ χ := by
-  classical
-  have T := Ring.two_ne_zero h
-  let e := (Equiv.mulLeft₀ (2:K) T).trans (Equiv.addRight (-1:K))
-  have S (y : K) : ∑ x ∈ univ.filter (fun z : K ↦ z^2=y), χ (1-x^2) =
-      (((quadraticChar K y:ℤ):ℂ)+1)*χ (1-y) := by
-    have E (x : K) (hx : x∈univ.filter (fun z : K ↦ z^2=y)) : χ (1-x^2)=χ (1-y) := by
-      rw [(mem_filter.mp hx).2]
-    rw [sum_congr rfl E,sum_const,nsmul_eq_mul]
-    have J := quadraticChar_card_sqrts h y
-    have H : (↑(univ.filter (fun z : K ↦ z^2=y)).card:ℤ)=quadraticChar K y+1 := by
-      simpa using J
-    exact congrArg (fun z : ℂ ↦ z*χ (1-y)) (by exact_mod_cast H)
-  have A := sum_fiberwise univ (fun z : K ↦ z^2) (fun x ↦ χ (1-x^2))
-  simp_rw [S,add_mul,one_mul] at A; rw [sum_add_distrib] at A
-  have Z : ∑ y : K, χ (1-y)=0 := by
-    have H := Equiv.sum_comp (Equiv.subLeft (1:K)) (fun x ↦ χ x)
-    exact H.trans (MulChar.sum_eq_zero_of_ne_one C)
-  rw [Z,add_zero] at A
-  rw [jacobiSum_comm]; change (∑ y : K, ((quadraticChar K y:ℤ):ℂ)*χ (1-y))=_
-  rw [A,← Equiv.sum_comp e (fun y : K ↦ χ (1-y^2)),jacobiSum,mul_sum]
-  apply sum_congr rfl; intro a _; change χ (1-(2*a+ -1)^2)=_
-  rw [show 1-(2*a+ -1)^2=4*(a*(1-a)) by ring,map_mul,map_mul]
 
 /-- **Quadratic-twist duplication for finite-field Gauss sums.**
 Let $K$ be a finite field of odd characteristic, let $\psi$ be a primitive additive character
@@ -53,8 +28,8 @@ trivial character, which arises as $\chi^2$ when $\chi = \eta$). Let $\eta$ be t
 character of $K$, and write $G_\psi(\rho)=\sum_{x\in K}\rho(x)\psi(x)$. Then
 $$G_\psi(\chi^2)\,G_\psi(\eta)=\chi(4)\,G_\psi(\chi)\,G_\psi(\chi\eta).$$
 
-Source: K. Conrad, [*Gauss and Jacobi sums on finite fields and Z/mZ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Gauss-Jacobi-sums.pdf),
-Appendix A, equation (A.5) and footnote 8, p. 19.
+Source: [K. Conrad, *Gauss and Jacobi sums on finite fields and Z/mZ*
+(Appendix A, (A.5) and footnote 8, p. 19)][conradGaussJacobiSums].
 The cited text uses the trace character; the version for any primitive additive character
 is derived here. -/
 public theorem quadratic_twist_gauss_duplication {K : Type*} [Field K] [Fintype K] [DecidableEq K]
@@ -95,7 +70,8 @@ public theorem quadratic_twist_gauss_duplication {K : Type*} [Field K] [Fintype 
       simpa only [mul_pow,q,mul_one,one_pow] using H
     have J := jacobiSum_mul_nontrivial P ψ
     have L := jacobiSum_mul_nontrivial (show χ*χ≠1 by rwa [← pow_two]) ψ
-    have V := doubled h χ C; change jacobiSum χ η=_ at V
+    have V : jacobiSum χ η = χ 4 * jacobiSum χ χ :=
+      (jacobiSum_comm χ η).trans (jacobiSum_quadraticChar_eq_mul_jacobiSum_self h C)
     rw [V] at J; rw [← pow_two] at L
     have gn := gaussSum_ne_zero_of_nontrivial (by exact_mod_cast Fintype.card_ne_zero) C hp
     apply mul_left_cancel₀ gn
