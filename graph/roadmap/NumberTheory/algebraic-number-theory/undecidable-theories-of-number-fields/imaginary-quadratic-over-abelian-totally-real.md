@@ -24,10 +24,15 @@ The case of $\mathbb{Q}^{(2)}$, the compositum of all quadratic fields, was prov
 ## Proof depends on
 
 - [Integral closure of ℤ in a field and the ring of integers of a number field](../number-fields-embeddings/ring-of-integers.md)
+- [Definability of the ring of integers in a bounded-degree compositum](bounded-degree-compositum-integers-definable.md)
+- [The abelian part of a bounded-degree compositum has the Northcott property](abelian-bounded-degree-compositum-northcott.md)
+- [The Northcott property implies an infinite Julia Robinson number](northcott-implies-infinite-julia-robinson-number.md)
+- [Rings of integers of totally imaginary quadratic extensions of certain totally real fields are undecidable](totally-imaginary-quadratic-integers-undecidable.md)
 
 ## Expansion
 
-The proof combines three facts. The ring of integers $\mathcal{O}_L$ is first-order definable in $L$ because $L$ is a compositum of extensions of bounded degree (a definability theorem of Shlapentokh, Theorem 2.1 of the source), so it suffices to show that $\mathcal{O}_L$ is undecidable. By Bombieri and Zannier, $F^{(d)}_{\mathrm{ab}}$ has the Northcott property (Theorem 2.5), hence so does its subfield $K$, and by a result of Vidaux and Videla (Proposition 2.4) $\mathrm{JR}(\mathcal{O}_K) = \infty$, where the JR-number is the infimum of the $t$ for which infinitely many elements of $\mathcal{O}_K$ have all conjugates in $(0, t)$; this makes $\mathcal{O}_K$ undecidable by Julia Robinson's method. To transfer this to $\mathcal{O}_L$, the roots of the $f_a$ are units, and a polynomial whose values are power sums of these units cuts out, inside $\mathcal{O}_L$, a definable set of totally real elements; Lemma 2.7 enlarges it to a definable set $W$ with $\mathbb{N} \subseteq W \subseteq \mathcal{O}_K$, and Lemma 2.6 shows that such a $W$ makes $\mathcal{O}_L$ undecidable through the Robinson–Henson criterion: a ring of algebraic integers is undecidable once a family of subsets parametrized by one formula contains finite sets of arbitrarily large cardinality (Lemma 2.2; the transfer is Theorem 3.5). A good expansion links pages for Theorem 2.1, the Bombieri–Zannier theorem, Proposition 2.4, the Robinson–Henson criterion and Theorem 3.5.
+
+The [Bombieri–Zannier theorem](abelian-bounded-degree-compositum-northcott.md) gives the Northcott property for $F^{(d)}_{\mathrm{ab}}$ and hence for its subfield $K$. The [Vidaux–Videla proposition](northcott-implies-infinite-julia-robinson-number.md) then gives $\mathrm{JR}(\mathcal O_K)=+\infty$ (Springer, Proposition 2.4 and Theorem 2.5). The [ring-level theorem](totally-imaginary-quadratic-integers-undecidable.md) supplies undecidability of $\mathcal O_L$ (Theorem 3.5), and Springer invokes [Shlapentokh's definability theorem](bounded-degree-compositum-integers-definable.md) to pass from $\mathcal O_L$ to $L$ (Theorems 2.1 and 3.6). The remaining ring-level steps are to explain how powers of units lie in $\mathcal O_K$ (Lemmas 3.1–3.2), how power sums give a nonconstant polynomial (Lemmas 3.3–3.4), and how the polynomial yields a definable set $\mathbb N\subseteq W\subseteq\mathcal O_K$ (Lemma 2.7) that gives finite definable sets of arbitrarily large cardinality (Lemma 2.6).
 
 ## Sources
 
