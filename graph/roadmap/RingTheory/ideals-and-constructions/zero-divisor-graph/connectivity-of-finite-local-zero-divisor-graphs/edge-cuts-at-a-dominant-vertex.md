@@ -18,10 +18,13 @@ Only one dominant vertex is required.
 - [Edge cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/is-stedge-cut.md)
 - [Degree of a vertex](../../../../GraphTheory/random-graphs/random-walks-on-infinite-graphs/vertex-degree.md)
 - [Minimum degree of a finite graph](../../../../GraphTheory/graph-ramsey-theory/ramsey-graphs-for-the-triangle/has-min-degree.md)
+- [Cut size bounds the side opposite a dominant vertex](cut-size-bounds-opposite-side.md)
+- [Minimum-degree bound for the size of an edge cut](minimum-degree-bound-for-an-edge-cut.md)
 
 ## Expansion
 
-For a minimum edge cut use its two sides, one containing the dominant vertex. Count the edges incident across the partition from the other side, using the minimum degree and the largest possible number of neighbors on that side. Compare with deleting all edges at a vertex of minimum degree.
+
+The two cut bounds count, respectively, the edges from the dominant vertex to the opposite side and the edges leaving that side as forced by the minimum degree (Akhtar and Lee, §3, Proposition 3.4, p. 418). To finish, express a minimum disconnecting edge set as the crossing edges of a nontrivial partition (§2, p. 417), and apply both bounds to the side not containing the dominant vertex. Combine the bounds when that side has more than one vertex, and use its sole vertex’s degree otherwise. For the upper bound, delete the edges incident to a vertex of minimum degree (§2, Proposition 2.2, p. 417; §3, Proposition 3.4, p. 418).
 
 ## Sources
 
