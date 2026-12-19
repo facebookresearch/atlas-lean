@@ -9,3 +9,5 @@ Many-body Coulomb Hamiltonians, stability of the first and second kind, Thomas�
 - [Lieb–Yau electrostatic cell inequality](electrostatic-cell-screening-inequality.md)
 - [Dyson–Lenard and Lieb–Thirring stability of fermionic matter](dyson-lenard-stability-of-matter.md)
 - [Dyson's N^(7/5) instability of charged bosonic matter](bosonic-coulomb-instability.md)
+- [Coulomb–Yukawa comparison with a localization cutoff](coulomb-yukawa-comparison-with-localization-cutoff.md)
+- [Low-occupancy box estimate for charged bosons](low-occupancy-box-estimate-for-charged-bosons.md)
