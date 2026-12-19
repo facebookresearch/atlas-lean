@@ -8,7 +8,7 @@ The booster runs Hedge over the sample, calling the weak learner with the curren
 
 ## Depends on
 
-- [Multiclass weak learnability relative to random guessing on lists](multiclass-weak-learning-condition.md)
+- [The empirical BRG condition](empirical-brg.md)
 - [List PAC learners and list learnability](list-pac-learner.md)
 - [k-pseudo-cubes and the k-DS dimension](k-pseudo-cube.md)
 - [The realizable distribution family](../../../occam-bound-for-consistent-learners/realizable-family.md)
