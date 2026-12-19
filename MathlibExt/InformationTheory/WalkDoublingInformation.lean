@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Data.Fintype.EquivFin
 import MathlibExt.InformationTheory.Pinsker
+public import MathlibExt.InformationTheory.MutualInformation
 
 open scoped BigOperators
 open MathlibExt.InformationTheory.Pinsker (csiszar_kullback_pinsker_of_support)
@@ -327,11 +328,42 @@ private theorem bound (n : ℕ) (hn : 0 < n) :
     (joint_sum n) (ind_sum n) (ac n)
   nlinarith only [hsq, hp]
 
+-- The public joint law, written with binomial coefficients, agrees with `joint`.
+private lemma walk_formula (n : ℕ) (t : Fin (n + 1) × Fin (2 * n + 1)) :
+    (n.choose t.1.val : ℝ) / 2^n *
+      (∑ j : Fin (n + 1), if t.1.val + j.val = t.2.val then (n.choose j.val : ℝ) / 2^n else 0) =
+      joint n t := by
+  dsimp only [joint, row]; congr 1; apply Finset.sum_congr rfl; intro j _
+  simp only [join, Fin.ext_iff, mass]
+
+/-- **Joint law of a fair binary walk at times $n$ and $2n$.** Label the position of a walk
+with independent fair $\pm1$ steps by its number of positive steps. This is the probability
+mass function on pairs $(i,k)$ with $0\le i\le n$ and $0\le k\le 2n$ that gives $(i,k)$ the
+mass $\binom{n}{i}2^{-n}\binom{n}{k-i}2^{-n}$ when $i\le k\le i+n$ and zero otherwise: the
+joint law of a binomial count $i$ with parameters $n$ and $1/2$ and of its sum $k=i+j$ with an
+independent count $j$ of the same law, that is, of the counts after $n$ and $2n$ steps.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, Part I, Exercise I.33(a), p. 181, concerns the positions of a symmetric
+random walk at times $n$ and $2n$. Its description as a mass function on counts is given here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+public noncomputable def walkJoint (n : ℕ) : PMF (Fin (n + 1) × Fin (2 * n + 1)) :=
+  PMF.ofFintype (fun t => ENNReal.ofReal ((n.choose t.1.val : ℝ) / 2^n *
+      ∑ j : Fin (n + 1), if t.1.val + j.val = t.2.val then (n.choose j.val : ℝ) / 2^n else 0))
+    (by
+      simp only [walk_formula]
+      rw [← ENNReal.ofReal_sum_of_nonneg fun t _ => joint_nn n t, joint_sum, ENNReal.ofReal_one])
+
+/-- The mass of `walkJoint n` at a pair of counts, as a real number. -/
+public theorem walkJoint_apply (n : ℕ) (t : Fin (n + 1) × Fin (2 * n + 1)) :
+    (walkJoint n t).toReal = (n.choose t.1.val : ℝ) / 2^n *
+      ∑ j : Fin (n + 1), if t.1.val + j.val = t.2.val then (n.choose j.val : ℝ) / 2^n else 0 := by
+  rw [walkJoint, PMF.ofFintype_apply, walk_formula, ENNReal.toReal_ofReal (joint_nn n t)]
+
 /-- **Doubling the elapsed time of a fair binary walk leaves uniformly positive information.**
-Label the position after $n$ steps by its number of positive steps. For each integer $n>0$,
-the mutual information in nats between the positions at $n$ and $2n$ is at least $9/128$.
-The joint law is the first binomial count paired with its sum with an independent second
-count. The bound applies also when the earlier position has positive mass at zero.
+For each integer $n>0$, the mutual information in nats (`mutualInfo`) of the joint law
+`walkJoint n` of the numbers of positive steps of a fair binary walk at times $n$ and $2n$ is
+at least $9/128$. The bound applies also when the earlier position has positive mass at zero.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part I, Exercise I.33(a), p. 181, asks whether the limit inferior of the
@@ -339,15 +371,16 @@ mutual information is positive. The explicit finite-time inequality from a bound
 test is proved here, not the exact limiting value asked for in part (b).
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem walk_doubling_information (n : ℕ) (hn : 0 < n) :
-    let m := fun i : Fin (n+1) => (n.choose i.val : ℝ)/2^n
-    let J := fun t : Fin (n+1) × Fin (2*n+1) => m t.1 *
-      ∑ j, if t.1.val+j.val=t.2.val then m j else 0
-    let Q := fun t : Fin (n+1) × Fin (2*n+1) => m t.1 * ∑ i, J (i,t.2)
-    (9/128 : ℝ) ≤ ∑ t, J t * Real.log (J t / Q t) := by
-  intro m J Q
-  have e (t) : J t=joint n t := by
-    dsimp only [J,joint,row,m];congr 1;apply Finset.sum_congr rfl;intro j _
-    simp only [join, Fin.ext_iff,mass]
-  simpa only [Q,e,independent,col,m,mass] using bound n hn
+    (9/128 : ℝ) ≤ mutualInfo (walkJoint n) := by
+  have e (t : Fin (n + 1) × Fin (2 * n + 1)) : (walkJoint n t).toReal = joint n t := by
+    rw [walkJoint_apply, walk_formula]
+  have first (i : Site n) : ∑ k, joint n (i, k) = mass n i := by
+    simpa only [joint, ← Finset.mul_sum, mul_one, E_const] using
+      congrArg (mass n i * ·) (row_eval i (fun _ => 1))
+  rw [mutualInfo_eq_sum]
+  simp only [e, first]
+  have hb := bound n hn
+  simp only [Fintype.sum_prod_type, independent, col] at hb
+  exact hb
 
 end InformationTheory.WalkDoubling
