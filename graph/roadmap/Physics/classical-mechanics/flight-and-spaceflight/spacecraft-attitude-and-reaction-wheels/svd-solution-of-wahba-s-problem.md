@@ -48,14 +48,14 @@ Since $s_1 \ge s_2 \ge s_3 = \lvert \sigma_3 \rvert$, the sums $\sigma_2 + \sigm
 ## Depends on
 
 - [Wahba's loss function](wahba-s-loss-function.md)
-- [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md): the factorization $B = U S V^{\mathsf T}$ used to define $A_{\mathrm{opt}}$
+- [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md): the factorization $B = U S V^{\mathsf T}$ used to define $A_{\mathrm{opt}}$
 
 ## Proof depends on
 
-- [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md): existence of the factorization
+- [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md): existence of the factorization
 - [Rotations in odd dimension fix a unit vector](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/fixed-vectors-of-orthogonal-transformations/exists-dot-product-self-eq-one-and-mul-v.md): the axis $e$ of $W$
 - [Real planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/real-planar-rotation-matrices.md): the action of $W$ on the plane orthogonal to $e$
-- [Rodrigues matrix of an axis-angle rotation](../../../../Analysis/not-yet-classified/quaternion-rotation-axis-angle/rot-matrix-axis-angle.md): the axis-angle form of $W$
+- [Rodrigues matrix of an axis-angle rotation](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation-axis-angle/rot-matrix-axis-angle.md): the axis-angle form of $W$
 
 ## Sources
 

@@ -11,10 +11,10 @@ Here $u_y(t)$ is evaluated at the point $t+0i$ on the real axis.
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Harmonic conjugate](harmonic-conjugate.md)
 - [Partial derivative](../../function-spaces/sobolev-embedding-theorem/partial-deriv.md)
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Tri Hex Plane Coordinates](../../../StatisticalMechanics/random-cluster-model/infinite-volume-random-cluster-measures/tri-hex/plane-positions-of-the-triangular-and-hexagonal/tri-hex-plane-coordinates.md): the real and imaginary coordinates of a complex number.
 
 ## Proof depends on

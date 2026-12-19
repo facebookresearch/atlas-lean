@@ -14,7 +14,7 @@ where $\det(u,v)=u_1v_2-u_2v_1$ and the norm is Euclidean.
 - [Period annulus of a planar system](period-annulus-of-a-planar-system.md)
 - [Transverse coefficient of the planar variational equation](transverse-coefficient-of-the-variational-equation.md)
 - [Planar determinant for Hippocrates' lunes](../../../../Geometry/euclidean-geometry/area-and-volume/lune-of-hippocrates/det2.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [The Euclidean plane](../../../low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
 
 ## Sources
