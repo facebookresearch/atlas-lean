@@ -14,7 +14,7 @@ Here the discriminant of a monic polynomial with roots $r_i$ counted with multip
 
 ## Proof depends on
 
-The proof is not given in the cited passage.
+The proof is not given in the cited passage of Bluher.
 
 ## Expansion
 
@@ -29,3 +29,4 @@ The parity theorem for a monic lift of a squarefree binary polynomial is recalle
 ## Sources
 
 - A. W. Bluher, [*A Swan-like Theorem*](https://arxiv.org/pdf/math/0406538v2), Finite Fields and Their Applications 12 (2006), 128–138; arXiv:math/0406538v2, §2, p. 3: the Stickelberger–Swan theorem is recalled in Bluher, who attributes it to Swan, Corollary 3.
+- R. G. Swan, *Factorization of polynomials over finite fields*, Pacific J. Math. 12 (1962), 1099–1106, Corollary 3, p. 1102 (not read; unverified).
