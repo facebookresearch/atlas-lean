@@ -20,7 +20,7 @@ depend on the choices, which gives both identities.
 ## Proof depends on
 
 - [The Cassels–Tate pairing does not depend on m](independence-of-m-in-the-cassels-tate-pairing.md), for a common $m$
-- [The Cassels–Tate pairing does not depend on the choices](independence-of-the-choices-in-the-cassels-tate-pairing.md)
+- [The Cassels–Tate pairing does not depend on the choices](well-definedness-of-the-weil-pairing-construction-at-fixed-m.md)
 - [The Weil pairing is biadditive, Galois-equivariant and compatible in m](bilinearity-of-the-weil-pairing.md), for the biadditivity of $\vee$ (its item 1)
 
 ## Sources

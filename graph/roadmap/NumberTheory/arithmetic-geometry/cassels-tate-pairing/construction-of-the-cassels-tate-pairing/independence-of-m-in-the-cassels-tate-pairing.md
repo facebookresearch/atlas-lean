@@ -22,7 +22,7 @@ these choices are those for $m$, and the value for $mn$ does not depend on the c
 ## Proof depends on
 
 - [The Weil pairing is biadditive, Galois-equivariant and compatible in m](bilinearity-of-the-weil-pairing.md), for $e_{mn}(x, x') = e_m(nx, x')$ (its item 3)
-- [The Cassels–Tate pairing does not depend on the choices](independence-of-the-choices-in-the-cassels-tate-pairing.md), for the value for $mn$ computed with these choices
+- [The Cassels–Tate pairing does not depend on the choices](well-definedness-of-the-weil-pairing-construction-at-fixed-m.md), for the value for $mn$ computed with these choices
 
 ## Sources
 
