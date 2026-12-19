@@ -1,12 +1,11 @@
 # An ambient neighborhood for a local analytic variety
 
-Let $X$ be a subset of an open set $U\subseteq\mathbb C^n$. Suppose that each $x\in X$ has an open neighborhood in $U$ on which $X$ is the common zero set of a family of holomorphic functions. Then there is an open neighborhood $V$ of $X$ in $U$ such that $X$ is an analytic subvariety of $V$: local equations for $X$ exist near every point of $V$, not just at points of $X$. The set $X$ need not be closed in $U$.
+Let $X$ be a subset of an open set $U\subseteq\mathbb C^n$. Suppose that each $x\in X$ has an open neighborhood in $U$ on which $X$ is the common zero set of a family of holomorphic functions. Then there is an open neighborhood $V$ of $X$ in $U$ such that $X$ is an analytic subvariety of $V$, that is, every $p\in V$ has an open neighborhood $W\subseteq V$ and a family $\mathcal F$ of holomorphic functions on $W$ with $W\cap X=\{z\in W : f(z)=0 \text{ for all } f\in\mathcal F\}$. The set $X$ need not be closed in $U$.
 
 For example, the coordinate disc $X=\{(0,w):|w|<1\}$ is an analytic subvariety of the open Euclidean unit ball in $\mathbb C^2$, but is not an analytic subvariety of $\mathbb C^2$.
 
 ## Depends on
 
-- [Zero Set](../analytic-nullstellensatz/zero-set.md): on a neighborhood the equations mean simultaneous vanishing of their representatives. The family may depend on the neighborhood; no global defining family is required.
 - [Analytic On Nhd iff differentiable On of finite Dimensional](../holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-iff-differentiable-on-of.md): the local equations are holomorphic throughout their respective open sets.
 - [Closed set](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md): closedness is relative to the chosen ambient open set.
 - [Unit ball of ℂ²](../long-and-fatou-bieberbach-domains/unit-ball.md): the ball in the example is $|z|^2+|w|^2<1$.
