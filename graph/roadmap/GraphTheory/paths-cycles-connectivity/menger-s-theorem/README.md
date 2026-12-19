@@ -12,3 +12,5 @@
 - [Erdős Problem 915, internally disjoint reading](internally-disjoint-paths-from-edge-coun.md)
 - [Erdős Problem 599 (the Erdős–Menger conjecture)](erdos-menger-conjecture.md)
 - [Menger's theorem for infinite graphs (Aharoni–Berger)](erdos-menger-conjecture-holds.md)
+- [Linkage Separator](linkage-separator/README.md)
+- [Menger Splice](menger-splice/README.md)

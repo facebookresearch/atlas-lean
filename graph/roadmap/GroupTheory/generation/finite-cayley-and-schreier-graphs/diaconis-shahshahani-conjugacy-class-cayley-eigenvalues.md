@@ -12,12 +12,12 @@ with multiplicity $d_\rho^2$ (where the second sum runs over the conjugacy class
 
 ## Depends on
 
-- [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
+- [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/cayley-graphs-and-digraphs/directed-cayley-graph.md)
 - [Character of a representation](../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md)
 
 ## Proof depends on
 
-- [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
+- [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/cayley-graphs-and-digraphs/directed-cayley-graph.md)
 - [Character of a representation](../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md)
 - [Fourier transform of a class function at an irreducible representation](../../../RepresentationTheory/finite-group-representations/fourier-transform-on-finite-groups/fourier-eq-smul-one-of-is-class-function.md)
 - [Sum of squares of the Wedderburn block sizes](../../../RepresentationTheory/finite-group-representations/characters-of-representations/wedderburn-sum-sq-eq-card.md)

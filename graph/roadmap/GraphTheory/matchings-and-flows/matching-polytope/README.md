@@ -72,3 +72,4 @@ For a finite graph $G = (V, E)$, the matching polytope is the convex hull in $\m
 - [Face correspondence under triangle expansion](triangle-expansion-face-correspondence.md)
 - [Superpolynomial PSD rank of perfect-matching slack](perfect-matching-slack-psd-rank.md)
 - [Superpolynomial affine PSD lifts for perfect matching](perfect-matching-affine-psd-lift.md)
+- [Assignment Duality](exists-int-assignment-dual.md)

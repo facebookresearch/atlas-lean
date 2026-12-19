@@ -21,3 +21,4 @@
 - [Chromatic index of a loopless multigraph](multigraph-chromatic-index.md)
 - [List chromatic index of a loopless multigraph](multigraph-list-chromatic-index.md)
 - [List edge coloring](list-edge-coloring/README.md)
+- [Goldberg Conjecture](goldberg-conjecture/README.md)

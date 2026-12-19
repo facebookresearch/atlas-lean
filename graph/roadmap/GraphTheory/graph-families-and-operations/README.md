@@ -18,3 +18,4 @@ Graph products, line graphs and other constructions, together with special famil
 - [Operations on expander graphs](expander-graph-operations/README.md)
 - [Logical structure of graph classes](logical-structure-of-graph-classes/README.md)
 - [Expander Decomposition and Pruning](expander-decomposition-and-pruning/README.md)
+- [Comparability and intersection graphs](comparability-and-intersection-graphs/README.md)

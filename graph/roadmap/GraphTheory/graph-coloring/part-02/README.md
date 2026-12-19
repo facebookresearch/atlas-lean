@@ -12,3 +12,6 @@
 - [Strong coloring](strong-coloring/README.md)
 - [Five color theorem](five-color-theorem.md)
 - [Mycielski's theorem](mycielski-theorem.md)
+- [Chromatic number of geometric intersection graphs](chromatic-number-of-geometric-intersection-graph/README.md)
+- [Chromatic number of clique-free graphs](chromatic-number-of-clique-free-graphs/README.md)
+- [Chromatic number of unit-distance graphs](chromatic-number-of-unit-distance-graphs/README.md)

@@ -1,4 +1,4 @@
-# Segment Graphs
+# Chromatic number of geometric intersection graphs
 
 - [Intersection Graph](intersection-graph.md)
 - [Intersection Graph adj](intersection-graph-adj.md)
