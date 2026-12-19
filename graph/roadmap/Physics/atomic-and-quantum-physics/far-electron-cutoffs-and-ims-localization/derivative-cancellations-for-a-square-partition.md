@@ -10,7 +10,7 @@ The first identity comes from one derivative of the normalization; the second co
 ## Depends on
 
 - [Real cutoffs with sum of squares one](real-cutoffs-with-sum-of-squares-one.md)
-- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Proof depends on
 

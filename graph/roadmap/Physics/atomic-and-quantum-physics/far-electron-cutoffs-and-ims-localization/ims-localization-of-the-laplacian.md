@@ -9,7 +9,7 @@ Here $H^2$ means square integrability of the function and its weak derivatives t
 ## Depends on
 
 - [Real cutoffs with sum of squares one](real-cutoffs-with-sum-of-squares-one.md)
-- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Weak Laplacian on a set](../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-laplacian-on.md): use the distributional Laplacian on $\mathbb R^n$, componentwise for complex functions.
 

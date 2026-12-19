@@ -10,7 +10,7 @@ For the multipliers use $\phi_j^2 V_j=0$ on $x_j=0$; values on this null set do 
 
 - [Real cutoffs with sum of squares one](real-cutoffs-with-sum-of-squares-one.md)
 - [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
-- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Sources
 

@@ -9,7 +9,7 @@ In particular $|\nabla\phi_j(x)|\to0$ as $|x|\to\infty$. The limit holds over al
 ## Depends on
 
 - [Real cutoffs with sum of squares one](real-cutoffs-with-sum-of-squares-one.md)
-- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
 
 ## Proof depends on
