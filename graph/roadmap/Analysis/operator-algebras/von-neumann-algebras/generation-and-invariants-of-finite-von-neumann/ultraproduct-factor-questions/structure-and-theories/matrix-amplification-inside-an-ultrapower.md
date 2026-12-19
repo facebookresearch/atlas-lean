@@ -22,7 +22,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+The [Connes embeddable case](two-by-two-matrix-amplification-for-connes-embeddable-factors.md) records the positive case from the parenthetical to Problem 42 under an explicit matrix-ultraproduct embedding hypothesis for the same ultrafilter. The survey leaves open whether the amplification embeds for every II$_1$ factor.
 
 ## Sources
 
