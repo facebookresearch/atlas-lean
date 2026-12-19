@@ -31,3 +31,6 @@ For pinned character-theory foundations in Mathlib, see [`Representation.charact
 - [Schur coefficients of the wedge vertex operators](schur-coefficients-of-wedge-vertex-operators.md) — Identifies both vacuum matrix coefficients in the power-sum convention.
 - [Charged vacuum formula for double Hurwitz numbers](charged-vacuum-formula-for-double-hurwitz.md) — Computes the energy and quadratic eigenvalues and identifies the degree shift at each charge.
 - [Fermionic bilinear criterion for 2D Toda matrix elements](fermionic-bilinear-criterion-for-2d-toda.md) — Turns a tensor commutation relation into the charge-indexed Hirota identities.
+- [Normalized Laplace times at a branch point](normalized-laplace-times-at-a-branch-point.md)
+- [Bergman edge series at two branch points](bergman-edge-series-at-two-branch-points.md)
+- [Finite branch-point expansion of topological recursion correlators](finite-branch-point-expansion-of-topological-recursion-correlators.md)
