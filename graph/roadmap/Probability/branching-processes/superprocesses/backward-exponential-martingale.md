@@ -21,7 +21,7 @@ $$
 ## Proof depends on
 
 - [The diffusion generator on exponentials](generator-laplace-test.md)
-- [Grönwall's inequality in integral form](../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Grönwall's inequality in integral form](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Expansion
 
