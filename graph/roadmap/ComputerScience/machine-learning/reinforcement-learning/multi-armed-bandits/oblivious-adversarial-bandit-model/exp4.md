@@ -36,11 +36,11 @@ The weights and the probabilities $p_j(t)$ are functions of the history
 $(i_1, x_{i_1}(1), \dots, i_{t-1}, x_{i_{t-1}}(t-1))$ of the arms chosen and the rewards observed before round $t$, and
 $p_j(t) \ge \gamma/K > 0$, so $\hat x_j(t)$ is well defined. Exp4 is the policy that, in round $t$ and at that
 history, chooses arm $j$ with probability $p_j(t)$. Here $\exp$ is the
-[exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md).
+[exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md).
 
 ## Depends on
 
-- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 - [Oblivious adversarial bandits](../oblivious-adversarial-bandits.md)
 - [Policy for an oblivious adversarial bandit](policy.md)
 - [History of play on a reward table](history.md)

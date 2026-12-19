@@ -192,9 +192,6 @@ the nonterminals of its right-hand side in order. Nonterminals may occur more th
 noncomputable def usedNT (G : ContextFreeGrammar T) : List G.NT :=
   G.initial :: G.rules.toList.flatMap fun r => r.input :: r.output.filterMap ntOf
 
-theorem initial_mem_usedNT (G : ContextFreeGrammar T) : G.initial ∈ usedNT G :=
-  List.mem_cons_self ..
-
 theorem input_mem_usedNT {G : ContextFreeGrammar T} {r : ContextFreeRule T G.NT}
     (hr : r ∈ G.rules) : r.input ∈ usedNT G :=
   List.mem_cons_of_mem _ (List.mem_flatMap.2 ⟨r, Finset.mem_toList.2 hr, List.mem_cons_self ..⟩)
@@ -264,7 +261,7 @@ noncomputable def ofCFG (G : ContextFreeGrammar T) : EncodedCFG T :=
 /-- **The encoding of a grammar generates the same language.** -/
 theorem language_ofCFG (G : ContextFreeGrammar T) : (ofCFG G).language = G.language := by
   refine language_eq_of_maps (g := G) (G := (ofCFG G).toCFG) (ntIndex G) (ntOfIndex G)
-    (fun r hr => ?_) (fun r hr => ?_) rfl (ntOfIndex_ntIndex (initial_mem_usedNT G))
+    (fun r hr => ?_) (fun r hr => ?_) rfl (ntOfIndex_ntIndex (List.mem_cons_self ..))
   · exact mem_toCFG_rules.2 ⟨_, List.mem_map.2 ⟨r, Finset.mem_toList.2 hr, rfl⟩,
       decodeRule_encodeRule _⟩
   · obtain ⟨e, he, rfl⟩ := mem_toCFG_rules.1 hr
