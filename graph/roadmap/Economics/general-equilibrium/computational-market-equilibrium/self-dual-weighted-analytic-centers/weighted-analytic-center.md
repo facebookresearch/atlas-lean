@@ -2,21 +2,17 @@
 
 Let $A$ be an $m \times n$ real matrix of full row rank, $b \in \mathbb{R}^m$ and $w \in \mathbb{R}^n$ with $w \ge 0$. A *weighted analytic center* is an optimal solution of
 
-$$\text{maximize } \sum_{j : w_j > 0} w_j \log x_j \quad\text{subject to}\quad Ax = b, \quad x \ge 0.$$
+$$\text{maximize } \sum_{j : w_j > 0} w_j \log x_j \quad\text{subject to}\quad Ax = b, \quad x \ge 0,$$
 
-Now let $1 \le l \le m$, let $b = (e, 0)$ with $e \in \mathbb{R}^l$ the vector of ones, and put weights only on the first $l$ variables. A *self-dual weighted analytic center* is a point $x$ together with $y \in \mathbb{R}^m$ and $s \in \mathbb{R}^n$ such that
+that is, a point $x$ with $Ax = b$, $x \ge 0$ and $x_j > 0$ whenever $w_j > 0$, whose objective value is at least that of every point $x'$ with the same three properties. Feasible points with $x_j = 0$ for some $j$ with $w_j > 0$, where the objective is $-\infty$, are not weighted analytic centers; when every feasible point is of that kind, there is none.
+
+Now let $1 \le l \le m$ and $b = (e, 0)$, with $e \in \mathbb{R}^l$ the vector of ones. A *self-dual weighted analytic center* is a point $x$ together with $y \in \mathbb{R}^m$ and $s \in \mathbb{R}^n$ such that
 
 $$s_j x_j = y_j \ (j \le l), \qquad s_j x_j = 0 \ (j > l), \qquad s = A^{\top} y, \qquad Ax = b, \qquad x, s \ge 0.$$
 
-These are the Karush–Kuhn–Tucker conditions of the program above with weights $w_j = y_j$ for $j \le l$ and $w_j = 0$ for $j > l$, with $y$ the multipliers of the equality constraints, so the weights equal the multipliers of the first $l$ constraints.
+## Remarks
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. When the weighted analytic center problem has an optimal solution, the source gives conditions (3) as its optimality conditions, with $y$ and $s$ the Karush–Kuhn–Tucker multipliers, that is, the dual variables and the slacks of the dual linear program (Section 2.1, p. 5). For $b = (e, 0)$ and weights $w_1, \dots, w_l \ge 0$ on the first $l$ variables, it gives conditions (17), the system above with $w_j$ in place of $y_j$, as necessary and sufficient for optimality when the feasible set is bounded and has a nonempty relative interior (Section 3.1, p. 15).
 
 ## Sources
 
