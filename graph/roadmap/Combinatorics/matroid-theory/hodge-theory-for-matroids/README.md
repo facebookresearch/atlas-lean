@@ -33,7 +33,7 @@ The pages below define the ring, its grading and its basic classes, and state th
 - [Bergman fan of a matroid](bergman-fan.md)
 - [Nef and ample classes in the Chow ring of a matroid](nef-and-ample-classes.md)
 - [The ample cone of the Bergman fan of a matroid is nonempty](ample-cone-is-nonempty.md)
-- [Hard Lefschetz theorem and Hodge–Riemann relations for every ample class](hl-and-hr-for-ample-classes.md)
+- [Matroidal flips and the induction on order filters](matroidal-flips/README.md)
 - [The classes $\alpha_M$ and $\beta_M$ are nef](alpha-and-beta-are-nef.md)
 - [A mixed degree inequality for a nef class](nef-mixed-degree-inequality.md)
 - [Reduced characteristic polynomial coefficients as mixed degrees](reduced-char-poly-coeff-eq-deg.md)
