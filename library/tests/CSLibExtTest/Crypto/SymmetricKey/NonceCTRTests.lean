@@ -29,7 +29,9 @@ example : nonceCtrEncrypt (toyF 1) [1] (2 : ZMod 3) = [4] := by decide
 
 example : nonceCtrEncrypt (toyF 1) [] (2 : ZMod 3) = [] := by decide
 
-/- Different nonces give different pads, so equal messages get different ciphertexts. -/
+/- For the toy function `toyF 1`, the nonces `0` and `1` give different pads, so the same message
+gets different ciphertexts. Distinct nonces give distinct PRF inputs, not necessarily distinct
+pads. -/
 example : nonceCtrEncrypt (toyF 1) [1, 1] (0 : ZMod 3) ≠
     nonceCtrEncrypt (toyF 1) [1, 1] (1 : ZMod 3) := by decide
 

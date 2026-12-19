@@ -58,11 +58,15 @@ advantage.
 
 This is the asymptotic form of the source's theorem; `nonceCtr_nonceCpaAdvantage_le` is its
 concrete bound. The efficiency of `F` and of the adversaries is not modelled; any restriction on
-them is what the two classes encode. The wrapper `nonceCtrReduction`, the uniform coins of the
-adversaries, the PRF input `(n, j)` in place of the source's `n ℓ + j`, and blocks in an
-additive group in place of bit strings under XOR are this statement's choices. The source does
-not prove the theorem: it leaves the proof as an exercise, to be adapted from the proof of its
-Theorem 5.3.
+them is what the two classes encode. In particular, `hred` assumes that `AdmB` contains the
+wrappers, and neither class constrains how `F` is computed. The wrapper's cost is as follows: for
+each query with a fresh nonce it makes `ℓ n` PRF queries, whatever the length of the message; at
+a repeated nonce it makes no PRF query and stops; and it checks each nonce against the list of
+earlier nonces, so that `q` nonce queries take up to `q (q - 1) / 2` nonce comparisons. The
+wrapper `nonceCtrReduction`, the uniform coins of the adversaries, the PRF input `(n, j)` in
+place of the source's `n ℓ + j`, and blocks in an additive group in place of bit strings under
+XOR are this statement's choices. The source does not prove the theorem: it leaves the proof as
+an exercise, to be adapted from the proof of its Theorem 5.3.
 
 Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6
 (§5.5.2, Theorem 5.6, pp. 203–204; nonce CPA security, Definition 5.3, p. 202; secure PRF,
