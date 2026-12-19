@@ -18,10 +18,13 @@ The two statements match a parameter count. Two cameras carry $11 + 11 = 22$ deg
 ## Proof depends on
 
 - [Fundamental matrix of two projective cameras](fundamental-matrix.md)
+- [A world coordinate change puts a projective camera in canonical form](projective-camera-canonical-form.md)
+- [Ambiguity of a rank-two cross-product factorization](rank-two-cross-product-factorization-ambiguity.md)
 
 ## Expansion
 
-Proof outline (Hartley–Zisserman, Section 9.5.2): (1) Invariance: PX = (PH)(H^{-1}X), so matched points for (P,P') are matched for (PH,P'H). (2) Reduce both pairs to canonical form [I | 0] by right-multiplying with the inverse of P completed to an invertible 4 × 4 matrix. (3) Lemma 9.11: if [a]_× A = [ã]_× Ã has rank 2, then ã = ka and Ã = k^{-1}(A + a v^T) for some k ≠ 0 and v ∈ R^3, using a^T F = 0, ã^T F = 0 and rank 2. (4) H = [[k^{-1} I, 0], [k^{-1} v^T, k]] satisfies PH = k^{-1} P̃ and P'H = P̃'.
+
+For invariance, $PX=(PH)(H^{-1}X)$ and the corresponding identity for $P'$ show that the two camera pairs produce the same image correspondences (Result 9.8, p. 254). For the converse, [camera normalization](projective-camera-canonical-form.md) puts the first camera in each pair in the form $[I_3\mid 0]$. Result 9.9 (p. 254) then gives the cross-product formula for each normalized pair, and the [rank-two factorization lemma](rank-two-cross-product-factorization-ambiguity.md) describes how the factors can differ when the products agree exactly. The remaining step is to account for the overall scale of the fundamental matrix and carry the block transformation from the proof of Theorem 9.10 (p. 255) back to the original world coordinates.
 
 ## Sources
 
