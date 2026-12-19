@@ -13,12 +13,12 @@ Here convergence to a proposed limit means that for each $\varepsilon>0$ all ter
 ## Depends on
 
 - [Convergence to a real limit](../limits-of-real-sequences/limit.md)
-- [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
+- [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): neighborhoods of a proposed finite limit are tested by open balls.
 
 ## Proof depends on
 
-- [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md): identifies complex modulus with Euclidean length.
+- [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md): identifies complex modulus with Euclidean length.
 - [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md): the triangle inequality bounds the length of a difference by the sum of the two component errors.
 
 ## Sources

@@ -14,7 +14,7 @@ These functions form a Cauchy sequence for the norm $\|f\|_2=(\int_0^2|f(x)|^2\,
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Expansion
 
