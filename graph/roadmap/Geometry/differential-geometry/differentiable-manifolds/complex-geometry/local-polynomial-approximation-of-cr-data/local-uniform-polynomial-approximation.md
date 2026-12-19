@@ -16,10 +16,7 @@ Let $M\subseteq\mathbb C^n$ be a smooth real hypersurface and $p\in M$. There ex
 - [The differential of a smooth CR function uses only restricted holomorphic coordinate differentials](differential-of-a-cr-function.md): closedness of the CR-weighted coordinate form leaves only the derivative of the cutoff in the Stokes comparison of the two slices.
 - [Existence of smooth partitions of unity](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md): localize the real integration variables by a smooth cutoff equal to one on a smaller ball and supported in the coordinate patch.
 - [Cauchy estimates on a polydisc, along complex lines](../../../../../Analysis/complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/norm-iterated-fderiv-apply-diag-le-of-po.md): after obtaining entire approximants, Taylor polynomials approximate each one uniformly on the chosen compact. Use larger polydiscs to bound the Taylor tails.
-
-## Expansion
-
-Attach the Gaussian normalization and slice comparison of Lemma 3.3.4 and Claims 3.3.6–7, including the uniformity left to Exercise 3.3.8 in the proof of Theorem 3.3.1, pp. 118–125.
+- [Entire approximation of smooth CR data from a fixed slice](entire-approximation-from-a-fixed-slice.md)
 
 ## Sources
 
