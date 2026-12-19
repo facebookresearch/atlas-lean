@@ -219,8 +219,10 @@ points than the worst reply to $c$ leaves $c$.
 
 Source: Gerbner, Mészáros, Pálvölgyi, Pokrovskiy and Rote,
 [*Advantage in the discrete Voronoi game*](https://arxiv.org/pdf/1303.0523v1), 3 March 2013,
-§4, Proposition 5, one round only; the characterization of $c$ as a minimizer of the distance
-sum is derived here. -/
+§4, Proposition 5, one round only; Proposition 5 cites S. Teramoto, E. D. Demaine and
+R. Uehara, *The Voronoi game on graphs and its complexity*, J. Graph Algorithms Appl. 15(4)
+(2011), §6, for playing a median vertex (a minimizer of the distance sum) (not read;
+unverified). -/
 theorem exists_optimal_centroid [Fintype V] [Nontrivial V] (T : G.IsTree) :
     ∃ c : V, (∀ w, (∑ x, (G.dist x c : ℚ)) ≤ ∑ x, (G.dist x w : ℚ)) ∧
       (∀ b, G.Adj c b → 2 * (branch G c b).card ≤ Fintype.card V) ∧
