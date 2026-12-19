@@ -1,16 +1,6 @@
 # Center of the general linear group and its action on lines
 
-Let $F$ be a field, $n\ge 2$, and $A\in\mathrm{GL}_n(F)$. The following are equivalent: $A$ lies in the center of $\mathrm{GL}_n(F)$; $A$ preserves every one-dimensional subspace of $F^n$; and $A=\lambda I_n$ for some nonzero $\lambda\in F$, where $I_n$ is the identity matrix.
-
-## Depends on
-
-- [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Center of a group](../../../group-basics/group-center.md)
-- [Projective space of a vector space over a division ring](../../../../Geometry/affine-and-projective-geometry/projective-spaces-and-incidence/projective-space-of-a-vector-space.md)
-
-## Proof depends on
-
-- [Elementary transvection](../../double-commutators-of-transvections/is-elementary-transvection.md)
+Let $F$ be a [field](../../../../Algebra/rings-and-fields/field.md), $n\ge 2$, and $A\in\mathrm{GL}_n(F)$. The following are equivalent: $A$ lies in the [center](../../../group-basics/group-center.md) of $\mathrm{GL}_n(F)$; $A$ preserves every one-dimensional subspace of $F^n$ (every point of the [projective space](../../../../Geometry/affine-and-projective-geometry/projective-spaces-and-incidence/projective-space-of-a-vector-space.md)); and $A=\lambda I_n$ for some nonzero $\lambda\in F$, where $I_n$ is the identity matrix.
 
 ## Remarks
 
