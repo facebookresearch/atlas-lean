@@ -12,6 +12,12 @@ assigns to a $B$-scheme $T \to B$ the set of isomorphism classes of surjective $
 
 ## Expansion
 
+- Prove that $\mathrm{Quot}_{\mathcal{F}/X/B}$ satisfies the sheaf property for the fpqc topology (The Stacks project authors, 2026, Tag 09TT, proof).
+- Prove that an algebraic stack over $S$ is representable by an algebraic space if and only if it is a stack in setoids ([Algebraic stacks with trivial inertia are algebraic spaces](../artin-and-deligne-mumford-stacks/algebraic-stacks-with-trivial-inertia-are-algebraic-spaces.md)).
+- Prove that for a separated finitely presented morphism $f \colon X \to B$ of algebraic spaces over $S$, the stack $\mathcal{C}oh_{X/B}$ is an algebraic stack over $S$ ([Algebraicity of the stack of coherent sheaves](algebraicity-of-the-stack-of-coherent-sheaves.md)).
+- Prove that for a scheme $T$ over $S$ and an object $(h,\mathcal{G})$ of $\mathcal{C}oh_{X/B}$ over $T$, the $2$-fibre product of $(\mathrm{Sch}/T)_{\mathrm{fppf}}$ with the stack in groupoids of $\mathrm{Quot}_{\mathcal{F}/X/B}$ over $\mathcal{C}oh_{X/B}$ is a stack in setoids whose corresponding sheaf assigns to a scheme $T'$ over $T$ the set of surjections $\mathcal{F}_{T'} \to \mathcal{G}_{T'}$ of quasi-coherent $\mathcal{O}_{X_{T'}}$-modules (stated without proof in The Stacks project authors, 2026, Tag 09TU, proof).
+- Prove that this sheaf is representable by an open subspace of the algebraic space $\mathit{Hom}(\mathcal{F}_T,\mathcal{G})$ of homomorphisms $\mathcal{F}_{T'}\to\mathcal{G}_{T'}$, given by Tag 08K6 (The Stacks project authors, 2026, Tag 09TU, proof).
+
 Decompose into: (1) verification that $\mathrm{Quot}_{\mathcal{F}/X/B}$ satisfies the fpqc sheaf property (`Tag 09TT`); (2) construction of the forgetful $1$-morphism from the setoid stack associated to $\mathrm{Quot}_{\mathcal{F}/X/B}$ to $\mathcal{C}oh_{X/B}$ sending $[\mathcal{F}_T \twoheadrightarrow \mathcal{Q}]$ to $\mathcal{Q}$; (3) proof that this $1$-morphism is representable by algebraic spaces (open subfunctor of $\mathrm{Hom}(\mathcal{F}_T, \mathcal{Q})$ via `Tag 08K6` and openness of surjectivity); (4) deduction from algebraicity of $\mathcal{C}oh_{X/B}$ (`Tag 09DS`) and triviality of automorphisms of quotients (`Tag 04SZ`) that $\mathrm{Quot}_{\mathcal{F}/X/B}$ is an algebraic space, locally of finite presentation over $B$ when $\mathcal{F}$ is of finite presentation (`Tag 09TU`; compare also the direct Artin-axioms remark `Tag 0CZW`).
 
 ## Depends on
