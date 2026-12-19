@@ -8,7 +8,7 @@ A language specifies which symbols may occur, not what they mean. Interpreting a
 
 ## Statements
 
-- [Interpreting a first-order language](interpreting-a-first-order-language.md) (`FirstOrder.Language.Structure`).
+- [Interpreting a first-order language (`FirstOrder.Language.Structure`)](interpreting-a-first-order-language.md).
 
 ## In Mathlib
 

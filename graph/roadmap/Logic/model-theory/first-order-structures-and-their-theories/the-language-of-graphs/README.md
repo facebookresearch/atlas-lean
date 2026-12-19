@@ -8,4 +8,4 @@ The signature alone does not require symmetry or exclude loops. Those are condit
 
 ## Statements
 
-- [Adjacency as a binary relation symbol](adjacency-as-a-binary-relation-symbol.md) (`FirstOrder.Language.graph`).
+- [Adjacency as a binary relation symbol (`FirstOrder.Language.graph`)](adjacency-as-a-binary-relation-symbol.md).

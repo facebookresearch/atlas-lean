@@ -8,4 +8,4 @@ Different prescribed polynomials have independent coefficient variables even whe
 
 ## Statements
 
-- [Independent coefficient variables for each support](independent-coefficient-variables-for-each-suppo.md) (`FirstOrder.Ring.genericPolyMap`).
+- [Independent coefficient variables for each support (`FirstOrder.Ring.genericPolyMap`)](independent-coefficient-variables-for-each-suppo.md).

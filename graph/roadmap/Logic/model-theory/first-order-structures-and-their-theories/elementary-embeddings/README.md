@@ -8,7 +8,7 @@ This tests quantified formulas as well as atomic ones. Applied to the inclusion 
 
 ## Statements
 
-- [Preserving and reflecting truth of formulas](preserving-and-reflecting-truth-of-formulas.md) (`FirstOrder.Language.ElementaryEmbedding`).
+- [Preserving and reflecting truth of formulas (`FirstOrder.Language.ElementaryEmbedding`)](preserving-and-reflecting-truth-of-formulas.md).
 
 ## In Mathlib
 

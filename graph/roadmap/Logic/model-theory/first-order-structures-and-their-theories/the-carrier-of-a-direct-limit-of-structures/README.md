@@ -8,7 +8,7 @@ Think of a chain of inclusions. An element appearing at the first stage also app
 
 ## Statements
 
-- [Eventual equality in a directed system](eventual-equality-in-a-directed-system.md) (`FirstOrder.Language.DirectLimit`).
+- [Eventual equality in a directed system (`FirstOrder.Language.DirectLimit`)](eventual-equality-in-a-directed-system.md).
 
 ## In Mathlib
 

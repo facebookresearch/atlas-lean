@@ -8,4 +8,9 @@ Density controls what happens between comparable elements; it does not rule out 
 
 ## Statements
 
-- [The density and endpoint axioms](the-density-and-endpoint-axioms.md) (`FirstOrder.Language.dlo`).
+- [The density and endpoint axioms (`FirstOrder.Language.dlo`)](the-density-and-endpoint-axioms.md).
+
+## In Mathlib
+
+- [Any two countably infinite models in the pure order language are isomorphic](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/Order.lean#L540 "FirstOrder.Language.aleph0_categorical_dlo").
+- [The theory in the pure order language is complete](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/Order.lean#L548 "FirstOrder.Language.dlo_isComplete").
