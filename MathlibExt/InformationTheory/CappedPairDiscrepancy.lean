@@ -42,8 +42,7 @@ structure Balanced (w : I → I → ℝ) : Prop where
   cols : ∀ j, ∑ i, w i j = Fintype.card I
 
 /-- **Positive excess of one row.** Sum the entrywise excess above one, counting deficits
-as zero. For a row indexed by a finite alphabet and summing to its alphabet size, this is
-also half its absolute deviation from the all-ones row.
+as zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.4, p. 74, compares pointwise and statistical error. The row decomposition for
@@ -51,17 +50,17 @@ scaled tables is defined here. -/
 def excess (u : I → ℝ) : ℝ := ∑ j, max (u j - 1) 0
 
 /-- **Total variation from independent uniform outputs.** For a finite alphabet of size
-$n>0$, divide the total positive excess of a balanced table by $n^2$. The resulting quantity
-is the largest discrepancy on any event of ordered output pairs.
+$n>0$, divide the total positive excess of a balanced table by $n^2$. The theorem `event`
+shows that for a balanced table this is the largest discrepancy on any event of ordered output
+pairs.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.4, footnote 3, p. 74, describes the statistical-distance definition. This scaling
 convention is used here. -/
 noncomputable def distance (w : I → I → ℝ) : ℝ := (∑ i, excess (w i)) / (Fintype.card I : ℝ)^2
 
-/-- **Envelope indexed by an integer.** With $n$ columns and atom cap $1+e$, a row having
-$k$ entries above one can have at most the smaller of $ke$ and $n-k$ units of positive excess.
-The subtraction in the formula is real; the bound is applied only for $0\le k\le n$.
+/-- **Envelope indexed by an integer.** For natural numbers $n$ and $k$ and a real $e$, this is
+the smaller of $ke$ and $n-k$. The subtraction is real; the envelope is used for $0\le k\le n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.4, p. 74, motivates a comparison of definitions. This finite piecewise-linear
@@ -128,7 +127,7 @@ private lemma row_attain {k : ℕ} (hk : k ≤ Fintype.card I) {e : ℝ} (he : 0
 /-- **Sharp forward conversion even with uniform marginals.** Let the common output alphabet
 be a finite additive group of size $n$. Among all balanced pair tables capped by $1+e$,
 where $e\ge0$, the maximum statistical distance from independent uniform outputs is exactly
-$\max_{0\le k\le n}\min(ke,n-k)/n$. A translate of one extremal row in each row attains it.
+$\max_{0\le k\le n}\min(ke,n-k)/n$, and some balanced capped table attains it.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.4 and footnote 3, pp. 74–75, compare the two error notions up to factors. The
@@ -254,9 +253,7 @@ theorem isolated_atom [Nonempty I] (w : I → I → ℝ) (hw : Balanced w) (a b 
 
 /-- **Continuous envelope and its exact integer equality condition.** With $n$ output
 letters, parameter $e>0$ and integer $0\le k\le n$, the forward envelope is at most
-$ne/(1+e)$. Equality holds precisely when $k(1+e)=n$. If this equation has no integral
-solution, the sharp discrete distance at positive alphabet size is strictly smaller
-than $e/(1+e)$.
+$ne/(1+e)$. Equality holds precisely when $k(1+e)=n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.4 and footnote 3, p. 74, compare the errors in two different definitions. The
