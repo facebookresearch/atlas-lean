@@ -38,6 +38,7 @@ For countable histories, [importance sampling](../../../../../ComputerScience/ma
 - [Sensitivity and vanishing-ridge selection for Poisson block counts](sensitivity-and-vanishing-ridge-selection-for-poisson-block-counts.md)
 - [Pairwise product of spectrum composite likelihoods](pairwise-sfs-composite-likelihood-product.md)
 - [A fastsimcoal2 conditional-maximization step](fastsimcoal-conditional-maximization-step.md)
+- [The SMC++ curvature-penalized spline objective](smc-plus-plus-spline-roughness-penalty.md)
 - [Called-genotype spectra in the low-depth comparison](called-genotype-spectra-in-the-low-depth-comparison.md)
 - [Binned counts under preferential sampling](binned-counts-under-preferential-sampling.md)
 - [Posterior factorization under preferential sampling](preferential-sampling-posterior-factorization.md)
