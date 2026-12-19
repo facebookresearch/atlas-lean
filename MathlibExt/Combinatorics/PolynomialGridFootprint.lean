@@ -20,7 +20,8 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Lemma 2.4, p. 14; §2.5, Problem 2.1, pp. 40–41. The source bounds the zero probability using
 total degree and a single uniform sampling set. The rectangular, exponent-sensitive support
-estimate and its explicit attainment are proved here.
+estimate and its explicit attainment are proved here. The common-grid total-degree bound
+itself is Mathlib's `MvPolynomial.schwartz_zippel_totalDegree`.
 -/
 
 open Fin Finset Fintype MvPolynomial
@@ -185,10 +186,9 @@ public theorem factors_hits [IsDomain R] [DecidableEq R] (S T : Fin n → Finset
   exact ⟨eqn, by rw [eqn, Fintype.card_piFinset]; simp [card_sdiff_of_subset, h]⟩
 
 /-- **The rectangular footprint is sharp at every admissible exponent.** For any finite
-grid over an integral domain and any nonnegative $e_i≤|S_i|$, choose $e_i$ roots per axis.
-Their product has precisely the requested leading exponent and exactly the predicted number
-of nonzero grid values. Equality $e_i=|S_i|$ is allowed: the formal polynomial need not
-vanish identically even when all of its grid evaluations do.
+grid $\prod_i S_i$ over an integral domain and any exponent vector $e$ with $e_i≤|S_i|$ for
+every $i$, there is a nonzero polynomial whose leading exponent is exactly $e$ and which is
+nonzero at exactly $\prod_i(|S_i|-e_i)$ grid points. Equality $e_i=|S_i|$ is allowed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Lemma 2.4 and §2.5, Problem 2.1, pp. 14, 40–41, concern a common-grid total-degree bound.
@@ -234,61 +234,6 @@ public theorem lex_max {p : MvPolynomial (Fin n) R} {a : Fin n →₀ ℕ} (ha :
         rw [← Polynomial.coeff_natDegree, ← head]
         exact mem_support_coeff_finSuccEquiv.mpr (by simpa using ha)
       apply ih ht k; intro j hj; exact hh j.succ (Fin.succ_lt_succ_iff.mpr hj)
-
-private theorem prod_complement {α : Type*} (s : Finset α) (t : α → ℝ) (ht : ∀ i ∈ s, 0 ≤ t i)
-    (hu : ∀ i ∈ s, t i ≤ 1) : 1 - ∑ i ∈ s, t i ≤ ∏ i ∈ s, (1 - t i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    have hl := ih (fun i hi ↦ ht i (mem_insert_of_mem hi)) (fun i hi ↦ hu i (mem_insert_of_mem hi))
-    have ha0 := ht a (mem_insert_self ..); have ha1 := hu a (mem_insert_self ..)
-    rw [sum_insert ha, prod_insert ha]
-    nlinarith [mul_le_mul_of_nonneg_left hl (sub_nonneg.mpr ha1),
-      mul_nonneg ha0 (sum_nonneg (fun i hi ↦ ht i (mem_insert_of_mem hi)))]
-
-/-- **Recovery of the common-grid total-degree bound.** Draw each coordinate independently
-and uniformly from a nonempty finite set $S$ in an integral domain. For a nonzero polynomial
-$p$ the fraction of grid zeros is at most $\deg(p)/|S|$. The intermediate product bound can
-be strictly better when the leading monomial uses multiple variables.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Lemma 2.4, p. 14, states this final common-grid inequality; §2.5, Problem 2.1, pp. 40–41,
-asks for its proof. Here it is derived from the footprint. -/
-public theorem common_grid [IsDomain R] [DecidableEq R] (p : MvPolynomial (Fin n) R) (hp : p ≠ 0)
-    (S : Finset R) (hS : S.Nonempty) :
-    let G := piFinset fun _ : Fin n ↦ S
-    ((G.filter fun x ↦ eval x p = 0).card : ℝ) / G.card ≤ p.totalDegree / S.card := by
-  intro G
-  let e := lead p
-  let H := hits p (fun _ ↦ S)
-  have htot : G.card = S.card ^ n := by simp [G, card_piFinset]
-  have hpos : 0 < (S.card : ℝ) := by exact_mod_cast card_pos.mpr hS
-  have size : (0 : ℝ) < G.card := by rw [htot, Nat.cast_pow]; positivity
-  have split : (G.filter fun x ↦ eval x p = 0).card + H.card = G.card :=
-    card_filter_add_card_filter_not (s := G) (fun x ↦ eval x p = 0)
-  have hd := (supported hp).2
-  by_cases h : ∀ i, e i ≤ S.card
-  · have b := prod_complement univ (fun i ↦ (e i : ℝ) / S.card) (fun _ _ ↦ by positivity)
-      (fun i _ ↦ (div_le_one hpos).mpr (by exact_mod_cast h i))
-    have he (i) : 1 - (e i : ℝ) / S.card = ((S.card - e i : ℕ) : ℝ) / S.card := by
-      rw [Nat.cast_sub (h i), sub_div, div_self hpos.ne']
-    simp_rw [he] at b
-    rw [prod_div_distrib, Finset.prod_const, card_univ, Fintype.card_fin, ← sum_div, ← Nat.cast_sum,
-      ← Nat.cast_prod, ← Nat.cast_pow, ← htot] at b
-    have hf : ((∏ i, (S.card - e i) : ℕ) : ℝ) ≤ H.card := by
-      exact_mod_cast footprint p hp (fun _ ↦ S)
-    have hs : ((G.filter fun x ↦ eval x p = 0).card : ℝ) + H.card = G.card := by
-      exact_mod_cast split
-    have hl := b.trans (div_le_div_of_nonneg_right hf size.le)
-    have hh : ((∑ i, e i : ℕ) : ℝ) / S.card ≤ p.totalDegree / S.card := by gcongr
-    apply le_trans _ hh; rw [le_div_iff₀ size] at hl; rw [div_le_iff₀ size]; nlinarith
-  · push Not at h; obtain ⟨i, hi⟩ := h
-    have he : S.card ≤ p.totalDegree := hi.le.trans ((single_le_sum (f := e)
-      (fun _ _ ↦ Nat.zero_le _) (mem_univ i)).trans hd)
-    exact ((div_le_one size).mpr (by exact_mod_cast card_le_card (filter_subset ..))).trans
-      ((le_div_iff₀ hpos).mpr (by
-        simpa using (show (S.card : ℝ) ≤ p.totalDegree by exact_mod_cast he)))
 
 /-- **Uniform-grid detection probability.** Pick each coordinate independently and uniformly
 from its nonempty finite set $S_i$ in an integral domain. For a nonzero polynomial $p$ with
