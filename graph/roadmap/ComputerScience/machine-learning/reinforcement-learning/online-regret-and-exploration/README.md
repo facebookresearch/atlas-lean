@@ -27,7 +27,7 @@ Learning to act in an unknown finite MDP from the learner's own trajectories: re
 - [Policy mixture for reward-free exploration](reward-free-policy-mixture.md)
 - [Empirical planning after reward-free exploration](reward-free-empirical-planning.md)
 - [Coverage and uniform evaluation for reward-free exploration](reward-free-coverage-and-evaluation.md)
-- [Sample complexity of reward-free exploration](reward-free-exploration-upper-bound.md)
+- [Sample complexity of reward-free exploration](reward-free-episode-bound.md)
 - [Lower bound for reward-free exploration](reward-free-exploration-lower-bound.md)
 - [Stationary episodic Markov decision process](is-stationary.md)
 - [Trajectory law of a Markov policy in an episodic MDP](trajectory-law.md)
