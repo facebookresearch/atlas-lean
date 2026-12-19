@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import Mathlib.Probability.Distributions.Gaussian.Fernique
+import MathlibExt.Complexity.LipschitzGaussianSmoothingError
 
 /-!
 # Gaussian-smoothed costs on the unit ball
@@ -109,27 +110,11 @@ local notation "γ" => stdGaussian (EuclideanSpace ℝ ι)
 
 variable {c : EuclideanSpace ℝ ι → ℝ} {L : ℝ≥0}
 
-private theorem integrable_norm_stdGaussian : Integrable (fun g ↦ ‖g‖) γ :=
-  (IsGaussian.integrable_id (μ := γ)).norm
-
-private theorem abs_cost_add_smul_sub_le (hc : LipschitzWith L c) (σ : ℝ)
-    (x g : EuclideanSpace ℝ ι) : |c (x + σ • g) - c x| ≤ |σ| * (L : ℝ) * ‖g‖ := by
-  simpa [Real.dist_eq, dist_eq_norm_sub, norm_smul, Real.norm_eq_abs, ← mul_assoc,
-    mul_comm (L : ℝ) |σ|] using hc.dist_le_mul (x + σ • g) x
-
 /-- A globally Lipschitz real cost is integrable at every Gaussian-perturbed input: its norm
 is bounded by `‖c x‖ + |σ| * L * ‖g‖`, and the Gaussian has a finite first norm moment. -/
 theorem integrable_cost_add_smul (hc : LipschitzWith L c) (σ : ℝ) (x : EuclideanSpace ℝ ι) :
-    Integrable (fun g ↦ c (x + σ • g)) γ := by
-  have hi : Integrable (fun g ↦ |σ| * (L : ℝ) * ‖g‖ + |c x|) γ :=
-    (integrable_norm_stdGaussian.const_mul (|σ| * (L : ℝ))).add (integrable_const _)
-  refine hi.mono' (hc.continuous.comp (by fun_prop)).aestronglyMeasurable ?_
-  refine ae_of_all _ fun g ↦ ?_
-  rw [Real.norm_eq_abs]
-  calc
-    |c (x + σ • g)| = |(c (x + σ • g) - c x) + c x| := by rw [sub_add_cancel]
-    _ ≤ |c (x + σ • g) - c x| + |c x| := abs_add_le _ _
-    _ ≤ _ := add_le_add_left (abs_cost_add_smul_sub_le hc σ x g) _
+    Integrable (fun g ↦ c (x + σ • g)) γ :=
+  MathlibExt.Complexity.integrable_lipschitz_add_smul_stdGaussian hc σ x
 
 /-- For a globally Lipschitz nonnegative real cost, the extended expectation is the image of
 its finite real integral under `ENNReal.ofReal`. -/
@@ -149,14 +134,7 @@ theorem abs_gaussianExpectedCost_sub_le (hc : LipschitzWith L c) (hn : ∀ x, 0 
       |σ| * (L : ℝ) * ∫ g, ‖g‖ ∂γ := by
   rw [gaussianExpectedCost_eq_ofReal_integral hc hn, ENNReal.toReal_ofReal
     (integral_nonneg fun g ↦ hn (x + σ • g))]
-  have h := norm_integral_le_of_norm_le
-    (integrable_norm_stdGaussian.const_mul (|σ| * (L : ℝ)))
-    (f := fun g ↦ c (x + σ • g) - c x)
-    (ae_of_all _ fun g ↦ by
-      simpa only [Real.norm_eq_abs] using abs_cost_add_smul_sub_le hc σ x g)
-  rw [integral_sub (integrable_cost_add_smul hc σ x) (integrable_const _),
-    Real.norm_eq_abs, integral_const_mul] at h
-  simpa using h
+  exact MathlibExt.Complexity.abs_integral_lipschitz_add_smul_sub_le hc σ x
 
 /-- For a globally Lipschitz nonnegative real cost, the worst-case and Gaussian-smoothed
 suprema are finite. Each is bounded by the other plus `|σ| * L * E ‖g‖`. -/

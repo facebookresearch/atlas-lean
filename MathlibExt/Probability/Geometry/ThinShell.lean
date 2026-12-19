@@ -21,6 +21,7 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 
 import Mathlib.Analysis.Convex.Mul
+import MathlibExt.Complexity.LipschitzGaussianSmoothingError
 import MathlibExt.Probability.BrownianQuadraticVariation
 import MathlibExt.Probability.Distributions.GaussianDensity
 
@@ -269,18 +270,6 @@ private lemma memLp_norm_sq_stdGaussian (n : ℕ) :
   exact memLp_finsetSum _ fun i _ ↦
     memLp_sq_gaussianReal.comp_measurePreserving (measurePreserving_stdGaussian_eval i)
 
-private lemma integral_norm_sq_stdGaussian (n : ℕ) :
-    ∫ x : EuclideanSpace ℝ (Fin n), ‖x‖ ^ 2 ∂stdGaussian (EuclideanSpace ℝ (Fin n)) = n := by
-  simp_rw [EuclideanSpace.real_norm_sq_eq]
-  rw [integral_finsetSum]
-  · calc
-      _ = ∑ _i : Fin n, (1 : ℝ) := Finset.sum_congr rfl fun i _ ↦ by
-        rw [← integral_sq_gaussianReal, ← (measurePreserving_stdGaussian_eval i).map_eq,
-          integral_map]
-        all_goals fun_prop
-      _ = n := by simp
-  · exact fun i _ ↦ (stdGaussian_coordinate_memLp i).integrable_sq
-
 private lemma variance_norm_sq_stdGaussian (n : ℕ) :
     Var[fun x : EuclideanSpace ℝ (Fin n) ↦ ‖x‖ ^ 2; stdGaussian (EuclideanSpace ℝ (Fin n))] =
       2 * (n : ℝ) := by
@@ -295,7 +284,7 @@ private lemma variance_norm_sq_stdGaussian (n : ℕ) :
 private lemma evariance_norm_sq_stdGaussian (n : ℕ) :
     (∫⁻ x : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ((‖x‖ ^ 2 - (n : ℝ)) ^ 2)
       ∂stdGaussian (EuclideanSpace ℝ (Fin n))) = 2 * (n : ℝ≥0∞) := by
-  rw [← integral_norm_sq_stdGaussian n, ← evariance_eq_lintegral_ofReal,
+  rw [← MathlibExt.Complexity.integral_norm_sq_stdGaussian n, ← evariance_eq_lintegral_ofReal,
     ← ofReal_variance (memLp_norm_sq_stdGaussian n), variance_norm_sq_stdGaussian,
     ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_natCast]
   norm_num
