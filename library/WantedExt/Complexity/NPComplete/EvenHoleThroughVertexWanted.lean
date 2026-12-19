@@ -65,12 +65,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted evenHoleThroughVertex_mem_NP :
     evenHoleThroughVertexDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to EVEN HOLE THROUGH A GIVEN VERTEX.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Bienstock (1991, 1992); Cheong and Lu (2022). -/
-public theorem_wanted satDec_polyManyOneRed_evenHoleThroughVertex :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec evenHoleThroughVertexDec
-
 end MetaMathlibExt.Complexity.NPComplete.EvenHoleThroughVertex
