@@ -114,7 +114,7 @@ Project, Tags 0E8S, 0BDC and 0BDG).
   \otimes_A B \cong H^q(C^\bullet \otimes_A B)$ for the Čech complex $C^\bullet$ of a quasi-coherent
   sheaf, as tensoring with $B$ preserves its cycles and boundaries, in flat base change in 2 (Stacks
   Project, Lemma 30.5.2, Tag 02KH)
-- [The Čech complex of a presheaf](../../CategoryTheory/sites-and-sheaves/cech-complex-of-a-presheaf.md),
+- [The Čech complex of a presheaf](../../CategoryTheory/sites-and-sheaves/sheaf-cohomology-hypercovers-and-torsors/cech-complex-of-a-presheaf.md),
   for the construction of the Čech complex of a finite affine open covering in the separated case,
   where the intersections of the covering are affine; its comparison with the cohomology of a
   quasi-coherent sheaf (Stacks Project, Lemma 30.2.6) is a further step of flat base change in 2
