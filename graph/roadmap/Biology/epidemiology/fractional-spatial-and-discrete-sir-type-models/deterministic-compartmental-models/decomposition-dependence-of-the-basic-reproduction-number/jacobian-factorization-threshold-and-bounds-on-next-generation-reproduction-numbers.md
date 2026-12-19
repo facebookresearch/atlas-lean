@@ -1,30 +1,30 @@
 # Jacobian factorization threshold and next-generation reproduction numbers
 
-**Setting.** Consider a compartmental epidemic ODE with a disease-free equilibrium (DFE) and a chosen set of disease ("zeroable") compartments, satisfying the hypotheses (A1)–(A5) of van den Driessche and Watmough; in particular the Jacobian of the non-disease compartments at the DFE has all eigenvalues with negative real part. Write the disease equations as $\dot{\mathbf i} = \mathcal F - \mathcal V$ and let $F$, $V$ be the gradients of $\mathcal F$ and $\mathcal V$ at the DFE. The decomposition is **admissible** if $F$ has no negative terms in its expanded symbolic form and $V$ is a nonsingular M-matrix ($-V$ a sub-generator matrix) for nonnegative parameters. Its reproduction number is the [basic reproduction number](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md) $R_F = \rho(FV^{-1})$ of the next-generation matrix. Every admissible $R_F$ has the threshold property: the Jacobian at the DFE has an eigenvalue with positive real part if and only if $R_F > 1$. Different admissible decompositions can give different values of $R_F$.
+**Setting.** Let the parameters $a = (a_1, \dots, a_k)$ range over a set $\Omega \subseteq \mathbb R^k$ of points with nonnegative coordinates, and fix $a \in \Omega$. Let $J$ be a square matrix of polynomials in $a_1, \dots, a_k$ with rational coefficients, indexed by finitely many disease compartments $\iota$ followed by finitely many non-disease compartments $\kappa$, and let $A$ be a matrix of such polynomials indexed by $\iota$ (the disease block). Write $q(a)$ for a polynomial or matrix $q$ evaluated at $a$. Suppose that, at $a$, $J(a)$ has the block form
 
-**Jacobian factorization threshold.** A polynomial with real parametric coefficients is of **Descartes type** if all coefficients except the constant one are sign-definite and of the same sign; by Descartes' rule of signs, such a polynomial with positive leading coefficient has a positive root iff its constant term $c_0$ is negative. Factor the characteristic polynomial of the Jacobian at the DFE over the rationals, normalise the factors to positive leading coefficient, discard linear factors with parameter-independent negative roots, and for each remaining factor of Descartes type write its constant term as $c_0^{(i)} = c_+^{(i)} - c_-^{(i)}$ (positive and negative parts of its expansion). Define
+$$J(a) = \begin{pmatrix} A(a) & 0 \\ C & D \end{pmatrix}$$
 
-$$R_J^{(i)} = \frac{c_-^{(i)}}{c_+^{(i)}}, \qquad R_J = \max_i R_J^{(i)}.$$
+for real matrices $C$ and $D$, where every complex eigenvalue of $D$ has negative real part. Let $f:\mathbb R^{\iota \sqcup \kappa}\to\mathbb R^{\iota \sqcup \kappa}$ be a continuously differentiable vector field and $x^*$ an equilibrium, $f(x^*) = 0$, whose disease coordinates vanish, such that the derivative of $f$ at $x^*$ is $J(a)$.
+
+**Factors.** Suppose that the characteristic polynomial of $J$, a polynomial in $\lambda$ whose coefficients are polynomials in the parameters, factors as $p_1 \cdots p_n$ with each $p_i$ irreducible, and that the leading coefficient of [$p_i(b)$](evaluate-factor.md) is positive at every $b \in \Omega$. A factor $p$ is a [Descartes factor](is-descartes-factor.md) if, at every $b \in \Omega$, $p(b)$ has positive degree, positive leading coefficient and nonnegative coefficients of $\lambda^d$ for $d \ge 1$, and its constant coefficient is negative at some point of $\Omega$; it has a [uniformly negative root](has-uniformly-negative-root.md) if at every $b \in \Omega$ it is $c\,(\lambda - r)$ for some $c > 0$ and $r < 0$. Let $S$ be the set of indices $i$ for which $p_i$ is a Descartes factor without a uniformly negative root, and suppose that $S$ is nonempty. For a polynomial $q = \sum_m q_m a^m$ in the parameters, let $q_+(a) = \sum_m \max(q_m, 0)\, a^m$ be the value at $a$ of its [positive terms](positive-terms.md), and $q_-(a) = (-q)_+(a)$ that of its negative terms, so that $q(a) = q_+(a) - q_-(a)$. With $c_0^{(i)}$ the constant coefficient of $p_i$, suppose that $c^{(i)}_{0,+}(a) > 0$ for every $i \in S$, and set
+
+$$R_J^{(i)} = \frac{c^{(i)}_{0,-}(a)}{c^{(i)}_{0,+}(a)} \quad (i \in S), \qquad R_J = \max_{i \in S} R_J^{(i)}.$$
+
+A pair $(F, V)$ of matrices of parameter polynomials indexed by $\iota$ is an [admissible decomposition](is-admissible.md) of $A$ if $F - V = A$, every coefficient of every entry of $F$ is nonnegative, and $V(b)$ is a nonsingular M-matrix (nonpositive off-diagonal entries, every complex eigenvalue with positive real part) at every $b \in \Omega$. Its reproduction number at $a$ is the [basic reproduction number](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md) $R_0(F(a), V(a)) = \rho\big(F(a)\, V(a)^{-1}\big)$.
 
 **Theorem.**
 
-1. $R_J^{(i)} > 1$ iff $c_0^{(i)} < 0$. Hence, if $R_J > 1$, the Jacobian at the DFE has a positive real eigenvalue and the DFE is unstable.
-2. If $R_J > 1$, then $R_F > 1$ for every admissible decomposition. Equivalently, $R_J \le 1$ whenever $R_F \le 1$ for some admissible decomposition.
+1. For every $i \in S$, $R_J^{(i)} > 1$ if and only if the constant coefficient of $p_i(a)$ is negative.
+2. If $R_J > 1$, then $J(a)$ has a positive real eigenvalue, and $x^*$ is unstable: there is $\varepsilon > 0$ such that for every $\delta > 0$ some initial state $x_0$ with $\lVert x_0 - x^* \rVert < \delta$ (maximum norm), some $T \ge 0$ and some $x:\mathbb R\to\mathbb R^{\iota\sqcup\kappa}$ with $x(0) = x_0$ and $x'(t) = f(x(t))$ at every $t \in [0, T]$ have $\lVert x(T) - x^* \rVert \ge \varepsilon$.
+3. If $R_J > 1$, then $R_0(F(a), V(a)) > 1$ for every admissible decomposition $(F, V)$ of $A$.
+4. If $R_0(F(a), V(a)) \le 1$ for some admissible decomposition $(F, V)$ of $A$, then $R_J \le 1$.
 
-The converse of item 1 can fail, since $R_J$ reads only the factors of Descartes type, and no inequality between the values of $R_J$ and $R_F$ holds in general on either side of the threshold. For SEIR with disease compartments $(E, I)$, $\dot E = \beta S I - (\sigma+\mu)E$ and $\dot I = \sigma E - (\gamma+\mu)I$, at the DFE $S_0$, the disease factor $\lambda^2 + (\sigma+\gamma+2\mu)\lambda + (\sigma+\mu)(\gamma+\mu) - \sigma\beta S_0$ is of Descartes type and gives $R_J = \sigma\beta S_0/((\sigma+\mu)(\gamma+\mu))$. The usual decomposition gives $R_F = R_J$, while the admissible decomposition $\mathcal F = (\beta S I, \sigma E)$, $\mathcal V = ((\sigma+\mu)E, (\gamma+\mu)I)$ gives $R_{F'} = \sqrt{R_J}$, which is smaller than $R_J$ when $R_J > 1$ and larger when $R_J < 1$.
+## Remarks
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
-## Proof depends on
-
-- [Unstable mode of the infected subsystem exactly when $R_0 > 1$](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md)
-
-## Proof sketch
-
-Item 1: $c_\pm^{(i)} > 0$, so $R_J^{(i)} > 1$ iff $c_0^{(i)} < 0$, and a Descartes factor with negative constant term has a positive root. Item 2: by (A5) a positive real eigenvalue $\lambda$ of the Jacobian at the DFE is an eigenvalue of the disease block $F - V$, which is the same matrix for every admissible decomposition. So $F - V$ has an eigenvalue with positive real part, and $R_F > 1$ by the threshold property of $\rho(FV^{-1})$.
+[Unstable mode of the infected subsystem exactly when $R_0 > 1$](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md) states the threshold property of the reproduction number of each admissible decomposition: $F - V$ has an eigenvalue with positive real part exactly when $\rho(FV^{-1}) > 1$.
 
 ## Sources
 
 - Florin Avram, Rim Adenane, Lasko Basnarkov and Matthew D. Johnston, "Algorithmic Approach for a Unique Definition of the Next-Generation Matrix", *Mathematics* 12 (2023), 27, <https://doi.org/10.3390/math12010027>. Preprint version: arXiv:2311.16686 (2023), the definitions of admissible $(F,V)$ decompositions and Descartes multi-strain models, the DFE stability proposition, and the section on the Jacobian factorization threshold, <https://doi.org/10.48550/arXiv.2311.16686>.
+
+The statement assumes the block form, the Hurwitz condition and positive denominators directly. It gives threshold implications, not a converse or a comparison between the numerical reproduction numbers away from the threshold.
