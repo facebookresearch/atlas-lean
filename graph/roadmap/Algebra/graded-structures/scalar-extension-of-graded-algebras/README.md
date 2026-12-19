@@ -10,7 +10,7 @@ where both sets consist of algebra maps preserving each degree. It sends $f$ to 
 
 ## Idea
 
-A graded map out of the scalar extension is determined on the copy of the original algebra. The grading transports because each extended component is spanned over the new scalars by the original component.
+A graded map out of the scalar extension is determined by its values on the elements $1\otimes a$. The grading transports because each extended component is spanned over the new scalars by the original component.
 
 ## Statements
 
