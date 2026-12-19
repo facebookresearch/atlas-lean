@@ -1,35 +1,31 @@
 # The chase for functional dependencies on sets of atoms
 
-Fix a strict total order on constants and variables in which every constant precedes every variable and which is
-decidable in polynomial time on the encodings of the terms (for example, constants before variables, and lexicographic
-order on encodings within each kind). Let $S$ be a finite set
-of atoms over a schema, with constants and variables, and $\Sigma$ a set of functional dependencies $R : U \to \{i\}$ over it,
-where $U$ is a set of positions of $R$ and $i$ a position; every functional dependency $R : U \to V$ is equivalent to the set
-of the dependencies $R : U \to \{i\}$ for $i \in V$, and the chase of a set with arbitrary right-hand sides is the chase with
-that equivalent set. A dependency $R : U \to \{i\}$ is *applicable* to $S$ with atoms $R(\bar u), R(\bar v) \in S$
-when $\pi_U(\bar u) = \pi_U(\bar v)$ and $u_i \ne v_i$. Applying it fails, with result $\bot$, if $u_i$
-and $v_i$ are distinct constants; otherwise it replaces every occurrence in $S$ of the larger of $u_i, v_i$ by the smaller
-one. With singleton right-hand sides the step is the source's step for $R : U \to \{i\}$; a step on several positions at once
-need not be a function: for
-$R(k, a, b), R(k, x, x)$ and $\{1\} \to \{2, 3\}$ it would send $x$ to both $a$ and $b$, whereas position by position it
-maps $x$ to $a$ and then fails on $a, b$.
+Fix a [relational schema](../../dependencies-and-the-chase/relational-schema.md) $\mathbf{S}$, consisting of a nonempty finite set of relation names and, for each relation name $R$, a finite set $\mathrm{Attr}(R)$ of attributes (which may be empty). Fix arbitrary sets $C$ of constants and $V$ of variables (either may be empty), forming the tagged disjoint union of terms $C \sqcup V$, together with a strict total order $<$ on $V$. No order on $C$ is assumed, and no decidability or complexity condition is placed on $<$.
 
-A chase sequence of $S$ under $\Sigma$ is a finite sequence $S = S_0, S_1, \dots, S_n$ in which each $S_{i+1}$ is obtained from
-$S_i$ by one application and which ends in failure or saturation: it is *failing* if $S_n = \bot$ and *successful* if no
-dependency of $\Sigma$ is applicable to $S_n$. A run is a finite or infinite sequence $S_0 = S, S_1, \dots$ in which each
-$S_{i+1}$ is obtained from $S_i$ by one application; a finite run that stops earlier is partial, not a chase sequence: for
-$R(k, x), R(k, y)$ and $1 \to 2$ the zero-step prefix is partial, and only the run that identifies $x$ and $y$ is a chase
-sequence.
-The composition of the replacement maps along a successful sequence is its chase homomorphism. When all finite chase
-sequences end in the same result (see [termination and uniqueness](the-fd-chase-terminates-with-a-unique-result.md)), that
-result is written $\mathrm{Chase}(S, \Sigma)$; $h_{S, \Sigma}$ denotes the chase homomorphism of a fixed successful
-sequence, and the statements that use it hold for every such choice, since all of them have the same image
-$h_{S, \Sigma}(S) = \mathrm{Chase}(S, \Sigma)$; a use of $h_{S, \Sigma}$ on individual terms refers to that fixed choice.
+A *finite atom set* $I$ over $\mathbf{S}$ with terms in $C \sqcup V$ assigns to each relation name $R$ a [finite](../../dependencies-and-the-chase/is-finite.md) set of rows $I(R) \subseteq (\mathrm{Attr}(R) \to C \sqcup V)$; empty extents are allowed. Let $\Sigma$ assign to each relation name $R$ a set $\Sigma_R$ of [functional dependencies](../../functional-dependencies/fd.md) $U \to W$ on $\mathrm{Attr}(R)$, where $U$ and $W$ are finite subsets of $\mathrm{Attr}(R)$ (any of $U$, $W$ or $\Sigma_R$ may be empty).
 
-## Depends on
+Given any term map $h : C \sqcup V \to C \sqcup V$ and a finite atom set $I$, write $h(I)$ for the finite atom set with $(h(I))(R) = \{h \circ t : t \in I(R)\}$ for every relation name $R$, preserving relation names and collapsing duplicate rows. For a variable $x \in V$ and a term $t \in C \sqcup V$, the *replacement map* $\rho_{x,t} : C \sqcup V \to C \sqcup V$ fixes every constant, sends $x$ to $t$, and fixes every variable $z \ne x$. For two unequal terms $a, b \in C \sqcup V$, the *action* determined by $(a, b)$ is:
 
-- [Functional dependency](../../functional-dependencies/fd.md)
+- failure, denoted $\bot$, if $a$ and $b$ are both constants;
+- the replacement $(x, c)$ if one of $a, b$ is a constant $c$ and the other is a variable $x$ (so constants take precedence over variables);
+- the replacement $(\max(x, y), \min(x, y))$ if $a, b$ are variables $x, y \in V$ (replacing the larger variable under $<$ by the smaller one).
+
+A *step label* $p$ (either $\bot$ or a replacement $(x, t) \in V \times (C \sqcup V)$) is *applicable* to $I$ under $\Sigma$ when there exist a relation name $R$, a functional dependency $(U \to W) \in \Sigma_R$, a single right-hand attribute $i \in W$, and two rows $u, v \in I(R)$ such that $u(j) = v(j)$ for every $j \in U$, $u(i) \ne v(i)$, and $p$ is the action determined by $(u(i), v(i))$. Each step resolves one right-hand attribute at a time; a dependency with $W = \emptyset$ never yields a step, and one with $U = \emptyset$ requires only two rows of $I(R)$ that disagree at some $i \in W$. Applying a non-failing replacement $p = (x, t)$ transforms the entire atom set across all relations to $\rho_{x,t}(I)$; a failing step produces no atom set.
+
+A *finite run* of $I$ under $\Sigma$ records a finite list of non-failing replacements in execution order together with an outcome, which is either a finite atom set $J$ or failure $\bot$. It is generated inductively by three clauses:
+
+- from $I$, the empty list with outcome $I$ (zero steps; $I$ need not be saturated);
+- from $I$, the empty list with outcome $\bot$, whenever $\bot$ is applicable to $I$ (the final failing step is not recorded in the replacement list);
+- from $I$, the list obtained by prepending $p$ to a list $L$ with outcome $o$, whenever a non-failing replacement $p = (x, t)$ is applicable to $I$ and $(L, o)$ is a finite run from $\rho_{x,t}(I)$ under $\Sigma$.
+
+A **chase sequence** of $I$ under $\Sigma$ (for the fixed linear order $<$ on $V$) consists of a finite list of non-failing replacements in execution order and an outcome (either $\bot$ or a finite atom set $J$) such that they form a finite run of $I$ under $\Sigma$ and, if the outcome is an atom set $J$, no step (neither failing nor non-failing) is applicable to $J$. A chase sequence with outcome $\bot$ is *failing* (distinct from an empty atom set), and one with outcome a saturated atom set $J$ is *successful*. A zero-step run is a chase sequence if and only if no step is applicable to $I$ (in particular, when every relation of $I$ is empty or every $\Sigma_R$ is empty); any non-saturated finite run is partial rather than a chase sequence. This definition specifies a single finite chase sequence and does not assert termination, existence, uniqueness of the outcome, or any running-time bound.
+
+## Remarks
+
+For the equivalence between finite extents and finiteness of the set of all relation-tagged atoms, see [finite instances and their tagged rows](../../dependencies-and-the-chase/is-finite-iff-finite-tagged-rows.md). For the variable evaluation law of a replacement map, see [evaluating a replacement on a variable](../replace-inr.md). For the equivalence between having no applicable step and satisfying every dependency in $\Sigma$ (reading variables as ordinary values), see [no applicable functional dependency](../no-step-iff.md). For the equivalence between a multi-attribute functional dependency $U \to W$ and its singleton-right-hand dependencies $U \to \{i\}$ ($i \in W$), see [decomposition rule](../../functional-dependencies/decompose.md), [union rule](../../functional-dependencies/union.md), and [Armstrong's axioms are sound](../../functional-dependencies/sound.md). For the polynomial-time computation bound (which adds polynomial-time decidability of $<$ on term encodings), see [the chase for functional dependencies runs in polynomial time](the-fd-chase-runs-in-polynomial-time.md). For the companion definitions of infinite runs, chase homomorphisms of successful sequences, the unique chase outcome, and the fixed-sequence chase homomorphism, see [infinite run of the functional-dependency chase](infinite-run-of-the-fd-chase.md), [chase homomorphism of a successful functional-dependency chase sequence](chase-homomorphism-of-a-successful-fd-chase-sequence.md), [unique outcome of the functional-dependency chase](unique-outcome-of-the-fd-chase.md), and [chase homomorphism of the functional-dependency chase](chase-homomorphism-of-the-fd-chase.md).
+
+The source's claims beyond the statement above. In Arenas et al. (pp. 71-72), a strict total order is fixed on $\mathrm{Const} \cup \mathrm{Var}$ placing every constant before every variable, and a single application of $R : U \to V$ replaces terms across all right-hand positions $V$ simultaneously via one map $h_{\bar u, \bar v}$; the definition above applies one right-hand attribute per step (matching the singleton-right-hand case of the source) and requires a linear order only on variables. The cited edition of Arenas et al. is a preliminary open-access textbook version.
 
 ## Sources
 
-- M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, open access at <https://github.com/pdm-book/community>, Definitions 10.2, 10.3 and 10.5 and the definition of the chase homomorphism (pp. 70–73).
+- M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, open access at <https://github.com/pdm-book/community>, Definitions 10.2 and 10.3 (p. 70), the chase step for functional dependencies (pp. 71-72), and Definition 10.5 (first bullet, p. 72).
