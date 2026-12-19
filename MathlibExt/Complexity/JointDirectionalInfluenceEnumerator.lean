@@ -27,11 +27,13 @@ private def hor (z : Face) := edge z.1 z.2.1 + edge z.2.2.1 z.2.2.2
 private def ver (z : Face) := edge z.1 z.2.2.1 + edge z.2.1 z.2.2.2
 
 /-- **Directional edge counts on uniform square faces have a joint generating polynomial.**
-Label all four vertices of each of $s$ disjoint square faces by independent fair bits. Let
-$A,B$ count disagreeing horizontal and vertical edges over all faces, counting each edge
-once. The joint generating polynomial is $((1+u^2+v^2+u^2v^2+4uv)/8)^s$. In every table
-$A$ and $B$ have the same parity. Two fixed directions on a cube of dimension $n\ge2$ give
-this face model with $s=2^{n-2}$.
+Let $s \ge 0$ and label the four corners $(z_1, z_2, z_3, z_4)$ of each of $s$ square faces by
+bits, all $16^s$ labellings being equally likely. On each face the horizontal edges join $z_1$
+to $z_2$ and $z_3$ to $z_4$, and the vertical edges join $z_1$ to $z_3$ and $z_2$ to $z_4$. Let
+$A$ and $B$ be the numbers of horizontal and of vertical edges, over all faces, whose two ends
+carry different bits. Then for all real $u, v$ (with $0^0 = 1$) the average of $u^A v^B$ over
+the labellings is $((1+u^2+v^2+u^2v^2+4uv)/8)^s$, and for every labelling $A$ and $B$ have the
+same parity.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.12, p. 62, which asks for expected single-coordinate and
