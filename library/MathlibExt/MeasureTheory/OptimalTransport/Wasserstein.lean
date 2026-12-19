@@ -53,19 +53,23 @@ namespace MathlibExt.MeasureTheory.OptimalTransport.Wasserstein
 
 section Gluing
 
-/-- **Gluing lemma.** Let `π₁₂` be a probability measure on `X₁ × X₂` and `π₂₃` a probability
-measure on `X₂ × X₃` such that the second marginal of `π₁₂` equals the first marginal of `π₂₃`.
+/-- **Gluing lemma.** Let `π₁₂` be a probability measure on `X₁ × X₂` and `π₂₃` a measure on
+`X₂ × X₃` such that the second marginal of `π₁₂` equals the first marginal of `π₂₃`.
 If `X₃` is a standard Borel space, there is a probability measure `π` on `(X₁ × X₂) × X₃` whose
 marginal on `X₁ × X₂` is `π₁₂` and whose marginal on `X₂ × X₃` is `π₂₃`
 (C. Villani, *Optimal Transport: Old and New*, Springer 2009, Chapter 1, "Gluing lemma";
-there the three spaces are Polish). -/
+there the three spaces are Polish). The matching marginals make `π₂₃` a probability measure,
+which the source assumes; this is derived here. -/
 theorem exists_gluing {X₁ X₂ X₃ : Type*} [MeasurableSpace X₁] [MeasurableSpace X₂]
     [MeasurableSpace X₃] [StandardBorelSpace X₃]
     (π₁₂ : Measure (X₁ × X₂)) (π₂₃ : Measure (X₂ × X₃))
-    [IsProbabilityMeasure π₁₂] [IsProbabilityMeasure π₂₃]
+    [IsProbabilityMeasure π₁₂]
     (h : π₁₂.map Prod.snd = π₂₃.map Prod.fst) :
     ∃ π : Measure ((X₁ × X₂) × X₃), IsProbabilityMeasure π ∧
       π.map Prod.fst = π₁₂ ∧ π.map (fun z => (z.1.2, z.2)) = π₂₃ := by
+  -- `π₂₃.map Prod.fst = π₁₂.map Prod.snd` is a probability measure, hence so is `π₂₃`.
+  have : IsProbabilityMeasure π₂₃ :=
+    (Measure.isProbabilityMeasure_map_iff measurable_fst.aemeasurable).mp (h ▸ inferInstance)
   have : Nonempty X₃ := nonempty_of_isProbabilityMeasure (π₂₃.map Prod.snd)
   set κ := π₂₃.condKernel
   set κ' := κ.comap Prod.snd measurable_snd
