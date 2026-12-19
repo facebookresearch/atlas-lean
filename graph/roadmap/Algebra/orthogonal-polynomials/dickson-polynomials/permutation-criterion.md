@@ -7,7 +7,7 @@ $$\gcd(n,q^2-1)=1.$$
 ## Depends on
 
 - [Dickson polynomials with a kind and a parameter](recurrence.md), with first kind and parameter one.
-- [Permutation polynomial over a finite field](../../../FieldTheory/finite-fields/permutation-polynomials/is-permutation-polynomial.md)
+- [Permutation polynomial over a finite field](../../../FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/is-permutation-polynomial.md)
 - [The Galois field with pⁿ elements](../../../FieldTheory/finite-fields/finite-field-existence.md)
 
 ## Proof depends on

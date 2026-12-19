@@ -22,13 +22,13 @@ $$
 
 - [Derivative of the softplus function](../../logistic-regression-and-support-vector-machines/has-deriv-at-log-one-add-exp.md)
 - [Negative log-likelihood of logistic regression](../../logistic-regression-and-support-vector-machines/logistic-nll.md)
-- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
+- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
 
 ## Proof depends on
 
 - [Derivative of the softplus function](../../logistic-regression-and-support-vector-machines/has-deriv-at-log-one-add-exp.md)
 - [Negative log-likelihood of logistic regression](../../logistic-regression-and-support-vector-machines/logistic-nll.md)
-- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
+- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 Let $N \ge 1$ and let $f \in S_2(\Gamma_0(N))$ be a newform of level $N$: a simultaneous eigenvector of the Hecke
 operators in the new subspace $S_2^{\mathrm{new}}(N)$, the orthogonal complement of the oldforms for the Petersson
-product, normalised by $a_1(f) = 1$. Then the [Fricke involution](../../modular-forms-q-series/modular-forms/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md)
+product, normalised by $a_1(f) = 1$. Then the [Fricke involution](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md)
 preserves $S_2^{\mathrm{new}}(N)$ and
 
 $$f \mid_2 W_N = \varepsilon f \qquad \text{for some } \varepsilon = \varepsilon(f) \in \{1, -1\}.$$
@@ -21,14 +21,14 @@ for the $f$ of this page is still to be written (see `## Expansion`).
    "commutes with the Hecke operators in $\mathbb{T}_0$ and hence preserves the eigenspaces $S_\lambda$". This is the
    preservation of $S_2^{\mathrm{new}}(N)$ by the Fricke involution on the condition that Darmon's operator is
    $h \mapsto -(h \mid_2 W_N)$, which is how the
-   [Fricke involution page](../../modular-forms-q-series/modular-forms/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md)
+   [Fricke involution page](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md)
    reads (2.12) once its argument is corrected; the page's statement is not proved unconditionally here.
 3. Darmon, Theorem 2.8, p. 17: "Let $f \in S_2^{\mathrm{new}}(N)$ be a simultaneous eigenform for the action of
    $\mathbb{T}_0$. Let $S$ be any finite set of prime numbers and $g \in S_2(N)$ an eigenform for $T_p$ for all
    $p \notin S$. If $a_p(f) = a_p(g)$ for all $p \notin S$, then $g = \lambda f$ for some $\lambda \in \mathbb{C}$."
-   (the linked page "[Multiplicity one for weight-two newforms](../../modular-forms-q-series/modular-forms/newform-goldfeld-oesterle-conditions-proof/weight-two-newform-euler-product-and-sign-proof/atkin-lehner-theory-of-weight-two-newforms-proof/multiplicity-one-for-weight-two-newforms.md)"
+   (the linked page "[Multiplicity one for weight-two newforms](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/newform-goldfeld-oesterle-conditions-proof/weight-two-newform-euler-product-and-sign-proof/atkin-lehner-theory-of-weight-two-newforms-proof/multiplicity-one-for-weight-two-newforms.md)"
    gives $\lambda = a_1(g)$).
-4. The [involution property in weight $2$](../../modular-forms-q-series/modular-forms/the-fricke-involution-on-modular-forms-of-level/fricke-fricke-two.md):
+4. The [involution property in weight $2$](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/fricke-fricke-two.md):
    $h \mid_2 W_N \mid_2 W_N = h$ on $S_2(\Gamma_0(N))$ (`CuspForm.fricke_fricke_two`). Darmon, (2.13), p. 18: "for any
    newform $f$ of level $N$, $w_N(f) = \varepsilon f$, where $\varepsilon = \pm 1$".
 
@@ -46,14 +46,14 @@ This node is still to be broken down. Clauses 3 and 4 of the proof outline are t
 ## Depends on
 
 - [Petersson pairing of cusp forms for Γ₀(N)](../../modular-forms-q-series/modular-forms/petersson-inner-product/petersson.md), for the Petersson product that defines $S_2^{\mathrm{new}}(N)$
-- [Rescaling cusp forms to a higher level](../../modular-forms-q-series/modular-forms/oldforms-and-level-raising/rescale-lin.md), for the oldforms
-- [The Fricke matrix normalises $\Gamma_0(N)$ and acts on weight-two cusp forms as an involution](../../modular-forms-q-series/modular-forms/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md), for $W_N$
+- [Rescaling cusp forms to a higher level](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/oldforms-and-level-raising/rescale-lin.md), for the oldforms
+- [The Fricke matrix normalises $\Gamma_0(N)$ and acts on weight-two cusp forms as an involution](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md), for $W_N$
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for the Hecke operators of which $f$ is an eigenvector
 
 ## Proof depends on
 
-- [Multiplicity one for weight-two newforms](../../modular-forms-q-series/modular-forms/newform-goldfeld-oesterle-conditions-proof/weight-two-newform-euler-product-and-sign-proof/atkin-lehner-theory-of-weight-two-newforms-proof/multiplicity-one-for-weight-two-newforms.md), for clause 3
-- [The Fricke map is an involution in weight 2](../../modular-forms-q-series/modular-forms/the-fricke-involution-on-modular-forms-of-level/fricke-fricke-two.md), for clause 4
+- [Multiplicity one for weight-two newforms](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/newform-goldfeld-oesterle-conditions-proof/weight-two-newform-euler-product-and-sign-proof/atkin-lehner-theory-of-weight-two-newforms-proof/multiplicity-one-for-weight-two-newforms.md), for clause 3
+- [The Fricke map is an involution in weight 2](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/fricke-fricke-two.md), for clause 4
 
 Clauses 1 and 2 of the proof outline, and their combination, are proof steps of this page, as the Expansion
 describes.
@@ -69,7 +69,7 @@ describes.
   "commutes with the Hecke operators in $\mathbb{T}_0$", p. 18, and "for any newform $f$ of level $N$,
   $w_N(f) = \varepsilon f$, where $\varepsilon = \pm 1$"). With the
   printed sign of Darmon's operator (2.12), which is $-(f \mid_2 W_N)$ once its argument is corrected (see the
-  [Fricke involution page](../../modular-forms-q-series/modular-forms/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md)), $\varepsilon$ would change sign; the
+  [Fricke involution page](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md)), $\varepsilon$ would change sign; the
   $\varepsilon$ here is the eigenvalue of $f \mid_2 W_N$, the one for which Darmon's (2.14) holds.
 - J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., Cambridge University Press, 1997; online edition,
   <https://johncremona.github.io/book/fulltext/chapter2.pdf>, cited by the page numbers printed there: §2.4, p. 19
