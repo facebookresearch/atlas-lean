@@ -1,7 +1,6 @@
 # Weighted congestion games
 
 - [Weighted resource load](weighted-load.md)
-- [Weighted player cost](weighted-cost.md)
 - [Weighted social cost](weighted-social-cost.md)
 - [Weighted load as a sum over players](weighted-load-eq-sum-ite.md)
 - [Weighted cost as a sum of charges](weighted-cost-eq-sum.md)
