@@ -14,4 +14,4 @@ Let $f:X\to X$ be a continuous self-map of a metric space. It is *topologically 
 
 ## Related topics
 
-- [Transitive Of Dense Orbit](../../not-yet-classified/is-topologically-transitive-of-dense-orb.md)
+- [Transitive Of Dense Orbit](../is-topologically-transitive-of-dense-orb.md)
