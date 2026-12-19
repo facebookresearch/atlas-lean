@@ -5,14 +5,18 @@ $h(X) = -\int f \log f$ well defined in $[-\infty, \infty)$. Then $h(X) \le \tfr
 is Gaussian with variance $P$ (any mean). Under the second-moment constraint $\mathbb{E}[X^2] \le P$ instead, the same bound
 holds, with equality if and only if $X \sim \mathcal{N}(0, P)$. The bound uses the logarithm base of $h$.
 
+## Depends on
+
+- [Differential entropy](../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/differential-entropy.md)
+
+## Proof depends on
+
+- [Divergence of probability measures vanishes only for equal measures](../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/divergence-of-probability-measures-vanishes-only-for-equal-measures.md)
+- [Differential entropy of a centred normal law](../entropy-and-mutual-information/gaussian-entropy/gauss-entropy-eq.md)
+
 ## Expansion
 
-This node states a precise result. A good expansion adds a page for each pending prerequisite below and links it under
-the dependency sections.
-
-- Statement prerequisite: Differential entropy of a real random variable with a density, with values in $[-\infty, \infty)$.
-- Proof prerequisite: Nonnegativity of the Kullback–Leibler divergence of probability measures, zero only for equal
-  measures.
+- Define the differential entropy of a real random variable $X$ by $h(X)=-D(P_X\lVert\mathrm{Leb})$, the negative of the divergence of its law from Lebesgue measure; for $X$ with Lebesgue density $f$ this is $\mathbb E\log\frac{1}{f(X)}$, and it is $-\infty$ when $X$ has no density (Polyanskiy–Wu, 2025, Definition 2.6).
 
 ## Related topics
 

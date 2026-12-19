@@ -6,6 +6,7 @@
 - [Entropy is invariant under relabeling](shannon-entropy-map-equiv.md)
 - [Appending a singleton coordinate preserves entropy](shannon-entropy-map-prod-singleton.md)
 - [Relative entropy of measures](kl-div.md)
+- [Divergence of probability measures vanishes only for equal measures](divergence-of-probability-measures-vanishes-only-for-equal-measures.md)
 - [Chain rule for the relative entropy](kl-div-comp-prod-eq-add.md)
 - [Kullback–Leibler divergence on a finite space](to-real-kl-div-eq-sum.md)
 - [Kullback–Leibler divergence of finite probability laws](to-real-kl-div-to-measure.md)
