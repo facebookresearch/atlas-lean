@@ -1,12 +1,16 @@
 # Directed Yao graphs on planar points
 
-Fix a positive integer $k$ and a finite set $P$ of distinct points in the Euclidean plane. Use the same polar axis at every point. At each $u\in P$, divide the directions around $u$ into $k$ sectors of angle $2\pi/k$. Use half-open intervals so that each direction belongs to exactly one sector. For each sector containing a point of $P\setminus\{u\}$, choose a point $v$ of least Euclidean distance from $u$ and put the arc $u\to v$ in $Y_k(P)$. Break distance ties by a fixed consistent rule. An empty sector contributes no arc.
+Fix a positive integer $k$ and a finite set $P$ of distinct points in the Euclidean plane $\mathbb C$. Fix a polar-axis angle $\alpha\in\mathbb R$, one of two boundary conventions, start-inclusive or end-inclusive, and an injective ranking $r:P\to\mathbb N$. Use the same polar axis, boundary convention, and ranking at every point. At each $u\in P$, divide the nonzero directions around $u$ into $k$ translated angular sectors of angle $2\pi/k$, measured relative to the fixed polar axis.
 
-Two boundary conventions occur in the literature: include the starting ray and exclude the ending ray, or exclude the starting ray and include the ending ray. A construction uses one convention throughout and a theorem about it specifies the convention it takes. The minimizing distance is $\|u-v\|$, not the distance to the projection of $v$ on a sector bisector.
+For $v\ne u$, reduce $\arg(v-u)-\alpha$ modulo $2\pi$. Under the start-inclusive convention, reduce to $[0,2\pi)$ and use sector intervals $[j\cdot2\pi/k,(j+1)\cdot2\pi/k)$. Under the end-inclusive convention, reduce to $(0,2\pi]$ and use sector intervals $(j\cdot2\pi/k,(j+1)\cdot2\pi/k]$. In both cases $j\in\{0,\ldots,k-1\}$.
 
-## Depends on
+The directed graph $Y_k(P)$ has vertex set $P$ and no self-arcs: $u\to v$ is an arc if and only if $u\ne v$ and some sector about $u$ contains $v$ such that every $w\in P\setminus\{u\}$ in that sector satisfies $\|v-u\|\le\|w-u\|$ and, whenever these distances are equal, $r(v)\le r(w)$.
 
-Euclidean distance, translated angular sectors with a fixed polar axis, and directed graphs.
+## Expansion
+
+Statement prerequisites:
+
+None beyond the definitions on this page.
 
 ## Sources
 
