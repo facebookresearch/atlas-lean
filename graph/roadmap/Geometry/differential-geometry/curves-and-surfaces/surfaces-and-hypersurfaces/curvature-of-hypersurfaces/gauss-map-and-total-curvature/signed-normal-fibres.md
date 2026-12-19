@@ -9,6 +9,7 @@ A unit vector specifies a **directed** normal, not just a tangent plane. Let $M$
 - Let $n_+(a)$ and $n_-(a)$ count the preimages with $K>0$ and $K<0$. Applying the regular-fibre formula to $N$ gives $n_+(a)-n_-(a)=\deg N$, independent of $a$: precisely the negative-curvature sheets enter with a minus sign. The ordinary fibre size is instead $n_+(a)+n_-(a)$.
 - Directions $a$ for which **both** $a$ and $-a$ are regular form an open set of full spherical area. Discard the image of $\{K=0\}$ and its antipodal image: each is compact and has area zero by Sard's theorem in sphere charts. Each fibre separately has signed count $\deg N$; their ordinary sizes need not enter this equality.
 - Replacing $N$ by $-N$ with the source orientation fixed composes the map with the orientation-reversing antipode of $S^2$ and negates its degree. Orienting the source by the **new** normal reverses it too, so the compatible degree is unchanged. This is why an inward normal is not, by itself, a counterexample to the signed count.
+- Sadun’s [immersed model of genus $g$](normal-fibre-in-genus-model.md) illustrates the difference: its north-pole fibre has $g+1$ points but signed count $1-g$. The model uses one fixed compatible normal; changing the normal requires the separate orientation comparison above.
 
 ## Depends on
 

@@ -8,3 +8,4 @@ For closed oriented surfaces in Euclidean three-space, the articles examine sign
 - [Total Gaussian curvature of a graph with a level rim](graph-curvature-from-boundary-slope.md)
 - [Signed Gaussian curvature density in graph coordinates](graph-gaussian-curvature-density.md)
 - [Signed geodesic curvature of a lifted plane rim](graph-rim-geodesic-curvature.md)
+- [A genus model with one positive normal sheet](normal-fibre-in-genus-model.md)
