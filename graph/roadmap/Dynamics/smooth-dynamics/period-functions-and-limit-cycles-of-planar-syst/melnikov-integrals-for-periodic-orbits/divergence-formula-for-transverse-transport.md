@@ -19,10 +19,7 @@ $$
 - [Liouville's formula for the principal matrix solution](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/fundamental-matrix-liouville-det.md)
 - [Planar determinant for Hippocrates' lunes](../../../../Geometry/euclidean-geometry/area-and-volume/lune-of-hippocrates/det2.md)
 - [Fundamental matrix of a linear system](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md)
-
-## Expansion
-
-Attach the tangent-vector transport identity (12.6) in Lemma 12.1, p. 316, used with (12.45) to compare the determinants in Lemma 12.11.
+- [Tangent-vector transport identity](tangent-vector-transport-identity.md)
 
 ## Sources
 
