@@ -25,7 +25,7 @@ represented model; these are not a general machine-time or workspace theorem. -/
 
 public section
 
-namespace Combinatorics.SeedCut
+namespace Cslib.Algorithms.Lean.MaxCutSeedEnumeration
 
 open Polynomial Finset
 variable {F : Type*} [Field F] {N : ℕ}
@@ -34,8 +34,9 @@ private abbrev bit (v : Fin N) (i : Fin (width N)) := v.val.testBit i.val
 private abbrev Edge (N : ℕ) := Fin N × Fin N × ℕ
 
 /-- **Evaluate a binary coefficient string.**
-The $k$ binary coefficients are stored in little-endian order. For $k>0$ the field polynomial
-evaluated by the recursion has degree below $k$. The empty string evaluates to zero.
+The $k$ binary coefficients are stored in little-endian order: the value is
+$\sum_{i<k} x_i a^i$ (a true coefficient counts as one, a false one as zero), computed by
+Horner's recursion. The empty string evaluates to zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.6, Problem 3.4(1), p. 75;
 the hint suggests polynomial evaluation. This recursion uses binary digits as field coefficients.
@@ -122,7 +123,6 @@ private lemma half [Fintype F] (ℓ : F →+ ZMod 2) (hz : ∃ z, ℓ z = 1) (d 
 /-- **A field multiplier enumerates every binary linear functional.**
 On a finite binary extension, fix a linear functional taking the value one. Composing it
 with multiplication by $b$ gives a bijection from field elements to the whole binary dual.
-Thus a uniformly chosen multiplier is precisely a uniformly chosen linear functional.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.6, Problem 3.4(1)–(2), p. 75;
 the hint uses a second hash after evaluation. The multiplier representation of the binary dual is
@@ -145,8 +145,7 @@ theorem all_masks [Finite F] [Algebra (ZMod 2) F] (ℓ : F →ₗ[ZMod 2] ZMod 2
 /-- **Exact count of seeds separating one edge.**
 For a $q$-element field and a functional taking value one somewhere, twice the count of
 separating seeds is $q(q-c)$, where $c$ counts equal polynomial evaluations of the two
-endpoints. At each noncollision exactly half the multipliers separate them. This argument
-also counts a loop correctly, though the near-half guarantee requires loopless edges.
+endpoints. The count also holds for a loop ($v=w$).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.6, Problem 3.4(1)–(2), p. 75;
 the polynomial-evaluation hint motivates the family. This edge-specific crossing count is proved
@@ -307,8 +306,7 @@ private lemma dyadic (H : ℕ) (hh : 1 < H) : let s := Nat.clog 2 (H ^ 2)
 Put $H=2+\lceil\log_2 N\rceil$ and take the binary extension degree $s=\lceil\log_2 H^2\rceil$.
 There exist a field enumeration and a functional such that every loopless weighted edge
 list yields a cut of weight at least $(1/2-1/(2H))W$, stated without division below. At
-most $4H^4 M$ edge inspections suffice. Thus the loss tends to zero as $N$ grows and the
-inspection overhead is polylogarithmic. The field representation is not constructed with
+most $4H^4 M$ edge inspections suffice. The field representation is not constructed with
 machine-cost guarantees.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.6, Problem 3.4(2), p. 75;
@@ -358,4 +356,4 @@ theorem tuned (N : ℕ) : let H := Nat.clog 2 N + 2
     calc q ^ 2 ≤ (2 * H ^ 2) ^ 2 := Nat.pow_le_pow_left hhi _
          _ = _ := by ring
 
-end Combinatorics.SeedCut
+end Cslib.Algorithms.Lean.MaxCutSeedEnumeration

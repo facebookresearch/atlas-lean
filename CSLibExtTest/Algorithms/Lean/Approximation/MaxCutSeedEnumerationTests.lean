@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import all MathlibExt.Combinatorics.SeedEnumeratedCuts
+import all CSLibExt.Algorithms.Lean.Approximation.MaxCutSeedEnumeration
 import Mathlib.Algebra.Field.ZMod
 
 /-! # A scored enumeration with two parallel edges
@@ -16,7 +16,7 @@ import Mathlib.Algebra.Field.ZMod
 Source: S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.6, Problem 3.4(2), p. 75; the exercise asks about loopless unweighted graphs. The weighted triangle, collision count and loop below are local finite diagnostics.
 -/
 
-open Finset Combinatorics.SeedCut
+open Finset Cslib.Algorithms.Lean.MaxCutSeedEnumeration
 private abbrev F := ZMod 2
 private def order : Fin 2 ≃ F := Equiv.refl _
 private def readBit : F →+ ZMod 2 := AddMonoidHom.id _
