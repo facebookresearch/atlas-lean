@@ -1,6 +1,6 @@
 # Cardinal numbers and cardinality
 
-In a fixed universe, the type of cardinal numbers is the quotient of the types in that universe by the relation that there exists a bijection between them. The quotient itself belongs to the next universe.
+In a fixed universe, the type of cardinal numbers is the quotient of the types in that universe by the relation that there exists a bijection between them. The quotient itself belongs to the next universe. For a type $A$, its cardinality $|A|$ is its class under [equinumerosity](../equinumerosity.md).
 
 ## Idea
 
