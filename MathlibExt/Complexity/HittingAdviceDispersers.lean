@@ -128,11 +128,10 @@ def recover (G : Table n,d,m) (T : Fin m → Bool) {K : ℕ} (z : Fin K) : (Trut
 
 /-- **Exact deterministic advice capacity.** A common whole-table reconstructor with `K`
 advice values exists exactly when every strictly dense test misses at most `K` truth tables.
-In the sufficient direction the same exhaustive rank decoder works for all tests.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.8(4), p. 274, asks for the hitting-generator/disperser connection. This finite
-advice-capacity and decoder characterization are established here. -/
+advice-capacity characterization is established here. -/
 theorem capacity_iff (G : Table n,d,m) (K : ℕ) (ε : ℝ) : Reconstructs G K ε ↔
     ∀ T, Dense ε T → (missed G T).card ≤ K := by
   constructor
@@ -271,7 +270,7 @@ noncomputable def needed (G : Table n,d,m) (ε : ℝ) : ℕ := by
 /-- **Optimal advice, including the endpoint.** For a generator `G`, strict density threshold
 `ε` and budget `K`, reconstruction is possible exactly when the maximum exceptional-set size
 is at most `K`. Thus equality suffices, while one fewer value does not suffice at a positive
-optimum. The equivalent flat disperser uses source size at least one more than this budget.
+optimum.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.8(4), p. 274, asks for the correspondence. The exact minimum and endpoint in this
