@@ -7,7 +7,9 @@ In the separable metric setting of nearest neighbor voting, $D_{n,k}$ compares t
 - State Theorem 1 assuming that for each bounded measurable real function its closed-ball averages tend to its value almost everywhere as the radius decreases to zero: for $k_n\to\infty$ and $k_n/n\to0$, require $\Pr_n(R_{n,k_n}-R^*>\varepsilon)\to0$ for every $\varepsilon>0$, and with $k_n/\log n\to\infty$ also $R_{n,k_n}\to R^*$ almost surely.
 - Separate the augmented-ball decomposition and the radius and vote estimates (Lemmas 7 to 9) from the boundary limit away from Bayes ties (Corollary 13 and Lemmas 14 and 15).
 - Define the high-error region of §2.4 and state the two smoothness inclusions of Lemmas 18 and 19, preserving the strict exclusion of ties in the latter.
-- Resolve the confidence level and ball mass in Theorem 3 and the valid ranges for the lower bounds of Theorems 3 and 6, including small $k$.
+- Treat the printed $L(k/(2n))^\alpha$ band of Theorem 3 separately from the $L(2k/n)^\alpha$ term in §C.3: adding a confidence qualifier alone does not justify the printed band.
+- Check the lower bounds of Theorems 3 and 6 for small $k$.
+- Even for admissible probability levels, resolve the lower endpoint in Lemma 12: when the neighbor radius equals $r_{k/n}(x)>0$, §2.4 tests closed balls only from this radius up, whereas Lemma 26 needs smaller radii to control the open ball in Lemma 25.
 - State the finite-sample bound from §C.3 for $k\ge16\ln(2/\delta)$ and check when the prescription in Theorem 4(a) meets this condition and gives a valid count.
 - Separate the pointwise and integrated estimates of Lemmas 20 and 21 and check their probability levels, including $2k/n>1$, as well as the out-of-range levels in Theorems 5 and 6.
 - Reconcile the nonnegative parameters in Theorem 4 with the positive $\alpha,L,C$ in the definitions.
@@ -61,6 +63,8 @@ with an absolute positive constant in each. In §2.4, $\mathcal E_{n,k}$ tests s
 
 ## Proof depends on
 
+- [Regression averages on augmented nearest neighbor balls](augmented-nearest-neighbor-ball-average.md)
+- [Conditional sampling inside an augmented nearest neighbor ball](conditional-sampling-in-an-augmented-ball.md)
 - [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
 - [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
@@ -70,4 +74,4 @@ with an absolute positive constant in each. In §2.4, $\mathcal E_{n,k}$ tests s
 
 ## Sources
 
-- K. Chaudhuri and S. Dasgupta, [*Rates of convergence for nearest neighbor classification*](https://proceedings.neurips.cc/paper_files/paper/2014/file/2b764b803acec2d590f02b160f8a3700-Paper.pdf), Advances in Neural Information Processing Systems 27 (2014), §§2.1 to 2.4, (2), (3) and Theorems 1, 3 to 6, pp. 4–8; [proceedings supplement](https://proceedings.neurips.cc/paper_files/paper/2014/file/2b764b803acec2d590f02b160f8a3700-Supplemental.zip), `nips-full.pdf`, §§A and B, Lemmas 7 to 12, Corollary 13 and Lemmas 14 to 17, pp. 10–14, and §§C.2 and C.3, Lemmas 18 to 21, pp. 15–17.
+- K. Chaudhuri and S. Dasgupta, [*Rates of convergence for nearest neighbor classification*](https://proceedings.neurips.cc/paper_files/paper/2014/file/2b764b803acec2d590f02b160f8a3700-Paper.pdf), Advances in Neural Information Processing Systems 27 (2014), §§2.1 to 2.4, (2), (3) and Theorems 1, 3 to 6, pp. 4–8; [proceedings supplement](https://proceedings.neurips.cc/paper_files/paper/2014/file/2b764b803acec2d590f02b160f8a3700-Supplemental.zip), `nips-full.pdf`, §§A and B, Lemmas 7 to 12, Corollary 13 and Lemmas 14 to 17, pp. 10–14, and §§C.2 and C.3, Lemmas 18 to 21, pp. 15–17; for the endpoint question, §A.3, Lemma 12, p. 13, and §D, Lemmas 25 and 26, pp. 18–19.

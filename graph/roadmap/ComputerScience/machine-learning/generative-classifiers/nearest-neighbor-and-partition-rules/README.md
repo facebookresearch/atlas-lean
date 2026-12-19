@@ -6,6 +6,8 @@ Universal consistency of local averaging classifiers (Stone, k-NN, kernel and hi
 - [Regression smoothness in the mass of a ball](regression-smoothness-in-ball-mass.md)
 - [Binary margin condition including Bayes ties](binary-margin-including-bayes-ties.md)
 - [Effective boundary for nearest neighbor voting](effective-boundary-for-nearest-neighbor-voting.md)
+- [Regression averages on augmented nearest neighbor balls](augmented-nearest-neighbor-ball-average.md)
+- [Conditional sampling inside an augmented nearest neighbor ball](conditional-sampling-in-an-augmented-ball.md)
 - [An effective boundary bound for nearest neighbor disagreement](effective-boundary-disagreement-bound.md)
 - [Expected excess risk rate for nearest neighbor voting](nearest-neighbor-expected-excess-risk-rate.md)
 - [Consistency and remaining nearest neighbor disagreement bounds](nearest-neighbor-disagreement-bound-ranges.md)
