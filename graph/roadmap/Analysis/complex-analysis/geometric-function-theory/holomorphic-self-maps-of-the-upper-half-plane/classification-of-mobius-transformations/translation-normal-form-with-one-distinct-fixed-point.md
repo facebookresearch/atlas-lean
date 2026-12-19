@@ -21,7 +21,7 @@ on the finite plane, with the conjugated map fixing $\infty$. Here a Möbius tra
 
 ## Expansion
 
-Supply the proof in Hitchman, §3.5, Exercise 5, for a transformation whose only fixed point is already $\infty$. Distinguish unequal diagonal entries from equal ones, and exclude the identity when checking that the translation parameter is nonzero.
+Prove the infinity case posed in Hitchman, §3.5, Exercise 5, for a transformation whose only fixed point is already $\infty$. Distinguish unequal diagonal entries from equal ones, and exclude the identity when checking that the translation parameter is nonzero.
 
 ## Sources
 

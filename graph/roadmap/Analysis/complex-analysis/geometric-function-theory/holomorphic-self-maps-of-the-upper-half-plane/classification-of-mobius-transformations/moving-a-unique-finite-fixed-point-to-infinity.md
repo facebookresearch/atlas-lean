@@ -16,8 +16,7 @@ Then $H\circ T\circ H^{-1}$ has exactly one fixed point, namely $\infty$.
 
 ## Proof depends on
 
-- [A Möbius transformation is a bijection of the extended complex plane](../../../mobius-transformations/mobius-transformation-of-the-extended-plane.md)
-- [Exists smul eq infty](../../../../../AlgebraicGeometry/algebraic-curves/javanpeykar-s-bound-for-belyi-curves/belyi-s-theorem-polynomials-and-projective-line/exists-smul-eq-infty.md): the finite-point choice of coordinates.
+- [A Möbius transformation is a bijection of the extended complex plane](../../../mobius-transformations/mobius-transformation-of-the-extended-plane.md): the extended-plane action with $(a,b,c,d)=(0,1,1,-p)$ gives the specified quotient off $p$, sends the pole $p$ to $\infty$ and sends $\infty$ to $0$.
 
 ## Sources
 
