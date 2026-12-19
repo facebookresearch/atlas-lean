@@ -5,4 +5,4 @@ Stability, stationary distributions and large deviation rates of constrained ran
 - [Constrained homogeneous random walks in the orthant](constrained-homogeneous-random-walks.md)
 - [Stability of constrained homogeneous random walks is undecidable](stability-of-constrained-random-walks-is-undecidable.md)
 - [Stationary probabilities and large deviation rates of constrained random walks are uncomputable](stationary-probabilities-of-constrained-random.md)
-- [Stability of multiclass queueing networks under static buffer priority policies is undecidable](stability-of-multiclass-queueing-networks-under.md)
+- [Stability of multiclass queueing networks under static buffer priority policies is undecidable](multiclass-queueing-network-stability-under-static-buffer-priority-policies.md)
