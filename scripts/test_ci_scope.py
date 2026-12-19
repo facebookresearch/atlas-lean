@@ -34,7 +34,6 @@ SKIPPED = [
     "graph/links/Algebra.jsonl",
     "graph/README.md",
     "scripts/taxonomy.json",
-    "scripts/wiki-sync.json",
     "scripts/card-moves.jsonl",
     "scripts/card-moves.d/20261126T000000Z-moved-pages.jsonl",
     "scripts/mathgraph-map.jsonl",
@@ -47,8 +46,8 @@ SKIPPED = [
     ".claude/skills/atlas-merge-queue",
 ]
 BUILT = [
-    "MathlibExt/Algebra/Group.lean",
-    "WantedExt/Foo.lean",
+    "library/MathlibExt/Algebra/Group.lean",
+    "library/WantedExt/Foo.lean",
     "docs/Example.lean",
     "scripts/checks/check_axioms.sh",
     "scripts/ci_scope.py",
@@ -89,12 +88,19 @@ ENGINE = [
 
 # Lean sources of the libraries: the build reads them, the tool tests do not.
 LEAN = [
+    "library/MathlibExt/Algebra/Group.lean",
+    "library/WantedExt/Foo.lean",
+    "library/tests/DomainsTest/Biology/X.lean",
+    # Outside the libraries' folders, or where they were before library/: Lake builds none of them, and the
+    # build's checks refuse each.
+    "library/MathlibExtTest/Misplaced.lean",
+    "library/Other/Stray.lean",
     "MathlibExt/Algebra/Group.lean",
-    "WantedExt/Foo.lean",
     "DomainsTest/Biology/X.lean",
 ]
 # The suites of scripts/test_scripts.sh that ATLAS_TOOL_TESTS=skip leaves out, and those that always run.
 TOOL_TESTS = [
+    "scripts/redteam test_redteam_port.py",
     "scripts/checks test_audit_parallel.py",
     "scripts/checks test_public_references.py",
     "scripts/checks test_public_reference_workflow.py",
@@ -254,10 +260,13 @@ class NeedsSiteTestsTests(unittest.TestCase):
         text = (ROOT / "scripts/graph/test_blueprint_taxonomy.py").read_text(encoding="utf-8")
         test = text.split("def test_extracted_declarations_are_published_in_their_source_field", 1)[1]
         cases = test.split("cases = {", 1)[1].split("}", 1)[0]
-        modules = {module + ".lean" for module in re.findall(r'"([A-Za-z]+/[\w/]+)": "', cases)}
-        self.assertEqual(len(modules), 4)
-        self.assertEqual(modules, {p for p in ci_scope.SITE_TEST_READS if p.endswith(".lean")})
-        self.assertTrue(all(ci_scope.library_source(p) for p in modules))
+        modules = set(re.findall(r'"([A-Za-z]+/[\w/]+)": "', cases))
+        # A module's file is under its library's folder: library/<name>, or library/tests/<name> for a test library.
+        files = {("library/tests/" if module.split("/")[0].endswith("Test") else "library/") + module + ".lean"
+                 for module in modules}
+        self.assertEqual(len(files), 4)
+        self.assertEqual(files, {p for p in ci_scope.SITE_TEST_READS if p.endswith(".lean")})
+        self.assertTrue(all(ci_scope.library_source(p) for p in files))
 
 
 class WorkflowTests(unittest.TestCase):

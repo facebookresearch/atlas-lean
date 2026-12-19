@@ -13,7 +13,7 @@ Given a truthful peer, a rater's expected payment from reporting $s'$ is the exp
 
 ## Proof depends on
 
-- [Scoring rules and properness for finite outcomes](../remaining-clauses-of-scoring-rules-and-properness.md)
+- [Is Strictly Proper log Rule](../proper-scoring-rules/is-strictly-proper-log-rule.md)
 
 ## Sources
 

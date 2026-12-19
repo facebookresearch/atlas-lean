@@ -2285,7 +2285,7 @@ def test_list_of_targets_fetches_only_their_refs_whatever_the_board_size(
         assert len(fetches) == 1
         [refspec] = [line for line in str(fetches[0]["input_text"]).splitlines() if not line.startswith("^")]
         assert refspec.startswith(f"+{claims.CLAIM_REF_PREFIX}k0:")
-        assert not any(f"{claims.CLAIM_REF_PREFIX}*" in args for args, _ in calls)
+        assert not any(arg.startswith(f"+{claims.CLAIM_REF_PREFIX}*") for args, _ in calls for arg in args)
         counts.append(len(calls))
 
     assert counts[0] == counts[1]
@@ -2332,7 +2332,48 @@ def test_list_of_targets_names_only_the_targets_again_when_one_is_released_meanw
 
     assert [lease["_key"] for lease in reader.list(["a", "b"])] == ["a"]
     assert sum(call[0] == "fetch" for call in calls) == 2
-    assert not any(f"{claims.CLAIM_REF_PREFIX}*" in call for call in calls)
+    assert not any(arg.startswith(f"+{claims.CLAIM_REF_PREFIX}*") for call in calls for arg in call)
+
+
+def test_naming_many_claims_runs_one_ls_remote_that_does_not_grow_with_them(
+    tmp_path: Path, board_repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # ls-remote matches every ref the board advertises against every pattern it
+    # is given, so a pattern per key made naming some 12,000 keys on a board
+    # with many refs outlast the listing's time limit.
+    owner = _board(tmp_path, board_repo, "worker-a")
+    assert owner.acquire_many(["k0", "k1"])
+    keys = [f"k{index}" for index in range(5000)]
+    reader = _board(tmp_path, board_repo, "worker-b")
+    reads = _counting(reader, monkeypatch)
+    releases = _counting(owner, monkeypatch)
+
+    assert [lease["_key"] for lease in reader.list(["k0"])] == ["k0"]
+    assert [lease["_key"] for lease in reader.list(keys)] == ["k0", "k1"]
+    assert reader.acquire_many(keys).blocking == ("k0", "k1")
+    assert owner.release_many(keys)
+
+    ls_remotes = [args for args, _ in [*reads, *releases] if args[0] == "ls-remote"]
+    assert ls_remotes == [ls_remotes[0]] * 4
+
+
+def test_naming_targets_takes_only_their_exact_claim_refs(tmp_path: Path, board_repo: Path) -> None:
+    owner = _board(tmp_path, board_repo, "worker-a")
+    present = ["a", "lean/Foo", "lean/sub/bar"]
+    assert owner.acquire_many([*present, "other"])
+    oids = {key: _git("rev-parse", claims.CLAIM_REF_PREFIX + key, cwd=board_repo) for key in present}
+    # The claim namespace's pattern also matches these, which end in a target's claim ref.
+    for key in ("absent", "lean/gone"):
+        _git("update-ref", f"refs/heads/{claims.CLAIM_REF_PREFIX}{key}", oids["a"], cwd=board_repo)
+    reader = _board(tmp_path, board_repo, "worker-b")
+
+    listed = reader.list(["lean/sub/bar", "absent", "a", "lean/gone", "lean/Foo", "lean"])
+
+    assert [(lease["_key"], lease["_oid"], lease["resource"], lease["_malformed"]) for lease in listed] == [
+        (key, oids[key], key, False) for key in present
+    ]
+    assert reader._remote_oids(["absent", "lean/gone", "lean", "a"]) == {"a": oids["a"]}
+    assert owner.release_many(["absent", "lean/gone"])
 
 
 def test_list_of_targets_reports_a_malformed_target_as_an_entry(tmp_path: Path, board_repo: Path) -> None:

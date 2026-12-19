@@ -228,7 +228,7 @@ Never edit these by hand:
   refuse them, and the tests fail on them.
 - Build outputs, never committed: the website, `lean-facts` output,
   `site-src/`, `site/`, the dependency dump.
-- `scripts/wiki-sync.json` and `graph/atlas.json`
+- `graph/atlas.json`
   ([The declarations sync](maintaining.md#the-declarations-sync)), and
   `scripts/mathgraph-map.jsonl` ([The map](maintaining.md#the-map)).
 
