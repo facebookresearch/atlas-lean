@@ -19,6 +19,7 @@ Consider the one-period [contingent-commodity exchange economy](date-event-tree-
 
 ## Depends on
 
+- [Date-event contingent-commodity exchange economy](date-event-tree-and-contingent-commodities.md)
 - [Arrow–Debreu contingent-claims equilibrium](arrow-debreu-contingent-claims-equilibrium.md)
 - [Pareto efficient allocation](../../first-welfare-theorem/is-pareto-efficient.md)
 

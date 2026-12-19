@@ -294,14 +294,6 @@ theorem coe_principalDivisor_snd (x : Kˣ) (w : InfinitePlace K) :
     (((principalDivisor K x).2 w : { r : ℝ // 0 < r }) : ℝ) = w (x : K) :=
   rfl
 
-/-- **Finite component of a principal divisor.** Let $K$ be a number field with ring of integers
-$\mathcal{O}_K$. For every nonzero $x \in K$, the fractional ideal component of the principal
-Arakelov divisor of $x$ is the principal fractional ideal $x\mathcal{O}_K$. -/
-theorem coe_principalDivisor_fst (x : Kˣ) :
-    ((principalDivisor K x).1 : FractionalIdeal (𝓞 K)⁰ K) =
-      FractionalIdeal.spanSingleton (𝓞 K)⁰ (x : K) :=
-  coe_toPrincipalIdeal x
-
 /-- **Principal divisor homomorphism.** For a number field $K$, the map sending a nonzero element
 $x \in K$ to its principal Arakelov divisor is a group homomorphism from the multiplicative
 group $K^\times$ to the group of Arakelov divisors of $K$. -/
@@ -351,7 +343,9 @@ theorem size_principal (x : Kˣ) : ArakelovDivisor.sizeHom K (principalHom K x) 
   apply Subtype.ext
   show ((ArakelovDivisor.sizeHom K (principalDivisor K x) : { r : ℝ // 0 < r }) : ℝ) =
     ((1 : { r : ℝ // 0 < r }) : ℝ)
-  rw [ArakelovDivisor.sizeHom_coe, Positive.val_one, coe_principalDivisor_fst,
+  have h1 : ((principalDivisor K x).1 : FractionalIdeal (𝓞 K)⁰ K) =
+      FractionalIdeal.spanSingleton (𝓞 K)⁰ (x : K) := coe_toPrincipalIdeal x
+  rw [ArakelovDivisor.sizeHom_coe, Positive.val_one, h1,
     FractionalIdeal.absNorm_span_singleton]
   have hprod := InfinitePlace.prod_eq_abs_norm (K := K) (x : K)
   simp only [coe_principalDivisor_snd] at hprod ⊢

@@ -68,16 +68,6 @@ def mappedAugmentationDesc (F : C ⥤ D) [F.Additive]
       comp_zero, F.map_zero])
 
 /-- Let `C,D` be abelian, `F : C → D` additive, and
-`ρ : Q → X[0]` a chain augmentation. The quotient
-`F(Q₀) → opcycles₀(F(Q))` followed by augmentation descent equals
-`F(ρ₀)`. -/
-theorem pOpcycles_comp_mappedAugmentationDesc (F : C ⥤ D) [F.Additive]
-    (ρ : Q ⟶ (single₀ C).obj X) :
-    ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj Q).pOpcycles 0 ≫
-      mappedAugmentationDesc F ρ = F.map (ρ.f 0) :=
-  HomologicalComplex.p_descOpcycles _ _ _ _ _
-
-/-- Let `C,D` be abelian, `F : C → D` additive, and
 `ρ : Q → X[0]` a chain augmentation. The opcycles descent gives
 a map `H₀(F(Q)) → F(X)` through the degree-zero homology-to-opcycles
 identification. -/
@@ -345,8 +335,8 @@ theorem leftDerivedObjToAugmentedHom_zero_augmentation (F : C ⥤ D) [F.Additive
   have hDesc : HomologicalComplex.opcyclesMap b 0 ≫
       ChainComplex.mappedAugmentationDesc F ρ = P.fromLeftDerivedZero' F ≫ F.map f := by
     apply (cancel_epi (KP.pOpcycles 0)).1
-    rw [HomologicalComplex.p_opcyclesMap_assoc,
-      ChainComplex.pOpcycles_comp_mappedAugmentationDesc,
+    rw [HomologicalComplex.p_opcyclesMap_assoc, ChainComplex.mappedAugmentationDesc,
+      HomologicalComplex.p_descOpcycles,
       ProjectiveResolution.pOpcycles_comp_fromLeftDerivedZero'_assoc]
     change F.map (a.f 0) ≫ F.map (ρ.f 0) = F.map (P.π.f 0) ≫ F.map f
     exact (F.map_comp (a.f 0) (ρ.f 0)).symm.trans
