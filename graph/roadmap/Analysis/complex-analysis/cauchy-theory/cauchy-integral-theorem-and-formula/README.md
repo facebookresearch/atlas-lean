@@ -3,6 +3,7 @@
 - [Holomorphic dependence of interval and chain integrals](holomorphic-parameter-integrals/README.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](differentiable-on-has-f-power-series-on-ball.md)
 - [A monomial attains the Cauchy coefficient estimate](a-monomial-attains-the-cauchy-coefficient-estimate.md)
+- [Integral of the reciprocal over a circle](integral-of-reciprocal-over-circle.md)
 - [Cauchy's integral formula for a circle](cauchy-integral-formula-for-a-circle.md)
 - [Mean value property of holomorphic functions](mean-value-property-on-circles.md)
 - [Holomorphic functions are infinitely differentiable](holomorphic-is-infinitely-differentiable.md)
