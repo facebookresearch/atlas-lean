@@ -540,7 +540,8 @@ theorem decode_sentinel (N : List Bool) :
   rw [sentinel, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
   rfl
 
-private theorem frameCountEq_cons_nil {α : Type} [BitstringEncoding α] {x : List Bool}
+/-- Prepending an empty frame increases the number of frames of a decoded list by one. -/
+theorem frameCountEq_cons_nil {α : Type} [BitstringEncoding α] {x : List Bool}
     {as : List α} (h : bitDecode (α := List α) x = some as) (d : List Bool) :
     frameCountEq d (delimit [] ++ x) = decide (as.length + 1 = decodeNat d) := by
   obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
