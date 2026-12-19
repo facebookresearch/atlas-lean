@@ -15,7 +15,7 @@ Here $w_m$ solves $w_m'(z)=M((1+w_m(z)/\delta)/2)^{1/m}$ with $w_m(0)=0$. The po
 
 ## Proof depends on
 
-- [Separated solution of the root equation](separated-solution-of-the-root-equation.md)
+- [Separated solution of the root equation](solution-germ-by-separation-at-the-origin.md)
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)

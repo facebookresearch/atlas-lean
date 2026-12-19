@@ -28,6 +28,7 @@ The Fréchet derivative and the derivative of functions of one variable over a n
 - [Derivative of a product of functions with values in a normed algebra](derivative-of-a-product-in-a-normed-algebra.md)
 - [Derivative of the reciprocal function](derivative-of-the-reciprocal-function.md)
 - [A function with a derivative at a point is continuous there](a-function-with-a-derivative-at-a-point-is-continuous-there.md)
+- [Equal derivatives with a common initial value](equal-derivatives-with-a-common-initial-value.md)
 
 ## Applications to periodic equations
 

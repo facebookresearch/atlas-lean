@@ -17,4 +17,7 @@ The product formula compares the sum of the principal arguments of the two facto
 - [Derivative of a logarithm branch](derivative-of-a-logarithm-branch.md)
 - [The logarithmic increment along a path avoiding a point](the-logarithmic-increment-along-a-path-avoiding-a-point.md)
 - [Principal value of a complex power](principal-value-of-a-complex-power.md)
+- [Derivative of a fixed complex power of a function](derivative-of-a-fixed-complex-power-of-a-function.md)
+- [Adding exponents of a principal power](adding-exponents-of-a-principal-power.md)
+- [Iterating principal powers in the logarithm strip](iterating-principal-powers-without-changing-the-logarithm-branch.md)
 - [The Herglotz representing measure of the principal square root](herglotz-measures-of-the-logarithm-and-square-root.md)
