@@ -3,6 +3,7 @@
 The pages here define the regular Sturm–Liouville operator with separated boundary conditions, its boundary Wronskian and its quadratic form, relate the eigenvalues to zeros of that Wronskian, and give the Green kernel of the resolvent, the spectral theorem, the Rayleigh–Ritz minimum and uniform convergence of expansions on the form domain.
 
 - [Regular Sturm–Liouville equation](regular-equation.md)
+- [Interval diffusions from discounted boundary response ratios](interval-diffusions-from-discounted-boundary-response-ratios.md)
 - [Regular Sturm–Liouville operator with separated boundary conditions](separated-boundary-operator.md)
 - [Entire dependence of the principal matrix on the spectral parameter](entire-principal-matrix.md)
 - [Boundary Wronskian of a separated Sturm–Liouville problem](boundary-wronskian.md)
