@@ -7,7 +7,7 @@ Combinations of description logics with linear-time or branching-time temporal l
 - [Temporal interpretations for branching-time ALC](ctl-dl-interpretation.md)
 - [Concept extensions in a branching-time interpretation](ctl-dl-concept-extension.md)
 - [TBox semantics for branching-time description logics](ctl-dl-tbox.md)
-- [Satisfiability with one transitive rigid role is undecidable](ctl-alc-transitive-role-undecidable.md)
+- [Transitive rigid role undecidability](transitive-rigid-role-undecidability/README.md)
 - [A general TBox can simulate a transitive rigid role](ctl-alc-transitivity-tbox-reduction.md)
 - [Branching-time ALC with rigid roles is undecidable over general TBoxes](ctl-alc-general-tbox-undecidable.md)
 - [Subsumption over general TBoxes is undecidable in several branching-time EL fragments](ctl-el-general-tbox-subsumption-undecidable.md)
