@@ -20,16 +20,20 @@ These are equalities of $\mathbb F_q$-subspaces of $E$. The kernel consists of t
 - [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §4 for the $q$-power Frobenius on $E$ over $\mathbb F_q$.
 - [Linear map](../../../modules/linear-map.md) and [Range of a linear map as a subspace of its target](../../../modules/range-linear-map.md), for the endomorphism on $E$ and its rank, the dimension of its image over $\mathbb F_q$.
 - [Determinant of a linear map](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md), taken over $\mathbb F_q$ in the composition identity.
+- [The adjugate of a Dickson matrix is a Dickson matrix](dickson-adjugate.md), for the existence of the adjugate polynomial.
 
 ## Proof depends on
 
 - Wu–Liu, Proposition 4.3 and Theorem 4.12: the rank of a linearized map over $\mathbb F_q$ equals the rank of its Dickson matrix over $E$, and the adjugate of a Dickson matrix is again a Dickson matrix. Proposition 4.14 uses the rank-one adjugate of a matrix of rank $n-1$.
 - For linear maps $S,T$ over $\mathbb F_q$, the implication $S\circ T=0\Rightarrow\operatorname{im} T\subseteq\ker S$ gives the two inclusions from (11) (`LinearMap.range_le_ker_iff` at the Mathlib pin).
 - Apply rank–nullity over $\mathbb F_q$ (`LinearMap.finrank_range_add_finrank_ker`) and equality of nested finite-dimensional subspaces of equal dimension (`Submodule.eq_of_le_of_finrank_eq`), as in the proof of Proposition 4.14 (arXiv v1, p. 16).
+- [The Dickson matrix has the rank of the linearized map](dickson-rank.md), applied to both $L$ and $L^\star$.
+- [The Dickson matrix has the determinant of the linearized map](dickson-determinant.md), to identify the scalar in the matrix adjugate identity.
 
 ## Expansion
 
-Use (11) at determinant zero for both inclusions. Compare dimensions over the base field after obtaining the rank of $L^\star$ from the matrix adjugate, as in the proof of Proposition 4.14.
+
+The Dickson matrix comparison identifies the rank over $E$ and the determinant with those of the underlying $\mathbb F_q$-linear map. Closure under adjugation supplies the Dickson matrix of $L^\star$. To complete the proof, use Theorem 4.1 to translate matrix products into compositions in (11), justify the rank-one adjugate for a matrix of rank $n-1$, and use rank–nullity over $\mathbb F_q$ to turn the two image–kernel inclusions into equalities.
 
 ## Sources
 
