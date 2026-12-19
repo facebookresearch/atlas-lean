@@ -16,15 +16,12 @@ public meta import Mathlib.Tactic.NormNum
 public meta import Mathlib.Tactic.Ring
 
 /-!
-# Actual ZMod eight splitting differences and noninvertible coefficient loss
+# Splitting coordinates over ZMod eight
 
-The native binary-biproduct row has a supplied original splitting.
-The zero and twice-identity endpoint coordinates give two actual distinct
-splitting choices. Multiplication by four on the endpoint kills the
-second coordinate and is not monic, whereas multiplication by three
-reflects every coordinate through its actual scalar inverse. These
-are original module maps on native splitting choices, not assumed
-comparison or preservation outcomes.
+The biproduct row over `ZMod 8` has distinct splittings with
+coordinates zero and twice the identity. Multiplication by four
+kills the second coordinate and is not monic; multiplication by
+three is its own inverse and reflects coordinate equality.
 -/
 
 @[expose] public noncomputable section
@@ -39,41 +36,42 @@ open CategoryTheory.ShortComplex.Splitting
 abbrev C := ModuleCat.{0} (ZMod 8)
 abbrev V : C := ModuleCat.of (ZMod 8) (ZMod 8)
 
-/-- The original row uses the native binary-biproduct first inclusion and last projection. -/
+/-- The biproduct inclusion-projection short complex over `ZMod 8`. -/
 abbrev S : ShortComplex C :=
   ShortComplex.mk (biprod.inl : V ⟶ V ⊞ V) (biprod.snd : V ⊞ V ⟶ V) (by simp)
 
-/-- The original splitting is the native binary-biproduct splitting. -/
+/-- The biproduct splitting with first projection and last inclusion. -/
 abbrev initial : S.Splitting := Splitting.ofHasBinaryBiproduct V V
 
-/-- The original nonzero endpoint coordinate is multiplication by two. -/
+/-- Multiplication by two on the free `ZMod 8` module. -/
 def twice : V ⟶ V := 𝟙 V + 𝟙 V
 
-/-- The original endpoint coefficient is multiplication by four. -/
+/-- Multiplication by four on the free `ZMod 8` module. -/
 def four : V ⟶ V := twice + twice
 
-/-- The original endpoint coefficient is multiplication by three. -/
+/-- Multiplication by three on the free `ZMod 8` module. -/
 def three : V ⟶ V := 𝟙 V + twice
 
-/-- The actual supplied splitting choice retains multiplication-by-two coordinate. -/
-def second : S.Splitting := originalModify initial twice
+/-- Modify the biproduct splitting by twice the identity. -/
+def second : S.Splitting := modify initial twice
 
-/-- The original twice coordinate is nonzero on the unit of ZMod eight. -/
+/-- Multiplication by two is nonzero on `ZMod 8`. -/
 theorem twice_ne_zero : twice ≠ 0 := by
   intro h
   have hx := congrArg (fun a : V ⟶ V => a.hom (1 : ZMod 8)) h
   norm_num [twice] at hx
+  exact (by decide : (2 : ZMod 8) ≠ 0) hx
 
-/-- The actual original modified splitting differs from its initial choice. -/
+/-- The modified splitting differs from the biproduct splitting. -/
 theorem second_ne_initial : second ≠ initial := by
   intro h
-  have hd : originalDifference initial second = 0 := by
+  have hd : difference initial second = 0 := by
     rw [h]
-    exact (originalDifference_eq_zero_iff initial initial).mpr rfl
-  rw [second, originalDifference_modify] at hd
+    exact (difference_eq_zero_iff initial initial).mpr rfl
+  rw [second, difference_modify] at hd
   exact twice_ne_zero hd
 
-/-- Multiplication by four kills the actual original nonzero splitting coordinate. -/
+/-- Multiplication by two followed by multiplication by four is zero on `ZMod 8`. -/
 theorem twice_comp_four_zero : twice ≫ four = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
@@ -81,13 +79,15 @@ theorem twice_comp_four_zero : twice ≫ four = 0 := by
   change (x + x) + (x + x) + ((x + x) + (x + x)) = 0
   calc
     (x + x) + (x + x) + ((x + x) + (x + x)) = (8 : ZMod 8) * x := by ring
-    _ = 0 := by norm_num
+    _ = 0 := by
+      have h8 : (8 : ZMod 8) = 0 := by decide
+      rw [h8, zero_mul]
 
-/-- The original nonzero splitting difference is invisible after the actual coefficient four. -/
-theorem second_difference_comp_four_zero : originalDifference initial second ≫ four = 0 := by
-  rw [second, originalDifference_modify, twice_comp_four_zero]
+/-- The difference of the two splittings is annihilated by multiplication by four. -/
+theorem second_difference_comp_four_zero : difference initial second ≫ four = 0 := by
+  rw [second, difference_modify, twice_comp_four_zero]
 
-/-- The actual coefficient four is not monic on the original endpoint object. -/
+/-- Multiplication by four is not monic on `ZMod 8`. -/
 theorem four_not_mono : ¬ Mono four := by
   intro h
   letI := h
@@ -96,7 +96,7 @@ theorem four_not_mono : ¬ Mono four := by
     rw [twice_comp_four_zero, Limits.zero_comp]
   exact twice_ne_zero hz
 
-/-- Actual multiplication by three is its own inverse over ZMod eight. -/
+/-- Multiplication by three is its own inverse on `ZMod 8`. -/
 theorem three_comp_three : three ≫ three = 𝟙 V := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
@@ -104,9 +104,11 @@ theorem three_comp_three : three ≫ three = 𝟙 V := by
   change (x + (x + x)) + ((x + (x + x)) + (x + (x + x))) = x
   calc
     (x + (x + x)) + ((x + (x + x)) + (x + (x + x))) = (9 : ZMod 8) * x := by ring
-    _ = x := by norm_num
+    _ = x := by
+      have h9 : (9 : ZMod 8) = 1 := by decide
+      rw [h9, one_mul]
 
-/-- The actual coefficient three reflects original endpoint-coordinate equality. -/
+/-- Postcomposition by multiplication by three reflects equality of maps. -/
 theorem comp_three_eq_iff (a b : V ⟶ V) : a ≫ three = b ≫ three ↔ a = b := by
   constructor
   · intro h
@@ -115,13 +117,14 @@ theorem comp_three_eq_iff (a b : V ⟶ V) : a ≫ three = b ≫ three ↔ a = b 
   · rintro rfl
     rfl
 
-/-- The actual coefficient three reflects equality of the original supplied splitting choices. -/
+/-- Postcomposition by multiplication by three annihilates a splitting difference exactly when
+the splittings agree. -/
 theorem splitting_difference_comp_three_zero_iff (s t : S.Splitting) :
-    originalDifference s t ≫ three = 0 ↔ s = t := by
+    difference s t ≫ three = 0 ↔ s = t := by
   calc
-    originalDifference s t ≫ three = 0 ↔ originalDifference s t ≫ three = 0 ≫ three := by
+    difference s t ≫ three = 0 ↔ difference s t ≫ three = 0 ≫ three := by
       rw [Limits.zero_comp]
-    _ ↔ originalDifference s t = 0 := comp_three_eq_iff _ _
-    _ ↔ s = t := originalDifference_eq_zero_iff s t
+    _ ↔ difference s t = 0 := comp_three_eq_iff _ _
+    _ ↔ s = t := difference_eq_zero_iff s t
 
 end OriginalSplittingZModEightDifferenceControls

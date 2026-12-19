@@ -12,14 +12,12 @@ public import MathlibExt.Algebra.Homology.ShortComplex.OriginalSplittingMorphism
 public import MathlibExt.Algebra.Homology.ShortComplex.OriginalSplittingMixedRectangles
 
 /-!
-# Ordered composition of actual original split-row morphism coordinates
+# Composition of endpoint-defect morphisms
 
-Original endpoint and section-defect coordinates reconstruct an
-actual native short-complex map. Composition retains the two original
-endpoint composites and the ordered defect sum. Identity, actual
-coefficient mapping and changes of supplied splitting choices respect
-those same original coordinates. The reconstruction equality is proved
-from endpoint and defect uniqueness, with no expected morphism outcome.
+Morphisms with coordinates `(p,q,d)` and `(p′,q′,d′)` compose with
+coordinates `(p ≫ p′,q ≫ q′,d ≫ p′ + q ≫ d′)`. The construction
+preserves identity morphisms, additive functor images, and changes
+of source and target splittings.
 -/
 
 @[expose] public noncomputable section
@@ -32,67 +30,67 @@ namespace CategoryTheory.ShortComplex.Splitting
 
 open CategoryTheory CategoryTheory.Limits
 
-variable {C : Type uC} [Category.{vC} C] [Preadditive C] [HasZeroObject C]
+variable {C : Type uC} [Category.{vC} C] [Preadditive C]
   {S T U : ShortComplex C}
 
-/-- Original coordinate morphisms compose with their actual ordered endpoint-defect law. -/
-theorem originalMorphism_comp
+/-- Coordinate morphisms compose with endpoints `p ≫ p′`, `q ≫ q′` and defect `d ≫ p′ + q ≫ d′`. -/
+theorem homMk_comp
     (s : S.Splitting) (t : T.Splitting) (u : U.Splitting)
     (p : S.X₁ ⟶ T.X₁) (q : S.X₃ ⟶ T.X₃) (d : S.X₃ ⟶ T.X₁)
     (p' : T.X₁ ⟶ U.X₁) (q' : T.X₃ ⟶ U.X₃) (d' : T.X₃ ⟶ U.X₁) :
-    originalMorphism s t p q d ≫ originalMorphism t u p' q' d' =
-      originalMorphism s u (p ≫ p') (q ≫ q') (d ≫ p' + q ≫ d') := by
-  apply originalMorphism_ext_endpoints_defect s u
+    homMk s t p q d ≫ homMk t u p' q' d' =
+      homMk s u (p ≫ p') (q ≫ q') (d ≫ p' + q ≫ d') := by
+  apply hom_ext s u
   · rfl
   · rfl
-  · rw [originalSourceDefect_comp, originalMorphism_defect,
-      originalMorphism_defect, originalMorphism_defect]
+  · rw [sourceDefect_comp, sourceDefect_homMk,
+      sourceDefect_homMk, sourceDefect_homMk]
     rfl
 
-/-- The original identity source morphism has identity endpoints and zero section defect. -/
-theorem originalMorphism_id (s : S.Splitting) :
-    originalMorphism s s (𝟙 S.X₁) (𝟙 S.X₃) 0 = 𝟙 S := by
-  apply originalMorphism_ext_endpoints_defect s s
+/-- Identity endpoint maps and zero defect give the identity morphism. -/
+theorem homMk_id (s : S.Splitting) :
+    homMk s s (𝟙 S.X₁) (𝟙 S.X₃) 0 = 𝟙 S := by
+  apply hom_ext s s
   · rfl
   · rfl
-  · rw [originalMorphism_defect, originalSourceDefect_id]
+  · rw [sourceDefect_homMk, sourceDefect_id]
 
-/-- Zero endpoint-defect coordinate retains the actual original compatible section square. -/
-theorem originalMorphism_section_square
+/-- A coordinate morphism with zero defect commutes with the chosen sections. -/
+theorem homMk_section_square
     (s : S.Splitting) (t : T.Splitting)
     (p : S.X₁ ⟶ T.X₁) (q : S.X₃ ⟶ T.X₃) :
-    s.s ≫ (originalMorphism s t p q 0).τ₂ =
-      (originalMorphism s t p q 0).τ₃ ≫ t.s := by
-  apply (originalSourceDefect_eq_zero_iff _ _ _).mp
-  exact originalMorphism_defect s t p q 0
+    s.s ≫ (homMk s t p q 0).τ₂ =
+      (homMk s t p q 0).τ₃ ≫ t.s := by
+  apply (sourceDefect_eq_zero_iff _ _ _).mp
+  exact sourceDefect_homMk s t p q 0
 
-variable {D : Type uD} [Category.{vD} D] [Preadditive D] [HasZeroObject D]
+variable {D : Type uD} [Category.{vD} D] [Preadditive D]
   (H : C ⥤ D) [H.Additive]
 
-/-- Actual additive coefficient mapping retains original endpoint-defect morphism construction. -/
-theorem map_originalMorphism
+/-- An additive functor preserves the morphism constructed from endpoint and defect coordinates. -/
+theorem map_homMk
     (s : S.Splitting) (t : T.Splitting)
     (p : S.X₁ ⟶ T.X₁) (q : S.X₃ ⟶ T.X₃) (d : S.X₃ ⟶ T.X₁) :
-    H.mapShortComplex.map (originalMorphism s t p q d) =
-      originalMorphism (s.map H) (t.map H) (H.map p) (H.map q) (H.map d) := by
-  apply originalMorphism_ext_endpoints_defect (s.map H) (t.map H)
+    H.mapShortComplex.map (homMk s t p q d) =
+      homMk (s.map H) (t.map H) (H.map p) (H.map q) (H.map d) := by
+  apply hom_ext (s.map H) (t.map H)
   · rfl
   · rfl
-  · rw [← map_originalSourceDefect, originalMorphism_defect, originalMorphism_defect]
+  · rw [← map_sourceDefect, sourceDefect_homMk, sourceDefect_homMk]
 
-/-- Actual original affine splitting changes retain the coordinate form of a fixed
-source morphism. -/
-theorem originalMorphism_change_splittings
+/-- Changing splittings preserves the coordinate morphism after translating its defect
+coordinate. -/
+theorem homMk_change_splittings
     (s : S.Splitting) (t : T.Splitting) (s' : S.Splitting) (t' : T.Splitting)
     (p : S.X₁ ⟶ T.X₁) (q : S.X₃ ⟶ T.X₃) (d : S.X₃ ⟶ T.X₁) :
-    originalMorphism s t p q d =
-      originalMorphism s' t' p q
-        (d + originalDifference s s' ≫ p - q ≫ originalDifference t t') := by
-  apply originalMorphism_ext_endpoints_defect s' t'
+    homMk s t p q d =
+      homMk s' t' p q
+        (d + difference s s' ≫ p - q ≫ difference t t') := by
+  apply hom_ext s' t'
   · rfl
   · rfl
-  · rw [originalSourceDefect_change_splittings, originalMorphism_defect,
-      originalMorphism_defect]
+  · rw [sourceDefect_change_splittings, sourceDefect_homMk,
+      sourceDefect_homMk]
     rfl
 
 end CategoryTheory.ShortComplex.Splitting

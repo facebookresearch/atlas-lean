@@ -11,14 +11,11 @@ module
 public import MathlibExt.Algebra.Homology.ShortComplex.OriginalSplittingAffineCoordinates
 
 /-!
-# Original base-choice changes of affine splitting coordinates
+# Change of base for splitting coordinates
 
-Changing the supplied base splitting translates the original affine
-coordinates by its actual original difference. Native cancellation
-and the proved splitting cocycle give the change, its inverse, and
-its triple-choice composition. The actual modification construction
-therefore expresses one original splitting consistently in any
-supplied base, without a desired coordinate or comparison premise.
+The difference cocycle gives negation on reversing two splittings
+and translation on changing the base splitting. Successive base
+changes add their coordinates, and modification respects translation.
 -/
 
 @[expose] public noncomputable section
@@ -31,51 +28,52 @@ namespace CategoryTheory.ShortComplex.Splitting
 
 open CategoryTheory CategoryTheory.Limits
 
-variable {C : Type uC} [Category.{vC} C] [Preadditive C] [HasZeroObject C]
+variable {C : Type uC} [Category.{vC} C] [Preadditive C]
   {S : ShortComplex C}
 
-/-- The original reverse difference negates the actual chosen splitting coordinate. -/
-theorem originalDifference_reverse (s t : S.Splitting) :
-    originalDifference t s = -originalDifference s t := by
-  have hc := originalDifference_cocycle s t s
-  have hz : originalDifference s s = 0 :=
-    (originalDifference_eq_zero_iff s s).mpr rfl
+/-- Difference coordinates satisfy `difference t s = -difference s t`. -/
+theorem difference_symm (s t : S.Splitting) :
+    difference t s = -difference s t := by
+  have hc := difference_cocycle s t s
+  have hz : difference s s = 0 :=
+    (difference_eq_zero_iff s s).mpr rfl
   rw [hz] at hc
-  abel
+  exact eq_neg_of_add_eq_zero_right hc.symm
 
-/-- Changing the supplied original base translates the actual splitting coordinate. -/
-theorem originalDifference_change_base (s t u : S.Splitting) :
-    originalDifference t u = originalDifference s u - originalDifference s t := by
-  have hc := originalDifference_cocycle s t u
+/-- Changing the base from `s` to `t` subtracts `difference s t` from each difference
+coordinate. -/
+theorem difference_change_base (s t u : S.Splitting) :
+    difference t u = difference s u - difference s t := by
+  have hc := difference_cocycle s t u
   rw [hc]
   abel
 
-/-- The actual coordinate of a modified original target in a new supplied base is translated. -/
-theorem originalDifference_modify_change_base
+/-- The coordinate of a modification by `a` relative to `t` is `a - difference s t`. -/
+theorem difference_modify_change_base
     (s t : S.Splitting) (a : S.X₃ ⟶ S.X₁) :
-    originalDifference t (originalModify s a) = a - originalDifference s t := by
-  rw [originalDifference_change_base s t, originalDifference_modify]
+    difference t (modify s a) = a - difference s t := by
+  rw [difference_change_base s t, difference_modify]
 
-/-- The original splitting reconstructed from a new base has the translated endpoint coordinate. -/
-theorem originalModify_change_base
+/-- The same splitting is obtained by translating its modification coordinate to a new base. -/
+theorem modify_change_base
     (s t : S.Splitting) (a : S.X₃ ⟶ S.X₁) :
-    originalModify t (a - originalDifference s t) = originalModify s a := by
-  rw [← originalDifference_modify_change_base s t a,
-    originalModify_difference]
+    modify t (a - difference s t) = modify s a := by
+  rw [← difference_modify_change_base s t a,
+    modify_difference]
 
-/-- Actual successive original base changes retain the additive coordinate cocycle. -/
-theorem originalDifference_three_base_changes
+/-- Translations of difference coordinates compose by the difference cocycle. -/
+theorem difference_sub_sub
     (s t u : S.Splitting) (a : S.X₃ ⟶ S.X₁) :
-    (a - originalDifference s t) - originalDifference t u =
-      a - originalDifference s u := by
-  rw [originalDifference_cocycle s t u]
+    (a - difference s t) - difference t u =
+      a - difference s u := by
+  rw [difference_cocycle s t u]
   abel
 
-/-- The original coordinate of a target equals its coordinate in a second base plus
-the base shift. -/
-theorem originalDifference_restore_base (s t u : S.Splitting) :
-    originalDifference s u = originalDifference t u + originalDifference s t := by
-  rw [originalDifference_cocycle s t u]
+/-- A difference coordinate equals its coordinate relative to a second base plus the base
+difference. -/
+theorem difference_eq_add (s t u : S.Splitting) :
+    difference s u = difference t u + difference s t := by
+  rw [difference_cocycle s t u]
   exact add_comm _ _
 
 end CategoryTheory.ShortComplex.Splitting

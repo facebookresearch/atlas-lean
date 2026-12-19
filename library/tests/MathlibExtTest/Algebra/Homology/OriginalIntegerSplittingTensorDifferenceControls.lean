@@ -16,14 +16,12 @@ public meta import Mathlib.Tactic.NormNum
 public meta import Lean.Elab.Tactic.Omega
 
 /-!
-# Original integer splitting differences lost under the actual tensor coefficient
+# Tensor images of integer splitting differences
 
-The native split integer row has two supplied splitting choices with
-nonzero twice-identity difference. Tensor-right by ZMod two kills
-that original difference and identifies the two mapped splittings.
-Each mapped splitting remains actual native splitting data. Thus
-coefficient preservation of split short exactness does not imply
-reflection of original choice coordinates.
+Two splittings of the integer biproduct row differ by twice the
+identity. Tensoring with `ZMod 2` identifies their images because
+that difference maps to zero. Both images remain splittings of
+the mapped short exact row.
 -/
 
 @[expose] public noncomputable section
@@ -40,36 +38,36 @@ abbrev Z : C := ModuleCat.of ℤ ℤ
 abbrev T : C := ModuleCat.of ℤ (ZMod 2)
 abbrev H : C ⥤ C := tensorRight T
 
-/-- The original integer row retains the native biproduct inclusion and projection. -/
+/-- The biproduct inclusion-projection short complex of integer modules. -/
 abbrev S : ShortComplex C :=
   ShortComplex.mk (biprod.inl : Z ⟶ Z ⊞ Z) (biprod.snd : Z ⊞ Z ⟶ Z) (by simp)
 
-/-- The initial integer splitting is the actual native biproduct splitting. -/
+/-- The biproduct splitting with first projection and last inclusion. -/
 abbrev initial : S.Splitting := Splitting.ofHasBinaryBiproduct Z Z
 
-/-- The original nonzero affine coordinate is integer multiplication by two. -/
+/-- Multiplication by two on the free integer module. -/
 def twice : Z ⟶ Z := 𝟙 Z + 𝟙 Z
 
-/-- The actual second original splitting uses its chosen twice-identity coordinate. -/
-def second : S.Splitting := originalModify initial twice
+/-- Modify the integer biproduct splitting by twice the identity. -/
+def second : S.Splitting := modify initial twice
 
-/-- Original multiplication by two is nonzero on the integer unit. -/
+/-- Multiplication by two is nonzero on the integers. -/
 theorem twice_ne_zero : twice ≠ 0 := by
   intro h
   have hx := congrArg (fun a : Z ⟶ Z => a.hom (1 : ℤ)) h
   norm_num [twice] at hx
 
-/-- The two actual original integer splitting choices are distinct. -/
+/-- The modified integer splitting differs from the biproduct splitting. -/
 theorem second_ne_initial : second ≠ initial := by
   intro h
-  have hw := congrArg (originalDifference initial) h
-  rw [second, originalDifference_modify] at hw
-  have hz : originalDifference initial initial = 0 :=
-    (originalDifference_eq_zero_iff initial initial).mpr rfl
+  have hw := congrArg (difference initial) h
+  rw [second, difference_modify] at hw
+  have hz : difference initial initial = 0 :=
+    (difference_eq_zero_iff initial initial).mpr rfl
   rw [hz] at hw
   exact twice_ne_zero hw
 
-/-- The actual nonflat tensor coefficient kills the original twice-identity coordinate. -/
+/-- Tensoring with `ZMod 2` sends multiplication by two to zero. -/
 theorem tensor_twice_zero : H.map twice = 0 := by
   rw [twice, H.map_add, H.map_id]
   apply (cancel_mono (λ_ T).hom).mp
@@ -77,31 +75,33 @@ theorem tensor_twice_zero : H.map twice = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  change (λ_ T).hom.hom x + (λ_ T).hom.hom x = 0
+  let y : ZMod 2 := (λ_ T).hom.hom x
+  change y + y = 0
   rw [← two_mul]
-  norm_num
+  have h2 : (2 : ZMod 2) = 0 := by decide
+  rw [h2, zero_mul]
 
-/-- The actual mapped original splitting difference vanishes under tensor-right. -/
+/-- The difference between the mapped splittings vanishes after tensoring with `ZMod 2`. -/
 theorem tensor_originalDifference_zero :
-    originalDifference (initial.map H) (second.map H) = 0 := by
-  rw [← map_originalDifference, second, originalDifference_modify, tensor_twice_zero]
+    difference (initial.map H) (second.map H) = 0 := by
+  rw [← map_difference, second, difference_modify, tensor_twice_zero]
 
-/-- The actual nonflat coefficient identifies the two mapped original splitting choices. -/
+/-- Tensoring with `ZMod 2` identifies the two splittings. -/
 theorem tensor_originalSplittings_equal : initial.map H = second.map H :=
-  (originalDifference_eq_zero_iff _ _).mp tensor_originalDifference_zero
+  (difference_eq_zero_iff _ _).mp tensor_originalDifference_zero
 
-/-- The original native split row remains short exact before coefficient mapping. -/
+/-- The integer biproduct row is short exact. -/
 theorem original_shortExact : S.ShortExact := initial.shortExact
 
-/-- The first actual mapped original splitting retains split short exactness under
-the coefficient. -/
+/-- Tensoring the integer biproduct row with `ZMod 2` preserves its splitting and short
+exactness. -/
 theorem tensor_shortExact : (S.map H).ShortExact := (initial.map H).shortExact
 
-/-- The second actual mapped original splitting has the same retained short-exact row. -/
+/-- The second mapped splitting also proves short exactness of the tensor row. -/
 theorem tensor_second_shortExact : (S.map H).ShortExact := (second.map H).shortExact
 
-/-- Actual split short exactness can be retained while original splitting choices
-are not reflected. -/
+/-- The integer splittings are distinct, their tensor images agree, and the tensor row is short
+exact. -/
 theorem tensor_choice_loss_with_shortExact :
     second ≠ initial ∧ initial.map H = second.map H ∧ (S.map H).ShortExact :=
   ⟨second_ne_initial, tensor_originalSplittings_equal, tensor_shortExact⟩

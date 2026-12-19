@@ -12,14 +12,12 @@ public import MathlibExt.Algebra.Homology.ShortComplex.OriginalSplittingAffineCo
 public import MathlibExt.Algebra.Homology.ShortComplex.OriginalSplittingSourceDefectComposition
 
 /-!
-# Actual coefficient squares for original splitting changes
+# Naturality of splitting coordinates
 
-Native coefficient natural transformations give the actual source
-map between two coefficient images of the original row. Its original
-section defect vanishes by naturality. Original affine changes retain
-the coefficient endpoint square, and actual source defects transform
-through the original endpoint components, with no coefficient
-isomorphism or kernel-preservation hypothesis.
+A natural transformation between additive functors commutes with
+splitting differences. The map between the two images of a short
+complex has zero defect for the mapped sections. These equations
+compose with natural transformations.
 -/
 
 @[expose] public noncomputable section
@@ -32,56 +30,37 @@ namespace CategoryTheory.ShortComplex.Splitting
 
 open CategoryTheory CategoryTheory.Limits
 
-variable {C : Type uC} [Category.{vC} C] [Preadditive C] [HasZeroObject C]
-  {D : Type uD} [Category.{vD} D] [Preadditive D] [HasZeroObject D]
+variable {C : Type uC} [Category.{vC} C] [Preadditive C]
+  {D : Type uD} [Category.{vD} D] [Preadditive D]
   {H K : C ⥤ D} [H.Additive] [K.Additive] {S : ShortComplex C}
 
-/-- The actual original coefficient section square commutes for every supplied splitting. -/
-theorem originalCoefficient_section_square (s : S.Splitting) (a : H ⟶ K) :
-    H.map s.s ≫ a.app S.X₂ = a.app S.X₃ ≫ K.map s.s :=
-  a.naturality s.s
-
-/-- The native coefficient map has zero original section defect for the mapped
-supplied splitting. -/
-theorem originalCoefficient_sourceDefect_zero (s : S.Splitting) (a : H ⟶ K) :
-    originalSourceDefect (s.map H) (s.map K) (S.mapNatTrans a) = 0 := by
-  apply (originalSourceDefect_eq_zero_iff _ _ _).mpr
+/-- The natural-transformation map between two functor images has zero defect for the mapped
+sections. -/
+theorem natTrans_sourceDefect_zero (s : S.Splitting) (a : H ⟶ K) :
+    sourceDefect (s.map H) (s.map K) (S.mapNatTrans a) = 0 := by
+  apply (sourceDefect_eq_zero_iff _ _ _).mpr
   exact a.naturality s.s
 
-/-- Actual coefficient naturality retains the original endpoint difference square. -/
-theorem originalDifference_coefficient_square (s t : S.Splitting) (a : H ⟶ K) :
-    originalDifference (s.map H) (t.map H) ≫ a.app S.X₁ =
-      a.app S.X₃ ≫ originalDifference (s.map K) (t.map K) := by
-  rw [← map_originalDifference, ← map_originalDifference]
-  exact a.naturality (originalDifference s t)
+/-- A natural transformation between additive functors commutes with splitting differences. -/
+theorem difference_natTrans_square (s t : S.Splitting) (a : H ⟶ K) :
+    difference (s.map H) (t.map H) ≫ a.app S.X₁ =
+      a.app S.X₃ ≫ difference (s.map K) (t.map K) := by
+  rw [← map_difference, ← map_difference]
+  exact a.naturality (difference s t)
 
-/-- Actual coefficient naturality retains the original modified section square. -/
-theorem originalModify_coefficient_section_square
+/-- The natural-transformation map has zero defect for every mapped modification of a splitting. -/
+theorem modify_natTrans_sourceDefect_zero
     (s : S.Splitting) (u : S.X₃ ⟶ S.X₁) (a : H ⟶ K) :
-    H.map (originalModify s u).s ≫ a.app S.X₂ =
-      a.app S.X₃ ≫ K.map (originalModify s u).s :=
-  a.naturality (originalModify s u).s
+    sourceDefect ((modify s u).map H)
+      ((modify s u).map K) (S.mapNatTrans a) = 0 :=
+  natTrans_sourceDefect_zero (modify s u) a
 
-/-- Actual coefficient naturality retains the original modified retraction square. -/
-theorem originalModify_coefficient_retraction_square
-    (s : S.Splitting) (u : S.X₃ ⟶ S.X₁) (a : H ⟶ K) :
-    H.map (originalModify s u).r ≫ a.app S.X₁ =
-      a.app S.X₂ ≫ K.map (originalModify s u).r :=
-  a.naturality (originalModify s u).r
-
-/-- The actual native coefficient source defect vanishes for every original modified splitting. -/
-theorem originalModify_coefficient_sourceDefect_zero
-    (s : S.Splitting) (u : S.X₃ ⟶ S.X₁) (a : H ⟶ K) :
-    originalSourceDefect ((originalModify s u).map H)
-      ((originalModify s u).map K) (S.mapNatTrans a) = 0 :=
-  originalCoefficient_sourceDefect_zero (originalModify s u) a
-
-/-- Actual coefficient composition retains the original difference endpoint square. -/
-theorem originalDifference_coefficient_composition_square
+/-- Two natural transformations commute in order with the same splitting-difference coordinate. -/
+theorem difference_natTrans_comp
     {L : C ⥤ D} [L.Additive] (s t : S.Splitting) (a : H ⟶ K) (b : K ⟶ L) :
-    originalDifference (s.map H) (t.map H) ≫ a.app S.X₁ ≫ b.app S.X₁ =
-      a.app S.X₃ ≫ b.app S.X₃ ≫ originalDifference (s.map L) (t.map L) := by
-  rw [← Category.assoc, originalDifference_coefficient_square, Category.assoc,
-    originalDifference_coefficient_square, ← Category.assoc]
+    difference (s.map H) (t.map H) ≫ a.app S.X₁ ≫ b.app S.X₁ =
+      a.app S.X₃ ≫ b.app S.X₃ ≫ difference (s.map L) (t.map L) := by
+  rw [← Category.assoc, difference_natTrans_square, Category.assoc,
+    difference_natTrans_square, ← Category.assoc]
 
 end CategoryTheory.ShortComplex.Splitting
