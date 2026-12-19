@@ -36,7 +36,7 @@ namespace MathlibExt.NumberTheory
 open NumberField IsDedekindDomain Ideal UniqueFactorizationMonoid Filter
 open scoped Topology BigOperators
 
-private abbrev Pl (F : Type*) [Field F] [NumberField F] := HeightOneSpectrum (𝓞 F)
+private abbrev Pl (F : Type*) [Field F] := HeightOneSpectrum (𝓞 F)
 private noncomputable def weight {F : Type*} [Field F] [NumberField F] (s : ℝ) (I : Ideal (𝓞 F)) :=
   (I.absNorm:ℝ)^(-s)
 private noncomputable def total (F : Type*) [Field F] [NumberField F] (s : ℝ) :=
@@ -167,7 +167,7 @@ private lemma divergence (F : Type*) [Field F] [NumberField F] :
   nlinarith [mul_le_mul_of_nonneg_left hl (sub_pos.mpr hs').le]
 
 private lemma badBound (K L : Type*) [Field K] [NumberField K] [Field L] [NumberField L]
-    [Algebra K L] [FiniteDimensional K L] :
+    [Algebra K L] :
     let good : Set (Pl L) := {v |
        Algebra.IsUnramifiedAt (𝓞 K) v.asIdeal ∧ v.asIdeal.inertiaDeg (𝓞 K)=1}
     ∃ C : ℝ, ∀ s : ℝ, 1<s → NumberField.Set.primeIdealZetaSum goodᶜ s ≤ C := by
@@ -269,7 +269,7 @@ Source: Brian Conrad, Math 249B, *L-functions and Dirichlet density for global f
 Example 3.3, p. 6, <https://math.stanford.edu/~conrad/249BW09Page/handouts/dirdensity.pdf>.
 This is the number-field specialization of the statement for global fields. -/
 public theorem degree_one_upstairs_density (K L : Type*) [Field K] [NumberField K] [Field L]
-    [NumberField L] [Algebra K L] [FiniteDimensional K L] :
+    [NumberField L] [Algebra K L] :
     let S := {v : HeightOneSpectrum (𝓞 L) |
       Algebra.IsUnramifiedAt (𝓞 K) v.asIdeal ∧ v.asIdeal.inertiaDeg (𝓞 K) = 1}
     Tendsto (fun s : ℝ ↦ NumberField.Set.primeIdealZetaSum S s /
