@@ -43,3 +43,5 @@ Specific concurrent or distributed systems and their verified properties: deadlo
 - [Well-structured transition systems](well-structured-transition-systems/README.md)
 - [Real-time scheduling](real-time-scheduling/README.md)
 - [Routing protocols](routing-protocols/README.md)
+- [Message complexity of Chang–Roberts leader election](chang-roberts-message-complexity/README.md)
+- [Paths in dynamic communication graphs](dynamic-graph/README.md)
