@@ -10,6 +10,7 @@ The quotient is exact in $\mathbb Z[X]$. Taking monic representatives fixes the 
 
 - [Successive quotients of prefix least common multiples](prefix-lcm-quotients.md)
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [The cyclotomic polynomial $\Phi_n$ is monic of degree $\varphi(n)$ with integer coefficients](../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/cyclotomic-polynomial-monic-integer-coefficients.md): $\Phi_n$ is a monic polynomial in $\mathbb Z[X]$, so the equality is meant there.
 
 ## Proof depends on
 
