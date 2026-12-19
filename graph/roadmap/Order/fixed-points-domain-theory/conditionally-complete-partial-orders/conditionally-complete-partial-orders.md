@@ -1,6 +1,6 @@
 # Conditionally complete partial orders
 
-A conditionally complete partial order has a partial order and operations assigning a supremum and an infimum to subsets. The first must be a least upper bound for each nonempty, upward-directed subset bounded above. The second must be a greatest lower bound for each nonempty, downward-directed subset bounded below.
+A conditionally complete partial order has a partial order and two operations assigning an element to each subset. The first must be a least upper bound for each nonempty, upward-directed subset bounded above. The second must be a greatest lower bound for each nonempty, downward-directed subset bounded below.
 
 ## Sources
 
