@@ -5,3 +5,4 @@ These pages give an exterior resolvent criterion for compactness of a potential 
 - [Interior and exterior estimate for a resolvent product](interior-and-exterior-estimate-for-a-resolvent-product.md)
 - [Vanishing resolvent tails imply relative compactness](vanishing-resolvent-tails-imply-relative-compactness.md)
 - [Relative compactness of the atomic localization error](relative-compactness-of-the-atomic-localization-error.md)
+- [Smooth cutoff preserves the free Laplacian domain](smooth-cutoff-preserves-the-free-laplacian-domain.md)

@@ -18,10 +18,7 @@ Here $\phi$ acts by multiplication, preserves $D(H_0)$, and $H_0\phi R_0(z)$ is 
 - [Almost everywhere bound for a multiplication operator](../../../integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm-apply-le-of-ae-bound.md): multiplication by a smooth cutoff or its complement is bounded by the essential supremum.
 - [Closedness of a partial linear map](../../../spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md): if $v_k\to v$ and $H_0 Bv_k\to w$ with $B=\phi R_0(z)$ bounded, then $Bv_k\to Bv$ and closedness of $H_0$ gives $H_0Bv=w$.
 - [Bounded inverse theorem](../../../bounded-operators/bounded-inverse-theorem.md): projection from the closed graph of $H_0\phi R_0(z)$ onto its first coordinate is a bounded bijection of Banach spaces. Its inverse is bounded; taking the second coordinate bounds the composite.
-
-## Expansion
-
-Attach the smooth-cutoff preservation of the free $H^2$ domain used in the proof of Lemma 11.5, p. 281.
+- [Smooth cutoff preserves the free Laplacian domain](smooth-cutoff-preserves-the-free-laplacian-domain.md): apply the domain inclusion to $R_0(z)v$ before using the relative bound on the interior term.
 
 ## Sources
 
