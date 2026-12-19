@@ -4,7 +4,7 @@ For a finite transition system $(I, T)$ and a set $P$ of safe states, the IC3 (p
 
 ## Depends on
 
-- [Satisfiability of a CNF formula](../../../Logic/propositional-logic/conjunctive-normal-form/cnfsat.md)
+- [Satisfiability of a CNF formula](../../../Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnfsat.md)
 
 ## Proof depends on
 

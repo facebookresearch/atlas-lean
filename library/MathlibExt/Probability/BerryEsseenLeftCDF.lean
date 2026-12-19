@@ -39,21 +39,31 @@ def leftRightCDFErrorEquivalence : Prop :=
     sSup (Set.range (fun x : ℝ ↦
       |(normalizedLaw μ n).real (Set.Iio x) - normalCDF x|)) = kolmogorovError μ n
 
-/-- **Kolmogorov distance via left-continuous distribution functions.** Let $\mu$ be a probability
-measure on $\mathbb{R}$ with mean $0$, variance $1$ and finite third absolute moment, let $n \ge 1$
-be an integer, and let $S_n = X_1 + \dots + X_n$ for independent random variables $X_1, X_2, \dots$
-each with law $\mu$. Then
+/-- **Equality of strict and non-strict CDF errors for a probability law.**
+Let $\mu$ be a probability measure on $\mathbb{R}$ and let $n \ge 1$ be an integer. Under a
+probability measure $P$, let $X_1, \ldots, X_n$ be independent with common law $\mu$, and write
+$S_n = \sum_{i=1}^n X_i$. If $\Phi$ is the standard normal CDF, then
+
 $$
 \sup_{x \in \mathbb{R}} \bigl|P(S_n/\sqrt{n} < x) - \Phi(x)\bigr|
-= \sup_{x \in \mathbb{R}} \bigl|P(S_n/\sqrt{n} \le x) - \Phi(x)\bigr|,
+= \sup_{x \in \mathbb{R}} \bigl|P(S_n/\sqrt{n} \le x) - \Phi(x)\bigr|.
 $$
-where $\Phi$ is the standard normal distribution function.
 
-Source: catalogue C19a right CDF and Shevtsova2011's explicit left convention. -/
-theorem leftRightCDFErrorEquivalence_holds : leftRightCDFErrorEquivalence := by
-  intro μ hμ n
+The sum is divided only by $\sqrt{n}$, with no centring or division by a standard deviation.
+No moment assumptions are required.
+
+Source: derived here. -/
+theorem leftRightCDFErrorEquivalence_of_isProbabilityMeasure {μ : Measure ℝ}
+    [IsProbabilityMeasure μ] (n : ℕ+) : sSup (range (fun x : ℝ ↦
+      |(normalizedLaw μ n).real (Iio x) - normalCDF x|)) = kolmogorovError μ n := by
   let ν := normalizedLaw μ n
-  let : IsProbabilityMeasure ν := normalizedLaw_probability hμ n
+  let : IsProbabilityMeasure (iidLaw μ) := by
+    unfold iidLaw
+    infer_instance
+  let : IsProbabilityMeasure ν := by
+    change IsProbabilityMeasure (normalizedLaw μ n)
+    unfold normalizedLaw
+    infer_instance
   let F := cdf ν
   let γ := gaussianReal 0 1
   let G := cdf γ
@@ -91,5 +101,21 @@ theorem leftRightCDFErrorEquivalence_holds : leftRightCDFErrorEquivalence := by
     exact le_of_tendsto ((hR x).sub
         (hG.continuousAt.continuousWithinAt : ContinuousWithinAt G (Ioi x) x)).abs
       (Eventually.of_forall fun y => le_csSup hL ⟨y, rfl⟩)
+
+/-- **Kolmogorov distance via left-continuous distribution functions.** Let $\mu$ be a probability
+measure on $\mathbb{R}$ with mean $0$, variance $1$ and finite third absolute moment, let $n \ge 1$
+be an integer, and let $S_n = X_1 + \dots + X_n$ for independent random variables $X_1, X_2, \dots$
+each with law $\mu$. Then
+$$
+\sup_{x \in \mathbb{R}} \bigl|P(S_n/\sqrt{n} < x) - \Phi(x)\bigr|
+= \sup_{x \in \mathbb{R}} \bigl|P(S_n/\sqrt{n} \le x) - \Phi(x)\bigr|,
+$$
+where $\Phi$ is the standard normal distribution function.
+
+Source: catalogue C19a right CDF and Shevtsova2011's explicit left convention. -/
+theorem leftRightCDFErrorEquivalence_holds : leftRightCDFErrorEquivalence := by
+  intro μ hμ n
+  let : IsProbabilityMeasure μ := hμ.probability
+  exact leftRightCDFErrorEquivalence_of_isProbabilityMeasure n
 
 end BerryEsseenWanted
