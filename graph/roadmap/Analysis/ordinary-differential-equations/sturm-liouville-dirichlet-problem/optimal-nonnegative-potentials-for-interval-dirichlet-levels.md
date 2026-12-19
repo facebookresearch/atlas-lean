@@ -59,4 +59,4 @@ Integrating the scaled equation therefore gives $Lk^2-j\pi k=\int V\sin^2\theta$
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=230), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §9.1, Theorem 9.1, printed pp. 218–219, for solvability and spectral-parameter dependence of the Sturm–Liouville initial-value problem. The form realization used here, the phase-deficit identity, the sharp fixed-mass bound at each Dirichlet level and the classification of all maximizing potentials are deductions here.
+- Derived here, using Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=230), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §9.1, Theorem 9.1, printed pp. 218–219, for solvability and spectral-parameter dependence of the Sturm–Liouville initial-value problem. The form realization, the phase-deficit identity, the sharp fixed-mass bound at each Dirichlet level and the classification of all maximizing potentials are derived here; Teschl states none of them.
