@@ -1,6 +1,6 @@
 # The induced order on units
 
-Let a monoid carry a preorder. For units $u,v$, the comparison of their values in the monoid holds if and only if $u\le v$ in the induced preorder on units.
+Let $M$ be a monoid with a preorder. A unit is an element equipped with a two-sided inverse; write $v(u)$ for its value in $M$. For units $u,w$, one has $v(u)\le v(w)$ in $M$ if and only if $u\le w$ in the induced preorder on units.
 
 ## Idea
 

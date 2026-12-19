@@ -1,6 +1,6 @@
 # Multiplicative absolute value
 
-For a group equipped with a lattice structure, the multiplicative absolute value of $a$ is $a\vee a^{-1}$. The definition does not require multiplication to preserve the order.
+Let $G$ be a group whose underlying type also has a lattice order. For $a\in G$, its multiplicative absolute value is $a\vee a^{-1}$, the least upper bound of $a$ and its group inverse. This definition assumes no compatibility between multiplication and the order.
 
 ## Idea
 

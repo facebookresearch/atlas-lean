@@ -1,6 +1,6 @@
 # Left translation preserves binary joins
 
-For a group with a lattice structure, assume that left multiplication by each group element is monotone. Then $c(a\vee b)=ca\vee cb$ for every $a,b,c$.
+Let $G$ be a group with a lattice order, and write $a\vee b$ for the least upper bound of $a$ and $b$. Assume that left multiplication by each fixed element is monotone. Then $c(a\vee b)=ca\vee cb$ for all $a,b,c\in G$.
 
 ## Idea
 

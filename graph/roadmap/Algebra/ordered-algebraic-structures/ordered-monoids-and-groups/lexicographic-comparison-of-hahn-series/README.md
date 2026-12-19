@@ -1,6 +1,6 @@
 # Lexicographic comparison of Hahn series
 
-For a linearly ordered exponent type and a partially ordered coefficient type with zero, consider two Hahn series in lexicographic order. The first is strictly smaller exactly when some exponent has a strictly smaller first coefficient and all coefficients at smaller exponents agree.
+Let $a,b$ be Hahn series with exponents in a linearly ordered type and coefficients in a partially ordered type with zero. Write $a_i,b_i$ for their coefficients at exponent $i$ (zero off their supports). In the lexicographic order, $a<b$ if and only if there is an exponent $i$ such that $a_i<b_i$ and $a_j=b_j$ for every $j<i$.
 
 ## Idea
 

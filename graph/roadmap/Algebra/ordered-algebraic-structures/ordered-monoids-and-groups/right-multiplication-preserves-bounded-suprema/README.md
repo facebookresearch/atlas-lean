@@ -1,6 +1,6 @@
 # Right multiplication preserves bounded suprema
 
-Let $G$ be a group with a conditionally complete lattice order and monotone right multiplication. For a nonempty indexed family $(f_i)$ bounded above in $G$ and any $a\in G$, one has $(\sup_i f_i)a=\sup_i(f_i a)$.
+Let $G$ be a group with a conditionally complete lattice order (nonempty sets bounded above have suprema and nonempty sets bounded below have infima). Assume right multiplication by each element is monotone. For a nonempty index type $I$, a family $f:I\to G$ with a common upper bound, and $a\in G$, one has $(\sup_{i\in I} f(i))a=\sup_{i\in I}(f(i)a)$.
 
 ## Idea
 

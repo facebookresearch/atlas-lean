@@ -1,6 +1,6 @@
 # Products of closed intervals
 
-On a preordered type with multiplication monotone separately in each argument, every product $xy$ with $a\le x\le b$ and $c\le y\le d$ lies in $[ac,bd]$.
+Let $M$ be a preordered set with a multiplication that is monotone in each variable. Write $[a,b]=\{x\in M:a\le x\le b\}$. For $a,b,c,d\in M$, every product $xy$ with $x\in[a,b]$ and $y\in[c,d]$ lies in $[ac,bd]$.
 
 ## Idea
 
