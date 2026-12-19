@@ -16,7 +16,7 @@ import Mathlib.Tactic
 # Exact minimax error of binary majority under independent symmetric noise
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Proposition 2.22, p. 23. Vadhan proves an equivalence of error regimes for BPP using
+§2.2.3, Proposition 2.22, p. 23. Vadhan proves an equivalence of error regimes for BPP using
 repetition and a concentration bound. The exact minimax value and finite limits on amplification
 in the symmetric model are proved here; they do not lower-bound arbitrary BPP algorithms.
 -/
@@ -31,7 +31,7 @@ positions reporting true. The probability of this particular $S$ is $p^{|S|}(1-p
 Under the true label the same transcript has the false-label probability of its complement.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Proposition 2.22, p. 23, amplifies decisions by independent repetitions. The symmetric
+§2.2.3, Proposition 2.22, p. 23, amplifies decisions by independent repetitions. The symmetric
 transcript model and its exact weights are specified here. -/
 def mass {n : ℕ} (p : ℝ) (S : Finset (Fin n)) := p ^ S.card * (1-p) ^ (n-S.card)
 
@@ -52,7 +52,7 @@ probability of deciding true: zero below half, one above half, and one half on a
 empty transcript is a tie as well. This rule models an independent fair tie coin.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Proposition 2.22, p. 23, uses majority for amplification. The symmetric tie convention for
+§2.2.3, Proposition 2.22, p. 23, uses majority for amplification. The symmetric tie convention for
 the minimax statement is fixed here. -/
 noncomputable def majority {n : ℕ} (S : Finset (Fin n)) : ℝ :=
   if 2 * S.card < n then 0 else if n < 2 * S.card then 1 else 1/2
@@ -62,17 +62,16 @@ answering true on each complete transcript of $n$ reports. The two components ar
 probabilities given a false and a true label, respectively, for symmetric flip rate $p$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Proposition 2.22, p. 23, treats both decision errors. These two finite sums are defined
+§2.2.3, Proposition 2.22, p. 23, treats both decision errors. These two finite sums are defined
 here. -/
 def errors {n : ℕ} (p : ℝ) (D : Finset (Fin n) → ℝ) : ℝ × ℝ :=
   (∑ S, mass p S * D S, ∑ S, mass p Sᶜ * (1 - D S))
 
 /-- **Half the common mass of the two transcript laws.** Sum the lesser likelihood at each
-of the finitely many transcripts, then divide by two. For $0\le p\le1/2$ the result is the
-least possible worst-label error in the symmetric experiment.
+of the finitely many transcripts, then divide by two.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Proposition 2.22, p. 23, gives asymptotic amplification. This exact common-mass value is
+§2.2.3, Proposition 2.22, p. 23, gives asymptotic amplification. This exact common-mass value is
 defined and justified here. -/
 noncomputable def risk (n : ℕ) (p : ℝ) := (∑ S : Finset (Fin n), min (mass p S) (mass p Sᶜ)) / 2
 
@@ -99,7 +98,7 @@ entire ordered transcript has worst conditional error at least this large. The b
 no access to the true label other than through the reports.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Proposition 2.22, p. 23, uses majority and a concentration upper bound. The exact minimax
+§2.2.3, Proposition 2.22, p. 23, uses majority and a concentration upper bound. The exact minimax
 theorem for this symmetric experiment is proved here. -/
 theorem minimax (n : ℕ) {p : ℝ} (hp : 0 ≤ p) (half : p ≤ 1 / 2) :
     errors (n := n) p majority = (risk n p,risk n p) ∧
@@ -134,10 +133,11 @@ theorem minimax (n : ℕ) {p : ℝ} (hp : 0 ≤ p) (half : p ≤ 1 / 2) :
 
 /-- **Binomial tail with half weight on the tie.** At flip rate $0\le p\le1/2$, sum the
 binomial masses for strictly more than $n/2$ errors and half the mass of an exact tie.
-This equals the minimax error, including zero repetitions and degenerate flip probabilities.
+This equals the half common mass `risk n p`, including zero repetitions and degenerate flip
+probabilities.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Proposition 2.22, p. 23, proves amplification using a tail inequality. This exact finite
+§2.2.3, Proposition 2.22, p. 23, proves amplification using a tail inequality. This exact finite
 formula and tie contribution are derived here. -/
 theorem binomial (n : ℕ) {p : ℝ} (hp : 0 ≤ p) (half : p ≤ 1 / 2) :
     risk n p = ∑ k ∈ range (n+1), (n.choose k : ℝ) * (p^k * (1-p)^(n-k) *
@@ -156,13 +156,11 @@ private lemma prod_law {n : ℕ} (p : ℝ) (S : Finset (Fin n)) :
        _ = _ := by rw [← pow_add, ← pow_add, eq]
 
 /-- **Two-sided bounds from the overlap of the transcript laws.** For $n$ independent binary
-reports at a symmetric flip rate $0\le p\le1/2$, put $R$ for the minimax error. Then
-$(4p(1-p))^n\le4R(1-R)$ and $2R\le(2\sqrt{p(1-p)})^n$. The first inequality rules out
-arbitrarily reliable decisions from a fixed number of nearly fair reports; the second gives
-a finite exponential upper bound without rounding the majority threshold.
+reports at a symmetric flip rate $0\le p\le1/2$, put $R$ for the half common mass `risk n p`.
+Then $(4p(1-p))^n\le4R(1-R)$ and $2R\le(2\sqrt{p(1-p)})^n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Proposition 2.22, p. 23, uses concentration to amplify success. The two-sided transcript
+§2.2.3, Proposition 2.22, p. 23, uses concentration to amplify success. The two-sided transcript
 comparison and both constants here are derived for symmetric noise. -/
 theorem overlap_bounds (n : ℕ) {p : ℝ} (hp : 0 ≤ p) (half : p ≤ 1 / 2) :
     (4*p*(1-p))^n ≤ 4*risk n p*(1-risk n p) ∧
@@ -205,7 +203,7 @@ then $36ng^2\ge1$. This lower bound concerns black-box decisions using just the 
 not algorithms with additional access to the original input.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3, Proposition 2.22, p. 23, gives a sufficiency argument for weak two-sided bias. The converse
+§2.2.3, Proposition 2.22, p. 23, gives a sufficiency argument for weak two-sided bias. The converse
 for this restricted repetition experiment is proved here. -/
 theorem necessary (n : ℕ) {g : ℝ} (hg : 0 ≤ g) (half : g ≤ 1 / 2) (D : Finset (Fin n) → ℝ)
     (prob : ∀ S, D S ∈ Set.Icc (0 : ℝ) 1)

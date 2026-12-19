@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Fair ties and a finite sample-size obstruction
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012, §2.3, Proposition 2.22, p. 23, concerns decision amplification. The exact risks and numerical lower bounds below test this symmetric model, not examples from the book. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012, §2.2.3, Proposition 2.22, p. 23, concerns decision amplification. The exact risks and numerical lower bounds below test this symmetric model, not examples from the book. -/
 
 namespace MinimaxRepetitionVoteTest
 open ProbabilityTheory.MinimaxRepetitionVote Finset
