@@ -21,3 +21,7 @@ The leading bulk maxima and sharp eigenvalue rigidity for Wigner matrices, with 
 - [Diagonal resolvent bounds under one-entry scaling](wigner-one-entry-resolvent-bound.md) — controls the resolvent along the path from a Wigner matrix to its entry-deleted version.
 - [Single-entry derivatives of regularized log-characteristic values](wigner-regularized-log-entry-derivatives.md) — bounds derivatives through order five by integrating resolvent trace estimates.
 - [Single-entry derivatives of the smoothed log-characteristic maximum](wigner-soft-maximum-entry-derivatives.md) — carries the resolvent estimates through log-sum-exp without a factor proportional to the grid size.
+- [Bulk transport of the Dyson interpolation observable](dyson-interpolation-bulk-transport.md)
+- [Bulk eigenvalue relaxation with a log-characteristic shift](bulk-eigenvalue-relaxation-log-characteristic-shift.md)
+- [Tightness of the Wigner log-characteristic field along fixed bulk paths](wigner-log-characteristic-tightness-fixed-bulk-paths.md)
+- [Mesoscopic real-part maximum of Wigner log-characteristic polynomials](wigner-mesoscopic-real-log-characteristic-maximum.md)
