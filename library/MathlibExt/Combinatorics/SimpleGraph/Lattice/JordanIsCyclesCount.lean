@@ -22,6 +22,7 @@ Jordan statement for such `P`. Two disjoint unit squares are an example.
 ## Main definitions
 
 * `StatMech.Lattice.jic_tc P K`: the number of face-region components of the image of `K`.
+* `StatMech.Lattice.jcx_IsEven K`: every vertex of `K` has even degree.
 * `StatMech.Lattice.jic_twoSq_emb`, `StatMech.Lattice.jic_twoSq_G`, `StatMech.Lattice.jic_twoSq_P`:
   two disjoint unit squares as a `PlanarZ2Subgraph`.
 
@@ -290,8 +291,16 @@ theorem jic_addWalk_tc (P : PlanarZ2Subgraph) :
     have hkeep := jic_tc_sup_edge_keep P Hp hxz hlat hxiso
     rw [hunion, hkeep, ihHp]
 
-theorem jic_isCycles_closedContour (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
-    (hKle : K ≤ P.G) (hcyc : K.IsCycles) :
+/-- Every vertex of `K` has even degree. -/
+def jcx_IsEven {V : Type*} (K : SimpleGraph V) : Prop :=
+  ∀ v : V, Even (Nat.card (K.neighborSet v))
+
+theorem jcx_isEven_of_isCycles {V : Type*} [Finite V] {K : SimpleGraph V} (hcyc : K.IsCycles) :
+    jcx_IsEven K :=
+  fun v => jvp_isCycles_even hcyc v
+
+theorem jcx_pushGraph_closedContour (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
+    (hKle : K ≤ P.G) (hev : jcx_IsEven K) :
     jce_ClosedContour (jei_pushGraph P K).edgeSet := by
   classical
   have : Fintype P.V := Fintype.ofFinite _
@@ -318,16 +327,21 @@ theorem jic_isCycles_closedContour (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
         subst hxv
         exact ⟨y, by rw [SimpleGraph.mem_neighborFinset]; exact hxy, hy⟩
     rw [hdeg]
-    have h := jvp_isCycles_even hcyc v
+    have h := hev v
     rwa [Nat.card_eq_fintype_card, SimpleGraph.card_neighborSet_eq_degree] at h
   · have hzero : (jei_pushGraph P K).degree s = 0 := by
       rw [← SimpleGraph.card_neighborFinset_eq_degree, Finset.card_eq_zero,
-          Finset.eq_empty_iff_forall_notMem]
+        Finset.eq_empty_iff_forall_notMem]
       intro w hw
       rw [SimpleGraph.mem_neighborFinset, jei_pushGraph_adj] at hw
       obtain ⟨x, y, _, hx, _⟩ := hw
       exact hs ⟨x, hx⟩
     rw [hzero]; exact ⟨0, rfl⟩
+
+theorem jic_isCycles_closedContour (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
+    (hKle : K ≤ P.G) (hcyc : K.IsCycles) :
+    jce_ClosedContour (jei_pushGraph P K).edgeSet :=
+  jcx_pushGraph_closedContour P K hKle (jcx_isEven_of_isCycles hcyc)
 
 theorem jic_tc_close_edge (P : PlanarZ2Subgraph) (Kq : SimpleGraph P.V)
     (hKqle : Kq ≤ P.G) {v z : P.V} (hadjG : P.G.Adj v z) (hnotKq : ¬ Kq.Adj v z)

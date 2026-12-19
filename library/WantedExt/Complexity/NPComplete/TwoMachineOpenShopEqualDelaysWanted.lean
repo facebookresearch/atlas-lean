@@ -46,26 +46,21 @@ sense, by a reduction from PARTITION) already when `p₁ⱼ = p₂ⱼ` for every
 binary encoding.
 
 The problem is the two-machine open shop with two delay values
-(`TwoMachineOpenShopTwoDelayValuesWanted`, `O2|tᵢ ∈ {T₁, T₂}|Cmax`) restricted to `T₁ = T₂`: the
+(`TwoMachineOpenShopTwoDelayValuesDefs`, `O2|tᵢ ∈ {T₁, T₂}|Cmax`) restricted to `T₁ = T₂`: the
 instance is that module's (the delay values `T₁`, `T₂`, the jobs `(p₁ⱼ, p₂ⱼ, lⱼ)` listed one per
 entry, and `K`), well-formedness adds `T₁ = T₂` to its condition that every delay is `T₁` or
 `T₂`, so every job's delay is `T = T₁`, and the schedule is that module's
-(`TwoMachineOpenShopTwoDelayValuesFeasible`). Membership in NP is the certificate argument given
-there.
+(`TwoMachineOpenShopTwoDelayValuesFeasible`).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
+The remaining target is a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`). Membership in
+`Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.TwoMachineOpenShopEqualDelaysMemNP`.
 -/
-
-/-- **TWO-MACHINE OPEN SHOP WITH EQUAL DELAYS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted twoMachineOpenShopEqualDelays_mem_NP :
-    twoMachineOpenShopEqualDelaysDec ∈ Cslib.Complexity.NP
 
 /-- **PARTITION reduces to TWO-MACHINE OPEN SHOP WITH EQUAL DELAYS.** The reduction is
 polynomial-time and preserves the decision on every bit string.

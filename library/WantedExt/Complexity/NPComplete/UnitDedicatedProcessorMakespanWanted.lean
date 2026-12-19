@@ -49,9 +49,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` remains the wanted statement in this module. The reduction
+from SAT, `satDec_polyManyOneRed_unitDedicatedProcessorMakespan`, is proved in
+`CSLibExt.Complexity.NPComplete.UnitDedicatedProcessorMakespanHardness`.
 -/
 
 /-- **UNIT-TIME DEDICATED-PROCESSOR SCHEDULING with makespan bound (`P|fixⱼ, pⱼ = 1|C_max`)
@@ -59,13 +59,5 @@ belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
 time. -/
 public theorem_wanted unitDedicatedProcessorMakespan_mem_NP :
     unitDedicatedProcessorMakespanDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to UNIT-TIME DEDICATED-PROCESSOR SCHEDULING with makespan bound (`P|fixⱼ, pⱼ =
-1|C_max`).** The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Hoogeveen, van de Velde and Veltman (1994), Theorem 2.5. -/
-public theorem_wanted satDec_polyManyOneRed_unitDedicatedProcessorMakespan :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec unitDedicatedProcessorMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitDedicatedProcessorMakespan

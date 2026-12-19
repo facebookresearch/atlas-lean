@@ -829,107 +829,6 @@ private theorem card_partial {s t : ℕ} (hst : s ≤ t) :
   · rw [ite_eq_right hs, ← Nat.card_eq_fintype_card]
     exact PollakPartialParking.pollak_partial_parking_functions_card s t (Nat.pos_of_ne_zero hs) hst
 
-private theorem card_full (r : ℕ) :
-    Fintype.card {f : Fin r → Fin r // IsParkingFunction r f} = (r + 1) ^ (r - 1) := by
-  change Fintype.card {f : Fin r → Fin r // IsPartialParkingFunction r r f} = _
-  rw [card_partial le_rfl, Nat.add_sub_cancel_left, one_mul]
-  split <;> rename_i hr
-  · simp [hr]
-  · rfl
-
-private theorem card_filter_restrict {a b : ℕ} (s : Finset (Fin b)) (e : Fin a ≃ ↥s)
-    (p : Fin b → Prop) [DecidablePred p] (hp : ∀ i, p i → i ∈ s) :
-    (Finset.univ.filter fun i => p (e i)).card = (Finset.univ.filter p).card := by
-  refine Finset.card_nbij (fun i => (e i).val) ?_ ?_ ?_
-  · intro i hi
-    simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] using hi
-  · intro i _ j _ h
-    exact e.injective (Subtype.ext h)
-  · intro i hi
-    have hpi : p i := by simpa only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
-      true_and] using hi
-    obtain ⟨j, hj⟩ := e.surjective ⟨i, hp i hpi⟩
-    have hv : (e j).val = i := congrArg Subtype.val hj
-    exact ⟨j, Finset.mem_coe.mpr (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hv.symm ▸ hpi⟩), hv⟩
-
-private theorem shuffle_iff_parts {m' n k : ℕ} (hk : 0 < k) (hkn : k ≤ n)
-    {s : Finset (Fin m')} (hs : s.card = n - k)
-    (el : Fin (m' - (n - k)) ≃ ↥(sᶜ : Finset (Fin m'))) (eh : Fin (n - k) ≃ ↥s)
-    (π : Fin m' → Fin n) (a : Fin (m' - (n - k)) → Fin (k - 1))
-    (b : Fin (n - k) → Fin (n - k))
-    (ha : ∀ i, (π (el i)).val = (a i).val) (hb : ∀ i, (π (eh i)).val = k + (b i).val) :
-    IsParkingShuffle m' n k π ↔
-      IsPartialParkingFunction (m' - (n - k)) (k - 1) a ∧ IsParkingFunction (n - k) b := by
-  have high : ∀ i, i ∈ s ↔ k ≤ (π i).val := by
-    intro i
-    by_cases hi : i ∈ s
-    · obtain ⟨j, hj⟩ := eh.surjective ⟨i, hi⟩
-      have h := hb j
-      rw [hj] at h
-      simp [hi, h]
-    · obtain ⟨j, hj⟩ := el.surjective ⟨i, Finset.mem_compl.mpr hi⟩
-      have h := ha j
-      rw [hj] at h
-      have := (a j).isLt
-      simp [hi, h, show ¬ k ≤ (a j).val by omega]
-  have low : ∀ i, i ∈ (sᶜ : Finset (Fin m')) ↔ (π i).val < k - 1 := by
-    intro i
-    by_cases hi : i ∈ s
-    · have := (high i).mp hi
-      simp [hi, show ¬ (π i).val < k - 1 by omega]
-    · obtain ⟨j, hj⟩ := el.surjective ⟨i, Finset.mem_compl.mpr hi⟩
-      have h := ha j
-      rw [hj] at h
-      simp [hi, h, (a j).isLt]
-  have gap (i : Fin m') : (π i).val + 1 ≠ k := by
-    by_cases hi : i ∈ s
-    · have := (high i).mp hi
-      omega
-    · have := (low i).mp (Finset.mem_compl.mpr hi)
-      omega
-  have highs : Finset.univ.filter (fun i => k < (π i).val + 1) = s := by
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, high]
-    omega
-  have lows : Finset.univ.filter (fun i => (π i).val + 1 < k) = sᶜ := by
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, low]
-    omega
-  have lo_count (j : Fin (k - 1)) :
-      (Finset.univ.filter fun i => j ≤ a i).card =
-        (Finset.univ.filter fun i => j.val ≤ (π i).val ∧ (π i).val < k - 1).card := by
-    have h := card_filter_restrict _ el (fun i => j.val ≤ (π i).val ∧ (π i).val < k - 1)
-      (fun i hi => (low i).mpr hi.2)
-    simpa only [ha, (a _).isLt, and_true, Fin.le_def] using h
-  have hi_count (j : Fin (n - k)) :
-      (Finset.univ.filter fun i => j ≤ b i).card =
-        (Finset.univ.filter fun i => k + j.val ≤ (π i).val).card := by
-    have h := card_filter_restrict _ eh (fun i => k + j.val ≤ (π i).val)
-      (fun i hi => (high i).mpr (by omega))
-    simpa only [hb, Nat.add_le_add_iff_left, Fin.le_def] using h
-  have hlo : (sᶜ : Finset (Fin m')).card = m' + 1 + k - n - 1 := by
-    rw [Finset.card_compl, Fintype.card_fin, hs]
-    omega
-  unfold IsParkingShuffle IsPartialParkingFunction
-  rw [isParkingFunction_iff_card_filter_ge, highs, lows, hs, hlo]
-  constructor
-  · rintro ⟨_, _, _, hl, hh⟩
-    refine ⟨fun j => ?_, fun j => ?_⟩
-    · rw [lo_count]
-      exact hl _ j.isLt
-    · rw [hi_count, Nat.sub_sub]
-      exact hh _ (Finset.mem_Ico.mpr ⟨by omega, by have := j.isLt; omega⟩)
-  · rintro ⟨hl, hh⟩
-    refine ⟨gap, rfl, rfl, fun j hj => ?_, fun j hj => ?_⟩
-    · exact (lo_count ⟨j, hj⟩).symm ▸ hl ⟨j, hj⟩
-    · obtain ⟨hj₁, hj₂⟩ := Finset.mem_Ico.mp hj
-      let l : Fin (n - k) := ⟨j - k, by omega⟩
-      have h := hh l
-      rw [hi_count] at h
-      have h₁ : k + l.val = j := by dsimp [l]; omega
-      have h₂ : n - k - l.val = n - j := by dsimp [l]; omega
-      rwa [h₁, h₂] at h
-
 private def shuffleJoin {m' n k : ℕ} (hkn : k ≤ n)
     (s : {s : Finset (Fin m') // s.card = n - k})
     (a : Fin (m' - (n - k)) → Fin (k - 1))
@@ -976,7 +875,7 @@ private noncomputable def shufflePartsEquiv {m' n k : ℕ} (hk : 0 < k) (hkn : k
     rw [Equiv.symm_apply_apply]
   let assemble (v : S × (A × B)) : {π : Fin m' → Fin n // IsParkingShuffle m' n k π} :=
     ⟨shuffleJoin hkn v.1 v.2.1 v.2.2,
-      (shuffle_iff_parts hk hkn v.1.property (el v.1) (eh v.1) _ _ _
+      (isParkingShuffle_iff_parts hk hkn v.1.property (el v.1) (eh v.1) _ _ _
         (join_low v.1 _ _) (join_high v.1 _ _)).mpr ⟨v.2.1.property, v.2.2.property⟩⟩
   have high_indices (v : S × (A × B)) :
       Finset.univ.filter (fun i => k ≤ ((assemble v).val i).val) = v.1.val := by
@@ -1036,7 +935,8 @@ private noncomputable def shufflePartsEquiv {m' n k : ℕ} (hk : 0 < k) (hkn : k
       dsimp [b]
       have := mem_high i
       omega
-    have hparts := (shuffle_iff_parts hk hkn s.property (el s) (eh s) π a b (fun _ => rfl) hb).mp hπ
+    have hparts :=
+      (isParkingShuffle_iff_parts hk hkn s.property (el s) (eh s) π a b (fun _ => rfl) hb).mp hπ
     refine ⟨⟨s, ⟨a, hparts.1⟩, ⟨b, hparts.2⟩⟩, Subtype.ext ?_⟩
     funext i
     by_cases hi : i ∈ s.val
@@ -1701,7 +1601,7 @@ private theorem count_sub_two_case_lt {r n : ℕ} (hmn' : r + 3 ≤ n) :
     rw [← Fintype.card_subtype, Fintype.card_finset_len, Fintype.card_fin]
   have hBset : Bset.card = (n - k + 1) ^ (n - k - 1) := by
     dsimp [Bset]
-    rw [← Fintype.card_subtype, card_full]
+    rw [← Fintype.card_subtype, card_isParkingFunction]
   rw [hsum_Sh, hSset, hBset]
   congr 1
   have hsum_split :

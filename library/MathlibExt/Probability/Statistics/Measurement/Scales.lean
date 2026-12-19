@@ -87,6 +87,19 @@ theorem monotone_orderStatistic {n : ℕ} {α : Type*} [LinearOrder α]
     (x : Fin n → α) : Monotone (orderStatistic x) :=
   Tuple.monotone_sort x
 
+/-- The weak-count criterion for `orderStatistic`: the order statistic of `0`-based index `i` is
+at most `t` exactly when at least `i + 1` values are. -/
+theorem orderStatistic_le_iff {n : ℕ} {α : Type*} [LinearOrder α] (x : Fin n → α)
+    (i : Fin n) (t : α) :
+    orderStatistic x i ≤ t ↔ (i : ℕ) + 1 ≤ (Finset.univ.filter fun j => x j ≤ t).card := by
+  have hcard : (Finset.univ.filter fun j => x j ≤ t).card =
+      (Finset.univ.filter fun j => orderStatistic x j ≤ t).card :=
+    Finset.card_equiv (Tuple.sort x).symm fun j => by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      simp only [orderStatistic, Equiv.apply_symm_apply]
+  rw [hcard, Nat.succ_le_iff]
+  exact (Tuple.lt_card_le_iff_apply_le_of_monotone (monotone_orderStatistic x)).symm
+
 /-- Rank comparisons agree with value comparisons. -/
 theorem sampleRank_lt_sampleRank_iff {n : ℕ} {α : Type*} [LinearOrder α]
     (x : Fin n → α) (i j : Fin n) :

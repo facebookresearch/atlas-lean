@@ -18,6 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import MathlibExt.Analysis.ODE.GronwallIntegral
+import MathlibExt.Analysis.ODE.PicardIteration
 
 /-!
 # Sensitive-resistant model with drug-induced resistance
@@ -74,6 +75,8 @@ Let the parameters be admissible.
 -/
 
 open MeasureTheory Set Filter Topology
+open MathlibExt.Analysis.ODE.PicardIterationWanted (picard_estimate_le_majorant
+  picard_integral_majorant picard_majorant_summable)
 
 @[expose] public section
 
@@ -257,41 +260,6 @@ private theorem picard_ii {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
         exact (dist_le_norm_add_norm _ _).trans (by linarith [hK s hs])
   calc ‖f s (y s)‖ ≤ ‖f s x₀‖ + ‖f s (y s) - f s x₀‖ := norm_le_insert' _ _
     _ ≤ M + L * (K + ‖x₀‖) := add_le_add (hM s hsR) h1
-
-private theorem picard_integral_majorant (t₀ t C : ℝ) (hC : 0 ≤ C) (n : ℕ) :
-    ∫ s in Set.uIoc t₀ t, C * |s - t₀| ^ n / (Nat.factorial n : ℝ) =
-      C * |t - t₀| ^ (n + 1) / (Nat.factorial (n + 1) : ℝ) := by
-  have hnonneg : 0 ≤ ∫ s in Set.uIoc t₀ t,
-      C * |s - t₀| ^ n / (Nat.factorial n : ℝ) := by
-    apply MeasureTheory.integral_nonneg
-    intro s
-    positivity
-  rw [← abs_of_nonneg hnonneg, ← intervalIntegral.abs_intervalIntegral_eq,
-    intervalIntegral.integral_div,
-    intervalIntegral.integral_const_mul, abs_div, abs_mul, abs_of_nonneg hC,
-    intervalIntegral.abs_intervalIntegral_eq, integral_pow_abs_sub_uIoc]
-  rw [abs_of_nonneg (by positivity :
-    0 ≤ |t - t₀| ^ (n + 1) / (n + 1 : ℝ)),
-    Nat.abs_cast, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
-  field_simp
-
-private theorem picard_majorant_summable (M K R : ℝ) :
-    Summable (fun n => M * R * (K * R) ^ n / (Nat.factorial n : ℝ)) := by
-  simpa only [mul_div_assoc] using
-    (Real.summable_pow_div_factorial (K * R)).mul_left (M * R)
-
-private theorem picard_estimate_le_majorant
-    (M K R r : ℝ) (hM : 0 ≤ M) (hK : 0 ≤ K) (hR : 0 ≤ R) (hr : |r| ≤ R) (n : ℕ) :
-    M * K ^ n * |r| ^ (n + 1) / (Nat.factorial (n + 1) : ℝ) ≤
-      M * R * (K * R) ^ n / (Nat.factorial n : ℝ) := by
-  calc
-    M * K ^ n * |r| ^ (n + 1) / (Nat.factorial (n + 1) : ℝ) ≤
-        M * K ^ n * R ^ (n + 1) / (Nat.factorial (n + 1) : ℝ) := by
-      gcongr
-    _ ≤ M * K ^ n * R ^ (n + 1) / (Nat.factorial n : ℝ) := by
-      apply div_le_div_of_nonneg_left (by positivity) (by positivity)
-      exact_mod_cast Nat.factorial_le (Nat.le_succ n)
-    _ = M * R * (K * R) ^ n / (Nat.factorial n : ℝ) := by ring
 
 private theorem picard_exists {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] (f : ℝ → E → E) (t₀ : ℝ) (x₀ : E)

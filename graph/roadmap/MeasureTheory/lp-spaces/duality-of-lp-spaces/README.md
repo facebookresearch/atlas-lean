@@ -4,6 +4,10 @@
 - [The integral representation of the dual of Lp at interior exponents](dual-lp-interior.md)
 - [The sign test for integrable densities on $L^\infty$](sign-test-for-integrable-densities-on-l-infinity.md)
 - [Coefficient arrays for Sobolev duals](coefficient-arrays-for-sobolev-duals/README.md)
+- [Order-interval bounds and additivity for a real $L^p$ functional](order-intervals-for-a-real-lp-functional.md)
+- [Decomposition of a real $L^p$ functional into bounded positive functionals](decomposition-of-a-real-lp-functional.md)
+- [Least uniform coefficient bound for a zero-boundary Sobolev functional](least-uniform-coefficient-bound-for-zero-boundary-functionals.md)
+- [Norming tests and duality for finite arrays of $L^p$ functions](norming-tests-and-duality-for-finite-function-arrays.md)
 
 ## Sources
 
