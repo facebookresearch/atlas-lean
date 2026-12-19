@@ -25,9 +25,12 @@ local notation "Layer" => {v : homotopyFiber f 1 // π v = x}
 local notation "Ω" => Path (1 : G) 1
 
 /-- **One chosen path identifies one strict fiber with the based loop space.**
-At a single source point, a path from its image to the identity of the group gives a
-homeomorphism from the strict fiber of the projection over that source point to the
-based loop space. No global section is required.
+Let $f\colon X\to G$ be a continuous map into a topological group, let $x\in X$, and let
+$q$ be a path from $f(x)$ to $1$, read on $[0,1]$. This is the homeomorphism from the
+fiber over $x$ of the projection from the homotopy fiber of $f$ over $1$ to $X$ onto the
+space $\Omega G$ of loops at $1$ that sends a point over $x$ with stored path $\gamma$,
+read on $[0,1]$, to the loop $t\mapsto q(t)^{-1}\,\gamma(t)$. Its inverse sends a loop
+$\ell$ to the point over $x$ whose stored path is $t\mapsto q(t)\,\ell(t)$.
 
 Source: Derived here for topological-group-valued maps in the actual path-space model.
 See A. Hatcher, *Algebraic Topology*, author's online edition, §4.3, pp. 407, 412 and

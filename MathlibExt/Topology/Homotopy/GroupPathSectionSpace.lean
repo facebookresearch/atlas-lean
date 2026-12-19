@@ -43,9 +43,14 @@ private def fromGraph (l : C(X, Ω)) :=
   (ContinuousMap.ofClass (chart f s).symm).comp ((ContinuousMap.id X).prodMk l)
 
 /-- **Compact-open coordinates for the space of all sections.**
-Choosing one strict section identifies the entire compact-open space of strict sections
-with the compact-open space of continuous maps from the source to the based loop space.
-The source need not be locally compact or Hausdorff.
+Let $f\colon X\to G$ be a continuous map into a topological group, and let $s$ be a strict
+continuous section of the projection from the homotopy fiber of $f$ over $1$ to $X$. For
+$x\in X$ write $s_x$ for the path stored in $s(x)$, read on $[0,1]$; it runs from $f(x)$ to
+$1$. This is the homeomorphism from the space of strict continuous sections (a subspace of
+the compact-open space of maps from $X$ to the homotopy fiber) to the compact-open space of
+continuous maps from $X$ to the space $\Omega G$ of loops at $1$ that sends a section $r$ to
+the loop field $x\mapsto(t\mapsto s_x(t)^{-1}\,r_x(t))$. Its inverse sends a loop field
+$\ell$ to the section whose path over $x$ is $t\mapsto s_x(t)\,\ell(x)(t)$.
 
 Source: Derived here for topological-group-valued maps in the actual path-space model.
 See A. Hatcher, *Algebraic Topology*, author's online edition, §4.3, pp. 407, 412 and
