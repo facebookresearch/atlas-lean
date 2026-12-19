@@ -110,7 +110,7 @@ private theorem popped {q n w} (M : Machine q) (d : ℕ) (op : Bool) (c : Config
 /-- **Deterministic evaluator state with a binary continuation stack.**
 The first field is either a returned Boolean or a remaining clock and local configuration to
 visit. The second is the actual bit string of pending siblings. With a returned Boolean and
-an empty stack the computation has finished and subsequent simulator steps leave it unchanged.
+an empty stack the computation has finished.
 
 Source: Arora and Barak, 8 January 2007 joint draft, §5.3–5.3.1, pp. 95–96, Theorem 5.12,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -252,8 +252,7 @@ def initial {q} (M : Machine q) (n T : ℕ) : State q n (2*T) :=
   (.inr (T,M.start,0,⟨T,by omega⟩,Vector.replicate _ false),[])
 
 /-- **State of the deterministic simulator after a specified number of stack transitions.**
-Iterate the local deterministic evaluator from the empty-stack start. A finished state stutters,
-so reading the computation after its completion does not change either its verdict or storage.
+Iterate the local deterministic evaluator from the empty-stack start.
 
 Source: Arora and Barak, 8 January 2007 joint draft, §5.3–5.3.1, pp. 95–96, Theorem 5.12,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
