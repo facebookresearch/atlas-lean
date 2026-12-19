@@ -1,15 +1,10 @@
 # Hermite’s equation and its normalized series at zero
 
-Hermite’s differential equation of real order $n$ is
+Hermite's differential equation of real order $n$ is
 
 $$y''(x)-2x y'(x)+2n y(x)=0.$$
 
-A power-series solution at zero is a solution represented near $0$ by a convergent real series $y(x)=\sum_{k=0}^{\infty}a_k x^k$. Define $U_n$ and $V_n$ by summing in order the series with coefficients $a_{k+2}=2(k-n)a_k/((k+2)(k+1))$, starting at $(a_0,a_1)=(1,0)$ and $(0,1)$, respectively.
-
-## Depends on
-
-- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): take the ordinary first and second derivatives in one real variable.
-- [Convergence of a series in order](../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): take the partial sums in ascending powers of $x$.
+Define $U_n$ and $V_n$ by summing in order the series with coefficients $a_{k+2}=2(k-n)a_k/((k+2)(k+1))$, starting at $(a_0,a_1)=(1,0)$ and $(0,1)$, respectively, so $U_n(x)$ and $V_n(x)$ equal the ordered sums of their series for every real $x$. Each of $U_n$ and $V_n$ is twice differentiable on some $|x|<r$ with $r>0$ and satisfies the equation there.
 
 ## Sources
 
