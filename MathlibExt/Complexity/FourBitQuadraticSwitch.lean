@@ -29,8 +29,12 @@ Fourier mass is on levels at most two, or on level two alone, must depend on at 
 three inputs; and Exercise 1.1(m), p. 34 (not read; unverified), which defines the sortedness
 function $\mathrm{Sort}_4$, credited to Ambainis in the notes of §1.7 (not read; unverified),
 and asks for its Fourier expansion. The function here is $-\mathrm{Sort}_4$, with the
-coordinates $1,\dots,4$ renamed $0,\dots,3$. Its influences and the relevance of each
-coordinate are derived here from its coefficients. -/
+coordinates $1,\dots,4$ renamed $0,\dots,3$. Exercise 2.7, p. 61 (not read; unverified), and
+Exercise 2.26, p. 63 (not read; unverified), ask for the first-coordinate influence and the total
+influence of $\mathrm{Sort}_4$, which negation does not change; Theorem 2.20, p. 48
+(not read; unverified), expresses each influence through the Fourier coefficients, and
+Exercise 2.11, p. 62 (not read; unverified), asks to show that every coordinate of a set with a
+nonzero coefficient is relevant. -/
 theorem four_bit_quadratic_switch :
     let a := fun S : Finset (Fin 4) =>
       ((if S={0,1} then 1 else 0)+(if S={1,2} then 1 else 0)+
