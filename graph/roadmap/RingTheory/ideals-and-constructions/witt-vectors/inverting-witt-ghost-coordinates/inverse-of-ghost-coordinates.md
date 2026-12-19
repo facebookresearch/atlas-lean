@@ -1,6 +1,6 @@
 # Decoding the ghosts recovers the original coordinate
 
-Let $R$ be a commutative ring with identity in which the image of the natural number $d$ is invertible. Starting with indeterminates $X_0,X_1,\ldots$, form their Witt polynomials $W_j(X)=\sum_{i=0}^{j}d^i X_i^{d^{j-i}}$. If $U_n$ denotes the inverse coordinate polynomial in independent ghost variables, then for every $n\geq0$,
+Let $R$ be a commutative ring with identity in which the image of the natural number $d$ is invertible. Starting with indeterminates $X_0,X_1,\ldots$, form their Witt polynomials $W_j(X)=\sum_{i=0}^{j}d^i X_i^{d^{j-i}}$. Let $U_n\in R[Y_0,Y_1,\ldots]$ be the polynomials in independent ghost variables $Y_j$ defined recursively by $U_n=\bigl(Y_n-\sum_{i<n}d^iU_i^{d^{n-i}}\bigr)d^{-n}$, so that $U_n$ involves only $Y_0,\ldots,Y_n$. Then for every $n\geq0$,
 
 $$U_n\bigl(W_0(X),\ldots,W_n(X)\bigr)=X_n.$$
 

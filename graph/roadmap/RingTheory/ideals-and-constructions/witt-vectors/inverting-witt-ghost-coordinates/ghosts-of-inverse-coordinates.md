@@ -1,6 +1,6 @@
 # The recovered coordinates have the prescribed ghosts
 
-Let $R$ be a commutative ring with identity and let the image in $R$ of a natural number $d$ be a unit. Write $W_n(X)=\sum_{i=0}^n d^i X_i^{d^{n-i}}$ for the $n$th Witt polynomial and $U_i(Y)$ for the inverse coordinate polynomials in independent ghost variables $Y_j$. For every $n\geq 0$,
+Let $R$ be a commutative ring with identity and let the image in $R$ of a natural number $d$ be a unit. Write $W_n(X)=\sum_{i=0}^n d^i X_i^{d^{n-i}}$ for the $n$th Witt polynomial, and let $U_n\in R[Y_0,Y_1,\ldots]$ be the polynomials in independent ghost variables $Y_j$ defined recursively by $U_n=\bigl(Y_n-\sum_{i<n}d^iU_i^{d^{n-i}}\bigr)d^{-n}$, so that $U_n$ involves only $Y_0,\ldots,Y_n$. For every $n\geq 0$,
 
 $$W_n\bigl(U_0(Y),\ldots,U_n(Y)\bigr)=Y_n.$$
 
