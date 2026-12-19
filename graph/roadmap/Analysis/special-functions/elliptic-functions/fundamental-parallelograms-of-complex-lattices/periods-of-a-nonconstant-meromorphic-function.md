@@ -10,7 +10,7 @@ Then $P_f$ is a discrete additive subgroup of $\mathbb C$. In particular, there 
 
 ## Depends on
 
-- [Meromorphic function on a region](../../../complex-analysis/cauchy-theory/isolated-singularities/meromorphic-function-on-a-region.md)
+- [Meromorphic function on a region](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-function-on-a-region.md)
 - [Meromorphic map to the projective line](../../../../AlgebraicGeometry/algebraic-curves/moduli-of-curves/hurwitz-and-topological-recursion/is-meromorphic-map.md): the value at a pole is infinity and elsewhere the ordinary holomorphic value is used.
 - [Subgroup](../../../../GroupTheory/group-basics/subgroup.md): for addition the subgroup conditions are membership of zero and closure under sums and negatives.
 

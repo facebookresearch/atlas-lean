@@ -22,7 +22,7 @@ Attach the identification of a minimal compact invariant set with the limit set 
 
 ## Related topics
 
-- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 
 ## Sources
 

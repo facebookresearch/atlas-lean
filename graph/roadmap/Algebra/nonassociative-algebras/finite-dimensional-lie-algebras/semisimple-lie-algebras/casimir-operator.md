@@ -20,7 +20,7 @@ be the *Casimir operator* of $(V, \rho)$. Then:
 - [Field](../../../rings-and-fields/field.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra.md)
-- [Dual basis with respect to a perfect pairing](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/dual-basis.md)
+- [Dual basis with respect to a perfect pairing](../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/dual-bases-of-perfect-pairings/dual-basis.md)
 
 ## Proof depends on
 

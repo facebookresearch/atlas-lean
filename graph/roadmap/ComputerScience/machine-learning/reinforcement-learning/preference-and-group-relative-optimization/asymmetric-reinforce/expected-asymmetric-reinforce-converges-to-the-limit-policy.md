@@ -18,7 +18,7 @@ the policy $\mathcal{T}_V \mu$ given by the [limit-policy operator](asymmetric-r
 
 ## Depends on
 
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Fréchet derivative at a point](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Expected asymmetric REINFORCE](expected-asymmetric-reinforce.md)
 - [Limit-policy operator of asymmetric REINFORCE](asymmetric-reinforce-limit-operator.md)
