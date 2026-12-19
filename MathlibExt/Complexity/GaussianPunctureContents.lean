@@ -19,19 +19,23 @@ open MeasureTheory ProbabilityTheory Set Metric Filter Real
 open scoped Topology
 
 /-- **A Gaussian puncture separates boundary tubes, outer enlargement and noise disagreement.**
-Let $A$ be a single real point $a$, or its complement, and let $m$ be standard Gaussian
-measure with density $g$. The $r$-tube around the topological boundary has mass asymptotic
-to $2r g(a)$ in both cases. The outer enlargement of $A$ itself gains mass at rate $2g(a)$
-for the singleton and zero for its complement. On every open ball of positive radius,
-the Gaussian relative mass of $A$ is respectively zero or one. Any coupling of two standard
-normals gives probability zero of disagreement about membership in $A$.
+Fix a real point $a$, let $A$ be either the singleton $\{a\}$ or its complement
+$\mathbb{R} \setminus \{a\}$, and let $m$ be the standard Gaussian measure on $\mathbb{R}$, with
+density $g$. In both cases the Gaussian mass of the open $r$-neighbourhood of the topological
+boundary of $A$, divided by $2r$, tends to $g(a)$ as $r \to 0^+$. The Gaussian mass of the open
+$r$-neighbourhood of $A$ itself minus the mass of $A$, divided by $r$, tends to $2g(a)$ for the
+singleton and to $0$ for its complement. For every centre $x$ and radius $r > 0$, the Gaussian
+mass of $A$ inside the open ball of radius $r$ around $x$, divided by the mass of that ball, is
+$0$ for the singleton and $1$ for its complement. Finally, for every measure on
+$\mathbb{R} \times \mathbb{R}$ whose two marginals are both the standard Gaussian measure, the
+set of pairs with exactly one coordinate in $A$ has measure zero.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 11.15(a–b), p. 372, which asks to compare boundary notions for
-six subsets of the real line. For a singleton and its complement, the topological and one-sided
-tube limits, local mass fractions and zero disagreement under any coupling of Gaussian marginals
-are proved here at arbitrary centers. The other four rows and general rectifiability statement
-are not claimed. -/
+six subsets of the real line; the singleton and its complement are its sets $A_2$ and $A_5$,
+taken at the point $0$. The extension to an arbitrary point $a$ and to every measure on the plane
+with standard Gaussian marginals is derived here. The other four sets and the general
+rectifiability statement are not claimed. -/
 theorem gaussian_puncture_contents (a : ℝ) :
     let μ := gaussianReal 0 1
     let g := gaussianPDFReal 0 1 a
