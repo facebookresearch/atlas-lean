@@ -5,3 +5,4 @@
 - [Heat Solution heat Duhamel](heat-solution-heat-duhamel.md)
 - [Heat Duhamel restart](heat-duhamel-restart.md)
 - [Heat Solution add heat Duhamel restart](heat-solution-add-heat-duhamel-restart.md)
+- [Positive backward lifetime of a heat snapshot on the circle](positive-backward-lifetime-of-a-circle-temperature.md)
