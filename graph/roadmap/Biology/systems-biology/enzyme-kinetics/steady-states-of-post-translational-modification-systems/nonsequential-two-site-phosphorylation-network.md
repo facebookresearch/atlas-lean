@@ -9,7 +9,7 @@ where $a$, $b$ and $c$ stand for association, breakup and catalysis. For $X = E$
 - **Distributive enzymes.** An enzyme is distributive when $u$ and $v$ differ in a single bit. With both enzymes distributive there are four phosphorylations by $E$, namely $S_{00} \to S_{01}$, $S_{00} \to S_{10}$, $S_{01} \to S_{11}$ and $S_{10} \to S_{11}$, and four dephosphorylations by $F$, the reverse conversions. The network has 12 species (the four phosphoforms; the six enzyme–substrate complexes $E S_{00}$, $E S_{01}$, $E S_{10}$, $F S_{11}$, $F S_{01}$, $F S_{10}$; and the two free enzymes) and 20 rate constants.
 - **Processive steps.** If $E$ is processive, there is an additional phosphorylation taking $S_{00}$ to $S_{11}$; if $F$ is processive, an additional dephosphorylation taking $S_{11}$ to $S_{00}$. Each processive enzyme adds one rate constant, a further catalytic constant of the complex $E S_{00}$ or $F S_{11}$.
 
-ATP, ADP and inorganic phosphate are held at constant levels by a process that is not modeled, the total amounts of substrate and of each enzyme are conserved, and the kinetics are mass action, with the rate constants taken positive on this page.
+ATP, ADP and inorganic phosphate are held at constant levels by a process that is not modeled, and the kinetics are mass action. The three totals (substrate, kinase and phosphatase) vanish on the stoichiometric subspace and therefore have zero instantaneous rate of change under the mass-action vector field for all real rate constants and all real concentration vectors (physical models take positive rate constants and nonnegative concentrations).
 
 The source's main result, a planarity invariant of the steady-state phosphoform concentrations, is not stated here.
 
