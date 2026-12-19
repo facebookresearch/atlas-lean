@@ -19,9 +19,9 @@ with $B = \log\bigl(D_N/(\delta D_{N-1})\bigr)$ and $C = \log\bigl(\delta D_{N-1
 
 The source's claims beyond the statement above.
 
-- For $\alpha = 0.05$ the source computes the threshold as "$t'_\alpha = n(1.65\sigma_0 + \theta_0)$" (Aziz et al., Methods, "Risk analysis of a beacon service", the display after Eq. (6)).
-- "This analysis allows the beacon service providers and data owners to calculate the risk involved while sharing their beacon data." (Methods, introduction)
-- "Given N samples and n number of queries, this analysis will help us to determine the number of correct answers that can be returned without identifying the victim." (Methods, "Risk analysis of a beacon service")
+- For $\alpha = 0.05$ the source computes the threshold as $t'_\alpha = n(1.65\sigma_0 + \theta_0)$ (Aziz et al., Methods, "Risk analysis of a beacon service", the display after Eq. (6)).
+- The analysis lets those who provide beacon services and own the data work out the risk they take on when they share their beacon data (Methods, introduction).
+- For N samples and n queries, the analysis is meant to tell how many correct answers can be given while the victim stays unidentified (Methods, "Risk analysis of a beacon service").
 
 ## Sources
 
