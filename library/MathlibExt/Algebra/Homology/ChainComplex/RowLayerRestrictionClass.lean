@@ -27,7 +27,7 @@ namespace ChainComplex
 
 variable {R S : Type} [Ring R] [Ring S] (σ : R →+* S)
 variable (Q : ChainComplex (ChainComplex (ModuleCat.{0} S) ℤ) ℕ) (k : ℕ)
-variable [(rowLayerBicomplex (coefficientRowObject
+variable [(rowLayerBicomplex (mapBicomplex
   (ModuleCat.restrictScalars.{0} σ) Q) k).HasTotal (ComplexShape.down ℤ)]
 
 /-- Restriction of scalars sends original row cycles onto the homology of the restricted layer.

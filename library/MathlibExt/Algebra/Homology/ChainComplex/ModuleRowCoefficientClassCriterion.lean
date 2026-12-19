@@ -30,7 +30,7 @@ universe u v
 variable {C : Type u} [Category.{v} C] [Abelian C]
 variable {R : Type v} [Ring R] (F : C ⥤ ModuleCat.{v} R) [F.Additive]
 variable (Q : ChainComplex (ChainComplex C ℤ) ℕ) (k : ℕ)
-variable [(rowLayerBicomplex (coefficientRowObject F Q) k).HasTotal
+variable [(rowLayerBicomplex (mapBicomplex F Q) k).HasTotal
   (ComplexShape.down ℤ)]
 
 /-- Original coefficient cycles map to the explicit short-complex cycles of the mapped layer.
@@ -39,9 +39,9 @@ The map is \(FZ_p(Q_k)\xrightarrow{\kappa}Z_p(FQ_k)
 \xrightarrow{c'}Z(\operatorname{sc}L_k(FQ))\), using the actual native charts. -/
 noncomputable def rowLayerCoefficientShortCycles (p : ℤ) :
     F.obj ((Q.X k).cycles p) ⟶
-      (rowLayerTotalShortComplex (coefficientRowObject F Q) k p).cycles :=
+      (rowLayerTotalShortComplex (mapBicomplex F Q) k p).cycles :=
   HomologicalComplex.cycleCoefficientComparison F (Q.X k) p ≫
-    rowLayerShortComplexCycleMap (coefficientRowObject F Q) k p
+    rowLayerShortComplexCycleMap (mapBicomplex F Q) k p
 
 /-- The coefficient class map agrees with the explicit short-complex class map under the chart.
 
@@ -50,27 +50,34 @@ coefficient cycles with the two native presentations of mapped-layer homology. -
 @[reassoc]
 theorem rowLayerCoefficientClass_homologyChart (p : ℤ) :
     rowLayerCoefficientClassMap F Q k p ≫
-      (rowLayerTotalHomologyChart (coefficientRowObject F Q) k p).hom =
+      (rowLayerTotalHomologyChart (mapBicomplex F Q) k p).hom =
         rowLayerCoefficientShortCycles F Q k p ≫
-          (rowLayerTotalShortComplex (coefficientRowObject F Q) k p).homologyπ := by
+          (rowLayerTotalShortComplex (mapBicomplex F Q) k p).homologyπ := by
   dsimp only [rowLayerCoefficientClassMap, rowLayerCoefficientShortCycles]
   simpa only [Category.assoc] using congrArg
     (fun m => HomologicalComplex.cycleCoefficientComparison F (Q.X k) p ≫ m)
-    (rowLayerCycleClass_homologyChart (coefficientRowObject F Q) k p)
+    (rowLayerCycleClass_homologyChart k (mapBicomplex F Q) p)
 
-/-- Coefficient cycles reach layer homology exactly when they represent every mapped cycle class.
+/-- Coefficient cycles reach layer homology exactly when every class has a
+coefficient representative.
 
-The condition is \(\forall z\,\exists x:\pi(z-\kappa c'(x))=0\).
-Additional mapped cycles are allowed when their classes already have original
-coefficient representatives. No kernel-preservation outcome is assumed. -/
+Let \(C\) be abelian, \(R\) a ring, \(F:C\to\operatorname{ModuleCat}(R)\) additive,
+and \(Q\in\operatorname{ChainComplex}(\operatorname{ChainComplex}(C,\mathbb Z),\mathbb N)\).
+For row \(k\), degree \(p\), and the actual total of \(L_k(FQ)\), let
+\(S=\operatorname{sc}_{p+k}(\operatorname{Tot}L_k(FQ))\).
+Write \(\kappa:FZ_p(Q_k)\to Z_p(FQ_k)\),
+\(c':Z_p(FQ_k)\to Z(S)\), and \(\pi:Z(S)\to H(S)\) for the constructed maps.
+The coefficient class map is epi exactly when every \(z\in Z(S)\) admits
+\(x\in FZ_p(Q_k)\) with \(\pi(z-(\kappa\gg c')(x))=0\).
+Additional mapped cycles are allowed; no kernel-preservation conclusion is assumed. -/
 theorem rowLayerCoefficientClass_epi_iff (p : ℤ) :
     Epi (rowLayerCoefficientClassMap F Q k p) ↔
-      ∀ z : (rowLayerTotalShortComplex (coefficientRowObject F Q) k p).cycles,
+      ∀ z : (rowLayerTotalShortComplex (mapBicomplex F Q) k p).cycles,
         ∃ x : F.obj ((Q.X k).cycles p),
-          (rowLayerTotalShortComplex (coefficientRowObject F Q) k p).homologyπ
+          (rowLayerTotalShortComplex (mapBicomplex F Q) k p).homologyπ
             (z - rowLayerCoefficientShortCycles F Q k p x) = 0 := by
   have h : Epi (rowLayerCoefficientClassMap F Q k p) ↔
-      Epi ((rowLayerTotalShortComplex (coefficientRowObject F Q) k p).cycleClassMap
+      Epi ((rowLayerTotalShortComplex (mapBicomplex F Q) k p).cycleClassMap
         (rowLayerCoefficientShortCycles F Q k p)) := by
     constructor
     · intro h
@@ -79,17 +86,19 @@ theorem rowLayerCoefficientClass_epi_iff (p : ℤ) :
       infer_instance
     · intro h
       letI := h
-      haveI : Epi (((rowLayerTotalShortComplex (coefficientRowObject F Q) k p).
-          cycleClassMap (rowLayerCoefficientShortCycles F Q k p)) ≫
-        (rowLayerTotalHomologyChart (coefficientRowObject F Q) k p).inv) :=
+      haveI : Epi (CategoryTheory.ShortComplex.cycleClassMap
+          (rowLayerTotalShortComplex (mapBicomplex F Q) k p)
+          (rowLayerCoefficientShortCycles F Q k p) ≫
+        (rowLayerTotalHomologyChart (mapBicomplex F Q) k p).inv) :=
         inferInstance
       simpa only [← rowLayerCoefficientClass_homologyChart,
         Category.assoc, Iso.hom_inv_id, Category.comp_id] using
         (inferInstance : Epi (((rowLayerTotalShortComplex
-          (coefficientRowObject F Q) k p).cycleClassMap
+          (mapBicomplex F Q) k p).cycleClassMap
           (rowLayerCoefficientShortCycles F Q k p)) ≫
-          (rowLayerTotalHomologyChart (coefficientRowObject F Q) k p).inv))
-  exact h.trans ((rowLayerTotalShortComplex (coefficientRowObject F Q) k p).
-    cycleClassMap_epi_iff (rowLayerCoefficientShortCycles F Q k p))
+          (rowLayerTotalHomologyChart (mapBicomplex F Q) k p).inv))
+  exact h.trans (CategoryTheory.ShortComplex.cycleClassMap_epi_iff
+    (rowLayerTotalShortComplex (mapBicomplex F Q) k p)
+    (rowLayerCoefficientShortCycles F Q k p))
 
 end ChainComplex

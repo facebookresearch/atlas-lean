@@ -6,10 +6,14 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-import Mathlib.Algebra.Homology.HomologicalComplex
-import Mathlib.CategoryTheory.Abelian.Basic
+module
+
+public import Mathlib.Algebra.Homology.HomologicalComplex
+public import Mathlib.CategoryTheory.Abelian.Basic
 
 /-! Finite prefixes of chain complexes indexed by the natural numbers. -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory Limits
 open scoped ZeroObject
@@ -18,9 +22,9 @@ namespace ChainComplex
 
 universe u v
 
-variable {D : Type u} [Category.{v} D] [HasZeroMorphisms D] [HasZeroObject D]
+variable {D : Type u} [Category.{v} D]
 
-private lemma prefix_transport_comp_eq_zero
+private lemma prefix_transport_comp_eq_zero [HasZeroMorphisms D]
     {X₀ X₁ X₂ Y₀ Y₁ Y₂ : D}
     (e₀ : X₀ = Y₀) (e₁ : X₁ = Y₁) (e₂ : X₂ = Y₂)
     (f : Y₂ ⟶ Y₁) (g : Y₁ ⟶ Y₀) (h : f ≫ g = 0) :
@@ -44,6 +48,8 @@ private lemma prefix_transport_comm
   cases f₁
   cases f₀
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+
+variable [HasZeroMorphisms D] [HasZeroObject D]
 
 /-- The terms retained in the prefix ending at degree N. -/
 noncomputable def rowPrefixX (Q : ChainComplex D ℕ) (N q : ℕ) : D :=
