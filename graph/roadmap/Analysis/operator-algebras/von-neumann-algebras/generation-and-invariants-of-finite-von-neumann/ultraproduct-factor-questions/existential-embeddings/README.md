@@ -11,6 +11,7 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Matricial approximability in tracial ultraproducts](matricial-approximability-in-tracial-ultraproducts.md)
 - [Matrix-subfactor criterion for matricial approximability](matrix-subfactor-criterion-for-matricial-approximability.md)
 - [Uniform approximation by finite-dimensional subalgebras](uniform-approximation-by-finite-dimensional-subalgebras.md)
+- [Primeness of existential extensions of the rank-two free group factor](primeness-of-existential-extensions-of-the-rank-two-free-group-factor.md)
 - [No diffuse regular abelian subalgebras in tracial ultrapowers](no-diffuse-regular-abelian-subalgebras-in-tracial-ultrapowers.md)
 - [Problem 13, first question: Existential inclusion of the free group factor into a matrix ultraproduct](existential-inclusion-into-a-matrix-ultraproduct.md) (Open (source-reported))
 - [Problem 13, second question: Existentiality of the Haar-sampled embedding into a matrix ultraproduct](haar-sampled-embedding.md) (Open (source-reported))
