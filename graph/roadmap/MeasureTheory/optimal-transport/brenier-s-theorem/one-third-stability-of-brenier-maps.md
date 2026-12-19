@@ -16,6 +16,10 @@ Delalande and Mérigot (2023) proved Hölder stability estimates for Brenier map
 
 - [Brenier's theorem](brenier.md).
 
+## Expansion
+
+The [variance comparison](brenier-primal-dual-variance-comparison.md) transfers the [dual variance bound](brenier-dual-potential-variance-bound.md) to the primal potentials, giving [stability of the centered potentials in terms of the first Wasserstein distance](brenier-potential-variance-wasserstein-bound.md). What remains is an estimate for the gradients themselves with the stated exponent $1/3$ in $W_2$.
+
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.Problem358.one_third_stability` in the challenge file [lean/ComparatorChallenges/Brenier.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/Brenier.lean), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/Brenier.json), which permits only the axioms propext, Quot.sound and Classical.choice.
