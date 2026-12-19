@@ -39,3 +39,7 @@
 ## Defining equations at a crossing
 
 - [Three defining equations for two crossing complex lines](three-defining-equations-for-two-crossing-lines.md)
+
+## Cousin problems
+
+- [The additive Cousin problem](additive-cousin-problem/README.md)
