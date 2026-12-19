@@ -113,7 +113,7 @@ private noncomputable def referenceOrder (A : Type*) [Finite A] : StrictTotalOrd
 Let a finite nonempty electorate have unrestricted strict rankings of a finite slate. Let a
 resolute strategy-proof rule attain at least three distinct outcomes. There is one fixed voter
 who, at every profile, ranks the chosen outcome above every *other attainable* alternative.
-The rule need not select a favorite from the whole slate when some alternatives are unattainable.
+The conclusion compares the chosen outcome only with attainable alternatives.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Theorem 13.4.2, p. 220, states the onto theorem. Exercise
@@ -212,10 +212,10 @@ private lemma ballots_support (P : Profile Bool V) : ballots (supporters P) = P 
 
 /-- **Binary strategy-proof rules are exactly upward-closed coalition rules.**
 For a finite electorate deciding between two alternatives, use true for the designated option.
-Its supporters are exactly the voters ranking it above false. A family of coalitions defines
-a rule electing true precisely for members of that family. The rule is strategy-proof if and
-only if every superset of a winning coalition is also winning. No anonymity, neutrality or
-surjectivity is imposed. Every binary strict profile is determined by its supporter set.
+Its supporters are exactly the voters ranking it above false. The rule is strategy-proof if
+and only if there is an upward-closed family of coalitions (every superset of a member is a
+member) such that the rule elects true exactly when the set of supporters belongs to the
+family. No anonymity, neutrality or surjectivity is imposed.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Exercise 13.10, p. 232, asks why two outcomes do not
