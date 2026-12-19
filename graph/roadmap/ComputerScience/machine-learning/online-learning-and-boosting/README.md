@@ -8,8 +8,8 @@ Mistake and regret bounds for sequential prediction: perceptron, weighted majori
 - [AdaBoost](adaboost/README.md)
 - [Boosting and the minimax theorem](boosting-and-the-minimax-theorem/README.md)
 - [Follow the leader and fictitious play](follow-the-leader-and-fictitious-play/README.md)
+- [Regularized follow-the-leader and online mirror descent](regularized-follow-the-leader-and-mirror-descent/README.md)
 
-- [Regularized Follow-the-Leader / Online Mirror Descent regret](regularized-follow-the-leader-online-mirror-descent-regret.md)
 - [Online classification protocol, mistakes and regret](online-classification-protocol-mistakes-and-regret.md)
 - [Mistakes of a deterministic online learner](mistakes.md)
 - [Expected number of mistakes of a randomized online learner](expected-mistakes.md)
