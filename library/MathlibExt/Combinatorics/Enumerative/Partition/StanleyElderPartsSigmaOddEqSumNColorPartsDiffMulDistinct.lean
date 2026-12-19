@@ -14,11 +14,12 @@ import Mathlib.Data.Nat.Choose.Sum
 
 
 /-!
-# Odd-divisor sums from signed n-color partition parts
+# Divisor sums from signed n-color partition parts
 
-For every positive weight, we prove the convolution of the signed total number of parts with the
-number of distinct colored partitions. Finite powerset cancellation leaves partitions repeating
-a single colored part; a divisor reindexing identifies their signed sum with the odd-divisor sum.
+Pair an unrestricted partition with one into distinct colored parts. Weighting the first by
+its signed number of parts gives the odd-divisor sum; weighting the second instead gives the
+full divisor sum. In both cases powerset cancellation leaves only partitions repeating a single
+colored part.
 
 ## References
 
@@ -48,10 +49,12 @@ private lemma weighted_powerset (S : Finset (ℕ × ℕ)) (n : ℤ) :
         rw [sum_powerset_neg_one_pow_card]
         simp [card_insert_of_notMem ha, card_eq_zero]
 
-private lemma sign_parts (s : Multiset (ℕ × ℕ)) :
-    (if Odd s.card then (s.card : ℤ) else 0) -
-        (if Even s.card then (s.card : ℤ) else 0) =
-      (-1 : ℤ) ^ (s.card + 1) * s.card := by
+private lemma sign_parts (S : Finset (Multiset (ℕ × ℕ))) :
+    ((∑ s ∈ S.filter (fun s => Odd s.card), s.card : ℕ) : ℤ) -
+        ((∑ s ∈ S.filter (fun s => Even s.card), s.card : ℕ) : ℤ) =
+      ∑ s ∈ S, (-1 : ℤ) ^ (s.card + 1) * s.card := by
+  simp only [Nat.cast_sum, sum_filter, Nat.cast_ite, Nat.cast_zero, ← sum_sub_distrib]
+  refine sum_congr rfl fun s _ => ?_
   rcases Nat.even_or_odd s.card with h | h
   · simp [h, Nat.not_odd_iff_even.mpr h, pow_succ, h.neg_one_pow]
   · simp [Nat.not_even_iff_odd.mpr h, pow_succ, h.neg_one_pow]
@@ -68,19 +71,18 @@ private lemma split_sign (s t : Multiset (ℕ × ℕ)) :
     _ = (-1 : ℤ) ^ (s.card + 1) * (-1 : ℤ) ^ (t.card + t.card) * s.card := by rw [h]; ring
     _ = _ := by rw [← pow_add]; ring_nf
 
-private lemma split_convolution (m : ℕ) :
-    (∑ k ∈ range (m + 1),
-        (∑ s ∈ nColorPartitions k, (-1 : ℤ) ^ (s.card + 1) * s.card) *
-          ((nColorPartitions (m - k)).filter Multiset.Nodup).card) =
-      ∑ s ∈ nColorPartitions m, (-1 : ℤ) ^ (s.card + 1) *
-        (∑ U ∈ s.toFinset.powerset, (-1 : ℤ) ^ U.card * ((s.card : ℤ) - U.card)) := by
+-- A pair is equivalent to its union together with the subset of colors taken by the
+-- distinct partition. The weight can depend on both the total length and the subset size.
+private lemma split_convolution (m : ℕ) (F : ℕ → ℕ → ℤ) :
+    (∑ k ∈ range (m + 1), ∑ s ∈ nColorPartitions k,
+        ∑ t ∈ (nColorPartitions (m - k)).filter Multiset.Nodup, F (s + t).card t.card) =
+      ∑ s ∈ nColorPartitions m, ∑ U ∈ s.toFinset.powerset, F s.card U.card := by
   let A := (range (m + 1)).sigma fun k =>
-    (nColorPartitions k).product ((nColorPartitions (m - k)).filter Multiset.Nodup)
+    nColorPartitions k ×ˢ ((nColorPartitions (m - k)).filter Multiset.Nodup)
   let B := (nColorPartitions m).sigma fun s => s.toFinset.powerset
   have hsum :
-      (∑ a ∈ A, (-1 : ℤ) ^ (a.2.1.card + 1) * a.2.1.card) =
-        ∑ b ∈ B, (-1 : ℤ) ^ (b.1.card + 1) *
-          ((-1 : ℤ) ^ b.2.card * ((b.1.card : ℤ) - b.2.card)) := by
+      (∑ a ∈ A, F (a.2.1 + a.2.2).card a.2.2.card) =
+        ∑ b ∈ B, F b.1.card b.2.card := by
     refine sum_nbij' (fun a => ⟨a.2.1 + a.2.2, a.2.2.toFinset⟩)
       (fun b => ⟨((b.1 - b.2.val).map Prod.fst).sum, b.1 - b.2.val, b.2.val⟩)
       ?_ ?_ ?_ ?_ ?_
@@ -126,19 +128,21 @@ private lemma split_convolution (m : ℕ) :
       simp [Multiset.sub_add_cancel hle]
     · rintro ⟨k, s, t⟩ ha
       have hnd := (mem_filter.mp (mem_product.mp (mem_sigma.mp ha).2).2).2
-      simpa [Multiset.toFinset_card_of_nodup hnd] using split_sign s t
-  simpa [A, B, sum_sigma, sum_product, sum_mul, mul_sum, mul_comm, mul_left_comm,
-    mul_assoc] using hsum
+      simp only [Multiset.toFinset_card_of_nodup hnd]
+  simpa only [A, B, sum_sigma, sum_product] using hsum
 
-private lemma surviving_partitions (m : ℕ) (hm : 1 ≤ m) :
-    (∑ s ∈ nColorPartitions m, (-1 : ℤ) ^ (s.card + 1) *
-        (∑ U ∈ s.toFinset.powerset, (-1 : ℤ) ^ U.card * ((s.card : ℤ) - U.card))) =
-      ∑ d ∈ m.divisors, (-1 : ℤ) ^ (m / d + 1) * d := by
+-- For a nonempty support the constant term `c` cancels. A singleton support leaves
+-- weight `w` evaluated at the multiplicity of its unique colored part.
+private lemma surviving_partitions (m : ℕ) (hm : 1 ≤ m) (w c : ℕ → ℤ) :
+    (∑ k ∈ range (m + 1), ∑ s ∈ nColorPartitions k,
+        ∑ t ∈ (nColorPartitions (m - k)).filter Multiset.Nodup,
+          w (s + t).card * ((-1 : ℤ) ^ t.card * (c (s + t).card - t.card))) =
+      ∑ d ∈ m.divisors, w (m / d) * d := by
+  rw [split_convolution m (fun r j => w r * ((-1 : ℤ) ^ j * (c r - j)))]
   have hcollapse :
-      (∑ s ∈ nColorPartitions m, (-1 : ℤ) ^ (s.card + 1) *
-        (∑ U ∈ s.toFinset.powerset, (-1 : ℤ) ^ U.card * ((s.card : ℤ) - U.card))) =
-      ∑ s ∈ (nColorPartitions m).filter (fun s => s.toFinset.card = 1),
-        (-1 : ℤ) ^ (s.card + 1) := by
+      (∑ s ∈ nColorPartitions m, ∑ U ∈ s.toFinset.powerset,
+        w s.card * ((-1 : ℤ) ^ U.card * (c s.card - U.card))) =
+      ∑ s ∈ (nColorPartitions m).filter (fun s => s.toFinset.card = 1), w s.card := by
     rw [sum_filter]
     apply sum_congr rfl
     intro s hs
@@ -148,13 +152,12 @@ private lemma surviving_partitions (m : ℕ) (hm : 1 ≤ m) :
       have hw := ((mem_nColorPartitions m s).mp hs).2
       simp [hz] at hw
       omega
-    rw [weighted_powerset, ite_eq_right hne]
+    rw [← mul_sum, weighted_powerset, ite_eq_right hne]
     split_ifs <;> simp
   rw [hcollapse]
   have hsum :
-      (∑ a ∈ m.divisors.sigma (Icc 1), (-1 : ℤ) ^ (m / a.1 + 1)) =
-      ∑ s ∈ (nColorPartitions m).filter (fun s => s.toFinset.card = 1),
-        (-1 : ℤ) ^ (s.card + 1) := by
+      (∑ a ∈ m.divisors.sigma (Icc 1), w (m / a.1)) =
+      ∑ s ∈ (nColorPartitions m).filter (fun s => s.toFinset.card = 1), w s.card := by
     refine sum_bij (fun a _ => Multiset.replicate (m / a.1) (a.1, a.2)) ?_ ?_ ?_ ?_
     · rintro ⟨d, j⟩ ha
       obtain ⟨hd, hj⟩ := mem_sigma.mp ha
@@ -273,23 +276,47 @@ public theorem sigmaOdd_eq_sum_nColor_partsDiff_mul_distinct (m : ℕ) (hm : 1 �
       ∑ k ∈ Finset.Icc 1 m,
         (((∑ s ∈ (nColorPartitions k).filter (fun s => Odd s.card), s.card : ℕ) : ℤ) -
             ((∑ s ∈ (nColorPartitions k).filter (fun s => Even s.card), s.card : ℕ) : ℤ)) *
-          ((nColorPartitions (m - k)).filter fun s => s.Nodup).card
- := by
-  have h := (split_convolution m).trans
-    ((surviving_partitions m hm).trans (alternating_divisors m hm))
-  have hrange : range (m + 1) = insert 0 (Icc 1 m) := by
-    ext k
-    simp only [mem_range, mem_insert, mem_Icc]
-    omega
-  rw [hrange, sum_insert (by simp)] at h
+          ((nColorPartitions (m - k)).filter fun s => s.Nodup).card := by
+  have h := (surviving_partitions m hm (fun r => (-1) ^ (r + 1)) Nat.cast).trans
+    (alternating_divisors m hm)
+  simp only [← split_sign, sum_const, nsmul_eq_mul, ← mul_sum] at h
+  rw [Nat.range_succ_eq_Icc_zero, ← insert_Icc_succ_left_eq_Icc (Nat.zero_le m),
+    sum_insert (by simp)] at h
   have hzero : (∑ s ∈ nColorPartitions 0, (-1 : ℤ) ^ (s.card + 1) * s.card) = 0 := by
     simp [nColorPartitions, nColorPartsUpTo, multisetsWithSizeSum]
-  rw [hzero, zero_mul, zero_add] at h
+  rw [hzero, mul_zero, zero_add] at h
   rw [← h]
-  apply sum_congr rfl
-  intro k hk
-  congr 1
-  simp only [Nat.cast_sum, sum_filter, Nat.cast_ite, Nat.cast_zero,
-    ← sum_sub_distrib, sign_parts]
+  refine sum_congr rfl fun k _ => ?_
+  rw [mul_comm, sign_parts]
+
+/-- **Divisor sum via distinct $n$-color partitions.** For $r \ge 0$ let $C(r)$ be the number
+of $n$-color partitions of $r$, and let $C_o(D, r)$ (resp. $C_e(D, r)$) be the total number of
+parts over the $n$-color partitions of $r$ into an odd (resp. even) number of distinct colored
+parts. Then for every $m \ge 1$,
+$$\sigma(m) = \sum_{k=1}^{m} \bigl(C_o(D, k) - C_e(D, k)\bigr)\, C(m-k),$$
+where $\sigma(m)$ is the sum of the divisors of $m$.
+
+Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
+INTEGERS 25 (2025), Article A94, Corollary 8 (`integers-2025-A94-cor-8`). -/
+public theorem sigma_eq_sum_nColor_distinctPartsDiff (m : ℕ) (hm : 1 ≤ m) :
+    (ArithmeticFunction.sigma 1 m : ℤ) =
+      ∑ k ∈ Finset.Icc 1 m,
+        (((∑ s ∈ (nColorPartitions k).filter (fun s => s.Nodup ∧ Odd s.card), s.card : ℕ) : ℤ) -
+            ((∑ s ∈ (nColorPartitions k).filter (fun s => s.Nodup ∧ Even s.card), s.card : ℕ) :
+              ℤ)) *
+          (nColorPartitions (m - k)).card := by
+  -- With zero constant term the sign and the length both come from the distinct partition.
+  have h := surviving_partitions m hm (fun _ => 1) (fun _ => 0)
+  simp only [one_mul, zero_sub, mul_neg, sum_const, nsmul_eq_mul] at h
+  rw [← sum_range_reflect, Nat.add_sub_cancel, Nat.range_succ_eq_Icc_zero,
+    ← insert_Icc_succ_left_eq_Icc (Nat.zero_le m), sum_insert (by simp)] at h
+  have hzero : (∑ t ∈ (nColorPartitions 0).filter Multiset.Nodup,
+      -((-1 : ℤ) ^ t.card * t.card)) = 0 := by
+    simp [sum_filter, nColorPartitions, nColorPartsUpTo, multisetsWithSizeSum]
+  rw [Nat.sub_zero, Nat.sub_self, hzero, mul_zero, zero_add] at h
+  rw [ArithmeticFunction.sigma_one_apply, Nat.cast_sum, ← h]
+  refine sum_congr rfl fun k hk => ?_
+  rw [Nat.sub_sub_self (mem_Icc.mp hk).2, mul_comm, ← filter_filter, ← filter_filter, sign_parts]
+  simp only [pow_succ, mul_neg_one, neg_mul]
 
 end MetaMathlibExt
