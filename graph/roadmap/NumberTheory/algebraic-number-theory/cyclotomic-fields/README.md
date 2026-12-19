@@ -12,6 +12,7 @@ Cyclotomic fields and polynomials, real cyclotomic polynomials, 2cos(2πk/n), cy
 - [Stickelberger endomorphism](stickelberger-endomorphism/README.md)
 - [Subfields of cyclotomic fields](subfields-of-cyclotomic-fields/README.md)
 - [Trace metric on cyclotomic fields](trace-metric-on-cyclotomic-fields/README.md)
+- [Cyclotomic substitution at a prime exponent coprime to the index](cyclotomic-prime-substitution.md)
 - [Cyclic subextensions of prime-power cyclotomic extensions](exists-intermediate-field-cyclotomic-fie.md)
 - [Embedding a cyclotomic extension of the rationals](exists-ring-hom-zeta-eq-of-is-cyclotomic.md)
 - [The Galois group of a cyclotomic field over Q](galois-group-of-a-cyclotomic-field.md)
