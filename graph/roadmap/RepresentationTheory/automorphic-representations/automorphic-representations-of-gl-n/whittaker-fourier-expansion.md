@@ -51,7 +51,7 @@ $\Lambda_v(\pi_v(u)\xi) = \psi_v(u)\Lambda_v(\xi)$ for $u \in N_n(k_v)$.
 
 - [Whittaker models and the Gelfand–Kazhdan theorems for GLₙ](../../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/whittaker-models-for-gl-n.md), for the uniqueness of local Whittaker models at the finite places, which gives the global uniqueness in item 2 and the factorization in item 3
 - [Whittaker models for GLₙ over archimedean fields](archimedean-whittaker-models-for-gl-n.md), for the uniqueness of continuous Whittaker functionals at the infinite places
-- [Additive duality of adeles and the volume of A/K](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/additive-duality-of-adeles.md), for Fourier inversion on the compact groups $k \backslash \mathbb{A}$ and their finite powers, applied to the smooth functions of finite level obtained by restricting a cusp form to successive abelian quotients (item 1)
+- [Additive duality of adeles and the volume of A/K](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/additive-duality-of-adeles.md), for Fourier inversion on the compact groups $k \backslash \mathbb{A}$ and their finite powers, applied to the smooth functions of finite level obtained by restricting a cusp form to successive abelian quotients (item 1)
 
 ## Sources
 

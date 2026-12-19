@@ -29,7 +29,7 @@ With $Y(x,s)$ denoting the time transform, the first calculation gives $Y_x=-(s+
 
 ## Proof depends on
 
-- [The exponential path solves the linear growth equation](../../../ordinary-differential-equations/maximal-solutions-and-global-existence/exponential-growth-path/exp-growth-path-has-deriv-at.md): at each fixed $s>0$ the spatial transform equation has exponential rate $-(s+1)$.
+- [The exponential path solves the linear growth equation](../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/exponential-growth-path/exp-growth-path-has-deriv-at.md): at each fixed $s>0$ the spatial transform equation has exponential rate $-(s+1)$.
 - [Directional derivative from the gradient](../../../real-functions/multivariable-calculus/gradient/has-deriv-at-line-of-has-fderiv-at.md): the derivative on the line segment uses the direction $(1,-1)$ in $(x,t)$ coordinates.
 - [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): applies with interior differentiability and continuous endpoint values.
 

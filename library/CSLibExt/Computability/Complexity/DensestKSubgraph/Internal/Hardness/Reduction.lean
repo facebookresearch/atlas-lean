@@ -147,14 +147,20 @@ def scratch (S : (k : K) → List (Γ k)) : Prop :=
 def payload (p : Phase) (n : ℕ) : List Bool :=
   if framed p then delimit (encodeNat n) else encodeNat n
 
-private def localCode (p : Phase) (S : (k : K) → List (Γ k)) (j : EmitSS.K) :
+/-- Read the number encoder's workspace at a given counter site. -/
+def localCode (p : Phase) (S : (k : K) → List (Γ k)) (j : EmitSS.K) :
     List (EmitSS.Γ j) := (S ((codeEmb p).e j)).map ((codeEmb p).ι j).symm
 
-private theorem embed_num (p : Phase) (n : ℕ) (out : List Bool) (v : Bool)
+/-- Encode a counter in the shared workspace, with the caller choosing the framing
+and the continuation. Only the number encoder's stacks may change. -/
+theorem emitNumber {L : Type} {M : L → TM2.Stmt Γ L Bool} (p : Phase) (frame : Bool)
+    (route : UnaryNat.Lab → L) (hM : Embeds (codeEmb p) route (UnaryNat.prog frame) M)
+    (n : ℕ) (out : List Bool) (v : Bool)
     (S : (k : K) → List (Γ k)) (hn : localCode p S .A = cnt EmitSS.U n)
     (hs : scratch S) (ho : S (.code .O) = out) :
-    ∃ w T, RunLe prog (710 * n + 306) ⟨some (.code p (.emit .hv)), v, S⟩
-      ⟨some (codeLabel p .done), w, T⟩ ∧ T (.code .O) = payload p n ++ out ∧
+    ∃ w T, RunLe M (710 * n + 306) ⟨some (route (.emit .hv)), v, S⟩
+      ⟨some (route .done), w, T⟩ ∧
+      T (.code .O) = (if frame then delimit (encodeNat n) else encodeNat n) ++ out ∧
       scratch T ∧ Frame (codeEmb p) S T := by
   have ha : Agree (codeEmb p) (localCode p S) S := by
     intro j
@@ -165,26 +171,35 @@ private theorem embed_num (p : Phase) (n : ℕ) (out : List Bool) (v : Bool)
   have ht := (hl .T (by decide)).trans hs.2.2
   have hx := (hl .X (by decide)).trans hs.1
   have hos := (hl .O (by decide)).trans ho
-  have hraw : ∃ w U, RunLe (UnaryNat.prog (framed p)) (710 * n + 306)
+  have hraw : ∃ w U, RunLe (UnaryNat.prog frame) (710 * n + 306)
       ⟨some (.emit .hv), v, localCode p S⟩ ⟨some .done, w, U⟩ ∧
-      U .O = payload p n ++ out ∧ U .X = [] ∧ U .H = [] ∧ U .T = [] := by
-    cases p with
-    | m =>
+      U .O = (if frame then delimit (encodeNat n) else encodeNat n) ++ out ∧
+      U .X = [] ∧ U .H = [] ∧ U .T = [] := by
+    cases frame with
+    | false =>
       obtain ⟨w, U, hr, huo, -, huh, hut, hux, -⟩ :=
         UnaryNat.run_raw n out v _ (hn) hh ht hos hx
       exact ⟨w, U, hr, huo, hux, huh, hut⟩
-    | k | n =>
+    | true =>
       obtain ⟨U, hr, huo, -, huh, hut, hf⟩ := UnaryNat.run_framed n out v _ (hn) hh ht hos
       exact ⟨false, U, hr.mono (by omega), huo,
         (hf .X (by decide) (by decide) (by decide) (by decide)).trans hx, huh, hut⟩
   obtain ⟨w, U, hr, huo, hux, huh, hut⟩ := hraw
-  obtain ⟨T, hrun, hac, hf⟩ := runLe_embed (codeLabel p) (code_ok p) hr ha
+  obtain ⟨T, hrun, hac, hf⟩ := runLe_embed route hM hr ha
   have hout (j : EmitSS.K) (hj : j ≠ .A) : T (.code j) = U j := by
     have ha' := hac j
     cases j <;> cases p <;> first | contradiction | exact ha'.trans (List.map_id _)
   exact ⟨w, T, hrun, (hout .O (by decide)).trans huo,
     ⟨(hout .X (by decide)).trans hux, (hout .H (by decide)).trans huh,
       (hout .T (by decide)).trans hut⟩, hf⟩
+
+private theorem embed_num (p : Phase) (n : ℕ) (out : List Bool) (v : Bool)
+    (S : (k : K) → List (Γ k)) (hn : localCode p S .A = cnt EmitSS.U n)
+    (hs : scratch S) (ho : S (.code .O) = out) :
+    ∃ w T, RunLe prog (710 * n + 306) ⟨some (.code p (.emit .hv)), v, S⟩
+      ⟨some (codeLabel p .done), w, T⟩ ∧ T (.code .O) = payload p n ++ out ∧
+      scratch T ∧ Frame (codeEmb p) S T := by
+  exact emitNumber p (framed p) (codeLabel p) (code_ok p) n out v S hn hs ho
 
 private theorem localCode_m (S : (k : K) → List (Γ k)) :
     localCode .m S .A = S (.prep .threshold) := List.map_id _
@@ -195,17 +210,21 @@ private theorem localCode_k (S : (k : K) → List (Γ k)) :
 private theorem localCode_n (S : (k : K) → List (Γ k)) :
     localCode .n S .A = S (.walk .d) := List.map_id _
 
-private theorem assemble_edges (es out : List Bool) (v : Bool) (S : (k : K) → List (Γ k))
+/-- Frame the edge tape and prepend it to the numeric output, preserving all other stacks. -/
+theorem assembleEdges {L : Type} {M : L → TM2.Stmt Γ L Bool} {start rev next : L}
+    (ha : M start = emitFrame (.walk (.r (.edge .output))) .buffer some id start rev)
+    (hbRev : M rev = moveB .buffer (.code .O) some id rev next)
+    (es out : List Bool) (v : Bool) (S : (k : K) → List (Γ k))
     (he : S (.walk (.r (.edge .output))) = es) (ho : S (.code .O) = out)
     (hb : S .buffer = []) :
-    ∃ w T, RunLe prog (3 * es.length + 3) ⟨some .edges, v, S⟩
-      ⟨some (.code .n (.emit .hv)), w, T⟩ ∧ T (.code .O) = delimit es ++ out ∧
+    ∃ w T, RunLe M (3 * es.length + 3) ⟨some start, v, S⟩
+      ⟨some next, w, T⟩ ∧ T (.code .O) = delimit es ++ out ∧
       ∀ j, j ≠ .walk (.r (.edge .output)) → j ≠ .buffer → j ≠ .code .O → T j = S j := by
-  obtain ⟨U, h₁, -, hu, hf⟩ := emitFrame_run (M := prog) (self := .edges) (next := .unreverse)
-    rfl (by decide) id (fun _ => rfl) es [] v S rfl (by simpa using he)
+  obtain ⟨U, h₁, -, hu, hf⟩ := emitFrame_run (M := M) ha
+    (by decide) id (fun _ => rfl) es [] v S rfl (by simpa using he)
   have hu' : U .buffer = (delimit es).reverse := by simpa [hb] using hu
-  obtain ⟨w, T, h₂, -, ht, hTf⟩ := moveB_run (M := prog) (self := .unreverse)
-    (next := .code .n (.emit .hv)) rfl (by decide) (delimit es).reverse (delimit es).reverse []
+  obtain ⟨w, T, h₂, -, ht, hTf⟩ := moveB_run (M := M) hbRev
+    (by decide) (delimit es).reverse (delimit es).reverse []
     false U (by simpa using hu') rfl rfl
   refine ⟨w, T, (h₁.trans h₂).le ?_, ?_, fun j hj₁ hj₂ hj₃ => ?_⟩
   · rw [List.length_reverse, length_delimit]; omega
@@ -213,19 +232,29 @@ private theorem assemble_edges (es out : List Bool) (v : Bool) (S : (k : K) → 
     simp
   · rw [hTf j hj₂ hj₃, hf j hj₁ hj₂]
 
+private theorem assemble_edges (es out : List Bool) (v : Bool) (S : (k : K) → List (Γ k))
+    (he : S (.walk (.r (.edge .output))) = es) (ho : S (.code .O) = out)
+    (hb : S .buffer = []) :
+    ∃ w T, RunLe prog (3 * es.length + 3) ⟨some .edges, v, S⟩
+      ⟨some (.code .n (.emit .hv)), w, T⟩ ∧ T (.code .O) = delimit es ++ out ∧
+      ∀ j, j ≠ .walk (.r (.edge .output)) → j ≠ .buffer → j ≠ .code .O → T j = S j := by
+  exact assembleEdges (M := prog) (start := .edges) (rev := .unreverse) rfl rfl es out v S he ho hb
+
 private theorem walk_excludes {j : K} (hm : K.prep .matrix ≠ j) (hn : K.prep .n ≠ j)
     (hw : ∀ w, K.walk w ≠ j) (w : CliqueWalk.K) : walkSlot w ≠ j := by
   cases w with
   | r r => cases r <;> first | exact hm | exact hn | exact hw _
   | d | temp => exact hw _
 
-private theorem mem_parse {x bits : List Bool} {k n : ℕ}
+/-- A successful preparation decodes the two unary fields and checks the matrix length. -/
+theorem mem_parse {x bits : List Bool} {k n : ℕ}
     (h : CliquePrepare.parse x = some (k, n, bits)) :
     decodeKG x = some (k, n, bits) ∧ bits.length = (pairs n).length := by
   unfold CliquePrepare.parse at h
   exact (Option.filter_eq_some_iff.mp h).imp_right (by simp)
 
-private theorem encodeList_bound (n : ℕ) (es : List (ℕ × ℕ))
+/-- Length bound for the canonical encoding of an edge list with endpoints at most `n`. -/
+theorem encodeList_bound (n : ℕ) (es : List (ℕ × ℕ))
     (h : ∀ e ∈ es, e.1 ≤ n ∧ e.2 ≤ n) :
     (bitEncode es).length ≤ es.length * (6 * n + 3) := by
   induction es with
