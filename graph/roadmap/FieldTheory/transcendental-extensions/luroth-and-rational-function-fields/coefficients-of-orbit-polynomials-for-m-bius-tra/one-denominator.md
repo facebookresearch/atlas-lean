@@ -16,6 +16,7 @@ Thus each displayed fraction is already in lowest terms. The numerator degree co
 - [Rational function fields](../../exists-alg-equiv-apply-x-eq-moebius.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Bézout’s identity for a greatest common divisor](../../../../RingTheory/factorization-domains/euclidean-domains/bezout.md), for coprimality of numerator and denominator in $F[x]$.
+- [The polynomial of the translates of a ring element](../../../../RingTheory/invariant-theory/invariants-of-finite-groups/polynomial-of-translates.md)
 
 ## Proof depends on
 
@@ -23,15 +24,11 @@ Thus each displayed fraction is already in lowest terms. The numerator degree co
 - [The extension degree given by a reduced rational function](../extension-degree.md)
 - [Tower law for degrees of field extensions](../../../../LinearAlgebra/bases-and-dimension/tower-law.md)
 - [Rational function fields](../../exists-alg-equiv-apply-x-eq-moebius.md)
+- [The coefficients of the polynomial of translates are invariant](../../../../RingTheory/invariant-theory/invariants-of-finite-groups/fixed-coefficients.md)
 
 ## Expansion
 
 Formalize the split common-denominator construction and the degree bound for nonconstant invariant coefficients in Gow–McGuire, Lemma 13 (pp. 23–24).
-
-## Related results
-
-- [The polynomial of the translates of a ring element](https://github.com/facebookresearch/atlas-lean/blob/d5e5adcbbd57c59eeab234ee7d9bb6ab2bb4464a/graph/roadmap/RingTheory/invariant-theory/invariants-of-finite-groups/polynomial-of-translates.md)
-- [The coefficients of the polynomial of translates are invariant](https://github.com/facebookresearch/atlas-lean/blob/d5e5adcbbd57c59eeab234ee7d9bb6ab2bb4464a/graph/roadmap/RingTheory/invariant-theory/invariants-of-finite-groups/fixed-coefficients.md)
 
 ## Sources
 

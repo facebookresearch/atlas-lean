@@ -7,8 +7,8 @@ A finite group of fractional linear transformations sends the indeterminate $x$ 
 
 ## Related results
 
-- [The polynomial of the translates of a ring element](https://github.com/facebookresearch/atlas-lean/blob/d5e5adcbbd57c59eeab234ee7d9bb6ab2bb4464a/graph/roadmap/RingTheory/invariant-theory/invariants-of-finite-groups/polynomial-of-translates.md)
-- [The coefficients of the polynomial of translates are invariant](https://github.com/facebookresearch/atlas-lean/blob/d5e5adcbbd57c59eeab234ee7d9bb6ab2bb4464a/graph/roadmap/RingTheory/invariant-theory/invariants-of-finite-groups/fixed-coefficients.md)
+- [The polynomial of the translates of a ring element](../../../../RingTheory/invariant-theory/invariants-of-finite-groups/polynomial-of-translates.md)
+- [The coefficients of the polynomial of translates are invariant](../../../../RingTheory/invariant-theory/invariants-of-finite-groups/fixed-coefficients.md)
 - [The extension degree given by a reduced rational function](../extension-degree.md)
 - [Artin's degree formula for a fixed field](../../../galois-theory/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md)
 
