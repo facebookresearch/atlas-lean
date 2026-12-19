@@ -7,3 +7,4 @@
 - [The residue theorem with signed winding numbers for a cycle](the-residue-theorem-with-signed-winding-numbers-for-a-cycle.md)
 - [Residue theorem for a curve winding once around its inside](two-pi-i-inv-mul-curve-integral-eq-finsu.md)
 - [Residue theorem for a simple closed curve](two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
+- [Fourier integrals with two quadratic factors](fourier-integrals-with-two-quadratic-factors.md)
