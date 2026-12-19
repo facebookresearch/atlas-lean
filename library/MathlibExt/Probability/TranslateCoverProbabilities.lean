@@ -15,14 +15,17 @@ import Mathlib.Tactic
 /-!
 # The distribution of the time to cover by random translates
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.3, Theorem 3.14 and its proof, pp. 56–58. Vadhan uses a first-moment bound to show that
-sufficiently dense accepting sets of binary strings can be covered by XOR shifts. The joint miss
-probabilities, exact inclusion–exclusion law and cover-time sum for general offset laws are
-established here.
+Vadhan uses a first-moment bound to show that sufficiently dense accepting sets of binary strings
+can be covered by XOR shifts. The joint miss probabilities, exact inclusion–exclusion law and
+cover-time sum for general offset laws are established here.
 
 The cover law depends on the whole overlap pattern of the footprint: the test module gives two
 footprints of equal density with different cover probabilities.
+
+## References
+
+* [S. P. Vadhan, *Pseudorandomness* (§3.3, Theorem 3.14 and its proof,
+  pp. 56–58)][vadhan2012pseudorandomness]
 -/
 
 @[expose] public section
@@ -35,8 +38,8 @@ variable {G : Type*} [Fintype G] [DecidableEq G] [AddGroup G]
 Each offset in the finite word places the footprint translated on the right by that offset.
 Return the targets that appear in none of the translates. The word may repeat offsets.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.3, proof of Theorem 3.14, pp. 56–58, uses XOR translations of accepting tapes. The
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.3, proof of Theorem 3.14,
+pp. 56–58)][vadhan2012pseudorandomness] uses XOR translations of accepting tapes. The
 right-translate model with designated targets is defined here. -/
 def missed (A T : Finset G) {n : ℕ} (s : Fin n → G) : Finset G :=
   T.filter fun x ↦ ∀ j, x - s j ∉ A
@@ -45,9 +48,9 @@ def missed (A T : Finset G) {n : ℕ} (s : Fin n → G) : Finset G :=
 none of the specified points. For a nonnegative table summing to one, this is precisely the
 one-step probability of leaving the entire test set untouched.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.3, proof of Theorem 3.14, pp. 57–58, estimates a single tape's chance of being missed by
-uniform shifts. The joint test and arbitrary offset law are local. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.3, proof of Theorem 3.14,
+pp. 57–58)][vadhan2012pseudorandomness] estimates a single tape's chance of being missed by uniform
+shifts. The joint test and arbitrary offset law are local. -/
 noncomputable def avoid (p : G → ℝ) (A S : Finset G) : ℝ :=
   ∑ g, if ∀ x ∈ S, x - g ∉ A then p g else 0
 
@@ -58,9 +61,9 @@ nonnegative with total mass one, this is the probability that $n$ independent dr
 cover $T$. For $n = 0$ the empty word has product $1$ but covers $T$ only when $T$ is empty, so
 the value is $1$ for empty $T$ and $0$ otherwise.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.3, Theorem 3.14 and its proof, pp. 56–58, give an existence argument using uniform independent
-binary shifts. This finite-time distribution is defined here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.3, Theorem 3.14 and its proof,
+pp. 56–58)][vadhan2012pseudorandomness] gives an existence argument using uniform independent binary
+shifts. This finite-time distribution is defined here. -/
 noncomputable def covered (p : G → ℝ) (A T : Finset G) (n : ℕ) : ℝ :=
   ∑ s : Fin n → G, if missed A T s = ∅ then ∏ j, p (s j) else 0
 
@@ -69,8 +72,8 @@ finite additive group, the mass of words leaving all of $S$ uncovered after $n$ 
 the $n$th power of the single-step avoidance mass. Target misses within one placement need
 not be independent. This is a polynomial identity even without normalizing the real weights.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.3, proof of Theorem 3.14, p. 58, multiplies singleton miss probabilities across independent
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.3, proof of Theorem 3.14,
+p. 58)][vadhan2012pseudorandomness] multiplies singleton miss probabilities across independent
 uniform XOR offsets. The joint finite-group calculation is proved here. -/
 theorem joint (p : G → ℝ) (A T S : Finset G) (hS : S ⊆ T) (n : ℕ) :
     (∑ s : Fin n → G, if S ⊆ missed A T s then ∏ j, p (s j) else 0) = (avoid p A S)^n := by
@@ -102,8 +105,8 @@ subsets $S ⊆ T$ of $(-1)^{|S|}$ times the $n$th power of the one-step avoidanc
 `avoid p A S`. When $p$ is nonnegative with total mass one, this is an inclusion–exclusion
 formula for the probability that $n$ independent draws from $p$ cover $T$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.3, proof of Theorem 3.14, pp. 57–58, uses a union bound to certify a covering tuple of binary
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.3, proof of Theorem 3.14,
+pp. 57–58)][vadhan2012pseudorandomness] uses a union bound to certify a covering tuple of binary
 shifts. This equality for arbitrary common offset weights is proved here, not the source's
 complexity-class conclusion. -/
 theorem distribution (p : G → ℝ) (A T : Finset G) (n : ℕ) :
@@ -135,10 +138,10 @@ some offset of positive mass. The probability of not finishing after $n$ indepen
 is then summable. Its sum, the mean number of placements, is the alternating sum of reciprocal
 one-step hit probabilities over nonempty target subsets. An empty target has mean zero.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.3, proof of Theorem 3.14, pp. 57–58, bounds the probability of a failed fixed-length cover for
-a dense set of binary strings. The mean-time identity and the reachability condition for
-nonuniform shifts are proved here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.3, proof of Theorem 3.14,
+pp. 57–58)][vadhan2012pseudorandomness] bounds the probability of a failed fixed-length cover for a
+dense set of binary strings. The mean-time identity and the reachability condition for nonuniform
+shifts are proved here. -/
 theorem mean (p : G → ℝ) (hp : ∀ g, 0 ≤ p g) (h₁ : ∑ g, p g = 1) (A T : Finset G)
     (hit : ∀ x ∈ T, ∃ g, 0 < p g ∧ x - g ∈ A) :
     HasSum (fun n : ℕ ↦ 1-covered p A T n)
@@ -162,8 +165,8 @@ not in any placement having positive offset mass, a word of independent nonnegat
 weighted offsets has zero covering mass at every length. No normalization is needed for
 this zero-mass statement.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.3, proof of Theorem 3.14, pp. 57–58, uses uniform binary offsets. This support obstruction for
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.3, proof of Theorem 3.14,
+pp. 57–58)][vadhan2012pseudorandomness] uses uniform binary offsets. This support obstruction for
 possibly zero offset weights is local. -/
 theorem blocked (p : G → ℝ) (hp : ∀ g, 0 ≤ p g) (A T : Finset G)
     {x : G} (hx : x ∈ T) (miss : ∀ g, 0 < p g → x - g ∉ A) (n : ℕ) : covered p A T n = 0 := by
@@ -181,9 +184,9 @@ additive group. For iid draws from a nonnegative normalized offset table, the pr
 covering by time $n$ tends to one exactly when each target belongs to some positive-mass
 placement. There is no requirement that a single placement hit all targets.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.3, proof of Theorem 3.14, pp. 57–58, proves existence of binary covering shifts under its
-density bound. The infinite-horizon equivalence for arbitrary finite offset laws is proved here.
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.3, proof of Theorem 3.14,
+pp. 57–58)][vadhan2012pseudorandomness] proves existence of binary covering shifts under its density
+bound. The infinite-horizon equivalence for arbitrary finite offset laws is proved here.
 -/
 theorem eventual (p : G → ℝ) (hp : ∀ g, 0 ≤ p g) (h₁ : ∑ g, p g = 1) (A T : Finset G) :
     Filter.Tendsto (covered p A T) Filter.atTop (nhds 1) ↔ ∀ x ∈ T, ∃ g, 0 < p g ∧ x - g ∈ A := by
@@ -199,8 +202,8 @@ theorem eventual (p : G → ℝ) (hp : ∀ g, 0 ≤ p g) (h₁ : ∑ g, p g = 1)
 additive group, the cover probability is the number of successful ordered words divided by
 the full number of words of that length. The footprint and target may be empty.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.3, proof of Theorem 3.14, pp. 57–58, samples uniform XOR shifts. The exact enumerator is used
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.3, proof of Theorem 3.14,
+pp. 57–58)][vadhan2012pseudorandomness] samples uniform XOR shifts. The exact enumerator is used
 here to compare different footprint shapes. -/
 theorem uniform (A T : Finset G) (n : ℕ) :
     covered (fun _ ↦ (Fintype.card G : ℝ)⁻¹) A T n =

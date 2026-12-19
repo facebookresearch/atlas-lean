@@ -14,7 +14,13 @@ import Mathlib.Tactic
 
 /-! # Two equal-density footprints with different cover laws
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012, §3.3, Theorem 3.14, pp. 56–58, uses uniform XOR shifts. These cyclic-group calculations compare the exact distributions, not the source's union bound. -/
+Vadhan's Theorem 3.14 uses uniform XOR shifts. These cyclic-group calculations compare the exact
+distributions, not the source's union bound.
+
+## References
+
+* [S. P. Vadhan, *Pseudorandomness* (§3.3, Theorem 3.14, pp. 56–58)][vadhan2012pseudorandomness]
+-/
 
 open Finset MathlibExt.Probability.TranslateCoverProbabilities
 namespace TranslateCoverProbabilitiesTest
