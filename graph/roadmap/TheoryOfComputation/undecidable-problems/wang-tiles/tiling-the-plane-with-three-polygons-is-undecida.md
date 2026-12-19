@@ -16,7 +16,7 @@ A polygon is given by its sequence of angles, measured in degrees, and edge leng
 4. Deciding whether a single computable pentagon tiles the plane is co-RE-hard (Theorem 4.2).
 
 The source leaves open whether tiling with one or two given polygons is decidable when the polygons are given exactly, for instance as nice polygons; for computable polygons item 4 already gives co-RE-hardness with one pentagon. Earlier undecidability results used more tiles, such as Ollinger's five polyominoes with rotations and, for translations only,
-[eight polyominoes](translational-tiling-problems/tiling-the-plane-with-8-polyominoes-is.md).
+[eight polyominoes](translational-tiling-problems/tiling-the-plane-with-8-polyominoes-is-undecidable.md).
 
 ## Depends on
 
