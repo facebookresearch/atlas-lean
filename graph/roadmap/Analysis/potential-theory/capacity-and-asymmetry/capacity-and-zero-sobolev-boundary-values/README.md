@@ -7,3 +7,7 @@ These pages characterize zero Sobolev boundary values using whole-space represen
 - [Exterior ball averages characterize the zero-extension subspace](exterior-ball-average-criterion-for-zero-extensions.md)
 - [Capacity-zero removability for zero boundary values](capacity-zero-removability-for-zero-boundary-values.md)
 - [The zero-boundary Sobolev space on a punctured ball](zero-boundary-space-on-a-punctured-ball.md)
+- [Uniform lower bound for singleton Sobolev capacity](uniform-lower-bound-for-singleton-sobolev-capacity.md)
+- [Quasicontinuity is continuity above the dimension](quasicontinuity-is-continuity-above-the-dimension.md)
+- [Whole-space Morrey inequality](whole-space-morrey-inequality.md)
+- [Only the empty set has zero Sobolev capacity above the dimension](only-the-empty-set-has-zero-sobolev-capacity-above-the-dimension.md)

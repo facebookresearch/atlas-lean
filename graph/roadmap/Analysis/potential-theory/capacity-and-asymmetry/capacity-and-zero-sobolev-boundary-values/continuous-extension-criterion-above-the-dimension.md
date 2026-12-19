@@ -13,10 +13,9 @@ Suppose $\Omega\subseteq\mathbb R^n$ is open and $n<p<\infty$. A function $u$ on
 ## Proof depends on
 
 - [Quasicontinuous extension criterion on an open set](quasicontinuous-extension-criterion-on-an-open-set.md): gives the criterion in terms of quasicontinuity and exceptional sets in the complement.
-
-## Expansion
-
-Supply the positive lower bound for the capacity of singletons, uniform in their location, from Lemma 4.14 (pp. 100–101), as used in Remark 4.36 (p. 117).
+- [Uniform lower bound for singleton Sobolev capacity](uniform-lower-bound-for-singleton-sobolev-capacity.md)
+- [Quasicontinuity is continuity above the dimension](quasicontinuity-is-continuity-above-the-dimension.md)
+- [Only the empty set has zero Sobolev capacity above the dimension](only-the-empty-set-has-zero-sobolev-capacity-above-the-dimension.md)
 
 ## Sources
 
