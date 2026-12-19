@@ -5,6 +5,7 @@
 - [Heisenberg's uncertainty principle for complex Schwartz functions](heisenberg-uncertainty-complex.md)
 - [Heisenberg's uncertainty principle in Fourier form](heisenberg-uncertainty-fourier.md)
 - [Heisenberg's uncertainty principle about an arbitrary center](heisenberg-uncertainty-shifted.md)
+- [When a chirped Gaussian attains minimum Fourier uncertainty](focusing-time-of-a-chirped-gaussian-wave-packet.md)
 - [Heisenberg's uncertainty principle about the mean position](heisenberg-uncertainty-centered.md)
 - [Heisenberg uncertainty principle](integral-sq-mul-norm-sq-mul-integral-sq.md)
 - [Heisenberg uncertainty inequality with shifted moments](exists-const-sq-integral-sq-le-mul-shift.md)
