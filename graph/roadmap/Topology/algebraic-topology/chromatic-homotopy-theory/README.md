@@ -31,6 +31,8 @@ The [Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-sp
 - [Examples: the Moore spectrum and elliptic height](chromatic-examples.md)
 
 - [Chromatic descent, Lubin–Tate realization, and telescopes](chromatic-descent-and-telescopes/README.md)
+- [A finite prenilpotent witness for smashing localization](finite-prenilpotent-witness-for-smashing.md)
+- [A uniform Adams vanishing line implies prenilpotence](uniform-adams-vanishing-line-implies-prenilpotence.md)
 
 ## Sources
 
