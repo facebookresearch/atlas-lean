@@ -5,12 +5,15 @@ Spectrum-based inference compares an observed site-frequency spectrum with its e
 ## Depends on
 
 - [Hypergeometric projection of the site-frequency spectrum](../../expected-site-frequency-spectrum/spectrum-subsampling-operator.md)
+- [Called-genotype spectra in the low-depth comparison](called-genotype-spectra-in-the-low-depth-comparison.md)
 
 ## Expansion
 
 1. Missing genotypes per site and the number of observed gene copies at each site.
 2. Projection of every site with at least $m$ observed copies to sample size $m$, and the condition on the missingness pattern under which the expected projected spectrum equals the model spectrum.
 3. The bias of spectra from called genotypes at low depth, with the excess of singletons in the simulation of Nielsen et al.
+
+[Called-genotype spectra in the low-depth comparison](called-genotype-spectra-in-the-low-depth-comparison.md) develops item 3. The remaining steps are to specify the observed-copy counts in item 1 and justify the model expectation in item 2 for sites that meet the minimum observed-copy count.
 
 ## Sources
 
