@@ -19,7 +19,7 @@ example (n : ℕ) : IsNowhereDense
   obtain ⟨hc, hi⟩ := L2BallsNowhereDenseL1.isClosed_and_interior_eq_empty n
   exact hc.isNowhereDense_iff.mpr hi
 
--- Hence the square-integrable classes form a meagre subset of `L¹([0,1])`.
+-- Hence the union of the `Aₙ` is meagre in `L¹([0,1])`.
 example : IsMeagre (⋃ n : ℕ,
     {f : Lp ℝ 1 (volume.restrict (Icc (0 : ℝ) 1)) |
       ∫⁻ x, ‖f x‖ₑ ^ 2 ∂(volume.restrict (Icc (0 : ℝ) 1)) ≤ n}) := by
