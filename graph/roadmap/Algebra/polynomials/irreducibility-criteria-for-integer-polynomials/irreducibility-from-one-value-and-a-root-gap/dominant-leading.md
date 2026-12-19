@@ -14,7 +14,7 @@ then $f$ is irreducible in $\mathbb Q[X]$. The base of the negative powers is po
 
 ## Proof depends on
 
-- [Undergraduate ring theory: a reading guide](../../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §8, for Gauss’s lemma applied to the primitive part. The nonzero content can be absorbed into one of the two positive-degree factors.
+- [Gauss's lemma: a factorization over the field of fractions gives one over the ring](../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/gauss-lemma-factorization.md), applied to $\mathbb Z\subset\mathbb Q$.
 - [A small factor value when the product is a prime multiple](a-factor-value-dividing-the-cofactor.md)
 - [Root distances on either side of a gap in moduli](distance-on-either-side-of-the-gap.md) using the inner inequality.
 - [A lower bound for an integer polynomial evaluated away from its roots](evaluation-away-from-all-roots.md)
