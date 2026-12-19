@@ -1,6 +1,6 @@
 # Rank-1 constraint systems
 
-Let $F$ be a type. A rank-1 constraint system (R1CS) structure over $F$ is a tuple $(m, n, \ell, A, B, C)$ of natural numbers $m, n, \ell$ with $\ell < n$ and matrices $A, B, C \in F^{m \times n}$.
+Let $F$ be a type. A rank-1 constraint system (R1CS) structure over $F$ is a tuple $(m, n, \ell, A, B, C)$ of natural numbers $m, n, \ell$ with $\ell < n$ and matrices $A, B, C \in F^{m \times n}$. No other bound is assumed: $m = 0$, where the three matrices have no rows, $\ell = 0$ and $n = \ell + 1$, the least $n$ allowed, are all included.
 
 ## Remarks
 

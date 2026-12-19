@@ -3,6 +3,7 @@
 Let $F$ be a type. A witness for an R1CS structure $(m, n, \ell, A, B, C)$
 over $F$ is a vector $W \in F^{n - \ell - 1}$, given by its entries $W_i \in F$ for
 $i < n - \ell - 1$. With $\ell < n$, the natural-number difference $n - \ell - 1$ is not truncated.
+For $n = \ell + 1$ the only witness is the empty vector.
 
 ## Sources
 

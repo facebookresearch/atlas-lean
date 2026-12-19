@@ -1,7 +1,8 @@
 # R1CS instance
 
 Let $F$ be a type. An instance of an R1CS structure $(m, n, \ell, A, B, C)$
-over $F$ is a vector $x \in F^{\ell}$, given by its entries $x_j \in F$ for $j < \ell$.
+over $F$ is a vector $x \in F^{\ell}$, given by its entries $x_j \in F$ for $j < \ell$. For
+$\ell = 0$ the only instance is the empty vector.
 
 ## Sources
 

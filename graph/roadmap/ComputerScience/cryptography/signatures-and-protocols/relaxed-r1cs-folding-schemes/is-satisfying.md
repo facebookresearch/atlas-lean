@@ -5,7 +5,9 @@ $0$ and a multiplication with $1$ that distributes over addition and has $0$ as 
 element, not necessarily associative. For an R1CS structure $(m, n, \ell, A, B, C)$ over $F$, an
 instance $x \in F^{\ell}$ and a witness $W \in F^{n - \ell - 1}$, the pair $(x, W)$ is satisfying
 iff $(Az) \circ (Bz) = Cz$ for $z = (W, 1, x)$, where $\circ$ is the entrywise (Hadamard) product,
-that is, $(Az)_i \, (Bz)_i = (Cz)_i$ for every $i < m$.
+that is, $(Az)_i \, (Bz)_i = (Cz)_i$ for every $i < m$. The cases $\ell = 0$, with the empty
+instance, and $n = \ell + 1$, with the empty witness, are included. For $m = 0$ there is no
+condition, and every pair $(x, W)$ is satisfying.
 
 ## Sources
 

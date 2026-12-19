@@ -52,7 +52,8 @@ open Matrix
 
 /-- **R1CS structure.** Let $F$ be a type. A rank-1 constraint system (R1CS) structure over $F$ is a
 tuple $(m, n, \ell, A, B, C)$ of natural numbers $m, n, \ell$ with $\ell < n$ and matrices
-$A, B, C \in F^{m \times n}$.
+$A, B, C \in F^{m \times n}$. No other bound is assumed: $m = 0$, where the three matrices have
+no rows, $\ell = 0$ and $n = \ell + 1$, the least $n$ allowed, are all included.
 
 Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive Zero-Knowledge Arguments
 from Folding Schemes*, CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
@@ -81,7 +82,8 @@ namespace R1CS
 variable {F : Type*}
 
 /-- **R1CS instance.** Let $F$ be a type. An instance of an R1CS structure $(m, n, \ell, A, B, C)$
-over $F$ is a vector $x \in F^{\ell}$, given by its entries $x_j \in F$ for $j < \ell$.
+over $F$ is a vector $x \in F^{\ell}$, given by its entries $x_j \in F$ for $j < \ell$. For
+$\ell = 0$ the only instance is the empty vector.
 
 Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive Zero-Knowledge Arguments
 from Folding Schemes*, CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
@@ -93,6 +95,7 @@ abbrev Instance (S : R1CS F) : Type _ :=
 /-- **R1CS witness.** Let $F$ be a type. A witness for an R1CS structure $(m, n, \ell, A, B, C)$
 over $F$ is a vector $W \in F^{n - \ell - 1}$, given by its entries $W_i \in F$ for
 $i < n - \ell - 1$. With $\ell < n$, the natural-number difference $n - \ell - 1$ is not truncated.
+For $n = \ell + 1$ the only witness is the empty vector.
 
 Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive Zero-Knowledge Arguments
 from Folding Schemes*, CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
@@ -115,7 +118,8 @@ theorem n_eq_sub_add (S : R1CS F) : S.n = S.n - S.ℓ - 1 + (S.ℓ + 1) := by
 structure $(m, n, \ell, A, B, C)$ over $F$, an instance $x \in F^{\ell}$ and a witness
 $W \in F^{n - \ell - 1}$, the vector $z = (W, 1, x) \in F^n$ lists the entries of $W$, then the
 entry $1$, then the entries of $x$: with indices from $0$, $z_i = W_i$ for $i < n - \ell - 1$,
-$z_{n - \ell - 1} = 1$ and $z_{n - \ell + j} = x_j$ for $j < \ell$.
+$z_{n - \ell - 1} = 1$ and $z_{n - \ell + j} = x_j$ for $j < \ell$. For $\ell = 0$ the instance is
+empty and $z = (W, 1)$; for $n = \ell + 1$ the witness is empty and $z = (1, x)$.
 
 Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive Zero-Knowledge Arguments
 from Folding Schemes*, CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
@@ -162,7 +166,9 @@ $0$ and a multiplication with $1$ that distributes over addition and has $0$ as 
 element, not necessarily associative. For an R1CS structure $(m, n, \ell, A, B, C)$ over $F$, an
 instance $x \in F^{\ell}$ and a witness $W \in F^{n - \ell - 1}$, the pair $(x, W)$ is satisfying
 iff $(Az) \circ (Bz) = Cz$ for $z = (W, 1, x)$, where $\circ$ is the entrywise (Hadamard) product,
-that is, $(Az)_i \, (Bz)_i = (Cz)_i$ for every $i < m$.
+that is, $(Az)_i \, (Bz)_i = (Cz)_i$ for every $i < m$. The cases $\ell = 0$, with the empty
+instance, and $n = \ell + 1$, with the empty witness, are included. For $m = 0$ there is no
+condition, and every pair $(x, W)$ is satisfying.
 
 Source: Abhiram Kothapalli, Srinath Setty, Ioanna Tzialla, *Nova: Recursive Zero-Knowledge Arguments
 from Folding Schemes*, CRYPTO 2022, LNCS 13510, pp. 359–388, read in the version the IACR posts for
