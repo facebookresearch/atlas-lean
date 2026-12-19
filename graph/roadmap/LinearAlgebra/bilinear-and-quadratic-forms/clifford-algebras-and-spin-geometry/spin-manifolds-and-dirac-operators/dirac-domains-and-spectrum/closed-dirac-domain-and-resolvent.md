@@ -21,8 +21,8 @@ compact operator on $L^2(M,S)$.
 - [Interior regularity for the maximal Dirac domain](interior-regularity-of-dirac-sections.md)
 - [First Sobolev estimate for the Dirac operator](dirac-graph-estimate.md)
 - [Rellich compactness for sections on a closed manifold](rellich-compactness-for-bundle-sections.md)
-- [Spectral representation of an unbounded self-adjoint operator](../../../../../Analysis/operator-theory/spectral-theory/separable-unbounded-spectral-multiplication.md)
-- [Bounded inverse theorem](../../../../../Analysis/operator-theory/bounded-operators/bounded-inverse-theorem.md)
+- [Spectral representation of an unbounded self-adjoint operator](../../../../../Analysis/operator-theory/spectral-theory/spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md)
+- [Bounded inverse theorem](../../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-inverse-theorem.md)
 
 ## Sources
 
