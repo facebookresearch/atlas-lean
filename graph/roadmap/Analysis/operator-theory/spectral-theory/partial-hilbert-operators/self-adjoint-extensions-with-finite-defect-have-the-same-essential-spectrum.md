@@ -23,10 +23,7 @@ Here the essential spectrum of a self-adjoint operator is its spectrum with the 
 
 - [Extending a densely defined operator shrinks its adjoint](../../symmetric-and-closed-unbounded-operators/adjoint-reverses-inclusion.md)
 - [Finite-rank operators are compact](../spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md): take the common nonreal resolvent point $i$ and put $R_j=(A_j-iI)^{-1}$. Since $A\subseteq A_j=A_j^*$, adjoint inclusion gives $A_j\subseteq A^*$. Thus $R_jx\in D(A^*)$ and $(A^*-iI)R_jx=x$ for every $x\in H$. Subtracting places the range of the bounded difference $R_1-R_2$ in $\ker(A^*-iI)$, so its rank is finite and it is compact. Apply Weyl’s resolvent comparison at $i$.
-
-## Expansion
-
-Attach the unbounded self-adjoint resolvent comparison in Theorem 6.19, pp. 171–172. If using the pinned singular-sequence formulation, use Lemma 6.17, pp. 170–171, to identify its essential spectrum with the spectrum minus isolated eigenvalues of finite multiplicity.
+- [Compact resolvent differences preserve the essential spectrum of self-adjoint operators](compact-resolvent-differences-preserve-essential-spectrum.md): apply the comparison at $i$ to the finite-rank resolvent difference above.
 
 ## Related topics
 
