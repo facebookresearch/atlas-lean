@@ -4,7 +4,7 @@ Consider the Tricomi equation $u_{xx}+x u_{yy}=0$ for a scalar field in the real
 
 ## Depends on
 
-- [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): the pure second derivatives are taken in the two fixed spatial coordinates.
+- [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): the pure second derivatives are taken in the two fixed spatial coordinates.
 - [Quadratic form of a real square matrix](../../../LinearAlgebra/bilinear-and-quadratic-forms/quadratic-forms-of-real-matrices-under-congruenc/quad-form.md): the type at a point is tested on the quadratic form of the coefficient matrix at that point.
 
 ## Proof depends on
