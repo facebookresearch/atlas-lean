@@ -16,6 +16,11 @@ distribution of offspring only through the mean of the parental values, consiste
 
 - [Parent–offspring covariance is half the additive variance](../fisher-s-decomposition-of-genetic-variance/cov-parent-offspring-eq.md)
 - [The infinitesimal model as a limit of many loci](infinitesimal-model-as-a-limit-of-many-loci.md)
+- [Diploid identity-by-descent coefficients](diploid-identity-by-descent-coefficients.md)
+
+## Expansion
+
+The [diploid identity-by-descent coefficients](diploid-identity-by-descent-coefficients.md) specify what the parental inbreeding coefficients $F_1$ and $F_2$ measure. The [offspring inbreeding rule](offspring-inbreeding-from-distinct-parents.md) and the [recursion for distinct individuals](diploid-identity-by-descent-recursion.md) relate those coefficients to earlier generations of the pedigree. The [many-locus limit](infinitesimal-model-as-a-limit-of-many-loci.md) remains to be expanded to justify the conditional Gaussian law and the asserted independence of the segregation deviations.
 
 ## Sources
 
