@@ -6,7 +6,7 @@ One **PPZ round** draws a uniformly random ordering $\pi$ of the variables (lazi
 
 ## Depends on
 
-- [CNF formula](../../../Logic/propositional-logic/conjunctive-normal-form/cnf.md)
+- [CNF formula](../../../Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnf.md)
 - [Fisher–Yates shuffle with supplied draws](../fisher-yates-shuffle/randomly-permute.md)
 
 ## Sources

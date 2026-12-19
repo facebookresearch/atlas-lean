@@ -23,5 +23,5 @@ Split the block-code existence, mask obstruction, excluded-prime obstruction, ex
 
 ## Sources
 
-- [Comparator statement: `OAI.finiteCircle_fullMain`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FiniteCircle.lean#L225-L227)
+- [Claimed statement: `OAI.finiteCircle_fullMain`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FiniteCircle.lean#L225-L227)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/099.md)

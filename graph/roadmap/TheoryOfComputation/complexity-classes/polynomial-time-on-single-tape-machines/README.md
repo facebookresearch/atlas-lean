@@ -38,3 +38,8 @@
 - [Polynomial-time many-one reducibility](polytime-many-one.md)
 - [EXPTIME-completeness](exptimecomplete.md)
 - [Halted configurations are fixed by a step](step-of-halted.md)
+- [A tape printer with increasing gaps between zeros](a-tape-printer-with-increasing-gaps-between-zero/README.md)
+- [Reading a Turing machine step in a three-cell window](reading-a-turing-machine-step-in-a-three-cell-wi/README.md)
+- [One tape for finitely many tracks with a common head](one-tape-for-finitely-many-tracks-with-a-common/README.md)
+- [Rerouting the two halting states of a one-tape machine](rerouting-the-two-halting-states-of-a-one-tape-m/README.md)
+- [Triplicating a binary word on one tape](triplicating-a-binary-word-on-one-tape/README.md)

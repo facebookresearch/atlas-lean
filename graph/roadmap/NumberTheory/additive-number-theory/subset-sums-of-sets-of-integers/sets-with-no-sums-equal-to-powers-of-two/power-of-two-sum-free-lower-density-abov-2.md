@@ -2,9 +2,12 @@
 
 Some set $A \subseteq \mathbb{N}$
 of lower density $\liminf_{N \to \infty} |A \cap [0, N)|/N$ greater than $1/3$ has no two elements
-(equal elements allowed) summing to a power of two $2^k$, $k \ge 0$. As recorded in Erdős Problems,
-Problem #1136, Müller (2011) settled the problem in the affirmative, with density 1/2, which is best
-possible.
+(equal elements allowed) summing to a power of two $2^k$, $k \ge 0$.
+
+It proves [the statement of Erdős Problem 1136 (dense sets with no sum a power of
+two)](power-of-two-sum-free-lower-density-abov.md). As recorded in Erdős Problems, Problem #1136,
+Müller (2011) settled the problem in the affirmative, with density 1/2 (not proved here), which is
+best possible.
 
 ## Sources
 

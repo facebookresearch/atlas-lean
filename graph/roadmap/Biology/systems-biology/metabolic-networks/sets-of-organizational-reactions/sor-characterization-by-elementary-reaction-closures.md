@@ -4,7 +4,7 @@
 
 **Closure, feasibility, organizations.** For $S \subseteq \mathcal{S}$ let $\operatorname{clos}_1(S) = S \cup \{s_i : \exists r_j,\ \operatorname{supp}(r_j) \subseteq S,\ b_{ij} > 0\}$, and let $\operatorname{clos}(S)$ be the limit of the increasing iteration of $\operatorname{clos}_1$ (reached after finitely many steps). A flux $v \in \mathbb{R}^m_{+}$ is **feasible** for $S$ if $v_r > 0 \iff \operatorname{supp}(r) \subseteq S$ for every $r$. $S$ is **closed** if $\operatorname{clos}(S) = S$, **self-maintaining** if some feasible $v$ has $Nv \ge 0$, and an **organization** if both.
 
-**Distributed organization (DO).** $D \subseteq \mathcal{S}$ is a DO through $\hat v \in \mathbb{R}^m_+$ if $D = S_1 \cup \dots \cup S_k$ for pairwise different closed sets $S_i$ (compartments), $N\hat v \ge 0$, and $\hat v = \sum_i \hat v^i$ with each $\hat v^i$ feasible for $S_i$. A DO with $k = 1$ is an organization.
+**Distributed organization (DO).** $D \subseteq \mathcal{S}$ is a DO through $\hat v \in \mathbb{R}^m_+$ if $D = S_1 \cup \dots \cup S_k$, $k \ge 1$, for pairwise different closed sets $S_i$ (compartments), $N\hat v \ge 0$, and $\hat v = \sum_i \hat v^i$ with each $\hat v^i$ feasible for $S_i$. A DO with $k = 1$ is an organization.
 
 **SOR.** If $D$ is a DO through a flux $\hat v$, in the compartment-wise sense above (each $\hat v^i$ feasible for its own closed $S_i$, with no feasibility of $\hat v$ for $D$ itself), then $\mathrm{SOR}(\hat v) = \{r_j : \hat v_j > 0\}$ is a **set of organizational reactions**. The source's Definition 6 prints "a feasible flux $\hat v$ with respect to $D$"; the page drops that condition because with it Lemma 3 below is false: for $r_1 : a \to 2a$, $r_2 : b \to 2b$, $r_3 : a + b \to c$ and $\hat v = (1,1,0)$, $N\hat v \ge 0$ and $R = \{r_1,r_2\} = \mathrm{ERC}(r_1) \cup \mathrm{ERC}(r_2)$, yet any flux feasible for a DO containing $a$ and $b$ has $\hat v_3 > 0$. A species $s_i$ is overproduced by $\hat v$ if $(N\hat v)_i > 0$.
 
@@ -16,8 +16,11 @@ the reactions switched on once $\hat r$ runs.
 
 **Lemma 3 (equivalent definition).** $R \subseteq \mathcal{R}$ is a SOR iff there is $\hat v \in \mathbb{R}^m_+$ with
 
-1. self-maintenance: $N\hat v \ge 0$, and
-2. closedness with full support: $R = \{r_j : \hat v_j > 0\} = \bigcup\{\mathrm{ERC}(r_j) : \hat v_j > 0\}$.
+1. self-maintenance: $N\hat v \ge 0$,
+2. closedness with full support: $R = \{r_j : \hat v_j > 0\} = \bigcup\{\mathrm{ERC}(r_j) : \hat v_j > 0\}$, and
+3. inflow: every reaction with empty support lies in $R$.
+
+Without clause 3 the characterization fails in networks with an inflow reaction: $\hat v = 0$ satisfies 1 and 2 for $R = \emptyset$, but every compartment supports the inflow reactions, so every SOR contains them. For nonempty $R$, clause 3 follows from 2.
 
 **Lemma 1.** Each SOR has a unique largest set of species that some flux supported exactly on it overproduces.
 

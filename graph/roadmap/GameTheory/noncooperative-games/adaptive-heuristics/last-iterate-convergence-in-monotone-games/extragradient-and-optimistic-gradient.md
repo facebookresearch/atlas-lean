@@ -6,7 +6,7 @@ $$
 z_{t + 1/2} = \Pi_{\mathcal{Z}}\bigl(z_t - \eta F(z_t)\bigr), \qquad z_{t+1} = \Pi_{\mathcal{Z}}\bigl(z_t - \eta F(z_{t+1/2})\bigr),
 $$
 
-and optimistic gradient descent-ascent (Popov's method) iterates $w_{t+1} = \Pi_{\mathcal{Z}}(w_t - \eta F(z_t))$, $z_{t+1} = \Pi_{\mathcal{Z}}(w_{t+1} - \eta F(z_t))$, using only one new operator evaluation per step. In a game, each player updates her own block of $z$ with her own gradient, so both methods are uncoupled learning dynamics.
+and optimistic gradient descent-ascent (Popov's method) iterates $w_{t+1} = \Pi_{\mathcal{Z}}(w_t - \eta F(z_t))$, $z_{t+1} = \Pi_{\mathcal{Z}}(w_{t+1} - \eta F(z_t))$, using only one new operator evaluation per step.
 
 ## Depends on
 
