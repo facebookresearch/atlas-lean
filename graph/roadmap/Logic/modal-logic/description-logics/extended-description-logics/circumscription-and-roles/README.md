@@ -24,6 +24,7 @@ When only concept names are minimized or fixed, instance checking, satisfiabilit
 - [ALC frame consequence reduces to role-fixing instance checking with the universal role](frame-consequence-with-the-universal-role.md)
 - [ALC frame consequence on transitive expansions reduces to role-fixing instance checking](frame-consequence-with-two-fixed-roles.md)
 - [Monadic second-order consequence reduces to role-fixing ALC instance checking](mso-consequence-to-role-fixing-instances.md)
+- [Concept satisfiability with respect to a circumscribed knowledge base](concept-satisfiability-in-a-ckb.md)
 
 ## Sources
 
