@@ -4,7 +4,7 @@ In a preorder, a subset $S$ is closed under directed suprema if every least uppe
 
 ## Idea
 
-No completeness of the ambient order is assumed. A directed subset with no least upper bound contributes no point that must be included.
+No completeness of the ambient order is assumed: a directed subset without a least upper bound imposes no condition. In the Scott topology this closure property, together with being a lower set, characterises the closed sets.
 
 ## Statements
 

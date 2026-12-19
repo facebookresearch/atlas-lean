@@ -4,7 +4,7 @@ An object consists of a type in universe $u$ with a partial order and a chosen l
 
 ## Idea
 
-A constant sequence has its own value as least upper bound. Completeness here concerns ascending sequences, not arbitrary subsets or an empty chain.
+The maps in this category are monotone maps that preserve suprema of increasing sequences. Bundling the orders lets one compose precisely those maps. Completeness here concerns ascending sequences, not arbitrary subsets or an empty chain; no least element is required.
 
 ## Statements
 
