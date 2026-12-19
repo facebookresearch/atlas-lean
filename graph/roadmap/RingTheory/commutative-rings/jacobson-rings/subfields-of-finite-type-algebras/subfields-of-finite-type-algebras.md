@@ -6,9 +6,8 @@ Then $L$ is finitely generated as an $R$-module: there is a finite list of eleme
 
 ## Related results
 
-- [Zariski's lemma](../../ideals-and-constructions/hilbert-s-nullstellensatz/zariski-lemma.md)
-- [Jacobson ring](https://github.com/facebookresearch/atlas-lean/blob/ae2c59df233bef82f4fc7e30081be64498c567be/graph/roadmap/RingTheory/commutative-rings/jacobson-rings/jacobson-ring.md)
-- [An Artinian finite-type algebra over a Jacobson ring is module-finite](https://github.com/facebookresearch/atlas-lean/blob/7f123adf695075cb567d7ddca8ee50b2fd81190b/graph/roadmap/RingTheory/commutative-rings/jacobson-rings/when-a-finite-type-algebra-is-module-finite/artinian-algebra.md)
+- [Zariski's lemma](../../../ideals-and-constructions/hilbert-s-nullstellensatz/zariski-lemma.md)
+- [Jacobson ring](../jacobson-ring.md)
 
 ## Sources
 
