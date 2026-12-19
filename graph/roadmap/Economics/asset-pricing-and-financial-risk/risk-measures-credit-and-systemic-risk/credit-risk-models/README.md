@@ -15,3 +15,7 @@ Models of default: the hazard process of a default time and the conditional expe
 - [Compensated default integrals are uniformly integrable martingales](compensated-default-integrals-are-uniformly-integrable-martingales.md)
 - [Survival density is a uniformly integrable martingale](survival-density-is-a-uniformly-integrable-martingale.md)
 - [Pricing credit default swaps in a hazard process model](pricing-credit-default-swaps-in-a-hazard-process-model.md)
+- [Uniform moment bounds for portfolio default intensities](uniform-portfolio-intensity-moments.md)
+- [Riccati coefficient for default survival](default-survival-riccati-coefficient.md)
+- [Existence and uniqueness of the portfolio contagion fixed point](portfolio-contagion-fixed-point.md)
+- [Affine survival transform for the limiting square-root intensity](affine-transform-for-default-survival.md)
