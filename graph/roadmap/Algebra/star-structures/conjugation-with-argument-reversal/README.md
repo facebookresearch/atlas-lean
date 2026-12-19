@@ -1,6 +1,6 @@
 # Conjugation with argument reversal
 
-For a function from an additive group to a commutative semiring with star-ring structure, conjugation-negation sends $f$ to the function with value $f(-x)^*$ at $x$.
+Let $G$ be an additive group, let $R$ be a commutative semiring with an additive, product-reversing involution $r\mapsto r^*$, and let $f:G\to R$. Conjugation-negation sends $f$ to the function on $G$ whose value at $x$ is $f(-x)^*$.
 
 ## Idea
 
