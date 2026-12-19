@@ -17,20 +17,14 @@ For either reflection $F$, these partial sums converge to $F(t)$ at a continuity
 - [Piecewise smooth real data on a finite interval](piecewise-smooth-interval-data.md)
 - [Real Fourier coefficients on a symmetric period](real-coefficients-on-a-symmetric-period.md)
 - [Convergence of a series in order](../../../../sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Midpoint convergence on a full period for piecewise smooth data](midpoint-convergence-on-a-full-period-for-piecewise-smooth-data.md): apply to each periodic reflection, including at the joins.
 
 ## Proof depends on
 
 - [Integral of an odd function over a symmetric interval](../../../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/odd-integral-eq-zero.md): the unwanted coefficients integrate an odd product.
 - [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): reflection carries the negative half of the integral to the positive half with absolute Jacobian one; for an even product the contributions add.
 
-## Expansion
-
-Supply the full-period midpoint convergence result of Lebl’s Theorem 4.3.1 (p. 211) for the piecewise smooth periodic reflections used in Theorem 4.4.1 (p. 220).
-
-## Related topics
-
-- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../dirichlet-pointwise-convergence.md): a bounded-variation result for complex symmetric partial sums, related to Lebl’s piecewise smooth midpoint theorem.
-
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., v6.11, §4.4.1, p. 218, reflects the given values and normally assumes zero odd endpoint data; checking parity under this convention is posed as an exercise in Exercise 4.4.2. Here the odd representative is set to zero at both endpoints, which changes neither coefficient integrals nor one-sided limits. For the half-range coefficients see §§4.4.1–2, pp. 218–220, Theorem 4.4.1; for convergence to the periodic midpoint see §4.3.2, Theorem 4.3.1 and the following paragraph, p. 211.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.12 (11 December 2026), §4.4.1, p. 218 (reflections; Exercise 4.4.2 asks about parity with zero odd endpoint data); §4.4.2, pp. 219 to 220 (parity calculations and Theorem 4.4.1, including the constant term); §4.3.2, p. 211 (Theorem 4.3.1 and the discussion of changing point values). The pointwise odd convention here uses zero for both endpoint values before reflection.
+- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [`intervalIntegral.integral_congr_Ioo_of_le`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean#L1256) (the integral on the half interval is unaffected by changing only endpoint values).
