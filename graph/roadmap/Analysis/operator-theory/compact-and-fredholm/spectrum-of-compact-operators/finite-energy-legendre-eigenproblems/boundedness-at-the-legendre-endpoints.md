@@ -18,7 +18,7 @@ Then $u$ is bounded near each of $-1$ and $1$ inside the interval. No boundary v
 
 - [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): differences of the flux $(1-x^2)u'$ and of $u$ on compact subintervals.
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): the exponent pair $(2,2)$ for the integral of $|u|$ on a short interval.
-- [Integral affine reciprocal](../../../../real-functions/integration/definite-integrals-of-elementary-functions/integral-affine-reciprocal.md): logarithmic divergence of the integral of the reciprocal distance to an endpoint.
+- [Integral affine reciprocal](../../../../real-functions/integration/evaluations-of-definite-and-improper-integrals/definite-integrals-of-elementary-functions/integral-affine-reciprocal.md): logarithmic divergence of the integral of the reciprocal distance to an endpoint.
 - [Derivatives and integrals of power laws](../../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md): integrability of the inverse square root of that distance.
 
 ## Sources
