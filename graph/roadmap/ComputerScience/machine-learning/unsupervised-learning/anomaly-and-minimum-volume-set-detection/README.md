@@ -8,3 +8,6 @@ Minimum-volume sets and generalized quantiles, one-class SVM consistency, the cl
 - [Polonik's minimum volume sets and generalized quantile processes](minimum-volume-sets-and-generalized-quantiles.md)
 - [Rigollet-Vert optimal rates for plug-in density level set estimators](plug-in-density-level-set-rates.md)
 - [Scott-Nowak learning of minimum volume sets](learning-minimum-volume-sets.md)
+- [Glivenko–Cantelli class for a probability law](glivenko-cantelli-class-for-a-law.md)
+- [Uniform consistency of generalized quantile values](uniform-consistency-of-generalized-quantile-values.md)
+- [Continuity of minimum-volume values without flat density levels](continuity-of-minimum-volume-values-without-flat-density-levels.md)
