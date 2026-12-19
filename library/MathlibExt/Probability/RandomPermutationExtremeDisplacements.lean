@@ -13,6 +13,7 @@ public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Nat.Dist
+import MathlibExt.Probability.InfiniteMixtureLimit
 import MathlibExt.Probability.OccupancyAsymptotics
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.Normed.Group.Tannery
@@ -55,10 +56,11 @@ derived here using the rook numbers and hit numbers of `RookTheory`.
 -/
 
 open Finset Function Filter Topology Equiv
-open MathlibExt.Probability.OccupancyAsymptotics (expTerm tendsto_descFactorial_div_pow
-  tendsto_div_zero_of_div_sqrt eventually_two_mul_add_lt weierstrass_product_bounds
+open MathlibExt.Probability.OccupancyAsymptotics (expTerm tendsto_div_zero_of_div_sqrt
+  eventually_two_mul_add_lt weierstrass_product_bounds
   hasSum_natCast_mul_expTerm tendsto_exp_neg_sq_half_of_exp_bounds
   sub_eq_neg_mul_one_sub_prod_of_eq_prod tendsto_natCast_mul_sub_of_eq_prod)
+open MathlibExt.Probability.InfiniteMixtureLimit (tendsto_descFactorial_div_pow)
 namespace MathlibExt.Probability.RandomPermutationExtremeDisplacements
 
 private abbrev Board (n : ℕ) := Finset (Fin n × Fin n)
