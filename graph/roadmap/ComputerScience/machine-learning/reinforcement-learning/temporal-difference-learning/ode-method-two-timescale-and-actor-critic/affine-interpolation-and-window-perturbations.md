@@ -29,6 +29,7 @@ $$
 
 - [Euclidean space $\mathbb{R}^n$](../../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md) with Lebesgue measure for the integral of $\bar U$ in $\Delta(t,T)$.
 
 ## Proof depends on
 

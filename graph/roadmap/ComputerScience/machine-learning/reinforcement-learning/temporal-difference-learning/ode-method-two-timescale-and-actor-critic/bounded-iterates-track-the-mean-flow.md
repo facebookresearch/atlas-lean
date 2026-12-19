@@ -19,10 +19,12 @@ Then $X$ is an asymptotic pseudotrajectory of $\Phi$.
 - [Asymptotic pseudotrajectory of a semiflow](asymptotic-pseudotrajectory.md)
 - [Euclidean space $\mathbb{R}^n$](../../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
+- [Classical solution of a first-order initial value problem](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/solution-of-a-first-order-initial-value-problem.md) with $I=\mathbb R$, $t_0=0$ and $f(t,z)=F(z)$.
 
 ## Proof depends on
 
 - [Characterization of asymptotic pseudotrajectories by translates of a path](limits-of-translated-paths.md)
+- [Derivative of an interval integral at the upper endpoint](../../../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md) for the continuous integrand $F\circ Y$ in the limit of (12), where $Y$ is a limit of translates of $X$.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md)
 
 ## Sources
