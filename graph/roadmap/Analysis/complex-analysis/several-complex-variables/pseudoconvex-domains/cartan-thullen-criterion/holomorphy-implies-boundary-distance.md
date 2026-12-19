@@ -6,6 +6,7 @@ Let $U\subsetneq\mathbb C^n$ be a domain of holomorphy: there are no nonempty op
 
 - [Holomorphic hull relative to a domain](relative-holomorphic-hull.md)
 - [Preservation of distance to the boundary by holomorphic hulls](boundary-distance-condition.md)
+- [Domain of holomorphy in complex coordinate space](../complete-reinhardt-domains/domain-of-holomorphy.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 
