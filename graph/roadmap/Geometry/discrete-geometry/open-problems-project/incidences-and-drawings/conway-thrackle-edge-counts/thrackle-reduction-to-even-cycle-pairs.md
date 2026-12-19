@@ -11,7 +11,7 @@ In Woodall's reduction, as recalled by Fulek, suppose no graph consisting of two
 
 ## Proof depends on
 
-- [The three shapes of a leafless bicyclic graph](leafless-bicyclic-graph-shapes.md).
+- [Cycle and path forms of a leafless bicyclic graph](cycle-and-path-forms-of-a-leafless-bicyclic-graph.md).
 - [Conway's odd-cycle doubling gives a bipartite graph](conway-odd-cycle-doubling.md): this gives bipartiteness and the length of the doubled cycle, not a verification that the doubled drawing is a thrackle.
 - [Bipartite graphs are the graphs without odd cycles](../../../../../GraphTheory/social-networks/balance-of-signed-graphs/is-bipartite-iff-forall-is-cycle-even.md).
 
