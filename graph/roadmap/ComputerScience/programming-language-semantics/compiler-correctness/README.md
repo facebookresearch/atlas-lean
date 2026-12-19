@@ -13,7 +13,6 @@
 - [Translation validation](translation-validation.md)
 - [Root and walk characterization of reachable cells](reachable-iff.md)
 - [Profile](profile.md)
-- [Notions of semantic preservation](profile-2.md)
 - [Bisimulation iff](bisimulation-iff.md)
 - [Safe Backward of backward](safe-backward-of-backward.md)
 - [Safe Forward of forward](safe-forward-of-forward.md)
