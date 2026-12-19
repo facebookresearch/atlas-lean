@@ -21,10 +21,7 @@ recognizes runs whose letters are tagged by the current state before mapping the
 
 ## References
 
-- D. Micciancio, *Nondeterministic FST*, UCSD CSE 105 (Winter 2015), §1, Corollary 1,
-  <https://cseweb.ucsd.edu/classes/wi15/cse105-b/nfst.pdf>.
-- J. Berstel, *Transductions and Context-Free Languages* (1979), Chapter II, Theorem 2.1
-  (not read; unverified).
+- [D. Micciancio, *Nondeterministic FST* (§1, Corollary 1)][micciancio2015nfst]
 -/
 
 @[expose] public section
@@ -100,13 +97,11 @@ private theorem trace_accepts (r : Q) (ts : List (Q × I)) :
 transducer with finitely many states and a finite input alphabet, the outputs of accepted inputs
 from a regular language form a regular language. The output alphabet need not be finite.
 
-Source: J. Berstel, *Transductions and Context-Free Languages* (1979), Chapter II, Theorem 2.1
-(not read; unverified).
+The cited source states regularity of the image for finite alphabets. The version with an
+arbitrary output alphabet, a set of accepting states, a fixed initial output, and
+state-dependent final outputs is proved here.
 
-Source: D. Micciancio, *Nondeterministic FST*, UCSD CSE 105 lecture notes (Winter 2015), §1,
-Corollary 1, <https://cseweb.ucsd.edu/classes/wi15/cse105-b/nfst.pdf>, states regularity of the
-image for finite alphabets. The version with an arbitrary output alphabet, a set of accepting
-states, a fixed initial output, and state-dependent final outputs is proved here. -/
+Source: [D. Micciancio, *Nondeterministic FST* (§1, Corollary 1)][micciancio2015nfst]. -/
 theorem sequential_transducer_image_isRegular {State In Out : Type*}
     [Finite State] [Finite In] (S : SequentialTransducer State In Out) {L : Language In}
     (hL : L.IsRegular) :
