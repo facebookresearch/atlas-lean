@@ -4,7 +4,11 @@ Classical MDS, Isomap geodesic approximation, Hessian eigenmaps, minimax manifol
 
 - [Hessian eigenmaps recover isometric coordinates](hessian-eigenmaps-recover-isometric-coordinates.md)
 - [Isomap graph distances approximate manifold geodesics](isomap-graph-geodesic-approximation.md)
-- [Minimax manifold estimation in Hausdorff distance](minimax-manifold-estimation.md)
+- [Manifolds with a lower bound on reach](manifolds-with-a-lower-bound-on-reach.md)
+- [Sampling a manifold with perpendicular noise](perpendicular-noise-sampling.md)
+- [Minimax Hausdorff risk for manifold estimation](manifold-hausdorff-risk.md)
+- [Upper bound for manifold estimation with perpendicular noise](manifold-estimation-upper-bound.md)
+- [Lower bound and geometric estimates for manifold estimation](manifold-estimation-lower-bound-and-estimates.md)
 - [Niyogi-Smale-Weinberger homology inference from random samples](homology-inference-from-random-samples.md)
 - [Random projections of smooth manifolds](random-projections-of-smooth-manifolds.md)
 - [Schoenberg-Young-Householder characterization behind classical MDS](schoenberg-euclidean-distance-matrix-characterization.md)
