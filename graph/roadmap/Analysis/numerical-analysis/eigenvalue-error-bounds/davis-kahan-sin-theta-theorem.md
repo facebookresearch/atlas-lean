@@ -4,7 +4,7 @@ Let $\Sigma$ and $\hat\Sigma$ be real symmetric $p \times p$ matrices with eigen
 
 $$\delta = \min(\lambda_{r-1} - \lambda_r,\ \lambda_s - \lambda_{s+1}) > 0, \qquad \lambda_0 = +\infty,\ \lambda_{p+1} = -\infty .$$
 
-Let $V = (v_r, \dots, v_s)$ and $\hat V = (\hat v_r, \dots, \hat v_s)$ be real $p \times d$ matrices with orthonormal columns such that $\Sigma v_j = \lambda_j v_j$ and $\hat\Sigma \hat v_j = \hat\lambda_j \hat v_j$ for $j = r, \dots, s$. Let $\sigma_1 \ge \dots \ge \sigma_d$ be the [singular values](../../../LinearAlgebra/matrix-decompositions/singular-values/singular-values.md) of $\hat V^{\mathsf T} V$ (all in $[0, 1]$), let the principal angles between the column spaces be $\theta_i = \arccos \sigma_i$, and let $\sin\Theta(\hat V, V)$ be the diagonal matrix with entries $\sin\theta_1, \dots, \sin\theta_d$. Then
+Let $V = (v_r, \dots, v_s)$ and $\hat V = (\hat v_r, \dots, \hat v_s)$ be real $p \times d$ matrices with orthonormal columns such that $\Sigma v_j = \lambda_j v_j$ and $\hat\Sigma \hat v_j = \hat\lambda_j \hat v_j$ for $j = r, \dots, s$. Let $\sigma_1 \ge \dots \ge \sigma_d$ be the [singular values](../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-values/singular-values.md) of $\hat V^{\mathsf T} V$ (all in $[0, 1]$), let the principal angles between the column spaces be $\theta_i = \arccos \sigma_i$, and let $\sin\Theta(\hat V, V)$ be the diagonal matrix with entries $\sin\theta_1, \dots, \sin\theta_d$. Then
 
 $$\|\sin\Theta(\hat V, V)\|_F \le \frac{2 \min\bigl(d^{1/2}\|\hat\Sigma - \Sigma\|_{\mathrm{op}},\ \|\hat\Sigma - \Sigma\|_F\bigr)}{\delta},$$
 
