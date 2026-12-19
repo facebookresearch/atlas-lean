@@ -11,6 +11,8 @@ A polynomial on the dual numbers has an ordinary part and an infinitesimal part.
 - [A dual number has zero scalar coefficient exactly when the infinitesimal divides it](https://github.com/facebookresearch/atlas-lean/blob/1c23c151221c626587a0d8ae3e69de270de5f3df/graph/roadmap/RingTheory/commutative-rings/nilpotent-augmentations-of-dual-numbers/the-augmentation-ideal-of-the-dual-numbers/zero-scalar-coefficient.md)
 - [Exact first-order evaluation at a square-zero increment](https://github.com/facebookresearch/atlas-lean/blob/86a493501a39fe130054f2ceb467f8e79288ed8c/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/evaluating-polynomials-at-nilpotent-increments/square-zero-increment.md)
 - [Polynomial functions over finite fields](https://github.com/facebookresearch/atlas-lean/blob/6d0e3ebb925930101b05a8e2d927c6bbf73aa67d/graph/roadmap/FieldTheory/finite-fields/permutation-polynomials/polynomial-functions-over-finite-fields/README.md)
+- [A polynomial permutation of the dual numbers induces a permutation of the base ring](polynomial-permutation-descends-to-base-ring.md)
+- [A nonunit derivative causes a collision in a dual-number fiber](nonunit-derivative-causes-fiber-collision.md)
 
 ## Sources
 
