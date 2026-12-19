@@ -22,7 +22,7 @@ The right side is a block diagonal matrix. This equivalence permits separate cha
 
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md) gives $R[t]/(h)$; §3, equation (3.1) (v2, p. 6) specifies the companion convention for multiplication on it.
 - [Mul Mod Linear Resultant](../../not-yet-classified/det-mul-mod-linear-eq-resultant.md) identifies the determinant of multiplication modulo a monic polynomial with a resultant; that declaration places the monic modulus first, whereas (1.1) (v2, p. 2) writes $\operatorname{Res}(f,h)$.
-- [Smith normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/smith-normal-form.md) describes the divisibility chain in the principal ideal domain case; here the elementary divisor domain hypothesis provides Smith forms, and a unimodular matrix means one whose determinant is a unit (v2, p. 4).
+- [Smith normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/smith-normal-form.md) describes the divisibility chain in the principal ideal domain case; here the elementary divisor domain hypothesis provides Smith forms, and a unimodular matrix means one whose determinant is a unit (v2, p. 4).
 
 ## Proof depends on
 
