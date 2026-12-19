@@ -6,11 +6,11 @@ An automaton with $n$ monitor counters reads an infinite word and starts, increm
 
 A run is *accepting* if some state of $F$ occurs infinitely often, some counter is started infinitely often, and every started counter is eventually terminated. An accepting run defines the sequence of integers obtained by recording, at each position where a counter is started, the value of that counter when it is next terminated (positions where no counter starts are skipped). For a value function $f$ on infinite sequences of integers, such as $\sup$, $\inf$, $\limsup$, $\liminf$ or the limit average (in the source, the $\limsup$ of the averages of the first $k$ values), the *$f$-automaton with monitor counters* assigns to a run the value $f$ of this sequence, and to a word the infimum of the values of its accepting runs ($+\infty$ if it has none). The *emptiness problem* asks, given such an automaton $\mathcal{A}$ and $\lambda \in \mathbb{Q}$, whether some word $w$ has $\mathcal{A}(w) \le \lambda$.
 
-For $f \in \{\sup, \inf, \limsup, \liminf, \text{limit average}\}$ (Lemma 3.4 of the source), deterministic $f$-automata with monitor counters translate in polynomial time into deterministic nested weighted automata of bounded width with sum-valued slave automata, and conversely in exponential time; weights are given in unary.
+For $f\in\{\sup,\inf,\limsup,\liminf,\text{limit average}\}$, deterministic $f$-automata with monitor counters translate in polynomial time into equivalent deterministic [nested weighted automata of bounded width with sum-valued slaves](bounded-width-nested-sum-automata.md); weights are given in unary. The [reverse translation](bounded-width-translation-to-monitor-counters.md) assigns one monitor counter per slot for an active slave invocation.
 
 ## Depends on
 
-None.
+This node has no prerequisites.
 
 ## Proof depends on
 
