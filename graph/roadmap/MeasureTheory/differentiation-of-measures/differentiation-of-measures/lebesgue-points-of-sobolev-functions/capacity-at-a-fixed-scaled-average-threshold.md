@@ -11,7 +11,7 @@ Then $\operatorname{Cap}_p(E_\varepsilon)=0$, where $\operatorname{Cap}_p$ is th
 
 ## Depends on
 
-- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md): defines the real powers appearing in the statement.
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md): defines the real powers appearing in the statement.
 - [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): capacity is defined by an infimum in the extended nonnegative reals.
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Weak derivative](../../../../Analysis/function-spaces/sobolev-embedding-theorem/is-weak-deriv.md)
