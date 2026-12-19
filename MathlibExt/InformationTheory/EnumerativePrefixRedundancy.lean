@@ -26,17 +26,23 @@ private lemma headers {A : Type*} (a b c d r : List A) (h : a ++ b ++ r = c ++ d
   simpa only [List.take_left,← len,List.take_append_of_le_length (le_of_eq len),
     List.take_of_length_le (le_of_eq len.symm)] using z
 
-/-- **Enumerating binary words by weight gives a prefix code with logarithmic redundancy.**
-Identify a binary block of length $n$ with its set $S$ of one-positions. Encode $|S|$ in a
-fixed header of $b=\lceil\log_2(n+1)\rceil$ bits, followed by its rank among equal-weight
-words in $\lceil\log_2\binom n{|S|}\rceil$ bits. For every exchangeable block law the mean
-length is at most its entropy in bits plus $b+1$. A deterministic all-zero block already
-incurs $b$ bits of redundancy. The same code works for all the laws, including point masses.
+-- The proof builds the code explicitly: a header of `Nat.clog 2 (n + 1)` bits holding `S.card`,
+-- followed by the index of `S` in a fixed enumeration of the subsets of that size.
+/-- **A prefix code with weight-class lengths and logarithmic redundancy.**
+Identify a binary block of length $n$ with its set $S$ of one-positions, and let
+$b=\lceil\log_2(n+1)\rceil$. There is a prefix-free binary code on these sets that gives each
+$S$ a codeword of exactly $b+\lceil\log_2\binom n{|S|}\rceil$ bits; in particular, the empty
+set (the all-zero block) receives a codeword of exactly $b$ bits. The same code satisfies the
+following for every law $p$ on the sets that is nonnegative, sums to $1$ and gives equal mass
+to sets of equal size: the mean codeword length $\sum_S p(S)\,\ell(S)$, where $\ell(S)$ is
+the length of the codeword of $S$, is at most the entropy $\sum_S -p(S)\log_2 p(S)$ plus
+$b+1$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part II, Exercise II.14(a,b), pp. 268–269, asks to verify prefix coding
-and bound redundancy for unknown iid binary biases. The finite exchangeable-law bound and
-point-mass witness are proved here.
+of August 16, 2024, Part II, Exercise II.14(a,b), pp. 268–269, asks to verify that a
+weight-then-index code is a prefix code and to bound its redundancy for unknown iid binary
+biases. The existence of a prefix code with these lengths and the bound for every finite law
+constant on weight classes are derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem enumerative_prefix_redundancy (n : ℕ) :
     ∃ code : Finset (Fin n) → List Bool, IsPrefixFree code ∧
