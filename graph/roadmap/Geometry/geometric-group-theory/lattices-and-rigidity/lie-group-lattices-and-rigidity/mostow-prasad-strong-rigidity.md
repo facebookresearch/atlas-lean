@@ -13,6 +13,8 @@ If $\Gamma_1 \le G_1$ and $\Gamma_2 \le G_2$ are irreducible lattices in connect
 
 - [Borel density theorem](borel-density-theorem.md)
 - [Mostow rigidity, algebraic form](../../../../Geometry/metric-geometry/hyperbolic-geometry/mostow-rigidity-theorem/mostow-rigidity.md)
+- [Ambient dimension of cocompact real-hyperbolic lattices](ambient-dimension-of-cocompact-real-hyperbolic-lattices.md)
+- [Equivariant quasi-isometry for cocompact lattices in hyperbolic 3-space](equivariant-quasi-isometry-for-cocompact-hyperbolic-3-lattices.md)
 
 ## Expansion
 
@@ -22,6 +24,8 @@ Decompose the proof into four major stages:
 2. **Boundary extension to the Furstenberg / visual boundary**: extending $\tilde{f}$ to a $\varphi$-equivariant homeomorphism $\partial \tilde{f} : \partial X_1 \to \partial X_2$ (a quasiconformal map on $S^{n-1} = \partial \mathbb{H}^n$ in the rank-$1$ hyperbolic case, or a Tits-building isomorphism at infinity in the higher-rank cocompact case; Mostow 1973).
 3. **Ergodicity and conformal / algebraic rigidity**: using ergodicity of $\Gamma_1$ on the boundary (via Moore's ergodicity theorem) and Rademacher's differentiability theorem (rank $1$) or the Fundamental Theorem of Projective Geometry / Tits' building rigidity (higher rank) to show $\partial \tilde{f}$ is induced by a Lie group isomorphism $\Phi : G_1 \xrightarrow{\sim} G_2$.
 4. **Higher-rank nonuniform lattices via superrigidity (Margulis 1991, Ch. VII)**: for nonuniform irreducible lattices with $\operatorname{rank}_{\mathbb{R}}(G_1) \ge 2$, extending $\varphi$ and $\varphi^{-1}$ directly from Margulis's superrigidity theorem, with uniqueness following from Borel density.
+
+In the cocompact real-hyperbolic case, first recover the ambient dimension from the lattice isomorphism. In dimension three, use the isomorphism to obtain an equivariant quasi-isometry of hyperbolic space (Morris, §15.2, p. 310, dimension claim and equation (15.2.1)). Continue with boundary extension and conformal rigidity, treat the nonuniform real-hyperbolic, other rank-one, and higher-rank cases, and use Borel density for uniqueness.
 
 ## Sources
 
