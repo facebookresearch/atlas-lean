@@ -24,6 +24,8 @@ None.
 
 Needed: the Lake–Thomas expression of $U_f$ as the number of segments per strand times a per-segment rupture work (with the assumption that all segments of a bridging strand are loaded near rupture), its molecular adjustment (Wang et al.), the dependence of $m$ on strand length and polymer density for a stated topology (for monodisperse Gaussian strands at fixed polymer density $m$ decreases with strand length), and the geometric argument for $C^{2/3}$ under isotropic swelling of a fixed topology.
 
+- Prove that if the contour length of a strand grows with tension $f$ as $L = L_0(1 + f/f_s)$, the enthalpic energy stored per repeat unit of length $l$ at the breaking force $f_{break}$ is $f_{break}^2\,l/(2f_s)$ (stated without proof in Wang et al., 2019, Eq. (3)).
+
 ## Sources
 
 - X. Zhao, "Multi-scale multi-mechanism design of tough hydrogels: building dissipation into stretchy networks", Soft Matter 10, 672–687 (2014), <https://doi.org/10.1039/C3SM52272E>; author manuscript read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC4040255/>: Section 2.2, Eqs. (3)–(4), Figure 3a and the following estimate
