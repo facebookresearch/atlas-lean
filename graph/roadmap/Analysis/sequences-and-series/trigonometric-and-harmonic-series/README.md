@@ -2,6 +2,8 @@
 
 Closed forms for series in powers of sin, cos or tan, central binomial series in trigonometric arguments, partial-fraction series of trigonometric functions, and identities with harmonic or odd harmonic numbers, as in Ramanujan's notebooks Chapter 9.
 
+- [Euler's infinite product for the sine](euler-s-infinite-product-for-the-sine/README.md)
+- [Partial fraction expansion of the cotangent](partial-fraction-expansion-of-the-cotangent/README.md)
 - [Arcsine series and central binomial sums](arcsine-series-and-central-binomial-sums/README.md)
 - [Arctangent sums and series](arctangent-sums-and-series/README.md)
 - [Central binomial series in trigonometric arguments](central-binomial-series-in-trigonometric-argumen/README.md)

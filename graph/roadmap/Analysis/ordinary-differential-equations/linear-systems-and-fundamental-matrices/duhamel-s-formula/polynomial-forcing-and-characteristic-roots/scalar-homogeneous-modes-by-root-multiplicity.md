@@ -13,7 +13,7 @@ are a basis over $\mathbb C$ of the complex-valued solutions of $P(D)x=0$ on $\m
 
 ## Proof depends on
 
-- [Jordan normal form](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md)
+- [Jordan normal form](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md)
 - [Exponential of a nilpotent matrix](../../../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/matrix-exp-eq-sum-of-is-nilpotent.md)
 - [Global existence and uniqueness for homogeneous linear ODEs](../../exists-unique-has-deriv-at-eq-continuous.md): the companion state is the initial jet; complex coordinates may be regarded as pairs of real ones.
 
