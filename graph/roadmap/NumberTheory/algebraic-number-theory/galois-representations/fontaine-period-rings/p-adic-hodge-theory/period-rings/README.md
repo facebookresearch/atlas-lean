@@ -90,6 +90,8 @@ The folder has pages for:
 - [Higher-slope vector by successive approximation](higher-slope-vector-by-successive-approximation.md)
 - [Frobenius eigenspace model for Colmez's constraint space](colmez-constraint-space-frobenius-model.md)
 - [Coordinate splitting for dependent parameters in Colmez's lemma](colmez-dependent-parameter-splitting.md)
+- [Prismatic de Rham period sheaves](prismatic-de-rham-period-sheaves.md)
+- [Hodge–Tate completion of prismatic Frobenius enlargements](hodge-tate-completion-of-prismatic-frobenius-enlargements.md)
 
 ## Sources
 
