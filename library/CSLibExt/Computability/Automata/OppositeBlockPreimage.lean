@@ -19,11 +19,9 @@ namespace OppositeBlock
 /-- **Encode letters by opposite ordered bit pairs.**
 The first letter (false) emits 01; the second (true) emits 10. The input order is retained.
 
-Source: J. Hopcroft, R. Motwani and J. Ullman, Introduction to Automata Theory, Languages, and
-Computation, third edition, Pearson New International Edition (ISBN 978-1-292-05616-6),
-publisher's sample PDF, §4.2, worked inverse-image example, p. 143,
-<https://pearson.de/media/muster/ext/9781292056166.pdf>. This is the substitution in the worked
-example. -/
+Source: [J. Hopcroft, R. Motwani and J. Ullman, *Introduction to Automata Theory, Languages, and
+Computation* (§4.2, worked inverse-image example, p. 143)][hopcroft3eautomata]. This is the
+substitution in the worked example. -/
 def encode : List Bool → List Bool
   | [] => []
   | false :: xs => false :: true :: encode xs
@@ -33,11 +31,9 @@ def encode : List Bool → List Bool
 A one completes a tile immediately. At a zero the next bit must also be zero; a final
 unpaired zero fails. The empty sequence passes.
 
-Source: J. Hopcroft, R. Motwani and J. Ullman, Introduction to Automata Theory, Languages, and
-Computation, third edition, Pearson New International Edition (ISBN 978-1-292-05616-6),
-publisher's sample PDF, §4.2, worked inverse-image example, p. 143,
-<https://pearson.de/media/muster/ext/9781292056166.pdf>. The procedure here decides the target
-language of the example. -/
+Source: [J. Hopcroft, R. Motwani and J. Ullman, *Introduction to Automata Theory, Languages, and
+Computation* (§4.2, worked inverse-image example, p. 143)][hopcroft3eautomata]. The procedure here
+decides the target language of the example. -/
 def accepts : List Bool → Bool
   | [] => true
   | true :: xs => accepts xs
@@ -85,11 +81,9 @@ when it consists of zero or more copies of the two-letter block `ba` (the second
 followed by the first). The tile list at the left and the repetition count at the right
 are witnesses for the two language memberships.
 
-Source: J. Hopcroft, R. Motwani and J. Ullman, Introduction to Automata Theory, Languages, and
-Computation, third edition, Pearson New International Edition (ISBN 978-1-292-05616-6),
-publisher's sample PDF, §4.2, worked inverse-image example, p. 143,
-<https://pearson.de/media/muster/ext/9781292056166.pdf>. The example identifies the inverse
-image with the star of the pair ba. -/
+Source: [J. Hopcroft, R. Motwani and J. Ullman, *Introduction to Automata Theory, Languages, and
+Computation* (§4.2, worked inverse-image example, p. 143)][hopcroft3eautomata]. The example
+identifies the inverse image with the star of the pair ba. -/
 theorem preimage (w : List Bool) :
     (∃ xs : List Bool, xs.flatMap (fun b => if b then [true] else [false,false]) = encode w) ↔
       ∃ n : Nat, w = (List.replicate n [true,false]).flatten := by
