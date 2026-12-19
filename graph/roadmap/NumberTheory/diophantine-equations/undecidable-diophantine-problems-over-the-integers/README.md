@@ -4,7 +4,8 @@ Undecidability of Hilbert's tenth problem with few unknowns and bounded degree o
 
 - [The Diophantine problem over the positive integers with addition and x·2^y is undecidable](diophantine-problem-over-addition-and-x-2-y.md)
 - [Diophantine equations with unknowns restricted to squares or polygonal numbers are undecidable with seventeen or eighteen unknowns](diophantine-equations-over-squares-and-polygonal-numbers.md)
-- [Diophantine sentences over the positive integers with prefix ∃∃∀∃ are undecidable](exists-exists-forall-exists-over-n-undecidable.md)
+- [Diophantine sentences over the positive integers with prefix ∃∃∀∃ are undecidable](diophantine-sentences-over-the-positive-integers-with-prefix-eeae-are-undecidable.md)
+- [Every recursively enumerable set has a three-quantifier representation with a bounded universal quantifier](bounded-universal-three-quantifier-representation-of-recursively-enumerable-sets.md)
 - [Twelve mixed quantifier prefixes over integer Diophantine equations are undecidable](mixed-quantifier-prefixes-over-z-undecidable.md)
 - [Hilbert's tenth problem over the integers is undecidable with eleven unknowns and degree at most 1.69·10^63](h10-over-z-with-eleven-unknowns.md)
 - [Diophantine sentences over the integers with prefixes ∀⁹∃³ and ∀¹⁰∃² are undecidable](forall-exists-prefixes-over-z-undecidable.md)
