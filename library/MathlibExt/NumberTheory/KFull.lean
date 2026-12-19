@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/367.lean` (Formal Conjectures, revision
+052e41081fc7cd924311c33dbde51b56b2d6dd40), for the threshold in `Erdos367.B`:
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
 module
 
 public import Mathlib.Data.Nat.Factorization.Basic
@@ -25,8 +35,8 @@ values at `k = 0` and `k = 1` are documented and proved explicitly
 (such as `Nat.isKFull_of_two_le`) assume `2 ≤ k`. The `k = 2` specialization
 (`Nat.isKFull_two`) is the squarefull/powerful case.
 
-The function `Nat.powerfulPart` keeps exactly the prime-power factors whose
-exponents are at least two.
+The function `Nat.kFullPart` keeps the full exponent of each prime whose multiplicity
+is at least `k`. Its specialization at `k = 2` is `Nat.powerfulPart`.
 -/
 
 namespace Nat
@@ -41,21 +51,58 @@ The definition makes sense for every $k$; the source considers only $k \ge 2$. -
 public def IsKFull (k n : ℕ) : Prop :=
   n ≠ 0 ∧ ∀ p : ℕ, p.Prime → p ∣ n → p ^ k ∣ n
 
+/-- **The $k$-full part of a natural number.** For $n > 0$ take the product of $p^{v_p(n)}$
+over prime divisors $p$ of $n$ with $v_p(n) \ge k$. This gives $n$ for $k = 0, 1$.
+At $n = 0$ the product is empty and gives $1$ for every $k$.
+
+Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
+`FormalConjectures/ErdosProblems/367.lean` (`Erdos367.B`, revision
+`052e41081fc7cd924311c33dbde51b56b2d6dd40`). -/
+public def kFullPart (k n : ℕ) : ℕ :=
+  ∏ p ∈ n.primeFactors with k ≤ n.factorization p, p ^ n.factorization p
+
+/-- The $k$-full part is positive for all naturals $k,n$, including $n = 0$. -/
+public theorem kFullPart_pos (k n : ℕ) : 0 < kFullPart k n :=
+  Nat.pos_of_ne_zero <| Finset.prod_ne_zero_iff.mpr fun _ h =>
+    pow_ne_zero _ (prime_of_mem_primeFactors (Finset.mem_filter.mp h).1).ne_zero
+
+/-- **Prime exponents of the $k$-full part.** For all natural numbers $k,n,p$, the exponent
+of $p$ in the $k$-full part of $n$ is the whole exponent in $n$ if it is at least $k$, and
+zero otherwise. -/
+public theorem kFullPart_factorization (k n p : ℕ) :
+    (kFullPart k n).factorization p =
+      if k ≤ n.factorization p then n.factorization p else 0 := by
+  let f := n.factorization.filter (fun q => k ≤ n.factorization q)
+  have le : f ≤ n.factorization := by
+    intro i
+    simp [f, Finsupp.filter_apply]
+    split <;> omega
+  have eq : kFullPart k n = f.prod (· ^ ·) := by
+    unfold kFullPart Finsupp.prod f
+    rw [Finsupp.support_filter, support_factorization]
+    exact Finset.prod_congr rfl fun i hi => by
+      rw [Finsupp.filter_apply, ite_eq_left (Finset.mem_filter.mp hi).2]
+  rw [eq, factorization_prod_pow_eq_self_of_le_factorization le]
+  exact Finsupp.filter_apply _ _ _
+
 /-- **Powerful part of a natural number.** For a natural number $n \ge 1$ and a prime $p$, let
 $v_p(n)$ be the exponent of $p$ in $n$. The powerful (or $2$-full) part of $n$ is the product of
 the prime powers $p^{v_p(n)}$ over the primes $p$ dividing $n$ with $v_p(n) \ge 2$ (and $1$ if
 there are none). The powerful part of $0$ is defined to be $1$. -/
 public def powerfulPart (n : ℕ) : ℕ :=
-  Finset.prod (n.primeFactors.filter (fun p => 2 ≤ n.factorization p))
-    (fun p ↦ p ^ n.factorization p)
+  kFullPart 2 n
+
+/-- At threshold two, the $k$-full part is the powerful part for every natural $n$. -/
+@[simp] public theorem kFullPart_two (n : ℕ) : kFullPart 2 n = powerfulPart n := rfl
+
+/-- The powerful part is positive for every natural $n$, including $0$. -/
+public theorem powerfulPart_pos (n : ℕ) : 0 < powerfulPart n := kFullPart_pos 2 n
 
 @[simp] public theorem powerfulPart_zero : powerfulPart 0 = 1 := by
-  unfold powerfulPart
-  simp
+  simp [powerfulPart, kFullPart]
 
 @[simp] public theorem powerfulPart_one : powerfulPart 1 = 1 := by
-  unfold powerfulPart
-  simp
+  simp [powerfulPart, kFullPart]
 
 /-- **Prime exponents of the powerful part.** For natural numbers $n$ and $p$, write $v_p(n)$ for
 the exponent of $p$ in the prime factorization of $n$ (it is $0$ when $p$ is not a prime factor
@@ -63,44 +110,8 @@ of $n$). Then the exponent of $p$ in the powerful part of $n$ equals $v_p(n)$ if
 and $0$ otherwise. -/
 public theorem powerfulPart_factorization (n p : ℕ) :
     (powerfulPart n).factorization p =
-      if 2 ≤ n.factorization p then n.factorization p else 0 := by
-  unfold powerfulPart
-  rw [Nat.factorization_prod_apply (fun q hq =>
-    pow_ne_zero _ (Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter q hq)).ne_zero)]
-  have hterm : ∀ q : ℕ, q ∈ n.primeFactors.filter (fun q => 2 ≤ n.factorization q) →
-      (q ^ n.factorization q).factorization p =
-        if q = p then n.factorization q else 0 := by
-    intro q hq
-    have hqprime : q.Prime :=
-      Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_filter q hq)
-    by_cases hqp : q = p
-    · subst hqp
-      rw [ite_eq_left rfl, Nat.factorization_pow_self hqprime]
-    · rw [ite_eq_right hqp, Nat.factorization_pow, Finsupp.smul_apply,
-        hqprime.factorization, Finsupp.single_apply, ite_eq_right hqp,
-        smul_eq_mul, mul_zero]
-  rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq']
-  by_cases hp2 : 2 ≤ n.factorization p
-  · rw [ite_eq_left hp2]
-    have hn0 : n ≠ 0 := by
-      rintro rfl
-      simp at hp2
-    have hprime : p.Prime := by
-      by_contra hnp
-      have h0 := Nat.factorization_eq_zero_of_not_prime n hnp
-      omega
-    have hdvd : p ∣ n := by
-      by_contra hnd
-      have h0 := Nat.factorization_eq_zero_of_not_dvd hnd
-      omega
-    have hpmem : p ∈ n.primeFactors.filter (fun q => 2 ≤ n.factorization q) := by
-      rw [Finset.mem_filter]
-      exact ⟨Nat.mem_primeFactors.mpr ⟨hprime, hdvd, hn0⟩, hp2⟩
-    rw [ite_eq_left hpmem]
-  · rw [ite_eq_right hp2]
-    have hnotmem : p ∉ n.primeFactors.filter (fun q => 2 ≤ n.factorization q) :=
-      fun h => hp2 (Finset.mem_filter.mp h).2
-    rw [ite_eq_right hnotmem]
+      if 2 ≤ n.factorization p then n.factorization p else 0 :=
+  kFullPart_factorization 2 n p
 
 /-- **The powerful part of $n$ divides $n$.** For every natural number $n$, the powerful part
 of $n$ divides $n$. -/
@@ -108,12 +119,7 @@ public theorem powerfulPart_dvd (n : ℕ) : powerfulPart n ∣ n := by
   rcases eq_or_ne n 0 with rfl | hn
   · rw [powerfulPart_zero]
     exact one_dvd 0
-  · have hpos : powerfulPart n ≠ 0 := by
-      unfold powerfulPart
-      exact Finset.prod_ne_zero_iff.mpr fun q hq =>
-        pow_ne_zero _ (Nat.prime_of_mem_primeFactors
-          (Finset.mem_of_mem_filter q hq)).ne_zero
-    rw [← Nat.factorization_le_iff_dvd hpos hn]
+  · rw [← Nat.factorization_le_iff_dvd (powerfulPart_pos n).ne' hn]
     intro q
     rw [powerfulPart_factorization]
     split_ifs with h

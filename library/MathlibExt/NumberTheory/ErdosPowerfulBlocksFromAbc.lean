@@ -7,39 +7,47 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-The abc hypothesis, full-part definition, factorial-width definitions and problem
-statements are adapted from Formal Conjectures (Wikipedia/ABC.lean and
-ErdosProblems/367.lean, 935.lean and 393.lean), copyright 2025–2026
-The Formal Conjectures Authors, licensed under the Apache License, Version 2.0.
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/367.lean` (statements on products of full parts) and
+`FormalConjectures/ErdosProblems/935.lean` (statements on powerful parts of products).
+Formal Conjectures, revision 052e41081fc7cd924311c33dbde51b56b2d6dd40.
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
 -/
 
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import MathlibExt.NumberTheory.AbcGap
+public import MathlibExt.NumberTheory.KFull
+public import Mathlib.Data.Nat.Factorial.BigOperators
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.Data.Nat.Factorization.Basic
-public import Mathlib.Data.Nat.Prime.Factorial
-public import Mathlib.NumberTheory.Primorial
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic
-public import Mathlib.Topology.Algebra.Order.Floor
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
-# Powerful parts of consecutive integers and factorial widths from the abc conjecture
+# Powerful parts of consecutive integers
 
-Assuming the abc conjecture of Masser and Oesterlé, we bound the full parts of products
-of consecutive integers and products of their full parts (Erdős #367 and #935).
-A Pell equation construction establishes the corresponding unconditional lower bounds.
-We also prove that the minimum width of a representation of a factorial as a product
-of distinct positive integers tends to infinity (Erdős #393).
+Erdős #367 multiplies the powerful parts of $k$ integers in $[n,n+k)$.
+Erdős #935 takes the powerful part after multiplying the $\ell+1$ integers in $[n,n+\ell]$.
+For the same block of positive integers, the first product divides the second.
+The divisibility can be strict because exponents from different factors can add up
+to the threshold.
 
-## References
+Under abc, a finite difference of the logarithm produces two nearby integers whose
+prime factors all occur in the block. Applying `MetaMathlibExt.abc_gap_bound` gives a
+lower bound on the radical of the block and hence upper bounds for both problems.
+The threshold for $n$ may depend on the length and the exponent slack.
 
-* T. F. Bloom, Erdős Problems, Problem #367, https://www.erdosproblems.com/367.
-* T. F. Bloom, Erdős Problems, Problem #935, https://www.erdosproblems.com/935.
-* T. F. Bloom, Erdős Problems, Problem #393, https://www.erdosproblems.com/393.
+Formal Conjectures supplies the problem statements and credits van Doorn for the Pell
+construction. We prove both the conditional upper bounds and the unconditional lower
+bounds here.
+
+Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
+`FormalConjectures/ErdosProblems/935.lean` (`Erdos935.erdos_935.variants.ell_two`,
+revision `052e41081fc7cd924311c33dbde51b56b2d6dd40`).
 -/
 
 @[expose] public section
@@ -47,89 +55,6 @@ of distinct positive integers tends to infinity (Erdős #393).
 namespace MathlibExt.NumberTheory.ErdosPowerfulBlocksFromAbc
 
 open Filter Asymptotics UniqueFactorizationMonoid Finset
-open scoped Nat
-
-/-- The abc conjecture in its finite-exception form for positive triples. -/
-def AbcConjecture : Prop :=
-  ∀ ε : ℝ, 0 < ε →
-    {(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧ ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧
-      a + b = c ∧ (((a * b * c).primeFactors.prod id : ℕ) : ℝ) ^ (1 + ε) < c}.Finite
-
-private lemma pairwise {a b : ℕ} (h : a.Coprime b) :
-    ({a, b, a + b} : Set ℕ).Pairwise Nat.Coprime := by
-  have hac := Nat.coprime_self_add_right.mpr h
-  have hbc := Nat.coprime_add_self_right.mpr h.symm
-  intro x hx y hy hne
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
-  rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;> first
-    | exact (hne rfl).elim
-    | assumption
-    | exact h.symm
-    | exact hac.symm
-    | exact hbc.symm
-
-/-- The abc conjecture bounds `c = a + b` by the radical of `a * c`, the difference `b`,
-and an arbitrarily small positive power of `c`. -/
-theorem abc_gap_bound (habc : AbcConjecture) {δ : ℝ} (hδ : 0 < δ) :
-    ∃ K : ℝ, 1 ≤ K ∧ ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c →
-      (c : ℝ) ≤ K * (radical (a * c) : ℕ) * b * (c : ℝ) ^ δ := by
-  obtain ⟨M, hM⟩ := (habc (δ / 3) (by positivity)).bddAbove
-  let K := (M.2.2 : ℝ) + 1
-  have hK : 1 ≤ K := by unfold K; simp
-  have pk : 0 < K := by linarith
-  refine ⟨K, hK, ?_⟩
-  rintro a b _ ha hb rfl
-  obtain ⟨x, y, hxy, hx, hy⟩ := Nat.exists_coprime a b
-  let g := a.gcd b
-  change a = x * g at hx
-  change b = y * g at hy
-  have hg : 0 < g := Nat.gcd_pos_of_pos_left b ha
-  have px : 0 < x := Nat.pos_of_mul_pos_right (hx ▸ ha : 0 < x * g)
-  have py : 0 < y := Nat.pos_of_mul_pos_right (hy ▸ hb : 0 < y * g)
-  have hz : a + b = (x + y) * g := by rw [add_mul, ← hx, ← hy]
-  have le : x + y ≤ a + b := hz.symm ▸ Nat.le_mul_of_pos_right _ hg
-  let R := radical (x * y * (x + y))
-  have pR : (1 : ℝ) ≤ R := by exact_mod_cast Nat.radical_pos _
-  have pc : (1 : ℝ) ≤ (↑(a + b : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ a + b)
-  have main : (↑(x + y : ℕ) : ℝ) ≤ K * R * (↑(a + b : ℕ) : ℝ) ^ δ := by
-    by_cases h : (R : ℝ) ^ (1 + δ / 3) < ↑(x + y : ℕ)
-    · have mem : (x, y, x + y) ∈ {(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧
-          ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧ a + b = c ∧
-          (((a * b * c).primeFactors.prod id : ℕ) : ℝ) ^ (1 + δ / 3) < c} :=
-        ⟨px, py, by omega, pairwise hxy, rfl,
-          by simpa [R, Nat.radical_eq_prod_primeFactors] using h⟩
-      have sm : x + y ≤ M.2.2 := (hM mem).2.2
-      calc
-        _ ≤ (M.2.2 : ℝ) := by exact_mod_cast sm
-        _ ≤ K := by unfold K; linarith
-        _ ≤ K * R := le_mul_of_one_le_right (by linarith) pR
-        _ ≤ _ := le_mul_of_one_le_right (by positivity) (Real.one_le_rpow pc hδ.le)
-    · have rle : (R : ℝ) ≤ (↑(a + b : ℕ) : ℝ) ^ 3 := by
-        suffices R ≤ (a + b) ^ 3 by exact_mod_cast this
-        refine (Nat.radical_le_self_iff.mpr (by positivity : x * y * (x + y) ≠ 0)).trans ?_
-        rw [show (a + b) ^ 3 = (a + b) * (a + b) * (a + b) by ring]
-        gcongr <;> omega
-      apply (le_of_not_gt h).trans
-      rw [Real.rpow_add (by linarith : (0 : ℝ) < R), Real.rpow_one]
-      have e : ((↑(a + b : ℕ) : ℝ) ^ 3) ^ (δ / 3) = (↑(a + b : ℕ) : ℝ) ^ δ := by
-        rw [← Real.rpow_natCast_mul (by positivity)]
-        norm_num; ring_nf
-      exact mul_le_mul (le_mul_of_one_le_left (by positivity) hK)
-        ((Real.rpow_le_rpow (by positivity) rle (by positivity)).trans_eq e)
-        (by positivity) (by positivity)
-  have rd : R ≤ radical (a * (a + b)) * y := by
-    apply Nat.le_of_dvd (mul_pos (Nat.radical_pos _) py)
-    unfold R
-    rw [mul_right_comm]
-    have dv : x * (x + y) ∣ a * (a + b) := mul_dvd_mul (dvd_of_mul_right_eq g hx.symm)
-      (dvd_of_mul_right_eq g hz.symm)
-    exact radical_mul_dvd.trans
-      (mul_dvd_mul (radical_dvd_radical dv (by positivity)) radical_dvd_self)
-  calc
-    _ = (↑(x + y : ℕ) : ℝ) * g := by exact_mod_cast hz
-    _ ≤ K * R * (↑(a + b : ℕ) : ℝ) ^ δ * g := by gcongr
-    _ ≤ K * (↑(radical (a * (a + b)) * y : ℕ) : ℝ) * (↑(a + b : ℕ) : ℝ) ^ δ * g := by gcongr
-    _ = _ := by rw [Nat.cast_mul, show (b : ℝ) = y * (g : ℝ) by exact_mod_cast hy]; ring
 
 noncomputable section
 
@@ -190,25 +115,21 @@ private lemma logDifference_bound (k : ℕ) {x : ℝ} (h : 0 < x) :
 
 end
 
-/-- The product of the integers from `n` through `n + k`, inclusive. -/
-def blockProduct (n k : ℕ) := ∏ i ∈ Icc n (n + k), i
-
-lemma blockProduct_pos {n : ℕ} (hn : 0 < n) (k : ℕ) : 0 < blockProduct n k :=
-  prod_pos fun _i hi => hn.trans_le (mem_Icc.mp hi).1
-
 private lemma logDifference_witness (k n : ℕ) (hn : 0 < n) :
-    ∃ a c : ℕ, 0 < a ∧ 0 < c ∧ a * c ∣ blockProduct n k ^ (2 ^ k) ∧
+    ∃ a c : ℕ, 0 < a ∧ 0 < c ∧ a * c ∣ n.ascFactorial (k + 1) ^ (2 ^ k) ∧
       Real.log c - Real.log a = logDifference k n := by
   induction k generalizing n with
-  | zero => exact ⟨n, 1, hn, one_pos, by simp [blockProduct], by simp [logDifference]⟩
+  | zero => exact ⟨n, 1, hn, one_pos, by simp [Nat.ascFactorial_succ], by simp [logDifference]⟩
   | succ k ih =>
     obtain ⟨a, c, pa, pc, dv, e⟩ := ih n hn
     obtain ⟨b, f, pb, pf, dw, g⟩ := ih (n + 1) (by omega)
     refine ⟨a * f, c * b, by positivity, by positivity, ?_, ?_⟩
-    · have u : blockProduct n k ∣ blockProduct n (k + 1) :=
-        prod_dvd_prod_of_subset _ _ _ (Icc_subset_Icc le_rfl (by omega))
-      have v : blockProduct (n + 1) k ∣ blockProduct n (k + 1) :=
-        prod_dvd_prod_of_subset _ _ _ (Icc_subset_Icc (by omega) (by omega))
+    · have u : n.ascFactorial (k + 1) ∣ n.ascFactorial (k + 2) := by
+        rw [Nat.ascFactorial_succ (k := k + 1)]
+        exact dvd_mul_left _ _
+      have v : (n + 1).ascFactorial (k + 1) ∣ n.ascFactorial (k + 2) := by
+        rw [Nat.ascFactorial_succ (k := k + 1), ← Nat.succ_ascFactorial]
+        exact dvd_mul_left _ _
       rw [show a * f * (c * b) = (a * c) * (b * f) by ring, pow_succ, pow_mul, sq]
       exact mul_dvd_mul (dv.trans (pow_dvd_pow_of_dvd u _)) (dw.trans (pow_dvd_pow_of_dvd v _))
     · push_cast at g ⊢
@@ -216,24 +137,25 @@ private lemma logDifference_witness (k n : ℕ) (hn : 0 < n) :
         Real.log_mul (by positivity) (by positivity), logDifference]
       linarith
 
-lemma blockProduct_le {n k : ℕ} (hn : k ≤ n) : blockProduct n k ≤ (2 * n) ^ (k + 1) := by
-  calc
-    _ ≤ ∏ _i ∈ Icc n (n + k), 2 * n := Finset.prod_le_prod fun i hi => by
-      have := (mem_Icc.mp hi).2
-      omega
-    _ = _ := by rw [prod_const, Nat.card_Icc]; congr 1; omega
+private lemma ascFactorial_le_two_mul_pow {n k : ℕ} (hn : k ≤ n) (pn : 0 < n) :
+    n.ascFactorial (k + 1) ≤ (2 * n) ^ (k + 1) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero pn.ne'
+  exact (Nat.ascFactorial_le_pow_add m (k + 1)).trans (Nat.pow_le_pow_left (by omega) _)
 
-/-- For fixed `k ≥ 1`, the ratio of a consecutive product to its radical is eventually
-less than `n ^ (1 + ε)` for every positive `ε`, assuming the abc conjecture. -/
-theorem blockProduct_radical_bound (habc : AbcConjecture) {k : ℕ} (hk : 1 ≤ k)
+/-- **Radical bound for a consecutive product under abc.** Assume abc. For every fixed
+$k \ge 1$ and every real $\varepsilon > 0$ there is an $N(k,\varepsilon)$ such that for
+all $n \ge N(k,\varepsilon)$ the product $P = n(n+1)\cdots(n+k)$ satisfies
+$P < \operatorname{rad}(P) n^{1+\varepsilon}$ (derived here). -/
+theorem ascFactorial_radical_bound (habc : MetaMathlibExt.AbcConjecture) {k : ℕ} (hk : 1 ≤ k)
     {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ n : ℕ in atTop,
-      (blockProduct n k : ℝ) < (radical (blockProduct n k) : ℕ) * (n : ℝ) ^ (1 + ε) := by
+      (n.ascFactorial (k + 1) : ℝ) <
+        (radical (n.ascFactorial (k + 1)) : ℕ) * (n : ℝ) ^ (1 + ε) := by
   let D : ℕ := 2 * (k + 1) * 2 ^ k
   let δ := (ε / 2) / D
   have hD : (0 : ℝ) < D := by unfold D; positivity
   have hd : 0 < δ := by unfold δ; positivity
-  obtain ⟨K, hK, h⟩ := abc_gap_bound habc hd
+  obtain ⟨K, hK, h⟩ := MetaMathlibExt.abc_gap_bound habc hd
   have pk : 0 < K := by linarith
   have L := (tendsto_rpow_atTop (half_pos he)).comp
     (tendsto_natCast_atTop_atTop (R := ℝ))
@@ -253,19 +175,20 @@ theorem blockProduct_radical_bound (habc : AbcConjecture) {k : ℕ} (hk : 1 ≤ 
     by_contra! hc
     have := Real.log_le_log (by positivity : (0 : ℝ) < c) (Nat.cast_le.mpr hc : (c : ℝ) ≤ a)
     linarith [s.1]
-  have pr : 0 < radical (blockProduct n k) := Nat.radical_pos _
-  have rb : radical (a * c) ≤ radical (blockProduct n k) :=
+  have hp := (pow_pos pn (k + 1)).trans_le (Nat.pow_succ_le_ascFactorial n (k + 1))
+  have pr : 0 < radical (n.ascFactorial (k + 1)) := Nat.radical_pos _
+  have rb : radical (a * c) ≤ radical (n.ascFactorial (k + 1)) :=
     Nat.le_of_dvd pr
-      ((radical_dvd_radical dv (pow_ne_zero _ (blockProduct_pos pn k).ne')).trans radical_pow_dvd)
+      ((radical_dvd_radical dv (pow_ne_zero _ hp.ne')).trans radical_pow_dvd)
   have cb : (c : ℝ) ^ δ ≤ (n : ℝ) ^ (ε / 2) := by
     have u : c ≤ n ^ D := calc
       _ ≤ a * c := Nat.le_mul_of_pos_left _ pa
-      _ ≤ blockProduct n k ^ (2 ^ k) := Nat.le_of_dvd (pow_pos (blockProduct_pos pn k) _) dv
+      _ ≤ n.ascFactorial (k + 1) ^ (2 ^ k) := Nat.le_of_dvd (pow_pos hp _) dv
       _ ≤ _ := by
         unfold D
         rw [pow_mul, pow_mul, sq]
         gcongr
-        exact (blockProduct_le hn).trans (Nat.pow_le_pow_left (by gcongr) _)
+        exact (ascFactorial_le_two_mul_pow hn pn).trans (Nat.pow_le_pow_left (by gcongr) _)
     have v := Real.rpow_le_rpow (by positivity : (0 : ℝ) ≤ c)
       (Nat.cast_le.mpr u : (c : ℝ) ≤ ↑(n ^ D)) hd.le
     rw [Nat.cast_pow, ← Real.rpow_natCast_mul pn'.le, show (D : ℝ) * δ = ε / 2 by
@@ -281,7 +204,7 @@ theorem blockProduct_radical_bound (habc : AbcConjecture) {k : ℕ} (hk : 1 ≤ 
       rw [← e]; nlinarith
     exact (mul_le_mul_of_nonneg_right u (by positivity)).trans (by
       rw [mul_assoc]; exact mul_le_mul_of_nonneg_left s.2 (by positivity))
-  let R : ℝ := (radical (blockProduct n k) : ℕ)
+  let R : ℝ := (radical (n.ascFactorial (k + 1)) : ℕ)
   have pR : 0 < R := by unfold R; positivity
   have main : (n : ℝ) ^ k ≤ K * R * k.factorial * (n : ℝ) ^ (ε / 2) := by
     apply le_of_mul_le_mul_left _ (show (0 : ℝ) < c by positivity)
@@ -292,7 +215,7 @@ theorem blockProduct_radical_bound (habc : AbcConjecture) {k : ℕ} (hk : 1 ≤ 
       _ ≤ K * R * (c * (k.factorial : ℝ)) * (n : ℝ) ^ (ε / 2) := by unfold R; gcongr
       _ = _ := by ring
   calc
-    _ ≤ ((2 : ℝ) * n) ^ (k + 1) := by exact_mod_cast blockProduct_le hn
+    _ ≤ ((2 : ℝ) * n) ^ (k + 1) := by exact_mod_cast ascFactorial_le_two_mul_pow hn pn
     _ = (2 : ℝ) ^ (k + 1) * (n : ℝ) ^ k * n := by rw [mul_pow, pow_succ (n : ℝ), mul_assoc]
     _ ≤ (2 : ℝ) ^ (k + 1) * (K * R * k.factorial * (n : ℝ) ^ (ε / 2)) * n := by gcongr
     _ = (2 : ℝ) ^ (k + 1) * K * k.factorial * (R * (n : ℝ) ^ (ε / 2) * n) := by ring
@@ -302,87 +225,29 @@ theorem blockProduct_radical_bound (habc : AbcConjecture) {k : ℕ} (hk : 1 ≤ 
         Real.rpow_add pn', Real.rpow_add pn', Real.rpow_one]
       unfold R; ring
 
-open Nat in
-/-- The radical of a factorial is at most `4 ^ n`. -/
-theorem radical_factorial_le (n : ℕ) : radical n.factorial ≤ 4 ^ n := by
-  refine le_trans (le_of_eq ?_) (primorial_le_four_pow n)
-  rw [Nat.radical_eq_prod_primeFactors, primorial]
-  apply Finset.prod_congr _ (fun _ _ => rfl)
-  ext p
-  rw [Nat.mem_primeFactors, Finset.mem_filter, Finset.mem_range, Nat.lt_succ_iff]
-  exact ⟨fun h => ⟨h.1.dvd_factorial.mp h.2.1, h.1⟩,
-    fun h => ⟨h.2, h.2.dvd_factorial.mpr h.1, Nat.factorial_ne_zero _⟩⟩
-
-/-- The abc conjecture bounds close integers whose prime factors are at most `n`. -/
-lemma factorial_endpoints_bound (habc : AbcConjecture) :
-    ∃ K : ℝ, 1 ≤ K ∧ ∀ a m n : ℕ, 0 < a → 0 < m → radical a ∣ radical (n !) →
-      radical (a + m) ∣ radical (n !) →
-      (↑(a + m : ℕ) : ℝ) ≤ (K * 16 ^ n * m) ^ 2 := by
-  obtain ⟨K, hK, h⟩ := abc_gap_bound habc (by norm_num : (0 : ℝ) < 1 / 2)
-  have pk : 0 < K := by linarith
-  refine ⟨K, hK, ?_⟩
-  intro a m n ha hm da db
-  have r : radical (a * (a + m)) ≤ 16 ^ n := by
-    have aux {x : ℕ} (d : radical x ∣ radical (n !)) : radical x ≤ 4 ^ n :=
-      (Nat.le_of_dvd (Nat.radical_pos _) d).trans
-        (radical_factorial_le _)
-    refine (Nat.le_of_dvd (mul_pos (Nat.radical_pos _) (Nat.radical_pos _))
-      radical_mul_dvd).trans ?_
-    rw [show 16 = 4 * 4 by rfl, mul_pow]
-    exact Nat.mul_le_mul (aux da) (aux db)
-  have pc : (0 : ℝ) < ↑(a + m : ℕ) := by positivity
-  have u : (↑(a + m : ℕ) : ℝ) ≤ K * 16 ^ n * m * (↑(a + m : ℕ) : ℝ) ^ (1 / 2 : ℝ) := by
-    apply (h _ _ _ ha hm rfl).trans
-    gcongr; exact_mod_cast r
-  apply le_of_mul_le_mul_right _ pc
-  calc
-    _ = (↑(a + m : ℕ) : ℝ) ^ 2 := by ring
-    _ ≤ _ := pow_le_pow_left₀ pc.le u 2
-    _ = _ := by rw [mul_pow, ← Real.sqrt_eq_rpow, Real.sq_sqrt pc.le]
-
-lemma exp_lt_fact (A B : ℝ) : ∀ᶠ n : ℕ in atTop, A * B ^ n < n ! := by
-  have lim := (FloorSemiring.tendsto_pow_div_factorial_atTop B).const_mul A
-  filter_upwards [lim.eventually_lt_const (show A * 0 < 1 by simp)] with n h
-  rwa [← mul_div_assoc, div_lt_one (by exact_mod_cast Nat.factorial_pos n)] at h
-
-/-- The product of the prime powers in `n` whose exponents are at least `r`. -/
-def fullPart (r n : ℕ) : ℕ :=
-  ∏ i ∈ n.factorization.support with r ≤ n.factorization i, i ^ n.factorization i
-
-lemma fullPart_pos (r n : ℕ) : 0 < fullPart r n := by
-  unfold fullPart
-  rw [Nat.support_factorization]
-  exact prod_pos fun _ h => pow_pos (Nat.pos_of_mem_primeFactors (mem_filter.mp h).1) _
-
-lemma factorization_fullPart (r n p : ℕ) :
-    (fullPart r n).factorization p = if r ≤ n.factorization p then n.factorization p else 0 := by
-  let f := n.factorization.filter (fun q => r ≤ n.factorization q)
-  have le : f ≤ n.factorization := by
-    intro i; simp [f, Finsupp.filter_apply]; split <;> omega
-  have eq : fullPart r n = f.prod (· ^ ·) := by
-    unfold fullPart Finsupp.prod f
-    rw [Finsupp.support_filter]
-    exact prod_congr rfl fun i hi => by rw [Finsupp.filter_apply, ite_eq_left (mem_filter.mp hi).2]
-  rw [eq, Nat.factorization_prod_pow_eq_self_of_le_factorization le]
-  exact Finsupp.filter_apply _ _ _
-
-lemma prod_fullPart_dvd (r : ℕ) {s : Finset ℕ} (h : ∀ i ∈ s, 0 < i) :
-    (∏ i ∈ s, fullPart r i) ∣ fullPart r (∏ i ∈ s, i) := by
-  apply (Nat.factorization_le_iff_dvd (prod_pos (fun i _ => fullPart_pos r i)).ne'
-    (fullPart_pos _ _).ne').mp
+/-- **Products of full parts.** For any natural $r$ and any finite set of positive
+integers, the product of their $r$-full parts divides the $r$-full part of their product.
+Prime exponents add before applying the threshold on the right (derived here). -/
+lemma prod_kFullPart_dvd (r : ℕ) {s : Finset ℕ} (h : ∀ i ∈ s, 0 < i) :
+    (∏ i ∈ s, Nat.kFullPart r i) ∣ Nat.kFullPart r (∏ i ∈ s, i) := by
+  apply (Nat.factorization_le_iff_dvd (prod_pos (fun i _ => Nat.kFullPart_pos r i)).ne'
+    (Nat.kFullPart_pos _ _).ne').mp
   intro p
-  rw [factorization_fullPart, Nat.factorization_prod_apply (fun i _ => (fullPart_pos r i).ne'),
+  rw [Nat.kFullPart_factorization,
+      Nat.factorization_prod_apply (fun i _ => (Nat.kFullPart_pos r i).ne'),
       Nat.factorization_prod_apply (fun i hi => (h i hi).ne')]
   split
-  · exact sum_le_sum fun i _ => by rw [factorization_fullPart]; split <;> omega
+  · exact sum_le_sum fun i _ => by rw [Nat.kFullPart_factorization]; split <;> omega
   · refine le_of_eq (sum_eq_zero fun i hi => ?_)
     have := single_le_sum (f := fun i : ℕ => i.factorization p) (fun _ _ => Nat.zero_le _) hi
-    rw [factorization_fullPart, ite_eq_right (by omega)]
+    rw [Nat.kFullPart_factorization, ite_eq_right (by omega)]
 
-lemma fullPart_radical_bound {r n : ℕ} (hr : 2 ≤ r) (hn : 0 < n) :
-    fullPart r n ^ (r - 1) * radical n ^ r ≤ n ^ r := by
+/-- **Full parts and the radical.** For $r \ge 2$ and $n > 0$, the $r$-full part $B_r(n)$
+satisfies $B_r(n)^{r-1}\operatorname{rad}(n)^r \le n^r$ (derived here). -/
+lemma kFullPart_radical_bound {r n : ℕ} (hr : 2 ≤ r) (hn : 0 < n) :
+    Nat.kFullPart r n ^ (r - 1) * radical n ^ r ≤ n ^ r := by
   conv_rhs => rw [Nat.prod_primeFactors_pow_factorization hn.ne']
-  rw [fullPart, Nat.support_factorization, Nat.radical_eq_prod_primeFactors, prod_filter,
+  rw [Nat.kFullPart, Nat.radical_eq_prod_primeFactors, prod_filter,
     ← prod_pow, ← prod_pow, ← prod_pow, ← prod_mul_distrib]
   refine Finset.prod_le_prod fun p hp => ?_
   have pp := Nat.pos_of_mem_primeFactors hp
@@ -397,15 +262,18 @@ lemma fullPart_radical_bound {r n : ℕ} (hr : 2 ≤ r) (hn : 0 < n) :
   · rw [one_pow, one_mul]
     gcongr; exact Nat.le_self_pow (by omega) _
 
-theorem fullPart_block_bound (habc : AbcConjecture) {k r : ℕ} (hk : 1 ≤ k) (hr : 2 ≤ r)
-    {t : ℝ} (ht : (r : ℝ) < t * ((r : ℝ) - 1)) :
-    ∀ᶠ n : ℕ in atTop, (fullPart r (blockProduct n k) : ℝ) < (n : ℝ) ^ t := by
+/-- **Full parts of consecutive products under abc.** Assume abc. Fix integers $k \ge 1$,
+$r \ge 2$ and a real $t > r/(r-1)$. For all $n$ beyond a threshold depending on $k,r,t$,
+the $r$-full part of $n(n+1)\cdots(n+k)$ is less than $n^t$ (derived here). -/
+theorem kFullPart_ascFactorial_bound (habc : MetaMathlibExt.AbcConjecture)
+    {k r : ℕ} (hk : 1 ≤ k) (hr : 2 ≤ r) {t : ℝ} (ht : (r : ℝ) < t * ((r : ℝ) - 1)) :
+    ∀ᶠ n : ℕ in atTop, (Nat.kFullPart r (n.ascFactorial (k + 1)) : ℝ) < (n : ℝ) ^ t := by
   have pr : (0 : ℝ) < r := by exact_mod_cast (by omega : 0 < r)
   let ε := (t * ((r : ℝ) - 1) - r) / r
   have he : 0 < ε := div_pos (sub_pos.mpr ht) pr
-  filter_upwards [blockProduct_radical_bound habc hk he, eventually_gt_atTop 0] with n h hn
-  have hp := blockProduct_pos hn k
-  have rp := Nat.radical_pos (blockProduct n k)
+  filter_upwards [ascFactorial_radical_bound habc hk he, eventually_gt_atTop 0] with n h hn
+  have hp := (pow_pos hn (k + 1)).trans_le (Nat.pow_succ_le_ascFactorial n (k + 1))
+  have rp := Nat.radical_pos (n.ascFactorial (k + 1))
   by_contra! bad
   apply (pow_lt_pow_left₀ h (by positivity) (show r ≠ 0 by omega)).not_ge
   rw [mul_pow, ← Real.rpow_mul_natCast (by positivity),
@@ -414,9 +282,9 @@ theorem fullPart_block_bound (habc : AbcConjecture) {k r : ℕ} (hk : 1 ≤ k) (
     Real.rpow_mul_natCast (by positivity), mul_comm]
   refine (mul_le_mul_of_nonneg_right
     (pow_le_pow_left₀ (by positivity) bad _) (by positivity)).trans ?_
-  exact_mod_cast fullPart_radical_bound hr hp
+  exact_mod_cast kFullPart_radical_bound hr hp
 
-lemma tendsto_div_rpow_of_eventually_le {u v : ℝ} (huv : u < v) {f : ℕ → ℕ}
+private lemma tendsto_div_rpow_of_eventually_le {u v : ℝ} (huv : u < v) {f : ℕ → ℕ}
     (h : ∀ᶠ n : ℕ in atTop, (f n : ℝ) ≤ (n : ℝ) ^ u) :
     Tendsto (fun n => (f n : ℝ) / (n : ℝ) ^ v) atTop (nhds 0) := by
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
@@ -426,46 +294,71 @@ lemma tendsto_div_rpow_of_eventually_le {u v : ℝ} (huv : u < v) {f : ℕ → �
   simp only [Function.comp_apply, neg_sub, Real.rpow_sub (by positivity : (0 : ℝ) < n)]
   gcongr
 
-lemma prod_fullPart_interval_le {n k r : ℕ} (hn : 0 < n) :
-    (∏ m ∈ Ico n (n + (k + 1)), fullPart r m) ≤ fullPart r (blockProduct n k) := by
-  rw [← Nat.add_assoc, Ico_add_one_right_eq_Icc]
-  exact Nat.le_of_dvd (fullPart_pos _ _)
-    (prod_fullPart_dvd r fun _ hi => hn.trans_le (mem_Icc.mp hi).1)
+private lemma prod_kFullPart_interval_le {n k r : ℕ} (hn : 0 < n) :
+    (∏ m ∈ Ico n (n + k), Nat.kFullPart r m) ≤ Nat.kFullPart r (n.ascFactorial k) := by
+  have eq : ∏ i ∈ Ico n (n + k), i = n.ascFactorial k := by
+    rw [prod_Ico_eq_prod_range, Nat.add_sub_cancel_left, Nat.ascFactorial_eq_prod_range]
+  rw [← eq]
+  exact Nat.le_of_dvd (Nat.kFullPart_pos _ _)
+    (prod_kFullPart_dvd r fun _ hi => hn.trans_le (mem_Ico.mp hi).1)
 
-/-- Erdős #367. The product of the higher full parts of two consecutive integers
-is little-o of `n ^ (1 + ε)` whenever `ε > 1 / (r - 1)`, assuming abc. -/
-theorem erdos_367.variants.higher_full_parts_abc_two (habc : AbcConjecture) :
+/-- **Erdős #367, two factors under abc.** Assume abc. For each fixed integer $r \ge 2$
+and each real $\varepsilon > 1/(r-1)$, the product of the $r$-full parts of $n$ and $n+1$,
+divided by $n^{1+\varepsilon}$, tends to zero as $n$ tends to infinity.
+
+Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
+`FormalConjectures/ErdosProblems/367.lean` (`Erdos367.erdos_367.variants.higher_full_parts_abc_two`,
+revision `052e41081fc7cd924311c33dbde51b56b2d6dd40`). -/
+theorem erdos_367.variants.higher_full_parts_abc_two (habc : MetaMathlibExt.AbcConjecture) :
     ∀ r : ℕ, 2 ≤ r → ∀ ε : ℝ, 1 / ((r : ℝ) - 1) < ε →
-      Tendsto (fun n ↦ ((∏ m ∈ .Ico n (n + 2), fullPart r m : ℕ) : ℝ) / (n : ℝ) ^ (1 + ε))
+      Tendsto (fun n ↦ ((∏ m ∈ .Ico n (n + 2), Nat.kFullPart r m : ℕ) : ℝ) / (n : ℝ) ^ (1 + ε))
         atTop (nhds 0) := by
   intro r hr ε he
   obtain ⟨a, ha, hb⟩ := exists_between he
   have pr : 0 < (r : ℝ) - 1 := sub_pos.mpr (by exact_mod_cast (by omega : 1 < r))
   have ht : (r : ℝ) < (1 + a) * ((r : ℝ) - 1) := by linarith [(div_lt_iff₀ pr).mp ha]
   apply tendsto_div_rpow_of_eventually_le (show 1 + a < 1 + ε by linarith)
-  filter_upwards [fullPart_block_bound habc (le_refl 1) hr ht, eventually_gt_atTop 0] with n h hn
-  exact (Nat.cast_le.mpr (prod_fullPart_interval_le (k := 1) hn)).trans h.le
+  filter_upwards [kFullPart_ascFactorial_bound habc (le_refl 1) hr ht,
+    eventually_gt_atTop 0] with n h hn
+  exact (Nat.cast_le.mpr (prod_kFullPart_interval_le (k := 2) hn)).trans h.le
 
-lemma squareful_part_block_bound (habc : AbcConjecture) {k : ℕ} (hk : 1 ≤ k) {ε : ℝ} (he : 0 < ε) :
-    ∀ᶠ n : ℕ in atTop, (fullPart 2 (blockProduct n k) : ℝ) < (n : ℝ) ^ (2 + ε) :=
-  fullPart_block_bound habc hk le_rfl (by push_cast; linarith)
+/-- **Erdős #935 (i) under abc.** Assume abc. For every real $\varepsilon > 0$ and
+every fixed integer $\ell \ge 1$ there is a threshold $N(\ell,\varepsilon)$ such that for
+all $n \ge N(\ell,\varepsilon)$ the powerful part of the product of the $\ell+1$ integers
+from $n$ through $n+\ell$ is less than $n^{2+\varepsilon}$.
 
-/-- Erdős #367, part (i). Assuming abc, the product of the squareful parts of any
-fixed number of consecutive integers is eventually at most `n ^ (2 + o(1))`. -/
-theorem erdos_367.variants.parts_i_of_abc (habc : AbcConjecture) : ∀ k : ℕ, 1 ≤ k →
+Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
+`FormalConjectures/ErdosProblems/935.lean` (`Erdos935.erdos_935.variants.parts_i_of_abc`,
+revision `052e41081fc7cd924311c33dbde51b56b2d6dd40`). -/
+theorem erdos_935.variants.parts_i_of_abc (habc : MetaMathlibExt.AbcConjecture) :
+    ∀ ε : ℝ, 0 < ε → ∀ ℓ : ℕ, 1 ≤ ℓ → ∀ᶠ n : ℕ in atTop,
+      (Nat.powerfulPart (n.ascFactorial (ℓ + 1)) : ℝ) < (n : ℝ) ^ (2 + ε) :=
+  fun _ he _ hl => kFullPart_ascFactorial_bound habc hl le_rfl (by push_cast; linarith)
+
+/-- **Erdős #367 (i) under abc.** Assuming abc, for each fixed $k \ge 1$ there is a
+real sequence $e_k(n) \to 0$ such that the product of the powerful parts of the $k$
+integers in $[n,n+k)$ is at most $n^{2+e_k(n)}$ for all sufficiently large $n$.
+Both the sequence and the threshold may depend on $k$. The implication from abc is
+derived here.
+
+Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
+`FormalConjectures/ErdosProblems/367.lean` (`Erdos367.erdos_367.parts.i`,
+revision `052e41081fc7cd924311c33dbde51b56b2d6dd40`). -/
+theorem erdos_367.variants.parts_i_of_abc (habc : MetaMathlibExt.AbcConjecture) : ∀ k : ℕ, 1 ≤ k →
     ∃ e : ℕ → ℝ,
       e =o[atTop] (1 : ℕ → ℝ) ∧
       ∀ᶠ n in atTop,
-        ((∏ m ∈ .Ico n (n + k), fullPart 2 m : ℕ) : ℝ) ≤ (n : ℝ) ^ (2 + e n) := by
+        ((∏ m ∈ .Ico n (n + k), Nat.powerfulPart m : ℕ) : ℝ) ≤ (n : ℝ) ^ (2 + e n) := by
   intro k hk
-  let f (n : ℕ) := fullPart 2 (blockProduct n k)
+  -- Enlarge the interval by one term to apply #935 even when k = 1.
+  let f (n : ℕ) := Nat.powerfulPart (n.ascFactorial (k + 1))
   let e (n : ℕ) := max 0 (Real.logb n (f n) - 2)
   have aux (n : ℕ) (hn : 1 < n) : (1 : ℝ) < n := by exact_mod_cast hn
-  have pf (n : ℕ) : (0 : ℝ) < f n := by exact_mod_cast fullPart_pos _ _
+  have pf (n : ℕ) : (0 : ℝ) < f n := by exact_mod_cast Nat.powerfulPart_pos _
   refine ⟨e, (isLittleO_one_iff ℝ).mpr ?_, ?_⟩
   · apply Metric.tendsto_nhds.mpr
     intro ε he
-    filter_upwards [squareful_part_block_bound habc hk (half_pos he),
+    filter_upwards [erdos_935.variants.parts_i_of_abc habc _ (half_pos he) k hk,
       eventually_gt_atTop 1] with n h hn
     have pn := aux n hn
     have le := Real.logb_le_logb_of_le pn (pf n) h.le
@@ -477,29 +370,27 @@ theorem erdos_367.variants.parts_i_of_abc (habc : AbcConjecture) : ∀ k : ℕ, 
     have sub : Ico n (n + k) ⊆ Ico n (n + (k + 1)) := Ico_subset_Ico le_rfl (by omega)
     calc
       _ ≤ (f n : ℝ) := Nat.cast_le.mpr ((prod_le_prod_of_subset_of_one_le sub
-        fun m _ _ => fullPart_pos 2 m).trans (prod_fullPart_interval_le (by omega)))
+        fun m _ _ => Nat.powerfulPart_pos m).trans (prod_kFullPart_interval_le (by omega)))
       _ = (n : ℝ) ^ Real.logb n (f n) := (Real.rpow_logb (by linarith) pn.ne' (pf n)).symm
       _ ≤ _ := Real.rpow_le_rpow_of_exponent_le pn.le (by unfold e; grind)
 
-/-- Erdős #935, part (i). Assuming abc, the squareful part of a fixed consecutive
-product is eventually less than `n ^ (2 + ε)` for each positive `ε`. -/
-theorem erdos_935.variants.parts_i_of_abc (habc : AbcConjecture) :
-    ∀ ε : ℝ, 0 < ε → ∀ ℓ : ℕ, 1 ≤ ℓ → ∀ᶠ n : ℕ in atTop,
-      ((fullPart 2 (∏ m ∈ Finset.Icc n (n + ℓ), m) : ℕ) : ℝ) < (n : ℝ) ^ (2 + ε) :=
-  fun _ he _ hl => squareful_part_block_bound habc hl he
+/-- **Erdős #935 (iii) under abc.** Assuming abc, for each fixed integer $\ell \ge 2$ the
+powerful part of $n(n+1)\cdots(n+\ell)$ divided by $n^{\ell+1}$ tends to zero as $n$ tends
+to infinity.
 
-/-- Erdős #935, part (iii). Assuming abc, the squareful part of a product of at
-least three consecutive integers is little-o of `n ^ (ℓ + 1)`. -/
-theorem erdos_935.variants.parts_iii_of_abc (habc : AbcConjecture) :
+Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
+`FormalConjectures/ErdosProblems/935.lean` (`Erdos935.erdos_935.variants.parts_iii_of_abc`,
+revision `052e41081fc7cd924311c33dbde51b56b2d6dd40`). -/
+theorem erdos_935.variants.parts_iii_of_abc (habc : MetaMathlibExt.AbcConjecture) :
     ∀ ℓ : ℕ, 2 ≤ ℓ → Tendsto
-      (fun n : ℕ ↦ ((fullPart 2 (∏ m ∈ Finset.Icc n (n + ℓ), m) : ℕ) : ℝ) / (n : ℝ) ^ (ℓ + 1))
+      (fun n : ℕ ↦ (Nat.powerfulPart (n.ascFactorial (ℓ + 1)) : ℝ) / (n : ℝ) ^ (ℓ + 1))
       atTop (nhds 0) := by
   intro ℓ hl
   simp_rw [← Real.rpow_natCast]
   have hℓ : (2 : ℝ) ≤ ℓ := by exact_mod_cast hl
   apply tendsto_div_rpow_of_eventually_le (u := 2 + 1 / 2) (by push_cast; linarith)
-  exact (squareful_part_block_bound habc (show 1 ≤ ℓ by omega)
-    (by norm_num : (0 : ℝ) < 1 / 2)).mono fun _ h => h.le
+  exact (erdos_935.variants.parts_i_of_abc habc (1 / 2) (by norm_num) ℓ
+    (by omega)).mono fun _ h => h.le
 
 /- The Pell unit 19601 + 6930√8 has second coordinate 5 modulo 25.
 Taking fifth powers advances the precision one digit at a time. -/
@@ -578,18 +469,19 @@ private lemma pell_lift (k : ℕ) (hk : 1 ≤ k) :
     rw [hz]
     exact ⟨29 * z, by unfold q; ring⟩
 
-private lemma square_le_fullPart {a n : ℕ} (hn : 0 < n) (h : a ^ 2 ∣ n) : a ^ 2 ≤ fullPart 2 n := by
+private lemma square_le_powerfulPart {a n : ℕ} (hn : 0 < n) (h : a ^ 2 ∣ n) :
+    a ^ 2 ≤ Nat.powerfulPart n := by
   have ha := Nat.pos_of_dvd_of_pos h hn
-  apply Nat.le_of_dvd (fullPart_pos _ _)
-  apply (Nat.factorization_le_iff_dvd ha.ne' (fullPart_pos _ _).ne').mp
+  apply Nat.le_of_dvd (Nat.powerfulPart_pos _)
+  apply (Nat.factorization_le_iff_dvd ha.ne' (Nat.powerfulPart_pos _).ne').mp
   intro p
   have l := (Nat.factorization_le_iff_dvd ha.ne' hn.ne').mpr h p
-  rw [factorization_fullPart]
+  rw [Nat.powerfulPart_factorization]
   rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul] at l ⊢
   split <;> omega
 
-private lemma frequently_large_fullParts (C : ℝ) :
-    ∃ᶠ n : ℕ in atTop, C * (n : ℝ) ^ 2 < ((∏ i ∈ Icc n (n + 2), fullPart 2 i : ℕ) : ℝ) := by
+private lemma frequently_large_powerfulParts (C : ℝ) :
+    ∃ᶠ n : ℕ in atTop, C * (n : ℝ) ^ 2 < ((∏ i ∈ Icc n (n + 2), Nat.powerfulPart i : ℕ) : ℝ) := by
   rw [frequently_atTop]
   intro N
   obtain ⟨m, hm⟩ := exists_nat_gt (2 * C)
@@ -604,127 +496,71 @@ private lemma frequently_large_fullParts (C : ℝ) :
   have le := l.trans_le (Nat.le_of_dvd (by omega) h)
   have pn : 0 < n := by unfold j at le; omega
   refine ⟨n, by unfold j at le; omega, ?_⟩
-  have left : n ≤ 2 * fullPart 2 n := by
-    have b := square_le_fullPart (a := 2 * y) pn (show (2 * y) ^ 2 ∣ n from ⟨2, by unfold n; ring⟩)
+  have left : n ≤ 2 * Nat.powerfulPart n := by
+    have b := square_le_powerfulPart (a := 2 * y) pn ⟨2, by unfold n; ring⟩
     unfold n at *; nlinarith
-  have mid : n ≤ fullPart 2 (n + 1) := by
+  have mid : n ≤ Nat.powerfulPart (n + 1) := by
     have h1 : n + 1 = x ^ 2 := e.symm
-    exact (Nat.le_succ n).trans (h1.le.trans (square_le_fullPart (by omega) (dvd_of_eq h1.symm)))
-  have right : m < fullPart 2 (n + 2) := (show m ≤ j by unfold j; omega).trans_lt
-    (l.trans_le (square_le_fullPart (by omega) h))
-  have small : 2 * C < fullPart 2 (n + 2) := hm.trans (by exact_mod_cast right)
+    exact (Nat.le_succ n).trans <| h1.le.trans (square_le_powerfulPart (by omega) h1.symm.dvd)
+  have right : m < Nat.powerfulPart (n + 2) := (show m ≤ j by unfold j; omega).trans_lt
+    (l.trans_le (square_le_powerfulPart (by omega) h))
+  have small : 2 * C < Nat.powerfulPart (n + 2) := hm.trans (by exact_mod_cast right)
   rw [show Icc n (n + 2) = {n, n + 1, n + 2} by ext i; simp; omega, prod_insert (by simp),
     prod_pair (by omega)]
   push_cast
-  have nl : (n : ℝ) ≤ 2 * (fullPart 2 n : ℝ) := by exact_mod_cast left
-  have nm : (n : ℝ) ≤ (fullPart 2 (n + 1) : ℝ) := by exact_mod_cast mid
+  have nl : (n : ℝ) ≤ 2 * (Nat.powerfulPart n : ℝ) := by exact_mod_cast left
+  have nm : (n : ℝ) ≤ (Nat.powerfulPart (n + 1) : ℝ) := by exact_mod_cast mid
   calc
-    _ < ((fullPart 2 (n + 2) : ℝ) / 2) * n ^ 2 := by gcongr; linarith
-    _ = (n : ℝ) / 2 * (n * (fullPart 2 (n + 2) : ℝ)) := by ring
+    _ < ((Nat.powerfulPart (n + 2) : ℝ) / 2) * n ^ 2 := by gcongr; linarith
+    _ = (n : ℝ) / 2 * (n * (Nat.powerfulPart (n + 2) : ℝ)) := by ring
     _ ≤ _ := by gcongr; linarith
 
-/-- Erdős #935, part (ii). For at least three consecutive factors, the squareful
-part of their product exceeds every constant multiple of `n ^ 2` infinitely often. -/
+/-- **Erdős #935 (ii).** For every fixed integer $\ell \ge 2$ and every real $C$,
+the powerful part of $n(n+1)\cdots(n+\ell)$ exceeds $Cn^2$ for arbitrarily large $n$.
+This lower bound is unconditional.
+
+Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
+`FormalConjectures/ErdosProblems/935.lean` (`Erdos935.erdos_935.parts.ii`,
+revision `052e41081fc7cd924311c33dbde51b56b2d6dd40`). -/
 theorem erdos_935.parts.ii :
     ∀ ℓ : ℕ, 2 ≤ ℓ → ∀ C : ℝ, ∃ᶠ n : ℕ in atTop,
-      C * (n : ℝ) ^ 2 < ((fullPart 2 (∏ m ∈ Finset.Icc n (n + ℓ), m) : ℕ) : ℝ) := by
+      C * (n : ℝ) ^ 2 < (Nat.powerfulPart (n.ascFactorial (ℓ + 1)) : ℝ) := by
   intro ℓ hl C
-  apply ((frequently_large_fullParts C).and_eventually (eventually_gt_atTop 0)).mono
+  apply ((frequently_large_powerfulParts C).and_eventually (eventually_gt_atTop 0)).mono
   rintro n ⟨h, hn⟩
   apply h.trans_le
   apply Nat.cast_le.mpr
-  exact (prod_le_prod_of_subset_of_one_le (Icc_subset_Icc le_rfl (by omega : n + 2 ≤ n + ℓ))
-    fun i _ _ => fullPart_pos 2 i).trans (Nat.le_of_dvd (fullPart_pos _ _)
-      (prod_fullPart_dvd 2 fun _ hi => hn.trans_le (mem_Icc.mp hi).1))
+  have sub : Icc n (n + 2) ⊆ Icc n (n + ℓ) := Icc_subset_Icc le_rfl (by omega)
+  refine (prod_le_prod_of_subset_of_one_le sub fun i _ _ => Nat.powerfulPart_pos i).trans ?_
+  rw [← Ico_add_one_right_eq_Icc, Nat.add_assoc]
+  exact prod_kFullPart_interval_le hn
 
-/-- Erdős #935, the case `ℓ = 2` of the unconditional lower bound. -/
+/-- **Erdős #935, three factors.** For every real $C$ the powerful part of
+$n(n+1)(n+2)$ exceeds $Cn^2$ for arbitrarily large $n$, unconditionally.
+
+Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
+`FormalConjectures/ErdosProblems/935.lean` (`Erdos935.erdos_935.variants.ell_two`,
+revision `052e41081fc7cd924311c33dbde51b56b2d6dd40`). -/
 theorem erdos_935.variants.ell_two :
     ∀ C : ℝ, ∃ᶠ n : ℕ in atTop,
-      C * (n : ℝ) ^ 2 < ((fullPart 2 (∏ m ∈ Finset.Icc n (n + 2), m) : ℕ) : ℝ) :=
+      C * (n : ℝ) ^ 2 < (Nat.powerfulPart (n.ascFactorial 3) : ℝ) :=
   erdos_935.parts.ii 2 le_rfl
 
-/-- Erdős #367, part (ii). The product of the squareful parts of consecutive
-integers need not be big-O of `n ^ 2`. -/
+/-- **Erdős #367 (ii).** The assertion that for each fixed $k \ge 1$ the product of the
+powerful parts of the $k$ integers in $[n,n+k)$ is $O_k(n^2)$ is false. The proof uses
+$k=3$ and is unconditional.
+
+Source: The Formal Conjectures Authors, *Formal Conjectures* (2026),
+`FormalConjectures/ErdosProblems/367.lean` (`Erdos367.erdos_367.parts.ii`,
+revision `052e41081fc7cd924311c33dbde51b56b2d6dd40`). -/
 theorem erdos_367.parts.ii : ¬ ∀ k : ℕ, 1 ≤ k →
-    (fun n ↦ ((∏ m ∈ .Ico n (n + k), fullPart 2 m : ℕ) : ℝ)) =O[atTop]
+    (fun n ↦ ((∏ m ∈ .Ico n (n + k), Nat.powerfulPart m : ℕ) : ℝ)) =O[atTop]
       fun n ↦ (n : ℝ) ^ (2 : ℝ) := by
   intro H
   obtain ⟨C, _, hc⟩ := (H 3 (by decide)).exists_pos
-  obtain ⟨n, h, le⟩ := ((frequently_large_fullParts C).and_eventually hc.bound).exists
+  obtain ⟨n, h, le⟩ := ((frequently_large_powerfulParts C).and_eventually hc.bound).exists
   simp only [Real.norm_eq_abs, Real.rpow_two, abs_of_nonneg (sq_nonneg (n : ℝ)),
     Nat.abs_cast, show n + 3 = (n + 2) + 1 by omega, Ico_add_one_right_eq_Icc] at le
   exact h.not_ge le
-
-/-- A factorial admits a product representation of distinct integers with width `m`. -/
-def HasWidth (n m : ℕ) : Prop :=
-  1 ≤ m ∧ ∃ a : ℕ, ∃ s : Finset ℕ, s ⊆ Finset.Icc a (a + m) ∧
-    a ∈ s ∧ a + m ∈ s ∧ s.prod id = n.factorial
-
-/-- The minimum positive width of a product representation of `n!`. -/
-noncomputable def factorialWidth (n : ℕ) : ℕ :=
-  sInf {m : ℕ | HasWidth n m}
-
-theorem factor_dvd {n : ℕ} {s : Finset ℕ} (hp : s.prod id = n.factorial)
-    {x : ℕ} (hx : x ∈ s) : x ∣ n.factorial := by
-  rw [← hp]
-  exact Finset.dvd_prod_of_mem id hx
-
-theorem factor_pos {n : ℕ} {s : Finset ℕ} (hp : s.prod id = n.factorial)
-    {x : ℕ} (hx : x ∈ s) : 0 < x := by
-  have hd := factor_dvd hp hx
-  have hn := Nat.factorial_ne_zero n
-  by_contra h
-  have hx0 : x = 0 := by omega
-  subst x
-  exact hn (by simpa using hd)
-
-theorem hasWidth_exists (n : ℕ) (hn : 2 ≤ n) : ∃ m, HasWidth n m := by
-  have hp : (Finset.Ico 1 (n + 1)).prod id = n.factorial :=
-    Finset.prod_Ico_id_eq_factorial n
-  refine ⟨n - 1, by omega, 1, Finset.Ico 1 (n + 1), ?_, ?_, ?_, hp⟩
-  · intro i hi
-    obtain ⟨h1, h2⟩ := Finset.mem_Ico.1 hi
-    exact Finset.mem_Icc.2 ⟨h1, by omega⟩
-  · exact Finset.mem_Ico.2 ⟨le_rfl, by omega⟩
-  · exact Finset.mem_Ico.2 ⟨by omega, by omega⟩
-
-theorem factorialWidth_hasWidth (n : ℕ) (hn : 2 ≤ n) : HasWidth n (factorialWidth n) := by
-  exact Nat.sInf_mem (s := {m | HasWidth n m}) (hasWidth_exists n hn)
-
-/-- Erdős #393 (Luca’s variant). Assuming the abc conjecture, the minimum factorial
-width tends to infinity. -/
-theorem erdos_393.variants.luca (habc : AbcConjecture) : Tendsto factorialWidth atTop atTop := by
-  obtain ⟨K, hK, h⟩ := factorial_endpoints_bound habc
-  have pk : 0 < K := by linarith
-  refine tendsto_atTop.2 fun M => ?_
-  filter_upwards [eventually_ge_atTop 2,
-    exp_lt_fact ((K * M) ^ (2 * (M + 1))) (16 ^ (2 * (M + 1)))] with n hn large
-  by_contra! bad
-  obtain ⟨hm, a, s, sub, ha, hb, hs⟩ := factorialWidth_hasWidth n hn
-  have le := h a (factorialWidth n) n (factor_pos hs ha) hm
-    (radical_dvd_radical (factor_dvd hs ha) (Nat.factorial_ne_zero n))
-    (radical_dvd_radical (factor_dvd hs hb) (Nat.factorial_ne_zero n))
-  have card : s.card ≤ M + 1 := by
-    have u := Finset.card_le_card sub
-    rw [Nat.card_Icc] at u; omega
-  have bound : n ! ≤ (a + factorialWidth n) ^ (M + 1) := by
-    rw [← hs]
-    exact (Finset.prod_le_pow_card s id (a + factorialWidth n)
-      fun _ hi => (Finset.mem_Icc.mp (sub hi)).2).trans
-      (Nat.pow_le_pow_right (by omega) card)
-  apply large.not_ge
-  calc
-    _ ≤ (↑(a + factorialWidth n : ℕ) : ℝ) ^ (M + 1) := by exact_mod_cast bound
-    _ ≤ ((K * 16 ^ n * M) ^ 2) ^ (M + 1) := by
-      apply pow_le_pow_left₀ (by positivity) (le.trans _) _
-      gcongr
-    _ = _ := by rw [← pow_mul, mul_right_comm, mul_pow, ← pow_mul, mul_comm n, pow_mul _ _ n]
-
-/-- Assuming abc, only finitely many factorials have any given minimum width. -/
-theorem finite_width_of_abc (habc : AbcConjecture) (m : ℕ) :
-    {n : ℕ | factorialWidth n = m}.Finite := by
-  obtain ⟨N, hN⟩ := eventually_atTop.mp
-    ((erdos_393.variants.luca habc).eventually (eventually_gt_atTop m))
-  exact (Set.finite_Iio N).subset fun n hn => lt_of_not_ge fun le => (hN n le).ne' hn
 
 end MathlibExt.NumberTheory.ErdosPowerfulBlocksFromAbc
