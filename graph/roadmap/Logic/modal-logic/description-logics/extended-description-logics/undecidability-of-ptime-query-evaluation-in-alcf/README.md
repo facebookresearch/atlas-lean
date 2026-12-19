@@ -13,7 +13,7 @@ For TBoxes of the description logic ALCF, whose concept inclusions are those of 
 - [Materializations and materializable TBoxes](materializable-tboxes.md)
 - [The ABox disjunction property](abox-disjunction-property.md)
 - [Materializability and the ABox disjunction property](materializability-and-the-abox-disjunction-property.md)
-- [ALCFI-TBoxes that are not ELIQ-materializable have coNP-hard ELIQ evaluation](non-materializable-tboxes-give-conp-hard-evaluation.md)
+- [ALCFI-TBoxes that are not ELIQ-materializable have coNP-hard ELIQ evaluation](non-materializability-implies-conp-hardness.md)
 - [TBoxes that admit trivial models](tboxes-admitting-trivial-models.md)
 - [Σ-extensional TBoxes](sigma-extensional-tboxes.md)
 - [Abstractions and enriched abstractions of TBoxes](enriched-abstractions.md)

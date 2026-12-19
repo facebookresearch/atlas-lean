@@ -32,7 +32,7 @@ The proof applies Lemma 6.7 to $\mathcal T$, an $\mathcal{ALCF}$-TBox, in both p
 - [Properties of enriched abstractions](properties-of-enriched-abstractions.md)
 - [The ABox disjunction property](abox-disjunction-property.md)
 - [Materializability and the ABox disjunction property](materializability-and-the-abox-disjunction-property.md)
-- [ALCFI-TBoxes that are not ELIQ-materializable have coNP-hard ELIQ evaluation](non-materializable-tboxes-give-conp-hard-evaluation.md)
+- [ALCFI-TBoxes that are not ELIQ-materializable have coNP-hard ELIQ evaluation](non-materializability-implies-conp-hardness.md)
 - [EL and ELI instance queries](el-and-eli-instance-queries.md)
 - [Datalog programs with inequalities over ABoxes](datalog-programs-with-inequalities.md)
 - [TBoxes that admit trivial models](tboxes-admitting-trivial-models.md)
