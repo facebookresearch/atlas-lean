@@ -1,7 +1,7 @@
 # Height of the Heegner point under a modular parametrization
 
 Let $N > 1$, let $f$ be a normalized newform of weight $2$ and level $N$ with rational Fourier coefficients, let $E$ be an
-elliptic curve over $\mathbb{Q}$ with a [modular parametrization](../../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md)
+elliptic curve over $\mathbb{Q}$ with a [modular parametrization](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/modular-parametrization-of-an-elliptic-curve.md)
 $\pi \colon X_0(N) \to E$ over $\mathbb{Q}$ sending the cusp $\infty$ to $O$, and let $\omega$ be a Néron differential of $E$,
 normalized so that $\pi^*(\omega) = c\, \omega_f$ with an integer $c > 0$, where $\omega_f = 2\pi i f(z)\, dz$. Let $K$ be an
 imaginary quadratic field whose discriminant $D$ is odd, prime to $N$ and a square modulo $4N$, $H$ its Hilbert class field,
@@ -23,7 +23,7 @@ $$
 
 ## Depends on
 
-- [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md), for $\pi$ and $c$
+- [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/modular-parametrization-of-an-elliptic-curve.md), for $\pi$ and $c$
 - [Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md), for the Heegner points and the action of $\operatorname{Gal}(H/K)$
 - [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for the $f$-isotypical component

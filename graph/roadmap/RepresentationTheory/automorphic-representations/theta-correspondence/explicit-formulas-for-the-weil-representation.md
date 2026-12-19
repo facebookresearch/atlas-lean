@@ -49,12 +49,12 @@ A good expansion also writes out these steps of its own proof:
 ## Depends on
 
 - [Stone–von Neumann theorem for Heisenberg groups over local fields](stone-von-neumann-theorem.md), for the Heisenberg representation whose normalizer defines the Weil representation
-- [Additive duality of adeles and the volume of A/K](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/additive-duality-of-adeles.md), for the global additive characters of $\mathbb{A}_F/F$ and their local components, used in the product formula for Weil indices
+- [Additive duality of adeles and the volume of A/K](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/additive-duality-of-adeles.md), for the global additive characters of $\mathbb{A}_F/F$ and their local components, used in the product formula for Weil indices
 
 ## Proof depends on
 
 - [Hilbert's Theorem 90 for the multiplicative group](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/multiplicative-hilbert-s-theorem-90.md), for the character twists of the splittings when $E/F$ is a quadratic field extension, through the norm-one elements $x/\sigma(x)$ (Harris–Kudla–Sweet, (1.7)–(1.8)); for the split algebra $E = F \times F$ the analogous map is $(a, b) \mapsto (a/b, b/a)$, with no field extension
-- [Additive duality of adeles and the volume of A/K](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/additive-duality-of-adeles.md), for the self-duality of $\mathbb{A}_F$ under which $F$ is its own annihilator, which Weil extends to $X_{\mathbb{A}}$ and $X_F$ coordinatewise (Weil, §29, p. 178)
+- [Additive duality of adeles and the volume of A/K](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/additive-duality-of-adeles.md), for the self-duality of $\mathbb{A}_F$ under which $F$ is its own annihilator, which Weil extends to $X_{\mathbb{A}}$ and $X_F$ coordinatewise (Weil, §29, p. 178)
 - [Weil's theorems on characters of the second degree](../../../Analysis/harmonic-analysis/weil-characters-of-the-second-degree.md), for Weil's Théorème 5 (§20, p. 169), the triviality of the Weil index of a character of the second degree trivial on a closed subgroup that its symmetric morphism maps onto the orthogonal, and Corollaire 2 of his Théorème 2 (§14, p. 162), which the product formula for Weil indices specializes to the adelic quadratic space
 
 ## Sources
