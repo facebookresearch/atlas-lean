@@ -24,10 +24,12 @@ The comparison in the last condition is equality of sets of monomials, not equal
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md), for passing from the separate elimination spans to their intersection.
 
 The standard monomials for each order form a divisor-closed basis modulo $I$. For the implication from the chosen orders, §3.1 reuses the corner argument of Proposition 3, not an assumption that every divisor-closed basis arises from a term order.
+- [Monomials preceding a corner in every elimination order divide it](common-elimination-predecessors-divide-corner.md), for bounding the intersection of the earlier-monomial sets by the proper divisors of the corner.
+- [Intersecting spans of subsets of independent monomial classes](intersection-of-independent-monomial-spans.md), for expressing the corner class using monomials common to the earlier-monomial sets.
 
 ## Expansion
 
-Formalize the three equivalent conditions of Li–Zhang–Dong, Theorem 4 (p. 5), using the chosen elimination orders in the corner test.
+For a corner of the common standard-monomial set, the elimination-order comparison bounds the intersection of the earlier-monomial sets by its proper divisors, and the span-intersection lemma identifies the span of that intersection. It remains to show that the corner class belongs to each earlier-monomial span, then apply the divisor test to obtain uniqueness and complete the equivalence.
 
 ## Related results
 
