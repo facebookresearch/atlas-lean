@@ -16,6 +16,8 @@ For an ideal $I$ the conormal module is $I/I^2$. An algebra map carrying $I$ int
 - [Cotangent Space Equiv Tensor Kaehler](cotangent-space-equiv-tensor-kaehler.md)
 - [Rank cotangent Space eq rank tensor Kaehler](rank-cotangent-space-eq-rank-tensor-kaeh.md)
 - [Finrank cotangent Space eq finrank tensor Kaehler](finrank-cotangent-space-eq-finrank-tenso.md)
+- [Cotangent dimension zero characterizes fields](cotangent-dimension-zero.md)
+- [Cotangent dimension at most one characterizes principal maximal ideals](cotangent-dimension-at-most-one.md)
 - [Fst eq zero of mem](fst-eq-zero-of-mem.md)
 - [Fst eq lift](fst-eq-lift.md)
 - [Dual Cotangent Space Equiv Alg Hom Dual Number](dual-cotangent-space-equiv-alg-hom-dual.md)
