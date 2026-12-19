@@ -10,3 +10,7 @@ These pages cover excursions between the vertical half-axes of a planar oscillat
 - [Uniqueness and attraction from nonzero states](uniqueness-and-attraction-from-nonzero-states.md)
 - [Strict decrease of the half-return energy change](strict-decrease-of-the-half-return-energy-change.md)
 - [Monotone convergence of unsigned axis heights](monotone-convergence-of-unsigned-axis-heights.md)
+- [Two crossings of the outer section](two-crossings-of-the-outer-section.md)
+- [Energy change on the two inner legs](energy-change-on-the-two-inner-legs.md)
+- [Energy loss between the outer crossings](energy-loss-between-the-outer-crossings.md)
+- [Backward exclusion of outer graph contact](backward-exclusion-of-outer-graph-contact.md)
