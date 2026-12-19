@@ -18,8 +18,11 @@ Source: V. Guruswami, A. Rudra and M. Sudan,
 version of August 26, 2025, §17.3.2, Lemma 17.3.4, equation (17.8), pp. 357–359, states and
 proves this bound for $\gamma$ a generator of $\mathbb F_q$ with $k\le q-1$. Its proof uses the
 generator only to make $1,\gamma,\dots,\gamma^{k-1}$ distinct, which is the hypothesis here. The
-explicit nondegeneracy hypothesis ($a\ne 0$ or some $A_j\ne 0$) and the case $s=0$ are derived
-here.
+book's $A_0,\dots,A_s$ (here $a$ and $A_0,\dots,A_{s-1}$) are the coefficients of the non-zero
+interpolation polynomial $Q$ of Step 1 of Algorithm 17.3.1, p. 354 (not read; unverified), so
+they are not all zero; this is the hypothesis $a\ne 0$ or some $A_j\ne 0$ here. The book takes
+$1\le s\le m$, with $m$ its folding parameter, p. 353 (not read; unverified); the case $s=0$ is
+added here.
 -/
 
 public section
@@ -78,8 +81,11 @@ Source: V. Guruswami, A. Rudra and M. Sudan,
 version of August 26, 2025, §17.3.2, Lemma 17.3.4, equation (17.8), pp. 357–359, states and
 proves this bound for $\gamma$ a generator of $\mathbb F_q$ with $k\le q-1$. Its proof uses the
 generator only to make $1,\gamma,\dots,\gamma^{k-1}$ distinct, which is the hypothesis here. The
-explicit nondegeneracy hypothesis ($a\ne 0$ or some $A_j\ne 0$) and the case $s=0$ are derived
-here. -/
+book's $A_0,\dots,A_s$ (here $a$ and $A_0,\dots,A_{s-1}$) are the coefficients of the non-zero
+interpolation polynomial $Q$ of Step 1 of Algorithm 17.3.1, p. 354 (not read; unverified), so
+they are not all zero; this is the hypothesis $a\ne 0$ or some $A_j\ne 0$ here. The book takes
+$1\le s\le m$, with $m$ its folding parameter, p. 353 (not read; unverified); the case $s=0$ is
+added here. -/
 theorem card_rootEquation_le [Finite F] (γ : F)
     (hγ : Function.Injective (fun i : Fin k ↦ γ ^ i.val))
     (a : F[X]) (A : Fin s → F[X]) (hA : a ≠ 0 ∨ ∃ j, A j ≠ 0) :
