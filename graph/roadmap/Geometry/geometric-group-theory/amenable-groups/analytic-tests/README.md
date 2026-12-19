@@ -13,3 +13,7 @@ These articles examine amenability through fixed points, Reiter’s condition, s
 - [Norm-one Markov averaging has nonnegative approximate fixed vectors](norm-one-markov-averaging-nonnegative-approximate-fixed-vectors.md)
 - [Almost fixed vectors for Markov averaging are almost invariant under translations](markov-almost-fixed-vectors-are-almost-invariant.md)
 - [Even-step return probabilities determine the Markov operator norm](even-step-return-probabilities-determine-markov-norm.md)
+- [Uniform boundedness of a triangular representation from a derivation](triangular-representation-uniform-boundedness.md)
+- [A triangular representation is unitarizable exactly when its derivation is inner](triangular-representation-unitarizability.md)
+- [A bounded cohomology obstruction to unitarizability](bounded-cohomology-obstruction-to-unitarizability.md)
+- [Amenability via wreath products with abelian lamps](amenability-via-wreath-product-unitarizability.md)
