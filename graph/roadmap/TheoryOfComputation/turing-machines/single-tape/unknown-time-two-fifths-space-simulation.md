@@ -12,7 +12,7 @@ There is one fixed finite-control simulator given only the read-only input word 
 
 ## Proof depends on
 
-- [Capped two-fifths-space simulation](capped-two-fifths-space-simulation.md), a cap search yielding a cap within a constant factor of $t+2$, and reusable scratch-space bounds for the successive simulations.
+- [Capped two-fifths-space simulation](capped-outcome-simulation-in-two-fifths-space.md), a cap search yielding a cap within a constant factor of $t+2$, and reusable scratch-space bounds for the successive simulations.
 
 ## Expansion
 
