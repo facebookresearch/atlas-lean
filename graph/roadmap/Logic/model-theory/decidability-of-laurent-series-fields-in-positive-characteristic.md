@@ -14,6 +14,14 @@ Gitin calls the decidability of Laurent series fields a major open question in t
 
 This page records the cited research question and asserts no theorem or present-status certification.
 
+## Depends on
+
+- [Existential undecidability for Laurent series fields with a named generator and subgroup](existential-undecidability-of-cyclic-laurent-series-expansions.md)
+
+## Expansion
+
+Gitin’s Theorem 9 (p. 5) gives existential undecidability after naming a positive-valuation generator and its cyclic subgroup. Its proof uses the Artin–Schreier test for divisibility of exponents by powers of $p$ (Proposition 8, p. 5). This result does not settle the question in the ring language alone: for fixed $q$, a decision procedure for the full ring-language theory of $\mathbb{F}_q((t))$, or a proof of its undecidability, would still be needed.
+
 ## Sources
 
 - Leo Gitin, *Undecidability of expansions of Laurent series fields by cyclic discrete subgroups*, arXiv:2408.13900v1 (2024), introduction. <https://arxiv.org/abs/2408.13900v1>
