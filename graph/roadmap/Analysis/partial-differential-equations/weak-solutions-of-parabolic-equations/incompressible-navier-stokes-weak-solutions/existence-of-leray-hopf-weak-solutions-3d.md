@@ -17,10 +17,11 @@ For forced three-dimensional Navier–Stokes equations on $\mathbb{R}^3$, nonuni
 - [Leray–Hopf weak solution of the incompressible Navier–Stokes equations](leray-hopf-weak-solution-of-navier-stokes.md)
 - [Aubin–Lions–Simon compactness theorem](../parabolic-galerkin-regularity-and-semigroups/aubin-lions-simon-compactness.md)
 - [Lions–Magenes continuity and energy identity for Bochner–Sobolev spaces](../parabolic-galerkin-regularity-and-semigroups/bochner-sobolev-lions-magenes-continuity.md)
+- [Pointwise convective energy identity](pointwise-convective-energy-identity.md)
 
 ## Expansion
 
-A complete decomposition requires separate pages for: (1) antisymmetry $b(u, v, v) = 0$ and Sobolev continuity bounds for the trilinear convective form $b(u, v, w)$ in 2D and 3D; (2) the Stokes operator eigenbasis of $V$ and finite-dimensional Faedo–Galerkin ODE systems $u_m$; (3) uniform energy bounds in $L^\infty(0, T; H) \cap L^2(0, T; V)$ and dual time-derivative bounds in $L^{4/3}(0, T; V')$; (4) strong $L^2(0, T; H)$ compactness via the Aubin–Lions–Simon theorem to pass to the limit in the quadratic nonlinearity $b(u_m, u_m, \varphi)$; and (5) weak lower semicontinuity of the Dirichlet energy yielding the Leray–Hopf energy inequality.
+The [pointwise convective energy identity](pointwise-convective-energy-identity.md) gives the product-rule step in the cancellation $b(u,v,v)=0$. The bounded-domain proof still needs integrated cancellation and Sobolev bounds for $b$ on $V$ in dimensions two and three, the Stokes eigenbasis and Faedo–Galerkin systems, uniform energy and dual time-derivative bounds, strong $L^2(0,T;H)$ compactness and passage to the nonlinear limit, and the lower-semicontinuity argument for the Leray–Hopf energy inequality.
 
 ## Sources
 
