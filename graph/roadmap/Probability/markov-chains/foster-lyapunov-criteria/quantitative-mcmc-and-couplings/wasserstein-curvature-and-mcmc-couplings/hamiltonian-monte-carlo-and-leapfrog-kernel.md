@@ -16,12 +16,12 @@ For $L \ge 1$ leapfrog steps, let $(q^*, p^*) = \Phi_h^L(q, p)$ and let $F(q, p)
 
 - [Markov kernel](../../../construction-of-markov-chains/markov-kernel.md)
 - [Markov chain construction theorem](../../../construction-of-markov-chains/markov-chain-construction.md)
-- [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
+- [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/discretization-of-differential-equations/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
 
 ## Proof depends on
 
 - [Markov chain construction theorem](../../../construction-of-markov-chains/markov-chain-construction.md)
-- [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
+- [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/discretization-of-differential-equations/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
 
 ## Background
 

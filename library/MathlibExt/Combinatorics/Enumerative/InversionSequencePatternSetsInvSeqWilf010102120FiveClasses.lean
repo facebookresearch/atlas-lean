@@ -181,33 +181,18 @@ private theorem changeTail_join (f : ℕ → List ℕ → List ℕ) (p : List �
 private abbrev Words (asc : Bool) (mode : Fin 3) (n : ℕ) :=
   {l : List ℕ // l.Triplewise (Allowed asc mode) ∧ IsInversion l ∧ l.length = n}
 
-private theorem indexed_iff (asc : Bool) (mode : Fin 3) {n : ℕ} (e : Fin n → ℕ) :
-    (∀ p ∈ patterns asc mode, ¬ InvSeqContainsPattern e p) ↔
-      (List.ofFn e).Triplewise (Allowed asc mode) := by
-  rw [List.triplewise_iff_getElem]
-  constructor
-  · intro h i j k hij hjk hk
-    have hk' : k < n := by simpa using hk
-    simpa using (allowed_iff asc mode (e ⟨i, by omega⟩) (e ⟨j, by omega⟩)
-      (e ⟨k, hk'⟩)).mpr (fun p hp hs => h p hp
-        ((invSeqContainsPattern_iff_exists_indices e p).mpr
-          ⟨⟨i, by omega⟩, ⟨j, by omega⟩, ⟨k, hk'⟩, hij, hjk, hs⟩))
-  · intro h p hp hc
-    obtain ⟨i, j, k, hij, hjk, hs⟩ := (invSeqContainsPattern_iff_exists_indices e p).mp hc
-    have ht : Allowed asc mode (e i) (e j) (e k) := by
-      simpa using h i.val j.val k.val hij hjk (by simp)
-    exact (allowed_iff ..).mp ht p hp hs
-
 private noncomputable def indexedEquiv (asc : Bool) (mode : Fin 3) (n : ℕ) :
     {e : Fin n → ℕ // (∀ i, e i ≤ i) ∧ ∀ p ∈ patterns asc mode,
       ¬ InvSeqContainsPattern e p} ≃ Words asc mode n := by
   have bound (e : Fin n → ℕ) : IsInversion (List.ofFn e) ↔ ∀ i, e i ≤ i := by
     simp [IsInversion, Fin.forall_iff]
-  refine Equiv.ofBijective (fun e => ⟨List.ofFn e.1, (indexed_iff asc mode e.1).mp e.2.2,
+  have avoid (e : Fin n → ℕ) :=
+    triplewise_ofFn_iff_forall_not_invSeqContainsPattern (allowed_iff asc mode) e
+  refine Equiv.ofBijective (fun e => ⟨List.ofFn e.1, (avoid e.1).mpr e.2.2,
     (bound e.1).mpr e.2.1, List.length_ofFn⟩) ⟨?_, ?_⟩
   · exact fun _ _ h => Subtype.ext (List.ofFn_injective (congrArg Subtype.val h))
   · rintro ⟨l, ht, hb, rfl⟩
-    refine ⟨⟨l.get, (bound l.get).mp ?_, (indexed_iff asc mode l.get).mpr ?_⟩,
+    refine ⟨⟨l.get, (bound l.get).mp ?_, (avoid l.get).mp ?_⟩,
       Subtype.ext (List.ofFn_get l)⟩
     · simpa using hb
     · simpa using ht

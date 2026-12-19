@@ -63,33 +63,6 @@ private theorem exists_factor_of_injOn_nonempty {α γ β : Type*}
   have heq : Classical.choose hex = x := hs hmem hx hseq
   simp only [heq]
 
-private theorem ratSum_cast {X : Type*} (f : X → ℚ) (M : Multiset X) :
-    (M.map (fun x => (f x : ℝ))).sum = (((M.map f).sum : ℚ) : ℝ) := by
-  have hmm : M.map (fun x : X => (f x : ℝ)) =
-      (M.map f).map Rat.cast := by
-    rw [Multiset.map_map]
-    rfl
-  rw [hmm, ← Rat.cast_multiset_sum]
-
-private theorem vec_sum_apply {X : Type*} {n : ℕ} (fs : X → ℝ)
-    (fv : X → Fin n → ℝ) (M : Multiset X) (i : Fin n)
-    (h : ∀ x, fv x i = fs x) :
-    ((M.map fv).sum) i = (M.map fs).sum := by
-  have hev : ∀ v : Fin n → ℝ, (Pi.evalAddMonoidHom (fun _ => ℝ) i) v = v i :=
-    fun v => rfl
-  have hsum := AddMonoidHom.map_multiset_sum
-    (Pi.evalAddMonoidHom (fun _ => ℝ) i) (M.map fv)
-  simp only [hev] at hsum
-  rw [hsum]
-  have hmm : (M.map fv).map (fun v : Fin n → ℝ => v i) = M.map fs := by
-    have h1 : (M.map fv).map (fun v : Fin n → ℝ => v i) =
-        M.map (fun x => fv x i) := Multiset.map_map _ _ _
-    rw [h1]
-    apply Multiset.map_congr rfl
-    intro x _
-    exact h x
-  rw [hmm]
-
 /-- If `C` is countable then so are the exact 1-WL colors at every round `k`:
 `Countable C → Countable (WLColor C k)`. Colors are as in Xu, Hu, Leskovec and
 Jegelka, *How Powerful are Graph Neural Networks?*, ICLR 2019. -/
@@ -125,7 +98,7 @@ theorem exists_gin_sum_universal_bounded_multiset {X : Type u} [Countable X] (N 
       (M.map (fun x => (fq x : ℝ))).sum) {M | M.card < N} := by
     intro M1 hM1 M2 hM2 heq
     simp only at heq
-    rw [ratSum_cast fq M1, ratSum_cast fq M2] at heq
+    rw [Multiset.sum_map_ratCast fq M1, Multiset.sum_map_ratCast fq M2] at heq
     have hq : (M1.map fq).sum = (M2.map fq).sum :=
       Rat.cast_injective heq
     have heq2 : (fun M : Multiset X => (M.map fq).sum) M1 =
@@ -169,9 +142,9 @@ theorem exists_gin_sum_universal_bounded_multiset {X : Type u} [Countable X] (N 
             ((fq c2 : ℝ) - (fq c1 : ℝ)) := by
         linear_combination heq
       have hS1 : (M1.map (fun x : X => (fq x : ℝ))).sum =
-          ((((M1.map fq).sum : ℚ)) : ℝ) := ratSum_cast fq M1
+          ((((M1.map fq).sum : ℚ)) : ℝ) := Multiset.sum_map_ratCast fq M1
       have hS2 : (M2.map (fun x : X => (fq x : ℝ))).sum =
-          ((((M2.map fq).sum : ℚ)) : ℝ) := ratSum_cast fq M2
+          ((((M2.map fq).sum : ℚ)) : ℝ) := Multiset.sum_map_ratCast fq M2
       have hd : (fq c1 : ℝ) - (fq c2 : ℝ) =
           (((fq c1 - fq c2 : ℚ)) : ℝ) := by
         rw [Rat.cast_sub]
@@ -227,7 +200,7 @@ theorem exists_gin_vec_sum_universal_bounded_multiset {X : Type u} [Countable X]
     intro c M
     have hfv : ((fun x : X => fun _ : Fin n => fs x) c) i0 = fs c := rfl
     rw [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hfv,
-      vec_sum_apply fs (fun x : X => fun _ : Fin n => fs x) M i0
+      Multiset.sum_map_apply_eq fs (fun x : X => fun _ : Fin n => fs x) M i0
         (fun x => rfl)]
   have hvec : Set.InjOn (fun p : X × Multiset X =>
       (1 + ε) • ((fun x : X => fun _ : Fin n => fs x) p.1) +

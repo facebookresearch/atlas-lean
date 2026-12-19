@@ -34,12 +34,7 @@ namespace qEulerProduct_iterated_primePower_congruence
 private theorem hasProd_reduction (p l : ℕ) (hl : 0 < l) :
     HasProd (fun i : ℕ ↦ (1 : (ZMod p)⟦X⟧) - X ^ (l * (i + 1)))
       (map (Int.castRingHom (ZMod p)) (qEulerProduct l)) := by
-  have hprod : Multipliable (fun i : ℕ ↦ (1 : ℤ⟦X⟧) - X ^ (l * (i + 1))) := by
-    simp_rw [sub_eq_add_neg]
-    apply WithPiTopology.multipliable_one_add_of_tendsto_order_atTop_nhds_top
-    simp only [order_neg, order_X_pow]
-    exact ENat.tendsto_natCast_nhds_top.comp <| Filter.tendsto_atTop_mono
-      (fun i ↦ Nat.le_mul_of_pos_left (i + 1) hl) (Filter.tendsto_add_atTop_nat 1)
+  have hprod := (hasProd_qEulerProduct l hl.ne').multipliable
   have hcont : Continuous (map (Int.castRingHom (ZMod p))) :=
     continuous_pi fun d ↦ (continuous_of_discreteTopology (f := fun z : ℤ ↦ (z : ZMod p))).comp
       (continuous_apply d)

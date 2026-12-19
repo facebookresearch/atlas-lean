@@ -22,13 +22,13 @@ Each of the three shear substeps of $\Phi_h$ is upper- or lower-triangular with 
 
 - [Hamiltonian Monte Carlo and the leapfrog transition kernel](hamiltonian-monte-carlo-and-leapfrog-kernel.md)
 - [Markov kernel](../../../construction-of-markov-chains/markov-kernel.md)
-- [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
+- [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/discretization-of-differential-equations/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
 
 ## Proof depends on
 
 - [Hamiltonian Monte Carlo and the leapfrog transition kernel](hamiltonian-monte-carlo-and-leapfrog-kernel.md)
 - [Reversibility of a Markov kernel implies invariance](../../../construction-of-markov-chains/reversible-kernel-invariance.md)
-- [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
+- [Staggered form of consecutive Verlet steps](../../../../../Analysis/numerical-analysis/discretization-of-differential-equations/geometric-numerical-integration/staggered-leapfrog-eq-stormer-verlet.md)
 
 ## Background
 
