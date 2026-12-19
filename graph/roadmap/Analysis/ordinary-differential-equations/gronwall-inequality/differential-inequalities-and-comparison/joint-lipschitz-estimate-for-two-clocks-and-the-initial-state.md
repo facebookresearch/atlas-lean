@@ -17,10 +17,7 @@ Here one takes a compact $V\subset U$ containing $I\times\phi(I\times I\times B)
 
 - [Gronwall inequality in integral form](../gronwall-inequality-integral-form.md): compare first the two solutions started at time $a$ from $x$ and $y$. The state Lipschitz bound gives the factor $e^{L|t-a|}$ by Grönwall, reversing the time variable when necessary.
 - [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): compare next the solutions started from $y$ at $a$ and $b$. At time $b$ their difference is bounded by $M|a-b|$, from integration along the first trajectory. Propagating from $b$ to $t$ gives the term with $e^{L|t-b|}$. Finally, moving the observation time along the single trajectory started at $b$ costs at most $M|t-s|$, with no amplification.
-
-## Expansion
-
-Attach the uniform local existence cylinder for varying starting times and states obtained by shrinking the Picard–Lindelöf cylinder in the proof of Theorem 2.9; a fixed-start estimate for already-defined trajectories alone does not provide it.
+- [Uniform Picard existence for nearby starting times and states](uniform-picard-existence-for-nearby-starts.md)
 
 ## Related topics
 
