@@ -204,14 +204,15 @@ private theorem replay_iff (D : Dialogue k q r Q) (R : Reader k w Q)
 For a deterministic finite-control verifier on input $x$, from any configuration $c$ and public
 history $h$, an unrestricted prover can obtain acceptance in $t$ rounds exactly when the
 compiled verifier accepts a certificate of $t$ blocks. Each block holds a $q$-bit question and
-an $r$-bit answer, so the certificate has $(q + r)t$ bits and costs at most $t$ tape actions to
-replay. The statement also holds for arbitrary state types, since it is an execution identity.
+an $r$-bit answer, so the certificate has $(q + r)t$ bits. The state type is arbitrary.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Theorem 8.3, p. 148 ($\mathrm{dIP}=\mathrm{NP}$ via transcripts),
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The exact $t$-block, $(q+r)t$-bit witness and $t$-action
-replay bound, from arbitrary initial configurations and histories, are proved here. -/
+The exact $t$-block, $(q+r)t$-bit witness, from arbitrary initial configurations and
+histories, is proved here. -/
+-- By the definition of `Reader.check`, which takes at most one tape action per block, replaying
+-- the $t$-block certificate takes at most $t$ tape actions.
 theorem Dialogue.exists_checked_transcript_iff (D : Dialogue k q r Q) (t : ℕ) (c : Cfg k Bool Q x)
     (h : List ((Fin q → Bool) × (Fin r → Bool))) :
     (∃ P, D.play t P c h = true) ↔ ∃ z : List (Fin (q + r) → Bool), z.length = t ∧
@@ -266,17 +267,17 @@ def HasCertificate (L : Set (List Bool)) : Prop :=
 /-- **Deterministic interaction collapses to one certificate message.**
 For binary languages in the finite-control multitape model, polynomially many adaptive rounds
 with fixed-width questions and answers recognize exactly the languages verified from one
-up-front certificate read in polynomially many ticks. Prover computation is unrestricted;
-verification is deterministic and uses one native tape action per successful tick. For widths
-$q,r$ and a round budget $p(n)$, the compiled transcript has at most $(q + r)p(n)$ bits and its
-replay takes at most $p(n)$ ticks on length-$n$ inputs. Conversely no verifier message bits
-are needed when the certificate is fixed in advance.
+up-front certificate read in polynomially many ticks: a language has an adaptive proof
+(`HasDialogue`) if and only if it has a one-message proof (`HasCertificate`).
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Theorem 8.3, p. 148 ($\mathrm{dIP}=\mathrm{NP}$ via transcripts),
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The two directions and the exact block and tick budgets
-for these two finite-control models are proved here. -/
+The two directions for these two finite-control models are proved here. -/
+-- In the proof, the forward direction uses the compiled reader `D.checker` (one block per round,
+-- holding the question and the reply) with the same polynomial $p$, so a round budget $p(n)$
+-- gives certificates of at most $p(n)$ blocks; the converse uses a dialogue that sends no
+-- question bits. The theorem itself states only the equivalence of the two classes.
 theorem hasDialogue_iff_hasCertificate (L : Set (List Bool)) :
     HasDialogue L ↔ HasCertificate L := by
   constructor
