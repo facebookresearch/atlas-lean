@@ -42,5 +42,5 @@ The missing step is to construct a $2\pi$-periodic trigonometric polynomial $P$ 
 
 ## Related topics
 
-- [Dense Fourier divergence for a continuous function](dense-fourier-divergence-for-a-continuous-function.md)
+- [Divergence of Fourier sums on a countable dense set](divergence-of-fourier-sums-on-a-countable-dense-set.md)
 - [Carleson's theorem](../carleson-ae-tendsto.md)
