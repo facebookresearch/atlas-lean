@@ -16,14 +16,15 @@ Two maps in this form are polynomially conjugate exactly when their lists of sca
 
 ## Depends on
 
+- [Field](../../../rings-and-fields/field.md) gives the base field $K$, and [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) gives the meaning of characteristic zero.
 - [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md) describes maps by their coordinate polynomials, and [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md) gives the substitution in the conjugacy equation.
 - [Jordan normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md) gives a block representative for a linear part under similarity; its characteristic polynomial splits over $K$.
 
 ## Proof depends on
 
-- In Proposition 2, translating a fixed point of each map to the origin reduces both maps to their linear parts, and the derivative of a polynomial conjugator then intertwines those parts by an invertible matrix.
+- In Proposition 2, translating a fixed point of each map to the origin reduces both maps to their linear parts, and the derivative of a polynomial conjugator at the origin, computed by the chain rule of [Pderiv aeval](../../../not-yet-classified/pderiv-aeval/pderiv-aeval.md), then intertwines those parts by an invertible matrix.
 - For a map without a fixed point, Proposition 3 uses the polynomial corrections of Lemma 1 to construct a triangular change of coordinates that removes the off-diagonal entries of its Jordan blocks while retaining the translation.
-- For uniqueness in Proposition 3, Lemma 2 makes the nonzero entries of the conjugator’s [Jacobian matrix of a regular function](../../polynomial-maps-between-affine-spaces/jacobian.md) independent of the translated coordinate, so evaluation at the origin gives a similarity between the two diagonal linear parts.
+- For uniqueness in Proposition 3, Lemma 2 makes the nonzero entries of the conjugator’s [Jacobian matrix of a regular function](../../polynomial-maps-between-affine-spaces/jacobian.md) independent of the translated coordinate, so evaluation at the origin gives a similarity between the two diagonal linear parts. This also uses that the conjugator's [Jacobian determinant](../jacobian-det.md) is a nonzero constant. It is a unit of the polynomial ring, because the chain rule of [Pderiv aeval](../../../not-yet-classified/pderiv-aeval/pderiv-aeval.md), applied to the composite of the conjugator with its polynomial inverse, writes the identity matrix as the product of the two Jacobian matrices, the conjugator's one evaluated along the inverse.
 
 ## Expansion
 
