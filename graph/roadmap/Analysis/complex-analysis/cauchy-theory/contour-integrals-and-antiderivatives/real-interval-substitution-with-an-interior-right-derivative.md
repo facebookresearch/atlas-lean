@@ -6,7 +6,7 @@ $$
 \int_a^b g(u(t))v(t)\,dt=\int_{u(a)}^{u(b)} g(s)\,ds.
 $$
 
-Both integrals are [oriented interval integrals](../../../../MeasureTheory/integration/oriented-interval-integral.md) for Lebesgue measure. Equal endpoints are allowed. No endpoint derivative or monotonicity of $u$ is required.
+Both integrals are [oriented interval integrals](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md) for Lebesgue measure. Equal endpoints are allowed. No endpoint derivative or monotonicity of $u$ is required.
 
 ## Sources
 

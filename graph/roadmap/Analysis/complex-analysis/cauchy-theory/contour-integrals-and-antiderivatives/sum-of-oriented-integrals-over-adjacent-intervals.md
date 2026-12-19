@@ -7,7 +7,7 @@ $$
 =\int_{t_0}^{t_n}h(s)\,d\mu(s).
 $$
 
-These are [oriented interval integrals](../../../../MeasureTheory/integration/oriented-interval-integral.md). The points need not be ordered or distinct. For $n=0$ the sum is empty. Completeness of $E$ is not required; in an incomplete target the Bochner integral is zero by convention.
+These are [oriented interval integrals](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md). The points need not be ordered or distinct. For $n=0$ the sum is empty. Completeness of $E$ is not required; in an incomplete target the Bochner integral is zero by convention.
 
 ## Sources
 
