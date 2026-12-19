@@ -4,6 +4,15 @@ Let $S$ be a simply connected finite-dimensional real solvable Lie group with Ha
 
 Eskin, Fisher and Whyte (2007) conjectured the recognition of lattices in solvable Lie groups up to quasi-isometry (their Conjecture 1.2) and remark that "The conjecture is equivalent to saying that any finitely generated group quasi-isometric to a polycyclic group is virtually polycyclic". A proof has been claimed in an OpenAI preprint, "Quasi-isometric Recognition of Virtually Polycyclic Groups" (24 September 2026), including this form for lattices of finite covolume.
 
+## Proof depends on
+
+- [Cocompactness of finite-covolume solvable lattices](cocompactness-of-finite-covolume-solvable-lattices.md)
+- [Solvable Lie lattices are weakly commensurable with polycyclic groups](solvable-lie-lattices-weakly-commensurable-with-polycyclic-groups.md)
+
+## Expansion
+
+Cocompactness handles the passage from finite covolume to a compact quotient, and Mostow's theorem relates the input lattice to a polycyclic group up to weak commensurability. The proof still needs to connect the finite-set coarse equivalence with word-metric quasi-isometry, apply general polycyclic recognition, and realize an actual finite-index subgroup of $J$ as a uniform lattice in a simply connected solvable Lie group.
+
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.PolycyclicRecognition.lattice_recognition` in the challenge file [lean/ComparatorChallenges/PolycyclicRecognition.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PolycyclicRecognition.lean#L236-L243), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PolycyclicRecognition.json), which permits only the axioms propext, Quot.sound and Classical.choice.
