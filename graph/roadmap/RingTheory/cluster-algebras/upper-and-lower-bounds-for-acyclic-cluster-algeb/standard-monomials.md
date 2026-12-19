@@ -13,7 +13,7 @@ None; this page defines the object.
 
 ## Expansion
 
-The indexing is by formal monomials in the paired generators; their values in the lower bound are the elements compared for independence.
+The indexing is by formal monomials in the paired generators; their values in the lower bound are the elements compared for independence. For a totally mutable acyclic seed, the [standard monomial basis of the cluster algebra](standard-monomial-basis-of-the-cluster-algebra.md) uses those same evaluations as a basis of the algebra generated across the mutation class. The underlying construction still rests on the [one-step exchange variables](one-step-exchanges.md) and the [lower bound they generate with the initial variables](one-step-lower-bound.md).
 
 ## Sources
 
