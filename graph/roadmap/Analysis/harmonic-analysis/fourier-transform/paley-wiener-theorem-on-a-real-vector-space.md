@@ -24,6 +24,8 @@ function $g$ on $i\mathfrak{a}^*$ defined by the entire function, which follows 
 $\mathcal{F}^{-1} g(v) = \mathcal{F} g(-v)$. The passage to $\Lambda + i\mathfrak{a}^*$, and the support estimate in the converse direction, are contour shifts,
 one variable at a time, by Cauchy's theorem for rectangles and the growth estimate.
 
+The [contour-independence lemma](fourier-laplace-transform/paley-wiener-inversion-is-independent-of-the-contour.md) supplies the equality of the inverse integrals, leaving the full theorem statement, the forward entire extension and growth estimate, and the converse construction with its prescribed support radius to be broken out.
+
 ## Depends on
 
 Its statement uses only the notions recalled above.
@@ -32,6 +34,7 @@ Its statement uses only the notions recalled above.
 
 - [Fourier inversion formula](fourier-inv-fourier-eq.md), for the recovery of $\psi$ from the values of $\Psi$ on the imaginary subspace $i\mathfrak{a}^*$, after the identification of $\mathfrak{a}$ with a Euclidean space and the rescaling by $2\pi$ described above, and, by reflection, for the inversion in the converse direction
 - [Cauchy–Goursat theorem for rectangles](../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md), for the contour shifts from $i\mathfrak{a}^*$ to $\Lambda + i\mathfrak{a}^*$, one complex variable at a time, between which the growth estimate makes the horizontal sides vanish
+- [Paley–Wiener inversion is independent of the contour](fourier-laplace-transform/paley-wiener-inversion-is-independent-of-the-contour.md), for replacing the imaginary dual by any real translate in the inverse integral
 
 ## Sources
 
