@@ -10,7 +10,7 @@ over $Y = \{0,1\}^b$ with XOR this is an *XOR-DUF*. $H$ is *$\varepsilon$-pairwi
 
 ## Depends on
 
-- [Carter–Wegman MACs](../macs-and-modes/carterwegman-macs.md)
+- [Security of the Carter–Wegman MAC](carter-wegman-macs/win-prob-mac-strong-game-carter-wegman-l.md)
 - [Universal hash family](../../../data-structures/hashing/universal-hashing/is-universal.md)
 
 ## Sources
