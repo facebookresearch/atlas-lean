@@ -41,11 +41,11 @@ intertwines their adjacency matrices. Its nonzero entries pair vertices of match
 colors. Giving both graphs the same constant initial color yields the ordinary notion.
 
 Sources:
-- G. Tinhofer, [abstract, *Computing* 36 (1986), p. 285](https://doi.org/10.1007/BF02240204),
-  for the uncolored doubly stochastic intertwining condition.
-- V. Arvind, J. Köbler, G. Rattan and O. Verbitsky, [§6, p. 13](https://arxiv.org/pdf/1502.01255v3#page=13),
-  give the initial-color restriction for real matrices. Here the field may be any linearly
-  ordered field. -/
+- [G. Tinhofer, *Computing* 36 (1986) (abstract, p. 285)][tinhofer1986computing], for the
+  uncolored doubly stochastic intertwining condition.
+- [V. Arvind, J. Köbler, G. Rattan and O. Verbitsky, arXiv:1502.01255v3
+  (§6, p. 13)][arvind2015arxiv150201255] give the initial-color restriction for real matrices.
+  Here the field may be any linearly ordered field. -/
 @[expose] public def IsFractionalIsomorphism (g h : V → C) (X : Matrix V V K) : Prop :=
   X ∈ doublyStochastic K V ∧ G.adjMatrix K * X = X * H.adjMatrix K ∧
     ∀ i j, X i j ≠ 0 → g i = h j
@@ -115,8 +115,8 @@ private lemma adj_counts {α : Type*} [DecidableEq α] (G : SimpleGraph V) [Deci
 pair of initially colored simple graphs a nonzero entry of a fractional isomorphism can
 only match vertices whose exact 1-WL colors agree at every iteration.
 
-Source: V. Arvind, J. Köbler, G. Rattan and O. Verbitsky,
-[§7, Lemma 15, pp. 14–15](https://arxiv.org/pdf/1502.01255v3#page=14), credit Ramana,
+Source: [V. Arvind, J. Köbler, G. Rattan and O. Verbitsky, arXiv:1502.01255v3
+(§7, Lemma 15, pp. 14–15)][arvind2015arxiv150201255] credit Ramana,
 Scheinerman and Ullman for stable-cell support of real fractional automorphisms of colored
 graphs. The two-graph, every-round statement over ordered fields is proved here. -/
 public theorem IsFractionalIsomorphism.wlColor_eq {g h : V → C}
@@ -170,11 +170,12 @@ match a vertex only with vertices of its class in the other graph, assigning eac
 reciprocal of the class size. A common equitable coloring makes this matrix doubly stochastic
 and makes it intertwine adjacency. A color absent from both graphs receives no entries.
 
-Source: M. Grohe, K. Kersting, M. Mladenov and E. Selman, *Dimension Reduction via Colour
-Refinement*, [§4, Theorem 4.1(1), p. 8](https://arxiv.org/pdf/1307.5697v2#page=8), for averaging
-on equitable classes; [§5, proof of Theorem 5.8, p. 12](https://arxiv.org/pdf/1307.5697v2#page=12)
-constructs a two-matrix reciprocal-class-size witness under connectedness. Here a common
-equitable coloring suffices, without connectedness, over any linearly ordered field. -/
+Source: [M. Grohe, K. Kersting, M. Mladenov and E. Selman, *Dimension Reduction via Colour
+Refinement* (§4, Theorem 4.1(1), p. 8)][grohe2013dimension], for averaging on equitable classes;
+[M. Grohe, K. Kersting, M. Mladenov and E. Selman, *Dimension Reduction via Colour Refinement*
+(§5, proof of Theorem 5.8, p. 12)][grohe2013dimension] constructs a two-matrix
+reciprocal-class-size witness under connectedness. Here a common equitable coloring suffices,
+without connectedness, over any linearly ordered field. -/
 public theorem fractionalIsomorphism_of_commonEquitable [DecidableEq α] {g h : V → C}
     {l r : V → α} (common : IsCommonEquitableColoring G H g h l r) :
     G.IsFractionalIsomorphism H g h (Matrix.of fun i j => if l i = r j then
@@ -211,8 +212,8 @@ finite simple graphs indexed by the same $n$ vertices, a color-preserving fracti
 isomorphism exists if and only if the two multisets of 1-WL colors agree at round $k$,
 for any $k\ge\max(n-1,0)$. The entries may be taken in any linearly ordered field.
 
-Source: H. Dell, M. Grohe and G. Rattan, *Lovász Meets Weisfeiler and Leman*,
-[§1, Theorem 1(ii)–(iii), p. 3](https://arxiv.org/pdf/1802.08876v2#page=3), attributing the
+Source: [H. Dell, M. Grohe and G. Rattan, *Lovász Meets Weisfeiler and Leman*
+(§1, Theorem 1(ii)–(iii), p. 3)][dell2018lovasz], attributing the
 uncolored real-matrix equivalence to Tinhofer. The paragraph following the theorem also
 bounds the height of tree tests by $n-1$. This formulation combines the color-preserving
 matrix condition with the finite-round cutoff over any linearly ordered field. -/
@@ -235,11 +236,13 @@ the second have the same 1-WL color at round $k$, and $X_{ij}=0$ otherwise. Ever
 which some real color-preserving fractional isomorphism is nonzero is also nonzero in $X$.
 
 Sources:
-- M. Grohe, K. Kersting, M. Mladenov and E. Selman, [§4, Theorem 4.1, p. 8 and §5, proof
-  of Theorem 5.8, p. 12](https://arxiv.org/pdf/1307.5697v2#page=12), for block averaging.
-- V. Arvind, J. Köbler, G. Rattan and O. Verbitsky, [§7, Lemma 15, pp. 14–15](https://arxiv.org/pdf/1502.01255v3#page=14),
-  for stable-cell support of fractional automorphisms, crediting Ramana, Scheinerman and
-  Ullman. The single rational witness containing every real support is derived here. -/
+- [M. Grohe, K. Kersting, M. Mladenov and E. Selman, *Dimension Reduction via Colour
+  Refinement* (§4, Theorem 4.1, p. 8 and §5, proof of Theorem 5.8, p. 12)][grohe2013dimension],
+  for block averaging.
+- [V. Arvind, J. Köbler, G. Rattan and O. Verbitsky, arXiv:1502.01255v3 (§7, Lemma 15,
+  pp. 14–15)][arvind2015arxiv150201255], for stable-cell support of fractional automorphisms,
+  crediting Ramana, Scheinerman and Ullman. The single rational witness containing every real
+  support is derived here. -/
 public theorem exists_max_support_fractionalIsomorphism (g h : V → C) {k : ℕ}
     (late : Fintype.card V - 1 ≤ k) (same : wlColors G g k = wlColors H h k) :
     ∃ X : Matrix V V ℚ, G.IsFractionalIsomorphism H g h X ∧
@@ -268,8 +271,8 @@ public theorem exists_max_support_fractionalIsomorphism (g h : V → C) {k : ℕ
 color-preserving fractional isomorphism must then be the permutation matrix of a genuine
 color-preserving graph isomorphism. The refinement round need not be a designated last round.
 
-Source: H. Dell, M. Grohe and G. Rattan, *Lovász Meets Weisfeiler and Leman*,
-[§1, equations (F1)–(F3), p. 3](https://arxiv.org/pdf/1802.08876v2#page=3), for permutation
+Source: [H. Dell, M. Grohe and G. Rattan, *Lovász Meets Weisfeiler and Leman*
+(§1, equations (F1)–(F3), p. 3)][dell2018lovasz], for permutation
 solutions as isomorphisms. The discrete-round criterion is not stated there and is proved here. -/
 public theorem IsFractionalIsomorphism.exists_iso_of_injective_wlColor {g h : V → C}
     (iso : G.IsFractionalIsomorphism H g h X) {k : ℕ} (disc : Function.Injective (wlColor G g k)) :
