@@ -96,24 +96,28 @@ private theorem price (k : ℕ) (pk : 0 < k) (θ : ℝ) (ht : θ ∈ Ico (0 : �
   · intro q h; have p := global q h
     exact (le_div_iff₀ (live q h)).mp (by dsimp only [V] at p ⊢; linarith only [p])
 
-/-- **Every prescribed adjacent buy-day lottery is uniquely minimax for a memoryless rental.**
-Rent costs one per day. After each paid day the customer continues independently with
-an unknown fixed probability $q$, possibly permanently. A buyout after $j$ rental days
-costs $B$ if the rental has not ended. A benchmark knowing $q$ pays the smaller of $B$
-and the mean rental duration (it buys in the permanent case). For any $k\ge1$ and desired
-fraction $0\le t<1$ there is a buyout price such that the least worst-case excess
-cost is $k+t$. A finite lottery guarantees that bound exactly when it puts all mass on
-days $k,k+1$ with mean $k+t$, hence probability $t$ on the latter. Permanent rentals
-pin the mean; an interior continuation probability rules out every other support.
-The displayed cover predicate checks the permanent excess and the excess over always
-renting at each interior $q$: the finite-$q$ excess over buying is at most the permanent
-excess, since each rental day is paid with probability at most one. Probabilities of zero
-continuation add no stricter constraint for these designs. The price is not claimed unique.
+-- Rental reading (not formalized here): rent costs one per day; after each paid day the
+-- customer continues independently with an unknown fixed probability $q$, possibly
+-- permanently; a buyout after $j$ rental days costs $B$ if the rental has not ended; a
+-- benchmark knowing $q$ pays the smaller of $B$ and the mean rental duration. The expected
+-- excess of buy day $j$ over always renting is then $(B - 1/(1 - q))q^j$, the excess over
+-- buying at $0 < q < 1$ is at most the permanent excess $j$, and $q = 0$ adds no stricter
+-- constraint, so `covers v` reads as "the lottery's worst-case excess is at most $v$". In
+-- the proof the permanent case gives $\mu \le k + t$ and the interior tangency rate gives
+-- the reverse inequality and rules out every other support. The price is not unique.
+/-- **A buyout price for which the lotteries on days $k, k + 1$ with mean $k + t$ are
+exactly the covering ones.** For every natural number $k \ge 1$ and real $t$ with
+$0 \le t < 1$ there is a real $B > 1$ with the following property. Take any finite family
+of positive weights $w_i$ summing to $1$ and days $j_i \in \mathbb{N}$, let
+$\mu = \sum_i w_i j_i$, and say that a real $v$ covers $(w, j)$ when $\mu \le v$ and
+$(B - \frac{1}{1 - q})\sum_i w_i q^{j_i} \le v$ for all $0 < q < 1$. Then every $v$ that
+covers $(w, j)$ satisfies $v \ge k + t$, and $k + t$ covers $(w, j)$ if and only if
+$\mu = k + t$ and every $j_i$ is $k$ or $k + 1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies the independent daily continuation
-trials. The inverse buyout price and complete characterization of minimax buy-day lotteries are
-proved here. -/
+trials. The buyout price and the characterization of the covering lotteries are derived
+here. -/
 theorem geometric_rental_buy_days (k : ℕ) (pk : 0 < k) (t : ℝ) (ht : t ∈ Ico (0 : ℝ) 1) :
     let m := (k:ℝ)+t
     ∃ B>1,∀ {I : Type} [Fintype I] (w : I → ℝ) (j : I → ℕ),(∀ i,0<w i) → (∑ i,w i)=1 →
