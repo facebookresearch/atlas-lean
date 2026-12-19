@@ -20,7 +20,7 @@ Let $X = (X_t)_{t \ge 0}$ be a real-valued [Lévy process](levy-process-definiti
 - [Law of a Lévy process started at $x$](../../foundations/laws-of-random-variables-and-identical-distribut/levy-process-law.md)
 - [Evaluation events are measurable](../../stochastic-calculus/markov-property-of-processes-with-independent-in/measurable-set-pi-eval-preimage.md)
 - [Joint law of a finite independent family of random variables](../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
-- [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
 
 ## Expansion
 

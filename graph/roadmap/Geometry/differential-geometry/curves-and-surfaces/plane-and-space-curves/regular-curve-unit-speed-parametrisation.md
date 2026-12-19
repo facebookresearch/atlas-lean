@@ -30,7 +30,7 @@ The extension of $\gamma$ is $C^1$ on $[a,b]\subset I$, so the compact $C^1$ len
 
 - [Euclidean three-space](f-ry-milnor-theorem/space.md)
 - [Velocity of a space curve](f-ry-milnor-theorem/velocity.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Bounded variation on a set](../../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md)
 
 ## Proof depends on
@@ -40,7 +40,7 @@ The extension of $\gamma$ is $C^1$ on $[a,b]\subset I$, so the compact $C^1$ len
 - [Inverse function theorem](../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
 - [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
-- [Length of a compact $C^1$ curve](../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+- [Length of a compact $C^1$ curve](../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
 ## Sources
 
