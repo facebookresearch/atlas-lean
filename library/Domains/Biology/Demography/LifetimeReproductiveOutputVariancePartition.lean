@@ -435,8 +435,9 @@ spectral radius of the living block $U$ is below $1$ and $P_{ij}$ is the probabi
 $j$ to $i$. On each transition from $j$ to $i$ it collects a random reward with law $q_{ij}$; the
 reward laws out of living states have finite moments of every positive order, and those out of dead
 states are the point mass at $0$. For a living state $j$, let $\mu_j$ be the law of the path of
-states and rewards started at $j$, under which the states move by $P$ and each reward is drawn from
-the law of its transition, independently. Let $L$ be the lifetime output, the total of the rewards
+states and rewards started at $j$, under which the states move by $P$ and, conditionally on the
+trajectory of states, the rewards are independent and each is drawn from the law of its
+transition. Let $L$ be the lifetime output, the total of the rewards
 collected out of living states, $\rho_k(j) = \int L^k \, d\mu_j$ its $k$-th moment, $R_k$ the
 matrix of the $k$-th moments $(R_k)_{ij} = \int r^k \, dq_{ij}(r)$, $N = (I - U)^{-1}$,
 $Z = \begin{pmatrix} I & 0 \end{pmatrix}$ the restriction to the living states,
@@ -474,12 +475,10 @@ and Poisson forms are derived here.
 
 Source: S. F. van Daalen and H. Caswell, "Lifetime reproductive output: individual stochasticity,
 variance, and sensitivity analysis", Theoretical Ecology 10 (2017), 355–374, read in the version on
-PubMed Central (PMC6979506), section "Markov chains with rewards as a model for LRO", subsection
-"Reproductive rewards", equations (5)–(9), and section "The statistics of LRO", equation (21) and
-subsection "Partitioning variance: within and between pathways", equation (25), which are stated
-there for a finite-state, discrete-time absorbing Markov chain with a column-stochastic transition
-matrix whose living block has spectral radius below $1$, and rewards on its transitions whose
-moments form the matrices $R_k$. -/
+PubMed Central (PMC6979506), equations (5)–(9), (21) and (25), which are stated there for a
+finite-state, discrete-time absorbing Markov chain with a column-stochastic transition matrix whose
+living block has spectral radius below $1$, and rewards on its transitions whose moments form the
+matrices $R_k$. -/
 theorem lifetime_reproductive_output_variance_partition
     (τ α : ℕ) (hτ : 0 < τ) (hα : 0 < α)
     (U : Matrix (Fin τ) (Fin τ) ℝ) (M : Matrix (Fin α) (Fin τ) ℝ)
