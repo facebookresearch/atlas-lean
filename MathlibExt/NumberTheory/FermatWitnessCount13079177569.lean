@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.CarmichaelNumber
 public import Mathlib.Data.Nat.Totient
+import Mathlib.NumberTheory.CarmichaelNumber
 import Mathlib.Tactic.NormNum.Prime
 
 /-! # Counting Fermat witnesses for a three-prime Carmichael number -/
@@ -23,39 +24,57 @@ private lemma prime₂ : Nat.Prime 2593 := by norm_num
 private lemma prime₃ : Nat.Prime 3889 := by norm_num
 private lemma fac : N=1297*2593*3889 := by decide
 
-private lemma carm : N.IsCarmichaelNumber := by
-  apply (Nat.isCarmichaelNumber_iff_korselt N (by decide)).mpr
-  refine ⟨?_,?_,?_⟩
-  · rw [fac,Nat.squarefree_mul (by decide),Nat.squarefree_mul (by decide)]
-    exact ⟨⟨(Nat.prime_iff.mp prime₁).irreducible.squarefree,
-      (Nat.prime_iff.mp prime₂).irreducible.squarefree⟩,
-      (Nat.prime_iff.mp prime₃).irreducible.squarefree⟩
-  · intro p hp H; rw [fac,hp.dvd_mul,hp.dvd_mul] at H
-    rcases H with (h|h)|h
-    · rcases prime₁.eq_one_or_self_of_dvd _ h with E|rfl
-      · exact False.elim (hp.ne_one E)
-      · decide
-    · rcases prime₂.eq_one_or_self_of_dvd _ h with E|rfl
-      · exact False.elim (hp.ne_one E)
-      · decide
-    · rcases prime₃.eq_one_or_self_of_dvd _ h with E|rfl
-      · exact False.elim (hp.ne_one E)
-      · decide
-  · rw [fac]; exact Nat.not_prime_mul (by decide) (by decide)
+private lemma sqf : Squarefree N := by
+  rw [fac,Nat.squarefree_mul (by decide),Nat.squarefree_mul (by decide)]
+  exact ⟨⟨(Nat.prime_iff.mp prime₁).irreducible.squarefree,
+    (Nat.prime_iff.mp prime₂).irreducible.squarefree⟩,
+    (Nat.prime_iff.mp prime₃).irreducible.squarefree⟩
 
-private lemma base_eq {n : ℕ} (c : n.IsCarmichaelNumber) (a : ℕ) :
+private lemma korselt_dvd : ∀ p : ℕ, p.Prime → p ∣ N → (p - 1) ∣ (N - 1) := by
+  intro p hp H; rw [fac,hp.dvd_mul,hp.dvd_mul] at H
+  rcases H with (h|h)|h
+  · rcases prime₁.eq_one_or_self_of_dvd _ h with E|rfl
+    · exact False.elim (hp.ne_one E)
+    · decide
+  · rcases prime₂.eq_one_or_self_of_dvd _ h with E|rfl
+    · exact False.elim (hp.ne_one E)
+    · decide
+  · rcases prime₃.eq_one_or_self_of_dvd _ h with E|rfl
+    · exact False.elim (hp.ne_one E)
+    · decide
+
+private lemma not_prime : ¬N.Prime := by
+  rw [fac]; exact Nat.not_prime_mul (by decide) (by decide)
+
+private lemma carm : N.IsCarmichaelNumber :=
+  (Nat.isCarmichaelNumber_iff_korselt N (by decide)).mpr ⟨sqf,korselt_dvd,not_prime⟩
+
+/-- Mathlib's Carmichael predicate for `N`, from Mathlib's Korselt criterion. -/
+private lemma carmM : N.IsCarmichael :=
+  Nat.isCarmichael_iff_korselt.mpr ⟨by decide,not_prime,sqf,korselt_dvd⟩
+
+-- The failing direction goes through units of `ZMod n`; the passing direction is Mathlib's
+-- `IsCarmichael.probablePrime_of_coprime` with `probablePrime_iff_modEq` (a coprime base is
+-- positive, since `n > 2`). The congruence form also covers the base `0`.
+private lemma base_eq {n : ℕ} (c : n.IsCarmichael) (a : ℕ) :
     a^(n-1) ≡ 1 [MOD n] ↔ a.Coprime n := by
-  have hn := c.1
-  let _ : NeZero n := ⟨by omega⟩
-  rw [← ZMod.natCast_eq_natCast_iff,← ZMod.isUnit_iff_coprime,Nat.cast_pow,Nat.cast_one]
+  have hn := c.two_lt
   constructor
-  · intro H; exact (isUnit_pow_iff (by omega : n-1≠0)).mp (H ▸ isUnit_one)
-  · intro A; apply A.mul_right_cancel; rw [one_mul,← pow_succ,Nat.sub_add_cancel hn.le]
-    exact ((Nat.isCarmichaelNumber_iff_zmod n).mp c).2.2 _
+  · intro H
+    let _ : NeZero n := ⟨by omega⟩
+    rw [← ZMod.natCast_eq_natCast_iff,Nat.cast_pow,Nat.cast_one] at H
+    rw [← ZMod.isUnit_iff_coprime]
+    exact (isUnit_pow_iff (by omega : n-1≠0)).mp (H ▸ isUnit_one)
+  · intro A
+    have ha : 1 ≤ a := by
+      rcases Nat.eq_zero_or_pos a with rfl|h
+      · rw [Nat.coprime_zero_left] at A; omega
+      · exact h
+    exact (Nat.probablePrime_iff_modEq n ha).mp (c.probablePrime_of_coprime A)
 
-private lemma count {n : ℕ} (c : n.IsCarmichaelNumber) :
+private lemma count {n : ℕ} (c : n.IsCarmichael) :
     ((Ico 1 n).filter (fun a : ℕ ↦ ¬a^(n-1) ≡ 1 [MOD n])).card = n-1-n.totient := by
-  simp_rw [base_eq c]; have hn := c.1
+  simp_rw [base_eq c]; have hn := c.two_lt
   have E : (Ico 1 n).filter (fun a ↦ a.Coprime n)=(range n).filter (fun a ↦ n.Coprime a) := by
     ext a; simp only [mem_filter,mem_Ico,mem_range,Nat.coprime_comm (m:=n)]
     constructor
@@ -66,9 +85,10 @@ private lemma count {n : ℕ} (c : n.IsCarmichaelNumber) :
   rw [E,← Nat.totient_eq_card_coprime,Nat.card_Ico] at H; omega
 
 /-- **The exact nonzero Fermat-witness count for 13079177569.**
-For $n=13079177569$ a base in $1,\ldots,n-1$ witnesses compositeness exactly when it is
-not coprime to $n$. Here $n=1297\cdot2593\cdot3889$ is a Carmichael number and there are exactly
-$18483552$ such bases; the factorization and this count are derived here.
+Let $n=13079177569$. Then $n=1297\cdot2593\cdot3889$ and $n$ is a Carmichael number. For every
+natural number $a$, including $a=0$ and $a=n$, the congruence $a^{n-1}\equiv 1\pmod{n}$ fails
+exactly when $a$ is not coprime to $n$. Exactly $18483552$ bases $a$ with $1\le a<n$ fail this
+congruence. The factorization and this count are derived here.
 
 Source: K. Conrad, [*Fermat’s little theorem*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/fermatlittletheorem.pdf),
 Definition 3.1, p. 3, and Example 3.8, p. 4. -/
@@ -81,14 +101,13 @@ public theorem fermat_witness_count_13079177569 : let n : ℕ := 13079177569
       Nat.totient_prime prime₂,Nat.totient_prime prime₃]
   dsimp only; generalize hn : (13079177569:ℕ)=n
   have C : n.IsCarmichaelNumber := hn ▸ carm
+  have CM : n.IsCarmichael := hn ▸ carmM
   have F : n=1297*2593*3889 := hn ▸ fac
-  have exactCount := count C
+  have exactCount := count CM
   have T : n.totient=13060694016 := hn ▸ tot
   rw [T] at exactCount
   have E : n-1-13060694016=18483552 := by omega
   rw [E] at exactCount
-  have charac (n : ℕ) (c : n.IsCarmichaelNumber) (a : ℕ) :
-      (¬a^(n-1) ≡ 1 [MOD n]) ↔ ¬a.Coprime n := not_congr (base_eq c a)
-  exact ⟨F,C,charac n C,exactCount⟩
+  exact ⟨F,C,fun a ↦ not_congr (base_eq CM a),exactCount⟩
 
 end MetaMathlibExt
