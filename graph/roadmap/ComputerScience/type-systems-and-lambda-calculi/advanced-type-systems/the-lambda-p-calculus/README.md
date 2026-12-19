@@ -10,3 +10,18 @@ First-order dependent types: the system λP of the λ-cube, strong normalization
 - [Translating λP into simple types](translating-lambda-p-into-simple-types.md)
 - [Subject reduction for Curry-style λP](subject-reduction-for-curry-style-lambda-p.md)
 - [Typability of pure terms in a given context of λP is undecidable](typability-in-a-given-context-in-lambda-p.md)
+
+## Dowek's reduction from Post correspondence
+
+- [Objects in the λΠ-calculus](objects-in-the-lambda-pi-calculus.md)
+- [Subterms of λΠ objects](subterms-of-lambda-pi-objects.md)
+- [Erasure of λΠ objects and typability of pure terms](objects-and-erasure-in-lambda-pi.md)
+- [Huet's encoding of binary words in λΠ](huets-encoding-of-binary-words-in-lambda-pi.md)
+- [Post solutions as β-convertibility of word encodings](post-solutions-as-beta-convertibility.md)
+- [The type forced by repeated application to a letter](type-forced-by-repeated-application.md)
+- [Head symbols after application in λΠ](head-symbols-after-application-in-lambda-pi.md)
+- [Normal forms tested by identity arguments in λΠ](normal-forms-tested-by-identity-arguments.md)
+- [Dowek's pure term for Post correspondence](doweks-pure-term-for-post-correspondence.md)
+- [Three equations forced by a typing of Dowek's term](three-equations-forced-by-a-typing.md)
+- [Recovering a Post solution from a typing of Dowek's term](recovering-a-post-solution-from-a-typing.md)
+- [Decorating Dowek's term from a Post solution](decorating-doweks-term-from-a-post-solution.md)
