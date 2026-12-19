@@ -1,0 +1,13 @@
+# Role hierarchies and the sub-role relation of SHN
+
+Fix a set $N_C$ of concept names and a set $\mathbf{R}$ of role names with a subset $\mathbf{R}_+ \subseteq \mathbf{R}$ of transitive role names; a role name $R$ is *transitive* when $R \in \mathbf{R}_+$. In SHN the roles are the role names. A *role inclusion axiom* has the form $R \sqsubseteq S$ for role names $R$ and $S$, and a *role hierarchy* $\mathcal{R}$ is a finite set of role inclusion axioms. The *sub-role relation* $\sqsubseteq^*$ of $\mathcal{R}$ is the reflexive-transitive closure on $\mathbf{R}$ of the relation that holds between $R$ and $S$ when $R \sqsubseteq S$ is in $\mathcal{R}$: $R \sqsubseteq^* S$ holds when $R = S$ or when there are role names $R = R_0, R_1, \dots, R_k = S$ with $k \geq 1$ and $R_{i-1} \sqsubseteq R_i$ in $\mathcal{R}$ for every $i$. A role name $R$ is then a *sub-role* of $S$, and $S$ a *super-role* of $R$, when $R \sqsubseteq^* S$.
+
+## Remarks
+
+Definition 2.1 of the source fixes a set $N_C$ of concept names and a set $\mathbf{R}$ of role names with a subset $\mathbf{R}_+$ of transitive role names (p. 240), and calls a role transitive when it or its inverse lies in $\mathbf{R}_+$ (pp. 240–241). Its role inclusion axioms $R \sqsubseteq S$ relate two roles, either of which may be an inverse role; finitely many of them form a role hierarchy $\mathcal{R}$, whose sub-role relation $\sqsubseteq^*$ is defined as the transitive-reflexive closure on roles of the axioms of $\mathcal{R}$ together with the axioms $\mathsf{Inv}(R) \sqsubseteq \mathsf{Inv}(S)$ for $R \sqsubseteq S$ in $\mathcal{R}$ (p. 241). Section 5 uses super-roles: it makes the successors along $X \circ Y$ and along $Y \circ X$ coincide by number restrictions on a transitive super-role chosen for each of the four pairs of a horizontal and a vertical role (p. 253).
+
+The page states the definition for the logic SHN of Section 5, whose roles are the role names, with no inverse roles; for role names the closure is taken over $\mathcal{R}$ alone and a role name is transitive exactly when it lies in $\mathbf{R}_+$. The page adds this restriction to role names.
+
+## Sources
+
+- I. Horrocks, U. Sattler and S. Tobies, "Practical reasoning for very expressive description logics", *Logic Journal of the IGPL* 8(3):239–263, 2000, doi:[10.1093/jigpal/8.3.239](https://doi.org/10.1093/jigpal/8.3.239); read in the journal's typeset PDF as archived by the Internet Archive ([snapshot of July 2017](https://web.archive.org/web/20170706031542/http://jigpal.oxfordjournals.org/content/8/3/239.full.pdf)), whose page numbers are used: Definition 2.1, pp. 240–241, and Section 5, p. 253.

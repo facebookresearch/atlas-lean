@@ -30,7 +30,7 @@ Attach the dimension-one case of the divergence theorem on bounded open sets wit
 ## Related topics
 
 - [Divergence theorem for the six faces of a box](../../../Physics/fields-electromagnetism/electromagnetic-fields-and-waves/charge-conservation-through-the-faces-of-a-box/sum-box-outward-flux-eq-integral-diverge.md) — the rectangular-box flux formula.
-- [Green's theorem](../../real-functions/multivariable-calculus/greens-theorem.md) — the circulation formula in the plane.
+- [Green's theorem](../../real-functions/multivariable-calculus/integration-in-several-variables/greens-theorem.md) — the circulation formula in the plane.
 
 ## Sources
 

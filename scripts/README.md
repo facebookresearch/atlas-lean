@@ -9,15 +9,15 @@ pass, which workflow runs each, and what a pull request skips: [GitHub CI](../do
 | `test_scripts.sh` | the script tests that need only the standard library | `bash scripts/test_scripts.sh` |
 | [`checks/`](checks/) | what `check.sh` runs, and the Source diagnostics and Public references checks | `check_health.sh`, `check_diagnostics.sh`, `check_declaration_collisions.sh`, `check_axioms.sh`, `check_public_references.py` |
 | [`graph/`](graph/) | the graph's tools: sync with the Lean, graph-sync batches, page, card and map checks, the task picker | `sync_wiki.py`, `graph_batch.py`, `check_pages.py`, `cards.py`, `card_moves.py`, `regroup_folder.py`, `next_task.py` |
-| [`landing/`](landing/) | landing pull requests | `preflight.py`, `merged_list.py` |
+| [`landing/`](landing/) | landing pull requests: the queue's preflight, merge areas | `preflight.py`, `merge_areas.py`, `merged_list.py` |
 | [`bump/`](bump/) | Lean and Mathlib bumps | |
 | `ci_scope.py` | which of CI's checks a pull request needs | run by the workflows |
 | `check_copyright.py`, `check_lake_surface.py` | the copyright headers; the Lake surface and its pins | run by `check.sh` |
 
-The graph's data also sits here, read and written by path by the tools and CI: `taxonomy.json`, `wiki-sync.json`, the
-card move ledger (`card-moves.jsonl` and `card-moves.d/`), `mathlib-moves.d/`, `mathgraph-map.jsonl` and
-`graph-batch-resolved.txt`. Rules: [the graph rules](../docs/graph/rules.md),
-[maintaining the graph](../docs/graph/maintaining.md) and [cards](../docs/graph/cards.md).
+The graph's data also sits here, read and written by path by the tools and CI: `taxonomy.json`, the card move ledger
+(`card-moves.jsonl` and `card-moves.d/`), `mathlib-moves.d/`, `mathgraph-map.jsonl` and `graph-batch-resolved.txt`.
+Rules: [the graph rules](../docs/graph/rules.md), [maintaining the graph](../docs/graph/maintaining.md) and
+[cards](../docs/graph/cards.md).
 
 ## Temporary shims
 
@@ -28,7 +28,8 @@ change.
 ## Running the checks
 
 `scripts/check.sh preflight` runs the quick checks: the layout, the shell syntax of every script, `test_scripts.sh`,
-the library policy (`checks/check_health.sh`) and the copyright headers. `scripts/check.sh build` builds the libraries,
+the library policy (`checks/check_health.sh`), the import policy (`checks/import_policy.py`) and the copyright
+headers. `scripts/check.sh build` builds the libraries,
 then checks their compiler diagnostics, that all their modules load together, and the compiled trust and dependency
 policy. With no argument, it runs both. Every check runs and every failure is reported.
 
