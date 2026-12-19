@@ -36,7 +36,7 @@ Thus one tests the image of the pair modulo $zN_\rho$, not modulo $zR^2$. Both a
 - [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) gives the meaning of $\operatorname{char}(k)=0$.
 - [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md) gives the meaning of $\dim(A/I)=0$.
 - [Local maps between monoids](../../../local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) gives the locality condition on the maps $\rho_1,\rho_2:A\to R$.
-- [Integral algebra over a commutative ring](../../integral-extension.md) and [Purely inseparable algebra](../../../../FieldTheory/extensions-and-closure/purely-inseparable-extensions-basics/purely-inseparable-algebra.md) give the integrality and residue field conditions in the definition of a weakly subintegral extension.
+- [Integral algebra over a commutative ring](../../integral-extension.md) and [Purely inseparable algebra](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/purely-inseparable-extensions-basics/purely-inseparable-algebra.md) give the integrality and residue field conditions in the definition of a weakly subintegral extension.
 
 ## Proof depends on
 
