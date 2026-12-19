@@ -23,6 +23,14 @@ its own ambient Euclidean space, with paths confined to the indicated
 manifold. In particular the middle term uses paths on the image, not chords
 in $\mathbb R^M$.
 
+## Expansion
+
+The statement follows Corollary 3.1 and its proof in §3.3. The proof needs both directions of the path-length comparison, and the graph states neither in the form required.
+
+- Upper bound: for a path $\gamma$ on $\mathcal M$ from $x$ to $y$, the length of $\Phi\circ\gamma$, a supremum over partitions of sums of chords, is at most $c_+$ times the length of $\gamma$ by the upper chord bound on each partition. Then $d_{\Phi\mathcal M}(\Phi x,\Phi y)$ is at most the length of $\Phi\circ\gamma$; take the infimum over $\gamma$.
+- Lower bound: the lower chord bound makes $\Phi$ injective on $\mathcal M$, with inverse $c_-^{-1}$-Lipschitz on $\Phi\mathcal M$. So every path on $\Phi\mathcal M$ from $\Phi x$ to $\Phi y$ is $\Phi\circ\gamma$ for a path $\gamma$ on $\mathcal M$ from $x$ to $y$ whose length is at most $c_-^{-1}$ times that of $\Phi\circ\gamma$; take the infimum over paths on the image.
+- A good expansion adds the comparison of path lengths under a map with a chord bound, the lifting of paths through the inverse on the image, and the identification of the Riemannian distance with the induced length distance used on each side.
+
 ## Depends on
 
 - [Manifold of smoothness class n](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structures/smooth-manifold/manifold-of-smoothness-class-n.md)
@@ -46,3 +54,4 @@ in $\mathbb R^M$.
   §3.3, p. 13 (geodesic distances for a projection satisfying (4)).
   Journal version: [*Foundations of Computational Mathematics*](https://doi.org/10.1007/s10208-007-9011-z)
   9(1) (2009), pp. 51 to 77 (not read; unverified).
+- Acceptance of the version read: the publisher's [article page](https://doi.org/10.1007/s10208-007-9011-z) lists the paper as received on 2 October 2006, revised on 18 September 2007 and accepted on 21 September 2007 (page read 19 December 2026). The manuscript read is dated October 2006, revised September 2007, and its PDF file records its creation on 18 September 2007.

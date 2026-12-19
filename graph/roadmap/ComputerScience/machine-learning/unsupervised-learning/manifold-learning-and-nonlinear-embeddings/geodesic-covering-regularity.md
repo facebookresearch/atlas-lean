@@ -29,3 +29,4 @@ None.
   page numbers, §2.3, Definitions 2.2 and 2.3, (2), p. 7.
   Journal version: [*Foundations of Computational Mathematics*](https://doi.org/10.1007/s10208-007-9011-z)
   9(1) (2009), pp. 51 to 77 (not read; unverified).
+- Acceptance of the version read: the publisher's [article page](https://doi.org/10.1007/s10208-007-9011-z) lists the paper as received on 2 October 2006, revised on 18 September 2007 and accepted on 21 September 2007 (page read 19 December 2026). The manuscript read is dated October 2006, revised September 2007, and its PDF file records its creation on 18 September 2007.
