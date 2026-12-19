@@ -117,6 +117,7 @@
 - [The multispecies coalescent as a constructed process](msc-realization-gene-tree-probability-equals-the.md)
 - [Network multispecies coalescent on a fixed network](fixed-network-coalescent/README.md)
 - [One species-tree branch: exit law and merge order of the realized coalescent](one-species-tree-branch-exit-law-and-merge-order.md)
+- [Branch counts and merger orders](branch-counts-and-merger-orders/README.md)
 - [Gene tree density under the multispecies coalescent with branch population functions](gene-tree-density-under-the-multispecies-coalescent-with-branch-population-functions.md)
 - [Hierarchical Bayesian posterior for species trees from multilocus data](hierarchical-bayesian-posterior-for-species-trees-from-multilocus-data.md)
 - [Hard and soft anomalous networks under the network multispecies coalescent](anomalous-networks-under-correlated-inheritance.md)
