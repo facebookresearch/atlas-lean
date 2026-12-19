@@ -11,4 +11,5 @@ Mean-field ODE constructions for compartmental models whose dwell times are Pois
 - [Mean Field](mean-field.md)
 - [Downstream](downstream.md)
 - [Linear chain trick for dwell times given by Poisson-process $k$-th event times with time-varying rate](linear-chain-trick-for-time-varying-poisson-event-time-dwell-times.md)
-- [Dwell-time-preserving versus dwell-time-resetting intermediate sub-states in linear chain models](dwell-time-preserving-versus-resetting-intermediate-sub-states.md)
+- [Dwell-time-resetting intermediate sub-state](dwell-time-resetting-intermediate-sub-state.md)
+- [Dwell-time-preserving intermediate sub-state](dwell-time-preserving-intermediate-sub-state.md)
