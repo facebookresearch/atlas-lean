@@ -46,3 +46,18 @@ example : ¬ ∃ dec : (Fin 3 → Fin 3) → Bool, ∀ i z, hammingDist (enc i) 
 example : ∃ dec : (Fin 3 → Fin 3) → Bool, ∀ i z, hammingDist (enc i) z < 0 → dec z = i := by
   exact (unique_iff enc 0).mpr (by simp)
 example : (univ.filter fun i ↦ hammingDist (enc i) a < 1).card = 2 := by decide
+
+-- The ball-count theorems on the same ternary centers: closed radii `(1,2)` give five words,
+-- strict thresholds `(1,3)` give one, a zero strict threshold gives none, and a coefficient
+-- beyond the word length vanishes.
+example : ∑ i ∈ range 2, ∑ j ∈ range 3, ((profile 3 3 2).coeff j).coeff i = 5 := by
+  simpa only [Fintype.card_fin, show hammingDist a b = 2 by decide] using
+    ((overlap a b 1 2).symm.trans (by decide))
+example : ∑ i ∈ range 1, ∑ j ∈ range 3, ((profile 3 3 2).coeff j).coeff i = 1 := by
+  simpa only [Fintype.card_fin, show hammingDist a b = 2 by decide] using
+    ((strict_count a b 1 3).symm.trans (by decide))
+example : (univ.filter fun z ↦ hammingDist a z < 0 ∧ hammingDist b z < 2).card = 0 := by
+  rw [strict_count]; simp
+example : ((profile 3 3 2).coeff 0).coeff 4 = 0 := by
+  simpa only [Fintype.card_fin, show hammingDist a b = 2 by decide] using
+    ((shell a b 4 0).trans (by decide))

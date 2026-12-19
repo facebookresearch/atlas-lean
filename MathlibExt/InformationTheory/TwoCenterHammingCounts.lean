@@ -18,7 +18,12 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Definition 5.2 and Proposition 5.5(1)–(2), pp. 133–134.
 The book characterizes unique decoding and list size using open balls. The two-center enumerator,
 unequal-radius counts and resulting finite tests are derived here rather than attributed to the
-criterion. -/
+criterion.
+
+`shell` gives the size of the intersection of two Hamming spheres as a coefficient of `profile`,
+not as an explicit binomial sum. It is therefore narrower than the planned graph article
+*Intersection of Hamming spheres*, which asks for the explicit sum; that article is not linked
+to this module and stays planned. -/
 
 public section
 
@@ -66,9 +71,12 @@ theorem enumerator [Fintype A] {R : Type*} [CommSemiring R] (X Y : R) (a b : Fin
   change _ * _ = _ * _; congr 2; dsimp [D, hammingDist]; omega
 
 /-- **Bivariate profile with natural coefficients.**
-The inner polynomial variable counts mismatches from the first center, and the outer one
-counts mismatches from the second. Here $d$ is the centers' distance; the counting theorem
-below instantiates it with an actual pair and therefore $d\le n$.
+For naturals $q, n, d$, with $U$ the inner variable (`C X`) and $V$ the outer one (`X`),
+`profile q n d` $= (1 + (q-1)UV)^{n-d}\,(U + V + (q-2)UV)^d$ in `ℕ[X][X]`, where $q-1$, $q-2$
+and $n-d$ are truncated natural subtractions. The definition is total in $q, n, d$; only for
+two actual centers over $q$ symbols at distance $d$ (so $d \le n$) do its coefficients count
+words by their distances to the two centers (`shell`), $U$ marking the first and $V$ the
+second.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Proposition 5.5, p. 134; this polynomial is a local refinement of the overlap question used in the proposition's proof. -/
 @[expose] noncomputable def profile (q n d : ℕ) : ℕ[X][X] :=
@@ -119,9 +127,11 @@ theorem overlap [Fintype A] (a b : Fin n → A) (R S : ℕ) :
   split_ifs <;> simp_all
 
 /-- **Arithmetic support for a joint shell.**
-The distances $i,j$ must fit in length $n$ and satisfy the three triangle inequalities with
-$d$. For a binary alphabet there are two extra requirements: $i+j+d\le 2n$ and $i+j$
-has the same parity as $d$. No parity or perimeter condition is imposed when $q\ge3$.
+`admissible q n d i j` holds when $i, j \le n$, $i, j, d$ satisfy the three triangle
+inequalities, and, if $q = 2$, also $i+j+d\le 2n$ and $i+j \equiv d \pmod 2$. No parity or
+perimeter condition is imposed for $q \ne 2$. Its equivalence with a nonempty joint shell
+(`feasible`) requires $q\ge2$: `admissible 1 1 0 1 1` holds, but a unary alphabet has no word at
+distance one from anything.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Definition 5.2, p. 133; these full joint-shell support conditions are established here, not given in the definition. -/
 @[expose] def admissible (q n d i j : ℕ) := i ≤ n ∧ j ≤ n ∧ d ≤ i + j ∧ i ≤ d + j ∧ j ≤ d + i ∧
