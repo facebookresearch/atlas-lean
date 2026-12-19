@@ -22,17 +22,18 @@ an equilibrium relation.
 
 namespace Domains.Chemistry.Separations.CountercurrentBalance
 
-/-- In a nonempty chain of `N` countercurrent stages with positive carrier flows, the
-component balances imply equality of the sum of the two entering component flows and
-the sum of the two leaving ones. Stage `k + 1` is indexed by `k < N`. Neither the sign
-of the carrier flows nor any equilibrium law is needed for the cancellation.
+/-- In a chain of `N` countercurrent stages with real carrier flows, the component balances imply
+equality of the sum of the two entering component flows and the sum of the two leaving ones. Stage
+`k + 1` is indexed by `k < N` (for `N = 0` there are no stage equations and the two boundary
+expressions coincide identically). Neither the sign of the carrier flows nor any equilibrium law is
+needed for the cancellation.
 
 Lamm and Jarboe, *Chemical Engineering Separations: A Handbook for Students*, LibreTexts,
 §1.4, Equation 9.1 gives the absorber operating line for constant solute-free carrier rates.
 Subtracting the line at adjacent cuts gives the constant-carrier special case of the stage
 balance assumed here. -/
-public theorem external_component_balance (N : ℕ) (_hN : 0 < N)
-    (L V x y : ℕ → ℝ) (_hL : ∀ k ≤ N, 0 < L k) (_hV : ∀ k ≤ N, 0 < V (k + 1))
+public theorem external_component_balance (N : ℕ)
+    (L V x y : ℕ → ℝ)
     (hstage : ∀ k < N, L k * x k + V (k + 2) * y (k + 2) =
       L (k + 1) * x (k + 1) + V (k + 1) * y (k + 1)) :
     L 0 * x 0 + V (N + 1) * y (N + 1) = L N * x N + V 1 * y 1 := by
