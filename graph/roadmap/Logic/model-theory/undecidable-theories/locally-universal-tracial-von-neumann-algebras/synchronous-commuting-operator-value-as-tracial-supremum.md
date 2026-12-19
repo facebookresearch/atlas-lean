@@ -23,7 +23,7 @@ where the outer supremum ranges over all tracial von Neumann algebras $(\mathcal
 ## Proof depends on
 
 - [Synchronous correlations have tracial representations](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/tracial-representation-of-synchronous-correlations.md)
-- [GNS cyclic vector of a state](../../../../Analysis/operator-algebras/gns-construction/c-star-algebra-gns-cyclic-vector.md)
+- [GNS cyclic vector of a state](../../../../Analysis/operator-algebras/representations-and-states/gns-construction/c-star-algebra-gns-cyclic-vector.md)
 - [Computable approximation of distance to a definable set by restricted formulas](computable-approximation-of-definable-set-distance.md)
 
 ## Sources

@@ -16,7 +16,7 @@
 
 - [Tracial von Neumann algebras](../../../../QuantumInformation/quantum-foundations/undecidable-problems-for-nonlocal-games/entangled-constraint-satisfaction-games/tracial-von-neumann-algebras.md)
 - [C*-algebra, not necessarily with an identity element](../../../../Analysis/operator-algebras/cstar-foundations/cstar-algebra.md)
-- [Von Neumann's double commutant theorem](../../../../Analysis/operator-algebras/von-neumann-bicommutant-theorem/von-neumann-double-commutant-tfae.md)
+- [Von Neumann's double commutant theorem](../../../../Analysis/operator-algebras/von-neumann-algebras/von-neumann-bicommutant-theorem/von-neumann-double-commutant-tfae.md)
 
 ## Proof depends on
 

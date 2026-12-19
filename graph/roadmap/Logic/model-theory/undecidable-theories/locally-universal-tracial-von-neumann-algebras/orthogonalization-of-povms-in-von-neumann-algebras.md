@@ -19,7 +19,7 @@ The finite-dimensional full matrix algebra special case $\mathcal{M} = M_\iota(\
 ## Depends on
 
 - [C*-algebra, not necessarily with an identity element](../../../../Analysis/operator-algebras/cstar-foundations/cstar-algebra.md)
-- [Von Neumann's double commutant theorem](../../../../Analysis/operator-algebras/von-neumann-bicommutant-theorem/von-neumann-double-commutant-tfae.md)
+- [Von Neumann's double commutant theorem](../../../../Analysis/operator-algebras/von-neumann-algebras/von-neumann-bicommutant-theorem/von-neumann-double-commutant-tfae.md)
 
 ## Proof depends on
 
