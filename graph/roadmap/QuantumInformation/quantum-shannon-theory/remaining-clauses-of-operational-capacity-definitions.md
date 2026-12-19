@@ -10,17 +10,15 @@ are channels $\Xi_E$ from $\lfloor Rn \rfloor$ qubits to the input of $\Phi^{\ot
 $\lfloor Rn \rfloor$ qubits with $\lVert \Xi_D \Phi^{\otimes n} \Xi_E - \mathrm{id} \rVert_\diamond < \varepsilon$, where $\lVert \cdot \rVert_\diamond$ is the
 completely bounded trace norm. The (unassisted) quantum capacity $Q(\Phi)$ is the supremum of these rates.
 
-## Expansion
-
-This node states a precise definition. A good expansion adds a page for each pending prerequisite below and links it
-under the dependency sections.
-
-- Statement prerequisite: The completely bounded trace norm of a linear map.
-
 ## Depends on
 
 - [Positive-operator-valued measurements and the Born rule](../quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md)
 - [Quantum channel](../quantum-operations/quantum-channel.md)
+- [Completely bounded trace norm](../quantum-states-distances-and-entropy/density-matrices-and-fidelity/completely-bounded-trace-norm.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
