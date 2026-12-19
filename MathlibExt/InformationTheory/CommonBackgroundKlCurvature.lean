@@ -18,17 +18,21 @@ open scoped Topology
 
 /-- **Two KL mixture paths through a positive background have quadratic contact.**
 Let $q$ be a strictly positive probability vector on a finite alphabet and $p_0,p_1$ two
-probability vectors, which may have zeros. Put $u_t=(1-t)q+tp_1$ and $v_t=(1-t)q+tp_0$.
+probability vectors, which may have zeros. Put $u_t=(1-t)q+tp_1$ and $v_t=(1-t)q+tp_0$. Here
+$p_1=p$ and $p_0=r$, and for $t\in[0,1]$ both paths are probability vectors.
 The relative entropy $D(u_t\Vert v_t)$ in nats has derivative zero at $t=0$. Its second
 derivative there is $\sum_x(p_1(x)-p_0(x))^2/q(x)$ and vanishes exactly when the two
 perturbing laws agree. The derivatives use the real continuation of the mixing parameter
 near zero, where every coordinate of both vectors is positive.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part I, Exercise I.22, p. 178, asks for a zero right derivative under
-finite divergence of the perturbing laws. The finite positive-background calculation, which
-does not require that divergence to be finite, and the second derivative are proved here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>.
+§2.6.1, Remark 2.2, p. 37 (not read; unverified), states under unspecified technical conditions
+a formula for the first derivative at $\lambda=0$ of
+$D(\bar\lambda P_1+\lambda Q_1\Vert\bar\lambda P_0+\lambda Q_0)$, where
+$\bar\lambda=1-\lambda$; when both mixtures share the base law, the formula gives zero. Part I,
+Exercise I.22, p. 178, is its example with a common base law and perturbing laws of finite
+divergence. The second derivative and its zero set are proved here. -/
 public theorem common_background_kl_curvature {X : Type*} [Fintype X] (q p r : X → ℝ)
     (hq : ∀ x, 0 < q x) (hp : ∀ x, 0 ≤ p x) (hr : ∀ x, 0 ≤ r x)
     (qn : ∑ x, q x = 1) (pn : ∑ x, p x = 1) (rn : ∑ x, r x = 1) :
