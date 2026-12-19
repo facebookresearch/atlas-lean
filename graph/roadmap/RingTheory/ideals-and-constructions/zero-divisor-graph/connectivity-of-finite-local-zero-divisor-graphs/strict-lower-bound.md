@@ -20,10 +20,13 @@ Failure of the witness condition is used together with the lower bound on the ni
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
 - [Vertex cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/is-stvertex-cut.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Paths to the square of the maximal ideal at nilpotency index four](paths-to-the-square-at-index-four.md)
+- [Paths to a product at nilpotency index at least five](paths-to-a-product-at-index-at-least-five.md)
 
 ## Expansion
 
-It remains to prove connectivity after deleting all of $A_R$. For $r\geq5$ the proof chooses a product $uv\in\mathfrak m^{r-2}$ outside the common annihilator, with $u\in\mathfrak m^{r-3}$ and $v\in\mathfrak m$, and constructs paths to $uv$. For $r=4$ use a vertex in the square of the maximal ideal outside $A_R$. In each case paths must stay outside the deleted set.
+
+The paths after deleting $A_R$ use a surviving neighbor of each remaining vertex. For $r=4$ they lead to a surviving vertex in $\mathfrak m^2$; for $r\geq5$ they lead to a surviving product $uv$ with $u\in\mathfrak m^{r-3}$ and $v\in\mathfrak m$. To conclude strictness, apply the common-annihilator count and the forced-cut result: $A_R$ is the only possible separating cut of size at most $\alpha_R$, but deleting it leaves a connected graph containing an edge, so no deletion of at most $\alpha_R$ vertices can leave a single vertex either.
 
 ## Sources
 
