@@ -10,31 +10,28 @@ module
 
 public import MathlibExt.InformationTheory.ChernoffInformation
 public import MathlibExt.Probability.MarkovMixing
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 open scoped BigOperators
-open MathlibExt.InformationTheory (bernoulliKL bernoulliMass)
+open MathlibExt.InformationTheory (bernoulliMass)
 open MathlibExt.Probability.MarkovMixing (tvDist tvDist_eq_sum_abs_sub_div_two)
 
 namespace InformationTheory
 
--- The tangent at c to x log x, in homogeneous mass coordinates.
--- A zero numerator is valid and needs no logarithm of a positive ratio.
+-- The tangent at c to x log x, in homogeneous mass coordinates, from
+-- `Real.self_sub_one_le_mul_log` at x/(c*y). A zero numerator is allowed.
 private lemma mass_log_tangent {x y c : ℝ} (hx : 0 ≤ x) (hy : 0 < y)
     (hc : 0 < c) :
     (1 + Real.log c) * x - c * y ≤ x * Real.log (x / y) := by
-  rcases eq_or_lt_of_le hx with hzero | hpos
-  · have hx0 : x = 0 := hzero.symm
-    rw [hx0]
-    simpa using (mul_nonneg hc.le hy.le)
-  · have hcy : 0 < c * y := mul_pos hc hy
-    have h := mul_le_mul_of_nonneg_left
-      (Real.log_le_sub_one_of_pos (div_pos hcy hpos)) hx
-    rw [Real.log_div hcy.ne' hpos.ne', Real.log_mul hc.ne' hy.ne'] at h
-    have he : x * (c * y / x - 1) = c * y - x := by
-      field_simp [hpos.ne']
-    rw [he] at h
-    rw [Real.log_div hpos.ne' hy.ne']
-    linarith only [h]
+  have hcy : 0 < c * y := mul_pos hc hy
+  have h := mul_le_mul_of_nonneg_left
+    (Real.self_sub_one_le_mul_log (div_nonneg hx hcy.le)) hcy.le
+  rw [mul_sub, mul_one, ← mul_assoc, mul_div_cancel₀ _ hcy.ne'] at h
+  have hsplit : x * Real.log (x / (c * y)) = x * Real.log (x / y) - x * Real.log c := by
+    rcases eq_or_lt_of_le hx with hzero | hpos
+    · rw [← hzero]; simp
+    · rw [div_mul_eq_div_div_swap, Real.log_div (div_pos hpos hy).ne' hc.ne', mul_sub]
+  linarith only [h, hsplit]
 
 -- The two ratios straddle one. Their log gap and their ordinary gap
 -- are both s, which is what makes the two supporting lines fit together.
@@ -93,33 +90,46 @@ private lemma support_bound {α : Type*} [Fintype α] {s a : ℝ}
   rw [tvDist_eq_sum_abs_sub_div_two]
   linarith only [h]
 
-/-- **Sharp affine lower bounds for KL divergence in terms of total variation.**
-For each positive slope $s$, set $a=s/(e^s-1)$. On a finite alphabet, laws
-$P,Q$ with $P\ll Q$ satisfy
-$D(P\Vert Q)\ge s\,\mathrm{TV}(P,Q)+1+\ln a-a$ in nats.
-The two Bernoulli parameters $q=(1-a)/s$ and $p=(a+s)q$ lie strictly
-between zero and one, with $q<p$. Their variation is $p-q$ and their
-divergence is exactly the lower bound.
+/-- **Affine lower bounds for KL divergence in terms of total variation.**
+Fix a slope $s>0$ and set $a=s/(e^s-1)$. Let $P,Q$ be real functions on a finite type,
+both nonnegative with total mass one, such that $P_i=0$ whenever $Q_i=0$. Then
+$\sum_i P_i\ln(P_i/Q_i)\ge s\,\mathrm{TV}(P,Q)+1+\ln a-a$, where
+$\mathrm{TV}(P,Q)=\tfrac12\sum_i|P_i-Q_i|$ (`tvDist`) and a term with $P_i=0$ contributes zero.
+`tight_kl_variation_support_attained` gives a Bernoulli pair with equality.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §7.5.2, (7.30), p. 131, gives a parameterization of the lower boundary
-relating KL to total variation. The sharp finite-alphabet affine bounds and explicit binary
-attainers are derived here, with $s=2t$ in the book's notation.
+relating KL to total variation. The finite-alphabet affine bounds are derived here, with $s=2t$ in
+the book's notation.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem tight_kl_variation_support {α : Type*} [Fintype α]
-    (s : ℝ) (hs : 0 < s) :
+    (s : ℝ) (hs : 0 < s) (P Q : α → ℝ)
+    (hP : ∀ i, 0 ≤ P i) (hQ : ∀ i, 0 ≤ Q i) (hac : ∀ i, Q i = 0 → P i = 0)
+    (hP1 : ∑ i, P i = 1) (hQ1 : ∑ i, Q i = 1) :
+    let a := s / (Real.exp s - 1)
+    s * tvDist P Q + 1 + Real.log a - a ≤ ∑ i, P i * Real.log (P i / Q i) := by
+  obtain ⟨ha, -, hb1, hlog⟩ := support_parameters hs
+  exact support_bound ha (lt_trans zero_lt_one hb1) hlog P Q hP hQ hac hP1 hQ1
+
+/-- **Bernoulli pairs attaining the affine KL–variation bound.**
+Fix a slope $s>0$ and set $a=s/(e^s-1)$, $q=(1-a)/s$ and $p=(a+s)q$. Then $0<q<p<1$. For the
+Bernoulli mass functions $P=(p,1-p)$ and $Q=(q,1-q)$ on `Bool` (`bernoulliMass`),
+$\mathrm{TV}(P,Q)=p-q$ and $\sum_i P_i\ln(P_i/Q_i)=s\,\mathrm{TV}(P,Q)+1+\ln a-a$, so equality
+holds in `tight_kl_variation_support` for this pair.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §7.5.2, (7.30), p. 131, gives a parameterization of the lower boundary
+relating KL to total variation. The explicit binary attainers are derived here, with $s=2t$ in
+the book's notation.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+public theorem tight_kl_variation_support_attained (s : ℝ) (hs : 0 < s) :
     let a := s / (Real.exp s - 1)
     let q := (1-a)/s
     let p := (a+s)*q
-    (∀ P Q : α → ℝ,
-      (∀ i, 0 ≤ P i) → (∀ i, 0 ≤ Q i) →
-      (∀ i, Q i = 0 → P i = 0) →
-      (∑ i, P i) = 1 → (∑ i, Q i) = 1 →
-      s * tvDist P Q + 1 + Real.log a - a ≤
-        ∑ i, P i * Real.log (P i / Q i)) ∧
     0 < q ∧ q < p ∧ p < 1 ∧
     tvDist (bernoulliMass p) (bernoulliMass q) = p-q ∧
-    bernoulliKL p q = s*(p-q) + 1 + Real.log a - a := by
+    ∑ i, bernoulliMass p i * Real.log (bernoulliMass p i / bernoulliMass q i) =
+      s * tvDist (bernoulliMass p) (bernoulliMass q) + 1 + Real.log a - a := by
   let a := s / (Real.exp s - 1)
   let q := (1-a)/s
   let p := (a+s)*q
@@ -145,16 +155,18 @@ public theorem tight_kl_variation_support {α : Type*} [Fintype α]
     (div_eq_iff hq.ne').mpr rfl
   have hr₀ : (1-p)/(1-q) = a :=
     (div_eq_iff (sub_pos.mpr hq1).ne').mpr hcomp
-  refine ⟨support_bound ha (lt_trans zero_lt_one hb1) hlog,
-    hq, hpq, hp1, ?_, ?_⟩
-  · rw [tvDist_eq_sum_abs_sub_div_two, Fintype.sum_bool]
+  have htv : tvDist (bernoulliMass p) (bernoulliMass q) = p-q := by
+    rw [tvDist_eq_sum_abs_sub_div_two, Fintype.sum_bool]
     simp only [bernoulliMass, Bool.false_eq_true, ↓reduceIte]
     rw [abs_of_nonneg (sub_nonneg.mpr hpq.le),
       abs_of_nonpos (show 1-p-(1-q) ≤ 0 by linarith only [hpq])]
     ring
-  · change p * Real.log (p/q) + (1-p) * Real.log ((1-p)/(1-q)) =
-        s*(p-q) + 1 + Real.log a - a
-    rw [hr₁, hr₀, hlog]
-    linarith only [hsq]
+  refine ⟨hq, hpq, hp1, htv, ?_⟩
+  rw [htv, Fintype.sum_bool]
+  simp only [bernoulliMass, Bool.false_eq_true, ↓reduceIte]
+  change p * Real.log (p/q) + (1-p) * Real.log ((1-p)/(1-q)) =
+      s*(p-q) + 1 + Real.log a - a
+  rw [hr₁, hr₀, hlog]
+  linarith only [hsq]
 
 end InformationTheory
