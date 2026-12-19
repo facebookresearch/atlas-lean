@@ -14,6 +14,7 @@ A subspace of a finite field acts on polynomials by translating the indeterminat
 - [The roots of $X^p-X$ are the prime subfield](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/roots-of-x-p-minus-x.md)
 - [An Artin–Schreier polynomial splits or is irreducible](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/irreducibility-or-complete-splitting.md)
 - [The Galois group of an Artin–Schreier polynomial acts by translations](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/galois-action-by-translations.md)
+- [The translation-invariant quotient after subtracting the constant term](translation-invariant-quotient.md)
 
 ## Sources
 
