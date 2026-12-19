@@ -87,19 +87,6 @@ public def_wanted classicalBreuilKisinSeed
     (hTorsionFree : Function.Injective (fun x : P.Residue ↦ (p : P.Residue) * x)) :
     ClassicalSeed p P
 
-/-- Let $p$ be a prime, $(P, I)$ a perfect prism, $L$ a classical Breuil–Kisin seed for it, and $G$
-a period generator: a unit $\varepsilon$ with $\varphi(\varepsilon) = \varepsilon^p$ and
-$\varepsilon \equiv 1 \pmod I$ such that $I = (\xi)$ for
-$\xi = \sum_{k < p} \varphi^{-1}(\varepsilon)^k$ and
-$\varphi^{n+2}(\xi) - p \in \varphi(I) \cdots \varphi^{n+1}(I)$ for all $n$. Then the map $P \to L$,
-$a \mapsto a e$, is an isomorphism of $P$-modules, where $e \in L$ is the compatible family of the
-classes of $\varphi(\xi)\varphi^2(\xi) \cdots \varphi^{n+1}(\xi)$ in the conormal modules. -/
-public theorem_wanted periodFrameIsIso
-    (p : ℕ) [Fact p.Prime] (P : Prism.{0} p)
-    (hPerfect : Function.Bijective (DeltaRing.frobenius p P.ring))
-    (L : ClassicalSeed p P) (G : Generator p P hPerfect) :
-    IsIso (frameHom p P hPerfect L G)
-
 /-- For a prime $p$, a quasisyntomic ring $A$ whose quasisyntomic global sections functor has a
 right derived functor (`HasDerivedSections`), a choice $D$ of initial prisms of the semiperfectoid
 basis objects and a zero-step reduction $Z$: a Breuil–Kisin twist tower $T$ (line bundles over the
