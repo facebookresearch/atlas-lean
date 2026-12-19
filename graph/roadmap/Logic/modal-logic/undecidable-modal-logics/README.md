@@ -22,7 +22,7 @@ Associative, many-valued and spatial modal logics, and properties of modal logic
 - [Logic of functional dependence](logic-of-functional-dependence.md)
 - [Decidability of properties of tense logics](decidability-of-properties-of-tense-logics/README.md)
 - [Normal extensions of transitive tense logic](normal-extensions-of-transitive-tense-logic.md)
-- [The logic of functional dependence with independence atoms is undecidable](logic-of-functional-dependence-with-independence.md)
+- [Undecidability of the logic of functional dependence with independence atoms](undecidability-of-lfd-with-independence-atoms/README.md)
 - [Signature](signature.md)
 - [Inputs](inputs.md)
 - [Formula](formula-2.md)
