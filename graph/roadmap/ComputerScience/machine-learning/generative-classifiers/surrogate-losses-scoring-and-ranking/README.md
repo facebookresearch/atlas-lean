@@ -10,3 +10,7 @@ Quantitative calibration of surrogate losses, Bregman and f-divergence character
 - [Steinwart's calibration-function characterization of loss comparisons](steinwart-calibration-function-inequalities.md)
 - [Surrogate regret bounds for bipartite ranking via strongly proper losses](strongly-proper-losses-bipartite-ranking-regret.md)
 - [Zhang's excess-risk comparison inequality for convex margin losses](convex-surrogate-excess-risk-comparison.md)
+- [Disjoint-pair Rademacher bound for ranking empirical risk minimization](disjoint-pair-rademacher-bound-for-ranking-erm.md)
+- [Hoeffding decomposition of empirical excess ranking risk](hoeffding-decomposition-of-empirical-excess-ranking-risk.md)
+- [Inverse score-gap moments bound the bipartite ranking projection variance](inverse-score-gap-moments-bound-ranking-projection-variance.md)
+- [A projected-variance VC tail bound for ranking empirical risk minimization](projected-variance-vc-tail-bound-for-ranking-erm.md)

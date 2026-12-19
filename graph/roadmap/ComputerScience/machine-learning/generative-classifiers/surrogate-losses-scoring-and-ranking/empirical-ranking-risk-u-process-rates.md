@@ -18,7 +18,8 @@ If in addition the low-noise condition $\mathbb E_{X'}\big|\eta(x)-\eta(X')\big|
 
 ## Expansion
 
-Define ranking rules, the ranking risk and its Bayes rule $r^*(x,x')=\operatorname{sign}(\eta(x)-\eta(x'))$. Apply Hoeffding's decomposition of the U-process into an empirical process term and a degenerate U-process term. Bound the first by VC-type Rademacher bounds and the second by moment inequalities for degenerate U-processes, which are of order $V/n$. Under the low-noise condition, derive a variance–excess-risk relation for the projected process and apply a local Rademacher (peeling) argument.
+
+For the first-order rate, reduce the mean estimation error to a Rademacher average over disjoint pairs. For the fast rate, decompose the empirical excess risk into its first projection and a degenerate remainder. In the tie-free scoring case the inverse-gap condition bounds the projection variance, and the VC tail bound turns this variance control into a fast-rate estimate. The remaining steps are to detail the pairing and first-order VC estimates, prove the uniform bound on the degenerate remainder and the localized empirical-process estimate, account for ties and the passage from general rules to symmetric kernels, and derive the expected fast rate from the tail bound.
 
 ## Depends on
 
@@ -27,6 +28,10 @@ Define ranking rules, the ranking risk and its Bayes rule $r^*(x,x')=\operatorna
 ## Proof depends on
 
 - [Empirical AUC equals the Mann–Whitney statistic with ties](../../../../Probability/hypothesis-testing/mann-whitney-statistic-and-roc-area/empirical-auc-eq-mann-whitney-u.md)
+- [Disjoint-pair Rademacher bound for ranking empirical risk minimization](disjoint-pair-rademacher-bound-for-ranking-erm.md)
+- [Hoeffding decomposition of empirical excess ranking risk](hoeffding-decomposition-of-empirical-excess-ranking-risk.md)
+- [Inverse score-gap moments bound the bipartite ranking projection variance](inverse-score-gap-moments-bound-ranking-projection-variance.md)
+- [A projected-variance VC tail bound for ranking empirical risk minimization](projected-variance-vc-tail-bound-for-ranking-erm.md)
 
 ## Sources
 
