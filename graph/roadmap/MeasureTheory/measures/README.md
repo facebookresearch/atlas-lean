@@ -2,6 +2,10 @@
 
 Construction and uniqueness of measures, atomless and vector measures, measures on Boolean algebras, and the limits of measurability shown by non-measurable sets and paradoxical decompositions.
 
+- [Outer measures](outer-measures/README.md)
+- [Outer measures from covering costs](outer-measures-from-covering-costs/README.md)
+- [Measure subtraction as an infimum](measure-subtraction-as-an-infimum/README.md)
+- [Separating test algebras determine finite measures](separating-test-algebras-determine-finite-measur/README.md)
 - [Measures and countable additivity](measures-and-countable-additivity/README.md)
 - [Regular measures](regular-measures/README.md)
 - [Sierpiński's theorem on atomless measures](atomless-measures/README.md)
