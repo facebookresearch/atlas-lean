@@ -9,14 +9,23 @@ module
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Algebra.Group.Pi.Basic
-import Lean.Elab.Tactic.Omega
 
 /-! # Checked finite RLE bodies and infinite-plane cell semantics
 
 The decoder rejects zero runs, unknown characters, missing terminators,
 trailing tokens and cells outside the supplied rectangle. A successful result
 contains bounded horizontal live runs, without enumerating their cells.
-Headers and provenance of a particular exported file are separate obligations.
+The supported two-state subset uses `b`, `o`, `$` and a mandatory final `!`.
+The `.`/`A` synonyms and optional terminator allowed by Golly are outside this API.
+Whitespace is allowed between operators, including wrapped lines, but not inside
+a decimal count or between a count and its operator; counts cannot start with zero.
+Headers and comments are outside this body decoder.
+
+## References
+
+* [Golly developers, *Golly Help: File Formats*, Golly 5.1 (2026),
+  section "Extended RLE format"][golly2026FileFormats]. That specification credits
+  Dave Buckingham as the creator of the original RLE format.
 -/
 @[expose] public section
 namespace Cslib.Computability.GameOfLife.RLE
@@ -38,17 +47,22 @@ structure Run (width height : ℕ) where
   within : column.val + count ≤ width
   deriving Repr
 
-/-- Whitespace ignored by the body scanner, including wrapped lines. -/
+/-- Whitespace accepted between body operators, including wrapped lines. -/
 def whitespace (c : Char) : Bool :=
   c == ' ' || c == '\n' || c == '\r' || c == '\t'
 
-/-- Read positive decimal counts and the four standard RLE body operators. -/
+/-- Read positive decimal counts and the two-state operators `b`, `o`, `$`, `!`.
+
+This subset requires the final `!` and excludes Golly's `.`/`A` synonyms.
+Whitespace cannot split a count or separate it from its operator. Leading zeros
+are rejected, including a count consisting only of zero. -/
 def scan : List Char → ℕ → Bool → Option (List Token)
   | [], _, digits => if digits then none else some []
   | c :: cs, count, digits =>
     if '0' ≤ c ∧ c ≤ '9' then
-      scan cs (10 * count + c.toNat - '0'.toNat) true
-    else if whitespace c then scan cs count digits
+      if digits = false ∧ c = '0' then none
+      else scan cs (10 * count + c.toNat - '0'.toNat) true
+    else if whitespace c then if digits then none else scan cs count false
     else
       let n := if digits then count else 1
       if n = 0 then none
@@ -75,7 +89,10 @@ def decodeAt (width height : ℕ) : List Token → ℕ → ℕ → Option (List 
     if 0 < n ∧ y + n ≤ height then decodeAt width height rest 0 (y + n)
     else none
 
-/-- Decode the complete body, starting at the top left of the rectangle. -/
+/-- Decode a two-state body using only `b`, `o`, `$` and a mandatory final `!`.
+
+The cursor starts at the rectangle's top left; row indices increase downward.
+Headers, comments, `.`/`A` synonyms and optional terminators are outside this API. -/
 def decodeBody (width height : ℕ) (body : String) : Option (List (Run width height)) := do
   let tokens ← scan body.toList 0 false
   decodeAt width height tokens 0 0
@@ -92,7 +109,10 @@ instance instDecidableContains {width height : ℕ} (r : Run width height)
 def sample {width height : ℕ} (runs : List (Run width height)) (p : Fin 2 → ℤ) : Bool :=
   runs.any fun r => decide (r.Contains p)
 
-/-- The decoded live-cell set on the infinite integer plane at an explicit origin. -/
+/-- The live-cell set on the infinite integer plane at an explicit origin.
+
+Body row `r` has coordinate `p 1 = origin 1 + r`; the second coordinate grows
+downward, following Golly's top-to-bottom row order. -/
 def state {width height : ℕ} (origin : Fin 2 → ℤ)
     (runs : List (Run width height)) : Set (Fin 2 → ℤ) :=
   {p | sample runs (p - origin) = true}
@@ -102,7 +122,8 @@ theorem sample_iff {width height : ℕ} (runs : List (Run width height)) (p : Fi
     sample runs p = true ↔ ∃ r ∈ runs, r.Contains p := by
   simp [sample]
 
-/-- A decoded state has no live cells outside its translated header rectangle. -/
+/-- A state built from runs in a `width × height` rectangle has no live cells outside
+that rectangle translated by `origin`. -/
 theorem state_bounds {width height : ℕ} (origin : Fin 2 → ℤ)
     (runs : List (Run width height)) {p : Fin 2 → ℤ} (hp : p ∈ state origin runs) :
     origin 0 ≤ p 0 ∧ p 0 < origin 0 + width ∧

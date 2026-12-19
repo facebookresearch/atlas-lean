@@ -18,11 +18,13 @@ inductive Prefix : List Char → ℕ → Bool → ℕ → Bool → List Token �
   | nil (n : ℕ) (digits : Bool) : Prefix [] n digits n digits []
   | digit {c : Char} {cs : List Char} {n outN : ℕ} {digits outDigits : Bool}
       {tokens : List Token} (bounds : '0' ≤ c ∧ c ≤ '9')
+      (noLeadingZero : ¬(digits = false ∧ c = '0'))
       (rest : Prefix cs (10 * n + c.toNat - '0'.toNat) true outN outDigits tokens) :
       Prefix (c :: cs) n digits outN outDigits tokens
   | space {c : Char} {cs : List Char} {n outN : ℕ} {digits outDigits : Bool}
       {tokens : List Token} (notDigit : ¬('0' ≤ c ∧ c ≤ '9'))
-      (white : whitespace c = true) (rest : Prefix cs n digits outN outDigits tokens) :
+      (white : whitespace c = true) (noPendingCount : digits = false)
+      (rest : Prefix cs n digits outN outDigits tokens) :
       Prefix (c :: cs) n digits outN outDigits tokens
   | dead {cs : List Char} {n outN : ℕ} {digits outDigits : Bool} {tokens : List Token}
       (positive : 0 < (if digits then n else 1))
@@ -44,10 +46,11 @@ theorem Prefix.scan_append {chars : List Char} {n outN : ℕ} {digits outDigits 
     scan (chars ++ suffix) n digits = (scan suffix outN outDigits).map (tokens ++ ·) := by
   induction h with
   | nil => simp
-  | digit bounds rest ih =>
-    simpa only [List.cons_append, scan, ite_eq_left bounds] using ih
-  | space notDigit white rest ih =>
-    simpa [scan, notDigit, white] using ih
+  | digit bounds noLeadingZero rest ih =>
+    simpa only [List.cons_append, scan, ite_eq_left bounds,
+      ite_eq_right noLeadingZero] using ih
+  | space notDigit white noPendingCount rest ih =>
+    simpa [scan, notDigit, white, noPendingCount] using ih
   | dead positive rest ih =>
     simp [List.cons_append, scan, whitespace, Nat.ne_of_gt positive, ih,
       Option.map_map, Function.comp_def]
@@ -66,8 +69,9 @@ theorem Prefix.append {left right : List Char} {n midN outN : ℕ}
     Prefix (left ++ right) n digits outN outDigits (leftTokens ++ rightTokens) := by
   induction hl with
   | nil => simpa using hr
-  | digit bounds rest ih => exact .digit bounds (ih hr)
-  | space notDigit white rest ih => exact .space notDigit white (ih hr)
+  | digit bounds noLeadingZero rest ih => exact .digit bounds noLeadingZero (ih hr)
+  | space notDigit white noPendingCount rest ih =>
+    exact .space notDigit white noPendingCount (ih hr)
   | dead positive rest ih => exact .dead positive (ih hr)
   | live positive rest ih => exact .live positive (ih hr)
   | rows positive rest ih => exact .rows positive (ih hr)
