@@ -33,30 +33,28 @@ private theorem ratioRise (a b : ℝ) (pa : 0 < a) (ab : a < b) :
   nlinarith only [mul_pos pa sub,mul_pos (sub_pos.mpr ab)
     (mul_pos (sinh_pos_iff.mpr (mul_pos (pa.trans ab) ht)) (cosh_pos (a*t)))]
 
-/-- **A hidden stopping margin is identifiable from two outcome strata, but resolution decays.**
-An iid binary score walk stops on its first lead of magnitude $k=m+2$. Two skill strata
-have observed odds of an upper rather than lower finish $\exp(2a),\exp(2b)$, with
-$0<a<b$. At any admissible duration these are the same finish odds: reflecting a path
-changes exactly $k$ net wins. Hence the single-step log odds divided by two are $a/k$
-and $b/k$. Compare upper finishes in two successive duration bins (two more steps),
-first within each stratum, then take the weaker-to-stronger ratio of those two ratios.
-The unknown path counts cancel: the common path-count multiplier is $c>0$ and one
-extra win/loss pair contributes $p(1-p)=1/(4\cosh^2(t))$ at half-log odds $t$.
-Stratum sizes and the starting duration are not needed. For fixed finish odds the
-remaining reading is strictly decreasing in the integer margin, so at most one margin
-fits. Yet it approaches the uninformative ratio one at a precise rate: multiplying the
-excess by $k^2$ gives limit $b^2-a^2$. The result concerns finite biases, not tied or
-deterministic strata.
+-- Interpretation (not part of the statement). An i.i.d. $\pm1$ score walk stops on its first
+-- lead of magnitude $k=m+2$. Two strata have odds $e^{2a}$ and $e^{2b}$ of an upper rather than
+-- lower finish; at any admissible duration these are the same finish odds, since reflecting a
+-- path turns exactly $k$ wins into losses and changes the net score by $2k$. So the single-step
+-- half-log odds are $a/k$ and $b/k$, and one extra win/loss pair contributes
+-- $p(1-p)=1/(4\cosh^2 t)$ at half-log odds $t$. The cross ratio of upper finishes in successive
+-- duration bins between the two strata is then $R(m)$, with path counts, stratum sizes and the
+-- starting duration cancelling; no declaration here proves this link.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent score increments
-conditional on the stratum. The stopping-margin uniqueness and its quadratic loss of resolution
-are proved here. -/
+/-- **A squared ratio of hyperbolic cosines strictly decreases, with excess of order $1/k^2$.**
+Let $0<a<b$ be reals. For each natural number $m$ set $k=m+2$ and
+$R(m)=\big(\cosh(b/k)/\cosh(a/k)\big)^2$, and for real $t$ set
+$\mathrm{win}(t)=e^t/(2\cosh t)$ and $\mathrm{lose}(t)=e^{-t}/(2\cosh t)$. Then for every $m$,
+$\mathrm{win}(a/k)\,\mathrm{lose}(a/k)\,/\,\big(\mathrm{win}(b/k)\,\mathrm{lose}(b/k)\big)=R(m)$;
+$R$ is strictly decreasing in $m$; and $k^2(R(m)-1)$ tends to $b^2-a^2$ as $m\to\infty$.
+
+Source: derived here. -/
 theorem two_stratum_stopping_margin (a b : ℝ) (pa : 0 < a) (ab : a < b) :
     let k := fun m : ℕ => (m:ℝ)+2; let u := fun m => 1/k m
     let R := fun m => (cosh (b*u m)/cosh (a*u m))^2
     let win := fun t : ℝ => exp t/(2*cosh t); let lose := fun t : ℝ => exp (-t)/(2*cosh t)
-    (∀ m (c : ℝ),0<c → (c*win (a*u m)*lose (a*u m))/(c*win (b*u m)*lose (b*u m))=R m) ∧
+    (∀ m,(win (a*u m)*lose (a*u m))/(win (b*u m)*lose (b*u m))=R m) ∧
       StrictAnti R ∧ Tendsto (fun m => (k m)^2*(R m-1)) atTop (𝓝 (b^2-a^2)) := by
   intro k u R win lose
   have pk m : 0<k m := by dsimp only [k]; positivity
@@ -75,9 +73,9 @@ theorem two_stratum_stopping_margin (a b : ℝ) (pa : 0 < a) (ab : a < b) :
     simpa [Function.comp_def] using (continuous_cosh.tendsto (a*0)).comp
       ((tendsto_const_nhds (x:=a)).mul shrink)
   refine ⟨?_,?_,?_⟩
-  · intro m c pc; have pair t : win t*lose t=1/(4*cosh t^2) := by
+  · intro m; have pair t : win t*lose t=1/(4*cosh t^2) := by
       dsimp only [win,lose]; field_simp [(cosh_pos t).ne']; rw [←exp_add]; norm_num
-    rw [mul_assoc,mul_assoc,pair,pair]; dsimp only [R]; field_simp [pc.ne',(cosh_pos _).ne']
+    rw [pair,pair]; dsimp only [R]; field_simp [(cosh_pos _).ne']
   · intro m n lt; have s : u n<u m := one_div_lt_one_div_of_lt (pk _)
       (by dsimp [k]; exact_mod_cast Nat.add_lt_add_right lt 2)
     exact pow_lt_pow_left₀ (ratioRise a b pa ab (pu n) (pu m) s)
