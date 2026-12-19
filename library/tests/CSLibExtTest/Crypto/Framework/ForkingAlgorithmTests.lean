@@ -22,7 +22,7 @@ public import CSLibExt.Crypto.Framework.ForkingAlgorithm
 * **No query at the named position** (`noQuery`): the run is never valid, the algorithm always
   fails, and the accepting probability is `0`.
 * **More queries than the tape holds** (`tooMany`): the run is never valid.
-* **No position** (`q = 0`): the algorithm always fails.
+* **No position** (`q = 0`): the algorithm always fails and the accepting probability is `0`.
 -/
 
 @[expose] public section
@@ -108,5 +108,17 @@ theorem forkingAlgorithm_fin_zero {S X H β : Type*} [Fintype H] [Nonempty H] [D
     · rename_i J _ _
       exact J.elim0
   simp only [forkingAlgorithm, h, PMF.map_const, PMF.bind_const]
+
+/-- With no position (`q = 0`), no run is valid, so the accepting probability is `0`. -/
+theorem acceptingProb_fin_zero {S X H β : Type*} [Fintype H] [Nonempty H] (C : PMF S)
+    (P : S → OracleComp X H (Option (Fin 0 × β))) : acceptingProb C P = 0 := by
+  have h : ∀ s, (fun t : Fin 0 → H => (validRun P s t).isSome) = Function.const _ false :=
+    fun s => by
+      funext t
+      cases hv : validRun P s t with
+      | none => rfl
+      | some v => exact v.1.elim0
+  simp only [acceptingProb, h, PMF.map_const, PMF.bind_const, winProb_pure]
+  rfl
 
 end Cslib.Crypto.FrameworkTests.ForkingAlgorithm

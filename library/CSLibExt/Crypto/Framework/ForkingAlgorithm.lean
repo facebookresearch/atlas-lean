@@ -13,7 +13,8 @@ public import CSLibExt.Crypto.Framework.Fork
 /-!
 # The forking algorithm of an oracle program answered from a tape
 
-An oracle program `P` gets coins `s` and asks queries in `X` whose answers lie in a finite set `H`;
+An oracle program `P` gets coins `s` and asks queries in `X` whose answers lie in a finite nonempty
+set `H`;
 it outputs nothing (`none`, the failure symbol) or a position `J : Fin q` and a side output `y`.
 It runs against a tape `t : Fin q → H`: the query asked when the query counter is `i` gets the
 answer `t i`, whatever it asks, repeated queries included (`tapeOracle`, run with
@@ -100,21 +101,26 @@ otherwise rerun `P` on `s` with the answers `t i` for `i < J` and `t' i` for `i 
 returning `J` and both side outputs, when the rerun satisfies the same conditions, names the same
 `J`, and `t J ≠ t' J`. A failure is the outcome `none`.
 
-The entries `t' i` with `i < J` are drawn but never used. Coins drawn from an arbitrary
-distribution `C`, rather than uniform coins, and runs with more than `q` queries counting as
-failures, are this definition's conventions. With `q = 0` there is no position, so the algorithm
-always fails (derived here).
+The entries `t' i` with `i < J` are drawn but never used. One arbitrary distribution `C` on the
+coin type `S` (which may hold an input together with the coins), in place of the source's input
+generator and uniform coins, and runs with more than `q` queries counting as failures, are this
+definition's conventions. The definition allows every `q` and every finite nonempty `H`, including
+`q = 0` and a single answer, which the source's Lemma 1 excludes (it assumes `q ≥ 1` and at least
+two answers). With `q = 0` there is no position, so the algorithm always fails (derived here).
+This is a definition only: it states no bound, and Lemma 1's lower bound on the success
+probability of the forking algorithm is a separate statement.
 
-Sources: [M. Bellare and G. Neven, *Multi-Signatures in the Plain Public-Key Model and a General
-Forking Lemma* (Section 3, the algorithm `F_A` of Lemma 1)][bellare2006multisignatures], for an
-algorithm that receives the answers `h_1, …, h_q` as inputs and returns an index in `{0, …, q}`,
-with `0` for failure, and whose forking algorithm returns `(1, σ, σ')` on success; the oracle
-program answered from a tape, the positions counted from `0`, the validity conditions and the
-return of `J` with both side outputs are this definition's choices.
-[D. Pointcheval and J. Stern, *Security Arguments for Digital
-Signatures and Blind Signatures* (Section 2.1 and Fig. 7)][pointcheval2000security], for the
-replay of an attacker on the same random tape with an oracle that keeps the answers before the
-forked query and gives new answers from it on. -/
+Source: [M. Bellare and G. Neven, *Multi-Signatures in the Plain Public-Key Model and a General
+Forking Lemma* (Section 3, the algorithm `F_A` of Lemma 1)][bellare2006multisignatures], for the
+abstract model: an algorithm that receives the answers `h_1, …, h_q` as inputs and returns an
+index in `{0, …, q}`, with `0` for failure, and whose forking algorithm returns `(1, σ, σ')` on
+success; the oracle program answered from a tape, the positions counted from `0`, the validity
+conditions and the return of `J` with both side outputs are this definition's choices. Background:
+[D. Pointcheval and J. Stern, *Security Arguments for Digital Signatures and Blind Signatures*
+(Section 2.1 and Fig. 7)][pointcheval2000security], whose oracle replay attack reruns an attacker
+on the same random tape against a random oracle that keeps the answers before the forked query
+and gives new answers from it on; answering the query at counter `i` with `t i`, repeated
+queries included, is this definition's choice. -/
 noncomputable def forkingAlgorithm {S X H β : Type*} [Fintype H] [Nonempty H] [DecidableEq H]
     {q : ℕ} (C : PMF S) (P : S → OracleComp X H (Option (Fin q × β))) :
     PMF (Option (Fin q × β × β)) :=
@@ -123,7 +129,10 @@ noncomputable def forkingAlgorithm {S X H β : Type*} [Fintype H] [Nonempty H] [
 
 /-- **The accepting probability** of an oracle program `P`: the probability that a single run is
 valid (`validRun`), that is, names a position at which a query was asked and asks at most `q`
-queries, when the coins `s` are drawn from `C` and the tape `t : Fin q → H` is uniform.
+queries, when the coins `s` are drawn from `C` and the tape `t : Fin q → H` is uniform, for a
+finite nonempty answer set `H`. One arbitrary distribution `C` on the coins, in place of the
+source's input generator and uniform coins, is this definition's convention. With `q = 0` no run is
+valid, so the probability is `0` (derived here). This is a definition only: it states no bound.
 
 Source: [M. Bellare and G. Neven, *Multi-Signatures in the Plain Public-Key Model and a General
 Forking Lemma* (Section 3, Lemma 1)][bellare2006multisignatures], where the accepting probability
