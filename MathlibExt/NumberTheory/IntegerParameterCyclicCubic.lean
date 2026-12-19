@@ -30,24 +30,17 @@ open Polynomial
 open scoped IntermediateField
 namespace IntermediateField
 
-/-- **A cyclic cubic splitting field for every integer parameter.**
-For $a=k^2+k+7$ the cubic $X^3-aX+a$ is irreducible with discriminant
-$a^2(2k+1)^2$. Its root field is already a splitting field, whose Galois group is cyclic
-of order three.
+/-- **Irreducibility over the rationals for every integer parameter.**
+For an integer $k$ and $a=k^2+k+7$, the cubic $X^3-aX+a$ is irreducible over $\mathbb Q$.
 
-Source: Keith Conrad, [*Galois groups of cubics and quartics (not in characteristic 2)*](https://kconrad.math.uconn.edu/blurbs/galoistheory/cubicquartic.pdf), Corollary 2.7, pp. 3–4. The explicit roots used for the splitting argument are derived here. -/
-public theorem integer_parameter_cyclic_cubic_splitting_fields (k : ℤ) {E : Type*}
-    [Field E] [CharZero E] (r : E) :
-    let a : ℤ := k^2+k+7; let Cb : Cubic ℚ := ⟨1,0,-a,a⟩
-    let f : ℚ[X] := X^3-C (a:ℚ)*X+C (a:ℚ); let K := ℚ⟮r⟯
-    aeval r f=0 → Irreducible f ∧ Cb.discr=(a:ℚ)^2*(2*k+1)^2 ∧ f.IsSplittingField ℚ K ∧
-      IsGalois ℚ K ∧ Nat.card (K ≃ₐ[ℚ] K)=3 ∧ IsCyclic (K ≃ₐ[ℚ] K) := by
-  classical
-  intro a Cb f K root
-  let : Algebra ℚ K := inferInstanceAs (Algebra ℚ ℚ⟮r⟯)
+Source: Keith Conrad, [*Galois groups of cubics and quartics (not in characteristic 2)*](https://kconrad.math.uconn.edu/blurbs/galoistheory/cubicquartic.pdf), Corollary 2.7, pp. 3–4. The proof by reduction modulo 2 is written here. -/
+public theorem integer_parameter_cyclic_cubic_irreducible (k : ℤ) :
+    let a : ℤ := k^2+k+7
+    Irreducible (X^3-C (a:ℚ)*X+C (a:ℚ) : ℚ[X]) := by
+  intro a
   let F : ℤ[X] := X^3-C a*X+C a
   have hm : F.Monic := by dsimp [F]; monicity!
-  have eq : F.map (Int.castRingHom ℚ)=f := by simp [F,f]
+  have eq : F.map (Int.castRingHom ℚ)=X^3-C (a:ℚ)*X+C (a:ℚ) := by simp [F]
   have mod2 : ((a:ℤ):ZMod 2)=1 := by
     have H : ∀ t : ZMod 2, t^2+t+7=1 := by decide
     dsimp [a]; push_cast; exact H _
@@ -59,9 +52,40 @@ public theorem integer_parameter_cyclic_cubic_splitting_fields (k : ℤ) {E : Ty
     rw [G]; apply irreducible_of_degree_le_three_of_not_isRoot (by rw [nd]; decide)
     intro t h; change eval t _=0 at h
     exact (by decide : ∀ t : ZMod 2, t^3-t+1≠0) t (by simpa using h)
-  have ir : Irreducible f := eq ▸ (hm.irreducible_iff_irreducible_map_fraction_map (K := ℚ)).mp
+  exact eq ▸ (hm.irreducible_iff_irreducible_map_fraction_map (K := ℚ)).mp
     (hm.irreducible_of_irreducible_map _ F ir₂)
-  have mon : f.Monic := by rw [←eq]; exact hm.map _
+
+/-- **The discriminant of the integer-parameter cubic.**
+For an integer $k$ and $a=k^2+k+7$, the cubic over $\mathbb Q$ with coefficients $(1,0,-a,a)$
+has polynomial $X^3-aX+a$ and discriminant $a^2(2k+1)^2$.
+
+Source: Keith Conrad, [*Galois groups of cubics and quartics (not in characteristic 2)*](https://kconrad.math.uconn.edu/blurbs/galoistheory/cubicquartic.pdf), Corollary 2.7, pp. 3–4. The discriminant computation is written here. -/
+public theorem integer_parameter_cyclic_cubic_discr (k : ℤ) :
+    let a : ℤ := k^2+k+7; let Cb : Cubic ℚ := ⟨1,0,-a,a⟩
+    Cb.toPoly=X^3-C (a:ℚ)*X+C (a:ℚ) ∧ Cb.discr=(a:ℚ)^2*(2*k+1)^2 := by
+  intro a Cb
+  refine ⟨?_,?_⟩
+  · simp only [Cb,Cubic.toPoly,map_one,map_zero,map_neg,one_mul,zero_mul,add_zero]; ring
+  · dsimp [Cb,Cubic.discr,a]; push_cast; ring
+
+/-- **A cyclic cubic splitting field for every integer parameter.**
+For an integer $k$ and $a=k^2+k+7$, the cubic $X^3-aX+a$ is irreducible over $\mathbb Q$ with
+discriminant $a^2(2k+1)^2$. If $r$ is a root of it in a field $E$ of characteristic zero, then
+$\mathbb Q(r)$ is a splitting field of the cubic over $\mathbb Q$, is Galois over $\mathbb Q$,
+and its group of $\mathbb Q$-automorphisms is cyclic of order three.
+
+Source: Keith Conrad, [*Galois groups of cubics and quartics (not in characteristic 2)*](https://kconrad.math.uconn.edu/blurbs/galoistheory/cubicquartic.pdf), Corollary 2.7, pp. 3–4. The explicit roots used for the splitting argument are derived here. -/
+public theorem integer_parameter_cyclic_cubic_splitting_fields (k : ℤ) {E : Type*}
+    [Field E] [CharZero E] (r : E) :
+    let a : ℤ := k^2+k+7; let Cb : Cubic ℚ := ⟨1,0,-a,a⟩
+    let f : ℚ[X] := X^3-C (a:ℚ)*X+C (a:ℚ); let K := ℚ⟮r⟯
+    aeval r f=0 → Irreducible f ∧ Cb.discr=(a:ℚ)^2*(2*k+1)^2 ∧ f.IsSplittingField ℚ K ∧
+      IsGalois ℚ K ∧ Nat.card (K ≃ₐ[ℚ] K)=3 ∧ IsCyclic (K ≃ₐ[ℚ] K) := by
+  classical
+  intro a Cb f K root
+  let : Algebra ℚ K := inferInstanceAs (Algebra ℚ ℚ⟮r⟯)
+  have ir : Irreducible f := integer_parameter_cyclic_cubic_irreducible k
+  have mon : f.Monic := by dsimp [f]; monicity!
   have nd : f.natDegree=3 := by dsimp [f]; compute_degree!
   let t : K := AdjoinSimple.gen ℚ r
   have ht : aeval t f=0 := by
@@ -105,7 +129,7 @@ public theorem integer_parameter_cyclic_cubic_splitting_fields (k : ℤ) {E : Ty
   let : FiniteDimensional ℚ K := Module.finite_of_finrank_pos (by omega)
   have card := (IsGalois.card_aut_eq_finrank ℚ K).trans dim
   let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact ⟨ir,by dsimp [Cb,Cubic.discr,a]; push_cast; ring,inferInstance,inferInstance,card,
+  exact ⟨ir,(integer_parameter_cyclic_cubic_discr k).2,inferInstance,inferInstance,card,
     isCyclic_of_prime_card card⟩
 
 end IntermediateField
