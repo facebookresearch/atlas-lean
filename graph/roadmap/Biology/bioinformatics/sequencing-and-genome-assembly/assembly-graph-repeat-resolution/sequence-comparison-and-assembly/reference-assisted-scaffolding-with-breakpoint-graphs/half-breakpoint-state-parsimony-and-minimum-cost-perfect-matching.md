@@ -17,7 +17,13 @@ with optimum $\min_t s_t(\mathrm{root})$, in time $O(n d)$ for $n$ leaves and $d
 ## Depends on
 
 - [Incomplete multi-colour breakpoint graph](incomplete-multi-colour-breakpoint-graph.md)
+- [At most one edge of each colour](../../../reference-assisted-scaffolding/incomplete-breakpoint-graph-neighbor-set.md)
 - [Sankoff's algorithm](../../../../../phylogenetics/likelihood-and-parsimony/small-parsimony-problem/sankoff.md)
+
+## Proof depends on
+
+- [Vertices without a red edge](../../../reference-assisted-scaffolding/forall-not-adj-red-iff.md)
+- [Perfect completions of the red matching](../../../reference-assisted-scaffolding/is-perfect-matching-top-iff.md)
 
 ## Expansion
 

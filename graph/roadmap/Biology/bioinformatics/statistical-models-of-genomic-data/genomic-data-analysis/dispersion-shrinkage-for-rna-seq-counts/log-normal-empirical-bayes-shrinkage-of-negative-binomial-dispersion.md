@@ -30,7 +30,7 @@ where without normalization ($s_i \equiv 1$) $\widehat{\mathrm{Var}}(\hat\mu_{g,
 
 ## Remarks
 
-The source's claims beyond the statement above. Wu, Wang and Wu (2013), Section 5: "Note that the dispersion parameter estimates are shrunk more for genes with lower counts, as expected, since for those genes there is little information about $\phi$ in the data." Section 4, "Estimating hyper-parameters": "The estimation of $\tau^2$ is less straightforward as the sample variance of [the crude log-dispersions $\log\hat\phi_g$] overestimates $\tau^2$."
+The source's claims beyond the statement above. Wu, Wang and Wu (2013), Section 5: as expected, the estimates of the dispersion parameter are shrunk more strongly for genes with low counts, since the data say little about $\phi$ for those genes. Section 4, "Estimating hyper-parameters": $\tau^2$ is harder to estimate, because the crude log-dispersions $\log\hat\phi_g$ have a sample variance that overestimates it.
 
 ## Sources
 

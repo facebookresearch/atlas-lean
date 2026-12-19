@@ -64,8 +64,10 @@ converge there. The form of this identity through the standard $L$-function of $
 - S. Rallis, "Injectivity properties of liftings associated to Weil representations", Compositio Math. 52
   (1984), 139–169, <http://www.numdam.org/item?id=CM_1984__52_2_139_0>: introduction (the inner product
   formula for symplectic–orthogonal dual pairs, the origin of the method).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states a form of this result for CM extensions, with the Petersson product divided by the volume of
   $[\mathrm{U}(V)]$ and the archimedean finiteness of the doubled datum as a hypothesis, as
   `GlobalTheory.Published.RallisInnerProductConvergent`.

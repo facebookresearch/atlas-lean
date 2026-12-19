@@ -10,13 +10,13 @@ $$z_{1,n}' = \tau(z_{1,n} - z_{2,n}) - \gamma z_{1,n}, \qquad z_{2,n}' = 2\tau\b
 
 with $z_{1,n}(0) = u$, $z_{2,n}(0) = u^2$.
 
-**Theorem.** If $i_n(0) = u \in [0,1]$ for all $n$, then for all $t \ge 0$
+**Theorem.** Fix a rational $u \in [0,1]$. For each positive integer $n$ for which $un$ is an integer, start with exactly $un$ infected nodes. For every such $n$ and all $t\ge0$,
 
-$$y(t) \ \ge\ \mathbb E[i_n(t)] \ \ge\ z_{1,n}(t), \qquad z_{2,n}(t) \ \ge\ \mathbb E[i_n(t)^2] \ \ge\ z_{1,n}(t)^2,$$
+$$y(t) \ \ge\ \mathbb E[i_n(t)] \ \ge\ z_{1,n}(t), \qquad z_{2,n}(t) \ \ge\ \mathbb E[i_n(t)^2] \ \ge\ \max\big(z_{1,n}(t), 0\big)^2,$$
 
-and $z_{1,n} \to y$, $z_{2,n} \to y^2$ uniformly on compact time intervals. Consequently $i_n(t)$ converges to $y(t)$ uniformly in mean square on every finite interval $[0,T]$:
+As $n\to\infty$ through those positive integers, $z_{1,n}\to y$ and $z_{2,n}\to y^2$ uniformly on compact time intervals, and $i_n$ converges to $y$ uniformly in mean square on every $[0,T]$:
 
-$$\sup_{t \le T}\mathbb E\big[|i_n(t) - y(t)|^2\big] \to 0 \quad (n \to \infty).$$
+$$\sup_{0\le t\le T}\mathbb E\big[|i_n(t) - y(t)|^2\big] \to 0 \quad (n \to \infty).$$
 
 The upper bound says the deterministic mean-field model always overestimates the expected prevalence of the stochastic SIS epidemic; the lower bound, computable from a two-dimensional ODE, quantifies the error at finite $n$.
 
@@ -26,4 +26,4 @@ Kolmogorov's forward equations give, with $SI = I(n-I)$ the number of susceptibl
 
 ## Sources
 
-- Benjamin Armbruster, Ekkehard Beck, "An elementary proof of convergence to the mean-field equations for an epidemic model", arXiv (2015). Section 2 (Theorem 1), Section 3 (Proposition 2 and proof). <https://doi.org/10.48550/arXiv.1501.03250>. Published version: IMA Journal of Applied Mathematics 82(1) (2017), 152–157, <https://doi.org/10.1093/imamat/hxw010>; locators above refer to the arXiv version.
+- Benjamin Armbruster, Ekkehard Beck, "An elementary proof of convergence to the mean-field equations for an epidemic model", arXiv (2015). Section 2 (Theorem 1), Section 3 (Proposition 2 and proof; the first-moment comparison and Jensen step after (10), p. 6). <https://doi.org/10.48550/arXiv.1501.03250>. Published version: IMA Journal of Applied Mathematics 82(1) (2017), 152–157, <https://doi.org/10.1093/imamat/hxw010>; locators above refer to arXiv:1501.03250v4.

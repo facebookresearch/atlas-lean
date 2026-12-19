@@ -2,7 +2,7 @@
 
 In the two-process model, the falling sleep pressure can touch the lower threshold without crossing it. Such a tangency is possible only when the circadian amplitude is large enough relative to the mean lower threshold; the source uses tangencies of this kind to locate the gaps of the down map.
 
-**Setting.** Consider the down map $T_d$ of the [circle map of the two-process model](circle-map-of-the-two-process-model.md), with $\chi_s>0$, $a>0$ (needed to divide by $a$) and $a<H_0^-<H_0^+<1-a$, and let
+**Setting.** Consider the down map $T_d$ of the [two-process model](two-process-circle-map.md), with $\chi_s>0$, $a>0$ (needed to divide by $a$) and $a<H_0^-<H_0^+<1-a$, and let
 
 $$\gamma_s=\sqrt{4\pi^2\chi_s^2+1},\qquad B=2\pi-\arccos\frac{2\pi\chi_s}{\gamma_s}\in\Bigl(\frac{3\pi}2,2\pi\Bigr).$$
 
@@ -20,11 +20,15 @@ In the source, following earlier work, gaps in the map arise when the sleep pres
 
 ## Depends on
 
-- [Circle map of the two-process model](circle-map-of-the-two-process-model.md)
+- [Down and up maps of the two-process model of sleep regulation](two-process-circle-map.md)
+- [Sleep Pressure](sleep-pressure.md)
+- [Threshold](threshold.md)
 
 ## Proof depends on
 
-- [Circle map of the two-process model](circle-map-of-the-two-process-model.md)
+- [Down and up maps of the two-process model of sleep regulation](two-process-circle-map.md)
+- [Sleep Pressure](sleep-pressure.md)
+- [Threshold](threshold.md)
 
 ## Expansion
 
