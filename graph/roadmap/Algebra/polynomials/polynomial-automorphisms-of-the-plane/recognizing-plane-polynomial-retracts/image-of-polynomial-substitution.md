@@ -8,6 +8,8 @@ $$
 
 The left side is the smallest $R$-subalgebra of $S$ containing every $a(i)$.
 
+For $I=\varnothing$, the image is the image of the structure map $R\to S$, not necessarily all of $S$.
+
 ## Sources
 
 - Mathlib: [Algebra.adjoin_range_eq_range_aeval](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/MvPolynomial/Eval.lean#L710 "Algebra.adjoin_range_eq_range_aeval").

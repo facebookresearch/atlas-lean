@@ -6,6 +6,8 @@ $$
 (\forall u\in R[T],\ f(u)=g(u))\quad\Longleftrightarrow\quad(\forall u\in T,\ f(u)=g(u)).
 $$
 
+For $T=\varnothing$, agreement on $T$ is vacuous. Agreement on $R[T]$, the image of the scalar map $R\to A$, is automatic for $R$-algebra maps.
+
 ## Sources
 
 - Mathlib: [AlgHom.eqOn_adjoin_iff](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Algebra/Subalgebra/Lattice.lean#L866 "AlgHom.eqOn_adjoin_iff").

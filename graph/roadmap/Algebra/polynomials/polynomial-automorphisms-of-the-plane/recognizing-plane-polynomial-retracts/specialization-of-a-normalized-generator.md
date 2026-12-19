@@ -11,12 +11,12 @@ $$
 - [Field](../../../rings-and-fields/field.md)
 - [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md): characteristic zero.
 - [Multivariate polynomials over a commutative semiring](../../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
-- [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md)
 - [Polynomial substitution as an algebra homomorphism](substitution-as-an-algebra-map.md)
 
 ## Proof depends on
 
-- [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md)
+- Evaluation of a polynomial substitution on the variables and preservation of sums and products by an algebra homomorphism.
+- Composition of algebra homomorphisms in the order $(u\circ v)(a)=u(v(a))$.
 
 ## Sources
 
