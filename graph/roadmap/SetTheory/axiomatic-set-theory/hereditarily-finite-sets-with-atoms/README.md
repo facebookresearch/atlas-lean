@@ -1,6 +1,6 @@
 # Hereditarily finite sets with atoms
 
-Fix a type $A$ of atoms. The hereditarily finite objects over $A$ are equivalence classes of expressions built from atoms and finite lists of such expressions. Atoms are identified exactly when their labels agree, never with lists. Two list expressions are identified when each entry of either is equivalent to an entry of the other.
+Fix a type $A$ of atoms. The hereditarily finite objects over $A$ are equivalence classes of expressions built from atoms and finite lists of such expressions. Atoms are identified exactly when their labels agree, never with lists. Two list expressions are identified exactly when each entry of either is equivalent to an entry of the other.
 
 ## Idea
 
