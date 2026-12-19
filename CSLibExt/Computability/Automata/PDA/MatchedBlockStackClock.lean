@@ -151,8 +151,8 @@ private theorem collect (h : ℕ) (w : List Bool) : fits false h w ↔
 /-- **Exact acceptance clock for the matched-block pushdown table.**
 Initialize in the collecting phase on a binary word $w$ with just the bottom symbol. After
 $k$ steps the stack is empty if and only if $w=0^n1^n$ for some natural $n$ and $|w|+1\le k$.
-The first $|w|$ steps consume those bits and the next pops the bottom at the blank. The empty
-word therefore halts in one step. An unmatched word never empties its stack.
+So for $w=0^n1^n$ the stack is still nonempty after $|w|$ steps and first becomes empty at
+step $|w|+1$. The empty word therefore halts in one step. An unmatched word never empties its stack.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
