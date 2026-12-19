@@ -1,6 +1,6 @@
 # NP-hardness of approximating Vertex Cover within sqrt(2) - epsilon
 
-For every $\varepsilon > 0$ it is NP-hard, given a graph $G$ on $N$ vertices, to distinguish whether $G$ has an independent set of size at least $\bigl(1 - \frac{1}{\sqrt{2}} - \varepsilon\bigr)N$ or every independent set of $G$ has size at most $\varepsilon N$. Consequently, it is NP-hard to approximate minimum vertex cover within a factor $\sqrt{2} - \varepsilon$.
+For each fixed $0<\varepsilon<\tfrac{1}{2}(1-1/\sqrt{2})$, it is NP-hard, given a finite simple graph $G$ on $N\ge 1$ vertices and the promise that one of the following two disjoint cases holds, to distinguish whether $G$ has an independent set of size at least $\bigl(1 - \frac{1}{\sqrt{2}} - \varepsilon\bigr)N$ or every independent set of $G$ has size at most $\varepsilon N$. Consequently, for every fixed $0<\varepsilon\le\sqrt{2}-1$, it is NP-hard to approximate minimum vertex cover within a factor $\sqrt{2} - \varepsilon$.
 
 ## Proof sketch
 
