@@ -15,12 +15,9 @@ $$
 
 ## Proof depends on
 
+- [Integrability of $(1+\|x\|^2)^{-r/2}$ for $r$ above the dimension](integrability-of-negative-bracket-powers.md)
 - [Classical derivatives from integrable Fourier moments](classical-derivatives-from-integrable-fourier-moments.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-
-## Expansion
-
-Attach the square-integrability of $\xi\mapsto(1+|\xi|^2)^{-t/2}$ for $t>n/2$ used in the proof of Teschl, Theorem 7.14, p. 196.
 
 ## Sources
 
