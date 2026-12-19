@@ -11,7 +11,7 @@ Fix a label $p$, and write $n(q)$ for the natural number of a label $q$. In the 
 
 $$n(q)\ne n(p)\quad\text{or}\quad (q=p\ \text{and}\ A <: B).$$
 
-Here $q=p$ includes the sign. A term is **safe for** $p$ when every cast, including each one in a wrapper, is safe for $p$ and every occurrence of $\mathrm{blame}\,q$ has $n(q)\ne n(p)$. The test includes all subterms, even under binders and in unselected branches.
+Here $q=p$ includes the sign. A term is **safe for** $p$ when every cast, including each one in a wrapper, is safe for $p$ and every occurrence of $\mathrm{blame}\,q$ has $n(q)\ne n(p)$. The test includes all subterms, even under binders and in unselected branches. Safety for $p$ therefore constrains both labels with number $n(p)$, namely $p$ and $\bar p$: it excludes $\mathrm{blame}\,p$ and $\mathrm{blame}\,\bar p$, and allows a cast labelled $p$ or $\bar p$ only when its label is exactly $p$ and its source is a subtype of its target.
 
 ## Depends on
 
