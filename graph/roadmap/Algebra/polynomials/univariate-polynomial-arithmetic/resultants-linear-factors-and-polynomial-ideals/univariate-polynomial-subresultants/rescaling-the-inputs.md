@@ -17,10 +17,12 @@ $$
 
 - [The subresultant determinant of two univariate polynomials](shifted-determinant.md)
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+- [Rescaling the column blocks of the subresultant matrix](rescaling-subresultant-column-blocks.md)
 
 ## Expansion
 
-Supply the unique factorization domain assumption as in Brown–Traub, §3, and the determinant rule for scaling whole rows. Apply the latter to the two blocks of sizes $n-d$ and $m-d$ in the determinant used for (25).
+
+Supply the unique factorization domain prerequisite for the statement as in Brown–Traub, §3, p. 506, and complete the shifted determinant construction. The column-block rescaling lemma identifies which columns acquire the factors $a$ and $b$. Apply the Leibniz formula: each term takes one entry from each of the $n-d$ columns of the first block and the $m-d$ columns of the second block, so the common factor is $a^{n-d}b^{m-d}$.
 
 ## Sources
 
