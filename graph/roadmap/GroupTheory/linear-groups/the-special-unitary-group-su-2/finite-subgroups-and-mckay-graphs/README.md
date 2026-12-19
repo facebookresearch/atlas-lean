@@ -11,6 +11,7 @@ The double cover of the rotation group identifies the binary lifts. Tensoring ea
 - [The central involution gives a bipartition of the McKay graph](central-involution-grading.md)
 - [The dimension vector of the McKay graph has eigenvalue two](dimension-eigenvector.md)
 - [Irreducible dimensions of the finite subgroups of SU(2)](irreducible-dimensions.md)
+- [Smith's classification of simple graphs of spectral radius two](smith-spectral-radius-two-classification.md)
 
 ## Sources
 
