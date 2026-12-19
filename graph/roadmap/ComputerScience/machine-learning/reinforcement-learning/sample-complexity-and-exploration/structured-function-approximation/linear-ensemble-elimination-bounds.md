@@ -26,8 +26,8 @@ Use the algorithm's notation for the optimistic choice $W_t$, policy $\pi_t$, va
 - [Approximation error of a linear combination of base models](../combination-error.md)
 - [Approximation error of a linear combination of base models is attained](../exists-is-min-on-combination-objective.md)
 - [Optimistic elimination for linearly combined model ensembles](optimistic-elimination-for-linear-ensembles.md)
-- [Ellipsoid with centre $a$ and matrix $A$](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid.md)
-- [Volume of an ellipsoid](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/volume-ellipsoid.md)
+- [Ellipsoid with centre $a$ and matrix $A$](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid.md)
+- [Volume of an ellipsoid](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-ellipsoid.md)
 
 ## Proof depends on
 
