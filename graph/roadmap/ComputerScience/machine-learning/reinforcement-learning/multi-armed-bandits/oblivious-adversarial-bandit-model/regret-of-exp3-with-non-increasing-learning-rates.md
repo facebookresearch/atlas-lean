@@ -10,7 +10,7 @@ R_n \le \frac{k}{2} \sum_{t=1}^{n} \eta_t + \frac{\ln k}{\eta_n}
 $$
 
 on $x$, where $\ln$ is the
-[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md). In particular, with the rates
+[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md). In particular, with the rates
 $\eta_t = \sqrt{\ln k / (t k)}$, which do not depend on the horizon,
 
 $$
@@ -18,7 +18,7 @@ R_n \le 2 \sqrt{n k \ln k}
 $$
 
 for every $n \ge 1$, where $\sqrt{\cdot}$ is the
-[real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md); and the
+[real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md); and the
 constant rate $\eta_t = \sqrt{2 \ln k / (n k)}$ gives the bound $\sqrt{2 n k \ln k}$ of
 [Regret of Exp3 for adversarial bandits](../regret-of-exp3-for-adversarial-bandits.md). The source allows the adversary
 to adapt its losses to the past plays; the statement takes a reward table fixed before play, a special case.
@@ -28,22 +28,22 @@ to adapt its losses to the past plays; the statement takes a reward table fixed 
 - [Oblivious adversarial bandits](../oblivious-adversarial-bandits.md)
 - [Exp3 with time-varying learning rates](exp3-with-time-varying-learning-rates.md)
 - [Regret of Exp3 for adversarial bandits](../regret-of-exp3-for-adversarial-bandits.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
 - [Exp3 with time-varying learning rates](exp3-with-time-varying-learning-rates.md)
 - [Action law of a policy on a reward table](action-law.md)
 - [Importance weighting is unbiased](../../../online-learning-and-boosting/regret-in-the-experts-setting/sum-mul-importance-estimate.md)
-- [Linear lower bound for the exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/add-one-le-exp.md)
-- [Taylor's theorem with the Lagrange remainder](../../../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
+- [Linear lower bound for the exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md)
+- [Taylor's theorem with the Lagrange remainder](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
 - [Sum mul log div nonneg eq zero iff](../../../../../Analysis/special-functions/elementary-transcendental-functions/log-sum-exp-softmax-and-softplus/sum-mul-log-div-nonneg-eq-zero-iff.md)
-- [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 - [Partial sums of inverse square roots](../../../online-learning-and-boosting/anytime-online-gradient-descent/ogd-inv-sqrt-sum-le.md)
-- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Sources
 

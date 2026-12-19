@@ -10,13 +10,13 @@ form exactly $M$, counted with their orders of vanishing, **if and only if** $p\
 
 ## Depends on
 
-- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md), with $x>0$, so the exponents need not be integers.
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md), with $x>0$, so the exponents need not be integers.
 - [Number of sign changes of a sign pattern](../sign-changes.md), for counting changes between successive entries of the sign list.
 - [Real-analytic functions on open subsets of $\mathbb{R}^n$](../../../../Analysis/potential-theory/regularity-of-harmonic-functions/real-analytic-function.md), in one variable, for counting a zero with its order in the local power series.
 
 ## Proof depends on
 
-- [Rolle's theorem](../../../../Analysis/real-functions/differential-calculus/rolle-theorem.md), for the root bound in §2: between successive distinct zeros is a zero of the derivative, while a zero of order $m$ contributes $m-1$ at the same point.
+- [Rolle's theorem](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/rolle-theorem.md), for the root bound in §2: between successive distinct zeros is a zero of the derivative, while a zero of order $m$ contributes $m-1$ at the same point.
 - [Iterated derivatives of complex powers at nonzero reals](../../../../Analysis/asymptotic-analysis/asymptotic-expansions-of-power-sums/ch7-entry1-iterated-deriv-cpow.md), with real exponent and positive argument. Differentiating $x^{-u}Y(x)$ with $u$ between the two exponents at a sign change removes one variation. The signs near $0$ and $+\infty$ give the parity condition (§2, pp. 2–3).
 - [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md), for the homogeneous equations in §3. Group consecutive terms of like sign. The evaluations of the resulting $k+1$ block sums at the desired zeros give $p$ linear conditions, using derivative rows for repeated zeros.
 - Albouy–Fu, §3, pp. 3–4: when $p=k$, any nonzero kernel vector has nonzero entries of alternating sign by the root bound. For $0<p<k$ the same bound shows the first $p$ columns are independent; a small perturbation supplies the remaining signs without introducing other positive roots. The proof treats the empty multiset separately.

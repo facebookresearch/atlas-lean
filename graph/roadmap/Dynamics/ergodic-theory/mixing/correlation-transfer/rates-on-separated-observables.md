@@ -33,7 +33,7 @@ The subscript $\infty$ denotes the proposed limiting value, not an assumption th
 ## Proof depends on
 
 - [Birkhoff's pointwise theorem for an ergodic probability](../../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md) gives the signed Cesàro correlation limit on indicators, by bounded convergence.
-- [Bounded convergence](../../../../MeasureTheory/integration/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md) passes the almost-sure (hence in-probability) limit of the indicator averages against the earlier indicator through the integral: the products are bounded by one.
+- [Bounded convergence](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md) passes the almost-sure (hence in-probability) limit of the indicator averages against the earlier indicator through the integral: the products are bounded by one.
 - [Change of variables for expectations](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md) identifies the integrals upstairs and downstairs.
 - [Factorisation of expectations for independent functions](../../../../Probability/laws-of-large-numbers/kolmogorov-s-three-series-theorem/three-series-theorem/integral-mul-of-indep-comp.md) applies to the integrable time-$n$ observables on the two coordinates.
 - [Almost-everywhere semiconjugacy passes to iterates](../../kolmogorov-sinai-entropy/iterate-comp-ae-eq.md).

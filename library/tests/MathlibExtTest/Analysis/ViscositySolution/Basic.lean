@@ -99,9 +99,8 @@ example (x : EuclideanSpace ℝ (Fin 2)) (hx : x ∈ ball 0 1) : (fun _ => (-1 :
         show (0 : ℝ) ≤ 1 - ‖y‖
         linarith
 
-/-- The hypotheses of the wanted comparison principle
-(`WantedExt.Analysis.ViscositySolution.ComparisonHopfLaxWanted`) are jointly satisfiable:
-`F(x, r, p) = r` is proper with `γ = 1` and satisfies the structure condition with `ω = id`. -/
+/-- For `F(x, r, p) = r`, the spatial structure bound of the comparison principle
+in `MathlibExt.Analysis.ViscositySolution.Comparison` holds with `ω = id`. -/
 example : ∀ (x y : EuclideanSpace ℝ (Fin 2)) (r α : ℝ), 0 < α →
     (fun _ (r : ℝ) (_ : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ) => r) y r (α • innerSL ℝ (x - y)) -
       (fun _ (r : ℝ) (_ : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ) => r) x r (α • innerSL ℝ (x - y)) ≤
@@ -110,8 +109,8 @@ example : ∀ (x y : EuclideanSpace ℝ (Fin 2)) (r α : ℝ), 0 < α →
   simp only [sub_self, id]
   positivity
 
-/-- The hypotheses of the wanted Hopf–Lax theorem are jointly satisfiable: `H(p) = ‖p‖²` is
-convex and superlinear on the dual of `ℝ²`, and `g = 0` is bounded and Lipschitz. -/
+/-- For the Hopf–Lax formula, `H(p) = ‖p‖²` is convex and superlinear on the dual of `ℝ²`,
+and `g = 0` is Lipschitz. -/
 example : ConvexOn ℝ univ (fun p : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ => ‖p‖ ^ 2) ∧
     Tendsto (fun p : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ => ‖p‖ ^ 2 / ‖p‖)
       (cocompact _) atTop ∧

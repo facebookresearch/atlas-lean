@@ -53,7 +53,7 @@ The proof is Oesterlé's §§3.1–3.5, with the arithmetic inputs of §1: [the 
 - [The conditions of Théorème 2 give the hypotheses of its proof](goldfeld-oesterle-class-number-criterion-proof/theorem-two-assembly/conditions-give-proof-hypotheses.md), for (C1) in coefficient form, $|Q_d^{\mathrm{réd}}| = h(D)$, $\Psi = (s - 1)\Psi_1$ with the rectangle of the evaluation of $J(U)$, and $F = (s - 1)^3 F_1$
 - [Closing the proof of Théorème 2](goldfeld-oesterle-class-number-criterion-proof/theorem-two-assembly/closing-the-proof-of-theorem-two.md), for the case distinction $d \ge e^{\lambda h(D)}$ and the constant $c$
 
-- [A split prime to the power of the class number is at least $|D|/4$](../../algebraic-number-theory/quadratic-fields/split-prime-power-class-number-bound.md), for §1.4 a) in Lemme 1 of §3.5
+- [A split prime to the power of the class number is at least $|D|/4$](../../algebraic-number-theory/quadratic-fields/class-groups-of-quadratic-fields/split-prime-power-class-number-bound.md), for §1.4 a) in Lemme 1 of §3.5
 - [Genus theory bound on the prime divisors of a fundamental discriminant](genus-two-power-dvd-class-number.md), for $2^{\omega(D) - 1} \mid h(D)$ in Lemme 1 of §3.5
 - [Oesterlé's fundamental identity](../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), for $J(U) = -J(U^*)$ (3.1.4), from (C2), (C3) and the decay in (C4)
 - [Evaluation of $J(U)$ by the residue theorem](goldfeld-oesterle-class-number-criterion-proof/residue-evaluation-of-j-proof/residue-evaluation-of-j.md), for (3.2.1)–(3.2.2) and the constants $c_1 \ne 0$, $c_2$, $c_3$, which depend only on $M$ and $\Psi$, from (C4)

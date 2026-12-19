@@ -5,7 +5,7 @@ Let $U$ be open in $\mathbb C$. Specify distinct points $c_k\in U$ with no limit
 ## Depends on
 
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Multiplicity of a root of $f = w$](../entire-functions/tur-n-s-three-value-problem/root-mult.md)
+- [Multiplicity of a root of $f = w$](../entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
 
@@ -14,7 +14,7 @@ Let $U$ be open in $\mathbb C$. Specify distinct points $c_k\in U$ with no limit
 - [Disc estimate for the deviations of elementary factors from one](unit-disc-factor-estimate.md): the factors for points approaching the boundary are evaluated at $(a_n-p_n)/(z-p_n)$, with $p_n$ a nearest point outside $U$. On compact subsets these arguments eventually have modulus at most one half.
 - [Compact-uniform absolute convergence of a product of holomorphic functions](holomorphic-product-and-zeros.md): apply the convergence and zero criterion to the near-boundary product.
 - [Every infinite subset of a compact space has a limit point](../../../Topology/compactness/compact-implies-limit-point-compact.md): a bounded subsequence uniformly separated from the complement would have a limit point in $U$.
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): the geometric majorant controls the tail of the factor deviations on each compact subset.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): the geometric majorant controls the tail of the factor deviations on each compact subset.
 
 ## Expansion
 
