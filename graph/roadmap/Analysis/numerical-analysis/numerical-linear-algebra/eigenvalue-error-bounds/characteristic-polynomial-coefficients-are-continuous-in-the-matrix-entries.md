@@ -16,7 +16,8 @@ None.
 
 ## Proof depends on
 
-None.
+- [Coefficients of the characteristic polynomial are signed sums of principal minors](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/charpoly-coeff-eq-sum-minors.md): the other coefficients, $c_0,\ldots,c_{n-1}$.
+- [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md): each minor is a polynomial in the matrix entries.
 
 ## Expansion
 
