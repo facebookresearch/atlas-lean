@@ -17,11 +17,11 @@ It satisfies $u_t=a^2u_{xx}$ for $0<x<L$, $u(0,t)=u(L,t)=0$ for $t>0$, and $u(\c
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Sine basis functions on $[0, 1]$](../../../Analysis/ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-basis-fun.md)
+- [Sine basis functions on $[0, 1]$](../../../Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-basis-fun.md)
 
 ## Proof depends on
 
-- [The sine Hilbert basis of $L^2([0, 1])$](../../../Analysis/ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md): rescale to the physical interval to obtain the coefficients and the square-sum identity.
+- [The sine Hilbert basis of $L^2([0, 1])$](../../../Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md): rescale to the physical interval to obtain the coefficients and the square-sum identity.
 - [Second spatial derivative of a heat mode](../../../Analysis/ordinary-differential-equations/mechanical-and-engineering-models/continuum-balances/iterated-deriv-two-heat-mode.md): rescale the spatial coordinate and diffusivity for each separated mode.
 - [Has Deriv At heat Mode time](../../../Analysis/ordinary-differential-equations/mechanical-and-engineering-models/continuum-balances/has-deriv-at-heat-mode-time.md): at diffusivity $a^2$ the time derivative of the $j$th rescaled mode is $-a^2(j\pi/L)^2$ times the mode.
 
