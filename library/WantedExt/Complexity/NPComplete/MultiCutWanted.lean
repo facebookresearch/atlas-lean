@@ -59,14 +59,4 @@ in polynomial time. -/
 public theorem_wanted multiCut_mem_NP :
     multiCutDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MULTI-CUT.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM MULTI-CUT, citing Garg,
-Vazirani and Yannakakis (1996); NP-hard already for MULTIWAY CUT with three terminals, Dahlhaus,
-Johnson, Papadimitriou, Seymour and Yannakakis (1994). -/
-public theorem_wanted satDec_polyManyOneRed_multiCut :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multiCutDec
-
 end MetaMathlibExt.Complexity.NPComplete.MultiCut
