@@ -126,8 +126,11 @@ with $N$ rows, $D$ seeds and $M$ outputs that extracts with error $ε$ from ever
 capped at $1/K$ satisfies $1≤KD/M+ε$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.3, Definition 6.13 and Theorem 6.14, p. 176, concern the seed and output lengths. This
-finite necessary condition is derived here. -/
+§6.1.3, Definition 6.13 and Theorem 6.14, p. 176, concern the seed and output lengths. §6.2,
+Definition 6.19 and Proposition 6.20, p. 182, characterize a $(k,ε)$-disperser by every $K$-set
+having at least $(1-ε)M$ neighbors; §6.1.3, p. 177, says the output length of Theorem 6.14 is
+tight up to additive constants, and §6.5, p. 211, credits Radhakrishnan and Ta-Shma with the
+matching upper bound on output length. -/
 public theorem support_bound {N K D M : ℕ} (hk : 0 < K) (hN : K ≤ N) (hd : 0 < D)
     (hm : 0 < M) {E : Fin N × Fin D → Fin M} {ε : ℝ} (hE : Extracts E K ε) :
     1 ≤ K * (D : ℝ) / M + ε := by
