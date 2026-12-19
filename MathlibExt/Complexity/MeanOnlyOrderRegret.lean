@@ -32,22 +32,19 @@ private theorem chordHi (x j d : ℝ) (px : 0 ≤ x) (xj : x ≤ j) (pd : 0 ≤ 
   rw [show 1-d-(1-x)= -(d-x) by ring,show 1-d-(1-j)= -(d-j) by ring,abs_neg,abs_neg] at h
   linarith only [h]
 
-/-- **Two adversarial demand laws certify the optimal order only up to a sharp mean boundary.**
-Demand lies between zero and one and the mean is known. A fixed stock level pays one
-per unit of shortage or surplus; measure regret against a stock level chosen with the
-full demand law in hand. Parameterize the mean by $m=2x/(1+x)^2$, $0<x<1$. Two demand
-laws suggest the same robust bill $V=x(1-2m)$ at stock $x$: demand on the endpoints,
-and demand on zero and $2x/(1+x)$. These two laws rule out every *other* stock at that
-bill. But does the proposed stock protect against all laws of the given mean? It does
-exactly when $1-4x+x^2-2x^3\ge0$. Beyond that boundary no order can guarantee the
-proposed bill: a third law, with a small positive lower demand rather than zero, breaks
-the two-scenario certificate. The support test below ranges over all finite demand
-laws and all comparison orders, not just those three witnesses.
+-- Reading: demand lies in `[0, 1]` with known mean, a stock level pays one per unit of shortage
+-- or surplus, and regret is measured against a stock level chosen with the full demand law in
+-- hand. The demand law on the endpoints and the one on `0` and `2x/(1+x)` both give regret `V`
+-- at stock `x` and rule out every other stock in `[0, 1]`; when the cubic is negative, a third
+-- law with a small positive lower demand exceeds `V`.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent demand tickets across
-repetitions of the inventory experiment. The sharp boundary for two extremal demand scenarios
-and the third-law obstruction are proved here. -/
+/-- **The regret bill $x(1-2m)$ holds exactly at stock $x$, when a cubic in $x$ is nonnegative.**
+Let $0<x<1$, $m=2x/(1+x)^2$ (so $0<m<1/2$) and $V=x(1-2m)$. A stock level $y\in[0,1]$
+satisfies $\mathbb{E}|D-y|-\mathbb{E}|D-j|\le V$ for every finitely supported law of the
+demand $D$ on $[0,1]$ with mean $m$ and every comparison order $j\in[0,1]$ if and only if
+$y=x$ and $1-4x+x^2-2x^3\ge0$.
+
+Source: Derived here. -/
 theorem mean_only_order_regret (x : ℝ) (hx : x ∈ Ioo (0 : ℝ) 1) :
     let m := 2*x/(1+x)^2; let V := x*(1-2*m)
     let ok := fun y => ∀ {I : Type} [Fintype I] (w d : I → ℝ),
