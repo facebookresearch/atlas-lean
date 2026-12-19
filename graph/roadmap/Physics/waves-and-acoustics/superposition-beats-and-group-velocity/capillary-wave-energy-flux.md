@@ -17,21 +17,24 @@ $$
 \begin{aligned}
 E&=\left\langle\sum_{j\in\{-,+\}}\frac{\rho_j}{2}\int_{I_j}|\nabla\phi_j|^2\,dy+\frac{\gamma}{2}\eta_x^2\right\rangle,\\
 F_p&=\left\langle\sum_{j\in\{-,+\}}\int_{I_j}p_j(-\partial_x\phi_j)\,dy\right\rangle,\qquad
-F_\gamma=\left\langle\gamma k^2 ca^2\sin^2\psi\right\rangle.
+F_\gamma=\left\langle-\gamma\eta_x\eta_t\right\rangle.
 \end{aligned}
 $$
 
 Then the combined flux gives the group velocity:
 
 $$
-E=\tfrac12\gamma k^2a^2,\qquad F_p=\tfrac12 cE,\qquad F_\gamma=cE,\qquad
-F_p+F_\gamma=\omega'(k)E=\tfrac32 cE.
+\begin{aligned}
+E&=\tfrac12\gamma k^2a^2,\qquad F_p=\tfrac12 cE,\\
+F_\gamma&=\left\langle\gamma k^2 ca^2\sin^2\psi\right\rangle=cE,\\
+F_p+F_\gamma&=\omega'(k)E=\tfrac32 cE.
+\end{aligned}
 $$
 
 ## Depends on
 
 - [Group velocity of a narrow-band wave packet](group-velocity-of-a-wave-packet.md)
-- [The period mean is the interval average over the period](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/period-mean-eq-interval-average.md)
+- [Mean over one period](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/period-mean.md)
 - [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 
 ## Proof depends on
@@ -41,4 +44,4 @@ $$
 
 ## Sources
 
-- H. Lamb, [*Hydrodynamics*](https://archive.org/details/hydrodynamics00lamb), 6th ed. (1932), Dover printing (1945), Art. 266, (1)–(6), pp. 456–457 (linear model), (7)–(12), (14)–(16), p. 457 (energies and travelling mode), (17)–(21) and the comparison following (21), p. 458 (energy flux and group velocity). The signs $-,+$ distinguish the fluids below and above $y=0$. Here $\gamma=T_1$ and $\omega=\sigma$; the potentials use the rightward combination of (1)–(3) for (18). The tension power uses the positive squared-sine expression just above (21), not the inconsistent sign of the derivative product printed beside it.
+- H. Lamb, [*Hydrodynamics*](https://archive.org/details/hydrodynamics00lamb), 6th ed. (1932), Dover printing (1945), Art. 266, (1)–(6), pp. 456–457 (linear model), (7)–(12), (14)–(16), p. 457 (energies and travelling mode), (17)–(21) and the comparison following (21), p. 458 (energy flux and group velocity). The signs $-,+$ distinguish the fluids below and above $y=0$. Here $\gamma=T_1$ and $\omega=\sigma$; the potentials use the rightward combination of (1)–(3) for (18). For rightward tension work we insert a minus sign before the derivative product printed above (21). For (18) this agrees with Lamb's positive squared-sine expression and the mean in (21).
