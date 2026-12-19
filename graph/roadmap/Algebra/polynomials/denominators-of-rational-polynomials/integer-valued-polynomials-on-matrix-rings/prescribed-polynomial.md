@@ -14,7 +14,8 @@ None; this is a definition.
 
 ## Expansion
 
-Specify the characteristic-polynomial class used in Peruginelli, Definition 2.1 and Lemma 2.1, p. 561.
+
+[An irreducible characteristic polynomial is determined by annihilation](irreducible-class-by-annihilation.md) gives a membership test when the prescribed polynomial is irreducible over the fraction field. The remaining step is the common-annihilator description for an arbitrary monic polynomial over a commutative ring, covered by [The common null ideal for a fixed characteristic polynomial](common-null-ideal.md).
 
 ## Sources
 
