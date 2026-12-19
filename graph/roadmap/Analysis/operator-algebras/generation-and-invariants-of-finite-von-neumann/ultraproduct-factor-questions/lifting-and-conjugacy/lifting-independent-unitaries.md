@@ -24,10 +24,12 @@ No separability or finiteness hypotheses beyond those in the question are assume
 ## Proof depends on
 
 No solution is assumed by this question node. A selected resolution must supply its own proof prerequisites.
+- [Finite-spectrum lifts of independent unitaries](finite-spectrum-lifts-of-independent-unitaries.md)
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+Ma, Wu, and Ye answer Problem 30 affirmatively in Corollary 3.5, p. 13 of [Orthogonal lifting and amenability in ultrapowers](https://arxiv.org/abs/2611.29924v1): the [independent lifts can be chosen to have finite spectrum](finite-spectrum-lifts-of-independent-unitaries.md). The proof passes through orthogonal lifting for separable amenable subalgebras and, before that, for finite-dimensional subalgebras. The remaining proof prerequisites are the lift of a single finite-dimensional subalgebra, the free symmetry, and the Gram-operator estimates and correction argument used in Proposition 3.4 (Lemmas 2.1, 2.3, and 3.1–3.3).
 
 ## Sources
 
