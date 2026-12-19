@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Nat.Log
+public import CSLibExt.Foundations.Relation.OutputReachability
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -61,11 +62,64 @@ inductive Answers {C : Type} (M : C → Bool ⊕ C) : C → ℕ → Bool → Pro
   | stop {c b} (h : M c = .inl b) : Answers M c 1 b
   | more {c d t b} (h : M c = .inr d) (tail : Answers M d t b) : Answers M c (t + 1) b
 
+/-- **Terminal answer of a query transition.**
+For a transition $M$ sending each configuration to a Boolean answer or a successor, return
+`some b` at a configuration where $M$ answers $b$, and `none` where $M$ continues.
+
+Source: Arora and Barak, joint 8 January 2007 draft, §4.4, Definition 4.14 and the preceding
+paragraph, p. 84, <https://theory.cs.princeton.edu/complexity/book.pdf>.
+This splitting of a query transition into an answer and a successor is defined here. -/
+def answer {C : Type} (M : C → Bool ⊕ C) (c : C) : Option Bool :=
+  match M c with
+  | .inl b => some b
+  | .inr _ => none
+
+/-- **Active successor of a query transition.**
+For a transition $M$ sending each configuration to a Boolean answer or a successor, return the
+successor at a configuration where $M$ continues, and the configuration itself where $M$
+answers.
+
+Source: Arora and Barak, joint 8 January 2007 draft, §4.4, Definition 4.14 and the preceding
+paragraph, p. 84, <https://theory.cs.princeton.edu/complexity/book.pdf>.
+This splitting of a query transition into an answer and a successor is defined here. -/
+def resume {C : Type} (M : C → Bool ⊕ C) (c : C) : C :=
+  match M c with
+  | .inl _ => c
+  | .inr d => d
+
+private theorem answers_of_relatesInSteps {C : Type} {M : C → Bool ⊕ C} {c d : C} {m : ℕ}
+    {b : Bool} (h : Relation.RelatesInSteps
+      (OutputReachability.boundedStep (resume M) (answer M) (fun _ => 0) 0) c d m)
+    (hd : answer M d = some b) : Answers M c (m + 1) b := by
+  induction h using Relation.RelatesInSteps.head_induction_on with
+  | hrefl =>
+    refine .stop ?_
+    unfold answer at hd
+    cases hM : M d with
+    | inl b' => simp_all
+    | inr d' => simp_all
+  | @hhead a e n he hp ih =>
+    obtain ⟨ha, -, rfl⟩ := he
+    have hM : M a = .inr (resume M a) := by
+      unfold answer at ha; unfold resume
+      cases hM : M a with
+      | inl b' => simp [hM] at ha
+      | inr d' => rfl
+    exact .more hM ih
+
+private theorem answers_of_reachesOutput {C : Type} {M : C → Bool ⊕ C} {c : C} {T : ℕ}
+    {b : Bool} (h : OutputReachability.ReachesOutput (resume M) (answer M) (fun _ => 0) c T 0 b) :
+    ∃ z ≤ T + 1, Answers M c z b := by
+  obtain ⟨d, ⟨m, hm, hp⟩, hd, -⟩ := h
+  exact ⟨m + 1, by omega, answers_of_relatesInSteps hp hd⟩
+
 /-- **Compile a stream to a query without buffering its output.**
-Fix a zero-based address $j$. The extra register is a countdown initially equal to $j$; only
-an emission decrements it. At the addressed bit return true for a range query and its actual
-value for a bit query. A halt before that position answers false to either question. Silent
-steps do not count as output positions.
+Fix a bound $j$ on the countdown register, whose values are $0,\ldots,j$. From a supplied state
+$(c,r)$, take one step of $M$ at $c$. A halt answers false. A silent step continues at the
+successor with the same $r$. An emitted bit $b$ answers when $r=0$, with true for a range query
+and $b$ for a bit query; otherwise the run continues at the successor with $r-1$. Thus from
+$(c,r)$ the run asks about the emission with zero-based index $r$ from $c$ on; silent steps are
+not output positions. `query_correct` starts the register at $r=j$.
 
 Source: bit/range access formulation of Arora–Barak, joint 8 January 2007 draft, §4.4,
 Definition 4.14, p. 84, <https://theory.cs.princeton.edu/complexity/book.pdf>. The countdown
@@ -128,11 +182,14 @@ The states of the range-first output driver are defined here. -/
 abbrev Driver (P : ℕ) (Q : Type) := Fin (P + 1) × Bool × Q
 
 /-- **Stream successive bits by running separate range and value computations.**
-Given an output cap $P$, an initializer and a step directory for query configurations, run
-the range query at address zero. If out of range, halt; otherwise start the value query
-at the same address. On its answer emit one bit and restart the range phase at the next
-address. At the cap the index saturates; the theorem's length and range assumptions ensure
-that no emission at this last address is reached. The driver reads no already-emitted output.
+Given an output cap $P$ and, for each phase (true for range, false for value) and address, an
+initializer and a step function for query configurations, take one step from a supplied state
+$(i,r,q)$ with address $i$, phase $r$ and query configuration $q$. If `step r i q` continues
+to $q'$, move silently to $(i,r,q')$. If the range query answers true, move silently to the
+value phase at $i$, started from its initializer; if it answers false, halt. If the value
+query answers $b$, emit $b$ and move to the range phase at address $\min(i+1,P)$, started from
+its initializer. The driver reads no already-emitted output. Starting at address zero in the
+range phase is the setting of `stream_correct`.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §4.4, Definition 4.14 and the preceding
 paragraph, p. 84, <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -191,9 +248,12 @@ private theorem generate {Q} (P : ℕ) (init : Bool → Fin (P + 1) → Q)
     refine ⟨_,?_,runR⟩; simp only [List.length_cons,Nat.mul_succ,Nat.add_mul] at le ⊢; omega
 
 /-- **The write-only driver emits exactly the implicitly described word and then stops.**
-Fix a word of length at most $P$ and a uniform bound $\tau$ on each required query run. Assume
-range is correct from its initializer at *every* admissible address and value is correct at
-each in-range address. No value-query result or halting promise is needed out of range. The
+Fix a word of length at most $P$ and a bound $\tau$. Split each query transition into its
+`answer` and its `resume` successor, with the constant-zero resource measure. Assume that from
+its initializer the range query at *every* admissible address, and the value query at each
+in-range address, reaches the correct answer within $T$ active steps for some $T$ with
+$T+1\le\tau$ (the final answer counts as one more inspection). No value-query result or
+halting promise is needed out of range. The
 constructed driver from address zero emits exactly that word in at most $(2|w|+1)\tau$
 inspections, including the final out-of-range query. The cap is a storage bound, not the length
 of the desired output; trailing zeros are emitted, not confused with the end of the word.
@@ -203,13 +263,21 @@ paragraph, p. 84, <https://theory.cs.princeton.edu/complexity/book.pdf>.
 The concrete halting and inspection bounds for this sequential simulation are proved here. -/
 theorem stream_correct {Q} (P τ : ℕ) (w : List Bool) (cap : w.length ≤ P)
     (init : Bool → Fin (P + 1) → Q) (step : Bool → Fin (P + 1) → Q → Bool ⊕ Q)
-    (ranges : ∀ i, ∃ t ≤ τ, Answers (step true i) (init true i) t (decide (i.val < w.length)))
-    (values : ∀ i : Fin (P + 1), i.val < w.length → ∃ t ≤ τ,
-      Answers (step false i) (init false i) t (w[i.val]?.getD false)) :
+    (ranges : ∀ i, ∃ T, T + 1 ≤ τ ∧ OutputReachability.ReachesOutput (resume (step true i))
+      (answer (step true i)) (fun _ => 0) (init true i) T 0 (decide (i.val < w.length)))
+    (values : ∀ i : Fin (P + 1), i.val < w.length → ∃ T, T + 1 ≤ τ ∧
+      OutputReachability.ReachesOutput (resume (step false i)) (answer (step false i))
+        (fun _ => 0) (init false i) T 0 (w[i.val]?.getD false)) :
     ∃ t ≤ (2*w.length+1)*τ, Emits (stream P init step) (0,true,init true 0) t w := by
   apply generate P init step τ 0 w (by simpa using cap)
-  · intro i _; simpa using ranges i
-  · intro i _ h; simpa using values i (by simpa using h)
+  · intro i _
+    obtain ⟨T, hT, h⟩ := ranges i
+    obtain ⟨z, hz, ok⟩ := answers_of_reachesOutput h
+    exact ⟨z, by omega, by simpa using ok⟩
+  · intro i _ hi
+    obtain ⟨T, hT, h⟩ := values i (by simpa using hi)
+    obtain ⟨z, hz, ok⟩ := answers_of_reachesOutput h
+    exact ⟨z, by omega, by simpa using ok⟩
 
 /-- **Configuration counts for both translations.**
 For finite configuration types $C,Q$, any numerical query address $j$, and output cap $P$,
@@ -257,10 +325,11 @@ private theorem distinct_trace {C} {M : Stream C} {c a w} (run : Emits M c a w) 
   | bit b h tail ih => exact extend (.bit b h tail) ih
 
 /-- **A halting writer can be replayed through the two readers without an external time bound.**
-Assume the original writer from $c$ actually halts and emits $w$, that its readable state type
-is finite, and that $|w|\le P$. Determinism prevents any readable configuration from repeating
-before the halt, even if output bits have been appended. Using a common countdown bank of size
-$P+1$, rerun the writer for each range/value query; the resulting driver emits $w$ in at most
+Assume the writer $M$ from $c$ halts after $t$ inspections and emits $w$, that its readable
+state type $C$ is finite, and that $|w|\le P$. Then $t\le|C|$. Take the driver `stream` with
+cap $P$ whose query in either phase at address $i$ is `query M` with the common register bound
+$P$, started at $(c,i)$: the writer restarted from $c$ with the countdown set to the actual
+address $i$. From address zero in the range phase this driver emits exactly $w$ and halts within
 $(2|w|+1)|C|$ inspections. The emitted prefix is not included in either machine's state.
 
 Source: connection between the two output representations in Arora–Barak, joint 8 January 2007
@@ -274,10 +343,11 @@ theorem replay {C : Type} [Fintype C] (M : Stream C) (c : C) (t : ℕ) (w : List
       Emits (stream P init step) (0,true,init true 0) z w := by
   obtain ⟨l,sz,nd,_⟩ := distinct_trace run
   have le : t ≤ Fintype.card C := by rw [←sz]; exact nd.length_le_card
-  refine ⟨le,stream_correct P (Fintype.card C) w cap _ _ ?_ ?_⟩
-  · intro i; obtain ⟨z,lt,ok⟩ := select run true P i; refine ⟨z,lt.trans le,?_⟩
+  refine ⟨le,generate P _ _ (Fintype.card C) 0 w (by simpa using cap) ?_ ?_⟩
+  · intro i _; obtain ⟨z,lt,ok⟩ := select run true P i; refine ⟨z,lt.trans le,?_⟩
     by_cases h : i.val < w.length <;> simpa [target,h] using ok
-  · intro i h; obtain ⟨z,lt,ok⟩ := select run false P i
+  · intro i _ h; simp only [Fin.val_zero, Nat.sub_zero] at h ⊢
+    obtain ⟨z,lt,ok⟩ := select run false P i
     exact ⟨z,lt.trans le,by simpa [target,h] using ok⟩
 
 end Cslib.Complexity.OutputDirectory

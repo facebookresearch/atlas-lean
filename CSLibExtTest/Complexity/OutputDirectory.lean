@@ -36,3 +36,10 @@ private def roundTrip := stream 4 init (fun r _ => query writer r 4)
 -- A spurious bit query after EOF would loop, but the driver stops before making it.
 private def emptyDriver := stream 0 (fun _ _ => ()) (fun range _ _ => if range then .inl false else .inr ())
 #guard drive emptyDriver 1 (0,true,()) == some []
+-- Cap `P = 1` and the word `[false]`: the value computation would loop at address `1`. Range
+-- at zero, emitting `false`, and the out-of-range reply at the cap take three inspections.
+private def capDriver := stream 1 (fun _ _ => ())
+  (fun range i _ => if range then .inl (decide (i.val < 1)) else if i.val = 1 then .inr ()
+    else .inl false)
+#guard drive capDriver 2 (0,true,()) == none
+#guard drive capDriver 3 (0,true,()) == some [false]
