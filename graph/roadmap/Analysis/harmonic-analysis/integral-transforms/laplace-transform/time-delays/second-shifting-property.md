@@ -9,7 +9,7 @@ $$\mathcal Lg(s)=e^{-as}F(s).$$
 - [Laplace transform with a given value](../has-laplace.md): specifies the convergent one-sided transform at the indicated real parameter.
 - [Piecewise Continuous On Nonneg](../../../../control-theory/optimal-robust-and-adaptive-control/adaptive-control/piecewise-continuous-on-nonneg.md)
 - [Exponential order at positive infinity](../../uniqueness-of-laplace-and-mellin-transforms/exponential-order-at-positive-infinity.md)
-- [Time shift of a signal](../../../../control-theory/signals-and-linear-systems/shift.md): apply the shift to the signal extended by zero to negative time, not to an arbitrary extension.
+- [Time shift of a signal](../../../../control-theory/transfer-functions-and-feedback/signals-and-linear-systems/shift.md): apply the shift to the signal extended by zero to negative time, not to an arbitrary extension.
 - [Unit step path](../../../../../Probability/central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/step-ind.md): the gate includes its starting point, so $g(a)=f(0)$.
 - [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): here the finite-interval integrals use ordinary length measure and integrable integrands.
 
@@ -21,7 +21,7 @@ $$\mathcal Lg(s)=e^{-as}F(s).$$
 
 ## Related topics
 
-- [Time-shift rule for the angular Fourier transform](../../../../control-theory/signals-and-linear-systems/fourier-angular-shift.md): for a whole-line Fourier transform the multiplier is a phase instead.
+- [Time-shift rule for the angular Fourier transform](../../../../control-theory/transfer-functions-and-feedback/signals-and-linear-systems/fourier-angular-shift.md): for a whole-line Fourier transform the multiplier is a phase instead.
 - [Shifted exponential transform in closed form](../../../../../Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/shifted-exp-delay-transform-eq.md): the shift multiplier for an exponential density, with a complex parameter.
 
 ## Sources
