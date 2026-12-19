@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/relaxed-r1cs-folding-schemes/is-satisfying.md"}], "id": "af_4f7527825a1e78dbe085108e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.R1CS.IsSatisfying"}}]}

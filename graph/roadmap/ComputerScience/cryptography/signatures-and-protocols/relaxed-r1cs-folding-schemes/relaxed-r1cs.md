@@ -11,6 +11,7 @@ Every R1CS instance $x$ with witness $W$ is the relaxed instance $(0,1,x)$. A *c
 ## Depends on
 
 - [Rank-1 constraint systems](rank-one-constraint-system.md)
+- [Satisfying pair](is-satisfying.md)
 - [Pedersen commitment scheme](../commitment-schemes/pedersen-commitments-perfect-hiding-and-binding/scheme.md)
 
 ## Sources

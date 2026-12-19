@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/relaxed-r1cs-folding-schemes/instance.md"}], "id": "af_ce6ff3951b919b3bbe992260", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.R1CS.Instance"}}]}
