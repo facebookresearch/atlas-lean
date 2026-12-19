@@ -4,7 +4,7 @@ Let $k$ be a finite field of prime characteristic $p$, and let $n$ be a positive
 
 ## Idea
 
-There are two dimension counts: the model is constructed over $\mathbb F_p$, but the theorem measures dimension over $k$. The factor $[k:\mathbb F_p]$ in the construction keeps these counts distinct.
+Since $|k|=p^d$, the model has $p^{dn}=(p^d)^n=|k|^n$ elements. A vector space of dimension $m$ over $k$ has $|k|^m$ elements, so comparing exponents gives $m=n$.
 
 ## Statements
 
