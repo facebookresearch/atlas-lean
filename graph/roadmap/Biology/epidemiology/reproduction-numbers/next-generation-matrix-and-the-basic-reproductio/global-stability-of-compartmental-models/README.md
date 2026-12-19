@@ -29,6 +29,8 @@ Theorem 4.1 of the same source concerns global stability for separable incidence
 - [SIR disease-free global stability with separable concave incidence](sir-disease-free-global-stability-with-separable-concave-incidence.md)
 - [SEIR endemic global stability with separable concave incidence](seir-endemic-global-stability-with-separable-concave-incidence.md)
 - [SEIR disease-free global stability with separable concave incidence](seir-disease-free-global-stability-with-separable-concave-incidence.md)
+- [Hurwitz inequalities for the SEIRS endemic Jacobian](seirs-endemic-jacobian-hurwitz-inequalities.md)
+- [Characteristic polynomial at the SEIRS disease-free equilibrium](seirs-disease-free-jacobian-characteristic-polynomial.md)
 
 ## Sources
 
