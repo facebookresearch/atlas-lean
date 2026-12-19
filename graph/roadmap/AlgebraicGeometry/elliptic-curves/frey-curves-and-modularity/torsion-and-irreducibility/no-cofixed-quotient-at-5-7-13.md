@@ -17,12 +17,13 @@ fixing the point at infinity.
 There is no nonzero proper $G$-stable $\mathbb F_p$-subspace $L$ of $V$ such
 that $G$ acts trivially on $V/L$, that is, such that $\sigma x-x\in L$ for
 every $\sigma\in G$ and every $x\in V$.
+No Frey package has exponent 5, 7 or 13, by Fermat's Last Theorem at those exponents, so the statement holds vacuously.
 
 ## Depends on
 
 - [Frey package](../frey-curves/frey-package.md)
 - [Rational Frey curve](../frey-curves/frey-curve.md)
-- [Galois action on torsion](../../galois-action-on-torsion-points/gal-rep.md)
+- [Galois action on torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 - [Cofixed quotient predicate](frey-torsion-and-cofixed-lines.md)
 
 ## Proof depends on
