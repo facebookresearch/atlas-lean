@@ -10,6 +10,7 @@ The [normal-offset test for squared distance](../parallel-sheets.md) concerns a 
 - At a zero put $\epsilon=\langle a,N(p)\rangle\in\{1,-1\}$. Differentiating the projection gives $D_uX_a=-\epsilon\,dN_p(u)$, since $dN_p(u)\perp a$ there. This derivative is tangent and represents both the linearisation of the field at its zero and the Hessian endomorphism of the height.
 - When $a$ and $-a$ are regular, the height has only nondegenerate critical points. In a tangent chart the local index is the winding of the nonzero field around a small circle. On that circle its linear part dominates the remainder, so this winding is the sign of the determinant of the linearisation. The scalar $-\epsilon$ occurs twice in that determinant: the index is $\operatorname{sgn}K(p)$ on **either** fibre, positive for a nondegenerate extremum and negative for a saddle.
 - Summing the indices on $N^{-1}(a)$ gives $\deg N$, and summing on $N^{-1}(-a)$ gives the same integer. Apply Poincaré–Hopf to this one field on $M$: the full sum is $\chi(M)$, hence $2\deg N=\chi(M)$. Neither signed sum alone counts all of the zeros.
+- [Local index is independent of the parametrization](local-index-change-of-parametrization.md) explains why the winding does not depend on the chosen chart. Computing its value at a nondegenerate zero requires the separate determinant-sign rule.
 
 ## Depends on
 
@@ -22,12 +23,14 @@ The [normal-offset test for squared distance](../parallel-sheets.md) concerns a 
 - [Morse functions and their local coordinates](../../../../differentiable-manifolds/differential-topology/morse-theory/is-morse-function.md)
 
 The local index of an isolated zero is the degree of the normalised field on a small circle in tangent coordinates. The Euler characteristic $\chi(M)$ of a closed surface: the alternating count of cells in a finite cell decomposition.
+- [Local index is independent of the parametrization](local-index-change-of-parametrization.md)
 
 ## Proof depends on
 
 - [Pairing the Riemannian gradient with a tangent vector](../../../../differentiable-manifolds/riemannian-geometry/riemannian-gradient-and-hessian/inner-riemannian-gradient.md)
 
 The Poincaré–Hopf index theorem: for a smooth tangent field with isolated zeros on a closed smooth surface, the sum of their local indices is its Euler characteristic.
+- [Poincaré–Hopf index theorem on closed surfaces](../../smooth-embedded-surface-patches/fundamental-forms-and-gauss-bonnet/poincare-hopf-index-theorem-on-surfaces.md)
 
 ## Sources
 

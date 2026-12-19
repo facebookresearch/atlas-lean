@@ -9,3 +9,4 @@ For closed oriented surfaces in Euclidean three-space, the articles examine sign
 - [Signed Gaussian curvature density in graph coordinates](graph-gaussian-curvature-density.md)
 - [Signed geodesic curvature of a lifted plane rim](graph-rim-geodesic-curvature.md)
 - [A genus model with one positive normal sheet](normal-fibre-in-genus-model.md)
+- [Local index is independent of the parametrization](local-index-change-of-parametrization.md)
