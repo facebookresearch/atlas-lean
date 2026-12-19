@@ -11,26 +11,37 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
+/-!
+# Second-draw and late discoveries
+
+Motivation (not formalized here): take independent draws from a finite roster with
+probabilities $p_i$. Compare the event that draw two differs from draw one with the event that
+draw $n+3$ is a name not seen before. A hand computation (condition on the last name, which the
+first pair and the $n$ intervening draws must avoid) gives their covariance as the closed form
+$C_n$ of `second_discovery_covariance_window`. For one name of mass one half and $m$ equally
+likely names sharing the other half, the same computation gives $G(m, n)$. Read this way, the
+theorem says that a nonpositive covariance never turns positive again, and that no lag
+independent of the distribution bounds the positive phase. This concerns novelty against the
+growing history, not two independent probes of a frozen training set.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Finset Set Filter Topology
 
-/-- **A second-draw discovery can favor a late discovery, but negative association never reverses.**
-Take iid draws from a finite roster, all named probabilities strictly between zero and
-one. Compare the event that draw two differs from draw one with the event that draw
-$n+3$ is a previously unseen name. For a candidate last label $i$, the first pair must
-avoid it and be distinct; the $n$ intervening draws must avoid it too. Subtracting the
-product of event probabilities gives $C_n$ below. Once $C_n$ is nonpositive, all later
-covariances are strictly negative. There is no source-independent lag at which the
-positive phase must be over. With one name of mass one half and $m$ equally likely
-other names sharing the remaining half, the signed covariance is $G(m,n)$ below. For
-any prescribed lag some such roster still has positive covariance, although it becomes
-strictly negative on that same roster at all sufficiently large lags. This is sequential
-novelty against the growing history, not two independent probes of a frozen training set.
+/-- **Once the discovery closed form $C_n$ is nonpositive, it stays strictly negative.**
+Let $I$ be a finite type and $p : I \to \mathbb{R}$ with $0 < p_i < 1$ for every $i$ and
+$\sum_i p_i = 1$. Put $S = \sum_i p_i^2$ and, for a natural number $n$,
+$C_n = \sum_i p_i (1-p_i)^n \left((1-p_i)^2 - (S - p_i^2) - (1-p_i)^2 (1-S)\right)$.
+If $n < k$ and $C_n \le 0$, then $C_k < 0$. Moreover, for natural numbers $m$ and $n$ put
+$r = 1/(2m)$, $s = 1/4 + m r^2$, $f_n(x) = x^2 (1-x)^n ((1+s)x - 2s)$ and
+$G(m, n) = f_n(1/2) + m f_n(r)$. For every $n$ there is a natural number $m > 3$ with
+$G(m, n) > 0$ and $G(m, k) < 0$ for all sufficiently large $k$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent label draws. The one-way
-sign transition and the absence of a uniform last-positive lag are proved here. -/
+May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent label draws. The sign
+properties of the closed forms $C_n$ and $G$ are proved here; their reading as covariances of
+independent draws is not formalized. -/
 theorem second_discovery_covariance_window :
     let C := fun {I : Type} [Fintype I] (p : I → ℝ) (n : ℕ) =>
       let S := ∑ i,(p i)^2
