@@ -12,6 +12,7 @@ Cluster algebras of Fomin and Zelevinsky: exchange matrices and matrix mutation,
 - [Divisor class groups of Krull cluster algebras](divisor-class-groups-of-krull-cluster-algebras/README.md)
 - [Finite type criterion for cluster algebras](finite-cluster-variables-iff.md)
 - [Upper and lower bounds for acyclic cluster algebras](upper-and-lower-bounds-for-acyclic-cluster-algeb/README.md)
+- [Atomic bases in finite type A](atomic-bases-in-finite-type-a/README.md)
 
 ## Symmetries in finite type
 
