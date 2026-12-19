@@ -20,13 +20,13 @@ $$
 ## Depends on
 
 - [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
-- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the real exponential.
+- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): the real exponential.
 
 ## Proof depends on
 
 - [Telescoping a sum of backward differences](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/telescoping-backward-differences.md): the weighted differences in the numerator.
 - [Finite geometric sum multiplied by one minus the ratio](../../../../Algebra/big-operators/finite-geometric-sums/finite-geometric-sum-times-one-minus-the-ratio.md): the normalizing sum has $R+1$ terms.
-- [Linear lower bound for the exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/add-one-le-exp.md)
+- [Linear lower bound for the exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md)
 
 ## Sources
 
