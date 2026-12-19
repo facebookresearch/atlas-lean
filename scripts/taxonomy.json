@@ -7464,7 +7464,7 @@
   "Mathlib/Algebra/Order/Module/PositiveLinearMap": {"to": "Algebra/ordered-algebraic-structures/ordered-rings-and-fields", "title": "Positive linear maps"},
   "Mathlib/Algebra/Order/Module/Rat": {"to": "Algebra/ordered-algebraic-structures/ordered-rings-and-fields", "title": "Ordered modules and vector spaces"},
   "Mathlib/Algebra/Order/Module/Synonym": {"to": "Algebra/ordered-algebraic-structures/ordered-rings-and-fields", "title": "Ordered modules and vector spaces"},
-  "Mathlib/Algebra/Order/Monoid/Associated": {"to": "Algebra/divisibility-and-gcd", "title": "Divisibility preorders association classes"},
+  "Mathlib/Algebra/Order/Monoid/Associated": {"to": "Algebra/divisibility-and-gcd", "title": "The divisibility preorder on association classes"},
   "Mathlib/Algebra/Order/Monoid/Basic": {"to": "Algebra/ordered-algebraic-structures/ordered-monoids-and-groups", "title": "Ordered monoids and monotonicity of multiplication"},
   "Mathlib/Algebra/Order/Monoid/Canonical": {"to": "Algebra/ordered-algebraic-structures/ordered-monoids-and-groups", "title": "Canonically ordered monoids"},
   "Mathlib/Algebra/Order/Monoid/Defs": {"to": "Algebra/ordered-algebraic-structures/ordered-monoids-and-groups", "title": "Ordered monoids and monotonicity of multiplication"},

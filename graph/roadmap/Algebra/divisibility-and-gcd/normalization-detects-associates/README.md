@@ -1,6 +1,6 @@
 # Normalization detects associates
 
-In a monoid with zero and a normalization structure, the normalized forms of a and b coincide if and only if they are associated.
+Let $M$ be a monoid with zero and a normalization structure, which assigns a unit to each element to obtain its normalized form by right multiplication. For $a,b\in M$, their normalized forms are equal exactly when $au=b$ for some unit $u$.
 
 ## Idea
 

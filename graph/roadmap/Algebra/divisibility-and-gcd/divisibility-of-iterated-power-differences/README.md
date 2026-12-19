@@ -1,10 +1,10 @@
 # Divisibility of iterated power differences
 
-For a commutative ring, natural p and elements a,b, suppose the image of p divides a−b. For every natural k, p^(k+1) divides a^(p^k)−b^(p^k) in that ring.
+Let $R$ be a commutative ring, $p$ a natural number, and $a,b\in R$. Write $\bar p$ for the image of $p$ in $R$. If $\bar p$ divides $a-b$, then for every natural number $k$, the ring element $\bar p^{k+1}$ divides $a^{p^k}-b^{p^k}$. The exponents are natural numbers; $p$ need not be prime.
 
 ## Idea
 
-Raising both elements repeatedly to the pth power strengthens divisibility by powers of p; primality of p is not required.
+Raising both ring elements repeatedly to the $p$th power strengthens divisibility by powers of $\bar p$. The argument uses the image of the natural number $p$, not primality.
 
 ## Statements
 
