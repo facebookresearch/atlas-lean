@@ -11,3 +11,8 @@ Expressivity and training of neural networks: piece counts and depth separation 
 - [Depth separation and multivariate expressivity](depth-separation-and-multivariate-expressivity/README.md)
 - [Transformer formal-language and circuit expressivity](transformer-formal-language-expressivity/README.md)
 - [Feature learning in single- and multi-index models](feature-learning-single-and-multi-index/README.md)
+- [Approximation rates and complexity of neural networks](approximation-rates-and-network-complexity/README.md)
+- [Benign overfitting, neural collapse and lottery tickets](benign-overfitting-collapse-and-pruning/README.md)
+- [Expressivity of graph and set networks](graph-and-set-network-expressivity/README.md)
+- [Implicit bias of gradient methods](implicit-bias-of-gradient-methods/README.md)
+- [Training dynamics of wide networks](wide-network-training-dynamics/README.md)

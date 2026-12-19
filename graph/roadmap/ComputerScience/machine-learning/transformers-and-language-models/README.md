@@ -9,3 +9,4 @@ Transformer encoder and decoder models with explicit numeric regimes, their expr
 - [Emptiness of two-layer transformers without positional encodings is undecidable](emptiness-of-two-layer-nope-transformers.md)
 - [Satisfiability of transformer encoders with hardmax attention is undecidable](satisfiability-of-hardmax-transformer-encoders.md)
 - [Mechanistic interpretability](mechanistic-interpretability/README.md)
+- [Expressivity and complexity of transformers](transformer-expressivity-and-complexity/README.md)
