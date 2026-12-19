@@ -30,11 +30,15 @@ The following are equivalent:
 - [Bézout's theorem (with multiplicity)](../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/bezout-multiplicity.md)
 - [Fermat's theorem at a local minimum](../../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-s-theorem-at-a-local-minimum.md)
 - A nonzero real linear form whose zero hyperplane is contained in the zeros of a nonnegative real polynomial divides it to order at least two (Proposition 2.3, pp. 3–4).
+- Decomposition into homogeneous components and cancellation of a nonzero factor in a polynomial ring over a field.
+- Continuity of real polynomial functions and density of the complement of the zero set of a nonzero polynomial in $\mathbb R^3$.
 - The product rule for partial derivatives and the common-component criterion for complex projective plane curves.
 
 ## Expansion
 
-Use the sign-change result for the implication from divisibility to infinitude. For the converse from the numerical threshold, separate the zero polynomial, the quadratic case and the induction on degree. For semidefinite irreducible factors combine the irreducible bound with superadditivity. For an indefinite factor follow the common-component argument with a first partial derivative on pp. 6–7, including the case in which the derivative of the common factor vanishes.
+Use the sign-change result for the implication from divisibility to infinitude. For the converse from the numerical threshold, separate the zero polynomial, the quadratic case and the induction on degree. In each induction step with $p\ne0$, write $p=uq$, where $u$ is a nonzero nonnegative homogeneous factor of positive degree $e$ (possibly a square). Check that $q$ is homogeneous of degree $m-e$ by decomposing it into homogeneous parts and cancelling $u$ in each unwanted degree. Treat a constant quotient separately. Establish $q\ge0$ first where $u>0$. Show that this set is dense, since a polynomial vanishing on an open box vanishes identically by the univariate root bound in each coordinate. Use continuity of $q$ to extend nonnegativity to $u=0$.
+
+For semidefinite irreducible factors combine the irreducible bound with superadditivity. For an indefinite factor follow the common-component argument with a first partial derivative on pp. 6–7, including the case in which the derivative of the common factor vanishes.
 
 ## Sources
 
