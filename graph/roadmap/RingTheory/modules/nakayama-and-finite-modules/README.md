@@ -12,6 +12,7 @@ separate condition, that the relations too have a finite generating set.
 ## Endomorphisms of finite modules
 
 - [Finitely generated module](../finitely-generated-module.md)
+- [Descent of polynomial evaluation along a finite free cover](polynomial-evaluation-descent.md)
 - [The determinant trick for a chosen family of generators](matrix-on-generators.md)
 - [Cayley–Hamilton with coefficients in powers of an ideal](ideal-controlled-annihilating-polynomial.md)
 - [A surjective endomorphism of a finite module is invertible](surjective-endomorphism.md)
