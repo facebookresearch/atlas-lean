@@ -28,23 +28,25 @@ private theorem staircase (F : ℕ → ℝ) (k : ℕ) (up : ∀ j < k, F j < F (
     | succ n hn ih => exact (down n (by omega)).trans (ih (by omega))
 
 /-- **Every delayed backup launch can be uniquely best even against unknown type dependence.**
-A job has a fast or slow persistent type, with tick miss probabilities $x<y$. A backup
-has the same type frequencies but may be coupled to the original in any way. Within a
-pair of types the tick outcomes are independent. If the original survives $j$ misses,
-pay $c$ to start the backup and retain *both* copies until the first success. The gain
-is expected ticks saved less expected launch fees. Equal marginals leave a common mass
-$z$ in the two off-diagonal type cells. For every delay and fee the least gain occurs
-only when $z=0$: copying the original's type is the worst admissible coupling. The
-comparison holds for any nonnegative $z$ algebraically; a joint law also requires
-$z\le\min(w,1-w)$. For
-that coupling the switch prices $L_j$ below rise strictly. Every price strictly between
-$L_j$ and $L_{j+1}$ makes delay $j+1$ the unique best among all finite delays, with a
-strictly positive gain over never launching. This prices a single backup, not abandoning
-the original or repeating restarts.
+A job is fast with probability $w$ and slow with probability $1-w$, where $0<w<1$. In each
+tick a fast job misses with probability $x$ and a slow one with probability $y$, where
+$0<x<y<1$. A backup has the same type frequencies but may be coupled to the original in any
+way. Within a pair of types the tick outcomes are independent. If the original survives $j$
+misses, pay $c$ to start the backup and retain *both* copies until the first success. Let
+$S(p,q)=\frac{1}{1-p}-\frac{1}{1-pq}$. Equal marginals leave a common mass $z$ in the two
+off-diagonal type cells, and the gain of delay $j$ at fee $c$ (expected ticks saved less
+expected launch fees) is
+$F_j(c,z)=(w-z)x^j(S(x,x)-c)+z\,x^j(S(x,y)-c)+z\,y^j(S(y,x)-c)+(1-w-z)y^j(S(y,y)-c)$.
+For every delay $j$, every fee $c$ and every $z\ge0$, $F_j(c,0)\le F_j(c,z)$, with equality
+only when $z=0$: copying the original's type is the worst admissible coupling (a joint law
+also requires $z\le\min(w,1-w)$). Let $U_j=wx^j(1-x)$, $V_j=(1-w)y^j(1-y)$ and
+$L_j=\dfrac{U_jS(x,x)+V_jS(y,y)}{U_j+V_j}$. The switch prices $L_j$ rise strictly in $j$.
+Every fee $c$ strictly between $L_j$ and $L_{j+1}$ gives $F_{j+1}(c,0)>0$ and
+$F_k(c,0)<F_{j+1}(c,0)$ for every $k\ne j+1$: for $z=0$, delay $j+1$ is the unique best
+among all finite delays, with a strictly positive gain over never launching.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent tick outcomes conditional
-on the two types. The least favorable coupling and robust delayed launch prices are proved here. -/
+Source: the model, the least favourable coupling and the robust delayed launch prices are
+derived here. -/
 theorem robust_delayed_backup_prices (x y w : ℝ) (px : 0 < x) (xy : x < y) (uy : y < 1)
     (mix : w ∈ Ioo (0 : ℝ) 1) :
     let S := fun (p q : ℝ) => 1/(1-p)-1/(1-p*q)
