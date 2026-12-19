@@ -9,3 +9,7 @@ High-dimensional and sparse PCA (inconsistency, SDP analysis, computational lowe
 - [Non-identifiability of nonlinear ICA](nonidentifiability-of-nonlinear-ica.md)
 - [Uniqueness of NMF under the sufficiently scattered condition](nmf-uniqueness-under-sufficient-scattering.md)
 - [Vu-Lei minimax sparse principal subspace estimation](minimax-sparse-principal-subspace-estimation.md)
+- [Row-sparse empirical principal subspace estimator](row-sparse-empirical-pca-estimator.md)
+- [Trace curvature at the leading eigenspace](top-eigenspace-trace-curvature.md)
+- [Variational sin θ inequality for a competing subspace](variational-sin-theta-inequality.md)
+- [Fano bound for the local Stiefel embedding](local-stiefel-embedding-fano-bound.md)
