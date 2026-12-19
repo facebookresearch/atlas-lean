@@ -1,6 +1,6 @@
 # The linear coefficient of the reversion series
 
-Let $R$ be a commutative ring with identity, let $P\in R[[X]]$, and suppose $u=[X]P$ is a unit of $R$. For the reversion series $Q_P$ constructed by the coefficient recursion,
+Let $R$ be a commutative ring with identity, write $[X^n]F$ for the coefficient of $X^n$ in a series $F$, let $P\in R[[X]]$, and suppose $u=[X]P$ is a unit of $R$. The reversion series $Q_P=\sum_{n\ge0}q_nX^n$ is defined by $q_0=0$, $q_1=u^{-1}$ and, for $n\ge2$, $q_n=-u^{-1}[X^n]P\bigl(\sum_{j<n}q_jX^j\bigr)$. Then
 
 $$[X]Q_P=u^{-1}.$$
 

@@ -1,6 +1,6 @@
 # Substituting the constructed reverse into a series
 
-Let $P\in R[[X]]$ over a commutative ring with identity. Assume $P(0)=0$ and that the coefficient of $X$ in $P$ is a unit. Let $Q_P$ be the reversion series obtained by the coefficient recursion with zero constant term. Then
+Let $P\in R[[X]]$ over a commutative ring with identity. Assume $P(0)=0$ and that the coefficient of $X$ in $P$ is a unit. Let $u$ be that coefficient and write $[X^n]F$ for the coefficient of $X^n$ in a series $F$. The reversion series $Q_P=\sum_{n\ge0}q_nX^n$ is defined by $q_0=0$, $q_1=u^{-1}$ and, for $n\ge2$, $q_n=-u^{-1}[X^n]P\bigl(\sum_{j<n}q_jX^j\bigr)$. Then
 
 $$P(Q_P(X))=X.$$
 
