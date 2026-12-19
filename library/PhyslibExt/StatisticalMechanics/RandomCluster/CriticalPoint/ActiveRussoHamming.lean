@@ -88,7 +88,8 @@ lemma activeMean_indicator_hamming_zero (p q : ℝ)
   change (A.indicator (fun _ => (1 : ℝ)) ω * (hammingToSet A ω : ℝ)) *
     activeProb G (fun _ => p) q ω = 0
   by_cases h : ω ∈ A
-  · rw [Set.indicator_of_mem h, hammingToSet_eq_zero_of_mem A h]
+  · have h0 : hammingToSet A ω = 0 := Nat.le_zero.mp (Nat.sInf_le ⟨ω, h, hammingDist_self ω⟩)
+    rw [Set.indicator_of_mem h, h0]
     simp
   · rw [Set.indicator_of_notMem h]
     simp
