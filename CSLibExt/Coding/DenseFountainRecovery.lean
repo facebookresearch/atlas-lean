@@ -22,8 +22,9 @@ dense-fountain model and its approximate $2^{-\Delta}$ failure probability.
 Independent support: J. Fulman and L. Goldstein, [*Stein’s method and the rank distribution of random matrices over finite fields*](https://arxiv.org/pdf/1211.0504v4), arXiv:1211.0504v4 (14 May 2015), §1, Eq. (1), and proof of Theorem 1.1, reprint pp. 1 and 11.
 For a uniform rectangular finite-field matrix with at least as many columns as rows and positive
 row count, the paper gives the finite rank law and its full-row-rank product. Transposition
-gives the full-column-rank probability. The interpretation as packet recovery, degenerate cases
-and derived bounds are proved here. -/
+gives the full-column-rank probability. The paper's inequality (13), p. 6,
+and the proof of the last claim of Lemma 2.3, pp. 7–8, give the two upper failure bounds. The
+interpretation as packet recovery and the degenerate cases are proved here. -/
 
 public section
 
@@ -44,8 +45,9 @@ University Press (2003), §50.5, Exercise 50.11, p. 595 (not read; unverified), 
 dense-fountain model and its approximate $2^{-\Delta}$ failure probability.
 
 Independent support: J. Fulman and L. Goldstein, [*Stein’s method and the rank distribution of random matrices over finite fields*](https://arxiv.org/pdf/1211.0504v4), arXiv:1211.0504v4 (14 May 2015), §1, Eq. (1), and proof of Theorem 1.1, reprint pp. 1 and 11.
-The paper counts matrices by rank. The deterministic equivalence between full column rank and
-unique recovery from a supplied linear measurement is proved here. -/
+The paper counts matrices by rank. MacKay's Exercise 50.11, p. 595 (not read; unverified),
+restates recovery from `K` received packets as full rank of a random `K × K` binary matrix,
+the square binary case of this equivalence. -/
 theorem unique_source_iff (A : Matrix (Fin m) (Fin k) F) (x : Fin k → F) :
     (∃! y, A *ᵥ y = A *ᵥ x) ↔ LinearIndependent F A.col := by
   rw [← Matrix.mulVec_injective_iff]
@@ -165,8 +167,11 @@ University Press (2003), §50.5, Exercise 50.11, p. 595 (not read; unverified), 
 dense-fountain model and its approximate $2^{-\Delta}$ failure probability.
 
 Independent support: J. Fulman and L. Goldstein, [*Stein’s method and the rank distribution of random matrices over finite fields*](https://arxiv.org/pdf/1211.0504v4), arXiv:1211.0504v4 (14 May 2015), §1, Eq. (1), and proof of Theorem 1.1, reprint pp. 1 and 11.
-The paper records the finite zero-deficiency product for rectangular matrices. The two-sided
-failure inequalities for packet recovery are derived here from that product. -/
+The paper records the finite zero-deficiency product for rectangular matrices. Its inequality
+(13), p. 6, and the proof of the last claim of Lemma 2.3, pp. 7–8, bound
+$1-\prod_{i=m+1}^{n}(1-q^{-i})$ by $\sum_{i=m+1}^{n}q^{-i}$ and then by $1/(q^{m+1}(1-1/q))$.
+With $m=\Delta$ and $n=k+\Delta$ these are the two upper bounds here, the second in non-strict
+form. -/
 theorem failure_bounds (F : Type*) [Field F] [Fintype F] (k Δ : ℕ) (hk : 0 < k) :
     let q : ℝ := Fintype.card F
     let fail := 1 - success F k (k + Δ)
@@ -209,8 +214,9 @@ University Press (2003), §50.5, Exercise 50.11, p. 595 (not read; unverified), 
 dense-fountain model and its approximate $2^{-\Delta}$ failure probability.
 
 Independent support: J. Fulman and L. Goldstein, [*Stein’s method and the rank distribution of random matrices over finite fields*](https://arxiv.org/pdf/1211.0504v4), arXiv:1211.0504v4 (14 May 2015), §1, Eq. (1), and proof of Theorem 1.1, reprint pp. 1 and 11.
-The paper’s finite rank law includes square matrices. The comparison of two successive square
-dimensions and the resulting strict decrease are proved here. -/
+The paper’s finite rank law includes square matrices. The proof of Theorem 1.1, p. 11, computes
+$\prod_{i=m+1}^{m+n}(1-q^{-i})-\prod_{i=m+1}^{m+n+1}(1-q^{-i})
+=q^{-(n+m+1)}\prod_{i=m+1}^{m+n}(1-q^{-i})$ for $n\ge1$. At $m=0$ this is the recurrence here. -/
 theorem square_success (F : Type*) [Field F] [Fintype F] :
     let q : ℝ := Fintype.card F
     (∀ k : ℕ, success F (k + 1) (k + 1) = (1 - 1 / q ^ (k + 1)) * success F k k) ∧
