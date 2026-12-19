@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.NumberTheory.ReverseMinkowskiWanted
+public import MathlibExt.NumberTheory.ReverseMinkowski
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 public import MathlibExt.ComputerScience.DiscreteGaussian
