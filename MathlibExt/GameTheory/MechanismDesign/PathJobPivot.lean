@@ -246,11 +246,10 @@ noncomputable def linkMask (left : List ℝ) : List ℝ → List Bool
 On four consecutive unit jobs the left-priority rule on each link gives only the first job
 all of its required links (one link at that endpoint). The resulting welfare is one, while
 a feasible schedule earns two and no schedule earns more. For the first bidder the incoming
-price is one, but maximal rival welfare without that bidder is two and realized rival welfare
-in the independent-link outcome is zero. A local bid sum need not be the realized externality
-of this inefficient allocation.
+price is one, the backtracked optimal schedule of the three rivals without that bidder earns
+two, and the rivals earn zero in the independent-link outcome.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 15.3, p. 285 (given comparisons and welfare question). The tied profile, optimum and discrepancy in realized externality are proved here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 15.3, p. 285 (given comparisons and welfare question). The tied profile, the optimum and the rival welfares are proved here. -/
 theorem four_unit_jobs : let b : List ℝ := [1, 1, 1, 1]
     linkMask [] b = [true, false, false, false] ∧ worth b (linkMask [] b) = 1 ∧
     Feasible b false [true, false, true, false] ∧ worth b [true, false, true, false] = 2 ∧
@@ -466,12 +465,12 @@ private lemma backward_honest (r : List ℝ) (y : ℝ) : backward (r.map honest)
   | cons v r ih => simp [backward, message, honest, ih]
 
 /-- **Truthful two-pass play is Nash but need not be dominant against reactive strategies.**
-For each job at each position, hold every rival at the directional recurrence for its fixed
-nonnegative value. Replacing both functions of the designated job by any strategy, while
-rerunning both passes, cannot improve its payoff. But on a three-job path with a zero-bidding
-left endpoint and a right endpoint that echoes the forward message it receives, the middle
-job of value two strictly gains by sending one in both directions instead of playing honestly.
-No probability law or private information is needed.
+For a designated job of nonnegative value $v$ at any position, hold every rival at the
+directional recurrence for its own (arbitrary real) value. Replacing both functions of the
+designated job by any strategy, while rerunning both passes, cannot improve its payoff. But on a
+three-job path with a zero-bidding left endpoint and a right endpoint that echoes the forward
+message it receives, the middle job of value two strictly gains by sending one in both
+directions instead of playing honestly. No probability law or private information is needed.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 15.3(c), p. 285, asks about Nash versus dominant play. The full local-strategy substitution and explicit nonnegative three-job witness for this observation model are proved here. -/
 theorem two_pass_equilibrium : let H := fun x : ℝ =>
