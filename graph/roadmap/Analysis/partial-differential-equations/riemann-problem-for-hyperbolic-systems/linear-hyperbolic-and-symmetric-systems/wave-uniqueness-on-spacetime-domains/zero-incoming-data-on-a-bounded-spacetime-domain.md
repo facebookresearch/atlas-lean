@@ -25,10 +25,13 @@ If $u=0$ and $u_t=0$ on $\Sigma_-$, then $u=0$ throughout $\Omega$. No Cauchy da
 - [Implicit function theorem](../../../../real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): the incoming normal has nonzero time component, so each smooth incoming face is locally a time graph; zero trace and $u_t=0$ there give zero spatial gradient.
 - [A nonnegative function with integral zero vanishes almost everywhere](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md): the integrand on the horizontal cap is continuous and nonnegative, so zero cap energy forces it to vanish everywhere on the open slice.
 - [Is const of mfderiv eq zero](../../../../../Geometry/differential-geometry/differentiable-manifolds/derivatives/derivatives-and-tangent-maps-on-manifolds/derivative-of-a-map-between-manifolds/is-const-of-mfderiv-eq-zero-2.md): after all first derivatives vanish in the connected interior, the zero trace fixes the constant.
+- [Zero wave-energy flux on an incoming face](zero-wave-energy-flux-on-an-incoming-face.md)
+- [Wave-energy balance below a horizontal cut](wave-energy-balance-below-a-horizontal-cut.md)
 
 ## Expansion
 
-Attach the zero incoming flux and the flux balance on the time-truncated domain, including its characteristic faces and positive horizontal cap, in the proof of Theorem 9.2.2, pp. 290–292.
+
+The zero incoming flux and horizontal-cut balance give zero cap energy at admissible cuts, since the inherited outgoing flux is nonnegative even on characteristic faces. It remains to justify that there are enough admissible cuts for the stated Lipschitz, piecewise smooth domain to conclude that the first derivatives vanish throughout the interior.
 
 ## Sources
 
