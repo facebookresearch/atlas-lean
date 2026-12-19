@@ -25,7 +25,8 @@ of the two triples, while the ambient space remains fixed.
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
   (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.3,
-  proof of Lemma 3.27, step (1), p. 237. Page numbers here are those of that edition.
+  proof of Lemma 3.27, step (1), p. 237; §2.2, p. 152 (not read; unverified), relative
+  Mayer–Vietoris sequence. Page numbers here are those of that edition.
 -/
 
 public noncomputable section
@@ -157,8 +158,10 @@ It is the triple boundary for the nested complements, followed by inverse excisi
 inclusion of the excised pair into the ambient pair.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, proof of Lemma 3.27, step (1), p. 237, for compact supports in a manifold.
-The closed-set form and the displayed choice of connecting map are derived here. -/
+online edition, §2.2, p. 152 (not read; unverified), relative Mayer–Vietoris sequence, taking
+the whole space for both pieces and the complements of $A$ and $B$ as subspaces; used in §3.3,
+proof of Lemma 3.27, step (1), p. 237. This construction of the connecting map (triple
+boundary, inverse excision, inclusion of pairs) is derived here. -/
 def boundary (hA : IsClosed A) (hB : IsClosed B) (q : ℤ) :
     group G q (A ∩ B) ⟶ group G (q - 1) (A ∪ B) :=
   δ G q (S A B) ≫ back A B G hA hB (q - 1) ≫ α G (q - 1) (T A B)
@@ -306,8 +309,10 @@ three internal terms. Here $H_q(X\mid K)=H_q(X,X\setminus K;G)$. The first arrow
 restrictions and the second subtracts the two restrictions to the overlap.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, proof of Lemma 3.27, step (1), p. 237, for compact subsets in a manifold.
-Negating the second component gives the restriction-and-difference convention used here. -/
+online edition, §2.2, p. 152 (not read; unverified), relative Mayer–Vietoris sequence, taking
+the whole space for both pieces and the complements of $A$ and $B$ as subspaces; used in §3.3,
+proof of Lemma 3.27, step (1), p. 237. Negating the second component gives the
+restriction-and-difference convention used here. -/
 theorem exact_sequence (hA : IsClosed A) (hB : IsClosed B) (q : ℤ) :
     Function.Exact (toPieces A B G q) (difference A B G q) ∧
     Function.Exact (difference A B G q) (boundary A B G hA hB q) ∧
