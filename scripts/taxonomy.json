@@ -15231,7 +15231,7 @@
   "Mathlib/NumberTheory/Padics/PadicNorm": {"to": "NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion", "title": "The p-adic norm and the field of p-adic numbers"},
   "Mathlib/NumberTheory/Padics/PadicNumbers": {"to": "NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion", "title": "The p-adic norm and the field of p-adic numbers"},
   "Mathlib/NumberTheory/Padics/PadicVal": {"to": "NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion", "title": "Prime-adic valuations of integers and rationals"},
-  "Mathlib/NumberTheory/Padics/ProperSpace": {"to": "NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion", "title": "The valuation-completion presentation of the p-adic field"},
+  "Mathlib/NumberTheory/Padics/ProperSpace": {"to": "NumberTheory/p-adic-numbers/local-fields-units-and-extensions", "title": "Compact valuation balls in a local field"},
   "Mathlib/NumberTheory/Padics/RingHoms": {"to": "NumberTheory/p-adic-numbers/p-adic-integers-perfections-and-tilts", "title": "The p-adic integers and their residue rings"},
   "Mathlib/NumberTheory/Padics/ValuativeRel": {"to": "NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion", "title": "The p-adic norm and the field of p-adic numbers"},
   "Mathlib/NumberTheory/Padics/WithVal": {"to": "NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion", "title": "The valuation-completion presentation of the p-adic field"},
