@@ -66,22 +66,8 @@ through the trace), Tamagawa measures, and local pairings and measures whose pro
 
 ## Expansion
 
-A good expansion has pages, in this order, for the global zeta integral and its continuation, the basic
-identity (open orbit and vanishing of the other orbits) and the Euler product, the local zeta integrals
-with their rationality and good sections, the local $L$- and $\varepsilon$-factors of Lapid and Rallis and Yamana's gcd
-theorem, the unramified computation with its normalizations and orientation (inert and split places), the
-factorization $Z = L Z^*$ for factorizable sections (extended to finite sums of them by linearity), the
-$L$-function form of the Rallis inner product formula with all its hypotheses, and the inputs of its
-refinement: Yamana's pole theorem for $L(s + \tfrac12, \pi \times \chi_V)$, which together with persistence up the tower
-gives a non-zero lift to a space of the complementary dimension $2n - m$ with the same splitting character, the
-vanishing of the lower lifts, which excludes the tower of $V$, and the local conservation relation, each citing the sources below with locators; the closed sources (Piatetski-Shapiro–Rallis,
-Lapid–Rallis, Yamana's Inventiones paper) should be consulted for the exact statements.
 
-A good expansion also writes out these steps of its own proof:
-
-- the orbits of $Q(F)$ on $\mathrm{U}(W_n)(F) / \iota(\mathrm{U}(U) \times \mathrm{U}(U))(F)$ and the vanishing, by cuspidality, of the contributions of all but the open orbit (Piatetski-Shapiro and Rallis), for the basic identity.
-- the step of Gan–Qiu–Takeda's proof of Theorem 11.4 (ii) (TeX lines 4237–4245) that places the space $V^\#$ given by the pole in another Witt tower: the hypothesis that the lower lifts in the tower of $V$ vanish excludes that tower, for the refinement.
-- the place $v$ where $V$ and $V^\#$ lie in different local Witt towers (a non-split place; at a split place they cannot differ), at which the two localized spaces have dimensions summing to $m + (2n - m) = 2n$, below the bound $2n + 2$ of the conservation relation (Gan–Qiu–Takeda, TeX lines 4245–4252); nothing is claimed about all the Witt towers at a place, for the refinement.
+The [holomorphy theorem at the Rallis point](holomorphy-of-unitary-doubling-l-function.md) proves the pole exclusion in the refinement: lower-lift vanishing excludes the original global Witt tower, and local conservation at one non-split place rules out the complementary lift. Still to be separated, in order, are the global zeta integral and its continuation; the basic identity and Euler product, including the open orbit and cuspidal vanishing on the other orbits; the local integrals, rationality, and good sections; the Lapid–Rallis factors and Yamana’s gcd theorem; the split and inert unramified computations with their normalizations and orientation; the factorization $Z=LZ^*$ for pure tensors and its extension by linearity; and the deduction of the full $L$-function form of the Rallis inner product formula. Consult the original Piatetski-Shapiro–Rallis, Lapid–Rallis, and Yamana sources for the exact statements of the integral and local-factor results.
 
 ## Depends on
 
@@ -98,6 +84,7 @@ A good expansion also writes out these steps of its own proof:
 - [Poles of L-functions and nonvanishing of global theta lifts](poles-of-doubling-l-functions-and-nonvanishing-of-theta-lifts.md), for Yamana's Theorem 10.1 (2) [Y4], as Gan, Qiu and Takeda use it with the tower property, by which, for $n < m \le 2n$ and $r \le n$ with the lower lifts vanishing, a pole of $L(s + \tfrac12, \pi \times \chi_V)$ at $s_{m,n}$ gives a nonzero theta lift of $\pi$ to a Hermitian space $V^\#$ of dimension $2n - m$ with the same splitting character, for the refinement
 - [Conservation relations for the local theta correspondence](conservation-relations-for-local-theta-correspondence.md), for the lower bound for unitary dual pairs: if $\pi_v$ has nonzero theta lifts, for the same additive and splitting characters, to Hermitian spaces in different Witt towers, their dimensions, which are at least the first occurrence indices of the two towers, sum to at least $2n + 2$ (Sun–Zhu, Theorem 1.10 at a non-archimedean place, and the inequality (85) of Theorem 7.6 at an archimedean one)
 - [Local–global principle for Hermitian spaces over a quadratic extension](../../../NumberTheory/quadratic-forms-sums-of-squares/hermitian-local-global-principle.md), for the existence of a place where $V$ and $V^\#$ lie in different local Witt towers: if they lay in the same tower at every place, adding hyperbolic planes to reach equal dimensions would give spaces isometric at every place, hence isometric, and $V^\#$ would lie in the tower of $V$
+- [Holomorphy of the unitary doubling L-function at the Rallis point](holomorphy-of-unitary-doubling-l-function.md), for the pole exclusion that lets the refined Rallis formula use an ordinary L-value
 
 ## Sources
 
