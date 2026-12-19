@@ -18,7 +18,8 @@ when $M$ or $s$ is zero). Then:
 
 ## Depends on
 
-- [Skolem, positivity and bounded reachability problems for LRS](skolem-positivity-and-bounded-reachability-problems-for-lrs.md)
+- [Matrix presentations of integer linear recurrence sequences](lrs-matrix-presentation.md)
+- [The bounded Skolem problem](bounded-skolem-problem.md)
 
 - [Bit Length](../../TheoryOfComputation/complexity-classes/tfnp-hierarchies-and-avoidance/continuous-local-search-and-gradient-descent/bit-length.md)
 - [Polynomial-time computability under given encodings](../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time-with-encoding.md)
