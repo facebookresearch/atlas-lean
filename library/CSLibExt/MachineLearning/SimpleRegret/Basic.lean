@@ -139,7 +139,7 @@ R_n = \sum_{t = 1}^{n} (\mu^* - \mu_{I_t}) = \sum_{t = 1}^{n} \Delta_{I_t},
 $$
 
 the sum of the gaps of the arms pulled, a function of the arms alone and not of the rewards; it is
-$0$ for $n = 0$.
+$0$ for $n = 0$. An arm whose reward law has no finite first moment has mean $0$ by convention.
 
 Source: [S. Bubeck, R. Munos and G. Stoltz, *Pure exploration in finitely-armed and
 continuous-armed bandits* (Section 2, p. 5)][pure2011bubeck]. -/
@@ -222,7 +222,8 @@ measurable map $J$ from the histories of $n$ rounds to the arms, that is, let it
 after the history $h$ be the point mass at $J(h)$. Then
 $\mathbb{E}[r_n] = \mathbb{E}[\Delta_{J(W_n)}]$, where $r_n = \mu^* - \mu_{J_n} = \Delta_{J_n}$ is
 the simple regret of the arm $J_n$ recommended after the first $n$ rounds and $W_n$ is the history
-of the first $n$ rounds under the canonical bandit model of the allocation policy.
+of the first $n$ rounds under the canonical bandit model of the allocation policy. An arm whose
+reward law has no finite first moment has mean $0$ by convention.
 
 Source: [S. Bubeck, R. Munos and G. Stoltz, *Pure exploration in finitely-armed and
 continuous-armed bandits* (Section 2, pp. 4–5)][pure2011bubeck], where the recommendation may be
