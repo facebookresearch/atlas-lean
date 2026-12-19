@@ -8,6 +8,10 @@ A primitive polynomial can be realized as the characteristic polynomial of a mat
 ## Related results
 
 - [Order of the root of a primitive polynomial](../root-order-of.md)
+- [Counting bounded-degree coprime polynomial pairs with monic denominator](counting-coprime-pairs-with-monic-denominator.md)
+- [Ordered-basis characterization of the two-by-two block companion fiber](ordered-basis-characterization.md)
+- [Counting ordered bases built from two power sequences](counting-two-power-sequence-bases.md)
+- [Ordered bases giving the same two-by-two block companion matrix](bases-per-block-companion-matrix.md)
 
 ## Sources
 
