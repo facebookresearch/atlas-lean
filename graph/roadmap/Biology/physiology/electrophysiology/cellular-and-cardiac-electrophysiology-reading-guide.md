@@ -6,8 +6,8 @@ Tissue models add a spatial operator. In the passive cable equation different sp
 
 ## Depends on
 
-- [Gating kinetics α(V)(1 − y) − β(V)y](../../mathematical-neuroscience/hodgkin-huxley-model/gate.md)
-- [Decay rate of a sealed-end mode](../../mathematical-neuroscience/time-dependent-passive-cable-equation/decay-rate.md)
+- [Gating kinetics α(V)(1 − y) − β(V)y](../../mathematical-neuroscience/membranes-excitability-and-single-neurons/hodgkin-huxley-model/gate.md)
+- [Decay rate of a sealed-end mode](../../mathematical-neuroscience/membranes-excitability-and-single-neurons/time-dependent-passive-cable-equation/decay-rate.md)
 
 ## Sources
 

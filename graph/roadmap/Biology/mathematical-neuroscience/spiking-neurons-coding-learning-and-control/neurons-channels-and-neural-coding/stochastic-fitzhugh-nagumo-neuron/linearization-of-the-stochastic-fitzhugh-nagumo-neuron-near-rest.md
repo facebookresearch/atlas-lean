@@ -26,7 +26,7 @@ For (ii), the difference $X_t-X_e-\bar X_t$ is driven only by the nonlinear rema
 
 ## Depends on
 
-- [The FitzHugh–Nagumo vector field](../../../fitzhugh-nagumo-model/field.md)
+- [The FitzHugh–Nagumo vector field](../../../membranes-excitability-and-single-neurons/fitzhugh-nagumo-model/field.md)
 
 ## Sources
 

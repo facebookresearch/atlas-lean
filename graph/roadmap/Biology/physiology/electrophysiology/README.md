@@ -5,8 +5,8 @@ tissue-level models, beat-to-beat maps for alternans, and reduced descriptions o
 the hypotheses of its source and any explicitly labeled page restrictions; asymptotic approximations and numerical observations keep their stated regime and are
 not stated as general laws.
 
-Related pages elsewhere: the [Hodgkin–Huxley model](../../mathematical-neuroscience/hodgkin-huxley-model/README.md),
-the [FitzHugh–Nagumo model](../../mathematical-neuroscience/fitzhugh-nagumo-model/README.md) and the
+Related pages elsewhere: the [Hodgkin–Huxley model](../../mathematical-neuroscience/membranes-excitability-and-single-neurons/hodgkin-huxley-model/README.md),
+the [FitzHugh–Nagumo model](../../mathematical-neuroscience/membranes-excitability-and-single-neurons/fitzhugh-nagumo-model/README.md) and the
 [Karma model of cardiomyocyte excitability](../../mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/karma-model-of-cardiomyocyte-excitability/README.md).
 
 - [Cardiac membrane models](membrane-models/README.md)

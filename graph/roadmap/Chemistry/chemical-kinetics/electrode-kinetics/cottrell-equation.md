@@ -27,7 +27,7 @@ Graduate electrochemistry. Chronoamperometry (and the related potentiostatic int
 
 ## Depends on
 
-- [Error function](../../../Biology/mathematical-neuroscience/siegert-mean-first-passage-formula/erf.md)
+- [Error function](../../../Biology/mathematical-neuroscience/stochastic-neurons-and-spike-train-statistics/siegert-mean-first-passage-formula/erf.md)
 
 ## Proof depends on
 
