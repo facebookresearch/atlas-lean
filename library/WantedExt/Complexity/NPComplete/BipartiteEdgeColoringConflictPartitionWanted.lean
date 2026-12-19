@@ -20,19 +20,14 @@ doi:10.1016/0196-6774(81)90037-7, problem [5] CHROMATIC INDEX (the base problem)
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.BipartiteEdgeColoringConflictPartitionDefs
+public import CSLibExt.Complexity.NPComplete.BipartiteEdgeColoringConflictPartitionMemNP
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.EdgeColoringWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.BipartiteEdgeColoringConflictPartition
-
-open EdgeColoring (EdgeColoringInstance)
 
 /-!
 # BIPARTITE EDGE COLORING WITH CONFLICT PARTITION is NP-complete
@@ -51,7 +46,7 @@ the edges and requiring that no two edges in the same subset of the partition be
 same color [Bertossi], a result that holds even if the maximum vertex degree and set cardinality
 are both 3 (if they are both 2, polynomial time solvability returns)."
 
-The graph and `K` are a CHROMATIC INDEX instance of `EdgeColoringWanted`
+The graph and `K` are a CHROMATIC INDEX instance of `EdgeColoringDefs`
 (`EdgeColoring.EdgeColoringInstance`: vertex count `n`, edge list, `K`) with its well-formedness
 `EdgeColoring.WellFormed` (a simple edge list on `Fin n`), and a coloring is given as there: a
 list with one color below `K` per listed edge, distinct on edges at distinct positions that share
@@ -60,55 +55,15 @@ edges with equal labels form one set of the partition (every partition of `E` ar
 Bipartiteness is Mathlib's `SimpleGraph.IsBipartite` of the graph
 `Cslib.Complexity.Karp.edgeGraph`, and `0 < K` is Johnson's "positive integer `K`".
 
-Membership in NP: the coloring is the certificate, and bipartiteness is checked in polynomial
-time. Isolated vertices change neither the class nor the answer, so the binary vertex count does
-not make the problem succinct.
-
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, this module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). `bipartiteEdgeColoringConflictPartition_mem_NP` is proved in
+`CSLibExt.Complexity.NPComplete.BipartiteEdgeColoringConflictPartitionMemNP`.
 -/
-
-/-- An instance: a CHROMATIC INDEX instance (vertex count, edge list, bound `K`) and the list of
-partition labels, one per listed edge. -/
-abbrev BipartiteEdgeColoringConflictPartitionInstance := EdgeColoringInstance × List ℕ
-
-/-- Well-formedness of an instance: the edge list is a simple edge list on `Fin n`, the graph is
-bipartite, there is one partition label per edge, and `K` is positive. -/
-def WellFormed (i : BipartiteEdgeColoringConflictPartitionInstance) : Prop :=
-  EdgeColoring.WellFormed i.1 ∧ (Cslib.Complexity.Karp.edgeGraph i.1.1 i.1.2.1).IsBipartite ∧
-    i.2.length = i.1.2.1.length ∧ 0 < i.1.2.2
-
-/-- A coloring of the edges with colors below `K` in which two edges at distinct positions get
-distinct colors whenever they share an endpoint or have the same partition label. -/
-def BipartiteEdgeColoringConflictPartitionFeasible
-    (i : BipartiteEdgeColoringConflictPartitionInstance) : Prop :=
-  ∃ coloring : List ℕ, coloring.length = i.1.2.1.length ∧ (∀ c ∈ coloring, c < i.1.2.2) ∧
-    ∀ a < i.1.2.1.length, ∀ b < i.1.2.1.length, a ≠ b →
-      ((i.1.2.1.getD a (0, 0)).1 = (i.1.2.1.getD b (0, 0)).1 ∨
-        (i.1.2.1.getD a (0, 0)).1 = (i.1.2.1.getD b (0, 0)).2 ∨
-        (i.1.2.1.getD a (0, 0)).2 = (i.1.2.1.getD b (0, 0)).1 ∨
-        (i.1.2.1.getD a (0, 0)).2 = (i.1.2.1.getD b (0, 0)).2 ∨
-        i.2.getD a 0 = i.2.getD b 0) →
-      coloring.getD a 0 ≠ coloring.getD b 0
-
-open Classical in
-/-- BIPARTITE EDGE COLORING WITH CONFLICT PARTITION as a decision problem over bitstrings. -/
-noncomputable def bipartiteEdgeColoringConflictPartitionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BipartiteEdgeColoringConflictPartitionInstance) x with
-  | some i => decide (WellFormed i ∧ BipartiteEdgeColoringConflictPartitionFeasible i)
-  | none => false
-
-/-- **BIPARTITE EDGE COLORING WITH CONFLICT PARTITION belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted bipartiteEdgeColoringConflictPartition_mem_NP :
-    bipartiteEdgeColoringConflictPartitionDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to BIPARTITE EDGE COLORING WITH CONFLICT PARTITION.** The reduction is
 polynomial-time and preserves the decision on every bit string.
