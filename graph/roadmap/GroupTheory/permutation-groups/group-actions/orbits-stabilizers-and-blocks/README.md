@@ -5,7 +5,7 @@ Orbits and stabilizers, fixed points, stabilizers and pointwise stabilizers of s
 - [The orbit equivalence relation](the-orbit-equivalence-relation/README.md)
 - [Testing transitivity from one point](testing-transitivity-from-one-point/README.md)
 - [Fixed points of conjugate elements](fixed-points-of-conjugate-elements/README.md)
-- [Quotient actions on fixed points](quotient-actions-on-fixed-points/README.md)
+- [A coset acts through its representative on fixed points](a-coset-acts-through-its-representative-on-fixed/README.md)
 - [Additive fixed-point submonoids](additive-fixed-point-submonoids/README.md)
 - [Blocks of a scalar action](blocks-of-a-scalar-action/README.md)
 - [Preprimitive actions](preprimitive-actions/README.md)

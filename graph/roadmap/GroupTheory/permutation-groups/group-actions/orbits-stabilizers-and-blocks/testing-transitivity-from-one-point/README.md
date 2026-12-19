@@ -1,6 +1,6 @@
 # Testing transitivity from one point
 
-Let $G$ be a group acting on $X$, and choose $a\in X$. For every $u,v\in X$ there exists $g\in G$ with $g\cdot u=v$ if and only if the orbit $\{g\cdot a:g\in G\}$ equals all of $X$.
+Let $G$ be a group acting on $X$, and choose $a\in X$. The action is pretransitive (for every $u,v\in X$ there is some $g\in G$ with $g\cdot u=v$) if and only if the orbit $\{g\cdot a:g\in G\}$ of $a$ is all of $X$.
 
 ## Idea
 

@@ -1,4 +1,4 @@
-# Quotient actions on fixed points
+# A coset acts through its representative on fixed points
 
 Let $G$ act on $X$ as a group and let $H$ be a normal subgroup of $G$. On $X^H=\{x\in X:h\cdot x=x\text{ for all }h\in H\}$, the action of the coset $gH$ in the quotient group $G/H$ sends each $x$ to the same point of $X^H$ as the action of $g$, for every $g\in G$.
 

@@ -10876,7 +10876,7 @@
   "Mathlib/GroupTheory/GroupAction/Jordan": {"to": "GroupTheory/permutation-groups/finite-permutation-groups", "title": "Jordan's short-cycle criteria"},
   "Mathlib/GroupTheory/GroupAction/MultiplePrimitivity": {"to": "GroupTheory/permutation-groups/group-actions/orbits-stabilizers-and-blocks", "title": "Multiple preprimitivity"},
   "Mathlib/GroupTheory/GroupAction/MultipleTransitivity": {"to": "GroupTheory/permutation-groups/finite-permutation-groups", "title": "Multiply transitive groups"},
-  "Mathlib/GroupTheory/GroupAction/OfQuotient": {"to": "GroupTheory/permutation-groups/group-actions/orbits-stabilizers-and-blocks", "title": "Quotient actions on fixed points"},
+  "Mathlib/GroupTheory/GroupAction/OfQuotient": {"to": "GroupTheory/permutation-groups/group-actions/orbits-stabilizers-and-blocks", "title": "A coset acts through its representative on fixed points"},
   "Mathlib/GroupTheory/GroupAction/Period": {"to": "GroupTheory/permutation-groups/group-actions", "title": "Iteration and periods of group actions"},
   "Mathlib/GroupTheory/GroupAction/Pointwise": {"to": "GroupTheory/permutation-groups/group-actions", "title": "Equivariant maps"},
   "Mathlib/GroupTheory/GroupAction/Primitive": {"to": "GroupTheory/permutation-groups/group-actions/orbits-stabilizers-and-blocks", "title": "Preprimitive actions"},
