@@ -18,12 +18,12 @@ $$
 
 - [Double poles at real roots of the polynomial](double-poles-at-real-roots.md)
 - [Finiteness of the real critical points of the logarithmic derivative](finitely-many-real-critical-points.md)
-- [Rolle's theorem](../../../Analysis/real-functions/differential-calculus/rolle-theorem.md), on bounded gaps, between consecutive distinct zeros of $p'/p$ and between equal values on a tail.
+- [Rolle's theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/rolle-theorem.md), on bounded gaps, between consecutive distinct zeros of $p'/p$ and between equal values on a tail.
 - [Derivative of polynomial evaluation](../../polynomials/univariate-polynomial-arithmetic/derivative-of-polynomial-evaluation.md)
 - [Root multiplicity under differentiation](../root-multiplicity-under-differentiation.md), applied to $p'$ at each of its zeros off the roots of $p$.
 - [Formal differentiation of a polynomial](../../polynomials/univariate-polynomial-arithmetic/formal-differentiation.md), for the leading terms of $p$ and $p'$ at both infinities.
 - [Meromorphic Order At eval div](../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/meromorphic-order-at-eval-div.md), for the multiplicities of $p'/p$ and its derivative away from the poles.
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md), for a repeated value on each outer tail and for a zero of $p'/p$ when $p$ has no real zero.
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md), for a repeated value on each outer tail and for a zero of $p'/p$ when $p$ has no real zero.
 
 ## Sources
 

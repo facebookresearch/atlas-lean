@@ -14,9 +14,9 @@ For a meromorphic function $h$ with finitely many real zeros and not identically
 
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Formal differentiation of a polynomial](../../polynomials/univariate-polynomial-arithmetic/formal-differentiation.md)
-- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
-- [Order of a meromorphic function at a point](../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities/meromorphic-order-at.md)
-- [Multiplicity of a root of $f = w$](../../../Analysis/complex-analysis/entire-functions/tur-n-s-three-value-problem/root-mult.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Order of a meromorphic function at a point](../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-order-at.md)
+- [Multiplicity of a root of $f = w$](../../../Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md)
 - [Meromorphic Order At eval div](../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/meromorphic-order-at-eval-div.md), for the convention after cancellation.
 
 ## Sources

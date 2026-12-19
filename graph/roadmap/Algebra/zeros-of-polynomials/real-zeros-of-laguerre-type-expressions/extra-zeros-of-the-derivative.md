@@ -8,7 +8,7 @@ The sum is the **extra zero count** $E(p')$. Zeros of $p'$ at roots of $p$ are n
 
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Formal differentiation of a polynomial](../../polynomials/univariate-polynomial-arithmetic/formal-differentiation.md)
-- [Multiplicity of a root of $f = w$](../../../Analysis/complex-analysis/entire-functions/tur-n-s-three-value-problem/root-mult.md)
+- [Multiplicity of a root of $f = w$](../../../Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md)
 
 ## Sources

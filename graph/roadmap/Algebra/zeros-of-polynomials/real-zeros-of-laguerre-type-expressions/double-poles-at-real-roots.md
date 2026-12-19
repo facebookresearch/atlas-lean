@@ -11,11 +11,11 @@ In particular $Q[p](x)<0$ for real $x$ sufficiently close to $a$ on either side,
 ## Depends on
 
 - [Zero counts for derivatives of logarithmic derivatives](zero-counts-for-logarithmic-derivatives.md)
-- [Order of a meromorphic function at a point](../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities/meromorphic-order-at.md)
+- [Order of a meromorphic function at a point](../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-order-at.md)
 
 ## Proof depends on
 
-- [Logarithmic derivative of a product](../../../Analysis/complex-analysis/cauchy-theory/argument-principle/logarithmic-derivative-of-a-product.md)
+- [Logarithmic derivative of a product](../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/logarithmic-derivative-of-a-product.md)
 - [Derivative of polynomial evaluation](../../polynomials/univariate-polynomial-arithmetic/derivative-of-polynomial-evaluation.md)
 - [Root multiplicity under differentiation](../root-multiplicity-under-differentiation.md)
 

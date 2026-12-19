@@ -17,11 +17,11 @@ $$
 ## Proof depends on
 
 - [Formal differentiation of a polynomial](../../polynomials/univariate-polynomial-arithmetic/formal-differentiation.md), for $\deg p'=\deg p-1$ and $p'\ne0$ when $\deg p\ge1$ over $\mathbb R$.
-- [Rolle's theorem](../../../Analysis/real-functions/differential-calculus/rolle-theorem.md)
+- [Rolle's theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/rolle-theorem.md)
 - [Derivative of polynomial evaluation](../../polynomials/univariate-polynomial-arithmetic/derivative-of-polynomial-evaluation.md)
 - [Root multiplicity under differentiation](../root-multiplicity-under-differentiation.md)
 - [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), for the fundamental theorem of algebra.
-- [Four criteria for an algebraically closed field](../../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/criteria-for-an-algebraically-closed-field.md)
+- [Four criteria for an algebraically closed field](../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/criteria-for-an-algebraically-closed-field.md)
 - [Number of roots of a split polynomial](../number-of-roots-of-a-split-polynomial.md)
 
 ## Sources

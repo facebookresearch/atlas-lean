@@ -268,11 +268,13 @@ measurable random variables bounded by `B`, with the entries `X i j`, `i ≤ j`,
 mean `0`. Then for every `k` there is `C` with `Var (traceMoment X n k) ≤ C / n²` for every
 `n ≥ 1`. -/
 theorem exists_variance_traceMoment_le {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    [IsProbabilityMeasure μ] (X : ℕ → ℕ → Ω → ℝ) (hmeas : ∀ i j, Measurable (X i j))
+    (X : ℕ → ℕ → Ω → ℝ) (hmeas : ∀ i j, Measurable (X i j))
     (hindep : iIndepFun (fun ij : {p : ℕ × ℕ // p.1 ≤ p.2} => X ij.val.1 ij.val.2) μ)
     {B : ℝ} (hbdd : ∀ i j ω, |X i j ω| ≤ B)
     (hmean : ∀ i j, i ≤ j → ∫ ω, X i j ω ∂μ = 0) (k : ℕ) :
     ∃ C : ℝ, ∀ n : ℕ, 0 < n → variance (traceMoment X n k) μ ≤ C / (n : ℝ) ^ 2 := by
+  -- Mutual independence forces `μ` to be a probability measure.
+  have : IsProbabilityMeasure μ := hindep.isProbabilityMeasure
   set a : ℝ := 2 * (|B| ^ k * |B| ^ k) with ha_def
   have ha : 0 ≤ a := by positivity
   refine ⟨a * 2 ^ k * (k : ℝ) ^ (k + k), fun n hn0 => ?_⟩

@@ -20,7 +20,7 @@ Here $Q[G']=(G''/G')'$. The choice of $s$ is part of the assertion; the comparis
 - [Finiteness of the real critical points of the logarithmic derivative](finitely-many-real-critical-points.md)
 - [Exponential shifts of the logarithmic derivative](exponential-shifts-of-the-logarithmic-derivative.md)
 - [Double poles at real roots of the polynomial](double-poles-at-real-roots.md)
-- [Rolle's theorem](../../../Analysis/real-functions/differential-calculus/rolle-theorem.md)
+- [Rolle's theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/rolle-theorem.md)
 - [Derivative of polynomial evaluation](../../polynomials/univariate-polynomial-arithmetic/derivative-of-polynomial-evaluation.md)
 - [Extra real zeros of a polynomial derivative](extra-zeros-of-the-derivative.md), for the polynomial case of the interval counts.
 - [Extra zeros and the change in the nonreal root count](extra-zeros-and-nonreal-root-counts.md)

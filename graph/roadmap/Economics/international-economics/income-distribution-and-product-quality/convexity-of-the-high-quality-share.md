@@ -16,7 +16,7 @@ So $\rho_H''(y) > 0$ if and only if $\rho_L(y) > \rho_H(y)$, and $\rho_H$ is str
 ## Proof depends on
 
 - [Share of a quality rises with income above the average quality](quality-share-rises-with-income.md)
-- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

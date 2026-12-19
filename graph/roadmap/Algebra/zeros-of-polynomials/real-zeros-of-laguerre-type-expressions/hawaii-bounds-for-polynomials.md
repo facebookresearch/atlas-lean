@@ -19,7 +19,7 @@ The upper estimate is the original Hawaii conjecture for polynomials, proved by 
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Formal differentiation of a polynomial](../../polynomials/univariate-polynomial-arithmetic/formal-differentiation.md)
 - [Zero counts for derivatives of logarithmic derivatives](zero-counts-for-logarithmic-derivatives.md)
-- [Multiplicity of a root of $f = w$](../../../Analysis/complex-analysis/entire-functions/tur-n-s-three-value-problem/root-mult.md)
+- [Multiplicity of a root of $f = w$](../../../Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md)
 - [Meromorphic Order At eval div](../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/meromorphic-order-at-eval-div.md)
 
 ## Proof depends on
