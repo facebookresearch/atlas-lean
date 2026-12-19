@@ -11,3 +11,5 @@ Equilibrium and kinetic models of a ligand binding one class of sites: the mass-
 - [Competitive binding shift and the Cheng–Prusoff relation](competitive-binding-and-the-cheng-prusoff-relation.md)
 - [Kinetic proofreading of molecular recognition](kinetic-proofreading-of-molecular-recognition.md)
 - [Langmuir birth–death model of microarray hybridization](langmuir-birth-death-model-of-microarray-hybridization/README.md)
+- [Reaction graph for single-loop kinetic proofreading](single-loop-kinetic-proofreading-reaction-graph.md)
+- [Product-flux error ratio in kinetic proofreading](kinetic-proofreading-product-flux-error-ratio.md)
