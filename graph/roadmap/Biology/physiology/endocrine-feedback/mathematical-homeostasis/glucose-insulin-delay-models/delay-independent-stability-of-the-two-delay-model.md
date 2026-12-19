@@ -29,12 +29,12 @@ The condition does not involve the delays. The source also studies delay-depende
 
 - [Two-delay glucose–insulin model](two-delay-glucose-insulin-model.md)
 - [Unique positive steady state of the two-delay glucose–insulin model](unique-positive-steady-state-of-the-two-delay-model.md)
+- [Imaginary-axis root exclusion for the two-delay glucose–insulin model](imaginary-axis-root-exclusion-for-the-two-delay-model.md)
 
 ## Expansion
 
-The argument rests on two results that are not proved here: that for a characteristic equation of this form, roots can enter the right half-plane as the delays vary only by crossing the imaginary axis (continuity of roots in the delays), and the linearized stability principle that turns the root location into stability of the steady state of the delay equation.
 
-The argument is the source's. Since $\Delta(0)=d_iA+DB+DC>0$, $\lambda=0$ is never a root, so a stability switch requires a pair of imaginary roots $\lambda=\pm i\omega$, $\omega>0$. Separating real and imaginary parts and adding squares gives $\omega^4+(A^2+d_i^2)\omega^2+d_i^2A^2=D^2(B^2+C^2+2BC\cos\omega\tau_2)\le D^2(B+C)^2$, which is impossible when $d_iA\ge D(B+C)$. For $\tau_1=\tau_2=0$ the characteristic polynomial $\lambda^2+(A+d_i)\lambda+d_iA+DB+DC$ has positive coefficients, and the steady state is stable.
+The [imaginary-axis root exclusion lemma](imaginary-axis-root-exclusion-for-the-two-delay-model.md) rules out zero and both signs of nonzero imaginary frequency under $H_1\le 0$, including equality. At zero delays the characteristic equation is a quadratic with positive coefficients, so both roots have negative real part. The argument still needs to justify that roots cannot enter the right half-plane as the delays vary without crossing the imaginary axis, and to apply the linearized stability principle to the nonlinear steady state.
 
 ## Sources
 
