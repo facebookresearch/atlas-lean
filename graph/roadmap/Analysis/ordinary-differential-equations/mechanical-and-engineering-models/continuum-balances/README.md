@@ -8,6 +8,7 @@
 ## B.2. Divergence-form diffusion with variable diffusivity
 
 - [Product rule for the diffusion term](deriv-mul-deriv.md)
+- [Periodic potentials from marked current curves](periodic-potentials-from-marked-current-curves.md)
 - [The term `D' ∂ₓu` cannot be dropped](deriv-id-mul-deriv-sq.md)
 
 ## B.3. Several dimensions, conditional on the divergence theorem
