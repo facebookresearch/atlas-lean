@@ -73,10 +73,8 @@ For every $x$ with $\|x\|\le1$,
 $\|Tx\|^2\le2+2\sqrt{1-|\langle Tx,x\rangle|^2}$.
 The bound improves on $\|Tx\|^2\le4$ whenever the quadratic form is nonzero.
 
-Source: H. Klaja, J. Mashreghi and T. Ransford, *On mapping theorems for numerical range*,
-Proceedings of the American Mathematical Society 144(7) (2016), 3009–3018,
-doi:10.1090/proc/12955; read in arXiv:1510.08132v1, §3, Theorem 3.1, (3.1), p. 4
-(https://arxiv.org/pdf/1510.08132v1). -/
+Source: [H. Klaja, J. Mashreghi and T. Ransford, *On mapping theorems for numerical range*
+(§3, Theorem 3.1, (3.1), p. 4)][klaja2016mapping]. -/
 theorem norm_apply_sq_le_of_numericalRadius_le_one [CompleteSpace H]
     (T : H →L[ℂ] H) (hT : numericalRadius T ≤ 1)
     (x : H) (hx : ‖x‖ ≤ 1) : ‖T x‖ ^ 2 ≤ 2 + 2 * Real.sqrt (1 - ‖inner ℂ (T x) x‖ ^ 2) := by
