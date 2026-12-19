@@ -21,3 +21,7 @@
 ## Boundary data at a moving endpoint
 
 - [Which boundary data determine a wave at a moving wall?](incoming-wave-profiles-at-a-noncharacteristic-wall.md)
+
+## Reflection at a dynamical endpoint
+
+- [Reflected wave at an endpoint with an acceleration law](reflected-wave-at-an-endpoint-with-an-acceleration-law.md)
