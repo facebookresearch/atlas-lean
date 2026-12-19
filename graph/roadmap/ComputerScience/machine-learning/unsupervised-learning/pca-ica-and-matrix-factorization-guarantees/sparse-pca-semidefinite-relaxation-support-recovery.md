@@ -16,15 +16,20 @@ and let $k=O(\log p)$. Then (a) if $n/(k^2\log(p-k))$ exceeds a constant, the pr
 
 ## Expansion
 
+
 For diagonal thresholding, compare the chi-square fluctuations of sample variances on and off the support with sharp upper and lower tail bounds. For the SDP with $\rho_n=\beta/(2k)$, construct a primal–dual witness: a rank-one primal candidate supported on $S$ with a dual certificate whose validity reduces to spectral-norm and entrywise bounds on Wishart-type matrices; the tuning is essential, since a penalty exceeding every off-diagonal entry yields a singleton-support solution. For the information-theoretic limit, apply Fano's inequality over a packing of signed supports with a uniform prior, bounding Kullback–Leibler divergences between spiked Gaussian models.
+
+[Leading eigenspace of the sparse spiked covariance](sparse-spiked-covariance-leading-eigenspace.md) identifies the spike as the unique leading direction up to sign. [Chi-square error bounds for sparse PCA diagonal thresholding](sparse-pca-diagonal-threshold-chi-square-bounds.md) separates the two ways the sample variances can cross the threshold in the spiked identity model. The full thresholding success and converse arguments, the construction and verification of the SDP certificate, and the Fano lower bound remain to be supplied.
 
 ## Depends on
 
 - [Hotelling's characterization of the principal axes](../../../../Probability/linear-models-multivariate/principal-component-analysis/rayleigh-le-of-orthogonal.md)
+- [Leading eigenspace of the sparse spiked covariance](sparse-spiked-covariance-leading-eigenspace.md)
 
 ## Proof depends on
 
 - [Hotelling's characterization of the principal axes](../../../../Probability/linear-models-multivariate/principal-component-analysis/rayleigh-le-of-orthogonal.md)
+- [Chi-square error bounds for sparse PCA diagonal thresholding](sparse-pca-diagonal-threshold-chi-square-bounds.md)
 
 ## Sources
 
