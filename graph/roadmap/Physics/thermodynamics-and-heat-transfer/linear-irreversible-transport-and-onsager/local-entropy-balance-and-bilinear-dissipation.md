@@ -40,8 +40,8 @@ Statement prerequisites:
 
 Related reading:
 
-- [Fick's first law](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/fick-flux.md)
-- [Fick's second law from the continuity equation](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/fick-continuity-imply-diffusion.md)
+- [Fick's first law](../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/fick-flux.md)
+- [Fick's second law from the continuity equation](../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/fick-continuity-imply-diffusion.md)
 
 Proof prerequisites:
 

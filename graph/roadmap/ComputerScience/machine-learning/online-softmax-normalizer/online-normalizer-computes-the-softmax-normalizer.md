@@ -22,7 +22,7 @@ The recurrence is verified by induction on the input length, using the exponenti
 
 ## Remarks
 
-The source's claims beyond the statement above. Milakov and Gimelshein's Algorithm 3 initializes "$m_0 \gets -\infty$" and "$d_0 \gets 0$" before its loop (§3, Algorithm 3, lines 1–6), and they write: "The algorithm 3 calculates both the maximum value $m$ and the normalization term $d$ in a single pass over input vector with negligible additional cost of two operations per vector element." (§3).
+The source's claims beyond the statement above. Milakov and Gimelshein's Algorithm 3 sets $m_0 \gets -\infty$ and $d_0 \gets 0$ before its loop (§3, Algorithm 3, lines 1–6). They note that Algorithm 3 obtains both the maximum $m$ and the normalization term $d$ in one pass over the input vector, at a negligible extra cost of two operations for each element (§3).
 
 ## Sources
 

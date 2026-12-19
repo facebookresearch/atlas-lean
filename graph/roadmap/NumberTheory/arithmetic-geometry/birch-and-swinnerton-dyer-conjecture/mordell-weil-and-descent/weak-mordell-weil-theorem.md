@@ -20,11 +20,11 @@ Because $\operatorname{Sel}^{(n)}(E/K)$ is finite for every $n \ge 1$, the quoti
 
 ## Depends on
 
-- [Mordell Weil](../../../../AlgebraicGeometry/not-yet-classified/mordell-weil.md), for the finitely generated group $E(K)$
+- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/mordell-weil.md), for the finitely generated group $E(K)$
 
 ## Proof depends on
 
-- [Mordell Weil](../../../../AlgebraicGeometry/not-yet-classified/mordell-weil.md), since $G / nG$ is finite for every finitely generated abelian group $G$
+- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/mordell-weil.md), since $G / nG$ is finite for every finitely generated abelian group $G$
 
 ## Informally uses
 

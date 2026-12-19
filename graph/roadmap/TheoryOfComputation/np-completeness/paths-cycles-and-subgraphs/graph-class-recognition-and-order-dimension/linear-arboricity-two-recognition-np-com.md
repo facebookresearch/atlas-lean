@@ -16,7 +16,7 @@ The proof has two independent parts: [LINEAR ARBORICITY TWO RECOGNITION, the rec
 - [LINEAR ARBORICITY TWO RECOGNITION, the recognition of graphs of linear arboricity at most `2`, belongs to NP](part-01/linear-arboricity-two-recognition-mem-np.md)
 - [SAT reduces to LINEAR ARBORICITY TWO RECOGNITION, the recognition of graphs of linear arboricity at most `2`](part-01/sat-dec-poly-many-one-red-linear-arboric.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
