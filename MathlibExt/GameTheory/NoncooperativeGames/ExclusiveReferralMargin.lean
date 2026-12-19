@@ -16,12 +16,14 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.ExclusiveReferralMargin
 
-/-- **Profit on posting a retail price.** Each of two shops charges a price in
-$[0,1]$ to its own local customer and competes for one more comparison customer.
-Only the cheaper shop serves that customer, with an equal split at ties. A shop
-pays its own fee $f$ only on a comparison sale. The rival's inclusive upper tail
-is $S$; rival prices below the common floor $L$ are impossible and the only
-possible atom is at one. At the ceiling the rival's atom is therefore halved.
+/-- **Profit on posting a retail price.** For real numbers $f$, $L$ and $p$ and a function
+$S:\mathbb R\to\mathbb R$, the value is $p+(p-f)\,w$, where $w=1$ if $p<L$, $w=S(p)$ if
+$L\le p<1$, and $w=S(1)/2$ if $p\ge1$ (and $p\ge L$).
+
+It is meant to model a shop that sells to its own local customer at price $p\in[0,1]$ and
+competes for one comparison customer, served by the cheaper shop with an equal split at ties,
+paying its fee $f$ only on a comparison sale. There $S$ is the inclusive upper tail of the
+rival's price law, which puts no mass below the floor $L$ and has its only atom at one.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares unilateral
@@ -29,16 +31,21 @@ choices. The local demand and comparison-sale fee are specified here. -/
 def profit (f L : ℝ) (S : ℝ → ℝ) (p : ℝ) :=
   p + (p - f) * (if p<L then 1 else if p<1 then S p else S 1 / 2)
 
-/-- **The untolled shop gains more than the comparison service can collect.** Charge
-just the first shop a fee $0<c<1$ per comparison sale. At floor $L=(1+c)/2$ the
-upper tails on $[L,1]$ are $(1+c-p)/p$ for the tolled shop and $(1-p)/(p-c)$ for
-its rival. Draw each shop's quoteline independently from a uniform unit seed. The
-first shop has mass $c$ at one; the other has none. Every supported draw almost
-surely yields its shop's best profit, one and $1+c$ respectively, against all
-prices in $[0,1]$. At zero fee each can earn only one against the symmetric law.
-For every sub-ceiling rival draw the tolled shop's probability of a comparison
-sale is at most $1-c$: even the expected fee receipts cannot match the rival's
-profit gain $c$.
+-- Intended reading: with $u$ uniform on $[0,1]$, $a(u)$ and $b(u)$ are the random prices of
+-- the tolled shop and of its rival, $A$ and $B$ are their upper tails on $[L,1]$, and `profit`
+-- is a shop's expected profit against the rival's tail. No measure is built here.
+
+/-- **Quote maps and best responses when one shop pays a referral fee.** Let $0<c<1$,
+$L=(1+c)/2$, $A(p)=(1+c-p)/p$, $B(p)=(1-p)/(p-c)$, $a(u)=\min(1,(1+c)/(1+u))$ and
+$b(u)=(1+cu)/(1+u)$. Write $\pi(f,M,S,p)$ for `profit f M S p`. Then:
+- for $u\in[0,1]$: $a(u)$ and $b(u)$ lie in $[L,1]$, $a(u)=1$ exactly when $u\le c$, and
+  $b(u)=1$ exactly when $u=0$;
+- for $p\in[L,1]$ and $u\in[0,1]$: $p\le a(u)$ exactly when $u\le A(p)$, and $p\le b(u)$
+  exactly when $u\le B(p)$;
+- for $p\in[0,1]$: $\pi(c,L,B,p)\le1$, with equality exactly when $L\le p$; and
+  $\pi(0,L,A,p)\le1+c$, with equality exactly when $L\le p<1$;
+- for $p\in[L,1)$: $c(1-A(p))\le c(1-c)<c$;
+- with $T(z)=(1-z)/z$: $\pi(0,1/2,T,p)\le1$ for every $p\in[0,1]$, and $\pi(0,1/2,T,1)=1$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.5, p. 83, supplies independent
