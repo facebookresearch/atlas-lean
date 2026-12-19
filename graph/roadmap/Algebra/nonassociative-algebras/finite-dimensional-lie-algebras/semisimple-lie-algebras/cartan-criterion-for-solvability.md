@@ -19,10 +19,7 @@ Let $k$ be a field of characteristic $0$ and $\mathfrak g$ a finite-dimensional 
 - [An extension of a solvable Lie algebra by a solvable ideal is solvable](../solvable-and-nilpotent-lie-algebras/solvable-extension.md), to lift solvability from the quotient by the center
 - [Lie's theorem: a solvable Lie algebra acts by upper triangular matrices](../solvable-and-nilpotent-lie-algebras/lie-theorem-upper-triangular.md)
 - [Engel's theorem: nilpotent operators are simultaneously strictly upper triangular](../solvable-and-nilpotent-lie-algebras/engel-strictly-upper-triangular.md)
-
-## Expansion
-
-Attach the linear trace criterion for a Lie algebra of endomorphisms, applied to the adjoint image in Elduque, Chapter 2, §1, Proposition 1.11 and the proof of Theorem 1.12, p. 21.
+- [Trace criterion for solvability of a Lie algebra of endomorphisms](linear-trace-criterion-for-solvability.md)
 
 ## Sources
 
