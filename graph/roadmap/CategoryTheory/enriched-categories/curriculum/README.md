@@ -137,7 +137,7 @@ result of its own and counts toward no total.
   the tensor product of complexes (with Koszul signs), form a category enriched in cochain
   complexes of `R`-modules. Commutativity is needed for the Hom complex and the tensor product to
   be complexes of `R`-modules. Compare with the existing pages on
-  [linear Hom-complex enrichment](../../homological-algebra/homotopy-and-derived-categories/linear-hom-complex-enrichment/linear-hom-complex-enriched-category-hom.md)
+  [linear Hom-complex enrichment](../../homological-algebra/homotopy-and-derived-categories/dg-categories-and-dg-functors/linear-hom-complex-enrichment/linear-hom-complex-enriched-category-hom.md)
   and [enriched Hom transport](../enriched-hom-transport/README.md).
 - For `C` a monoid regarded as a discrete monoidal category and `V = Set`, compute the Day
   convolution of two functors `C → Set` and identify it with convolution of `C`-graded sets.
