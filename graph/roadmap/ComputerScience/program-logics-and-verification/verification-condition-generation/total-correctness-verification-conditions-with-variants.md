@@ -15,8 +15,7 @@ empty sequence or skip. Write $Q[E/V]$ for capture-avoiding substitution of $E$ 
 occurrences of variable $V$ in $Q$, and $E \ge 0$ for $\neg(E < 0)$.
 
 The verification conditions are a list of formulas, with repetitions retained and no commands in
-the formulas. Generate the list recursively in the order below. The assignment, conditional and
-sequence clauses use the same rules as for partial correctness.
+the formulas. Generate the list recursively in the order below.
 
 - For $[P]\ V := E\ [Q]$, take just $P \Rightarrow Q[E/V]$.
 - For $[P]\ \mathtt{if}\ S\ \mathtt{then}\ C_1\ \mathtt{else}\ C_2\ [Q]$, take the conditions of
