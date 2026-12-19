@@ -9,6 +9,7 @@ Kirchberg and Sierakowski, in their accepted Münster J. Math. manuscript (Remar
 ## Depends on
 
 - [A fixed proper-infinite amplification descends in exact C*-algebras, as a statement](exact-fixed-amplification-implies-individual-proper-infiniteness.md).
+- [Strong pure infiniteness in two-corner form](strong-pure-infiniteness-in-two-corner-form.md).
 
 ## Proof depends on
 
@@ -17,7 +18,7 @@ Kirchberg and Sierakowski, in their accepted Münster J. Math. manuscript (Remar
 
 ## Expansion
 
-- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
+The linked definition gives the two-corner formulation of strong pure infiniteness. The remaining expansion should supply or link definitions of exactness, rectangular matrix comparison, proper infiniteness, and the fixed-amplification hypothesis, and document the intermediate steps for the two linked implications with exact locators in the challenge file and preprint.
 
 ## Sources
 
