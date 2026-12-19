@@ -43,15 +43,17 @@ example {F : Type*} [Field F] [Fintype F] [DecidableEq F] {n : ℕ} (t : Fin (n 
   have hne : M ≠ B := fun he ↦ h (mem_singleton.mpr he)
   simpa [hne] using (mem_filter.mp hM).2
 
--- Six ternary vote levels already reduce the error below one third.
+-- Six ternary vote levels already reduce the error below one third. The combined answer reads
+-- the one-line estimator only at the `3 ^ 6` sampled directions.
 example {F : Type u} [Field F] [Fintype F] [DecidableEq F] {n : ℕ} (hn : 3 ≤ n)
     (hq : 3 * n < Fintype.card F) (O : Matrix (Fin n) (Fin n) F → F)
     (he : (univ.filter fun M ↦ O M ≠ M.permanent).dens ≤ 1 / (3 * (n : ℚ≥0))) :
-    ∃ (Z : Type u) (_ : Fintype Z) (run : Matrix (Fin n) (Fin n) F → Z → F),
-      ∀ A, (univ.filter fun z => run A z ≠ A.permanent).dens ≤ 1/3 := by
+    ∃ (t : Fin (n + 1) ↪ Fˣ) (combine : (Fin (3 ^ 6) → F) → F),
+      ∀ A, (univ.filter fun z : Fin (3 ^ 6) → Matrix (Fin n) (Fin n) F =>
+        combine (fun k => estimate t O A (z k)) ≠ A.permanent).dens ≤ 1 / 3 := by
   obtain ⟨t, base⟩ := exists_nodes_failure_le_four_ninths hn hq O he
-  obtain ⟨Z, fZ, _, agg, _, bound⟩ := exists_amplified_estimator (F := F) (n := n) 6
-  refine ⟨Z, fZ, fun A => agg (estimate t O A), fun A => (bound t O A (base A)).trans ?_⟩
+  obtain ⟨combine, bound⟩ := exists_amplified_estimator (F := F) (n := n) 6
+  refine ⟨t, combine, fun A => (bound t O A (base A)).trans ?_⟩
   change ((4 / 9 : ℚ≥0) * (76 / 81) ^ 6 : ℚ) ≤ (1 / 3 : ℚ≥0)
   push_cast
   decide +kernel

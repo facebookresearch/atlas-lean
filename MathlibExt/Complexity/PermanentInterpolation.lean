@@ -219,44 +219,81 @@ private theorem vote_error {Z : Type*} [Fintype Z] [Nonempty Z] [DecidableEq F] 
     rw [show (G.dens : ℚ) = 1 - B.dens by linarith]
     nlinarith [mul_le_mul_of_nonneg_left hquad nonneg])
 
-/-- **Amplified recovery from independent random lines.** Consider an $n$-square target matrix
-and an oracle on matrices over a finite field with decidable equality. Fix $n+1$ distinct
-nonzero interpolation nodes and assume that the fraction of incorrect one-line estimates on
-uniform directions is at most $4/9$ for every target. For each natural $j$ there is an
-aggregator, independent of the target and the oracle, whose seed consists of $3^j$ independent
-uniform directions. It queries the one-line estimator at the leaves of a ternary tree and
-combines triples by voting. Its failure fraction is at most $(4/9)(76/81)^j$ on every target.
+private theorem three_pow_succ (j : ℕ) : 3 ^ j + (3 ^ j + 3 ^ j) = 3 ^ (j + 1) := by ring
+
+-- Split a family indexed by `Fin (3 ^ (j + 1))` into three families indexed by `Fin (3 ^ j)`.
+private def splitThree (X : Type*) (j : ℕ) :
+    (Fin (3 ^ (j + 1)) → X) ≃ (Fin (3 ^ j) → X) × (Fin (3 ^ j) → X) × (Fin (3 ^ j) → X) :=
+  ((Equiv.arrowCongr (finCongr (three_pow_succ j).symm) (Equiv.refl X)).trans
+    (Fin.appendEquiv _ _).symm).trans
+    (Equiv.prodCongr (Equiv.refl _) (Fin.appendEquiv _ _).symm)
+
+-- The ternary vote tree: the values at the leaves are combined three at a time by voting.
+private def voteTree [DecidableEq F] : (j : ℕ) → (Fin (3 ^ j) → F) → F
+  | 0, v => v 0
+  | j + 1, v =>
+    tripleVote (voteTree j (splitThree F j v).1) (voteTree j (splitThree F j v).2.1)
+      (voteTree j (splitThree F j v).2.2)
+
+omit [Field F] in
+private theorem voteTree_error {X : Type*} [Fintype X] [Nonempty X] [DecidableEq F] (g : X → F)
+    (y : F) (hp : (univ.filter fun x => g x ≠ y).dens ≤ 4 / 9) (j : ℕ) :
+    (univ.filter fun z : Fin (3 ^ j) → X => voteTree j (g ∘ z) ≠ y).dens ≤
+      (4 / 9) * (76 / 81) ^ j := by
+  induction j with
+  | zero =>
+    have hc := Finset.card_equiv
+      (s := univ.filter fun z : Fin (3 ^ 0) → X => voteTree 0 (g ∘ z) ≠ y)
+      (t := univ.filter fun x => g x ≠ y) (Equiv.funUnique (Fin 1) X)
+      (fun z => by simp only [mem_filter, mem_univ, true_and]; rfl)
+    have heq : (univ.filter fun z : Fin (3 ^ 0) → X => voteTree 0 (g ∘ z) ≠ y).dens =
+        (univ.filter fun x => g x ≠ y).dens := by
+      rw [dens_eq_card_div_card, dens_eq_card_div_card, hc,
+        Fintype.card_congr (α := Fin (3 ^ 0) → X) (Equiv.funUnique (Fin 1) X)]
+    rw [heq, pow_zero, mul_one]; exact hp
+  | succ j ih =>
+    let G : (Fin (3 ^ j) → X) → F := fun w => voteTree j (g ∘ w)
+    have small : (76 / 81 : ℚ≥0) ≤ 1 := by exact_mod_cast (show (76 : ℚ) / 81 ≤ 1 by norm_num)
+    have cap : (4 / 9 : ℚ≥0) * (76 / 81) ^ j ≤ 4 / 9 :=
+      mul_le_of_le_one_right (by positivity) (pow_le_one₀ (by positivity) small)
+    have hc := Finset.card_equiv
+      (s := univ.filter fun z : Fin (3 ^ (j + 1)) → X => voteTree (j + 1) (g ∘ z) ≠ y)
+      (t := univ.filter fun w => tripleVote (G w.1) (G w.2.1) (G w.2.2) ≠ y) (splitThree X j)
+      (fun z => by simp only [mem_filter, mem_univ, true_and]; rfl)
+    have heq : (univ.filter fun z : Fin (3 ^ (j + 1)) → X => voteTree (j + 1) (g ∘ z) ≠ y).dens =
+        (univ.filter fun w : (Fin (3 ^ j) → X) × (Fin (3 ^ j) → X) × (Fin (3 ^ j) → X) =>
+          tripleVote (G w.1) (G w.2.1) (G w.2.2) ≠ y).dens := by
+      simp only [dens_eq_card_div_card, hc, Fintype.card_congr (splitThree X j)]
+    rw [heq]
+    exact (vote_error G y (ih.trans cap)).trans (by
+      rw [pow_succ, ← mul_assoc]; exact mul_le_mul_of_nonneg_right ih (by positivity))
+
+-- The combining rule in the proof is a ternary vote tree with `3 ^ j` leaves: the one-line
+-- estimates at the `3 ^ j` directions are combined three at a time by voting.
+/-- **Amplified recovery from independent random lines.** Let $F$ be a finite field with
+decidable equality and let $j$ be a natural number. There is a combining function from
+$3^j$-tuples of field elements to field elements, the same for every $n+1$ distinct nonzero
+nodes $t$, oracle $O$ and $n$-by-$n$ target $A$, with the following property. Whenever the
+one-line estimate at $A$ (with nodes $t$ and oracle $O$) is wrong for at most $4/9$ of the
+uniform directions, the combined value of the $3^j$ one-line estimates at the directions of a
+uniform $3^j$-tuple of directions differs from the permanent of $A$ for at most a fraction
+$(4/9)(76/81)^j$ of such tuples. The combining function sees the estimator only through its
+values at the tuple's directions.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Appendix 8.A, Theorem 8.30 (Lipton), p. 168,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
 The book interpolates the permanent on a random line over a finite field of size greater than
-$3n$ with an oracle of error at most $1/(3n)$, giving high-probability recovery. The vote
-tree, $3^j$ directions and error bound $(4/9)(76/81)^j$ are proved here; the source does not
+$3n$ with an oracle of error at most $1/(3n)$, giving high-probability recovery. The combining
+rule, $3^j$ directions and error bound $(4/9)(76/81)^j$ are proved here; the source does not
 give that rate. -/
 theorem exists_amplified_estimator [Fintype F] [DecidableEq F] (j : ℕ) :
-    ∃ (Z : Type u) (_ : Fintype Z) (_ : Nonempty Z)
-      (aggregate : (Matrix (Fin n) (Fin n) F → F) → Z → F),
-      Fintype.card Z = Fintype.card (Matrix (Fin n) (Fin n) F) ^ (3 ^ j) ∧
-      ∀ (t : Fin (n+1) ↪ Fˣ) (O : Matrix (Fin n) (Fin n) F → F) (A : Matrix (Fin n) (Fin n) F),
-        (univ.filter fun R => estimate t O A R ≠ A.permanent).dens ≤ 4/9 →
-          (univ.filter fun z => aggregate (estimate t O A) z ≠ A.permanent).dens ≤
-            (4/9) * (76/81) ^ j := by
-  induction j with
-  | zero =>
-    refine ⟨Mat n F, inferInstance, inferInstance, fun g z => g z, by simp, ?_⟩
-    intro t O A h; simpa using h
-  | succ j ih =>
-    obtain ⟨Z, fZ, nZ, a, size, ih⟩ := ih
-    refine ⟨Z × Z × Z, inferInstance, inferInstance,
-      fun g z => tripleVote (a g z.1) (a g z.2.1) (a g z.2.2), ?_, ?_⟩
-    · simp only [Fintype.card_prod, size, pow_succ (3 : ℕ) j, pow_mul]; ring
-    · intro t O A h
-      have pre := ih t O A h
-      have small : (76 / 81 : ℚ≥0) ≤ 1 := by exact_mod_cast (show (76 : ℚ) / 81 ≤ 1 by norm_num)
-      have cap : (4/9 : ℚ≥0) * (76/81)^j ≤ 4/9 :=
-        mul_le_of_le_one_right (by positivity) (pow_le_one₀ (by positivity) small)
-      exact (vote_error _ _ (pre.trans cap)).trans (by
-        rw [pow_succ, ← mul_assoc]; exact mul_le_mul_of_nonneg_right pre (by positivity))
+    ∃ combine : (Fin (3 ^ j) → F) → F,
+      ∀ (t : Fin (n + 1) ↪ Fˣ) (O : Matrix (Fin n) (Fin n) F → F) (A : Matrix (Fin n) (Fin n) F),
+        (univ.filter fun R => estimate t O A R ≠ A.permanent).dens ≤ 4 / 9 →
+          (univ.filter fun z : Fin (3 ^ j) → Matrix (Fin n) (Fin n) F =>
+            combine (fun k => estimate t O A (z k)) ≠ A.permanent).dens ≤
+              (4 / 9) * (76 / 81) ^ j :=
+  ⟨voteTree j, fun t O A h => voteTree_error (estimate t O A) A.permanent h j⟩
 
 end Matrix.PermanentInterpolation
