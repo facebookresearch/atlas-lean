@@ -15,7 +15,6 @@ public import CSLibExt.Complexity.NPComplete.MinimumSnpRemovalDefs
 import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 import CSLibExt.Computability.Complexity.Karp.CliqueVerify
 import CSLibExt.Computability.Complexity.PairEncodingConverter
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
@@ -56,8 +55,8 @@ with rows `0` and `1`; thus `C` is a vertex cover of size at most `k ≤ n` and 
 size `k`.
 
 Polynomial time: the components are built with `StreamScan.polyScan`, `IsPolyTime.iterate`,
-`polyAppend`, `polyDelimit`, `polyIte`, and two short `Bool`-stack `TM2` machines (bit reversal
-and quadratic unary padding) proved via `Host.isPolyTime_reduction`, `moveB_run` and `splitB_run`.
+`PHCollapse.polySize`, `polyAppend`, `polyDelimit`, `polyIte`, and a two-stack `Bool` `TM2`
+bit-reversal machine proved via `Host.isPolyTime_reduction` and `moveB_run`.
 
 Lancia, Bafna, Istrail, Lippert, and Schwartz state Theorem 8 (p. 193) without proof, as following
 from Lemma 7 (p. 190) and the NP-hardness of MAXCUT on 3-regular graphs; the construction above
@@ -82,10 +81,9 @@ open Cslib.Complexity.Karp (pairs adjBits toGraph encodeKG noKG reduceClique fli
 open Cslib.Complexity.PolynomialEncoding.StreamScan
   (scan polyScan polyAppend polyDelimit)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop (polyHead polyTail polyIte)
-open Cslib.Complexity.PolynomialEncoding (splitB splitB_run)
 open Cslib.Complexity.DenseSAT.Converter
   (delimit_eq bitEncode_cons bitEncode_eq_flatMap length_bitEncode_list)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polySize)
 open Turing Function MetaMathlibExt.TM2Program
 
 /-! ### Part 1: Combinatorial reduction from VERTEX-COVER to MINIMUM SNP REMOVAL -/
@@ -433,7 +431,7 @@ private theorem noMsr_not_feasible : ¬ MinimumSnpRemovalFeasible noMsr := by
   have h2 := (col ⟨2, by decide⟩).isLt
   omega
 
-/-! ### Part 2: Bit-reversal and quadratic unary-padding machines -/
+/-! ### Part 2: Bit reversal and quadratic unary padding -/
 
 private theorem isPolyTime_rev : IsPolyTime (List.reverse : List Bool → List Bool) := by
   let prog : Bool → TM2.Stmt (fun _ : Fin 2 => Bool) Bool Bool
@@ -451,109 +449,34 @@ private theorem isPolyTime_rev : IsPolyTime (List.reverse : List Bool → List B
   refine ⟨v, S, hr.le (by simp), ?_⟩
   simpa [comp] using ho
 
-private inductive PadLab | copy | pushX | sep | loop | inner1 | inner2 | done
-  deriving DecidableEq
-
-private instance instFintypePadLab : Fintype PadLab where
-  elems := ⟨↑[PadLab.copy, .pushX, .sep, .loop, .inner1, .inner2, .done], by decide⟩
-  complete x := by cases x <;> decide
-
-private def padProg : PadLab → TM2.Stmt (fun _ : Fin 4 => Bool) PadLab Bool
-  | .copy => splitB 0 1 2 some id id .copy .pushX
-  | .pushX => splitB 2 0 3 some id id .pushX .sep
-  | .sep => .push 3 (fun _ => false) (.goto fun _ => .loop)
-  | .loop => .pop 1 (fun _ o => o.isSome)
-      (.branch id (.goto fun _ => .inner1) (.goto fun _ => .done))
-  | .inner1 => splitB 0 2 3 some id (fun _ => true) .inner1 .inner2
-  | .inner2 => moveB 2 0 some id .inner2 .loop
-  | .done => .halt
-
 private def quadPad (x : List Bool) : List Bool :=
   List.replicate (x.length * x.length) true ++ false :: x
 
-private theorem pad_loop_run (x : List Bool) :
-    ∀ (c out : List Bool) (v : Bool) (S : Fin 4 → List Bool),
-      S 0 = x → S 1 = c → S 2 = [] → S 3 = out →
-      ∃ v' S', Run padProg (c.length * (2 * x.length + 3) + 1) ⟨some .loop, v, S⟩
-        ⟨some .done, v', S'⟩ ∧ S' 3 = List.replicate (c.length * x.length) true ++ out := by
-  intro c
-  induction c with
-  | nil =>
-    intro out v S _ h1 _ h3
-    refine ⟨false, S, ?_, by simpa using h3⟩
-    simp only [List.length_nil, Nat.zero_mul, Nat.zero_add]
-    apply Run.single
-    have hu : update S 1 [] = S := by rw [← h1, update_eq_self]
-    simp [padProg, TM2.stepAux, h1, hu]
-  | cons b cs ih =>
-    intro out v S h0 h1 h2 h3
-    let T0 := update S 1 cs
-    have r0 : Run padProg 1 ⟨some .loop, v, S⟩ ⟨some .inner1, true, T0⟩ := by
-      apply Run.single
-      simp [padProg, TM2.stepAux, h1, T0]
-    obtain ⟨S1, r1, h10, h12, h13, h1k⟩ := splitB_run (M := padProg)
-      (a := (0 : Fin 4)) (b := 2) (c := 3) (d := some) (gb := id) (gc := fun _ => true)
-      (self := .inner1) (next := .inner2) rfl (by decide) (by decide) (by decide)
-      id (fun _ => rfl) x [] true T0 rfl (by simp [T0, h0])
-    have h12' : S1 2 = x.reverse := by simpa [T0, h2] using h12
-    have h13' : S1 3 = List.replicate x.length true ++ out := by
-      have hm : (x.map fun _ => true).reverse = List.replicate x.length true := by
-        rw [List.map_const', List.reverse_replicate]
-      simpa [T0, h3, hm] using h13
-    have h11 : S1 1 = cs := by
-      rw [h1k 1 (by decide) (by decide) (by decide)]
-      simp [T0]
-    obtain ⟨v2, S2, r2, h22, h20, h2k⟩ := moveB_run (M := padProg)
-      (a := (2 : Fin 4)) (b := 0) (d := some) (g := id) (self := .inner2) (next := .loop)
-      rfl (by decide) x.reverse x.reverse [] false S1 (by simpa using h12')
-      (by simp [IsBitBlock]) rfl
-    have h20' : S2 0 = x := by simpa [h10] using h20
-    have h21 : S2 1 = cs := (h2k 1 (by decide) (by decide)).trans h11
-    have h23 : S2 3 = List.replicate x.length true ++ out :=
-      (h2k 3 (by decide) (by decide)).trans h13'
-    obtain ⟨v', S', r3, h3'⟩ := ih (List.replicate x.length true ++ out) v2 S2 h20' h21 h22 h23
-    refine ⟨v', S', ((r0.trans r1).trans (r2.trans r3)).of_eq ?_, ?_⟩
-    · simp only [List.length_cons, List.length_reverse]
-      ring
-    · rw [h3', ← List.append_assoc, ← List.replicate_add]
-      congr 2
-      simp [Nat.succ_mul, Nat.add_comm]
-
 private theorem isPolyTime_quadPad : IsPolyTime quadPad := by
-  let comp : Cslib.Complexity.Host.Comp := {
-    K := Fin 4, Γ := fun _ => Bool, L := PadLab, prog := padProg,
-    ks := [0, 1, 2, 3], ks_nodup := by decide, mem_ks := by decide }
-  refine Cslib.Complexity.Host.isPolyTime_reduction (c := comp) (cX := 0) (cO := 3)
-    (gX := id) (start := .copy) (done := .done) (Equiv.refl Bool) quadPad
-    (Polynomial.C 2 * Polynomial.X ^ 2 + Polynomial.C 5 * Polynomial.X + Polynomial.C 4)
-    rfl fun x => ?_
-  let S0 : Fin 4 → List Bool := update (fun _ => []) 0 (x.map id)
-  obtain ⟨S1, r1, h10, h11, h12, h1k⟩ := splitB_run (M := padProg)
-    (a := (0 : Fin 4)) (b := 1) (c := 2) (d := some) (gb := id) (gc := id)
-    (self := .copy) (next := .pushX) rfl (by decide) (by decide) (by decide)
-    id (fun _ => rfl) x [] false S0 rfl (by simp [S0])
-  have h11' : S1 1 = x.reverse := by simpa [S0] using h11
-  have h12' : S1 2 = x.reverse := by simpa [S0] using h12
-  have h13 : S1 3 = [] := (h1k 3 (by decide) (by decide) (by decide)).trans (by simp [S0])
-  obtain ⟨S2, r2, h22, h20, h23, h2k⟩ := splitB_run (M := padProg)
-    (a := (2 : Fin 4)) (b := 0) (c := 3) (d := some) (gb := id) (gc := id)
-    (self := .pushX) (next := .sep) rfl (by decide) (by decide) (by decide)
-    id (fun _ => rfl) x.reverse [] false S1 rfl (by simpa using h12')
-  have h20' : S2 0 = x := by simpa [h10] using h20
-  have h23' : S2 3 = x := by simpa [h13] using h23
-  have h21 : S2 1 = x.reverse := (h2k 1 (by decide) (by decide) (by decide)).trans h11'
-  let S3 := update S2 3 (false :: S2 3)
-  have r3 : Run padProg 1 ⟨some .sep, false, S2⟩ ⟨some .loop, false, S3⟩ := by
-    apply Run.single
-    simp [padProg, TM2.stepAux, S3]
-  obtain ⟨v', S', r4, h4'⟩ := pad_loop_run x x.reverse (false :: x) false S3
-    (by simp [S3, h20']) (by simp [S3, h21]) (by simp [S3, h22]) (by simp [S3, h23'])
-  refine ⟨v', S', ((r1.trans r2).trans (r3.trans r4)).le ?_, ?_⟩
-  · simp only [List.length_reverse, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow,
-      Polynomial.eval_C, Polynomial.eval_X]
-    ring_nf
-    omega
-  · simpa [comp, quadPad] using h4'
+  have hscan : ∀ l : List Bool,
+      scan (fun () _ => ((), [true])) (fun () => []) () l = List.replicate l.length true := by
+    intro l
+    induction l with
+    | nil => rfl
+    | cons _ l ih => simpa [scan, List.replicate_succ] using ih
+  have h0 : IsPolyTime fun x : List Bool => List.replicate (x.length * x.length) false := by
+    have heq : (fun x : List Bool => List.replicate ((Polynomial.X ^ 2).eval x.length) false) =
+        fun x : List Bool => List.replicate (x.length * x.length) false := by
+      funext x
+      simp [sq]
+    exact heq ▸ polySize (Polynomial.X ^ 2)
+  have htrues : IsPolyTime fun x : List Bool => List.replicate (x.length * x.length) true := by
+    have h1 := h0.comp (polyScan (fun () _ => ((), [true])) (fun () => []) ())
+    have heq : ((scan (fun () _ => ((), [true])) (fun () => []) ()) ∘
+        fun x : List Bool => List.replicate (x.length * x.length) false) =
+        fun x : List Bool => List.replicate (x.length * x.length) true := by
+      funext x
+      simp [hscan]
+    exact heq ▸ h1
+  have hid : IsPolyTime (id : List Bool → List Bool) := ⟨Turing.idComputableInPolyTime _⟩
+  have hfx : IsPolyTime fun x : List Bool => false :: x := by
+    simpa [List.singleton_append] using polyAppend (polyConst [false]) hid
+  exact polyAppend htrues hfx
 
 /-! ### Part 3: Unary-to-binary conversion via iterated finite-state scan -/
 
