@@ -15,6 +15,12 @@ By Poisson summation, for $s \ge \eta_\varepsilon(L)$ the Gaussian mass of each 
 - [Shortest independent vectors problem](../lattice-gaussians-and-smoothing-parameter/lattice-search-problems/sivp.md)
 - [Approximate lattice problems GapSVP and SIVP](../../isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/gapsvp-and-sivp.md)
 
+## Proof depends on
+
+- [Smoothing parameter of a lattice](../lattice-gaussians-and-smoothing-parameter/smoothing-parameter.md)
+- [Gaussian function, Gaussian mass and discrete Gaussian on a lattice](../lattice-gaussians-and-smoothing-parameter/discrete-gaussian-on-a-lattice.md)
+- [Norm tail of the discrete Gaussian above the smoothing parameter](../lattice-gaussians-and-smoothing-parameter/discrete-gaussian-norm-tail.md)
+
 ## Sources
 
 - Daniele Micciancio and Oded Regev, "Worst-Case to Average-Case Reductions Based on Gaussian Measures", SIAM Journal on Computing 37(1), 2007, Lemmas 5.7 and 5.8, Theorem 5.9, Corollary 5.13 and Theorem 5.23.

@@ -7,6 +7,10 @@ For a matrix $A \in \mathbb{Z}_q^{n \times m}$, the *$q$-ary kernel lattice* is 
 - [Shortest vector problem](lattice-search-problems/svp-sivp-givp-and-gdd.md)
 - [The short integer solution problem in the Euclidean norm](../lattice-problems/sis-euclidean-norm.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Ajtai, "Generating Hard Instances of Lattice Problems", Proceedings of the 28th Annual ACM Symposium on Theory of Computing (STOC), 1996.

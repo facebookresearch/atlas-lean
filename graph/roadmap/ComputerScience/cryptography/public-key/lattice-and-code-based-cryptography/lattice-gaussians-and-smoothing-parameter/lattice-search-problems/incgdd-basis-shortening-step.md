@@ -11,6 +11,11 @@ Start with $S_{\mathrm{cur}} = S$ and keep the computable radius $r = \|S\|/8 > 
 - [Incremental guaranteed distance decoding problem](inc-gdd.md)
 - [Generalized independent vectors problem](givp.md)
 
+## Proof depends on
+
+- [Incremental guaranteed distance decoding problem](inc-gdd.md)
+- [Generalized independent vectors problem](givp.md)
+
 ## Sources
 
 - D. Micciancio and O. Regev, "Worst-Case to Average-Case Reductions Based on Gaussian Measures", SIAM Journal on Computing 37(1), 2007, Lemma 5.10.
