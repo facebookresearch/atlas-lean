@@ -1,4 +1,4 @@
-# Separable polynomials over a semiring
+# Separable polynomials over a commutative semiring
 
 For a polynomial $f$ over a commutative semiring $R$, separability means that $f$ and its formal derivative $f'$ are coprime, in the sense that $af+bf'=1$ for some $a,b\in R[X]$. This definition also applies when $R$ is not a field.
 

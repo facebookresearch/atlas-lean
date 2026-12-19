@@ -2,7 +2,7 @@
 
 Separable polynomials and extensions, the primitive element theorem, separable contraction, separably closed fields and separable closures, purely inseparable extensions and their exponents, perfect fields and perfect closures, and separable and inseparable degrees in towers.
 
-- [Separable polynomials over a semiring](separable-polynomials-over-a-semiring/README.md)
+- [Separable polynomials over a commutative semiring](separable-polynomials-over-a-commutative-semirin/README.md)
 - [A power basis of a finite separable extension](a-power-basis-of-a-finite-separable-extension/README.md)
 - [Natural-valued separable degree of a field extension](natural-valued-separable-degree-of-a-field-exten/README.md)
 - [A separable and purely inseparable algebra comes from its base](a-separable-and-purely-inseparable-algebra-comes/README.md)

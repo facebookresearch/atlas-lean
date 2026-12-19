@@ -10659,7 +10659,7 @@
   "Mathlib/FieldTheory/RatFunc/Luroth": {"to": "FieldTheory/transcendental-extensions", "title": "Lüroth's theorem"},
   "Mathlib/FieldTheory/RatFunc/Valuation": {"to": "RingTheory/valuation-rings", "title": "Valuation at infinity of a rational function field"},
   "Mathlib/FieldTheory/Relrank": {"to": "FieldTheory/extensions-and-closure", "title": "Degrees of intermediate fields"},
-  "Mathlib/FieldTheory/Separable": {"to": "FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions", "title": "Separable polynomials over a semiring"},
+  "Mathlib/FieldTheory/Separable": {"to": "FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions", "title": "Separable polynomials over a commutative semiring"},
   "Mathlib/FieldTheory/SeparableClosure": {"to": "FieldTheory/extensions-and-closure", "title": "Separably closed fields and separable closure"},
   "Mathlib/FieldTheory/SeparableDegree": {"to": "FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions", "title": "Natural-valued separable degree of a field extension"},
   "Mathlib/FieldTheory/SeparablyGenerated": {"to": "FieldTheory/transcendental-extensions", "title": "Separably generated extensions"},
