@@ -44,13 +44,4 @@ in polynomial time. -/
 public theorem_wanted betweenness_mem_NP :
     betweennessDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to BETWEENNESS.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), BETWEENNESS; M. Opatrny, "Total ordering problem" (1979). -/
-public theorem_wanted satDec_polyManyOneRed_betweenness :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec betweennessDec
-
 end MetaMathlibExt.Complexity.NPComplete.Betweenness
