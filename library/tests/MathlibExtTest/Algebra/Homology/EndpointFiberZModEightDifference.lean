@@ -9,13 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.ShortComplex.EndpointFiberFunctorTransformations
-public import MathlibExtTest.Algebra.Homology.OriginalSplitPointZModEightFunctorControl
+public import MathlibExtTest.Algebra.Homology.SplittingHomQuotientZModEightControls
 
 /-!
 # Scalar four loses a fiber difference while scalar three preserves all fibers
 
 Use the split `ZMod 8` row and scalar natural transformations from
-`OriginalSplitPointZModEightFunctorControl`. Translation of the zero
+`SplittingHomQuotientZModEightControls`. Translation of the zero
 endpoint representative by scalar two is nontrivial. Scalar four on
 the mapped row kills its first-coordinate difference. Scalar three has
 an inverse at the first endpoint and gives a bijection on every fiber.
@@ -31,7 +31,7 @@ namespace EndpointFiberZModEightDifference
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ShortComplex
 open CategoryTheory.ShortComplex.Splitting
-open OriginalSplitPointZModEightFunctorControl
+open SplittingHomQuotientZModEightControls
 
 /-- The zero endpoint has its section representative in the identity-coefficient row.
 

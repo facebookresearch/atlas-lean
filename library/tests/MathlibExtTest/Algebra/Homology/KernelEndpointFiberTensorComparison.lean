@@ -30,7 +30,7 @@ namespace KernelEndpointFiberTensorComparison
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ShortComplex
 open CategoryTheory.ShortComplex.Splitting
-open OriginalSplitPointTensorQuotientControl EndpointFiberTensorDifference
+open SplittingHomQuotientTensorControls EndpointFiberTensorDifference
 
 /-- The first-endpoint coordinate of the native kernel difference is twice the identity.
 

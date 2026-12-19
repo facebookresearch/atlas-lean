@@ -9,13 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.ShortComplex.EndpointFiberCoefficients
-public import MathlibExtTest.Algebra.Homology.OriginalSplitPointTensorQuotientControl
+public import MathlibExtTest.Algebra.Homology.SplittingHomQuotientTensorControls
 
 /-!
 # A nonzero zero-endpoint fiber difference killed by tensoring
 
 Use the split integer row and the tensor coefficient `H=-⊗ℤ/2` from
-`OriginalSplitPointTensorQuotientControl`. In the fiber over the zero
+`SplittingHomQuotientTensorControls`. In the fiber over the zero
 endpoint, translate the zero section representative by twice the
 identity at the first endpoint. This point differs from the base by a
 nonzero first coordinate, but its tensor image agrees with the mapped
@@ -32,7 +32,7 @@ namespace EndpointFiberTensorDifference
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ShortComplex
 open CategoryTheory.ShortComplex.Splitting
-open OriginalSplitPointTensorQuotientControl
+open SplittingHomQuotientTensorControls
 
 /-- The zero endpoint has its splitting section representative.
 
