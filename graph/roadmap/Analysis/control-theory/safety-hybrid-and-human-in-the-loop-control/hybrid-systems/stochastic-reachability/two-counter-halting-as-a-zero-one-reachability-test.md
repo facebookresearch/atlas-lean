@@ -7,10 +7,10 @@ The halting problem for these programs reduces effectively to almost-sure reacha
 ## Depends on
 
 - [Reachability tests for a stochastic hybrid system](reachability-tests-for-a-stochastic-hybrid-system.md)
-- [Two-register Minsky programs and finite-run reachability](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md): the instruction convention here separates a zero test from a decrement.
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md): effectivity concerns finite descriptions.
-- [Atomless measure](../../../../MeasureTheory/measures/atomless-measures/is-atomless.md)
-- [Point mass on a measurable set](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md)
+- [Two-register Minsky programs and finite-run reachability](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md): the instruction convention here separates a zero test from a decrement.
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md): effectivity concerns finite descriptions.
+- [Atomless measure](../../../../../MeasureTheory/measures/atomless-measures/is-atomless.md)
+- [Point mass on a measurable set](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md)
 
 ## Proof depends on
 

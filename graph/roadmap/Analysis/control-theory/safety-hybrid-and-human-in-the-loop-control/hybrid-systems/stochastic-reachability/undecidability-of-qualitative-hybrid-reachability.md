@@ -7,13 +7,13 @@ The undecidability concerns descriptions that can effectively express the instan
 ## Depends on
 
 - [Reachability tests for a stochastic hybrid system](reachability-tests-for-a-stochastic-hybrid-system.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Atomless measure](../../../../MeasureTheory/measures/atomless-measures/is-atomless.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Atomless measure](../../../../../MeasureTheory/measures/atomless-measures/is-atomless.md)
 
 ## Proof depends on
 
 - [Two-counter halting as a zero-one reachability test](two-counter-halting-as-a-zero-one-reachability-test.md)
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md): halting from two zero counters.
+- [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md): halting from two zero counters.
 
 ## Sources
 

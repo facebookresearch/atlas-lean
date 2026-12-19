@@ -11,7 +11,7 @@ The kernel formula uses the law on $R_e(w)$ as given. For a legal mixed step, th
 ## Depends on
 
 - [Hybrid automata and their executions](../hybrid-automata-and-their-executions.md): the continuous evolution is specified here by a function rather than by a set of velocities.
-- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Kernels between measurable spaces](kernels-between-measurable-spaces.md)
 - [Markov property of a kernel](markov-property-of-a-kernel.md)
 

@@ -14,10 +14,10 @@ Then it is decidable whether $r_\mu(B)=1$ and whether $r_\mu(B)=0$. The ordered 
 
 - [Strong resets on simple cycles](strong-resets-on-simple-cycles.md)
 - [Reachability tests for a stochastic hybrid system](reachability-tests-for-a-stochastic-hybrid-system.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Mixed steps of a stochastic hybrid system](mixed-steps-of-a-stochastic-hybrid-system.md)
-- [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
-- [Counting measure of a measurable set](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/counting-measure.md)
+- [Lebesgue measure on the real line](../../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
+- [Counting measure of a measurable set](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/counting-measure.md)
 
 ## Proof depends on
 

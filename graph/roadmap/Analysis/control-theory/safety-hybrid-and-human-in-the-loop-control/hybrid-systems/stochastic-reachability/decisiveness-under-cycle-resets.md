@@ -14,7 +14,7 @@ $$
 
 ## Proof depends on
 
-- [Lévy's upward theorem](../../../../Probability/martingales/levy-s-upward-theorem/levy-upward-theorem.md): include the selected edge in the history before revealing the next valuation.
+- [Lévy's upward theorem](../../../../../Probability/martingales/levy-s-upward-theorem/levy-upward-theorem.md): include the selected edge in the history before revealing the next valuation.
 - [Markov property of a kernel](markov-property-of-a-kernel.md): the conditional law of the run after the selected strong-reset edge.
 
 ## Expansion

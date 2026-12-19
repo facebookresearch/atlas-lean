@@ -7,8 +7,8 @@ Let $A\subseteq S$ be measurable and satisfy $P_\mu(F A)=1$ for every $\mu$. Sup
 ## Depends on
 
 - [Markov property of a kernel](markov-property-of-a-kernel.md)
-- [Markov chain path measure](../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-path-measure.md)
-- [Point mass on a measurable set](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md)
+- [Markov chain path measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-path-measure.md)
+- [Point mass on a measurable set](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md)
 
 ## Proof depends on
 

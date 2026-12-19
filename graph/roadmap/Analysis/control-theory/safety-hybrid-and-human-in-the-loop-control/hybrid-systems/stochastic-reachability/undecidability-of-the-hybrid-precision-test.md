@@ -11,13 +11,13 @@ This remains undecidable for each fixed rational precision $0<\epsilon<1/2$, wit
 ## Depends on
 
 - [Reachability tests for a stochastic hybrid system](reachability-tests-for-a-stochastic-hybrid-system.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Atomless measure](../../../../MeasureTheory/measures/atomless-measures/is-atomless.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Atomless measure](../../../../../MeasureTheory/measures/atomless-measures/is-atomless.md)
 
 ## Proof depends on
 
 - [Two-counter halting as a zero-one reachability test](two-counter-halting-as-a-zero-one-reachability-test.md): the reduced instances have probabilities in $\{0,1\}$.
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Sources
 

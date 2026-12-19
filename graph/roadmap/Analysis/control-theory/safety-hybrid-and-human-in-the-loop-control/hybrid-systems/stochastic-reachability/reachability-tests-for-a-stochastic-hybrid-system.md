@@ -7,8 +7,8 @@ The two qualitative tests ask separately whether $r_\mu(B)=1$ and whether $r_\mu
 ## Depends on
 
 - [Mixed steps of a stochastic hybrid system](mixed-steps-of-a-stochastic-hybrid-system.md)
-- [Markov chain path measure](../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-path-measure.md)
-- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Markov chain path measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-path-measure.md)
+- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 

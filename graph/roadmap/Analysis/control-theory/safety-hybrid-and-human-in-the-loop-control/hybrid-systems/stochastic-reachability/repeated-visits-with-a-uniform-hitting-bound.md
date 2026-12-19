@@ -5,12 +5,12 @@ Let $K$ be a Markov kernel on a measurable space $S$. Write $P_\mu$ for the path
 ## Depends on
 
 - [Markov property of a kernel](markov-property-of-a-kernel.md)
-- [Markov chain path measure](../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-path-measure.md)
-- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Markov chain path measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-path-measure.md)
+- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 
-- [Lévy's upward theorem](../../../../Probability/martingales/levy-s-upward-theorem/levy-upward-theorem.md): apply it to the indicator of eventual hitting and the increasing history of the run.
+- [Lévy's upward theorem](../../../../../Probability/martingales/levy-s-upward-theorem/levy-upward-theorem.md): apply it to the indicator of eventual hitting and the increasing history of the run.
 
 ## Expansion
 

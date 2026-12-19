@@ -5,7 +5,7 @@ For a stochastic hybrid system on $S$ and a measurable set $B\subseteq S$, the a
 ## Depends on
 
 - [Reachability tests for a stochastic hybrid system](reachability-tests-for-a-stochastic-hybrid-system.md)
-- [Point mass on a measurable set](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md)
+- [Point mass on a measurable set](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md)
 
 ## Proof depends on
 
