@@ -11,6 +11,8 @@ Under the multispecies coalescent with one lineage sampled per taxon, Allman, De
 ## Proof depends on
 
 - [Gene trees restricted to a taxon subset follow the induced species tree](quartet-concordance-inside-larger-trees.md)
+- [The species-tree root is not identifiable from unrooted quartet probabilities](four-taxon-root-non-identifiability.md)
+- [Unrooted gene-tree probabilities are polynomials in transformed branch lengths](unrooted-gene-tree-probability-polynomials.md)
 
 ## Expansion
 
