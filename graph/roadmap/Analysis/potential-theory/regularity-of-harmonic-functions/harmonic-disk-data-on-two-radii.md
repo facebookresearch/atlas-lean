@@ -1,0 +1,32 @@
+# Which pairs of radii determine a harmonic function on a disk?
+
+Let $u$ be a real harmonic function on the open disk $|z|<R$ in the plane, and fix $0<\alpha\le\pi$. On each of the rays with arguments $0$ and $\alpha$, sample $u$ at any sequence of distinct radii in $(0,R)$ tending to zero. The two sequences need not be the same. These data determine $u$ on the disk if and only if $\alpha/\pi$ is irrational.
+
+More precisely, in polar coordinates $z=re^{i\theta}$, write the homogeneous term of degree $n\ge1$ in the Taylor expansion at the center as
+
+$$
+ r^n\big(a_n\cos(n\theta)+b_n\sin(n\theta)\big).
+$$
+
+For $n\ge0$ let $d_n$ and $e_n$ be the coefficients of $r^n$ in the Taylor series at $r=0$ of the two radial restrictions $r\mapsto u(r)$ and $r\mapsto u(re^{i\alpha})$. The samples determine both series. The constant terms are $d_0=e_0=u(0)$. For every $n\ge1$, $a_n=d_n$; if moreover $\sin(n\alpha)\ne0$, then
+
+$$
+ b_n=\frac{e_n-d_n\cos(n\alpha)}{\sin(n\alpha)}.
+$$
+
+When $\alpha/\pi=p/q$ in lowest terms, the kernel of the linear map sending $u$ to its two sample sequences consists exactly of the harmonic functions on the disk whose Taylor series at zero has zero constant term and contains only terms $b_{jq}r^{jq}\sin(jq\theta)$ for $j\ge1$; in particular this kernel does not depend on the chosen sequences. Also $\operatorname{Im}(z^q)$ is a nonzero harmonic function that vanishes on both rays.
+
+## Depends on
+
+- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): harmonic means twice continuously differentiable with vanishing Laplacian in the open disk; no boundary trace at radius $R$ is required.
+- [Real-analytic functions on open subsets of $\mathbb{R}^n$](real-analytic-function.md): it supplies the Taylor expansion at the center, whose homogeneous terms the statement uses.
+
+## Proof depends on
+
+- [Harmonic functions on simply connected domains are real parts](../exists-differentiable-on-re-eq-of-harmon.md)
+- [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md)
+- [Harmonic functions with the same derivatives at a point of a connected open set coincide](harmonic-functions-with-equal-derivatives-at-a-point-coincide.md)
+
+## Sources
+
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=237), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.4.1, (6.4.6)–(6.4.10), printed p. 227, for the angular modes $\cos(n\theta)$ and $\sin(n\theta)$. The main result is derived here.
