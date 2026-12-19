@@ -75,7 +75,8 @@ theorem homCoordinates_first (x : P ⟶ S.X₁) :
     homCoordinates s P (x ≫ S.f) = (x, 0) := by
   apply Prod.ext
   · exact comp_f_comp_retraction s P x
-  · rw [homCoordinates, Category.assoc, S.zero, Limits.comp_zero]
+  · change (x ≫ S.f) ≫ S.g = 0
+    rw [Category.assoc, S.zero, Limits.comp_zero]
 
 /-- The section morphism has zero first coordinate and its last coordinate.
 
@@ -85,7 +86,8 @@ Source: derived here. -/
 theorem homCoordinates_last (x : P ⟶ S.X₃) :
     homCoordinates s P (x ≫ s.s) = (0, x) := by
   apply Prod.ext
-  · rw [homCoordinates, Category.assoc, s.s_r, Limits.comp_zero]
+  · change (x ≫ s.s) ≫ s.r = 0
+    rw [Category.assoc, s.s_r, Limits.comp_zero]
   · exact comp_section_comp_g s P x
 
 /-- Splitting-compatible row morphisms retain the endpoint Hom coordinate square.
