@@ -1,4 +1,4 @@
-# Subgroup index and counting cosets
+# Multiplicativity of index in a subgroup chain
 
 For subgroups $H\le K\le G$ of a group, write $[B:A]$ for the number of left cosets of $A$ in $B$ if that number is finite, and $0$ if it is infinite. Then $[K:H]\,[G:K]=[G:H]$.
 

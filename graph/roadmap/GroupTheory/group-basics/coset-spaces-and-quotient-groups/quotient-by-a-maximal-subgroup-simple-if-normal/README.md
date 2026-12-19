@@ -1,4 +1,4 @@
-# Simple groups and maximal normal subgroups
+# Quotient by a maximal subgroup: simple if normal
 
 Let $M$ be a normal subgroup of a group $G$. Suppose $M\ne G$ and there is no subgroup strictly between $M$ and $G$. Then $G/M$ is simple: it is nontrivial and its only normal subgroups are the trivial subgroup and itself.
 
