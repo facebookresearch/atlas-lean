@@ -14,11 +14,16 @@ Conversely, a set with these three properties shows that $M_1$ is not reachable 
 - [Reachability set and reachability graph](../reachability-set-and-reachability-graph.md)
 - [Connected and strongly connected nets](../state-machines-marked-graphs-and-free-choice-nets/connected-and-strongly-connected-nets.md)
 
+## Proof depends on
+
+- [Non-reachability in vector addition systems has a Presburger inductive invariant](presburger-inductive-invariants/non-reachability-in-vass-has-a-presburger-inductive-invariant.md)
+- [Semilinear sets are the sets definable in Presburger arithmetic](semilinear-sets-are-the-presburger-definable-sets.md)
+
 ## Expansion
 
-This page needs a decomposition before its proof prerequisites can be listed. A good expansion follows Leroux's proof: the Kosaraju–Lambert–Mayr–Sacerdote–Tenney decomposition into perfect marked graph-transition sequences (Theorem 3.7 of the cited paper), the semi-pseudo-linearity of the Parikh images of their languages (Theorem 5.3 and Corollary 5.4), the Petri-set property of reachability sets from semilinear sets (Theorem 6.4), the dimension theory of pseudo-linear sets (Section 7), and the extension of Presburger separators to complete ones (Lemma 8.2 and Theorem 8.3), each on its own page.
+This page becomes ready once a page, resting on a settled source, relates ordinary Petri nets to the vector addition systems of [Non-reachability in vector addition systems has a Presburger inductive invariant](presburger-inductive-invariants/non-reachability-in-vass-has-a-presburger-inductive-invariant.md) (proof prerequisite).
 
 ## Sources
 
 - J. Esparza, *Petri Nets*, lecture notes, Technical University of Munich, version of 18 June 2019, <https://archive.model.in.tum.de/um/courses/petri/SS2019/PNSkript.pdf>, Theorem 3.2.24 ("Leroux 2012"), stated without proof, p. 66.
-- J. Leroux, "The general vector addition system reachability problem by Presburger inductive invariants", *Logical Methods in Computer Science* 6(3:22), 2010, <https://arxiv.org/abs/1009.1076>, Corollary 8.4 (for vector addition systems, with an inductive invariant given by a Presburger formula) and the Conclusion.
+- J. Leroux, "The general vector addition system reachability problem by Presburger inductive invariants", *Logical Methods in Computer Science* 6(3:22), 2010, <https://arxiv.org/abs/1009.1076>, Corollary 8.4 (for vector addition systems, with an inductive invariant given by a Presburger formula), proved in Sections 3 to 8, pp. 4–20, and the Conclusion, pp. 20–21.
