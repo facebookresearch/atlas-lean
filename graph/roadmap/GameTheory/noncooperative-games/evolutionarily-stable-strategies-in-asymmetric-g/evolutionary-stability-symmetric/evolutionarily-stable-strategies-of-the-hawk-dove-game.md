@@ -12,7 +12,7 @@ More generally, a symmetric game with $2 \times 2$ payoff matrix $A$ has an evol
 
 ## Depends on
 
-- [Evolutionarily stable state of a matrix game](../../../../Biology/population-dynamics/stability-of-evolutionarily-stable-states/is-ess.md)
+- [Evolutionarily stable state of a matrix game](../../../../Biology/population-dynamics/replicator-dynamics-and-evolutionary-stability/stability-of-evolutionarily-stable-states/is-ess.md)
 
 ## Proof depends on
 

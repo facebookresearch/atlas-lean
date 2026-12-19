@@ -17,7 +17,7 @@ Here $\partial_{\nu_y}\Phi(y-x)=\nu(y)\cdot\nabla_y\Phi(y-x)$. This convention d
 - [Continuous derivatives up to the boundary](differentiability-up-to-the-boundary.md)
 - [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Free-space fundamental solution of the negative Laplacian](free-space-fundamental-solution.md)
-- [Normal Derivative](../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)
+- [Normal Derivative](../../../Biology/population-dynamics/species-interactions-and-chemostats/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)
 - [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
 
 ## Sources

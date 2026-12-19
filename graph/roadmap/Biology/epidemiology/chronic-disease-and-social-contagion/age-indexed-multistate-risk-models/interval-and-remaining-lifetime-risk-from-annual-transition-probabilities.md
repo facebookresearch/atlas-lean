@@ -22,7 +22,7 @@ The absolute risk reduction from treatment is the difference of the untreated an
 
 ## Depends on
 
-- [State distribution in a discrete-time multistate life table](../../../population-dynamics/life-tables/multistate-life-table-by-matrix-products.md)
+- [State distribution in a discrete-time multistate life table](../../../population-dynamics/age-and-stage-structured-populations/life-tables/multistate-life-table-by-matrix-products.md)
 
 ## Remarks
 

@@ -20,11 +20,11 @@ A graph is a *uniform (temperature) amplifier* if its fixation probability excee
 
 ## Depends on
 
-- [Moran Fixation](../../../isothermal-theorem-for-evolutionary-graph-dynami/moran-fixation.md)
+- [Moran Fixation](../../../replicator-dynamics-and-evolutionary-stability/isothermal-theorem-for-evolutionary-graph-dynami/moran-fixation.md)
 
 ## Proof depends on
 
-- [Isothermal theorem, "if" direction](../../../isothermal-theorem-for-evolutionary-graph-dynami/average-fixation-eq-moran-fixation.md)
+- [Isothermal theorem, "if" direction](../../../replicator-dynamics-and-evolutionary-stability/isothermal-theorem-for-evolutionary-graph-dynami/average-fixation-eq-moran-fixation.md)
 - [Fixation probability on the Star graph](../amplifiers-of-selection-on-undirected-graphs/fixation-probability-on-the-star-graph.md)
 
 ## Remarks

@@ -14,7 +14,7 @@ The invasion inequality reads $(1 - \varepsilon)\bigl(F(s \mid s) - F(t \mid s)\
 
 ## Depends on
 
-- [Evolutionarily stable state of a matrix game](../../../../Biology/population-dynamics/stability-of-evolutionarily-stable-states/is-ess.md)
+- [Evolutionarily stable state of a matrix game](../../../../Biology/population-dynamics/replicator-dynamics-and-evolutionary-stability/stability-of-evolutionarily-stable-states/is-ess.md)
 - [Player-symmetric game and symmetric equilibrium](../../nash-s-theorem/approximate-and-symmetric-equilibria/player-symmetric-game-and-symmetric-equilibrium.md)
 
 ## Sources

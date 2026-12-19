@@ -12,7 +12,7 @@ The divergence acts on the composed field $x\mapsto L_p(x,u(x),\nabla u(x))$.
 - [Stationarity with fixed values on part of the boundary](stationarity-with-fixed-values-on-part-of-the-boundary.md)
 - [Partial derivative on Euclidean coordinate space](../../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv.md)
 - [Divergence of a vector field](../../../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md)
-- [Is Outward Unit Normal](../../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/is-outward-unit-normal.md): the inward normal used here is the negative of the outward normal.
+- [Is Outward Unit Normal](../../../../../Biology/population-dynamics/species-interactions-and-chemostats/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/is-outward-unit-normal.md): the inward normal used here is the negative of the outward normal.
 
 ## Proof depends on
 

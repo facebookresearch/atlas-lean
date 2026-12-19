@@ -39,7 +39,7 @@ For a prisoner's dilemma with benefit $b_0$ and cost $c_0$ of cooperation, the c
 
 ## Proof depends on
 
-- [Moran fixation probability](../../../../isothermal-theorem-for-evolutionary-graph-dynami/moran-fixation.md)
+- [Moran fixation probability](../../../../replicator-dynamics-and-evolutionary-stability/isothermal-theorem-for-evolutionary-graph-dynami/moran-fixation.md)
 
 ## Expansion
 

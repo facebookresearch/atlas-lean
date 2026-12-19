@@ -40,11 +40,11 @@ $\delta > \frac{T - R}{R - P}$ and $\delta > \frac{T - R}{T - S}$.
 
 ## Depends on
 
-- [Is Strategy](../../../zero-determinant-strategies-in-iterated-games/is-strategy.md)
+- [Is Strategy](../../../replicator-dynamics-and-evolutionary-stability/zero-determinant-strategies-in-iterated-games/is-strategy.md)
 
 ## Proof depends on
 
-- [Press–Dyson determinant lemma](../../../zero-determinant-strategies-in-iterated-games/dot-product-eq-div-pd-det.md)
+- [Press–Dyson determinant lemma](../../../replicator-dynamics-and-evolutionary-stability/zero-determinant-strategies-in-iterated-games/dot-product-eq-div-pd-det.md)
 
 ## Expansion
 

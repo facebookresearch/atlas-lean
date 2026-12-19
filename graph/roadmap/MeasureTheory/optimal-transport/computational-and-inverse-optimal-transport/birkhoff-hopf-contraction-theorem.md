@@ -2,7 +2,7 @@
 
 Every linear operator $K : \mathbb{R}^m_{>0} \to \mathbb{R}^n_{>0}$ with strictly positive entries is a strict contraction in Hilbert's projective metric $d_H$, with explicit contraction factor $\lambda(K) = \tanh(\Delta(K)/4) < 1$ determined by the projective diameter $\Delta(K)$ of its image.
 
-**Theorem (Birkhoff, 1957; Hopf, 1963).** Let $K \in \mathbb{R}^{n \times m}_{>0}$ be a matrix with strictly positive entries ($K_{ij} > 0$ for all $i, j$), acting on the open positive orthants $\mathbb{R}^m_{>0}$ and $\mathbb{R}^n_{>0}$ equipped with [Hilbert's projective metric](../../../Biology/population-dynamics/matrix-population-models/hilbert-metric.md)
+**Theorem (Birkhoff, 1957; Hopf, 1963).** Let $K \in \mathbb{R}^{n \times m}_{>0}$ be a matrix with strictly positive entries ($K_{ij} > 0$ for all $i, j$), acting on the open positive orthants $\mathbb{R}^m_{>0}$ and $\mathbb{R}^n_{>0}$ equipped with [Hilbert's projective metric](../../../Biology/population-dynamics/age-and-stage-structured-populations/matrix-population-models/hilbert-metric.md)
 
 $$
 d_H(x, y) := \log \frac{\max_j (x_j / y_j)}{\min_j (x_j / y_j)} \qquad (x, y \in \mathbb{R}^m_{>0}).
@@ -26,11 +26,11 @@ with $\eta(K) := e^{\Delta(K)} = \max_{i, i', j, j'} \frac{K_{ij} K_{i' j'}}{K_{
 
 ## Depends on
 
-- [Hilbert's projective metric](../../../Biology/population-dynamics/matrix-population-models/hilbert-metric.md)
+- [Hilbert's projective metric](../../../Biology/population-dynamics/age-and-stage-structured-populations/matrix-population-models/hilbert-metric.md)
 
 ## Proof depends on
 
-- [Hilbert's projective metric](../../../Biology/population-dynamics/matrix-population-models/hilbert-metric.md)
+- [Hilbert's projective metric](../../../Biology/population-dynamics/age-and-stage-structured-populations/matrix-population-models/hilbert-metric.md)
 
 ## Sources
 

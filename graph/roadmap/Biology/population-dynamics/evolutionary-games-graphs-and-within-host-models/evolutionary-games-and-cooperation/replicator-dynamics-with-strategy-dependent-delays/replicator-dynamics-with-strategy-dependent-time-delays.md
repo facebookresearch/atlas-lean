@@ -42,7 +42,7 @@ Derived here, not stated in the source: the conditions of the well-posedness cla
 
 ## Depends on
 
-- [Rest points in the interior are equalizers](../../../replicator-dynamics/is-rest-point-iff.md)
+- [Rest points in the interior are equalizers](../../../replicator-dynamics-and-evolutionary-stability/replicator-dynamics/is-rest-point-iff.md)
 
 ## Proof depends on
 

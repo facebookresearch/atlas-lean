@@ -26,7 +26,7 @@ because the probability of gaining a type-$j$ individual is $\frac{1}{\lambda m}
 
 Statement prerequisites:
 
-- [Interior equilibrium of the master-sequence frequency](../../../../eigen-s-quasispecies-error-threshold/master-equilibrium.md)
+- [Interior equilibrium of the master-sequence frequency](../../../../adaptive-dynamics-and-selection-mutation-models/eigen-s-quasispecies-error-threshold/master-equilibrium.md)
 
 ## Sources
 

@@ -32,8 +32,8 @@ The following is derived here, not stated in the source. The source's sentence o
 
 ## Depends on
 
-- [Fitness gradient](../../classification-of-adaptive-dynamics-singular-str/fitness-gradient.md)
-- [Markov matrix](../../zero-determinant-strategies-in-iterated-games/markov-matrix.md)
+- [Fitness gradient](../../adaptive-dynamics-and-selection-mutation-models/classification-of-adaptive-dynamics-singular-str/fitness-gradient.md)
+- [Markov matrix](../../replicator-dynamics-and-evolutionary-stability/zero-determinant-strategies-in-iterated-games/markov-matrix.md)
 
 ## Sources
 

@@ -12,7 +12,7 @@ On small graphs, the placement and number of cooperators matter: there are graph
 
 ## Depends on
 
-- [Moran fixation probability](../../isothermal-theorem-for-evolutionary-graph-dynami/moran-fixation.md)
+- [Moran fixation probability](../../replicator-dynamics-and-evolutionary-stability/isothermal-theorem-for-evolutionary-graph-dynami/moran-fixation.md)
 
 ## Expansion
 

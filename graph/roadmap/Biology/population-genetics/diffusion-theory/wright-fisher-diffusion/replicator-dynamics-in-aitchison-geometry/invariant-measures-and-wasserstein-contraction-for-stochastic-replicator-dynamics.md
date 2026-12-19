@@ -25,7 +25,7 @@ No payoff matrix gives exponential contraction $W_A(\mu_t,\mu'_t) \le e^{-\lambd
 ## Depends on
 
 - [Aitchison diffusion: Brownian motion on the simplex as neutral stochastic replicator dynamics](aitchison-diffusion-as-brownian-motion-on-the-simplex.md)
-- [Solution of the replicator equation](../../../../population-dynamics/replicator-dynamics/is-solution.md)
+- [Solution of the replicator equation](../../../../population-dynamics/replicator-dynamics-and-evolutionary-stability/replicator-dynamics/is-solution.md)
 
 ## Proof depends on
 
