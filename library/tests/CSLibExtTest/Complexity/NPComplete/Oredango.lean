@@ -9,7 +9,14 @@ module
 
 import CSLibExt.Complexity.NPComplete.Oredango.Membership
 
-/-! # Tests for NP membership of OREDANGO -/
+/-!
+# Tests for NP membership of side-adjacent OREDANGO
+
+`oredangoDec` (from `CSLibExt.Complexity.NPComplete.OredangoDefs`) models the orthogonal-only
+variant in which consecutive circles on a skewer satisfy `SideAdjacent`, rather than the general
+puzzle with diagonal skewer links in Takahata, Minamikawa and Okuno (arXiv:2503.10393v1,
+Section 1, Figure 1, p. 2).
+-/
 
 namespace MetaMathlibExt.Complexity.NPComplete.Oredango
 
@@ -55,7 +62,9 @@ example : oredangoDec (bitEncode ((1, 1, [([], false, 0)]) : OredangoInstance)) 
     rintro ⟨-, -, hs, -⟩
     exact (hs ([], false, 0) (by simp)).1 rfl)
 
-/-- A diagonal skewer is malformed under orthogonal `SideAdjacent` and rejected. -/
+/-- A diagonal skewer is malformed under the orthogonal-only `SideAdjacent` predicate and rejected
+by `oredangoDec`, even when rules (a)-(d) admit a valid coloring (contrast Takahata, Minamikawa and
+Okuno, arXiv:2503.10393v1, Section 1, Figure 1, p. 2, which allows diagonal links). -/
 example : oredangoDec
     (bitEncode ((2, 2, [([(0, 0), (1, 1)], false, 0)]) : OredangoInstance)) = false :=
   rejects_malformed _ (by
@@ -63,6 +72,35 @@ example : oredangoDec
     have h := (hs ([(0, 0), (1, 1)], false, 0) (by simp)).2
     have h0 := (List.isChain_iff_getElem.1 h) 0 (by decide)
     simp [SideAdjacent] at h0)
+
+/-- On a `2 × 2` grid, a single diagonal skewer joining `(0, 0)` and `(1, 1)` with clue `1`
+satisfies `OredangoFeasible` (color `(0, 0)` black and `(1, 1)` white), yet `oredangoDec` rejects
+it as malformed because `SideAdjacent` requires sharing a side. -/
+example :
+    OredangoFeasible ((2, 2, [([(0, 0), (1, 1)], true, 1)]) : OredangoInstance) ∧
+      oredangoDec
+        (bitEncode ((2, 2, [([(0, 0), (1, 1)], true, 1)]) : OredangoInstance)) = false := by
+  refine ⟨⟨fun p => decide (p = (0, 0)), ?_, ?_, ?_, ?_⟩, rejects_malformed _ ?_⟩
+  · intro s hs _
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+    subst hs; rfl
+  · intro s hs k hk
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+    subst hs; simp at hk
+  · rintro a b c ⟨ha, hb, hc, -, -, hab_c, hbc_c, -⟩
+    simp only [circles, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_cons,
+      List.not_mem_nil, or_false] at ha hb hc
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;>
+      rcases hc with rfl | rfl <;> omega
+  · rintro a b c ⟨ha, hb, hc, -, -, hab_r, hbc_r, -⟩
+    simp only [circles, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_cons,
+      List.not_mem_nil, or_false] at ha hb hc
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;>
+      rcases hc with rfl | rfl <;> omega
+  · rintro ⟨-, -, hs, -⟩
+    have h := (hs ([(0, 0), (1, 1)], true, 1) (by simp)).2
+    have h0 := (List.isChain_iff_getElem.1 h) 0 (by decide)
+    simp [SideAdjacent] at h0
 
 /-- Two skewers sharing a circle violate `Nodup` and are rejected. -/
 example : oredangoDec
