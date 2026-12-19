@@ -11,6 +11,13 @@ where $f_K$ denotes the law after base change. For every subfield $K'\subseteq K
 ## Depends on
 
 - [Cuspidality for geometric forms of level Γ₁(N)](cuspidality-for-geometric-forms-of-level-gamma-one.md)
+- The normalized evaluation $f_\infty(q)$ of §2.5: use the Tate curve with its natural $\mu_N$-level embedding and the trivialization $(dt/t)^{\otimes k}$.
+
+## Proof depends on
+
+- Base change for global sections of the cusp sheaf in characteristic zero.
+- Injectivity of normalized Tate evaluation over the algebraically closed ambient field and compatibility with change of scalars.
+- Scalar descent for the form fixed by the automorphisms over the coefficient subfield.
 
 ## Expansion
 

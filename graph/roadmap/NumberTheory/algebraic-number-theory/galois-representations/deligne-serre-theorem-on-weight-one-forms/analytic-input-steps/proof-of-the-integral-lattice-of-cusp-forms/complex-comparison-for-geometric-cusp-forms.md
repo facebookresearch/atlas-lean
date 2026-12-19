@@ -16,7 +16,14 @@ For $q=e^{2\pi i z}$ the analytic expansion of $F$ agrees coefficientwise with $
 - [Cusp form](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md)
 - [Congruence subgroup $\Gamma_1(N)$](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
 - [Congruence subgroup $\Gamma_0(N)$](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
+- The normalized evaluation $f_\infty(q)$ of §2.5: use the Tate curve with its natural $\mu_N$-level embedding and the trivialization $(dt/t)^{\otimes k}$.
+
+## Proof depends on
+
 - [Complex uniformization of elliptic curves](../../../../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/complex-uniformization.md)
+- Compatibility of the lattice and multiplicative uniformizations with the level embedding, differential and action of $d$.
+- Comparison of vanishing on the degenerate fibres with the analytic condition at every cusp.
+- Identification of the normalized formal evaluation with the Fourier expansion at infinity for $q=e^{2\pi i z}$.
 
 ## Expansion
 
