@@ -317,7 +317,7 @@ For irregular distributions, see [ironing](../ironing-and-irregular-distribution
 - [Bdd Above sell Set](bdd-above-sell-set.md)
 - [Sell Quantile](sell-quantile.md)
 - [Sell Quantile mem](sell-quantile-mem.md)
-- [Aemeasurable price](aemeasurable-price.md)
+- [If open sets are measurable and the target is Borel, a function continuous on a measurable set is almost-everywhere measurable for the restricted measure](aemeasurable-price.md)
 - [Value Law real Ici](value-law-real-ici.md)
 - [Value Law real Iio](value-law-real-iio.md)
 - [Mul sell Quantile eq](mul-sell-quantile-eq.md)
