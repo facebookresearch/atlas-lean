@@ -35,14 +35,27 @@ inequalities are embedded into the extended nonnegative reals via `ENNReal.ofRea
 hypothesis `_hd` records the positive dimension in the statement; the formulas are also
 well-typed in dimension zero. Gaussian stationarity is already `ouMarginal_stdGaussian`.
 
-Source: A. Eberle, *Reflection couplings and contraction rates for diffusions*,
-[Probability Theory and Related Fields 166 (2016)](https://doi.org/10.1007/s00440-015-0673-1),
-§1, for synchronous Wasserstein contraction with strictly convex potential. S. Chen et al.,
-[*Sampling is as easy as learning the score*](https://par.nsf.gov/servlets/purl/10502932),
-ICLR 2023, §2.1, Eq. (1), record the OU normalization, Gaussian stationarity and exponential
-$W_2$ mixing, citing Bakry, Gentil and Ledoux (2014). These passages do not prove the explicit
-second-moment bound, which is the independent Gaussian coupling estimate, or the uniqueness
-clause as stated here for all probability laws. -/
+Sources:
+- [P. Monmarché, *Wasserstein contraction and Poincaré inequalities for elliptic diffusions
+  with high diffusivity* (Ann. Henri Lebesgue 6, 2023, §1, (1.1), (1.2) and the discussion
+  of (1.5), pp. 942–943)][monmarche2023wasserstein], for the $W_2$ contraction factor
+  $e^{-t}$ in the OU case ($b(x)=-x$, $T=1$, $k(x)=1$ everywhere).
+- [A. Eberle, *Reflection couplings and contraction rates for diffusions* (arXiv:1305.1233v4,
+  §1, p. 3, after (4))][eberle2015reflectionv4], for synchronous coupling: both processes
+  use the same noise.
+  [Probab. Theory Relat. Fields 166 (2016)](https://doi.org/10.1007/s00440-015-0673-1)
+  (not read; unverified).
+- [A. Lunardi and D. Pallara, *Ornstein-Uhlenbeck semigroups in infinite dimension*
+  (arXiv:2005.09499v1, §2, (2.1) and the next sentence, p. 5)][lunardi2020ornsteinv1],
+  for the marginal formula and uniqueness of the invariant law.
+  [Phil. Trans. R. Soc. A 378 (2020)](https://doi.org/10.1098/rsta.2019.0620)
+  (not read; unverified).
+- [S. Chen et al., *Sampling is as easy as learning the score: theory for diffusion models with
+  minimal data assumptions* (ICLR 2023, §2.1, (1) and the forward process discussion,
+  p. 4)][chen2023sampling], for the normalization, stationarity and exponential $W_2$ mixing.
+  None of these passages gives the final independent coupling bound in terms of the second moment.
+- [D. Bakry, I. Gentil and M. Ledoux, *Analysis and Geometry of Markov Diffusion Operators*
+  (Springer, 2014, §1.16 and Chapter 9)][bakry2014analysis] (not read; unverified). -/
 theorem_wanted ouMarginal_wasserstein_two_contraction (d : ℕ) (_hd : 1 ≤ d) :
     let E := EuclideanSpace ℝ (Fin d)
     let γ : ProbabilityMeasure E := ⟨stdGaussian E, inferInstance⟩

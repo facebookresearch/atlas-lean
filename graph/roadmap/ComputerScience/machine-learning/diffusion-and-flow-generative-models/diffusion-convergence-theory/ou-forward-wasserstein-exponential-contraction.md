@@ -1,40 +1,37 @@
 # Exponential Wasserstein-2 contraction of the Ornstein–Uhlenbeck semigroup
 
-Synchronous coupling of the forward Ornstein–Uhlenbeck process $dX_t = -X_t\, dt + \sqrt{2}\, dW_t$ proves the exact contraction $W_2(p P_t, q P_t) \le e^{-t} W_2(p, q)$ for all $p, q \in \mathcal{P}_2(\mathbb{R}^d)$.
-
-Let $d \ge 1$, let $p, q \in \mathcal{P}_2(\mathbb{R}^d)$ be probability measures with finite second moments, and for $t \ge 0$ let $p P_t$ and $q P_t$ denote the marginal laws at time $t$ of the forward Ornstein–Uhlenbeck process $dX_t = -X_t\, dt + \sqrt{2}\, dW_t$, namely the law of $e^{-t} X_0 + \sqrt{1 - e^{-2t}} Z$ with $Z \sim \mathcal{N}(0, I_d)$ independent of $X_0$.
-
-Then for every $t \ge 0$,
+Let $d \ge 1$ be an integer and let $\gamma^d = \mathcal N(0,I_d)$ be the standard Gaussian law on
+$\mathbb R^d$. For a Borel probability law $p$ on this space and $t \ge 0$, write $pP_t$ for the
+forward Ornstein–Uhlenbeck marginal with drift $-x$ and noise coefficient $\sqrt{2}$. This is the law of
 
 $$
-W_2(p P_t, q P_t) \le e^{-t} W_2(p, q).
+e^{-t}X_0 + \sqrt{1-e^{-2t}}\,Z,
 $$
 
-In particular, taking $q = \gamma^d = \mathcal{N}(0, I_d)$ (the unique invariant measure, $\gamma^d P_t = \gamma^d$), the forward OU process mixes exponentially to the standard Gaussian in Wasserstein-2 distance:
+where $X_0$ has law $p$ and $Z$ has law $\gamma^d$ independently of $X_0$. Write $W_2$ for the
+Wasserstein distance of order two, the square root of the infimum of the expected squared Euclidean
+distance over all couplings of the two laws.
+
+For any two such laws $p,q$ with finite second moments and every $t \ge 0$,
 
 $$
-W_2(p P_t, \gamma^d) \le e^{-t} W_2(p, \gamma^d) \le e^{-t} \sqrt{\mathbb{E}_{X \sim p}[\|X\|_2^2] + d}.
+W_2(pP_t,qP_t) \le e^{-t} W_2(p,q).
 $$
 
-The proof couples $(X_0, Y_0) \sim \pi$ optimally for $W_2(p, q)$ and drives both trajectories with the same independent standard Gaussian $Z$:
+For any Borel probability law $p$, without a moment assumption, $pP_t=p$ for every $t \ge 0$ if
+and only if $p=\gamma^d$.
+
+For every $p$ with finite second moment and every $t \ge 0$,
 
 $$
-X_t - Y_t = e^{-t} (X_0 - Y_0),
+W_2(pP_t,\gamma^d) \le e^{-t} W_2(p,\gamma^d)
+\le e^{-t}\sqrt{\int_{\mathbb R^d} \|x\|_2^2\,dp(x)+d}.
 $$
-
-so $W_2(p P_t, q P_t)^2$ is at most $\mathbb{E}[\|X_t - Y_t\|_2^2] = e^{-2t} W_2(p, q)^2$.
-
-## Depends on
-
-- [Wasserstein distance of order $p$](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
-- [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
-
-## Proof depends on
-
-- [Wasserstein distance of order $p$](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
-- [Triangle inequality for the Wasserstein distance](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein-triangle.md)
-- [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
 
 ## Sources
 
-- D. Bakry, I. Gentil, and M. Ledoux, *Analysis and Geometry of Markov Diffusion Operators*, Grundlehren der mathematischen Wissenschaften 348, Springer (2014), Section 1.16 and Chapter 9 (Ornstein–Uhlenbeck contraction). <https://doi.org/10.1007/978-3-319-00227-9>
+- [P. Monmarché, *Wasserstein contraction and Poincaré inequalities for elliptic diffusions with high diffusivity* (Ann. Henri Lebesgue 6, 2023, §1, (1.1), (1.2) and the discussion of (1.5), pp. 942–943)](<https://ahl.centre-mersenne.org/item/10.5802/ahl.182.pdf>), for the $W_2$ contraction factor $e^{-t}$ in the OU case ($b(x)=-x$, $T=1$, $k(x)=1$ everywhere).
+- [A. Eberle, *Reflection couplings and contraction rates for diffusions* (arXiv:1305.1233v4, §1, p. 3, after (4))](<https://arxiv.org/pdf/1305.1233v4>), for synchronous coupling: both processes use the same noise. [Probab. Theory Relat. Fields 166 (2016)](https://doi.org/10.1007/s00440-015-0673-1) (not read; unverified).
+- [A. Lunardi and D. Pallara, *Ornstein-Uhlenbeck semigroups in infinite dimension* (arXiv:2005.09499v1, §2, (2.1) and the next sentence, p. 5)](<https://arxiv.org/pdf/2005.09499v1>), for the marginal formula and uniqueness of the invariant law. [Phil. Trans. R. Soc. A 378 (2020)](https://doi.org/10.1098/rsta.2019.0620) (not read; unverified).
+- [S. Chen et al., *Sampling is as easy as learning the score: theory for diffusion models with minimal data assumptions* (ICLR 2023, §2.1, (1) and the forward process discussion, p. 4)](<https://par.nsf.gov/servlets/purl/10502932>), for the normalization, stationarity and exponential $W_2$ mixing. None of these passages gives the final independent coupling bound in terms of the second moment.
+- [D. Bakry, I. Gentil and M. Ledoux, *Analysis and Geometry of Markov Diffusion Operators* (Springer, 2014, §1.16 and Chapter 9)](<https://doi.org/10.1007/978-3-319-00227-9>) (not read; unverified).
