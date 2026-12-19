@@ -17,7 +17,7 @@ are exactly $y(x)=A J_0(\lambda x)+B Y_0(\lambda x)$ with real constants $A,B$. 
 
 - [Bessel’s differential equation](bessel-differential-equation.md): the rescaled equation is Bessel’s equation of order zero.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): change the independent variable to $t=\lambda x$.
-- [General solution of Bessel’s equation at integer order](integer-order-general-solution.md): use order zero in the new variable.
+- [General solution of Bessel’s equation at integer order](real-solutions-at-an-integer-bessel-order.md): use order zero in the new variable.
 
 ## Sources
 
