@@ -146,7 +146,6 @@ def singularZeroCocyclesEquivComponents :
     exact congrArg (ev G) ((SSet.π₀.comp_fromChainComplexXZero_assoc (T X) Z s g).symm.trans
       (congrArg ((T X).ιChainComplex (R := Z) s ≫ ·) hg))
 
-@[simp]
 theorem singularZeroCocyclesEquivComponents_mk
     (c : ((reducedSingularCochains G X).sc' 0 1 2).g.hom.ker) (x : X) :
     singularZeroCocyclesEquivComponents G X c (.mk x) =
@@ -213,7 +212,6 @@ def reducedSingularCohomologyZeroIso :
     (row G X).abHomologyIso ≪≫ (QuotientAddGroup.congr _ _
       (singularZeroCocyclesEquivComponents G X) (boundary_range G X)).toAddCommGrpIso
 
-@[simp]
 theorem reducedSingularCohomologyZeroIso_class :
     let A := reducedSingularCochains G X
     let S := A.sc' 0 1 2
