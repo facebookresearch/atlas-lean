@@ -10,7 +10,7 @@ $$
 
 ## Remarks
 
-For the uniform-play example, see [Swap regret can be $N - 1$ times internal regret](../../../../GameTheory/not-yet-classified/part-02/regret-swap-internal/internal-regret-eq-one-swap-regret-eq-of.md).
+For the uniform-play example, see [Swap regret can be $N - 1$ times internal regret](internal-regret-eq-one-swap-regret-eq-of.md).
 
 ## Sources
 

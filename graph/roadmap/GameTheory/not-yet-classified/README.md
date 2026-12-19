@@ -131,7 +131,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Rational Discounted Payoff](part-02/rational-discounted-payoff/README.md)
 - [Reciprocal Estate Clearing](part-02/reciprocal-estate-clearing/README.md)
 - [Rectangular Subgame Payoffs](part-02/rectangular-subgame-payoffs/README.md)
-- [Regret Swap Internal](part-02/regret-swap-internal/README.md)
 - [Reserve Replay Histogram](part-02/reserve-replay-histogram/README.md)
 - [Residual Capacity Routing](part-02/residual-capacity-routing/README.md)
 - [Rims](part-02/rims/README.md)

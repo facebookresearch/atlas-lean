@@ -127,7 +127,6 @@
 - [Rational Discounted Payoff](rational-discounted-payoff/README.md)
 - [Reciprocal Estate Clearing](reciprocal-estate-clearing/README.md)
 - [Rectangular Subgame Payoffs](rectangular-subgame-payoffs/README.md)
-- [Regret Swap Internal](regret-swap-internal/README.md)
 - [Reserve Replay Histogram](reserve-replay-histogram/README.md)
 - [Residual Capacity Routing](residual-capacity-routing/README.md)
 - [Rims](rims/README.md)
