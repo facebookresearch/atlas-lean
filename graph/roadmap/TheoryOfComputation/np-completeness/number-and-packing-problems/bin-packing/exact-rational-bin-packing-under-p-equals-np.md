@@ -6,15 +6,16 @@ On a valid list the machine returns a present result with exactly the minimum bi
 
 ## Depends on
 
-- The indexed rational unit-capacity packing model above.
+- [Extension of prescribed assignments in rational bin packing](rational-bin-packing-extension.md).
 
 ## Proof depends on
 
-- Polynomial-time parsing and validation of the raw encoding, a witness verifier for extending partial assignments, and a polynomial-time witness-search and optimum-selection reduction using $\mathsf P=\mathsf{NP}$.
+- [The binary rational packing extension language belongs to NP](rational-bin-packing-extension-in-np.md).
+- [Searching for an optimum rational packing with an extension decider](rational-bin-packing-search-from-extension.md).
 
-## Expansion
+## Proof sketch
 
-Verify integer arithmetic and bit lengths for checking rational loads. Distinguish an empty valid list from a decoding failure and an invalid decoded input. Prove the search extension queries reproduce a concrete feasible optimum assignment.
+Apply $\mathsf P=\mathsf{NP}$ to the extension language to obtain a polynomial-time decider. The search construction uses it first to find the least feasible budget and then to produce an assignment at that budget, retaining the separate behavior on empty, malformed, and invalid inputs.
 
 ## Related topics
 
@@ -22,4 +23,4 @@ Verify integer arithmetic and bit lengths for checking rational loads. Distingui
 
 ## Sources
 
-- OpenAI, [BinPackingGap.lean, raw packing and encoding](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BinPackingGap.lean#L208-L335) and [fourth conjunct of `main_results`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BinPackingGap.lean#L363-L372).
+- OpenAI Math, [raw packing and encoding](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BinPackingGap.lean#L208-L335) and the [fourth conjunct of `OAI.BinPackingGap.main_results`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/BinPacking/Main.lean#L14-L22). The repository specifies a [Comparator check](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BinPackingGap.json) of that theorem with only the three standard axioms permitted.
