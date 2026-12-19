@@ -55,22 +55,26 @@ def orderedWordMultisetEquiv : OrderedWord I ≃ Multiset I where
     exact List.mergeSort_eq_self (· ≤ ·) xs.property
   right_inv s := Multiset.sort_eq s (· ≤ ·)
 
-/-- The finite multiplicity function of a word.
+/-- The multiplicity function of a finite word.
 
-For a finite word `xs`, this finitely supported function records the multiplicity of each
-letter. -/
+Let $I$ be a linearly ordered alphabet and let $w$ be a finite word in $I$.
+Define $m_w:I\to\mathbb N$ by letting $m_w(i)$ count the occurrences of the letter $i$ in $w$.
+This function has finite support and is the exponent function assigned to $w$. -/
 def wordExponent (xs : List I) : I →₀ ℕ := Multiset.toFinsupp (xs : Multiset I)
 
-/-- The equivalence of ordered words and finite exponent functions.
+/-- Ordered words are equivalent to finite exponent functions.
 
-Multiset multiplicities identify weakly increasing words with finitely supported functions `I
-→₀ ℕ`. -/
+Let $I$ be a linearly ordered alphabet. Taking letter multiplicities identifies the set of
+weakly increasing finite words in $I$ with the functions $e:I\to\mathbb N$ of finite support.
+The inverse repeats each letter $i$ exactly $e(i)$ times and orders the resulting word. -/
 def orderedWordExponentEquiv : OrderedWord I ≃ (I →₀ ℕ) :=
   orderedWordMultisetEquiv.trans Multiset.toFinsupp.toEquiv
 
-/-- The exponent function of an ordered word.
+/-- The ordered-word equivalence records the original letter multiplicities.
 
-The ordered-word exponent equivalence sends `xs` to the multiplicity function of `xs.val`. -/
+Let $I$ be a linearly ordered alphabet and let $w$ be a weakly increasing finite word in $I$.
+Write $m_w(i)$ for the number of occurrences of $i$ in $w$. The ordered-word exponent
+equivalence sends $w$ to the finite-support function $m_w:I\to\mathbb N$. -/
 @[simp]
 theorem orderedWordExponentEquiv_apply (xs : OrderedWord I) :
     orderedWordExponentEquiv xs = wordExponent xs.val := rfl
@@ -82,24 +86,30 @@ The empty word has the zero multiplicity function. -/
 theorem wordExponent_nil : wordExponent ([] : List I) = 0 := by
   simp only [wordExponent, Multiset.coe_nil, map_zero]
 
-/-- The exponent function of a concatenated word.
+/-- Concatenation adds exponent functions.
 
-The multiplicity function of `xs ++ ys` is the sum of the two word exponent functions. -/
+Let $I$ be a linearly ordered alphabet and let $u,v$ be finite words in $I$. Write $uv$ for
+concatenation and $m_w(i)$ for the multiplicity of $i$ in a word $w$. Then
+$m_{uv}=m_u+m_v$, with the sum taken pointwise as finite-support functions on $I$. -/
 theorem wordExponent_append (xs ys : List I) :
     wordExponent (xs ++ ys) = wordExponent xs + wordExponent ys := by
   change Multiset.toFinsupp ((xs : Multiset I) + (ys : Multiset I)) = _
   exact map_add Multiset.toFinsupp _ _
 
-/-- The exponent function of a one-letter word.
+/-- A one-letter word has the corresponding unit exponent.
 
-The word `[i]` has multiplicity one at `i` and zero at every other letter. -/
+Let $I$ be a linearly ordered alphabet, let $i\in I$, and let $\delta_i:I\to\mathbb N$ be one
+at $i$ and zero elsewhere. The exponent function of the one-letter word $(i)$ is
+$m_{(i)}=\delta_i$, where $m_w$ denotes the letter-multiplicity function of $w$. -/
 @[simp]
 theorem wordExponent_singleton (i : I) : wordExponent [i] = Finsupp.single i 1 := by
   simpa only [wordExponent, Multiset.coe_singleton] using Multiset.toFinsupp_singleton i
 
-/-- The exponent function after adjoining a first letter.
+/-- Adjoining a first letter adds its unit exponent.
 
-The word `i :: xs` has exponent function `single(i,1) + wordExponent(xs)`. -/
+Let $I$ be a linearly ordered alphabet, let $i\in I$, and let $w$ be a finite word. Write $iw$
+for the word with first letter $i$ followed by $w$, and let $\delta_i$ be one at $i$ and zero
+elsewhere. For the multiplicity functions $m_w$ one has $m_{iw}=\delta_i+m_w$. -/
 theorem wordExponent_cons (i : I) (xs : List I) :
     wordExponent (i :: xs) = Finsupp.single i 1 + wordExponent xs := by
   change wordExponent ([i] ++ xs) = _
@@ -155,9 +165,11 @@ theorem canonicalOrderedWord_length (xs : List I) :
   rw [canonicalOrderedWord_exponent, wordExponent_degree] at h
   exact h.symm
 
-/-- The word length of an exponent-function index.
+/-- The word corresponding to an exponent function has its total exponent degree as length.
 
-The ordered word corresponding to `e : I →₀ ℕ` has length `e.degree`. -/
+Let $I$ be a linearly ordered alphabet and let $e:I\to\mathbb N$ have finite support. The
+weakly increasing word which repeats $i$ exactly $e(i)$ times has length
+$|e|=\sum_{i\in I}e(i)$, where the sum is finite because $e$ has finite support. -/
 theorem orderedWordExponentEquiv_symm_length (e : I →₀ ℕ) :
     (orderedWordExponentEquiv.symm e).val.length = e.degree := by
   have h := wordExponent_degree (orderedWordExponentEquiv.symm e).val
@@ -179,32 +191,44 @@ variable {R : Type u} [CommRing R]
 local notation "U" => UniversalEnvelopingAlgebra R L
 local notation "P" => MvPolynomial I R
 
-/-- The PBW basis indexed by exponent functions.
+/-- The PBW basis is indexed by finite exponent functions.
 
-For an ordered basis `b` of `L`, reindex the ordered-word basis of `U_R(L)` by finite letter
-multiplicities. -/
+Let $R$ be a commutative ring, let $L$ be an $R$-Lie algebra, and let $(b_i)_{i\in I}$ be an
+$R$-basis indexed by a linearly ordered alphabet $I$. Write $U_R(L)$ for the universal
+enveloping algebra and $\iota:L\to U_R(L)$ for its canonical Lie map. For each finite-support
+$e:I\to\mathbb N$, take the ordered product containing $e(i)$ copies of $\iota(b_i)$ for each
+$i$. Reindexing the ordered-word PBW basis by these exponents gives an $R$-basis of $U_R(L)$. -/
 def exponentBasis (b : Module.Basis I R L) : Module.Basis (I →₀ ℕ) R U :=
   (orderedBasis b).reindex orderedWordExponentEquiv
 
-/-- The ordered-word value of a PBW exponent basis element.
+/-- A PBW exponent-basis element is the product of its canonical ordered word.
 
-The basis element indexed by `e` is the enveloping product of the canonical ordered word with
-exponent function `e`. -/
+Let $R$ be a commutative ring, let $L$ be an $R$-Lie algebra with ordered basis
+$(b_i)_{i\in I}$, and let $\iota:L\to U_R(L)$ be the canonical enveloping map. For a
+finite-support function $e:I\to\mathbb N$, let $w_e$ be the weakly increasing word in which
+$i$ occurs $e(i)$ times. The PBW basis element indexed by $e$ is the product
+$\prod_{i\text{ in }w_e}\iota(b_i)$ in the order specified by $w_e$. -/
 theorem exponentBasis_apply (b : Module.Basis I R L) (e : I →₀ ℕ) :
     exponentBasis b e = basisWord b (orderedWordExponentEquiv.symm e).val := by
   rw [exponentBasis, Module.Basis.reindex_apply, orderedBasis_apply]
   rfl
 
-/-- The polynomial module coordinates of an enveloping algebra.
+/-- PBW exponents give polynomial module coordinates.
 
-The PBW exponent basis and polynomial monomial basis give an `R`-linear equivalence `U_R(L)
-≃ₗ[R] MvPolynomial I R`. -/
+Let $R$ be a commutative ring, let $L$ be an $R$-Lie algebra with ordered basis
+$(b_i)_{i\in I}$, and write $U_R(L)$ for its universal enveloping algebra. For each
+finite-support $e:I\to\mathbb N$, let $u_e$ be the corresponding ordered PBW product and
+$X^e=\prod_iX_i^{e(i)}$ the monomial in $R[X_i\mid i\in I]$. Identifying these two bases gives
+an $R$-linear equivalence $c:U_R(L)\xrightarrow{\sim}R[X_i\mid i\in I]$ with $c(u_e)=X^e$. -/
 def polynomialCoordinates (b : Module.Basis I R L) : U ≃ₗ[R] P :=
   (exponentBasis b).repr.trans (MvPolynomial.basisMonomials I R).repr.symm
 
-/-- The monomial coordinate of a PBW exponent basis element.
+/-- A PBW exponent-basis element has its unit monomial as coordinate.
 
-The basis element indexed by `e` maps to the polynomial monomial `X^e` with coefficient one. -/
+Let $R$ be a commutative ring, let $L$ be an $R$-Lie algebra with ordered basis
+$(b_i)_{i\in I}$, and let $c:U_R(L)\to R[X_i\mid i\in I]$ be the PBW module-coordinate
+equivalence. For a finite-support exponent function $e:I\to\mathbb N$, write $u_e$ for its
+PBW basis product and $X^e=\prod_iX_i^{e(i)}$. Then $c(u_e)=X^e$, with coefficient one. -/
 @[simp]
 theorem polynomialCoordinates_exponentBasis (b : Module.Basis I R L) (e : I →₀ ℕ) :
     polynomialCoordinates b (exponentBasis b e) = MvPolynomial.monomial e 1 := by

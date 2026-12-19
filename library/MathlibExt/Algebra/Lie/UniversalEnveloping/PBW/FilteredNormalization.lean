@@ -42,15 +42,19 @@ local notation "N" => (OrderedWord I →₀ R)
 
 /-- The bounded-length submodule of ordered normal forms.
 
-Stage `q` is spanned by the single ordered-word terms whose word length is at most `q`. -/
+Let $R$ be a commutative ring and let $I$ be a linearly ordered alphabet. Let $N$ be the free
+$R$-module on weakly increasing finite words in $I$, with basis vector $[w]$ for each word.
+For $q\in\mathbb N$, define $N_{\le q}$ to be the $R$-span of the $[w]$ with word length
+$|w|\le q$. -/
 def normalFormDegreeSpan (q : ℕ) : Submodule R N :=
   Submodule.span R ((fun xs : OrderedWord I => Finsupp.single xs 1) ''
     {xs | xs.val.length ≤ q})
 
 /-- The strictly shorter submodule of ordered normal forms.
 
-Stage `q` is spanned by the single ordered-word terms whose word length is strictly less than
-`q`. -/
+Let $R$ be a commutative ring and let $I$ be a linearly ordered alphabet. Let $N$ be the free
+$R$-module on weakly increasing finite words in $I$, with basis vectors $[w]$. For
+$q\in\mathbb N$, define $N_{<q}$ to be the $R$-span of the $[w]$ with word length $|w|<q$. -/
 def normalFormLowerSpan (q : ℕ) : Submodule R N :=
   Submodule.span R ((fun xs : OrderedWord I => Finsupp.single xs 1) ''
     {xs | xs.val.length < q})
@@ -64,10 +68,12 @@ theorem normalFormDegreeSpan_mono : Monotone (normalFormDegreeSpan (R := R) (I :
   rintro z ⟨xs, hxs, rfl⟩
   exact ⟨xs, hxs.trans hpq, rfl⟩
 
-/-- Containment of a degree stage in a larger strict-length stage.
+/-- A bounded-length normal-form stage lies in every larger strict-length stage.
 
-If `p<q`, every ordered normal form supported in lengths at most `p` is supported in lengths
-strictly below `q`. -/
+Let $R$ be a commutative ring, let $I$ be a linearly ordered alphabet, and let $N$ be the free
+$R$-module on ordered words. Define $N_{\le p}$ as the span of its basis words of length at
+most $p$, and $N_{<q}$ as the span of its basis words of length strictly below $q$. For
+$p,q\in\mathbb N$ with $p<q$, one has $N_{\le p}\subseteq N_{<q}$. -/
 theorem normalFormDegreeSpan_le_lower {p q : ℕ} (hpq : p < q) :
     normalFormDegreeSpan (R := R) (I := I) p ≤ normalFormLowerSpan q := by
   apply Submodule.span_mono
@@ -119,10 +125,14 @@ theorem normalize_mem_degreeSpan (b : Module.Basis I R L) (xs : List I) :
               omega)
             exact ih (List.inversionWeight (p ++ k :: s)) hweight (p ++ k :: s) rfl
 
-/-- The strictly shorter correction to canonical word ordering.
+/-- The correction to canonical word ordering has strictly smaller length.
 
-The normal form of `xs` minus the single canonical ordered word with the same multiplicities
-belongs to the normal-form submodule of lengths strictly below `xs.length`. -/
+Let $R$ be a commutative ring and let $L$ be an $R$-Lie algebra with ordered basis
+$(b_i)_{i\in I}$. Let $N$ be the free $R$-module on ordered words, let
+$\operatorname{nf}(w)\in N$ be the PBW normal form of a finite word $w$, and let $w^{\uparrow}$
+be the ordered word with the same letter multiplicities. With $[w^{\uparrow}]$ its basis
+vector, one has $\operatorname{nf}(w)-[w^{\uparrow}]\in N_{<|w|}$, where $N_{<|w|}$ is spanned
+by ordered words of length strictly below $|w|$. -/
 theorem normalize_sub_canonical_mem_lowerSpan (b : Module.Basis I R L) (xs : List I) :
     normalize b xs - Finsupp.single (canonicalOrderedWord xs) 1 ∈
       normalFormLowerSpan xs.length := by
