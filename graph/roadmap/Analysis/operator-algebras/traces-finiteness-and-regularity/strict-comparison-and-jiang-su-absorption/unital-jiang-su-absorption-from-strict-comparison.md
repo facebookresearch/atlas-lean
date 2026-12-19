@@ -13,7 +13,8 @@ Castillejos, Evington, Tikuisis and White (2022) showed that "for C*-algebras as
 
 ## Expansion
 
-- Add pages, each with its source (the OpenAI preprint cited below), for: the isomorphism of $A$ onto its spatial tensor product with the specified Jiang–Su limit when $A$ has a tracial state, and when it has none.
+
+- In the case with a tracial state, the [single-projection criterion for uniform property Gamma](single-projection-criterion-for-uniform-property-gamma.md) isolates one way to supply the extra hypothesis in the settled tracial absorption criterion. Add the arguments from the cited OpenAI preprint for the isomorphism onto the specified spatial tensor product, treating the cases with and without tracial states separately. If the tracial argument uses this criterion, identify the step that supplies its trace-scaling projection.
 
 ## Sources
 
