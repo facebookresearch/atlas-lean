@@ -20,7 +20,7 @@ is a solution on $I$. If the $x_j$ are linearly independent as functions over $\
 
 - [Derivative within a set under a fixed scalar action](../../calculus-in-normed-spaces/frechet-derivatives/derivative-within-a-set-under-a-fixed-scalar-action.md): constant coefficients, also at endpoints in the interval.
 - [Derivative within a set of a finite sum](../../calculus-in-normed-spaces/frechet-derivatives/derivative-within-a-set-of-a-finite-sum.md): sum the derivatives within the interval.
-- [Uniqueness from an interior time on a closed interval](../picard-iteration/uniqueness-from-an-interior-time-on-a-closed-interval.md): take $S_t=\mathbb R^n$ on a compact subinterval containing the initial time in its interior.
+- [Uniqueness from an interior time on a closed interval](../existence-and-uniqueness-of-solutions/picard-iteration/uniqueness-from-an-interior-time-on-a-closed-interval.md): take $S_t=\mathbb R^n$ on a compact subinterval containing the initial time in its interior.
 - [Extreme value theorem](../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): bound the operator norm of $P$ on each compact subinterval for uniqueness.
 - [A linearly independent family of as many vectors as the dimension spans the space](../../../LinearAlgebra/bases-and-dimension/span-eq-top-of-card-eq-finrank.md): applied to the values at one interior time.
 
