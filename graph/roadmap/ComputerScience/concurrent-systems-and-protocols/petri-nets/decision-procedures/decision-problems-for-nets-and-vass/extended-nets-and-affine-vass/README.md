@@ -38,6 +38,7 @@ Source: Parosh Aziz Abdulla, Pritha Mahata and Richard Mayr, "Dense-Timed Petri 
 - [Monogenic reachability undecidable](monogenic-reachability-undecidable.md)
 - [Reachability for affine Z-VASS with a monogenic matrix monoid is undecidable](reachability-in-monogenic-affine-z-vass-undecidable.md)
 - [Reachability for Petri nets with two inhibitor arcs is undecidable](reachability-with-two-inhibitor-arcs.md)
+- [Unit-weight inhibitor nets](unit-weight-inhibitor-nets.md)
 - [Reachability for Petri nets with two reset, transfer or doubling arcs is undecidable](reachability-with-two-reset-or-transfer-arcs.md)
 - [The token-count invariant in the reset-net simulation of two counters](reset-simulation-counter-invariant.md)
 - [Two-counter reachability with zero counters reduces to reset-net coverability with one inhibitor arc](zero-counter-to-reset-coverability.md)
