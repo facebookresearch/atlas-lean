@@ -24,7 +24,10 @@ room one minus that of room two is $x$. A fixed grant $s$ reduces only the cheap
 room's rent, with an equal split at a tie. The tenants occupying rooms one and two
 value room one above room two by $u$ and $l$, respectively. Each compares the two
 rooms at their net rents and records only a positive advantage of the other's room.
-Common rent levels cancel in this comparison.
+Common rent levels cancel in this comparison. The value is the pair whose first component is
+the positive envy of the tenant in room one, $\max(0,d-u)$, and whose second component is
+that of the tenant in room two, $\max(0,l-d)$, where $d$ is the net rent of room one minus
+that of room two: $x-s$ if $x<0$, $0$ if $x=0$ and $x+s$ if $x>0$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 17.1, p. 299, compares items after
@@ -33,14 +36,18 @@ def envy (s l u x : ℝ) :=
   let d := if x<0 then x - s else if x=0 then 0 else x + s
   (max 0 (d - u), max 0 (l - d))
 
-/-- **The best common envy bound is an infimum but is never reached.** Suppose
-$0<l<u<s$ and the gross difference can range from minus one to one. Before posting
-the rents the landlord can draw from any finite lottery. Bound the expectation of
-each tenant's positive realized envy, not its signed value. The attainable upper
-bounds are precisely those strictly above $l(s-u)/(l+s-u)$. A two-posting lottery
-between a tie and an arbitrarily small positive difference approaches the bound;
-at the tie the grant has to be shared, so taking the limit of the prices does not
-implement the limit of the envy bills.
+/-- **The best common envy bound is an infimum but is never reached.** Let $s$ be the
+grant to the cheaper room, and let the tenants of rooms one and two value room one
+above room two by $u$ and $l$, respectively, with $0<l<u<s$. For a posted rent
+difference $x$ (room one minus room two), let $A(x)$ and $B(x)$ be the positive
+envies of the tenants of rooms one and two given by `envy`. A finite lottery posts
+differences $x_j\in[-1,1]$ with probabilities $w_j>0$ summing to $1$; call $e$
+attainable when some such lottery has $\sum_j w_jA(x_j)\le e$ and
+$\sum_j w_jB(x_j)\le e$. Put $E=l(s-u)/(l+s-u)$. Then $e$ is attainable exactly
+when $E<e$. Moreover, for every $a$ with $0<a\le 1$, put $p=l/(l+s-u+a)$. Then
+$0<p<1$, the lottery that posts $x=0$ with probability $1-p$ and $x=a$ with
+probability $p$ gives $(1-p)A(0)+pA(a)=(1-p)B(0)+pB(a)=l(1-p)$, and
+$E<l(1-p)\le E+a$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 17.1, p. 299, uses net utilities for
