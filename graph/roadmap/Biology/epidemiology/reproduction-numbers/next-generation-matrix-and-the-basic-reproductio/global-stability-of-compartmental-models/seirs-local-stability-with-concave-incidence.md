@@ -22,7 +22,7 @@ Then:
 
 - [Incidence slope at a SEIRS endemic equilibrium](seirs-endemic-incidence-slope-bound.md), Lemma 3.7.
 - [Equilibrium threshold for SEIRS with concave incidence](seirs-equilibrium-threshold-with-concave-incidence.md), Lemma 3.8.
-- [Routh–Hurwitz criterion for cubic polynomials](../../../../../Analysis/control-theory/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md).
+- [Routh–Hurwitz criterion for cubic polynomials](../../../../../Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md).
 - Theorem 3.9(i), p. 121: the characteristic polynomial of the endemic Jacobian and the model-specific coefficient inequalities obtained from Lemma 3.7 and condition (2.2).
 - [Lyapunov's indirect method with existence of solutions](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-solution-and-decay-of-cont-diff-a.md), for the passage in Theorem 3.9(i), p. 121, from a Hurwitz Jacobian to asymptotic stability.
 - Theorem 3.9(ii), Section 3.2: the disease-free asymptotic-stability assertion.

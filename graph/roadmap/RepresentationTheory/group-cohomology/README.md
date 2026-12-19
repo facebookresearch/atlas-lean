@@ -21,3 +21,4 @@ Homology, cohomology and Tate cohomology of groups with coefficients in modules,
 - [Corestriction on low-degree cocycles through a transversal](corestriction/README.md)
 - [Carry cochains and cyclic sums for finite cyclic groups](cyclic-carry/README.md)
 - [Presentation criterion for multiplicative 1-cocycles](exists-div-mem-of-is-mul-cocycle-of-pres.md)
+- [Degree-one corestriction for dihedral and dicyclic groups](dihedral-dicyclic-degree-one-corestricti.md)
