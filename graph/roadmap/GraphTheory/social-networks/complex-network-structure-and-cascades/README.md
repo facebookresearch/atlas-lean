@@ -5,7 +5,7 @@ Random-graph ensembles for heterogeneous complex networks, small-world clusterin
 ## Degree-heterogeneous and small-world network models
 
 - [Undirected configuration model](undirected-configuration-model.md)
-- [Excess degree distribution and generating functions](excess-degree-distribution.md)
+- [Derivative formula for the excess-degree generating function](excess-degree-distribution.md)
 - [Molloy–Reed giant-component criterion](molloy-reed-giant-component-criterion.md)
 - [Watts–Strogatz small-world network model](watts-strogatz-small-world-model.md)
 - [Clustering coefficient of ring lattices and Watts–Strogatz graphs](ring-lattice-and-watts-strogatz-clustering.md)
