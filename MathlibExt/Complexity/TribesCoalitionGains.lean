@@ -42,7 +42,8 @@ Partition independent fair bits into $n$ rows of width $w$ and accept if some ro
 true. A coalition occupies $S_i$ in row $i$. Setting its bits true gives acceptance
 $1-\prod_i(1-2^{-(w-|S_i|)})$. Setting them false gives acceptance $1-q^{n-t}$, where
 $q=1-2^{-w}$ and $t$ counts the rows hit. Thus the gain toward false over the unrestricted
-law is $q^{n-t}-q^n$, increasing with the number of touched rows for a fixed bit budget.
+law is $q^{n-t}-q^n$. For every budget $k$, a coalition of at most $k$ bits has gain at most
+$q^{n-\min(k,n)}-q^n$, and when $w>0$ some coalition of at most $k$ bits attains this bound.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 9.25(d,g), pp. 274–275, which asks about forcing monotone
