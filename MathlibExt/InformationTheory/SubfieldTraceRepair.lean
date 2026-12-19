@@ -15,10 +15,14 @@ import Mathlib.Tactic
 /-!
 # Repairing one erased Reed–Solomon symbol with subfield traces
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14 and Proposition 5.15, pp. 139–140.
-The source defines the full evaluation code and describes its distance and list-decodability. The
-trace repair, its degree condition and subfield bandwidth accounting are proved here, not stated
-by the proposition. -/
+Sources:
+* V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764:
+  Theorem 1 and its proof in §5.1 (not read; unverified), for the trace repair scheme, its
+  degree condition and bandwidth; Definition 5, Propositions 5–6, Corollary 7 and
+  Observation 8 (not read; unverified), for the characterization of linear repair schemes,
+  stated there for MDS codes and here for any $E$-linear code.
+* Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §5.1.3,
+  Construction 5.14, p. 139, for the full-length evaluation code. -/
 
 @[expose] public section
 
@@ -33,7 +37,8 @@ For a finite separable field extension and a basis $b$, the input is one base-fi
 per basis element. Use these as coordinates in the trace-dual basis. Nondegeneracy of the
 trace pairing is needed here; an arbitrary inseparable extension is not assumed to work.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14, p. 139; the trace-dual reconstruction map is introduced here for repair. -/
+Source: V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764,
+Algorithm 1, step 10 (not read; unverified). -/
 noncomputable def recover (b : Basis I K E) (r : I → K) : E := b.traceDual.equivFun.symm r
 
 /-- **Reconstruction is equivalent to every target trace equation.**
@@ -41,7 +46,8 @@ The candidate $z$ equals the decoded value exactly when $r_i$ equals the trace o
 for all basis elements. Thus these coordinates determine the whole extension symbol,
 including when its trace against the multiplier one happens to be zero.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Proposition 5.15, p. 140; this trace-pairing equivalence is derived here, not a consequence about decoding distance in the source. -/
+Source: V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764,
+Algorithm 1, step 10 (not read; unverified). -/
 theorem recover_eq (b : Basis I K E) (r : I → K) (z : E) :
     recover b r = z ↔ ∀ i, r i = Algebra.trace K E (b i * z) := by
   rw [recover, LinearEquiv.symm_apply_eq, funext_iff]; simp [Basis.equivFun_apply, mul_comm]
@@ -54,7 +60,9 @@ negate to obtain the traces at the target. This decoder works on an $E$-linear c
 its implied parity rows annihilate that code. The converse uses closure under *extension*
 scalars.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14 and Proposition 5.15, pp. 139–140; this dual-check criterion for specified linear traces and recombinations is a local result. -/
+Source: V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764,
+Definition 5, Propositions 5–6, Corollary 7 and Observation 8 (not read; unverified). Stated
+here for any $E$-linear code; the source states it for MDS codes. -/
 theorem criterion (C : Submodule E (E × (J → E))) (b : Basis I K E) (d : J → ℕ)
     (g : ∀ j, Fin (d j) → E) (A : I → ∀ j, Fin (d j) → K) :
     (∀ c ∈ C, recover b (fun i ↦ -∑ j, ∑ h, A i j h * Algebra.trace K E (g j h * c.2 j)) = c.1) ↔
@@ -82,7 +90,9 @@ take at helper $j$ the base-field span of its column. Using the traces against a
 span suffices for exact repair; the helper sends its column rank in base-field symbols, not one
 entire extension symbol per check. A zero column sends no symbols.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Proposition 5.15, p. 140; this rank-based helper bandwidth is proved here for linear repair, not asserted by the evaluation-code proposition. -/
+Source: V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764,
+Definition 5, Propositions 5–6, Corollary 7 and Observation 8 (not read; unverified). Stated
+here for any $E$-linear code; the source states it for MDS codes. -/
 theorem column_scheme (C : Submodule E (E × (J → E))) (b : Basis I K E) (H : I → J → E)
     (checks : ∀ c ∈ C, ∀ i, b i * c.1 + ∑ j, H i j * c.2 j = 0) :
     let S := fun j ↦ Submodule.span K (Set.range fun i ↦ H i j)
@@ -105,9 +115,9 @@ recovers the erased symbol on an extension-linear code, there are dual rows with
 target basis and column ranks at most the numbers of answers. Together with `column_scheme` this
 gives necessity and sufficiency for per-helper bandwidth budgets (unused slots need not be sent).
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Proposition 5.15, p. 140;
-this converse for linear repair is derived from the trace pairing and code linearity here, not
-from the distance statement. -/
+Source: V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764,
+Definition 5, Propositions 5–6, Corollary 7 and Observation 8 (not read; unverified). Stated
+here for any $E$-linear code; the source states it for MDS codes. -/
 theorem necessary [Finite I] (C : Submodule E (E × (J → E))) (b : Basis I K E) (d : J → ℕ)
     (enc : ∀ j, Fin (d j) → E →ₗ[K] K) (dec : (∀ j, Fin (d j) → K) →ₗ[K] E)
     (ok : ∀ c ∈ C, dec (fun j h ↦ enc j h (c.2 j)) = c.1) : ∃ H : I → J → E,
@@ -144,7 +154,8 @@ realize the reconstruction in `criterion` by linear maps on each helper symbol a
 complete vector of answers. Thus column ranks achieved by `column_scheme` are bandwidths for
 ordinary linear repair, without permitting nonlinear processing in the sufficiency direction.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14, p. 139; these base-linear protocol maps are established here beyond the source's evaluation map. -/
+Source: V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764,
+Definition 5, Propositions 5–6, Corollary 7 and Observation 8 (not read; unverified). -/
 theorem linear_maps (b : Basis I K E) (d : J → ℕ) (g : ∀ j, Fin (d j) → E)
     (A : I → ∀ j, Fin (d j) → K) : ∃ (enc : ∀ j, Fin (d j) → E →ₗ[K] K)
     (dec : (∀ j, Fin (d j) → K) →ₗ[K] E), (∀ j h z, enc j h z = Algebra.trace K E (g j h * z)) ∧
@@ -161,12 +172,12 @@ variable (K) [Fintype K] [Fintype E]
 /-- **Divided trace polynomial, regular at the erased site.**
 For $q=|K|$ and extension degree $t$, sum the monomials $u^{q^j}(X-a)^{q^j-1}$ over
 $0\le j<t$. This is a polynomial rather than a rational expression with an undefined value
-at $a$. Its value there is $u$. Away from $a$ it is the embedded trace of $u(x-a)$ divided
-by $x-a$, so all helper multipliers lie on one base-field line.
+at $a$. `profile` shows that its value there is $u$ and that away from $a$ it is the embedded
+trace of $u(x-a)$ divided by $x-a$; `bandwidth` shows that all helper multipliers lie on one
+base-field line.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14, p. 139;
-the source uses all field elements as evaluation sites. This trace check polynomial is constructed
-here for single-erasure repair. -/
+Source: V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764,
+Theorem 1 and its proof in §5.1 (not read; unverified). -/
 noncomputable def checkPoly (a u : E) : E[X] := ∑ j ∈ range (finrank K E),
   C (u ^ (Fintype.card K ^ j)) * (X - C a) ^ (Fintype.card K ^ j - 1)
 
@@ -176,7 +187,8 @@ The degree bound is $q^{t-1}-1=|E|/q-1$, including degree one extensions. At the
 point all positive Frobenius indices contribute zero; at any surviving site the product
 with $x-a$ equals the embedded base-field trace. No prime-field restriction is imposed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14 and Proposition 5.15, pp. 139–140; these degree and trace identities for the repair family are derived here. -/
+Source: V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764,
+Theorem 1 and its proof in §5.1 (not read; unverified). -/
 theorem profile (a u : E) : (checkPoly K a u).natDegree ≤ Fintype.card E / Fintype.card K - 1 ∧
     (checkPoly K a u).eval a = u ∧ ∀ x, x ≠ a → (checkPoly K a u).eval x =
       algebraMap K E (Algebra.trace K E (u * (x - a))) / (x - a) := by
@@ -215,9 +227,11 @@ for $k=0$). Put $N=|E|$ and $q=|K|$. If $k+N/q\le N$, the products of the messag
 trace checks have degree below $N-1$, hence sum to zero over the *whole* evaluation field.
 No puncturing or implicit column multipliers are allowed in this parity identity.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14 and Proposition 5.15, pp. 139–140;
-the evaluation sites are the source's. The dual repair identities at this redundancy follow here
-from finite-field power sums. -/
+Sources:
+* V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764, Theorem 1 and
+  its proof in §5.1 (not read; unverified).
+* Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §5.1.3,
+  Construction 5.14, p. 139, for the full-length evaluation code. -/
 theorem dual_rows (a u : E) (k : ℕ) (f : E[X]) (hf : f.degree < k)
     (room : k + Fintype.card E / Fintype.card K ≤ Fintype.card E) :
     ∑ x : E, (checkPoly K a u).eval x * f.eval x = 0 := by
@@ -235,7 +249,8 @@ For the erased abscissa $a$, helper $x\ne a$ sends the trace of its own stored v
 by $x-a$. This base-field answer is the same for every check row; no other helper value,
 erased value, message polynomial or interpolation is required by the helper.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14, p. 139; this local trace query is defined for the repair scheme here, not for source encoding. -/
+Source: V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764,
+Theorem 1 and its proof in §5.1 (not read; unverified). -/
 noncomputable def answer (a : E) (x : {x : E // x ≠ a}) (v : E) : K :=
   Algebra.trace K E (v / (x.val - a))
 
@@ -244,7 +259,8 @@ From one returned base-field element at each $x\ne a$, form the target traces by
 negative sums weighted by $\operatorname{Tr}(b_i(x-a))$, and invert the trace coordinates.
 Only the public coefficients depend on the chosen extension basis and erased position.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Proposition 5.15, p. 140; the decoder here repairs a known erasure, not unknown errors addressed by distance guarantees. -/
+Source: V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764,
+Theorem 1 and its proof in §5.1 (not read; unverified). -/
 noncomputable def repair (a : E) (b : Basis I K E) (y : {x : E // x ≠ a} → K) : E := by
   classical exact recover b (fun i ↦ -∑ x, Algebra.trace K E (b i * (x.val - a)) * y x)
 
@@ -252,12 +268,14 @@ noncomputable def repair (a : E) (b : Basis I K E) (y : {x : E // x ≠ a} → K
 Let the $N$ stored extension symbols be evaluations at all elements of $E$, with messages
 of degree less than $k$. When $k+N/q\le N$, the missing evaluation is recovered from one
 base-field answer per survivor. This reads $N-1$ sites and sends $N-1$ individual $K$
-symbols in total; downloading one whole $E$ symbol from each of those same sites would
-send $(N-1)[E:K]$ subsymbols. No optimal bandwidth or decoding of other errors is claimed.
+symbols in total (compare `basis_traffic`). No optimal bandwidth or decoding of other errors
+is claimed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14, p. 139
-and Proposition 5.15, p. 140; full-field evaluation and distance are from the source setting. The
-subfield communication and exact repair are proved here. -/
+Sources:
+* V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764, Theorem 1 and
+  its proof in §5.1 (not read; unverified).
+* Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §5.1.3,
+  Construction 5.14, p. 139, for the full-length evaluation code. -/
 theorem exact_repair (a : E) (b : Basis I K E) (f : E[X]) (k : ℕ) (hf : f.degree < k)
     (room : k + Fintype.card E / Fintype.card K ≤ Fintype.card E) :
     repair K a b (fun x ↦ answer K a x (f.eval x.val)) = f.eval a := by
@@ -283,9 +301,8 @@ check polynomials precisely the $K$-line through $(x-a)^{-1}$. Its dimension is 
 merely at most one, since the trace is surjective for a finite separable extension. The
 set of helpers has $N-1$ members; compare $K$-symbol traffic with full-symbol downloads.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14 and Proposition 5.15, pp. 139–140;
-these exact column ranks and bandwidth counts belong to the repair construction here, not the
-source. -/
+Source: V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764,
+Theorem 1 and its proof in §5.1 (not read; unverified). -/
 theorem bandwidth (a : E) : Nat.card {x : E // x ≠ a} = Fintype.card E - 1 ∧
     ∀ x ≠ a, Set.range (fun u ↦ (checkPoly K a u).eval x) = (K ∙ (x - a)⁻¹ : Submodule K E) ∧
       finrank K (K ∙ (x - a)⁻¹ : Submodule K E) = 1 := by
@@ -308,7 +325,8 @@ if they all vanished at $x$, their traces would force $x-a=0$. The column-rank s
 therefore $N-1$ base symbols, versus $t(N-1)$ for uncoded whole-symbol transfers from
 the same survivors. The comparison is not a lower bound for all repair schemes.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14, p. 139 and Proposition 5.15, p. 140; this bandwidth calculation for the displayed basis checks is derived here. -/
+Source: V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764,
+Theorem 1 and its proof in §5.1 (not read; unverified). -/
 theorem basis_traffic [Finite I] (a : E) (b : Basis I K E) [DecidableEq E] :
     let S := fun x ↦ Submodule.span K (Set.range fun i ↦ (checkPoly K a (b i)).eval x)
     (∀ x ≠ a, S x = K ∙ (x - a)⁻¹) ∧

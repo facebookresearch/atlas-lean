@@ -14,7 +14,9 @@ import Mathlib.Tactic
 
 /-! # Three binary helper answers for a quaternary affine word
 
-Source: S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.14 and Proposition 5.15, pp. 139–140; the following trace repair transcript and bandwidth comparison test the local refinements, not a repair example taken from the source.
+Source: V. Guruswami and M. Wootters, *Repairing Reed–Solomon Codes*, arXiv:1509.04764, Theorem 1
+and its proof in §5.1 (not read; unverified). This transcript over $\mathbb F_4/\mathbb F_2$ is
+a test example, not an example taken from the source.
 -/
 
 open Polynomial InformationTheory.TraceRepair Module Finset
