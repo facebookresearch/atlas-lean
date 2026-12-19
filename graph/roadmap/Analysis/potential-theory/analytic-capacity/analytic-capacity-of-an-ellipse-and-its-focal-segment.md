@@ -16,9 +16,17 @@ where at $s=0$ take $a=c$, $b=0$. More precisely, put $R=e^s$ and $J_s(w)=\tfrac
 
 - [Open Bernstein ellipse](../../approximation-theory/chebyshev-series-and-interpolation/bernstein-ellipse.md)
 - [An injective holomorphic map is biholomorphic onto its image](../../complex-analysis/geometric-function-theory/injective-holomorphic-maps/is-biholomorphic-on-image-of-inj-on.md)
-- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../complex-analysis/cauchy-theory/isolated-singularities/riemann-removable-singularity.md)
+- [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/riemann-removable-singularity.md)
 - [Schwarz lemma: a holomorphic map f of the unit disc into itself with f(0) = 0 satisfies |f(z)| ≤ |z| for every z in the disc](../../complex-analysis/geometric-function-theory/schwarz-pick-lemma/schwarz-lemma.md)
 - [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](../../complex-analysis/cauchy-theory/maximum-modulus-principle.md)
+
+## Expansion
+
+A good expansion links:
+
+- A page stating that $K_s$ is the filled ellipse with semiaxes $c\cosh s$ and $c\sinh s$ for $s>0$, and the segment $[-c,c]$ for $s=0$.
+- A page stating that $|\Phi(v)-c|+|\Phi(v)+c|=c(|v|+|v|^{-1})$ for $\Phi(v)=\tfrac c2(v+v^{-1})$, so that $J_s$ maps $\{|w|>1\}$ bijectively onto $\mathbb C\setminus K_s$.
+- A page stating that, if a holomorphic bijection $J$ of $\{|w|>1\}$ onto $\mathbb C\setminus K$ has $J(w)/w\to\kappa>0$ as $w\to\infty$, then $\gamma(K)=\kappa$ and every extremizer is a constant of modulus one times $1/J^{-1}$.
 
 ## Sources
 
