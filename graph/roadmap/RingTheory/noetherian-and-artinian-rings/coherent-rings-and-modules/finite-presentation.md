@@ -17,10 +17,6 @@ Assume $R$ is a coherent commutative ring with identity. For every $R$-module $M
 - [Coherence in a short exact sequence of modules](exact-sequence.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
-## Expansion
-
-The proof uses finite direct sums of copies of the regular module and the realization of a finite presentation as the cokernel of a map between finite free modules.
-
 ## Related results
 
 - [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
