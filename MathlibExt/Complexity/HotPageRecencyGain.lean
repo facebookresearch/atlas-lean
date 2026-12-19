@@ -11,26 +11,36 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
+/-!
+# Recency gain with one hot page and two cold pages
+
+Motivation (not formalized here): a two-slot cache serves independent requests for three
+pages, one hot page with probability $c$ and two cold pages whose probabilities add up to
+$t = 1 - c$. Write $x$ for the product of the two cold probabilities; it ranges over
+$[0, t^2/4]$, with $x = t^2/4$ exactly for equal cold probabilities. Under uniform random
+eviction the stationary weights of the resident pairs are proportional to the products of
+their probabilities; under recency eviction the resident pages are the two latest distinct
+requests. A hand computation gives the per-request miss savings of recency over uniform
+eviction as $cF(x)$, with $F$ as in `hot_page_recency_gain`. The theorem below only states
+the analytic maximization of $cF$.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Set
 
-/-- **When does recency gain most from two cold pages of unequal popularity?**
-A two-slot cache serves independent requests for three pages. One hot page has probability
-$c\ge1/2$ and the others split $t=1-c$. Under uniform random eviction the stationary
-resident-pair weights are proportional to products of the two rates. Under recency the
-resident pages are the two latest distinct requests. Write $x$ for the product of the
-cold rates. Their unordered split ranges from $x=0$ to $B=t^2/4$, with equality at the
-upper end precisely for equal rates. The per-request miss savings of recency relative to
-uniform eviction is $cF(x)$ below. There is a unique best product. It is $B$ exactly
-when $24c(1+c)^3\ge(1+3c)^2[(1+c)^3+16c(1-c)]$. Otherwise it is a strict interior
-root of the displayed marginal $E$, so no equal split maximizes the gain. At equality
-in the test only the equal split is optimal. For hot mass one half the cold rates must
-be unequal; at hot mass two thirds the equal split is best.
+/-- **The best cold-rate product for the recency-gain function.**
+Let $1/2 \le c < 1$, $t = 1 - c$ and $B = t^2/4$. For real $x$ put
+$F(x) = 3x/(ct+x) - 2x/t - 2(1+c)x/(c+x)$ and $E(x) = 3ct/(ct+x)^2 - 2/t - 2c(1+c)/(c+x)^2$,
+and for real $a$ put $\mathrm{test}(a) = 24a(1+a)^3 - (1+3a)^2\left((1+a)^3 + 16a(1-a)\right)$.
+Call $x \in [0, B]$ a strict maximizer when $cF(y) < cF(x)$ for every $y \in [0, B]$ with
+$y \ne x$. Then $B$ is a strict maximizer if and only if $\mathrm{test}(c) \ge 0$. If
+$\mathrm{test}(c) < 0$, some $x$ with $0 < x < B$ and $E(x) = 0$ is a strict maximizer.
+Finally, $\mathrm{test}(1/2) < 0 < \mathrm{test}(2/3)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent page requests. The
-equal-split criterion and strict interior optimum for recency savings are proved here. -/
+maximization of $cF$ on $[0, B]$ is proved here; the cache model is not formalized. -/
 theorem hot_page_recency_gain (c : ℝ) (hc : c ∈ Ico (1 / 2 : ℝ) 1) :
     let t := 1-c; let B := t^2/4
     let F := fun x : ℝ => 3*x/(c*t+x)-2*x/t-2*(1+c)*x/(c+x)
