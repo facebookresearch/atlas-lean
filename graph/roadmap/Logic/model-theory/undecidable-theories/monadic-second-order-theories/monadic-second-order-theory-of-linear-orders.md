@@ -6,15 +6,6 @@ The monadic theory of a linear order, or of a class of linear orders, is the set
 
 **Monadic theories.** For a class $K$ of linear orders, the *monadic theory* of $K$ is the set of monadic sentences true in every member of $K$. The *monadic theory of order* is the monadic theory of the class of all linear orders, and the *monadic theory of the real order* is the set of monadic sentences true in $(\mathbb{R}, <)$. Such a theory is *decidable* if membership of a given sentence is decidable.
 
-## Depends on
-
-- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 With pairing functions available, monadic logic is essentially full second-order logic, which is why the order-only setting matters. The monadic theory of $(\omega, <)$ is decidable (Büchi), as are those of the countable ordinals, of $\omega_1$, and of the class of countable linear orders (Rabin), and the weak monadic theory of order (Läuchli). The real line is the first natural case where decidability fails: the monadic theory of $(\mathbb{R}, <)$ is undecidable, which Shelah proved assuming the continuum hypothesis and Gurevich and Shelah proved in ZFC by interpreting true first-order arithmetic in it.
