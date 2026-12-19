@@ -91,13 +91,16 @@ private lemma criterion {g : ℕ} (v : J g → Fin g → ℂ) :
     exact h.span_eq_top_of_card_eq_finrank' dims
 
 /-- **A complex period lattice is detected by its doubled determinant, an open condition.**
-In local frames, stack the matrix of the proposed periods over its entrywise conjugate.
-Its determinant is nonzero exactly when the integral span is discrete and spans the
-ambient space over the reals (a full lattice). The locus of such fibers is open.
+Let `v b` be `2g` vectors in `ℂ^g` depending on a point `b` of a topological space, each
+coordinate continuous in `b`, and let `L b` be their integral span. Then `L b` is discrete
+and spans `ℂ^g` over `ℝ` exactly when the `2g × 2g` matrix whose `j`-th column is `v b j`
+placed over its entrywise conjugate has nonzero determinant. The set of such `b` is open.
 
 Source: Brian Conrad, Math 248B, *Vector bundles modulo relative lattices*, Lemmas 1.2 and
 2.1, pp. 1–2, <https://math.stanford.edu/~conrad/248BPage/handouts/relativeqt.pdf>.
-This is the coordinate formulation. Continuity suffices for openness, as derived here. -/
+This is the coordinate formulation, stated for the integral span of the periods: the
+injectivity of the source's lattice inclusion is not stated separately. Continuity of the
+coordinates, rather than holomorphy, suffices for openness, as derived here. -/
 public theorem conjugate_period_lattice {B : Type*} [TopologicalSpace B] {g : ℕ}
     (v : B → (Fin g ⊕ Fin g) → Fin g → ℂ) (hc : ∀ j i, Continuous fun b ↦ v b j i) :
     let L (b : B) := span ℤ (range (v b))
