@@ -11,3 +11,5 @@ Global minimal Weierstrass models over $\mathbb{Q}$, Kodaira–Néron special fi
 - [Weak Birch and Swinnerton-Dyer conjecture](weak-bsd-conjecture.md)
 - [Strong Birch and Swinnerton-Dyer conjecture](strong-bsd-conjecture.md)
 - [Isogeny invariance of the strong Birch and Swinnerton-Dyer conjecture](isogeny-invariance-of-strong-bsd.md)
+- [Incomplete $L$-series of an elliptic curve in short Weierstrass form](incomplete-elliptic-curve-l-series.md)
+- [Central nonvanishing implies Mordell–Weil rank zero](rank-zero-from-central-nonvanishing.md)
