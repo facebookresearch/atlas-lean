@@ -16,7 +16,7 @@ where gaps are treated as missing data (summed over all states). The supremum ne
 
 The source's claims beyond the statement above.
 
-- "More specifically, for those models of evolution for which monotypic alignments have non-zero probability, ML, treating gaps as missing data, may not be statistically consistent." (Warnow 2012, paragraph after Theorem 1)
+- More precisely, for models of evolution in which monotypic alignments get positive probability, ML that treats gaps as missing data may fail to be statistically consistent (Warnow 2012, paragraph after Theorem 1).
 
 ## Sources
 
