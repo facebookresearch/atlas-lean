@@ -1,32 +1,18 @@
 # Global stability of the SIS patch endemic equilibrium with equal migration rates
 
-**Setting.** Consider the deterministic SIS patch model
+**Setting.** Consider the deterministic SIS patch model on finitely many patches $j = 1,\dots,\ell$, $\ell \ge 1$, with a common migration rate $\nu > 0$ for susceptible and infectious individuals ([vector field](field.md)):
 
-$$\frac{ds_j}{dt} = -\lambda_j\frac{s_j i_j}{s_j+i_j} + \gamma_j i_j + \nu_S\sum_{k\neq j}\big(a_{kj}s_k - a_{jk}s_j\big),\qquad \frac{di_j}{dt} = \lambda_j\frac{s_j i_j}{s_j+i_j} - \gamma_j i_j + \nu_I\sum_{k\neq j}\big(a_{kj}i_k - a_{jk}i_j\big),$$
+$$\frac{ds_j}{dt} = -\lambda_j\frac{s_j i_j}{s_j+i_j} + \gamma_j i_j + \nu\sum_{k\neq j}\big(a_{kj}s_k - a_{jk}s_j\big),\qquad \frac{di_j}{dt} = \lambda_j\frac{s_j i_j}{s_j+i_j} - \gamma_j i_j + \nu\sum_{k\neq j}\big(a_{kj}i_k - a_{jk}i_j\big),$$
 
-$j = 1,\dots,\ell$, with $\lambda_j, \gamma_j > 0$ and an irreducible, symmetric connectivity matrix $A = (a_{ij})$. Let $\Lambda = \operatorname{diag}(\lambda_j)$, $\Gamma = \operatorname{diag}(\gamma_j)$, and let $D$ be the matrix with $d_{ij} = a_{ij}$ for $i \ne j$ and $d_{ii} = -\sum_{k\ne i} a_{ik}$. With $V = \nu_I D - \Gamma$, the basic reproduction number is
+with $\lambda_j, \gamma_j > 0$ and an irreducible, symmetric connectivity matrix $A = (a_{ij})$; at an empty patch, $s_j = i_j = 0$, the incidence term is read as $0$, its continuous extension on nonnegative states. The [feasible states](feasible.md) are the nonnegative states with total population $\sum_j (s_j + i_j) = 1$, and a [solution](is-solution.md) is a forward trajectory on $[0, \infty)$ that stays feasible. Let $\Lambda = \operatorname{diag}(\lambda_j)$, $\Gamma = \operatorname{diag}(\gamma_j)$, and let $D$ be the [migration matrix](migration-matrix.md), with $d_{ij} = a_{ij}$ for $i \ne j$ and $d_{ii} = -\sum_{k\ne i} a_{ik}$. With $V = \nu D - \Gamma$, the [basic reproduction number](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md) is
 
 $$\mathcal{R}_0 = \rho(-\Lambda V^{-1}).$$
 
-The disease-free equilibrium is $(s_j, i_j) = (1/\ell, 0)$ for all $j$; it is globally asymptotically stable when $\mathcal{R}_0 < 1$.
+**Theorem.** Assume $\mathcal{R}_0 > 1$. Then:
 
-**Theorem.** Assume $\nu_I = \nu_S =: \nu$ and $\mathcal{R}_0 > 1$. Then the system has a unique endemic equilibrium $z^* = (s_1^*, i_1^*, \dots, s_\ell^*, i_\ell^*)$ with $i^* \gg 0$, and $z^*$ is globally asymptotically stable for initial data with a nonzero infectious population.
-
-## Expansion
-
-With equal migration rates the patch totals $n_j = s_j + i_j$ satisfy the closed linear system $n' = \nu D n$, an irreducible Markov-chain forward equation with a unique globally attracting positive equilibrium $n^*$. The full system is triangular, so by Vidyasagar's theorem on triangular systems it suffices to study the limiting infectious system
-
-$$i' = (\nu D - \Gamma + \Lambda)\,i - \operatorname{diag}(1/n_j^*)\operatorname{diag}(i)\,\Lambda i .$$
-
-Its Jacobian is an irreducible Metzler matrix that is strictly decreasing in $i$, so Hirsch's theorem for strongly monotone, sublinear systems gives the dichotomy: either all trajectories tend to $0$, or there is a unique interior equilibrium attracting all nonzero trajectories. By Varga's theorem, $\mathcal{R}_0 > 1$ is equivalent to the stability modulus $\alpha(\Lambda + V) > 0$, which rules out the first alternative. At $i^*$ the Jacobian $J$ satisfies $J i^* < 0$, so it is Hurwitz and the equilibrium is locally stable as well. The paper also notes that the disease-free equilibrium remains globally stable at $\mathcal{R}_0 = 1$ under $\nu_I = \nu_S$, using the linear Lyapunov function $\langle v, i\rangle$ with $v$ a positive left null vector of $\Lambda + V$.
-
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
-## Proof depends on
-
-- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
+1. there is an endemic equilibrium $z^* = (s_1^*, i_1^*, \dots, s_\ell^*, i_\ell^*)$: a feasible state with every $i_j^* > 0$ at which the vector field vanishes; it is the only feasible equilibrium whose infectious part is not zero;
+2. for every feasible initial state with a nonzero infectious part there is a solution starting from it;
+3. $z^*$ is Lyapunov stable relative to the solutions whose initial infectious part is nonzero, and every such solution converges to $z^*$.
 
 ## Sources
 
