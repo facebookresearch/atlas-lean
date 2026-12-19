@@ -1038,20 +1038,20 @@ private theorem pass432 (n : ℕ) (hn : n ≤ 1727) : shift432 n := by
 /-- **Determine the least cyclic divisibility periods of the eighth unitary moment factor**
 
 Take the eighth unitary moment factor $U_N=\prod_{j=1}^{N}(j-1)!(j+7)!/(j+3)!^2$ on the finite
-cycle with representatives $0\le N < 1728$. It is an integer: multiplying by $870912000$ gives
-$\prod_{a,b=1}^4(N+a+b-1)$. The empty product is one.
+cycle with representatives $0\le N < 1728$. It is an integer: $\prod_{a,b=1}^4(N+a+b-1)$ is
+divisible by $870912000$, with quotient $U_N$. The empty product is one.
 
 Divisibility by $16$, $27$ and $432$ has least positive cyclic period $64$, $27$ and $1728$,
 respectively, and holds at $702$, $832$ and $338$ of the representatives. Adding a cyclic
 period modulo 1728 preserves the test at every representative. For $16$ the classes modulo
 $64$ are $4,10,11,12,13,14,20,26,27,28,29,30,36,42,43,44,45,46,52,57,58,59,60,61,62,63$. For
-$27$ the classes modulo $27$ are $4,5,6,13,14,15,20,21,22,23,24,25,26$. For $432$ both
-conditions must hold.
+$27$ the classes modulo $27$ are $4,5,6,13,14,15,20,21,22,23,24,25,26$. For $432$ the test
+holds exactly when both conditions hold.
 
 Source: Kannan Soundararajan, [*The distribution of values of zeta and L-functions*](https://arxiv.org/pdf/2112.03389#page=24)
 §5, (5.5)–(5.7), p. 24, finite gamma product for the unitary characteristic-polynomial moment,
-arXiv:2112.03389v1, 6 December 2021. The divisibility classes, counts and least cyclic periods
-are derived here. -/
+arXiv:2112.03389v1, 6 December 2021. The rectangle form, its integrality, the divisibility
+classes, counts and least cyclic periods are derived here. -/
 public theorem least_cyclic_divisibility_periods_of_the_eighth_unitary_moment_factor :
     let raw (n : ℕ) : ℕ :=
       (n + 1) ^ 1 * (n + 2) ^ 2 * (n + 3) ^ 3 * (n + 4) ^ 4 * (n + 5) ^ 3 * (n + 6) ^ 2 *
@@ -1066,7 +1066,7 @@ public theorem least_cyclic_divisibility_periods_of_the_eighth_unitary_moment_fa
     let test (m n : ℕ) : Bool := decide (u n % m = 0)
     let periodC (m p : ℕ) : Prop := ∀ n : Fin 1728, test m ((n.val + p) % 1728) = test m n.val
     (∀ n : Fin 1728,
-        (∏ j ∈ Finset.range n, factTerm j) = (u n : ℚ) ∧
+        (∏ j ∈ Finset.range n, factTerm j) = (u n : ℚ) ∧ raw n % 870912000 = 0 ∧
           (test 16 n = true ↔ n.val % 64 ∈ a16) ∧
             (test 27 n = true ↔ n.val % 27 ∈ a27) ∧
               (test 432 n = true ↔ n.val % 64 ∈ a16 ∧ n.val % 27 ∈ a27)) ∧
@@ -1077,7 +1077,7 @@ public theorem least_cyclic_divisibility_periods_of_the_eighth_unitary_moment_fa
           ((List.range 1728).countP (test 432) = 338 ∧
             periodC 432 1728 ∧ ∀ t : ℕ, 0 < t → periodC 432 t → 1728 ≤ t) := by
   intro raw u factTerm a16 a27 test periodC
-  refine ⟨fun n ↦ ⟨valueC n, (condC n (by omega)).2⟩, ?_, ?_, ?_⟩
+  refine ⟨fun n ↦ ⟨valueC n, condC n (by omega)⟩, ?_, ?_, ?_⟩
   · exact ⟨by decide +kernel, fun n ↦ pass16 n (by omega), min16⟩
   · exact ⟨by decide +kernel, fun n ↦ pass27 n (by omega), min27⟩
   · exact ⟨by decide +kernel, fun n ↦ pass432 n (by omega), min432⟩
