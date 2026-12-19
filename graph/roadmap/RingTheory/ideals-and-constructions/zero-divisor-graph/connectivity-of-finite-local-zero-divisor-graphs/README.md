@@ -24,6 +24,9 @@ In a finite local ring, common annihilators of the maximal ideal give vertices t
 - [Nonzero zero divisors](../vertex.md)
 - [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
+- [A surviving neighbor when there is no annihilator witness](surviving-neighbor-without-an-annihilator-witness.md)
+- [Paths to the square of the maximal ideal at nilpotency index four](paths-to-the-square-at-index-four.md)
+- [Paths to a product at nilpotency index at least five](paths-to-a-product-at-index-at-least-five.md)
 
 ## Sources
 
