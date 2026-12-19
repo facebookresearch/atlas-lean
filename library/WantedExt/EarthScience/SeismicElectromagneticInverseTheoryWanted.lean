@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.EarthScience.HerglotzWiechert
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -24,15 +25,13 @@ public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 /-!
 # Seismic and electromagnetic inverse theory
 
-Formal target statements for four inverse theorems of solid-Earth geophysics:
+Formal target statements for three inverse theorems of solid-Earth geophysics:
 
-1. **Herglotz–Wiechert Abel inversion** of travel times in a spherically
-   symmetric Earth without low-velocity zones.
-2. **Gerver–Markushevich non-uniqueness** of the velocity inside
+1. **Gerver–Markushevich non-uniqueness** of the velocity inside
    low-velocity zones, with the corrected depth formula beneath them.
-3. **Backus–Gilbert linear inverse theory**: non-uniqueness, averaging
+2. **Backus–Gilbert linear inverse theory**: non-uniqueness, averaging
    kernels and the resolution–variance trade-off.
-4. **Weidelt–Parker `D⁺` theorem** for the one-dimensional magnetotelluric
+3. **Weidelt–Parker `D⁺` theorem** for the one-dimensional magnetotelluric
    inverse problem.
 -/
 
@@ -45,99 +44,6 @@ namespace WantedExt.EarthScience.SeismicElectromagneticInverseTheoryWanted
 noncomputable section
 
 /-! ## Travel-time inversion -/
-
--- Turning radius. The turning radius of the ray with ray parameter $p$ in
--- the modified-slowness profile $\eta(r) = r/v(r)$ on $[r_0, R]$:
--- $r_p = \inf\{r \in [r_0, R] : \eta(s) > p \text{ for all } s \in (r, R]\}$.
-private def turningRadius (η : ℝ → ℝ) (r₀ R p : ℝ) : ℝ :=
-  sInf {r : ℝ | r ∈ Icc r₀ R ∧ ∀ s ∈ Ioc r R, p < η s}
-
--- Epicentral distance. The epicentral distance (in radians) of the ray with
--- ray parameter $p$ turning at $r_p$:
--- $\Delta(p) = 2 \int_{r_p}^{R} \frac{p}{r \sqrt{\eta(r)^2 - p^2}} \, dr$.
-private def epicentralDistance (η : ℝ → ℝ) (r₀ R p : ℝ) : ℝ :=
-  2 * ∫ r in turningRadius η r₀ R p..R, p / (r * Real.sqrt (η r ^ 2 - p ^ 2))
-
--- Travel time. The travel time of the ray with ray parameter $p$ turning at
--- $r_p$: $T(p) = 2 \int_{r_p}^{R} \frac{\eta(r)^2}{r \sqrt{\eta(r)^2 - p^2}} \, dr$.
-private def travelTime (η : ℝ → ℝ) (r₀ R p : ℝ) : ℝ :=
-  2 * ∫ r in turningRadius η r₀ R p..R, η r ^ 2 / (r * Real.sqrt (η r ^ 2 - p ^ 2))
-
--- Inverse hyperbolic cosine. $\cosh^{-1} x = \ln(x + \sqrt{x^2 - 1})$ for
--- $x \ge 1$.
-private def arcosh (x : ℝ) : ℝ :=
-  Real.log (x + Real.sqrt (x ^ 2 - 1))
-
-/-- **Herglotz–Wiechert seismic velocity Abel inversion.**
-Let $0 < r_0 < R$, let $v > 0$ on $[r_0, R]$ and $\eta(r) = r/v(r)$ with
-$\eta \in C^1$ and $\eta' > 0$ on $[r_0, R]$ (no low-velocity zone). For a ray parameter $p$, the
-turning radius is $r_p = \inf\{r \in [r_0, R] : \eta(s) > p \text{ for all } s \in (r, R]\}$, the
-epicentral distance (in radians) is
-$\Delta(p) = 2 \int_{r_p}^{R} \frac{p}{r \sqrt{\eta(r)^2 - p^2}} \, dr$, and the travel time is
-$T(p) = 2 \int_{r_p}^{R} \frac{\eta(r)^2}{r \sqrt{\eta(r)^2 - p^2}} \, dr$; the same definitions,
-with $r/w(r)$ in place of $\eta$, apply to another speed profile $w$. For every ray parameter
-$p \in (\eta(r_0), \eta(R))$:
-0. the turning radius $r_p \in (r_0, R)$ satisfies $\eta(r_p) = p$;
-1. (Benndorf) $\tau(p) = T(p) - p \Delta(p)$ has derivative $-\Delta(p)$, hence
-   $dT/dp = p \, d\Delta/dp$ wherever $\Delta$ is differentiable;
-2. $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_{p_1}^{\eta(R)} \frac{\Delta(p)}{\sqrt{p^2 - p_1^2}} \, dp$
-   and $v(r_{p_1}) = r_{p_1}/p_1$ for every $p_1 \in (\eta(r_0), \eta(R))$;
-3. if moreover $\Delta$ is strictly decreasing and $C^1$ on $(\eta(r_0), \eta(R))$
-   with $\Delta(p) \to 0$ as $p \to \eta(R)^-$, and $P$ inverts $\Delta$ there
-   ($P(\Delta(p)) = p$), then for every $p_1 \in (\eta(r_0), \eta(R))$,
-   $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_0^{\Delta(p_1)} \cosh^{-1}(P(\Delta)/p_1) \, d\Delta$, where
-   $\cosh^{-1} x = \ln(x + \sqrt{x^2 - 1})$;
-4. consequently, if a second speed profile $w$ satisfies the same hypotheses ($w > 0$ on
-   $[r_0, R]$, and $r/w(r)$ of class $C^1$ with positive derivative on $[r_0, R]$), the epicentral
-   distances of both profiles are strictly decreasing on their ray-parameter intervals
-   $(\eta(r_0), \eta(R))$ and $(r_0/w(r_0), R/w(R))$, and the two travel-time curves
-   $\{(\Delta(p), T(p))\}$ over those intervals are the same set, then $w = v$ on $[r_0, R]$.
-
-Sources:
-- G. Herglotz, Über das Benndorfsche Problem der Fortpflanzungsgeschwindigkeit der Erdbebenstrahlen,
-  *Physikalische Zeitschrift* 8 (1907), pp. 145–147, credited for items 2 and 3, as presented in
-  K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002),
-  §9.4.1 and Box 9.3, pp. 414–423 (not read; unverified).
-- E. Wiechert and K. Zoeppritz, Über Erdbebenwellen, *Nachrichten von der Königlichen Gesellschaft
-  der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse* (1907), pp. 415–549, credited
-  for items 2 and 3, as presented in K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed.,
-  University Science Books (2002), §9.4.1 and Box 9.3, pp. 414–423 (not read; unverified).
-- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002),
-  §9.3, pp. 407–413, for item 1, and §9.4.1 with Box 9.3, pp. 414–423, for items 2 and 3
-  (not read; unverified). -/
-public theorem_wanted herglotz_wiechert_seismic_abel_inversion
-    (R r₀ : ℝ) (v : ℝ → ℝ) (hr₀ : 0 < r₀) (hR : r₀ < R)
-    (hv : ∀ r ∈ Icc r₀ R, 0 < v r)
-    (hη : ContDiffOn ℝ 1 (fun r => r / v r) (Icc r₀ R))
-    (hη' : ∀ r ∈ Icc r₀ R, 0 < derivWithin (fun r => r / v r) (Icc r₀ R) r) :
-    let η : ℝ → ℝ := fun r => r / v r
-    let Δ : ℝ → ℝ := epicentralDistance η r₀ R
-    let T : ℝ → ℝ := travelTime η r₀ R
-    (∀ p ∈ Ioo (η r₀) (η R),
-      turningRadius η r₀ R p ∈ Ioo r₀ R ∧ η (turningRadius η r₀ R p) = p) ∧
-    (∀ p ∈ Ioo (η r₀) (η R),
-      HasDerivAt (fun q => T q - q * Δ q) (-Δ p) p ∧
-      (DifferentiableAt ℝ Δ p → HasDerivAt T (p * deriv Δ p) p)) ∧
-    (∀ p₁ ∈ Ioo (η r₀) (η R),
-      Real.log (R / turningRadius η r₀ R p₁) =
-        (1 / Real.pi) * ∫ p in p₁..η R, Δ p / Real.sqrt (p ^ 2 - p₁ ^ 2) ∧
-      v (turningRadius η r₀ R p₁) = turningRadius η r₀ R p₁ / p₁) ∧
-    (StrictAntiOn Δ (Ioo (η r₀) (η R)) → ContDiffOn ℝ 1 Δ (Ioo (η r₀) (η R)) →
-      Tendsto Δ (nhdsWithin (η R) (Iio (η R))) (nhds 0) →
-      ∀ P : ℝ → ℝ, (∀ p ∈ Ioo (η r₀) (η R), P (Δ p) = p) →
-      ∀ p₁ ∈ Ioo (η r₀) (η R),
-        Real.log (R / turningRadius η r₀ R p₁) =
-          (1 / Real.pi) * ∫ d in (0 : ℝ)..Δ p₁, arcosh (P d / p₁)) ∧
-    (∀ w : ℝ → ℝ, (∀ r ∈ Icc r₀ R, 0 < w r) →
-      ContDiffOn ℝ 1 (fun r => r / w r) (Icc r₀ R) →
-      (∀ r ∈ Icc r₀ R, 0 < derivWithin (fun r => r / w r) (Icc r₀ R) r) →
-      StrictAntiOn Δ (Ioo (η r₀) (η R)) →
-      StrictAntiOn (epicentralDistance (fun r => r / w r) r₀ R)
-        (Ioo (r₀ / w r₀) (R / w R)) →
-      ((fun p => (Δ p, T p)) '' Ioo (η r₀) (η R) =
-        (fun p => (epicentralDistance (fun r => r / w r) r₀ R p,
-          travelTime (fun r => r / w r) r₀ R p)) '' Ioo (r₀ / w r₀) (R / w R)) →
-      ∀ r ∈ Icc r₀ R, w r = v r)
 
 -- Gerver–Markushevich correction term. The correction for the waveguide
 -- $(a, b)$ with edge slowness $q$:
