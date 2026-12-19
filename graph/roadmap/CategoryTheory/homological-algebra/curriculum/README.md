@@ -76,6 +76,46 @@ states no result of its own and counts toward no total.
    [representation theory](../../../RepresentationTheory/group-cohomology/README.md). Module
    theory is in [modules](../../../RingTheory/modules/README.md).
 
+## Development milestones
+
+These milestones organize extensions and consolidation of the existing APIs. They are
+planning goals for general homological algebra, with the hypotheses of each comparison
+stated explicitly when it becomes a declaration.
+
+| Area | Next coherent mathematical scope | Existing reading path |
+| --- | --- | --- |
+| Derived comparisons and coefficients | Connect resolution, smart-cut and connecting-map comparisons through identity, composition and arbitrary coefficient maps; retain the original objects and signs. | [Coherent comparisons](../homotopy-and-derived-categories/coherent-derived-comparisons.md) |
+| Unbounded resolution methods | Close the remaining replacement-existence and interface gaps under explicit ambient hypotheses, then reuse K-injective and K-projective homotopy-class criteria for model comparison. | [Unbounded models](../homotopy-and-derived-categories/unbounded-resolution-methods.md) |
+| Inverse systems | Extend the actual limit and degree-one Roos quotient comparisons through refinements and coefficient changes; state the product, indexing and convergence conditions of further derived-limit computations. | [Inverse systems and completion](../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md) |
+| Cyclic homology | Consolidate mixed-complex and Connes comparison maps, coefficient naturality and SBI connecting maps, then extend the Morita and excision computations under their stated hypotheses. | [Derived Hochschild and cyclic methods](../complexes-and-homology/derived-hochschild-morita-excision.md) |
+| Chevalley–Eilenberg homology | Connect exterior boundary and coefficient-action APIs with comparison maps and resolution computations for Lie homology. | [Complexes and homology](../complexes-and-homology/README.md) |
+| Hypercohomology and convergence | Compute the pages of the original spectral sequences, identify their abutments with the actual homology filtration, and make support, completeness and replacement hypotheses explicit. | [Convergence comparisons](../spectral-sequences/filtered-convergence-comparisons.md) and [sheaf cohomology](../../sites-and-sheaves/curriculum/README.md) |
+
+The existing high-level pages provide the starting nodes for decomposition. Their
+prerequisites and expansion markers remain in place. Formalization status comes from
+checked Lean on `main` and the normal graph synchronization; these reading priorities
+carry no additional statement or proof status.
+
+### Public source drafts recorded on 18 December 2026
+
+The following publications supply source interfaces for the milestones above. Each is a
+public draft with native validation pending at the recorded head.
+
+| Publication | Source scope | Recorded head | Stage |
+| --- | --- | --- | --- |
+| [#58333](https://github.com/facebookresearch/atlas-lean/pull/58333) | Local smart-interval coefficient comparisons, one-sided support conditions and cut refinements. | [b0649ca](https://github.com/facebookresearch/atlas-lean/commit/b0649ca665bcf6e01f0b12471e6554874d5f2b49) | Draft; native checks pending |
+| [#58405](https://github.com/facebookresearch/atlas-lean/pull/58405) | Smart-cut interchange at all integer endpoints, homology models and coefficient hexagons and cubes. | [e47ffac](https://github.com/facebookresearch/atlas-lean/commit/e47ffacb8f3f4588f842635fdcc5b32529ccb686) | Draft; native checks pending |
+| [#58419](https://github.com/facebookresearch/atlas-lean/pull/58419) | Finite Roos refinement homotopies, transitivity and additive-functor and coefficient coherence on the original limits and quotients. | [b7f0321](https://github.com/facebookresearch/atlas-lean/commit/b7f0321f846cb3a362adf6187b31bbe39c663c82) | Draft; native checks pending |
+| [#58425](https://github.com/facebookresearch/atlas-lean/pull/58425) | Bijective reindexing of product, quotient, tensor and kernel coordinates. | [eb114f8](https://github.com/facebookresearch/atlas-lean/commit/eb114f8838b07b9328538f06be678f2aaf95bfd9) | Draft; native checks pending |
+| [#58431](https://github.com/facebookresearch/atlas-lean/pull/58431) | Refinement and recovery with a fixed original target. | [357e79d](https://github.com/facebookresearch/atlas-lean/commit/357e79d58371dba5cefd69f6675a7f2dab32b3bd) | Draft; native checks pending |
+| [#58435](https://github.com/facebookresearch/atlas-lean/pull/58435) | Positive-period finite folds, intertwining maps and original sequential kernels. | [f737b74](https://github.com/facebookresearch/atlas-lean/commit/f737b74f8dd8cc4020dbab26467f3f240098d4b1) | Draft; native checks pending |
+| [#58441](https://github.com/facebookresearch/atlas-lean/pull/58441) | Simultaneous kernels and quotient layers, with coefficient maps and reindexing. | [ab851d9](https://github.com/facebookresearch/atlas-lean/commit/ab851d9d0c0d2c9e27422b232b091b80441911e5) | Draft; native checks pending |
+
+The earlier roadmap from [#13776](https://github.com/facebookresearch/atlas-lean/pull/13776),
+which incorporated [#13777](https://github.com/facebookresearch/atlas-lean/pull/13777),
+remains the reading structure. This dated source record preserves its pages and article
+identities.
+
 ## Examples and exercises
 
 - Prove the five lemma from the snake lemma, and the snake lemma by element-free refinements.
