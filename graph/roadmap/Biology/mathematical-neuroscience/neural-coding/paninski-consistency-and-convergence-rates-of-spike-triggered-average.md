@@ -9,16 +9,21 @@ He gives the corresponding consistency and rate results for spike-triggered cova
 ## Depends on
 
 - [Consistency of the spike-triggered average](../consistency-of-the-spike-triggered-average/tendsto-spike-triggered-average.md)
+- [Linear–nonlinear spike model](linear-nonlinear-spike-model.md)
 
 ## Proof depends on
 
 - [The spike-triggered average recovers the filter for spherically symmetric stimuli](spike-triggered-average-is-proportional-to-the-linear-filter-for-radia.md)
+- [The filter projection is sufficient for the spike response](filter-projection-sufficient-for-spike-response.md)
+- [Spike-conditional density of the filter coordinate](spike-conditional-filter-coordinate-density.md)
 
 ## Expansion
 
 1. The model: the LN model with a one-dimensional filter, Gaussian stimuli, and the tangent error vector.
 2. The central limit theorem for the tangent error vector $\sqrt{N_s}\, e$ and its asymptotic covariance, using that under the normal law the components of $x$ orthogonal to $k_1$ are independent of the spike given $\langle x, k_1\rangle$.
 3. Spike-triggered covariance and the information-theoretic estimator, as separate statements.
+
+The [linear–nonlinear spike model](linear-nonlinear-spike-model.md) specifies the response model in item 1, and the [spike-conditional density of the filter coordinate](spike-conditional-filter-coordinate-density.md) specifies the law whose mean is $m$. The [sufficiency of the filter projection](filter-projection-sufficient-for-spike-response.md) supplies the conditional independence in item 2. The transverse Gaussian law after spike conditioning, the tangent-vector limit and its covariance, and the separate estimator statements in item 3 remain to be treated.
 
 ## Sources
 
