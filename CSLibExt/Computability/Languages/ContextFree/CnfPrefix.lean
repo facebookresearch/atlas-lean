@@ -18,6 +18,13 @@ public import Cslib.Foundations.Relation.RelatesInSteps
 Unlike a stack of arbitrary grammar symbols, this stack never holds an input letter: a terminal
 production checks and consumes the letter immediately. We distinguish ordinary epsilon moves
 from moves guarded by the textbook's endmarker. They need not agree on unfinished computations.
+
+In normal form the stack-growing transitions are the binary expansions and the nonconsuming
+stack-shrinking ones are the empty-rule pops, so the guards of `Guarded` are the book's
+lookahead conditions. In a grammar permitting the empty start production, once a nonempty
+expansion has taken place its descendants cannot use that production. The hypothesis `ha` of
+`interior_iff` is needed because otherwise a run could ask for the empty start production
+before the endmarker.
 -/
 
 @[expose] public section
@@ -187,10 +194,10 @@ theorem prefix_iff (cnf : IsChomskyNormalForm g) (p v : List T) (s : List g.NT) 
     change p++v = q++v at eq; have := List.append_cancel_right eq; subst q; exact path
 
 /-- **Lookahead guards for variable-stack parsing.**
-Keep a transition of the compiled one-state parser only if a binary expansion sees a real input
-letter and a nonconsuming pop sees the endmarker. In normal form these are respectively the
-stack-growing and the nonconsuming stack-shrinking transitions. Reading a matching terminal
-remains unrestricted. An empty unread suffix represents the endmarker, which is never consumed.
+A guarded step is a step of the compiled one-state parser such that a step that lengthens the
+stack has nonempty unread input, and a step that shortens the stack without consuming input has
+empty unread input. Other steps are unrestricted. An empty unread suffix represents the
+endmarker, which is never consumed.
 
 Source: Maheshwari–Smid, *Introduction to Theory of Computation*, 29 August 2024, §3.7,
 Claim 3.7.2, pp. 122–123, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
@@ -283,8 +290,7 @@ private theorem forget {a b i} (p : RelatesInSteps (Guarded g) a b i) :
 /-- **The guarded variable-stack parser accepts the full grammar language.**
 For every word over the grammar's terminals, generation in Chomsky normal form is equivalent to
 an endmarker-guarded finite run from the start variable to exhausted input and empty stack.
-This includes the optional empty start production: once a nonempty expansion has taken place,
-its descendants cannot use that production in a grammar permitting it.
+This includes the optional empty start production.
 
 Source: Maheshwari–Smid, *Introduction to Theory of Computation*, 29 August 2024, §3.7,
 Claim 3.7.2 and its use on p. 123,
@@ -336,7 +342,6 @@ For a Chomsky-normal grammar with decidable symbol equality, let $v$ be nonempty
 $p$ the consumed prefix, $s$ the stack top first, and $t$ the step count. Provided $p$ or $s$
 is nonempty, or the grammar has no empty rules, $t$ leftmost rewrites to $p$ followed by $s$
 correspond exactly to $t$ guarded transitions. No continuation to an accepted word is required.
-The excluded case can ask for the empty start production before the endmarker.
 
 Source: Maheshwari–Smid, *Introduction to Theory of Computation*, 29 August 2024, §3.7,
 Claim 3.7.2, pp. 122–123, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
