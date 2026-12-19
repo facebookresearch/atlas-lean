@@ -40,3 +40,44 @@ example (x : Bool → ℝ) (hx : ∑ i, x i = 0) :
     (x ᵥ* a) ⬝ᵥ (x ᵥ* a) = x ⬝ᵥ x := by
   simpa using constant_codegrees matching (d := 1) (l := 0) (by decide +kernel)
     (by decide +kernel) x hx
+
+-- The public mixing bound applied to the diagonal matching with `S = T = {true}`: the edge
+-- fraction is `1/2`, the discrepancy is `1/4`, and `fractions` gives `1/4 ≤ 1/4`.
+example :
+    let E : ℝ := ∑ i ∈ ({true} : Finset Bool), ((matching i ∩ {true}).card : ℝ)
+    let a : ℝ := ({true} : Finset Bool).card / (Fintype.card Bool : ℝ)
+    E / ((Fintype.card Bool : ℝ) * 1) = 1 / 2 ∧
+    |E / ((Fintype.card Bool : ℝ) * 1) - a * a| = 1 / 4 ∧
+    √(√((walks matching : ℝ) / ((1 : ℝ) * 1) ^ 2 - 1)) * √(a * (1 - a)) * √(a * (1 - a)) = 1 / 4 ∧
+    |E / ((Fintype.card Bool : ℝ) * 1) - a * a| ≤
+      √(√((walks matching : ℝ) / ((1 : ℝ) * 1) ^ 2 - 1)) * √(a * (1 - a)) * √(a * (1 - a)) := by
+  intro E a
+  have hw : walks matching = 2 := by decide +kernel
+  have hE : E = 1 := by simp [E, matching]
+  have ha : a = 1 / 2 := by simp [a]
+  have hr : √(a * (1 - a)) * √(a * (1 - a)) = 1 / 4 := by
+    rw [Real.mul_self_sqrt (by rw [ha]; norm_num), ha]; norm_num
+  have hb : √(√((walks matching : ℝ) / ((1 : ℝ) * 1) ^ 2 - 1)) = 1 := by norm_num [hw]
+  refine ⟨by rw [hE]; norm_num, by rw [hE, ha]; norm_num [abs_of_pos], by rw [hb, one_mul, hr], ?_⟩
+  have hf := fractions matching (d := 1) (e := 1) (by decide +kernel) (by norm_num)
+    (by decide +kernel) {true} {true}
+  simp only [Nat.cast_one] at hf
+  exact hf
+
+-- A `2 × 4` biregular incidence with unequal degrees `d = 2`, `e = 1` and nonzero excess:
+-- `walks = 8 > (d e)^2 = 4`, and `normalized` gives the two-step trace `8 / 2^2 = 2`.
+private def twoByFour (i : Fin 2) : Finset (Fin 4) := if i = 0 then {0, 1} else {2, 3}
+
+example : walks twoByFour = 8 ∧ cycles twoByFour = 0 := by decide +kernel
+
+example :
+    let K : Matrix (Fin 2) (Fin 2) ℝ := fun i k ↦ (twoByFour i ∩ twoByFour k).card / ((2 : ℝ) * 1)
+    (K ^ 2).trace = 2 ∧ (K ^ 2).trace - 1 = 1 := by
+  intro K
+  have hw : walks twoByFour = 8 := by decide +kernel
+  have h := normalized twoByFour (d := 2) (e := 1) (by decide +kernel) (by decide +kernel)
+    (by norm_num)
+  simp only [Nat.cast_one, Nat.cast_ofNat] at h
+  have ht : (K ^ 2).trace = 2 := by
+    rw [show (K ^ 2).trace = (walks twoByFour : ℝ) / ((2 : ℝ) * 1) ^ 2 from h.1, hw]; norm_num
+  exact ⟨ht, by rw [ht]; norm_num⟩

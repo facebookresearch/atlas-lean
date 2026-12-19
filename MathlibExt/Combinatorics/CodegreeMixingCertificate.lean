@@ -79,8 +79,9 @@ private lemma rowCo [Finite R] {d e : ℕ} (hd : rows G d) (he : cols G e) (i : 
   simp_rw [← mul_sum, col G he]; rw [← sum_mul, row G hd]
 
 omit [Nonempty L] in
-/-- **Centered codegree identity.** For nonempty finite left and right classes of sizes
-$N,M$ and simple incidences with all left degrees $d$ and right degrees $e$, set $p=d/M$,
+/-- **Centered codegree identity.** For a finite left class of size $N$ (possibly empty) and a
+nonempty finite right class of size $M$ with decidable equality, and simple incidences with all
+left degrees $d$ and right degrees $e$, set $p=d/M$,
 $B_{ij}=A_{ij}-p$. Then $(BB^T)_{ik}=|Γ(i)∩Γ(k)|-pd$ and the squared Frobenius norm of
 $BB^T$ equals the ordered four-walk count minus $(de)^2$. No positive degree is needed here.
 
@@ -104,8 +105,9 @@ theorem certificate {d e : ℕ} (hd : ∀ i, (G i).card = d)
   nlinarith only [congrArg (· ^ 2) nc, congrArg (fun z : ℝ ↦ z * (d : ℝ) * e) nc]
 
 omit [Nonempty L] in
-/-- **Normalized fourth-walk trace.** For finite nonempty bipartite classes with positive
-constant degrees $d,e$, let $K=AA^T/(de)$, one left-to-right-to-left step of the uniform
+/-- **Normalized fourth-walk trace.** For finite bipartite classes with decidable equality, the
+left one possibly empty and the right one nonempty, with positive constant degrees $d,e$, let
+$K=AA^T/(de)$, one left-to-right-to-left step of the uniform
 neighbor walk. Its two-step trace is the ordered four-walk count divided by $(de)^2$, and
 its excess over one is the sum of squared normalized centered codegrees. This trace is a
 sum over left roots, not a return probability averaged over roots.
@@ -135,8 +137,9 @@ private lemma cs {U : Type*} [Fintype U] (x y : U → ℝ) :
   simpa only [dotProduct, sq] using sum_mul_sq_le_sq_mul_sq univ x y
 
 omit [Nonempty L] in
-/-- **Fourth-root mixing for signed observables.** For simple incidences between finite
-nonempty classes with constant row and column degrees $d,e$, put $B=A-(d/M)\\mathbf1$. For
+/-- **Fourth-root mixing for signed observables.** For simple incidences between a finite left
+class (possibly empty) and a nonempty finite right class of size $M$ with decidable equality,
+with constant row and column degrees $d,e$, put $B=A-(d/M)\\mathbf1$. For
 arbitrary real left and right signals, the absolute bilinear discrepancy is at most the
 fourth root of the unnormalized four-walk excess times their Euclidean counting norms.
 
@@ -183,9 +186,9 @@ private lemma variance {U : Type*} [Fintype U] [DecidableEq U] [Nonempty U] (S :
   dsimp [a]; field_simp; ring
 
 /-- **Biregular rectangle mixing with density complements.** For nonempty finite sides of sizes
-$N,M$ with decidable equality, row degree $d$ and column degree $e$, take arbitrary subsets
-$S,T$ (possibly empty or full). The absolute deviation of their actual edge count from
-$(d/M)|S||T|$ is at most the fourth root of the excess times
+$N,M$, the right one with decidable equality, row degree $d$ and column degree $e$, take
+arbitrary subsets $S,T$ (possibly empty or full). The absolute deviation of their actual edge
+count from $(d/M)|S||T|$ is at most the fourth root of the excess times
 $\sqrt{|S|(1-|S|/N)}\sqrt{|T|(1-|T|/M)}$. No degree positivity or connectedness is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
@@ -222,9 +225,10 @@ theorem rectangle {d e : ℕ} (hd : ∀ i, (G i).card = d)
   exact h
 
 /-- **Edge-fraction mixing from the normalized trace excess.** For nonempty finite bipartite
-classes of sizes $N,M$ with decidable equality and positive constant degrees $d,e$, normalize
-edges by $Nd=Me$. For left and right sets of densities $α,β$, the discrepancy in edge fraction
-is at most $(W/(de)^2-1)^{1/4}\sqrt{α(1-α)}\sqrt{β(1-β)}$, where $W$ counts ordered walks.
+classes of sizes $N,M$, the right one with decidable equality, and positive constant degrees
+$d,e$, normalize edges by $Nd=Me$. For left and right sets of densities $α,β$, the discrepancy
+in edge fraction is at most $(W/(de)^2-1)^{1/4}\sqrt{α(1-α)}\sqrt{β(1-β)}$, where $W$ counts
+ordered walks.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Lemma 4.15 pp. 89–90 normalizes by total edges; the fourth-root certificate for that
