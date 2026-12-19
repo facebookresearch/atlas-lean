@@ -67,8 +67,8 @@ Ch. 11, §11.1; V. Chvátal, *Linear Programming*, W. H. Freeman, 1983, Chs. 2�
 pp. 13–38; D. Bertsimas and J. N. Tsitsiklis, *Introduction to Linear Optimization*,
 Athena Scientific, 1997, §§3.2–3.3. -/
 noncomputable def simplexDictionary
-    (m n : ℕ) (_hmn : m ≤ n) (A : Matrix (Fin m) (Fin n) ℝ)
-    (b : Fin m → ℝ) (c : Fin n → ℝ) (_hfull : A.rank = m)
+    (m n : ℕ) (hmn : m ≤ n) (A : Matrix (Fin m) (Fin n) ℝ)
+    (b : Fin m → ℝ) (c : Fin n → ℝ) (hfull : A.rank = m)
     (B : Fin m ↪ Fin n) (hB : IsUnit (A.submatrix id B).det) :
     let basis := Finset.univ.map B
     let nonbasis := basisᶜ
@@ -109,6 +109,9 @@ noncomputable def simplexDictionary
                   (∀ k : Fin m, k ≠ i → B' k = B k) ∧
                   Finset.univ.map B' = insert (j : Fin n) (basis.erase (B i)) ∧
                   IsUnit (A.submatrix id B').det))} := by
+  -- Keep the named size and rank assumptions, already implied by the choice of basis.
+  have _ := hmn
+  have _ := hfull
   intro basis nonbasis N M AN cB cN
   let bbar := M⁻¹ *ᵥ b
   let xB : Fin n → ℝ := Function.extend B bbar 0
