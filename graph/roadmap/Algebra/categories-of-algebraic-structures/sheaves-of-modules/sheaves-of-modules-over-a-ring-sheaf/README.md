@@ -1,6 +1,6 @@
 # Sheaves of modules over a ring sheaf
 
-Given a Grothendieck topology and a sheaf of rings $R$, a sheaf of $R$-modules is a presheaf of modules for its underlying presheaf of rings whose underlying presheaf of abelian groups satisfies the sheaf condition. Morphisms are compatible families of module maps, composed componentwise.
+Let $C$ be a category with a Grothendieck topology $J$, and let $R$ be a sheaf of rings on it. A sheaf of $R$-modules consists of a presheaf of modules over the underlying ring presheaf of $R$, with the sheaf condition for its underlying presheaf of abelian groups: compatible local sections on each $J$-covering sieve glue uniquely.
 
 ## Idea
 

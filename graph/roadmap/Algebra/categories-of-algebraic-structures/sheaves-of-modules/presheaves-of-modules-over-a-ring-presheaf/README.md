@@ -1,6 +1,6 @@
 # Presheaves of modules over a ring presheaf
 
-For a ring presheaf $R$ on a category $C$, a presheaf of $R$-modules assigns to each object $U$ a module over $R(U)$. For $f:V\to U$ the restriction $M(U)\to M(V)$ is linear after restricting the scalars of $M(V)$ along $R(f)$. Restriction along an identity is the identity, and restriction along a composite is successive restriction.
+For a ring presheaf $R$ on a category $C$, a presheaf $M$ of $R$-modules assigns to each object $U$ a module $M(U)$ over the ring of sections $R(U)$. For $f:V\to U$ the restriction $M(U)\to M(V)$ is linear after restricting the scalars of $M(V)$ along $R(f)$. Restriction along an identity is the identity, and restriction along a composite is successive restriction.
 
 ## Idea
 
