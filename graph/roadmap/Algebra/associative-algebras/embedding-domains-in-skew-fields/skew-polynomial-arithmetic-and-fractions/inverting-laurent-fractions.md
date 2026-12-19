@@ -20,7 +20,7 @@ Here $D^{-1}$ and $N^{-1}$ are taken in $\operatorname{Frac}(Z)$, whereas $gD$ i
 ## Proof depends on
 
 - [A single central denominator for a Laurent tensor](single-laurent-fraction.md)
-- [A skew Laurent polynomial has a common central multiple on both sides](central-multiple.md)
+- [A skew Laurent polynomial has a common central multiple on both sides](two-sided-central-multiple.md)
 
 ## Sources
 
