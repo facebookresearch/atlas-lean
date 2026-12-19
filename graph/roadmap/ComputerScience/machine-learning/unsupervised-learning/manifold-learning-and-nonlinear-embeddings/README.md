@@ -10,7 +10,7 @@ Classical MDS, Isomap geodesic approximation, Hessian eigenmaps, minimax manifol
 - [Null space of the Hessian functional](hessian-eigenmaps-null-space.md)
 - [Isomap graph distances approximate manifold geodesics](isomap-graph-geodesic-approximation.md)
 - [Minimax manifold estimation in Hausdorff distance](minimax-manifold-estimation.md)
-- [Niyogi-Smale-Weinberger homology inference from random samples](homology-inference-from-random-samples.md)
+- [Homology from manifold samples](sampled-manifold-homology/README.md)
 - [Condition number from the normal bundle](normal-bundle-condition-number.md)
 - [Geodesic covering number](geodesic-covering-number.md)
 - [Geodesic covering regularity](geodesic-covering-regularity.md)
