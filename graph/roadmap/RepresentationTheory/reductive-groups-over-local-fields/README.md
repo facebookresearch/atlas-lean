@@ -17,3 +17,4 @@ Reductive groups over archimedean and non-archimedean local fields and their rep
 - [Local Arthur parameters for quasi-split unitary groups](local-arthur-parameters-for-quasi-split-unitary-groups.md)
 - [Induction of local Arthur packets for unitary groups](induction-of-local-arthur-packets-for-unitary-groups.md)
 - [Pairing for induced local Arthur packets of unitary groups](pairing-for-induced-local-arthur-packets-of-unitary-groups.md)
+- [Maximal compact subgroups meet every component of the real points of a connected reductive group](maximal-compact-meets-real-components.md)
