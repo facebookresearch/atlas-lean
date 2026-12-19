@@ -18,3 +18,6 @@ Homeomorphism and recognition problems for triangulated manifolds, immersibility
 - [Piecewise-linear embedding into Euclidean space](pl-embedding-in-euclidean-space.md)
 - [Paths avoiding a top simplex can be rerouted through the skeleton](skeleton-minus-simplex-boundary-connected.md)
 - [The codimension-one skeleton of a PL sphere embeds in Euclidean space](pl-sphere-skeleton-embeds.md)
+- [Computational ergodicity of triangulation moves](computational-ergodicity-of-moves.md)
+- [Computationally ergodic moves give a bounded triangulation list](bounded-triangulation-listing.md)
+- [Bounded triangulation lists reduce PL recognition to simplicial isomorphism](recognition-from-triangulation-lists.md)
