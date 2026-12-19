@@ -10,10 +10,19 @@ $c$, and fail if no remaining candidate can be placed.
 
 ## Expansion
 
-This node states a precise result. A good expansion adds a page for each of the following
-prerequisites and links it under the dependency sections below:
+- Statement prerequisite: Specify polynomial-time score evaluation in terms of the encoded election input length and a score representation that permits the algorithm's exact comparisons in polynomial time.
+- Proof prerequisite: Establish the quadratic score-evaluation bound in the corollary to Theorem 1 (p. 230). With $n$ candidates, there are at most $n$ rounds and at most $n$ score evaluations per round. Justify why each next-slot trial can use one completed ballot: monotonicity makes the scores of the trial candidate and the first-ranked target independent of the order of the unfilled suffix.
 
-- Statement prerequisite: Standard voting rules.
+## Depends on
+
+- [Ranked-ballot voting rule](ranked-ballot-voting-rule.md)
+- [Monotone score representation of a voting rule](monotone-score-representation.md)
+- [Greedy-Manipulation](../manipulating-an-election/greedy-manipulation.md)
+
+## Proof depends on
+
+- [Bartholdi–Tovey–Trick, Theorem 1](../manipulating-an-election/greedy-manipulation-is-some-iff-real.md)
+- [Soundness](../manipulating-an-election/greedy-manipulation-sound.md)
 
 ## Sources
 
