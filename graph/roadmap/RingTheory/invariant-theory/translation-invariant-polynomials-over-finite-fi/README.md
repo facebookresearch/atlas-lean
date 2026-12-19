@@ -15,6 +15,8 @@ A subspace of a finite field acts on polynomials by translating the indeterminat
 - [An Artin–Schreier polynomial splits or is irreducible](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/irreducibility-or-complete-splitting.md)
 - [The Galois group of an Artin–Schreier polynomial acts by translations](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/galois-action-by-translations.md)
 - [The translation-invariant quotient after subtracting the constant term](translation-invariant-quotient.md)
+- [Rescaling transports translation invariance](rescaling-transports-translation-invariance.md)
+- [Normalized rescaling is injective on monic irreducibles](normalized-rescaling-injective.md)
 
 ## Sources
 
