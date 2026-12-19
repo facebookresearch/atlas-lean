@@ -1,6 +1,6 @@
 # Spread Families, Robust Sunflowers and Encoding Proofs
 
-- [Spread families and spread measures](kappa-spread-families-and-measures.md)
+- [Spread families](kappa-spread-families-and-measures.md)
 - [Sunflower-free families have spread links](sunflower-free-families-have-spread-restrictions.md)
 - [Robust sunflowers](robust-sunflowers-and-satisfying-systems.md)
 - [Spread lemma: random sets of moderate density contain members of spread families](spread-lemma-random-sets-contain-members-of-spread-families.md)
