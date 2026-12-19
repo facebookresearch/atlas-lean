@@ -10,9 +10,9 @@ $$g'(w_0) = \frac{1}{f'(g(w_0))}.$$
 - [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md): open sets.
 
-## Expansion
+## Proof depends on
 
-Attach the rule for passing a limit through a function continuous at the limiting value (Beck et al., Proposition 2.1.11, §2.1, p. 25).
+- [Passing a limit through a function continuous at the limit](limit-through-a-function-continuous-at-the-limit.md)
 
 ## Related topics
 

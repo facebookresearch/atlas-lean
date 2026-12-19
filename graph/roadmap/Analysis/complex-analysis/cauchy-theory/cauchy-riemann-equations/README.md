@@ -2,6 +2,7 @@
 
 - [Complex derivative at a point](complex-derivative.md)
 - [Holomorphic function](holomorphic-function.md)
+- [Passing a limit through a function continuous at the limit](limit-through-a-function-continuous-at-the-limit.md)
 - [Derivative of the inverse of a complex-differentiable bijection](derivative-of-inverse-function.md)
 - [Local angle preservation at a point of nonzero complex derivative](holomorphic-maps-preserve-angles.md)
 - [Complex differentiability implies the Cauchy–Riemann equations](cauchy-riemann-equations-at-a-point.md)
