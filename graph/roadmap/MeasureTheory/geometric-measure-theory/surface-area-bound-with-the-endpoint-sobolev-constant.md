@@ -23,11 +23,11 @@ for every bounded domain $\Omega\subset\mathbb R^n$ with smooth boundary. Here $
 - [Euclidean Volume](../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Normalized Hausdorff measure](../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/normalized-hausdorff-measure.md)
 - [Lebesgue integral](../integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Weak gradient of the exterior distance cutoff](weak-gradient-of-the-exterior-distance-cutoff.md)
+- [One-sided collar volume and surface area](one-sided-collar-volume-and-surface-area.md)
 
 ## Proof depends on
 
-- [Weak gradient of the exterior distance cutoff](weak-gradient-of-the-exterior-distance-cutoff.md)
-- [One-sided collar volume and surface area](one-sided-collar-volume-and-surface-area.md)
 - [Monotonicity of the integral almost everywhere](../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md)
 - [Integral of a constant on a set](../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md)
 
