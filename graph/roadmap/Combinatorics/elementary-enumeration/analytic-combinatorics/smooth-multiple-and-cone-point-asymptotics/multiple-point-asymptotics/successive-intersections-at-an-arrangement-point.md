@@ -2,12 +2,6 @@
 
 Let $p$ be an arrangement point with sheet germs $V_1,\dots,V_n$. Each intersection germ $V_I$ is smooth, has tangent space $L_I=\bigcap_{j\in I}T_pV_j$, and has complex codimension equal to that of $L_I$. For $i\notin I$, either $V_I$ is contained in $V_i$ as a germ or $V_I$ and $V_i$ meet transversely at $p$, in the sense that their tangent spaces sum to $T_p\mathbb C^d$.
 
-
-
-## Expansion
-
-Establish the local holomorphic chart for transverse sheet intersections used in the proof of Proposition 10.10 (p. 314).
-
 ## Depends on
 
 - [Arrangement points of a pole hypersurface](arrangement-points-of-a-pole-hypersurface.md)
@@ -15,6 +9,7 @@ Establish the local holomorphic chart for transverse sheet intersections used in
 ## Proof depends on
 
 - [Inverse function theorem on manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
+- [Holomorphic chart for a transverse hypersurface cut](holomorphic-chart-for-a-transverse-hypersurface-cut.md)
 
 ## Sources
 
