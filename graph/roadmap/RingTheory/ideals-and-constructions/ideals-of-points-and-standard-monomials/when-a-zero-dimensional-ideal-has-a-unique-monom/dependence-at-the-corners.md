@@ -24,10 +24,14 @@ is linearly dependent over $F$. The inequalities are coordinatewise, so the test
 - [Initial ideal for a monomial order](../../initial-ideals-of-determinantal-ideals/initial-ideal.md)
 
 Li–Zhang–Dong use standard monomials for those orders to express a corner class in intersecting spans. In the other direction a different divisor-closed basis would contain a corner of $O$ together with all its divisors.
+- [Intersections of spans of independent monomial classes](intersection-of-monomial-spans.md)
+- [Monomials earlier than a corner in every elimination order divide it](common-elimination-predecessors-divide-the-corner.md)
+- [A different monomial quotient basis contains a corner of the first](a-competing-basis-contains-a-corner.md)
 
 ## Expansion
 
-Formalize the corner-dependence equivalence of Li–Zhang–Dong, Proposition 3 (pp. 4–5), using the span intersection in Lemma 2 (pp. 3–4).
+
+The span-intersection lemma and the bound on common elimination-order predecessors supply the two intersection steps in the necessity proof of Proposition 3 (p. 4). The competing-basis lemma supplies the corner and its divisors for the converse (pp. 4–5). The remaining step is to show that, for each elimination order whose standard monomials are $O$, a corner class lies in the span of the members of $O$ that precede it in that order.
 
 ## Related results
 
