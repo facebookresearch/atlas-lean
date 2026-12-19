@@ -19,6 +19,7 @@ This node is still to be broken down. It covers Sen's theorem relating the Sen o
 - [The Ax–Sen lemma in characteristic `0`](../../../galois-invariants-of-the-p-adic-complex-numbers/exists-sub-lt-rpow-neg-mul.md), for Proposition 4.3, which gives the matrices $M_n$ of (4.24) and the element $y$ in the proof of Lemma 4.48
 - [Cyclotomic character and Tate twists](../../../../cyclotomic-character-and-tate-twists.md), for $\chi$ having infinite image, used at the end of the proof
 - the $p$-adic Lie group facts and §4.4.2, listed under Expansion
+- [Sen's change-of-basis formula for Galois matrices](sen-change-of-basis-formula-for-galois-matrices.md), for the matrix identity that starts the congruence argument
 
 ## Expansion
 
@@ -27,6 +28,8 @@ A good expansion states and links:
 1. $p$-adic Lie groups: a closed subgroup of $\mathrm{GL}_d(\mathbb{Q}_p)$ is a $p$-adic Lie group; its Lie algebra $\mathfrak{g}$ is the $\mathbb{Q}_p$-span of the logarithms of the elements of any small enough neighbourhood of $1$ (the local homeomorphism between a Lie group and its Lie algebra); $\mathfrak{g} = 0$ if and only if the group has a trivial open subgroup; and Lie filtrations $(G(n))$ (Fontaine–Ouyang, §1.4.1);
 2. Lemma 4.48: for $G = \operatorname{Gal}(L/K)$ a $p$-adic Lie group with a $p$-adic Lie filtration $(G(n))$, a continuous $\lambda \colon G(n) \to \mathbb{Q}_p$ with $\lambda(\sigma) \equiv (\sigma - 1)x \pmod{p^m}$ for some $x \in \hat L$ satisfies $\lambda(\sigma) \equiv 0 \pmod{p^{m-c-1}}$ for a constant $c$; proved in §4.4.2 from Lemma 4.49 (a cyclic $p$-power extension with large $v_A$ has $p^r \mid \mathfrak{D}_{L/K}$), Proposition 4.50 ($\mathfrak{D}_{E/K_n}$ is divisible by $p^{-c}[E : K_n]$) and Corollary 4.51 ($\operatorname{Tr}_{E/K_n}(\mathcal{O}_E) \subseteq p^{-c}[E : K_n]\mathcal{O}_{K_n}$), which rest on Sen's filtration theorem;
 3. the main computation (4.20)–(4.27): the filtration $G_n$, $G_\infty$, $\check G = G_2/G_\infty$, the congruences obtained from $M U_\sigma = U'_\sigma\sigma(M)$, and the two implications of the claim "$f(A) = 0 \iff f(\log U_\sigma) = 0$ for all $U_\sigma \equiv 1 \pmod{p^m}$".
+
+For item 3, [Sen's change-of-basis formula for Galois matrices](sen-change-of-basis-formula-for-galois-matrices.md) gives the starting identity $M U_\sigma = U'_\sigma\sigma(M)$. The filtration, subsequent congruences, and both implications of the annihilator criterion remain to be expanded.
 
 ## Sources
 
