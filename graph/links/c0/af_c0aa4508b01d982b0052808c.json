@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/completeness-of-simulation-methods/forward-and-backward-simulations/forests.md"}], "id": "af_c0aa4508b01d982b0052808c", "object": [{"location": {"declaration": "Cslib.LTS.UntimedAutomaton.IsForest"}}]}

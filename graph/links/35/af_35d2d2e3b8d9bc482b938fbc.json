@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/completeness-of-simulation-methods/forward-and-backward-simulations/execution-traces.md"}], "id": "af_35d2d2e3b8d9bc482b938fbc", "object": [{"location": {"declaration": "Cslib.LTS.UntimedAutomaton.traces"}}]}

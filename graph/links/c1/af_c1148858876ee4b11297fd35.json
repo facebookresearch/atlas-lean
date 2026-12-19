@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/completeness-of-simulation-methods/forward-and-backward-simulations/finite-trace-inclusion.md"}], "id": "af_c1148858876ee4b11297fd35", "object": [{"location": {"declaration": "Cslib.LTS.UntimedAutomaton.FiniteTraceLE"}}]}
