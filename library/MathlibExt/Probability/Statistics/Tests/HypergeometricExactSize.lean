@@ -53,7 +53,7 @@ Neyman–Pearson shape, exact null size `α`, and power at least that of every t
 size at most `α`. Generic consumer: the two laws are not claimed to live inside one Fisher
 conditional model. -/
 theorem hypergeometric_exact_size_most_powerful (N K₀ K₁ m : ℕ)
-    (hK₀ : K₀ ≤ N) (hK₁ : K₁ ≤ N) (hm : m ≤ N)
+    (hK₀ : K₀ ≤ N) (hm : m ≤ N)
     (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
     ∃ k : ℝ, 0 ≤ k ∧ ∃ γ : ℝ, γ ∈ Set.Icc (0 : ℝ) 1 ∧
       ∃ φstar : Fin (m + 1) → Set.Icc (0 : ℝ) 1,
@@ -77,10 +77,7 @@ theorem hypergeometric_exact_size_most_powerful (N K₀ K₁ m : ℕ)
   have hp_sum : ∑ j : Fin (m + 1),
       ProbabilityTheory.hypergeometricReal N K₀ m (j.val : ℕ) = 1 :=
     sum_hypergeometricReal_fin N K₀ m hK₀ hm
-  have hq_sum : ∑ j : Fin (m + 1),
-      ProbabilityTheory.hypergeometricReal N K₁ m (j.val : ℕ) = 1 :=
-    sum_hypergeometricReal_fin N K₁ m hK₁ hm
   exact MathlibExt.Probability.Statistics.NeymanPearson.exists_exact_size_most_powerful_finite
-    _ _ hp_nonneg hq_nonneg hp_sum hq_sum α hα0 hα1
+    _ _ hp_nonneg hq_nonneg hp_sum α hα0 hα1
 
 end MathlibExt.Probability.Statistics.Tests

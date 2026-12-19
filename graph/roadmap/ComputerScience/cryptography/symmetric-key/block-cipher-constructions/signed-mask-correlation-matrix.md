@@ -2,7 +2,7 @@
 
 A matrix entry measures parity agreement for a fixed pair of masks under uniform input. Index the matrix by the input mask first and the output mask second, and keep the sign.
 
-For $n,m\ge1$ put $V_j=\mathbb F_2^j$. Let $S:V_n\to V_m$ be any deterministic map, $u\in V_n$, $v\in V_m$; write $u\cdot x$ for the coordinate dot product modulo two. Define an integer entry and its rational normalization by
+For $n,m\in\mathbb{N}$ put $V_j=\mathbb F_2^j$ (with $V_0$ a singleton and empty parity $0$). Let $S:V_n\to V_m$ be any deterministic map, $u\in V_n$, $v\in V_m$; write $u\cdot x$ for the coordinate dot product modulo two. Define an integer entry and its rational normalization by
 
 $$
 W_S(u,v)=\sum_{x\in V_n}(-1)^{u\cdot x+v\cdot S(x)},\qquad C_S(u,v)=\frac{W_S(u,v)}{2^n}.
@@ -15,3 +15,5 @@ The exponent is the parity bit interpreted as 0 or 1. Both zero masks are allowe
 - [Joan Daemen, René Govaerts and Joos Vandewalle, “Correlation Matrices”](https://doi.org/10.1007/3-540-60590-8_21), Definition 1 and §4 (signed correlation and the matrix, indexed output-mask first).
 - [Joan Daemen, *Cipher and Hash Function Design*](https://cs.ru.nl/~joan/papers/JDA_Thesis_1995.pdf), §5.4.2 (open treatment of the matrix convention).
 - [Claude Carlet, *Boolean Functions for Cryptography and Coding Theory*](https://www.math.univ-paris13.fr/~carlet/book-fcts-Bool-vect-crypt-codes.pdf), §2.3 (unnormalized transform) and §3.4 (components of an S-box).
+
+The sources take positive widths $n, m \ge 1$; the degenerate cases $n = 0$ or $m = 0$ are derived here.

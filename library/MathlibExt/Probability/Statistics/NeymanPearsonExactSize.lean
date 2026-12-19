@@ -109,19 +109,21 @@ private lemma exists_threshold_finite {Ω : Type*} [Fintype Ω]
       · rw [ite_eq_left (hiff.mpr h), ite_eq_left h]
       · rw [ite_eq_right (mt hiff.mp h), ite_eq_right h]
 
-/-- **Exact-size Neyman–Pearson test on a finite space.** For normalized nonnegative
-null and alternative weights `p`, `q` on a finite nonempty space and a level `α ∈ (0,1)`,
-there are a threshold `k ≥ 0`, a tie value `γ ∈ [0,1]` and a `[0,1]`-valued test `φstar`
-that rejects where `k * p < q`, accepts where `q < k * p`, randomizes with the single
-constant `γ` on the tie set `q = k * p`, has null size exactly `α`, and has alternative
-power at least that of every test of null size at most `α`.
+/-- **Exact-size Neyman–Pearson test on a finite space.** For a nonnegative normalized null weight
+`p` (`∑ x, p x = 1`), any nonnegative alternative weight `q` (not necessarily summing to `1`) on a
+finite space, and a level `α ∈ (0, 1)`, there are a threshold `k ≥ 0`, a tie value `γ ∈ [0, 1]`
+and a `[0, 1]`-valued test `φstar` that rejects where `k * p < q`, accepts where `q < k * p`,
+randomizes with the single constant `γ` on the tie set `q = k * p`, has null size exactly `α`, and
+has alternative weight at least that of every test of null size at most `α`.
 
 Source: J. Neyman and E. S. Pearson (1933), DOI `10.1098/rsta.1933.0009`; E. L. Lehmann and
-J. P. Romano, *Testing Statistical Hypotheses*, 3rd ed., Theorem 3.2.1 (i)–(ii). -/
+J. P. Romano, *Testing Statistical Hypotheses*, 3rd ed., Theorem 3.2.1 (i)–(ii).
+The sources take `q` to be a probability distribution (`∑ x, q x = 1`); the version for an
+arbitrary nonnegative weight `q` is derived here. -/
 theorem exists_exact_size_most_powerful_finite
     {Ω : Type*} [Fintype Ω]
     (p q : Ω → ℝ) (hp_nonneg : ∀ x, 0 ≤ p x) (hq_nonneg : ∀ x, 0 ≤ q x)
-    (hp_sum : ∑ x, p x = 1) (hq_sum : ∑ x, q x = 1)
+    (hp_sum : ∑ x, p x = 1)
     (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
     ∃ k : ℝ, 0 ≤ k ∧ ∃ γ : ℝ, γ ∈ Set.Icc (0 : ℝ) 1 ∧
       ∃ φstar : Ω → Set.Icc (0 : ℝ) 1,
@@ -132,7 +134,6 @@ theorem exists_exact_size_most_powerful_finite
         ∀ φ : Ω → Set.Icc (0 : ℝ) 1,
           ∑ x, (φ x).val * p x ≤ α →
             ∑ x, (φ x).val * q x ≤ ∑ x, (φstar x).val * q x := by
-  have _ := hq_sum
   obtain ⟨k, hk, hF, hG⟩ :=
     exists_threshold_finite p q hp_nonneg hq_nonneg hp_sum α hα0.le hα1.le
   have hFG : (∑ x, if k * p x < q x then p x else 0) ≤
