@@ -11,13 +11,13 @@ Let $g, n \ge 0$ with $2g - 2 + n > 0$, and let $A = (a_1, \dots, a_n) \in \{0, 
 ## Depends on
 
 - [Additive generation of $R^*(\overline{\mathcal{M}}_{g,n})$ by decorated boundary strata](decorated-strata-additive-generators.md)
-- [Weighted Graph Class](../../../not-yet-classified/pixton-chow-operators/weighted-graph-class.md)
+- [Weighted Graph Class](../../../enumerative-geometry/relative-maps-and-degenerations/pixton-chow-operators/weighted-graph-class.md)
 
 ## Proof depends on
 
 - [Additive generation of $R^*(\overline{\mathcal{M}}_{g,n})$ by decorated boundary strata](decorated-strata-additive-generators.md)
 - [Faber's conjectures and intersection-number formula for $R^*(\mathcal{M}_g)$](faber-gorenstein-and-proportionality-conjectures.md)
-- [Weighted Graph Class](../../../not-yet-classified/pixton-chow-operators/weighted-graph-class.md)
+- [Weighted Graph Class](../../../enumerative-geometry/relative-maps-and-degenerations/pixton-chow-operators/weighted-graph-class.md)
 
 ## Expansion
 
