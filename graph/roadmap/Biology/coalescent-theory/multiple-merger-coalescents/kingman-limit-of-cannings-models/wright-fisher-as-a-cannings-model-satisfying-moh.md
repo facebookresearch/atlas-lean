@@ -44,6 +44,7 @@ whereas the unrestricted occupancy formula need not do so.
 ## Proof depends on
 
 - [Canonical finite-dimensional Kingman limit](tendsto-chain-fdd.md)
+- [Probability of a specified coarsening under uniform box filling](box-filling-coalescence-processes/uniform-box-coarsening-probability.md)
 
 ## Background
 
@@ -66,6 +67,14 @@ laws; the canonical pair probabilities there are zero, not $1/N$.
 Those finite exceptions do not affect the asymptotic conditions or the
 fixed-$n$ limit, where $N\ge n$ eventually. Apply the linked Cannings
 finite-dimensional convergence theorem with $1/c_N=N$.
+
+For the lineage-count calculation, restrict the parent map to the $b$
+distinct current labels, where $b\le n\le N$. Their parent choices are
+independent and uniform, so the [probability of a specified coarsening under uniform box filling](box-filling-coalescence-processes/uniform-box-coarsening-probability.md)
+applies with $N$ boxes and the singleton partition of the $b$ labels.
+It gives the probability of one specified grouping before the sum over
+$S(b,a)$ groupings. The law invariances, offspring factorial moments,
+and the zero-row convention for $b>N$ are separate from this count.
 
 ## Sources
 
