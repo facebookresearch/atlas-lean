@@ -23,3 +23,7 @@ Operators defined on a subspace of a complex Hilbert space: symmetric operators 
 - [Partial Hilbert operators](../spectral-theory/partial-hilbert-operators/README.md): the adjoint and closedness of partial linear maps.
 - [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/hilbert-adjoint-operator.md)
 - [Rectangular Adjoint](../../not-yet-classified/rectangular-adjoint/README.md): adjoints of densely defined operators between Hilbert $C^*$-modules.
+- [Maximal domain of a Sturm–Liouville expression](sturm-liouville-maximal-domain.md)
+- [Endpoint Lagrange identity for Sturm–Liouville expressions](sturm-liouville-endpoint-lagrange-identity.md)
+- [Limit-circle and limit-point endpoints by modified Wronskians](sturm-liouville-endpoint-wronskian-classification.md)
+- [Self-adjoint Sturm–Liouville realizations from separated Wronskian conditions](self-adjoint-sturm-liouville-separated-wronskian-conditions.md)
