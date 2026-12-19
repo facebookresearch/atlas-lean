@@ -19,10 +19,7 @@ $$\mathfrak p\in\operatorname{Ass}_R(M/xM)\quad\Longleftrightarrow\quad\mathfrak
 - [Associated primes of the module of linear maps](hom-module.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
 - [Support of the quotient M/IM of a finitely generated module](../../../modules/support-quotient-by-ideal-times-module.md), for the membership of $\mathfrak p$ in the support of $R/\mathfrak p$.
-
-## Expansion
-
-The missing comparisons are left exactness of $\operatorname{Hom}_R(R/\mathfrak p,-)$ and the snake-lemma identification of the kernel of $y$ on $M/xM$ with the kernel of $x$ on $M/yM$ (Altman–Kleiman (5.18), (5.13), as used in the proof of (17.27)).
+- [Hom from a prime quotient is unchanged when switching nonzerodivisors](hom-from-prime-quotient-regular-quotients.md)
 
 ## Sources
 
