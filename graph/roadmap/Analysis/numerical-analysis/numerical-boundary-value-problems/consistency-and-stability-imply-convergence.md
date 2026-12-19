@@ -1,16 +1,12 @@
 # Consistency and stability imply convergence
 
-Let $X_h$ and $Y_h$ be finite-dimensional normed vector spaces and $L_h : X_h \to Y_h$ an invertible linear operator (so $L_h^{-1}$ is bounded), and let $f_h \in Y_h$ and $U_h \in X_h$ (a representative of the exact solution in the discrete space). Let $u_h = L_h^{-1} f_h$. Then
+Let $l$ be a filter on an index set $I$; for a family of discretizations, $I$ is a set of mesh sizes $h$ and $l$ is the limit $h \to 0$. For each $i \in I$ let $X_i$ and $Y_i$ be real normed vector spaces, which may depend on $i$, let $L_i : X_i \to Y_i$ be a continuous linear equivalence (a linear bijection that is continuous with continuous inverse), and let $U_i \in X_i$ and $f_i \in Y_i$. Suppose that for some real number $C$ the operator norms satisfy $\|L_i^{-1}\|_{\mathcal L(Y_i, X_i)} \le C$ for every $i$ in some member of $l$ (stability), and that $\|L_i U_i - f_i\|_{Y_i} \to 0$ along $l$ (consistency). Then $\|U_i - L_i^{-1} f_i\|_{X_i} \to 0$ along $l$ (convergence). If $l$ contains the empty set, the hypotheses and the conclusion hold trivially.
 
-$$\|U_h - u_h\|_{X_h} \le \|L_h^{-1}\|_{\mathcal L(Y_h, X_h)}\, \|L_h U_h - f_h\|_{Y_h} .$$
+## Remarks
 
-Consequently, for a family of such discretizations indexed by $h \to 0$: if it is *consistent*, $\|L_h U_h - f_h\|_{Y_h} \to 0$, and *stable*, $\sup_h \|L_h^{-1}\| < \infty$, then it is *convergent*, $\|U_h - u_h\|_{X_h} \to 0$; and, for a stable family, a consistency error of order $O(h^p)$ gives an error of order $O(h^p)$.
+The source's claims beyond the statement above. Arnold (Chapter 2, Section 3, pp. 12–13) sets up the framework: finite-dimensional normed vector spaces $X_h$ and $Y_h$, a linear operator $L_h : X_h \to Y_h$, a right-hand side $f_h \in Y_h$, a representative $U_h \in X_h$ of the exact solution and the discrete solution $u_h$ with $L_h u_h = f_h$; the consistency error is $L_h U_h - f_h$, and the stability constant is $c_h = \|L_h^{-1}\|_{\mathcal L(Y_h, X_h)}$ when $L_h$ is invertible. The proof of Theorem 2.7 applies $L_h^{-1}$ to $L_h(U_h - u_h) = L_h U_h - f_h$, which gives $U_h - u_h = L_h^{-1}(L_h U_h - f_h)$; Seibold (lecture 6, p. 3) writes the same identity for the error vector of a difference scheme. The remark after Theorem 2.7 (p. 13) stresses that consistency is measured in the norm of $Y_h$, convergence in that of $X_h$ and stability in both, so the choice of norms decides which statements can be proved. For the five-point Laplacian with maximum norms and $U_h$ the restriction of the exact solution, the notes deduce from Theorem 2.4 with $g = 0$ that the stability constant is at most $1/8$ for every $h$ (p. 13); [Maximum-norm stability of the five-point Laplacian](max-norm-stability-of-the-five-point-laplacian.md) states that bound.
 
-The proof is $U_h - u_h = L_h^{-1}(L_h U_h - f_h)$. Consistency is measured in the norm of $Y_h$ and convergence in that of $X_h$, and stability links the two; the choice of norms decides which statements can be proved. For the five-point Laplacian with maximum norms and $U_h$ the restriction of the exact solution, the stability constant is at most $1/8$.
-
-## Depends on
-
-## Proof depends on
+Other pages state these related results. [Discrete stability estimate](norm-discrete-error-le.md) states, for a single discretization, that the norm of the error is at most the norm of the inverse operator times the norm of the consistency error. [Error order under uniform inverse stability](discrete-error-is-big-o-of-consistency.md) states that, under an eventual uniform bound on the inverses, a consistency error of order $O(h^p)$ gives an error of the same order.
 
 ## Related topics
 
@@ -19,5 +15,4 @@ The proof is $U_h - u_h = L_h^{-1}(L_h U_h - f_h)$. Consistency is measured in t
 
 ## Sources
 
-- D. N. Arnold, *Lecture notes on Numerical Analysis of Partial Differential Equations*, version prepared for 2017–2018 (last modified 22 March 2018), University of Minnesota, MATH 8445–8446, Chapter 2, Section 3, the abstract framework (consistency error, stability constant $c_h = \|L_h^{-1}\|$) and Theorem 2.7, with the remark on the choice of norms. <https://www-users.cse.umn.edu/~arnold/8445-8446.17-18/notes.pdf>
-- B. Seibold, *18.336 Numerical Methods for Partial Differential Equations*, MIT OpenCourseWare, spring 2009, lecture 6, "Errors, Consistency, Stability" and the statement that a local truncation error of order $h^p$ and stability give a global error of order $h^p$. <https://ocw.mit.edu/courses/18-336-numerical-methods-for-partial-differential-equations-spring-2009/resources/mit18_336s09_lec6/>
+- [D. N. Arnold, *Lecture notes on Numerical Analysis of Partial Differential Equations* (Ch. 2, §3, pp. 12–13)](<https://www-users.cse.umn.edu/~arnold/8445-8446.17-18/notes.pdf>), Theorem 2.7, its second statement, with the definitions of a convergent and a consistent family as $h \to 0$ (p. 12) and of a stable family, whose stability constants are bounded uniformly in $h$ (p. 13); [B. Seibold, *18.336 Numerical Methods for Partial Differential Equations*, lecture 6 (p. 4)](<https://ocw.mit.edu/courses/18-336-numerical-methods-for-partial-differential-equations-spring-2009/c395389a94e1177997aa6364b24852d8_MIT18_336S09_lec6.pdf>), the definitions of stability (a uniform bound for all $h < h_0$), consistency and convergence, and the proof that consistency and stability give convergence. The statement along an arbitrary filter, with a bound that holds only eventually, is derived here.

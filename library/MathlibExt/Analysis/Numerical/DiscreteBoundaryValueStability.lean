@@ -43,7 +43,15 @@ theorem discrete_error_eq_inverse_residual (L : E ≃L[ℝ] F) (u : E) (f : F) :
   rw [map_sub, L.symm_apply_apply]
 
 /-- **Discrete stability estimate.** The norm of the solution error is bounded by the
-inverse operator norm times the norm of the consistency residual. -/
+inverse operator norm times the norm of the consistency residual.
+
+Sources: [D. N. Arnold, *Lecture notes on Numerical Analysis of Partial Differential Equations*
+(Ch. 2, §3, p. 13)][arnold2018numerical], Theorem 2.7, its first statement and its proof, for an
+invertible linear operator between normed vector spaces, finite-dimensional in the framework of
+p. 12; [B. Seibold, *18.336 Numerical Methods for Partial Differential Equations*, lecture 6
+(p. 3)][seibold2009lecture6], the bound of the error by the norm of the inverse difference
+operator times the norm of the local truncation error, under "Stability". The statement for a
+continuous linear equivalence of real normed spaces is derived here. -/
 theorem norm_discrete_error_le (L : E ≃L[ℝ] F) (u : E) (f : F) :
     ‖u - L.symm f‖ ≤ ‖(L.symm : F →L[ℝ] E)‖ * ‖L u - f‖ := by
   rw [discrete_error_eq_inverse_residual L u f]
@@ -55,7 +63,16 @@ variable {ι : Type*} {X Y : ι → Type*}
 
 /-- **Convergence from consistency and stability.** If the inverse norms are eventually
 bounded along `l` and the residual norms tend to zero, the solution error norms tend to
-zero as well. The discrete domain and codomain may each depend on the parameter. -/
+zero as well. The discrete domain and codomain may each depend on the parameter.
+
+Sources: [D. N. Arnold, *Lecture notes on Numerical Analysis of Partial Differential Equations*
+(Ch. 2, §3, pp. 12–13)][arnold2018numerical], Theorem 2.7, its second statement, with the
+definitions of a convergent and a consistent family as $h \to 0$ (p. 12) and of a stable family,
+whose stability constants are bounded uniformly in $h$ (p. 13); [B. Seibold, *18.336 Numerical
+Methods for Partial Differential Equations*, lecture 6 (p. 4)][seibold2009lecture6], the
+definitions of stability (a uniform bound for all $h < h_0$), consistency and convergence, and
+the proof that consistency and stability give convergence. The statement along an arbitrary
+filter, with a bound that holds only eventually, is derived here. -/
 theorem consistency_stability_convergence {l : Filter ι}
     (L : ∀ i, X i ≃L[ℝ] Y i) (u : ∀ i, X i) (f : ∀ i, Y i) {C : ℝ}
     (hstable : ∀ᶠ i in l, ‖((L i).symm : Y i →L[ℝ] X i)‖ ≤ C)
@@ -73,7 +90,14 @@ theorem consistency_stability_convergence {l : Filter ι}
 
 /-- **Error order under uniform inverse stability.** An eventual uniform inverse bound
 transfers a big-O bound on the consistency residual norm to the solution error norm.
-For example, a residual of order `O(h^p)` yields a solution error of the same order. -/
+For example, a residual of order `O(h^p)` yields a solution error of the same order.
+
+Sources: [B. Seibold, *18.336 Numerical Methods for Partial Differential Equations*, lecture 6
+(p. 4)][seibold2009lecture6], the statement that a local truncation error of order $h^P$ and
+stability give a global error of order $h^P$; [D. N. Arnold, *Lecture notes on Numerical
+Analysis of Partial Differential Equations* (Ch. 2, §3, pp. 12–13)][arnold2018numerical], the
+consistency error and the stability constant. The statement along an arbitrary filter, for an
+arbitrary rate and with a bound that holds only eventually, is derived here. -/
 theorem discrete_error_isBigO_of_consistency {l : Filter ι}
     (L : ∀ i, X i ≃L[ℝ] Y i) (u : ∀ i, X i) (f : ∀ i, Y i) {C : ℝ}
     (hC : 0 ≤ C) (hstable : ∀ᶠ i in l, ‖((L i).symm : Y i →L[ℝ] X i)‖ ≤ C)
