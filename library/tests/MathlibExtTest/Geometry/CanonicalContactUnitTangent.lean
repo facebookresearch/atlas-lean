@@ -56,6 +56,18 @@ example (q : ↥(Manifold.unitTangentBundle I M)) (ξ : TangentSpace J q) :
   exact le_trans (by simpa using pow_le_pow_left₀ (abs_nonneg _) h 2)
     (le_add_of_nonneg_right (sq_nonneg _))
 
+-- A vertical velocity has no base contribution. Its connection component is orthogonal
+-- to the unit vector, so adding that vector increases its squared length by exactly one.
+example (q : ↥(Manifold.unitTangentBundle I M)) (ξ : TangentSpace J q)
+    (hvert : smDProj q ξ = 0) :
+    let p := (canonicalContactStructure hdim hι hinj cov htor hmet).val
+    ‖p.1 q ξ + smVec q‖ ^ 2 = p.2.1.inner q ξ ξ + 1 := by
+  let s := canonicalContactStructure hdim hι hinj cov htor hmet
+  change ‖s.val.1 q ξ + smVec q‖ ^ 2 = s.val.2.1.inner q ξ ξ + 1
+  have hv : ‖smVec q‖ = 1 := q.property
+  rw [norm_add_sq_real, s.property.1, hv, s.property.2.2.1, hvert, inner_zero_left,
+    real_inner_self_eq_norm_sq, zero_add, mul_zero, add_zero, one_pow]
+
 -- Along a curve, a test field parallel in the projected direction contributes no second term.
 example (c : ℝ → ↥(Manifold.unitTangentBundle I M)) (ξ : TangentSpace J (c 0))
     (W : ∀ x : M, TangentSpace I x)
