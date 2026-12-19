@@ -32,11 +32,19 @@ Validity is partial correctness for terminating big-step executions, and asserti
 arbitrary predicates of an auxiliary value and a state. Atomic actions may have arbitrary
 sets of successor states, so the result holds for unbounded nondeterminism.
 
-Source: T. Nipkow, "Hoare logics for recursive procedures and unbounded nondeterminism",
-Computer Science Logic (CSL 2002), LNCS 2471, Springer, 2002, pp. 103–119, Section 3: the
-soundness theorem, proved by induction on the call depth, and the completeness theorem,
-proved through the most general triple and the MGT-lemma; read in the author's copy,
-https://www21.in.tum.de/~nipkow/pubs/csl02.pdf, pp. 5–7. -/
+The absence of nonemptiness assumptions on the state and auxiliary types is a convention
+of this statement, not a claim about the source's types.
+
+Source: [T. Nipkow, *Hoare Logics for Recursive Procedures and Unbounded Nondeterminism*
+(author's copy, §1.1 for adaptation, §2 for commands and semantics; §3, pp. 5–7 for the consequence
+rule, soundness specialised to the empty context and completeness via the most general
+triple)][nipkow2002hoareAuthor].
+[T. Nipkow, *Hoare Logics for Recursive Procedures and
+Unbounded Nondeterminism* (CSL 2002, LNCS 2471, pp. 103–119)][nipkow2002hoare]
+(not read; unverified). Background: [C. A. R. Hoare, *Procedures and parameters: An axiomatic
+approach* (LNM 188, 1971)][hoare1971procedures] (not read; unverified) and
+[K. R. Apt, F. S. de Boer and E.-R. Olderog, *Verification of Sequential and Concurrent Programs*
+(3rd ed., 2009)][apt2009verification] (not read; unverified). -/
 theorem_wanted derivable_sound_and_complete {State : Type u} (body : Cmd State) :
     (∀ {Aux : Type v} (P Q : Assertion Aux State) (c : Cmd State),
       Derivable body ∅ ⟨P, c, Q⟩ → Valid body ⟨P, c, Q⟩) ∧
