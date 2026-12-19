@@ -1,6 +1,6 @@
 # Finite-rectangle domino tiling reduces to ALCQIO non-conservativity
 
-There is a [computable mapping](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) from [bordered domino systems](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/translational-tiling-problems/bordered-domino-system.md) $\mathcal D$ to pairs of ALCQIO TBoxes $(\mathcal T_1,\mathcal T_2)$ such that $\mathcal D$ has a solution if and only if $\mathcal T_1 \cup \mathcal T_2$ is not a [deductive conservative extension](deductive-conservative-extensions.md) of $\mathcal T_1$ for $\Gamma = \mathrm{sig}(\mathcal T_1)$. The reduction allows only functionality restrictions $(\leq 1\;r\;\top)$ as number restrictions, in addition to the ordinary ALC constructors, inverse roles, and nominals.
+There is a [computable mapping](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) from [bordered domino systems](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/translational-tiling-problems/bordered-domino-system.md) $\mathcal D$ to pairs of ALCQIO TBoxes $(\mathcal T_1,\mathcal T_2)$ such that $\mathcal D$ has a solution if and only if $\mathcal T_1 \cup \mathcal T_2$ is not a [deductive conservative extension](deductive-conservative-extensions.md) of $\mathcal T_1$ for $\Gamma = \mathrm{sig}(\mathcal T_1)$. The reduction allows only functionality restrictions $(\leq 1\;r\;\top)$ as number restrictions, in addition to the ordinary ALC constructors, inverse roles, and nominals.
 
 ## Depends on
 
@@ -8,7 +8,7 @@ There is a [computable mapping](../../../../TheoryOfComputation/computability/ha
 - [ALCQIO TBoxes](alcqio-tboxes.md)
 - [Bordered domino systems](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/translational-tiling-problems/bordered-domino-system.md)
 - [Deductive conservative extensions in ALCQIO](deductive-conservative-extensions.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

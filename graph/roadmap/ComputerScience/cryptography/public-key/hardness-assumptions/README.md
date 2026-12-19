@@ -74,7 +74,6 @@ The variable-time definitions use [exact fair-bit sampling with a running-time t
 ## Further hardness assumptions and constructions
 
 - [Black-box constructions and oracle separations](black-box-constructions-and-oracle-separations.md)
-- [Simon's theorem: no black-box construction of collision-resistant hash functions from one-way permutations](simon-black-box-crhf-separation.md)
 - [No relativizing construction of key agreement from one-way permutations](no-relativizing-construction-of-key-agreement.md)
 - [Bits](bits.md)
 - [Query](query.md)
@@ -85,3 +84,4 @@ The variable-time definitions use [exact fair-bit sampling with a running-time t
 - [Success](success.md)
 - [Shoup Generic Dlog Lower Bound](shoup-generic-dlog-lower-bound.md)
 - [Shoup's generic lower bound for discrete logarithms](shoup-s-generic-lower-bound-for-discrete.md)
+- [Simon's theorem: no black-box construction of collision-resistant hash functions from one-way permutations](simon-black-box-crhf-separation.md)

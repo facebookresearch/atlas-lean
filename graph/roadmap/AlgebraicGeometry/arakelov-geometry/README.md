@@ -33,3 +33,4 @@ Arithmetic varieties over the integers or over rings of integers, with hermitian
 - [Covolume bound for the families of characters](covolume-bound-for-character-families.md)
 - [Adelic metrics and heights](adelic-metrics-and-heights/README.md)
 - [Arithmetic degrees of vertical and horizontal curves on arithmetic models](arithmetic-model-curve-degrees/README.md)
+- [The nine Gaussian sections in a closed Arakelov disk](arakelov-two-add-i-sections.md)

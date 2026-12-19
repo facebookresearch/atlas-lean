@@ -22,7 +22,6 @@
 The error rate that an intercept-resend eavesdropper induces in the BB84 key-distribution protocol, built on the same BB84 states.
 
 - [BB84 intercept-resend error rate](bb84-intercept-resend-error-rate/README.md)
-- [Shor–Preskill theorem: unconditional information-theoretic security of BB84 quantum key distribution](shor-preskill-bb84-security.md)
 - [Wiesner's banknote state](note-state.md)
 - [Entries of a Wiesner projector](note-state-apply.md)
 - [Issue a Wiesner banknote](issue.md)
@@ -36,3 +35,4 @@ The error rate that an intercept-resend eavesdropper induces in the BB84 key-dis
 - [Joint acceptance at a recorded serial](double-accept-prob-of-record.md)
 - [Joint acceptance at an unknown serial](double-accept-prob-of-unknown.md)
 - [Verification and double acceptance in Wiesner's quantum money as measurements](verify-prob-double-accept-prob-eq-measur.md)
+- [Shor–Preskill theorem: unconditional information-theoretic security of BB84 quantum key distribution](shor-preskill-bb84-security.md)

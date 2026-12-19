@@ -17,7 +17,7 @@ The source derives Theorem 3.26 as a corollary of Proposition 3.25 (p. 1:27). Th
 
 - [A domino system tiles some square torus exactly when its radius-3 sentence with the grid sentence is satisfiable](domino-tiling-of-a-torus-iff-radius-3-sentence-satisfiable.md)
 - [The square-torus domino problem is undecidable](../../../../modal-logic/undecidable-modal-logics/elementary-modal-logics/square-torus-domino-problem-is-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

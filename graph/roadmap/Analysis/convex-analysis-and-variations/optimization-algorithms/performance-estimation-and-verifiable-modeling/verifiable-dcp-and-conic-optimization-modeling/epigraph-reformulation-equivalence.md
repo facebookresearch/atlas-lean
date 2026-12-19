@@ -16,15 +16,15 @@ Then $\operatorname{val}(P) = \operatorname{val}(P_{\text{epi}})$ in $[-\infty, 
 
 ## Depends on
 
-- [Lower semicontinuous functions have closed epigraphs](../../../fenchel-moreau-theorem/is-closed-epi-real.md)
+- [Lower semicontinuous functions have closed epigraphs](../../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/is-closed-epi-real.md)
 
 ## Proof depends on
 
-- [Lower semicontinuous functions have closed epigraphs](../../../fenchel-moreau-theorem/is-closed-epi-real.md)
+- [Lower semicontinuous functions have closed epigraphs](../../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/is-closed-epi-real.md)
 
 ## Informally uses
 
-- [Primal optimal value](../../../lagrange-duality/primal-value.md)
+- [Primal optimal value](../../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/primal-value.md)
 
 ## Sources
 

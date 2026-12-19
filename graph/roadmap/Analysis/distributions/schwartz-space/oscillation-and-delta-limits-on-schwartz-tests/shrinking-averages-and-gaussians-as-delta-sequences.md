@@ -26,7 +26,7 @@ The first limit also holds for any continuous function $\varphi$ on $\mathbb R$.
 
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): the deviation from the value at zero tends uniformly to zero on the shrinking intervals.
 - [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md): each rescaled Gaussian has mass one.
-- [Initial trace of the time-scaled heat solution](../../../partial-differential-equations/heat-equation/heat-kernel-initial-value-construction-in-one-di/heat-solution-tendsto-zero-scaled.md): take unit diffusivity, observation point zero and heat time $1/(2n)$. The heat kernel is exactly $\sqrt{n/(2\pi)}e^{-nx^2/2}$; apply the real initial-trace result to the real and imaginary parts of the bounded continuous Schwartz test.
+- [Initial trace of the time-scaled heat solution](../../../partial-differential-equations/parabolic-equations/heat-equation/heat-kernel-initial-value-construction-in-one-di/heat-solution-tendsto-zero-scaled.md): take unit diffusivity, observation point zero and heat time $1/(2n)$. The heat kernel is exactly $\sqrt{n/(2\pi)}e^{-nx^2/2}$; apply the real initial-trace result to the real and imaginary parts of the bounded continuous Schwartz test.
 
 ## Sources
 

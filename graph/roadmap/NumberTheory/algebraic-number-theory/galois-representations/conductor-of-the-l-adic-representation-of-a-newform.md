@@ -27,7 +27,7 @@ $\psi \colon (\mathbb{Z}/N\mathbb{Z})^\times \to K_f^\times$ send $d$ to the eig
 $f$. Let $\ell$ be a prime, $\lambda$ a prime of $K_f$ above $\ell$, and $K_{f,\lambda}$ the completion, into
 which $K_f$ embeds, so that $a_p$ and $\psi(p)$ are elements of $K_{f,\lambda}$. In particular $f$ is a
 normalized eigenform of weight $2$ with nebentypus $\psi$, in the convention of
-[Galois representations attached to normalized eigenforms](../../not-yet-classified/exists-galois-rep-charpoly-frob.md),
+[Galois representations attached to normalized eigenforms](exists-galois-rep-charpoly-frob.md),
 which gives an irreducible continuous representation $\rho \colon G_{\mathbb{Q}} \to \mathrm{GL}_2(K_{f,\lambda})$,
 unramified at every prime $p \nmid \ell N$, such that every arithmetic Frobenius at a prime above such a $p$
 has characteristic polynomial $X^2 - a_p X + \psi(p)\,p$.
@@ -129,7 +129,7 @@ A good expansion states and links:
 
 ## Depends on
 
-- [Galois representations attached to normalized eigenforms](../../not-yet-classified/exists-galois-rep-charpoly-frob.md), for the conventions in which the properties of $\rho$ are stated (continuity for the Krull topology, irreducibility, unramifiedness and arithmetic Frobenius elements at the primes of $\overline{\mathbb{Z}}$, the nebentypus), at weight $k = 2$, and for the existence of such a $\rho$
+- [Galois representations attached to normalized eigenforms](exists-galois-rep-charpoly-frob.md), for the conventions in which the properties of $\rho$ are stated (continuity for the Krull topology, irreducibility, unramifiedness and arithmetic Frobenius elements at the primes of $\overline{\mathbb{Z}}$, the nebentypus), at weight $k = 2$, and for the existence of such a $\rho$
 - [Conductor of an ℓ-adic representation](conductor-of-an-l-adic-representation.md), for $m_p(\rho)$ and $N(\rho)$
 
 ## Proof depends on

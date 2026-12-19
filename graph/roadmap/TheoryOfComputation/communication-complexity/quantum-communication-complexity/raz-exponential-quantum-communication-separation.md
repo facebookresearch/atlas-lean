@@ -9,16 +9,16 @@ Quantum communication can be exponentially more efficient than classical randomi
 
 ## Depends on
 
-- [Randomized communication complexity](../randomized-communication-protocols/rand-complexity.md)
-- [Public-coin randomized protocol](../randomized-communication-protocols/public-coin-protocol.md)
+- [Randomized communication complexity](../randomized-and-distributional-communication/randomized-communication-protocols/rand-complexity.md)
+- [Public-coin randomized protocol](../randomized-and-distributional-communication/randomized-communication-protocols/public-coin-protocol.md)
 
 ## Proof depends on
 
-- [Yao's minimax principle for communication complexity](../randomized-communication-protocols/rand-complexity-eq-i-sup-dist-complexity.md)
+- [Yao's minimax principle for communication complexity](../randomized-and-distributional-communication/randomized-communication-protocols/rand-complexity-eq-i-sup-dist-complexity.md)
 
 ## Expansion
 
-Add a planned definition page for two-party quantum communication protocols and quantum communication complexity, and extend [randomized communication complexity](../randomized-communication-protocols/rand-complexity.md) to promise problems. Formalize the discretized Vector in Subspace promise problem $P_n$ over $\mathbb{S}^{n-1}$ and $\mathrm{O}(n)$ (where Alice encodes $v$ as a $\lceil \log_2 n \rceil$-qubit amplitude state $|v\rangle$, Bob applies the unitary $U$ and returns $|Uv\rangle$, and Alice performs the projective measurement $\{P_{M_0}, P_{M_1}\}$). Prove the classical communication lower bound via [Yao minimax principle](../randomized-communication-protocols/rand-complexity-eq-i-sup-dist-complexity.md) and geometric measure concentration on $\mathbb{S}^{n-1}$ and $\mathrm{O}(n)$: show that for any large combinatorial rectangle $A \times B$ of Haar measure $\ge 2^{-c n^{1/4}}$, the distribution of $U v$ for $(v, U) \in A \times B$ is statistically close to the uniform Haar distribution on $\mathbb{S}^{n-1}$ (using spherical concentration and spherical-harmonic decay), ruling out large nearly monochromatic rectangles.
+Add a planned definition page for two-party quantum communication protocols and quantum communication complexity, and extend [randomized communication complexity](../randomized-and-distributional-communication/randomized-communication-protocols/rand-complexity.md) to promise problems. Formalize the discretized Vector in Subspace promise problem $P_n$ over $\mathbb{S}^{n-1}$ and $\mathrm{O}(n)$ (where Alice encodes $v$ as a $\lceil \log_2 n \rceil$-qubit amplitude state $|v\rangle$, Bob applies the unitary $U$ and returns $|Uv\rangle$, and Alice performs the projective measurement $\{P_{M_0}, P_{M_1}\}$). Prove the classical communication lower bound via [Yao minimax principle](../randomized-and-distributional-communication/randomized-communication-protocols/rand-complexity-eq-i-sup-dist-complexity.md) and geometric measure concentration on $\mathbb{S}^{n-1}$ and $\mathrm{O}(n)$: show that for any large combinatorial rectangle $A \times B$ of Haar measure $\ge 2^{-c n^{1/4}}$, the distribution of $U v$ for $(v, U) \in A \times B$ is statistically close to the uniform Haar distribution on $\mathbb{S}^{n-1}$ (using spherical concentration and spherical-harmonic decay), ruling out large nearly monochromatic rectangles.
 
 ## Sources
 
