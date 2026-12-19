@@ -44,3 +44,5 @@ A classical binomial ring is a commutative ring $A$ with identity whose additive
 - [Divided-power ideal](../../../../../Algebra/polynomials/deep-power-sum-congruences/is-divided-power-ideal.md)
 - [Ideals with divided powers are divided-power ideals](../../../../../Algebra/polynomials/deep-power-sum-congruences/is-divided-power-ideal-2.md)
 - [Normalized falling-factorial polynomials are integer-valued](normalized-falling-factorials-are-integer-valued.md)
+- [Evaluation of rational polynomials at integer assignments](evaluation-at-integer-assignments.md)
+- [An integer-valued polynomial with prime denominator](integer-valued-polynomial-with-prime-denominator.md)
