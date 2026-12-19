@@ -53,7 +53,9 @@ private theorem picard_iterate_continuous
       exact continuous_const.add
         (intervalIntegral.continuous_primitive (fun a b => hcomp.intervalIntegrable a b) t₀)
 
-private theorem picard_integral_majorant (t₀ t C : ℝ) (hC : 0 ≤ C) (n : ℕ) :
+/-- For `0 ≤ C`, the integral over `uIoc t₀ t` of the Picard majorant `C * |s - t₀| ^ n / n!`
+is the next majorant `C * |t - t₀| ^ (n + 1) / (n + 1)!`. -/
+theorem picard_integral_majorant (t₀ t C : ℝ) (hC : 0 ≤ C) (n : ℕ) :
     ∫ s in Set.uIoc t₀ t, C * |s - t₀| ^ n / (Nat.factorial n : ℝ) =
       C * |t - t₀| ^ (n + 1) / (Nat.factorial (n + 1) : ℝ) := by
   have hnonneg : 0 ≤ ∫ s in Set.uIoc t₀ t,
@@ -143,12 +145,16 @@ private theorem picard_exists_bound_on_ball
   rw [Metric.mem_closedBall, Real.dist_eq]
   exact hs
 
-private theorem picard_majorant_summable (M K R : ℝ) :
+/-- The Picard majorants `M * R * (K * R) ^ n / n!` are summable. -/
+theorem picard_majorant_summable (M K R : ℝ) :
     Summable (fun n => M * R * (K * R) ^ n / (Nat.factorial n : ℝ)) := by
   simpa only [mul_div_assoc] using
     (Real.summable_pow_div_factorial (K * R)).mul_left (M * R)
 
-private theorem picard_estimate_le_majorant
+/-- For `|r| ≤ R` and nonnegative `M`, `K`, `R`, the `n`-th Picard estimate
+`M * K ^ n * |r| ^ (n + 1) / (n + 1)!` is at most the summable majorant
+`M * R * (K * R) ^ n / n!`. -/
+theorem picard_estimate_le_majorant
     (M K R r : ℝ) (hM : 0 ≤ M) (hK : 0 ≤ K) (hR : 0 ≤ R) (hr : |r| ≤ R) (n : ℕ) :
     M * K ^ n * |r| ^ (n + 1) / (Nat.factorial (n + 1) : ℝ) ≤
       M * R * (K * R) ^ n / (Nat.factorial n : ℝ) := by

@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolution
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumJacobsthalMulTrib
-import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Tactic.Ring
