@@ -13,7 +13,7 @@ $$
 P_K = \sum_{\sigma \in \operatorname{Gal}(H/K)} \pi(x^\sigma),
 $$
 
-the sum taken in $E(H)$, lies in $E(K)$; up to sign it does not depend on the choice of $x$; and, with the canonical heights
+the sum taken in $E(H)$, lies in $E(K)$; its canonical height does not depend on the choice of $x$; and, with the canonical heights
 of $E$ and of $J_0(N)$ taken over $K$ (the [Néron–Tate heights](../../../AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md)),
 
 $$
@@ -32,12 +32,13 @@ $$
 ## Proof depends on
 
 - [Heegner points are rational over the Hilbert class field](rationality-of-heegner-points.md), for $x^\sigma$ and $P_K \in E(K)$
-- [Galois and Atkin–Lehner action on Heegner points](simple-transitivity-on-heegner-points.md), for the independence of $x$ up to sign
+- [Galois and Atkin–Lehner action on Heegner points](simple-transitivity-on-heegner-points.md), for relating choices of $x$ in the comparison of canonical heights
+- [Atkin–Lehner involutions on a modular parametrization](../complex-conjugation-and-the-trace/atkin-lehner-involutions-on-a-modular-parametrization.md), for the sign and the torsion translation under the involution
 
 The rest of its proof is that of the source below.
 
 ## Sources
 
 - B. H. Gross and D. B. Zagier, *Heegner points and derivatives of $L$-series*, Invent. Math. 84 (1986), 225–320,
-  <https://doi.org/10.1007/BF01388809>: Chapter V, §2, p. 310 (the point $P_K$, its independence of $x$ up to sign, and the
-  two formulas, the heights taken over $K$).
+  <https://doi.org/10.1007/BF01388809>: Chapter V, §2, p. 310 (the point $P_K$ and the
+  two formulas, the heights taken over $K$). The statement here uses only independence of the height, not the sign-only assertion about the point on p. 310.

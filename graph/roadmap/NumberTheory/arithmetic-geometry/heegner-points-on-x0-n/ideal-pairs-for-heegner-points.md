@@ -28,7 +28,7 @@ above each $p_i$.
 - [Complex uniformization of elliptic curves](../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/complex-uniformization.md)
 - [Is ZLattice complex Lattice](../heegner-point-construction/is-zlattice-complex-lattice.md)
 - [Quotient Equiv Complex Lattice Quotient](../heegner-point-construction/quotient-equiv-complex-lattice-quotient.md), for the quotient of the two lattices
-- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/quadratic-field-prime-decomposition.md), for the splitting criterion at primes dividing $N$
+- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-field-prime-decomposition.md), for the splitting criterion at primes dividing $N$
 - [An ideal of index `N` under the Heegner hypothesis](../heegner-point-construction/exists-ideal-is-add-cyclic-quotient-of-h.md), for existence in the split case
 
 ## Expansion

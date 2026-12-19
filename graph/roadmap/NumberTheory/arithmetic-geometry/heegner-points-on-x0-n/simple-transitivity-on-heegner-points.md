@@ -19,7 +19,7 @@ For a discriminant of either parity, the consequence that the Heegner point need
 
 ## Proof depends on
 
-- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/quadratic-field-prime-decomposition.md), for the splitting criterion at primes dividing $N$
+- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-field-prime-decomposition.md), for the splitting criterion at primes dividing $N$
 - [Ideal pairs for Heegner points](ideal-pairs-for-heegner-points.md), for the bijection and count
 - [Galois orbits and prime choices for Heegner points](galois-orbits-and-prime-choices-for-heegner-points.md), for rationality, translation within a fixed ideal and the action on the prime choices
 
