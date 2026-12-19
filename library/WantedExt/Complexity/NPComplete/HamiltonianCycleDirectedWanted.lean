@@ -46,14 +46,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted hamiltonianCycleDirected_mem_NP :
     hamiltonianCycleDirectedDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to HAMILTONIAN CYCLE (DIRECTED).** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), HAMILTONIAN CIRCUIT (directed); R. M. Karp, "Reducibility among
-combinatorial problems" (1972). -/
-public theorem_wanted satDec_polyManyOneRed_hamiltonianCycleDirected :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec hamiltonianCycleDirectedDec
-
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCycleDirected

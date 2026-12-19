@@ -1,0 +1,2017 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleDirectedDefs
+
+import CSLibExt.Computability.Complexity.Karp.HamPathCorrect
+import CSLibExt.Computability.Complexity.Karp.HamPathEmitSpec
+import CSLibExt.Computability.Complexity.Karp.HamPathComplete
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Frame
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
+import CSLibExt.Computability.Complexity.Host
+import Mathlib.Data.List.TakeWhile
+
+/-!
+# SAT reduces to HAMILTONIAN CYCLE (DIRECTED)
+
+This module proves `satDec_polyManyOneRed_hamiltonianCycleDirected`: SAT has a
+polynomial-time many-one reduction to HAMILTONIAN CYCLE (DIRECTED).
+
+The reduction follows Karp's SAT to directed Hamiltonian path construction with a
+vertex-splitting step. Each vertex `v` of the directed graph on `0, …, n - 1` becomes the
+directed path `3 v → 3 v + 1 → 3 v + 2`, each arc `(u, v)` becomes the arc `(3 u + 2, 3 v)`, and
+an extra triple for the vertex `n` joins the target `t` back to the source `s`. The middle
+vertex of a triple has a single incoming and a single outgoing arc, so every directed
+Hamiltonian cycle of the split graph runs through each triple in order. The incoming arc of the
+extra triple comes from `t` and its outgoing arc goes to `s`, so the split graph has a directed
+Hamiltonian cycle exactly when the original graph has a Hamiltonian path from `s` to `t`.
+
+The splitting step is an explicit multi-stack machine. It reads the unary encoding of the directed
+instance and writes the binary encoding of the split instance, in time quadratic in the input
+length. The arc lists of the directed instances built from formulas have no repeated entries, so
+the machine never needs to remove duplicates.
+
+Source: M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), HAMILTONIAN
+CIRCUIT (directed); R. M. Karp, "Reducibility among combinatorial problems" (1972).
+-/
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCycleDirected
+
+section Helpers
+
+open Cslib.Complexity.Karp Cslib.Complexity.Karp.EmitHam BitstringEncoding
+
+local notation "DirectedArc" => Cslib.Complexity.Path.arc
+
+/-- The two edges inside the vertex triple of `v`. -/
+private def tripleAt (v : ℕ) : List (ℕ × ℕ) := [(3 * v, 3 * v + 1), (3 * v + 1, 3 * v + 2)]
+
+/-- The edges inside the vertex triples of `v, v - 1, …, 0`. -/
+private def tripleEdges : ℕ → List (ℕ × ℕ)
+  | 0 => tripleAt 0
+  | v + 1 => tripleAt (v + 1) ++ tripleEdges v
+
+private theorem mem_tripleEdges {a b : ℕ} : ∀ n, (a, b) ∈ tripleEdges n ↔
+    ∃ v ≤ n, (a = 3 * v ∧ b = 3 * v + 1) ∨ (a = 3 * v + 1 ∧ b = 3 * v + 2)
+  | 0 => by
+    simp only [tripleEdges, tripleAt, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false]
+    constructor
+    · intro h
+      exact ⟨0, le_rfl, h⟩
+    · rintro ⟨v, hv, h⟩
+      obtain rfl : v = 0 := by omega
+      exact h
+  | n + 1 => by
+    rw [tripleEdges, List.mem_append, mem_tripleEdges n]
+    simp only [tripleAt, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false]
+    constructor
+    · rintro (h | ⟨v, hv, h⟩)
+      · exact ⟨n + 1, le_rfl, h⟩
+      · exact ⟨v, by omega, h⟩
+    · rintro ⟨v, hv, h⟩
+      by_cases hvn : v = n + 1
+      · subst hvn
+        exact Or.inl h
+      · exact Or.inr ⟨v, by omega, h⟩
+
+/-- The edge list of the split instance before removing duplicates: one edge per listed arc,
+the two edges closing the extra triple, and the edges inside the triples. -/
+private def splitList (n s t : ℕ) (es : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+  (es ++ [(t, n), (n, s)]).map (fun (e : ℕ × ℕ) => (3 * e.1 + 2, 3 * e.2)) ++ tripleEdges n
+
+/-- Replace each directed vertex with a three-vertex path. An extra path joins the target back
+to the source. -/
+private def splitInstance (n s t : ℕ) (es : List (ℕ × ℕ)) :
+    HamiltonianCycleDirectedInstance :=
+  (3 * (n + 1), (splitList n s t (es.filter (fun (e : ℕ × ℕ) => e.1 < n && e.2 < n))).dedup)
+
+private theorem mem_splitEdges {n s t : ℕ} {es : List (ℕ × ℕ)} {a b : ℕ} :
+    (a, b) ∈ (splitInstance n s t es).2 ↔
+      (∃ v ≤ n, (a = 3 * v ∧ b = 3 * v + 1) ∨ (a = 3 * v + 1 ∧ b = 3 * v + 2)) ∨
+      (∃ u v, a = 3 * u + 2 ∧ b = 3 * v ∧
+        ((u = t ∧ v = n) ∨ (u = n ∧ v = s) ∨ DirectedArc n es u v)) := by
+  simp only [splitInstance, splitList, List.mem_dedup, List.mem_append, List.mem_map,
+    mem_tripleEdges]
+  constructor
+  · rintro (⟨⟨u, v⟩, h, he⟩ | h)
+    · simp only [Prod.mk.injEq] at he
+      obtain ⟨rfl, rfl⟩ := he
+      refine Or.inr ⟨u, v, rfl, rfl, ?_⟩
+      simp only [List.mem_filter, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false,
+        Bool.and_eq_true, decide_eq_true_eq] at h
+      rcases h with ⟨h, hu, hv⟩ | h | h
+      · exact Or.inr (Or.inr ⟨h, hu, hv⟩)
+      · exact Or.inl h
+      · exact Or.inr (Or.inl h)
+    · exact Or.inl h
+  · rintro (h | ⟨u, v, rfl, rfl, h⟩)
+    · exact Or.inr h
+    · refine Or.inl ⟨(u, v), ?_, rfl⟩
+      simp only [List.mem_filter, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false,
+        Bool.and_eq_true, decide_eq_true_eq]
+      rcases h with h | h | ⟨h, hu, hv⟩
+      · exact Or.inr (Or.inl h)
+      · exact Or.inr (Or.inr h)
+      · exact Or.inl ⟨h, hu, hv⟩
+private theorem splitEdge_residues {n s t : ℕ} {es : List (ℕ × ℕ)} {a b : ℕ}
+    (h : (a, b) ∈ (splitInstance n s t es).2) : b % 3 = (a + 1) % 3 := by
+  rcases mem_splitEdges.mp h with ⟨v, -, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ |
+    ⟨u, v, rfl, rfl, -⟩ <;> omega
+
+private theorem splitInstance_wellFormed {n s t : ℕ} (hs : s < n) (ht : t < n)
+    (es : List (ℕ × ℕ)) : WellFormed (splitInstance n s t es) := by
+  refine ⟨by simp [splitInstance], List.nodup_dedup _, ?_⟩
+  rintro ⟨a, b⟩ he
+  have hr := splitEdge_residues he
+  have hb : a < 3 * (n + 1) ∧ b < 3 * (n + 1) := by
+    rcases mem_splitEdges.mp he with ⟨v, hv, ⟨ha, hb⟩ | ⟨ha, hb⟩⟩ |
+      ⟨u, v, ha, hb, hc⟩
+    · omega
+    · omega
+    · rcases hc with ⟨hu, hv⟩ | ⟨hu, hv⟩ | ⟨_, hu, hv⟩ <;> omega
+  exact ⟨hb.1, hb.2, by omega⟩
+
+/-- The three vertices replacing a directed vertex, in traversal order. -/
+private def splitVertices (v : ℕ) : List ℕ := [3 * v, 3 * v + 1, 3 * v + 2]
+
+private theorem mem_splitVertices {a v : ℕ} :
+    a ∈ splitVertices v ↔ a / 3 = v := by
+  simp only [splitVertices, List.mem_cons, List.not_mem_nil, or_false]
+  omega
+
+private theorem nodup_splitVertices {p : List ℕ} (hp : p.Nodup) :
+    (p.flatMap splitVertices).Nodup := by
+  refine List.nodup_flatMap.mpr ⟨?_, hp.imp ?_⟩
+  · intro v _
+    simp [splitVertices, List.nodup_cons]
+  · intro u v huv a ha hb
+    exact huv ((mem_splitVertices.mp ha).symm.trans (mem_splitVertices.mp hb))
+
+private theorem splitVertices_chain {n s t : ℕ} {es : List (ℕ × ℕ)} {p : List ℕ}
+    (hp : p.IsChain (Cslib.Complexity.Path.arc n es)) (hb : ∀ v ∈ p, v < n) (hh : p.head? = some s)
+    (hl : p.getLast? = some t) :
+    ((3 * n + 2) :: (p.flatMap splitVertices ++ [3 * n, 3 * n + 1])).IsChain
+      (fun a b => (a, b) ∈ (splitInstance n s t es).2) := by
+  let R := fun a b => (a, b) ∈ (splitInstance n s t es).2
+  have internal (v : ℕ) (hv : v ≤ n) : R (3 * v) (3 * v + 1) ∧
+      R (3 * v + 1) (3 * v + 2) :=
+    ⟨mem_splitEdges.mpr (Or.inl ⟨v, hv, Or.inl ⟨rfl, rfl⟩⟩),
+      mem_splitEdges.mpr (Or.inl ⟨v, hv, Or.inr ⟨rfl, rfl⟩⟩)⟩
+  have cross (u v : ℕ) (h : (u = t ∧ v = n) ∨ (u = n ∧ v = s) ∨ DirectedArc n es u v) :
+      R (3 * u + 2) (3 * v) :=
+    mem_splitEdges.mpr (Or.inr ⟨u, v, rfl, rfl, h⟩)
+  have suffix : ∀ (v : ℕ) (q : List ℕ), (v :: q).IsChain (Cslib.Complexity.Path.arc n es) →
+      (∀ u ∈ v :: q, u < n) → (v :: q).getLast? = some t →
+      (splitVertices v ++ q.flatMap splitVertices ++ [3 * n, 3 * n + 1]).IsChain R := by
+    intro v q
+    induction q generalizing v with
+    | nil =>
+      intro _ hv hlast
+      have h := internal v (Nat.le_of_lt (hv v (by simp)))
+      have he : v = t := by simpa using hlast
+      simpa [splitVertices, List.isChain_cons_cons] using
+        And.intro h.1 (And.intro h.2
+          (And.intro (cross v n (Or.inl ⟨he, rfl⟩)) (internal n le_rfl).1))
+    | cons u q ih =>
+      intro hc hb' hl'
+      have h := internal v (Nat.le_of_lt (hb' v (by simp)))
+      obtain ⟨hvu, hq⟩ := List.isChain_cons_cons.mp hc
+      have hrest := ih u hq (fun x hx => hb' x (by simp [hx])) (by simpa using hl')
+      change List.IsChain R (3 * u :: _) at hrest
+      apply List.isChain_cons_cons.mpr
+      refine ⟨h.1, List.isChain_cons_cons.mpr ⟨h.2, List.isChain_cons_cons.mpr ⟨?_, hrest⟩⟩⟩
+      exact cross v u (Or.inr (Or.inr hvu))
+  cases p with
+  | nil => simp at hh
+  | cons v q =>
+    have he : v = s := by simpa using hh
+    have hrest := suffix v q hp hb hl
+    change List.IsChain R (3 * v :: _) at hrest
+    exact List.isChain_cons_cons.mpr ⟨cross n v (Or.inr (Or.inl ⟨rfl, he⟩)), hrest⟩
+
+/-- Arc membership in the split instance. -/
+private def SplitEdge (n s t : ℕ) (es : List (ℕ × ℕ)) (a b : ℕ) : Prop :=
+  (a, b) ∈ (splitInstance n s t es).2
+
+private theorem splitEdge_incoming_unique {n s t a b c : ℕ} {es : List (ℕ × ℕ)}
+    (hb : b % 3 ≠ 0) (hab : SplitEdge n s t es a b) (hcb : SplitEdge n s t es c b) :
+    a = c := by
+  rcases mem_splitEdges.mp hab with ⟨v, _, (⟨ha, hb'⟩ | ⟨ha, hb'⟩)⟩ |
+    ⟨u, v, ha, hb', _⟩ <;>
+    rcases mem_splitEdges.mp hcb with ⟨v', _, (⟨hc, hb''⟩ | ⟨hc, hb''⟩)⟩ |
+      ⟨u', v', hc, hb'', _⟩ <;> omega
+
+/-- A directed edge between triples comes from the original arc list or one of the two
+connections to the extra triple. -/
+private def SplitArc (n s t : ℕ) (es : List (ℕ × ℕ)) (u v : ℕ) : Prop :=
+  (u = t ∧ v = n) ∨ (u = n ∧ v = s) ∨ DirectedArc n es u v
+
+private theorem splitEdge_right {n s t u a : ℕ} {es : List (ℕ × ℕ)}
+    (h : SplitEdge n s t es (3 * u + 2) a) : ∃ v, a = 3 * v ∧ SplitArc n s t es u v := by
+  rcases mem_splitEdges.mp h with ⟨v, _, (⟨ha, hb⟩ | ⟨ha, hb⟩)⟩ |
+    ⟨u', v, hu, ha, hr⟩
+  · omega
+  · omega
+  · have he : u' = u := by omega
+    subst u'
+    exact ⟨v, ha, hr⟩
+
+private theorem splitEdge_left_next {n s t u a : ℕ} {es : List (ℕ × ℕ)}
+    (h : SplitEdge n s t es (3 * u) a) : a = 3 * u + 1 := by
+  rcases mem_splitEdges.mp h with ⟨v, _, (⟨ha, hb⟩ | ⟨ha, hb⟩)⟩ |
+    ⟨u', v, hu, ha, hr⟩ <;> omega
+
+private theorem splitEdge_middle_next {n s t u a : ℕ} {es : List (ℕ × ℕ)}
+    (h : SplitEdge n s t es (3 * u + 1) a) : a = 3 * u + 2 := by
+  rcases mem_splitEdges.mp h with ⟨v, _, (⟨ha, hb⟩ | ⟨ha, hb⟩)⟩ |
+    ⟨u', v, hu, ha, hr⟩ <;> omega
+
+private theorem splitChain_decode {n s t : ℕ} {es : List (ℕ × ℕ)}
+    (hs : s < n) (ht : t < n) (q : List ℕ) (u : ℕ)
+    (hnd : ((3 * u + 2) :: q).Nodup)
+    (hc : ((3 * u + 2) :: q).IsChain (SplitEdge n s t es))
+    (hl : q.getLast? = some (3 * n + 1)) :
+    ∃ p : List ℕ, q = p.flatMap splitVertices ++ [3 * n, 3 * n + 1] ∧
+      (∀ v ∈ p, v < n) ∧ (u :: p).IsChain (SplitArc n s t es) ∧
+      (u :: p).getLast? = some t := by
+  cases q with
+  | nil => simp at hl
+  | cons a q =>
+    obtain ⟨h₀, hq⟩ := List.isChain_cons_cons.mp hc
+    obtain ⟨v, rfl, hv⟩ := splitEdge_right h₀
+    cases q with
+    | nil => simp at hl; omega
+    | cons b q =>
+      obtain ⟨h₁, hq⟩ := List.isChain_cons_cons.mp hq
+      obtain rfl := splitEdge_left_next h₁
+      by_cases hvn : v = n
+      · subst v
+        have he : u = t := by
+          rcases hv with ⟨hu, _⟩ | ⟨_, hv⟩ | ⟨_, _, hv⟩ <;> omega
+        have hnil : q = [] := by
+          cases q with
+          | nil => rfl
+          | cons c cs =>
+            have hm : 3 * n + 1 ∈ c :: cs := List.mem_of_getLast? (by simpa using hl)
+            have hno := (List.nodup_cons.mp
+              (List.nodup_cons.mp (List.nodup_cons.mp hnd).2).2).1
+            exact (hno hm).elim
+        subst q
+        exact ⟨[], rfl, by simp, by simp, by simpa using he⟩
+      · have hvlt : v < n := by
+          rcases hv with ⟨_, he⟩ | ⟨_, he⟩ | ⟨_, _, he⟩ <;> omega
+        cases q with
+        | nil => simp at hl; omega
+        | cons c q =>
+          obtain ⟨h₂, hq⟩ := List.isChain_cons_cons.mp hq
+          obtain rfl := splitEdge_middle_next h₂
+          have hqnd := (List.nodup_cons.mp (List.nodup_cons.mp (List.nodup_cons.mp hnd).2).2).2
+          have hql : q.getLast? = some (3 * n + 1) := by
+            cases q with
+            | nil => simp at hl; omega
+            | cons d q => simpa using hl
+          obtain ⟨p, rfl, hpb, hpc, hpl⟩ := splitChain_decode hs ht q v hqnd hq hql
+          refine ⟨v :: p, by simp [splitVertices], ?_, List.isChain_cons_cons.mpr ⟨hv, hpc⟩, ?_⟩
+          · intro w hw
+            rcases List.mem_cons.mp hw with rfl | hw
+            · exact hvlt
+            · exact hpb w hw
+          · simpa using hpl
+termination_by q.length
+
+private theorem splitVertices_flatMap_length (p : List ℕ) :
+    (p.flatMap splitVertices).length = 3 * p.length := by
+  induction p with
+  | nil => simp
+  | cons a p ih => simp [splitVertices, ih]; omega
+
+private theorem splitVertices_nodup_of_flatMap {p : List ℕ}
+    (hp : (p.flatMap splitVertices).Nodup) : p.Nodup := by
+  induction p with
+  | nil => simp
+  | cons a p ih =>
+    obtain ⟨_, hp2, hd⟩ := List.nodup_append.mp
+      (show (splitVertices a ++ p.flatMap splitVertices).Nodup from hp)
+    refine List.nodup_cons.mpr ⟨fun ha => ?_, ih hp2⟩
+    have hm : 3 * a ∈ splitVertices a := by simp [splitVertices]
+    exact hd _ hm _ (List.mem_flatMap.mpr ⟨a, ha, hm⟩) rfl
+
+private theorem splitArc_chain_to_arc {n s t : ℕ} {es : List (ℕ × ℕ)} {p : List ℕ}
+    (h : p.IsChain (SplitArc n s t es)) (hp : ∀ v ∈ p, v < n) :
+    p.IsChain (DirectedArc n es) := by
+  induction p with
+  | nil => simp
+  | cons u p ih =>
+    cases p with
+    | nil => simp
+    | cons v p =>
+      obtain ⟨h₁, h₂⟩ := List.isChain_cons_cons.mp h
+      have hu := hp u List.mem_cons_self
+      have hv := hp v (List.mem_cons_of_mem _ List.mem_cons_self)
+      refine List.isChain_cons_cons.mpr ⟨?_, ih h₂ (fun v hv => hp v (List.mem_cons_of_mem _ hv))⟩
+      rcases h₁ with ⟨_, h⟩ | ⟨h, _⟩ | h
+      · omega
+      · omega
+      · exact h
+
+/-! ### Cyclic lists -/
+
+private theorem chain_getD {R : ℕ → ℕ → Prop} {p : List ℕ} (h : p.IsChain R)
+    {j : ℕ} (hj : j + 1 < p.length) : R (p.getD j 0) (p.getD (j + 1) 0) := by
+  simpa only [List.getD_eq_getElem _ _ (show j < p.length by omega),
+    List.getD_eq_getElem _ _ hj] using h.getElem j hj
+
+private theorem getD_head {p : List ℕ} {s : ℕ} (h : p.head? = some s) : p.getD 0 0 = s := by
+  cases p <;> simp_all
+
+private theorem getD_last {p : List ℕ} {t : ℕ} (h : p.getLast? = some t) :
+    p.getD (p.length - 1) 0 = t := by
+  rw [List.getD_eq_getElem?_getD, ← List.getLast?_eq_getElem?, h]
+  rfl
+
+/-- A chain whose last entry is related to its first entry is cyclic. -/
+private theorem cyclic_of_chain {R : ℕ → ℕ → Prop} {c : List ℕ} {a b : ℕ}
+    (hc : c.IsChain R) (hh : c.head? = some a) (hl : c.getLast? = some b) (hba : R b a) :
+    ∀ j < c.length, R (c.getD j 0) (c.getD ((j + 1) % c.length) 0) := by
+  intro j hj
+  by_cases hj' : j + 1 < c.length
+  · rw [Nat.mod_eq_of_lt hj']
+    exact chain_getD hc hj'
+  · have hjl : j = c.length - 1 := by omega
+    rw [show (j + 1) % c.length = 0 by rw [show j + 1 = c.length by omega, Nat.mod_self],
+      getD_head hh, hjl, getD_last hl]
+    exact hba
+
+/-- The consecutive entries of a cyclic list form a chain. -/
+private theorem chain_of_cyclic {R : ℕ → ℕ → Prop} {c : List ℕ}
+    (h : ∀ j < c.length, R (c.getD j 0) (c.getD ((j + 1) % c.length) 0)) : c.IsChain R := by
+  refine List.isChain_iff_getElem.mpr fun j hj => ?_
+  have hR := h j (by omega)
+  rwa [Nat.mod_eq_of_lt hj, List.getD_eq_getElem _ _ (by omega),
+    List.getD_eq_getElem _ _ hj] at hR
+
+private theorem getD_rotate {c : List ℕ} {k j : ℕ} (hj : j < c.length) :
+    (c.rotate k).getD j 0 = c.getD ((j + k) % c.length) 0 := by
+  rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_rotate,
+    List.getD_eq_getElem _ _ (Nat.mod_lt _ (by omega))]
+
+private theorem cycle_rotate {R : ℕ → ℕ → Prop} {n : ℕ} {c : List ℕ}
+    (hl : c.length = n) (hc : ∀ j < n, R (c.getD j 0) (c.getD ((j + 1) % n) 0)) (k : ℕ) :
+    ∀ j < n, R ((c.rotate k).getD j 0) ((c.rotate k).getD ((j + 1) % n) 0) := by
+  intro j hj
+  rw [getD_rotate (by omega), getD_rotate (by rw [hl]; exact Nat.mod_lt _ (by omega)), hl]
+  have he : (((j + 1) % n + k) % n) = (((j + k) % n + 1) % n) := by
+    rw [Nat.mod_add_mod, Nat.mod_add_mod]
+    congr 1
+    omega
+  rw [he]
+  exact hc ((j + k) % n) (Nat.mod_lt _ (by omega))
+
+/-! ### Correctness of the split instance -/
+
+private theorem splitInstance_feasible_of_isHamPath {n s t : ℕ} {es : List (ℕ × ℕ)}
+    {p : List ℕ} (hp : IsHamPath n es s t p) :
+    HamiltonianCycleDirectedFeasible (splitInstance n s t es) := by
+  have hmem : ∀ v < n, v ∈ p := fun _ hv => mem_of_isHamPath hp hv
+  obtain ⟨hnodup, hlen, hbound, hhead, hlast, hchain⟩ := hp
+  have hnodup_tail : ((3 * n + 2) :: (p.flatMap splitVertices ++ [3 * n, 3 * n + 1])).Nodup := by
+    have hdisj (a : ℕ) (ha : a ∈ p.flatMap splitVertices) : a / 3 < n := by
+      obtain ⟨v, hv, he⟩ := List.mem_flatMap.mp ha
+      rw [mem_splitVertices.mp he]
+      exact hbound v hv
+    refine List.nodup_cons.mpr ⟨?_, List.nodup_append.mpr ⟨nodup_splitVertices hnodup, ?_, ?_⟩⟩
+    · simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false]
+      rintro (h | h | h)
+      · have := hdisj _ h
+        omega
+      · omega
+      · omega
+    · simp
+    · intro a ha b hb hab
+      have := hdisj a ha
+      subst b
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+      omega
+  have hcover : ∀ a < 3 * (n + 1),
+      a ∈ (3 * n + 2) :: (p.flatMap splitVertices ++ [3 * n, 3 * n + 1]) := by
+    intro a ha
+    simp only [List.mem_cons, List.mem_append, List.mem_flatMap, mem_splitVertices,
+      List.not_mem_nil, or_false]
+    by_cases h : a / 3 < n
+    · exact Or.inr (Or.inl ⟨_, hmem _ h, rfl⟩)
+    · omega
+  have htlen : ((3 * n + 2) :: (p.flatMap splitVertices ++ [3 * n, 3 * n + 1])).length =
+      3 * (n + 1) := by
+    simp only [List.length_cons, List.length_append, List.length_nil,
+      splitVertices_flatMap_length, hlen]
+    omega
+  have hcyc := cyclic_of_chain (R := fun a b => (a, b) ∈ (splitInstance n s t es).2)
+    (a := 3 * n + 2) (b := 3 * n + 1) (splitVertices_chain hchain hbound hhead hlast) rfl
+    (by rw [← List.cons_append, List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _)]; rfl)
+    (mem_splitEdges.mpr (Or.inl ⟨n, le_rfl, Or.inr ⟨rfl, rfl⟩⟩))
+  rw [htlen] at hcyc
+  refine ⟨_, hnodup_tail, htlen, hcover, fun j hj => ?_⟩
+  rw [DAdj, List.contains_iff_mem]
+  exact hcyc j hj
+
+private theorem isHamPath_of_splitInstance_feasible {n s t : ℕ} {es : List (ℕ × ℕ)}
+    (hs : s < n) (ht : t < n)
+    (hf : HamiltonianCycleDirectedFeasible (splitInstance n s t es)) :
+    ∃ p, IsHamPath n es s t p := by
+  obtain ⟨c, hn, hl, hm, hc⟩ := hf
+  change c.length = 3 * (n + 1) at hl
+  change ∀ v < 3 * (n + 1), v ∈ c at hm
+  have hc' : ∀ j < 3 * (n + 1), SplitEdge n s t es (c.getD j 0)
+      (c.getD ((j + 1) % (3 * (n + 1))) 0) := by
+    intro j hj
+    have h := hc j hj
+    rwa [DAdj, List.contains_iff_mem] at h
+  obtain ⟨k, hk, he⟩ := List.mem_iff_getElem.mp (hm (3 * n + 2) (by omega))
+  have hhead : (c.rotate k).head? = some (3 * n + 2) := by
+    rw [List.head?_rotate hk, List.getElem?_eq_getElem hk, he]
+  have hrot := cycle_rotate hl hc' k
+  have hnrot := (List.nodup_rotate (n := k)).mpr hn
+  have hlrot : (c.rotate k).length = 3 * (n + 1) := by simpa using hl
+  generalize c.rotate k = r at hhead hrot hnrot hlrot
+  cases r with
+  | nil => simp at hhead
+  | cons a q =>
+    simp only [List.head?_cons, Option.some.injEq] at hhead
+    subst a
+    have hchain : ((3 * n + 2) :: q).IsChain (SplitEdge n s t es) :=
+      chain_of_cyclic (by rw [hlrot]; exact hrot)
+    have hqlen : q.length = 3 * n + 2 := by
+      simp only [List.length_cons] at hlrot
+      omega
+    have hql : q.getLast? = some (3 * n + 1) := by
+      have harc := hrot (3 * n + 2) (by omega)
+      have hmod : (3 * n + 2 + 1) % (3 * (n + 1)) = 0 := by
+        rw [show 3 * n + 2 + 1 = 3 * (n + 1) by ring, Nat.mod_self]
+      have hget : ((3 * n + 2) :: q).getD (3 * n + 2) 0 = q.getD (q.length - 1) 0 := by
+        rw [show q.length - 1 = 3 * n + 1 by omega]
+        change ((3 * n + 2) :: q).getD (3 * n + 1 + 1) 0 = _
+        rw [List.getD_cons_succ]
+      rw [hmod, List.getD_cons_zero, hget] at harc
+      have hknown : SplitEdge n s t es (3 * n + 1) (3 * n + 2) :=
+        mem_splitEdges.mpr (Or.inl ⟨n, le_rfl, Or.inr ⟨rfl, rfl⟩⟩)
+      have heq := splitEdge_incoming_unique (by omega) harc hknown
+      rw [List.getLast?_eq_getElem?,
+        List.getElem?_eq_getElem (show q.length - 1 < q.length by omega)]
+      congr 1
+      rwa [List.getD_eq_getElem _ _ (by omega)] at heq
+    obtain ⟨p, rfl, hpb, hpc, hpl⟩ := splitChain_decode hs ht q n hnrot hchain hql
+    have hplen : p.length = n := by
+      simp only [List.length_append, List.length_cons, List.length_nil,
+        splitVertices_flatMap_length] at hqlen
+      omega
+    have hpnd := splitVertices_nodup_of_flatMap
+      (List.nodup_append.mp (List.nodup_cons.mp hnrot).2).1
+    cases p with
+    | nil => simp at hplen; omega
+    | cons v p =>
+      obtain ⟨h₁, h₂⟩ := List.isChain_cons_cons.mp hpc
+      have h₃ : v = s := by
+        rcases h₁ with ⟨he, _⟩ | ⟨_, he⟩ | ⟨_, he, _⟩
+        · omega
+        · exact he
+        · omega
+      exact ⟨v :: p, hpnd, hplen, hpb, by simp [h₃], by simpa using hpl,
+        splitArc_chain_to_arc h₂ hpb⟩
+
+/-- Convert a directed Hamiltonian path instance into a directed Hamiltonian cycle instance.
+Inputs that fail to decode or have an out-of-range endpoint yield the empty bitstring. -/
+private def pathBitsToCycleBits (x : List Bool) : List Bool :=
+  match Cslib.Complexity.Path.decodeP x with
+  | none => []
+  | some (s, t, n, es) =>
+    if s < n ∧ t < n then bitEncode (splitInstance n s t es) else []
+
+private theorem pathBitsToCycleBits_accepts {x : List Bool} (hx : hamPathDec x = true) :
+    hamiltonianCycleDirectedDec (pathBitsToCycleBits x) = true := by
+  classical
+  unfold hamPathDec at hx
+  obtain ⟨s, t, n, es, rfl, p, hp⟩ := of_decide_eq_true hx
+  have hs := hp.2.2.1 s (List.mem_of_head? hp.2.2.2.1)
+  have ht := hp.2.2.1 t (List.mem_of_getLast? hp.2.2.2.2.1)
+  simp [pathBitsToCycleBits, Cslib.Complexity.Path.decodeP_encodeP, hs, ht,
+    hamiltonianCycleDirectedDec, splitInstance_wellFormed hs ht es,
+    splitInstance_feasible_of_isHamPath hp]
+
+private theorem pathBitsToCycleBits_correct (x : List Bool) :
+    hamPathDec x = hamiltonianCycleDirectedDec (pathBitsToCycleBits x) := by
+  classical
+  apply Bool.eq_iff_iff.mpr
+  refine ⟨pathBitsToCycleBits_accepts, fun h => ?_⟩
+  have hn : hamiltonianCycleDirectedDec [] = false := rfl
+  cases hd : Cslib.Complexity.Path.decodeP x with
+  | none => simp [pathBitsToCycleBits, hd, hn] at h
+  | some instanceData =>
+    obtain ⟨s, t, n, es⟩ := instanceData
+    by_cases hv : s < n ∧ t < n
+    · have hf : HamiltonianCycleDirectedFeasible (splitInstance n s t es) := by
+        simpa [pathBitsToCycleBits, hd, hv, hamiltonianCycleDirectedDec,
+          splitInstance_wellFormed hv.1 hv.2 es] using h
+      rw [← Cslib.Complexity.Path.decodeP_eq_some.mp hd]
+      exact (hamPathDec_encodeP s t n es).mpr (isHamPath_of_splitInstance_feasible hv.1 hv.2 hf)
+    · simp [pathBitsToCycleBits, hd, hv, hn] at h
+
+/-! ### Instances without repeated or out-of-range arcs -/
+
+private theorem tripleEdges_bound : ∀ (n : ℕ), ∀ e ∈ tripleEdges n,
+    e.1 ≤ 3 * n + 1 ∧ e.1 % 3 ≠ 2
+  | 0, e, he => by
+    simp only [tripleEdges, tripleAt, List.mem_cons, List.not_mem_nil, or_false] at he
+    rcases he with rfl | rfl <;> simp
+  | n + 1, e, he => by
+    rw [tripleEdges, List.mem_append] at he
+    rcases he with he | he
+    · simp only [tripleAt, List.mem_cons, List.not_mem_nil, or_false] at he
+      rcases he with rfl | rfl <;> simp
+    · have := tripleEdges_bound n e he
+      omega
+
+private theorem tripleEdges_nodup : ∀ n, (tripleEdges n).Nodup
+  | 0 => by simp [tripleEdges, tripleAt]
+  | n + 1 => by
+    rw [tripleEdges, List.nodup_append]
+    refine ⟨by simp [tripleAt], tripleEdges_nodup n, ?_⟩
+    intro a ha b hb hab
+    subst hab
+    have := tripleEdges_bound n a hb
+    simp only [tripleAt, List.mem_cons, List.not_mem_nil, or_false] at ha
+    rcases ha with rfl | rfl <;> (simp only at this; omega)
+
+private theorem splitList_nodup {n s t : ℕ} {es : List (ℕ × ℕ)} (ht : t < n)
+    (hnd : es.Nodup) (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n) : (splitList n s t es).Nodup := by
+  have hinj : Function.Injective (fun (e : ℕ × ℕ) => (3 * e.1 + 2, 3 * e.2)) := by
+    rintro ⟨a, b⟩ ⟨c, d⟩ h
+    simp only [Prod.mk.injEq] at h
+    ext <;> simp <;> omega
+  refine List.nodup_append.mpr ⟨(List.nodup_append.mpr ⟨hnd, ?_, ?_⟩).map hinj,
+    tripleEdges_nodup n, ?_⟩
+  · simp only [List.nodup_cons, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false,
+      not_false_eq_true, List.nodup_nil, and_true]
+    omega
+  · intro a ha b hb' hab
+    subst hab
+    have := hb a ha
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hb'
+    rcases hb' with rfl | rfl <;> simp at this
+  · intro a ha b hb hab
+    subst hab
+    have := tripleEdges_bound n a hb
+    obtain ⟨e, -, rfl⟩ := List.mem_map.mp ha
+    simp at this
+
+private theorem splitInstance_eq {n s t : ℕ} {es : List (ℕ × ℕ)} (ht : t < n)
+    (hnd : es.Nodup) (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n) :
+    splitInstance n s t es = (3 * (n + 1), splitList n s t es) := by
+  have hf : es.filter (fun (e : ℕ × ℕ) => e.1 < n && e.2 < n) = es :=
+    List.filter_eq_self.mpr fun e he => by simp [hb e he]
+  rw [splitInstance, hf, List.dedup_eq_self.mpr (splitList_nodup ht hnd hb)]
+
+private theorem hamVars_eq_nil {φ : Cslib.CookLevin.CNF} (h : φ.length = 0) : hamVars φ = [] := by
+  rw [List.length_eq_zero_iff] at h
+  subst h
+  rfl
+
+private theorem diamond_max_bounds (φ : Cslib.CookLevin.CNF) (i x : ℕ) :
+    ∀ e ∈ diamondEdges φ i x, hpT φ.length i + 1 ≤ max e.1 e.2 ∧
+      max e.1 e.2 ≤ hpT φ.length i + 3 * φ.length + 2 := by
+  intro e he
+  rw [diamondEdges_eq] at he
+  have hmT : φ.length ≤ hpT φ.length i := by simp [hpT]
+  have hT : hpT φ.length (i + 1) = hpT φ.length i + 3 * φ.length + 2 := by
+    rw [hpT_succ_eq_hpR]; simp only [hpR]; omega
+  simp only [List.mem_append, List.mem_flatMap, List.mem_range, frameE, rowE, detE,
+    List.mem_cons, List.not_mem_nil, or_false] at he
+  rcases he with ((h | h | h | h) | ⟨l, hl, h | h⟩) | ⟨j, hj, h⟩
+  all_goals first
+    | (subst h; simp only [hpR, hT, le_max_iff, max_le_iff]; omega)
+    | (rcases h with h | h <;> split_ifs at h <;>
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at h <;>
+        rcases h with rfl | rfl <;> simp only [hpR, le_max_iff, max_le_iff] <;> omega)
+
+private theorem diamond_owner (φ : Cslib.CookLevin.CNF) (i x : ℕ) :
+    ∀ e ∈ diamondEdges φ i x, (max e.1 e.2 - φ.length - 1) / (3 * φ.length + 2) = i := by
+  intro e he
+  obtain ⟨hlo, hhi⟩ := diamond_max_bounds φ i x e he
+  simp only [hpT] at hlo hhi
+  have hc : (3 * φ.length + 2) * i = i * (3 * φ.length + 2) := Nat.mul_comm _ _
+  have key : max e.1 e.2 - φ.length - 1 =
+      (max e.1 e.2 - φ.length - 1 - (3 * φ.length + 2) * i) + (3 * φ.length + 2) * i := by
+    omega
+  rw [key, Nat.add_mul_div_left _ _ (by omega), Nat.div_eq_of_lt (by omega), Nat.zero_add]
+
+private theorem diamondEdges_nodup (φ : Cslib.CookLevin.CNF) (i x : ℕ) (hm : 0 < φ.length) :
+    (diamondEdges φ i x).Nodup := by
+  rw [diamondEdges_eq, show rowE φ.length i = fun l => [(hpR φ.length i l,
+    hpR φ.length i (l + 1)), (hpR φ.length i (l + 1), hpR φ.length i l)] from rfl]
+  have hmT : φ.length ≤ hpT φ.length i := by simp [hpT]
+  have hT : hpT φ.length (i + 1) = hpT φ.length i + 3 * φ.length + 2 := by
+    rw [hpT_succ_eq_hpR]; simp only [hpR]; omega
+  simp only [frameE, detE, hpR, hT]
+  generalize hpT φ.length i = T at hmT ⊢
+  have hA : ∀ e ∈ [(T, T + 1 + 0), (T, T + 1 + 3 * φ.length),
+      (T + 1 + 0, T + 3 * φ.length + 2), (T + 1 + 3 * φ.length, T + 3 * φ.length + 2)],
+      T ≤ e.1 ∧ T ≤ e.2 ∧ (e.1 = T ∨ e.2 = T + 3 * φ.length + 2) := by
+    intro e he
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+    rcases he with rfl | rfl | rfl | rfl <;> simp <;> omega
+  have hB : ∀ e ∈ (List.range (3 * φ.length)).flatMap (fun l =>
+      [(T + 1 + l, T + 1 + (l + 1)), (T + 1 + (l + 1), T + 1 + l)]),
+      T < e.1 ∧ T < e.2 ∧ e.1 < T + 3 * φ.length + 2 ∧ e.2 < T + 3 * φ.length + 2 := by
+    intro e he
+    simp only [List.mem_flatMap, List.mem_range, List.mem_cons, List.not_mem_nil,
+      or_false] at he
+    obtain ⟨l, hl, rfl | rfl⟩ := he <;> simp <;> omega
+  have hblock : ∀ j < φ.length, ∀ e ∈
+      (if (x, true) ∈ φ.getD j [] then
+          [(T + 1 + (3 * j + 1), j), (j, T + 1 + (3 * j + 2))] else []) ++
+        (if (x, false) ∈ φ.getD j [] then
+          [(T + 1 + (3 * j + 2), j), (j, T + 1 + (3 * j + 1))] else []),
+      (e.1 = j ∧ T < e.2) ∨ (e.2 = j ∧ T < e.1) := by
+    intro j hj e he
+    simp only [List.mem_append] at he
+    rcases he with h | h <;> split_ifs at h <;>
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at h <;>
+      rcases h with rfl | rfl <;> simp <;> omega
+  rw [List.nodup_append, List.nodup_append]
+  refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩
+  · simp only [List.nodup_cons, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false,
+      not_false_eq_true, List.nodup_nil, and_true]
+    omega
+  · refine List.nodup_flatMap.mpr ⟨fun l _ => ?_,
+      List.pairwise_lt_range.imp fun {l l'} hll' e h₁ h₂ => ?_⟩
+    · simp only [List.nodup_cons, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false,
+        not_false_eq_true, List.nodup_nil, and_true]
+      omega
+    · simp only [List.mem_cons, List.not_mem_nil, or_false] at h₁ h₂
+      rcases h₁ with rfl | rfl <;> rcases h₂ with h | h <;> simp only [Prod.mk.injEq] at h <;>
+        omega
+  · intro a ha b hb hab
+    subst hab
+    have h₁ := hA a ha
+    have h₂ := hB a hb
+    omega
+  · refine List.nodup_flatMap.mpr ⟨fun j _ => ?_,
+      List.pairwise_lt_range.imp_of_mem fun {j j'} hj hj' hjj' e h₁ h₂ => ?_⟩
+    · rw [List.nodup_append]
+      refine ⟨?_, ?_, ?_⟩
+      · split_ifs
+        · simp only [List.nodup_cons, List.mem_cons, Prod.mk.injEq, List.not_mem_nil,
+            or_false, not_false_eq_true, List.nodup_nil, and_true]
+          omega
+        · exact List.nodup_nil
+      · split_ifs
+        · simp only [List.nodup_cons, List.mem_cons, Prod.mk.injEq, List.not_mem_nil,
+            or_false, not_false_eq_true, List.nodup_nil, and_true]
+          omega
+        · exact List.nodup_nil
+      · intro a ha b hb hab
+        subst hab
+        have e₁ : (a.1 = T + 1 + (3 * j + 1) ∧ a.2 = j) ∨
+            (a.1 = j ∧ a.2 = T + 1 + (3 * j + 2)) := by
+          split_ifs at ha
+          · simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
+            rcases ha with rfl | rfl
+            · exact Or.inl ⟨rfl, rfl⟩
+            · exact Or.inr ⟨rfl, rfl⟩
+          · simp at ha
+        have e₂ : (a.1 = T + 1 + (3 * j + 2) ∧ a.2 = j) ∨
+            (a.1 = j ∧ a.2 = T + 1 + (3 * j + 1)) := by
+          split_ifs at hb
+          · simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+            rcases hb with rfl | rfl
+            · exact Or.inl ⟨rfl, rfl⟩
+            · exact Or.inr ⟨rfl, rfl⟩
+          · simp at hb
+        omega
+    · rw [List.mem_range] at hj hj'
+      have e₁ := hblock j hj e h₁
+      have e₂ := hblock j' hj' e h₂
+      omega
+  · intro a ha b hb hab
+    subst hab
+    obtain ⟨j, hj, hjb⟩ := List.mem_flatMap.mp hb
+    have hj' := List.mem_range.mp hj
+    have h₂ := hblock j hj' a hjb
+    rcases List.mem_append.mp ha with h | h
+    · have := hA a h
+      omega
+    · have := hB a h
+      omega
+
+private theorem hamEdges_nodup (φ : Cslib.CookLevin.CNF) : (hamEdges φ).Nodup := by
+  unfold hamEdges
+  rcases Nat.eq_zero_or_pos φ.length with hm | hm
+  · rw [hamVars_eq_nil hm]
+    simp
+  refine List.nodup_flatMap.mpr ⟨fun i _ => diamondEdges_nodup φ i _ hm,
+    List.pairwise_lt_range.imp fun {i i'} hii' e h₁ h₂ => ?_⟩
+  have e₁ := diamond_owner φ i _ e h₁
+  have e₂ := diamond_owner φ i' _ e h₂
+  omega
+
+private theorem reduceHam_good (x : List Bool) : ∃ s t n es,
+    reduceHam x = Cslib.Complexity.Path.encodeP s t n es ∧ s < n ∧ t < n ∧ es.Nodup ∧
+      ∀ e ∈ es, e.1 < n ∧ e.2 < n := by
+  unfold reduceHam
+  split
+  · rename_i φ _
+    refine ⟨_, _, _, _, rfl, ?_, by omega, hamEdges_nodup φ, fun e he => ?_⟩
+    · have := hpT_mono (m := φ.length) (Nat.zero_le (hamVars φ).length)
+      omega
+    · have := hamEdges_bound φ e he
+      omega
+  · exact ⟨0, 0, 2, [], rfl, by decide, by decide, List.nodup_nil, by simp⟩
+
+/-! ### A transducer for the split instance -/
+
+namespace Split
+
+open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.TM2Embedding
+open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
+
+/-- The transducer's own stacks: the input, unary copies of `3 s`, `3 t`, `3 n`, `3 n` (kept
+for the vertex count), `3 u` and `3 v`, a copy buffer, the reversed output accumulator and a
+garbage stack. -/
+private inductive Own | inp | sv | tv | nv | cv | uv | vv | tmp | acc | gb
+  deriving DecidableEq
+
+private instance : Fintype Own where
+  elems := ⟨↑[Own.inp, .sv, .tv, .nv, .cv, .uv, .vv, .tmp, .acc, .gb], by decide⟩
+  complete := fun x => by cases x <;> decide
+
+/-- Stacks: the unary-to-binary converter's workspace and the transducer's own stacks. -/
+private inductive TK | ss (k : EmitSS.K) | own (o : Own)
+  deriving DecidableEq
+
+private noncomputable instance : Fintype TK := Fintype.ofEquiv (EmitSS.K ⊕ Own)
+  { toFun := fun | .inl k => .ss k | .inr o => .own o
+    invFun := fun | .ss k => .inl k | .own o => .inr o
+    left_inv := fun x => by cases x <;> rfl
+    right_inv := fun x => by cases x <;> rfl }
+
+@[reducible] private def TΓ : TK → Type
+  | .ss k => EmitSS.Γ k
+  | .own _ => Bool
+
+private instance instFintypeTΓ : ∀ k : TK, Fintype (TΓ k)
+  | .ss k => by cases k <;> infer_instance
+  | .own _ => inferInstanceAs (Fintype Bool)
+
+/-- The six unary counts, each held three times over on its stack. -/
+private structure Vals where
+  s : ℕ
+  t : ℕ
+  n : ℕ
+  c : ℕ
+  u : ℕ
+  v : ℕ
+
+/-- Where a number written at a call site comes from. -/
+private inductive Src | s | t | n | c | u | v
+  deriving DecidableEq
+
+private def Src.stack : Src → Own
+  | .s => .sv
+  | .t => .tv
+  | .n => .nv
+  | .c => .cv
+  | .u => .uv
+  | .v => .vv
+
+private def Src.val : Src → Vals → ℕ
+  | .s, V => V.s
+  | .t, V => V.t
+  | .n, V => V.n
+  | .c, V => V.c
+  | .u, V => V.u
+  | .v, V => V.v
+
+/-- The eleven call sites of the converter: for each of five pairs, first the second component
+(raw), then the first component (framed); the last site writes the vertex count. -/
+private def src (j : Fin 11) : Src :=
+  match j.val with
+  | 0 => .v
+  | 1 => .u
+  | 3 => .t
+  | 4 => .s
+  | 10 => .c
+  | _ => .n
+
+/-- Offset added at a call site. -/
+private def offs (j : Fin 11) : ℕ :=
+  match j.val with
+  | 1 | 3 | 5 | 8 => 2
+  | 6 | 9 => 1
+  | 10 => 3
+  | _ => 0
+
+/-- Whether a call site writes a framed number. -/
+private def framed (j : Fin 11) : Bool := j.val % 2 == 1 || j.val == 10
+
+/-- Labels. -/
+private inductive TLab
+  | rdS | popS | rdT | popT | rdN | popN | top | rdU | popU | rdV | popV
+  | cp1 (j : Fin 11) | cp2 (j : Fin 11) | off (j : Fin 11) | un (j : Fin 11) (l : UnaryNat.Lab)
+  | fr (k : Fin 5) | clU | clV | dec | fin | done
+  deriving DecidableEq
+
+/-- Label after a call site. -/
+private def next (j : Fin 11) : TLab :=
+  if h : j.val = 10 then .done
+  else if j.val % 2 = 1 then .fr ⟨j.val / 2, by have := j.isLt; omega⟩
+  else .cp1 ⟨j.val + 1, by have := j.isLt; omega⟩
+
+/-- Label after framing a pair. -/
+private def nextFr (k : Fin 5) : TLab :=
+  match k.val with
+  | 0 => .clU
+  | 1 => .cp1 4
+  | 2 => .cp1 6
+  | 3 => .cp1 8
+  | _ => .dec
+
+private def unLabel (j : Fin 11) (l : UnaryNat.Lab) : TLab :=
+  if l = .done then next j else .un j l
+
+private def emb : SEmb EmitSS.Γ TΓ where
+  e := TK.ss
+  inj _ _ h := TK.ss.inj h
+  ι _ := Equiv.refl _
+
+/-- Read the ones of a unary number, pushing three ones onto `k` and onto `k'` for each. -/
+private def tri (k k' : Own) (self nxt : TLab) : TM2.Stmt TΓ TLab Bool :=
+  .peek (.own .inp) (fun _ o => o.getD false) <| .branch id
+    (.pop (.own .inp) (fun v _ => v) <| pushList (.own k) [true, true, true] <|
+      pushList (.own k') [true, true, true] <| .goto fun _ => self)
+    (.goto fun _ => nxt)
+
+/-- Pop the separator after a unary number, halting if the input has ended. -/
+private def popTo (yes : TLab) : TM2.Stmt TΓ TLab Bool :=
+  .pop (.own .inp) (fun _ o => o.isSome) <|
+    .branch id (.goto fun _ => yes) (.goto fun _ => .done)
+
+private def tprog : TLab → TM2.Stmt TΓ TLab Bool
+  | .rdS => tri .sv .gb .rdS .popS
+  | .popS => popTo .rdT
+  | .rdT => tri .tv .gb .rdT .popT
+  | .popT => popTo .rdN
+  | .rdN => tri .nv .cv .rdN .popN
+  | .popN => popTo .top
+  | .top => .peek (.own .inp) (fun _ o => o.isSome) <|
+      .branch id (.goto fun _ => .rdU) (.goto fun _ => .cp1 2)
+  | .rdU => tri .uv .gb .rdU .popU
+  | .popU => popTo .rdV
+  | .rdV => tri .vv .gb .rdV .popV
+  | .popV => popTo (.cp1 0)
+  | .cp1 j => moveB (.own (src j).stack) (.own .tmp) some id (.cp1 j) (.cp2 j)
+  | .cp2 j => splitB (.own .tmp) (.own (src j).stack) (.ss .A) some id (fun _ => EmitSS.U)
+      (.cp2 j) (.off j)
+  | .off j => emitR (.ss .A) (cnt EmitSS.U (offs j)) (.un j (.emit .hv))
+  | .un j l => mapS emb (unLabel j) (UnaryNat.prog (framed j) l)
+  | .fr k => emitFrame (.ss .O) (.own .acc) some id (.fr k) (nextFr k)
+  | .clU => moveB (.own .uv) (.own .gb) some id .clU .clV
+  | .clV => moveB (.own .vv) (.own .gb) some id .clV .top
+  | .dec => .peek (.own .nv) (fun _ o => o.isSome) <| .branch id
+      (.pop (.own .nv) (fun v _ => v) <| .pop (.own .nv) (fun v _ => v) <|
+        .pop (.own .nv) (fun v _ => v) <| .goto fun _ => .cp1 6)
+      (.goto fun _ => .fin)
+  | .fin => moveB (.own .acc) (.ss .O) some id .fin (.cp1 10)
+  | .done => .halt
+
+private theorem unLabel_of_ne {j : Fin 11} {l : UnaryNat.Lab} (h : l ≠ .done) :
+    unLabel j l = .un j l := by
+  simp [unLabel, h]
+
+private theorem embeds (j : Fin 11) :
+    Embeds emb (unLabel j) (UnaryNat.prog (framed j)) tprog := by
+  intro l
+  by_cases h : l = .done
+  · subst h
+    exact Or.inr rfl
+  · rw [unLabel_of_ne h]
+    exact Or.inl rfl
+
+/-- The configurations the transducer passes through between primitives. -/
+private def tcfg (x : List Bool) (V : Vals) (o acc g : List Bool) : ∀ k, List (TΓ k)
+  | .ss .O => o
+  | .ss _ => []
+  | .own .inp => x
+  | .own .sv => List.replicate (3 * V.s) true
+  | .own .tv => List.replicate (3 * V.t) true
+  | .own .nv => List.replicate (3 * V.n) true
+  | .own .cv => List.replicate (3 * V.c) true
+  | .own .uv => List.replicate (3 * V.u) true
+  | .own .vv => List.replicate (3 * V.v) true
+  | .own .tmp => []
+  | .own .acc => acc
+  | .own .gb => g
+
+private theorem tcfg_src (r : Src) (x : List Bool) (V : Vals) (o acc g : List Bool) :
+    tcfg x V o acc g (.own r.stack) = List.replicate (3 * r.val V) true := by
+  cases r <;> rfl
+
+/-- The number written at call site `j`. -/
+private def siteVal (j : Fin 11) (V : Vals) : ℕ := 3 * (src j).val V + offs j
+
+/-- The bits written at call site `j` above the current output. -/
+private def siteOut (j : Fin 11) (V : Vals) : List Bool :=
+  if framed j then delimit (Computability.encodeNat (siteVal j V))
+  else Computability.encodeNat (siteVal j V)
+
+private theorem tcfg_ext {S : ∀ k, List (TΓ k)} {x : List Bool} {V : Vals}
+    {o acc g : List Bool}
+    (hss : ∀ k, k ≠ EmitSS.K.O → S (.ss k) = []) (hO : S (.ss .O) = o)
+    (hi : S (.own .inp) = x) (hs : S (.own .sv) = List.replicate (3 * V.s) true)
+    (ht : S (.own .tv) = List.replicate (3 * V.t) true)
+    (hn : S (.own .nv) = List.replicate (3 * V.n) true)
+    (hc : S (.own .cv) = List.replicate (3 * V.c) true)
+    (hu : S (.own .uv) = List.replicate (3 * V.u) true)
+    (hv : S (.own .vv) = List.replicate (3 * V.v) true)
+    (htmp : S (.own .tmp) = []) (ha : S (.own .acc) = acc) (hg : S (.own .gb) = g) :
+    S = tcfg x V o acc g := by
+  funext k
+  rcases k with k | q
+  · by_cases hk : k = .O
+    · subst hk
+      exact hO
+    · rw [hss k hk]
+      cases k <;> first | rfl | exact absurd rfl hk
+  · cases q <;> assumption
+
+private theorem tcfg_ss_ne (x : List Bool) (V : Vals) (o acc g : List Bool) (k : EmitSS.K)
+    (hk : k ≠ .O) : tcfg x V o acc g (.ss k) = [] := by
+  cases k <;> first | rfl | exact absurd rfl hk
+
+private theorem tcfg_update_inp (x r : List Bool) (V : Vals) (o acc g : List Bool) :
+    update (tcfg x V o acc g) (.own .inp) r = tcfg r V o acc g := by
+  funext k
+  rcases k with k | q
+  · rw [update_of_ne (by simp)]
+    cases k <;> rfl
+  · cases q <;> simp [tcfg]
+
+private theorem tcfg_update_O (x : List Bool) (V : Vals) (o o' acc g : List Bool) :
+    update (tcfg x V o acc g) (.ss .O) o' = tcfg x V o' acc g := by
+  funext k
+  rcases k with k | q
+  · by_cases hk : k = .O
+    · subst hk
+      simp [tcfg]
+    · rw [update_of_ne (by simpa using hk)]
+      cases k <;> first | rfl | exact absurd rfl hk
+  · rw [update_of_ne (by simp)]
+    cases q <;> rfl
+
+private theorem rep3 (m : ℕ) (l : List Bool) :
+    List.replicate (3 * m) true ++ ([true, true, true].reverse ++ l) =
+      List.replicate (3 * (m + 1)) true ++ l := by
+  rw [show 3 * (m + 1) = 3 * m + 3 by ring, ← List.replicate_append_replicate,
+    List.append_assoc]
+  rfl
+
+/-- Reading the ones of a unary number. -/
+private theorem tri_run {self nxt : TLab} {k k' : Own} (hp : tprog self = tri k k' self nxt)
+    (hk : k ≠ .inp) (hk' : k' ≠ .inp) (hkk : k ≠ k') (rest : List Bool)
+    (hr : rest.head?.getD false = false) :
+    ∀ (m : ℕ) (w : Bool) (S : ∀ q, List (TΓ q)), S (.own .inp) = List.replicate m true ++ rest →
+      ∃ S', Run tprog (m + 1) ⟨some self, w, S⟩ ⟨some nxt, false, S'⟩ ∧
+        S' (.own .inp) = rest ∧ S' (.own k) = List.replicate (3 * m) true ++ S (.own k) ∧
+        S' (.own k') = List.replicate (3 * m) true ++ S (.own k') ∧
+        ∀ q, q ≠ TK.own .inp → q ≠ TK.own k → q ≠ TK.own k' → S' q = S q := by
+  have e₁ : TK.own k ≠ TK.own .inp := fun h => hk (TK.own.inj h)
+  have e₂ : TK.own k' ≠ TK.own .inp := fun h => hk' (TK.own.inj h)
+  have e₃ : TK.own k ≠ TK.own k' := fun h => hkk (TK.own.inj h)
+  intro m
+  induction m with
+  | zero =>
+    intro w S hS
+    simp only [List.replicate_zero, List.nil_append] at hS
+    refine ⟨S, Run.single ?_, hS, by simp, by simp, fun _ _ _ _ => rfl⟩
+    simp [hp, tri, TM2.stepAux, hS, hr]
+  | succ m ih =>
+    intro w S hS
+    let S₀ := update S (TK.own .inp) (List.replicate m true ++ rest)
+    let S₁ := update S₀ (TK.own k) ([true, true, true].reverse ++ S₀ (TK.own k))
+    let S₂ := update S₁ (TK.own k') ([true, true, true].reverse ++ S₁ (TK.own k'))
+    have hstep : Run tprog 1 ⟨some self, w, S⟩ ⟨some self, true, S₂⟩ := by
+      apply Run.single
+      rw [hp]
+      simp only [tri, TM2.stepAux, hS, List.replicate_succ, List.cons_append, List.head?_cons,
+        Option.getD_some, id, Bool.cond_true, List.tail_cons]
+      rw [stepAux_pushList, stepAux_pushList]
+      rfl
+    have h₀ : S₂ (TK.own .inp) = List.replicate m true ++ rest := by
+      simp [S₂, S₁, S₀, e₁.symm, e₂.symm]
+    obtain ⟨S', hr', h1, h2, h3, h4⟩ := ih true S₂ h₀
+    refine ⟨S', (hstep.trans hr').of_eq (by omega), h1, ?_, ?_, ?_⟩
+    · rw [h2]
+      simp only [S₂, S₁, S₀, update_of_ne e₃, update_self, update_of_ne e₁]
+      exact rep3 m _
+    · rw [h3]
+      simp only [S₂, S₁, S₀, update_self, update_of_ne e₃.symm, update_of_ne e₂]
+      exact rep3 m _
+    · intro q hq hqk hqk'
+      rw [h4 q hq hqk hqk']
+      simp only [S₂, S₁, S₀, update_of_ne hqk', update_of_ne hqk, update_of_ne hq]
+
+private theorem pop_step (self yes : TLab) (hp : tprog self = popTo yes)
+    (x : List Bool) (V : Vals) (o acc g : List Bool) (w b : Bool) (rest : List Bool)
+    (hx : x = b :: rest) :
+    Run tprog 1 ⟨some self, w, tcfg x V o acc g⟩ ⟨some yes, true, tcfg rest V o acc g⟩ := by
+  apply Run.single
+  subst hx
+  rw [← tcfg_update_inp (b :: rest) rest]
+  simp only [hp, popTo, TM2.stepAux]
+  rw [show tcfg (b :: rest) V o acc g (.own .inp) = b :: rest from rfl]
+  simp
+
+private theorem pop_fail (self yes : TLab) (hp : tprog self = popTo yes)
+    (V : Vals) (o acc g : List Bool) (w : Bool) :
+    Run tprog 1 ⟨some self, w, tcfg [] V o acc g⟩ ⟨some .done, false, tcfg [] V o acc g⟩ := by
+  apply Run.single
+  conv_rhs => rw [← tcfg_update_inp [] []]
+  simp only [hp, popTo, TM2.stepAux]
+  rw [show tcfg [] V o acc g (.own .inp) = [] from rfl]
+  simp
+
+private theorem top_step (x : List Bool) (hx : x ≠ []) (V : Vals) (o acc g : List Bool)
+    (w : Bool) :
+    Run tprog 1 ⟨some .top, w, tcfg x V o acc g⟩ ⟨some .rdU, true, tcfg x V o acc g⟩ := by
+  obtain ⟨b, r, rfl⟩ := List.exists_cons_of_ne_nil hx
+  exact Run.single (by simp [tprog, TM2.stepAux, tcfg])
+
+private theorem top_empty (V : Vals) (o acc g : List Bool) (w : Bool) :
+    Run tprog 1 ⟨some .top, w, tcfg [] V o acc g⟩ ⟨some (.cp1 2), false, tcfg [] V o acc g⟩ :=
+  Run.single (by simp [tprog, TM2.stepAux, tcfg])
+
+/-- One call site: copy the source count into the converter, add the offset, and convert. -/
+private theorem site_run (j : Fin 11) (x : List Bool) (V : Vals) (o acc g : List Bool)
+    (w : Bool) :
+    ∃ w', RunLe tprog (720 * siteVal j V + 400)
+      ⟨some (.cp1 j), w, tcfg x V o acc g⟩
+      ⟨some (next j), w', tcfg x V (siteOut j V ++ o) acc g⟩ := by
+  set s := 3 * (src j).val V with hs
+  have hsrc : (src j).stack ≠ Own.tmp := by cases src j <;> decide
+  obtain ⟨w₁, S₁, r₁, h1a, h1b, h1f⟩ := moveB_run (M := tprog) (self := TLab.cp1 j)
+    (next := .cp2 j) (a := TK.own (src j).stack) (b := .own .tmp) (d := some) (g := id) rfl
+    (by simp [hsrc]) (List.replicate s true) (List.replicate s true) [] w
+    (tcfg x V o acc g) (by rw [tcfg_src]; simp [hs]) (by simp [IsBitBlock]) rfl
+  obtain ⟨S₂, r₂, h2a, h2b, h2c, h2f⟩ := splitB_run (M := tprog) (self := TLab.cp2 j)
+    (next := .off j) (a := TK.own .tmp) (b := .own (src j).stack) (c := .ss .A) (d := some)
+    (gb := id) (gc := fun _ => EmitSS.U) rfl (by simp [Ne.symm hsrc]) (by simp) (by simp)
+    id (fun _ => rfl) (List.replicate s true) [] w₁ S₁ rfl (by simpa [tcfg] using h1b)
+  have r₃ := emitR_run (M := tprog) (self := TLab.off j) (next := .un j (.emit .hv))
+    (k := TK.ss .A) (ys := cnt EmitSS.U (offs j)) rfl false S₂
+  set S₃ := update S₂ (TK.ss .A) (cnt EmitSS.U (offs j) ++ S₂ (TK.ss .A)) with hS₃
+  have hA3 : S₃ (.ss .A) = cnt EmitSS.U (siteVal j V) := by
+    rw [hS₃, update_self, h2c, h1f _ (by simp) (by simp)]
+    simp only [tcfg, List.map_replicate, List.reverse_replicate, List.append_nil, cnt,
+      List.replicate_append_replicate, siteVal]
+    congr 1
+    omega
+  have hss3 : ∀ k, k ≠ EmitSS.K.A → S₃ (.ss k) = tcfg x V o acc g (.ss k) := by
+    intro k hk
+    rw [hS₃, update_of_ne (by simpa using hk), h2f _ (by simp) (by simp) (by simpa using hk),
+      h1f _ (by simp) (by simp)]
+  have hown3 : ∀ q, S₃ (.own q) = tcfg x V o acc g (.own q) := by
+    intro q
+    rw [hS₃, update_of_ne (by simp)]
+    by_cases hq : q = Own.tmp
+    · subst hq
+      rw [h2a]
+      rfl
+    by_cases hq' : q = (src j).stack
+    · subst hq'
+      rw [h2b, h1a, tcfg_src]
+      simp [hs]
+    · rw [h2f _ (by simpa using hq) (by simpa using hq') (by simp),
+        h1f _ (by simpa using hq') (by simpa using hq)]
+  let Si : ∀ k, List (EmitSS.Γ k) := fun k => S₃ (.ss k)
+  have hag : Agree emb Si S₃ := fun k => by
+    change S₃ (.ss k) = (S₃ (.ss k)).map id
+    simp
+  have hstart : unLabel j (.emit .hv) = .un j (.emit .hv) := unLabel_of_ne (by simp)
+  have hdone : unLabel j .done = next j := by simp [unLabel]
+  have finish : ∀ (w₂ : Bool) (U : ∀ k, List (EmitSS.Γ k)) (B : ℕ),
+      RunLe (UnaryNat.prog (framed j)) B ⟨some (.emit .hv), false, Si⟩
+        ⟨some .done, w₂, U⟩ →
+      U .O = siteOut j V ++ o → (∀ k, k ≠ EmitSS.K.O → U k = []) →
+      B ≤ 710 * siteVal j V + 306 →
+      ∃ w', RunLe tprog (720 * siteVal j V + 400)
+        ⟨some (.cp1 j), w, tcfg x V o acc g⟩
+        ⟨some (next j), w', tcfg x V (siteOut j V ++ o) acc g⟩ := by
+    intro w₂ U B hr hUO hU hB
+    obtain ⟨T, hT, hTa, hTf⟩ := runLe_embed (unLabel j) (embeds j) hr hag
+    rw [hstart, hdone] at hT
+    have hTss : ∀ k, T (.ss k) = U k := fun k => by
+      have := hTa k
+      change T (.ss k) = (U k).map id at this
+      simpa using this
+    have hTeq : T = tcfg x V (siteOut j V ++ o) acc g := by
+      apply tcfg_ext
+      · intro k hk
+        rw [hTss, hU k hk]
+      · rw [hTss, hUO]
+      all_goals first
+        | (rw [hTf _ (fun k => by simp [emb])]; exact hown3 _)
+    subst hTeq
+    refine ⟨w₂, ((((r₁.trans r₂).trans r₃).le le_rfl).trans hT).mono ?_⟩
+    have : s ≤ siteVal j V := by simp [siteVal, hs]
+    simp only [List.length_replicate]
+    omega
+  cases hf : framed j
+  · obtain ⟨w₂, U, hr, hUO, hUA, hUH, hUT, hUX, hUf⟩ := UnaryNat.run_raw (siteVal j V) o
+      false Si hA3 ((hss3 .H (by decide)).trans rfl)
+      ((hss3 .T (by decide)).trans rfl) ((hss3 .O (by decide)).trans rfl)
+      ((hss3 .X (by decide)).trans rfl)
+    rw [hf] at finish
+    refine finish w₂ U _ hr (by simp [hUO, siteOut, hf]) (fun k hk => ?_) le_rfl
+    by_cases hkA : k = .A
+    · subst hkA
+      exact hUA
+    by_cases hkH : k = .H
+    · subst hkH
+      exact hUH
+    by_cases hkT : k = .T
+    · subst hkT
+      exact hUT
+    by_cases hkX : k = .X
+    · subst hkX
+      exact hUX
+    rw [hUf k hkA hkH hkT hk hkX]
+    exact (hss3 k hkA).trans (by cases k <;> first | rfl | exact absurd rfl hk)
+  · obtain ⟨U, hr, hUO, hUA, hUH, hUT, hUf⟩ := UnaryNat.run_framed (siteVal j V) o
+      false Si hA3 ((hss3 .H (by decide)).trans rfl)
+      ((hss3 .T (by decide)).trans rfl) ((hss3 .O (by decide)).trans rfl)
+    rw [hf] at finish
+    refine finish false U _ hr (by simp [hUO, siteOut, hf]) (fun k hk => ?_) (by omega)
+    by_cases hkA : k = .A
+    · subst hkA
+      exact hUA
+    by_cases hkH : k = .H
+    · subst hkH
+      exact hUH
+    by_cases hkT : k = .T
+    · subst hkT
+      exact hUT
+    rw [hUf k hkA hkH hkT hk]
+    exact (hss3 k hkA).trans (by cases k <;> first | rfl | exact absurd rfl hk)
+
+private theorem next_even (k : Fin 5) :
+    next ⟨2 * k.val, by omega⟩ = .cp1 ⟨2 * k.val + 1, by omega⟩ := by
+  have := k.isLt
+  simp only [next]
+  split_ifs <;> first | omega | rfl
+
+private theorem next_odd (k : Fin 5) : next ⟨2 * k.val + 1, by omega⟩ = .fr k := by
+  have := k.isLt
+  simp only [next]
+  split_ifs <;> first | omega | (congr 1; ext; simp only; omega)
+
+/-- The sum of the six counts. -/
+private def tot (V : Vals) : ℕ := V.s + V.t + V.n + V.c + V.u + V.v
+
+private theorem siteVal_le (j : Fin 11) (V : Vals) : siteVal j V ≤ 3 * tot V + 3 := by
+  have h1 : offs j ≤ 3 := by
+    unfold offs
+    split <;> omega
+  have h2 : (src j).val V ≤ tot V := by
+    cases src j <;> simp [Src.val, tot] <;> omega
+  unfold siteVal
+  omega
+
+private theorem siteOut_length_le (j : Fin 11) (V : Vals) :
+    (siteOut j V).length ≤ 2 * siteVal j V + 1 := by
+  have h := EmitSS.encodeNat_length_le (siteVal j V)
+  unfold siteOut
+  split
+  · simp only [length_delimit]
+    omega
+  · omega
+
+/-- The frame of the pair written by call sites `2 k + 1` and `2 k`. -/
+private def pairOut (k : Fin 5) (V : Vals) : List Bool :=
+  delimit (siteOut ⟨2 * k.val + 1, by omega⟩ V ++ siteOut ⟨2 * k.val, by omega⟩ V)
+
+private theorem pairOut_length_le (k : Fin 5) (V : Vals) :
+    (pairOut k V).length ≤ 30 * (tot V + 1) := by
+  have h1 := siteVal_le ⟨2 * k.val, by omega⟩ V
+  have h2 := siteVal_le ⟨2 * k.val + 1, by omega⟩ V
+  have h3 := siteOut_length_le ⟨2 * k.val, by omega⟩ V
+  have h4 := siteOut_length_le ⟨2 * k.val + 1, by omega⟩ V
+  simp only [pairOut, length_delimit, List.length_append]
+  omega
+
+/-- One pair: write its second component raw, then its first component framed, and frame the
+pair onto the reversed accumulator. -/
+private theorem pair_run (k : Fin 5) (x : List Bool) (V : Vals) (acc g : List Bool) (w : Bool) :
+    ∃ w', RunLe tprog (4400 * (tot V + 2))
+      ⟨some (.cp1 ⟨2 * k.val, by omega⟩), w, tcfg x V [] acc g⟩
+      ⟨some (nextFr k), w', tcfg x V [] ((pairOut k V).reverse ++ acc) g⟩ := by
+  obtain ⟨w₁, r₁⟩ := site_run ⟨2 * k.val, by omega⟩ x V [] acc g w
+  rw [next_even] at r₁
+  obtain ⟨w₂, r₂⟩ := site_run ⟨2 * k.val + 1, by omega⟩ x V
+    (siteOut ⟨2 * k.val, by omega⟩ V ++ []) acc g w₁
+  rw [next_odd] at r₂
+  set P := siteOut ⟨2 * k.val + 1, by omega⟩ V ++ siteOut ⟨2 * k.val, by omega⟩ V with hP
+  obtain ⟨S, r₃, h3a, h3b, h3f⟩ := emitFrame_run (M := tprog) (self := TLab.fr k)
+    (next := nextFr k) (a := TK.ss .O) (b := .own .acc) (d := some) (g := id) rfl (by simp)
+    id (fun _ => rfl) P [] w₂ (tcfg x V (siteOut ⟨2 * k.val + 1, by omega⟩ V ++
+      (siteOut ⟨2 * k.val, by omega⟩ V ++ [])) acc g) rfl (by simp [tcfg, P])
+  have hS : S = tcfg x V [] ((pairOut k V).reverse ++ acc) g := by
+    apply tcfg_ext
+    · intro k hk
+      rw [h3f _ (by simpa using hk) (by simp)]
+      exact tcfg_ss_ne _ _ _ _ _ k hk
+    · exact h3a
+    all_goals first
+      | (rw [h3f _ (by simp) (by simp)]; rfl)
+      | (rw [h3b]; simp [tcfg, pairOut, P])
+  subst hS
+  refine ⟨false, ((r₁.trans r₂).trans (r₃.le le_rfl)).mono ?_⟩
+  have h1 := siteVal_le ⟨2 * k.val, by omega⟩ V
+  have h2 := siteVal_le ⟨2 * k.val + 1, by omega⟩ V
+  have h3 := siteOut_length_le ⟨2 * k.val, by omega⟩ V
+  have h4 := siteOut_length_le ⟨2 * k.val + 1, by omega⟩ V
+  simp only [P, List.length_append]
+  omega
+
+/-- The bits of one encoded edge `(p, q)` inside an encoded edge list. -/
+private def pairBits (p q : ℕ) : List Bool :=
+  delimit (delimit (Computability.encodeNat p) ++ Computability.encodeNat q)
+
+private theorem pairOut_zero (V : Vals) : pairOut 0 V = pairBits (3 * V.u + 2) (3 * V.v) := by
+  simp [pairOut, siteOut, siteVal, src, offs, framed, Src.val, pairBits]
+
+private theorem pairOut_one (V : Vals) : pairOut 1 V = pairBits (3 * V.t + 2) (3 * V.n) := by
+  simp [pairOut, siteOut, siteVal, src, offs, framed, Src.val, pairBits]
+
+private theorem pairOut_two (V : Vals) : pairOut 2 V = pairBits (3 * V.n + 2) (3 * V.s) := by
+  simp [pairOut, siteOut, siteVal, src, offs, framed, Src.val, pairBits]
+
+private theorem pairOut_three (V : Vals) : pairOut 3 V = pairBits (3 * V.n) (3 * V.n + 1) := by
+  simp [pairOut, siteOut, siteVal, src, offs, framed, Src.val, pairBits]
+
+private theorem pairOut_four (V : Vals) :
+    pairOut 4 V = pairBits (3 * V.n + 1) (3 * V.n + 2) := by
+  simp [pairOut, siteOut, siteVal, src, offs, framed, Src.val, pairBits]
+
+/-! #### Reading the unary numbers -/
+
+private theorem rdS_run (m : ℕ) (rest : List Bool) (hr : rest.head?.getD false = false)
+    (w : Bool) :
+    Run tprog (m + 1)
+      ⟨some .rdS, w, tcfg (List.replicate m true ++ rest) ⟨0, 0, 0, 0, 0, 0⟩ [] [] []⟩
+      ⟨some .popS, false, tcfg rest ⟨m, 0, 0, 0, 0, 0⟩ [] [] (List.replicate (3 * m) true)⟩ := by
+  obtain ⟨S', r, ha, hb, hc, hf⟩ := tri_run (self := .rdS) (nxt := .popS) (k := .sv)
+    (k' := .gb) rfl (by decide) (by decide) (by decide) rest hr m w
+    (tcfg (List.replicate m true ++ rest) ⟨0, 0, 0, 0, 0, 0⟩ [] [] []) rfl
+  have e : S' = tcfg rest ⟨m, 0, 0, 0, 0, 0⟩ [] [] (List.replicate (3 * m) true) := by
+    apply tcfg_ext
+    all_goals first
+      | (intro k hk; rw [hf _ (by simp) (by simp) (by simp)]; exact tcfg_ss_ne _ _ _ _ _ k hk)
+      | (simpa [tcfg] using ha)
+      | (simpa [tcfg] using hb)
+      | (simpa [tcfg] using hc)
+      | (rw [hf _ (by simp) (by simp) (by simp)]; rfl)
+  rwa [e] at r
+
+private theorem rdT_run (m s : ℕ) (rest g : List Bool) (hr : rest.head?.getD false = false)
+    (w : Bool) :
+    Run tprog (m + 1)
+      ⟨some .rdT, w, tcfg (List.replicate m true ++ rest) ⟨s, 0, 0, 0, 0, 0⟩ [] [] g⟩
+      ⟨some .popT, false,
+        tcfg rest ⟨s, m, 0, 0, 0, 0⟩ [] [] (List.replicate (3 * m) true ++ g)⟩ := by
+  obtain ⟨S', r, ha, hb, hc, hf⟩ := tri_run (self := .rdT) (nxt := .popT) (k := .tv)
+    (k' := .gb) rfl (by decide) (by decide) (by decide) rest hr m w
+    (tcfg (List.replicate m true ++ rest) ⟨s, 0, 0, 0, 0, 0⟩ [] [] g) rfl
+  have e : S' = tcfg rest ⟨s, m, 0, 0, 0, 0⟩ [] [] (List.replicate (3 * m) true ++ g) := by
+    apply tcfg_ext
+    all_goals first
+      | (intro k hk; rw [hf _ (by simp) (by simp) (by simp)]; exact tcfg_ss_ne _ _ _ _ _ k hk)
+      | (simpa [tcfg] using ha)
+      | (simpa [tcfg] using hb)
+      | (simpa [tcfg] using hc)
+      | (rw [hf _ (by simp) (by simp) (by simp)]; rfl)
+  rwa [e] at r
+
+private theorem rdN_run (m s t : ℕ) (rest g : List Bool) (hr : rest.head?.getD false = false)
+    (w : Bool) :
+    Run tprog (m + 1)
+      ⟨some .rdN, w, tcfg (List.replicate m true ++ rest) ⟨s, t, 0, 0, 0, 0⟩ [] [] g⟩
+      ⟨some .popN, false, tcfg rest ⟨s, t, m, m, 0, 0⟩ [] [] g⟩ := by
+  obtain ⟨S', r, ha, hb, hc, hf⟩ := tri_run (self := .rdN) (nxt := .popN) (k := .nv)
+    (k' := .cv) rfl (by decide) (by decide) (by decide) rest hr m w
+    (tcfg (List.replicate m true ++ rest) ⟨s, t, 0, 0, 0, 0⟩ [] [] g) rfl
+  have e : S' = tcfg rest ⟨s, t, m, m, 0, 0⟩ [] [] g := by
+    apply tcfg_ext
+    all_goals first
+      | (intro k hk; rw [hf _ (by simp) (by simp) (by simp)]; exact tcfg_ss_ne _ _ _ _ _ k hk)
+      | (simpa [tcfg] using ha)
+      | (simpa [tcfg] using hb)
+      | (simpa [tcfg] using hc)
+      | (rw [hf _ (by simp) (by simp) (by simp)]; rfl)
+  rwa [e] at r
+
+private theorem rdU_run (m s t n c : ℕ) (rest acc g : List Bool)
+    (hr : rest.head?.getD false = false) (w : Bool) :
+    Run tprog (m + 1)
+      ⟨some .rdU, w, tcfg (List.replicate m true ++ rest) ⟨s, t, n, c, 0, 0⟩ [] acc g⟩
+      ⟨some .popU, false,
+        tcfg rest ⟨s, t, n, c, m, 0⟩ [] acc (List.replicate (3 * m) true ++ g)⟩ := by
+  obtain ⟨S', r, ha, hb, hc, hf⟩ := tri_run (self := .rdU) (nxt := .popU) (k := .uv)
+    (k' := .gb) rfl (by decide) (by decide) (by decide) rest hr m w
+    (tcfg (List.replicate m true ++ rest) ⟨s, t, n, c, 0, 0⟩ [] acc g) rfl
+  have e : S' = tcfg rest ⟨s, t, n, c, m, 0⟩ [] acc (List.replicate (3 * m) true ++ g) := by
+    apply tcfg_ext
+    all_goals first
+      | (intro k hk; rw [hf _ (by simp) (by simp) (by simp)]; exact tcfg_ss_ne _ _ _ _ _ k hk)
+      | (simpa [tcfg] using ha)
+      | (simpa [tcfg] using hb)
+      | (simpa [tcfg] using hc)
+      | (rw [hf _ (by simp) (by simp) (by simp)]; rfl)
+  rwa [e] at r
+
+private theorem rdV_run (m s t n c u : ℕ) (rest acc g : List Bool)
+    (hr : rest.head?.getD false = false) (w : Bool) :
+    Run tprog (m + 1)
+      ⟨some .rdV, w, tcfg (List.replicate m true ++ rest) ⟨s, t, n, c, u, 0⟩ [] acc g⟩
+      ⟨some .popV, false,
+        tcfg rest ⟨s, t, n, c, u, m⟩ [] acc (List.replicate (3 * m) true ++ g)⟩ := by
+  obtain ⟨S', r, ha, hb, hc, hf⟩ := tri_run (self := .rdV) (nxt := .popV) (k := .vv)
+    (k' := .gb) rfl (by decide) (by decide) (by decide) rest hr m w
+    (tcfg (List.replicate m true ++ rest) ⟨s, t, n, c, u, 0⟩ [] acc g) rfl
+  have e : S' = tcfg rest ⟨s, t, n, c, u, m⟩ [] acc (List.replicate (3 * m) true ++ g) := by
+    apply tcfg_ext
+    all_goals first
+      | (intro k hk; rw [hf _ (by simp) (by simp) (by simp)]; exact tcfg_ss_ne _ _ _ _ _ k hk)
+      | (simpa [tcfg] using ha)
+      | (simpa [tcfg] using hb)
+      | (simpa [tcfg] using hc)
+      | (rw [hf _ (by simp) (by simp) (by simp)]; rfl)
+  rwa [e] at r
+
+/-! #### One edge of the input -/
+
+/-- Discard the endpoints of the current edge. -/
+private theorem clean_run (x : List Bool) (s t n c u v : ℕ) (acc g : List Bool) (w : Bool) :
+    ∃ w' g', Run tprog (3 * u + 3 * v + 2) ⟨some .clU, w, tcfg x ⟨s, t, n, c, u, v⟩ [] acc g⟩
+      ⟨some .top, w', tcfg x ⟨s, t, n, c, 0, 0⟩ [] acc g'⟩ := by
+  obtain ⟨w₁, S₁, r₁, h1a, h1b, h1f⟩ := moveB_run (M := tprog) (self := TLab.clU)
+    (next := .clV) (a := TK.own .uv) (b := .own .gb) (d := some) (g := id) rfl (by simp)
+    (List.replicate (3 * u) true) (List.replicate (3 * u) true) [] w
+    (tcfg x ⟨s, t, n, c, u, v⟩ [] acc g) (by simp [tcfg]) (by simp [IsBitBlock]) rfl
+  have e₁ : S₁ = tcfg x ⟨s, t, n, c, 0, v⟩ [] acc (List.replicate (3 * u) true ++ g) := by
+    apply tcfg_ext
+    · intro k hk
+      rw [h1f _ (by simp) (by simp)]
+      exact tcfg_ss_ne _ _ _ _ _ k hk
+    · rw [h1f _ (by simp) (by simp)]
+      rfl
+    all_goals first
+      | (simpa [tcfg] using h1a)
+      | (simpa [tcfg] using h1b)
+      | (rw [h1f _ (by simp) (by simp)]; rfl)
+  subst e₁
+  obtain ⟨w₂, S₂, r₂, h2a, h2b, h2f⟩ := moveB_run (M := tprog) (self := TLab.clV)
+    (next := .top) (a := TK.own .vv) (b := .own .gb) (d := some) (g := id) rfl (by simp)
+    (List.replicate (3 * v) true) (List.replicate (3 * v) true) [] w₁
+    (tcfg x ⟨s, t, n, c, 0, v⟩ [] acc (List.replicate (3 * u) true ++ g))
+    (by simp [tcfg]) (by simp [IsBitBlock]) rfl
+  have e₂ : S₂ = tcfg x ⟨s, t, n, c, 0, 0⟩ [] acc
+      (List.replicate (3 * v) true ++ (List.replicate (3 * u) true ++ g)) := by
+    apply tcfg_ext
+    · intro k hk
+      rw [h2f _ (by simp) (by simp)]
+      exact tcfg_ss_ne _ _ _ _ _ k hk
+    · rw [h2f _ (by simp) (by simp)]
+      rfl
+    all_goals first
+      | (simpa [tcfg] using h2a)
+      | (simpa [tcfg] using h2b)
+      | (rw [h2f _ (by simp) (by simp)]; rfl)
+  subst e₂
+  exact ⟨w₂, _, (r₁.trans r₂).of_eq (by simp; omega)⟩
+
+/-- One complete edge `(u, v)` of the input. -/
+private theorem edge_run (u v : ℕ) (r : List Bool) (s t n c : ℕ) (acc g : List Bool)
+    (w : Bool) :
+    ∃ w' g', RunLe tprog (4410 * (s + t + n + c + u + v + 2))
+      ⟨some .top, w, tcfg (List.replicate u true ++ false :: (List.replicate v true ++ false :: r))
+        ⟨s, t, n, c, 0, 0⟩ [] acc g⟩
+      ⟨some .top, w', tcfg r ⟨s, t, n, c, 0, 0⟩ []
+        ((pairBits (3 * u + 2) (3 * v)).reverse ++ acc) g'⟩ := by
+  have r₀ := top_step (List.replicate u true ++ false :: (List.replicate v true ++ false :: r))
+    (by simp) ⟨s, t, n, c, 0, 0⟩ [] acc g w
+  have r₁ := rdU_run u s t n c (false :: (List.replicate v true ++ false :: r)) acc g rfl true
+  have r₂ := pop_step .popU .rdV rfl (false :: (List.replicate v true ++ false :: r))
+    ⟨s, t, n, c, u, 0⟩ [] acc (List.replicate (3 * u) true ++ g) false false _ rfl
+  have r₃ := rdV_run v s t n c u (false :: r) acc (List.replicate (3 * u) true ++ g) rfl true
+  have r₄ := pop_step .popV (.cp1 0) rfl (false :: r) ⟨s, t, n, c, u, v⟩ [] acc
+    (List.replicate (3 * v) true ++ (List.replicate (3 * u) true ++ g)) false false _ rfl
+  obtain ⟨w₅, r₅⟩ := pair_run 0 r ⟨s, t, n, c, u, v⟩ acc
+    (List.replicate (3 * v) true ++ (List.replicate (3 * u) true ++ g)) true
+  rw [pairOut_zero] at r₅
+  obtain ⟨w₆, g₆, r₆⟩ := clean_run r s t n c u v ((pairBits (3 * u + 2) (3 * v)).reverse ++ acc)
+    (List.replicate (3 * v) true ++ (List.replicate (3 * u) true ++ g)) w₅
+  refine ⟨w₆, g₆, ((((r₀.trans r₁).trans r₂).trans r₃).trans r₄).le le_rfl |>.trans r₅ |>.trans
+    (r₆.le le_rfl) |>.mono ?_⟩
+  simp only [tot]
+  omega
+
+/-! #### The edges inside the triples, and the end of the run -/
+
+private theorem tcfg_nv_succ (x : List Bool) (s t n c u v : ℕ) (o acc g : List Bool) :
+    tcfg x ⟨s, t, n + 1, c, u, v⟩ o acc g = update (tcfg x ⟨s, t, n, c, u, v⟩ o acc g) (.own .nv)
+      (true :: true :: true :: List.replicate (3 * n) true) := by
+  funext k
+  rcases k with k | q
+  · rw [update_of_ne (by simp)]
+    cases k <;> rfl
+  · cases q
+    case nv =>
+      simp only [update_self]
+      change List.replicate (3 * (n + 1)) true =
+        true :: true :: true :: List.replicate (3 * n) true
+      rw [show 3 * (n + 1) = 3 * n + 1 + 1 + 1 by ring]
+      rfl
+    all_goals rfl
+
+private theorem dec_zero (s t c : ℕ) (A g : List Bool) (w : Bool) :
+    Run tprog 1 ⟨some .dec, w, tcfg [] ⟨s, t, 0, c, 0, 0⟩ [] A g⟩
+      ⟨some .fin, false, tcfg [] ⟨s, t, 0, c, 0, 0⟩ [] A g⟩ :=
+  Run.single (by simp [tprog, TM2.stepAux, tcfg])
+
+private theorem dec_succ (s t n c : ℕ) (A g : List Bool) (w : Bool) :
+    Run tprog 1 ⟨some .dec, w, tcfg [] ⟨s, t, n + 1, c, 0, 0⟩ [] A g⟩
+      ⟨some (.cp1 6), true, tcfg [] ⟨s, t, n, c, 0, 0⟩ [] A g⟩ := by
+  apply Run.single
+  rw [tcfg_nv_succ]
+  simp only [tprog, TM2.stepAux, update_self, update_idem, List.head?_cons, Option.isSome_some,
+    id, Bool.cond_true, List.tail_cons]
+  congr
+  rw [show List.replicate (3 * n) true = tcfg [] ⟨s, t, n, c, 0, 0⟩ [] A g (.own .nv) from rfl,
+    update_eq_self]
+
+/-- The edges inside the triples `n, n - 1, …, 0`, in this order. -/
+private def tripBits : ℕ → List Bool
+  | 0 => pairBits (3 * 0) (3 * 0 + 1) ++ pairBits (3 * 0 + 1) (3 * 0 + 2)
+  | v + 1 => pairBits (3 * (v + 1)) (3 * (v + 1) + 1) ++
+      pairBits (3 * (v + 1) + 1) (3 * (v + 1) + 2) ++ tripBits v
+
+/-- The loop writing the edges inside the triples. -/
+private theorem gad_run (s t c : ℕ) (g : List Bool) :
+    ∀ (n : ℕ) (A : List Bool) (w : Bool), n ≤ c →
+      ∃ w', RunLe tprog ((n + 1) * (8800 * (s + t + c + c + 2) + 1))
+        ⟨some (.cp1 6), w, tcfg [] ⟨s, t, n, c, 0, 0⟩ [] A g⟩
+        ⟨some .fin, w', tcfg [] ⟨s, t, 0, c, 0, 0⟩ [] ((tripBits n).reverse ++ A) g⟩
+  | 0, A, w, _ => by
+    obtain ⟨w₃, r₃⟩ := pair_run 3 [] ⟨s, t, 0, c, 0, 0⟩ A g w
+    rw [pairOut_three] at r₃
+    obtain ⟨w₄, r₄⟩ := pair_run 4 [] ⟨s, t, 0, c, 0, 0⟩
+      ((pairBits (3 * 0) (3 * 0 + 1)).reverse ++ A) g w₃
+    rw [pairOut_four] at r₄
+    have r₅ := dec_zero s t c ((pairBits (3 * 0 + 1) (3 * 0 + 2)).reverse ++
+      ((pairBits (3 * 0) (3 * 0 + 1)).reverse ++ A)) g w₄
+    have hA : (tripBits 0).reverse ++ A = (pairBits (3 * 0 + 1) (3 * 0 + 2)).reverse ++
+        ((pairBits (3 * 0) (3 * 0 + 1)).reverse ++ A) := by
+      simp [tripBits, List.reverse_append]
+    rw [hA]
+    refine ⟨false, ((r₃.trans r₄).trans (r₅.le le_rfl)).mono ?_⟩
+    simp only [tot, Nat.zero_add, Nat.one_mul]
+    omega
+  | n + 1, A, w, hn => by
+    obtain ⟨w₃, r₃⟩ := pair_run 3 [] ⟨s, t, n + 1, c, 0, 0⟩ A g w
+    rw [pairOut_three] at r₃
+    obtain ⟨w₄, r₄⟩ := pair_run 4 [] ⟨s, t, n + 1, c, 0, 0⟩
+      ((pairBits (3 * (n + 1)) (3 * (n + 1) + 1)).reverse ++ A) g w₃
+    rw [pairOut_four] at r₄
+    have r₅ := dec_succ s t n c ((pairBits (3 * (n + 1) + 1) (3 * (n + 1) + 2)).reverse ++
+      ((pairBits (3 * (n + 1)) (3 * (n + 1) + 1)).reverse ++ A)) g w₄
+    obtain ⟨w₆, r₆⟩ := gad_run s t c g n ((pairBits (3 * (n + 1) + 1) (3 * (n + 1) + 2)).reverse ++
+      ((pairBits (3 * (n + 1)) (3 * (n + 1) + 1)).reverse ++ A)) true (by omega)
+    have hA : (tripBits (n + 1)).reverse ++ A = (tripBits n).reverse ++
+        ((pairBits (3 * (n + 1) + 1) (3 * (n + 1) + 2)).reverse ++
+          ((pairBits (3 * (n + 1)) (3 * (n + 1) + 1)).reverse ++ A)) := by
+      simp [tripBits, List.reverse_append]
+    rw [hA]
+    refine ⟨w₆, (((r₃.trans r₄).trans (r₅.le le_rfl)).trans r₆).mono ?_⟩
+    rw [Nat.succ_mul (n + 1)]
+    simp only [tot]
+    omega
+
+private theorem pairBits_length_le (p q : ℕ) : (pairBits p q).length ≤ 4 * p + 2 * q + 3 := by
+  have hp := EmitSS.encodeNat_length_le p
+  have hq := EmitSS.encodeNat_length_le q
+  simp only [pairBits, length_delimit, List.length_append]
+  omega
+
+private theorem tripBits_length_le : ∀ n, (tripBits n).length ≤ (n + 1) * (36 * n + 16)
+  | 0 => by
+    have h1 := pairBits_length_le (3 * 0) (3 * 0 + 1)
+    have h2 := pairBits_length_le (3 * 0 + 1) (3 * 0 + 2)
+    simp only [tripBits, List.length_append]
+    omega
+  | n + 1 => by
+    have h1 := pairBits_length_le (3 * (n + 1)) (3 * (n + 1) + 1)
+    have h2 := pairBits_length_le (3 * (n + 1) + 1) (3 * (n + 1) + 2)
+    have h3 := tripBits_length_le n
+    simp only [tripBits, List.length_append]
+    nlinarith
+
+/-- The end of the input: write the two edges closing the extra triple, the edges inside the
+triples, move the accumulated edge list to the output and write the vertex count. -/
+private theorem tail_run (s t n : ℕ) (acc g : List Bool) (w : Bool) :
+    ∃ w' T, RunLe tprog (acc.length + 30000 * (s + t + n + n + 2) ^ 2)
+      ⟨some (.cp1 2), w, tcfg [] ⟨s, t, n, n, 0, 0⟩ [] acc g⟩ ⟨some .done, w', T⟩ ∧
+      T (.ss .O) = delimit (Computability.encodeNat (3 * n + 3)) ++
+        (acc.reverse ++ pairBits (3 * t + 2) (3 * n) ++ pairBits (3 * n + 2) (3 * s) ++
+          tripBits n) := by
+  obtain ⟨w₁, r₁⟩ := pair_run 1 [] ⟨s, t, n, n, 0, 0⟩ acc g w
+  rw [pairOut_one] at r₁
+  obtain ⟨w₂, r₂⟩ := pair_run 2 [] ⟨s, t, n, n, 0, 0⟩
+    ((pairBits (3 * t + 2) (3 * n)).reverse ++ acc) g w₁
+  rw [pairOut_two] at r₂
+  set A := (pairBits (3 * n + 2) (3 * s)).reverse ++ ((pairBits (3 * t + 2) (3 * n)).reverse ++
+    acc) with hA
+  obtain ⟨w₃, r₃⟩ := gad_run s t n g n A w₂ le_rfl
+  set F := (tripBits n).reverse ++ A with hF
+  obtain ⟨w₄, S₄, r₄, h4a, h4b, h4f⟩ := moveB_run (M := tprog) (self := TLab.fin)
+    (next := .cp1 10) (a := TK.own .acc) (b := .ss .O) (d := some) (g := id) rfl (by simp)
+    F F [] w₃ (tcfg [] ⟨s, t, 0, n, 0, 0⟩ [] F g) (by simp [tcfg]) (by simp [IsBitBlock]) rfl
+  have e₄ : S₄ = tcfg [] ⟨s, t, 0, n, 0, 0⟩ F.reverse [] g := by
+    apply tcfg_ext
+    all_goals first
+      | (intro k hk; rw [h4f _ (by simp) (by simpa using hk)];
+          exact tcfg_ss_ne _ _ _ _ _ k hk)
+      | (simpa [tcfg] using h4a)
+      | (simpa [tcfg] using h4b)
+      | (rw [h4f _ (by simp) (by simp)]; rfl)
+  subst e₄
+  obtain ⟨w₅, r₅⟩ := site_run 10 [] ⟨s, t, 0, n, 0, 0⟩ F.reverse [] g w₄
+  have hn : next 10 = .done := rfl
+  rw [hn] at r₅
+  refine ⟨w₅, _, ((((r₁.trans r₂).trans r₃).trans (r₄.le le_rfl)).trans r₅).mono ?_, ?_⟩
+  · have hFl : F.length ≤ acc.length + (12 * t + 6 * n + 11) + (12 * n + 6 * s + 11) +
+        (n + 1) * (36 * n + 16) := by
+      have := pairBits_length_le (3 * t + 2) (3 * n)
+      have := pairBits_length_le (3 * n + 2) (3 * s)
+      have := tripBits_length_le n
+      simp only [hF, hA, List.length_append, List.length_reverse]
+      omega
+    have hsv : siteVal 10 ⟨s, t, 0, n, 0, 0⟩ = 3 * n + 3 := rfl
+    simp only [tot, hsv]
+    nlinarith
+  · have : siteOut 10 ⟨s, t, 0, n, 0, 0⟩ = delimit (Computability.encodeNat (3 * n + 3)) := rfl
+    simp [tcfg, this, hF, hA, List.reverse_append, List.append_assoc]
+
+/-! #### The function the transducer computes -/
+
+/-- The number of leading ones. -/
+private def ones (x : List Bool) : ℕ := (x.takeWhile id).length
+
+private theorem ones_split : ∀ x : List Bool, x = List.replicate (ones x) true ++ x.dropWhile id
+  | [] => rfl
+  | true :: t => by
+    have := ones_split t
+    simp only [ones, List.takeWhile_cons, id, ↓reduceIte, List.length_cons,
+      List.dropWhile_cons, List.replicate_succ, List.cons_append] at this ⊢
+    exact congrArg _ this
+  | false :: t => by simp [ones]
+
+private theorem dropWhile_head : ∀ x : List Bool, (x.dropWhile id).head?.getD false = false
+  | [] => rfl
+  | true :: t => by simpa using dropWhile_head t
+  | false :: t => rfl
+
+private theorem head_false {x r : List Bool} {b : Bool} (h : x.dropWhile id = b :: r) :
+    b = false := by
+  have := dropWhile_head x
+  rw [h] at this
+  simpa using this
+
+private theorem length_split (x : List Bool) : x.length = ones x + (x.dropWhile id).length := by
+  conv_lhs => rw [ones_split x]
+  simp
+
+/-- The edge loop as a function: the bits of the edges `(3 u + 2, 3 v)`, or `none` when the
+input ends inside an edge. -/
+private def edgesF (x : List Bool) : Option (List Bool) :=
+  if x = [] then some [] else
+  match h₁ : x.dropWhile id with
+  | [] => none
+  | _ :: r =>
+    match h₂ : r.dropWhile id with
+    | [] => none
+    | _ :: t =>
+      have : t.length < x.length := by
+        have a := List.length_dropWhile_le id x
+        have b := List.length_dropWhile_le id r
+        rw [h₁] at a
+        rw [h₂] at b
+        simp only [List.length_cons] at a b
+        omega
+      (edgesF t).map fun p => pairBits (3 * ones x + 2) (3 * ones r) ++ p
+termination_by x.length
+
+private theorem edgesF_nil : edgesF [] = some [] := by
+  rw [edgesF]
+  simp
+
+private theorem edgesF_none₁ {x : List Bool} (hx : x ≠ []) (h₁ : x.dropWhile id = []) :
+    edgesF x = none := by
+  rw [edgesF]
+  simp only [hx, ite_false]
+  split
+  · rfl
+  · rename_i h
+    rw [h₁] at h
+    cases h
+
+private theorem edgesF_none₂ {x r : List Bool} {b : Bool} (hx : x ≠ [])
+    (h₁ : x.dropWhile id = b :: r) (h₂ : r.dropWhile id = []) : edgesF x = none := by
+  rw [edgesF]
+  simp only [hx, ite_false]
+  split
+  · rfl
+  · rename_i r' h
+    rw [h₁] at h
+    obtain ⟨-, rfl⟩ := List.cons.inj h
+    split
+    · rfl
+    · rename_i h'
+      rw [h₂] at h'
+      cases h'
+
+private theorem edgesF_cons {x r t : List Bool} {b b' : Bool} (hx : x ≠ [])
+    (h₁ : x.dropWhile id = b :: r) (h₂ : r.dropWhile id = b' :: t) :
+    edgesF x = (edgesF t).map fun p => pairBits (3 * ones x + 2) (3 * ones r) ++ p := by
+  rw [edgesF]
+  simp only [hx, ite_false]
+  split
+  · rename_i h
+    rw [h₁] at h
+    cases h
+  · rename_i r' h
+    rw [h₁] at h
+    obtain ⟨-, rfl⟩ := List.cons.inj h
+    split
+    · rename_i h'
+      rw [h₂] at h'
+      cases h'
+    · rename_i t' h'
+      rw [h₂] at h'
+      obtain ⟨-, rfl⟩ := List.cons.inj h'
+      rfl
+
+/-- The output of the edge loop started with accumulator `acc`. -/
+private def loopOut (s t n : ℕ) (acc x : List Bool) : List Bool :=
+  match edgesF x with
+  | none => []
+  | some be => delimit (Computability.encodeNat (3 * n + 3)) ++
+      (acc.reverse ++ be ++ pairBits (3 * t + 2) (3 * n) ++ pairBits (3 * n + 2) (3 * s) ++
+        tripBits n)
+
+/-- The transducer's function on all bit strings. -/
+private def convF (x : List Bool) : List Bool :=
+  match x.dropWhile id with
+  | [] => []
+  | _ :: r =>
+    match r.dropWhile id with
+    | [] => []
+    | _ :: r' =>
+      match r'.dropWhile id with
+      | [] => []
+      | _ :: r'' => loopOut (ones x) (ones r) (ones r') [] r''
+
+/-- The step bound of the edge loop. -/
+private def bnd (M L A : ℕ) : ℕ := 5000 * (M + L + 2) * (L + 1) + 2 * A + 30000 * (M + 2) ^ 2
+
+private theorem bnd_step (M u v L A G : ℕ) (hG : G ≤ 12 * (u + v + 1)) :
+    4410 * (M + u + v + 2) + bnd M L (G + A) ≤ bnd M (L + u + v + 2) A := by
+  unfold bnd
+  have q1 : (M + L + 2) * (L + 1) ≤ (M + (L + u + v + 2) + 2) * (L + 1) :=
+    Nat.mul_le_mul_right _ (by omega)
+  have q2 : (M + (L + u + v + 2) + 2) * (L + u + v + 2 + 1) =
+      (M + (L + u + v + 2) + 2) * (L + 1) + (M + (L + u + v + 2) + 2) * (u + v + 2) := by ring
+  have q3 : (M + u + v + 2) * 2 ≤ (M + (L + u + v + 2) + 2) * (u + v + 2) :=
+    Nat.mul_le_mul (by omega) (by omega)
+  have e1 : 5000 * (M + (L + u + v + 2) + 2) * (L + u + v + 2 + 1) =
+      5000 * ((M + (L + u + v + 2) + 2) * (L + 1)) +
+        5000 * ((M + (L + u + v + 2) + 2) * (u + v + 2)) := by
+    rw [Nat.mul_assoc, q2, Nat.mul_add]
+  have e0 : 5000 * (M + L + 2) * (L + 1) = 5000 * ((M + L + 2) * (L + 1)) := Nat.mul_assoc _ _ _
+  rw [e0, e1]
+  omega
+
+private theorem loop_run (s t n : ℕ) (x : List Bool) (acc g : List Bool) (w : Bool) :
+    ∃ w' T, RunLe tprog (bnd (s + t + n + n) x.length acc.length)
+      ⟨some .top, w, tcfg x ⟨s, t, n, n, 0, 0⟩ [] acc g⟩ ⟨some .done, w', T⟩ ∧
+      T (.ss .O) = loopOut s t n acc x := by
+  by_cases hx : x = []
+  · subst hx
+    have r₀ := top_empty ⟨s, t, n, n, 0, 0⟩ [] acc g w
+    obtain ⟨w', T, r, hT⟩ := tail_run s t n acc g false
+    refine ⟨w', T, ((r₀.le le_rfl).trans r).mono ?_, ?_⟩
+    · simp only [bnd, List.length_nil]
+      nlinarith
+    · rw [hT, loopOut, edgesF_nil]
+      simp
+  have hsplit := ones_split x
+  have r₀ := top_step x hx ⟨s, t, n, n, 0, 0⟩ [] acc g w
+  cases h₁ : x.dropWhile id with
+  | nil =>
+    rw [h₁, List.append_nil] at hsplit
+    have r₁ := rdU_run (ones x) s t n n [] acc g rfl true
+    rw [List.append_nil, ← hsplit] at r₁
+    have r₂ := pop_fail .popU .rdV rfl ⟨s, t, n, n, ones x, 0⟩ [] acc
+      (List.replicate (3 * ones x) true ++ g) false
+    refine ⟨false, _, ((r₀.trans r₁).trans r₂).le le_rfl |>.mono ?_, ?_⟩
+    · have : ones x ≤ x.length := by rw [length_split x]; omega
+      simp only [bnd]
+      nlinarith
+    · simp [loopOut, edgesF_none₁ hx h₁, tcfg]
+  | cons b r =>
+    have hb := head_false h₁
+    subst hb
+    rw [h₁] at hsplit
+    have hsplit' := ones_split r
+    have r₁ := rdU_run (ones x) s t n n (false :: r) acc g rfl true
+    rw [← hsplit] at r₁
+    have r₂ := pop_step .popU .rdV rfl (false :: r) ⟨s, t, n, n, ones x, 0⟩ [] acc
+      (List.replicate (3 * ones x) true ++ g) false false r rfl
+    cases h₂ : r.dropWhile id with
+    | nil =>
+      rw [h₂, List.append_nil] at hsplit'
+      have r₃ := rdV_run (ones r) s t n n (ones x) [] acc
+        (List.replicate (3 * ones x) true ++ g) rfl true
+      rw [List.append_nil, ← hsplit'] at r₃
+      have r₄ := pop_fail .popV (.cp1 0) rfl ⟨s, t, n, n, ones x, ones r⟩ [] acc
+        (List.replicate (3 * ones r) true ++ (List.replicate (3 * ones x) true ++ g)) false
+      refine ⟨false, _, ((((r₀.trans r₁).trans r₂).trans r₃).trans r₄).le le_rfl |>.mono ?_,
+        ?_⟩
+      · have h1 : ones x + 1 + r.length ≤ x.length := by
+          rw [length_split x, h₁, List.length_cons]
+          omega
+        have h2 : ones r ≤ r.length := by
+          rw [length_split r]
+          omega
+        simp only [bnd]
+        nlinarith
+      · simp [loopOut, edgesF_none₂ hx h₁ h₂, tcfg]
+    | cons b' t' =>
+      have hb' := head_false h₂
+      subst hb'
+      rw [h₂] at hsplit'
+      have hx' : x = List.replicate (ones x) true ++ false ::
+          (List.replicate (ones r) true ++ false :: t') := by
+        have h := hsplit
+        rw [hsplit'] at h
+        exact h
+      obtain ⟨w₁, g₁, re⟩ := edge_run (ones x) (ones r) t' s t n n acc g w
+      rw [← hx'] at re
+      have hlt : t'.length + ones x + ones r + 2 = x.length := by
+        rw [length_split x, h₁, List.length_cons, length_split r, h₂, List.length_cons]
+        omega
+      obtain ⟨w₂, T, rl, hT⟩ := loop_run s t n t'
+        ((pairBits (3 * ones x + 2) (3 * ones r)).reverse ++ acc) g₁ w₁
+      refine ⟨w₂, T, (re.trans rl).mono ?_, ?_⟩
+      · have hg := pairBits_length_le (3 * ones x + 2) (3 * ones r)
+        have hb := bnd_step (s + t + n + n) (ones x) (ones r) t'.length acc.length _
+          (show (pairBits (3 * ones x + 2) (3 * ones r)).length ≤ 12 * (ones x + ones r + 1) by
+            omega)
+        simp only [List.length_append, List.length_reverse]
+        rw [← hlt]
+        convert hb using 2
+      · rw [hT]
+        unfold loopOut
+        rw [edgesF_cons hx h₁ h₂]
+        cases edgesF t' with
+        | none => rfl
+        | some p => simp [List.reverse_append, List.append_assoc]
+termination_by x.length
+decreasing_by omega
+
+
+private theorem start_run (x : List Bool) :
+    ∃ w' T, RunLe tprog (200000 * (x.length + 1) ^ 2)
+      ⟨some .rdS, false, tcfg x ⟨0, 0, 0, 0, 0, 0⟩ [] [] []⟩ ⟨some .done, w', T⟩ ∧
+      T (.ss .O) = convF x := by
+  have hs := ones_split x
+  have hl := length_split x
+  have r₁ := rdS_run (ones x) (x.dropWhile id) (dropWhile_head x) false
+  rw [← hs] at r₁
+  cases h₁ : x.dropWhile id with
+  | nil =>
+    rw [h₁] at r₁ hl
+    have r₂ := pop_fail .popS .rdT rfl ⟨ones x, 0, 0, 0, 0, 0⟩ [] []
+      (List.replicate (3 * ones x) true) false
+    refine ⟨false, _, (r₁.trans r₂).le le_rfl |>.mono ?_, ?_⟩
+    · simp only [List.length_nil, Nat.add_zero] at hl
+      nlinarith
+    · simp [convF, h₁, tcfg]
+  | cons b r =>
+    have hb := head_false h₁
+    subst hb
+    rw [h₁] at r₁ hl
+    have r₂ := pop_step .popS .rdT rfl (false :: r) ⟨ones x, 0, 0, 0, 0, 0⟩ [] []
+      (List.replicate (3 * ones x) true) false false r rfl
+    have hr := ones_split r
+    have hrl := length_split r
+    have r₃ := rdT_run (ones r) (ones x) (r.dropWhile id) (List.replicate (3 * ones x) true)
+      (dropWhile_head r) true
+    rw [← hr] at r₃
+    cases h₂ : r.dropWhile id with
+    | nil =>
+      rw [h₂] at r₃ hrl
+      have r₄ := pop_fail .popT .rdN rfl ⟨ones x, ones r, 0, 0, 0, 0⟩ [] []
+        (List.replicate (3 * ones r) true ++ List.replicate (3 * ones x) true) false
+      refine ⟨false, _, (((r₁.trans r₂).trans r₃).trans r₄).le le_rfl |>.mono ?_, ?_⟩
+      · simp only [List.length_cons, List.length_nil, Nat.add_zero] at hl hrl
+        nlinarith
+      · simp [convF, h₁, h₂, tcfg]
+    | cons b' r' =>
+      have hb' := head_false h₂
+      subst hb'
+      rw [h₂] at r₃ hrl
+      have r₄ := pop_step .popT .rdN rfl (false :: r') ⟨ones x, ones r, 0, 0, 0, 0⟩ [] []
+        (List.replicate (3 * ones r) true ++ List.replicate (3 * ones x) true) false false r' rfl
+      have hr' := ones_split r'
+      have hrl' := length_split r'
+      have r₅ := rdN_run (ones r') (ones x) (ones r) (r'.dropWhile id)
+        (List.replicate (3 * ones r) true ++ List.replicate (3 * ones x) true)
+        (dropWhile_head r') true
+      rw [← hr'] at r₅
+      cases h₃ : r'.dropWhile id with
+      | nil =>
+        rw [h₃] at r₅ hrl'
+        have r₆ := pop_fail .popN .top rfl ⟨ones x, ones r, ones r', ones r', 0, 0⟩ [] []
+          (List.replicate (3 * ones r) true ++ List.replicate (3 * ones x) true) false
+        refine ⟨false, _, (((((r₁.trans r₂).trans r₃).trans r₄).trans r₅).trans r₆).le le_rfl
+          |>.mono ?_, ?_⟩
+        · simp only [List.length_cons, List.length_nil, Nat.add_zero] at hl hrl hrl'
+          nlinarith
+        · simp [convF, h₁, h₂, h₃, tcfg]
+      | cons b'' r'' =>
+        have hb'' := head_false h₃
+        subst hb''
+        rw [h₃] at r₅ hrl'
+        have r₆ := pop_step .popN .top rfl (false :: r'') ⟨ones x, ones r, ones r', ones r', 0, 0⟩
+          [] [] (List.replicate (3 * ones r) true ++ List.replicate (3 * ones x) true) false
+          false r'' rfl
+        obtain ⟨w₇, T, r₇, hT⟩ := loop_run (ones x) (ones r) (ones r') r'' []
+          (List.replicate (3 * ones r) true ++ List.replicate (3 * ones x) true) true
+        refine ⟨w₇, T, ((((((r₁.trans r₂).trans r₃).trans r₄).trans r₅).trans r₆).le
+          le_rfl).trans r₇ |>.mono ?_, ?_⟩
+        · simp only [List.length_cons] at hl hrl hrl'
+          have hA : (ones x + ones r + ones r' + ones r' + r''.length + 2) * (r''.length + 1) ≤
+              (3 * x.length + 3) * (x.length + 1) := Nat.mul_le_mul (by omega) (by omega)
+          have hB : (ones x + ones r + ones r' + ones r' + 2) ^ 2 ≤ (2 * x.length + 2) ^ 2 :=
+            Nat.pow_le_pow_left (by omega) 2
+          simp only [bnd, List.length_nil]
+          nlinarith
+        · rw [hT]
+          simp [convF, h₁, h₂, h₃]
+
+private noncomputable instance : Fintype TLab := Fintype.ofList
+  ([.rdS, .popS, .rdT, .popT, .rdN, .popN, .top, .rdU, .popU, .rdV, .popV, .clU, .clV, .dec,
+      .fin, .done] ++
+    (List.finRange 11).map .cp1 ++ (List.finRange 11).map .cp2 ++ (List.finRange 11).map .off ++
+    (List.finRange 5).map .fr ++
+    ((List.finRange 11).flatMap fun j => (Finset.univ : Finset UnaryNat.Lab).toList.map (.un j)))
+  (by intro l; cases l <;> simp)
+
+/-- The transducer as a host component. -/
+private noncomputable abbrev comp : Host.Comp where
+  K := TK
+  Γ := TΓ
+  L := TLab
+  prog := tprog
+  ks := Finset.univ.toList
+  ks_nodup := Finset.nodup_toList _
+  mem_ks k := by simp
+
+private theorem init_eq (x : List Bool) :
+    update (β := fun k => List (TΓ k)) (fun _ => []) (TK.own .inp) (x.map id) =
+      tcfg x ⟨0, 0, 0, 0, 0, 0⟩ [] [] [] := by
+  funext k
+  rcases k with k | q
+  · rw [update_of_ne (by simp)]
+    cases k <;> rfl
+  · cases q <;> simp [tcfg]
+
+/-- The transducer runs in polynomial time. -/
+private theorem isPolyTime_convF : ComplexityTheory.IsPolyTime convF := by
+  apply Host.isPolyTime_reduction (c := comp) (cX := TK.own .inp) (cO := TK.ss .O)
+    (gX := id) (start := TLab.rdS) (done := TLab.done) (Equiv.refl Bool) convF
+    (Polynomial.C 200000 * (Polynomial.X + 1) ^ 2) rfl
+  intro x
+  obtain ⟨w, T, r, hT⟩ := start_run x
+  refine ⟨w, T, ?_, ?_⟩
+  · rw [init_eq]
+    simpa using r
+  · change T (.ss .O) = (convF x).map id
+    simpa using hT
+
+/-! #### The output on encoded instances -/
+
+private theorem dropWhile_unary (u : ℕ) (r : List Bool) :
+    (List.replicate u true ++ false :: r).dropWhile id = false :: r := by
+  induction u with
+  | zero => rfl
+  | succ u ih => simp [List.replicate_succ]
+
+private theorem ones_unary (u : ℕ) (r : List Bool) :
+    ones (List.replicate u true ++ false :: r) = u := by
+  induction u with
+  | zero => rfl
+  | succ u ih => simp [ones, List.replicate_succ]
+
+private theorem bitEncode_edges_nil : bitEncode ([] : List (ℕ × ℕ)) = [] := rfl
+
+private theorem bitEncode_edges_cons (e : ℕ × ℕ) (l : List (ℕ × ℕ)) :
+    bitEncode (e :: l) = pairBits e.1 e.2 ++ bitEncode l := rfl
+
+private theorem bitEncode_edges_append (l₁ l₂ : List (ℕ × ℕ)) :
+    bitEncode (l₁ ++ l₂) = bitEncode l₁ ++ bitEncode l₂ := by
+  change ((l₁ ++ l₂).map bitEncode |>.map delimit).flatten =
+    (l₁.map bitEncode |>.map delimit).flatten ++ (l₂.map bitEncode |>.map delimit).flatten
+  simp
+
+private theorem edgesF_edgeBits : ∀ es : List (ℕ × ℕ),
+    edgesF (edgeBits es) = some (bitEncode (es.map fun (e : ℕ × ℕ) => (3 * e.1 + 2, 3 * e.2)))
+  | [] => by simp [edgeBits, edgesF_nil, bitEncode_edges_nil]
+  | (u, v) :: es => by
+    have hx : edgeBits ((u, v) :: es) = List.replicate u true ++ false ::
+        (List.replicate v true ++ false :: edgeBits es) := by
+      simp [edgeBits, List.append_assoc]
+    rw [hx, edgesF_cons (by simp) (dropWhile_unary _ _) (dropWhile_unary _ _),
+      edgesF_edgeBits es, ones_unary, ones_unary]
+    simp [bitEncode_edges_cons]
+
+private theorem bitEncode_tripleEdges : ∀ n, bitEncode (tripleEdges n) = tripBits n
+  | 0 => by simp [tripleEdges, tripleAt, tripBits, bitEncode_edges_cons, bitEncode_edges_nil]
+  | n + 1 => by
+    rw [tripleEdges, bitEncode_edges_append, bitEncode_tripleEdges n]
+    simp [tripleAt, tripBits, bitEncode_edges_cons, bitEncode_edges_nil]
+
+private theorem convF_encodeP (s t n : ℕ) (es : List (ℕ × ℕ)) :
+    convF (Cslib.Complexity.Path.encodeP s t n es) =
+      bitEncode ((3 * (n + 1), splitList n s t es) : HamiltonianCycleDirectedInstance) := by
+  have hE : Cslib.Complexity.Path.encodeP s t n es = List.replicate s true ++ false ::
+      (List.replicate t true ++ false :: (List.replicate n true ++ false :: edgeBits es)) := rfl
+  have hI : bitEncode ((3 * (n + 1), splitList n s t es) : HamiltonianCycleDirectedInstance) =
+      delimit (Computability.encodeNat (3 * n + 3)) ++ bitEncode (splitList n s t es) := by
+    rw [show 3 * n + 3 = 3 * (n + 1) by ring]
+    rfl
+  rw [hE, hI, convF]
+  simp only [dropWhile_unary, ones_unary]
+  rw [loopOut, edgesF_edgeBits]
+  simp [splitList, bitEncode_edges_append, bitEncode_tripleEdges, bitEncode_edges_cons]
+
+/-- On the outputs of the SAT to HAMPATH reduction, the transducer agrees with the split
+construction. -/
+private theorem convF_reduceHam (x : List Bool) :
+    convF (reduceHam x) = pathBitsToCycleBits (reduceHam x) := by
+  obtain ⟨s, t, n, es, h, hs, ht, hnd, hb⟩ := reduceHam_good x
+  rw [h, convF_encodeP]
+  simp only [pathBitsToCycleBits, Cslib.Complexity.Path.decodeP_encodeP, hs, ht, and_self,
+    ite_true, splitInstance_eq ht hnd hb]
+
+end Split
+
+end Helpers
+
+/-- **SAT reduces to HAMILTONIAN CYCLE (DIRECTED).** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), HAMILTONIAN CIRCUIT (directed); R. M. Karp, "Reducibility among
+combinatorial problems" (1972). -/
+public theorem satDec_polyManyOneRed_hamiltonianCycleDirected :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCycleDirectedDec
+    := by
+  refine ⟨Split.convF ∘ Cslib.Complexity.Karp.reduceHam,
+    ComplexityTheory.IsPolyTime.comp Cslib.Complexity.Karp.isPolyTime_reduceHam
+      Split.isPolyTime_convF, fun x => ?_⟩
+  rw [Function.comp_apply, Split.convF_reduceHam]
+  exact (Cslib.Complexity.Karp.satDec_eq_hamPathDec_reduceHam x).trans
+    (pathBitsToCycleBits_correct _)
+
+end MetaMathlibExt.Complexity.NPComplete.HamiltonianCycleDirected
