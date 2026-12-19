@@ -15,7 +15,7 @@ This library's maintainers checked the cited formal development independently on
 
 ## Expansion
 
-Separate coverage and optimum transport across graph encodings from the strict inequalities. Keep the vertex count explicit even on edgeless graphs; neither strict inequality allows a zero-vertex output in its respective case.
+The [independent-set density gap from the 2-to-2 Games Theorem](independent-set-density-gap-from-two-to-two-games.md) records the thresholds behind the weaker vertex-cover benchmark, not a proof of the strict binary-3SAT reduction. For that reduction, separate preservation of coverage and the minimum cover size under graph encoding from the proof of the strict bounds on satisfiable, unsatisfiable, and malformed inputs. Keep the vertex count explicit even for edgeless graphs: neither strict inequality can hold when the output has zero vertices. The [sub-two approximation consequence](vertex-cover-factor-below-two-decides-sat.md) is treated separately.
 
 ## Sources
 
