@@ -19,11 +19,11 @@ The bound is uniform in $r$ and implies the earlier bound $|J|\le4(\log q)^2\sqr
 - [Joint image set of the critical values](joint-image-set.md)
 - [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
-- [Distinct words in two monic quadratics](distinct-words-in-two-monic-quadratics.md), for distinctness of the tests from two generators.
-- [A fixed-length estimate for the joint image set](fixed-length-character-estimate.md), for the count using those tests on the full family.
 
 ## Proof depends on
 
+- [Distinct words in two monic quadratics](distinct-words-in-two-monic-quadratics.md), for distinctness of the tests from two generators.
+- [A fixed-length estimate for the joint image set](fixed-length-character-estimate.md), for the count using those tests on the full family.
 - For $q\ge5$ the dyadic choice in §3, p. 8, uses an integer $n\ge1$ with $\log q/\log 4\le 2^n<2\log q/\log 4$. The case $q=3$ uses the size of the field instead.
 
 ## Related results

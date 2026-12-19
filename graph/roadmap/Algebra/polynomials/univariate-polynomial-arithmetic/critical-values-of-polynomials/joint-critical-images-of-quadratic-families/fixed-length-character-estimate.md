@@ -23,11 +23,12 @@ The empty product is one. Distinct words giving the same polynomial contribute j
 - [Substitution of one univariate polynomial into another](../../functional-decomposition-of-polynomials/composition.md)
 - [Irreducible elements in a monoid](../../../../divisibility-and-gcd/irreducible-elements.md)
 - [Joint image set of the critical values](joint-image-set.md)
+- [Quadratic character of a finite field](../../../../../NumberTheory/congruences/power-residues-reciprocity/quadratic-characters-of-finite-fields-and-residu/quadratic-character.md)
 - [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
-- [Nonsquare test for a family of irreducible monic quadratics](nonsquare-test-for-monic-families.md), for the positive-length tests used on the full set $J$.
 
 ## Proof depends on
 
+- [Nonsquare test for a family of irreducible monic quadratics](nonsquare-test-for-monic-families.md), for the positive-length tests used on the full set $J$.
 - [Natural degree is multiplicative under polynomial composition](../../functional-decomposition-of-polynomials/degree.md)
 - The quadratic character is multiplicative. Each nonempty subset of the distinct monic irreducibles gives a squarefree product. The Weil estimate used here bounds the absolute character sum of that product by $2^n s\sqrt q$ (accepted manuscript, p. 7).
 
