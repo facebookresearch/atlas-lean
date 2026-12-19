@@ -2329,10 +2329,14 @@ open LenstraEisen Finset
 set_option maxRecDepth 40000 in
 -- Count the points in each new layer on the enclosing 85 by 85 grid.
 /-- **The first six Motzkin layers of the Eisenstein integers.**
-For Eisenstein integers, the six successive Motzkin layers starting with the units have
-$6,24,84,276,876,2712$ elements. Their least norms are $1,3,9,27,81,243$; their
-greatest norms are $1,7,31,112,373,1183$. At norm $361$ the six associates of $19$
-lie in the sixth layer; the twelve associates of $21+5\rho$ and its conjugate lie in the fifth.
+Let $\rho=(-1+\sqrt{-3})/2$, so that $\rho^2+\rho+1=0$; the Eisenstein integers $a+b\rho$
+($a,b\in\mathbb Z$) have norm $a^2-ab+b^2$. Put $A_0=\{0\}$ and let $A_{k+1}$ be $A_k$ together
+with every nonzero $\beta$ such that each residue class modulo $\beta$ contains an element of
+$A_k$. For $k=0,\dots,5$, the Motzkin layer $A_{k+1}\setminus A_k$ (layer $0$ is the six units)
+has $6,24,84,276,876,2712$ elements; the least norm of its elements is $1,3,9,27,81,243$ and
+the greatest is $1,7,31,112,373,1183$. The elements of norm $361$ are exactly the six
+associates of $19$, which are the elements of norm $361$ in layer $5$, and the twelve
+associates of $21+5\rho$ or of its conjugate $16-5\rho$, which are those in layer $4$.
 
 Source: H. W. Lenstra, Jr., *Euclidean Number Fields 3*, Math. Intelligencer 2 (1980),
 [(3)–(4), pp. 99–100, and Fig. 3](https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1980f/art.pdf#page=2).
