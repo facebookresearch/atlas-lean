@@ -74,8 +74,9 @@ theorem hull_dimension (A : Matrix I J F) :
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.33(1)–(2), p. 50 (systematic criterion
-extending the binary repeated-block example). -/
+version of August 26, 2025, §2.7, Exercise 2.33(1)–(2), p. 50 (the source defines self-dual
+codes and treats the binary code $\{(x,x)\}$; the criterion $AA^{\mathsf T}=-I_k$ for a
+systematic generator over an arbitrary field is derived here). -/
 theorem self_dual_iff (A : Matrix I I F) :
     let C := ofGenerator (fromCols (1 : Matrix I I F) A)
     C = dual C ↔ A * Aᵀ = -1 := by
@@ -88,7 +89,8 @@ theorem self_dual_iff (A : Matrix I I F) :
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.33(1), p. 50. -/
+version of August 26, 2025, §2.7, Exercise 2.33(1), p. 50 (the source states it over finite
+fields; the extension to arbitrary fields is derived here). -/
 theorem length_eq_twice_dimension {ι : Type*} [Fintype ι] (C : LinearCode F ι)
     (hc : C = dual C) : Fintype.card ι = 2 * finrank F C := by
   have h := finrank_add_finrank_dual C
