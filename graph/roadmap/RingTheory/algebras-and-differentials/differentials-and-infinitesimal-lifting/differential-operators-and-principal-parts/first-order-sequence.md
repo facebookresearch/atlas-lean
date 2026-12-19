@@ -8,7 +8,7 @@ The last map is induced by $b\otimes x\mapsto bx$. The sequence asserts injectiv
 
 ## Depends on
 
-- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
@@ -18,17 +18,16 @@ The last map is induced by $b\otimes x\mapsto bx$. The sequence asserts injectiv
 
 ## Proof depends on
 
+
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
 - [Module of Kähler differentials](../module-of-kahler-differentials.md)
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
-
-## Expansion
-
-The proof identifies first principal parts with the first jet module and compares the map to $M$ with projection to the module component. No left-linear splitting for general $M$ is needed.
+- [The left first jet module of a module](first-jet-module.md)
+- [First principal parts in jet coordinates](principal-parts-jet-comparison.md)
 
 ## Related results
 
-- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 
 ## Sources
 

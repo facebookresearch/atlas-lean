@@ -113,12 +113,8 @@ noncomputable def isingWeight (β h : ℝ) (s : ConfigSpace V) : ℝ :=
   Real.exp (-β * hamiltonian G h s)
 
 omit [DecidableEq V] in
-lemma isingWeight_pos (β h : ℝ) (s : ConfigSpace V) : 0 < isingWeight G β h s :=
-  Real.exp_pos _
-
-omit [DecidableEq V] in
 lemma isingWeight_nonneg (β h : ℝ) (s : ConfigSpace V) : 0 ≤ isingWeight G β h s :=
-  (isingWeight_pos G β h s).le
+  (Real.exp_pos _).le
 
 /-- The partition function `Z = ∑_s exp (-β H(s))`. See also
 `CanonicalEnsemble.mathematicalPartitionFunction` and
@@ -129,7 +125,7 @@ noncomputable def isingZ (β h : ℝ) : ℝ := ∑ s : ConfigSpace V, isingWeigh
 lemma isingZ_pos (β h : ℝ) : 0 < isingZ G β h := by
   unfold isingZ
   apply Finset.sum_pos
-  · intro s _; exact isingWeight_pos G β h s
+  · intro s _; exact Real.exp_pos _
   · exact Finset.univ_nonempty
 
 lemma isingZ_ne_zero (β h : ℝ) : isingZ G β h ≠ 0 := (isingZ_pos G β h).ne'
@@ -145,7 +141,7 @@ lemma isingProb_nonneg (β h : ℝ) (s : ConfigSpace V) : 0 ≤ isingProb G β h
   div_nonneg (isingWeight_nonneg G β h s) (isingZ_pos G β h).le
 
 lemma isingProb_pos (β h : ℝ) (s : ConfigSpace V) : 0 < isingProb G β h s :=
-  div_pos (isingWeight_pos G β h s) (isingZ_pos G β h)
+  div_pos (Real.exp_pos _) (isingZ_pos G β h)
 
 /-- The Gibbs probabilities sum to one. -/
 lemma isingProb_sum_eq_one (β h : ℝ) : ∑ s : ConfigSpace V, isingProb G β h s = 1 := by

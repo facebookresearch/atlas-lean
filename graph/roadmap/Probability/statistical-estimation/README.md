@@ -31,3 +31,8 @@ Point estimation theory and confidence sets: bias, risk and mean squared error, 
 - [Statistics on partially observed panels](statistics-on-partially-observed-panels/README.md)
 - [Item response models](item-response-models/README.md)
 - [Kendall's tau for a truncated Gaussian copula](kendall-s-tau-for-a-truncated-gaussian-copula/README.md)
+- [Opposite rounding reports identify the underlying mass and both local error flows](opposite-heaping-inverse.md)
+- [Universal propriety criterion for singleton and unordered-pair log scores](paired-partial-label-propriety.md)
+- [Saturation of the perpendicular geometric-median displacement of two equal sites](transverse-geometric-median-bias.md)
+- [Two invitation arms identify category masses and their common response odds lift](two-arm-response-odds-lift.md)
+- [Four list-count histograms identify the baseline law jointly with two binary items](two-item-list-histogram-inverse.md)

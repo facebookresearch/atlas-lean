@@ -14,13 +14,13 @@ Here $a$ ranges near zero in the corresponding reference spectral subspace at pa
 - [Hyperbolic linear map](../is-hyperbolic-linear.md)
 - [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Linear Solution Operator](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/linear-solution-operator.md)
-- [Spectral projector onto a generalized eigenspace](../../../../Analysis/numerical-analysis/eigenvalue-error-bounds/projector.md): sum the monodromy projectors for the contracting or expanding multipliers, keeping conjugate pairs together to obtain the real projection $P^\sigma(\lambda)$.
+- [Spectral projector onto a generalized eigenspace](../../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/projector.md): sum the monodromy projectors for the contracting or expanding multipliers, keeping conjugate pairs together to obtain the real projection $P^\sigma(\lambda)$.
 - [Complex eigenvalues of a real linear map](../complex-eigenvalues.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
-- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md): use a section through the reference point for periodic-point continuation: the derivative of the return map minus the identity is invertible there by transverse hyperbolicity. This chooses the center of the moving graph, not the graph itself.
+- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): use a section through the reference point for periodic-point continuation: the derivative of the return map minus the identity is invertible there by transverse hyperbolicity. This chooses the center of the moving graph, not the graph itself.
 - [The stable and unstable manifolds of the orbit are invariant unions of phase fibers](transport-of-the-phase-fibers.md): use a phase and transported transverse spectral coordinates to describe the manifold near the orbit.
 - [Local fixed-phase fibers are tangent to the contracting or expanding directions](local-fibers-and-their-tangent-spaces.md): for each parameter the local fiber is tangent to its stable or unstable linear subspace; the parameter version also needs the graph construction with parameters.
 
