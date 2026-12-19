@@ -33,7 +33,7 @@ Gidney–Ekerå (2021, Table 1) give their construction's costs as $3n + 0.002 n
 
 - [Beauregard $2n + 3$-qubit QFT modular exponentiation circuit for Shor's algorithm](beauregard-2n-plus-3-qubit-shor-modular-exponentiation.md)
 - [Window sizing and $O(n^3 / \log^2 n)$ Toffoli count for windowed modular exponentiation](optimal-window-size-and-asymptotic-toffoli-count-for-windowed-shor.md)
-- [Shor success budget after approximation and repetition](../../../ComputerScience/quantum-algorithms/shor-success-budget-after-approximation-and-repetition.md)
+- [Effective error budget for Shor factoring](../../../ComputerScience/quantum-algorithms/shor-success/effective-factoring-budget.md)
 
 ## Sources
 
