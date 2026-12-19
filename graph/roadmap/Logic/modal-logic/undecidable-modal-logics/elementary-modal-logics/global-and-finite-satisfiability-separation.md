@@ -11,7 +11,7 @@
 ## Proof depends on
 
 - [Finite global satisfiability over Γ₂ is undecidable](gamma-two-finsat-is-undecidable.md)
-- [Global satisfiability over Γ₂ is decidable](gamma-two-sat-is-decidable.md)
+- [Global satisfiability over Γ₂ is decidable](gamma-two-global-sat-is-decidable.md)
 
 ## Sources
 
