@@ -42,61 +42,7 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open MeasureTheory Filter Topology Real
-
-/-- The continued fraction digit sequence is unchanged by taking fractional parts. -/
-private theorem s_eq_of_fract (w : ℝ) :
-    (GenContFract.of w).s = (GenContFract.of (Int.fract w)).s := by
-  by_cases h : Int.fract w = 0
-  · obtain ⟨a, rfl⟩ : ∃ a : ℤ, w = a := ⟨⌊w⌋, by
-      have h' := Int.floor_add_fract w
-      rw [h] at h'
-      simpa using h'.symm⟩
-    rw [Int.fract_intCast]
-    have h0 : (GenContFract.of (0 : ℝ)).s = Stream'.Seq.nil := by
-      simpa using GenContFract.of_s_of_int (K := ℝ) (0 : ℤ)
-    simp [GenContFract.of_s_of_int, h0]
-  · apply Stream'.Seq.ext
-    intro n
-    cases n with
-    | zero =>
-      have h1 := GenContFract.of_s_head (K := ℝ) (v := w) h
-      have h2 := GenContFract.of_s_head (K := ℝ) (v := Int.fract w) (by simp [h, Int.fract_fract])
-      simp only [Int.fract_fract] at h2
-      have e0 : ∀ s : Stream'.Seq (GenContFract.Pair ℝ), s.get? 0 = s.head := fun s => rfl
-      rw [e0, e0, h1, h2]
-    | succ n =>
-      rw [GenContFract.of_s_succ, GenContFract.of_s_succ]
-      simp only [Int.fract_fract]
-
-/-- Partial denominators are unchanged by taking fractional parts. -/
-private theorem partDens_eq_of_fract (w : ℝ) (i : ℕ) :
-    (GenContFract.of w).partDens.get? i = (GenContFract.of (Int.fract w)).partDens.get? i := by
-  change (Stream'.Seq.map GenContFract.Pair.b (GenContFract.of w).s).get? i =
-    (Stream'.Seq.map GenContFract.Pair.b (GenContFract.of (Int.fract w)).s).get? i
-  rw [Stream'.Seq.map_get?, Stream'.Seq.map_get?, s_eq_of_fract]
-
-/-- Shifting past the first partial denominator. -/
-private theorem partDens_succ (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1) (i : ℕ) :
-    (GenContFract.of x).partDens.get? (i + 1) =
-      (GenContFract.of x⁻¹).partDens.get? i := by
-  have hfr : Int.fract x = x := Int.fract_eq_self.mpr ⟨hx0.le, hx1⟩
-  have h1 : (GenContFract.of x).partDens.get? (i + 1) =
-      (GenContFract.of (Int.fract x)⁻¹).partDens.get? i := by
-    simp only [GenContFract.partDens, Stream'.Seq.map_get?, GenContFract.of_s_succ]
-  rw [hfr] at h1
-  exact h1
-
-/-- The first partial denominator of a number in `(0, 1)`. -/
-private theorem partDens_zero (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1) :
-    (GenContFract.of x).partDens.get? 0 = some ((⌊x⁻¹⌋ : ℤ) : ℝ) := by
-  have hfr : Int.fract x = x := Int.fract_eq_self.mpr ⟨hx0.le, hx1⟩
-  have hs : (GenContFract.of x).s.get? 0 = some ⟨1, ((⌊x⁻¹⌋ : ℤ) : ℝ)⟩ := by
-    have h1 := GenContFract.of_s_head (K := ℝ) (v := x) (by rw [hfr]; exact ne_of_gt hx0)
-    rw [hfr] at h1
-    exact h1
-  change (Stream'.Seq.map GenContFract.Pair.b (GenContFract.of x).s).get? 0 = _
-  rw [Stream'.Seq.map_get?, hs]
-  rfl
+open ContinuedFractionDigits
 
 /-- Every all-ones cylinder contains a nonempty open interval strictly inside `(0, 1)`. -/
 private theorem exists_Ioo_subset_cfCylinder_replicate (k : ℕ) :
@@ -157,24 +103,10 @@ private theorem exists_Ioo_subset_cfCylinder_replicate (k : ℕ) :
         have hlen : (1 :: List.replicate k 1).length = (List.replicate k 1).length + 1 := rfl
         omega
       have h1 := partDens_succ x hx0 hx1 i
-      have h2 := partDens_eq_of_fract x⁻¹ i
+      have h2 := partDens_of_eq_partDens_of_fract x⁻¹ i
       rw [h1, h2]
       have h3 := hycyl.2 i hi
       simpa [List.getElem_cons_succ] using h3
-
-/-- Entry formulas for prepending a digit. -/
-private theorem cm_cons_00 (t : ℕ) (a : List ℕ) :
-    convergentMatrix (t :: a) 0 0 = convergentMatrix a 1 0 := by
-  rw [convergentMatrix_cons]; simp [Matrix.mul_apply, Fin.sum_univ_two]
-private theorem cm_cons_01 (t : ℕ) (a : List ℕ) :
-    convergentMatrix (t :: a) 0 1 = convergentMatrix a 1 1 := by
-  rw [convergentMatrix_cons]; simp [Matrix.mul_apply, Fin.sum_univ_two]
-private theorem cm_cons_10 (t : ℕ) (a : List ℕ) :
-    convergentMatrix (t :: a) 1 0 = convergentMatrix a 0 0 + t * convergentMatrix a 1 0 := by
-  rw [convergentMatrix_cons]; simp [Matrix.mul_apply, Fin.sum_univ_two]
-private theorem cm_cons_11 (t : ℕ) (a : List ℕ) :
-    convergentMatrix (t :: a) 1 1 = convergentMatrix a 0 1 + t * convergentMatrix a 1 1 := by
-  rw [convergentMatrix_cons]; simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- Entry bounds for the convergent matrix of a nonempty positive string. -/
 private theorem entries_of_pos_ne_nil (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) (hne : a ≠ []) :
@@ -191,17 +123,17 @@ private theorem entries_of_pos_ne_nil (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) (
       have ht : 0 < t := ha t (by simp)
       have ht1 : (1 : ℤ) ≤ t := by exact_mod_cast ht
       have e00 : convergentMatrix [t] 0 0 = 0 := by
-        rw [cm_cons_00, convergentMatrix_nil]
+        rw [convergentMatrix_cons_zero_zero, convergentMatrix_nil]
         exact Matrix.one_apply_ne (by decide)
       have e01 : convergentMatrix [t] 0 1 = 1 := by
-        rw [cm_cons_01, convergentMatrix_nil]
+        rw [convergentMatrix_cons_zero_one, convergentMatrix_nil]
         exact Matrix.one_apply_eq 1
       have e10 : convergentMatrix [t] 1 0 = 1 := by
-        rw [cm_cons_10, convergentMatrix_nil, Matrix.one_apply_eq,
+        rw [convergentMatrix_cons_one_zero, convergentMatrix_nil, Matrix.one_apply_eq,
           Matrix.one_apply_ne (by decide : (1 : Fin 2) ≠ 0)]
         ring
       have e11 : convergentMatrix [t] 1 1 = t := by
-        rw [cm_cons_11, convergentMatrix_nil, Matrix.one_apply_eq,
+        rw [convergentMatrix_cons_one_one, convergentMatrix_nil, Matrix.one_apply_eq,
           Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1)]
         ring
       refine ⟨by rw [e00], by rw [e00, e01]; exact zero_le_one, by rw [e01]; exact zero_le_one,
@@ -214,8 +146,8 @@ private theorem entries_of_pos_ne_nil (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) (
       have ha' : ∀ x ∈ t' :: b', 0 < x := fun x hx => ha x (by simp [hx])
       obtain ⟨h00, h0001, h01, h0111, h01ge, h10, h1011, h10ge, h11⟩ :=
         ih ha' (by simp)
-      rw [cm_cons_00 t (t' :: b'), cm_cons_01 t (t' :: b'), cm_cons_10 t (t' :: b'),
-        cm_cons_11 t (t' :: b')]
+      rw [convergentMatrix_cons_zero_zero t (t' :: b'), convergentMatrix_cons_zero_one t (t' :: b'),
+        convergentMatrix_cons_one_zero t (t' :: b'), convergentMatrix_cons_one_one t (t' :: b')]
       have hge11 : convergentMatrix (t' :: b') 1 1 ≤
           (t : ℤ) * convergentMatrix (t' :: b') 1 1 :=
         le_mul_of_one_le_left (by omega) ht1
