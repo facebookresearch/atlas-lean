@@ -58,7 +58,7 @@ private lemma squareBound {r : ℝ} (h₀ : 0 ≤ r) (h₁ : r ≤ 1 / 2) (n : �
       mul_left_comm (_^2) ((1+r)/2),mul_left_comm (_^2) ((1-r)/2),
       expect_add_distrib, ← mul_expect]; dsimp only [u,v,C,F,G]; ring
 
-/-- **Two noisy squared responses cannot both avoid their means.**
+/-- **Reverse two-function hypercontractivity at exponent one half on the Boolean cube.**
 Evaluate real scores $f,g$ on two uniform sign words of length $n$ with independent
 coordinate pairs of correlation $r$, where $0\le r\le1/2$. The mean of $f(x)^2g(y)^2$
 is at least $(\mathbb E|f|)^2(\mathbb E|g|)^2$. The noise operator averages the second
@@ -66,9 +66,8 @@ squared response conditionally on the first input. Scores of either sign are all
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Reverse Two-Function Hypercontractivity Theorem as posed in Exercise
-10.6, pp. 314–315, and Exercise 10.8, p. 315, which asks for the one-bit half-exponent proof.
-The half-exponent inequality in every finite dimension with its direct squared-score formulation
-is proved here. -/
+10.6, pp. 314–315, and Exercise 10.8, p. 315. This is the case $r=s=-1/2$ of that theorem,
+applied to $f^2$ and $g^2$ as the hint to Exercise 10.8 suggests. -/
 theorem paired_square_noise_lower_bound {n : ℕ} (f g : BoolCube n → ℝ)
     (r : Set.Icc (0 : ℝ) (1 / 2)) :
     (𝔼 x, |f x|)^2 * (𝔼 y, |g y|)^2 ≤ 𝔼 x, f x^2 * boolNoiseOp r (fun y => g y^2) x := by
