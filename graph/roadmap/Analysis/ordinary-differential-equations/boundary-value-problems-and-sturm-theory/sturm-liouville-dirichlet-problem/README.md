@@ -19,3 +19,4 @@
 - [Local determination by the Weyl coefficient](local-determination-by-the-weyl-coefficient/README.md)
 - [Mean-corrected Dirichlet form approximation](mean-corrected-dirichlet-form-approximation/README.md)
 - [Formal adjoints and endpoint conditions](formal-adjoints-and-endpoint-conditions/README.md)
+- [Boundary data for Sturm–Liouville operators](boundary-data-for-sturm-liouville-operators/README.md)
