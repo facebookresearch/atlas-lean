@@ -135,7 +135,7 @@ private theorem trapped_ratio {j : ℕ} (v : Fin j → Fin k → F) (hi : Linear
 For a finite field $F$ with $q=|F|$, draw a uniform $k\times n$ matrix. The probability that some
 $s$-coordinate projection has a fiber of size at least $q^j$ is at most $\binom ns q^{kj}/q^{sj}$.
 Only the mask and an independent $j$-tuple annihilated on that mask are enumerated. At $j=1$ this
-tests unique recovery; when $j>k$ there are no independent witnesses and the actual event is empty.
+tests unique recovery.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §7.6, Exercise 7.14(3), p. 156; The exercise asks for a rate of existence, not a finite failure
@@ -221,8 +221,7 @@ private theorem joint_le (F : Type*) [Field F] [Fintype F] [DecidableEq F] (k n 
 /-- **Existence at full input dimension.** Over a finite field of order $q$, fix natural
 parameters $n,k,s,d$ and set $j=d+1$. When $\binom ns q^{kj}/q^{sj}+q^k/q^n<1$, some
 $k$-dimensional length-$n$ code has at most $q^d$ compatible messages for every observation
-on at least $s$ visible positions. For $s>n$ there are no such observations. The encoder is
-injective, so the same bound counts distinct codewords.
+on at least $s$ visible positions. For $s>n$ there are no such observations.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §7.6, Exercise 7.14(3), p. 156; The exercise asks for linear erasure-list codes at its
@@ -273,15 +272,13 @@ private theorem choose_bound {n s : ℕ} (hn : 0 < n) (hs : s ≤ n) :
 uniform $k\times n$ generator over a finite field of size $q$, $n>0$, $s\le n$ visible positions
 and $j\ge1$. Write $r=s/n$ and let $h(r)$ denote binary entropy in nats. If
 $k/n+h(r)/(j\ln q)+\gamma\le r$ with $\gamma>0$, the probability of a message list of size
-at least $q^j$ on any such mask or of rank loss is at most $2q^{-\gamma n}$. Thus outside
-this event the code has dimension $k$ and lists of size at most $q^{j-1}$, including the unique
-case $j=1$. The displayed rate condition is multiplied by $n$; positions are not sampled.
+at least $q^j$ on any such mask or of rank loss is at most $2q^{-\gamma n}$. The displayed rate
+condition is multiplied by $n$; positions are not sampled.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §7.6, Exercise 7.14(3), p. 156; The exercise gives a rate target using q-ary entropy and
 J=⌈log_q(L+1)⌉. Here a separate finite sufficient condition, k/n+h(s/n)/(j ln q)+γ≤s/n with
-binary entropy h in nats, bounds large-list or rank failure by 2q^(−γn) and gives list cap
-q^(j−1) on success. -/
+binary entropy h in nats, bounds large-list or rank failure by 2q^(−γn). -/
 theorem entropy_joint_bound (F : Type*) [Field F] [Fintype F] [DecidableEq F]
     {k n s j : ℕ} (hn : 0 < n) (hs : s ≤ n) (hj : 0 < j) {γ : ℝ} (hγ : 0 < γ)
     (hg : k + n * binEntropy ((s : ℝ) / n) / (j * log (Fintype.card F)) + γ * n ≤ s) :
