@@ -18,5 +18,5 @@ Suppose the graph is finite with at least three vertices and $[y]$ has strictly 
 
 ## Sources
 
-- S. Spiroff and C. Wickham, [*A Zero Divisor Graph Determined by Equivalence Classes of Zero Divisors*](https://doi.org/10.1080/00927872.2010.488675), *Communications in Algebra* **39** (2011), no. 7, 2338–2348, [journal copy on Spiroff’s website](https://home.olemiss.edu/~spiroff/SpiroffWickhamCommAlg.pdf), Definition 1.1 and the family of annihilators, p. 2339; Proposition 3.1, p. 2345, as applied to the unique maximum in the first case of Theorem 3.6, p. 2346. This page states that finite case.
-- S. Spiroff and C. Wickham, [*A zero divisor graph determined by equivalence classes of zero divisors*](https://arxiv.org/pdf/0801.0086v2), arXiv:0801.0086v2 (17 August 2009), Proposition 3.1, p. 7, and the opening of the proof of Theorem 3.6, p. 8.
+- S. Spiroff and C. Wickham, [*A zero divisor graph determined by equivalence classes of zero divisors*](https://arxiv.org/pdf/0801.0086v2), arXiv:0801.0086v2 (17 August 2009), Definition 1.1 and the degree convention, p. 2; Proposition 3.1, p. 7, as applied to the unique maximum at the start of the proof of Theorem 3.6, p. 8.
+- S. Spiroff and C. Wickham, [*A Zero Divisor Graph Determined by Equivalence Classes of Zero Divisors*](https://doi.org/10.1080/00927872.2010.488675), *Communications in Algebra* **39** (2011), no. 7, 2338–2348 (publication credit).
