@@ -256,6 +256,14 @@ public lemma represents_euler (k : ℕ) (hk : k ≠ 0) :
     have hd : ¬ k ∣ n := by simpa [dvd_def, eq_comm] using hn
     simp [coeff_expand_of_not_dvd _ _ _ hd]
 
+/-- Two functions represented by equal series agree throughout the punctured unit disc. -/
+public lemma Represents.eval_eq {F G : ℤ⟦X⟧} {f g : ℂ → ℂ} (hf : Represents F f)
+    (hg : Represents G g) (he : F = G) {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) : f q = g q := by
+  subst G
+  let τ : ℍ := ⟨Periodic.invQParam 1 q, Periodic.im_invQParam_pos_of_norm_lt_one one_pos h hq⟩
+  have hτ : 𝕢 τ = q := Periodic.qParam_right_inv one_ne_zero hq
+  simpa only [hτ] using (hf τ).unique (hg τ)
+
 public lemma Represents.eq_of_eval {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
     (hf : Represents F f) (hg : Represents G g)
     (heq : ∀ q : ℂ, q ≠ 0 → ‖q‖ < 1 → f q = g q) : F = G := by
