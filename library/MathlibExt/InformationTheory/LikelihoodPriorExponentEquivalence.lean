@@ -38,12 +38,11 @@ $(\log R_n(\mathrm{ml}) - \log R_n(\mathrm{mp}))/n \to 0$. Neither the weights n
 need sum to one; when $\pi$ is a prior and each $P_n(\cdot, i)$ a probability law, $R_n(g)$ is
 the average error probability of $g$.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part III, Exercise III.29(b), p. 337, asks if likelihood decoding has
-the MAP exponent from part (a). The finite-alphabet comparison is derived here; it transfers
+Source: [Polyanskiy and Wu, *Information Theory: From Coding to Learning*
+(Part III, Exercise III.29(b), p. 337)][polyanskiy2024itbook], which asks if likelihood decoding
+has the MAP exponent from part (a). The finite-alphabet comparison is derived here; it transfers
 an existing MAP exponent to likelihood decoding, not its existence, and the pairwise Chernoff
-formula is not reproved here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+formula is not reproved here. -/
 public theorem likelihood_prior_exponent_equivalence {I : Type*} [Fintype I] [DecidableEq I]
     {X : ℕ → Type*} [∀ n, Fintype (X n)] (π : I → ℝ) {l u : ℝ} (hl : 0 < l)
     (hu : l ≤ u) (bound : ∀ i, l ≤ π i ∧ π i ≤ u)
