@@ -244,9 +244,8 @@ $S^2=T^2=I$ and $A=ST$ if and only if $PAP^{-1}=A^{-1}$ for some invertible $P$.
 may be the identity. No restriction on the characteristic or splitting of the characteristic
 polynomial is imposed.
 
-Source: C. de Seguins Pazzis, *Products of involutions in the stable general linear group*,
-J. Algebra 530 (2019), 235–289, [DOI](https://doi.org/10.1016/j.jalgebra.2019.04.009), read in
-[arXiv:1808.01579v1](https://arxiv.org/pdf/1808.01579v1#page=5), §1.1 and Theorem 1.2(i), p. 5.
+Source: [C. de Seguins Pazzis, *Products of involutions in the stable general linear group*
+(§1.1, Theorem 1.2(i), p. 5)][deseguinspazzis2018involutions].
 The classical characterization is attributed there to Wonenburger, Djoković and Hoffman–Paige.
 The finite-index formulation, including the empty matrix, is derived here. -/
 public theorem exists_mul_involutions_iff_conjugate_inv (A : GeneralLinearGroup ι K) :
