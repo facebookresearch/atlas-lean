@@ -40,13 +40,17 @@ private lemma pattern (U : Matrix (Fin 2) (Fin 2) ℤ) : U*pairA ℤ=pairB ℤ*U
       simp [Matrix.mul_apply,Fin.sum_univ_two,pairA,pairB] <;> ring
 
 /-- **The two square-root-ten matrices become conjugate over the square-root-two order.**
-Let $A=\begin{pmatrix}3&10\\1&3\end{pmatrix}$ and $B=\begin{pmatrix}3&5\\2&3\end{pmatrix}$. Every
-integral matrix $U$ with $UA=BU$ has the form $\begin{pmatrix}a&5c\\c&2a\end{pmatrix}$, of
-determinant $2a^2-5c^2$, which is never $1$ or $-1$. Over $\mathbb Z[\sqrt2]$ the matrix
-$\begin{pmatrix}\sqrt2&5\\1&2\sqrt2\end{pmatrix}$ has determinant $-1$ and satisfies $UA=BU$, so $A$
-and $B$ become conjugate there.
+Let $A=\begin{pmatrix}3&10\\1&3\end{pmatrix}$ and $B=\begin{pmatrix}3&5\\2&3\end{pmatrix}$. An
+integral $2\times2$ matrix $U$, not assumed invertible, satisfies $UA=BU$ if and only if
+$U=\begin{pmatrix}a&5c\\c&2a\end{pmatrix}$ for some integers $a,c$, and then
+$\det U=2a^2-5c^2$. No invertible integral matrix $U$ satisfies $UA=BU$. Over the quadratic order
+$\mathbb Z[\sqrt2]$, the matrix $U=\begin{pmatrix}\sqrt2&5\\1&2\sqrt2\end{pmatrix}$ has
+determinant $-1$, is invertible and satisfies $UA=BU$, so $A$ and $B$ become conjugate there.
 
-Source: Keith Conrad, [*Ideal classes and matrix conjugation over ℤ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/matrixconj.pdf), Example 3.2, pp. 7–8. -/
+Source: Keith Conrad, [*Ideal classes and matrix conjugation over ℤ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/matrixconj.pdf), Example 3.2, pp. 7–8,
+for the pair, its nonconjugacy over $\mathbb Z$ and the conjugating matrix over
+$\mathbb Z[\sqrt2]$. The full classification of integral intertwiners, singular ones included,
+is derived here. -/
 public theorem sqrt_ten_matrix_pair_conjugate_after_sqrt_two :
     let A : Matrix (Fin 2) (Fin 2) ℤ := !![3,10;1,3]
     let B : Matrix (Fin 2) (Fin 2) ℤ := !![3,5;2,3]
