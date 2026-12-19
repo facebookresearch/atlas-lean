@@ -8,7 +8,7 @@ $$
 
 where $D_\alpha$ is the set of [diamond execution pairs](diamond-unfolding-pairs.md) of $\alpha$ and $\underline{\Box}(\vec{\delta}, \xi)$ is the [loaded box sequence](loaded-box-sequence.md) of $\vec{\delta}$ and $\xi$.
 
-When $\vec{\delta} = \varepsilon$ and $\xi \in \mathcal{F}$ is unloaded, $\neg\underline{\Box}(\varepsilon, \xi) = \neg\xi$ is unloaded; whenever $\vec{\delta} \neq \varepsilon$ or $\xi \in \underline{\mathcal{F}}$, $\neg\underline{\Box}(\vec{\delta}, \xi)$ is a negated loaded formula.
+Each $X$ in a pair $(X, \vec{\delta}) \in D_\alpha$ consists of unloaded formulas in $\mathcal{F}$. When $\vec{\delta} = \varepsilon$ and the payload $\xi \in \mathcal{F}$ is unloaded, the sequent entry $\neg\underline{\Box}(\varepsilon, \xi) = \neg\xi \in \mathcal{F}$ is unloaded and $X \cup \{\neg\xi\}$ is free; whenever $\vec{\delta} \neq \varepsilon$ or $\xi \in \underline{\mathcal{F}}$, $\neg\underline{\Box}(\vec{\delta}, \xi) \in \neg\underline{\mathcal{F}}$ is a single negated loaded formula with payload $\underline{\Box}(\vec{\delta}, \xi) \in \underline{\mathcal{F}}$. Thus every sequent in $\underline{\mathsf{unfold}}_\Diamond(\alpha, \xi)$ contains at most one negated loaded formula.
 
 ## Depends on
 

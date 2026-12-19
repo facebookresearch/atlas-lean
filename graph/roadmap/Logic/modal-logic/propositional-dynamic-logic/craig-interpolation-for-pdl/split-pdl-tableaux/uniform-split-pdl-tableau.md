@@ -1,11 +1,11 @@
 # Uniform split PDL-tableaux
 
-A [split PDL-tableau](split-pdl-tableau.md) $\mathcal{T} = (V, \lessdot, r, \Lambda, L)$ is *uniform* if it satisfies the following two conditions at its interior nodes (the nodes at which a rule $L(s)$ is applied):
+A [split PDL-tableau](split-pdl-tableau.md) $\mathcal{T} = (V, \lessdot, r, \Lambda, L)$ is *uniform* if it satisfies the following two conditions at its interior nodes (the nodes at which a rule $L(s)$ is applied). Because every node label $\Lambda(s)$ of $\mathcal{T}$ is a [split sequent](split-sequent.md) obeying the single-loaded-formula invariant, whenever a component $\Lambda_i(s)$ is loaded it contains a unique negated [loaded formula](loaded-formulas.md) $\neg\xi$ ($\xi \in \underline{\mathcal{F}}$) and the opposite component $\Lambda_{3-i}(s)$ is automatically unloaded (free):
 
-- **(U1)** For every interior node $s \in V$ and $i \in \{1, 2\}$, if the component $\Lambda_i(s)$ is [loaded](split-sequent.md) and the other component $\Lambda_{3-i}(s)$ is unloaded and not [basic](basic-set.md), then $L(s)$ is a [local split rule](local-split-rules.md) applied to a formula in the unloaded component $\Lambda_{3-i}(s)$.
-- **(U2)** For all interior nodes $s, t \in V$ and $i \in \{1, 2\}$, if $\Lambda_i(s) = \Lambda_i(t)$ is loaded and not basic (as a possibly loaded sequent, i.e., $(\Lambda_i(s))^-$ is not basic), and the other components $\Lambda_{3-i}(s)$ and $\Lambda_{3-i}(t)$ are both unloaded and basic, then $L(s) = L(t)$ and the rule applications at $s$ and at $t$ act on the same principal formula in the loaded component $\Lambda_i(s) = \Lambda_i(t)$.
+- **(U1)** For every interior node $s \in V$ and $i \in \{1, 2\}$, if the component $\Lambda_i(s)$ is [loaded](split-sequent.md) and the unloaded component $\Lambda_{3-i}(s)$ is not [basic](basic-set.md), then $L(s)$ is a [local split rule](local-split-rules.md) applied to a formula in the unloaded component $\Lambda_{3-i}(s)$.
+- **(U2)** For all interior nodes $s, t \in V$ and $i \in \{1, 2\}$, if $\Lambda_i(s) = \Lambda_i(t)$ is loaded and not basic (as a possibly loaded sequent, i.e., $(\Lambda_i(s))^-$ is not basic), and the unloaded components $\Lambda_{3-i}(s)$ and $\Lambda_{3-i}(t)$ are both basic, then $L(s) = L(t)$ and the rule applications at $s$ and at $t$ act on the same principal formula in the loaded component $\Lambda_i(s) = \Lambda_i(t)$.
 
-A *uniform closed split PDL-tableau* is a [split PDL-tableau](split-pdl-tableau.md) that is both uniform and closed.
+A *uniform closed split PDL-tableau* is a [split PDL-tableau](split-pdl-tableau.md) that is both uniform and closed. In particular, every node of a uniform closed split PDL-tableau has at most one loaded component, with at most one negated loaded formula $\neg\xi$ ($\xi \in \underline{\mathcal{F}}$) in it.
 
 ## Remarks
 

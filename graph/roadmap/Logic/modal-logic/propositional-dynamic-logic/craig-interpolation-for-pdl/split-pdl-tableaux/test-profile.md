@@ -6,17 +6,18 @@ $$
 \mathit{TP}(\alpha) := \{ \ell \mid \ell \subseteq \mathit{Tests}(\alpha) \}.
 $$
 
-For each test profile $\ell \in \mathit{TP}(\alpha)$, its *signature formula* $\sigma^\ell \in \mathcal{F}$ is the finite conjunction
+For each test profile $\ell \in \mathit{TP}(\alpha)$, a *signature formula* $\sigma^\ell \in \mathcal{F}$ is a finite conjunction (formed with the binary constructor $\wedge$ of $\mathcal{F}$ using an arbitrary ordering and parenthesization of the conjuncts) of the finite set $\{\pm_\ell \tau \mid \tau \in \mathit{Tests}(\alpha)\}$, written
 
 $$
 \sigma^\ell := \bigwedge \{ \pm_\ell \tau \mid \tau \in \mathit{Tests}(\alpha) \},
 $$
 
-where $\pm_\ell \tau$ denotes $\tau$ if $\tau \in \ell$, and $\neg\tau$ if $\tau \notin \ell$. When $\mathit{Tests}(\alpha) = \emptyset$, the sole test profile is $\ell = \emptyset$ and $\sigma^\emptyset = \bigwedge \emptyset$ (read as $\top$ in the proof of Lemma 3.23, case $\alpha = a$, p. 23:29).
+where $\pm_\ell \tau$ denotes $\tau$ if $\tau \in \ell$, and $\neg\tau$ if $\tau \notin \ell$. When $\mathit{Tests}(\alpha) = \emptyset$, the sole test profile is $\ell = \emptyset$ and the empty conjunction $\sigma^\emptyset = \bigwedge \emptyset$ is $\top$ (defined as $\neg\bot$ in $\mathcal{F}$; read as $\top$ in the proof of Lemma 3.23, case $\alpha = a$, p. 23:29). Because neither an enumeration of $\mathit{Tests}(\alpha)$ nor a bracketing of $\wedge$ is fixed, $\sigma^\ell$ is not syntactically unique as a formula tree when $|\mathit{Tests}(\alpha)| \ge 2$; it is uniquely determined only up to [semantic equivalence](pdl-semantics-neg-and.md) ($\equiv$; cf. the Remarks after Definition 3.1, p. 23:16).
 
 ## Depends on
 
 - [PDL formulas and programs with negation and conjunction](pdl-syntax-neg-and.md)
+- [Kripke semantics for PDL with negation and conjunction](pdl-semantics-neg-and.md)
 - [Shallow tests of a PDL program](shallow-tests.md)
 
 ## Proof depends on

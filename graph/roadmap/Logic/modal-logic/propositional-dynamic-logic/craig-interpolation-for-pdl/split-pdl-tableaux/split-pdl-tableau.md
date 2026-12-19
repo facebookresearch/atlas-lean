@@ -7,7 +7,7 @@ A *split PDL-tableau* for a [split sequent](split-sequent.md) $\Gamma_1; \Gamma_
 
 A split PDL-tableau is *closed* if every leaf of $\mathcal{T}$ is either a [closed node](split-repeat.md) or a [loaded-path repeat](split-repeat.md). A split PDL-tableau that is not closed is *open*.
 
-In particular, a one-node tree labelled by $\Gamma_1; \Gamma_2$ is a closed split PDL-tableau if $\Gamma_1 \cup \Gamma_2$ is closed and an open split PDL-tableau otherwise; a loaded repeat whose path from its companion contains a free node is not required by (T1S) or (T2S) to be a leaf.
+In particular, because every node label (including the root $\Gamma_1; \Gamma_2$) is a [split sequent](split-sequent.md) and every [split PDL-rule](split-modal-rules.md) preserves the single-loaded-formula invariant, every node of a split PDL-tableau contains at most one negated [loaded formula](loaded-formulas.md) $\neg\xi$ (with payload $\xi \in \underline{\mathcal{F}}$) across both components. A one-node tree labelled by a split sequent $\Gamma_1; \Gamma_2$ is a closed split PDL-tableau if $\Gamma_1 \cup \Gamma_2$ is closed and an open split PDL-tableau otherwise (a pair of sequents with a negated loaded formula in each component, or two negated loaded formulas in one component, is not a split sequent and therefore has no split PDL-tableau); a loaded repeat whose path from its companion contains a free node is not required by (T1S) or (T2S) to be a leaf.
 
 ## Remarks
 
@@ -15,6 +15,7 @@ The source's claims beyond the statement above. Lemma 8.9 (p. 23:67) states that
 
 ## Depends on
 
+- [Loaded PDL programs and formulas](loaded-formulas.md)
 - [Split sequents](split-sequent.md)
 - [Split tableaux over a set of inference rules](split-tableau.md)
 - [Local split rules and local split PDL-tableaux](local-split-rules.md)

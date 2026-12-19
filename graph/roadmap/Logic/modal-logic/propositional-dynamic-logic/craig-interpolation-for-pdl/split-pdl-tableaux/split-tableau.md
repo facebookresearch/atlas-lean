@@ -7,7 +7,7 @@ Given a set $\mathsf{L}$ of schematic inference rules on [split sequents](split-
 - $\Lambda$ assigns a split sequent $\Lambda(v)$ to every node $v \in V$, with $\Lambda(r) = \Gamma_1; \Gamma_2$;
 - for every interior node $u \in V$ with children $v_1, \ldots, v_n$, the transition $\Lambda(u) / \Lambda(v_1) \mid \cdots \mid \Lambda(v_n)$ is a rule instance of $L(u)$, respecting all side conditions and the convention that the principal formula is not an element of the context of the component on which the rule acts.
 
-For a node $v \in V$ with $\Lambda(v) = \Gamma_1; \Gamma_2$, write $\Lambda_1(v) := \Gamma_1$ for its *first* (or *left*) *component* and $\Lambda_2(v) := \Gamma_2$ for its *second* (or *right*) *component*. A single-node tree $V = \{r\}$ with $\Lambda(r) = \Gamma_1; \Gamma_2$ and empty $L$ is a split tableau for $\Gamma_1; \Gamma_2$ over any $\mathsf{L}$.
+For a node $v \in V$ with $\Lambda(v) = \Gamma_1; \Gamma_2$, write $\Lambda_1(v) := \Gamma_1$ for its *first* (or *left*) *component* and $\Lambda_2(v) := \Gamma_2$ for its *second* (or *right*) *component*. Because every node label $\Lambda(v)$ is a [split sequent](split-sequent.md), every node of a split tableau (including the root of a single-node tableau) satisfies the single-loaded-formula invariant: $\Lambda_1(v) \cup \Lambda_2(v)$ contains at most one negated loaded formula $\neg\xi$ ($\xi \in \underline{\mathcal{F}}$), so at most one component is loaded and, when loaded, it contains a unique negated loaded formula. A single-node tree $V = \{r\}$ with $\Lambda(r) = \Gamma_1; \Gamma_2$ (a split sequent) and empty $L$ is a split tableau for $\Gamma_1; \Gamma_2$ over any $\mathsf{L}$.
 
 ## Depends on
 

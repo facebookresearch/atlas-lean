@@ -1,8 +1,8 @@
 # Soundness and completeness of split PDL-tableaux
 
-Let the sets of proposition letters and atomic programs of [PDL formulas and programs with negation and conjunction](split-pdl-tableaux/pdl-syntax-neg-and.md) be countably infinite, as in the source. For every [split sequent](split-pdl-tableaux/split-sequent.md) $\Gamma_1;\Gamma_2$, the following are equivalent:
+Let the sets of proposition letters and atomic programs of [PDL formulas and programs with negation and conjunction](split-pdl-tableaux/pdl-syntax-neg-and.md) be countably infinite, as in the source. For every [split sequent](split-pdl-tableaux/split-sequent.md) $\Gamma_1;\Gamma_2$ (which by definition contains at most one negated [loaded formula](split-pdl-tableaux/loaded-formulas.md) $\neg\xi$ with payload $\xi \in \underline{\mathcal{F}}$ across $\Gamma_1 \cup \Gamma_2$), the following are equivalent:
 
-1. no world of any [PDL model](../propositional-dynamic-logic-pdl/model.md) makes every formula of $\Gamma_1 \cup \Gamma_2$ [true](split-pdl-tableaux/pdl-semantics-neg-and.md), a [loaded formula](split-pdl-tableaux/loaded-formulas.md) counting as true where its unloaded version is;
+1. no world of any [PDL model](../propositional-dynamic-logic-pdl/model.md) makes every formula of $\Gamma_1 \cup \Gamma_2$ [true](split-pdl-tableaux/pdl-semantics-neg-and.md), a negated loaded sequent entry $\neg\xi$ ($\xi \in \underline{\mathcal{F}}$) counting as true where its unloaded version $(\neg\xi)^- = \neg(\xi^-)$ is;
 2. $\Gamma_1;\Gamma_2$ has a [closed split PDL-tableau](split-pdl-tableaux/split-pdl-tableau.md);
 3. $\Gamma_1;\Gamma_2$ has a [uniform](split-pdl-tableaux/uniform-split-pdl-tableau.md) [closed split PDL-tableau](split-pdl-tableaux/split-pdl-tableau.md).
 
