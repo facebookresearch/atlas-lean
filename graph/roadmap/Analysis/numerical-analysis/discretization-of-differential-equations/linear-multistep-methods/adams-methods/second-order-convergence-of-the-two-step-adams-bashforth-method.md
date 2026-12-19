@@ -14,6 +14,7 @@ For $N = 1$ no step is taken and the bound is the hypothesis on the starting val
 
 - [Adams methods](adams-methods.md)
 - [Linear multistep method](../linear-multistep-method.md)
+- [Error bound for vector-valued perturbed linear difference equations](../error-bound-for-vector-valued-perturbed-linear-difference-equations.md)
 
 ## Proof depends on
 
