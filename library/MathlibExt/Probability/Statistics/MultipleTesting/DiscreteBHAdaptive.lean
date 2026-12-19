@@ -45,8 +45,9 @@ needs no tuning parameter and no separate `π₀` estimator, and since it only d
 
 ## Main results
 
-* `integral_falseDiscoveryProportion_stepUp_le_adaptive`: for independent p-values and any
-  nondecreasing nonnegative critical values `c` with `F_i(c m) < 1` on the true nulls,
+* `integral_falseDiscoveryProportion_stepUp_le_adaptive`, proved in `MultipleTesting.DiscreteBH`:
+  for independent p-values and any nondecreasing nonnegative critical values `c` with
+  `F_i(c m) < 1` on the true nulls,
   `E[FDP] ≤ max_{1 ≤ k ≤ m} max_{S ⊆ H0, |S| ≤ m - k + 1} (1/k) ∑_{i ∈ S} F_i(c k) / (1 - F_i(c m))`
   (Döhler–Durand–Roquain 2018, Theorem 3.1, adaptive form of the second bound), stated with an
   explicit bound `B`.
@@ -129,130 +130,7 @@ theorem maxSubsetSum_eq_sum {x : Fin m → ℝ} (hx : ∀ i, 0 ≤ x i) {r : ℕ
 theorem maxSubsetSum_zero (r : ℕ) : maxSubsetSum (fun _ : Fin m => (0 : ℝ)) r = 0 :=
   le_antisymm (maxSubsetSum_le fun _ _ => by simp) (maxSubsetSum_nonneg _ r)
 
-/-! ### The adaptive step-up FDR bound -/
-
-/-- **Adaptive step-up false discovery rate bound with the discrete correction.** Let
-$p_1, \dots, p_m$ be measurable, mutually independent real random variables on a probability space,
-$H_0$ the set of true nulls, and nondecreasing nonnegative critical values $c_0 \le c_1 \le \dots$;
-the step-up procedure rejects $\{j : p_j \le c_{k^*}\}$ with $k^*$ the step-up index. If each
-true-null p-value satisfies $P(p_i \le t) \le F_i(t)$ with $F_i(c_m) < 1$, and $B \ge 0$ dominates
-$\frac1k\sum_{i \in S}F_i(c_k)/(1 - F_i(c_m))$ for $1 \le k \le m$ and every set $S \subseteq H_0$
-of at most $m - k + 1$ true nulls, then the false discovery rate of the step-up procedure is at most
-$B$.
-
-Source: S. Döhler, G. Durand and E. Roquain, "New FDR bounds for discrete and heterogeneous tests",
-*Electronic Journal of Statistics* 12 (2018), 1867–1900; compare §4.1, Theorem 1, (14), second
-bound, p. 1877; their maximum uses subsets of all indices of size $m - k + 1$, and here $S$ ranges
-over subsets of $H_0$ of size at most $m - k + 1$. -/
-theorem integral_falseDiscoveryProportion_stepUp_le_adaptive {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (p : Fin m → Ω → ℝ) (hp : ∀ i, Measurable (p i))
-    (hindep : iIndepFun p μ) (H0 : Finset (Fin m)) (c : ℕ → ℝ) (hc : Monotone c)
-    (hc0 : ∀ k, 0 ≤ c k) (F : Fin m → ℝ → ℝ)
-    (hnull : ∀ i ∈ H0, ∀ t, μ.real {ω | p i ω ≤ t} ≤ F i t)
-    (hFm : ∀ i ∈ H0, F i (c m) < 1) (B : ℝ) (hB0 : 0 ≤ B)
-    (hB : ∀ k ∈ Finset.Icc 1 m, ∀ S ⊆ H0, S.card ≤ m - k + 1 →
-      (∑ i ∈ S, F i (c k) / (1 - F i (c m))) / k ≤ B) :
-    ∫ ω, falseDiscoveryProportion H0
-        (Finset.univ.filter fun j => p j ω ≤ c (stepUpIndex c fun j => p j ω)) ∂μ ≤ B := by
-  classical
-  let K : Fin m → Ω → ℕ := fun i ω => stepUpIndex c (Function.update (fun j => p j ω) i 0)
-  let b : Fin m → ℕ → ℝ := fun i k => F i (c k) / (1 - F i (c m)) / k
-  have hKmem (i : Fin m) (ω : Ω) : K i ω ∈ Finset.Icc 1 m :=
-    Finset.mem_Icc.mpr ⟨one_le_stepUpIndex_update hc0 _ i, stepUpIndex_le c _⟩
-  have hF0 (i : Fin m) (hi : i ∈ H0) (t : ℝ) : 0 ≤ F i t :=
-    measureReal_nonneg.trans (hnull i hi t)
-  have hb0 (i : Fin m) (hi : i ∈ H0) (k : ℕ) : 0 ≤ b i k :=
-    div_nonneg (div_nonneg (hF0 i hi _) (sub_nonneg.mpr (hFm i hi).le)) (Nat.cast_nonneg _)
-  have hEg (i : Fin m) (k : ℕ) : MeasurableSet {ω | c m < p i ω ∧ K i ω = k} :=
-    (measurableSet_lt measurable_const (hp i)).inter
-      (measurableSet_eq_fun (measurable_stepUpIndex_update p hp c i) measurable_const)
-  let g : Fin m → Ω → ℝ := fun i ω =>
-    ∑ k ∈ Finset.Icc 1 m, {ω | c m < p i ω ∧ K i ω = k}.indicator (fun _ => b i k) ω
-  -- per-hypothesis step: insert the indicator of `{p i > c m}`
-  have hstep (i : Fin m) (hi : i ∈ H0) :
-      ∑ k ∈ Finset.Icc 1 m, μ.real {ω | K i ω = k} * (F i (c k) / k) ≤ ∫ ω, g i ω ∂μ := by
-    rw [integral_sum_indicator_const μ _ (hEg i)]
-    refine Finset.sum_le_sum fun k _ => ?_
-    have hind := indepFun_stepUpIndex_update μ p hp hindep c i
-    have hr : μ.real {ω | c m < p i ω ∧ K i ω = k} =
-        μ.real {ω | c m < p i ω} * μ.real {ω | K i ω = k} := by
-      have h := hind.measure_inter_preimage_eq_mul (Set.Ioi (c m)) {k} measurableSet_Ioi
-        (measurableSet_singleton k)
-      simpa [K, Set.preimage, Set.inter_def, measureReal_def, ENNReal.toReal_mul]
-        using congrArg ENNReal.toReal h
-    have hgt : 1 - F i (c m) ≤ μ.real {ω | c m < p i ω} := by
-      have hc : {ω | c m < p i ω} = {ω | p i ω ≤ c m}ᶜ := by
-        ext ω
-        simp
-      rw [hc, probReal_compl_eq_one_sub (measurableSet_le (hp i) measurable_const)]
-      linarith [hnull i hi (c m)]
-    have hpos : 0 < 1 - F i (c m) := sub_pos.mpr (hFm i hi)
-    have hratio : 1 ≤ μ.real {ω | c m < p i ω} / (1 - F i (c m)) :=
-      (one_le_div hpos).mpr hgt
-    have hnn : 0 ≤ μ.real {ω | K i ω = k} * (F i (c k) / k) :=
-      mul_nonneg measureReal_nonneg (div_nonneg (hF0 i hi _) (Nat.cast_nonneg _))
-    rw [hr]
-    calc μ.real {ω | K i ω = k} * (F i (c k) / k)
-        ≤ μ.real {ω | c m < p i ω} / (1 - F i (c m)) *
-            (μ.real {ω | K i ω = k} * (F i (c k) / k)) := le_mul_of_one_le_left hnn hratio
-      _ = μ.real {ω | c m < p i ω} * μ.real {ω | K i ω = k} * b i k := by
-        simp only [b]
-        field_simp
-  -- pointwise bound on the sum over the true nulls, using the count `m - k + 1`
-  have hpt (ω : Ω) : ∑ i ∈ H0, g i ω ≤ B := by
-    have hgi (i : Fin m) : g i ω = if c m < p i ω then b i (K i ω) else 0 :=
-      sum_indicator_eq_ite (fun ω => c m < p i ω) (K i) (b i) ω (hKmem i ω)
-    simp_rw [hgi]
-    by_cases hex : ∃ j ∈ H0, c m < p j ω
-    · obtain ⟨j, -, hj⟩ := hex
-      set L := stepUpIndex (fun k => c (min (k + 1) m)) fun j => p j ω with hL
-      have hshift (i : Fin m) (hi : c m < p i ω) : K i ω = L + 1 :=
-        stepUpIndex_update_eq_shift hc hc0 (fun j => p j ω) i hi
-      have hLm : L + 1 ∈ Finset.Icc 1 m := hshift j hj ▸ hKmem j ω
-      set S := H0.filter fun i => c m < p i ω with hS
-      have hcard : S.card ≤ m - (L + 1) + 1 := by
-        have h1 : S.card ≤ (Finset.univ.filter fun i => c m < p i ω).card :=
-          Finset.card_le_card fun i hi => by
-            simp only [hS, Finset.mem_filter] at hi
-            simp [hi.2]
-        have h2 : (Finset.univ.filter fun i => c m < p i ω).card +
-            numBelow (fun j => p j ω) (c m) = m := by
-          rw [numBelow]
-          have h := Finset.card_filter_add_card_filter_not (s := Finset.univ)
-            (fun i : Fin m => c m < p i ω)
-          simpa [not_lt] using h
-        have h3 : L ≤ numBelow (fun j => p j ω) (c m) := by
-          have hLle : L ≤ numBelow (fun j => p j ω) (c (min (L + 1) m)) :=
-            stepUpIndex_le_numBelow (fun k => c (min (k + 1) m)) (fun j => p j ω)
-          exact hLle.trans (numBelow_mono _ (hc (min_le_right _ _)))
-        have h4 : L + 1 ≤ m := (Finset.mem_Icc.mp hLm).2
-        omega
-      calc ∑ i ∈ H0, (if c m < p i ω then b i (K i ω) else 0)
-          = ∑ i ∈ S, b i (L + 1) := by
-            rw [hS, Finset.sum_filter]
-            refine Finset.sum_congr rfl fun i _ => ?_
-            by_cases h : c m < p i ω
-            · simp [h, hshift i h]
-            · simp [h]
-        _ = (∑ i ∈ S, F i (c (L + 1)) / (1 - F i (c m))) / ((L + 1 : ℕ) : ℝ) := by
-            simp only [b]
-            rw [Finset.sum_div]
-        _ ≤ B := hB _ hLm S (Finset.filter_subset _ _) hcard
-    · push Not at hex
-      calc ∑ i ∈ H0, (if c m < p i ω then b i (K i ω) else 0) = 0 :=
-            Finset.sum_eq_zero fun i hi => by simp [not_lt.mpr (hex i hi)]
-        _ ≤ B := hB0
-  have hgint (i : Fin m) : Integrable (g i) μ := integrable_sum_indicator_const μ _ (hEg i) _
-  rw [integral_fdp_stepUp_eq_sum μ p hp H0 hc hc0]
-  calc ∑ i ∈ H0, ∫ ω, (∑ k ∈ Finset.Icc 1 m,
-        {ω | p i ω ≤ c k ∧ stepUpIndex c (Function.update (fun j => p j ω) i 0) = k}.indicator
-          (fun _ => 1 / (k : ℝ)) ω) ∂μ
-      ≤ ∑ i ∈ H0, ∫ ω, g i ω ∂μ := Finset.sum_le_sum fun i hi =>
-        (integral_stepUp_contribution_le μ p hp hindep c i (hnull i hi)).trans (hstep i hi)
-    _ = ∫ ω, ∑ i ∈ H0, g i ω ∂μ := (integral_finsetSum H0 fun i _ => hgint i).symm
-    _ ≤ ∫ _ω, B ∂μ := integral_mono (integrable_finsetSum H0 fun i _ => hgint i)
-        (integrable_const B) hpt
-    _ = B := by simp
+/-! ### Monotonicity of the step-up index -/
 
 /-- Pointwise larger critical values give a larger step-up index. -/
 theorem stepUpIndex_le_stepUpIndex_of_le {c c' : ℕ → ℝ} (h : ∀ k, c k ≤ c' k)
