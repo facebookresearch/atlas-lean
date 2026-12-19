@@ -38,6 +38,8 @@ The coefficients throughout are in $D=\mathbb Z[\mathbb P]$ for a torsion-free a
 
 - [Seed mutation without frozen variables](../seed-mutation-and-the-laurent-phenomenon/seed-mutation.md), for the coefficient-free exchange.
 - [Laurent phenomenon (coefficient-free)](../seed-mutation-and-the-laurent-phenomenon/laurent-phenomenon.md), for the Laurent phenomenon in the integer-coefficient setting.
+- [Standard monomials form a basis of an acyclic cluster algebra](standard-monomial-basis-of-an-acyclic-cluster-algebra.md)
+- [Finite generation of skew-symmetrizable rank-three cluster algebras](rank-three-cluster-algebra-finite-generation.md)
 
 ## Sources
 
