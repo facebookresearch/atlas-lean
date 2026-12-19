@@ -33,13 +33,7 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 - [Absorbing-state MDP lemma](absorbing-state-mdp-lemma.md)
 - [Decoupled Bernstein bound for empirical optimal values](decoupled-bernstein-bound-for-empirical-values.md)
 - [Plug-in planning with a generative model is minimax optimal](plug-in-planning-is-minimax-optimal.md)
-- [Reward perturbation for empirical planning](reward-perturbed-empirical-mdp.md)
-- [Empirical value error for a fixed policy](fixed-policy-empirical-value-error.md)
-- [Sample bound for evaluating a fixed policy](fixed-policy-evaluation-sample-bound.md)
-- [Action gap under uniform reward perturbations](action-gap-under-reward-perturbation.md)
-- [Planning error under an empirical action gap](empirical-planning-under-action-separation.md)
-- [Value loss from planning with perturbed rewards](value-loss-from-perturbed-planning.md)
-- [Full-accuracy sample and iteration bounds for perturbed planning](full-accuracy-perturbed-planning.md)
+- [Planning with a generative model](planning-with-a-generative-model/README.md)
 
 ## Related topics
 
