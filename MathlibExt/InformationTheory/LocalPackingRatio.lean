@@ -27,10 +27,13 @@ between these two scales has a witness inside one coarse ball.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §32.2.4, Lemma 32.13, p. 618. The lemma gives a ratio lower bound for local
-packing numbers of a statistical model in Hellinger distance. The finite pseudometric version
-with a witnessing center and the upper bound at half scale is proved here; the latter is not
-attributed to the printed upper bound. Unlike the source's Definition 27.1, both global packing
-numbers here use non-strict separation ($\ge$).
+packing numbers of a statistical model in Hellinger distance, and the source notes that it holds
+for any metric. Its proof partitions one maximal packing into cells around the points of the other,
+notes that each cell lies in a closed $e$-ball around a point of the family, and takes the largest
+cell; that argument gives the lower bound and the witnessing center here, and it applies unchanged
+to a finite family in a pseudometric space. The upper bound $L(e)\le M(e/2)$ is at half scale and
+is not attributed to the printed upper bound $M_{\mathrm{loc}}(\epsilon)\le M(\epsilon)$. Unlike
+the source's Definition 27.1, both global packing numbers here use non-strict separation ($\ge$).
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem local_packing_ratio {X : Type*} [PseudoMetricSpace X] [DecidableEq X]
     (A : Finset X) (an : A.Nonempty) (e : ℝ) (ep : 0 < e) :
