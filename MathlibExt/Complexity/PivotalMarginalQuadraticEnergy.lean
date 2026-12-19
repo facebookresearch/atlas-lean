@@ -23,27 +23,38 @@ private lemma pivot {n : ℕ} (f : BoolCube n → ℝ) (sg : ∀ x, f x = 1 ∨ 
     let d := (f x-f (flipCoord x i))/2
     (d*cubeVal (x i)=0 ∨ d*cubeVal (x i)=1) ∧ d*cubeVal (x i)=d^2 := by
   intro d
-  have ord (y : BoolCube n) (hy : y i=false) : f y≤f (flipCoord y i) := by
-    apply inc; intro j; by_cases e : j=i
-    · subst j; simp [hy]
-    · simp [flipCoord_apply_of_ne _ e]
-  rcases sg x with a|a <;> rcases sg (flipCoord x i) with b|b <;> cases h : x i
-  all_goals norm_num [d,a,b,h]
-  · have t := ord x h; linarith
-  · have t := ord (flipCoord x i) (by simp [h]); rw [flipCoord_flipCoord] at t; linarith
+  have e := halfDiff_mul_cubeVal_eq_sq_of_monotone sg inc i x
+  refine ⟨?_, e⟩
+  rw [e]
+  rcases sg x with a|a <;> rcases sg (flipCoord x i) with b|b <;> norm_num [d,a,b]
+
+/-- **Degree-two coefficients from the signed half-difference.** Let $f$ be any real function on
+the Boolean cube of dimension $n$, and for a coordinate $i$ let
+$g_i(x)=\frac{f(x)-f(x^{i})}{2}\,x_i$, where $x^{i}$ is $x$ with coordinate $i$ flipped and
+$x_i=\pm1$ is the value of coordinate $i$. For every coordinate $j\ne i$, the Fourier coefficient
+of $g_i$ at $\{j\}$ equals the Fourier coefficient of $f$ at $\{i,j\}$. -/
+theorem boolFourierCoeff_halfDiff_mul_cubeVal_singleton {n : ℕ} (f : BoolCube n → ℝ)
+    {i j : Fin n} (ne : i ≠ j) :
+    boolFourierCoeff n (fun x => (f x-f (flipCoord x i))/2*cubeVal (x i)) {j} =
+      boolFourierCoeff n f {i,j} := by
+  have e := boolFourierCoeff_derivative f i {i,j}; simp only [mem_insert_self,ite_true] at e
+  rw [← e,boolFourierCoeff_eq_expect,boolFourierCoeff_eq_expect]
+  apply expect_congr rfl; intro x _; simp [cubeChi,ne,mul_assoc]
 
 /-- **The pivotal probabilities of a monotone sign rule bound its quadratic Fourier energy.**
-Write $a_i$ for the probability that flipping bit $i$ changes the rule and set
-$m_i=\min(a_i,1-a_i)$. For a universal $C$, twice the sum of squared degree-two Walsh
-coefficients is at most $C\sum_i m_i^2\log(1/m_i)$, with zero terms at $m_i=0$.
-In fact the coefficient at $\{i,j\}$ for distinct bits is the singleton coefficient at
-$j$ of the indicator that $i$ is pivotal.
+Let $f$ be a monotone function on the Boolean cube of dimension $n$ with values $\pm1$. Write
+$a_i$ for the probability, under the uniform measure on the cube, that flipping bit $i$ changes
+$f$, and set $m_i=\min(a_i,1-a_i)$. There is a constant $C$, independent of $n$ and $f$, such that
+twice the sum of squared degree-two Walsh coefficients of $f$ is at most
+$C\sum_i m_i^2\log(1/m_i)$, with zero terms at $m_i=0$. Moreover, for distinct bits $i$ and $j$,
+the coefficient at $\{i,j\}$ is the singleton coefficient at $j$ of
+$g_i(x)=\frac{f(x)-f(x^{i})}{2}\,x_i$, where $x^{i}$ is $x$ with bit $i$ flipped and $x_i=\pm1$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 2.57(d), p. 67, which asks for a second-level bound for
-monotone sign functions with small maximum influence. The pivotal-indicator Fourier identity and
-the logarithmic bound in terms of individual pivotal probabilities are proved here; no
-asymptotic bound on maximum influence from part (e) is claimed. -/
+Sources: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+May 2021 arXiv edition: Propositions 2.19 and 2.21 (not read; unverified) for the derivative
+identity and its pivotal interpretation; §5.4 (not read; unverified) for the Level-1 inequality
+used here; Exercise 2.57(d), p. 67, for the question this bound addresses. The estimate in terms
+of individual pivotal probabilities is derived here. -/
 theorem pivotal_marginal_quadratic_energy : ∃ C : ℝ, ∀ {n : ℕ} (f : BoolCube n → ℝ),
     (∀ x, f x = 1 ∨ f x = -1) → Monotone f →
     let a := boolInfluence f
@@ -56,10 +67,8 @@ theorem pivotal_marginal_quadratic_energy : ∃ C : ℝ, ∀ {n : ℕ} (f : Bool
   refine ⟨C,?_⟩; intro n f sg inc a m g
   have bits i x := (pivot f sg inc i x).1
   have avg i : (𝔼 x,g i x)=a i := expect_congr rfl fun x _ => (pivot f sg inc i x).2
-  have pair i j (ne : i≠j) : boolFourierCoeff n (g i) {j}=boolFourierCoeff n f {i,j} := by
-    have e := boolFourierCoeff_derivative f i {i,j}; simp only [mem_insert_self,ite_true] at e
-    rw [← e,boolFourierCoeff_eq_expect,boolFourierCoeff_eq_expect]
-    apply expect_congr rfl; intro x _; dsimp only [g]; simp [cubeChi,ne,mul_assoc]
+  have pair i j (ne : i≠j) : boolFourierCoeff n (g i) {j}=boolFourierCoeff n f {i,j} :=
+    boolFourierCoeff_halfDiff_mul_cubeVal_singleton f ne
   refine ⟨pair,?_⟩
   have localB i : (∑ j ∈ univ.erase i,(boolFourierCoeff n f {i,j})^2) ≤
       C*((m i)^2*log (1/m i)) := by
