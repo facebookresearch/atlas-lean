@@ -17,7 +17,7 @@ $$\sqrt{\widehat R}=\sqrt{\frac{\widehat V}{W}\frac{\mathrm{df}}{\mathrm{df}-2}}
 - [Gelman–Rubin variance estimate](variance-estimate.md)
 - [Sample mean of the first N terms of a sequence](../../../../../Probability/statistical-estimation/bias-and-mean-squared-error-of-estimators/sample-mean-sample-variance-and-sampling-distrib/sample-mean.md)
 - [Unbiased sample covariance matrix](../../../../../Probability/linear-models-multivariate/principal-component-analysis/sample-cov.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 

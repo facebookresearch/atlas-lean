@@ -8,7 +8,7 @@ $$\sqrt{\widehat R}=\sqrt{\left(\frac{n-1}{n}+\frac{m+1}{mn}\frac BW\right)\frac
 
 - [Gelman–Rubin variance estimate](variance-estimate.md)
 - [Gelman–Rubin corrected potential scale reduction factor](corrected-factor.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 

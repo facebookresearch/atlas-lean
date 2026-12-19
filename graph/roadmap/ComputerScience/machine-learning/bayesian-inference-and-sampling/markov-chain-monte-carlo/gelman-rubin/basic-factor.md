@@ -7,7 +7,7 @@ $$\widehat R_{\mathrm{basic}}=\sqrt{\frac{\widehat\sigma^2}{W}}.$$
 ## Depends on
 
 - [Gelman–Rubin variance estimate](variance-estimate.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 

@@ -9,7 +9,7 @@ For the limits, each chain is a real sequence whose law on the product Borel spa
 - [Gelman–Rubin variance estimate](variance-estimate.md)
 - [Basic potential scale reduction factor](basic-factor.md)
 - [Gelman–Rubin corrected potential scale reduction factor](corrected-factor.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 - [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Law of a random element](../../../../../Probability/foundations/probability-measures/probability-measure-map.md)
 - [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
