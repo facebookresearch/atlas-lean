@@ -44,18 +44,20 @@ private theorem prefix_shift (x y K : ℕ → ℤ) (n : ℕ)
     change (∑ i ∈ Finset.range (k+1),y i)=(_ : ℤ)
     simp only [ticks,Finset.sum_range_succ] at ih ⊢; rw [ih h.le,step k h]; ring
 
-/-- **A cheapest interval-count rival at a specified bit needs only one cut layer.**
-Fix a finite binary tape, any menu of intervals specified by their prefix endpoints, a marked
-cell, nonnegative edit prices, and a budget. Read the number of ones in each interval. A binary
-rival that flips the marked cell and fits the budget exists exactly when the prefix endpoints
-can be colored zero or one so that every audited interval has equal endpoint colors. Across a
-color change the reference bit must allow the signed unit increment; the marked cell must
-change color, and the total price of the color changes must fit the budget.
+/-- **Two-color certificates for interval-count rivals at a marked cell.**
+Fix a binary tape of length `n`, any menu of intervals specified by their prefix endpoints, a
+marked cell, natural-number edit prices and a natural-number budget. A rival is a binary tape of
+length `n` with the same number of ones as the reference on every audited interval; its price is
+the total price of the cells where it differs from the reference. A rival that flips the marked
+cell and fits the budget exists exactly when the prefix endpoints can be colored zero or one so
+that every audited interval has equal endpoint colors. Across a color change the reference bit
+must allow the signed unit increment; the marked cell must change color, and the total price of
+the color changes must fit the budget.
 
-More precisely, compare any two compatible tapes. At each cell label their edit by the higher
-of the prefix-count differences immediately before and after it. Keeping the rival bits just
-at a chosen finite set of such levels, and the reference bits elsewhere, preserves *all* the
-interval readings. In particular the layer of any requested edit never costs more than the rival.
+Moreover, compare any rival with the reference. At each cell label their edit by the higher of
+the prefix-count differences immediately before and after it. Keeping the rival bits just at a
+chosen finite set of such levels, and the reference bits elsewhere, again gives a rival: every
+audited interval reading is preserved.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, §23.3.1, Remark 23.2(1), p. 451, for the zero-error ambiguity criterion.
