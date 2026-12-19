@@ -20,11 +20,16 @@ In particular, qualitative LTL model checking over all schedulers is undecidable
 
 ## Proof depends on
 
-None.
+- [A lossy channel system is unbounded exactly when a scheduler of its success gadget visits success infinitely often](lossy-channel-unboundedness-reduces-to-positive-buchi-for-probabilistic-lossy-channels.md)
 
 ## Expansion
 
-Both clauses reduce from the boundedness problem for lossy channel systems, which Mayr proved undecidable. The system $\mathcal{L}$ is extended with a cleaning gadget that empties the channels and returns to the initial configuration, a success location and a sink. If $\mathcal{L}$ is bounded from its initial configuration, every scheduler that visits the success location infinitely often ends in the sink almost surely; if it is unbounded, an infinite-memory scheduler that runs $\mathcal{L}$ to ever larger configurations before each visit to the success location avoids the sink with positive probability, because the probability of losing all messages of a large configuration tends to zero. Clause 2 combines a variant of this construction with Boolean identities among Streett conditions. A good expansion links a page for the undecidability of boundedness of lossy channel systems.
+- Prove that it is undecidable whether a lossy channel system with one channel has finitely many configurations reachable from a given configuration (used without proof in Baier, Bertrand and Schnoebelen, proof of Theorem 5.7, citing Mayr).
+- Prove that it is undecidable whether some scheduler of a probabilistic lossy channel system satisfies $\Box \Diamond B \wedge \Diamond \Box A$ with probability $1$ from a given configuration (Baier, Bertrand and Schnoebelen, Lemma 5.12).
+- Prove that for $n = 1$, $A_1 = Q$ and $B_1 = B$ the Streett condition $\bigwedge_{i=1}^n (\Box \Diamond A_i \to \Box \Diamond B_i)$ is equivalent to $\Box \Diamond B$ (Baier, Bertrand and Schnoebelen, proof of Theorem 5.13).
+- Prove that $\Pr_{\mathcal U}((q, \varepsilon) \models \Box \Diamond A \to \Box \Diamond \emptyset) < 1$ if and only if $\Pr_{\mathcal U}((q, \varepsilon) \models \Box \Diamond A) > 0$ (Baier, Bertrand and Schnoebelen, proof of Theorem 5.13).
+- Prove that for $n = 2$, $A_1 = Q$, $B_1 = B$, $A_2 = Q \setminus A$ and $B_2 = \emptyset$ the Streett condition is equivalent to $\Box \Diamond B \wedge \Diamond \Box A$ (Baier, Bertrand and Schnoebelen, proof of Theorem 5.13).
+- Prove that $\Pr_{\mathcal U}((q, \varepsilon) \models \Box \Diamond A \to \Box \Diamond B) = 0$ if and only if $\Pr_{\mathcal U}((q, \varepsilon) \models \Box \Diamond A \wedge \Diamond \Box (Q \setminus B)) = 1$ (Baier, Bertrand and Schnoebelen, proof of Theorem 5.13).
 
 ## Sources
 
