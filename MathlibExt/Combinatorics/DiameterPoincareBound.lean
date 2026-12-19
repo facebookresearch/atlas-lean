@@ -15,10 +15,13 @@ public import Mathlib.Combinatorics.SimpleGraph.Hasse
 /-!
 # A sharp diameter bound for signed spectral expansion
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.9(4),(6), pp. 43–44. The exercise asks for the inverse-degree-diameter-size order
-for the upper end of the nontrivial spectrum. The explicit finite inequality and family of
-witnesses are proved here; they give no bound on the absolute values of the eigenvalues.
+for the upper end of the nontrivial spectrum. The inequality with the constant four is
+B. Mohar, "Eigenvalues, diameter, and mean distance in graphs", *Graphs and Combinatorics* 7
+(1991), 53–64, Theorem 4.2, inequality (4.1), attributed there to B. McKay
+(not read; unverified). A padded path gives an upper bound of the same order. The
+results give no bound on the absolute values of the eigenvalues.
 -/
 
 public section
@@ -107,9 +110,11 @@ For any real signal on a finite undirected rotation with $d$ labels per vertex, 
 reach $v$ and $f(u)\ge f(v)$, the squared drop is at most their support distance times
 $d(\|f\|^2-\langle f,Pf\rangle)$. Centering and connectivity outside this component are unnecessary.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.9(4),(6), p. 44, asks for a spectral estimate. This point-to-point geodesic
-estimate is proved here before choosing signal extrema. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.5, Problem 2.9(4),(6), p. 44, asks for a spectral estimate. This estimate along a shortest
+path is step (4.4), with the sum over the path bounded by the sum over all edges as in (4.5),
+of the proof of Theorem 4.2 in B. Mohar, "Eigenvalues, diameter, and mean distance in graphs",
+*Graphs and Combinatorics* 7 (1991), 53–64 (not read; unverified). -/
 theorem drop_le_dist (f : V → ℝ) {u v : V} (hr : (portGraph G).Reachable u v) (h : f v ≤ f u) :
     (f u - f v) ^ 2 ≤ (portGraph G).dist u v * ((Fintype.card K : ℝ) *
       ((∑ i, f i ^ 2) - ∑ i, f i * G.normalizedWalk f i)) := by
@@ -133,10 +138,11 @@ stochastic interpretation). For every real function $f$ summing to zero, four ti
 squared Euclidean norm is at most $NdD(\|f\|^2-\langle f,Pf\rangle)$. The formulation
 without division includes the constant zero signal and the one-vertex case.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.9(4),(6), p. 44, asks for the ordinary spectral gap of order $1/(dDN)$. The
-constant four and the positive-drop proof using a single geodesic between signal extrema are
-established here. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.5, Problem 2.9(4),(6), p. 44, asks for the ordinary spectral gap of order $1/(dDN)$. This
+inequality, with the constant four, is the Laplacian form of B. Mohar, "Eigenvalues, diameter,
+and mean distance in graphs", *Graphs and Combinatorics* 7 (1991), 53–64, Theorem 4.2,
+inequality (4.1), attributed there to B. McKay (not read; unverified). -/
 theorem poincare (conn : (portGraph G).Connected) (f : V → ℝ) (hm : ∑ u, f u = 0) :
     4 * (∑ u, f u ^ 2) ≤ (Fintype.card V : ℝ) * Fintype.card K * (portGraph G).diam *
       ((∑ u, f u ^ 2) - ∑ u, f u * G.normalizedWalk f u) := by
@@ -163,9 +169,11 @@ $d$ and support diameter $D$, the signed centered Rayleigh supremum satisfies
 $\lambda_2\le1-4/(NdD)$. This bounds $\lambda_2$ from above only; it gives no bound on the
 absolute values of the other eigenvalues. Self-loops count toward $d$ but do not shorten $D$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.9(4),(6), pp. 43–44, asks for a tight order on the nonabsolute second eigenvalue.
-The finite numerical bound here is obtained directly; no nonbipartiteness assumption or absolute
+The bound with the constant four is B. Mohar, "Eigenvalues, diameter, and mean distance in
+graphs", *Graphs and Combinatorics* 7 (1991), 53–64, Theorem 4.2, inequality (4.1), attributed
+there to B. McKay (not read; unverified). No nonbipartiteness assumption or absolute
 contraction conclusion is used. -/
 theorem signed_bound [Nontrivial V] [Nonempty K] (conn : (portGraph G).Connected) :
     G.lambdaTwo ≤ 1 - 4 / ((Fintype.card V : ℝ) * Fintype.card K * (portGraph G).diam) := by
