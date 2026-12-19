@@ -3,12 +3,7 @@
 For a presentation $\langle X\mid R\rangle$, the elementary Tietze transformations change either its relators or its generators:
 
 - Adjoin a relator implied by $R$, or delete a relator implied by the relators left in the presentation. Here an implied relator is a word belonging to the normal closure of the remaining defining relators in the free group on the generators used.
-- Adjoin a fresh generator $y$ with a defining relation $y=w$ for a word in the old generators and their inverses. Conversely, given a defining relation $y=w$ with $w$ independent of $y$, substitute $w$ for $y$ in the other relators and remove $y$ and its defining relation.
-
-## Depends on
-
-- [Group given by generators and relations](../../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presented-group.md)
-- [Free group](../../free-group.md)
+- Adjoin a fresh generator $y$ with a defining relation $y=w$ for a word in the old generators and their inverses. A relation $v_1 = v_2$ is recorded by the relator $v_1v_2^{-1}$. Conversely, given a defining relation $y=w$ with $w$ independent of $y$, substitute $w$ for $y$ in the other relators and remove $y$ and its defining relation.
 
 ## Sources
 
