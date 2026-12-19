@@ -27,9 +27,8 @@ namespace MathlibExt.Probability.ClassInvariantBitRounding
 open Finset
 variable {J : Type*} [Fintype J] [Nonempty J]
 
-/-- **Bias of a binary decision on one class.** A class contains $n$ equally probable
-outcomes and the function returns one on $k$ of them. Its statistical distance from a
-fair bit is the absolute deviation of $k/n$ from one half, for positive $n$.
+/-- **Bias of a binary decision on one class.** For natural numbers $k$ and $n$, the bias is
+the absolute deviation $|k/n-1/2|$ of $k/n$ from one half, where $k/0$ is read as $0$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.1, pp. 167–168; Definition 6.2, p. 169. Vadhan defines deterministic
@@ -93,16 +92,18 @@ theorem worst (n k : J → ℕ) :
          _ = _ := by rw [← sum_mul,unit,one_mul]
 
 open Classical in
-/-- **Minimax rule across an arbitrary finite partition.** On a nonempty finite family of
-nonempty finite classes, every compulsory bit rule incurs worst bias at least the largest
-parity cost. Select a half-sized subset independently in every class to achieve all its local
-minima at once. Hence exact fairness is possible precisely when every class size is even.
-The representation by separate class types means an input is its class and its member.
+/-- **Minimax rule across an arbitrary finite partition.** Let $J$ be a nonempty finite index
+set and, for each $j$, let $X_j$ be a nonempty finite class of size $n_j$. A rule $f$ sends each
+member of each class to a bit, so an input is a class together with one of its members. The loss
+of $f$ is the largest per-class bias $\max_j|k_j/n_j-1/2|$, where $k_j$ counts the members of
+$X_j$ that $f$ sends to one. Let $v=\max_j (n_j\bmod 2)/(2n_j)$. Then some rule has loss $v$,
+every rule has loss at least $v$, and $v=0$ exactly when every $n_j$ is even. See `worst` for
+the largest per-class bias as the worst bias over class-uniform mixtures.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.1, pp. 167–168; Definition 6.2, p. 169. The source discusses extraction from
-unknown biases. This minimax classifier for all class-uniform mixtures and its exact-fairness
-test are proved here. -/
+unknown biases. This minimax value of the largest per-class bias and its exact-fairness test are
+proved here. -/
 theorem minimax (X : J → Type*) [∀ j, Fintype (X j)] [∀ j, Nonempty (X j)] :
     let n := fun j ↦ Fintype.card (X j)
     let loss := fun f : (j : J) → X j → Bool ↦
@@ -119,6 +120,7 @@ theorem minimax (X : J → Type*) [∀ j, Fintype (X j)] [∀ j, Nonempty (X j)]
   have ex j : ∃ S : Finset (X j), S.card=n j/2 := by
     obtain ⟨S,_,h⟩ := (univ : Finset (X j)).exists_subset_card_eq (n := n j/2) (by simp [n]; omega)
     exact ⟨S,h⟩
+  -- A half-sized subset in every class attains every per-class minimum at once.
   choose S sz using ex; let f := fun j (x : X j) ↦ decide (x ∈ S j)
   have eq j : #{x | f j x=true} = n j/2 := by simp [f,sz]
   have opt : loss f=v := by
