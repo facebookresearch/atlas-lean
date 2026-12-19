@@ -251,17 +251,19 @@ private noncomputable def signedEquiv (k : K) (nz : k.val ≠ 0) :
 end SteinSextic
 open SteinSextic
 
-/-- **Dyadic relations of two units in a totally complex sextic order.**
-In the quotient by $X^6+X+1$ modulo $2^k$, put $u=X$, $v=X^3+X$ and $n=2^{k-1}$.
-For $1≤k≤8$ the equality $u^a v^b=1$ holds exactly when $n$ divides $b$ and $63n$
-divides $a+13b$. The independent generators $u$ and $vu^{-13}$ have orders $63n$ and
-$n$. At $k≥2$ adjoining $-1$ doubles the group. At $k=8$ it has $2064384$ elements
-after adjoining $-1$.
+/-- **Relations of $X$ and $X^3+X$ in $(\mathbb Z/2^k\mathbb Z)[X]/(X^6+X+1)$.**
+For $1≤k≤8$, in the ring $(\mathbb Z/2^k\mathbb Z)[X]/(X^6+X+1)$ the elements $u=X$ and
+$v=X^3+X$ are units; put $n=2^{k-1}$. For integers $a,b$, the equality $u^a v^b=1$ holds
+exactly when $n$ divides $b$ and $63n$ divides $a+13b$. The units $u$ and $vu^{-13}$ have
+orders $63n$ and $n$. For $k≥2$ the units $\pm u^a v^b$, with $a,b$ integers, form a set of
+$2\cdot 63n\cdot n$ elements, so adjoining $-1$ doubles the group; at $k=8$ this set has
+$2064384$ elements. At $k=1$ one has $-1=1$, so adjoining $-1$ adds nothing.
 
 Source: William Stein, *Algebraic Number Theory, a Computational Approach*,
 [§8.2.2, p. 95](https://wstein.org/books/ant/ant.pdf#page=95).
-Stein gives the sextic and the two global units. Their finite relations and the role of
-the sign at each dyadic modulus are derived here. -/
+Stein computes that the field defined by $X^6+X+1$ has signature $(0,3)$ and that $a$ and
+$a^3+a$, together with $-1$, generate its unit group. Their finite relations and the role
+of the sign at each dyadic modulus are derived here. -/
 public theorem dyadic_relations_of_two_units_in_a_totally_complex_sextic_order :
     (∀ k : K, (u k : R k)=x k ∧ (v k : R k)=x k^3+x k ∧
       orderOf (u k)=63*n k ∧ orderOf (w k)=n k) ∧
