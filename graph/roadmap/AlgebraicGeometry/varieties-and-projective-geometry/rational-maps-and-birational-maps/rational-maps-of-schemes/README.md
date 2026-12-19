@@ -1,10 +1,10 @@
 # Rational maps of schemes
 
-For schemes $X$ and $Y$, a rational map from $X$ to $Y$ is an equivalence class of pairs $(U,f)$, where $U$ is a dense open subscheme of $X$ and $f:U→Y$ is a morphism. Two pairs are equivalent if their maps agree on some dense open of $X$ contained in both domains.
+For schemes $X$ and $Y$, a rational map from $X$ to $Y$ is an equivalence class of pairs $(U,f)$, where $U$ is a dense open subscheme of $X$ and $f:U→Y$ is a morphism. Two pairs are equivalent if their restrictions agree as scheme morphisms on some dense open of $X$ contained in both domains. The source $X$ may be the empty scheme.
 
 ## Idea
 
-A representative carries a choice of domain. Shrinking a representative to a smaller dense open does not change its rational map, so disagreement outside the common domain is not part of the data.
+Shrinking the domain of a representative to a dense open does not change the rational map. To compare representatives, it suffices to find one dense open where their restrictions agree; agreement on their entire intersection is not required.
 
 ## Statements
 
