@@ -25,10 +25,13 @@ The threshold uses the order and the Tjurina number of $f$; the isomorphism in t
 
 - The colength $\tau(f)$ gives $\mathfrak m^{\tau(f)}\subseteq (f)+j(f)$, hence $\mathfrak m^{\tau(f)+2}\subseteq\mathfrak m(f)+\mathfrak m^2j(f)$ (proof of Corollary 2.3, p. 8).
 - Theorem 2.2 tests contact equivalence by the isomorphism of the higher Tjurina algebras when $\mathfrak m^{\lfloor(k+2s)/2\rfloor}\subseteq\mathfrak m(f)+\mathfrak m^2j(f)$, a containment ensured by the stated bound on $k$ (pp. 6–8).
+- [Higher Tjurina algebras are invariant under contact equivalence](higher-tjurina-algebras-are-invariant-under-contact-equivalence.md)
+- [The higher Tjurina containment criterion for contact equivalence](higher-tjurina-containment-criterion-for-contact-equivalence.md)
 
 ## Expansion
 
-Formalize the two equivalent index quantifiers in Corollary 2.3 using $K$-algebra isomorphisms and formal contact equivalence.
+
+The invariance result gives the isomorphism at every index, and the containment criterion uses finite contact determinacy to recover contact equivalence at a single index. Isolate the lifting step for the quotient isomorphism and the deduction of the ideal containment from the Tjurina number and the numerical bound. Then use these steps to derive the existential and universal formulations of Corollary 2.3.
 
 ## Sources
 
