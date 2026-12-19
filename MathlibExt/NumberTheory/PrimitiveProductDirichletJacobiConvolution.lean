@@ -17,9 +17,12 @@ import Mathlib.Tactic.LinearCombination
 namespace MetaMathlibExt
 
 /-- **Jacobi convolution of two Dirichlet characters with primitive product.**
-If the product of two characters modulo $m$ is primitive, their additive convolution is
-that product times the Jacobi sum, on all classes. In particular it vanishes on nonunits;
-primitivity of either individual factor is not needed.
+Let $m\ge 1$ and let $\chi,\varphi$ be complex Dirichlet characters modulo $m$, extended by
+zero on nonunits of $\mathbb Z/m\mathbb Z$. If their product $\chi\varphi$ has conductor $m$
+(no primitivity is assumed of $\chi$ or $\varphi$ separately), then for every $r$ modulo $m$,
+$$\sum_{a \bmod m}\chi(a)\,\varphi(r-a)=(\chi\varphi)(r)\,J(\chi,\varphi),\qquad
+J(\chi,\varphi)=\sum_{a \bmod m}\chi(a)\,\varphi(1-a).$$
+In particular the left-hand sum vanishes when $r$ is not a unit modulo $m$.
 
 Source: K. Conrad, [*Gauss and Jacobi sums on finite fields and Z/mZ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Gauss-Jacobi-sums.pdf),
 Theorem 4.22, p. 17, specialized to $\mathbb Z/m\mathbb Z$; cf. Theorem 3.15, pp. 8–9. -/
