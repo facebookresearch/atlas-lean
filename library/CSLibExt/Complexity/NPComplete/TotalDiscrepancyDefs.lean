@@ -16,32 +16,30 @@ public import Mathlib.Basic.Real.Basic
 /-!
 # TOTAL DISCREPANCY: definitions
 
-Definitions for the TOTAL DISCREPANCY decision problem shared between
-`WantedExt.Complexity.NPComplete.TotalDiscrepancyWanted` and
-`CSLibExt.Complexity.NPComplete.TotalDiscrepancyHardness`.
+Definitions for the TOTAL DISCREPANCY decision problem, extracted from
+`WantedExt.Complexity.NPComplete.TotalDiscrepancyWanted` so proved modules can import them.
 
-INSTANCE (Garey, Tarjan, and Wilfong, Section 2.1): `N, k ∈ ℤ⁺` and, for `1 ≤ i ≤ N`, a task
-length `lᵢ ∈ ℤ⁺` and a preferred midtime `Mᵢ ∈ ℤ⁺`. QUESTION: is there a schedule `S` such
-that `cost(S) = ∑ᵢ |mᵢ(S) - Mᵢ| ≤ k`, where `mᵢ(S)` is the actual midtime of task `i` in `S`
-(the time exactly half way between its starting and finishing times)?
+An instance specifies `N ≥ 1` tasks with positive integer lengths `lᵢ` and preferred midpoints
+`Mᵢ`, together with a positive integer budget `k`. A schedule chooses a real starting time `sᵢ : ℝ`
+for each task so that distinct tasks may touch at endpoints but do not overlap (`sᵢ + lᵢ ≤ sⱼ` or
+`sⱼ + lⱼ ≤ sᵢ`), giving each task the midpoint `sᵢ + lᵢ / 2`. An instance is feasible when some
+schedule has total midpoint deviation `∑ᵢ |sᵢ + lᵢ / 2 - Mᵢ| ≤ k`.
 
-A schedule assigns to each task `Tᵢ` a starting time `sᵢ` such that no two tasks overlap in
-their execution: the execution intervals `[sᵢ, sᵢ + lᵢ]` and `[sⱼ, sⱼ + lⱼ]` of any two tasks
-intersect only at their endpoints, so `mᵢ(S) = sᵢ + lᵢ / 2`. Starting times are real numbers
-and are not bounded below. Since every length is positive, two intervals meet only at
-endpoints exactly when one task finishes before the other starts. This is one-processor
-scheduling with symmetric earliness and tardiness penalties, `1||∑|Cⱼ - dⱼ|`; the source
-notes that preferred starting, completion and midpoint times are interchangeable. Binary
-encoding of all numbers.
+**Variant note.** The instance data `(lᵢ, Mᵢ)`, budget `k`, and midpoint-deviation objective follow
+Garey, Tarjan, and Wilfong (1986), Section 2.1, p. 3. Allowing unrestricted real starting times
+`sᵢ ∈ ℝ` (without a lower bound) is the ATLAS variant formalized here: the cited technical report
+requires nonnegative starting times (§2.1, p. 9; §2.2, p. 10), which changes answers on some
+instances, so the report's hardness proof does not transfer merely by identifying the two
+formulations.
 
-Encoding: the instance is decoded from a bitstring with the repository's
-canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
-bitstrings decoding to malformed instances, are no-instances.
+Encoding: instances are decoded from bitstrings using `MetaMathlibExt.BitstringEncoding` (binary
+encoding of all natural numbers); undecodable bitstrings and malformed instances are rejected.
 
 ## References
 
 * [M. R. Garey, R. E. Tarjan, and G. T. Wilfong, *One-Processor Scheduling of Tasks with Preferred
-  Starting Times* (Section 2.1, pp. 3-9)][garey1986preferred]
+  Starting Times* (Section 2.1, p. 3 for the data and midpoint objective; Section 2.1, p. 9 and
+  Section 2.2, p. 10 for nonnegative starting times)][garey1986preferred]
 * M. R. Garey, R. E. Tarjan, and G. T. Wilfong, "One-processor scheduling with symmetric earliness
   and tardiness penalties", *Mathematics of Operations Research* 13 (1988), 330-348,
   doi:10.1287/moor.13.2.330, Section 2.1 (not read; unverified).
