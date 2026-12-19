@@ -21,10 +21,12 @@ Graduate. This underlies the Cholesky and low-rank factorizations of the two-ele
 ## Proof depends on
 
 - [Cholesky decomposition of multivariate genetic and environmental covariance](../../../Biology/quantitative-genetics/covariance-between-relatives/classical-twin-design-and-the-ace-model/cholesky-decomposition-of-multivariate-ace-covariance.md)
+- [Fourier representation of the Coulomb form](fourier-representation-of-the-coulomb-form.md)
 
 ## Expansion
 
-With the unitary angular-wavenumber Fourier transform $\hat f(k)=(2\pi)^{-3/2}\int e^{-ik\cdot x}f(x)\,dx$, for $f\in L^1\cap L^{6/5}$ one has $D(f,f)=\iint\overline{f(r_1)}f(r_2)|r_1-r_2|^{-1}dr_1dr_2=4\pi\int|\hat f(k)|^2|k|^{-2}dk\ge0$: prove it for Schwartz $f$ from $\widehat{|x|^{-1}}=\sqrt{2/\pi}\,|k|^{-2}$ in this convention, then extend by density using the Hardy–Littlewood–Sobolev inequality $|D(f,g)|\le C\|f\|_{6/5}\|g\|_{6/5}$. Apply it to $f=\sum_{k,l}c_{kl}\chi_k\chi_l$ for the quadratic form. For the corollary, the inequality applied to $|f_s|$ and $|f_{s'}|$ for each pair of spin values makes the defining space–spin integral of $K_{ij}$ absolutely convergent; summing over the spins first then gives $K_{ij}=D(f,f)$ with $f=\sum_sf_s\in L^1\cap L^{6/5}$, hence $K_{ij}\ge0$. A positive semidefinite real matrix has a Cholesky factorization with zero pivots allowed (for example $L$ from the LDL decomposition of $V+\epsilon I$ and a compactness limit $\epsilon\to0$). The semidefinite Cholesky factorization is property 1 of the linked multivariate covariance page (every positive semidefinite matrix is $LL^{\mathsf T}$ with $L$ lower triangular). Missing prerequisites on the graph: the Fourier transform of $|x|^{-1}$ and the Hardy–Littlewood–Sobolev inequality.
+
+The [Fourier representation of the Coulomb form](fourier-representation-of-the-coulomb-form.md) gives $D(f,f)=4\pi\int_{\mathbb R^3}|\widehat f(k)|^2|k|^{-2}\,dk\ge0$ for real $f\in L^1\cap L^{6/5}$. For any real coefficient vector $c$ indexed by orbital pairs, take $f=\sum_{i,j}c_{ij}\chi_i\chi_j$ to identify $c^{\mathsf T}Vc$ with $D(f,f)$. For exchange, apply the real Coulomb form to $|f_s|$ and $|f_{s'}|$ for each pair of spin values to justify absolute convergence before summing over spins. Writing $\sum_s f_s=u+iv$ with real $u,v$, symmetry cancels the cross terms and gives $K_{ij}=D(u,u)+D(v,v)\ge0$. The linked semidefinite Cholesky result supplies $V=LL^{\mathsf T}$, including when $V$ is singular. A derivation of the Fourier identity by density still needs the distributional transform of $|x|^{-1}$ and the Hardy–Littlewood–Sobolev bound.
 
 ## Sources
 
