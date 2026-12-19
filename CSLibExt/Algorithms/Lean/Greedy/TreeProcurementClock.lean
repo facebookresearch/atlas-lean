@@ -426,6 +426,11 @@ next price. A newly compulsory edge is bought immediately; if still optional at 
 gets no payment. A continuation rule may depend on all prices and edge labels observed so
 far, encoded by the list of past events in newest-first order. It may not change rival events
 before its own first withdrawal. Once it quits while optional it cannot be purchased later.
+The definition accepts any family and any events. On the empty family the forcing test holds
+vacuously, so the owner is credited $P-v$ at once although nothing can be bought; an event
+naming the owner's own edge is processed by `withdraw` like any other and may delete the
+owner's completions. The clock reading above presumes a nonempty family and events naming
+only rival edges.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §15.4.2, pp. 271–272, and Exercise 15.4, p. 285 (remaining active on a descending clock). This finite event-history model and its stopping comparison are proved here. -/
 noncomputable def stoppingUtility (e : E) (v : ℝ) (stay : List (ℝ × E) → ℝ → Bool)
@@ -441,7 +446,10 @@ at each price at least its own cost. This holds against every exit decision base
 events, even if quitting between two events is allowed: before the next compulsory purchase
 an optional edge that quits earns zero. At a price equal to cost, buying yields zero utility.
 After any such optional withdrawal, no subsequent responses can restore that edge to a
-surviving completion.
+surviving completion. Both statements are proved for every family and event list, including
+the empty family and events naming the owner's own edge, on which `stoppingUtility` is
+defined as documented there; they describe the clock only for a nonempty family and events
+naming rival edges.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 15.4, p. 285, with the serial event convention for §15.4.2, p. 271. Optimal stopping along each finite no-own-exit history and irreversible elimination on exit are proved here. -/
 theorem optimal_stopping (e : E) (v : ℝ) (zs : List (ℝ × E))
@@ -498,7 +506,8 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- **Spanning-tree completions of a finite connected graph.**
 Keep each undirected edge's identity and represent each candidate tree by its finite edge
 set. The family consists of the bases of the graph's forest matroid: for a connected graph
-these are precisely its spanning trees, not arbitrary connected edge sets.
+these are precisely its spanning trees, not arbitrary connected edge sets. For a disconnected
+graph they are its maximal spanning forests.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §15.4.2, pp. 270–271 (spanning trees as feasible purchases). The graphic-basis representation and its equivalence to spanning trees are proved here. -/
 noncomputable def trees (G : SimpleGraph V) : Finset (Finset (Sym2 V)) := by
@@ -603,14 +612,17 @@ theorem residual_completions (G : SimpleGraph V) (hg : G.Connected) (xs : List (
 
 /-- **Descending procurement produces an actual minimum spanning tree and pivot receipts.**
 For a finite connected simple graph, process all graph edges in weakly decreasing order of
-their fixed cost reports in $[0,C]$. At the opening and after each serial dropout buy every
-newly compulsory edge. The resulting graph is a spanning tree of minimum total report. A
-purchased original bridge receives $C$; otherwise its clock price is the minimum cost of a
-tree avoiding it less the minimum cost of the other edges of a tree containing it. Requiring
+their fixed real cost reports (no bounds on the reports are assumed). At the opening and
+after each serial dropout buy every newly compulsory edge. The resulting graph is a spanning
+tree of minimum total report. A purchased original bridge receives $C$; otherwise its clock
+price is the minimum cost of a tree avoiding it less the minimum cost of the other edges of a
+tree containing it. Requiring
 the edge and not counting its own cost is the tree-completion form of contraction. A tie
 need not give a unique MST. This is a procurement threshold, not a minimum winning report.
+Since the reports are unbounded, the cap $C$ is not claimed to bound these quotes;
+`transfer_bounds` gives the bounds $c_e\le$ quote $\le C$ when every report lies in $[0,C]$.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §15.4.2, pp. 270–272, and Exercise 15.4, p. 285 (clock/MST payment equivalence question). The graph-level theorem for the stated serial convention with explicit alternative optima is proved here; the algebraic identities do not need the bounds on reports. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §15.4.2, pp. 270–272, and Exercise 15.4, p. 285 (clock/MST payment equivalence question). The graph-level theorem for the stated serial convention with explicit alternative optima is proved here. -/
 theorem tree_clock {G : SimpleGraph V} (hg : G.Connected) (c : Sym2 V → ℝ) (C : ℝ)
     (xs : List (Sym2 V)) (all : ∀ e ∈ G.edgeSet, e ∈ xs) (ord : xs.Pairwise fun x y => c y ≤ c x) :
     let W := purchase (trees G) xs
@@ -633,9 +645,11 @@ theorem tree_clock {G : SimpleGraph V} (hg : G.Connected) (c : Sym2 V → ℝ) (
   · apply p.2.1; intro T hT; by_contra no; exact conn ((deletion_connected hg e).mpr ⟨T, hT, no⟩)
 
 /-- **Ex post dropout incentives in the tree clock.**
-In a finite connected graph fix a true cost for one edge and fixed dropout prices for its
-rivals, all in the clock interval $[0,C]$. Quitting at the true cost is weakly better than
-quitting at any other admissible price and gives nonnegative utility. Both executions rerank
+In a finite simple graph, connected or not, the completions are the bases of its forest
+matroid: its spanning trees if it is connected, its maximal spanning forests otherwise. Fix a
+true cost for one edge, at most the opening cap $C$, and arbitrary real dropout prices for its
+rivals; no other bound is assumed. Quitting at the true cost is weakly better than quitting at
+any other real price and gives nonnegative utility. Both executions rerank
 the actual withdrawal prices, with arbitrary serial choices at ties. Paying the cap to a
 compulsory edge is included, and a loser neither incurs its cost nor receives a transfer.
 

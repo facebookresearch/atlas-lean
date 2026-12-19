@@ -119,3 +119,93 @@ example : ∀ B ∈ trees (⊤ : SimpleGraph Bool), s(false, true) ∈ B := by
   have conn := (deletion_connected connected_top s(false, true)).mpr ⟨B, hb, no⟩
   rw [eq, connected_bot_iff] at conn
   exact Bool.false_ne_true (conn.1.allEq false true)
+
+-- An empty completion family is not a feasible empty basis. With no completions the forcing
+-- test holds vacuously and `stoppingUtility` credits cap minus cost although nothing can be
+-- bought; with the single feasible empty basis the owner is not needed and gets zero.
+example (stay : List (ℝ × Fin 4) → ℝ → Bool) :
+    stoppingUtility (0 : Fin 4) 1 stay [] ∅ 10 [] = 9 ∧
+      stoppingUtility (0 : Fin 4) 1 stay [] {∅} 10 [] = 0 := by
+  constructor <;> norm_num [stoppingUtility]
+
+-- The actual graph: a triangle on 0, 1, 2 with a pendant bridge from 2 to 3.
+private def tri : SimpleGraph (Fin 4) :=
+  fromRel fun a b => (a = 0 ∧ b = 1) ∨ (a = 0 ∧ b = 2) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 3)
+
+private lemma conn_of (H : SimpleGraph (Fin 4)) (h : ∀ x, H.Reachable x 2) : H.Connected :=
+  (connected_iff _).mpr ⟨fun i j => (h i).trans (h j).symm, inferInstance⟩
+
+private lemma not_conn (H : SimpleGraph (Fin 4)) {v w : Fin 4} (hvw : v ≠ w)
+    (h : ∀ x, ¬ H.Adj v x) : ¬ H.Connected := by
+  intro hc; obtain ⟨p⟩ := hc.preconnected v w
+  cases p with
+  | nil => exact hvw rfl
+  | cons a _ => exact h _ a
+
+private lemma tri_conn : tri.Connected := by
+  apply conn_of; intro x; fin_cases x
+  · exact Adj.reachable (by simp [tri])
+  · exact Adj.reachable (by simp [tri])
+  · exact Reachable.rfl
+  · exact Adj.reachable (by simp [tri])
+
+-- Deleting either tied triangle edge keeps the graph connected.
+private lemma del01 : (tri.deleteEdges {s(0, 1)}).Connected := by
+  apply conn_of; intro x; fin_cases x
+  · exact Adj.reachable (by simp [tri])
+  · exact Adj.reachable (by simp [tri])
+  · exact Reachable.rfl
+  · exact Adj.reachable (by simp [tri])
+
+private lemma del02 : (tri.deleteEdges {s(0, 2)}).Connected := by
+  apply conn_of; intro x; fin_cases x
+  · exact (Adj.reachable (show (tri.deleteEdges {s(0, 2)}).Adj 0 1 by simp [tri])).trans
+      (Adj.reachable (by simp [tri]))
+  · exact Adj.reachable (by simp [tri])
+  · exact Reachable.rfl
+  · exact Adj.reachable (by simp [tri])
+
+-- After one tied edge drops, the other is a bridge: vertex 0 would be isolated.
+private lemma del01_02 : ¬ ((tri.deleteEdges {s(0, 1)}).deleteEdges {s(0, 2)}).Connected :=
+  not_conn _ (show (0 : Fin 4) ≠ 1 by decide) fun x => by fin_cases x <;> simp [tri]
+
+private lemma del02_01 : ¬ ((tri.deleteEdges {s(0, 2)}).deleteEdges {s(0, 1)}).Connected :=
+  not_conn _ (show (0 : Fin 4) ≠ 1 by decide) fun x => by fin_cases x <;> simp [tri]
+
+-- The pendant edge is a bridge at the opening: vertex 3 would be isolated.
+private lemma del23 : ¬ (tri.deleteEdges {s(2, 3)}).Connected :=
+  not_conn _ (show (3 : Fin 4) ≠ 2 by decide) fun x => by fin_cases x <;> simp [tri]
+
+-- The two serial orders of the tied dropouts of edges 01 and 02 delete different edges of the
+-- actual graph; in each order the second tied edge has become a bridge and stays.
+example : [s(0, 1), s(0, 2)].foldl withdraw (trees tri) = trees (tri.deleteEdges {s(0, 1)}) ∧
+    [s(0, 2), s(0, 1)].foldl withdraw (trees tri) = trees (tri.deleteEdges {s(0, 2)}) := by
+  classical
+  constructor
+  · rw [(residual_completions tri tri_conn [s(0, 1), s(0, 2)]).2]
+    simp only [List.foldl_cons, List.foldl_nil, ite_eq_left del01, ite_eq_right del01_02]
+  · rw [(residual_completions tri tri_conn [s(0, 2), s(0, 1)]).2]
+    simp only [List.foldl_cons, List.foldl_nil, ite_eq_left del02, ite_eq_right del02_01]
+
+-- The opening bridge is paid the cap whatever the reports and the event order, while the
+-- edge 02, forced by the tied dropout of 01 at price 9, is paid that rival's price.
+example (C : ℝ) (c : Sym2 (Fin 4) → ℝ) (xs : List (Sym2 (Fin 4))) :
+    quote c s(2, 3) (trees tri) C xs = C := by
+  have forced : ∀ B ∈ trees tri, s(2, 3) ∈ B := by
+    intro B hb; by_contra no; exact del23 ((deletion_connected tri_conn _).mpr ⟨B, hb, no⟩)
+  cases xs with
+  | nil => rfl
+  | cons x xs => rw [quote, ite_eq_left forced]
+
+example (C : ℝ) (c : Sym2 (Fin 4) → ℝ) (h01 : c s(0, 1) = 9) (xs : List (Sym2 (Fin 4))) :
+    quote c s(0, 2) (trees tri) C (s(0, 1) :: s(0, 2) :: xs) = 9 := by
+  classical
+  have free : ¬ ∀ B ∈ trees tri, s(0, 2) ∈ B := by
+    intro h; obtain ⟨B, hb, nb⟩ := (deletion_connected tri_conn _).mp del02; exact nb (h B hb)
+  have step : withdraw (trees tri) s(0, 1) = trees (tri.deleteEdges {s(0, 1)}) := by
+    have := (residual_completions tri tri_conn [s(0, 1)]).2
+    simpa only [List.foldl_cons, List.foldl_nil, ite_eq_left del01] using this
+  have forced : ∀ B ∈ withdraw (trees tri) s(0, 1), s(0, 2) ∈ B := by
+    rw [step]; intro B hb; by_contra no
+    exact del01_02 ((deletion_connected del01 _).mpr ⟨B, hb, no⟩)
+  rw [quote, ite_eq_right free, quote, ite_eq_left forced, h01]
