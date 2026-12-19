@@ -8,9 +8,9 @@ In terms of nonnegative cones, for each order cone $P$ on $K$ one can find an or
 
 - [Field](../../field.md)
 - [Subfield](../../subfield.md), for the inclusion of the base in the extension.
+- [Maximal proper preorderings of a field](../field-orders-from-maximal-preorderings.md), for the nonnegative cone of a field order.
 - [An ordered field](../../../../SetTheory/number-systems/order-completeness-of-the-real-line/ordered-field.md), for the notion of a field order.
 - [Subfields inherit the strict order of the ambient field](../../../ordered-algebraic-structures/ordered-rings-and-fields/ordered-fields-and-semifields/subfields-inherit-the-strict-order-of-the-ambien/statement.md), for the restriction to $K$ of a field order on $L$.
-- [Maximal proper preorderings of a field](../maximal-preorderings.md), for the nonnegative cone of a field order.
 - [Degree of a field extension](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md), applied to $L$ over $K$.
 - [Any two bases are indexed by sets of the same cardinality](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md), for independence of the dimension from the chosen basis.

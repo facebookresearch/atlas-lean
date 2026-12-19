@@ -12,7 +12,7 @@ The order $Q$ on $L$ is part of the data. It is the ordered extension of the **m
 - [Field](../../field.md)
 - [Real closure of a field with a specified order](definition.md), which carries the real-closed field notion and its square-cone order used for the target $R$.
 - [Subfield](../../subfield.md), for the inclusion $K\subseteq L$.
-- [Maximal proper preorderings of a field](../maximal-preorderings.md), for the orders on the fields.
+- [Maximal proper preorderings of a field](../field-orders-from-maximal-preorderings.md), for the orders on the fields.
 - [Extending a prescribed order to a field extension](../order-extension-to-a-field.md), for the hypothesis that the order on $L$ restricts to the one on $K$.
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../../../RingTheory/integral-extensions/integral-extension.md), specialized to fields: every element of $L$ satisfies a monic polynomial over $K$, equivalently a nonzero polynomial over $K$.
 
