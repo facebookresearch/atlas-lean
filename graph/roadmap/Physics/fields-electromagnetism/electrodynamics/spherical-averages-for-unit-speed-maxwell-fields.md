@@ -33,10 +33,7 @@ Here $D F(y)[y-x]$ is the spatial derivative of the initial vector field $F$ at 
 ## Proof depends on
 
 - [Source-free fields in a homogeneous medium obey the wave or telegraph equation](../electromagnetic-radiation-foundations/wave-and-telegraph-equations-in-a-homogeneous-medium.md): with $\epsilon=\mu=1$ and $\sigma=0$, each Cartesian component of $E$ and $B$ solves the unit-speed wave equation, so the scalar Kirchhoff formula applies componentwise.
-
-## Expansion
-
-Attach the scalar unit-speed Kirchhoff formula (Kinnunen, §6.4, (6.16), p. 180) used with the curl-determined velocity of each component in §6.8.
+- [Kirchhoff's formula for the three-dimensional unit-speed wave equation](kirchhoff-formula-in-three-dimensions.md): apply the scalar formula to each Cartesian component, taking the initial position from $E_0$ or $B_0$ and the initial velocity from $\nabla\times B_0$ or $-\nabla\times E_0$, respectively.
 
 ## Sources
 
