@@ -1476,11 +1476,17 @@ private lemma newman_estimate_aux (f : ℝ → ℂ) (B : ℝ)
           add_le_add (add_le_add h12 h14) h13
       _ = 20 * B / R + 2 * M / T + 2 * R * M * Real.exp (-δ * T) := by ring
 
-/-- **Newman's estimate at finite height.** For a measurable function bounded by `B` on the
-positive half-line, suppose its Laplace transform `G` extends analytically to the rectangle
-`[-δ,R] × [-R,R]`, with `0 < δ < R`. If `G` times the Newman kernel is bounded by `M` on
-the left part of the boundary, the integral up to `T > 0` differs from `G 0` by at most
-`(20 B/R + 2 M/T + 2 R M exp(-δ T))/(2π)`. -/
+/-- **Newman's estimate at finite height.** Let $B,M \ge 0$, $0 < \delta < R$ and $T > 0$.
+Let $f : \mathbb{R} \to \mathbb{C}$ be almost everywhere strongly measurable with respect to
+Lebesgue measure on $(0,\infty)$ and satisfy $|f(t)| \le B$ for every $t \ge 0$.
+Suppose that for every $z$ with $\operatorname{Re} z > 0$, the Laplace transform of $f$
+converges absolutely and equals $G(z)$, and that $G : \mathbb{C} \to \mathbb{C}$ is analytic
+at every point of the closed rectangle $[-\delta,R] \times [-R,R]$.
+
+For the kernel $K_R(z) = (1 + z^2/R^2)/z$, assume $|G(z)K_R(z)| \le M$ on the segment
+$\operatorname{Re} z = -\delta$, $|\operatorname{Im} z| \le R$ and on both segments
+$\operatorname{Im} z = \pm R$, $-\delta \le \operatorname{Re} z \le 0$. Then
+$$2\pi \left|G(0) - \int_0^T f(t)\,dt\right| \le 20 B/R + 2 M/T + 2 R M e^{-\delta T}.$$ -/
 theorem newman_tauberian_bound (f : ℝ → ℂ) (B : ℝ)
     (hfmeas : AEStronglyMeasurable f (volume.restrict (Set.Ioi 0)))
     (hB : 0 ≤ B) (hbound : ∀ t : ℝ, 0 ≤ t → ‖f t‖ ≤ B)

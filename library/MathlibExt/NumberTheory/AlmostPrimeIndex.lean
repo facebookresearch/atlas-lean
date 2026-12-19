@@ -828,4 +828,31 @@ public theorem almostPrimeIndexSet_count_asymptotic {k : ℕ} {ks : List ℕ}
           Real.log (Real.log x) :=
   AlmostPrimeIndex.iterate hpos
 
+open Asymptotics in
+/-- **Counting almost primes of almost prime index.** Let $j, k \ge 1$ be integers and, for real
+$x$, let $N_{jk}(x)$ be the number of $j$-almost primes $n \le x$ whose index in the increasing
+enumeration of the $j$-almost primes, counted from $1$, is a $k$-almost prime. Writing
+$M(x) = \frac{x \, (\log \log x)^{j+k-2}}{(\log x)^2 \, (j-1)! \, (k-1)!}$, we have
+$N_{jk}(x) - M(x) = O(M(x) / \log \log x)$ as $x \to \infty$.
+
+Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
+INTEGERS 24 (2024), Article A99, Theorem 3 (`integers-2024-A99-thm-3`). -/
+public theorem almostPrimeIndexSet_pair_count_asymptotic {j k : ℕ} (hj : 1 ≤ j)
+    (hk : 1 ≤ k) :
+    (fun x : ℝ => (Set.ncard {n : ℕ | n ∈ almostPrimeIndexSet j [k] ∧ (n : ℝ) ≤ x} : ℝ) -
+        x / Real.log x ^ 2 * Real.log (Real.log x) ^ (j + k - 2) /
+          ((j - 1).factorial * (k - 1).factorial))
+      =O[atTop] fun x => x / Real.log x ^ 2 * Real.log (Real.log x) ^ (j + k - 2) /
+          ((j - 1).factorial * (k - 1).factorial) / Real.log (Real.log x) := by
+  have h := almostPrimeIndexSet_count_asymptotic (k := j) (ks := [k])
+    (by simpa using And.intro hj hk)
+  have he : j - 1 + (k - 1) = j + k - 2 := by omega
+  simp only [List.length_cons, List.length_nil, zero_add, one_add_one_eq_two, List.map_cons,
+    List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
+  have weights (u : ℝ) : u ^ (j - 1) / (j - 1).factorial * (u ^ (k - 1) / (k - 1).factorial) =
+      u ^ (j + k - 2) / ((j - 1).factorial * (k - 1).factorial) := by
+    rw [div_mul_div_comm, ← pow_add, he]
+  simp only [weights] at h
+  simpa only [mul_div_assoc] using h
+
 end MetaMathlibExt
