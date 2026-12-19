@@ -22,35 +22,39 @@ namespace Cslib.Complexity.IntervalFactor
 private abbrev W := List Bool
 
 /-- **Unsigned value of a little-endian digit row.**
-A finite row of bits denotes a natural number; padding on the high end with zeroes does not
-change it. The empty row has value zero. Numeral width is explicit and not a unit-cost integer.
+A finite row of bits $s_0,\dots,s_{k-1}$, lowest bit first, has value $\sum_j s_j2^j$, where a
+bit counts as $0$ or $1$. It is defined as Lean's little-endian decoder `BitVec.ofBoolListLE`
+read as a natural number, so it is below $2^k$. The empty row has value zero.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §2.1, factoring entry of Example 2.2,
 p. 41, <https://theory.cs.princeton.edu/complexity/book.pdf>.
 The source uses numeric inputs. Their little-endian representation is defined here. -/
-def number : List Bool → ℕ | [] => 0 | b::s => b.toNat+2*number s
-private theorem fit (x : W) : number x < 2^x.length := by
-  induction x with | nil => decide | cons b s ih => cases b <;> simp [number,Nat.pow_succ] <;> omega
+def number (s : List Bool) : ℕ := (BitVec.ofBoolListLE s).toNat
+@[simp] private theorem number_nil : number [] = 0 := rfl
+@[simp] private theorem number_cons (b : Bool) (s : List Bool) :
+    number (b::s) = b.toNat+2*number s := by
+  simp only [number, BitVec.ofBoolListLE, BitVec.toNat_concat]; cases b <;> simp <;> omega
+private theorem fit (x : W) : number x < 2^x.length := (BitVec.ofBoolListLE x).isLt
 private def digits (w a : ℕ) : W := match w with
   | 0 => [] | k+1 => (a%2 == 1)::digits k (a/2)
 private theorem digits_len (w a : ℕ) : (digits w a).length = w := by
   induction w generalizing a with | zero => rfl | succ w ih => simp [digits,ih]
 private theorem digits_num (w a : ℕ) (h : a < 2 ^ w) : number (digits w a) = a := by
   induction w generalizing a with
-  | zero => simp [digits,number]; omega
+  | zero => simp [digits]; omega
   | succ w ih => rw [Nat.pow_succ] at h
                  rcases (show a%2 = 0 ∨ a%2 = 1 by omega) with e | e <;>
-                   simp [digits,number,e,ih _ (by omega : a/2 < 2^w)] <;> omega
+                   simp [digits,e,ih _ (by omega : a/2 < 2^w)] <;> omega
 private theorem high_zero (x : W) : number (x++[false]) = number x := by
-  induction x with | nil => rfl | cons b x ih => simp [number,ih]
+  induction x with | nil => rfl | cons b x ih => simp [ih]
 private theorem low_bits (w : ℕ) (x : W) (h : number x < 2 ^ w) : number (x.take w) = number x := by
   induction w generalizing x with
-  | zero => simp [number]; omega
+  | zero => simp; omega
   | succ w ih => cases x with
     | nil => rfl
     | cons b s =>
-      have le : number s < 2^w := by rw [Nat.pow_succ] at h; change _+2*number s < _ at h; omega
-      simp [List.take_succ_cons,number,ih _ le]
+      have le : number s < 2^w := by rw [Nat.pow_succ, number_cons] at h; omega
+      simp [List.take_succ_cons,ih _ le]
 private def borrow (a b c : Bool) := (a.xor b).xor c
 private def out (a b c : Bool) := (!a && (b || c)) || (b && c)
 private theorem column (a b c : Bool) :
@@ -63,11 +67,12 @@ private theorem sub_spec (x y : W) (c : Bool) (len : x.length = y.length) :
     (sub x y c).1.length = x.length ∧
     number (sub x y c).1 + number y + c.toNat = number x+2^x.length*(sub x y c).2.toNat := by
   induction x generalizing y c with
-  | nil => cases y <;> simp_all [sub,number]
+  | nil => cases y <;> simp_all [sub]
   | cons a x ih => cases y with
     | nil => simp at len
     | cons b y => have spec := ih y (out a b c) (by simpa using len); have col := column a b c
-                  simp only [sub,List.length_cons,number,Nat.pow_succ]; refine ⟨by rw [spec.1],?_⟩
+                  simp only [sub,List.length_cons,number_cons,Nat.pow_succ]
+                  refine ⟨by rw [spec.1],?_⟩
                   nlinarith only [spec.2,col]
 private theorem under (x y : W) (len : x.length = y.length) :
     (sub x y false).2 = true ↔ number x < number y := by
@@ -77,7 +82,7 @@ private def zeros (w : ℕ) := List.replicate w false
 private theorem num_zeros (w : ℕ) : number (zeros w) = 0 := by
   induction w with
   | zero => rfl
-  | succ w ih => change 0+2*number (zeros w) = 0; rw [ih]
+  | succ w ih => change number (false :: zeros w) = 0; rw [number_cons, ih]; rfl
 private def round (d r : W) (b : Bool) :=
   let wide := b::r
   let (diff,carry) := sub wide (d++[false]) false
@@ -88,7 +93,7 @@ private theorem round_ok (d r : W) (b : Bool) (hr : r.length = d.length)
     number (round d r b).2 + (round d r b).1.toNat * number d = 2*number r+b.toNat := by
   let a := b::r; let v := d++[false]; have sz : a.length = v.length := by simp [a,v,hr]
   have spec := sub_spec a v false sz; have cut := under a v sz; have h0 := high_zero d
-  have val : number a = b.toNat+2*number r := rfl
+  have val : number a = b.toNat+2*number r := number_cons b r
   have vv : number v = number d := h0
   have limit := fit d; have bit : b.toNat ≤ 1 := by cases b <;> decide
   by_cases e : (sub a v false).2 = true
@@ -115,24 +120,24 @@ private theorem offset (p q : ℕ) (s : W) : feed (p+q) s = feed p s + 2^s.lengt
                    rw [show 2*(p+q)+b.toNat = (2*p+b.toNat)+2*q by ring,ih]
                    simp [feed,Nat.pow_succ]; ring
 private theorem num_append (x y : W) : number (x++y) = number x+2^x.length*number y := by
-  induction x with | nil => simp [number] | cons b x ih => simp [number,ih,Nat.pow_succ]; ring
+  induction x with | nil => simp | cons b x ih => simp [ih,Nat.pow_succ]; ring
 private theorem reversed (x : W) : feed 0 x.reverse = number x := by
   have app (x y : W) (r : ℕ) : feed r (x++y) = feed (feed r x) y := by
     induction x generalizing r with | nil => rfl | cons b x ih => exact ih (2*r+b.toNat)
   induction x with
   | nil => rfl
-  | cons b x ih => simp [List.reverse_cons,app,ih,feed,number,Nat.add_comm]
+  | cons b x ih => simp [List.reverse_cons,app,ih,feed,Nat.add_comm]
 private theorem divided (d s r : W) (len : r.length = d.length) (lt : number r < number d) :
     (scan d s r).1.length = s.length ∧ (scan d s r).2.length = d.length ∧
     number (scan d s r).2 < number d ∧
     number (scan d s r).1 * number d + number (scan d s r).2 = feed (number r) s := by
   induction s generalizing r with
-  | nil => simp [scan,number,feed,len,lt]
+  | nil => simp [scan,feed,len,lt]
   | cons b s ih =>
     obtain ⟨l,small,eq⟩ := round_ok d r b len lt
     obtain ⟨ql,rl,bd,id⟩ := ih _ l small
-    simp only [scan,List.length_append,ql,List.length_cons,num_append,number,
-      Nat.mul_zero,Nat.add_zero]; refine ⟨rfl,rl,bd,?_⟩
+    simp only [scan,List.length_append,ql,List.length_cons,num_append,number_cons,
+      number_nil,Nat.mul_zero,Nat.add_zero]; refine ⟨rfl,rl,bd,?_⟩
     rw [feed,←eq,offset]; nlinarith only [id]
 
 /-- **Restore or keep a binary subtraction at each dividend digit.**
@@ -228,7 +233,7 @@ checks are specified here. -/
   | none => false | some (x,l,u) => d.length == x.length && d.any id && cmp l d && cmp d u &&
     !(divide x d).2.any id
 private theorem nonzero (r : W) : r.any id = true ↔ 0 < number r := by
-  induction r with | nil => simp [number] | cons b r ih => cases b <;> simp [number,ih]
+  induction r with | nil => simp | cons b r ih => cases b <;> simp [ih]
 private theorem verifies {s x l u : W} (e : split s = some (x, l, u)) (d : W) :
     verify s d = true ↔ d.length = x.length ∧ 0 < number d ∧ number l ≤ number d ∧
       number d ≤ number u ∧ number d ∣ number x := by

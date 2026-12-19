@@ -32,3 +32,12 @@ private def test (w N L U d : Nat) := verify (enc w N L U) (row w d)
 #guard audit (enc 5 30 7 9) (row 5 8) == (false,680)
 #guard audit (enc 5 30 5 6) (row 5 5) == (true,680)
 #guard audit (enc 5 30 5 6) (List.replicate 100 true) == (false,320)
+-- An exact divisor just above the upper endpoint fails; the same divisor passes once the
+-- upper endpoint reaches it.
+#guard test 3 6 1 3 3
+#guard !(test 3 6 1 2 3)
+-- A divisor that passes at full width fails when its witness is one bit short.
+#guard test 3 6 2 4 3
+#guard !(verify (enc 3 6 2 4) (row 2 3))
+-- A two-bit trailing fragment after the interleaved tracks fails.
+#guard !(verify (enc 3 6 2 4 ++ [true, false]) (row 3 3))
