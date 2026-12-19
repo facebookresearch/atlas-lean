@@ -59,22 +59,19 @@ theorem dominanceCost_mem (i : Fin 2) (s : Fin 2 → Fin 2) :
   unfold dominanceCost
   split_ifs <;> constructor <;> linarith
 
-/-- The uniform mixed strategy on two actions. -/
+/-- The uniform mixed strategy on two actions: the strategy that plays action `0` with
+probability `1/2`. -/
 noncomputable def uniform : StdSimplex ℝ (Fin 2) :=
-  StdSimplex.ofWeights (fun _ => 1 / 2) (fun _ => by norm_num) (by norm_num)
+  firstProbEquiv.symm ⟨1 / 2, by norm_num, by norm_num⟩
 
 theorem eq_uniform_iff (x : StdSimplex ℝ (Fin 2)) : x = uniform ↔ x.weights 0 = 1 / 2 := by
-  refine ⟨fun h => by simp [h, uniform], fun h => StdSimplex.ext (Finsupp.ext ?_)⟩
-  have := x.total_fin_two
-  refine Fin.forall_fin_two.2 ⟨?_, ?_⟩ <;> simp only [uniform, StdSimplex.ofWeights_weights] <;>
-    linarith
+  rw [uniform, Equiv.eq_symm_apply, Subtype.ext_iff, firstProbEquiv_apply]
 
 theorem eq_single_zero_iff (x : StdSimplex ℝ (Fin 2)) :
     x = StdSimplex.single 0 ↔ x.weights 0 = 1 := by
-  refine ⟨fun h => by simp [h], fun h => StdSimplex.ext (Finsupp.ext ?_)⟩
-  have := x.total_fin_two
-  refine Fin.forall_fin_two.2 ⟨?_, ?_⟩ <;> simp only [StdSimplex.weights_single] <;>
-    simp <;> linarith
+  rw [← firstProbEquiv.injective.eq_iff, Subtype.ext_iff, firstProbEquiv_apply,
+    firstProbEquiv_apply]
+  simp
 
 -- The unique Nash equilibrium of matching pennies is the pair of uniform strategies.
 theorem pennies_unique (x y : StdSimplex ℝ (Fin 2)) :
