@@ -95,12 +95,13 @@ theorem envelope [MetrizableSpace X] (A S : Set X) (sub : S ⊆ A) :
   have pre := sep.preimage (cf.prodMap (continuous_id (X := S)))
   exact pre.mono Subset.rfl (fun _ h ↦ fun z ↦ h (hi z))
 
-/-- **Normality of the full-probe product and metrizability of the modification.**
+/-- **Normality of $X_A\times A$ and metrizability of $X_A$.**
 
-For a metrizable $X$, the following are equivalent: $X_A\times A$ is normal; its diagonal
-and wall have disjoint open neighborhoods; $A$ is a countable union of closed sets in the
-original space; and $X_A$ is metrizable. The second factor $A$ always carries the original
-subspace topology, even though it is discrete as a subspace of $X_A$.
+Let $X$ be metrizable, $A\subseteq X$, and $X_A$ the Michael modification of $X$ along $A$,
+with the second factor $A$ carrying its subspace topology from $X$. The following are
+equivalent: $X_A\times A$ is normal; the diagonal $\{(a,a):a\in A\}$ and the wall
+$(X\setminus A)\times A$ have disjoint open neighborhoods in $X_A\times A$; $A$ is a
+countable union of closed subsets of $X$; $X_A$ is metrizable.
 
 Source: Metrizability versus the $F_\sigma$ condition is Proposition 3 of A. W. Miller,
 [*On squares of spaces and $F_\sigma$-sets*](https://arxiv.org/pdf/math/0404421v1), p. 3,
