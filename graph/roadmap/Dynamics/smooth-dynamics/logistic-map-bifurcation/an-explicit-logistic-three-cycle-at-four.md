@@ -10,9 +10,14 @@ form one orbit of least period three. Starting at the first point, $L_4$ visits 
 
 - [Logistic Map](logistic-map.md)
 
+## Proof depends on
+
+- [Dyadic branch formulas for iterates of the full tent map](dyadic-branch-formulas-for-iterates-of-the-full-tent-map.md)
+- [The full tent and the quadratic map at four](../../low-dimensional-dynamics/finite-branch-interval-models/tent-and-quadratic-at-four.md)
+
 ## Expansion
 
-Attach the verification for the three points in (11.7) that the third iterate returns the first point and that it is not fixed, §11.2, p. 295.
+The [dyadic branch formulas](dyadic-branch-formulas-for-iterates-of-the-full-tent-map.md) give the iterates on the tent-map side of the [conjugacy](../../low-dimensional-dynamics/finite-branch-interval-models/tent-and-quadratic-at-four.md). Use them to verify the third return and show that the first point is not fixed. Teschl, §11.2, p. 295, (11.7), lists the three coordinates without printing this calculation.
 
 ## Sources
 
