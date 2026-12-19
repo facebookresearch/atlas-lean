@@ -12,5 +12,5 @@ Multivariate series, diagonals and coefficient extractions; the geometry of conv
 
 ## Related topics
 
-- [Lipshitz’s diagonal theorem](../../../riordan-arrays-transforms/holonomic-and-p-recursive-theory/lipshitz-diagonal-theorem.md)
+- [Lipshitz’s diagonal theorem](../../../riordan-arrays-transforms/holonomic-and-p-recursive-theory/complete-diagonal-closure.md)
 - [Several complex variables](../../../../Analysis/complex-analysis/several-complex-variables/README.md)

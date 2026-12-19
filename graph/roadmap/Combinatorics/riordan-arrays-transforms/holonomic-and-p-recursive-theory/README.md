@@ -11,12 +11,32 @@ Stanley's algebraic theory of D-finite formal power series and P-recursive seque
 - [Effective closure of P-recursive sequences under sum, Hadamard product, and Cauchy product](precursive-closure-sum-hadamard-cauchy.md)
 - [Closure of P-recursive sequences under affine subsequences and interlacing](precursive-closure-affine-subsequences.md)
 - [Initial-value uniqueness and finite zero-testing for P-recursive sequences](precursive-initial-value-uniqueness.md)
-- [Lipshitz's diagonal theorem for multivariate D-finite power series](lipshitz-diagonal-theorem.md)
 - [Birkhoff–Trjitzinsky formal asymptotic basis for P-recursive sequences](birkhoff-trjitzinsky-asymptotic-transfer.md)
 - [Finite changes preserve a P-recursive order bound](is-precursive-of-order-of-forall-ge-eq.md)
 - [P-recursiveness in prime characteristic](is-precursive-of-order-zero-of-char-p.md)
 - [Increasing the order bound for a D-finite series](is-dfinite-of-order-of-le.md)
 - [D-finiteness in prime characteristic](is-dfinite-of-order-of-char-p.md)
+
+## Diagonals of D-finite series
+
+- [D-finiteness in several variables](multivariate-d-finiteness.md)
+- [One differential equation per variable](pure-derivative-equations.md)
+- [Elementary diagonal of a formal power series](elementary-diagonal.md)
+- [The main diagonal by successive elementary diagonals](iterated-elementary-diagonals.md)
+- [An elementary diagonal as a formal residue](diagonal-as-formal-residue.md)
+- [Differential elimination by dimension counting](differential-elimination.md)
+- [A polynomial telescoper for a holonomic differential ideal](differential-telescoper.md)
+- [A telescoper annihilates the formal residue](formal-residue-of-telescoper.md)
+- [Lipshitz's theorem for elementary diagonals](elementary-diagonal-closure.md)
+- [Lipshitz's theorem for the complete diagonal](complete-diagonal-closure.md)
+
+For [Hadamard products](precursive-closure-sum-hadamard-cauchy.md), the series to diagonalize is $f(x)g(y)$ for two univariate D-finite series $f$ and $g$. For an example with a rational input regular at the origin, the [Apéry numbers](../../../NumberTheory/not-yet-classified/sequences/apery-number.md) are the diagonal coefficients of
+
+$$
+\frac{1}{(1-x_1-x_2)(1-x_3-x_4)-x_1x_2x_3x_4}.
+$$
+
+See [Chen, Kauers and Koutschan, *Creative Telescoping*, §1.12, pp. 57–58](https://arxiv.org/pdf/2505.05345v1) for the diagonal and Hadamard operations, and [Straub, *Multivariate Apéry numbers and supercongruences of rational functions*, Theorem 1.1, (6), p. 2 of the author's version](https://arminstraub.com/downloads/pub/multivariateapery.pdf) for the rational function.
 
 ## Related topics
 
