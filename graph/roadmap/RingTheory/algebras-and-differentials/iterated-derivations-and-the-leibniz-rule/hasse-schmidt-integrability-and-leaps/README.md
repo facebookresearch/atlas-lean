@@ -11,6 +11,7 @@ How far can an ordinary derivation be continued as the first coefficient of a mu
 - [Logarithmic higher derivations along an ideal](ideal-preserving-sequences.md)
 - [Logarithmic subgroups and integrable first-component submodules](integrable-submodules.md)
 - [A leap in the modules of integrable derivations](leaps.md)
+- [Right composition by a logarithmic Hasse–Schmidt sequence](right-logarithmic-composition.md)
 
 ## Polynomial presentations and early lengths
 
