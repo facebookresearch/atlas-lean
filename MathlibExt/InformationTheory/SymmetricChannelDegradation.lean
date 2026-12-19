@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import MathlibExt.Probability.MarkovMixing
 import Mathlib.Algebra.BigOperators.Field
 
 namespace InformationTheory
@@ -15,22 +16,27 @@ namespace InformationTheory
 open Finset
 
 /-- **Symmetric binary experiments lie between a bit-flip and an erasure channel.**
-Let $p,q$ be the two output laws on a finite alphabet. Suppose a permutation exchanges the
-rows in both directions. Write $s=\sum_y|p_y-q_y|/2$. An output-only randomized decision
-turns the experiment into a binary symmetric channel with crossover $(1-s)/2$. Conversely
-an erasure channel retaining its input with probability $s$ can simulate the experiment:
-for an erasure use one common output law, and for each revealed bit use its own residual law.
-The constructions include indistinguishable rows and rows with disjoint supports.
+Let $p,q$ be the two output laws (nonnegative, summing to one) on a finite alphabet, and suppose
+a permutation $e$ of the alphabet satisfies $p(e(y))=q(y)$ and $q(e(y))=p(y)$ for every $y$.
+Let $s=\sum_y|p_y-q_y|/2$ be their total variation distance (`MarkovMixing.tvDist p q`). Then
+$0\le s\le1$. There is an output-only randomized decision $t$ with values in $[0,1]$ such that
+$\sum_y p_y t_y=\sum_y q_y(1-t_y)=(1-s)/2$, which turns the experiment into a binary symmetric
+channel with crossover $(1-s)/2$. There are output laws $c,u,v$ with $p=(1-s)c+su$ and
+$q=(1-s)c+sv$, so an erasure channel retaining its input with probability $s$ simulates the
+experiment: after an erasure use $c$, and after a revealed bit use $u$ or $v$. These row-wise
+identities need no input prior, and they include equal rows and rows with disjoint supports.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part VI, Exercise VI.21(a), p. 669. The exercise asks for the BSC and BEC
 comparisons for a symmetric binary-input channel with a fair input in terms of TV information.
-The finite row-distance parametrization, explicit stochastic postprocessings and endpoint cases
-are proved here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+For a fair input that TV information is $s/2$, so the exercise's $\delta$ is $(1-s)/2$ and the
+erasure probability is $2\delta=1-s$. The finite row-distance parametrization, explicit
+stochastic postprocessings and endpoint cases are proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem symmetric_channel_degradation {Y : Type*} [Fintype Y] (p q : Y → ℝ)
     (hp : ∀ y, 0 ≤ p y) (hq : ∀ y, 0 ≤ q y) (pn : ∑ y, p y = 1) (qn : ∑ y, q y = 1)
     (e : Y ≃ Y) (ep : ∀ y, p (e y) = q y) (eq : ∀ y, q (e y) = p y) :
-    let s := (∑ y, |p y - q y|) / 2
+    let s := MathlibExt.Probability.MarkovMixing.tvDist p q
     let law := fun u : Y → ℝ => (∀ y, 0 ≤ u y) ∧ (∑ y, u y) = 1
     s ∈ Set.Icc 0 1 ∧ (∃ t : Y → ℝ, (∀ y, t y ∈ Set.Icc 0 1) ∧
       (∑ y, p y * t y) = (1 - s) / 2 ∧ (∑ y, q y * (1 - t y)) = (1 - s) / 2) ∧
@@ -38,6 +44,8 @@ public theorem symmetric_channel_degradation {Y : Type*} [Fintype Y] (p q : Y �
         p y = (1 - s) * c y + s * u y ∧ q y = (1 - s) * c y + s * v y := by
   classical
   intro s law
+  have hs : s = (∑ y, |p y - q y|) / 2 :=
+    MathlibExt.Probability.MarkovMixing.tvDist_eq_sum_abs_sub_div_two p q
   let m := fun y => min (p y) (q y)
   let t := fun y => if p y < q y then (1:ℝ) else if q y < p y then 0 else 1/2
   have mm y : 2*m y=p y+q y-|p y-q y| := by
@@ -46,9 +54,9 @@ public theorem symmetric_channel_degradation {Y : Type*} [Fintype Y] (p q : Y �
     · rw [abs_of_nonneg (sub_nonneg.mpr h)]; dsimp [m]; rw [min_eq_right h]; ring
   have ms : ∑ y, m y=1-s := by
     have h := sum_congr (rfl : univ = (univ : Finset Y)) fun y _ => mm y
-    rw [← mul_sum,sum_sub_distrib,sum_add_distrib,pn,qn] at h; dsimp only [s]; linarith
+    rw [← mul_sum,sum_sub_distrib,sum_add_distrib,pn,qn] at h; rw [hs]; linarith
   have m0 y : 0≤m y := le_min (hp _) (hq _)
-  have s0 : 0≤s := div_nonneg (sum_nonneg fun y _ => abs_nonneg _) (by norm_num)
+  have s0 : 0≤s := hs ▸ div_nonneg (sum_nonneg fun y _ => abs_nonneg _) (by norm_num)
   have s1 : s≤1 := by linarith [sum_nonneg (s := univ) fun y _ => m0 y]
   have te y : t (e y)=1-t y := by
     dsimp only [t]; rw [ep,eq]; rcases lt_trichotomy (p y) (q y) with h|h|h
