@@ -133,7 +133,7 @@ private lemma noise_coeff (p : Fin n → ℝ) (a : V n) :
   simp_rw [h]; rw [prod_filter]
 
 /-- **Exact dual Fourier coefficient with its coset phase.**
-At a dual word the normalized density coefficient is the sign of the shift times the
+At a dual word the Walsh transform of the output mass is the sign of the shift times the
 product of the coordinate biases on its support. Every nondual coefficient vanishes.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
@@ -283,7 +283,7 @@ theorem enumerator (C : Submodule (ZMod 2) (Fin n → ZMod 2)) (u : Fin n → ZM
 /-- **Two-sided total-variation control.**
 Relative to the uniform cube, twice the total variation is at most the square root of the
 chi-square divergence. Each nonzero dual bias in absolute value is also a lower bound on
-twice the variation. Thus both sides are explicit from the coordinate rates; neither
+twice the variation. Each lower bound is explicit in the coordinate parameters; neither
 quantity is a probability of decoding the original codeword incorrectly.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
