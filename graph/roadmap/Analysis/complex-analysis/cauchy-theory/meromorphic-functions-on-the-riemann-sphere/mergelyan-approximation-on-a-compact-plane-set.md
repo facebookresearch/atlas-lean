@@ -18,10 +18,11 @@ No extension of $f$ to a neighborhood of $K$ is assumed. When $K$ has empty inte
 
 ## Expansion
 
-Lebl states Theorem B.31 without proof (p. 213). Attach the Tietze extension theorem, the Cauchy–Green formula for compactly supported continuously differentiable functions, polynomial approximation on compact sets with connected complement for functions holomorphic on a neighbourhood (Runge's theorem with poles at infinity), and a proof of the theorem from these inputs.
+Lebl states Theorem B.31 without proof (p. 213). Attach the Tietze extension theorem, the Cauchy–Green formula for compactly supported continuously differentiable functions, [polynomial approximation on a compact set with connected complement](rational-approximation-with-prescribed-poles/polynomial-approximation-with-connected-complement.md) for functions holomorphic on a neighbourhood, a uniform estimate for approximating the Cauchy kernel near a large complementary component, via a distortion bound for univalent maps, and a proof of the theorem from these inputs.
 
 ## Related topics
 
+- [Polynomial approximation on a compact set with connected complement](rational-approximation-with-prescribed-poles/polynomial-approximation-with-connected-complement.md): the case of this theorem where $f$ is holomorphic on a neighborhood of $K$.
 - [Runge's theorem](../../../approximation-theory/runge.md): this form of Runge’s theorem assumes analyticity on a neighborhood and gives rational approximants without poles on the compact set. It does not prove the interior-only assertion.
 
 ## Sources
