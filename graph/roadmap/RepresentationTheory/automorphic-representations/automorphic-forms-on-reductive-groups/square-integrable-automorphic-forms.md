@@ -40,7 +40,7 @@ $\#(\Gamma \cap G_t) \ll t^m$ for the elements of norm at most $t$.
 
 ## Proof depends on
 
-- [Analytic elliptic regularity](../../../Analysis/partial-differential-equations/analytic-elliptic-regularity.md), for the real analyticity of a class annihilated by a nonconstant polynomial in the elliptic operator $\Omega + \sum_j Z_j^2$
+- [Analytic elliptic regularity](../../../Analysis/partial-differential-equations/analytic-regularity-for-elliptic-operators/distributional-regularity-and-invariant-operators.md), for the real analyticity of a class annihilated by a nonconstant polynomial in the elliptic operator $\Omega + \sum_j Z_j^2$
 - [Harish-Chandra's convolution identity and uniform moderate growth](harish-chandra-convolution-identity.md), for the convolution identity applied to the smooth representative, in its adelic form at the fixed level $L$, which gives its moderate growth together with the $L^p$ bound
 - [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for the polynomial bound on the number of elements of bounded height, the counting estimate in Borel's Lemma 4.5
 

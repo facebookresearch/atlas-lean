@@ -26,7 +26,7 @@ PDE existence, regularity and qualitative results: Cauchy–Kovalevskaya, heat a
 - [Weak solutions of elliptic equations](weak-solutions-of-elliptic-equations/README.md)
 - [Weak solutions of parabolic equations](weak-solutions-of-parabolic-equations/README.md)
 - [Conservation laws with concave flux](conservation-laws-with-concave-flux/README.md)
-- [Analytic elliptic regularity](analytic-elliptic-regularity.md)
+- [Analytic regularity for elliptic operators](analytic-regularity-for-elliptic-operators/README.md)
 
 
 - [Optimality system for linear-quadratic elliptic optimal control](optimality-system-for-linear-quadratic-elliptic-optimal-control.md)
