@@ -9,11 +9,12 @@ With the time-dependent observation hypotheses, every narrowly continuous curve 
 
 ## Proof depends on
 
-None.
+- [Pettis criterion for time-dependent observations](../pettis-criterion-for-time-dependent-observations.md)
+- [Uniform variation bound for narrowly continuous curves](../uniform-variation-bound-for-narrowly-continuous-curves.md)
 
 ## Expansion
 
-Prove strong measurability by the time-dependent Pettis criterion, then use the uniform bound on the norms of a narrowly continuous curve from Proposition A.3.
+Prove weak measurability by testing the adjoints. Use a countable dense set of times and finite averages to obtain a common countable approximating set, then apply the Pettis criterion. Combine the uniform variation bound with the essential operator norm bound to integrate the squared norms.
 
 ## Sources
 

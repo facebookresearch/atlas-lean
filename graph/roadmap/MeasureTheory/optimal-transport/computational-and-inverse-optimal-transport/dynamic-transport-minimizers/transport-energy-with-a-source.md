@@ -4,10 +4,10 @@ Let $\Omega\subset\mathbb R^d$ be a bounded open domain, $d\ge 1$, and set $X=(0
 
 $$
 \int_X \partial_t\phi\,d\rho+\int_X\nabla_x\phi\cdot dm+\int_X\phi\,d\mu=0
-\qquad(\phi\in C_c^\infty(X)).
+\qquad(\phi=\psi|_X,\ \psi\in C_c^\infty((0,1)\times\mathbb R^d)).
 $$
 
-Tests may meet the spatial boundary. This imposes zero flux but no endpoint data. For $0<\delta\le\infty$ the energy $B_\delta(u)$ is infinite unless $\rho\ge 0$, $m=v\rho$ and $\mu=g\rho$ with measurable densities. In that case it is
+These ambient tests vanish near the time endpoints but need not vanish on the spatial boundary. This imposes zero flux but no endpoint data. For $0<\delta\le\infty$ the energy $B_\delta(u)$ is infinite unless $\rho\ge 0$, $m=v\rho$ and $\mu=g\rho$ with measurable densities. In that case it is
 
 $$
 B_\delta(u)=\tfrac12\int_X (|v|^2+\delta^2|g|^2)\,d\rho.

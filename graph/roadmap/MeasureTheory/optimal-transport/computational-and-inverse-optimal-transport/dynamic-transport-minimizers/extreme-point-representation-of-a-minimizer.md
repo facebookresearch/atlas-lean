@@ -1,12 +1,12 @@
 # Extreme-point representation of a minimizer
 
-Let $a,b>0$ and let $H$ be a finite-dimensional Hilbert space. Let $A$ be linear from narrowly continuous curves of finite signed measures on $\overline\Omega$ to $H$. Assume weak-star convergence of the slices at every time implies norm convergence of their images under $A$. Take a convex lower semicontinuous $F:H\to\mathbb R\cup\{+\infty\}$ bounded below. Suppose
+Let $a,b>0$ and let $H$ be a finite-dimensional Hilbert space, considered over $\mathbb R$ even for complex data. Let $A$ be real-linear from narrowly continuous curves of finite signed measures on $\overline\Omega$ to $H$. Assume weak-star convergence of the slices at every time implies norm convergence of their images under $A$. Take a convex lower semicontinuous $F:H\to\mathbb R\cup\{+\infty\}$ bounded below. Suppose
 
 $$
 G(\rho,m)=R_{a,b}(dt\otimes\rho_t,m)+F(A\rho)
 $$
 
-is proper on such curves paired with finite vector momentum measures. Some minimizer, identified with its spacetime pair, is a sum of at most $\dim H$ extreme points of the unit sublevel of $R_{a,b}$ with positive coefficients totaling its regularizer value. The zero minimizer uses the empty sum.
+is proper on such curves paired with finite vector momentum measures. Some minimizer, identified with its spacetime pair, is a sum of at most $\dim_{\mathbb R}H$ extreme points of the unit sublevel of $R_{a,b}$ with positive coefficients totaling its regularizer value. The zero minimizer uses the empty sum.
 
 ## Depends on
 
@@ -17,6 +17,7 @@ is proper on such curves paired with finite vector momentum measures. Some minim
 
 ## Proof depends on
 
+- [Finite-dimensional representation of extreme minimizers](../finite-dimensional-representation-of-extreme-minimizers.md)
 - [Compactness of coercive transport sublevels](compactness-of-coercive-transport-sublevels.md)
 - [Weak-star compact dual balls](weak-star-compact-dual-balls.md)
 - [Metrizing weak-star compact sets](metrizing-weak-star-compact-sets.md)
@@ -24,7 +25,7 @@ is proper on such curves paired with finite vector momentum measures. Some minim
 
 ## Expansion
 
-Record the general representer theorem used in Theorem 11. Verify compactness of the convex minimizer set, line closure and absence of rays in the relevant sublevel. Treat the zero minimizer before applying the strict regularizer-value hypothesis.
+Extract an extreme minimizer by convexity and weak-star compactness. Handle zero separately. For a nonzero extreme minimizer, use coercivity and lower semicontinuity to exclude rays and prove line closure at its positive regularizer level. Apply the representation theorem to the map $(\rho,m)\mapsto A\rho$ and rescale that sublevel to the unit ball.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Continuous slices of a transport solution
 
-Let $(\rho,m,\mu)\in D$ with $\rho=dt\otimes\rho_t\ge0$, $m=v\rho$, $\mu=g\rho$ and $\int_X(|v|+|g|)\,d\rho<\infty$ for measurable $v,g$. The slices have a nonnegative narrowly continuous representative $\widetilde\rho_t$ on $[0,1]$: pairing with any element of $C(\overline\Omega)$ gives a continuous function of time. For $\phi\in C_c^1([0,1]\times\overline\Omega)$ and $0\le s\le t\le1$,
+Let $(\rho,m,\mu)\in D$ with $\rho=dt\otimes\rho_t\ge0$, $m=v\rho$, $\mu=g\rho$ and $\int_X(|v|+|g|)\,d\rho<\infty$ for measurable $v,g$. The slices have a nonnegative narrowly continuous representative $\widetilde\rho_t$ on $[0,1]$: pairing with any element of $C(\overline\Omega)$ gives a continuous function of time. For $\phi$ restricted from a $C^1$ function on a neighborhood of $[0,1]\times\overline\Omega$ (not required to vanish at either endpoint in this interval identity) and $0\le s\le t\le1$,
 
 $$
 \int_s^t\int_{\overline\Omega}(\partial_r\phi+\nabla_x\phi\cdot v+\phi g)\,d\rho_r\,dr

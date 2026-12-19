@@ -6,10 +6,11 @@ $$
 \left|\int\phi\,d(\rho_t-\rho_s)\right|\le\|\phi\|_{C^1}\sqrt{2CE}\,|t-s|^{1/2}.
 $$
 
+Here $C^1(\overline\Omega)$ uses restrictions of ambient $C^1$ functions with norm $\|\phi\|_{C^1}=\sup_{\overline\Omega}|\phi|+\sup_{\overline\Omega}|\nabla\phi|$, with Euclidean gradient length.
+
 ## Depends on
 
 - [Transport energy with a source](transport-energy-with-a-source.md)
-- [Continuous slices of a transport solution](continuous-slices-of-a-transport-solution.md)
 
 ## Proof depends on
 

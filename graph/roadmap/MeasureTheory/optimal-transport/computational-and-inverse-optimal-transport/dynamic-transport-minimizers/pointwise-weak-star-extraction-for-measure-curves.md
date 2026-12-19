@@ -8,6 +8,8 @@ $$
 
 for all $s,t$. A single subsequence converges weak-star at every $t$ to a measure curve continuous in the $C^1(\overline\Omega)^*$ norm.
 
+Here $C^1(\overline\Omega)$ uses restrictions of ambient $C^1$ functions with norm $\|\phi\|_{C^1}=\sup_{\overline\Omega}|\phi|+\sup_{\overline\Omega}|\nabla\phi|$, with Euclidean gradient length. The dual norm takes the supremum of the absolute pairing over the unit ball for this norm.
+
 ## Depends on
 
 - [Transport energy with a source](transport-energy-with-a-source.md)
