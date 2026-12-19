@@ -82,7 +82,6 @@ private theorem rows_le (rows : List (List Entry)) :
 /-- **Frame an exponential-time computation query.**
 The fields are a self-delimiting single-tape transition table, a framed input word, and the
 unary exponent. The last field has $e$ bits even though the simulated deadline is $2^e$.
-An accepting computation must halt with precisely the single output bit true by that deadline.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §3.5, Claim 3.8(3), p. 71,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -245,8 +244,7 @@ inductive Op (q : ℕ) where
 
 /-- **Finite-control oracle program.**
 Inspect only the current input, work and query bits, with none for an empty stream or stack.
-Alternatives may subsequently issue different queries. The simulator does not receive the
-correct sequence of nondeterministic choices or the oracle answers as auxiliary input.
+Alternatives may subsequently issue different queries.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §3.5, Claim 3.8(3), p. 71,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -357,7 +355,8 @@ At a fork simulate both children from the same saved frame. At a query run the b
 single-tape interpreter on the encoded request and continue on its actual answer. The second
 component is a charge fixed by the definition: amounts for preserving the frame, copying the
 query and finite control, plus the charges of the executed queries and of both explored branches.
-It is an accounting value, not a proved running time.
+It is an accounting value, not a proved running time. Its arguments are only the caller, the
+input and the move bound; it receives no choice sequence and no oracle answers.
 
 Source: Arora–Barak, joint 8 January 2007 draft, §3.5, upper-inclusion proof of Claim 3.8(3),
 p. 71, <https://theory.cs.princeton.edu/complexity/book.pdf>. The caller uses two binary stacks
