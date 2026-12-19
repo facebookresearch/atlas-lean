@@ -24,3 +24,6 @@ Discriminants and their bounds, ramification and inertia, orders, units, ideal c
 - [Dedekind's residue-map obstruction](prime-dvd-adjoin-index-of-residue-maps.md)
 - [The prime above a conductor divisor](prime-over-conductor-divisor.md)
 - [Total ramification at a global Eisenstein prime](total-ramification-of-eisenstein-generat.md)
+
+- [Residue degrees from reduced polynomial factors](residue-degrees-from-reduced-polynomial-factors/README.md)
+- [Ramification of an infinite place is a change from real to complex](ramification-of-an-infinite-place-is-a-change-fr/README.md)

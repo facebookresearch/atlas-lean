@@ -7,3 +7,5 @@ Units of rings of integers and S-integers of number fields: Dirichlet's unit the
 - [Dirichlet's unit theorem: the logarithmic image of the units is a full lattice](dirichlet-unit-theorem.md)
 - [Dirichlet's S-unit theorem](s-unit-theorem.md)
 - [An algebraic integer of a number field is a unit if and only if its norm is ±1](unit-iff-norm-plus-minus-one.md)
+
+- [Torsion units constrain the norm of a prime ideal](torsion-units-constrain-the-norm-of-a-prime-idea/README.md)
