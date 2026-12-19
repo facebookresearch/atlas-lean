@@ -7,7 +7,7 @@ Runge–Kutta methods whose Butcher matrix is not strictly lower triangular, and
 - [Runge–Kutta steps on the test equation multiply by a rational stability function](stability-function-of-a-runge-kutta-method.md)
 - [A-stability and L-stability of a Runge–Kutta method](a-stability-and-l-stability-of-a-runge-kutta-method.md)
 - [Consistent explicit Runge–Kutta methods are not A-stable](explicit-runge-kutta-methods-are-not-a-stable.md)
-- [Order and A-stability of the Gauss–Legendre Runge–Kutta methods](gauss-legendre-runge-kutta-methods.md)
+- [Gauss–Legendre Runge–Kutta methods](gauss-methods/README.md)
 - [Embedded Runge–Kutta pairs and step-size prediction](embedded-runge-kutta-pairs-and-step-size-prediction.md)
 
 ## Related topics
