@@ -69,16 +69,13 @@ polynomial time with a linear certificate length bound.
 
 Hardness (`Oredango/Hardness.lean`): NP-hardness of the side-adjacent form is derived here by
 composing the repository's SAT to 3-COLOR reduction (`Cslib.Complexity.Karp.reduceCol`) with a
-direct reduction from 3-COLOR using only side-adjacent skewers of lengths 1 and 3. In Takahata,
-Minamikawa and Okuno (2025, Section 2), skewers may also be diagonal (Section 1, Figure 1, p. 2)
-and the 1-in-3SAT reduction outputs diagonal skewers in its G1 gadget (Section 2.2, Figure 6,
-p. 5), so Theorem 1.1 does not cover this side-adjacent form.
+direct reduction from 3-COLOR using only side-adjacent skewers of one circle and of three circles
+(lengths 0 and 2). In Takahata, Minamikawa and Okuno (2025, Section 2), skewers may also be
+diagonal (Section 1, Figure 1, p. 2) and the 1-in-3SAT reduction outputs diagonal skewers in its
+G1 gadget (Section 2.2, Figure 6, p. 5), so Theorem 1.1 does not cover this side-adjacent form.
 -/
 
-/-- **OREDANGO is NP-complete.** Source: Takahata, Minamikawa and Okuno (2025), Theorem 1.1.
-Theorem 1.1 is stated for the puzzle whose skewers may also join diagonally adjacent circles
-(Section 1, Figure 1, p. 2); NP-hardness of the side-adjacent form stated here is derived here
-(`oredangoDec_npHard`). -/
+/-- **OREDANGO is NP-complete.** Source: Takahata, Minamikawa and Okuno (2025), Theorem 1.1. -/
 public theorem oredango_npComplete :
     oredangoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
       ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
