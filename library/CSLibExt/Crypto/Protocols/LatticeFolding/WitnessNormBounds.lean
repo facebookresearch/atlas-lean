@@ -175,13 +175,24 @@ private lemma singleFold_norm_le {q j m : ℕ} [NeZero q]
         add_le_add h1 (mul_le_mul hc h2 (coeff_norm_nonneg _ _) hγ)
 
 /-- **Worst-case norm bounds for folding lattice witnesses under operator-norm bounds.** Let
-$q > 0$, $j, m \in \mathbb{N}$, $B \ge 0$, and $\gamma \ge 0$. Suppose every challenge in a finite
-set $\mathcal{C} \subseteq (\mathbb{Z}/q\mathbb{Z})[X]/(X^{2^j}+1)$ has lifted multiplication
-operator norm at most $\gamma$ (without requiring $\mathcal{C}$ to be a strong sampling set). Then
-one fold of two witnesses of norm at most $B$ has norm at most $(1 + \gamma) B$, a binary folding
-tree $W$ with leaves bounded by $B$ has norm at most $(1 + \gamma)^k B$ at level $k$, and
-sequential accumulation has norm at most $(1 + k\gamma) B$ after $k$ steps, with the corresponding
-strict bounds below $\beta$ whenever the budget at $k$ is strictly below $\beta$.
+$q > 0$, $j, m \in \mathbb{N}$, $B \ge 0$, and $\gamma \ge 0$, and let $\mathcal{C}$ be a finite
+set of challenges in $(\mathbb{Z}/q\mathbb{Z})[X]/(X^{2^j}+1)$ whose lifted multiplication
+operator norms are all at most $\gamma$; $\mathcal{C}$ need not be a strong sampling set. Vector
+norms are `ajtaiVectorNorm`, the maximum coefficient norm of the centered lifts.
+
+1. If $w_1$ and $w_2$ have norm at most $B$ and $c \in \mathcal{C}$, then $w_1 + c \cdot w_2$ has
+   norm at most $(1 + \gamma) B$.
+2. If every leaf $W(0, n)$ has norm at most $B$ and
+   $W(i + 1, n) = W(i, 2n) + c_{\mathrm{lev}}(i, n) \cdot W(i, 2n + 1)$ with every
+   $c_{\mathrm{lev}}(i, n) \in \mathcal{C}$, then every $W(k, n)$ has norm at most
+   $(1 + \gamma)^k B$.
+3. If $w_{\mathrm{step}}(0)$ and every $v(i)$ have norm at most $B$ and
+   $w_{\mathrm{step}}(i + 1) = w_{\mathrm{step}}(i) + c_{\mathrm{step}}(i) \cdot v(i)$ with every
+   $c_{\mathrm{step}}(i) \in \mathcal{C}$, then every $w_{\mathrm{step}}(k)$ has norm at most
+   $(1 + k\gamma) B$.
+4. If $(1 + \gamma)^k B < \beta$, then every $W(i, n)$ with $i \le k$ has norm strictly below
+   $\beta$, and if $(1 + k\gamma) B < \beta$, then every $w_{\mathrm{step}}(i)$ with $i \le k$
+   has norm strictly below $\beta$.
 
 Source: derived here. -/
 theorem foldingWitnessNormBounds_of_opNorm {q j m : ℕ} (hq : 0 < q)
