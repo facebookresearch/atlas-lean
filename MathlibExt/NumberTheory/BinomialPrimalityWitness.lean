@@ -29,8 +29,8 @@ namespace NumberTheory.BinomialPrimalityWitness
 open Finset Polynomial
 
 /-- **Formal binomial identity for an exponent and a modulus.** In the polynomial ring over
-residues modulo $m$, compare the expansion with just its two endpoint terms. The indeterminate
-is formal: agreeing on inputs drawn from the residue ring is not the same test.
+residues modulo $m$, compare the expansion with just its two endpoint terms. The identity is
+between formal polynomials, not their values.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.6(1), p. 42, asks about the identity with exponent equal to modulus. The
@@ -90,10 +90,8 @@ theorem moduli (m n : ℕ) (hn : 1 < n) :
   · simpa [H,Choose.gcd_choose_eq_one_of_not_isPrimePow hn H] using h
 
 /-- **A single coefficient recovers a specified prime divisor.** If $n>0$ and the prime
-$p$ divides $n$, the gcd of $n$ with the coefficient of $X^p$ in $(X+1)^n$ over the
-integers is exactly $n/p$. For a proper prime divisor the corresponding coefficient in
-the residue ring is nonzero; the ratio of $n$ to the gcd recovers $p$, including when
-$p^2$ divides $n$.
+$p$ divides $n$, the gcd of $n$ with the binomial coefficient $\binom{n}{p}$ (the coefficient
+of $X^p$ in $(X+1)^n$) is exactly $n/p$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.6(1), p. 42, asks for a primality criterion. This gcd certificate and its exact
@@ -121,9 +119,9 @@ private lemma earlier {n k : ℕ} (hn : 1 < n) (hk : 0 < k) (hl : k < n.minFac) 
   rw [← Nat.add_one_mul_choose_eq]; exact dvd_mul_right ..
 
 /-- **First failing slot for a composite modulus.** For a composite $n>1$, every positive
-index below its least prime divisor passes the divisibility test. That divisor is an interior
-index, fails the test, and the gcd with the coefficient there is $n/p$. Thus a scan need not
-search all $n-1$ positive interior coefficients on a composite input.
+index below its least prime divisor $p$ = `n.minFac` passes the divisibility test. That divisor
+is an interior index ($p<n$), fails the test ($n\nmid\binom{n}{p}$), and the gcd of $n$ with the
+coefficient $\binom{n}{p}$ is $n/p$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.6(1), p. 42, asks for the polynomial criterion. The location of the first failing
@@ -141,12 +139,11 @@ theorem first_failure (n : ℕ) (hn : 1 < n) (hc : ¬n.Prime) :
   exact (Nat.div_lt_self (by omega) hp.one_lt).ne' eq
 
 /-- **Primality from the formal identity.** For $n\ge2$, the two endpoint terms give the
-entire binomial expansion over $\mathbb Z/n\mathbb Z$ exactly when $n$ is prime. At $n=1$
-the identity holds in the trivial ring, although one is not prime; the lower bound matters.
+entire binomial expansion over $\mathbb Z/n\mathbb Z$ exactly when $n$ is prime.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.6(1), p. 42, asks for this criterion for positive integers. Here it is proved for
-$n\ge2$, with the exceptional modulus one handled separately. -/
+§2.5, Problem 2.6(1), p. 42, states this criterion for every positive integer; this theorem
+assumes $n\ge2$. -/
 theorem criterion (n : ℕ) (hn : 1 < n) : Matches n n ↔ n.Prime := by
   rw [matches_iff (by omega)]; constructor
   · intro H; by_contra h; obtain ⟨l,f,_,_⟩ := first_failure n hn h
