@@ -79,6 +79,9 @@ The folder has pages for:
 - [Dieudonné–Manin classification of φ-modules over K_0](dieudonne-manin-classification.md)
 - [Weakly admissible modules with trivial filtration](weakly-admissible-modules-with-trivial-filtration.md)
 - [Fontaine–Ouyang's proof that weakly admissible implies admissible](proofs-of-fontaine-and-colmez-fontaine-theorems.md)
+- [Stable image of normalized Frobenius modulo p](stable-image-of-normalized-frobenius-modulo-p.md)
+- [Higher slope from a vanishing Frobenius iterate modulo p](higher-slope-from-a-vanishing-frobenius-iterate-modulo-p.md)
+- [Higher-slope vector by successive approximation](higher-slope-vector-by-successive-approximation.md)
 
 ## Sources
 
