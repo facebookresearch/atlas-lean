@@ -17,16 +17,17 @@ namespace BooleanCube
 open Finset
 
 /-- **Undoing cube noise amplifies uniform error by exactly the reciprocal full-parity multiplier.**
-When $0<|r|\le1$, the polynomial noise operator at $1/r$ is a two-sided inverse to noise
-at $r$. On a cube of dimension $n$ its largest absolute output on scores with magnitude
-at most one is $|1/r|^n$. The full parity witnesses sharpness; outside $[-1,1]$ this inverse
-acts by a signed kernel rather than by averaging probabilities.
+Let $n$ be any natural number (dimension zero included) and let $r$ be real with
+$0<|r|\le1$. The noise operator formula at $1/r$ is a two-sided inverse to noise at $r$ on
+real functions on the cube of dimension $n$. Over all functions $g$ with $|g(y)|\le1$ for
+every $y$ and all points $x$, the largest value of $|T_{1/r}\,g(x)|$ is $|1/r|^n$; the full
+parity attains it at the all-true point.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercises 2.32–2.33, p. 63, ask for composition and forward norm
 contraction in the noise range. The two-sided inverse and its sharp uniform amplification |r|⁻ⁿ
-for 0<|r|≤1 are proved here using the polynomial extension at 1/r; this extension is not a
-probability kernel except at the endpoints. -/
+for 0<|r|≤1 are proved here using the polynomial extension at 1/r; for $n>0$ and $0<|r|<1$
+this extension is a signed kernel, not a probability kernel. -/
 theorem inverse_noise_uniform_amplification (n : ℕ) (r : ℝ) (hr : r ≠ 0) (small : |r| ≤ 1) :
     (∀ f : BoolCube n → ℝ, boolNoiseOp (1/r) (boolNoiseOp r f)=f ∧
       boolNoiseOp r (boolNoiseOp (1/r) f)=f) ∧
