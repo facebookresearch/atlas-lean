@@ -31,7 +31,7 @@ Convex variational regularization in Banach and function spaces: well-posedness 
 
 ## Related topics
 
-- [Tikhonov regularization](../../convex-analysis-and-variations/tikhonov-regularization/README.md): quadratic Hilbert-space Tikhonov regularization and its normal equations.
-- [Subdifferential calculus](../../convex-analysis-and-variations/subdifferential-calculus/README.md): convex subdifferentials, Fermat's rule, and sum rules.
-- [Mirror descent](../../convex-analysis-and-variations/mirror-descent/README.md): smooth Bregman divergences (prox-functions) and three-point identities.
-- [Moreau decomposition](../../convex-analysis-and-variations/moreau-decomposition/README.md): proximal mappings of lower semicontinuous convex functions.
+- [Tikhonov regularization](../../convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/README.md): quadratic Hilbert-space Tikhonov regularization and its normal equations.
+- [Subdifferential calculus](../../convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/README.md): convex subdifferentials, Fermat's rule, and sum rules.
+- [Mirror descent](../../convex-analysis-and-variations/optimization-algorithms/mirror-descent/README.md): smooth Bregman divergences (prox-functions) and three-point identities.
+- [Moreau decomposition](../../convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/README.md): proximal mappings of lower semicontinuous convex functions.

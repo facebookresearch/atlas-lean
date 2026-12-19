@@ -15,7 +15,7 @@ For a convex surface, a supporting plane converts a normal direction into global
 
 - [Convexity from the geometry of the boundary](convex-side.md)
 - [Radial parameters and recession directions](rays-and-graphs.md)
-- [The geometric tangent restriction of the level-set second form](../../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/level-set-second-fundamental-form.md)
+- [The geometric tangent restriction of the level-set second form](../../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/level-set-second-fundamental-form.md)
 - [Area as Riemannian volume in dimension two](../../../differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 
 ## Sources

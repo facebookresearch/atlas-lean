@@ -3,7 +3,7 @@
 Let $k$, $G$, $K$, $\mathfrak{g}$ and the height $\lVert \cdot \rVert$ be as for
 [automorphic forms](automorphic-forms-and-automorphic-representations.md), let
 $G(\mathbb{A})^1 = \{x \in G(\mathbb{A}) : H_G(x) = 0\}$, and let $\mathfrak{S}$ range over the
-[Siegel sets](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md) of $G(\mathbb{A})$, with
+[Siegel sets](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md) of $G(\mathbb{A})$, with
 $\mathfrak{S}^1 = \mathfrak{S} \cap G(\mathbb{A})^1$. A smooth function $\varphi$ on
 $G(k) \backslash G(\mathbb{A})^1$ is uniformly of moderate growth if there is $N_0$ such that for every left
 invariant differential operator $X$ on $G(\mathbb{R})^1$ there is $c_X$ with
@@ -36,11 +36,11 @@ on $\mathfrak{S}^1$.
 ## Depends on
 
 - [Automorphic forms, cusp forms and automorphic representations](automorphic-forms-and-automorphic-representations.md), for automorphic forms, cusp forms, constant terms, the height and $L^2_0(\omega)$
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for Siegel sets and $G(\mathbb{A})^1$
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for Siegel sets and $G(\mathbb{A})^1$
 
 ## Proof depends on
 
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for the covering of $G(k) \backslash G(\mathbb{A})^1$ by a Siegel set, on which the estimates are made, and the properties of the height
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the covering of $G(k) \backslash G(\mathbb{A})^1$ by a Siegel set, on which the estimates are made, and the properties of the height
 - [Constant terms and Harish-Chandra's convolution identity for automorphic forms](constant-terms-and-convolution-identity.md), for Harish-Chandra's convolution identity $\varphi = \varphi \star \alpha$ for $K$-finite, $\mathcal{Z}$-finite functions (Borel, §4.2), from which uniform moderate growth (item 1) follows since $D(\varphi \star \alpha) = \varphi \star D\alpha$ (Borel, §4.3), and for the reduction along the split centre
 
 ## Sources
@@ -67,8 +67,10 @@ on $\mathfrak{S}^1$.
   for unitary $\omega$; the integer exponent in the printed statement of Theorem 2.2 cannot hold for every
   non-unitary central character, and is replaced here by the reduction to the unitary case); Lecture 3,
   §4, the last paragraph (every cuspidal representation is an unramified twist of a unitary one).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states forms of this result for unitary groups of CM extensions as
   `GlobalTheory.Published.CuspRapidDecay`, `GlobalTheory.Published.CuspBounded`,
   `GlobalTheory.Published.CuspDecayBound` and `GlobalTheory.Published.CuspDecaySobolev`, and for

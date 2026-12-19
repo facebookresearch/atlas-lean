@@ -65,7 +65,7 @@ I.13.10–I.13.11 are the case of kernels of order prime to the characteristic.
   of $n_A$, used in 2, 4 and 5
 - [Standard results of coherent cohomology on projective varieties](../birational-geometry/standard-results-of-coherent-cohomology.md),
   for the Riemann–Roch polynomial and Serre duality used in 2 and 3
-- [Smith normal form with a divisibility chain](../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/exists-smith-normal-form-dvd-chain.md),
+- [Smith normal form with a divisibility chain](../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/exists-smith-normal-form-dvd-chain.md),
   for the reduction of a nonsingular integral matrix to elementary divisors, applied to the image of
   $\alpha$ in $\mathbb{Z}^r$, in the degree formula of 4 (van der Geer–Moonen, (11.28) (i))
 
@@ -90,8 +90,10 @@ I.13.10–I.13.11 are the case of kernels of order prime to the characteristic.
   1–21: §1 (Deligne's theorem).
 - B. Conrad, "Semistable reduction for abelian varieties", seminar notes, Stanford, 2011,
   <http://math.stanford.edu/~conrad/mordellsem/Notes/L13.pdf>: the proof of Proposition 4.1.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states the consequence of 3 for a principal polarization over an algebraically closed field, that
   its line bundle has a one-dimensional space of global sections, as
   `GlobalTheory.Published.principalPolarisationOneSection`.

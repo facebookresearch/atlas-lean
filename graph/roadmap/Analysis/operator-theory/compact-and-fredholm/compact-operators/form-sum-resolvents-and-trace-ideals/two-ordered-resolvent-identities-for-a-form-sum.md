@@ -9,16 +9,16 @@ The adjoints here are of bounded compositions on the whole Hilbert space. There 
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Polar decomposition of a closed densely defined operator](../../../spectral-theory/polar-decomposition-of-closed-operators.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/hilbert-adjoint-operator.md)
+- [Polar decomposition of a closed densely defined operator](../../../spectral-theory/spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 - [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Spectral form domain and quadratic form of a self-adjoint operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectral-form-domain-of-a-self-adjoint-operator.md)
-- [Representation of a densely defined closed nonnegative form](../../../spectral-theory/closed-nonnegative-form-representation.md)
+- [Representation of a densely defined closed nonnegative form](../../../spectral-theory/spectral-measures-and-integrals/closed-nonnegative-form-representation.md)
 
 ## Proof depends on
 
-- [Representation of a densely defined closed nonnegative form](../../../spectral-theory/closed-nonnegative-form-representation.md): shift each semibounded form by a sufficiently large real multiple of the inner product to use the nonnegative representation. Test the difference against arbitrary vectors using $R_S(\bar z)$ in the first slot and $R_A(z)$ in the second. Subtracting the two shifted form pairings leaves $-q_B$; interchanging the slots via adjoints at the conjugate parameter gives the other ordering.
+- [Representation of a densely defined closed nonnegative form](../../../spectral-theory/spectral-measures-and-integrals/closed-nonnegative-form-representation.md): shift each semibounded form by a sufficiently large real multiple of the inner product to use the nonnegative representation. Test the difference against arbitrary vectors using $R_S(\bar z)$ in the first slot and $R_A(z)$ in the second. Subtracting the two shifted form pairings leaves $-q_B$; interchanging the slots via adjoints at the conjugate parameter gives the other ordering.
 
 ## Expansion
 

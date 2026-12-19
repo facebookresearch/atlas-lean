@@ -9,18 +9,18 @@ Let $q_B(v,u)=\langle Dv,JDu\rangle$ on $D(D)$, with the inner product linear in
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Polar decomposition of a closed densely defined operator](../../../spectral-theory/polar-decomposition-of-closed-operators.md)
-- [Trace-class operators on an arbitrary Hilbert space](../../../spectral-theory/trace-class-operators.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Polar decomposition of a closed densely defined operator](../../../spectral-theory/spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../../spectral-theory/trace-class-and-traces/trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Spectral form domain and quadratic form of a self-adjoint operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectral-form-domain-of-a-self-adjoint-operator.md)
-- [Representation of a densely defined closed nonnegative form](../../../spectral-theory/closed-nonnegative-form-representation.md)
+- [Representation of a densely defined closed nonnegative form](../../../spectral-theory/spectral-measures-and-integrals/closed-nonnegative-form-representation.md)
 
 ## Proof depends on
 
 - [Two ordered resolvent identities for a form sum](two-ordered-resolvent-identities-for-a-form-sum.md): the first ordered formula already proves the compact implication. For trace class a second Hilbert–Schmidt factor is needed; boundedness of the perturbed factor alone proves no such implication.
-- [Compact operators as a closed star ideal](../../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md): left and right multiplication by bounded factors preserves compactness.
-- [The trace-class ideal and its basis-independent cyclic trace](../../../spectral-theory/trace-class-ideal-and-cyclic-trace.md): at a sufficiently negative real point the proof factors the difference as $-(DR_A)^*M JDR_A$ with bounded middle operator $M$. Once the product of the two Hilbert–Schmidt factors has given trace class there, the bounded-factor resolvent identity preserves this class at the original point.
+- [Compact operators as a closed star ideal](../../calkin/compact-endomorphism-closed-star-ideal.md): left and right multiplication by bounded factors preserves compactness.
+- [The trace-class ideal and its basis-independent cyclic trace](../../../spectral-theory/trace-class-and-traces/trace-class-ideal-and-cyclic-trace.md): at a sufficiently negative real point the proof factors the difference as $-(DR_A)^*M JDR_A$ with bounded middle operator $M$. Once the product of the two Hilbert–Schmidt factors has given trace class there, the bounded-factor resolvent identity preserves this class at the original point.
 
 ## Expansion
 

@@ -1,0 +1,67 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# 3-COLORABILITY OF GRAPHS OF DIAMETER AT MOST 3 is NP-complete
+
+Source:
+G. B. Mertzios and P. G. Spirakis, "Algorithms and almost tight results for 3-colorability of
+small diameter graphs", Algorithmica 74(1) (2016), 385-414, doi:10.1007/s00453-014-9949-6
+(Theorem 6: 3-coloring is NP-complete on triangle-free graphs with diameter 3 and radius 2).
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.ThreeColorabilityDiameterThreeDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityDiameterThree
+
+open GraphColoring (GraphColoringInstance Graph GraphColoringFeasible)
+
+/-!
+# SAT reduces to 3-COLORABILITY OF GRAPHS OF DIAMETER AT MOST 3
+
+INSTANCE: a finite simple undirected graph `G = (V, E)`, with at least one vertex, of diameter at
+most 3. QUESTION: is `G` properly 3-colorable?
+
+This is GRAPH COLORING (`GraphColoringWanted`) with the bound fixed to `K = 3`, restricted to
+graphs of diameter at most 3. The diameter is Mathlib's `SimpleGraph.ediam`, the supremum of the
+path distances `d(u, v)`, as in the source (`diam(G) = max {d(u, v) : u, v ∈ V}`); it is `⊤`
+for a disconnected graph, so the graphs of the instance class are connected. The source's
+maximum over vertex pairs needs a vertex, and Mathlib's `ediam` of the graph on `Fin 0` is `0`,
+so `WellFormed` asks for `n ≥ 1`. Mertzios and
+Spirakis (Theorem 6) prove 3-coloring NP-complete already on triangle-free graphs of diameter
+exactly 3 and radius 2, a subclass of the instance class here; membership in NP holds for all
+graphs.
+
+The instance type is a vertex count and an edge list; `withThreeColors` pairs it with the bound
+`3` to reuse GRAPH COLORING's graph (`Graph`, a simple graph on `Fin n`), well-formedness
+(simple edge list) and question (`Colorable 3`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+This module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.ThreeColorabilityDiameterThreeMemNP`.
+-/
+
+/-- **SAT reduces to 3-COLORABILITY OF GRAPHS OF DIAMETER AT MOST 3.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Mertzios and Spirakis (2016), Theorem 6. -/
+public theorem_wanted satDec_polyManyOneRed_threeColorabilityDiameterThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorabilityDiameterThreeDec
+
+end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityDiameterThree
