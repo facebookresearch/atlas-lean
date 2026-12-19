@@ -17,7 +17,6 @@ define bounded real linear functionals on all of $E$. Both are positive: each ta
 - [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
 - [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
 - [Linear extension from the positive cone of a vector lattice](../../../Algebra/ordered-algebraic-structures/ordered-rings-and-fields/linear-extension-from-the-positive-cone-of-a-vector-lattice.md): apply to each of the two maps on nonnegative classes.
-- [Bounded linear operator between normed spaces, and its operator norm](../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md)
 
 ## Proof depends on
 
