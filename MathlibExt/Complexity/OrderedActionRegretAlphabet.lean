@@ -29,20 +29,21 @@ private theorem mixedEnds (a b e : ℝ) (pa : 0 ≤ a) (pb : 0 ≤ b) (pe : 0 �
         rw [id]; exact (div_le_iff₀ p).mpr h
 
 /-- **Chains of incompatible scores price a message alphabet for randomized decisions.**
-A sender sees an ordered score; the receiver knows its own type and can take a binary
-action. For each type its payoff gain from acting rather than declining increases
-weakly with score. Bound the regret relative to seeing the score by $e$ in *every* cell,
-using a deterministic message and an independent randomized action given message and
-type. Call two scores incompatible if some type's loss $a$ from acting at the lower and
-loss $b$ from declining at the upper satisfy $ab>e(a+b)$. Exactly $k$ available labels
-suffice if and only if every set of pairwise incompatible scores has at most $k$ members.
-Whenever any encoding works, one with ordered contiguous message classes works, even
-though the messages in the lower bound need not respect the order. A type indifferent
-at a score or a pair attaining the threshold exactly does not force a separate message.
+A sender sees one of $n$ ordered scores $0<1<\dots<n-1$ and sends one of $k$ labels; the
+receiver knows its own type $i$, from an arbitrary set of types, and takes a binary action. For
+each type $i$ the payoff gain $v_i(x)$ from acting rather than declining increases weakly with
+the score $x$. Write $a_i(x)=\max(-v_i(x),0)$ and $b_i(x)=\max(v_i(x),0)$ for the losses from
+acting and from declining. Fix a tolerance $e\ge0$. An encoding $f$ of scores by labels works
+if there are acting probabilities $g(i,m)\in[0,1]$, depending on the type $i$ and the label
+$m$, such that in every cell, that is, for every type $i$ and score $x$, with $t=g(i,f(x))$,
+the expected regret $a_i(x)t+b_i(x)(1-t)$ is at most $e$; as one of $a_i(x)$, $b_i(x)$ is
+zero, this means $a_i(x)t\le e$ and $b_i(x)(1-t)\le e$. Call scores
+$x<y$ incompatible if some type $i$ has $a_i(x)b_i(y)>e(a_i(x)+b_i(y))$. Then an alphabet of
+$k$ labels suffices, that is, some encoding into $k$ labels works, if and only if every set of
+pairwise incompatible scores has at most $k$ members. In that case some monotone encoding,
+whose label classes are intervals of scores in order, works.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies an independent draw for a randomized
-action. The chain obstruction and monotone optimal encoding are proved here. -/
+Source: derived here. -/
 theorem ordered_action_regret_alphabet {I : Type*} (n k : ℕ) (v : I → Fin n → ℝ)
     (mono : ∀ i, Monotone (v i)) (e : ℝ) (pe : 0 ≤ e) :
     let A := fun i x => max (-(v i x)) 0; let B := fun i x => max (v i x) 0
