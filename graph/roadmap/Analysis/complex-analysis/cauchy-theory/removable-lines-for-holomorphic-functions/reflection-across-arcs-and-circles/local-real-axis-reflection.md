@@ -4,7 +4,7 @@ Let $U\subseteq\mathbb C$ be a domain stable under $z\mapsto\bar z$. Let $f$ be 
 
 ## Depends on
 
-- [Is Plane Domain](../../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Is Plane Domain](../../../geometric-function-theory/univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Real axis](../real-axis.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)

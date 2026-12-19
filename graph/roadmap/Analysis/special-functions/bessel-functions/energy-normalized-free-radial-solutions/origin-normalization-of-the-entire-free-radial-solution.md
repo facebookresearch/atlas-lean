@@ -15,7 +15,7 @@ It is square integrable near zero in the reduced radial measure $dr$ and satisfi
 ## Proof depends on
 
 - [An entire solution pair for the free radial equation](an-entire-solution-pair-for-the-free-radial-equation.md): use the energy-normalized first-kind solution, not the unscaled ball profile $j_\ell(kr)$. The additional $r$ is the change from an ordinary radial factor to the reduced radial variable.
-- [Termwise differentiation of locally normally convergent holomorphic series](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md): the first surviving term of $D_w^\ell(\sin(w)/w)$ has coefficient $(-1)^\ell 2^\ell\ell!/(2\ell+1)!$. For $\ell=0$ the first-kind solution is $\sin(kr)/k$ with value $r$ at zero energy, so the origin condition follows directly.
+- [Termwise differentiation of locally normally convergent holomorphic series](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md): the first surviving term of $D_w^\ell(\sin(w)/w)$ has coefficient $(-1)^\ell 2^\ell\ell!/(2\ell+1)!$. For $\ell=0$ the first-kind solution is $\sin(kr)/k$ with value $r$ at zero energy, so the origin condition follows directly.
 
 ## Sources
 
