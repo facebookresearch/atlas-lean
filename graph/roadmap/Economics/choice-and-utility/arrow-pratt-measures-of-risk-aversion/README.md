@@ -8,3 +8,4 @@
 - [CRRA utility has constant relative risk aversion](relative-risk-aversion-crra-utility.md)
 - [Jensen's inequality for concave utility on an interval](jensen-for-concave-utility-on-an-interval.md)
 - [Strict Jensen inequality for nonconstant lotteries](strict-jensen-for-nonconstant-lotteries.md)
+- [Rabin's calibration theorem](rabin-calibration-theorem.md)
