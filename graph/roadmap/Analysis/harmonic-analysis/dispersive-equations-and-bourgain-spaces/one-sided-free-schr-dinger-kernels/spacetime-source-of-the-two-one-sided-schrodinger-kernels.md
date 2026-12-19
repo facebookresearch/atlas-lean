@@ -17,7 +17,7 @@ Here the spacetime delta evaluates a test at $x=0,t=0$. The minus sign on the ne
 
 - [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](../free-schrodinger-propagator-dispersive-decay.md): away from the time cut the free equation holds; transferring the spatial Laplacian to the compactly supported test uses two integrations by parts.
 - [Fourier transform on the Schwartz space](../../fourier-transform/fourier-transform-clm.md): for a smooth spacetime test $\Phi$, its spatial Fourier transforms at times near zero have uniformly rapid decay (integrate by parts in space on its fixed compact support). Their values converge pointwise to the transform at time zero.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the common integrable spatial Fourier majorant justifies the time-dependent trace test and bounds the half-line pairing near zero; no absolute spacetime integrability of the bare kernel is assumed.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the common integrable spatial Fourier majorant justifies the time-dependent trace test and bounds the half-line pairing near zero; no absolute spacetime integrability of the bare kernel is assumed.
 
 ## Sources
 
