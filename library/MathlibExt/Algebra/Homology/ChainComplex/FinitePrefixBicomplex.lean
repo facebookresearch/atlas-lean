@@ -143,14 +143,14 @@ noncomputable def prefixComponentIso (p : I) (q : ℕ) :
         ((rowPrefixStep Q N).f q).f p ≫
           (rowTermIso (rowPrefix Q (N + 1)) p q).inv
       rw [prefixBicomplexStep_component Q N p q]
-      simp only [Category.assoc, Iso.inv_hom_id_assoc])
+      simp only [Iso.inv_hom_id_assoc])
     (by
       change (rowTermIso (rowPrefix Q (N + 1)) p q).inv ≫
           ((prefixBicomplexProjection Q N).f p).f (q : ℤ) =
         ((rowPrefixProjection Q N).f q).f p ≫
           (rowTermIso (rowLayer Q (N + 1)) p q).inv
       rw [prefixBicomplexProjection_component Q N p q]
-      simp only [Category.assoc, Iso.inv_hom_id_assoc])
+      simp only [Iso.inv_hom_id_assoc])
 
 /-- The extended and flipped prefix sequence splits at every component. -/
 noncomputable def prefixComponentSplitting (p : I) (q : ℤ) :
@@ -166,7 +166,7 @@ noncomputable def prefixComponentSplitting (p : I) (q : ℤ) :
     · exact extendedTerm_isZero (rowLayer Q (N + 1)) p (Int.negSucc q) (by omega)
 
 variable {J : Type} (c₁₂ : ComplexShape J)
-variable [TotalComplexShape c (ComplexShape.down ℤ) c₁₂] [DecidableEq J] [HasCoproducts C]
+variable [TotalComplexShape c (ComplexShape.down ℤ) c₁₂] [DecidableEq J] [HasCoproducts.{0} C]
 
 noncomputable def prefixTotalShortComplex : ShortComplex (HomologicalComplex C c₁₂) := by
   letI : (prefixBicomplex Q N).HasTotal c₁₂ :=
@@ -180,11 +180,15 @@ noncomputable def prefixTotalShortComplex : ShortComplex (HomologicalComplex C c
 
 /-- Successive extended row prefixes have a short exact total sequence.
 
-Let \(C\) be abelian with coproducts and
+Let \(C\) be abelian with small coproducts, \(c\) a complex shape on a
+small type \(I\), and
 \(Q\in\operatorname{ChainComplex}(\operatorname{HomologicalComplex}(C,c),\mathbb N)\).
 Extend the prefixes through \(N\) and \(N+1\) by zero to integer row
-indices and flip the two directions. For the displayed total shape,
-their inclusion and projection onto the layer in row \(N+1\) give
+indices and flip the two directions. For any small index type \(J\) with
+decidable equality, shape
+\(c_{12}\) on \(J\), and total-shape structure for \(c\),
+\(\operatorname{down}\mathbb Z\), and \(c_{12}\), the inclusion and
+projection onto the layer in row \(N+1\) give
 \(0\to\operatorname{Tot}P_NQ\to\operatorname{Tot}P_{N+1}Q
 \to\operatorname{Tot}L_{N+1}Q\to0\).
 Here the total maps are induced by the original prefix inclusion and

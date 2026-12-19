@@ -22,7 +22,7 @@ namespace HomologicalComplex₂
 
 universe u v
 
-variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts C]
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{0} C]
 variable {I₁ I₂ I₁₂ : Type} {c₁ : ComplexShape I₁} {c₂ : ComplexShape I₂}
 variable (c₁₂ : ComplexShape I₁₂) [TotalComplexShape c₁ c₂ c₁₂]
 

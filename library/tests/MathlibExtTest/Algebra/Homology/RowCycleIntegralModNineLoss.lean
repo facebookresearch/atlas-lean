@@ -79,7 +79,7 @@ theorem three_cycle : reducedRow.g (3 : ZMod 9) = 0 := by
 /-- The reduced cycle three is nonzero.
 
 Thus \(3\ne0\) in \(\mathbb Z/9\). -/
-theorem three_ne_zero : (3 : ZMod 9) ≠ 0 := by norm_num
+theorem three_ne_zero : (3 : ZMod 9) ≠ 0 := by decide
 
 /-- Every integral cycle of multiplication by three is zero.
 

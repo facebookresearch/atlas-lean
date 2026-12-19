@@ -41,7 +41,8 @@ abbrev rowLayerRowShortComplex (p : ℤ) : ShortComplex C :=
 
 /-- Three consecutive total-layer terms form the short complex around degree \(p+k\).
 
-Its maps have degrees \(p+1+k\), \(p+k\), and \(p-1+k\). -/
+Its three terms have degrees \(p+1+k\), \(p+k\), and \(p-1+k\);
+both differentials lower degree by one. -/
 noncomputable abbrev rowLayerTotalShortComplex (p : ℤ) : ShortComplex C :=
   ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).sc'
     (p + 1 + k) (p + k) (p - 1 + k)
@@ -119,10 +120,12 @@ end Charts
 
 variable (C : Type u) [Category.{v} C] [Abelian C] (k : ℕ)
 
-/-- The native full subcategory records the single construction condition for row totals.
+/-- The row-layer total predicate holds exactly when that layer has a total.
 
-Its objects are double complexes \(Q\) for which the layer \(L_k(Q)\)
-has its total complex. Morphisms remain the original double-complex morphisms. -/
+For an abelian category \(C\), row \(k\), and double chain complex \(Q\),
+the predicate is \(\operatorname{HasTotal}(L_kQ,\operatorname{down}\mathbb Z)\).
+The following short-complex functor uses its full subcategory, with the
+original double-complex morphisms. -/
 abbrev rowLayerTotalProperty :
     ObjectProperty (ChainComplex (ChainComplex C ℤ) ℕ) :=
   fun Q => (rowLayerBicomplex Q k).HasTotal (ComplexShape.down ℤ)
