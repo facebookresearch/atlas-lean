@@ -13,7 +13,7 @@ Graphs are in the language with the edge relation only. In a language with relat
 
 ## Proof depends on
 
-- [Joint embedding for hereditary graph classes is undecidable](joint-embedding-for-hereditary-graph-classes.md)
+- [Joint embedding for hereditary graph classes is undecidable](joint-embedding-hereditary-graph-classes-undecidable.md)
 - [The tiling problem is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
 
 ## Expansion

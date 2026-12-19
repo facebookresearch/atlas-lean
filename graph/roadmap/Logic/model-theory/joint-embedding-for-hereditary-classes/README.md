@@ -4,7 +4,8 @@ The joint embedding and joint homomorphism properties of hereditary classes give
 
 - [Joint embedding property](joint-embedding-property.md)
 - [Joint homomorphism property](joint-homomorphism-property.md)
-- [Joint embedding for hereditary graph classes is undecidable](joint-embedding-for-hereditary-graph-classes.md)
+- [Tiling reduces to joint embedding for hereditary classes of colored graphs](tiling-reduces-to-joint-embedding-for-colored-graphs.md)
+- [Joint embedding for hereditary graph classes is undecidable](joint-embedding-hereditary-graph-classes-undecidable.md)
 - [Joint homomorphism for hereditary graph classes is undecidable](joint-homomorphism-for-hereditary-graph-classes.md)
 - [Joint embedding for 3-dimensional permutation classes is undecidable](joint-embedding-for-3-dimensional-permutation.md)
 - [Joint embedding for universal Horn sentences is undecidable](joint-embedding-for-universal-horn-sentences-is.md)
