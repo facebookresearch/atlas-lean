@@ -51,4 +51,75 @@ example {d : ℕ} {lam : ℝ} {G : (n : ℕ) → RotationMap (Fin n) (Fin d)}
     (G n).IsNDLambdaSpectralExpander n d lam :=
   h.1 n hn
 
+/-- The single edge on two vertices, as a rotation map with one label: each vertex is joined to
+the other. -/
+def edge2 : RotationMap (Fin 2) (Fin 1) where
+  rot p := (p.1.rev, p.2)
+  rot_rot p := by simp
+
+/-- The adjacency matrix of the single edge on two vertices. -/
+theorem adjMatrix_edge2 : edge2.adjMatrix = !![0, 1; 1, 0] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [adjMatrix, edge2]
+
+/-- The second-largest adjacency eigenvalue of the single edge on two vertices is `-1`: the two
+eigenvalues have sum the trace `0` and product the determinant `-1`. -/
+theorem secondEigenvalue_edge2 :
+    (Matrix.isHermitian_iff_isSymm.mpr edge2.adjMatrix_transpose).eigenvalues₀ ⟨1, by simp⟩ =
+      -1 := by
+  set hA := Matrix.isHermitian_iff_isSymm.mpr edge2.adjMatrix_transpose
+  have hsum : hA.eigenvalues₀ ⟨0, by simp⟩ + hA.eigenvalues₀ ⟨1, by simp⟩ = 0 := by
+    have ht : edge2.adjMatrix.trace = 0 := by
+      rw [adjMatrix_edge2]; simp [Matrix.trace_fin_two]
+    have h := hA.trace_eq_sum_eigenvalues
+    rw [ht] at h
+    simp only [RCLike.ofReal_real_eq_id, id] at h
+    have h2 : ∑ x, hA.eigenvalues x = ∑ j, hA.eigenvalues₀ j := Equiv.sum_comp _ _
+    exact (Fin.sum_univ_two hA.eigenvalues₀).symm.trans (h2.symm.trans h.symm)
+  have hprod : hA.eigenvalues₀ ⟨0, by simp⟩ * hA.eigenvalues₀ ⟨1, by simp⟩ = -1 := by
+    have hd : edge2.adjMatrix.det = -1 := by
+      rw [adjMatrix_edge2]; simp [Matrix.det_fin_two_of]
+    have h := hA.det_eq_prod_eigenvalues
+    rw [hd] at h
+    simp only [RCLike.ofReal_real_eq_id, id] at h
+    have h2 : ∏ x, hA.eigenvalues x = ∏ j, hA.eigenvalues₀ j := Equiv.prod_comp _ _
+    exact (Fin.prod_univ_two hA.eigenvalues₀).symm.trans (h2.symm.trans h.symm)
+  have hle : hA.eigenvalues₀ ⟨1, by simp⟩ ≤ hA.eigenvalues₀ ⟨0, by simp⟩ :=
+    hA.eigenvalues₀_antitone (by simp)
+  nlinarith
+
+/-- The single edge on two vertices is connected. -/
+theorem connected_edge2 :
+    (SimpleGraph.fromRel fun v w => ∃ i : Fin 1, (edge2.rot (v, i)).1 = w).Connected := by
+  refine SimpleGraph.Connected.mk fun u v => ?_
+  by_cases huv : u = v
+  · rw [huv]
+  · refine SimpleGraph.Adj.reachable ((SimpleGraph.fromRel_adj _ _ _).mpr ⟨huv, Or.inl ⟨0, ?_⟩⟩)
+    fin_cases u <;> fin_cases v <;> simp_all [edge2]
+
+/-- The condition is on the signed second eigenvalue: the single edge on two vertices, whose
+adjacency eigenvalues are `1` and `-1`, is a `(2, 1, 1)`-spectral expander, since
+`-1 ≤ 1 · (1 - 1)`. -/
+example : edge2.IsNDLambdaSpectralExpander 2 1 1 := by
+  refine ⟨Fintype.card_fin 2, Fintype.card_fin 1, connected_edge2, fun h => ?_⟩
+  rw [secondEigenvalue_edge2]
+  norm_num
+
+/-- A bound on the absolute value of the second eigenvalue would fail for the same graph at
+`λ = 1`: `|-1| = 1 > 1 · (1 - 1)`. -/
+example :
+    ¬ |(Matrix.isHermitian_iff_isSymm.mpr edge2.adjMatrix_transpose).eigenvalues₀
+        ⟨1, by simp⟩| ≤ (1 : ℝ) * (1 - 1) := by
+  rw [secondEigenvalue_edge2]
+  norm_num
+
+/-- The bound is sharp for the single edge: it is not a `(2, 1, λ)`-spectral expander for any
+`λ > 2`, since then `-1 > 1 · (1 - λ)`. -/
+example (lam : ℝ) (hlam : 2 < lam) : ¬ edge2.IsNDLambdaSpectralExpander 2 1 lam := by
+  rintro ⟨-, -, -, h⟩
+  have := h (by simp)
+  rw [secondEigenvalue_edge2] at this
+  push_cast at this
+  linarith
+
 end MathlibExtTest.Combinatorics.SpectralExpanderFamily
