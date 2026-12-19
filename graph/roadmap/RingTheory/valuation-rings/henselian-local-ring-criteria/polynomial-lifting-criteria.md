@@ -29,10 +29,15 @@ Relative primality here means that $g_0$ and $h_0$ generate the unit ideal of $k
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md)
 - [Double root criterion in divisibility form](../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/sq-dvd-iff-eval-and-derivative-eval-eq-z.md)
+- [Quasi-finite algebras over Henselian local rings](quasi-finite-algebra-decomposition.md)
+- [Finite flat modules over local rings are finite free](finite-flat-local-free.md)
 
 ## Expansion
 
 The proof in Stacks 10.153.3 uses the decomposition of a quasi-finite algebra into its finite part and a part with empty closed fibre, and freeness of finite flat modules over a local ring.
+
+- Define a ring map $R \to S$ to be essentially of finite presentation if $S$ is a localization of an $R$-algebra of finite presentation (Stacks, Definition 10.54.1, Tag 00QM).
+- Prove that if $R\to S$ is a local homomorphism of local rings, $S$ is essentially of finite presentation and flat over $R$, and $f\in S$ is a nonzerodivisor in $S/\mathfrak mS$, where $\mathfrak m$ is the maximal ideal of $R$, then $S/fS$ is flat over $R$ and $f$ is a nonzerodivisor in $S$ (Stacks, Lemma 10.128.5, Tag 046Z, cited in the proof of Lemma 10.153.3).
 
 ## Sources
 
