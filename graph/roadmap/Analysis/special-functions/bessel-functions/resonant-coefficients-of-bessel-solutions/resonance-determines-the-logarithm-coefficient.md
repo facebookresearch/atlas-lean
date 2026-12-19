@@ -17,7 +17,7 @@ In particular no companion with this nonzero leading coefficient can omit the lo
 ## Proof depends on
 
 - [Recurrence for the logarithmic companion](recurrence-for-the-logarithmic-companion.md)
-- [Closed form of a scalar recursion with time-varying multipliers](../../../ordinary-differential-equations/stability-of-linear-systems/eq-mul-prod-range.md): for $0<k<n$ the multipliers for $b_{2k}$ relative to $b_{2k-2}$ are $1/[4k(n-k)]$.
+- [Closed form of a scalar recursion with time-varying multipliers](../../../ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/eq-mul-prod-range.md): for $0<k<n$ the multipliers for $b_{2k}$ relative to $b_{2k-2}$ are $1/[4k(n-k)]$.
 
 ## Sources
 

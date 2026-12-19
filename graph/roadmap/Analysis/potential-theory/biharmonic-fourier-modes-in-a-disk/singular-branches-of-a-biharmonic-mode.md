@@ -16,11 +16,11 @@ In a mode regular at the center, meaning that it extends as a classical biharmon
 - [Biharmonic value and slope data on a circle](biharmonic-value-and-slope-data-on-a-circle.md)
 - [Radial equation for a biharmonic angular mode](radial-equation-for-a-biharmonic-angular-mode.md)
 - [Indicial powers for the biharmonic mode](indicial-powers-for-the-biharmonic-mode.md)
-- [Real logarithm](../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 
-- [The real logarithm tends to negative infinity from the right at zero](../../special-functions/elementary-transcendental-functions/real-logarithm/right-limit-of-log-at-zero.md): the logarithmic factor at a repeated root.
+- [The real logarithm tends to negative infinity from the right at zero](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/right-limit-of-log-at-zero.md): the logarithmic factor at a repeated root.
 - [Taylor's theorem with little-o remainder in several variables](../../real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/taylor-is-little-o-multivariable.md): regularity along a ray through the center, through the order of the repeated root.
 
 ## Sources

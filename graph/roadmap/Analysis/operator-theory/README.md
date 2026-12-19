@@ -24,3 +24,5 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 
 - [Microlocal Anosov dynamics](microlocal-anosov-dynamics/README.md)
 - [Positivity and Schrödinger ground states](positivity-and-schr-dinger-ground-states/README.md)
+- [The closed-graph transform of a closed partial operator](closed-graph-transform/README.md)
+- [Permuted Orthogonal Summands](exists-rat-eq-div-of-permute-orthogonal.md)
