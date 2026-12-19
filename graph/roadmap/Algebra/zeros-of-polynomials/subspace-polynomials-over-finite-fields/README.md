@@ -29,12 +29,7 @@ Fix a prime power $q$ and $2<k<n$. For a $k$-dimensional subspace of $\mathbb F_
 
 ## Intersections of distinct subspaces
 
-- [Aligning the leading powers of two subspace polynomials](aligning-the-leading-frobenius-powers.md)
-- [The common divisor after a Frobenius power](common-divisor-after-a-frobenius-power.md)
-- [Difference of the aligned subspace polynomials](difference-of-aligned-subspace-polynomials.md)
-- [Degree after cancellation of the leading powers](degree-after-leading-term-cancellation.md)
-- [Intersection dimension from the two exponent indices](intersection-dimension-from-exponent-indices.md)
-- [Intersection dimension from coefficient gaps in equal dimension](intersection-dimension-from-coefficient-gaps.md)
+- [Coefficients bound the intersection of two distinct root spaces](intersection-dimension-from-exponent-indices.md)
 
 ## Related results
 
