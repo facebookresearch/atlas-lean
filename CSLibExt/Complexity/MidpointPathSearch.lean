@@ -17,8 +17,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.1, Theorem 2.41 and Algorithm 2.42, pp. 32–33. Vadhan proves a deterministic decision
-algorithm with a machine-space bound. The finite code here reconstructs a path and measures
-explicit frames and their vertex payload. It does not prove a whole-machine space or time bound.
+algorithm with a machine-space bound. The finite code here reconstructs a path and measures the
+peak number of explicit search frames. It does not prove a whole-machine space or time bound.
 -/
 
 public section
@@ -279,8 +279,7 @@ theorem emit_spec [Finite V] {S : Type*} (all : ∀ z, z ∈ pool) (k : ℕ) (x 
       | some z => exact (ok ((ha 0).mp (by simp [h]))).elim
     simp only [emit,emitLoop,hn,Nat.zero_max]; exact ⟨hb 0,fun _ ↦ trivial,fun h ↦ (ok h).elim⟩
 
-/-- **Unbounded finite-graph reachability at a dyadic cutoff.** In a graph on $N$ vertices, any
-reachable pair has a walk of at most $N-1$ edges, counting the empty walk from a vertex to itself.
+/-- **Unbounded finite-graph reachability at a dyadic cutoff.** Let $N$ be the number of vertices.
 For a list containing every vertex and depth $k=\lceil\log_2(N-1)\rceil$ (natural subtraction),
 the indexed evaluator at index $0$ returns a vertex exactly when $y$ is reachable from $x$ by a
 directed walk, the empty walk included. At every index its measured peak frame count is at most
@@ -288,8 +287,10 @@ $\lceil\log_2 N\rceil+1$. This is not a Lean runtime heap bound or a Turing-mach
 simulation.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.1, Theorem 2.41, pp. 32–33, states a machine-space bound; the dyadic cutoff and the bound on
-this evaluator's frame count are the finite results here. -/
+§2.4.1, proof of Theorem 2.41 after Algorithm 2.42, p. 33: running IsPath with the number of
+vertices as the length bound decides S-T Connectivity, with log n levels of recursion. This
+theorem states that cutoff, in the form $2^k \ge N-1$, and the corresponding bound for this
+evaluator's frame counter; the machine-space bound of Theorem 2.41 is not formalized. -/
 theorem finite_cutoff (all : ∀ z, z ∈ pool) (x y : V) :
     let N := Fintype.card V
     let k := Nat.clog 2 (N-1)

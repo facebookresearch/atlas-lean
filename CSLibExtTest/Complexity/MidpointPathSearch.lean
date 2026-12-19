@@ -42,7 +42,8 @@ private abbrev next (a b : Fin 4) := b.val = a.val + 1
 example : (lookup next order 1 0 3 0).1 = none ∧
     (lookup next order (Nat.clog 2 (4-1)) 0 3 4).1 = some 3 := by decide
 
--- Reaching oneself requires no edge; a graph with one vertex needs no payload bits per ID.
+-- Reaching oneself requires no edge; a graph with one vertex is decided at depth zero with one
+-- frame.
 example : lookup (fun _ _ : Unit ↦ False) [()] (Nat.clog 2 (1-1)) () () 0 = (some (),1) := by
   decide
 end Cslib.Complexity.MidpointPathSearchTest
