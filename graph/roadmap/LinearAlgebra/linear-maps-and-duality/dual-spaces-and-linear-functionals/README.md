@@ -10,3 +10,5 @@ Dual spaces and dual bases of perfect pairings, finite families of linear functi
 - [Finite families of functionals and evaluation maps](evaluation-maps/README.md)
 - [Exactness of dual maps](exact-dual-map-of-exact.md)
 - [Sum Comp Family](exists-eq-sum-comp-iff.md)
+
+- [The algebraic dual of a module](the-algebraic-dual-of-a-module/README.md)

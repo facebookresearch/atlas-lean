@@ -15,3 +15,6 @@ Tensor products under extension and change of scalars, balanced tensor products 
 - [Quotient tensor injectivity](ker-le-ideal-smul-top-iff-base-change-qu.md)
 - [Compatible scalar tensor comparisons](equiv-of-compatible-smul-naturality.md)
 - [Algebra Tensor Hom](algebra-tensor-hom-equiv.md)
+
+- [Tensor products distribute over direct sums](tensor-products-distribute-over-direct-sums/README.md)
+- [Tensor products of quotient modules](tensor-products-of-quotient-modules/README.md)
