@@ -21,7 +21,15 @@ There the common value is $u(x,t)=2xt$. This polynomial is a solution on the who
 ## Proof depends on
 
 - [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md)
-- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+
+## Expansion
+
+A good expansion links:
+
+- the two-profile form: every real $C^2$ solution of $u_{tt}=u_{xx}$ on the plane is $F(x+t)+G(x-t)$ with $F,G\in C^2(\mathbb R)$ (Ivrii, (2.3.7), p. 46);
+- the slopes of the two profiles forced by the data: $F'(\alpha)=\alpha$ on $[-\tfrac12,\tfrac32]$ and $G'(\beta)=-\beta$ on $[-\tfrac32,\tfrac12]$;
+- a smooth bump function on $\mathbb R$, nonzero at a given point and zero outside a given neighbourhood of it.
 
 ## Sources
 
