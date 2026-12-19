@@ -8,7 +8,7 @@ and a regret representation $(\mu, K)$ is a Borel probability measure $\mu$ on $
 
 $$V(A) = \max_{p \in A} \int_{\mathcal U} [u(p) - K(\max_{q \in A} u(q) - u(p))]\, \mu(du)$$
 
-represents the preference. A *regret preference* is one with a regret representation. For a regret representation $(\mu, K)$ put
+represents the preference, in the sense that $A \succ B$ holds exactly when $V(A) > V(B)$ for all nonempty closed menus $A, B$. The maxima over a menu are suprema; attainment is not asserted. A *regret preference* is one with a regret representation. For a regret representation $(\mu, K)$ put
 
 $$v(p) = \int_{\mathcal U} u(p)\, \mu(du), \qquad r(A) = \min_{p \in A} \int_{\mathcal U} K\big(\max_{q \in A} u(q) - u(p)\big)\, \mu(du),$$
 
@@ -22,11 +22,13 @@ The preference has *nontrivial regret* if some menus $A \subset B$ have $A \succ
 
 **Lemma.** If $(\mu, K)$ represents a preference with nontrivial regret, then $\|v\| < 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the statement prerequisites. Proof (Appendix C.3):
 
