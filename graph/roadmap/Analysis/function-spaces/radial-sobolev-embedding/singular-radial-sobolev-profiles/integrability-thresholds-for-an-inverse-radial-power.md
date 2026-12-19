@@ -23,10 +23,13 @@ The second space requires both the function and its first weak partial derivativ
 ## Proof depends on
 
 - [Weak gradient of an inverse radial power](weak-gradient-of-an-inverse-radial-power.md)
+- [Radial reduction of an inverse-power integral](radial-reduction-of-an-inverse-power-integral.md)
+- [Power-integral test at zero](power-integral-test-at-zero.md)
 
 ## Expansion
 
-Attach radial integration on the unit ball and the power-integral test at zero used for the two thresholds in Kinnunen, §1.2, Example 1.10, p. 7.
+
+Reduce the volume integrals for the function and the classical gradient magnitude to integrals in the radius, then apply the power-integral test at zero. To complete the Sobolev argument, use the weak-gradient formula on the whole ball in the admissible range and justify that any weak gradient agrees with the classical gradient on the punctured ball for the converse (Kinnunen, §1.2, Example 1.10, pp. 6–7; §1.1, Remarks 1.3(1), (3) and Lemma 1.4, pp. 3–4).
 
 ## Sources
 
