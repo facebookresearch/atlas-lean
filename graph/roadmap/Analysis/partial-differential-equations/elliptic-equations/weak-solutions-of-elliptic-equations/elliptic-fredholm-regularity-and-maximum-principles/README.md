@@ -13,6 +13,8 @@ Linear and nonlinear second-order uniformly elliptic PDEs: Gårding's energy ine
 - [Optimal Robin heat loss at fixed boundary budget](optimal-robin-heat-loss-at-fixed-boundary-budget.md)
 - [Strong maximum principle for uniformly elliptic operators](strong-maximum-principle-for-elliptic-operators.md)
 - [Weak maximum principle for weak solutions of divergence-form elliptic equations](weak-maximum-principle-for-weak-elliptic-solutions.md)
+- [A normalized interior bound for smooth nondivergence solutions](normalized-interior-bound-for-smooth-nondivergence-solutions.md)
+- [Harnack comparison on balls for a measurable principal matrix](harnack-on-balls-for-a-measurable-principal-matrix.md)
 - [Harnack inequality for second-order uniformly elliptic equations](harnack-inequality-for-uniformly-elliptic-operators.md)
 - [Moser iteration for all small powers of a positive solution](moser-iteration-for-powers-of-a-positive-solution.md)
 - [The logarithm of a positive solution has bounded energy](logarithm-of-a-positive-solution.md)
