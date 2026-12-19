@@ -21,7 +21,9 @@ import Mathlib.Tactic.Ring
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.4, Problems 6.7–6.8, pp. 206–207; The exercises ask for the guessing interpretation and
-average extraction at unchanged entropy; here both are proved for finite joint mass tables. -/
+average extraction at unchanged entropy. Here, for finite joint mass tables, the guessing
+interpretation is proved, and average extraction at unchanged entropy is proved for caps $b$
+with $Nb\ge2$ and at full entropy $b=1/N$. -/
 
 public section
 
@@ -89,13 +91,13 @@ private lemma signed_bound {N D M : ℕ} (E : Table N D M) (p q v : Fin N → �
   simp only [error_eq]; linarith
 
 /-- **Degradation under a multiplicatively relaxed cap.**
-Let $b>0$, $Nb\ge2$, and $a\ge1$. If the extractor has error $e\ge0$ at cap $b$, its error
-at cap $ab$ is at most $(2a-1)e$. The proof constructs a common padding distribution and a
-mixture, each of cap $b$, rather than assuming good behavior of the relaxed source.
+Let $b>0$, $Nb\ge2$, and $a\ge1$. If the extractor has error $e$ at cap $b$, its error
+at cap $ab$ is at most $(2a-1)e$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.4, Problem 6.8(1), p. 207; The exercise asks for factor 2^(t+1) when k≤n−1; common padding
 gives (2a−1)ε here when cap b grows to ab, Nb≥2 and a≥1. -/
+-- The proof builds a common padding distribution and a mixture, each of cap `b`.
 theorem degrade {N D M : ℕ} (E : Fin N → Fin D → Fin M) {a b e : ℝ} (hb : 0 < b)
     (hroom : 2 ≤ N * b) (ha : 1 ≤ a) (H : Extracts E b e) :
     Extracts E (a * b) ((2 * a - 1) * e) := by
@@ -262,14 +264,15 @@ theorem ordinary_to_average {N D M : ℕ} [NeZero N] (E : Fin N → Fin D → Fi
   rw [mul_div_assoc]; linarith
 
 /-- **Full-entropy boundary for average extraction.**
-For a nonempty input alphabet of size $N$, a joint law with guessing probability at most
-$1/N$ has uniform conditional input on every positive-mass row. Consequently an extractor
-at this cap incurs no extra error when the side observation is revealed. This assertion
-does not imply cap degradation for larger caps at the full-entropy boundary.
+Let the input alphabet have $N\ge1$ elements. If an extractor has error at most $e$ on every
+source whose masses are at most $1/N$, then for every joint law of a side observation and an
+input with guessing probability at most $1/N$, the joint distance of (output, side) from
+(uniform, side) is at most $e$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.4, Problem 6.8(2), p. 207; The requested transfer includes full input entropy; here cap 1/N
-forces uniform positive-mass conditionals and costs no additional error. -/
+§6.4, Problem 6.8(2), p. 207; The requested transfer includes full input entropy; here the
+cap $1/N$ case is proved with no additional error. -/
+-- At cap `1/N`, every positive-mass side row has uniform conditional input.
 theorem average_full {N D M : ℕ} [NeZero N] (E : Fin N → Fin D → Fin M) {e : ℝ}
     (H : Extracts E (1 / N) e) : Average E (1 / N) e := by
   intro Z J hJ hn hg
