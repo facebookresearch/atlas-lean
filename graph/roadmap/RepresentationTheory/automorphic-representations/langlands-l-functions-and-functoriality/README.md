@@ -14,3 +14,4 @@ Godement–Jacquet global L-functions for GLₙ, general automorphic Langlands a
 - [Generalized Ramanujan–Petersson conjecture for GLₙ](ramanujan-petersson-conjecture-for-gln.md)
 - [Dihedral automorphic induction from quadratic extensions to GL₂](hecke-dihedral-automorphic-induction-gl2.md)
 - [Luo–Rudnick–Sarnak bounds toward the Ramanujan–Petersson conjecture for GLₙ](luo-rudnick-sarnak-bounds-for-gln.md)
+- [Ramanujan–Petersson bound for weight-one Hecke eigenforms](ramanujan-petersson-bound-weight-one.md)
