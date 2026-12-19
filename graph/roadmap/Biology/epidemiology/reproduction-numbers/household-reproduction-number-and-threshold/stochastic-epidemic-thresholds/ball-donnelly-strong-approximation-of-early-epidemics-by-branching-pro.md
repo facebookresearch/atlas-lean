@@ -13,12 +13,18 @@ that is, the probability of a minor outbreak tends to $q^m$. The proof couples t
 - [Extinction probability is the least fixed point](../../../../../Probability/branching-processes/galton-watson-process/is-least-extinction-prob.md)
 - [Galton–Watson extinction criterion](../../../../../Probability/branching-processes/galton-watson-process/extinction-prob-eq-one-iff.md)
 
+## Proof depends on
+
+- [Collision-free uniform draws avoiding a fixed set](collision-free-uniform-draws-avoiding-a-fixed-set.md)
+
 ## Expansion
 
 1. The model: the general closed epidemic, its contact processes and infectious periods, and the limiting branching process, a [Galton–Watson process](../../../../../Probability/branching-processes/galton-watson-process/extinction-prob-eq-one-iff.md) in generations whose offspring law has generating function $s \mapsto \phi(\lambda(1 - s))$.
 2. The coupling construction from the branching process, the role of ghost contacts, and the bound on their probability among the first $k_n$ contacts.
 3. The minor-outbreak limit $q^m$; in the exponential case $q$ is the limiting extinction probability of the linear birth–death process with rates $\lambda$ and $\gamma$.
 4. Separate target: the strong approximation theorem of Ball and Donnelly (1995), with strong convergence on extinction of the branching process and, on survival, strong convergence over $[0, t_N]$ under their necessary and sufficient growth conditions on $(t_N)$, stated with its exact hypotheses.
+
+The [uniform-label collision lemma](collision-free-uniform-draws-avoiding-a-fixed-set.md) gives the exact no-ghost probability for the first $k$ sampled contact labels; it remains to bound the ghost probability at $k=k_n$ and complete the coupling proof of the minor-outbreak limit.
 
 ## Sources
 
