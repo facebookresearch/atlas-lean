@@ -24,7 +24,7 @@ public import CSLibExt.Complexity.NPComplete.ThreeDimensionalMatchingDefs
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeDimensionalMatching
 
 /-!
-# 3-DIMENSIONAL MATCHING belongs to NP
+# 3-DIMENSIONAL MATCHING is NP-complete
 
 Three parts, each of size `n` (elements `0, …, n - 1`), and a list of triples. The question is
 whether some subcollection of triples is a perfect matching: every element of every part
@@ -35,7 +35,8 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
 This module states the remaining half of NP-completeness described in `WantedExt/README.md`:
-membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction from SAT is proved in
+membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction from SAT is proved as
+`satDec_polyManyOneRed_threeDimensionalMatching` in
 `CSLibExt.Complexity.NPComplete.ThreeDimensionalMatchingHardness`.
 -/
 

@@ -26,21 +26,23 @@ This module proves `satDec_polyManyOneRed_threeDimensionalMatching`: a polynomia
 reduction from SAT (`Cslib.CookLevin.satDec`) to 3-DIMENSIONAL MATCHING
 (`threeDimensionalMatchingDec`).
 
-## Construction and departures
+## Sources and construction
 
 The NP-completeness of 3-DIMENSIONAL MATCHING is due to R. M. Karp, "Reducibility among
-combinatorial problems" (1972) (not read; unverified). The classical reduction from 3-SAT using
-truth-setting rings, clause gadgets, and global garbage collection is M. R. Garey and
-D. S. Johnson, *Computers and Intractability* (1979), Section 3.1.2, Theorem 3.2
+combinatorial problems", in *Complexity of Computer Computations* (R. E. Miller and J. W. Thatcher,
+eds.), Plenum Press (1972), pp. 85-103, Main Theorem, Problem 17 (3-DIMENSIONAL MATCHING)
+(not read; unverified); see also M. R. Garey and D. S. Johnson, *Computers and Intractability:
+A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), Section 3.1.2, Theorem 3.2
 (not read; unverified).
 
-Departures from Garey and Johnson (1979), Section 3.1.2, Theorem 3.2: the proof starts from
-3-COLOR's canonical CNF via `Cslib.Complexity.Karp.satDec_polyManyOneRed_col3Dec` rather than
-directly from 3-SAT, uses 2-literal clauses for the edge constraints, shares ring slots across
-clauses with ring length `m + 1` (layer `0` for the positive 3-clauses `(v, 0) ∨ (v, 1) ∨ (v, 2)`
-and layer `e + 1` for the negative 2-clauses `¬(u, c) ∨ ¬(w, c)` of edge `e`), uses global
-garbage count `2 * n + 3 * (n - 1) * m`, and places the literal elements in the third coordinate;
-this layout and its correctness are derived here.
+The reduction and its correctness proof are derived here: SAT is first reduced to 3-COLOR on
+unary-encoded loopless graphs `(n, es)` via `Cslib.Complexity.Karp.reduceCol`,
+`isPolyTime_reduceCol`, and `satDec_eq_col3Dec_reduceCol`; each loopless graph `(n, es)` with
+`m = es.length` is then mapped to a 3-DIMENSIONAL MATCHING instance of part size `6 * n * (m + 1)`
+using truth-setting rings of length `m + 1` (layer `0` for the positive 3-clauses
+`(v, 0) ∨ (v, 1) ∨ (v, 2)` and layer `e + 1` for the negative 2-clauses `¬(u, c) ∨ ¬(w, c)` of
+edge `e`), literal elements in the third coordinate, and `2 * n + 3 * (n - 1) * m` global
+garbage-collection pairs.
 
 ## Polynomial-time computation
 
