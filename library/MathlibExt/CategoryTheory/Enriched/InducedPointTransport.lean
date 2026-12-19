@@ -61,4 +61,12 @@ theorem enrichedOrdinaryCategory_opposite_inverse_function_eqToIso
   exact (congrArg (enrichedOrdinaryCategory V f).homEquiv.symm (Category.comp_id p)).trans
     (congrFun (enrichedOrdinaryCategory_opposite_inverse_function V f a b) p)
 
+-- Pointwise API for `enrichedOrdinaryCategory_opposite_point_function`.
+-- The enriched Hom endpoints are definitionally equal, so no transport is needed.
+@[reassoc]
+theorem enrichedOrdinaryCategory_opposite_point
+    (a b : InducedCategory Dᵒᵖ f) (g : a ⟶ b) :
+    (enrichedOrdinaryCategory V f).homEquiv g = eHomEquiv V (C := D) g.hom.unop :=
+  congrFun (enrichedOrdinaryCategory_opposite_point_function V f a b) g
+
 end CategoryTheory.InducedCategory

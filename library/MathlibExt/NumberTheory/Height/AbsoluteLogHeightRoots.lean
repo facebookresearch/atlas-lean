@@ -514,7 +514,7 @@ private theorem alh_primitiveIntMinpoly_map_roots_eq_aroots
       ((NumberField.primitiveIntMinpoly x).leadingCoeff : ℚ) ≠ 0 := by
     rw [map_intCast]
     exact Int.cast_ne_zero.mpr (Polynomial.leadingCoeff_ne_zero.mpr
-      (NumberField.primitiveIntMinpoly_ne_zero x))
+      (Polynomial.primPart_ne_zero _))
   rw [hmapE, Polynomial.roots_C_mul _ hcE, Polynomial.aroots_def]
 
 private theorem alh_primitiveIntMinpoly_map_roots_nodup
@@ -550,7 +550,7 @@ private theorem alh_finprod_max_gen_eq_abs_leadingCoeff
       NumberField.primitiveIntMinpoly_natDegree]
   have hN8 := alh_prod_roots_finprod_max_eq_pow
     (NumberField.primitiveIntMinpoly x)
-    (NumberField.primitiveIntMinpoly_isPrimitive x) hsplit
+    (Polynomial.isPrimitive_primPart _) hsplit
   have hmem : ∀ β ∈ ((NumberField.primitiveIntMinpoly x).map
       (Int.castRingHom (Polynomial.SplittingField (minpoly ℚ x)))).roots,
       β ∈ (minpoly ℚ x).aroots (Polynomial.SplittingField (minpoly ℚ x)) := by
@@ -748,7 +748,7 @@ public theorem absLogHeight₁_eq_log_leadingCoeff_add_sum_log_roots_of_isIntegr
         ((minpoly ℚ x).natDegree : ℝ) := by
   have hP : (NumberField.primitiveIntMinpoly x).map (Int.castRingHom ℂ) ≠ 0 :=
     (Polynomial.map_ne_zero_iff (RingHom.injective_int (Int.castRingHom ℂ))).mpr
-      (NumberField.primitiveIntMinpoly_ne_zero x)
+      (Polynomial.primPart_ne_zero _)
   rw [NumberField.absLogHeight₁, absMulHeight₁_eq_mapMahlerMeasure_of_isIntegral x hx,
     Polynomial.mapMahlerMeasure_eq,
     Real.log_rpow (Polynomial.mahlerMeasure_pos_of_ne_zero hP),

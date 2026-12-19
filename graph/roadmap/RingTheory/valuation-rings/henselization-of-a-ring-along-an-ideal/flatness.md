@@ -15,7 +15,7 @@ Let $A$ be a commutative ring with identity, $I$ any ideal, and $(A^h,I^h)$ the 
 - [Étale neighborhoods that preserve the quotient by the ideal](etale-neighborhoods.md)
 - [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
 - [Tensoring with a flat module preserves exactness](../../modules/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md)
-- [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-morphism-of-schemes.md)
+- [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md)
 
 ## Expansion
 

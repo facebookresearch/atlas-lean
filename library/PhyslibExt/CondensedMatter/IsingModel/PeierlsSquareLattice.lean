@@ -271,10 +271,10 @@ lemma spinCompatibleFillFinset_isConnected {n : ℕ}
     IsConnectedCluster (spinCompatibleFillFinset τ ho) := by
   let M := minusCluster (glue (plusField 2) τ) (origin 2)
   have hMbox : M ⊆ box 2 n := minusCluster_glue_plus_subset_box τ ho
-  have hoM : origin 2 ∈ M := origin_mem_minusCluster (origin 2)
+  have hoM : origin 2 ∈ M := SimpleGraph.Reachable.refl (origin 2)
   have hMconn : ∀ z ∈ M, (latticeOn M).Reachable (origin 2) z := by
     intro z hz
-    exact pcc_walk_transfer (Classical.choice hz) (origin_mem_minusCluster (origin 2))
+    exact pcc_walk_transfer (Classical.choice hz) (SimpleGraph.Reachable.refl (origin 2))
   have hfill := spinCompatibleFill_connected_from hMbox hMconn
   rw [IsConnectedCluster, coe_spinCompatibleFillFinset]
   refine ⟨?_, ?_⟩
@@ -323,12 +323,12 @@ lemma spinCompatibleFillFinset_faceBoundaryConnected {n : ℕ}
   let M := minusCluster (glue (plusField 2) τ) (origin 2)
   let F := spinCompatibleFill M n
   have hMbox : M ⊆ box 2 n := minusCluster_glue_plus_subset_box τ ho
-  have hoM : origin 2 ∈ M := origin_mem_minusCluster (origin 2)
+  have hoM : origin 2 ∈ M := SimpleGraph.Reachable.refl (origin 2)
   have hoF : origin 2 ∈ F := subset_spinCompatibleFill hMbox hoM
   have hroot : ∀ z ∈ F, (latticeOn F).Reachable (origin 2) z := by
     apply spinCompatibleFill_connected_from hMbox
     intro z hz
-    exact pcc_walk_transfer (Classical.choice hz) (origin_mem_minusCluster (origin 2))
+    exact pcc_walk_transfer (Classical.choice hz) (SimpleGraph.Reachable.refl (origin 2))
   have hin : ∀ a b : Site 2, a ∈ F → b ∈ F →
       (latticeMinusBarrier F).Reachable a b := by
     intro a b ha hb
@@ -467,7 +467,7 @@ lemma spinCompatibleFill_outerContourMap (n : ℕ) : OuterContourMap n := by
   have hroot : ∀ z ∈ spinCompatibleFill M n,
       (latticeOn (spinCompatibleFill M n)).Reachable (origin 2) z :=
     spinCompatibleFill_connected_from hMbox fun z hz =>
-      pcc_walk_transfer (Classical.choice hz) (origin_mem_minusCluster (origin 2))
+      pcc_walk_transfer (Classical.choice hz) (SimpleGraph.Reachable.refl (origin 2))
   have hin : ∀ a b : Site 2, a ∈ (↑K : Set (Site 2)) → b ∈ (↑K : Set (Site 2)) →
       (latticeMinusBarrier (↑K : Set (Site 2))).Reachable a b := by
     rw [hKF]
@@ -604,7 +604,7 @@ lemma isoOriginCompletion_minusCluster (n : ℕ) :
     rw [mem_minusSet, isoOriginCompletion_ne_origin_true n hne] at hxminus
     exact (Bool.noConfusion hxminus)
   · rw [Finset.coe_singleton, Set.singleton_subset_iff]
-    exact origin_mem_minusCluster (origin 2)
+    exact SimpleGraph.Reachable.refl (origin 2)
 
 lemma singletonOrigin_contourEvent_iso (n : ℕ) :
     ContourEvent (↑({origin 2} : Finset (Site 2)) : Set (Site 2)) (bondFinsetTouch 2 n)

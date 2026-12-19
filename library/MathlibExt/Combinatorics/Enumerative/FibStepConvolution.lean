@@ -339,6 +339,18 @@ lemma coeff_X_pow_mul_fibStepGF (m j n : ℕ) :
   · rw [Nat.sub_eq_zero_of_le (by omega)]
     rfl
 
+/-- **Coefficients of the Fibonacci step generating function.** The coefficient of degree
+$n$ in the $m$-step generating function is the $n$-th Fibonacci $m$-step number. -/
+lemma coeff_fibStepGF (m n : ℕ) : coeff n (fibStepGF m) = (fibStep m n : ℚ) := by
+  simpa only [pow_zero, one_mul, Nat.sub_zero] using coeff_X_pow_mul_fibStepGF m 0 n
+
+/-- **Coefficients of a product of Fibonacci step generating functions.** The degree-`t`
+coefficient of the product for orders `m` and `q` is their convolution at `t`. -/
+lemma coeff_fibStepGF_mul (m q t : ℕ) :
+    coeff t (fibStepGF m * fibStepGF q) =
+      ∑ j ∈ Finset.range (t + 1), (fibStep m j : ℚ) * (fibStep q (t - j) : ℚ) := by
+  simp only [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, coeff_fibStepGF]
+
 /-- **Clearing the Fibonacci step generating-function denominator.** For every natural number `m`,
 multiplying the Fibonacci $m$-step generating function by $1 - \sum_{j=1}^m X^j$ gives $X$. -/
 lemma one_sub_sum_X_pow_mul_fibStepGF (m : ℕ) :

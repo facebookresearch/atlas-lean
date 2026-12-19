@@ -90,7 +90,7 @@ private theorem mixedDistribution_eq_of_trace (t : ExtensiveFormGame ι I A)
     rfl
   have hm' (i : ι) : (∑ s : PureStrategy A i,
       μ i s * ownReach (fun h => PMF.pure (s h)) (t.trace i l)) = seqMass (μ i) (t.trace i l) := by
-    rw [seqMass_eq_tsum, tsum_fintype]
+    rw [seqMass, PMF.toOuterMeasure_apply, tsum_fintype]
     refine sum_congr rfl fun s _ => ?_
     by_cases hs : Consistent s (t.trace i l) <;> simp [ownReach_pure, hs]
   have hw (s : ∀ i, PureStrategy A i) : mixedProfileDistribution μ s = ∏ i, μ i (s i) := rfl
