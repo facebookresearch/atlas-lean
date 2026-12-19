@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.List.OfFn
+public import MathlibExt.Probability.Distributions.XorConstruction
 import Mathlib.Tactic
 
 /-!
@@ -204,15 +205,29 @@ theorem synthesis_spec (f : (Word n) → Bool) :
   · have pos := Nat.two_pow_pos n
     omega
 
-/-- **Parity.** On a Boolean tuple, XOR the first bit with the parity of the remaining tuple;
-the empty tuple has parity false.
+/-- **Parity.** The XOR of all bits of an `n`-bit Boolean tuple, with the empty tuple having
+parity false: `MathlibExt.Probability.XorConstruction.parity` with `n` made explicit.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.4.3, Theorem 7.27, p. 237, concerns parity against constant depth. Here parity is used only
 for an exact normal-form lower bound, not average-case hardness. -/
-def parity : (n : ℕ) → (Word n) → Bool
-  | 0, _ => false
-  | n + 1, x => xor (x 0) (parity n (fun i => x i.succ))
+abbrev parity (n : ℕ) (x : Word n) : Bool := MathlibExt.Probability.XorConstruction.parity x
+
+/-- **Parity by its first bit.** On `n+1` bits, parity is the XOR of the first bit with the
+parity of the remaining `n` bits. -/
+private theorem parity_succ (n : ℕ) (x : Fin (n + 1) → Bool) :
+    parity (n + 1) x = xor (x 0) (parity n (fun i => x i.succ)) := by
+  induction n with
+  | zero => simp [parity, MathlibExt.Probability.XorConstruction.parity]
+  | succ n ih =>
+    simp only [parity] at ih ⊢
+    rw [MathlibExt.Probability.XorConstruction.parity.eq_2, ih (Fin.init x),
+      MathlibExt.Probability.XorConstruction.parity.eq_2 (n := n)
+        (fun i : Fin (n + 1) => x i.succ)]
+    have e : Fin.init (fun i : Fin (n + 1) => x i.succ) = fun i => Fin.init x i.succ := rfl
+    rw [e]
+    simp only [Fin.init, Fin.succ_last, Fin.castSucc_zero]
+    cases x 0 <;> simp
 
 private theorem flip_parity (i : Fin n) (x : Word n) :
     parity n (Function.update x i (!x i)) = !(parity n x) := by
@@ -220,18 +235,18 @@ private theorem flip_parity (i : Fin n) (x : Word n) :
   | zero => exact i.elim0
   | succ n ih =>
     cases i using Fin.cases with
-    | zero => simp [parity, Function.update, Fin.succ_ne_zero]
+    | zero => simp [parity_succ, Function.update, Fin.succ_ne_zero]
     | succ j =>
       have e : (fun t : Fin n => Function.update x j.succ (!x j.succ) t.succ) =
           Function.update (fun t => x t.succ) j (!x j.succ) := by
         funext t; by_cases ht : t = j <;> simp [Function.update, ht]
-      simp only [parity, Function.update_of_ne (Fin.succ_ne_zero _).symm, e, ih]
+      simp only [parity_succ, Function.update_of_ne (Fin.succ_ne_zero _).symm, e, ih]
       cases x 0 <;> simp
 
 private def extend (b : Bool) (x : Word n) : Word (n + 1) := Fin.cons (xor b (parity n x)) x
 
 private theorem ext_parity (b : Bool) (x : Word n) : parity (n + 1) (extend b x) = b := by
-  simp only [parity, extend, Fin.cons_zero, Fin.cons_succ]
+  simp only [parity_succ, extend, Fin.cons_zero, Fin.cons_succ]
   cases b <;> cases parity n x <;> rfl
 
 private theorem extend_inj (b : Bool) : Function.Injective (extend (n := n) b) := by
