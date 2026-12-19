@@ -35,10 +35,10 @@ smaller nonnegative one.
 Atoms of zero probability are allowed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 9.11(a–c), p. 272, which asks for same-exponent affine
-hypercontractivity of centered variables and downward closure in the multiplier. The finite-law
-characterization using all convex tests, its converse, and the downward comparison of absolute
-moments are proved here. -/
+May 2021 arXiv edition, Exercise 9.11(a–c), p. 272. With $G(x)=|x|^q$, the forward direction
+and the moment comparison are the finitely supported case of Exercise 9.11(a,b), same-exponent
+affine hypercontractivity of centered variables. The exercise does not state the extension to all
+convex $G$ or the converse. -/
 theorem centered_convex_contraction {I : Type*} [Fintype I] (w X : I → ℝ)
     (hw : ∀ i, 0 ≤ w i) (norm : ∑ i, w i = 1) :
     let E := fun (G : ℝ → ℝ) (b r : ℝ) => ∑ i,w i*G (b+r*X i)
