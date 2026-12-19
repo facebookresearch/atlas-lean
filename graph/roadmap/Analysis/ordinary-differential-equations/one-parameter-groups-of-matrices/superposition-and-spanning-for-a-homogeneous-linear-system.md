@@ -1,6 +1,6 @@
 # Superposition and spanning for a homogeneous linear system
 
-Let $I$ be a real interval with nonempty interior. Let $P$ be a constant real $n\times n$ matrix or a continuous real $n\times n$ matrix function on $I$. Suppose $x_1,\ldots,x_n:I\to\mathbb R^n$ solve $x'=P(t)x$ on $I$, with the derivative taken from within $I$ at any included endpoint.
+Let $I$ be a real interval with nonempty interior. Let $P$ be a constant real $n\times n$ matrix or a continuous real $n\times n$ matrix function on $I$. The superposition assertion here is restricted to a family of size $n$, the dimension of the system. Suppose $x_1,\ldots,x_n:I\to\mathbb R^n$ solve $x'=P(t)x$ on $I$, with the derivative taken from within $I$ at any included endpoint.
 
 For any real constants $c_1,\ldots,c_n$, the function
 
@@ -18,8 +18,9 @@ is a solution on $I$. If the $x_j$ are linearly independent as functions over $\
 
 ## Proof depends on
 
-- [Fréchet derivative of a sum](../../calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/sum.md): addition of solutions at interior times.
-- [Fréchet derivative under a constant scalar action](../../calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/constant-action.md): multiplication by the constant coefficients at interior times.
+- [Derivative within a set under a fixed scalar action](../../calculus-in-normed-spaces/frechet-derivatives/derivative-within-a-set-under-a-fixed-scalar-action.md): constant coefficients, also at endpoints in the interval.
+- [Derivative within a set of a finite sum](../../calculus-in-normed-spaces/frechet-derivatives/derivative-within-a-set-of-a-finite-sum.md): sum the derivatives within the interval.
+- [Uniqueness from an interior time on a closed interval](../picard-iteration/uniqueness-from-an-interior-time-on-a-closed-interval.md): take $S_t=\mathbb R^n$ on a compact subinterval containing the initial time in its interior.
 - [Extreme value theorem](../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): bound the operator norm of $P$ on each compact subinterval for uniqueness.
 - [A linearly independent family of as many vectors as the dimension spans the space](../../../LinearAlgebra/bases-and-dimension/span-eq-top-of-card-eq-finrank.md): applied to the values at one interior time.
 

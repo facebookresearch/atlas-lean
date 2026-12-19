@@ -14,10 +14,11 @@ For $n=2$, every real solution is $C u+D w$ for real constants $C,D$.
 - [Exp Solution](../../stability-and-bifurcation/stability-of-linear-systems/instability-of-linear-delay-equations/exp-solution.md): the complex exponential path before taking its real and imaginary parts.
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md): independence of the two real functions is over the real scalars.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): time is real for both the complex and real solutions.
-- [Superposition and spanning for a homogeneous linear system](../superposition-and-spanning-for-a-homogeneous-linear-system.md): the two independent real solutions span the planar solution space.
 
 ## Proof depends on
 
+- [Independence of eigenvectors for injectively indexed eigenvalues](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/independence-of-eigenvectors-for-injectively-indexed-eigenvalues.md): use the two distinct eigenvalues $\lambda,\bar\lambda$ of the complexified matrix.
+- [Superposition and spanning for a homogeneous linear system](../superposition-and-spanning-for-a-homogeneous-linear-system.md): the two independent real solutions span the planar solution space.
 - [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiating the exponential mode brings down its eigenvalue.
 - [Addition law for the complex exponential](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md): split off $e^{at}$.
 - [Identities of planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): multiplication by $e^{ibt}$ supplies the sine and cosine terms in the displayed pair.
