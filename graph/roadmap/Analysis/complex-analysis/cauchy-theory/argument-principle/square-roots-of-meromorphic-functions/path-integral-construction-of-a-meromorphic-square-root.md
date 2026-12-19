@@ -30,10 +30,12 @@ It defines a holomorphic function on $U$ satisfying $g(z)^2=f(z)$ there. The log
 - [Fundamental theorem of contour integration](../../contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md): a local primitive computes the integral over the final straight segment.
 - [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiate the exponential of the local primitive.
 - [Zero derivative within a closed interval gives a constant function](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): after differentiating $g^2/f$, its two real components are constant along each smooth path piece, so the initial value determines the quotient on the complement.
+- [Finite divisor support for a null-homologous cycle](finite-divisor-support-for-a-null-homologous-cycle.md): only finitely many zeros and poles contribute to the signed-order sum for a comparison loop.
 
 ## Expansion
 
-Attach path connectivity after deleting the divisor, localization to the finitely many points with nonzero winding for each comparison loop, the resulting $4\pi i\mathbb Z$ periods, and the local primitive computed on p. 102.
+
+The finite-support lemma localizes the signed-order sum for each comparison loop to the zeros and poles about which it has nonzero winding. It remains to show that points of $U$ can be joined by piecewise continuously differentiable paths in $U$, use the signed-order formula to show that comparison periods lie in $4\pi i\mathbb Z$, and compute the local primitive to verify holomorphy and the square identity.
 
 ## Sources
 
