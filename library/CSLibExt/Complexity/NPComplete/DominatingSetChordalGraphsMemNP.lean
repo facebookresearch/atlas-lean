@@ -231,23 +231,10 @@ private theorem exists_internalWalk_of_reachable {V : Type*} {G : SimpleGraph V}
     obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hv
     exact hclosed z.val z.property
       (SimpleGraph.Walk.reachable_of_mem_support w.start_mem_support hz)
-  have hchain_all : ∀ {a b : ↥((S : Set V)ᶜ)} (p : (G.induce (S : Set V)ᶜ).Walk a b),
-      (p.support.map Subtype.val).IsChain G.Adj := by
-    intro a b p
-    induction p with
-    | nil => simp
-    | @cons a c b hadj p ih =>
-      cases hp : p.support with
-      | nil => exact absurd hp p.support_ne_nil
-      | cons z zs =>
-        have hz : z = c := by
-          have h := congrArg List.head? hp
-          rw [List.head?_eq_some_head p.support_ne_nil, p.head_support] at h
-          simpa using h.symm
-        rw [SimpleGraph.Walk.support_cons, List.map_cons, hp, List.map_cons]
-        rw [hp, List.map_cons] at ih
-        exact List.IsChain.cons_cons (hz ▸ hadj) ih
-  have hchain_w : l.IsChain G.Adj := hchain_all w
+  have hchain_w : l.IsChain G.Adj := by
+    have h := (w.map (SimpleGraph.Embedding.induce (S : Set V)ᶜ).toHom).isChain_adj_support
+    rw [SimpleGraph.Walk.support_map] at h
+    exact h
   have hhead : l.head hne = u₁ := by
     simp only [l, List.head_map]
     exact congrArg Subtype.val w.head_support
@@ -432,8 +419,9 @@ private theorem exists_chordless_internalWalk {V : Type*} {G : SimpleGraph V} {C
     exact hchord a (b + 1) (by omega) (by omega) (by omega) hadj_a
   exact ⟨l, ⟨hne, hmem, hchain⟩, hnodup, hchord⟩
 
-/-- **Dirac's minimal separator lemma.** In a finite graph with no induced cycle of length at least
-`4`, every inclusion-minimal vertex separator between two nonadjacent vertices is a clique. -/
+/-- **Minimal vertex separators in chordal graphs are cliques.** In a finite graph with no induced
+cycle of length at least `4`, every inclusion-minimal vertex separator between two nonadjacent
+vertices is a clique. -/
 private theorem minimal_separator_isClique {V : Type*} [Finite V] [DecidableEq V]
     {G : SimpleGraph V} (hG : NoLongHole G) {a b : V} {S : Finset V}
     (haS : a ∉ S) (hbS : b ∉ S)
@@ -649,7 +637,7 @@ private theorem minimal_separator_isClique {V : Type*} [Finite V] [DecidableEq V
   · intro i j
     exact hadj_iff i j
 
-/-- **Dirac's theorem on simplicial vertices.** Every finite simple graph with no induced cycle of
+/-- **Two nonadjacent simplicial vertices.** Every finite simple graph with no induced cycle of
 length at least `4` is either complete or has two nonadjacent simplicial vertices. -/
 private theorem dirac_two_simplicial :
     ∀ (m : ℕ) {V : Type*} [Fintype V] (G : SimpleGraph V),

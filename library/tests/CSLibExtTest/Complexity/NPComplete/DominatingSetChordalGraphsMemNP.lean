@@ -15,8 +15,8 @@ import CSLibExt.Complexity.NPComplete.DominatingSetChordalGraphsMemNP
 
 The tests decide a chordal yes-instance (a triangle with an isolated vertex), a chordal
 no-instance, a non-chordal 4-cycle with a dominating set of size 2, degenerate parameter bounds
-(`n = 0`, `K = 0`, `K > n`), an empty edge list, a malformed edge list and an undecodable bit
-string, and they extract the verifier that NP membership provides.
+(`n = 0`, `K = 0`, `K > n`), an empty edge list, a noncanonical binary encoding, a malformed edge
+list and an undecodable bit string, and they extract the verifier that NP membership provides.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.DominatingSetChordalGraphsMemNP
@@ -100,6 +100,15 @@ example : dominatingSetChordalGraphsDec
   simp only [dominatingSetChordalGraphsDec, bitDecode_bitEncode, decide_eq_false_iff_not]
   rintro ⟨⟨-, -, hpos, -⟩, -⟩
   exact absurd hpos (by decide)
+
+-- `K > n` is malformed.
+example : dominatingSetChordalGraphsDec
+    (bitEncode ((2, [(0, 1)], 3) :
+      MetaMathlibExt.Complexity.NPComplete.DominatingSet.DominatingSetInstance)) = false := by
+  classical
+  simp only [dominatingSetChordalGraphsDec, bitDecode_bitEncode, decide_eq_false_iff_not]
+  rintro ⟨⟨-, -, -, hle⟩, -⟩
+  exact absurd hle (by decide)
 
 -- `E = []`, `n = 3`, `K = 3` is accepted (all isolated vertices are selected).
 example : dominatingSetChordalGraphsDec
