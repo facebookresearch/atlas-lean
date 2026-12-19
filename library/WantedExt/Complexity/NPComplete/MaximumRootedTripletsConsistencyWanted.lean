@@ -63,12 +63,4 @@ bounded certificate checkable in polynomial time. -/
 public theorem_wanted maximumRootedTripletsConsistency_mem_NP :
     maximumRootedTripletsConsistencyDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MAXIMUM ROOTED TRIPLETS CONSISTENCY.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Jansson (2001); Bryant (1997); Wu (2004). -/
-public theorem_wanted satDec_polyManyOneRed_maximumRootedTripletsConsistency :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec maximumRootedTripletsConsistencyDec
-
 end MetaMathlibExt.Complexity.NPComplete.MaximumRootedTripletsConsistency
