@@ -14,3 +14,4 @@ The articles treat curvature through local defining functions, the shape operato
 - [The Gauss map and total curvature](gauss-map-and-total-curvature/README.md)
 - [Minimal surfaces in Euclidean three-space](minimal-surfaces/README.md)
 - [Mean curvature flow and variational hypersurface theory](geometric-flows-and-variational-hypersurfaces/README.md)
+- [The tangent block of the normal endpoint differential](normal-endpoint-tangent-block.md)
