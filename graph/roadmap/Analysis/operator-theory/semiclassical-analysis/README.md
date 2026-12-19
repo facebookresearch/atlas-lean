@@ -12,6 +12,7 @@ Semiclassical symbol classes and Weyl quantization, Moyal commutator calculus, s
 - [Semiclassical Egorov theorem](semiclassical-egorov-theorem.md)
 - [Helffer–Sjöstrand semiclassical functional calculus and trace formula](helffer-sjostrand-semiclassical-functional-calculus.md)
 - [Weyl's eigenvalue counting law with sharp Hörmander remainder](sharp-weyl-eigenvalue-counting-law.md)
+- [Bracketing a Dirichlet count by inner and covering cubes](bracketing-a-dirichlet-count-by-inner-and-covering-cubes.md)
 - [Distance to the boundary in the Dirichlet Weyl remainder](distance-to-the-boundary-in-the-dirichlet-weyl-error.md)
 - [Distributional half-wave trace](distributional-half-wave-trace.md)
 - [Positive-time Poisson relation for the half-wave trace](positive-time-poisson-relation.md)
