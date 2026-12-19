@@ -23,6 +23,7 @@
 - [Stationary product form for open, closed, and mixed BCMP networks](bcmp-stationary-product-form.md)
 - [Class-count stationary distribution in a BCMP network](bcmp-class-count-product-form.md)
 - [Station occupancies in an open BCMP network](bcmp-open-station-occupancies.md)
+- [Stationary residual-workload law under single-class count balance](single-class-residual-workload-count-balance.md)
 - [Occupancy of a delay station in a closed two-station network](bcmp-closed-delay-station-occupancy.md)
 
 ## Scope of the Jackson result
