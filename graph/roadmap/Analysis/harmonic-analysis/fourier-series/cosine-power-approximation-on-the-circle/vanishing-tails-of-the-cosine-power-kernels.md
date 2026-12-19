@@ -13,7 +13,7 @@ Here $n$ runs through the positive integers, $\mathbb T=\mathbb R/(2\pi\mathbb Z
 ## Depends on
 
 - [Normalized powers of one plus cosine](normalized-powers-of-one-plus-cosine.md)
-- [The circle $\mathbb R/(2\pi\mathbb Z)$](../convolutions-and-translates-on-the-circle/t.md)
+- [The circle $\mathbb R/(2\pi\mathbb Z)$](../fourier-coefficients/convolutions-and-translates-on-the-circle/t.md)
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
