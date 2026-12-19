@@ -26,7 +26,19 @@ The source's claims beyond the statement above.
 
 A single pass through the loop body can miss a variable that becomes live on a later iteration (Nipkow and Klein, §10.4, Examples 10.22 and 10.33).
 
-## Informally uses
+## Depends on
+
+- [Commands of IMP](../operational-semantics-of-imp/cmd.md)
+- [Arithmetic expressions of IMP](../operational-semantics-of-imp/aexp.md)
+- [Boolean expressions of IMP](../operational-semantics-of-imp/bexp.md)
+- [Variables of an IMP arithmetic expression](occurs.md)
+- [Variables of an IMP Boolean expression](occurs-2.md)
+- [Live variables of an IMP command](live-variables-of-an-imp-command.md)
+- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Least fixed point of a monotone map](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
+- [Finite set](../../../SetTheory/finite-sets/finite-set.md)
+
+## Proof depends on
 
 - [Kleene iteration from the bottom stabilizes on a finite partial order](../dataflow-analysis-by-kleene-iteration/kildall-stabilizes.md)
 - [A stable Kleene iterate is the least fixed point](../dataflow-analysis-by-kleene-iteration/kildall-eq-lfp.md)
