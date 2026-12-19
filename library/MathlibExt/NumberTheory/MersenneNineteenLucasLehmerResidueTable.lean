@@ -25,8 +25,7 @@ $$194,\ 37634,\ 218767,\ 510066,\ 386344,\ 323156,\ 218526,\ 504140,\
 
 The last entry, $S_{17}$, is zero, certifying primality of $2^{19}-1$.
 
-Source: K. Conrad, [*The Lucas–Lehmer test*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/lucas-lehmer-test.pdf),
-Example 2.3, p. 3. -/
+Source: [K. Conrad, *The Lucas–Lehmer test* (Example 2.3, p. 3)][conradLucasLehmer]. -/
 public theorem mersenne_nineteen_lucas_lehmer_residue_table :
     (∀ i : Fin 16, sMod 19 (i.val + 2) =
       (![194,37634,218767,510066,386344,323156,218526,504140,
