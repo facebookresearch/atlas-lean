@@ -24,6 +24,8 @@ In a finite local ring, common annihilators of the maximal ideal give vertices t
 - [Nonzero zero divisors](../vertex.md)
 - [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
+- [Cut size bounds the side opposite a dominant vertex](cut-size-bounds-opposite-side.md)
+- [Minimum-degree bound for the size of an edge cut](minimum-degree-bound-for-an-edge-cut.md)
 
 ## Sources
 
