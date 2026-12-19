@@ -16,19 +16,21 @@ Nonnegativity concerns the integer multiplicities in each $c_\alpha$, not the si
 
 ## Depends on
 
-- [Matrix mutation](../matrix-mutation.md), for the change of exchange matrix along a labeled edge.
-- [Cluster variables of a seed pattern](../cluster-variables.md), for taking cluster entries over all mutation sequences; Lee–Schiffler’s Definitions 2.1–2.4 (pp. 4–5) use seeds with a coefficient tuple.
-- Lee–Schiffler, §2 (pp. 3–5), for the coefficient semifield, its group ring and the coefficient condition in Conjecture 2.6.
+- [Coefficient semifields and geometric type](coefficient-semifields.md)
+- [Seed patterns with a coefficient tuple](seed-patterns-with-coefficients.md)
+- [Matrix mutation](../matrix-mutation.md)
+- [Cluster variables of a seed pattern](../cluster-variables.md), for the all-seeds convention, here with the coefficient tuple retained.
+- [Laurent polynomials in the initial cluster](../laurent-subalgebra.md), for the exponent convention, here with coefficients in the group ring.
+- [Laurent positivity along two mutation directions](two-mutation-directions.md)
+- [Four summands in neighboring clusters](four-neighboring-expansions.md)
 
 ## Proof depends on
 
-- Fomin–Zelevinsky’s separation formula, invoked in the proof of Theorem 4.2 (p. 15), reduces the assertion for general coefficients to geometric type.
-- In geometric type, Theorem 4.1 (pp. 14–15) supplies a decomposition into four polynomials with nonnegative coefficients in suitable neighboring cluster variables, allowing inverses only in the common directions specified there.
-- Theorem 3.15 (pp. 11–12) gives nonnegative Laurent expansions along the two mutation directions used at the end of the proof of Theorem 4.2 (pp. 15–16).
+See the two geometric-type inputs above. The reduction to geometric type is described under Expansion.
 
 ## Expansion
 
-Formalize membership in the Laurent semiring over $\mathbb Z_{\ge0}[\mathbb P]$ with respect to a freely chosen cluster of the pattern.
+Express the conclusion as membership in the Laurent semiring for a freely chosen cluster. Formalize the reduction to geometric type by separation of additions. Treat paths of length zero or one and paths using only two directions separately. For a longer path from a nearest occurrence of $u$, identify its maximal final two-direction segment and the intermediate vertex for the four summands. Check the orientation and endpoint labels for the two-direction expansions, then substitute using that only common variables may be inverted.
 
 ## Related results
 
@@ -36,4 +38,5 @@ Formalize membership in the Laurent semiring over $\mathbb Z_{\ge0}[\mathbb P]$ 
 
 ## Sources
 
-- Kyungyong Lee and Ralf Schiffler, [*Positivity for cluster algebras*](https://doi.org/10.4007/annals.2015.182.1.2), *Ann. of Math.* (2) **182** (2015), no. 1, 73–125. Locators refer to [arXiv:1306.2415v3](https://arxiv.org/pdf/1306.2415v3): §2, Definitions 2.1–2.4 and Conjecture 2.6, pp. 3–5; Theorem 4.2 and proof, pp. 15–16 (also Theorem 1.1, p. 2); Theorem 3.15, pp. 11–12, and Theorem 4.1, pp. 14–15.
+- Kyungyong Lee and Ralf Schiffler, [*Positivity for cluster algebras*](https://arxiv.org/pdf/1306.2415v3), arXiv:1306.2415v3 (11 October 2014), Theorem 1.1, p. 2; §2, Definitions 2.1–2.4 and Conjecture 2.6, pp. 3–5, including the attribution to Fomin and Zelevinsky; Theorem 4.2 and proof, pp. 15–16. The use of Fomin and Zelevinsky’s separation formula is reported from p. 15.
+- The [arXiv record](https://arxiv.org/abs/1306.2415) identifies v3 as the final version accepted for *Annals of Mathematics* (listing read 19 December 2026). Journal edition: [*Ann. of Math.* (2) **182** (2015), no. 1, 73–125](https://doi.org/10.4007/annals.2015.182.1.2) (not read; unverified).
