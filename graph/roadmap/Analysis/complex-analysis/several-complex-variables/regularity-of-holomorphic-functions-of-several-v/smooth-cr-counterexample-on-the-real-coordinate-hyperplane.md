@@ -17,14 +17,12 @@ Here CR means annihilation by every tangential antiholomorphic vector. At each p
 
 ## Proof depends on
 
+- [Smoothness of the one-sided exponential](../../../calculus-in-normed-spaces/smooth-maps/smoothness-of-the-one-sided-exponential.md)
 - [Composition of continuously differentiable maps on sets](../../../calculus-in-normed-spaces/smooth-maps/composition-on-sets.md): compose the smooth one-variable function from Example 3.1.8 with the real coordinate projection to get smoothness on $M$.
-- [Analytic At of differentiable On of mem nhds](../holomorphic-functions-of-several-variables-are-a/analytic-at-of-differentiable-on-of-mem.md): a holomorphic extension would have a convergent power series at the origin. Setting $z_1=0$ and taking $z_2=t$ real would give a real-analytic function of $t$. But all derivatives of the displayed one-variable function vanish at zero, and its values are positive immediately to the right.
-
-## Expansion
-
-Attach the smoothness and failure of real analyticity at zero for the scalar function of Example 3.1.8, p. 109 (proof posed as an exercise in Exercise 3.1.7); these are the one-variable inputs used in Example 3.2.7.
+- [Analytic At of differentiable On of mem nhds](../holomorphic-functions-of-several-variables-are-a/analytic-at-of-differentiable-on-of-mem.md): an ambient holomorphic extension would be complex analytic at the origin.
+- [Failure of analyticity of the one-sided exponential at zero](../../../calculus-in-normed-spaces/smooth-maps/failure-of-analyticity-of-the-one-sided-exponential-at-zero.md): the obstruction is on the real line $t\mapsto(0,t)$ in the hypersurface.
 
 ## Sources
 
 - Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=112), version 4.5 (December 9, 2026), §3.2, Example 3.2.7, printed p. 112; the tangential CR condition and the restriction result are Definition 3.2.3 and Proposition 3.2.6 on p. 111. The scalar function is from [§3.1, Example 3.1.8](https://www.jirka.org/scv/scv.pdf#page=109), p. 109, whose proof is posed as an exercise in Exercise 3.1.7 there.
-- Pinned Mathlib: [the one-variable function, its zero half-line and positivity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/SmoothTransition.lean#L35-L53), [failure of real analyticity at zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/SmoothTransition.lean#L71-L80) and [smoothness](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/SmoothTransition.lean#L139-L141). These are ingredients for the scalar function, not an implementation of the CR counterexample.
+- Mathlib, [`AnalyticAt.restrictScalars`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Analytic/Constructions.lean#L831-L834) to view a complex analytic map as real analytic; [`ContinuousLinearMap.analyticAt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Analytic/Linear.lean#L63-L64) and [`AnalyticAt.comp`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Analytic/Composition.lean#L861-L864) for the real line inclusion and the real part of the output. The scalar smoothness and nonanalyticity proofs are credited on the two prerequisite pages.
