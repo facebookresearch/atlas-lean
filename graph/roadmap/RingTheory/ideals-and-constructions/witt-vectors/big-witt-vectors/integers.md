@@ -13,10 +13,12 @@ Let $S$ be a divisor-closed set of positive integers, let $A$ be a commutative r
 ## Proof depends on
 
 - [Removing one maximal index from a finite Witt truncation](single-coordinate-kernel.md)
+- [A big Witt ring is the inverse limit of its finite truncations](finite-truncation-inverse-limit.md)
 
 ## Expansion
 
-The proof still needs passage from a truncation set to the inverse limit over its finite divisor-closed subsets.
+
+The inverse-limit description reduces the proof to finite divisor-closed subsets of $S$. For finite $S$, the remaining step is to use the exact sequence for removing a maximal index and compare multiplication by $m$ on the kernel and the smaller truncation.
 
 ## Sources
 

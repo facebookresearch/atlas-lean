@@ -14,6 +14,7 @@ Restriction discards coordinates, while Verschiebung places them at multiples of
 - [Big Witt addition as multiplication of formal power series](euler-product.md)
 - [A series quotient for a divisor-closed Witt truncation](truncated-product.md)
 - [The first Witt coordinates as power series modulo higher terms](initial-segment.md)
+- [A big Witt ring is the inverse limit of its finite truncations](finite-truncation-inverse-limit.md)
 
 ## Sources
 
