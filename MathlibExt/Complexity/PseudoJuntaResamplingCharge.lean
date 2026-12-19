@@ -19,17 +19,22 @@ namespace MathlibExt.Complexity
 open Finset Function
 
 /-- **A pseudo-junta can change only at a coordinate revealed on one side of resampling.**
-A local test declares its finite coordinate set visible when it accepts. A decoder sees
-the values on the union of the declared sets and a blank symbol elsewhere. Under a
-finite product law, summing the probabilities of an output change after refreshing one
-coordinate costs at most twice the expected visible size. For sign outputs twice that
-sum is total influence, giving the factor four. Marginals may differ by coordinate.
+Let $I$, $X$ and $J$ be finite sets (coordinates, values and tests). Each test $j \in J$ has a
+set $D_j \subseteq I$ of coordinates and a Boolean function $t_j$ on $X^I$ that depends only on
+the coordinates in $D_j$: $t_j(x) = t_j(y)$ whenever $x$ and $y$ agree on $D_j$. For $x \in X^I$
+let $V(x)$ be the union of the sets $D_j$ over the tests with $t_j(x)$ true, and let
+$f(x) = g(\tilde x)$ for a function $g$ of partial points, where $\tilde x$ agrees with $x$ on
+$V(x)$ and is blank elsewhere. For each coordinate $i$ let $p_i$ be a nonnegative function on $X$
+with $\sum_a p_i(a) = 1$, and let $x$ have the product law $P(x) = \prod_i p_i(x_i)$. Let
+$\delta = \sum_i \sum_x \sum_a P(x)\, p_i(a)\, [f(x) \ne f(x^{(i \to a)})]$, the sum over
+coordinates $i$ of the probability that $f$ changes when $x_i$ is replaced by an independent value
+$a$ drawn from $p_i$, where $x^{(i \to a)}$ is $x$ with coordinate $i$ set to $a$. Then
+$\delta \le 2 \sum_x P(x)\, |V(x)|$, twice the expected size of $V(x)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 10.39, p. 322, which asks for the total-influence bound for
-sign-valued pseudo-juntas under a common product law. The resampling charge for arbitrary output
-labels and coordinate-dependent finite marginals is proved here; for sign outputs total
-influence is twice the summed disagreement probability. -/
+sign-valued pseudo-juntas under a common product law. Only the resampling charge, for arbitrary
+output labels and coordinate-dependent finite marginals, is proved here. -/
 theorem pseudo_junta_resampling_charge {I X J Y : Type*} [Fintype I] [DecidableEq I]
     [Fintype X] [Fintype J] [DecidableEq Y] (dom : J → Finset I) (test : J → (I → X) → Bool)
     (locality : ∀ j x y, (∀ i ∈ dom j, x i = y i) → test j x = test j y)
@@ -40,7 +45,7 @@ theorem pseudo_junta_resampling_charge {I X J Y : Type*} [Fintype I] [DecidableE
     let P := fun x => ∏ i,p i (x i)
     let δ := ∑ i,∑ x,∑ a,P x*p i a*(if f x≠f (update x i a) then 1 else 0)
     let width := ∑ x,P x*(vis x).card
-    δ≤2*width ∧ 2*δ≤4*width := by
+    δ≤2*width := by
   classical
   intro vis f P δ width
   have flag (j : J) (x : I → X) (i : I) (a : X) (no : i∉vis x) (no' : i∉vis (update x i a)) :
@@ -89,6 +94,6 @@ theorem pseudo_junta_resampling_charge {I X J Y : Type*} [Fintype I] [DecidableE
       _ = ∑ i,((∑ x,P x*v i x)+(∑ x,P x*v i x)) := by simp_rw [mul_add,sum_add_distrib,first,eq]
       _ = 2*width := by
         rw [sum_add_distrib,Finset.sum_comm]; simp_rw [← mul_sum]; dsimp [width,v]; simp [← two_mul]
-  exact ⟨total,by linarith⟩
+  exact total
 
 end MathlibExt.Complexity

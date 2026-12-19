@@ -25,7 +25,7 @@ example (dom : Fin 2 → Finset (Fin 3)) (t : Fin 2 → (Fin 3 → Bool) → Boo
       2 * ∑ x, (1/8:ℝ)*(v x).card := by
   have h := (pseudo_junta_resampling_charge dom t locality g (fun _ _ => (1/2:ℝ))
     (by norm_num) (by intro i; rw [Finset.sum_const, Finset.card_univ, Fintype.card_bool]
-                      norm_num)).1
+                      norm_num))
   have eq : (∏ _ : Fin 3, (1/2:ℝ))=1/8 := by
     rw [Finset.prod_const,Finset.card_univ,Fintype.card_fin]; norm_num
   simpa only [eq,show (1/8:ℝ)*(1/2)=1/16 by norm_num] using h
