@@ -22,9 +22,11 @@ $$
 
 In each equation the driving noise is a standard $d$-dimensional Brownian
 motion independent of the initial value. No coupling of the two equations is
-specified. Write $p_T$ for the law of $Z_T$. Write $Q_x$ and $P_x$ for the
-regular conditional laws of the respective paths given their value $x$ at
-$u=0$, using the same equations started at $x$.
+specified. Write $p_T$ for the law of $Z_T$. Write $Q_x$ and $P_x$ for
+regular conditional distributions of the respective paths given their value $x$
+at $u=0$: kernels from $\mathbb R^d$ to path space, unique up to $q_T$-null and
+$\gamma$-null sets of starting points respectively. No identification with the
+laws of the equations started at a fixed $x$ is made here.
 
 ## Depends on
 
