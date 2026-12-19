@@ -19,3 +19,4 @@ over real $v\in W^{1,p}(\mathbb R^n)$ that are at least one Lebesgue-almost ever
 - [Interior cutoff for Sobolev functions](interior-cutoff-for-sobolev-functions.md)
 - [Sobolev ball averages on open sets](sobolev-ball-averages-on-open-sets.md)
 - [Sobolev Lebesgue points above the dimension](sobolev-lebesgue-points-above-the-dimension.md)
+- [Sobolev quasicontinuity is continuity above the dimension](sobolev-quasicontinuity-is-continuity-above-the-dimension.md)
