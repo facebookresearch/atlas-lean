@@ -355,12 +355,12 @@ def walkOkRaw (F a W : List Bool) : Bool :=
 
 /-- The bits that end the first frame of a canonical arc code: a further payload bit `true` when
 the last payload bit was `false`, then the closing bit `false`. -/
-private def closeBits : Option Bool → List Bool
+def closeBits : Option Bool → List Bool
   | some false => [true, true, false]
   | _ => [false]
 
 /-- The bits that end a canonical arc code: `true` when the last bit was `false`. -/
-private def endBits : Option Bool → List Bool
+def endBits : Option Bool → List Bool
   | some false => [true]
   | _ => []
 
@@ -368,7 +368,7 @@ private def endBits : Option Bool → List Bool
 from the state `(false, false, none)`, the state records whether the first frame has ended,
 whether a payload bit of the first frame is due, and the last payload bit read since the current
 part (`p` or `q`) began, if any; every bit of `q` is a payload bit. -/
-private def arcStep :
+def arcStep :
     Bool × Bool × Option Bool → Bool → (Bool × Bool × Option Bool) × List Bool
   | (true, _, _), b => ((true, false, some b), [b])
   | (false, true, _), b => ((false, false, some b), [true, b])
@@ -376,7 +376,7 @@ private def arcStep :
   | (false, false, l), false => ((true, false, none), closeBits l)
 
 /-- The bits that the scan of an arc code writes at the end of its input. -/
-private def arcFinish : Bool × Bool × Option Bool → List Bool
+def arcFinish : Bool × Bool × Option Bool → List Bool
   | (true, _, l) => endBits l
   | _ => []
 
