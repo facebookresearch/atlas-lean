@@ -4,7 +4,7 @@ Let $k$ be a field, and let $Q$ be any orientation of a diagram of type $A_n$, $
 
 ## Depends on
 
-- [Finite Quiver](../../../AlgebraicGeometry/not-yet-classified/quiver-git/finite-quiver.md)
+- [Finite Quiver](../../../AlgebraicGeometry/group-schemes/quiver-git/finite-quiver.md)
 - [Representations](../../../CategoryTheory/not-yet-classified/derived-quiver-stability/representations.md)
 - [Indecomposable quiver representations](indecomposable.md)
 - [Dimension Vector](../../../CategoryTheory/not-yet-classified/derived-quiver-stability/dimension-vector.md)
