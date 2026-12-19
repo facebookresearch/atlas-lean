@@ -8,6 +8,8 @@
 - [Decomposition of a real $L^p$ functional into bounded positive functionals](decomposition-of-a-real-lp-functional.md)
 - [Least uniform coefficient bound for a zero-boundary Sobolev functional](least-uniform-coefficient-bound-for-zero-boundary-functionals.md)
 - [Norming tests and duality for finite arrays of $L^p$ functions](norming-tests-and-duality-for-finite-function-arrays.md)
+- [Splitting an order interval under addition in real $L^p$](lp-order-interval-splitting.md)
+- [Reflection of an order interval in real $L^p$](lp-order-interval-reflection.md)
 
 ## Sources
 
