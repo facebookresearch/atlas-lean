@@ -224,14 +224,11 @@ state semantics are given here for comparison with the compiled circuit. -/
 
 /-- **Correctness and acyclicity of the time-expanded NAND circuit.**
 For every horizon and input, every designated output equals the physical machine's state bit.
-Every queried gate predecessor is strictly earlier in lexicographic time/gate order. A circuit
-at horizon $T$ contains one copy of its $g$-gate local network per tick: exactly $Tg$ internal
-gate slots, excluding input and constant pins. A length-dependent schedule thus gives a single
-circuit working for all words of that length.
+Every queried gate predecessor is strictly earlier in lexicographic time/gate order.
 
 Source: Arora–Barak, joint 8 January 2007 draft, §6.1, proof of Theorem 6.7, pp. 104–105,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. Only the schedule access is external;
-previous-visit selection and Boolean wiring are constructed here. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>: the source's previous-visit wiring, with
+the local block and the schedules supplied as parameters. -/
 theorem compile_correct (x : List Bool) (T : ℕ) :
     (∀ i, circuitOutput B inputPos pos x T i = physicalOutput B inputPos pos x T i) ∧
     ∀ t i side u j, operandAt B inputPos pos t i side = .gate u j →
@@ -275,7 +272,6 @@ private theorem flat (n T t : ℕ) (i : Fin g) (side : Bool) (ht : t < T) :
 /-- **Every edge reported by the flat directory points strictly backwards.**
 For each of the $Tg$ internal gate slots, either operand query succeeds and gives an identifier
 strictly below that of its consumer. This includes wires to constants and out-of-input reads.
-A parent-to-child adjacency bit can thus be obtained with two operand queries and comparisons.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §6.1, proof of Theorem 6.7, p. 105,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
