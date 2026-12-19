@@ -25,17 +25,19 @@ and let $V(z)$ solve $\mu V' = A(x^{\det}_z)V + VA(x^{\det}_z)^{\mathsf T} + F^0
 
     for all $z \le \sqrt\mu$, where $C_+(z, z_0) = 1 + \dfrac{C}{\Delta\mu}\Big(\dfrac{r}{\sigma}\Big)^2\displaystyle\int_{z_0}^z x^{\det}_s\,ds$ for a constant $C$.
 
-**Corollary (noisy SAOs).** With $c_0$ the canard-spacing constant above and $\sigma_k(\mu) = \mu^{1/4}e^{-c_0(2k+1)^2\mu}$, the covariance tubes around the $k$-th secondary canard and its neighbors overlap on $\{z = 0\}$ when $\sigma > \sigma_k(\mu)$: small oscillations with $2k+1$ twists become indistinguishable from noise above this critical intensity.
-
 **Theorem (early escape).** For $z > \sqrt\mu$ take the weak canard $(x^{\det}_z, y^{\det}_z) = (-z, z^2 - \mu/2)$, which follows the repelling slow manifold, and for $\eta > 0$ the tube $\mathcal D(\eta) = \{(x,y,z) : z \ge \sqrt\mu,\ (x - x^{\det}_z)^2 + (y - y^{\det}_z)^2 < \eta^2 z\}$ around it. There are constants $\kappa = \kappa(\eta) > 0$, $C_0 > 0$ and $\gamma_1, \gamma_2 > 0$ such that, whenever $\sigma|\log\sigma|^{\gamma_1} \le \mu^{3/4}$,
 
 $$\mathbb{P}\{\tau_{\mathcal{D}(\eta)} > z\} \le C_0|\log\sigma|^{\gamma_2}\exp\Big(-\kappa\frac{z^2 - \mu}{\mu|\log\sigma|}\Big),$$
 
 so paths typically jump away after $z$ of order $\sqrt{\mu|\log\sigma|}$, much earlier than deterministic canards, which can change the global MMO pattern.
 
+## Remarks
+
+The source's claims beyond the statement above. Berglund, Gentz and Kuehn (arXiv:1011.3193v1, Section 6.3, pp. 23–24) compare the spacing estimate $O(e^{-c_0(2k+1)^2\mu})$ from the $k$-th canard to the weak canard with a tube width of order $\mu^{-1/4}\sigma$ at $z=0$. This suggests the scale $\sigma_k(\mu)=\mu^{1/4}e^{-c_0(2k+1)^2\mu}$ at which noise can obscure the corresponding small oscillations. Corollary 6.3 writes the comparison as $\sigma>\sigma_k(\mu)$, but the estimates do not give an exact overlap cutoff for the covariance ellipsoids.
+
 ## Expansion
 
-Before the fold, solutions are attracted towards the slow manifold, so noise-induced deviations saturate at a level set by the linearization, giving Gaussian covariance tubes whose width grows like $\sigma|z|^{-1/2}$ and reaches $\sigma\mu^{-1/4}$ near the folded node. Since secondary canards are exponentially close to the weak canard in $(2k+1)^2\mu$, tubes overlap once $\sigma\mu^{-1/4}$ exceeds that spacing, which defines $\sigma_k(\mu)$. After the fold, the repelling dynamics amplify fluctuations exponentially at a rate proportional to $z^2/\mu$, so noise of size $\sigma$ is amplified to order one after a delay of order $\sqrt{\mu|\log\sigma|}$; this early-jump mechanism can remove SAOs or change their number in an MMO pattern.
+Before the fold, solutions are attracted towards the slow manifold, so noise-induced deviations saturate at a level set by the linearization, giving Gaussian covariance tubes whose width grows like $\sigma|z|^{-1/2}$ and reaches $\sigma\mu^{-1/4}$ near the folded node. Comparing this width with the spacing from the weak canard motivates the heuristic noise scale in Remarks. After the fold, the repelling dynamics amplify fluctuations exponentially at a rate proportional to $z^2/\mu$, so noise of size $\sigma$ is amplified to order one after a delay of order $\sqrt{\mu|\log\sigma|}$; this early-jump mechanism can remove SAOs or change their number in an MMO pattern.
 
 ## Sources
 

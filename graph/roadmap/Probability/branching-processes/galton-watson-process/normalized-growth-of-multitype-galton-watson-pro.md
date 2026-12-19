@@ -11,11 +11,11 @@ Then
 
 $$W_n=\frac{Z_n\cdot u}{\rho^n}$$
 
-is a nonnegative martingale for the natural filtration that converges almost surely and in $L^2$ to a limit $W$, and
+is a nonnegative martingale for the natural filtration $\mathcal F_n=\sigma(Z_0,\ldots,Z_n)$ that converges almost surely and in $L^2$ to a limit $W$, and
 
-$$\frac{Z_n}{\rho^n}\longrightarrow W\,v\qquad\text{almost surely}.$$
+$$\frac{Z_n}{\rho^n}\longrightarrow W\,v^{\mathsf T}\qquad\text{almost surely}.$$
 
-For $K=1$ this is the [Galton–Watson martingale and its finite-variance limit](galton-watson-martingale-w-n-z-n-m-n.md) with $u=v=1$ and $\rho=m$.
+For $K=1$ this is the [Galton–Watson martingale and its finite-variance limit](galton-watson-martingale/second-moments-of-the-galton-watson-martingale.md) with $u=v=1$ and $\rho=m$, the mean number of children $M_{11}$.
 
 ## Depends on
 
@@ -24,17 +24,7 @@ For $K=1$ this is the [Galton–Watson martingale and its finite-variance limit]
 
 ## Proof depends on
 
-- [The Galton–Watson martingale and its finite-variance limit](galton-watson-martingale-w-n-z-n-m-n.md)
-
-## Expansion
-
-A full proof page must establish the following.
-
-- The martingale property from $\mathbb E[Z_{n+1}\cdot u\mid\mathcal F_n]=Z_nMu=\rho\,Z_n\cdot u$, and integrability.
-- $L^2$-boundedness of $W_n$ from the conditional variance recursion, using finite second moments, $\rho>1$ and the square-integrable start.
-- The vector limit: decompose $Z_n$ along $v$ and the complementary $M$-invariant subspace, and use $\rho^{-n}M^n\to uv^{\mathsf T}$ together with a second-moment bound on the complementary component to get $Z_n/\rho^n-W_nv\to0$ almost surely.
-- The reduction to one type.
-- A guard showing that the hypothesis on $Z_0$ is needed for $L^2$ convergence: with one type, deterministic offspring number $2$ and a random $Z_0$ with $\mathbb EZ_0^2=\infty$, one has $W_n=Z_0$ for all $n$, which converges but is not in $L^2$.
+- [The Galton–Watson martingale and its finite-variance limit](galton-watson-martingale/second-moments-of-the-galton-watson-martingale.md)
 
 ## Sources
 

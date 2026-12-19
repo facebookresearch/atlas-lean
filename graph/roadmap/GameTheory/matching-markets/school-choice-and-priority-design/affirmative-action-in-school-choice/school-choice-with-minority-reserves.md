@@ -14,7 +14,7 @@ Under minority reserves a majority student cannot claim a seat held by a lower-p
 
 ## Remarks
 
-Hafalir, Yenmez and Yildirim state condition (i) of stability under minority reserves as above (Section 2, p. 332). The formal development's `Problem.IsStableReserves` (module `MathlibExt.GameTheory.Matching.MinorityReserves`) adds to it the clause "$|\mu(c) \cap S^m| \ge r^m_c$ or $\mu(c) \subseteq S^m$".
+The formal development's `Problem.IsStableReserves` (module `MathlibExt.GameTheory.Matching.MinorityReserves`) adds to condition (i) above the clause "$|\mu(c) \cap S^m| \ge r^m_c$ or $\mu(c) \subseteq S^m$".
 
 ## Depends on
 
@@ -27,4 +27,4 @@ None: a definition has no proof.
 
 ## Sources
 
-- Isa E. Hafalir, M. Bumin Yenmez and Muhammed A. Yildirim, "Effective affirmative action in school choice", Theoretical Economics 8 (2013), 325–363, Section 2, pp. 330–332 (stability under minority reserves, p. 332). <https://doi.org/10.3982/TE1135>
+- Isa E. Hafalir, M. Bumin Yenmez and Muhammed A. Yildirim, "Effective affirmative action in school choice", Theoretical Economics 8 (2013), 325–363, Section 2. <https://doi.org/10.3982/TE1135>
