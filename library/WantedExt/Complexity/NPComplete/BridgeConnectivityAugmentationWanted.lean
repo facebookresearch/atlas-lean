@@ -59,13 +59,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted bridgeConnectivityAugmentation_mem_NP :
     bridgeConnectivityAugmentationDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to BRIDGE-CONNECTIVITY AUGMENTATION.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [ND18], comment; Eswaran and
-Tarjan (1976). -/
-public theorem_wanted satDec_polyManyOneRed_bridgeConnectivityAugmentation :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec bridgeConnectivityAugmentationDec
-
 end MetaMathlibExt.Complexity.NPComplete.BridgeConnectivityAugmentation
