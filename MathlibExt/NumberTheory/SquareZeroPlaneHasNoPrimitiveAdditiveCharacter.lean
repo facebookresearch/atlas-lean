@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.TrivSqZeroExt.Basic
-public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Tactic.Linarith
