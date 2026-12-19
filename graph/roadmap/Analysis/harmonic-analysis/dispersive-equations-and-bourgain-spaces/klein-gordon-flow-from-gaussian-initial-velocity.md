@@ -14,8 +14,17 @@ Here $\xi$ is angular frequency. The $4$ in the equation enters the square root 
 ## Proof depends on
 
 - [Fourier transform of a Gaussian on a real inner product space](../time-frequency-representations/gaussian-fourier-transform.md): the cosine integral of the Gaussian.
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): differentiation under the integral sign.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): differentiation under the integral sign.
 - [Finite speed of propagation and domain of dependence for the wave equation](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/finite-speed-of-propagation-for-wave-equation.md): the energy argument on backward cones, for uniqueness.
+
+## Expansion
+
+A good expansion links:
+
+- a page for the one-dimensional Klein–Gordon equation $u_{tt}=u_{xx}-m^2u$ on the whole line;
+- uniqueness of twice continuously differentiable solutions of that equation on $\mathbb R^2$ with given initial displacement and initial velocity;
+- differentiation under the integral sign with an integrable bound on the derivative that does not depend on the parameter;
+- the cosine integral of the Gaussian, $\int_0^\infty e^{-\xi^2/2}\cos(x\xi)\,d\xi=\sqrt{\pi/2}\,e^{-x^2/2}$.
 
 ## Sources
 
