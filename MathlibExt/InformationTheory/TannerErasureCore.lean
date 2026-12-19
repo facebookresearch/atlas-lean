@@ -88,7 +88,8 @@ Thus a later choice of order cannot destroy a surviving stopping set.
 Source: C. Di, D. Proietti, I. E. Telatar, T. J. Richardson and R. L. Urbanke, *Finite-length
 analysis of low-density parity-check codes on the binary erasure channel*, IEEE Trans. Inform.
 Theory 48(6) (2002), pp. 1570–1579, Definition 1.1, p. 1571 (not read; unverified), for the first
-three conjuncts. The one-round invariance is derived here. -/
+three conjuncts, and the proof of Lemma 1.1, pp. 1571–1572 (not read; unverified), for the
+fourth. -/
 theorem greatest (H : List (Finset V)) (E : Finset V) :
     core H E ⊆ E ∧ Stopping H (core H E) ∧ (∀ S ⊆ E, Stopping H S → S ⊆ core H E) ∧
     ∀ B ⊆ ready H E, core H (E \ B) = core H E := by
@@ -335,8 +336,10 @@ restricted homogeneous check system has trivial kernel iff all compatible comple
 unique. This algebraic test does not require the mask to have a singleton check.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.5, pp. 161–162;
-the source gives binary parity equations. The completion criterion and its comparison with erasure
-peeling are derived here. -/
+the source gives binary parity equations. The completion criterion: C. Di, D. Proietti,
+I. E. Telatar, T. J. Richardson and R. L. Urbanke, *Finite-length analysis of low-density
+parity-check codes on the binary erasure channel*, IEEE Trans. Inform. Theory 48(6) (2002),
+Section III-A, proof of Theorem 3.1, p. 1576 (not read; unverified). -/
 theorem unique_completion (H : List (Finset V)) (E : Finset V) :
     (∀ x y, Valid H x → Valid H y → (∀ v ∉ E, x v = y v) → x = y) ↔
       ∀ z, Valid H z → (∀ v ∉ E, z v = 0) → z = 0 := by
