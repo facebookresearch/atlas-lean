@@ -13,7 +13,7 @@ Clause 1 is the page [Young's inequality for the convolution of an integrable an
 
 ## Depends on
 
-- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md): the $L^2$ transform on $L^1 \cap L^2$
+- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../agreement-with-the-angular-fourier-integral.md): the $L^2$ transform on $L^1 \cap L^2$
 
 ## Proof depends on
 

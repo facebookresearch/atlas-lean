@@ -23,7 +23,8 @@ The Fourier transform on R^n and Schwartz functions: convolution, Bochner, Hausd
 - [Discrete-time Fourier transform of absolutely summable sequences](discrete-time-fourier-transform-of-summable-sequences.md)
 - [Discrete-time Fourier transform of square-summable sequences](discrete-time-fourier-transform-of-square-summable-sequences.md)
 - [Convolution of an integrable kernel with a bounded signal](convolution-of-an-integrable-kernel-with-a-bounded-signal.md)
-- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md)
+- [Parseval equality for the angular Fourier integral on L¹ ∩ L²](parseval-for-the-angular-fourier-integral.md)
+- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](agreement-with-the-angular-fourier-integral.md)
 - [Convolution operators with integrable kernels](convolution-operators-with-integrable-kernels/README.md)
 
 - [Restriction and smoothing](restriction-and-smoothing/README.md)

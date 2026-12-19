@@ -3,6 +3,7 @@
 - [Schwartz inv Norm integrable](schwartz-inv-norm-integrable.md)
 - [Schwartz coulomb Kernel integrable](schwartz-coulomb-kernel-integrable.md)
 - [The Gaussian is a Schwartz function](gaussian-mem-schwartz.md)
+- [Schwartz density for finite $L^p$ exponents](schwartz-density-for-finite-lp-exponents.md)
 - [Linear maps on Schwartz space commuting with $x$ and $d/dx$ are scalars](exists-eq-smul-of-comp-mul-eq-of-comp-de.md)
 - [Oscillation and delta limits on Schwartz tests](oscillation-and-delta-limits-on-schwartz-tests/README.md)
 
