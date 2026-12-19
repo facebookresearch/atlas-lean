@@ -10,7 +10,7 @@ module
 public import Mathlib.Data.List.Basic
 import Mathlib.Tactic.Linarith
 
-/-! # Linear-workspace exhaustive satisfiability for explicitly named variables
+/-! # Exhaustive satisfiability search on one reused assignment directory
 
 Only names occurring in the formula get assignment bits. The machine rescans its read-only
 clauses for each assignment and implements a binary carry on the same name directory. An
@@ -201,7 +201,7 @@ Source: Arora and Barak, joint 8 January 2007 draft, §4.2, Example 4.6, p. 78,
 The little-endian rank used to track the assignment is defined here. -/
 @[no_expose] def rank (r : List (List Bool × Bool)) := value r
 
-/-- **Linear-space search visits successive assignments and decides satisfiability.**
+/-- **Exhaustive search visits successive assignments and decides satisfiability.**
 For every explicit formula and every live tick $i$, the state has precisely the original
 name directory and binary rank $i$. After $2^k$ tests, where $k$ is the number of distinct
 names, the returned Boolean is true exactly for satisfiable formulas. If the formula is not
@@ -295,7 +295,7 @@ input represents the empty conjunction. This length counts names by their bit le
 
 Source: Arora and Barak, joint 8 January 2007 draft, §4.2, Example 4.6, p. 78,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-This input encoding fixes the size used for the linear-space estimate. -/
+This input encoding fixes the size $N$ used in this file's length bounds. -/
 @[no_expose] def inputTape (f : Formula) : List Bool := f.flatMap fun c =>
   (c.flatMap fun l => true::(frame l.1 ++ [l.2])) ++ [false]
 private theorem input_bound (f : Formula) :
@@ -314,7 +314,7 @@ private theorem input_bound (f : Formula) :
 /-- **Lossless work tape at the start of an assignment scan.**
 Encode a finished Boolean with a mode tag and a verdict bit. For a live row use the opposite
 tag followed by its framed name/value entries. This is the writable payload; input positions
-are read-only cursors. An upper bound for cursor storage is given separately below.
+are read-only cursors, which are not modelled.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §4.2, Example 4.6, p. 78,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -326,12 +326,11 @@ private theorem count_le (r : Row) : r.length ≤ (packRow r).length := by
 private def restore : List Bool → Option (Bool ⊕ Row)
   | false::[b] => some (.inl b) | true::s => (unpack s.length s).map Sum.inr | _ => none
 
-/-- **A single assignment directory suffices, including throughout a carry.**
-For all formulas and observation ticks, the work tape is lossless and uses at most $N+2$ bits,
-where $N$ is the input length. The directory contains exactly the names occurring in the input,
-without duplicates. On a live row the implementation that transfers low bits into a reversed
-prefix returns the same next row as the odometer; even at its peak the two pieces together
-occupy at most $N$ bits. Charges count serialized fields, not Lean heap objects or elapsed time.
+/-- **A single assignment directory suffices between ticks.**
+For all formulas and observation ticks, the work-tape encoding is injective and the encoded
+state has at most $N+2$ bits, where $N$ is the length of `inputTape f`. The directory contains
+exactly the names occurring in the input, without duplicates. Lengths count serialized fields,
+not Lean heap objects or elapsed time.
 
 Source: Arora–Barak, joint 8 January 2007 draft, §4.2, Example 4.6, p. 78,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. These representation bounds are for the
@@ -410,9 +409,9 @@ private theorem scan_ok (r : Row) (f : Formula) :
 The caller supplies the read-only formula and one live directory. Scan clause by clause,
 probing names by bit comparisons, stopping early when truth is determined. On failure move
 reset low bits to a reversed prefix and then restore their order. Return the next state and
-an allowance for the live field payloads: original directory plus comparison scratch, or
-original and output directories plus the two pieces of the carry. No history of earlier rows
-is part of this allowance. Input and directory cursors are charged separately below.
+an allowance, defined in this file, for the live field payloads: original directory plus
+comparison scratch, or original and output directories plus the two pieces of the carry. No
+history of earlier rows is part of this allowance. Cursors are not modelled.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §4.2, Example 4.6, p. 78,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -426,20 +425,20 @@ is defined here. -/
     let (z,high) := carryWalk [] r
     (z.elim (.inl false) Sum.inr,max (own+scratch) (2*own+high)+2)
 
-/-- **The scan-and-carry implementation agrees with the search and uses linear space.**
-For every input, observation index and directory actually live at that index, the scan returns
-exactly the specified next state. Field payload plus six unary cursor slots costs at most
-$9N+8$ bits for $N$ input bits. The slots allow positions through the read-only clause stream,
-current literal, directory and two compared names, plus a carry position, each at most $N$ and
-using at most $N+1$ bits. This measures the specified working registers, not Lean heap usage.
+/-- **The scan-and-carry implementation agrees with the search and has a linear allowance.**
+For every input, observation index and directory actually live at that index, `sweep` returns
+exactly the specified next state, and the field-payload allowance that `sweep` defines is at
+most $3N+2$, where $N$ is the length of `inputTape f`. This allowance is a bookkeeping number
+of this file, not the space of a machine; cursors are not modelled.
 
-Source: linear workspace conclusion of Arora–Barak, joint 8 January 2007 draft, §4.2,
-Example 4.6, p. 78, <https://theory.cs.princeton.edu/complexity/book.pdf>. The conservative
-constant includes copied field data, rather than treating a variable name as a unit-cost address. -/
+Source: Arora–Barak, joint 8 January 2007 draft, §4.2, Example 4.6, p. 78,
+<https://theory.cs.princeton.edu/complexity/book.pdf>, for the idea of cycling through all
+assignments while reusing one workspace. The source's Turing-machine space bound is not proved
+here. -/
 theorem sweep_bound (f : Formula) (i : ℕ) (r : List (List Bool × Bool))
     (live : after f i = .inr r) :
     (sweep f r).1 = tick f (.inr r) ∧
-      (sweep f r).2 + 6*((inputTape f).length+1) ≤ 9*(inputTape f).length+8 := by
+      (sweep f r).2 ≤ 3*(inputTape f).length+2 := by
   have keys : fields r = names f := ((exhaustion f).1 _ _ live).1
   have budget := (gathered (fields f.flatten) [] (by simp)).2.2
   change footprint (names f) ≤ footprint (fields f.flatten)+0 at budget
