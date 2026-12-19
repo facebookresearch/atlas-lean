@@ -43,4 +43,3 @@ example (k : ℕ) : 2 * (k + 1) ≤ (Circuit.nandWordEquality k).size :=
 #print axioms Circuit.nandWordEquality_spec
 #print axioms Circuit.size_ge_of_nandWordEquality
 #print axioms Circuit.nandPatternEquality_spec
-#print axioms Circuit.no_nullary_nand_output

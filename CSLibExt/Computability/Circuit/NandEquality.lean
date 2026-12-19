@@ -248,19 +248,4 @@ public theorem Circuit.size_ge_of_nandWordEquality {k : ℕ} (c : Circuit NandBa
   rw [Finset.eq_univ_of_forall hall, Finset.card_univ, Fintype.card_fin] at hs
   omega
 
-private theorem noSource {g : ℕ} (p : Program NandBasis 0 g) (w : Wire 0 g) : False := by
-  induction p with
-  | empty => cases w with | input i => exact i.elim0 | gate j => exact j.elim0
-  | gate p l ih => exact ih (l.wires 0)
-
-/-- **No output wire exists at width zero in the pure NAND model.** With no external wires,
-a first NAND gate cannot obtain its two arguments. Thus no one-output circuit exists, even
-though equality of two empty words is true.
-
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Impossibility of a pure NAND output with no
-input wires is proved here. -/
-public theorem Circuit.no_nullary_nand_output : ¬ Nonempty (Circuit NandBasis 0 1) :=
-  fun ⟨c⟩ => noSource c.program (c.outputs 0)
-
 end Cslib.Circuits
