@@ -14,12 +14,12 @@ The counts are for the regions, not for the threshold curve itself. No symmetry 
 
 ## Depends on
 
-- [Continuous derivatives up to the boundary](../../potential-theory/green-s-identities-and-green-s-functions/differentiability-up-to-the-boundary.md): the classical modes and their derivatives have endpoint values.
-- [Sobolev space $H^1(U)$](../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md): the comparison of negative directions uses the real energy space $H^1(0,L)$; Robin conditions do not impose zero endpoint values on the form domain.
+- [Regular Sturm–Liouville operator with separated boundary conditions](regular-sturm-liouville-spectral-theory/separated-boundary-operator.md), with $p=r=1$, $q=0$ on $[0,L]$ and boundary angles $\theta_0,\theta_L\in(0,\pi)$ (the angles that page calls $\alpha,\beta$) given by $\cot\theta_0=\alpha$ and $\cot\theta_L=-\beta$: its eigenvalue problem is the one displayed here.
 
 ## Proof depends on
 
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): in a variational verification of the diagram, subtract the affine interpolant to the endpoint values. Its derivative is constant and the remainder $w$ has $\int_0^L w\,^{\prime}=0$, so only the nonnegative term $\int_0^L|w\,^{\prime}|^2$ remains from the remainder.
+- [Quadratic form and form domain of a regular Sturm–Liouville operator](regular-sturm-liouville-spectral-theory/quadratic-form-and-form-domain.md), with the same dictionary: its boundary terms become $\alpha|f(0)|^2+\beta|f(L)|^2$, and its negative index is the one counted.
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): in a variational verification of the diagram, subtract the affine interpolant to the endpoint values. Its derivative is constant and the remainder $w$ has $\int_0^L w'=0$, so only the nonnegative term $\int_0^L|w'|^2$ remains from the remainder.
 - [Sylvester's criterion](../../../LinearAlgebra/positive-definite-matrices/sylvester-s-criterion/pos-def-iff-leading-principal-minors-pos.md): on endpoint values the form, multiplied by $L$, has symmetric matrix with diagonal $a,b$ and off-diagonal entries $-1$. If $ab>1$, Sylvester’s criterion on the matrix or its negative gives the sign; if $ab<1$ its two real eigenvalues have opposite signs.
 
 ## Expansion
