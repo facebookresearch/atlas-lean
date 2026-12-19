@@ -8,8 +8,8 @@ The simple $B$-module $Q/P$ is isomorphic to $l$. Its contribution over $A$ is t
 
 ## Related results
 
-- [A simple subquotient detects a step with no intermediate submodule](https://github.com/facebookresearch/atlas-lean/blob/d9ac0d677fa8b48788be8319be3c55e8e615225c/graph/roadmap/Algebra/modules/simple-and-semisimple-modules/simple-subquotient-and-cover.md)
-- [Length under a local change of scalars and the residue-field degree](https://github.com/facebookresearch/atlas-lean/blob/d9ac0d677fa8b48788be8319be3c55e8e615225c/graph/roadmap/RingTheory/local-rings/length-of-modules/local-scalar-restriction.md)
+- [A cover of submodules is a step with a simple quotient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/SimpleModule/Basic.lean#L122 "covBy_iff_quot_is_simple")
+- [Length under a local change of scalars and the residue-field degree](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/LocalRing/Length.lean#L54 "IsLocalRing.length_restrictScalars")
 
 ## Sources
 
