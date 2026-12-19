@@ -1,0 +1,538 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Tactic
+
+namespace MetaMathlibExt
+namespace ClarkQuartics
+open Finset
+public instance primeFact : Fact (Nat.Prime 17) := ⟨by decide⟩
+public abbrev F := ZMod 17
+public abbrev J := Fin 4
+public abbrev Profile := Fin 14
+public abbrev V := {x : F // x ≠ 0}
+public def rep : J → F := ![1,3,9,10]
+public def powers : J → F := ![1,4,13,16]
+public def cls (x : F) : J := ![0, 0, 2, 1, 0, 1, 3, 3, 2, 2, 3, 3, 1, 0, 1, 2, 0] (⟨x.val,
+    ZMod.val_lt x⟩ : Fin 17)
+private def liftRoot (x : F) : F := ![0, 1, 6, 1, 6, 3, 6, 2, 2, 1, 1, 3, 6, 3, 2, 3, 2]
+    (⟨x.val,ZMod.val_lt x⟩ : Fin 17)
+private def which (x : F) : J := ![0, 0, 1, 0, 1, 2, 1, 3, 3, 0, 0, 2, 1, 2, 3, 2, 3] (⟨x.val,
+    ZMod.val_lt x⟩ : Fin 17)
+public def fiber {n : ℕ} (a : Fin n → F) (t : F) :=
+  (univ.filter (fun x : Fin n → F => ∑ i, a i * (x i)^4 = t)).card
+private lemma next {n : ℕ} (a : Fin (n + 1) → F) (t : F) :
+    fiber a t = ∑ x : F, fiber (Fin.tail a) (t - a 0*x^4) := by
+  unfold fiber; simp_rw [card_filter]
+  let e := Fin.consEquiv (fun _ : Fin (n+1) => F)
+  rw [← e.sum_comp (fun x => if (∑ i, a i * (x i)^4) = t then (1 : ℕ) else 0),
+    Fintype.sum_prod_type]
+  apply sum_congr rfl; intro x _; apply sum_congr rfl; intro y _
+  simp only [e, Fin.consEquiv_apply, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, Fin.tail]
+  congr 1; apply propext; constructor <;> intro h <;> linear_combination h
+private lemma scale (x : V) (g : F → ℕ) : (∑ y : F, g (x.val*y^4)) =
+    ∑ y : F, g (rep (cls x.val)*y^4) := by
+  have d := (by decide +kernel : ∀ x : F, x ≠ 0 → liftRoot x ≠ 0 ∧
+    x = rep (cls x)*(liftRoot x)^4) x.val x.property
+  let e := Equiv.mulLeft₀ (liftRoot x.val) d.1
+  apply Fintype.sum_equiv e; intro y; apply congrArg g
+  change x.val*y^4 = rep (cls x.val)*(liftRoot x.val*y)^4
+  rw [mul_pow]; linear_combination y^4*d.2
+private lemma fourthSum (g : F → ℕ) : (∑ y : F, g (y^4)) =
+    g 0 + 4*(g 1 + g 4 + g 13 + g 16) := by
+  change (∑ y : Fin 17, g ((y : F)^4)) = _
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  change g 0 + (g 1 + (g 16 + (g 13 + (g 1 + (g 13 + (g 4 + (g 4 + (g 16 + (g 16 + (g 4 +
+    (g 4 + (g 13 + (g 1 + (g 13 + (g 16 + (g 1 + (0))))))))))))))))) = _
+  omega
+private def key {k : ℕ} (v : Fin k → J) := ∑ i, 6 ^ (3-(v i).val)
+private def slotWordsPart0 : Array ℕ := #[170764495691087446132611768485663661304807936,
+    5187721017900113723928967719858075881966682112,597114138749106617754799672244845375,
+    1224506097400954770068233443100749429997568,
+    10203984724902668251198937092128665911581982720,127503895041240664637550,
+    9017482723670852304907759349444011622400,0,28185722880,
+    9667460240919548622336996360936219103446695936,
+    139379657494929603919809688100488401702207592,
+    8369587921642975939239414975457616986112,422212465078448,
+    29472876456176645205614043381760,61378141164740197396858997107710754816,91,
+    6485183463413514240,0,0,7695150949447811773289439291752495235043688448,
+    101530879384697943621720,7060859113818220755995668399874113536000,
+    14683646916657507174754924500146905529093980160,21743271936,
+    1547425049106725343623905280,0,0,0,0,52032006820911350008014475241692594176,77,
+    5404319553004568576]
+private def slotWordsPart1 : Array ℕ := #[384229967531577244511256728362287104,0,0,0,0,0,0,
+    1392682544237302087489159168,
+    98959556818479640190564749834877104182788096,0,0,0,0,0,0,0,0,1146880]
+private def slotWords (n : ℕ) : ℕ := ((#[slotWordsPart0,slotWordsPart1] : Array
+    (Array ℕ))[n/32]!).getD (n%32) 0
+private def slot (n : ℕ) : ℕ :=
+  (slotWords (n / 22) >>> (7 * (n % 22))) % 128
+private def amountWordsPart0 : Array ℕ := #[1,87112285931760246646623899502532662132736,
+    9007199254740996,
+    664634280302061588131334676646199296,9007199255265280,
+    348449143732111588987408524623316716617728,20282564346156581096481613676544,
+    38685626236675332845338624,2658476273979435397487045335786192896,
+    696919555183144479745758773810741446180864,696919555102014531831680059444892446752800,
+    348473069851248143656504506489694352048160,348473069851248143650601582163241939763216,
+    1393807208833542892667146620446479057682448,
+    1742256352560583879252461617829019455586320,
+    3136066219728422800926006645498319634300948,
+    348459777632137059075312868383217674092560,
+    2787603783721424119918564535593333426225217,87112286094019832960847102253852786688032,
+    348451802264162813813493090626049860435984,
+    1393797239603291631971655796928248299913232,
+    1742256352540301624392495458705454513258512,
+    696908921607638027534056125075164622225428,
+    2787614417504825580047689212210306231566336,
+    1393820501093217751936649954428798392860672,
+    1393799233384439318474549399725124345659408,
+    2787603783640295409978171949783875760160784,
+    2787603783680859300711261176730628098359312,
+    13938356542923705897596366499834273416085520,
+    13938356542923704040569429107151002029523136,
+    19513431187283028255753960972509500566667504,
+    26482414061823847987460261298451458774008032]
+private def amountWordsPart1 : Array ℕ := #[25088529758800945805565247681084581476434056,
+    20210255038902329842513038301978320997712180,
+    26482435331074084560352924907615636809580609,
+    5662431509905467557074715241137229592527152,
+    22300915341255558501134380722137502387798468,
+    28224551449979700463987795217828889508184368,
+    26482328992023127239877780069280735212077348,
+    26482297090373758091573861040202269613097264,
+    28224595978367111960281082669763217089626404,
+    25088492540356220042108154375879142148669732,
+    25088551026448878364193241153364872501657908,
+    25436989536372237802201357522036857822511412,
+    25436989535966587753238040131163520259064112,
+    26482414062675701608488740617603340799836464,
+    26482414062675698204069809782850146138062984,
+    20907339417626798368627095746273157115805920,
+    13938356543085978636920795726570716458385648,
+    26482336966600084879930919680383384836767936,
+    19513431187283020673321635879782864107602340,
+    27876136200836384318595541587863374407926081,
+    5662489996018410803358673187918578358681920,
+    17422590110449711939199499009083359900991792,
+    26482305730594044209399513611519860701921536,
+    25436949659126716062662467212057415709622516,
+    25088551026453951751962784246945554452971812,
+    20210204528076232905249750201577704391704884,
+    16725949693145680164057832567329642300571956,
+    16725665237948949280889457023407713335378160,
+    26482283797480256578276261562418042425573616,
+    26482283798920312147538012111647632368599264,
+    26482305065980056065661537004388144131342560,
+    26482305065980046316867200220777506067710152]
+private def amountWordsPart2 : Array ℕ := #[51222183636045824886872631579732112450781636,
+    16725718407068767214926446910950505034285644,
+    289911899449708637236994848103254220836307104,
+    313607525873191984816228834599562324230542176,
+    404204271332232131231041887327096521256078017,
+    351328514776582014964822907352876990385361440,
+    426853457700095433719387405769067871118824636,
+    324408322801493224492150085839139738629444592,
+    549507723774984765390487557880312490929165344,
+    444623324585001597910298631214449614699632804,
+    397235054514537666423836884606685958577854376,
+    454729421096526003803605816603144135086446504,
+    454729375904842933824500655935282600231833976,
+    420232828264135780882476570553763002011095416,
+    420232828265859804113380871184952766805578388,
+    432080144344607031113752784426327729411986068,
+    432080144344607036375038090547283368901350240,
+    410127906776281479910763456923920766749119192,
+    433822448549720266998564876592789806421381732,
+    290608803046529740988731743686145835261891512,
+    527555034268451032236062964706705866280145360,
+    425111379464431033215450454493177926795136193,
+    362478414171897775704854095562514044446315280,
+    414309192820776089371946997276078975597679796,
+    410127918075997229852574697821004385969247072,
+    433822448549030667702743584275624731744408368,
+    439746129186228410880158803787254245484401524,
+    427898813106360575487899829021502830761480804,
+    426853457699061031487380777982514751603216996,
+    426853457699061022937833769502179805954052900,
+    454729421098594801034276176552744747178398500,
+    454729421096525966317689709853889235531076436]
+private def amountWordsPart3 : Array ℕ := #[444624364030174531927266779128611342898959188,
+    444624364030174502990318013416132711406375376,
+    454729375905187732156999660601323272593216700,
+    389569386028231067665545755018975899204719716,
+    420232873457887634939229490842495217347728212,
+    414309554370790934977236815710547800110929076,
+    427900214122667344939713310558574087506496193,
+    836367463158409477247624408540563277843272496,
+    574248570022788032767558536981100492264312064,
+    427897378196017749271864468980616952876634976,
+    404203412644395675332044809784094060126408228,
+    397235416059121897321658910482452125626929696,
+    426853457697337004968410460108985878204912828,
+    290610610793845648777084414222231925457687740,
+    290609978084078014854644372682280609866846672,
+    425110927527257312027643773429081313958171088,
+    425110927525878110805152817120810190005342584,
+    420232963844701754278852441836420702293987704,
+    420232963844701749017567134107681370170987224,
+    425112147758212696859720506216674907513688928,
+    324410345221097851736564468757652818030498576,
+    414309192822500094188397878593125488972141600,
+    432080144346331041191448832667956309641925336,
+    410127997163785195915645327653555569910879041,
+    351327113770619311238584446044436248721887844,
+    444624499612464504878472051695245805593039312,
+    432083319203646733256947821563478754155041980,
+    574246581490810382403996191028310255136149008,
+    611531331063866712755606802696104106338032064,
+    315348881011240363987081715482621547242328880,
+    397234241027004330892924602124804267479929648,
+    397236048781905658630030486030759299479770096]
+private def amountWordsPart4 : Array ℕ := #[425111379470292694310591574462057559437087728,
+    425111379457190212986946813970459616381244448,
+    432081319382155247106209426096432012906206240,
+    432081319382155257627816663364300831134322192,
+    6634517252445724200031120118739899831222799616,
+    6871462670180112070909134236570752643917490560,
+    6729301204255585453558824617148027399865352084,
+    5710441331247940411236672917724725779556814240,
+    7351287264336469286530049329090975270868966273,
+    5474971579830217727460925420172293120460933540,
+    7440142880703456265951696790204025521710377616,
+    8832180770561961602900586360499150138957724292,
+    7463834710772823797172980852748694776198544816,
+    7232817221866241554608978553270531925763772080,
+    7369058712987777691291108742041894773618981300,
+    7351287625864071857103520866194103805788371380,
+    7351289117294432144973625036709585441587279356,
+    7386828353893149663725921025912920219237037564,
+    7386828353896597633899398749146350857723396864,
+    7321669222702305442424819447927473914827064064,
+    7321669222702305379289275337861418382814429204,
+    5982928380848860541596827883527908955516388980,
+    7037335489766886567003991035134731223755197512,
+    7037332597366767102423952842696349367830540396,
+    5982928380848859904990156592002232348886256784,
+    7327592180233870570809232473749305159356341121,
+    6991423609141476561018382241849530035738855572,
+    7274279822802268122197896582536477382837094888,
+    7191349660992665590945960255187483352982178484,
+    7250585371411160978792569790915080310948972216,
+    7256509368403932101069843594252642831848523040,
+    7256508780884037389943174081537056701334766948]
+private def amountWordsPart5 : Array ℕ := #[7327592180249731526264456989746897144394106212,
+    7327589920529037567281509265448807992771825736,
+    7238738190917806909736882644483098944970772552,
+    7238738190907118064092720144871689016913774400,
+    7250585371409092146706891906560477130391111488,
+    7250585371409092217733922426560282995989236132,
+    7357210718997235798571428318890653142230319736,
+    7374981625327314888887279389116505255005735400,
+    8832207830345710921772327308690190375705592168,
+    6219874160067405750604104059279376128405491376,
+    7013641128723285943765974185070346058227840385,
+    7086213300623680339994347954032496812203522688,
+    7351287671082994299196041616058235308676305444,
+    7138037665113146891050816296207023797384071520,
+    7280203819792539421708045726282005895542556752,
+    7167655153093249176388202372893869486535951988,
+    7274279822790199996412294675676334311476906472,
+    7333516041647713456528714403866181068057561576,
+    7333516041647713447978789608697295574660105572,
+    7351287173946207062857484883756614501541168484,
+    7351287173942758982197647926967282989557434040,
+    7138036252784954888293388845629352884075316920,
+    7138036252784954890924151915647304050803820624,
+    7256508780884037389943434992285239045903697932,
+    7333516041647713447978789608697310761664464228,
+    7333516629166487584911605432180016218485507428,
+    7256508780884037389943174083527662923521017188,
+    7369060837118251023013754712982544672109440193,
+    7749649443025201659754172185002025478543460976,
+    6752995926748519543582612146588055758778223012,
+    7232810047395630486932501330003136469090259968,
+    6995871804186590021154714591778159420957087468]
+private def amountWordsPart6 : Array ℕ := #[6930709373852981017400879161500389771971738036,
+    7499379686986646884103854816569601560442127376,
+    7345365481840038702287469849575764084522566672,
+    7345360691276826824070275906674232378876053924,
+    8536015437625352732483646749522289815462168996,
+    8536015437566045711984432958967466231855140256,
+    9981376339644160825153251446334907971528641952,
+    9981376339644161225008686940838485909557031968,
+    7440129684028265422212316966103003185025190848,
+    8536002241049809325023132679572100780573412768,
+    7351287671048514181824311218004083663352049088,
+    7297976714614599321675024855984933013798605824,
+    6219871267667288082733008419590028426798492929,
+    6707093175233401029568251882199790259615635176,
+    6995866832849749823368115489323403444616776304,
+    7297973652773770197141846596971628273943004244,
+    7238737467807088372881719034650460521540174592,
+    8216136050645429683954665890230319679161320600,
+    7416448158141907515549004006746260950013250632,
+    6930710684441356405839804640824039641486265416,
+    6930709373828414067145970579853229531000292368,
+    7250584648314924082394624209063240236715295760,
+    7250584648311131287582411623111044046871675512,
+    7238737467809157204967396914181708501184234104,
+    7238737467809157244427357841211499335032326972,
+    7013648766467350515703936451145713445547099968,
+    6658230639865768709386915133603933409115191936,
+    7351287671094372730985817613035714715245039008,
+    7345360691313375639365510973222036659307623932,
+    7357209905509702422923156835326063044347378049,
+    7465317065849583940204517820449216890768804328,
+    7138035168145254356699898904325772881760438352]
+private def amountWordsPart7 : Array ℕ := #[7582312492652455539589437194557589151507105804,
+    6753000084557139544273874693935221620871874368,
+    9981378147153995737017576064355600904479125200,
+    5971070082789439942498870764647172963473369472,
+    6729293430866479840912572172072187645439060352,
+    6729314988349901743126853240503043916218584480,
+    7084724934899638147538900133039989936506359200,
+    7084724934747580538681443354525665946265276080,
+    7037335489698270538709029265479518867835932336,
+    7037335489698271530456452615780953980021600364,
+    6658223002096878815335060059237308260621028424,
+    8441237270548147543692116937745177548945959568,
+    9981401873932939347675381592410263264327580288,
+    5971075144308625604817485359292981380384893312]
+private def amountWords (n : ℕ) : ℕ := ((#[amountWordsPart0,amountWordsPart1,amountWordsPart2,
+    amountWordsPart3,amountWordsPart4,
+    amountWordsPart5,amountWordsPart6,amountWordsPart7] : Array (Array ℕ))[n/32]!).getD (n%32) 0
+private def amount (n : ℕ) : ℕ :=
+  (amountWords (n / 9) >>> (17 * (n % 9))) % 131072
+private def H (c : ℕ) (t : F) := amount (17*slot c + t.val)
+private def valid0 : List ℕ := [0]
+private def valid1 : List ℕ := [1, 6, 36, 216]
+private def valid2 : List ℕ := [2, 7, 12, 37, 42, 72, 217, 222, 252, 432]
+private def valid3 : List ℕ := [3, 8, 13, 18, 38, 43, 48, 73, 78, 108, 218, 223, 228, 253,
+    258, 288, 433, 438, 468, 648]
+private def valid4 : List ℕ := [4, 9, 14, 19, 24, 39, 44, 49, 54, 74, 79, 84, 109, 114, 144,
+    219, 224, 229, 234, 254, 259, 264, 289, 294, 324, 434, 439, 444, 469, 474, 504, 649, 654,
+      684, 864]
+private def valid5 : List ℕ := [5, 10, 15, 20, 25, 30, 40, 45, 50, 55, 60, 75, 80, 85, 90,
+    110, 115, 120, 145, 150, 180, 220, 225, 230, 235, 240, 255, 260, 265, 270, 290, 295, 300,
+      325, 330, 360, 435, 440, 445, 450, 470, 475, 480, 505, 510, 540, 650, 655, 660, 685,
+      690, 720, 865, 870, 900, 1080]
+private def valid (k : ℕ) : List ℕ := ((#[valid0,valid1,valid2,valid3,valid4,valid5] : Array
+    (List ℕ)).getD k [])
+private lemma valid_next (k : Fin 5) (c : ℕ) (hc : c ∈ valid k.val) (j : J) :
+    6^(3-j.val)+c ∈ valid (k.val+1) := by
+  have h := (by decide +kernel : ∀ (k : Fin 5) (j : J), (valid k.val).all
+    (fun c => (valid (k.val+1)).contains (6^(3-j.val)+c)) = true) k j
+  exact List.contains_iff_mem.mp (List.all_eq_true.mp h c hc)
+private def recur (c : ℕ) := ∀ (j : J) (t : F), let a := rep j
+  H (6^(3-j.val)+c) t = H c t + 4*(H c (t-a) + H c (t-a*4) + H c (t-a*13) + H c (t-a*16))
+private instance recDec (c : ℕ) : Decidable (recur c) := by unfold recur; dsimp only; infer_instance
+private lemma v0_0 : ([0] : List ℕ).all (fun c => decide (recur c)) = true := by decide +kernel
+private lemma ok0 (c : ℕ) (h : c ∈ valid 0) : recur c := by
+  change c ∈ ([0] : List ℕ) at h
+  exact of_decide_eq_true (List.all_eq_true.mp v0_0 c h)
+private lemma v1_0 : ([1, 6, 36, 216] : List ℕ).all (fun c => decide (recur c)) = true := by
+  decide +kernel
+private lemma ok1 (c : ℕ) (h : c ∈ valid 1) : recur c := by
+  change c ∈ ([1, 6, 36, 216] : List ℕ) at h
+  exact of_decide_eq_true (List.all_eq_true.mp v1_0 c h)
+private lemma v2_0 : ([2, 7, 12, 37, 42] : List ℕ).all (fun c => decide (recur c)) = true := by
+  decide +kernel
+private lemma v2_5 : ([72, 217, 222, 252, 432] : List ℕ).all (fun c => decide (recur c)) =
+    true := by
+  decide +kernel
+private lemma ok2 (c : ℕ) (h : c ∈ valid 2) : recur c := by
+  change c ∈ ([2, 7, 12, 37, 42] : List ℕ) ++ (([72, 217, 222, 252, 432] : List ℕ)) at h
+  rcases List.mem_append.mp h with h | h
+  · exact of_decide_eq_true (List.all_eq_true.mp v2_0 c h)
+  exact of_decide_eq_true (List.all_eq_true.mp v2_5 c h)
+private lemma v3_0 : ([3, 8, 13, 18, 38] : List ℕ).all (fun c => decide (recur c)) = true := by
+  decide +kernel
+private lemma v3_5 : ([43, 48, 73, 78, 108] : List ℕ).all (fun c => decide (recur c)) = true := by
+  decide +kernel
+private lemma v3_10 : ([218, 223, 228, 253, 258] : List ℕ).all (fun c => decide (recur c)) =
+    true := by
+  decide +kernel
+private lemma v3_15 : ([288, 433, 438, 468, 648] : List ℕ).all (fun c => decide (recur c)) =
+    true := by
+  decide +kernel
+private lemma ok3 (c : ℕ) (h : c ∈ valid 3) : recur c := by
+  change c ∈ ([3, 8, 13, 18, 38] : List ℕ) ++ (([43, 48, 73, 78, 108] : List ℕ) ++ (([218,
+    223, 228, 253, 258] : List ℕ) ++ (([288, 433, 438, 468, 648] : List ℕ)))) at h
+  rcases List.mem_append.mp h with h | h
+  · exact of_decide_eq_true (List.all_eq_true.mp v3_0 c h)
+  rcases List.mem_append.mp h with h | h
+  · exact of_decide_eq_true (List.all_eq_true.mp v3_5 c h)
+  rcases List.mem_append.mp h with h | h
+  · exact of_decide_eq_true (List.all_eq_true.mp v3_10 c h)
+  exact of_decide_eq_true (List.all_eq_true.mp v3_15 c h)
+private lemma v4_0 : ([4, 9, 14, 19, 24] : List ℕ).all (fun c => decide (recur c)) = true := by
+  decide +kernel
+private lemma v4_5 : ([39, 44, 49, 54, 74] : List ℕ).all (fun c => decide (recur c)) = true := by
+  decide +kernel
+private lemma v4_10 : ([79, 84, 109, 114, 144] : List ℕ).all (fun c => decide (recur c)) =
+    true := by
+  decide +kernel
+private lemma v4_15 : ([219, 224, 229, 234, 254] : List ℕ).all (fun c => decide (recur c)) =
+    true := by
+  decide +kernel
+private lemma v4_20 : ([259, 264, 289, 294, 324] : List ℕ).all (fun c => decide (recur c)) =
+    true := by
+  decide +kernel
+private lemma v4_25 : ([434, 439, 444, 469, 474] : List ℕ).all (fun c => decide (recur c)) =
+    true := by
+  decide +kernel
+private lemma v4_30 : ([504, 649, 654, 684, 864] : List ℕ).all (fun c => decide (recur c)) =
+    true := by
+  decide +kernel
+private lemma ok4 (c : ℕ) (h : c ∈ valid 4) : recur c := by
+  change c ∈ ([4, 9, 14, 19, 24] : List ℕ) ++ (([39, 44, 49, 54, 74] : List ℕ) ++ (([79, 84,
+    109, 114, 144] : List ℕ) ++ (([219, 224, 229, 234, 254] : List ℕ) ++ (([259, 264, 289,
+      294, 324] : List ℕ) ++ (([434, 439, 444, 469, 474] : List ℕ) ++ (([504, 649, 654, 684,
+        864] : List ℕ))))))) at h
+  rcases List.mem_append.mp h with h | h
+  · exact of_decide_eq_true (List.all_eq_true.mp v4_0 c h)
+  rcases List.mem_append.mp h with h | h
+  · exact of_decide_eq_true (List.all_eq_true.mp v4_5 c h)
+  rcases List.mem_append.mp h with h | h
+  · exact of_decide_eq_true (List.all_eq_true.mp v4_10 c h)
+  rcases List.mem_append.mp h with h | h
+  · exact of_decide_eq_true (List.all_eq_true.mp v4_15 c h)
+  rcases List.mem_append.mp h with h | h
+  · exact of_decide_eq_true (List.all_eq_true.mp v4_20 c h)
+  rcases List.mem_append.mp h with h | h
+  · exact of_decide_eq_true (List.all_eq_true.mp v4_25 c h)
+  exact of_decide_eq_true (List.all_eq_true.mp v4_30 c h)
+private lemma recurrence (k : Fin 5) (c : ℕ) (h : c ∈ valid k.val) : recur c := by
+  fin_cases k
+  · exact ok0 c h
+  · exact ok1 c h
+  · exact ok2 c h
+  · exact ok3 c h
+  · exact ok4 c h
+private lemma countLaw (k : ℕ) (hk : k ≤ 5) (a : Fin k → F) (ha : ∀ i, a i ≠ 0) :
+    key (cls ∘ a) ∈ valid k ∧ ∀ t : F, fiber a t = H (key (cls ∘ a)) t := by
+  induction k with
+  | zero =>
+    have one : a = fun _ => 0 := by funext i; exact Fin.elim0 i
+    subst a; exact ⟨by decide +kernel, by decide +kernel⟩
+  | succ k ih =>
+    let b := Fin.tail a; let c := key (cls ∘ b); let j := cls (a 0)
+    have ht (i : Fin k) : b i ≠ 0 := ha i.succ
+    obtain ⟨hc,eq⟩ := ih (by omega) b ht
+    have ke : key (cls ∘ a) = 6^(3-j.val)+c := Fin.sum_univ_succ _
+    rw [ke]; refine ⟨valid_next ⟨k,by omega⟩ c hc j,?_⟩
+    intro t; rw [next]; change (∑ x : F, fiber b (t-a 0*x^4)) = _
+    simp_rw [eq]; change (∑ x : F, H c (t-a 0*x^4)) = _
+    rw [scale ⟨a 0,ha 0⟩ (fun y => H c (t-y))]
+    rw [fourthSum (fun z => H c (t-rep j*z))]; simp only [mul_zero,sub_zero,mul_one]
+    exact (recurrence ⟨k,by omega⟩ c hc j t).symm
+public def profileKey : Profile → ℕ := ![5, 10, 15, 20, 25, 40, 45, 50, 55, 75, 80, 85, 115, 260]
+public def zeroCount : Profile → ℕ := ![67201, 62849, 104193, 60673, 115073, 88961, 85697,
+    80257, 81345, 82433, 84609, 88961, 76993, 83521]
+private def whichShapeWordsPart0 : Array ℕ := #[5070606027692682293983062261760,
+    12544169174173475518322776571359065964281861,
+    16725570861949929420394644838752012687376394,5316918321392664632762235724637405187,0,
+    16725573520416062199863919760034424537743360,7975384454183014253895110053377081349,
+    8462495725292959228231680,8796099313664,1,4181389724724491839037947176121567782371328,
+    18119370095314084936572373038414352422535175,14621516827188276199547688140006227978,
+    2417851639229258349412352,0,0,10880339294062889236692992,13194147921920,3,0,0,
+    6646141246575179592748436798104928256,4835703278458516698824704,0,0,0,0,0]
+private def whichShapeWords (n : ℕ) : ℕ := ((#[whichShapeWordsPart0] : Array
+    (Array ℕ))[n/32]!).getD (n%32) 0
+private def whichShape (n : ℕ) : ℕ :=
+  (whichShapeWords (n / 40) >>> (4 * (n % 40))) % 16
+public def shape (v : Fin 5 → J) : Profile := Fin.ofNat 14 (whichShape (key v))
+public def mult (v : Fin 5 → J) (j : J) := (univ.filter (fun i => v i=j)).card
+public def rotated (v : Fin 5 → J) (r : J) := ∑ j : J, mult v (j+r) * 6^(3-j.val)
+private lemma profileLaw (v : Fin 5 → J) :
+    H (key v) 0 = zeroCount (shape v) ∧ (∃ r : J, profileKey (shape v) = rotated v r) ∧
+    ∀ r : J, profileKey (shape v) ≤ rotated v r := by revert v; decide +kernel
+private def palette : J × J ≃ V where
+  toFun z := ⟨rep z.1 * powers z.2, (by decide +kernel : ∀ i j : J, rep i * powers j ≠ 0) z.1 z.2⟩
+  invFun x := (cls x.val, which x.val)
+  left_inv := by decide +kernel
+  right_inv := by
+    intro x; apply Subtype.ext
+    exact (by decide +kernel : ∀ x : F, x ≠ 0 → rep (cls x)*powers (which x)=x) x.val x.property
+private def allCo := (Equiv.arrowProdEquivProdArrow (Fin 5) (fun _ => J) (fun _ => J)).symm.trans
+    (Equiv.piCongrRight (fun _ : Fin 5 => palette))
+private lemma sep (a : Fin 5 → V) : fiber (fun i => (a i).val) 0 = zeroCount (shape
+    (fun i => cls (a i).val)) :=
+  ((countLaw 5 le_rfl (fun i => (a i).val) (fun i => (a i).property)).2 0).trans (profileLaw _).1
+private lemma many : Nat.card {a : Fin 5 → V // 289 ∣ fiber (fun i => (a i).val) 0} = 245760 := by
+  let e := allCo.subtypeEquiv (p := fun z => 289 ∣ zeroCount (shape z.1))
+    (q := fun a => 289 ∣ fiber (fun i => (a i).val) 0) (fun z => by
+      rw [sep]; have E : (fun i => cls ((allCo z i).val)) = z.1 := by
+        funext i; exact (by decide +kernel : ∀ a b : J, cls (rep a * powers b) = a) (z.1 i) (z.2 i)
+      rw [E])
+  rw [←Nat.card_congr e]
+  let p := fun v : Fin 5 → J => 289 ∣ zeroCount (shape v)
+  let iso : {z : (Fin 5 → J) × (Fin 5 → J) // p z.1} ≃ {v // p v} × (Fin 5 → J) :=
+    { toFun := fun z => (⟨z.val.1,z.property⟩,z.val.2)
+      invFun := fun z => ⟨(z.1.val,z.2),z.1.property⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  rw [Nat.card_congr iso, Nat.card_prod, Nat.card_fun, Nat.card_fin, Nat.card_fin]
+  have C : Nat.card {v // p v} = 240 := by
+    rw [Nat.card_eq_fintype_card,Fintype.card_subtype]; decide +kernel
+  rw [C]; decide
+end ClarkQuartics
+open ClarkQuartics
+
+
+/-- **Zero counts of diagonal quartics in five variables over the field of order 17.**
+For $a\in\mathbb F_{17}^5$ and $t\in\mathbb F_{17}$, let $N_t(a)$ be the number of
+$x\in\mathbb F_{17}^5$ with $\sum_{i=1}^5 a_i x_i^4=t$ (so $N_0(a)$ counts the origin). The
+nonzero fourth-power cosets of $\mathbb F_{17}^\times$ are numbered $0,1,2,3$, with
+representatives $1,3,9,10$. For $a$ with all $a_i\neq0$, let $m_j$ be the number of $a_i$
+in coset $j$. The type of $a$ is the cyclic rotation $(m_r,m_{r+1},m_{r+2},m_{r+3})$
+(indices mod 4) with the least value of $216m_r+36m_{r+1}+6m_{r+2}+m_{r+3}$. There are
+fourteen types, every one of them occurs, and $N_0(a)$ depends only on the type of $a$:
+$(0,0,0,5)$: 67201; $(0,0,1,4)$: 62849; $(0,0,2,3)$: 104193; $(0,0,3,2)$: 60673;
+$(0,0,4,1)$: 115073; $(0,1,0,4)$: 88961; $(0,1,1,3)$: 85697; $(0,1,2,2)$: 80257;
+$(0,1,3,1)$: 81345; $(0,2,0,3)$: 82433; $(0,2,1,2)$: 84609; $(0,2,2,1)$: 88961;
+$(0,3,1,1)$: 76993; $(1,1,1,2)$: $83521=17^4$.
+These are thirteen distinct values; only $(0,1,0,4)$ and $(0,2,2,1)$ share one. Every zero
+count is divisible by 17. For $a=(3,10,10,10,10)$ and $a=(3,3,9,9,10)$, of these two types,
+$N_1(a)$ is 87040 and 82960 respectively. A zero count is divisible by $17^2$ only for the
+type $(1,1,1,2)$, where it is $17^4$; exactly 245760 vectors $a$ of nonzero coefficients
+have $17^2\mid N_0(a)$.
+
+Source: Pete L. Clark, *Number Theory: A Contemporary Introduction* (2018),
+[Chapter 14, §§1–3, pp. 177–185](http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=177).
+Clark discusses divisibility of finite-field zero counts; the quartic census is derived here.
+-/
+public theorem zero_counts_of_diagonal_quartics_in_five_variables_over_the_field_of_order_17 :
+    (∀ v : Fin 5 → J, (∃ r : J, profileKey (shape v) = rotated v r) ∧
+      ∀ r : J, profileKey (shape v) ≤ rotated v r) ∧
+    (∀ a : Fin 5 → V, fiber (fun i => (a i).val) 0 = zeroCount (shape (fun i => cls (a i).val))) ∧
+    (∀ i : Profile, ∃ a : Fin 5 → V, shape (fun j => cls (a j).val) = i) ∧
+    (Finset.univ.image zeroCount).card = 13 ∧
+    (∀ i j : Profile, zeroCount i = zeroCount j ↔ i=j ∨ i=5 ∧ j=11 ∨ i=11 ∧ j=5) ∧
+    (∀ i : Profile, 17 ∣ zeroCount i ∧ (289 ∣ zeroCount i ↔ profileKey i = 260) ∧
+      (289 ∣ zeroCount i → zeroCount i = 17^4)) ∧
+    fiber (![3,10,10,10,10] : Fin 5 → F) 1 = 87040 ∧
+    fiber (![3,3,9,9,10] : Fin 5 → F) 1 = 82960 ∧
+    Nat.card {a : Fin 5 → V // 289 ∣ fiber (fun i => (a i).val) 0} = 245760 := by
+  have occ (i : Profile) : ∃ a : Fin 5 → V, shape (fun j => cls (a j).val) = i := by
+    obtain ⟨v, hv⟩ := (by decide +kernel : ∀ i : Profile, ∃ v : Fin 5 → J, shape v = i) i
+    have hr : ∀ j : J, rep j ≠ 0 := by decide +kernel
+    have hc : ∀ j : J, cls (rep j) = j := by decide +kernel
+    refine ⟨fun j => ⟨rep (v j), hr (v j)⟩, ?_⟩
+    simpa only [hc] using hv
+  refine ⟨fun v => (profileLaw v).2, sep, occ, by decide +kernel, by decide +kernel,
+    by decide +kernel, ?_, ?_, many⟩
+  · rw [(countLaw 5 le_rfl _ (by decide +kernel)).2]; decide +kernel
+  · rw [(countLaw 5 le_rfl _ (by decide +kernel)).2]; decide +kernel
+end MetaMathlibExt
