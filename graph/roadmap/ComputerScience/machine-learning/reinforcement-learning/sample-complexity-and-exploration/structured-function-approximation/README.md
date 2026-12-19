@@ -10,7 +10,7 @@ Exploration and planning when values or dynamics have low-dimensional structure:
 - [LSVI-UCB](lsvi-ucb.md)
 - [Regret of LSVI-UCB in linear MDPs](regret-of-lsvi-ucb-in-linear-mdps.md)
 - [Linear mixture MDP](linear-mixture-mdp.md)
-- [Bernstein-type self-normalized bound for vector-valued martingales](bernstein-self-normalized-bound.md)
+- [Bernstein self-normalized concentration](bernstein-self-normalized-concentration/README.md)
 - [Regret of UCRL-VTR+ in linear mixture MDPs](regret-of-ucrl-vtr-plus.md)
 - [Regret lower bound for linear mixture MDPs](regret-lower-bound-for-linear-mixture-mdps.md)
 - [Linear combination of base models](linear-combination-of-base-models.md)
