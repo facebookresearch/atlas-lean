@@ -24,7 +24,7 @@ where the union takes one representative of each universal torsor up to isomorph
 
 ## Sources
 
-- O. Wittenberg, [*Rational points and zero-cycles on rationally connected varieties over number fields*](https://arxiv.org/pdf/1604.08543v1), survey, arXiv:1604.08543v1, §3.3.1, hypotheses on pp. 19–20 and Theorem 3.7, equation (3.6), p. 21, for the union.
+- O. Wittenberg, [*Rational points and zero-cycles on rationally connected varieties over number fields*](https://arxiv.org/pdf/1604.08543v3), survey, arXiv:1604.08543v3, §3.3.1, hypotheses on pp. 19–20 and Theorem 3.7, equation (3.6), p. 21, for the union.
 - J.-L. Colliot-Thélène and J.-J. Sansuc, [*La descente sur les variétés rationnelles, II*](https://www.imo.universite-paris-saclay.fr/~jean-louis.colliot-thelene/DescenteII.pdf), *Duke Mathematical Journal* **54** (1987), 375–492, §2.0, p. 408, and Proposition 3.2.1(i), p. 469, for the twists of one type. For the original comparison in the geometrically rational setting see §3, Theorem 3.5.1, pp. 478–479.
 - D. Harari and A. N. Skorobogatov, [*Descent theory for open varieties*](https://arxiv.org/pdf/1012.1765v1), London Mathematical Society Lecture Note Series **405** (2013), 250–279. Locations in arXiv:1012.1765v1: remark 2 on p. 6 and Proposition 3.1, p. 14, applied to the identity type.
 - A. N. Skorobogatov, [*Torsors and Rational Points*](https://doi.org/10.1017/CBO9780511549588), Cambridge Tracts in Mathematics **144** (2001), §6.1 (not read; unverified).

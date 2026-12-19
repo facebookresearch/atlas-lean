@@ -16,4 +16,4 @@ Let $X$ be a smooth proper geometrically integral variety over a number field $K
 
 - D. Harari and A. N. Skorobogatov, [*Non-abelian cohomology and rational points*](https://doi.org/10.1023/A:1014348315066), *Compositio Mathematica* **130** (2002), 241–273, p. 258, the paragraph following Corollary 3.10, for vanishing and existence.
 - D. Harari and A. N. Skorobogatov, [*Descent theory for open varieties*](https://arxiv.org/pdf/1012.1765v1), London Mathematical Society Lecture Note Series **405** (2013), 250–279. Locations in arXiv:1012.1765v1: p. 6 and Corollary 3.6, pp. 19–20, for realizing the identity type.
-- O. Wittenberg, [*Rational points and zero-cycles on rationally connected varieties over number fields*](https://arxiv.org/pdf/1604.08543v1), survey, arXiv:1604.08543v1, §3.3.1, Theorem 3.7, p. 21, for nonemptiness of the adelic union.
+- O. Wittenberg, [*Rational points and zero-cycles on rationally connected varieties over number fields*](https://arxiv.org/pdf/1604.08543v3), survey, arXiv:1604.08543v3, §3.3.1, Theorem 3.7, p. 21, for nonemptiness of the adelic union.
