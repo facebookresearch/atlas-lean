@@ -511,11 +511,6 @@ private theorem length_encode_pairs_le (T : Certificate) (a b : ℕ)
       List.length_cons, Nat.add_mul]
     omega
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
 /-- **The certificate is short.** The certificate of an assignment that keeps the variables of a
 well-formed instance in `D` is at most `9 (|x| + 1)²` bits long on an encoding `x`. -/
 private theorem length_certificateOf_le_of_decode {x : List Bool}
