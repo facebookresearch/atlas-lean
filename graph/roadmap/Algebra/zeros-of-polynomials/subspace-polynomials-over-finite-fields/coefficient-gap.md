@@ -18,7 +18,7 @@ None; this is a definition.
 
 ## Expansion
 
-Identify the largest index below the leading one whose coefficient does not vanish.
+[Subfield linearity restricts the possible indices](subfield-linearity-gap.md), and [the two gaps bound the intersection of subspaces of unequal dimensions](unequal-dimension-gap-bound.md). For a general subspace, one still has to determine which nonleading coefficients of its root polynomial vanish to identify the largest index with a nonzero coefficient.
 
 ## Sources
 
