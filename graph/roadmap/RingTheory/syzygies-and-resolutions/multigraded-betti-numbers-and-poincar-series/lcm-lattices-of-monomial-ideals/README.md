@@ -4,6 +4,9 @@ The least common multiples of subsets of the minimal generators record the degre
 
 - [Multigraded Betti numbers from open intervals](open-intervals-and-betti-numbers.md)
 - [Relabeling a minimal resolution along an lcm-lattice map](relabeling-a-free-resolution.md)
+- [Strict-lcm complex](strict-lcm-complex.md)
+- [Multigraded Betti numbers from the strict-lcm complex](betti-numbers-from-the-strict-lcm-complex.md)
+- [Homotopy comparison for the strict-lcm complex](strict-lcm-complex-open-interval-homotopy.md)
 
 ## Sources
 
