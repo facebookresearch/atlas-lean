@@ -18,11 +18,17 @@ Let $(T_n)_{n\in\mathbb N}$ be a sequence of bounded linear operators on a separ
 ## Proof depends on
 
 - [Uniform boundedness principle (Banach–Steinhaus theorem)](uniform-boundedness-principle.md)
+- [Weakly bounded sets of operators are bounded](exists-bound-op-norm-of-forall-inner-bou.md)
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): the triangle inequality in the dense-set estimate.
 
 ## Expansion
 
-Attach the boundedness of weak Cauchy vector sequences (Teschl, §1.6, Lemma 1.12(ii), p. 56) and the formula for the operator norm as a supremum of absolute inner products over pairs of unit vectors (§2.2, (2.14), p. 66).
+- Prove that every bounded linear operator $T$ on $H$ satisfies $\|T\| = \sup_{\|x\| = \|y\| = 1} |\langle y, T x \rangle|$ (Teschl, 2014, Section 2.2, p. 66, (2.14)).
+- Prove that every weak Cauchy sequence $(x_n)$ in $H$ is norm-bounded (Teschl, 2014, Section 1.6, p. 56, Lemma 1.12(ii)).
+- Prove that for every unit vector $x \in H$ with $T_n x \to T x$ in norm, $\|T x\| = \lim_{n \to \infty} \|T_n x\| \le \liminf_{n \to \infty} \|T_n\|$ (Teschl, 2014, Section 1.6, p. 57, proof of Lemma 1.14(i)).
+- Prove that for every pair of unit vectors $x, y \in H$ with $\langle y, T_n x \rangle \to \langle y, T x \rangle$, $|\langle y, T x \rangle| = \lim_{n \to \infty} |\langle y, T_n x \rangle| \le \liminf_{n \to \infty} \|T_n\|$ (stated without proof in Teschl, 2014, Section 1.6, pp. 57–58, proof of Lemma 1.14).
+- Prove that if $\sup_n \|T_n\| \le C$ and $\|T\| \le C$, then for all $x, z \in H$, $\|T_n x - T x\| \le 2 C \|x - z\| + \|T_n z - T z\|$ (Teschl, 2014, Section 1.6, p. 58, proof of Lemma 1.14(iii)).
+- Prove that if $\sup_n \|T_n\| \le C$ and $\|T\| \le C$, then for all $x, y, z \in H$, $|\langle y, (T_n - T) x \rangle| \le 2 C \|y\| \|x - z\| + |\langle y, (T_n - T) z \rangle|$ (stated without proof in Teschl, 2014, Section 1.6, pp. 57–58, proof of Lemma 1.14).
 
 ## Sources
 
