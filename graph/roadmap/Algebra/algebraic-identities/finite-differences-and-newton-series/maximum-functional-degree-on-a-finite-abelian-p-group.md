@@ -26,10 +26,13 @@ $$
 
 - Theorem 4.7 (p. 16) gives $\delta(\mathbb Z/p^\alpha\mathbb Z,C)=(\gamma(p-1)+1)p^{\alpha-1}-1$ for an abelian target $C$ of exponent $p^\gamma$, with $\alpha,\gamma\ge1$.
 - Theorem 4.8 (pp. 16–17) expresses the supremum for this direct sum as the maximum of $\sum_i\delta(\mathbb Z/p^{\alpha_i}\mathbb Z,\mathbb Z/p^{b_i+1}\mathbb Z)$ over nonnegative $b_i$ summing to $\beta-1$; the largest weight in that expression is $p^{\alpha_1-1}$ (proof of Theorem 4.9(c), pp. 18–19).
+- [Augmentation-ideal criterion for functional degree](augmentation-ideal-criterion-for-functional-degree.md)
+- [Faithfulness of translation on the full function group](faithfulness-of-translation-on-the-full-function-group.md)
 
 ## Expansion
 
-Formalize Theorem 4.9(c) for mixed finite differences and the supremum over the full function space.
+
+The augmentation-ideal lemmas relate mixed differences to powers of the ideal and show that the full function group detects nonzero ring elements. Develop the cyclic degree computation (Theorem 4.7) and the p-primary direct-sum theorem (Theorem 4.8), then use their maximum formula to obtain the stated bound in Theorem 4.9(c).
 
 ## Sources
 
