@@ -12,4 +12,4 @@ The opposite signs in the two endpoint normalizations are part of this conventio
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=258), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.6, (9.102)–(9.104) and determinant immediately after the matrix definition, p. 246.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=258), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.6, (9.102)–(9.104), p. 246.

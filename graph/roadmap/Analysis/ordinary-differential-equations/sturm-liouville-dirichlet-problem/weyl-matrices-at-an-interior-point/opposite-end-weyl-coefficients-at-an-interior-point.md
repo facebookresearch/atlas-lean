@@ -18,3 +18,4 @@ Equivalently $m_a=-u_a^{[1]}(z,x_0)/u_a(z,x_0)$ and $m_b=u_b^{[1]}(z,x_0)/u_b(z,
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=258), 2nd ed., AMS Graduate Studies in Mathematics 157, §9.1, (9.1)–(9.3), pp. 217–218; §9.2, Theorem 9.6 and Lemma 9.7, pp. 223–224; §9.6, initial conditions (9.97)–(9.98), p. 245, and (9.102), (9.104), p. 246.
+- Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., AMS Graduate Studies in Mathematics 157, §9.2, Theorem 9.9 and the note after Theorem 9.10, pp. 227–228, for the uniqueness of each endpoint solution up to a nonzero scalar (not read; unverified).
