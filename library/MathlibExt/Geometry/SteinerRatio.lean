@@ -165,15 +165,19 @@ length (`steinerLength`) and $m(M)$ its minimum spanning tree length (`mstLength
 ratio of order $n$ is $\mathrm{sr}_n = \inf \{ s(M)/m(M) : M \subseteq \mathbb{R}^2,\
 2 \le |M| \le n \}$.
 
-The bound $n \ge 2$ ensures that the family is nonempty, although `sInf` itself does not
-require a proof of nonemptiness.
-
 Source: A. O. Ivanov and A. A. Tuzhilin, *Optimal Networks*, §4.1, pp. 17–18 (the ratio of
 degree $n$ for a metric space, specialised to the Euclidean plane). -/
-noncomputable def steinerRatioOrder_wanted (n : ℕ) (_hn : 2 ≤ n) :
+noncomputable def steinerRatioOrder_wanted (n : ℕ) (hn : 2 ≤ n) :
     { r : ℝ // r = sInf { q | ∃ M : Finset Plane, 2 ≤ M.card ∧ M.card ≤ n ∧
-      q = steinerLength M / mstLength M } } :=
-  ⟨_, rfl⟩
+      q = steinerLength M / mstLength M } } := by
+  refine ⟨_, csSup_lowerBounds_eq_csInf ?_ ?_⟩
+  · refine ⟨0, ?_⟩
+    rintro _ ⟨M, hM, -, rfl⟩
+    have hne : M.Nonempty := Finset.card_pos.mp (by omega)
+    exact div_nonneg (steinerLength_nonneg hne)
+      ((steinerLength_nonneg hne).trans (steinerLength_le_mstLength hne))
+  · obtain ⟨M, hM⟩ := Infinite.exists_subset_card_eq Plane n
+    exact ⟨_, M, hn.trans hM.ge, hM.le, rfl⟩
 
 private noncomputable def planePoint (x y : ℝ) : Plane := WithLp.toLp 2 ![x, y]
 

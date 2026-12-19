@@ -37,7 +37,7 @@ example {V : Finset Plane} (hV : V.Nonempty) : 0 ≤ steinerLength V :=
 open MathlibExt.Geometry.SteinerRatioWanted (steinerRatioOrder_wanted)
 
 -- At the smallest admissible order the family consists exactly of two-point sets.
-example : (steinerRatioOrder_wanted 2 le_rfl).val =
+example : (steinerRatioOrder_wanted 2 (hn := le_rfl)).val =
     sInf { q | ∃ M : Finset Plane, M.card = 2 ∧ q = steinerLength M / mstLength M } := by
   rw [(steinerRatioOrder_wanted 2 le_rfl).property]
   congr 1
