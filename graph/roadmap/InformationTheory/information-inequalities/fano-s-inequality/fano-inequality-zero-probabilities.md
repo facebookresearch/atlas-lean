@@ -42,3 +42,11 @@ assumption that every $p(a, b)$ is positive.
   Theorem 3.12, (3.18), p. 57, which holds for every joint law of $X$ and $Y$ with $|\alpha| < \infty$,
   zero probabilities included; author's copy (prepublication edition of 16 August 2024):
   <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
+- M. M. Wilde, *From Classical to Quantum Shannon Theory*, arXiv:1106.1445v8 (2019), Theorem 10.7.3,
+  (10.79), pp. 305–306: for any random variables $X \to Y \to \hat{X}$ with $X$ on a finite alphabet,
+  $H(X \mid Y) \le h_2(p_e) + p_e \log (|\mathcal{X}| - 1)$ with $p_e = \Pr[\hat{X} \ne X]$, logarithms
+  to base 2 and $0 \log 0 = 0$ for outcomes of probability zero (Section 10.1, pp. 288–289).
+  <https://arxiv.org/pdf/1106.1445v8.pdf>
+- Y. Polyanskiy and Y. Wu, *Lecture notes on information theory*, MIT 6.441, Spring 2016,
+  [MIT OpenCourseWare](https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/5d8f16adc3385c9ff2975b121bd620e4_MIT6_441S16_course_notes.pdf),
+  Theorem 5.3, (5.6), p. 54: the same bound for $|\mathcal{X}| = M < \infty$ and any $X \to Y \to \hat{X}$.
