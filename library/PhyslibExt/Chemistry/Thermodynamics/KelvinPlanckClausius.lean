@@ -90,11 +90,14 @@ def IsReversibleCarnotCycle {Reservoir Cycle : Type*}
 
 /-- **Equivalence of the Kelvin–Planck and Clausius statements without the first law.** For a
 family of cyclic devices over a set of reservoirs with positive temperatures, at least two
-distinct temperatures, additive closure under composition, and reversible Carnot cycles matching
-any positive cold-side rejection $Q_c$ or work output $W$, the Kelvin–Planck statement holds if
-and only if the Clausius statement holds.
+reservoirs of distinct temperatures, additive closure under composition, and, for every pair of
+reservoirs with $0 < T_{\mathrm{cold}} < T_{\mathrm{hot}}$, reversible Carnot cycles between them
+matching any positive cold-side rejection $Q_c$ and any positive work output $W$, the
+Kelvin–Planck statement holds if and only if the Clausius statement holds.
 
-Source: derived here. -/
+Source: the composition argument of E. Fermi, *Thermodynamics* (1937; Dover, 1956), Chapter 3,
+pp. 30–34 (not read; unverified); derived here without the first-law hypothesis, which that
+argument does not use. -/
 theorem kelvinPlanck_iff_clausius_of_carnot
     (Reservoir Cycle : Type*) (temperature : Reservoir → ℝ)
     (heat : Cycle → Reservoir →₀ ℝ) (work : Cycle → ℝ)
