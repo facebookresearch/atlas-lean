@@ -6,3 +6,4 @@ These pages cover piecewise smooth interval data, the normalization of real Four
 - [Real Fourier coefficients on a symmetric period](real-coefficients-on-a-symmetric-period.md)
 - [Midpoint convergence on a full period for piecewise smooth data](midpoint-convergence-on-a-full-period-for-piecewise-smooth-data.md)
 - [Half-range Fourier series by odd and even reflection](sine-and-cosine-expansions-of-reflected-interval-data.md)
+- [Odd-harmonic sine series for the constant $\pi$](odd-sine-series-for-the-constant-pi.md)
