@@ -14,6 +14,7 @@ variables.
 - [A Gröbner basis generates its ideal](span-eq.md)
 - [S-polynomials of a Gröbner basis reduce to zero](s-polynomial-remainder-eq-zero.md)
 - [Buchberger's criterion](is-groebner-basis-of-s-polynomial.md)
+- [When the minors of a two-row monomial matrix form a robust basis](universal-groebner-bases-of-two-row-monomial-matrices.md)
 - [Lexicographic order and final segments of variables](lex-le-vanish.md)
 - [Elimination Theorem](elimination.md)
 - [Monomial order](monomial-order.md)
