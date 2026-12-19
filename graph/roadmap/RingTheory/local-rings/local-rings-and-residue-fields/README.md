@@ -17,6 +17,7 @@
 
 ## Local rings, quotients and residue fields
 
+- [Detecting nonlocal rings](detecting-nonlocal-rings/README.md)
 - [Characteristic of the residue field of a local ring](char-p-residue-field-of-nat-cast-mem-max.md)
 - [The residue field at a prime ideal](residue-field-at-a-prime-ideal/README.md)
 - [Quotient of a local ring by a proper ideal is local](quotient-of-ne-top.md)
