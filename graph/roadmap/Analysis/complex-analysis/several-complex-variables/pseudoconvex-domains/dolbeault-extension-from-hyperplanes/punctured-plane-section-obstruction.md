@@ -13,6 +13,10 @@ For $U=\mathbb C^2\setminus\{(0,0)\}$ and $L=\{(z,w):w=0\}$, the function $z\map
 - [Hartogs extension theorem](../../hartogs-extension-theorem/hartogs-extension.md): an extension to the punctured two-space would extend across the compact singleton in two variables, restricting to a holomorphic extension of the reciprocal at zero on the line.
 - [Vanishing one degree higher permits extension of a closed form from a hyperplane](extension-of-closed-forms.md): vanishing of the ambient first group would imply the impossible extension.
 
+## Related topics
+
+- [A closed Dolbeault form on punctured complex two-space with no global primitive](../../hartogs-extension-theorem/a-closed-form-on-punctured-complex-two-space-with-no-global-primitive.md): an explicit closed $(0,1)$-form on the same $U$ that represents a nonzero class in $H^{0,1}_{\bar\partial}(U)$ (Example 4.4.3).
+
 ## Sources
 
 - Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §4.5, Example 4.5.1, p. 146; the cohomological sufficient condition for extension is Theorem 4.5.3, pp. 147–148.
