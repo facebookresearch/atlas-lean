@@ -1,15 +1,18 @@
 # Language reductions transfer soundness of Sigma protocols
 
-Let $\Pi'$ be a Sigma protocol for $\mathcal{R}'$, and let $g : Y \to Y'$ be a statement map and $f$ a witness map. The *derived protocol* $\Pi = \Pi' \circ (f, g)$ for $\mathcal{R}$ runs $\Pi'$ on $g(y)$ with witness $f(x, y)$. If $(x, y) \in \mathcal{R}$ implies $(f(x,y), g(y)) \in \mathcal{R}'$ (condition (i)), completeness and special HVZK are inherited; if every $y$ with $g(y)$ in the language of $\mathcal{R}'$ is in the language of $\mathcal{R}$ (condition (ii)), statistical soundness is inherited: if $\Pi'$ accepts false statements with probability at most $\varepsilon$ against every (unbounded) prover, so does $\Pi$. Moreover a special-sound Sigma protocol is sound with error at most $1/|C|$ against every prover, so every derived protocol is sound with error $1/|C|$.
+A Sigma protocol derived from another along a statement map and a witness map inherits completeness and special honest-verifier zero knowledge when the maps preserve the relation, and inherits every statistical soundness bound when the statement map reflects membership in the language. A specially sound protocol has soundness error at most $1/|C|$, and so has every derived protocol whose statement map reflects membership.
 
-## Proof sketch
+Let $\Pi'$ be a [Sigma protocol](../../zero-knowledge-proofs/sigma-protocol.md) with relation $\mathcal R'$, statements in $Y'$, witnesses in $W'$, and prover coins and challenges uniform on finite nonempty sets, the challenges in $C$. Let $\mathcal R$ be a relation between statements $y \in Y$ and witnesses $x \in W$, $g : Y \to Y'$ a statement map and $f : W \times Y \to W'$ a witness map. The [derived protocol](../../sigma-protocol-language-reductions/derive.md) $\Pi$ has relation $\mathcal R$ and runs the prover of $\Pi'$ on $(g(y), f(x, y))$ and the verifier of $\Pi'$ on $g(y)$.
 
-A false statement $y$ of $\mathcal{R}$ maps to a false statement $g(y)$ of $\mathcal{R}'$. For special soundness: on a false statement, for each commitment at most one challenge can be answered acceptably, else the extractor would produce a witness.
+**Theorem.**
 
-## Depends on
+1. If $(f(x, y), g(y)) \in \mathcal R'$ whenever $(x, y) \in \mathcal R$ (condition (i)), then:
+   - $\Pi$ is [complete](../../zero-knowledge-proofs/complete.md) whenever $\Pi'$ is;
+   - for every per-challenge simulator $S$ for $\Pi'$, if $\Pi'$ is [perfectly special honest-verifier zero knowledge](../../zero-knowledge-proofs/special-hvzk.md) with $S$, then $\Pi$ is so with the simulator $(y, e) \mapsto S(g(y), e)$.
+2. If every $y$ such that $g(y)$ has a witness for $\mathcal R'$ has a witness for $\mathcal R$ (condition (ii)), then for every real $\varepsilon$, $\Pi$ is [statistically sound](statistically-sound.md) with error $\varepsilon$ whenever $\Pi'$ is.
+3. If $\Pi'$ is [specially sound](../../zero-knowledge-proofs/special-sound.md) with some extractor, then $\Pi'$ is statistically sound with error $1/|C|$, and under condition (ii) so is $\Pi$.
 
-- [A Sigma protocol](../../zero-knowledge-proofs/sigma-protocol.md)
-- [Special soundness of a Sigma protocol](../../zero-knowledge-proofs/special-sound.md)
+Statistical soundness quantifies over every cheating prover with finite nonempty uniform coins and arbitrary commitment and response functions, with no computational bound.
 
 ## Sources
 

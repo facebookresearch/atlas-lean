@@ -32,12 +32,12 @@ The subscript $\infty$ denotes the proposed limiting value, not an assumption th
 
 ## Proof depends on
 
-- [Birkhoff's pointwise theorem for an ergodic probability](../../birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md) gives the signed Cesàro correlation limit on indicators, by bounded convergence.
+- [Birkhoff's pointwise theorem for an ergodic probability](../../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md) gives the signed Cesàro correlation limit on indicators, by bounded convergence.
 - [Bounded convergence](../../../../MeasureTheory/integration/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md) passes the almost-sure (hence in-probability) limit of the indicator averages against the earlier indicator through the integral: the products are bounded by one.
 - [Change of variables for expectations](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md) identifies the integrals upstairs and downstairs.
 - [Factorisation of expectations for independent functions](../../../../Probability/laws-of-large-numbers/kolmogorov-s-three-series-theorem/three-series-theorem/integral-mul-of-indep-comp.md) applies to the integrable time-$n$ observables on the two coordinates.
 - [Almost-everywhere semiconjugacy passes to iterates](../../kolmogorov-sinai-entropy/iterate-comp-ae-eq.md).
-- [The real Koopman isometry](../../von-neumann-mean-ergodic-theorem/koopman.md) and [Hölder's inequality](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md), with exponents $2,2$, bound the uncentred moments.
+- [The real Koopman isometry](../../ergodic-theorems-and-averages/von-neumann-mean-ergodic-theorem/koopman.md) and [Hölder's inequality](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md), with exponents $2,2$, bound the uncentred moments.
 - [Dynkin's π–λ theorem](../../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md) extends approximation in measure from the rectangle algebra; [density of simple functions](../../../../MeasureTheory/lp-spaces/density-of-simple-functions-in-lp/lp-simple-functions-dense.md) then gives the dense span.
 - [Completeness of $L^p$](../../../../MeasureTheory/lp-spaces/completeness-of-lp-spaces/inst-complete-space.md) for the extension of the inclusion.
 

@@ -73,8 +73,10 @@ a product of Hecke $L$-functions.
   S. S. Kudla and S. Rallis, "Poles of Eisenstein series and L-functions", Israel Math. Conf. Proc. 3
   (1990), 81–110, the original proofs, as cited by Gan, Qiu and Takeda; Tan's Main Theorem concerns the
   series normalized by the factor of his (2.3), over a totally real field $F$.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states special positive-rank, flat-section formulations for CM extensions as
   `GlobalTheory.Published.SiegelEisensteinContinuation` (continuation and finite order of the poles) and
   `GlobalTheory.Published.SiegelEisensteinSimplePole` (at most a simple pole at a specified positive point),

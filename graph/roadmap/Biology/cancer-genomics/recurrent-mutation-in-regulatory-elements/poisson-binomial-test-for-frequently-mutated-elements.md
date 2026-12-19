@@ -10,17 +10,13 @@ be the upper tail at $s_i$ of the Poisson-binomial mass function of the vector $
 
 **The source's claims beyond the statement above.**
 
-> To identify FMREs we used a Poisson binomial distribution (PBD) with a vector of probabilities, i.e., one background mutation rate for each sample. Let $X_i$($X_i \in [0,232]$) be a random variable that represents the number of samples with at least one mutation in the $i$th RE, then $X_i$ follows a PBD with a vector of probabilities $p = \left[ 1 - \left( 1 - p_k \right)^{n_i} \right]_k$, where $n_i$ is the size of the $i$th RE in base pairs, and $p_k$ is the global background rate of sample $k$ ($k \in [1,232]$) empirically estimated by the ratio of the total number of non-coding SNVs in sample $k$ ($n_k$) over the total coverage of the regions of interest in base pairs, (the H3K27ac-positive regions) ($n_{\mathrm{cov}}$):
->
-> $$p_k = \frac{n_k}{n_{\mathrm{cov}}}$$
->
-> To determine whether the observed number of mutated samples in the $i$th RE ($s_i$), we calculate the probability of having at least $s_i$ samples mutated, i.e., *P*-value$_i$ = $P(X_i \ge s_i)$. *P*-values were adjusted used the Benjamini–Hochberg method.
+Methods, "Identifying FMREs": FMREs are found with a Poisson binomial distribution (PBD) whose probability vector has each sample's background mutation rate as an entry. With $X_i$($X_i \in [0,232]$) the random count of samples mutated at least once in the $i$th RE, $X_i$ is PBD-distributed with probability vector $p = \left[ 1 - \left( 1 - p_k \right)^{n_i} \right]_k$, $n_i$ being the length in base pairs of the $i$th RE and $p_k$ sample $k$'s global background rate ($k \in [1,232]$), estimated empirically as sample $k$'s total count of non-coding SNVs ($n_k$) divided by the total coverage in base pairs ($n_{\mathrm{cov}}$) of the regions studied, the H3K27ac-positive ones:
 
-— Methods, "Identifying FMREs".
+$$p_k = \frac{n_k}{n_{\mathrm{cov}}}$$
 
-> We identified 25 FMREs across all histotypes at a false discovery rate (FDR) of 0.25 (Fig. 3a–c).
+To test whether $s_i$, the observed count of samples mutated in the $i$th RE, is unexpectedly large, the source computes the probability that at least $s_i$ samples are mutated, *P*-value$_i$ = $P(X_i \ge s_i)$, and adjusts the *P*-values by the Benjamini–Hochberg method.
 
-— Results.
+Results: with the false discovery rate (FDR) set to 0.25, 25 FMREs are found over all histotypes (Fig. 3a–c).
 
 ## Sources
 

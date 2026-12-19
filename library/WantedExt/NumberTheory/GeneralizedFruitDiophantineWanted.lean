@@ -1,0 +1,82 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Data.Nat.Squarefree
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.RingTheory.RamificationInertia.Inertia
+public import Mathlib.RingTheory.RamificationInertia.Ramification
+public import MathlibExt.NumberTheory.GeneralizedFruitDiophantine
+public import MathlibExt.NumberTheory.ShortWeierstrassTorsionIntegral
+public import MathlibExt.NumberTheory.SquarefreeArithmeticProgression
+public import MathlibExt.NumberTheory.SquarefreeOneModEight
+public import MathlibExt.NumberTheory.GeneralizedFruitDiophantineTwoUnramifiedDegreeOnePrimesNonemptyIffQuadratic
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+open NumberField Filter Topology
+
+/-- **Torsion points of non-prime-power order are integral.** Let $K$ be a number field with ring
+of integers $\mathcal{O}_K$, and let $E$ be a Weierstrass curve with coefficients in
+$\mathcal{O}_K$ whose base change to $K$ is an elliptic curve. If $P = (x, y) \in E(K)$ is a
+point of finite order $m \ge 2$ and $m$ is not a prime power, then $x$ and $y$ lie in
+$\mathcal{O}_K$.
+
+Source: Satyabrat Sahoo and Shanta Laishram, *Generalized Fruit Diophantine Equation over
+Number Fields*, INTEGERS 26 (2026), Article A21, Theorem 5 (`integers-2026-A21-thm-5`),
+quoted from Silverman, *The Arithmetic of Elliptic Curves*. -/
+public theorem_wanted weierstrass_torsion_not_primePow_integral (K : Type*) [Field K]
+    [NumberField K] [DecidableEq K] (W : WeierstrassCurve (𝓞 K)) [(W.baseChange K).IsElliptic]
+    (x y : K) (h : (W.baseChange K).toAffine.Nonsingular x y)
+    (hm : 2 ≤ addOrderOf (WeierstrassCurve.Affine.Point.some x y h))
+    (hpp : ¬ IsPrimePow (addOrderOf (WeierstrassCurve.Affine.Point.some x y h))) :
+    x ∈ Set.range (algebraMap (𝓞 K) K) ∧ y ∈ Set.range (algebraMap (𝓞 K) K)
+
+/-- **Discriminant of the curve $E_\alpha$.** For every commutative ring $R$ and every
+$\alpha \in R$, the Weierstrass curve $E_\alpha : y^2 - \alpha x y = x^3 - (\alpha^2 + 5)$ over $R$
+has discriminant $\alpha^8 + 5\alpha^6 - 432\alpha^4 - 4320\alpha^2 - 10800$.
+
+Source: Satyabrat Sahoo and Shanta Laishram, *Generalized Fruit Diophantine Equation over
+Number Fields*, INTEGERS 26 (2026), Article A21, proof of Theorem 4. -/
+public theorem fruitWeierstrassCurve_Δ {R : Type*} [CommRing R] (α : R) :
+    (fruitWeierstrassCurve α).Δ =
+      α ^ 8 + 5 * α ^ 6 - 432 * α ^ 4 - 4320 * α ^ 2 - 10800 := by
+  simp only [fruitWeierstrassCurve, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+    WeierstrassCurve.b₆, WeierstrassCurve.b₈]
+  ring
+
+/-- **Torsion points of $E_\alpha$ with even integral $x$-coordinate have prime-power order.** Let
+$K$ be a number field with ring of integers $\mathcal{O}_K$ such that some prime ideal of
+$\mathcal{O}_K$ lying over $2$ has ramification index $1$ and inertia degree $1$ over $\mathbb{Z}$.
+Let $\alpha \in \mathcal{O}_K$ satisfy
+$\alpha^8 + 5\alpha^6 - 432\alpha^4 - 4320\alpha^2 - 10800 \neq 0$, and let $E_\alpha$ be the curve
+$y^2 - \alpha x y = x^3 - (\alpha^2 + 5)$ over $K$. If $P = (x_0, y_0) \in E_\alpha(K)$ is a point
+of finite order with $x_0 \in \mathcal{O}_K$ and $2 \mid x_0$ in $\mathcal{O}_K$, then the order of
+$P$ is a prime power.
+
+Source: Satyabrat Sahoo and Shanta Laishram, *Generalized Fruit Diophantine Equation over
+Number Fields*, INTEGERS 26 (2026), Article A21, Corollary 2 (`integers-2026-A21-cor-2`). -/
+public theorem_wanted fruitWeierstrassCurve_not_isOfFinOrder_of_two_dvd (K : Type*) [Field K]
+    [NumberField K] [DecidableEq K] (hT : (twoUnramifiedDegreeOnePrimes K).Nonempty) (α : 𝓞 K)
+    (hα : α ^ 8 + 5 * α ^ 6 - 432 * α ^ 4 - 4320 * α ^ 2 - 10800 ≠ 0) (x : 𝓞 K) (y : K)
+    (h : (fruitWeierstrassCurve (algebraMap (𝓞 K) K α)).toAffine.Nonsingular
+      (algebraMap (𝓞 K) K x) y)
+    (hx : 2 ∣ x) (hfin : IsOfFinAddOrder (WeierstrassCurve.Affine.Point.some _ _ h)) :
+    IsPrimePow (addOrderOf (WeierstrassCurve.Affine.Point.some _ _ h))
+
+end
+
+end MetaMathlibExt
