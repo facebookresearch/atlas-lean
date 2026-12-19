@@ -29,6 +29,7 @@ An implicit equation can determine a formal series one degree at a time. When th
 - [Forest coefficients of powers of the universal implicit series](universal-implicit-series-forest-coefficients.md)
 - [A universal division-free Lagrange formula for positive powers](universal-division-free-lagrange-power-formula.md)
 - [A division-free expansion for positive powers of an implicit series](division-free-expansion-for-positive-powers.md)
+- [The normalized fixed-point expression depends on lower-degree coefficients](normalized-fixed-point-lower-degree-coefficients.md)
 
 ## Sources
 
