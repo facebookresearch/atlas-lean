@@ -139,14 +139,17 @@ private lemma freshCost (k n : ℕ) (a : ℝ) :
   intro i _
   by_cases h : k + 1 ∣ i <;> simp [mark, h]; ring
 
+-- Source context: for cap 255 the exercise stores each chunk in nine bits; that format is not
+-- formalized here.
 /-- **Exact expected size of a capped run code.**
-Split every constant run of an iid
-Bernoulli word of length `n` into chunks of at most `k + 1` bits. For one-probability
-`p ∈ [0,1]`, the expected number of chunks is the sum over each symbol mass $a$ and multiples $i<n$
-of the cap of $a^{i+1}(1+(n-1-i)(1-a))$.
-The identity is polynomial and does not require division, even at
-the endpoints. For cap 255 the exercise's bit cost is nine times this count.
-
+For a word over $\{0,1\}$, split every maximal constant run into consecutive chunks of exactly
+`k + 1` bits, except that the last chunk of a run may be shorter; no chunk is empty. Thus a run
+of length $\ell\ge1$ gives $\lceil \ell/(k+1)\rceil$ chunks, and chunks of both symbols are
+counted. For every real `p` and every length `n`, summing this chunk count over all words
+$x$ of length `n` with weight $\prod_i w(x_i)$, where $w(1)=p$ and $w(0)=1-p$, gives
+$C(p)+C(1-p)$, where $C(a)$ is the sum, over the multiples $i<n$ of `k + 1`, of
+$a^{i+1}(1+(n-1-i)(1-a))$. Both terms are present even when $p=1-p$. For $p\in[0,1]$ the
+left side is the expected number of chunks of an iid Bernoulli($p$) word of length `n`.
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part II, Exercise II.6, p. 266, asks for a limiting mean rate with cap 255
 and one-probability 1/128. This formalization derives the exact finite-block expectation for
