@@ -243,18 +243,19 @@ theorem extraction [Fintype V] [Nonempty V] [Fintype A] [Nonempty A] [DecidableE
   change _ ≤ N * ((lam ^ freeCount s)^2 * (1-1/N)) at H
   rw [mul_left_comm, mul_sub, mul_one, mul_one_div, div_self hn.ne'] at H; exact H
 
-/-- **Constant spectral gap supplies a constant block length.** Any real contraction parameter
-$0\le\lambda<1$ admits a positive integer $h$ with $\lambda^h\le1/2$. This number need not
-depend on the input length or the positions of its free symbols.
+/-- **Constant spectral gap supplies a constant block length.** Corollary of
+`exists_pow_lt_of_lt_one`: any real contraction parameter $0\le\lambda<1$ admits a positive
+integer $h$ with $\lambda^h\le1/2$. This number need not depend on the input length or the
+positions of its free symbols. The hypothesis $0\le\lambda$ matches the contraction parameters
+of this module; the proof does not use it.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.4, Problem 6.11, pp. 208–209; the problem asks for asymptotic extraction parameters;
 existence of a constant h with λʰ ≤ 1/2 at fixed gap is a supporting lemma proved here. -/
-theorem halving_length {lam : ℝ} (h₀ : 0 ≤ lam) (h₁ : lam < 1) :
+theorem halving_length {lam : ℝ} (_h₀ : 0 ≤ lam) (h₁ : lam < 1) :
     ∃ h : ℕ, 0 < h ∧ lam^h ≤ 1/2 := by
-  have H := (tendsto_pow_atTop_nhds_zero_of_lt_one h₀ h₁).eventually_le_const
-    (by norm_num : (0:ℝ) < 1/2)
-  exact (Filter.eventually_ge_atTop (1:ℕ) |>.and H).exists
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (by norm_num : (0:ℝ) < 1/2) h₁
+  exact ⟨n, Nat.pos_of_ne_zero (by rintro rfl; norm_num at hn), hn.le⟩
 
 /-- **Conditional ternary-to-binary linear rate.**
 Given a ternary permutation graph on $m$-bit vertices with parameter $0\le\lambda\le1$, take a
