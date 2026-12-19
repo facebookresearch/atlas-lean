@@ -22,3 +22,4 @@ Which branch does an orbit visit next, and can its sequence of visits recover it
 - [Finite itinerary cells of the golden fold are intervals](golden-fold-itinerary-intervals.md)
 - [Transfer duality for the golden fold](golden-fold-transfer-duality.md)
 - [Monotone escape below the quadratic map's fixed points](monotone-escape-below-quadratic-fixed-points.md)
+- [Equal inverse-branch masses for the quadratic map at four](equal-inverse-branch-masses-for-the-quadratic-map-at-four.md)
