@@ -2,7 +2,7 @@
 
 The category of schemes and open subschemes, affine schemes, the spectrum and global sections, structure sheaves, affine space, quasi-affine, Noetherian, Artinian and reduced schemes, stalks, residue fields and their behaviour under base change, points and spreading out.
 
-- [Schemes as locally affine spaces](schemes-as-locally-affine-spaces/README.md)
+- [Schemes and their affine charts](schemes-and-their-affine-charts/README.md)
 - [Morphisms between affine schemes](morphisms-between-affine-schemes/README.md)
 - [Affine space over a scheme](affine-space-over-a-scheme/README.md)
 - [Quasi-affine schemes via global functions](quasi-affine-schemes-via-global-functions/README.md)
