@@ -194,10 +194,17 @@ theorem independent_iff (x y : StdSimplex ℝ (Fin 2)) :
 In the coordination game with two equivalent opera labels $0,1$ and a single baseball label
 $2$ for each player, let $w_{rc}$ be the probability of labels $(r,c)$. Coordinated physical
 payoffs are $(4,1)$ at opera and $(1,4)$ at baseball; mismatches pay zero. For tolerance
-$e\ge0$, pair-switch obedience is equivalent to nonnegative unit mass and the six displayed
-linear bounds: each of the two opera labels gets its own switch-to-baseball test, while a
-baseball signal has the same switch gain to either opera label. These are unconditional
-expected gains, so a zero-probability signal imposes no conditional-probability convention.
+$e\ge0$, pair-switch obedience is equivalent to $w$ being nonnegative with total mass one and
+each of the following six gains being at most $e$:
+- row player, opera label $r\in\{0,1\}$ to baseball: $w_{r2}-4(w_{r0}+w_{r1})$, for each $r$;
+- row player, baseball to opera: $4(w_{20}+w_{21})-w_{22}$;
+- column player, opera label $c\in\{0,1\}$ to baseball: $4w_{2c}-(w_{0c}+w_{1c})$, for each $c$;
+- column player, baseball to opera: $w_{02}+w_{12}-4w_{22}$.
+
+A baseball signal has the same switch gain to either opera label. These are unconditional
+gains of a single switch, weighted by the probability of the recommendation, not conditional
+gains given a signal or gains of switching on several recommendations at once, so a
+zero-probability signal imposes no conditional-probability convention.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, Example 7.2.1, p. 142, and Remark 7.2.4, pp. 143–144, give the base game
@@ -219,10 +226,11 @@ theorem labeled_region (μ : (Fin 2 → Fin 3) → ℝ) {e : ℝ} (he : 0 ≤ e)
       norm_num [profiles, Fin.sum_univ_three, Function.update, switchGain, cost] <;> linarith
 
 /-- **Moving recommendation mass without changing physical outcomes.**
-For $0\le t\le1/6$, put mass $1/6-t$ on label pair $(0,0)$, $t$ on $(1,0)$, $2/3$ on
-$(0,2)$, and $1/6$ on $(2,2)$; all other cells have mass zero. The two players interpret
-both zero and one as opera and two as baseball. Varying $t$ changes which opera signal the
-row player receives but leaves the physical recommendation probabilities unchanged.
+For every real $t$, `signal t` is the real array on label pairs with entry $1/6-t$ at $(0,0)$,
+$t$ at $(1,0)$, $2/3$ at $(0,2)$, $1/6$ at $(2,2)$ and $0$ at every other pair. Its entries sum
+to one for every $t$, and they are all nonnegative, so that it is a probability law, exactly
+when $0\le t\le1/6$. The two players interpret both zero and one as opera and two as
+baseball, so the physical recommendation probabilities do not depend on $t$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, Example 7.2.1, p. 142, specifies only the two physical actions. The extra
