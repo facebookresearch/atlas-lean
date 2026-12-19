@@ -4,15 +4,7 @@ Let $(X, \succ)$ be a finite set with a strict linear order. A *stochastic choic
 
 Let $\mathcal P$ be the set of strict linear orders on $X$, and for $P \in \mathcal P$ let $b_P(A)$ be the $P$-greatest element of a nonempty menu $A$. A *random utility model* (RUM) is a probability distribution $\mu$ on $\mathcal P$; it induces the stochastic choice function $\rho_\mu(x, A) = \sum_{P \in \mathcal P :\, b_P(A) = x} \mu(P)$. Write $\mathcal P_\mu = \{P : \mu(P) > 0\}$ for its support.
 
-A RUM $\mu$ is *single-crossing* (a SCRUM) when its support can be listed as $\mathcal P_\mu = \{P_1, \dots, P_T\}$ so that for all $x \succ y$ and all $s > t$, $x\,P_t\,y$ implies $x\,P_s\,y$: the ranking of each pair reverses at most once along the list, from the lower to the higher alternative. A *SCRUM stochastic choice function* is one of the form $\rho_\mu$ with $\mu$ a SCRUM.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None: a definition has no proof.
+A RUM $\mu$ is *single-crossing* (a SCRUM) when its support can be listed as $\mathcal P_\mu = \{P_0, \dots, P_{T-1}\}$ so that for all $x \succ y$ and all $s > t$, $x\,P_t\,y$ implies $x\,P_s\,y$: the ranking of each pair reverses at most once along the list, from the lower to the higher alternative. A *SCRUM stochastic choice function* is one of the form $\rho_\mu$ with $\mu$ a SCRUM.
 
 ## Sources
 
