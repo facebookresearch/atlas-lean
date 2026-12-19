@@ -193,10 +193,9 @@ Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approa
 8 January 2007 web draft, §4.1, Claim 4.4(1) and the configuration-graph argument for Theorem
 4.3, pp. 77–78,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The book bounds a fixed-input space-$S$ machine's configuration description by $cS$ bits and
-hence its vertex count by $2^{cS}$, for a machine-dependent constant. The fixed-width
-injection for the union over nondeterministic branches, with explicit input-head bits, is
-proved here. -/
+Claim 4.4(1) covers configuration graphs of deterministic and nondeterministic machines and
+bounds each configuration by $cS$ bits for a machine-dependent constant $c$. The exact width
+`readableCoreBits` and dropping the write-only output are derived here. -/
 noncomputable def reachableCoreCode [Fintype Γ] [Fintype Q] (hs : M.RunsInSpace x s) :
     (Set.range fun p : M.ComputationPath x => p.last.core) ↪
       BitVec (readableCoreBits x.length (Fintype.card Q) (Fintype.card Γ) k s) := by
@@ -244,12 +243,12 @@ $(2+\lceil\log_2(q+1)\rceil+3k+\lceil\log_2(a+1)\rceil)s$ bits.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, §4.1, Claim 4.4(1) and the configuration-graph argument for Theorem
-4.3, pp. 77–78,
+4.3, pp. 77–78, and Remark 4.2, p. 76 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The book bounds a fixed-input space-$S$ machine's configuration description by $cS$ bits and
-hence its vertex count by $2^{cS}$, for a machine-dependent constant. The explicit linear
-coefficient with base-two ceiling logarithms and the hypotheses $s>0$, $\lceil\log_2
-n\rceil\le s$ are proved here. -/
+Claim 4.4(1) covers configuration graphs of deterministic and nondeterministic machines and
+gives the uniform bound of $2^{cS}$ vertices under the standing assumption $S(n)>\log n$
+(Remark 4.2). The explicit coefficient and the exact hypotheses $s>0$ and
+$\lceil\log_2 n\rceil\le s$ are derived here. -/
 theorem readableCoreBits_le_linear (n q a k s : ℕ) (hs : 0 < s) (hn : Nat.clog 2 n ≤ s) :
     readableCoreBits n q a k s ≤ (2 + Nat.clog 2 (q + 1) + 3 * k + Nat.clog 2 (a + 1)) * s := by
   have hn' := (Nat.clog_le_iff_le_pow (by decide : 1 < 2)).mp hn
@@ -273,12 +272,12 @@ input head (with both boundary positions), work heads, work contents and control
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, §4.1, Claim 4.4(1) and the configuration-graph argument for Theorem
-4.3, pp. 77–78,
+4.3, pp. 77–78, and Remark 4.2, p. 76 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The book bounds a fixed-input space-$S$ machine's configuration description by $cS$ bits and
-hence its vertex count by $2^{cS}$, for a machine-dependent constant. The uniform statement
-for this multitape core with write-only output omitted and the explicit small-length
-convention is proved here. -/
+Claim 4.4(1) covers configuration graphs of deterministic and nondeterministic machines and
+gives the uniform bound of $2^{cS}$ vertices under the standing assumption $S(n)>\log n$
+(Remark 4.2). The exact hypotheses $s>0$ and $\lceil\log_2 n\rceil\le s$ (logarithm zero at
+$n=0$), and dropping the write-only output, are derived here. -/
 theorem exists_encard_reachableCores_le_pow [Finite Γ] [Finite Q] (M : MultiTapeNTM k Γ Q) :
     ∃ c : ℕ, ∀ (x : List Γ) (s : ℕ), 0 < s → Nat.clog 2 x.length ≤ s → M.RunsInSpace x s →
       (Set.range fun p : M.ComputationPath x => p.last.core).encard ≤ (2 ^ (c * s) : ℕ) := by
