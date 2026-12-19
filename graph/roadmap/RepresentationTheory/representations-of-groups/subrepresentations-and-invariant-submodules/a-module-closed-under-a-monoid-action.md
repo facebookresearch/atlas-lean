@@ -1,4 +1,4 @@
-# A module closed under a monoid action
+# A submodule closed under the action
 
 A subrepresentation of a monoid representation over a semiring is a submodule of its representation space such that for every monoid element the corresponding linear endomorphism takes its members back into that submodule.
 
