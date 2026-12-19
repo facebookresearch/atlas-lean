@@ -5,6 +5,7 @@
 - [Two zeros in the unit disc and an outer radius for a quartic](two-disc-estimates-for-a-quartic.md)
 - [Eventual zero counts for the cosine Taylor polynomials](eventual-zero-counts-for-the-cosine-taylor-polynomials.md)
 - [Rouché's theorem for bounded open sets](rouche-of-is-bounded.md)
+- [Approximating the reciprocal on the unit circle](approximating-the-reciprocal-on-the-unit-circle.md)
 - [Rouché's theorem for a simple closed curve](rouche.md)
 - [Rouché's theorem](rouche-zero-count-eq.md)
 - [Five zeros of a sextic in the open unit disc](five-zeros-of-a-sextic-in-the-unit-disc.md)
