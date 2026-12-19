@@ -14,10 +14,8 @@ All odd coefficients of both series vanish. The second recurrence loses its $b_j
 
 - [Termwise differentiation of locally normally convergent holomorphic series](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md): differentiate the analytic coefficient series and compare like powers after substitution.
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md): differentiate the chosen logarithm on the slit domain.
-
-## Expansion
-
-Attach the coefficient calculation in (4.67)–(4.68): applying the Bessel operator to the logarithm times $u_1$ leaves $2zu_1^{\prime}$ after the terms containing the logarithm cancel, p. 123.
+- [Bessel operator on a shifted Taylor series](bessel-operator-on-a-shifted-taylor-series.md)
+- [Logarithmic forcing in Bessel’s equation](logarithmic-forcing-in-bessels-equation.md)
 
 ## Sources
 
