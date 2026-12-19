@@ -29,7 +29,10 @@ Let $\mathcal{M} \subset \mathbb{R}^d$ be a compact smooth submanifold of intrin
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
 - [Early-stopped sampling guarantees for compactly supported data](../sampling-guarantees-for-score-based-diffusion-mo/early-stopped-sampling-for-compactly-supported-data.md)
 - [Exponential Wasserstein-2 contraction of the Ornstein–Uhlenbeck semigroup](ou-forward-wasserstein-exponential-contraction.md)
-- [Girsanov KL error bound for continuous reverse-time diffusion](girsanov-kl-error-of-continuous-reverse-diffusion.md)
+
+## Related topics
+
+- [Girsanov KL error bound for continuous reverse-time diffusion](reverse-ou-kl-bound.md): the continuous-time comparison with a full-horizon reverse SDE and a Lipschitz score field, which this result does not reduce to directly.
 
 ## Expansion
 

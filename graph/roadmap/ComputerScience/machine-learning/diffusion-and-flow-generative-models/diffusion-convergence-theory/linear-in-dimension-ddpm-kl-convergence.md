@@ -26,7 +26,6 @@ For a general covariance, Benton et al. (Appendix C, Theorem 2) add a discretiza
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
 - [Convergence of the Ornstein–Uhlenbeck process in KL divergence](../sampling-guarantees-for-score-based-diffusion-mo/kl-convergence-of-the-ornstein-uhlenbeck-process.md)
-- [Girsanov KL error bound for continuous reverse-time diffusion](girsanov-kl-error-of-continuous-reverse-diffusion.md)
 
 ## Proof depends on
 
@@ -34,7 +33,10 @@ For a general covariance, Benton et al. (Appendix C, Theorem 2) add a discretiza
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
 - [Convergence of the Ornstein–Uhlenbeck process in KL divergence](../sampling-guarantees-for-score-based-diffusion-mo/kl-convergence-of-the-ornstein-uhlenbeck-process.md)
-- [Girsanov KL error bound for continuous reverse-time diffusion](girsanov-kl-error-of-continuous-reverse-diffusion.md)
+
+## Related topics
+
+- [Girsanov KL error bound for continuous reverse-time diffusion](reverse-ou-kl-bound.md): the continuous-time comparison with a full-horizon reverse SDE and a Lipschitz score field, which this result does not reduce to directly.
 
 ## Expansion
 
@@ -42,7 +44,7 @@ A complete expansion formalizes the stochastic-localization argument of Benton e
 
 1. **Exact second-moment representation of the score difference.** Write $\nabla \log q_{T-t}(X_t)$ via Tweedie's formula as a conditional expectation of the clean sample $X_0$ along the reverse filtration.
 2. **Martingale covariance bound along the reverse OU path (Lemma 3).** Track the trace of the conditional covariance $\Sigma_t = \operatorname{Cov}(X_0 \mid \bar{X}_t)$ via Itô's formula, proving that $\int \operatorname{tr}(\Sigma_t)\, dt$ scales linearly with $d$ without any Lipschitz assumption on $\nabla \log q_t$.
-3. **Discretization error summation over the uniform-then-exponentially-shrinking grid.** Combine the per-step Girsanov error with the covariance integral to obtain the $O(d \log^2(1/\delta) / \varepsilon^2)$ iteration complexity.
+3. **Discretization error summation over the uniform-then-exponentially-shrinking grid.** Combine the per-step Girsanov error (a path-space comparison with the score evaluated at grid points, for possibly singular data and early stopping, which needs its own page) with the covariance integral to obtain the $O(d \log^2(1/\delta) / \varepsilon^2)$ iteration complexity.
 
 ## Sources
 
