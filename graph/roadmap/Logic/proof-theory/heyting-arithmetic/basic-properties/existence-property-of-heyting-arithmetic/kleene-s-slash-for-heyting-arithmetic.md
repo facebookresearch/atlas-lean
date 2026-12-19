@@ -1,6 +1,6 @@
 # Kleene's slash for Heyting arithmetic
 
-Let $\Gamma$ be a set of closed formulas of the language of [Heyting arithmetic](../../heyting-arithmetic.md) (possibly empty). Write $\Gamma \vdash A$ for derivability of $A$ in $\mathrm{HA} + \Gamma$, and write $\Gamma \mid\vdash A$ to abbreviate $\Gamma \mid A$ and $\Gamma \vdash A$. For a closed formula $C$ of the language of $\mathrm{HA}$, *Kleene's slash* $\Gamma \mid C$ is defined by induction on the logical complexity of $C$ as follows:
+Let $\Gamma$ be a set of closed formulas of the language of [Heyting arithmetic](../../heyting-arithmetic.md) (possibly empty). Write $\Gamma \vdash A$ for derivability of $A$ in $\mathrm{HA} + \Gamma$, and write $\Gamma \mid\vdash A$ to abbreviate $\Gamma \mid A$ and $\Gamma \vdash A$. For every closed formula $C$ in the language of $\mathrm{HA}$, *Kleene's slash* $\Gamma \mid C$ is specified recursively over the structure of $C$ by the following six clauses:
 
 1. for a closed prime formula $P$ (an equation $s = t$, or $\bot$), $\Gamma \mid P$ if and only if $\Gamma \vdash P$;
 2. $\Gamma \mid (A \wedge B)$ if and only if $\Gamma \mid A$ and $\Gamma \mid B$;
