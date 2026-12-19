@@ -16,11 +16,11 @@ $$
 
 - [Polynomials in one variable](../../polynomial-ring.md)
 - [Higher logarithmic derivatives of a nonzero rational function](higher-logarithmic-derivative.md)
-- [Cyclotomic polynomial via the primitive complex roots](../../../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/cyclotomic-polynomial.md)
+- [Cyclotomic polynomial via the primitive complex roots](../../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial.md)
 
 ## Proof depends on
 
-- [Logarithmic derivative of a product](../../../../../Analysis/complex-analysis/cauchy-theory/argument-principle/logarithmic-derivative-of-a-product.md)
+- [Logarithmic derivative of a product](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/logarithmic-derivative-of-a-product.md)
 
 ## Sources
 
