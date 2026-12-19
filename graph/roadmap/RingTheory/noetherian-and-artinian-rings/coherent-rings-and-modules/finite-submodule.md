@@ -14,10 +14,7 @@ Suppose $M$ is coherent over a commutative ring $R$ with identity. If $N$ is a s
 
 - [Coherent module over a commutative ring](coherent-module.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
-
-## Expansion
-
-The proof uses the identification of a submodule of $N$ with a submodule of $M$ and the finite-presentation condition in the definition of coherence.
+- [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
 
 ## Related results
 
