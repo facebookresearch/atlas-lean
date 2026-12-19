@@ -14,13 +14,18 @@ Harmonic and subharmonic functions in the plane and in R^n, the maximum principl
 - [Maximum principle for harmonic functions](maximum-principle-for-harmonic-functions/README.md)
 - [Perron method and harmonic measure](perron-method-and-harmonic-measure/README.md)
 - [Poisson integral formula on a disc](poisson-integral-formula-on-a-disc/README.md)
+- [Regularity of harmonic functions](regularity-of-harmonic-functions/README.md)
+- [Spherical means of coordinate products](spherical-means-of-coordinate-products/README.md)
 - [Subharmonic functions](subharmonic-functions/README.md)
+- [Biharmonic Fourier modes in a disk](biharmonic-fourier-modes-in-a-disk/README.md)
+- [Upper circle means and holomorphy across the zero set](upper-circle-means-and-removal-on-the-zero-set/README.md)
 - [A harmonic function vanishing on a set of positive measure is zero](eq-zero-of-harmonic-on-nhd-of-vanishing.md)
 - [Inverses of injective holomorphic maps are holomorphic](analytic-at-inv-fun-on.md)
 - [Harmonic functions composed with holomorphic maps are harmonic](comp-analytic-at.md)
 - [Existence of a holomorphic function with prescribed harmonic real part](exists-analytic-on-nhd-re-eq-of-is-simpl.md)
 - [Harmonic functions on simply connected domains are real parts](exists-differentiable-on-re-eq-of-harmon.md)
 - [Nonnegative harmonic functions on the upper half-plane integrable along the imaginary axis vanish](eq-zero-of-harmonic-on-nhd-upper-half-pl.md)
+- [Quasicontinuity of Sobolev functions](quasicontinuity-of-sobolev-functions/README.md)
 
 ## Related topics
 

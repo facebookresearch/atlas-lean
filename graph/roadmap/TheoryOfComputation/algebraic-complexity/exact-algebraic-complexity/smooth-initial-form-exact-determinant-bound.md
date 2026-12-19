@@ -8,7 +8,7 @@ Let $g\in\mathbb C[X_0,\ldots,X_{d-1}]$, $a\in\mathbb C^d$, and $d,r\ge2$. The d
 
 ## Proof depends on
 
-- [Border bound](../border-complexity-and-geometric-complexity-theory/smooth-initial-form-border-determinant-bound.md).
+- [Border bound](../border-complexity-and-geometric-complexity-theory/smooth-initial-form-border-determinant-lower-bound.md).
 
 ## Proof outline
 

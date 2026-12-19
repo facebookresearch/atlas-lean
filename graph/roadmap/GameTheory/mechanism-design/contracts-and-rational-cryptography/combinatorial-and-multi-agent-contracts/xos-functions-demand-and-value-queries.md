@@ -1,12 +1,19 @@
-# XOS set functions, demand queries and value queries
+# XOS valuations
 
-A set function $f : 2^A \to \mathbb{R}_{\ge 0}$ is XOS (fractionally subadditive) if there is a finite family of nonnegative additive functions $a^1, \dots, a^K$ (all $a^k_x \ge 0$) with $f(S) = \max_k \sum_{x \in S} a^k_x$ for all $S$. Every monotone submodular function with $f(\emptyset) = 0$ is XOS, and every XOS function is monotone and subadditive. A value query returns $f(S)$ for a given $S$; a demand query, given prices $p \in \mathbb{R}_{\ge 0}^A$, returns a set in $\arg\max_S \bigl(f(S) - \sum_{x \in S} p_x\bigr)$. Algorithms for combinatorial contracts measure complexity in the number of such queries.
+Let $M$ be a set of goods and let $v$ assign a real value $v(S)$ to every finite bundle $S \subseteq M$. Then $v$ is **XOS** if every bundle $S$ has a supporting nonnegative additive clause: a function $w : M \to \mathbb{R}$ with $w_j \ge 0$ for every good $j$, such that $\sum_{j \in T} w_j \le v(T)$ for every finite bundle $T$ and $\sum_{j \in S} w_j = v(S)$.
 
-## Depends on
+## Remarks
 
-- [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+Over a finite set of goods, $v$ is XOS exactly when it is the pointwise maximum of a finite nonempty family of nonnegative additive functions ([XOS valuations are maxima of finitely many nonnegative additive clauses](../../combinatorial-auctions/is-xos-iff-eq-sup.md)). Related results and notions have pages of their own:
+
+- [An XOS valuation is normalized](../../combinatorial-auctions/map-empty.md), [monotone](../../combinatorial-auctions/monotone.md) and [subadditive](../../combinatorial-auctions/subadditive.md);
+- [Normalized monotone valuations with diminishing marginal values are XOS](../../combinatorial-auctions/is-xos-of-diminishing-marginal.md);
+- [Value queries](../../combinatorial-auctions/value-query.md), [demand queries](../../combinatorial-auctions/demand-query.md), [correct demand answers](../../combinatorial-auctions/is-demand.md) and [bundle demand at item prices](../../combinatorial-auctions/demand.md).
+
+The linked demand model permits arbitrary real item prices.
+
+The source's claims beyond the statement above. Lehmann, Lehmann and Nisan define the finite class by applying their XOR operation to additive valuations (Definition 10 and §3.2, item 5).
 
 ## Sources
 
-- B. Lehmann, D. Lehmann, N. Nisan, "Combinatorial auctions with decreasing marginal utilities", Games and Economic Behavior 55(2) (2006).
-- P. Dütting, T. Ezra, M. Feldman, T. Kesselheim, "Multi-Agent Contracts", STOC 2023, arXiv:2211.05434.
+- B. Lehmann, D. Lehmann and N. Nisan, "Combinatorial auctions with decreasing marginal utilities", Games and Economic Behavior 55(2) (2006), 270–296; read in arXiv:cs/0202015v2, Definition 10 and §3.2, item 5.
