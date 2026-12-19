@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.MarkovMixing
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Algebra.BigOperators.Expect
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Algebra.BigOperators.Fin
@@ -39,6 +40,7 @@ set_option linter.unusedFintypeInType true
 namespace MathlibExt.InformationTheory.RandomFlatOutputError
 
 open Finset MathlibExt.Probability.MarkovMixing
+open scoped BigOperators
 
 variable {X Y : Type*}
 
@@ -102,8 +104,11 @@ $2Kp(1-p)\Pr[\operatorname{Bin}(n,p)=c]$. At an integer mean the tie contributes
 no half-weight convention is needed. The probability statement includes $p=0$ and $p=1$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-Proposition 6.12, p. 175, invokes concentration of independent labels. The first-moment identity
-and its absolute-deviation consequence are derived here. -/
+Proposition 6.12, p. 175, invokes concentration of independent labels. The closed form is
+De Moivre's formula for the binomial mean absolute deviation, as given in D. Berend and
+A. Kontorovich, *A sharp estimate of the binomial mean absolute deviation with applications*,
+Statistics and Probability Letters 83 (2013), 1254–1259, §1, eq. (1) (not read; unverified),
+rewritten with $(c+1)\binom{K}{c+1}=K\binom{K-1}{c}$. -/
 theorem binomial_deviation (p : ℝ) (n c : ℕ)
     (hl : c ≤ (n + 1 : ℕ) * p) (hu : (n + 1 : ℕ) * p < c + 1) :
     binMean p (n+1) (fun j ↦ |j - (n+1 : ℕ)*p|) = 2*(n+1 : ℕ)*p*(1-p)*atom p n c := by
@@ -116,15 +121,6 @@ theorem binomial_deviation (p : ℝ) (n c : ℕ)
   have jump j : g (j+1) - g j = if j = c then 2 else 0 := by dsimp [g]; split_ifs <;> grind
   simp_rw [he, centered, jump, point]; ring
 
-/-- **Uniform finite expectation.** Divide the score sum by the number of choices. This
-is expectation under the uniform law for a nonempty choice space, and is zero on the empty
-space. On a nonempty function space the uniform law draws independent uniform labels.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-Proposition 6.12, p. 175, samples a uniformly random function. This finite mean makes the order
-of the random-table and flat-input experiments explicit. -/
-noncomputable def mean [Fintype X] (g : X → ℝ) := (∑ x, g x) / Fintype.card X
-
 /-- **Output mass on one flat support.** Given a fixed table and uniform input on $K>0$
 points, the atom at $y$ equals its bucket count divided by $K$. This does not average the
 hash function into the output law before taking TV.
@@ -135,23 +131,26 @@ labels off this support do not enter this law. -/
 noncomputable def mass {K : ℕ} [DecidableEq Y] (h : Fin K → Y) (y : Y) : ℝ :=
   (#{i | h i = y} : ℝ) / K
 
+private lemma mean_eq [Fintype X] (g : X → ℝ) : 𝔼 x, g x = (∑ x, g x) / Fintype.card X :=
+  Fintype.expect_eq_sum_div_card g
+
 private lemma mean_equiv [Fintype X] [Fintype Y] (e : X ≃ Y)
-    (g : Y → ℝ) : mean (fun x ↦ g (e x)) = mean g := by
-  simp only [mean, e.sum_comp, Fintype.card_congr e]
+    (g : Y → ℝ) : 𝔼 x, g (e x) = 𝔼 y, g y := by
+  simp only [mean_eq, e.sum_comp, Fintype.card_congr e]
 
 private lemma cons_mean [Fintype Y] {n : ℕ} (f : (Fin (n + 1) → Y) → ℝ) :
-    mean f = mean (fun x : Fin n → Y ↦ mean (fun b : Y ↦ f (Fin.cons b x))) := by
+    𝔼 x, f x = 𝔼 x : Fin n → Y, 𝔼 b : Y, f (Fin.cons b x) := by
   let e := Fin.consEquiv (fun _ : Fin (n + 1) ↦ Y)
-  rw [← mean_equiv e f]; simp only [mean, Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul,
+  rw [← mean_equiv e f]; simp only [mean_eq, Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul,
     ← sum_div]; rw [sum_comm]
   change (∑ y, ∑ x, f (Fin.cons x y)) / _ = _; ring
 
 private lemma one_mean [Fintype Y] [Nonempty Y] [DecidableEq Y] (y : Y) (a b : ℝ) :
-    mean (fun z : Y ↦ if z = y then a else b) =
+    𝔼 z : Y, (if z = y then a else b) =
       (1 - (Fintype.card Y : ℝ)⁻¹)*b + (Fintype.card Y : ℝ)⁻¹*a := by
   have he (z : Y) : (if z = y then a else b) = (if z = y then a-b else 0) + b := by
     split_ifs <;> ring
-  unfold mean; simp_rw [he]; simp [sum_add_distrib, sum_ite_eq']; field_simp; ring
+  rw [mean_eq]; simp_rw [he]; simp [sum_add_distrib, sum_ite_eq']; field_simp; ring
 
 private lemma counts_cons [DecidableEq Y] {n : ℕ} (x : Fin n → Y) (b y : Y) :
     #{i : Fin (n + 1) | Fin.cons (α := fun _ ↦ Y) b x i = y} =
@@ -168,16 +167,17 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 proof of Proposition 6.12, p. 175, notes the independent membership indicators for one fixed
 event. Their exact finite bucket-count law is calculated here. -/
 theorem bucket_mean [Fintype Y] [Nonempty Y] [DecidableEq Y] (K : ℕ) (y : Y) (g : ℕ → ℝ) :
-    mean (fun x : Fin K → Y ↦ g #{i | x i = y}) = binMean (Fintype.card Y : ℝ)⁻¹ K g := by
+    𝔼 x : Fin K → Y, g #{i | x i = y} = binMean (Fintype.card Y : ℝ)⁻¹ K g := by
   induction K generalizing g with
-  | zero => simp [mean, binMean, atom]
+  | zero => simp [binMean, atom]
   | succ n ih =>
     rw [cons_mean, step]; simp_rw [counts_cons, apply_ite g, one_mean]
-    simp only [mean, sum_add_distrib, ← mul_sum, add_div, mul_div_assoc] at ih ⊢
+    simp only [mean_eq, sum_add_distrib, ← mul_sum, add_div, mul_div_assoc] at ih ⊢
     rw [ih g, ih (fun i ↦ g (i+1))]
 
 /-- **Restriction to a fixed flat support.** Let $U$ be a fixed subset of a finite input
-alphabet. After indexing its elements by $\mathrm{Fin}\,|U|$, averaging any statistic of the
+alphabet and a nonempty finite output alphabet. After indexing its elements by
+$\mathrm{Fin}\,|U|$, averaging any statistic of the
 restricted random table gives precisely its average on all functions from that index set.
 Off-support entries remain unrestricted; no factor involving the ambient size survives.
 
@@ -186,27 +186,30 @@ Proposition 6.12, p. 175, fixes a flat input within a larger domain. This biject
 identity supplies the reduction to just those input labels. -/
 theorem restrict_mean [Fintype X] [DecidableEq X] [Fintype Y] [Nonempty Y] (U : Finset X)
     (g : (Fin U.card → Y) → ℝ) :
-    mean (fun h : X → Y ↦ g (fun i ↦ h (U.equivFin.symm i))) = mean g := by
+    𝔼 h : X → Y, g (fun i ↦ h (U.equivFin.symm i)) = 𝔼 h, g h := by
   classical
   let e := Equiv.piEquivPiSubtypeProd (fun x ↦ x ∈ U) (fun _ ↦ Y)
   let a := U.equivFin.arrowCongr (Equiv.refl Y)
   let f := fun z : (U → Y) × ({x // x ∉ U} → Y) ↦ g (a z.1)
-  change mean (fun h ↦ f (e h)) = _; rw [mean_equiv e f, ← mean_equiv a g]
-  simp [mean, f, Fintype.sum_prod_type, Fintype.card_prod, ← mul_sum]; field_simp
+  change 𝔼 h, f (e h) = _; rw [mean_equiv e f, ← mean_equiv a g]
+  simp [mean_eq, f, Fintype.sum_prod_type, Fintype.card_prod, ← mul_sum]; field_simp
 
 /-- **Exact average TV for a random table on a flat source.** For $K>0$ equally likely source
 points and $M>0$ output symbols, the expected TV equals $M/(2K)$ times the binomial mean
 absolute deviation at $p=1/M$. Equivalently it is $(1-1/M)$ times the mass of
-$\lfloor K/M\rfloor$ for $K-1$ such trials. Divisibility of $K$ by $M$ does not force a random
-table to have balanced fibers.
+$\lfloor K/M\rfloor$ for $K-1$ such trials.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Proposition 6.12, p. 175, gives a high-probability bound on TV when output length is reduced.
-This finite mean and its exact central mass are derived here. -/
+The reduction of the mean $\ell_1$ error of an empirical law to binomial mean absolute
+deviations is in D. Berend and A. Kontorovich, *A sharp estimate of the binomial mean absolute
+deviation with applications*, Statistics and Probability Letters 83 (2013), 1254–1259, §2,
+eq. (4) (not read; unverified); the closed form then follows from De Moivre's formula, eq. (1)
+there. -/
 theorem expected_tv (Y : Type*) [Fintype Y] [Nonempty Y] [DecidableEq Y] (K : ℕ) (hK : 0 < K) :
     let M := Fintype.card Y
     let p := (M : ℝ)⁻¹
-    let err := mean (fun h : Fin K → Y ↦ tvDist (mass h) (fun _ ↦ p))
+    let err := 𝔼 h : Fin K → Y, tvDist (mass h) (fun _ ↦ p)
     err = M/(2*(K : ℝ)) * binMean p K (fun j ↦ |j - K*p|) ∧
       err = (1-p) * atom p (K-1) (K/M) := by
   intro M p err
@@ -216,10 +219,10 @@ theorem expected_tv (Y : Type*) [Fintype Y] [Nonempty Y] [DecidableEq Y] (K : �
   have dist (h : Fin K → Y) : tvDist (mass h) (fun _ ↦ p) = (∑ y, dev h y) / (2*K) := by
     rw [tvDist_eq_sum_abs_sub_div_two]
     simp only [mass, div_sub' hk.ne', abs_div, abs_of_pos hk, ← sum_div, dev]; ring
-  have he y : mean (fun h ↦ dev h y) = binMean p K (fun j ↦ |j - K*p|) :=
+  have he y : 𝔼 h, dev h y = binMean p K (fun j ↦ |j - K*p|) :=
     bucket_mean K y (fun j ↦ |j - K*p|)
   have first : err = M/(2*(K : ℝ)) * binMean p K (fun j ↦ |j - K*p|) := by
-    unfold mean at he; change (∑ h, tvDist (mass h) _) / _ = _
+    simp only [mean_eq] at he; change 𝔼 h, tvDist (mass h) _ = _; rw [mean_eq]
     simp_rw [dist]; rw [← sum_div, sum_comm]; rw [div_right_comm, sum_div]
     simp_rw [he]; simp [M]; ring
   refine ⟨first, ?_⟩
@@ -243,7 +246,7 @@ theorem ambient [Fintype X] [DecidableEq X] (Y : Type*) [Fintype Y] [Nonempty Y]
     (U : Finset X) (hu : U.Nonempty) :
     let M := Fintype.card Y
     let p := (M : ℝ)⁻¹
-    mean (fun f : X → Y ↦ tvDist (mass (fun i ↦ f (U.equivFin.symm i))) (fun _ ↦ p)) =
+    𝔼 f : X → Y, tvDist (mass (fun i ↦ f (U.equivFin.symm i))) (fun _ ↦ p) =
       (1-p) * atom p (U.card-1) (U.card/M) := by
   exact (restrict_mean U (fun h ↦ tvDist (mass h) (fun _ ↦ (Fintype.card Y : ℝ)⁻¹))).trans
     (expected_tv Y U.card hu.card_pos).2
@@ -256,14 +259,14 @@ private lemma bin_const (p : ℝ) (n : ℕ) : binMean p n (fun _ ↦ 1) = 1 := b
 /-- **Quadratic deviation check.** For a uniform table on $K>0$ support points and $M>0$
 outputs, the expected sum of squared deviations of the output atoms from $1/M$ is
 $(1-1/M)/K$. It is the sum of the individual bucket variances, not an assertion that buckets
-are independent. Different output atoms together must sum to one.
+are independent.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Proposition 6.12, p. 175, uses a concentration argument. This exact quadratic check follows from
 the marked binomial first moment used here. -/
 theorem squared_error (Y : Type*) [Fintype Y] [Nonempty Y] [DecidableEq Y] (K : ℕ) (hk : 0 < K) :
     let p := (Fintype.card Y : ℝ)⁻¹
-    mean (fun f : Fin K → Y ↦ ∑ y, (mass f y - p)^2) = (1-p)/K := by
+    𝔼 f : Fin K → Y, ∑ y, (mass f y - p)^2 = (1-p)/K := by
   intro p
   have hK : (0 : ℝ) < K := Nat.cast_pos.mpr hk
   have hM : (0 : ℝ) < Fintype.card Y := Nat.cast_pos.mpr Fintype.card_pos
@@ -276,15 +279,15 @@ theorem squared_error (Y : Type*) [Fintype Y] [Nonempty Y] [DecidableEq Y] (K : 
   have hy (f : Fin K → Y) y : (mass f y - p)^2 = g #{i | f i = y} / K^2 := by
     simp only [mass, g, div_sub' hK.ne', div_pow]
   have key (y : Y) := bucket_mean K y g
-  unfold mean at key ⊢; simp_rw [hy]; rw [sum_comm, sum_div]
+  simp only [mean_eq] at key ⊢; simp_rw [hy]; rw [sum_comm, sum_div]
   have scale y : (∑ f : Fin K → Y, g #{i | f i = y} / (K : ℝ)^2) / Fintype.card (Fin K → Y) =
       binMean p K g / (K : ℝ)^2 := by rw [← sum_div, div_right_comm, key]
   simp_rw [scale, hb]; simp only [sum_const, card_univ, nsmul_eq_mul]
   dsimp only [p]; field_simp
 
 /-- **In the sparse regime TV is exactly the missing fraction.** For a nonempty flat input
-support with $K\le M$, every occupied atom has mass at least $1/K\ge1/M$. Therefore, for each
-individual table, the difference from uniform is the fraction of empty buckets. This is an
+support with $K\le M$, for each individual table, the difference from uniform is the fraction
+of empty buckets. This is an
 identity of realized distances, not merely an expectation or a concentration bound.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,

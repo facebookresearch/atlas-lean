@@ -24,6 +24,7 @@ set_option linter.unusedFintypeInType true
 public section
 
 open MathlibExt.InformationTheory.RandomFlatOutputError MathlibExt.Probability.MarkovMixing
+open scoped BigOperators
 
 namespace RandomFlatOutputErrorTest
 
@@ -36,9 +37,9 @@ Source: S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~sali
 published December 2012, Proposition 6.12, p. 175, does not state these numerical means. They
 are computed here from the central-atom formula, including the divisible cases. -/
 theorem divisible :
-    (mean (fun f : Fin 5 → Bool ↦ tvDist (mass f) (fun _ ↦ 1/2)) = 3/16) ∧
-    (mean (fun f : Fin 4 → Bool ↦ tvDist (mass f) (fun _ ↦ 1/2)) = 3/16) ∧
-    (mean (fun f : Fin 3 → Fin 3 ↦ tvDist (mass f) (fun _ ↦ 1/3)) = 8/27) := by
+    (𝔼 f : Fin 5 → Bool, tvDist (mass f) (fun _ ↦ 1/2) = 3/16) ∧
+    (𝔼 f : Fin 4 → Bool, tvDist (mass f) (fun _ ↦ 1/2) = 3/16) ∧
+    (𝔼 f : Fin 3 → Fin 3, tvDist (mass f) (fun _ ↦ 1/3) = 8/27) := by
   have h := (expected_tv Bool 5 (by decide)).2
   have h' := (expected_tv Bool 4 (by decide)).2
   have h'' := (expected_tv (Fin 3) 3 (by decide)).2
@@ -51,9 +52,9 @@ Source: S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~sali
 published December 2012, Proposition 6.12, p. 175, gives a parameterized tail bound; these
 boundary means follow from the exact expectation proved here. -/
 theorem boundaries (Y : Type*) [Fintype Y] [Nonempty Y] [DecidableEq Y] (k : ℕ) (hk : 0 < k) :
-    (mean (fun f : Fin 1 → Y ↦ tvDist (mass f) (fun _ ↦ (Fintype.card Y : ℝ)⁻¹)) =
+    (𝔼 f : Fin 1 → Y, tvDist (mass f) (fun _ ↦ (Fintype.card Y : ℝ)⁻¹) =
       1 - (Fintype.card Y : ℝ)⁻¹) ∧
-    (mean (fun f : Fin k → Unit ↦ tvDist (mass f) (fun _ ↦ 1)) = 0) := by
+    (𝔼 f : Fin k → Unit, tvDist (mass f) (fun _ ↦ 1) = 0) := by
   refine ⟨?_, by simpa using (expected_tv Unit k hk).2⟩
   have h := (expected_tv Y 1 (by decide)).2
   by_cases he : Fintype.card Y = 1
