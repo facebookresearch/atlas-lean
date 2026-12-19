@@ -19,6 +19,12 @@ $$
 - [Skorobogatov's bielliptic surface construction](skorobogatov-bielliptic-surface-construction.md), for the quotient construction
 - [Cohomological and Azumaya Brauer groups of a scheme](../hasse-principle-and-brauer-groups/cohomological-brauer-group-of-a-scheme.md), for $\operatorname{Br}$ and $\operatorname{Br}_1$
 
+## Proof depends on
+
+- [The Kummer sequence is exact on the étale site](../../../../AlgebraicGeometry/grothendieck-topologies/cyclic-etale-coverings/kummer-sequence-is-exact.md), for the étale cohomology comparison with torsion coefficients
+- [Hochschild–Serre algebraic Brauer isomorphism](../hasse-principle-and-brauer-groups/hochschild-serre-algebraic-brauer-isomorphism.md), for the Hochschild–Serre spectral sequence and restriction to geometric cohomology, not for a computation of its image
+- The remaining inputs are the Galois action on the torsion of the geometric Néron–Severi group and the comparison with the geometric Brauer group for this quotient.
+
 ## Expansion
 
 - Compute the torsion of the geometric Néron–Severi group as a Galois module from the double cover and the genus-one factors over the algebraic closure.

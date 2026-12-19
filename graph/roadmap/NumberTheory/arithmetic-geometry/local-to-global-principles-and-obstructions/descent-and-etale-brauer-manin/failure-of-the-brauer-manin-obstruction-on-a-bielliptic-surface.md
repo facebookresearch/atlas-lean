@@ -18,17 +18,18 @@ In item 2, when both factors have points everywhere locally, the nontrivial $2$-
 ## Depends on
 
 - [Skorobogatov's bielliptic surface construction](skorobogatov-bielliptic-surface-construction.md)
+- [Manin's Brauer–Manin pairing and Brauer–Manin set](../brauer-manin-obstruction/brauer-manin-pairing.md), for the full Brauer–Manin set
 - [Étale Brauer–Manin obstruction](etale-brauer-manin-obstruction.md)
-- [Brauer–Manin obstruction for genus-one curves and the Cassels–Tate pairing](../brauer-manin-obstruction/brauer-manin-for-genus-one-curves-and-sha.md)
+- [Colliot-Thélène–Sansuc torsor descent set](colliot-thelene-sansuc-torsor-descent-set.md), for twists by cohomology classes
 - [The Shafarevich–Tate group of an elliptic curve over a number field](../../cassels-tate-pairing/elliptic-tate-shafarevich.md), for the group of everywhere locally trivial classes
-- [Algebraicity of the Brauer group of Skorobogatov's surface](algebraicity-of-the-brauer-group-of-skorobogatovs-surface.md), for the reduction to algebraic classes in item 1
-- [Locally soluble twists of Skorobogatov's double cover](locally-soluble-twists-of-skorobogatovs-double-cover.md), for the restriction on the twists in item 2
 
 ## Proof depends on
 
+- [Algebraicity of the Brauer group of Skorobogatov's surface](algebraicity-of-the-brauer-group-of-skorobogatovs-surface.md), for the reduction to algebraic classes in item 1
 - [Hochschild–Serre algebraic Brauer isomorphism](../hasse-principle-and-brauer-groups/hochschild-serre-algebraic-brauer-isomorphism.md), for the description of the algebraic part modulo constants
+- [Locally soluble twists of Skorobogatov's double cover](locally-soluble-twists-of-skorobogatovs-double-cover.md), for the restriction on the twists in item 2
+- [Brauer–Manin obstruction for genus-one curves and the Cassels–Tate pairing](../brauer-manin-obstruction/brauer-manin-for-genus-one-curves-and-sha.md)
 - [Nondegeneracy of the Cassels–Tate pairing](../../cassels-tate-pairing/proof-of-the-nondegeneracy-of-the-cassels-tate-pairing/nondegeneracy-of-the-cassels-tate-pairing.md), for the kernel modulo divisible classes
-- [Colliot-Thélène–Sansuc torsor descent set](colliot-thelene-sansuc-torsor-descent-set.md), for twists by cohomology classes
 
 ## Expansion
 

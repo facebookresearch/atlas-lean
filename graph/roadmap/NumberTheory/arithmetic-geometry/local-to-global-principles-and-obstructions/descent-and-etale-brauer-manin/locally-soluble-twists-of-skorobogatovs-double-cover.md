@@ -14,7 +14,12 @@ For $d\in H^1(\mathbb Q,\mathbb Z/2\mathbb Z)=\mathbb Q^\times/(\mathbb Q^\times
 
 - [Skorobogatov's bielliptic surface construction](skorobogatov-bielliptic-surface-construction.md), for the free involution and the double cover
 - [Colliot-Thélène–Sansuc torsor descent set](colliot-thelene-sansuc-torsor-descent-set.md), for twists by cohomology classes
-- [Manin's Brauer–Manin pairing and Brauer–Manin set](../brauer-manin-obstruction/brauer-manin-pairing.md), for the adelic points and the pairing
+
+## Proof depends on
+
+- [Kummer theory for abelian extensions of exponent dividing n](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/kummer-theory.md), for the quadratic extensions attached to square classes
+- Descent of the two factors with the same quadratic character, including the charts above infinity.
+- The valuation criterion for a positive rational number to be a square, together with the finite-place and real-place tests below.
 
 ## Expansion
 
