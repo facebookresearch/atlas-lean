@@ -33,7 +33,7 @@ Only the homological index shifts. Minimality of the cone is not assumed.
 - [Homology modules of a chain complex](../../../../CategoryTheory/homological-algebra/classes-of-concrete-module-cycles/homology-of-chain-complex.md)
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
 - [Exactness of the six-term segments of the long exact homology sequence](../../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md)
-- [Comparison of projective resolutions](../../../../CategoryTheory/not-yet-classified/resolution-comparison/lift-hom.md), for the underlying augmentation-compatible lift.
+- [Comparison of projective resolutions](../../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/resolution-comparison/lift-hom.md), for the underlying augmentation-compatible lift.
 - [Projective lifting through a surjection](../../../../Algebra/modules/finite-presentations-of-modules/projective-lifting.md), for the termwise lifting step before imposing the grading.
 - [Multigraded free module](../multigraded-free-modules-and-graded-free-resolut/multigraded-free-module.md), for the homogeneous basis.
 - [Integer-graded module homomorphisms](../../../../Algebra/graded-structures/integer-graded-modules-and-degree-zero-homogeneo/hom-struct.md)

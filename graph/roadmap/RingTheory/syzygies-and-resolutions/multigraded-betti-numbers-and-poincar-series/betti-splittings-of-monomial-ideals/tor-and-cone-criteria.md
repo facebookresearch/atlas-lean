@@ -48,7 +48,7 @@ The following are equivalent:
 - [Counts of degree shifts](../../../not-yet-classified/minimal-graded-resolution/betti.md), for the total grading.
 - [Base change of a resolution to the residue field](../multigraded-betti-numbers-after-residue-field-ba/base-changed-complex.md)
 - [Degree pieces of the base-changed resolution](../multigraded-betti-numbers-after-residue-field-ba/base-changed-degree-piece.md)
-- [Tensoring a module with a quotient of its base ring](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md)
+- [Tensoring a module with a quotient of its base ring](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md)
 - [Multidegree decomposition of the base-changed resolution](../base-changed-degree-decomposition.md)
 - [The base-changed differential preserves multidegree](../base-changed-differential-preserves-degr.md)
 - [Finite bases give finite-dimensional multidegree pieces](../base-changed-degree-piece-finite.md)
