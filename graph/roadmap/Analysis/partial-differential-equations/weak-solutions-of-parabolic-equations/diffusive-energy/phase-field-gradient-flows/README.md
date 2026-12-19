@@ -14,5 +14,5 @@ Energy functionals build on Bochner integration ([`integral_eq`](https://github.
 
 ## Related topics
 
-- [Structure-preserving phase-field integrators](../../../../numerical-analysis/geometric-numerical-integration/structure-preserving-phase-field-integrators/README.md)
+- [Structure-preserving phase-field integrators](../../../../numerical-analysis/discretization-of-differential-equations/geometric-numerical-integration/structure-preserving-phase-field-integrators/README.md)
 - [Parabolic Galerkin regularity and semigroups](../../parabolic-galerkin-regularity-and-semigroups/README.md)

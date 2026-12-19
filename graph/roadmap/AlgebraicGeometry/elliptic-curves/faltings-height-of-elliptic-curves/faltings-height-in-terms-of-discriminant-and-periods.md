@@ -3,8 +3,8 @@
 Let $L$ be a number field with ring of integers $\mathcal{O}_L$, let $E$ be an elliptic curve over $L$,
 let $h_{\mathrm{Fal}}(E/L)$ be its
 [Faltings height over $L$](faltings-height-over-the-field-of-definition.md), computed with the
-[finite-type Néron model](../../not-yet-classified/neron-models/finite-type-neron-model.md) of $E$ over $\mathcal{O}_L$, with its
-[group structure](../../not-yet-classified/neron-models/group-structure.md), and the metrics $\frac{i}{2} \int s \wedge \bar s$, and let
+[finite-type Néron model](../../abelian-varieties/abelian-schemes/neron-models/finite-type-neron-model.md) of $E$ over $\mathcal{O}_L$, with its
+[group structure](../../abelian-varieties/abelian-schemes/neron-models/group-structure.md), and the metrics $\frac{i}{2} \int s \wedge \bar s$, and let
 $\Delta_{E/L} \subseteq \mathcal{O}_L$ be its [minimal discriminant](../reduction-of-elliptic-curves/minimal-discriminant.md). For
 $\tau$ in the upper half-plane $\mathbb{H}$ let
 
@@ -59,10 +59,10 @@ The theorem computes the height over $L$, not the stable height; the two are com
   $N_{L/\mathbb{Q}}(\Delta_{E/L}) = \#(\mathcal{O}_L / \Delta_{E/L})$ and $N(IJ) = N(I) N(J)$
 - [Faltings height of an elliptic curve over its field of definition](faltings-height-over-the-field-of-definition.md),
   for $h_{\mathrm{Fal}}(E/L)$
-- [Finite-type Néron model](../../not-yet-classified/neron-models/finite-type-neron-model.md), over
+- [Finite-type Néron model](../../abelian-varieties/abelian-schemes/neron-models/finite-type-neron-model.md), over
   $\mathcal{O}_L$ and its fraction field $L$, for the Néron model $\mathcal{E}$ through which
   $h_{\mathrm{Fal}}(E/L)$ is defined
-- [Group structure on a Néron model](../../not-yet-classified/neron-models/group-structure.md), for the
+- [Group structure on a Néron model](../../abelian-varieties/abelian-schemes/neron-models/group-structure.md), for the
   group law of $\mathcal{E}$ and its zero section $\varepsilon$
 - [Minimal discriminant of an elliptic curve over a number field](../reduction-of-elliptic-curves/minimal-discriminant.md), for
   $\Delta_{E/L}$

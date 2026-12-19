@@ -8,7 +8,7 @@ so $E[R^2]/L_c^2 \to 1$ as $L_c/L_p \to 0$ (rigid rod) and $E[R^2]/(2 L_p L_c) \
 
 ## Proof depends on
 
-- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 
 ## Expansion
 
