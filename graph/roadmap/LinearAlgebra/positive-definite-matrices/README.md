@@ -28,3 +28,6 @@ Positive definite and semidefinite matrices, criteria for definiteness, and ineq
 ## Related topics
 
 - [Graph Laplacians and Cheeger's inequality](../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/README.md): graph Laplacians are positive semidefinite, and Loewner-order comparisons of Laplacians compare graphs.
+
+- [Gram matrices](gram-matrices/README.md)
+- [The Löwner order on matrices](the-l-wner-order-on-matrices/README.md)
