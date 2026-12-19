@@ -15,8 +15,8 @@ The sum defining $N$ is continuous. If two stages are ordered strictly, the stor
 ## Proof depends on
 
 - [Storage-indication function of a level pool](storage-indication-function.md)
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
-- [Root uniqueness](../../../../Analysis/numerical-analysis/certified-numerical-analysis/root-unique-of-strict-mono-on.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
+- [Root uniqueness](../../../../Analysis/numerical-analysis/interval-arithmetic-and-certified-computation/certified-numerical-analysis/root-unique-of-strict-mono-on.md)
 
 ## Sources
 
