@@ -19,10 +19,11 @@ import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt
 
-/-- **Two iterations approach the same three-adic square root of seven at different rates.**
-Start at one and subtract the residual $a^2-7$ divided by either $2a$ (Newton) or $2$
-(frozen derivative). For iterates numbered $n=1,\ldots,10$ the respective absolute errors
-from the root congruent to one modulo three are $3^{-2^{n-1}}$ and $3^{-n}$.
+/-- **Exact three-adic errors of the first ten Newton and frozen-slope iterates for the square
+root of seven.** In $\mathbb{Q}_3$ let $r$ be the square root of $7$ with $|r-1|_3<1$. Put
+$a_1=1$ and $a_{n+1}=N(a_n)$, resp. $a_{n+1}=F(a_n)$, where $N(a)=a-(a^2-7)/(2a)$ (Newton)
+and $F(a)=a-(a^2-7)/2$ (frozen derivative). For $n=1,\ldots,10$ the respective errors
+$|a_n-r|_3$ are $3^{-2^{n-1}}$ and $3^{-n}$.
 
 Source: K. Conrad, [*Hensel’s lemma*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/hensel.pdf),
 Examples 5.1 and 6.1, pp. 10, 15, compare the two errors at these ten indices. -/
