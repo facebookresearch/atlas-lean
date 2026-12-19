@@ -17,6 +17,7 @@
 - [TOPP 30: A thrackleable graph contains no four-cycle](thrackles-have-no-four-cycle.md)
 - [TOPP 30: A nonbacktracking closed walk contains a cycle](nonbacktracking-closed-walk-contains-cycle.md)
 - [TOPP 30: Short facial walks in a parity-embedded thrackle](short-facial-walks-are-cycles.md)
+- [TOPP 30: Two 6-cycles of a thrackleable graph share no vertex](two-six-cycles-share-no-vertex.md)
 - [TOPP 30: First face charge in the thrackle edge bound](first-face-charge-in-the-thrackle-edge-bound.md)
 - [TOPP 30: Adjacent large faces cannot both have first charge seven](adjacent-large-faces-cannot-both-have-charge-seven.md)
 - TOPP 34: [Subdividing pseudosegments for extension](subdividing-pseudosegments-for-extension.md)
