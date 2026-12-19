@@ -17,4 +17,7 @@ resolution of the quotient, is in
 - [Monotonicity of global dimension bounds](mono.md)
 - [Global dimension bounds](global-dimension-le-iff.md)
 - [Auslander–Buchsbaum formula](auslander-buchsbaum-formula.md)
+- [Lower bound on the projective dimension of the residue field](projective-dimension-residue-field-lower-bound.md)
+- [Finite projective dimension of the residue field is at most the dimension](projective-dimension-residue-field-le-dimension.md)
+- [Finite free resolutions over a regular local ring](regular-local-finite-free-resolution.md)
 - [Serre's homological characterization of regular local rings](serre-regularity-criterion.md)
