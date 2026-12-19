@@ -8,15 +8,27 @@ while the folded spectrum, $\eta_i = \xi_i + \xi_{n-i}$ for $1 \le i < n/2$ and 
 
 ## Depends on
 
-- [Expected site frequency spectrum](../../expected-site-frequency-spectrum/integral-sfs.md)
+- [Misorientation of a segregating site](misorientation-model.md)
 - [Folded site frequency spectrum](../../expected-site-frequency-spectrum/folded-count.md)
+- [Holding times of Kingman's coalescent](../../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
+- [Random-joining law on block-size lists](../../expected-site-frequency-spectrum/random-joining.md)
+- [Total branch length subtending $i$ sample copies](../../expected-site-frequency-spectrum/sfs-length.md)
+- [Fay and Wu's $H$ statistic](../../site-frequency-spectrum-under-variable-populatio/fay-wu-h.md)
+
+## Proof depends on
+
+- [Expected unfolded counts after polarization](expected-unfolded-counts-after-polarization.md)
+- [Folded counts are invariant under misorientation](folded-counts-under-misorientation.md)
+- [Expected site frequency spectrum](../../expected-site-frequency-spectrum/integral-sfs.md)
+- [Fay and Wu's $H$ has mean zero at constant size](../../site-frequency-spectrum-under-variable-populatio/integral-fay-wu-h.md)
 
 ## Expansion
 
-1. The independent misorientation model with error probability $\varepsilon$.
-2. The expected recorded spectrum by linearity, and the invariance of the folded spectrum, with the midpoint class.
-3. Separate target: the neutral expectation $\theta((1 - \varepsilon)/i + \varepsilon/(n - i))$ raises the classes $i > n/2$ for $\varepsilon > 0$, so that for $\varepsilon > 0$ and $n \ge 3$ statistics weighting high-frequency derived variants, such as [Fay and Wu's $H$](../../site-frequency-spectrum-under-variable-populatio/fay-wu-h.md), which [has mean zero at constant size](../../site-frequency-spectrum-under-variable-populatio/integral-fay-wu-h.md), acquire a nonzero mean under neutrality (for $n = 2$ the only class $i = 1$ is its own mirror image and nothing changes).
-4. Correction by estimating $\varepsilon$ or by context-dependent substitution models, as a separate statement.
+Apply the [sitewise error model](misorientation-model.md) independently across segregating sites. Distinguish the [expectation of each recorded class](expected-unfolded-counts-after-polarization.md) from the [equality of folded counts in each sample](folded-counts-under-misorientation.md).
+
+For the separate high-frequency target, take $n \ge 3$, $\theta > 0$ and $0 < \varepsilon \le 1$ under constant-size neutrality. Is the recorded mean strictly larger than the true mean in every class $n/2 < i < n$? Does Fay and Wu's $H$ still have mean zero? Consider $n=2$, $\theta=0$ and $\varepsilon=0$ separately.
+
+For correction by fitting the error rate, see [Estimating polarization error from the unfolded spectrum](estimating-polarization-error.md). Distinguish this from correcting the data with a context-dependent substitution model, as in Gutenkunst et al. (2009, Methods, Data, second paragraph; Results, Expansion out of Africa, first paragraph).
 
 ## Sources
 
