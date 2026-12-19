@@ -487,7 +487,7 @@ private def checkRaw (x w : List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded check -/
 
-private theorem frames_of_decode {α : Type} [BitstringEncoding α] {w : List Bool} {C : List α}
+theorem frames_of_decode {α : Type} [BitstringEncoding α] {w : List Bool} {C : List α}
     (h : bitDecode (α := List α) w = some C) :
     ∃ bs : List (List Bool), w = (bs.map delimit).flatten ∧
       List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs C := by
@@ -631,7 +631,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : MaximumWeightConnectedSubgrap
 
 -- `a + b = c` on raw payloads, decided by the SUBSET-SUM verifier on the numbers `a` and `b`, the
 -- target `c` and the mask that selects both numbers.
-private theorem polyNatAdd {a b c : List Bool → List Bool} (ha : IsPolyTime a)
+theorem polyNatAdd {a b c : List Bool → List Bool} (ha : IsPolyTime a)
     (hb : IsPolyTime b) (hc : IsPolyTime c) :
     IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
   have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
@@ -820,7 +820,7 @@ private theorem polyVerify : IsPolyTime verify :=
 
 /-! ### The certificate is short -/
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
@@ -847,7 +847,7 @@ private theorem size_weight_le {r : List Bool} {W : List (ℕ × ℕ)} (hW : bit
       (List.le_sum_of_mem (List.mem_map_of_mem (f := fun a : ℕ × ℕ => a.2.size) hm)).trans h₂⟩
   · simp [pos, neg, List.getElem?_eq_none (not_lt.mp hv)]
 
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (m : ℕ) :
+theorem length_encode_list_le {α : Type} [BitstringEncoding α] (m : ℕ) :
     ∀ C : List α, (∀ e ∈ C, (bitEncode e).length ≤ m) →
       (bitEncode C).length ≤ C.length * (2 * m + 1)
   | [], _ => by simp only [List.length_nil, Nat.zero_mul]; rfl
