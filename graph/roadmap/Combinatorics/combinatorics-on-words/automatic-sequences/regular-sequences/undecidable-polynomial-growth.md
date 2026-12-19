@@ -22,4 +22,4 @@ The question is whether there exists a positive exponent whose upper bound fails
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §3.3, Theorem F and its proof, Lemma 3.4 and Corollary G; for passage from a power base to the fixed base, see the proof of Theorem B. The opening of §3.3 cites Allouche and Shallit, Theorem 2.10, for the polynomial upper bound.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), §3.3, Theorem F and its proof, Lemma 3.4 and Corollary G; for passage from a power base to the fixed base, see the proof of Theorem B. The opening of §3.3 cites Allouche and Shallit, Theorem 2.10, for the polynomial upper bound.
