@@ -58,8 +58,10 @@ geometric simplicial complex belongs to a smallest closed simplex. Its vertex se
 carrier of the point.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.C, p. 178, for interiors of simplices ($\tau-\partial\tau$). The carrier and
-its least-face characterization are derived here. -/
+online edition, §2.1, p. 103, condition (i) of a $\Delta$-complex structure (each point lies in
+exactly one open simplex), and p. 107 (simplicial complexes are such complexes) (not read;
+unverified); and §2.C, p. 178, for interiors of simplices ($\tau-\partial\tau$). The description
+of the carrier as the smallest closed simplex containing the point is not stated there. -/
 def carrierFace (x : K.space) : Finset E := (exists_carrier K x).choose
 
 theorem carrierFace_mem (x : K.space) : K.carrierFace x ∈ K.faces :=
@@ -212,8 +214,9 @@ simplicial complex in a Hausdorff topological vector space. On each closed simpl
 the inverse image of any open star is open. No local finiteness assumption is needed.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.C, p. 178, for openness in the topology of a simplicial complex. The
-facewise subspace statement is derived here. -/
+online edition, §2.C, p. 178 (open stars are open in the complex), read with the topology of
+§2.1, p. 103, condition (iii) (not read; unverified); here each closed simplex carries the topology
+of its convex hull in the ambient space. -/
 theorem isOpen_preimage_openStar_face [TopologicalSpace E] [IsTopologicalAddGroup E]
     [ContinuousSMul ℝ E] [T2Space E] (s : Finset E) {t : Finset E} (ht : t ∈ K.faces) :
     let i (x : convexHull ℝ (t : Set E)) : K.space := ⟨x.val, K.convexHull_subset_space ht x.2⟩
