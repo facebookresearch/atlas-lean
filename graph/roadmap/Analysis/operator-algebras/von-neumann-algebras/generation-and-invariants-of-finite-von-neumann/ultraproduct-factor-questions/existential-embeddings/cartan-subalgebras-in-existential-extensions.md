@@ -27,7 +27,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+The [tracial ultrapower obstruction](no-diffuse-regular-abelian-subalgebras-in-tracial-ultrapowers.md) excludes diffuse regular abelian subalgebras of $N^{\mathcal U}$ itself. In Problem 8 and the definition of existential embedding on p. 2 of the survey, $M$ embeds into $N^{\mathcal U}$ over the diagonal copy of $N$. Regularity in $M$ concerns the unitary normalizer in $M$, so the ambient obstruction does not decide whether $M$ admits a Cartan subalgebra. A full expansion still needs source-backed definitions of strong solidity and Cartan subalgebras, and a construction or nonexistence proof for the pair in Problem 8.
 
 ## Sources
 
