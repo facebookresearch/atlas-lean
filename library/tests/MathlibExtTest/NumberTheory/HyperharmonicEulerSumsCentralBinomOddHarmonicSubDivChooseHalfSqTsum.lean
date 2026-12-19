@@ -29,6 +29,13 @@ namespace HyperharmonicEulerSumsCentralBinomOddHarmonicSubDivChooseHalfSqTsum
 
 open MetaMathlibExt Real
 
+example : HasSum (fun n : ℕ => ((2 * n).choose n : ℝ) / 4 ^ n / (n + 1 / 2 : ℝ)) π := by
+  have hs := multichoose_beta_hasSum (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+  rw [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, realBeta,
+    show (1 : ℝ) / 2 + 1 / 2 = 1 by norm_num, Real.Gamma_one_half_eq,
+    Real.Gamma_one, div_one, ← pow_two, Real.sq_sqrt Real.pi_pos.le] at hs
+  simpa only [multichoose_half] using hs
+
 private lemma odd_two : oddMultipleHarmonic 1 2 = 8 / 3 := by
   rw [oddMultipleHarmonic, Finset.powersetCard_one, Finset.sum_map,
     show Finset.Icc (1 : ℕ) 2 = {1, 2} by decide]
