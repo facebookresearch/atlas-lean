@@ -4,6 +4,7 @@
 - [Newton support](newton-support.md)
 - [Newton polygon](newton-polygon.md)
 - [Interior of the Newton polygon](newton-polygon-interior.md)
+- [Nonnegativity on a triangular Newton polygon](nonnegativity-on-a-triangular-newton-polygon.md)
 - [Boundary of the Newton polygon](newton-polygon-boundary.md)
 - [Restriction of a polynomial to a set of exponents](edge-restriction.md)
 - [Membership in the Newton support](mem-newton-support.md)

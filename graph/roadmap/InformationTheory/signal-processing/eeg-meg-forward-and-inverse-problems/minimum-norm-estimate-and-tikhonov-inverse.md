@@ -13,12 +13,12 @@ Equivalently, setting $\tilde{q} = R^{-1/2} q$, $\tilde{y} = C^{-1/2} y$, and $\
 ## Depends on
 
 - [Discrete EEG/MEG lead-field gain matrix and linear observation model](discrete-lead-field-operator-and-gain-matrix.md)
-- [Tikhonov functional](../../../Analysis/convex-analysis-and-variations/tikhonov-regularization/tikhonov-functional.md)
+- [Tikhonov functional](../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/tikhonov-functional.md)
 
 ## Proof depends on
 
 - [Discrete EEG/MEG lead-field gain matrix and linear observation model](discrete-lead-field-operator-and-gain-matrix.md)
-- [Tikhonov functional](../../../Analysis/convex-analysis-and-variations/tikhonov-regularization/tikhonov-functional.md)
+- [Tikhonov functional](../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/tikhonov-functional.md)
 
 ## Sources
 

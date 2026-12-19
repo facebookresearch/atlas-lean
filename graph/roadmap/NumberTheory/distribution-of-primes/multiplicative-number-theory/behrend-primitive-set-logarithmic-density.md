@@ -12,11 +12,11 @@ Consequently, every primitive set $A \subseteq \mathbb{Z}_{\ge 2}$ has logarithm
 
 ## Depends on
 
-- [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets/is-primitive.md)
+- [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets-and-multiplicative-conditions/primitive-sets/is-primitive.md)
 
 ## Proof depends on
 
-- [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets/is-primitive.md)
+- [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets-and-multiplicative-conditions/primitive-sets/is-primitive.md)
 - [Explicit bounds for the Mertens product $\prod_{p \le x} (1 - 1/p)$](../prime-number-theorem/explicit-bounds-for-the-prime-counting-function/prod-one-sub-inv-prime-bounds.md)
 
 ## Expansion

@@ -19,7 +19,7 @@ where $B(x,r)$ is the open Euclidean ball and $|B(x,r)|$ is its Lebesgue volume.
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): the radius-$r$ ball has volume $|B(0,1)|r^n$. Starting with an average strictly above $\lambda$, keep its numerator fixed and increase the radius in the denominator slightly; the strict inequality persists.
+- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): the radius-$r$ ball has volume $|B(0,1)|r^n$. Starting with an average strictly above $\lambda$, keep its numerator fixed and increase the radius in the denominator slightly; the strict inequality persists.
 - [Monotonicity of the integral](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md): if $s>r$ is the enlarged radius and $|x'-x|<s-r$, then $B(x,r)\subset B(x',s)$. The integral of $|f|$ on the new ball can only be larger than the original numerator.
 
 ## Sources

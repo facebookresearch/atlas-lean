@@ -20,15 +20,15 @@ Over an arbitrary base scheme $S$, a family of stable $n$-marked curves of genus
 
 ## Depends on
 
-- [Is Nodal](../../../not-yet-classified/marked-curve-stabilization/is-nodal.md)
-- [Marked Family](../../../not-yet-classified/marked-curve-stabilization/marked-family.md)
+- [Is Nodal](../../marked-curve-stabilization/is-nodal.md)
+- [Marked Family](../../marked-curve-stabilization/marked-family.md)
 - [Genus of a smooth proper curve](../../jacobians-of-curves/genus.md)
 
 ## Proof depends on
 
-- [Is Nodal](../../../not-yet-classified/marked-curve-stabilization/is-nodal.md)
-- [Marked Family](../../../not-yet-classified/marked-curve-stabilization/marked-family.md)
-- [Is Stable](../../../not-yet-classified/marked-curve-stabilization/is-stable.md)
+- [Is Nodal](../../marked-curve-stabilization/is-nodal.md)
+- [Marked Family](../../marked-curve-stabilization/marked-family.md)
+- [Is Stable](../../marked-curve-stabilization/is-stable.md)
 - [Genus of a smooth proper curve](../../jacobians-of-curves/genus.md)
 
 ## Sources
