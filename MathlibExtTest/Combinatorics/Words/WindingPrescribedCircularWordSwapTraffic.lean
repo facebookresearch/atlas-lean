@@ -17,7 +17,7 @@ example : ledger 3 (fun (_ _ : Fin 3) => 1) [(0,3),(1,-2),(2,2)] = 4 := by decid
 
 private def exampleLap : List (Fin 3 × ℤ) := [(0,3),(1,-2),(2,2)]
 example : ∃ p t, Walk 3 exampleLap p t ∧ (∀ x ∈ t, 0 ≤ x.2 ∧ x.2 < 3) ∧ p.length = 4 := by
-  obtain ⟨p,t,_,path,_,_,homeLap,_,pay⟩ := (home 3 (by decide) exampleLap (by decide)).mp
+  obtain ⟨p,t,_,path,_,_,homeLap,_,pay⟩ := home 3 (by decide) exampleLap (by decide)
     (by decide)
   refine ⟨p,t,path,homeLap,?_⟩
   have cost := pay (fun _ _ => 1) (fun _ _ => rfl)

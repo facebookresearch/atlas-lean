@@ -25,10 +25,11 @@ private def cross (n : ℤ) (w : C → C → ℕ) (x y : Tag C) := w x.1 y.1*((y
 private def row (n : ℤ) (w : C → C → ℕ) (x : Tag C) (l : List (Tag C)) := (l.map (cross n w x)).sum
 
 /-- **The pair ledger counts crossings in a periodic matching with specified integer destinations.**
-Each position in one lap has a letter and a lifted destination on the integer covering line.
-For every earlier and later occurrence, charge the absolute quotient of their destination
-difference by the positive circumference, with the given symmetric nonnegative letter-pair
-tariff. Different winding requests for the same visible word may give different ledgers.
+Each entry of the list is an occurrence: a letter and a lifted destination on the integer
+covering line. For each earlier occurrence $(a,s)$ and later occurrence $(b,t)$ in the list,
+add $w(a,b)\cdot|(t-s)/n|$, where $/$ is Lean's integer division, rounding down when $n>0$,
+and $w$ is any tariff $C\to C\to\mathbb N$. For $n=0$ every quotient is $0$ (Lean's
+$x/0=0$), so the ledger is $0$; for negative $n$ it equals the ledger for $-n$.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, strings and languages, pp. 6–7,
@@ -108,14 +109,14 @@ private theorem opposite (n : ℤ) (pos : 0 < n) (w : C → C → ℕ) (sym : �
   have h : ((y.2-x.2)/n).natAbs=((x.2-y.2)/n).natAbs+1 := by omega
   dsimp only [cross]; rw [h,sym y.1 x.1]; ring
 
-private def down {n : ℤ} {s t : List (Tag C)} {k} (_h : Step n s k t) : Prop :=
+private def down (n : ℤ) (s t : List (Tag C)) : Prop :=
   ledger n (fun _ _ => 1) t < ledger n (fun _ _ => 1) s
 
 private theorem swing {n : ℤ} (pos : 0 < n) {s t : List (Tag C)} {k} (step : Step n s k t)
     (ok : clean n s) :
     clean n t ∧ (∀ w : C → C → ℕ,(∀ i j,w i j=w j i) →
       ledger n w s≤ledger n w t+w k.1 k.2) ∧
-    (down step → ∀ w : C → C → ℕ,(∀ i j,w i j=w j i) → ledger n w s=ledger n w t+w k.1 k.2) := by
+    (down n s t → ∀ w : C → C → ℕ,(∀ i j,w i j=w j i) → ledger n w s=ledger n w t+w k.1 k.2) := by
   have solve (x y : Tag C) (ne : x.2%n≠y.2%n) (before after : List (Tag C))
       (eq : ∀ w : C → C → ℕ,(∀ i j,w i j=w j i) →
           ledger n w before+cross n w y x=ledger n w after+cross n w x y) :
@@ -186,7 +187,7 @@ private theorem quiet {n : ℤ} (w : C → C → ℕ) (l : List (Tag C)) (h : ba
     rw [Int.ediv_eq_zero_of_lt (a y hy).1 (a y hy).2]; simp
 
 private theorem next {n : ℤ} (pos : 0 < n) (l : List (Tag C)) (ok : clean n l) (busy : ¬band n l) :
-    ∃ k t, ∃ h : Step n l k t, down h := by
+    ∃ k t, Step n l k t ∧ down n l t := by
   by_contra! none
   have adj {x y : Tag C} {p s} (eq : l=p++x::y::s) : x.2≤y.2 := by
     subst l; by_contra! desc
@@ -305,8 +306,7 @@ private theorem sameWind {I : Type*} [Fintype I] {n : ℤ} (pos : 0 < n) (a b : 
 Fix a positive circumference. List a letter's distinct target slots in increasing order in
 the reference lap. For any integer quota there is a unique assignment of lifts to those slots
 which stays within a strip narrower than a lap and whose summed whole turns equal the quota.
-Reading these lifts in increasing order matches them to the letter's source occurrences
-without crossings among equals. The quota may require negative turns or several complete laps.
+The quota may require negative turns or several complete laps.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, strings and languages, pp. 6–7,
@@ -361,48 +361,70 @@ private theorem actual {n : ℤ} (pos : 0 < n) {s p t} (h : Walk (C := C) n s p 
       simp only [turns,flow,List.map_cons,List.map_append,List.sum_cons,List.sum_append,hi,lo] at *
       linarith only [ok]
 
-/-- **Balanced class windings are exactly the feasible rooted destination requests.**
+/-- **Balanced class windings give a repair ending in the reference lap.**
 Use distinct target residues on a positive circumference, with the lift fixed for every
-occurrence. Finishing in the ordered reference lap is possible exactly when the sum of all
-whole turns is zero. One such repair minimizes all symmetric nonnegative tariffs at once.
-Its physical seam exchanges are a sublist of the actual moves, and their signed letter flow
-recovers every initial letter-class winding. With a fully occupied lap a sorted canonical
-residue occupies its assigned slot; no free rotation of the finished word is required.
+occurrence. If the sum of all whole turns is zero, there is a repair ending in increasing
+target order within one period, with every final target in $[0,n)$. Its charge equals the
+initial ledger for every symmetric nonnegative tariff, and some sublist of its recorded
+exchanges has signed letter flow equal to every initial letter-class winding: for every
+$g:C\to\mathbb Z$, the sum of $g(a)\cdot(s/n)$ over the occurrences $(a,s)$ equals the sum of
+$g(a)-g(b)$ over the exchanges $(a,b)$ of that sublist.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, strings and languages, pp. 6–7,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
 supplies words. The rooted winding feasibility and traffic law are local. Proved here. -/
 theorem home (n : ℤ) (pos : 0 < n) (s : List (C × ℤ)) (ok : (s.map (fun x => x.2 % n)).Nodup) :
-    (s.map (fun x => x.2/n)).sum = 0 ↔ ∃ p t, ∃ e : List (C × C), Walk n s p t ∧ e.Sublist p ∧
+    (s.map (fun x => x.2/n)).sum = 0 → ∃ p t, ∃ e : List (C × C), Walk n s p t ∧ e.Sublist p ∧
       t.Pairwise (fun a b => 0 ≤ b.2-a.2 ∧ b.2-a.2 < n) ∧ (∀ x ∈ t, 0 ≤ x.2 ∧ x.2 < n) ∧
       (∀ g : C → ℤ, (s.map (fun x => g x.1*(x.2/n))).sum = (e.map (fun k => g k.1-g k.2)).sum) ∧
       ∀ w : C → C → ℕ, (∀ a b, w a b = w b a) → (p.map (fun k => w k.1 k.2)).sum=ledger n w s := by
+  intro zero; obtain ⟨p,t,path,stop,hit⟩ := repair n pos s ok
+  obtain ⟨e,sub,flux⟩ := actual pos path
+  have z := flux (fun _ => 1); simp [turns,flow,zero] at z
+  let a := fun i : Fin t.length => t[i.val].2; let b := fun i => a i % n
+  have small : ∀ i j, a i-a j<n := by
+    intro i j; rcases lt_trichotomy i j with lt|eq|lt
+    · have u := List.pairwise_iff_getElem.mp stop _ _ i.isLt j.isLt lt
+      dsimp only [a]; omega
+    · subst j; simp [pos]
+    · exact (List.pairwise_iff_getElem.mp stop _ _ j.isLt i.isLt lt).2
+  have bound i : 0 ≤ b i ∧ b i < n := ⟨Int.emod_nonneg _ pos.ne',Int.emod_lt_of_pos _ pos⟩
+  have eq : a=b := sameWind pos a b (by simp [b]) small
+    (fun i j => by have h:=bound i; have v:=bound j; omega) (by
+      have l := Fin.sum_univ_fun_getElem t (fun x => x.2/n); change (∑ i,a i/n)=_ at l
+      simp only [fun i => Int.ediv_eq_zero_of_lt (bound i).1 (bound i).2,Finset.sum_const_zero]
+      exact l.trans z.symm)
+  have range' (x) (m : x∈t) : 0 ≤ x.2 ∧ x.2<n := by
+    obtain ⟨i,hi,rfl⟩ := List.mem_iff_getElem.mp m; have r := bound ⟨i,hi⟩
+    rw [←eq] at r; exact r
+  refine ⟨p,t,e,path,sub,stop,range',?_,fun w sym => (hit w sym).1⟩; intro g
+  have nil : turns n g t=0 := by
+    apply List.sum_eq_zero; intro x h; obtain ⟨v,m,rfl⟩ := List.mem_map.mp h
+    rw [Int.ediv_eq_zero_of_lt (range' v m).1 (range' v m).2,mul_zero]
+  have v := flux g; rw [nil,zero_add] at v; exact v
+
+/-- **Balanced class windings are exactly the feasible rooted destination requests.**
+Use distinct target residues on a positive circumference. A repair ending with every target
+in $[0,n)$ exists exactly when the sum of all whole turns $s/n$ over the occurrences $(a,s)$
+is zero.
+
+Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
+§1.5, strings and languages, pp. 6–7,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
+supplies words. The rooted winding feasibility is local. Proved here. -/
+theorem home_iff (n : ℤ) (pos : 0 < n) (s : List (C × ℤ))
+    (ok : (s.map (fun x => x.2 % n)).Nodup) :
+    (s.map (fun x => x.2/n)).sum = 0 ↔ ∃ p t, Walk n s p t ∧ ∀ x ∈ t, 0 ≤ x.2 ∧ x.2 < n := by
   constructor
-  · intro zero; obtain ⟨p,t,path,stop,hit⟩ := repair n pos s ok
-    obtain ⟨e,sub,flux⟩ := actual pos path
-    have z := flux (fun _ => 1); simp [turns,flow,zero] at z
-    let a := fun i : Fin t.length => t[i.val].2; let b := fun i => a i % n
-    have small : ∀ i j, a i-a j<n := by
-      intro i j; rcases lt_trichotomy i j with lt|eq|lt
-      · have u := List.pairwise_iff_getElem.mp stop _ _ i.isLt j.isLt lt
-        dsimp only [a]; omega
-      · subst j; simp [pos]
-      · exact (List.pairwise_iff_getElem.mp stop _ _ j.isLt i.isLt lt).2
-    have bound i : 0 ≤ b i ∧ b i < n := ⟨Int.emod_nonneg _ pos.ne',Int.emod_lt_of_pos _ pos⟩
-    have eq : a=b := sameWind pos a b (by simp [b]) small
-      (fun i j => by have h:=bound i; have v:=bound j; omega) (by
-        have l := Fin.sum_univ_fun_getElem t (fun x => x.2/n); change (∑ i,a i/n)=_ at l
-        simp only [fun i => Int.ediv_eq_zero_of_lt (bound i).1 (bound i).2,Finset.sum_const_zero]
-        exact l.trans z.symm)
-    have range' (x) (m : x∈t) : 0 ≤ x.2 ∧ x.2<n := by
-      obtain ⟨i,hi,rfl⟩ := List.mem_iff_getElem.mp m; have r := bound ⟨i,hi⟩
-      rw [←eq] at r; exact r
-    refine ⟨p,t,e,path,sub,stop,range',?_,fun w sym => (hit w sym).1⟩; intro g
-    have nil : turns n g t=0 := by
+  · intro zero; obtain ⟨p,t,_,path,_,_,range',_⟩ := home n pos s ok zero
+    exact ⟨p,t,path,range'⟩
+  · rintro ⟨p,t,path,range'⟩; obtain ⟨e,_,flux⟩ := actual pos path
+    have z := flux (fun _ => 1)
+    have nil : turns n (fun _ => 1) t = 0 := by
       apply List.sum_eq_zero; intro x h; obtain ⟨v,m,rfl⟩ := List.mem_map.mp h
       rw [Int.ediv_eq_zero_of_lt (range' v m).1 (range' v m).2,mul_zero]
-    have v := flux g; rw [nil,zero_add] at v; exact v
-  · rintro ⟨p,t,e,_,_,_,_,h,_⟩; simpa using h (fun _ => 1)
+    have f : flow (fun _ : C => (1 : ℤ)) e = 0 := by simp [flow]
+    rw [nil,f,zero_add] at z; simpa [turns] using z
 
 end RingWordTraffic
