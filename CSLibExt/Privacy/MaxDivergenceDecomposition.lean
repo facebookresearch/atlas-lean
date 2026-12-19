@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Privacy.ApproximateDifferentialPrivacy
 public import MathlibExt.Probability.MarkovChainContraction
+public import MathlibExt.Probability.CappedSourceVariationRadius
 
 /-!
 # Approximate max-divergence decomposition (finite discrete)
@@ -262,19 +263,49 @@ theorem repairCoeff_mul_denom {Outcome : Type*} [Fintype Outcome] [Nonempty Outc
     ne_of_gt (repairCoeff_denom_pos P Q eps heps hd)
   rw [div_mul_cancel₀ _ hne]
 
-open Classical in
-/-- Repaired pointwise masses. -/
+/-- Repaired pointwise masses: the clip-and-refill vector
+`MathlibExt.Probability.CappedSourceVariationRadius.refill` of the real masses of `P` against
+the caps `exp eps * Q`. -/
 noncomputable def repairFun {Outcome : Type*} [Fintype Outcome] [Nonempty Outcome]
     (P Q : PMF Outcome) (eps : ℝ) (w : Outcome) : ℝ :=
-  capEnvelope P Q eps w + repairCoeff P Q eps *
-    (Real.exp eps * (Q w).toReal - capEnvelope P Q eps w)
+  MathlibExt.Probability.CappedSourceVariationRadius.refill (fun w => (P w).toReal)
+    (fun w => Real.exp eps * (Q w).toReal) w
+
+open Classical in
+/-- The shared refill, written with this file's envelope and mixing coefficient. -/
+private theorem repairFun_eq {Outcome : Type*} [Fintype Outcome] [Nonempty Outcome]
+    (P Q : PMF Outcome) (eps : ℝ) (w : Outcome) :
+    repairFun P Q eps w = capEnvelope P Q eps w + repairCoeff P Q eps *
+      (Real.exp eps * (Q w).toReal - capEnvelope P Q eps w) := by
+  have gap (v : Outcome) : max (Real.exp eps * (Q v).toReal - (P v).toReal) 0 =
+      Real.exp eps * (Q v).toReal - capEnvelope P Q eps v := by
+    simp only [capEnvelope]
+    rcases le_total ((P v).toReal) (Real.exp eps * (Q v).toReal) with h | h
+    · rw [max_eq_left (by linarith), min_eq_left h]
+    · rw [max_eq_right (by linarith), min_eq_right h]; ring
+  have exc : MathlibExt.Probability.CappedSourceVariationRadius.moved (fun w => (P w).toReal)
+      (fun w => Real.exp eps * (Q w).toReal) = excessMass P Q eps := by
+    simp only [MathlibExt.Probability.CappedSourceVariationRadius.moved, excessMass,
+      excessSet, Finset.sum_filter]
+    apply Finset.sum_congr rfl; intro v _
+    split_ifs with h
+    · exact max_eq_left (by linarith)
+    · exact max_eq_right (by linarith)
+  have slack : MathlibExt.Probability.CappedSourceVariationRadius.moved
+      (fun w => Real.exp eps * (Q w).toReal) (fun w => (P w).toReal) =
+      Real.exp eps - 1 + excessMass P Q eps := by
+    simp only [MathlibExt.Probability.CappedSourceVariationRadius.moved, gap]
+    exact sum_cq_minus_cap P Q eps
+  simp only [repairFun, MathlibExt.Probability.CappedSourceVariationRadius.refill, exc, slack,
+    gap, repairCoeff]
+  rfl
 
 open Classical in
 theorem repairFun_ge_cap {Outcome : Type*} [Fintype Outcome] [Nonempty Outcome]
     (P Q : PMF Outcome) (eps : ℝ) (heps : 0 ≤ eps)
     (hd : 0 < excessMass P Q eps) (w : Outcome) :
     capEnvelope P Q eps w ≤ repairFun P Q eps w := by
-  simp only [repairFun]
+  simp only [repairFun_eq]
   have ht := repairCoeff_nonneg P Q eps heps hd
   have hgap : 0 ≤ Real.exp eps * (Q w).toReal - capEnvelope P Q eps w := by
     linarith [capEnvelope_le_right P Q eps w]
@@ -285,7 +316,7 @@ theorem repairFun_le_cq {Outcome : Type*} [Fintype Outcome] [Nonempty Outcome]
     (P Q : PMF Outcome) (eps : ℝ) (heps : 0 ≤ eps)
     (hd : 0 < excessMass P Q eps) (w : Outcome) :
     repairFun P Q eps w ≤ Real.exp eps * (Q w).toReal := by
-  simp only [repairFun]
+  simp only [repairFun_eq]
   have ht0 := repairCoeff_nonneg P Q eps heps hd
   have ht1 := repairCoeff_le_one P Q eps heps hd
   have hgap : 0 ≤ Real.exp eps * (Q w).toReal - capEnvelope P Q eps w := by
@@ -317,7 +348,7 @@ theorem sum_repairFun {Outcome : Type*} [Fintype Outcome] [Nonempty Outcome]
   have h1 : ∑ w, repairFun P Q eps w =
       (∑ w, capEnvelope P Q eps w) + repairCoeff P Q eps *
         ∑ w, (Real.exp eps * (Q w).toReal - capEnvelope P Q eps w) := by
-    simp only [repairFun, Finset.sum_add_distrib, Finset.mul_sum]
+    simp only [repairFun_eq, Finset.sum_add_distrib, Finset.mul_sum]
   rw [h1, hsumCap, hgap, hcoeff]
   ring
 
