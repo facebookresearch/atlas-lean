@@ -6,25 +6,9 @@ $$
 \operatorname{Nil}(R/I)=J(R/I)\quad\text{for every ideal } I\subseteq R.
 $$
 
-In particular, $\operatorname{Nil}(R)=J(R)$ when $R$ is Jacobson.
-
 ## Remarks
 
 For an individual ideal, the pinned [quotient comparison](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Jacobson/Ideal.lean#L330 "Ideal.radical_eq_jacobson_iff_radical_quotient_eq_ringJacobson") relates equality of its two radicals to equality of the radicals in its quotient. The statement above tests all quotients of one ring.
-
-## Depends on
-
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
-- [Radical of an ideal](../products-and-powers-of-ideals/radical-of-ideal.md)
-- [Units characterization of the Jacobson radical of a commutative ring](../jacobson-radical-unit-characterization.md)
-- [Jacobson ring](jacobson-ring.md)
-
-## Proof depends on
-
-- [Quotients of Jacobson rings are Jacobson](quotients-of-jacobson-rings.md)
-- [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
 
 ## Sources
 
