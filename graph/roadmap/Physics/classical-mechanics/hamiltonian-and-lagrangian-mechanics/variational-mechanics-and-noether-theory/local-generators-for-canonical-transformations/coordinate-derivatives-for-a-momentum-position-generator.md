@@ -17,10 +17,7 @@ Both signs are positive because $dS_2=Q\cdot dP+p\cdot dq$.
 ## Proof depends on
 
 - [Partial derivative function of a differentiable function](../../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-eq-fderiv-apply-of-differe.md)
-
-## Expansion
-
-Attach the product differential of $P\cdot Q$ in (8.64)–(8.65) used before equating the $dP$ and $dq$ coefficients, pp. 243–244.
+- [Differential of the momentum–position pairing](differential-of-the-momentum-position-pairing.md)
 
 ## Sources
 
