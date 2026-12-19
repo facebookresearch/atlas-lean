@@ -10726,7 +10726,7 @@
   "Mathlib/GroupTheory/Complement": {"to": "GroupTheory/extensions-and-cohomology", "title": "Complements and transversals of subgroups"},
   "Mathlib/GroupTheory/Congruence": {"to": "GroupTheory/semigroups-and-monoids", "title": "Congruences and quotients of monoids"},
   "Mathlib/GroupTheory/Congruence/Star": {"to": "Algebra/star-structures", "title": "Involutions on quotients by congruences"},
-  "Mathlib/GroupTheory/Coprod/Basic": {"to": "GroupTheory/presentations-and-decision-problems/products-extensions-and-words-in-presented-group", "title": "Binary coproducts of unital magmas"},
+  "Mathlib/GroupTheory/Coprod/Basic": {"to": "GroupTheory/presentations-and-decision-problems/products-extensions-and-words-in-presented-group", "title": "The monoid presented by two unital magmas"},
   "Mathlib/GroupTheory/CoprodI": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Free products of groups and monoids"},
   "Mathlib/GroupTheory/Coset/Basic": {"to": "GroupTheory/group-basics", "title": "Cosets and coset spaces"},
   "Mathlib/GroupTheory/Coset/Card": {"to": "GroupTheory/group-basics", "title": "Lagrange's theorem and the index of a subgroup"},
