@@ -54,25 +54,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module asks for membership in `Cslib.Complexity.NP`. The other half of NP-completeness,
+`satDec_polyManyOneRed_vectorBinPacking`, is proved in
+`CSLibExt.Complexity.NPComplete.VectorBinPackingHardness`.
 -/
 
 /-- **VECTOR BIN PACKING belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem_wanted vectorBinPacking_mem_NP :
     vectorBinPackingDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to VECTOR BIN PACKING.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-Woeginger (1997) for the vector-packing model; for explicit hardness with a bin-count threshold in
-dimension two, see A. Ray, *There is no APTAS for 2-dimensional vector bin packing: Revisited*,
-arXiv:2104.13362v2, §2, Lemma 5 and proof of Theorem 6. Garey and Johnson (1979), [SR1], concerns
-scalar bin packing. -/
-public theorem_wanted satDec_polyManyOneRed_vectorBinPacking :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec vectorBinPackingDec
 
 end MetaMathlibExt.Complexity.NPComplete.VectorBinPacking
