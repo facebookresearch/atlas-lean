@@ -14,3 +14,5 @@ The moduli stack Bun_G of principal G-bundles and Weil's adelic uniformization, 
 - [Stack of singularities of a quasi-smooth derived Artin stack](stack-of-singularities.md)
 - [Global nilpotent cone for de Rham local systems](de-rham-global-nilpotent-cone.md)
 - [Ind-coherent sheaves with global nilpotent singular support](ind-coherent-nilpotent-support.md)
+- [Semi-infinite strata of the relative degree-one affine Grassmannian](relative-degree-one-affine-grassmannian-semi-infinite-strata.md)
+- [Conservativity of the Borel constant term on the degree-one local Hecke stack](degree-one-local-hecke-stack-constant-term-conservativity.md)
