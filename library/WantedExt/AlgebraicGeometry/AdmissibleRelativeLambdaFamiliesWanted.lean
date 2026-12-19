@@ -149,34 +149,8 @@ theorem_wanted affine_limit_descent
     (RP : ReindexingProofs X x n P V d H D Q T.toProjectiveBundleTheory F) :
     LimitDescent X x n P V d H D Q T.toProjectiveBundleTheory F RP PC
 
-
 /-- Native GL1 units and scalar action, fixed by actual matrix coordinates. -/
 def_wanted scalingParameterTheory [FrameTheory 1] : ScalingParameterTheory
-
-/-- Change of frame and scaling preserve admissibility. Let $X$ be an integral, Noetherian, proper
-and projective complex variety, smooth of dimension $d$, with a complex point $x$ and an ample line
-bundle $H$, and let $n > 0$. Families over a complex scheme $S$ are framed rank-$n$ relative
-λ-connections on $X \times S$ over $S$; admissibility (`IsAdmissible`) is taken for the given
-pullback system with its coherence, unit-fibre comparison and fibre tests, and the given dualizing
-complexes, proper pullbacks and characteristic class theory. Then for every complex scheme $S$ and
-every admissible family $E$ over $S$, changing the frame of $E$ by an automorphism of
-$\mathcal{O}_S^n$, or scaling $E$ by a unit of $\Gamma(S, \mathcal{O}_S)$, gives an admissible
-family (`ActionAdmissibility`). -/
-theorem_wanted actionAdmissibility
-    (X : ComplexScheme) [IsComplexVariety X] (d : ℕ)
-    [SmoothOfRelativeDimension d X.hom] [IsProper X.hom] [IsNoetherian X.left] [IsIntegral X.left]
-    (_projective : ProjectiveSpace.IsProjective X)
-    (x : scalarBase ⟶ X) (n : ℕ) (_rank : 0 < n)
-    (H : LineBundle X.left) (_ample : IsAmpleLine H)
-    (P : PullbackSystem X x n) (PC : PullbackCoherence X x n P)
-    (V : UnitFibreComparison X x n P)
-    [IsComplexVariety (unitProduct X)] [SmoothOfRelativeDimension d (unitProduct X).hom]
-    (F : FibreTests X x n P V d H)
-    (D : ∀ (Y : ComplexScheme) [IsComplexVariety Y], DualizingComplex (space Y))
-    (Q : ∀ {Y Z : ComplexScheme} [IsComplexVariety Y] [IsComplexVariety Z]
-      (f : Y ⟶ Z) [IsProper f.left], ProperPullback (spaceMap f))
-    (T : CharacteristicClassTheory D Q) :
-    ActionAdmissibility X x n P V d H D Q T.toProjectiveBundleTheory F
 
 /-- Admissible families have the rank-$n$ Hilbert polynomial. Let $X$ be an integral, Noetherian,
 proper and projective complex variety, smooth of dimension $d$, with a complex point $x$ and an
