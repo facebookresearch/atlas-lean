@@ -38,7 +38,7 @@ competitors.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.4, p. 429 (at-most disjunctness convention). -/
+version of August 26, 2025, §22.3.1, Definition 22.3.3, p. 418 (not read; unverified). -/
 def Disjunct (d : ℕ) (M : Fin t → Fin N → Bool) : Prop :=
   ∀ (j : Fin N) (S : Finset (Fin N)), j ∉ S → S.card ≤ d →
     ∃ i, M i j = true ∧ ∀ k ∈ S, M i k = false
@@ -96,9 +96,9 @@ theorem isolation_mass (p : ℝ) (j : Fin N) (S : Finset (Fin N)) (hj : j ∉ S)
 For a matrix $M$ and fixed budget $d$, failure means that $M$ is not $d$-disjunct. With
 independent Bernoulli entries of parameter $p\in[0,1]$, sum the atom weights of all failures.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
+Source: defined here, following the hint of V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.4, p. 429 (failure event). -/
+version of August 26, 2025, §22.7, Exercise 22.4, p. 429, to choose the entries independently. -/
 noncomputable def failure (p : ℝ) (N d t : ℕ) : ℝ := by
   classical
   exact ∑ M ∈ univ.filter (fun M : Fin t → Fin N → Bool ↦ ¬Disjunct d M), ∏ i, rowWeight p (M i)
