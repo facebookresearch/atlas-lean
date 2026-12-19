@@ -10,13 +10,13 @@ Each sum acts on $D(A)$, and each spectrum on the right is the **ordinary** spec
 
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): self-adjointness includes equality of the domains of the operator and its adjoint.
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): the Hilbert space has a countable dense subset.
-- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/hilbert-adjoint-operator.md): for the bounded perturbations the condition is equality with their Hilbert adjoints.
+- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): for the bounded perturbations the condition is equality with their Hilbert adjoints.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): compactness of a bounded operator means that the image of the closed unit ball has compact closure.
 
 ## Proof depends on
 
 - [Compact operators send weakly null sequences to norm null sequences](../complete-continuity-of-compact-operators/tendsto-apply-of-is-compact-operator-of-2.md): for a singular Weyl sequence $u_n\in D(A)$ at $\lambda$, the vectors are weakly null, so $Ku_n\to0$ in norm. The residual for $A+K$ thus tends to zero as well. Applying the unbounded Weyl criterion puts $\lambda$ in the spectrum of every such sum.
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): at an isolated eigenvalue $\lambda$ of finite multiplicity the singleton spectral projection $P$ picks out its full eigenspace. The restriction of $A-\lambda I$ to the orthogonal complement has a bounded inverse there, since the remaining spectrum is separated from $\lambda$.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): at an isolated eigenvalue $\lambda$ of finite multiplicity the singleton spectral projection $P$ picks out its full eigenspace. The restriction of $A-\lambda I$ to the orthogonal complement has a bounded inverse there, since the remaining spectrum is separated from $\lambda$.
 - [Finite-rank operators are compact](../../spectral-theory/spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md): for nonzero real $\varepsilon$, the perturbation $K=\varepsilon P$ is compact and self-adjoint. It replaces $\lambda$ by $\lambda+\varepsilon$ on the whole eigenspace without changing the complementary restriction. Thus $\lambda$ is absent from this ordinary spectrum; points outside $\sigma(A)$ are already excluded by $K=0$.
 
 ## Expansion
@@ -25,7 +25,7 @@ Attach the equivalence in Lemma 6.17, pp. 170–171, between singular Weyl seque
 
 ## Related topics
 
-- [Essential Spectrum add compact](../../../not-yet-classified/essential-spectrum/essential-spectrum-add-compact.md): invariance in the Calkin quotient is stated there for bounded operators, not as an intersection of ordinary spectra of sums on a possibly proper domain.
+- [Essential Spectrum add compact](../essential-spectrum/essential-spectrum-add-compact.md): invariance in the Calkin quotient is stated there for bounded operators, not as an intersection of ordinary spectra of sums on a possibly proper domain.
 - [Singular sequences and the essential spectrum of a self-adjoint operator](../../spectral-theory/spectrum-of-self-adjoint-operators/singular-sequences.md): the bounded self-adjoint case relates singular sequences, the discrete spectrum and inversion on the complement of the kernel.
 
 ## Sources

@@ -10,7 +10,7 @@ The series has nonnegative terms. Its value is the rank when the range is finite
 
 - [Orthogonal projection](../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md): $P^2=P=P^*$ on $H$.
 - [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): the Hilbert norm topology is separable.
-- [Trace-class operators on an arbitrary Hilbert space](../../operator-theory/spectral-theory/trace-class-operators.md): the ordinary diagonal sum for a positive operator is allowed to be infinite; here $|P|=P$ since $P$ is positive and $P^2=P^*P$.
+- [Trace-class operators on an arbitrary Hilbert space](../../operator-theory/spectral-theory/trace-class-and-traces/trace-class-operators.md): the ordinary diagonal sum for a positive operator is allowed to be infinite; here $|P|=P$ since $P$ is positive and $P^2=P^*P$.
 
 ## Proof depends on
 

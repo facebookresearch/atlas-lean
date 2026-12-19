@@ -18,9 +18,9 @@ B_{i,s,t} = \hat\mu_{i,s,t} + v^{1/(1+\varepsilon)}\Big(\frac{c\log t^2}{s}\Big)
 $$
 
 where $\log$ is the
-[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 and $y^{a}$, for $y \ge 0$, the
-[real power](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md).
+[real power](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md).
 Robust UCB draws at time $t$ an arm maximizing $B_{i,T_i(t-1),t}$. A
 [policy](../canonical-bandit-model/policy.md) $\pi = (\pi_t)_{t \ge 1}$ for $K$ arms *follows Robust UCB* with
 parameters $\varepsilon$, $c$, $v$ and $\hat\mu$ if, for every round $t \ge 1$ and every history $h$ of
@@ -34,8 +34,8 @@ random or not, that is measurable in the history gives such a policy.
 - [History of a bandit interaction](../canonical-bandit-model/history.md)
 - [Pull count of an arm](../canonical-bandit-model/pull-count.md)
 - [Policy for a stochastic bandit](../canonical-bandit-model/policy.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real power of a real number](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real power of a real number](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Proof depends on
 

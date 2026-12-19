@@ -35,11 +35,11 @@ Lower bound: construct a packing of row-sparse subspaces on the Grassmannian, se
 
 ## Depends on
 
-- [Davis–Kahan sin θ theorem with a population eigengap](../../../../Analysis/numerical-analysis/eigenvalue-error-bounds/davis-kahan-sin-theta-theorem.md)
+- [Davis–Kahan sin θ theorem with a population eigengap](../../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/davis-kahan-sin-theta-theorem.md)
 
 ## Proof depends on
 
-- [Davis–Kahan sin θ theorem with a population eigengap](../../../../Analysis/numerical-analysis/eigenvalue-error-bounds/davis-kahan-sin-theta-theorem.md)
+- [Davis–Kahan sin θ theorem with a population eigengap](../../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/davis-kahan-sin-theta-theorem.md)
 
 ## Sources
 
