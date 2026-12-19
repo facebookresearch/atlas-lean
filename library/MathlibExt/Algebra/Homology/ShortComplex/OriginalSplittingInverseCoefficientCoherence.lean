@@ -37,7 +37,8 @@ variable {C : Type uC} [Category.{vC} C] [Preadditive C]
 theorem map_inverseDefect
     (p : S.X₁ ≅ T.X₁) (q : S.X₃ ≅ T.X₃) (d : S.X₃ ⟶ T.X₁) :
     H.map (inverseDefect p q d) =
-      inverseDefect (H.mapIso p) (H.mapIso q) (H.map d) := by
+      inverseDefect (S := S.map H) (T := T.map H)
+        (H.mapIso p) (H.mapIso q) (H.map d) := by
   change H.map (-(q.inv ≫ d ≫ p.inv)) = -(H.map q.inv ≫ H.map d ≫ H.map p.inv)
   rw [H.map_neg, H.map_comp, H.map_comp]
 
@@ -56,14 +57,17 @@ theorem map_isoMk_inv
     H.mapShortComplex.map (isoMk s t p q d).inv =
       (isoMk (s.map H) (t.map H) (H.mapIso p) (H.mapIso q) (H.map d)).inv := by
   change H.mapShortComplex.map
-      (homMk t s p.inv q.inv (inverseDefect p q d)) = _
+      (homMk t s p.inv q.inv (inverseDefect (S := S) (T := T) p q d)) =
+    homMk (t.map H) (s.map H) (H.map p.inv) (H.map q.inv)
+      (inverseDefect (S := S.map H) (T := T.map H)
+        (H.mapIso p) (H.mapIso q) (H.map d))
   rw [map_homMk, map_inverseDefect]
-  rfl
 
 /-- A faithful additive functor reflects vanishing of the inverse-defect coordinate. -/
 theorem map_inverseDefect_eq_zero_iff [H.Faithful]
     (p : S.X₁ ≅ T.X₁) (q : S.X₃ ≅ T.X₃) (d : S.X₃ ⟶ T.X₁) :
-    inverseDefect (H.mapIso p) (H.mapIso q) (H.map d) = 0 ↔
+    inverseDefect (S := S.map H) (T := T.map H)
+      (H.mapIso p) (H.mapIso q) (H.map d) = 0 ↔
       inverseDefect p q d = 0 := by
   rw [← map_inverseDefect, ← H.map_zero]
   exact Functor.map_injective_iff H (inverseDefect p q d) 0
