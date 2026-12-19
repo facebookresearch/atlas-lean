@@ -24,7 +24,6 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.O3UnitChainsNoWaitWeightedCompletionDefs
-public import CSLibExt.Complexity.NPComplete.O3UnitChainsNoWaitWeightedCompletionMemNP
 
 @[expose] public section
 

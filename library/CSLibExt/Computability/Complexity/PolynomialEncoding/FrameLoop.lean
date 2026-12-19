@@ -13,6 +13,7 @@ public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.CookLevin
 import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.BinaryCspVerify
 import CSLibExt.Computability.Complexity.MapFirst
@@ -1103,6 +1104,14 @@ private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bo
   obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
   exact ⟨bs, hb, List.mapM_eq_some_iff_forall₂.mp hm⟩
 
+-- A decoded list splits into the delimited payloads of its elements.
+theorem decoded_list_blocks {α : Type} [BitstringEncoding α] {x : List Bool}
+    {as : List α} (h : bitDecode (α := List α) x = some as) :
+    ∃ bs : List (List Bool), x = (bs.map delimit).flatten ∧
+      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
+  obtain ⟨bs, hb, hf⟩ := blocks_of_decode h
+  exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb, hf⟩
+
 theorem allF_decode {α : Type} [BitstringEncoding α] {P : List Bool → List Bool → Bool}
     {Q : α → Bool} {c x : List Bool} {as : List α} (h : bitDecode (α := List α) x = some as)
     (hPQ : ∀ b a, bitDecode (α := α) b = some a → P c b = Q a) : allF P c x = as.all Q := by
@@ -1317,5 +1326,16 @@ theorem polyDecodable_list {α : Type} [BitstringEncoding α] (hα : PolyDecodab
   have h := polyAllF (P := fun _ b => (bitDecode (α := α) b).isSome) (hα _ polyAfterFrame)
     (polyConst []) hg
   simpa [decode_list_isSome] using h
+
+-- A raw binary natural payload is empty exactly when it decodes to `0`.
+theorem isEmpty_eq_decide_decodeNat_zero (p : List Bool) :
+    p.isEmpty = decide (decodeNat p = 0) := by
+  rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_eq, decodeNat_eq_zero_iff]
+
+-- The binary size of a decoded natural exceeds the raw payload length by at most one.
+theorem decodeNat_size_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+  rw [← BinaryNatEncoding.length_encodeNat,
+    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
+  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
 end Cslib.Complexity.PolynomialEncoding.FrameLoop

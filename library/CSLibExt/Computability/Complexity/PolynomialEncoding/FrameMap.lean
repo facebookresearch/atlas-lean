@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+public import MathlibExt.Computability.BinaryNatEncoding
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.CookLevin
 import Mathlib.Tactic.FinCases
@@ -316,5 +318,17 @@ theorem frameMarks_frames (ps : List (List Bool)) :
   induction ps with
   | nil => rfl
   | cons p ps ih => simp [one, ih, List.replicate_succ]
+
+-- The closing bit that turns a raw binary natural payload into its canonical encoding.
+def natCloseBit (l : Option Bool) : List Bool := if l = some false then [true] else []
+
+-- Appending the closing bit of the last bit read turns any raw payload into the canonical encoding
+-- of its decoded natural number.
+theorem append_natCloseBit (p : List Bool) :
+    p ++ natCloseBit p.getLast? = bitEncode (Computability.decodeNat p) := by
+  rw [BinaryNatEncoding.bitEncode_nat,
+    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, natCloseBit,
+    Cslib.Complexity.FramedCNF.normalizeNat]
+  split_ifs <;> simp
 
 end Cslib.Complexity.PolynomialEncoding.FrameMap

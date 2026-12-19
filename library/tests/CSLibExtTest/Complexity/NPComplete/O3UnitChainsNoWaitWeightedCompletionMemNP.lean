@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Complexity.NPComplete.O3UnitChainsNoWaitWeightedCompletionMemNP
+import CSLibExtTest.Complexity.NPComplete.UnitShopChainsHelpers
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fin.VecNotation
@@ -30,17 +31,7 @@ open MetaMathlibExt.Complexity.NPComplete
 open MetaMathlibExt.Complexity.NPComplete.F3UnitChainsWeightedCompletion
   (F3UnitChainsWeightedCompletionInstance WellFormed)
 open MetaMathlibExt.Complexity.NPComplete.O3UnitChainsNoWaitWeightedCompletion
-
-/-- Arcs that go strictly upward are acyclic. -/
-private theorem acyclic_of_increasing (chains : List (ℕ × ℕ)) (h : ∀ a ∈ chains, a.1 < a.2)
-    (i : ℕ) : ¬ Relation.TransGen (fun u v => (u, v) ∈ chains) i i := by
-  intro hc
-  have key : ∀ a b, Relation.TransGen (fun u v => (u, v) ∈ chains) a b → a < b := by
-    intro a b hab
-    induction hab with
-    | single h' => exact h _ h'
-    | tail _ hbc ih => exact ih.trans (h _ hbc)
-  exact lt_irrefl _ (key _ _ hc)
+open CSLibExtTest.Complexity.NPComplete.UnitShopChainsHelpers (acyclic_of_increasing)
 
 /-- Empty instance: zero jobs, no arcs, bound `0`. -/
 private abbrev emptyInst : F3UnitChainsWeightedCompletionInstance := ([], [], 0)
