@@ -24,11 +24,14 @@ Internal Stage 2 combinatorial reduction from 3-dimensional matching
 (`ThreeDimensionalMatching.ThreeDimensionalMatchingFeasible`) to exact 4-bin packing
 (`ExactFourBin`), with item-list length, positivity, sum, and feasibility equivalence.
 
-This reduction (mixed-radix bases `(9, 4q, 4q, 4q)` with type weights `1, 4, 16, 64`, extra dummy
-items controlled by `cut`, and exact 4-item bins) is derived here. The feasibility equivalence
-`threeDM_iff_exactFourBin` is proved for well-formed instances with `1 ≤ q` in which every value
-`i < q` occurs exactly `2` times (if `i < cut`) or `3` times (otherwise) in each of the three
-coordinates.
+This reduction is adapted from the 3-DIMENSIONAL MATCHING to 4-PARTITION transformation in
+M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), Section 4.2 (not read;
+unverified). The construction here uses mixed-radix bases `(9, 4q, 4q, 4q)` with type weights
+`1, 4, 16, 64`, extra dummy items for coordinates occurring `2` or `3` times controlled by the
+`cut` parameter, and exact bins of `4` items with no size window; these details are not compared
+here with the book's construction. The feasibility equivalence `threeDM_iff_exactFourBin` is
+proved for well-formed instances with `1 ≤ q` in which every value `i < q` occurs exactly `2`
+times (if `i < cut`) or `3` times (otherwise) in each of the three coordinates.
 -/
 
 @[expose] public section
