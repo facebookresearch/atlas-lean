@@ -2,7 +2,7 @@
 
 Consider the analytic set $C=\{(z,w)\in\mathbb C^2:w^2=z^3\}$. Its regular locus is $C\setminus\{(0,0)\}$, and each point there has complex dimension one. The origin is singular, but $\dim_{(0,0)}C=1$. Thus $C$ has dimension one and is of pure dimension one.
 
-Here regularity of dimension $k$ means that, after permuting the ambient coordinates, the set is locally a graph over an open set of $\mathbb C^k$. The dimension at a singular point is the largest dimension of regular points found in every neighborhood of that point. Pure dimension one means that all the regular points have dimension one; it does not mean every point is regular.
+Here a point is regular of dimension $k$ if, after permuting the ambient coordinates, the set agrees near it, in some product neighborhood, with the graph of a holomorphic map from an open subset of $\mathbb C^k$. The dimension at any point is the largest $k$ such that every neighborhood of the point contains a regular point of dimension $k$. Pure dimension one means that all the regular points have dimension one; it does not mean every point is regular.
 
 ## Depends on
 
@@ -12,7 +12,7 @@ Here regularity of dimension $k$ means that, after permuting the ambient coordin
 ## Proof depends on
 
 - [An injective holomorphic map is biholomorphic onto its image](../../geometric-function-theory/injective-holomorphic-maps/is-biholomorphic-on-image-of-inj-on.md): away from the origin, $w\ne0$. Squaring is injective in a small disc about $w$ disjoint from its negative, so it has a holomorphic inverse on the image. Apply this inverse to $z^3$ to obtain the local graph.
-- [Zeros are not isolated in dimension `≥ 2`](frequently-eq-zero-nhds-ne.md): the origin is not isolated, ruling out local graph dimension zero. The cusp contains no neighborhood of the origin, so dimension two is impossible there. For dimension one a coordinate projection would have to be injective locally; neither projection is. Thus the nonzero points approaching the origin all have dimension one.
+- [Zeros are not isolated in dimension `≥ 2`](frequently-eq-zero-nhds-ne.md): the origin is not isolated, ruling out local graph dimension zero. The cusp contains no neighborhood of the origin, so dimension two is impossible there. For dimension one a coordinate projection would have to be injective locally; neither projection is. Hence the origin is singular. Every neighborhood of it contains points of $C\setminus\{(0,0)\}$, which are regular of dimension one by the previous item, so $\dim_{(0,0)}C=1$.
 
 ## Related topics
 
