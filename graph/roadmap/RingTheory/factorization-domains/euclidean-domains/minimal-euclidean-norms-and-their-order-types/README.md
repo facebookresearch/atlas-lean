@@ -10,6 +10,10 @@ Euclidean division needs a smaller remainder, not necessarily a smaller natural 
 
 - [A natural-number Euclidean function on an integral domain](../euclidean-division.md)
 - [The Euclidean algorithm for a pair of elements](../euclidean-algorithm.md)
+- [The quotient-adjoining ring and its factorization value](quotient-adjoining-ring-and-its-factorization-value.md)
+- [The factorization value has the prescribed ordinal range](range-of-the-constructed-factorization-value.md)
+- [The constructed factorization value is a Euclidean norm](the-constructed-factorization-value-is-euclidean.md)
+- [The constructed Euclidean norm is pointwise least](the-constructed-euclidean-norm-is-minimal.md)
 
 ## Sources
 
