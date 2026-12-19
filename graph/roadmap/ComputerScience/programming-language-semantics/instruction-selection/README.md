@@ -5,3 +5,4 @@ Translating intermediate-code trees into machine instructions by covering them w
 - [Tilings of intermediate-code trees](tilings-of-intermediate-code-trees.md)
 - [Completeness from valid schematic primitive tiles](exists-of-primitive-tiles.md)
 - [Optimal tiling by dynamic programming](optimal-tiling-by-dynamic-programming.md)
+- [Sethi–Ullman: optimal code generation for expression trees](sethi-ullman-optimal-register-numbering.md)

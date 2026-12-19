@@ -40,3 +40,4 @@
 - [Map id](map-id-2.md)
 - [Map eq self](map-eq-self.md)
 - [Map eq self](map-eq-self-2.md)
+- [Ariola–Felleisen: the call-by-need lambda calculus](call-by-need-lambda-calculus.md)

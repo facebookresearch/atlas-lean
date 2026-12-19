@@ -9,3 +9,4 @@ Moggi's account of notions of computation: Kleisli triples and monads, strong mo
 - [The computational metalanguage and its interpretation](the-computational-metalanguage-and-its-interpretation.md)
 - [Term models of the computational metalanguage](term-models-of-the-computational-metalanguage.md)
 - [λc-models](lambda-c-models.md)
+- [Plotkin–Power: algebraic operations and generic effects](algebraic-operations-and-generic-effects.md)

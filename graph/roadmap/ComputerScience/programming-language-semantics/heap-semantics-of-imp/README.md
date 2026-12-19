@@ -34,3 +34,4 @@
 A small heap language with allocation sites, an interface for later pointer analysis, has its own small-step semantics.
 
 - [A heap language for pointer analysis](a-heap-language-for-pointer-analysis/README.md)
+- [Relaxed memory models](relaxed-memory-models/README.md)

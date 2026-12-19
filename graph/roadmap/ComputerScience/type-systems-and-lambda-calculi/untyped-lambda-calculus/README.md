@@ -5,3 +5,5 @@ The theory of the untyped λ-calculus beyond confluence: solvability, head norma
 - [β-reduction and confluence](beta-reduction-and-confluence/README.md)
 - [Solvability and Böhm's theorem](solvability-and-bohm-s-theorem/README.md)
 - [Intersection types](intersection-types/README.md)
+- [Lambda theories and models](lambda-theories-and-models/README.md)
+- [Reduction strategies and sharing](reduction-strategies-and-sharing/README.md)

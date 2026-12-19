@@ -42,3 +42,6 @@
 - [The translation of an abstraction passes the translated function to its continuation](eval-cbn-lam-iff.md)
 - [Call-by-name evaluation is preserved by the CPS translation](cbn-eval-n.md)
 - [Plotkin's simulation theorem for the call-by-name CPS translation](cbn-simulation.md)
+- [Plotkin: indifference of the CPS translation](indifference-of-the-cps-translation.md)
+- [Sabry–Felleisen: equational correspondence for CPS](sabry-felleisen-cps-equational-correspondence.md)
+- [Felleisen–Hieb: syntactic theories of control and state](felleisen-hieb-calculi-of-control-and-state.md)

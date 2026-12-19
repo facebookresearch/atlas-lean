@@ -43,3 +43,4 @@
 - [Correctness of flat closure conversion for closed programs](closure-convert-flat-correct.md)
 - [Flat closure conversion preserves scoping](convert-flat-scoped.md)
 - [Flat closure conversion of a closed term is well scoped](closure-convert-flat-scoped.md)
+- [Ahmed–Blume: typed closure conversion is fully abstract](fully-abstract-closure-conversion.md)

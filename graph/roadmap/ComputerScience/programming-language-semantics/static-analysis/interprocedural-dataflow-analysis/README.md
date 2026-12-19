@@ -13,3 +13,6 @@ Dataflow analysis across procedure calls in the IFDS framework of Reps, Horwitz 
 - [Dyck reachability on bidirected graphs is symmetric](dyck-reachability-on-bidirected-graphs-is-symm.md)
 - [Dyck reachability on bidirected graphs in almost-linear time](dyck-reachability-on-bidirected-graphs-in-almo.md)
 - [Dyck reachability is as hard as context-free recognition](dyck-reachability-is-as-hard-as-context-free-r.md)
+- [Reps: undecidability of context-sensitive data dependence](context-sensitive-data-dependence-undecidable.md)
+- [Landi: undecidability of may-alias analysis](undecidability-of-static-alias-analysis.md)
+- [Horwitz: precise flow-insensitive may-alias analysis is NP-hard](flow-insensitive-may-alias-is-np-hard.md)

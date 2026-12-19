@@ -35,3 +35,5 @@
 - [The answer type is irrelevant without abort](answer-irrelevant.md)
 - [Abort-free programs never get stuck](final-or-step-abort-free.md)
 - [Syntactic soundness for abort-free programs](has-type-and-final-or-step-abort-free.md)
+- [Parigot: the lambda-mu calculus and classical normalization](strong-normalization-of-the-lambda-mu-calculus.md)
+- [Curien–Herbelin: the duality of computation](duality-of-computation.md)

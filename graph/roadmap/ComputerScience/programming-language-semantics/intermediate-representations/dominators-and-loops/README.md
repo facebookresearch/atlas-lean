@@ -18,3 +18,4 @@ Computing the [dominance relation](../dominance-and-static-single-assignment-for
 - [Back edges and natural loops](back-edges-and-natural-loops.md)
 - [Natural loops are disjoint, nested or share a header](natural-loops-are-disjoint-nested-or-share-a-header.md)
 - [Hoisting a loop-invariant assignment](hoisting-a-loop-invariant-assignment.md)
+- [Hecht–Ullman: characterizing reducible flow graphs](characterizing-reducible-flow-graphs.md)

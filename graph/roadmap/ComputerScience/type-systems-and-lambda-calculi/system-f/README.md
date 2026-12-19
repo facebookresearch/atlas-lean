@@ -17,3 +17,5 @@
 - [Curry-style System F](curry-style-system-f/README.md)
 - [Full reduction and subject reduction for pure System F](full-reduction-and-subject-reduction-for-pure-sy/README.md)
 - [Atomic polymorphism](atomic-polymorphism/README.md)
+- [Pitts: operationally based parametricity for polymorphic types](operational-parametricity-for-polymorphism.md)
+- [Kennedy: parametricity for units of measure](parametricity-for-dimension-types.md)
