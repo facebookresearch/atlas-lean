@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# ZEIGER is NP-complete
+# ZEIGER: definitions
 
 Source:
 S. Ruangwises, "NP-completeness and physical zero-knowledge proofs for Zeiger", in WALCOM:
@@ -16,7 +16,6 @@ doi:10.1007/978-981-96-2845-2_20 (arXiv:2409.14308).
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -28,7 +27,7 @@ public import Mathlib.Data.Fintype.Prod
 namespace MetaMathlibExt.Complexity.NPComplete.Zeiger
 
 /-!
-# ZEIGER is NP-complete
+# ZEIGER: definitions
 
 INSTANCE: a rectangular grid, each cell having an arrow pointing in a horizontal or vertical
 direction; some cells also contain a positive integer.
@@ -47,12 +46,7 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states membership in `Cslib.Complexity.NP`, one of the two halves of NP-completeness
-described in `WantedExt/README.md`. The other half, a polynomial-time many-one reduction
-(`Cslib.Complexity.PolyManyOneRed`) from a proved NP-complete language, is a planned page until
-the problem that the cited hardness proof reduces from is proved NP-complete here;
-`Cslib.Complexity.NPHard.of_polyManyOneRed` and `Cslib.Complexity.NPComplete.mk` then combine the
-two.
+The verifier for `zeiger_mem_NP` uses a list of the distinct values on each ray.
 -/
 
 /-- An instance: the grid row by row; each cell is `(d, a)`, arrow `d` (`0` up, `1` right,
@@ -95,10 +89,5 @@ noncomputable def zeigerDec :
       (α := ZeigerInstance) x with
   | some i => decide (WellFormed i ∧ ZeigerFeasible i)
   | none => false
-
-/-- **ZEIGER belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem_wanted zeiger_mem_NP :
-    zeigerDec ∈ Cslib.Complexity.NP
 
 end MetaMathlibExt.Complexity.NPComplete.Zeiger
