@@ -22,10 +22,12 @@ Here $\operatorname{ord}_0(P)$ is the greatest $r$ such that $X^r\mid P$. The su
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for Lemma 2.4 (v2, pp. 5–6): in each nonzero determinant term the derivative orders total $\binom{\ell}{2}$, and whenever $f^{(i)}\ne0$ one has $\operatorname{ord}_0(f^{(i)})\ge\operatorname{ord}_0(f)-i$.
 - [Extending a linearly independent set within a larger set](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-linear-indep-on-extension.md), to express a nonzero sum using an independent subfamily. For $d$ retained terms with first index $j$, one has $d\le\ell+1-j$.
 - For an independent subfamily with nonzero coefficients and large enough exponents, the column replacement and Lemmas 2.4–2.5 bound the order by the first retained $\alpha_j$ plus $\binom{d}{2}$. To remove the lower limits on exponents, the proof multiplies the whole sum by $X^\ell(uX+v)^\ell$: this increases both its order and every $\alpha_j$ by $\ell$ (v2, p. 7).
+- [Lower bound on the order at zero of a polynomial Wronskian](wronskian-order-lower-bound.md)
+- [Order at zero of an independent sum of shifted powers](independent-shifted-power-sum-order.md)
 
 ## Expansion
 
-Formalize Theorem 2.1 (v2, statement p. 5, proof p. 7), retaining the maximum over the original term indices.
+The Wronskian lower bound and the independent-family estimate cover Lemma 2.4 and equation (1) in the proof of Theorem 2.1. To obtain equation (2), restrict to an independent subfamily, discard terms with zero coefficients in that representation, and compare the retained term count with the number of original indices from the first retained index onward. Then remove the exponent lower bounds by multiplying by $X^\ell(uX+v)^\ell$ and subtracting the resulting increase of $\ell$ in the order at zero (arXiv v2, p. 7).
 
 ## Related results
 
