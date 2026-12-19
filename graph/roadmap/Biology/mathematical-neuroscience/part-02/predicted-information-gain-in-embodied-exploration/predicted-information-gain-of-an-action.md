@@ -18,11 +18,11 @@ PIG is computable from the agent's own model: imagine each outcome $s^*$, measur
 
 The source's claims beyond the statement above.
 
-Little and Sommer, Section 3.3, Eq. (9) and the sentences before it: "PIG represents a utility function that can be used to guide exploration. Since greedy maximization of PIG is optimal for the unembodied agent, one might expect a similar strategy to be promising for an embodied agent. Unlike the unembodied control, however, the embodied agent [PIG(greedy)] would only be able to select its action, not its state:"
+Little and Sommer, Section 3.3, Eq. (9) and the sentences before it: PIG serves as a utility function for steering exploration; since greedy PIG maximization is the optimal choice when the agent is unembodied, a similar strategy might be expected to work well for an embodied agent, which, unlike in the unembodied control, can choose only its action and not its state, giving the embodied agent PIG(greedy):
 
 $$a_{\mathrm{PIG(greedy)}} := \arg\max_a \mathrm{PIG}(a,s) \qquad (9)$$
 
-Section 3.3, after Eq. (10): "Applying the VI algorithm to PIG, we construct a behavioral policy PIG(VI) that coordinates actions over several time steps toward the approximate maximization of expected information gain".
+Section 3.3, after Eq. (10): running the VI algorithm on PIG yields a behavioural policy, PIG(VI), whose actions are coordinated across several time steps so as to approximately maximize the expected information gain.
 
 ## Expansion
 

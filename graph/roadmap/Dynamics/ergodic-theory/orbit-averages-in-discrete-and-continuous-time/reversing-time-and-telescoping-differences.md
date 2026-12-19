@@ -9,7 +9,7 @@ Two changes to a record of observations have especially simple effects. In an in
 
 ## Proof depends on
 
-- [Sublinear endpoint observations](averages-on-an-infinite-measure-space.md) control the last term of a telescoping sum when its potential is integrable.
+- [Sublinear endpoint observations](birkhoff-averages-on-infinite-measure-spaces/time-averages-on-an-infinite-measure-space.md) control the last term of a telescoping sum when its potential is integrable.
 
 ## Expansion
 

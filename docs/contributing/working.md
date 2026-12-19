@@ -6,10 +6,10 @@
   [next section](#say-how-a-pull-request-touches-the-graph) asks. It runs no
   sync: a later
   [graph-sync batch](../graph/maintaining.md#graph-sync-batches) writes its
-  new declarations' pages, annotation rows, folder-list items, digests and
+  new declarations' pages, annotation rows, folder-list items and
   placements.
 - **A graph pull request** changes the wiki: `graph/`,
-  `scripts/taxonomy.json`, `scripts/wiki-sync.json`, the card move ledger
+  `scripts/taxonomy.json`, the card move ledger
   (`scripts/card-moves.jsonl`, `scripts/card-moves.d/`) and
   `scripts/mathgraph-map.jsonl`. It changes Lean only as the
   [graph rules](../graph/rules.md) allow, such as an expansion's wanted
@@ -51,6 +51,16 @@
 Details: [The `Graph:` line](graph-in-pull-requests.md#the-graph-line),
 [`Place:` lines](graph-in-pull-requests.md#place-lines),
 [Changed declarations](graph-in-pull-requests.md#changed-declarations).
+
+## Size
+
+Each pull request carries one coherent unit of work: one section of a source,
+one theorem with the lemmas it needs, or one folder of pages. Every pushed head
+triggers checks and every pull request needs a review and a merge-group build,
+so group small related items; keep a pull request readable in one pass (a few
+hundred added Lean lines and a handful of files); put moves and renames that
+change no statement in their own pull requests; and keep a draft until it is
+ready, pushing groups of commits as you go.
 
 ## Public references
 

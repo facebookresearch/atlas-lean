@@ -1,6 +1,5 @@
-# The Markdown extensions the site builds its pages with, as website/mkdocs.yml lists them: scripts/graph/sync_wiki.py
-# renders a page with them (renderer) to check an edit, as the site shows it. A copy that the graph's tools own, so
-# that they read no file of the site; while website/mkdocs.yml exists, test_sync_wiki holds this list to its own.
+# The Markdown extensions the site builds its pages with: scripts/graph/sync_wiki.py renders a page with them
+# (renderer) to check an edit, as the site shows it.
 markdown_extensions:
   - attr_list
   # Statement boxes carry h6 note headings; keep them out of the TOC.

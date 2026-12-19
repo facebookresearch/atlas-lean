@@ -1,10 +1,15 @@
 # ε-subdifferential of a convex function
 
-Let $X$ be a real normed space with dual $X^*$, let $f : X \to (-\infty, \infty]$ be a convex function, finite at $x$, and let $\varepsilon > 0$. The *ε-subdifferential* of $f$ at $x$ is
+Let $X$ be a real normed space with dual $X^*$, let $f : X \to [-\infty, +\infty]$, let $x \in X$
+and let $\varepsilon$ be a real number. When $f(x)$ is finite, the *ε-subdifferential* of $f$ at
+$x$ is
 
-$$\partial_\varepsilon f(x) = \{x^* \in X^* : f(z) \ge f(x) - \varepsilon + \langle z - x, x^* \rangle \text{ for all } z \in X\}.$$
+$$\partial_\varepsilon f(x) = \{x^* \in X^* : f(z) \ge f(x) - \varepsilon + \langle z - x, x^* \rangle \text{ for all } z \in X\};$$
 
-Its elements are the *ε-subgradients*, or approximate subgradients, of $f$ at $x$. Each $\partial_\varepsilon f(x)$ is the intersection, over the $z$ with $f(z) < \infty$, of the weak\*-closed half-spaces $\{x^* : \langle z - x, x^* \rangle \le f(z) - f(x) + \varepsilon\}$, so it is a weak\* closed convex subset of $X^*$; these sets shrink as $\varepsilon$ decreases, and letting $\varepsilon \downarrow 0$ in each inequality shows that their intersection over all $\varepsilon > 0$ is the subdifferential $\partial f(x)$. The source works in a real locally convex Hausdorff space; here $X$ is normed, as on the subdifferential page.
+when $f(x)$ is $-\infty$ or $+\infty$, it is empty. Neither convexity of $f$ nor $\varepsilon > 0$
+is required. Its elements are the *ε-subgradients*, or approximate subgradients, of $f$ at $x$.
+The source works in a real locally convex Hausdorff space; here $X$ is normed, as on the
+subdifferential page.
 
 ## Depends on
 

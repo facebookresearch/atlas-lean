@@ -22,6 +22,7 @@ In particular $\Theta$ on $W_\infty$ (and on $W$) does not depend on the choice 
 
 ## Sources
 
-- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
+- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009), <https://math.stanford.edu/~conrad/papers/notes.pdf>: §15.1, Theorem 15.1.7 (Sen, p. 261) and Remark 15.1.8 after it (pp. 261–262), and its proof, which constructs the operator as $\log(U_\gamma)/\log(\psi(\gamma))$ on a small open subgroup (pp. 262–263). Brinon–Conrad normalize the operator by $\log\psi(\gamma)$ for the character $\psi$ that cuts out $K_\infty$ ((15.1.2), (15.1.3)); theirs is the operator here divided by the nonzero constant $\log\psi(\gamma)$, with $\gamma$ the fixed generator of $\Gamma$ (derived here), the kind of constant rescaling they note after (15.1.3) when $\psi$ changes.
+- For comparison, J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
   §4.3.4: the logarithm (4.14), p. 101; Definition 4.30 and (4.15), Definition 4.31 ((4.16), written "for any $\sigma \in \Gamma_r$", where $\sigma = 1$ must be excluded since $\log 1 = 0$), Remark 4.32 (for the cyclotomic $\mathbb{Z}_p$-extension $\log$ may be replaced by $\log \chi$), and Theorem 4.33 with its proof, p. 102; the sentence after Theorem 4.33 ("Sen's operator Θ on W∞ (and on W) does not depend on the choice of r and Wr") and Example 4.37 ($\Theta$ is multiplication by $i$ on a one-dimensional representation with $\sigma(e) = \chi(\sigma)^i e$), p. 103.
