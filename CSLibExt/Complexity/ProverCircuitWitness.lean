@@ -40,7 +40,7 @@ local notation "Bits" => fun n : ℕ ↦ Fin n → Bool
 /-- **A fixed-length message describing the prover's reply circuit.**
 Store two ordered wire numbers for each of $s$ binary NAND gates and one for each of $a$
 reply bits. All addresses occupy $u$ bits. Inputs come first, then gates in evaluation order.
-Not every bit pattern is a valid circuit description.
+Depending on the dimensions, a bit pattern may fail to describe a valid circuit.
 
 Source: Arora and Barak, 8 January 2007 draft, proof of Theorem 8.20, p. 162,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. A circuit is the source's first message;
@@ -92,8 +92,9 @@ def unpack {s a u : ℕ} (n : ℕ) (D : Description s a u) : Option (Circuit Nan
   else none
 
 /-- **Every bounded strategy circuit has a checked first message.**
-For $n$ input bits and $s$ gates, choose $u=\lceil\log_2(n+s)\rceil$. Every circuit with $a$
-output bits decodes from a message of exactly $(2s+a)u$ bits. Free output wires may be inputs,
+For $n$ input bits and $s$ gates, let $u$ be the least natural number with $n+s\le 2^u$ (so
+$u=0$ when $n+s\le1$). Every circuit with $a$ output bits decodes from a message of exactly
+$(2s+a)u$ bits. Free output wires may be inputs,
 repeated wires, or gates. There is no charge for announcing the fixed dimensions.
 
 Source: Arora and Barak, 8 January 2007 draft, proof of Theorem 8.20, p. 162,
@@ -143,7 +144,8 @@ def verify {R Q : Type*} {n a s u : ℕ} (D : Description s a u) (t : ℕ)
   | some C => check r (history ask (fun h q ↦ C.eval nandOp (view h q)) r t)
 
 /-- **Checking a single fixed circuit preserves interactive soundness.**
-Suppose every deterministic public-history strategy is accepted on at most $B$ private tapes.
+Let the set of private tapes be finite (it may be empty). Suppose every deterministic
+public-history strategy is accepted on at most $B$ private tapes.
 For any fixed message, of any dimensions, the one-message verifier also accepts on at most $B$
 tapes. If decoding succeeds, the circuit induces one strategy simultaneously on all private
 tapes. A malformed witness accepts on none. No assumption about an honest prover is needed.
