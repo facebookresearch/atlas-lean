@@ -16,7 +16,7 @@ The count $A=\#\{1\le i\le n:x_i\in J\}$ satisfies $|A-nL/M|\le L$. If $n<M$, th
 ## Proof depends on
 
 - [Radical inverse in a grid interval](radical-inverse-cell.md)
-- [Chinese remainder theorem for pairwise comaximal ideals, applied in the integers](../../../RingTheory/commutative-rings/operations-on-ideals/chinese-remainder-theorem-for-rings.md)
+- [Chinese remainder theorem for pairwise comaximal ideals, applied in the integers](../../../../RingTheory/commutative-rings/operations-on-ideals/chinese-remainder-theorem-for-rings.md)
 
 ## Sources
 

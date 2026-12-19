@@ -15,7 +15,7 @@ An exponent zero specifies the full interval $[0,1)$, so one may impose a grid o
 ## Proof depends on
 
 - [Radical inverse in a grid interval](radical-inverse-cell.md)
-- [Chinese remainder theorem for pairwise comaximal ideals, applied in the integers](../../../RingTheory/commutative-rings/operations-on-ideals/chinese-remainder-theorem-for-rings.md)
+- [Chinese remainder theorem for pairwise comaximal ideals, applied in the integers](../../../../RingTheory/commutative-rings/operations-on-ideals/chinese-remainder-theorem-for-rings.md)
 
 ## Sources
 

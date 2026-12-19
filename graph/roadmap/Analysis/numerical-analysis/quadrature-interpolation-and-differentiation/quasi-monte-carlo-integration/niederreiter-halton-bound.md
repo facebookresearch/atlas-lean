@@ -23,7 +23,7 @@ The logarithms are natural.
 ## Proof depends on
 
 - [Radical inverse in a grid interval](radical-inverse-cell.md)
-- [Chinese remainder theorem for pairwise comaximal ideals, applied in the integers](../../../RingTheory/commutative-rings/operations-on-ideals/chinese-remainder-theorem-for-rings.md)
+- [Chinese remainder theorem for pairwise comaximal ideals, applied in the integers](../../../../RingTheory/commutative-rings/operations-on-ideals/chinese-remainder-theorem-for-rings.md)
 
 ## Expansion
 
