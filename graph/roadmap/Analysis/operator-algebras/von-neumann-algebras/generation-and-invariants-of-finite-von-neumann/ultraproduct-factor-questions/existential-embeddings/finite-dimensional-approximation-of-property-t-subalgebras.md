@@ -18,6 +18,7 @@ No separability or finiteness hypotheses beyond those in the question are assume
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
 - [Existential embeddings and existential closure](../existential-embedding-conventions.md)
+- [Matricial approximability in tracial ultraproducts](matricial-approximability-in-tracial-ultraproducts.md)
 
 ## Proof depends on
 
@@ -25,7 +26,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+[Matricial approximability with respect to $N$](matricial-approximability-in-tracial-ultraproducts.md) gives a way to separate the two issues in the question. For a countably incomplete ultrafilter, the [matrix-subfactor criterion](matrix-subfactor-criterion-for-matricial-approximability.md) gives the requested containment for separable $B$ once matricial approximability is established. The [uniform finite-tuple theorem](uniform-approximation-by-finite-dimensional-subalgebras.md) is the step in Peterson's proof of Theorem 3.5, (4) implies (1), that turns coordinatewise completely positive factorizations into approximation by internal finite-dimensional subalgebras. What remains is to connect the Haagerup and Property (T) hypotheses to the requisite approximation and to address containment of the whole of $B$ in one ultraproduct when $B$ is not assumed separable.
 
 ## Sources
 
