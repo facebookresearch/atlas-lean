@@ -24,3 +24,5 @@ Which probability laws can an orbit see, and how do they change when some of the
 - [Krylov–Bogolyubov theorem for semiflows](exists-mem-invariant-probability-measure-3.md)
 - [Invariant measures are carried by attracting sets](measure-eq-one-of-forall-eventually-mem.md)
 - [Integrable coboundaries have integral zero](integral-coboundary-eq-zero.md)
+- [Ergodic powers of a finite cyclic shift](ergodic-powers-of-a-finite-cyclic-shift.md)
+- [Visit counts at the first nonergodic power](visit-counts-at-the-first-nonergodic-power.md)

@@ -4,10 +4,13 @@ A finite observation of a probability-preserving map $T$ is a factor if the next
 
 ## Expansion
 
+
 - A stationary map on the positive-mass states of a finite factor permutes those states. If $T$ is ergodic, they form one cycle of equal masses. A cycle of length $d>1$ supplies a nonconstant eigenfunction whose eigenvalue has exact order $d$ by reading its phase around the cycle; conversely on an ergodic system $h\circ T=\lambda h$ with $h\ne0$ in complex $L^2$ and $\lambda$ of order $d>1$ gives such a clock by scaling the constant $h^d$ to one.
 - A probability-preserving $T$ is totally ergodic if and only if it has no nontrivial finite factor. If $T^n$ has an invariant event $A$ modulo null sets with $0<\mu(A)<1$, record the $n$ bits $1_A(T^ix)$ for $0\le i<n$: time acts by cyclic permutation and the observation has at least two values of positive mass. In the opposite direction some power fixes the whole finite support. For $n=1$ the obstruction is an identity factor, not necessarily a transitive cycle.
 - For irrational $\alpha$, rotation on $\mathbb R/\mathbb Z$ with Haar law is totally ergodic, but $x\mapsto\exp(2\pi i x)$ is a nonconstant eigenfunction. Adjoining the uniform two-state flip yields $(x,j)\mapsto(x+\alpha,j+1\bmod 2)$: the square is ergodic within each slice and the first iterate exchanges the slices, so the product is ergodic but not totally ergodic.
 - Weak mixing, meaning $N^{-1}\sum_{k<N}|\mu(B\cap T^{-k}C)-\mu(B)\mu(C)|\to0$ for all measurable $B,C$ (no inverse map required), implies total ergodicity. An event fixed modulo null sets by $T^n$ contributes $\mu(A)(1-\mu(A))$ at all multiples of $n$, a set of positive density. For the irrational rotation take $B=C=[0,1/2)$: whenever $k\alpha$ lies within $1/8$ of an integer the overlap exceeds $3/8$, whereas $\mu(B)^2=1/4$. These lags have positive density by equidistribution, so total ergodicity does not imply weak mixing.
+
+Paulin’s correction to E.20(1), p. 78, gives the coprimality test for ergodic powers of a uniform clock. The correction to E.20(2), p. 79, starts the cyclic-factor construction by showing that the visit count over the first $n$ iterates is almost surely constant for an event invariant under the first nonergodic power $T^n$. These two lemmas do not cover the stationary-permutation argument, the coding of invariant events for arbitrary powers (including $n=1$), the root-of-unity eigenfunction correspondence, or the weak-mixing comparison.
 
 ## Depends on
 
@@ -19,6 +22,8 @@ A finite observation of a probability-preserving map $T$ is a factor if the next
 - [Invariant functions are constant in an ergodic system](../ergodic-structure/pre-ergodic-iff-forall-invariant-ae-cons.md)
 - [Invariant probabilities of rotations](common-laws-and-uniform-averages.md)
 - [Equidistribution of circle phases tested by characters](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/weyl-criterion.md)
+- [Ergodic powers of a finite cyclic shift](ergodic-powers-of-a-finite-cyclic-shift.md)
+- [Visit counts at the first nonergodic power](visit-counts-at-the-first-nonergodic-power.md)
 
 ## Sources
 
