@@ -1,6 +1,6 @@
 # A closed interval of sections as a product of sets
 
-For a family of preorders and sections $x,y$, the set of sections taking each coordinate $i$ into the closed interval from $x(i)$ to $y(i)$ is exactly the closed interval from $x$ to $y$ under pointwise comparison.
+Let $I$ be an index type and $A_i$ a preorder for each $i\in I$. For sections $x,y$ with $x(i),y(i)\in A_i$, the set of sections taking each coordinate $i$ into the closed interval from $x(i)$ to $y(i)$ is exactly the closed interval from $x$ to $y$ under pointwise comparison.
 
 ## Sources
 

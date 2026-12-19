@@ -1,6 +1,6 @@
 # Cardinality of a closed natural-number interval
 
-The natural cardinality of the set of natural numbers between $a$ and $b$ inclusive is $b+1-a$, using truncated subtraction.
+For natural numbers $a,b$, the number of natural numbers $x$ satisfying $a\le x\le b$ is $b+1-a$, where subtraction of a larger natural number from a smaller one gives zero.
 
 ## Sources
 
