@@ -14,18 +14,18 @@ In particular, over a Noetherian local ring a sequence in $\mathfrak m$ is regul
 its Koszul complex is a free resolution of $R/(f_1, \ldots, f_r)$. The implication from (1) to
 (2) holds over any ring.
 
-## Expansion
-
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings. It also links, under Proof depends on, the results its proof uses that have no page of their own: that an $M$-$H_1$-regular sequence is $M$-quasi-regular (Stacks Lemma 15.31.6); that a quasi-regular sequence in the maximal ideal of a Noetherian local ring on a finitely generated module is regular (Stacks Section 10.69, Quasi-regular sequences).
-
 ## Depends on
 
+- [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../local-rings-and-residue-fields/local-ring.md)
 - [Regular sequence on a module](../regular-sequence.md)
 - [Family Complex](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes-of-finite-families/family-complex.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 
 ## Proof depends on
 
+- [An H1-regular sequence on a module is quasi-regular](h1-regular-implies-quasi-regular.md)
+- [A quasi-regular sequence on a finite module over a Noetherian local ring is regular](quasi-regular-implies-regular.md)
 - [Family Complex homology is Zero of is Weakly Regular](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/positive-degree-exactness-of-weakly-regular-kosz/family-complex-homology-is-zero-of-is-we.md)
 
 ## Sources
