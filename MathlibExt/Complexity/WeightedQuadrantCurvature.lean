@@ -36,19 +36,26 @@ private lemma quantDeriv {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) :
     (gaussianPDFReal_pos _ _ _ one_ne_zero).ne' (interior.mono fun v hv => inv hv)
 
 /-- **The correlation-weighted derivative matrix of the Gaussian quadrant slopes is rank one.**
-Write $F,Q,g$ for the standard normal CDF, quantile, and density, and $s=\sqrt{1-r^2}$
-for $0<r<1$. Differentiate $F((Q(v)-rQ(u))/s)$ and its coordinate swap at interior
-probabilities. Their cross derivatives agree. If their common value is $m$ and
-$h=g(Q(v))/g(Q(u))$, weighting the cross terms by $r$ gives the quadratic form
-$-rm(hx-y)^2/h$. Its kernel is exactly the line $y=hx$. The first-derivative
-representation of the quadrant integral itself is not an assumption needed to compute these slopes.
+Write $F, Q, g$ for the standard normal CDF, quantile and density. Let $0 < r < 1$, put
+$s = \sqrt{1-r^2}$, and let $u, v$ be interior probabilities, $0 < u < 1$ and $0 < v < 1$.
+Consider the two conditional-CDF formulas $a(p,q) = F((Q(q) - rQ(p))/s)$ and
+$b(p,q) = F((Q(p) - rQ(q))/s)$ in marginal-probability coordinates. Put
+$m = g((Q(v) - rQ(u))/s)/(s\,g(Q(v)))$ and $h = g(Q(v))/g(Q(u))$. Then at $(u,v)$ the partial
+derivatives are $\partial_p a = -rmh$, $\partial_q a = m$, $\partial_q b = -rm/h$ and
+$\partial_p b = m$, so the two mixed derivatives share the coefficient $m$, and $m > 0$. For all
+real $x, y$, the weighted form $-rmh\,x^2 + 2rm\,xy - (rm/h)\,y^2$ equals $-(rm/h)(hx - y)^2$,
+and it vanishes exactly when $y = hx$. These are derivatives of the two formulas $a$ and $b$, not
+of the quadrant probability itself: the identification of $a$ and $b$ with the first partial
+derivatives of the quadrant probability is not proved or assumed here.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 11.28(a–d), p. 376, which asks for second partials and
-correlation-weighted concavity of the Gaussian quadrant probability. Starting with the two
-explicit conditional CDF slopes from Exercise 11.19(d), p. 374, their derivatives in marginal-
-probability coordinates and the rank-one negative quadratic form are proved here. The integral-
-to-first-derivative identity is not reproved. -/
+correlation-weighted concavity of the Gaussian quadrant probability; parts (a–b) there cover
+every correlation in $(-1,1)$. This theorem is a supporting result for $0 < r < 1$ only.
+Starting with the two explicit conditional CDF slopes from Exercise 11.19(d), p. 374, their
+derivatives in marginal-probability coordinates, the rank-one negative quadratic form and its
+exact null direction are derived here. The integral-to-first-derivative identity is not
+reproved. -/
 theorem weighted_quadrant_curvature {r u v : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1)
     (hu : u ∈ Ioo (0 : ℝ) 1) (hv : v ∈ Ioo (0 : ℝ) 1) :
     let μ := gaussianReal 0 1
