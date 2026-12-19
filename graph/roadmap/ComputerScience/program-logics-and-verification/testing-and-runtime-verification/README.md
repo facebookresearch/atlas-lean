@@ -3,7 +3,7 @@
 - [Safety and co-safety properties are monitorable](safety-and-co-safety-properties-are-monitorable.md)
 - [Bounded-exhaustive checking](bounded-exhaustive-checking/README.md)
 
-- [Subsumption between control-flow coverage criteria](subsumption-between-control-flow-coverage.md)
+- [Branch coverage subsumes statement coverage](subsumption-between-control-flow-coverage.md)
 - [Characterization sets of finite-state machines](characterization-sets-of-minimal-finite-state.md)
 - [Substitution lemma for arithmetic expressions](substitution-lemma-for-arithmetic-expressions.md)
 - [Substitution lemma for Boolean expressions](substitution-lemma-for-boolean-expressions.md)
