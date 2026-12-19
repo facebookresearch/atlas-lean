@@ -26,9 +26,16 @@ private lemma chiProduct {n : ℕ} (S T : Finset (Fin n)) (x : BoolCube n) :
   by_cases h : i ∈ S <;> by_cases k : i ∈ T <;> simp [mem_symmDiff,h,k]
 
 /-- **The isometric spectral one-norm multipliers are exactly the signed Walsh characters.**
-For a real cube score write $A(f)$ for the sum of its absolute Walsh coefficients. The
-least $C$ satisfying $A(fg)\le C A(g)$ for every real input is $A(f)$. Equality
-$A(fg)=A(g)$ for every $g$ holds exactly when $f$ is one character times a constant sign.
+Let $n \ge 0$ and consider real functions on the cube $\{-1,1\}^n$. For a set
+$S \subseteq \{1,\dots,n\}$ let $\chi_S(x)=\prod_{i\in S} x_i$, and for a real function $g$ on
+the cube put
+$A(g)=\sum_{S\subseteq\{1,\dots,n\}} \left|2^{-n}\sum_{x\in\{-1,1\}^n} g(x)\chi_S(x)\right|$,
+the sum of the absolute values of its uniformly averaged Walsh coefficients. Let $f$ be a real
+function on the cube and write $fg$ for the pointwise product. Then:
+* for every real $C$, the inequality $A(fg)\le C\,A(g)$ holds for every real function $g$ on
+  the cube if and only if $A(f)\le C$; in particular the least such $C$ is $A(f)$;
+* $A(fg)=A(g)$ holds for every real function $g$ on the cube if and only if there are a set $S$
+  and a real $a$ with $|a|=1$ such that $f(x)=a\,\chi_S(x)$ for every $x$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.6, p. 86, which asks for the spectral one-norm product
