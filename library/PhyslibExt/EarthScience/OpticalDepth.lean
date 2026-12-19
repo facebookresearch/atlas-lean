@@ -74,10 +74,9 @@ integrable on the interval (the integral of a non-integrable function is `0`). -
 noncomputable def opticalDepth (κ : ℝ → ℝ) (a b : ℝ) : ℝ :=
   ∫ x in a..b, κ x
 
-set_option linter.unusedVariables false in
-/-- Optical depth adds across adjacent layers: for `a ≤ b ≤ c` and `κ` integrable on
-`[a, b]` and on `[b, c]`, `τ(a, c) = τ(a, b) + τ(b, c)`. -/
-theorem optical_depth_add (κ : ℝ → ℝ) (a b c : ℝ) (hab : a ≤ b) (hbc : b ≤ c)
+/-- Optical depth adds across adjacent intervals: for `κ` interval-integrable on
+`a..b` and on `b..c`, `τ(a, c) = τ(a, b) + τ(b, c)`. -/
+theorem optical_depth_add (κ : ℝ → ℝ) (a b c : ℝ)
     (hint1 : IntervalIntegrable κ volume a b)
     (hint2 : IntervalIntegrable κ volume b c) :
     opticalDepth κ a c = opticalDepth κ a b + opticalDepth κ b c := by
@@ -92,15 +91,15 @@ theorem transmission_mul_layers (τ : ℕ → ℝ) (n : ℕ) :
       ∏ i ∈ Finset.range n, Real.exp (-τ i) := by
   rw [← Finset.sum_neg_distrib, Real.exp_sum]
 
-/-- Beer-Lambert transmission multiplies across two adjacent layers: for `a ≤ b ≤ c`
-and `κ` integrable on `[a, b]` and on `[b, c]`,
+/-- Beer-Lambert transmission multiplies across two adjacent intervals: for `κ`
+interval-integrable on `a..b` and on `b..c`,
 `exp(-τ(a, c)) = exp(-τ(a, b)) * exp(-τ(b, c))`. -/
-theorem transmission_mul_two_layers (κ : ℝ → ℝ) (a b c : ℝ) (hab : a ≤ b) (hbc : b ≤ c)
+theorem transmission_mul_two_layers (κ : ℝ → ℝ) (a b c : ℝ)
     (hint1 : IntervalIntegrable κ volume a b)
     (hint2 : IntervalIntegrable κ volume b c) :
     Real.exp (-opticalDepth κ a c) =
       Real.exp (-opticalDepth κ a b) * Real.exp (-opticalDepth κ b c) := by
-  have h := optical_depth_add κ a b c hab hbc hint1 hint2
+  have h := optical_depth_add κ a b c hint1 hint2
   rw [h, neg_add, Real.exp_add]
 
 set_option linter.unusedVariables false in

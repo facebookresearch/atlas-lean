@@ -28,7 +28,7 @@ noncomputable section
 
 open MathlibExt.Probability.FiniteTransport
 
-/-- Net-supply-feasible directed flow for probability vectors `S T`: nonnegative entries
+/-- Net-supply-feasible directed flow for real weights `S T`: nonnegative entries
 with outgoing minus incoming mass at each vertex covering `S - T`. Generalizes couplings;
 no row-sum or column-sum equalities, no bound on the ground cost. -/
 def IsNetSupplyFeasible {V : Type*} [Fintype V] (S T : V → ℝ)
@@ -78,14 +78,14 @@ private theorem incidence_identity {V : Type*} [Fintype V]
   rw [mul_sub]
 
 /-- Maximal bias is bounded by every feasible flow cost. Assume finite `V`, cost `d`
-with `0 ≤ d x y`, genuine probability weights `S T`, and a nonnegative directed flow `h`
+with `0 ≤ d x y`, weights `S T : V → ℝ`, and a nonnegative directed flow `h`
 with outgoing minus incoming mass at least `S - T` at each vertex. Then native
 `maximalBias d S T` is at most `transportCost d h`. Source: LP certificate in the proof
 of Theorem 3.3, statement (9), of Dwork et al., ITCS 2012; generalizes the coupling-only
 bound to all feasible flows. -/
 theorem maximalBias_le_transportCost_of_feasible {V : Type*} [Fintype V]
     {d : V → V → ℝ} (hd : ∀ x y, 0 ≤ d x y)
-    {S T : V → ℝ} (_hS : IsDist S) (_hT : IsDist T)
+    {S T : V → ℝ}
     {h : V → V → ℝ} (hfeas : IsNetSupplyFeasible S T h) :
     maximalBias d S T ≤ transportCost d h := by
   have hr : IsDist (fun _ : Fin 2 => (1 / 2 : ℝ)) := by
@@ -153,7 +153,7 @@ theorem maximalBias_le_flowInf_le_earthmover {V : Type*} [Fintype V]
   refine ⟨?_, ?_⟩
   · unfold feasibleFlowInf
     exact @le_ciInf _ _ _ hne _ _
-      (fun π' => maximalBias_le_transportCost_of_feasible hd hS hT π'.2)
+      (fun π' => maximalBias_le_transportCost_of_feasible hd π'.2)
   · unfold feasibleFlowInf
     exact le_earthmover fun π hπ =>
       ciInf_le hbb ⟨π, isCoupling_toNetSupplyFeasible hπ⟩
