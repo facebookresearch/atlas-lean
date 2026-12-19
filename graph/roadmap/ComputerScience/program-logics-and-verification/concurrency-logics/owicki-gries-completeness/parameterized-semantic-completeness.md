@@ -28,11 +28,11 @@ The conclusion calls for one proof for all sizes, with a single component outlin
 
 ## Expansion
 
-- Supply the four concrete outline properties used in §3.2 for each instantiated block, including array updates on sequence codes and the history operations of §3.1.
-- For interference and the common exit, justify simultaneous reachability of the required component positions when separate executions have the same history code and store. Account for successful waits with body $\mathbf{skip}$, which leave no history record here, unlike the awaits in Apt's construction.
+- Prove the four concrete outline properties at each fixed size for the [history extension](parameterized-parallel-programs.md), including array updates on sequence codes. The uniform outline theorem assumes these properties.
+- Prove the witness-merging step for this logging scheme: if each of a collection of distinct components can separately reach its specified position with the same history code and store, show that one interleaving from an allowed initial state reaches all those positions together with that code and store. This is needed both for interference and for the common exit. Account for successful waits with body $\mathbf{skip}$, which leave no history record here. Apt's Merging Lemma concerns a construction that records every await.
 - From the initialized uniform derivation, apply reduction with both boundary assertions independent of the fresh history variable $z$. Delete the history assignments and unwrap only the resulting true-guarded single assignments introduced by instrumentation.
 
 ## Sources
 
 - L. Prensa Nieto, [*Completeness of the Owicki-Gries System for Parameterized Parallel Programs*](https://www-sop.inria.fr/lemme/Leonor.Prensa/publications/Compl.dvi.gz), [FMPPTA at IPDPS 2001](https://www-sop.inria.fr/lemme/Leonor.Prensa/publications/Pub3.html), author copy ([PostScript](https://www-sop.inria.fr/lemme/Leonor.Prensa/publications/Compl.ps.gz) or DVI), §2.2, pp. 3–4 (coded arrays), §3, pp. 4–5 (claim, uniformity and reduction), §§3.1–3.2, pp. 5–6 (instrumentation and appeal to the fixed-size construction), §4, p. 6 (separate expressibility question). [IEEE proceedings edition](https://doi.org/10.1109/IPDPS.2001.925138), pp. 1534–1541 (not read; unverified).
-- K. R. Apt, [*Recursive Assertions and Parallel Programs*](https://ir.cwi.nl/pub/10270/10270D.pdf), *Acta Informatica* 15 (1981), §2, p. 222 (reduction), §4, pp. 224–225 (recording every await and the Merging Lemma for that construction).
+- K. R. Apt, [*Recursive Assertions and Parallel Programs*](https://ir.cwi.nl/pub/10270/10270D.pdf), *Acta Informatica* 15 (1981), §2, p. 222 (reduction), §4, pp. 224–226 (recording every await, statement of the Merging Lemma on p. 225 and its uses for interference and the common exit), Appendix, pp. 231–232 (proof of the lemma).

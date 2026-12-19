@@ -1,8 +1,6 @@
 # A uniform proof outline from concrete reachability outlines
 
-Let $\{P(n)\}\ B(n)\ \{Q(n)\}$ be a valid parameterized triple for $B(n)=\Vert_{i=1}^n S(i,n)$ with state space $\Sigma$. Use the history instrumentation of the concrete block at each size. Write $S^\ast(i,n)$ for the instrumented component and $e$ for the empty history code. An extended state is $(h,s)\in\mathbb N\times\Sigma$, where the fresh variable $z$ has value $h$ and $s$ is the original state. Read $P(n)$ and $Q(n)$ on $s$ alone.
-
-Use finite sequence coding and append in the auxiliary assignments. The update appends to $z$ a record of the component index and the code of the original store just before each assignment outside an await and each await with body other than $\mathbf{skip}$. It is atomic with that action. Tests and waits with body $\mathbf{skip}$ add no record.
+Let $\{P(n)\}\ B(n)\ \{Q(n)\}$ be a valid parameterized triple for $B(n)=\Vert_{i=1}^n S(i,n)$ with state space $\Sigma$. Use the [history extension of the component grammar](parameterized-parallel-programs.md) at each size, with instrumented component $S^\ast(i,n)$ and empty history code $e$. An extended state is $(h,s)\in\mathbb N\times\Sigma$, where the fresh variable $z$ has value $h$ and $s$ is the original state. Read $P(n)$ and $Q(n)$ on $s$ alone.
 
 For each size $m\ge 1$, let $r^m_{\ell i}$ be the set of extended states reachable at position $\ell$ of component $i$ by interleaving the $m$ instrumented components from $(e,s)$ with $s\in P(m)$. Use $0$ for entry and $\mathrm{end}$ for component exit. Assume the concrete outlines with these assertions have the following properties at every $m$:
 
@@ -30,7 +28,6 @@ $$
 - [Proof outlines for parameterized components](parameterized-component-outlines.md)
 - [Proof outlines and interference freedom](../proof-outlines-and-interference-freedom.md)
 - [Auxiliary variables of a parallel program](auxiliary-variables-of-a-parallel-program.md)
-- [Reachability annotations give interference-free proof outlines](reachability-annotations-are-interference-free.md)
 - [The parameterized Owicki–Gries rule](parameterized-parallel-rule.md)
 
 ## Proof depends on

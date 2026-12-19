@@ -17,9 +17,32 @@ $$
 B(n)=\Vert_{i=1}^n S(i,n)=S(1,n)\parallel\cdots\parallel S(n,n).
 $$
 
-Here and below the sizes are those of nonempty blocks, $n\ge 1$; no nullary parallel command is specified. Execution at size $n$ is interleaving in $B(n)$. An assignment is atomic. An await can step only when its guard holds, and then executes its body in that step.
+Here and below the sizes are those of nonempty blocks, $n\ge 1$; no nullary parallel command is specified. Execution at size $n$ is interleaving in $B(n)$. An assignment is atomic. An await takes a single step from $s$ to $s'$ when its guard holds in $s$ and its body takes $s$ to $s'$ by sequential execution.
 
-A state $s\in\Sigma$ has one natural number per program variable. Write $s(a)$ for the value of an instantiated expression $a$ in that state. For an array $y$, the stored number codes a finite sequence, with effective encoding and extraction. The read $y[a]$ selects the component at the index given by $a$. The assignment $y[a_0]:=a_1$ replaces component $s(a_0)$ by $s(a_1)$ and stores the new sequence code in $y$, evaluating both expressions in the old state. This clause describes access to an existing component, not a convention for out-of-range indices.
+A state $s\in\Sigma$ has one natural number per program variable. Write $s(a)$ for the value of an instantiated expression $a$ in that state. For an array $y$, the stored number codes a finite sequence, with effective encoding and extraction. The read $y[a]$ selects the component at the index given by $a$. The assignment $y[a_0]:=a_1$ replaces component $s(a_0)$ by $s(a_1)$ and stores the new sequence code in $y$, evaluating both expressions in the old state.
+
+**Partial transition convention.** Use the transition clauses only where their operations are defined. In particular, if the guard is true but execution of the body encounters an undefined array read or update, the await has no transition from that state. No intermediate store is visible, and no default array value is assumed.
+
+**History instrumentation.** For the extended program of §3.1, add a fresh simple variable $z$ and allow two extra right-hand sides only in assignments to $z$. Fix an effective coding $\lceil\cdot\rceil$ of finite sequences of natural numbers by natural numbers, with effective extraction. Let $e=\lceil\,\rceil$. For $k\ge 0$ and natural numbers $a_1,\ldots,a_k,c$, set
+
+$$
+\operatorname{append}(\lceil a_1,\ldots,a_k\rceil,c)=\lceil a_1,\ldots,a_k,c\rceil.
+$$
+
+The extra assignments are
+
+$$
+z:=e,\qquad z:=\operatorname{append}(z,\lceil j,\bar x\rceil).
+$$
+
+Here $j$ instantiates to $i$ and $\bar x$ evaluates to the code of the current values of all original variables in a fixed order, using the stored codes for arrays and excluding $z$. Coding and append are primitives of the auxiliary syntax, not expressions of the original grammar.
+
+Initialize $z:=e$ once before the block. Form $S^\ast(i,n)$ by the following replacements in $S(i,n)$, writing $L_i$ for the second assignment above with $j=i$:
+
+- Replace each assignment $D$ outside an await, including an array update, by $\mathbf{await}\ \mathrm{true}\ \mathbf{then}\ L_i;D\ \mathbf{end}$.
+- In each original await with body $T\ne\mathbf{skip}$, replace the body by $L_i;T$ without instrumenting $T$ further. Leave waits and tests unchanged.
+
+Thus the record uses the store before the action. The log update and the action form one atomic step; if the body has no result, there is no separate log update.
 
 ## Depends on
 
@@ -31,4 +54,4 @@ None.
 
 ## Sources
 
-- L. Prensa Nieto, [*Completeness of the Owicki-Gries System for Parameterized Parallel Programs*](https://www-sop.inria.fr/lemme/Leonor.Prensa/publications/Compl.dvi.gz), FMPPTA at IPDPS 2001, author copy, §1, p. 1 (concrete block), §2.1, pp. 2–3 (grammar and substitution), §2.2, pp. 3–4 (states, interleaving and array update). [IEEE proceedings edition](https://doi.org/10.1109/IPDPS.2001.925138), pp. 1534–1541 (not read; unverified).
+- L. Prensa Nieto, [*Completeness of the Owicki-Gries System for Parameterized Parallel Programs*](https://www-sop.inria.fr/lemme/Leonor.Prensa/publications/Compl.dvi.gz), FMPPTA at IPDPS 2001, author copy, §1, p. 1 (concrete block), §2.1, pp. 2–3 (grammar, substitution and atomic bodies), §2.2, pp. 3–4 (partial state transformations, sequence codes, append, interleaving and array update), §§3–3.1, p. 5 (extended state, initialization and the two replacements). [IEEE proceedings edition](https://doi.org/10.1109/IPDPS.2001.925138), pp. 1534–1541 (not read; unverified).
