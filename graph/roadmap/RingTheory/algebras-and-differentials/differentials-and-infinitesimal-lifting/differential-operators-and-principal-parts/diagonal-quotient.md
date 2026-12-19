@@ -20,7 +20,7 @@ None; this is a definition.
 
 ## Expansion
 
-The remaining inputs are powers of the multiplication kernel, and the submodule obtained by their action.
+In the field setup $A=K$ and $B=R$, the [residue-field diagonal ideal](residue-field-diagonal-ideal.md) is the extension of the multiplication kernel $J$ along $R\otimes_K R\to F\otimes_K R_{\mathfrak p}$, where $F$ is the residue field at $\mathfrak p$. When $F/K$ is separable algebraic, [its power quotients agree with the localized prime-power quotients](residue-field-diagonal-quotients.md). The general construction still needs separate treatments of the powers $J^{n+1}$ and of the submodule $J^{n+1}(B\otimes_A M)$ obtained by their action.
 
 ## Related results
 
