@@ -1,6 +1,7 @@
 # Stable manifold theorem
 
 - [Melnikov splitting of a planar homoclinic orbit](melnikov-splitting-of-a-planar-homoclinic-orbit/README.md)
+- [Asymptotic phase at hyperbolic periodic orbits](phase-tracking-at-periodic-orbits/README.md)
 - [Euclidean space $\mathbb{R}^n$ for local stable and unstable sets](e.md)
 - [Complex eigenvalues of a real linear map](complex-eigenvalues.md)
 - [Hyperbolic linear map](is-hyperbolic-linear.md)
