@@ -25,3 +25,4 @@ $\operatorname{Ext}$ into the dualizing complex.
 - [Local duality for a Cohen–Macaulay local ring](local-duality-cohen-macaulay.md)
 - [Minimal multiplicity and the almost Gorenstein property](minimal-multiplicity-and-the-almost-gorenstein-property.md)
 - [Essential extension of modules](essential-extension.md)
+- [Local cohomology of a normalized dualizing complex](local-cohomology-of-normalized-dualizing-complex.md)
