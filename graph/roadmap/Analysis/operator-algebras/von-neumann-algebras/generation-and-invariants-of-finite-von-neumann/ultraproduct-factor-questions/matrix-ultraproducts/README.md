@@ -9,6 +9,7 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Problem 5: Finite-index subfactors of matrix ultraproducts](finite-index-subfactors-of-matrix-ultraproducts.md) (Open (source-reported))
 - [Ergodicity of a matrix-ultraproduct embedding](ergodicity-of-a-matrix-ultraproduct-embedding.md)
 - [Ergodic embedding of the special linear group factor](ergodic-embedding-of-the-special-linear-group-factor.md)
+- [Weak spectral gap obstructs reverse matricial approximation](weak-spectral-gap-obstruction-to-matricial-approximation.md)
 - [Unitary conjugacy of internal maximal abelian subalgebras](unitary-conjugacy-of-internal-maximal-abelian-subalgebras.md)
 - [Elementary equivalence with the canonical diagonal](elementary-equivalence-with-the-canonical-diagonal.md)
 - [Symmetric-group transfer for matrix ultraproducts](symmetric-group-transfer-for-matrix-ultraproducts.md)
