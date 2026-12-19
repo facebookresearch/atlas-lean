@@ -11,6 +11,8 @@ Here $I^2=I\cdot I$ is the ordinary ideal product. The conclusion gives a choice
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md) gives the coefficient hypothesis; the two indeterminates commute, so $x^a y^b$ divides $x^c y^d$ exactly when $a\le c$ and $b\le d$.
+- [Monomial ideals in a polynomial ring](../../../ideals-and-constructions/gr-bner-bases/monomial-ideals/monomial-ideal.md) gives the notion of a monomial ideal, here in two variables over $K$.
+- [The unique irredundant monomial generating set](../../../ideals-and-constructions/gr-bner-bases/monomial-ideals/minimal-generators.md) gives $G(J)$ as the unique minimal set of monomial generators of a monomial ideal $J$.
 - [Ideal of a ring](../../ideal.md) gives the ambient notion: a generating set for $J$ must give every element of $J$ as a finite sum of ring multiples of its members.
 - [Sum, intersection and product of two ideals](../../operations-on-ideals/sum-intersection-product-of-ideals.md) defines the product used here; all pairwise products of members of $G(I)$ generate $I^2$, but this generating set can be redundant.
 
