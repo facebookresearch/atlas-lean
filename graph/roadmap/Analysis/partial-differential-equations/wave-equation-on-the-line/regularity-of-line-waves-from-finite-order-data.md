@@ -10,7 +10,7 @@ This means joint continuity of the space and time derivatives through total orde
 
 ## Depends on
 
-- [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md): the traveling-wave expression in the statement, including at regularity below the classical solution threshold.
+- [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md): the traveling-wave expression in the statement.
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Partial derivative](../../function-spaces/sobolev-embedding-theorem/partial-deriv.md)
 

@@ -4,6 +4,8 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 
 - [Classical solution of the Cauchy problem for the wave equation on the line](classical-solution-of-the-wave-equation-on-the-line.md)
 - [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md)
+- [Finite-order regularity of the wave on the line](regularity-of-line-waves-from-finite-order-data.md)
+- [Uniform stability in displacement and velocity for the wave on the line](uniform-stability-in-displacement-and-velocity.md)
 - [Duhamel's formula for the forced wave equation on the line](duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md)
 - [Wave equation with variable speed on the line](wave-equation-with-variable-speed-on-the-line.md)
 
@@ -23,5 +25,3 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 ## Interface measurements
 
 - [Admissible echo records of an equal-time layered string](admissible-echo-records-of-an-equal-time-layered-string.md)
-- [Finite-order regularity of the wave on the line](regularity-of-line-waves-from-finite-order-data.md)
-- [Uniform stability in displacement and velocity for the wave on the line](uniform-stability-in-displacement-and-velocity.md)
