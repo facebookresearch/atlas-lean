@@ -17,7 +17,8 @@ $$ \det\bigl(\Delta_s(f_j)\bigr)_{0\leq s<n,\;1\leq j\leq n}. $$
 
 ## Expansion
 
-Index the rows by the admissible multi-indices in equation (3), and take the determinant with one series per column.
+
+The row-order bounds give [finitely many admissible mixed-partial row choices](finite-mixed-partial-row-choices.md). For a fixed choice, the [falling-factorial formula](generalized-wronskian-of-monomials.md) computes the determinant on monomials, and the [leading-monomial lemma](leading-monomial-of-a-generalized-wronskian.md) applies when that determinant is nonzero on the leading monomials of the inputs. The remaining step, finding an admissible choice that gives a nonzero determinant for an independent family in characteristic zero, belongs to the [nonvanishing theorem](independence-gives-a-nonzero-wronskian.md).
 
 ## Related results
 
