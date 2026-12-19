@@ -22,6 +22,8 @@
 - [Kernels of surjections between flat modules](kernel-of-surjective.md)
 - [Ideal criterion for flatness of a module over a commutative ring](flatness-ideal-criterion.md)
 - [Tensoring with a flat module preserves exactness](tensor-with-a-flat-module-preserves-exactness.md)
+- [Tensor product with a product and finite generation](tensor-with-a-product-and-finite-generation.md)
+- [Tensor product with a product and finite presentation](tensor-with-a-product-and-finite-presentation.md)
 
 ## Relations and finite free factorizations
 

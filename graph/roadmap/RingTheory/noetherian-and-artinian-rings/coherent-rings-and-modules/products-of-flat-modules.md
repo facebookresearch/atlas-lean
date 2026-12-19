@@ -22,10 +22,12 @@ These are unrestricted direct products, not direct sums indexed by $A$.
 - [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [Tensor product with a product and finite generation](../../modules/flat-modules-and-exact-tensor-products/tensor-with-a-product-and-finite-generation.md)
+- [Tensor product with a product and finite presentation](../../modules/flat-modules-and-exact-tensor-products/tensor-with-a-product-and-finite-presentation.md)
 
 ## Expansion
 
-The proof tests flatness on finitely generated ideals and uses the tensor-to-product comparison map: surjectivity detects finite generation and bijectivity detects finite presentation. The unrestricted product and these comparison statements are still needed locally.
+- Prove that a module $M$ over a commutative ring $R$ with identity is flat if and only if $I \otimes_R M \to M$ is injective for every finitely generated ideal $I$ of $R$ (The Stacks Project, Lemma 10.39.5, Tag 00HD).
 
 ## Related results
 
