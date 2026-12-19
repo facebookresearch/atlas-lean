@@ -17,4 +17,3 @@ Monotone maps bundled as order homomorphisms, embeddings and isomorphisms, bound
 - [Duality interchanges adding a top and adding a bottom](duality-interchanges-adding-a-top-and-adding-a-b/README.md)
 - [Left order continuity](left-order-continuity/README.md)
 - [Homomorphisms between binary relations](homomorphisms-between-binary-relations/README.md)
-- [Order right adjoints defined by lower fibres](order-right-adjoints-defined-by-lower-fibres/README.md)

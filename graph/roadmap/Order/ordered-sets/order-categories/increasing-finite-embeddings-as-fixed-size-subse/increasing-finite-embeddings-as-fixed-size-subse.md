@@ -1,6 +1,6 @@
 # Increasing finite embeddings as fixed-size subsets
 
-For a linear order $I$, order embeddings of the indices below $n$ into $I$ are equivalent to finite subsets of $I$ of size $n$. The forward map takes the image; the inverse enumerates the subset in increasing order.
+Let $n$ be a natural number. For a linear order $I$, order embeddings of the indices below $n$ into $I$ are equivalent to finite subsets of $I$ of size $n$. The forward map takes the image; the inverse enumerates the subset in increasing order.
 
 ## Sources
 
