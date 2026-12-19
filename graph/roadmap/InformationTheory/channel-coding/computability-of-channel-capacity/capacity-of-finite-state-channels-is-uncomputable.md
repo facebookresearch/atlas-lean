@@ -17,10 +17,13 @@ The source derives this from a stronger statement: for every rational $\lambda \
 ## Proof depends on
 
 - [The emptiness problem for probabilistic automata is undecidable](../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/emptiness-problem-for-probabilistic-automata.md)
+- [The capacity of the constructed channel equals the automaton value](channel-capacity-equals-automaton-value.md)
+- [An undecidable value gap for probabilistic automata with 62 states](undecidable-value-gap-for-62-state-probabilistic-automata.md)
 
 ## Expansion
 
-From a [probabilistic finite automaton](../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/probabilistic-automata-and-cut-point-languages.md) $\mathcal{A}$, extended by an identity letter and a reset letter, the source builds a channel $\mathbf{V}_{\mathcal{A}}$ with a data input and a control input: the control input drives $\mathcal{A}$, whose state is the channel state, and the data bit is transmitted noiselessly when $\mathcal{A}$ is in an accepting state and replaced by a uniformly random bit otherwise. Its capacity equals the value of $\mathcal{A}$, the supremum of the acceptance probabilities of words (Theorem 1 of the source). A construction of Gimbert and Oualhadj turns undecidability of emptiness for cut-point languages into a family of automata whose value is at least $\lambda$ or at most $\lambda/2$ with no algorithm telling which (Lemma 1), and Main Result 1 is the case $\lambda = 1$. The emptiness problem it uses is the source's Corollary 2, for automata with $2$ letters and $27$ states and every rational cut-point $\delta \in (0, 1)$, which the source derives from Hirvensalo's theorem (Theorem 2 of Supplementary Note 6 B: cut-point $1/(5k - 10)$, $2$ letters and $5k - 10$ states, $k \ge 7$). A good expansion links pages for the capacity formula of Theorem 1, the Gimbert–Oualhadj gap construction (Lemma 1) and the fixed-size emptiness result (Corollary 2).
+
+The [channel construction](channel-constructed-from-a-probabilistic-automaton.md) uses one input to steer the automaton and a separate bit to carry data. The [capacity identity](channel-capacity-equals-automaton-value.md) transfers the [undecidable automaton value gap](undecidable-value-gap-for-62-state-probabilistic-automata.md) to channel capacities. The remaining steps are the fixed-size cut-point emptiness result and its use in constructing the gap family (Supplementary Note 6, Corollary 2 and equation (93)), the detailed capacity bounds (Supplementary Note 4), and the information-stability argument (Supplementary Note 5, Corollary 1).
 
 ## Sources
 

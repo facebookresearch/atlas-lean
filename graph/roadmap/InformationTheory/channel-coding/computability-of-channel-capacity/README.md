@@ -10,3 +10,6 @@ Capacity of finite-state channels with memory, which no algorithm can compute or
 - [Output From apply](output-from-apply.md)
 - [Joint From apply](joint-from-apply.md)
 - [Density probabilities ne zero](density-probabilities-ne-zero.md)
+- [The finite-state channel constructed from a probabilistic automaton](channel-constructed-from-a-probabilistic-automaton.md)
+- [The capacity of the constructed channel equals the automaton value](channel-capacity-equals-automaton-value.md)
+- [An undecidable value gap for probabilistic automata with 62 states](undecidable-value-gap-for-62-state-probabilistic-automata.md)
