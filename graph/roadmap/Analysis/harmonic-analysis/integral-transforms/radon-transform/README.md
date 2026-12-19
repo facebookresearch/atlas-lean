@@ -5,6 +5,7 @@
 - [Sectional volumes of a set](sectional-volume.md)
 - [Radon transform on the plane](radon.md)
 - [One-dimensional Fourier transform](fourier1.md)
+- [Rotated heat probes recover the even part of planar data](rotated-heat-probes-recover-the-even-part-of-planar-data.md)
 - [Two-dimensional Fourier transform](fourier2.md)
 - [Fourier slice theorem and injectivity of the Radon transform on Schwartz functions](radon-can-be-diagonalized-and-pseudo-inv.md)
 - [Radon slices and sharp gains for velocity averaging](radon-slices-and-sharp-gains-for-velocity-averaging.md)
