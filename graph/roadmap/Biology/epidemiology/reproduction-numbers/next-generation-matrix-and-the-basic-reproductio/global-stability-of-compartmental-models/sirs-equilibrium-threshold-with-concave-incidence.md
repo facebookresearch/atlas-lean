@@ -23,11 +23,14 @@ Then:
 
 - Section 3.1, p. 116, Eqs. (3.2)–(3.3): the SIRS equilibrium equalities.
 - The proof of Lemma 3.3, Section 3.1, p. 117: its intermediate steps require identification.
+- [SIRS equilibrium balance equations](sirs-equilibrium-balance-equations.md)
+- [Local monotonicity of the SIRS infection-balance curve](sirs-infection-balance-curve-monotonicity.md)
+- [Monotonicity of the SIRS boundary incidence derivative](sirs-boundary-incidence-derivative-monotonicity.md)
 
 ## Expansion
 
-- Resolve the parameter conventions named in the model definition.
-- Account for the proof of Lemma 3.3 and place every step on a dependency page. The lemma statement alone does not supply those steps.
+
+The dependencies give the equilibrium balance line, the local monotonicity of the positive infection-balance curve, and the ordering of the boundary incidence derivative. Resolve the model’s rate conventions, justify the domain and boundary behavior of the positive curve, and prove that it intersects the balance line at exactly one positive infectious population when $R_0>1$ and at none when $R_0\le 1$, including equality.
 
 ## Sources
 
