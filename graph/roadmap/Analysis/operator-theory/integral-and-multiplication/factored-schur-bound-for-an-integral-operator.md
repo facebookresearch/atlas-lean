@@ -15,13 +15,13 @@ For $f\in L^p(Y,\nu)$ the formula $(Tf)(x)=\int_Y K(x,y)f(y)\,d\nu(y)$ converges
 ## Proof depends on
 
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): for $1<p<\infty$ apply Hölder in the input variable to $A(x,\cdot)$ and $B(x,\cdot)|f|$. The row bound controls the first factor uniformly in $x$ outside a null set.
-- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): after taking the $p$th power, interchange the nonnegative integrals of $B(x,y)^p|f(y)|^p$. Now the column bound applies for almost every $y$. Finiteness gives absolute integrability of the defining rows for almost every output point.
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): after taking the $p$th power, interchange the nonnegative integrals of $B(x,y)^p|f(y)|^p$. Now the column bound applies for almost every $y$. Finiteness gives absolute integrability of the defining rows for almost every output point.
 - [Norm of an integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): bound the modulus of the complex integral by its absolute integral.
 - [Hölder's inequality with an essentially bounded factor](../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/e-lp-norm-le-e-lp-norm-mul-e-lp-norm-top.md): at the endpoints one factor is controlled by its essential supremum. The proof of these two cases is posed as an exercise in the proof of Lemma 0.36, p. 34; the endpoint arguments here are independent.
 
 ## Related topics
 
-- [Schur test](../../../MeasureTheory/not-yet-classified/lintegral-lintegral-mul-sq-le-of-kernel.md): the square-integrable case with $K_1=K_2=\sqrt{K}$ for a nonnegative kernel and equal row and column bounds.
+- [Schur test](../../../MeasureTheory/integration/lintegral-lintegral-mul-sq-le-of-kernel.md): the square-integrable case with $K_1=K_2=\sqrt{K}$ for a nonnegative kernel and equal row and column bounds.
 
 ## Sources
 
