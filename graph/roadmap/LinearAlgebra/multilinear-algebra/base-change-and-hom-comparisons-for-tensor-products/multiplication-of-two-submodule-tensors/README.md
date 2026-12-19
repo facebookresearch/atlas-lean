@@ -12,5 +12,5 @@ Even if neither submodule is closed under multiplication, the product still make
 
 ## In Mathlib
 
-- [Multiplying tensors arising from subalgebras (`Subalgebra.mulMap`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Subalgebra.lean#L205 "Subalgebra.mulMap").
-- [Sending a scalar tensor a vector to its multiple in an extended span (`Submodule.tensorToSpan_apply_tmul`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Span/TensorProduct.lean#L48 "Submodule.tensorToSpan_apply_tmul").
+- [`Subalgebra.mulMap`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Subalgebra.lean#L205 "Subalgebra.mulMap"): multiplying tensors arising from subalgebras.
+- [`Submodule.tensorToSpan_apply_tmul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Span/TensorProduct.lean#L48 "Submodule.tensorToSpan_apply_tmul"): sending a scalar tensor a vector to its multiple in an extended span.
