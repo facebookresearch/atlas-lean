@@ -35,7 +35,7 @@ None.
 
 ## Expansion
 
-The procedure is least-squares value iteration (replace the unknown Bellman backup by ridge regression on sampled next states) with a linear-bandit style bonus $\beta \lVert \phi \rVert_{(\Lambda^k_h)^{-1}}$; truncation at $H$ keeps the estimates at most $H$ (it does not make them nonnegative). The guarantee of the algorithm is on the [regret page](regret-of-lsvi-ucb-in-linear-mdps.md); there the source sets $\lambda = 1$ and $\beta = c\,dH\sqrt{\log(2dT/p)}$.
+The procedure is least-squares value iteration (replace the unknown Bellman backup by ridge regression on sampled next states) with a linear-bandit style bonus $\beta \lVert \phi \rVert_{(\Lambda^k_h)^{-1}}$; truncation at $H$ keeps the estimates at most $H$ (it does not make them nonnegative). The guarantee of the algorithm is on the [regret page](lsvi-ucb-regret-bound/regret-of-lsvi-ucb-in-linear-mdps.md); there the source sets $\lambda = 1$ and $\beta = c\,dH\sqrt{\log(2dT/p)}$.
 
 ## Sources
 

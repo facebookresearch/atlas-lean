@@ -8,7 +8,7 @@ Exploration and planning when values or dynamics have low-dimensional structure:
 - [Self-normalized bound for vector-valued martingales](self-normalized-bound-for-vector-martingales.md)
 - [Uniform self-normalized bound over a value-function class](uniform-self-normalized-bound-over-a-value-class.md)
 - [LSVI-UCB](lsvi-ucb.md)
-- [Regret of LSVI-UCB in linear MDPs](regret-of-lsvi-ucb-in-linear-mdps.md)
+- [LSVI-UCB regret bound in linear MDPs](lsvi-ucb-regret-bound/README.md)
 - [Linear mixture MDP](linear-mixture-mdp.md)
 - [Bernstein-type self-normalized bound for vector-valued martingales](bernstein-self-normalized-bound.md)
 - [Regret of UCRL-VTR+ in linear mixture MDPs](regret-of-ucrl-vtr-plus.md)
