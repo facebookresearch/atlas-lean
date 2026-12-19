@@ -90,12 +90,13 @@ zero-differential complex.
 
 Source: derived here. -/
 def homologyProjection : K ⟶ ((zeroDifferentialFunctor c).obj R.H) where
-  f i := (R.splitting₂ i).r ≫ R.p i
+  f i := by
+    simpa only [zeroDifferentialFunctor_obj_X] using (R.splitting₂ i).r ≫ R.p i
   comm' := by
     intro i j hij
     obtain rfl := (R.rel_iff i j).mp hij
-    dsimp
-    rw [comp_zero, R.differential_eq]
+    dsimp only
+    rw [zeroDifferentialFunctor_obj_d, comp_zero, R.differential_eq]
     simp only [Category.assoc, (R.splitting₂ (e i)).f_r_assoc,
       R.bp, comp_zero]
 
@@ -104,12 +105,13 @@ zero-differential complex.
 
 Source: derived here. -/
 def homologySection : ((zeroDifferentialFunctor c).obj R.H) ⟶ K where
-  f i := (R.splitting₁ i).s ≫ R.z i
+  f i := by
+    simpa only [zeroDifferentialFunctor_obj_X] using (R.splitting₁ i).s ≫ R.z i
   comm' := by
     intro i j hij
     obtain rfl := (R.rel_iff i j).mp hij
-    dsimp
-    rw [zero_comp, R.differential_eq]
+    dsimp only
+    rw [zeroDifferentialFunctor_obj_d, zero_comp, R.differential_eq]
     simp only [Category.assoc]
     rw [← Category.assoc (R.z i) (R.d i) (R.b (e i) ≫ R.z (e i)),
       R.zd, zero_comp, comp_zero]
