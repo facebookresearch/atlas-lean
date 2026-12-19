@@ -17,10 +17,15 @@ Unlike linear restriction, the theorem requires no curvature assumption beyond s
 ## Depends on
 
 - [Transversal hypersurfaces and the multilinear extension operator](transversal-multilinear-restriction-setup.md)
+- [Fourier extension operator for a smooth hypersurface](fourier-extension-operator-hypersurface.md)
 
 ## Proof depends on
 
 - [Transversal hypersurfaces and the multilinear extension operator](transversal-multilinear-restriction-setup.md)
+- [Multilinear restriction estimates with scale loss](multilinear-restriction-scale-loss.md)
+- [Multilinear Kakeya estimates with scale loss](multilinear-kakeya-scale-loss.md)
+- [Near-optimal multilinear Kakeya inequality](bennett-carbery-tao-multilinear-kakeya.md)
+- [Multilinear restriction scale bootstrapping](multilinear-restriction-scale-bootstrap.md)
 - [Fourier inversion formula](../fourier-transform/fourier-inv-fourier-eq.md)
 
 ## Expansion

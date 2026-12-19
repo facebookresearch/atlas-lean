@@ -1,0 +1,26 @@
+# Fargues–Fontaine curves
+
+The Fargues–Fontaine curve of a perfectoid space for a nonarchimedean local field of mixed or equal characteristic: the punctured period annulus and its Frobenius quotient, structure sheaf and vector bundles, functoriality and families over perfectoid bases, untilts as degree-one Cartier divisors with their B⁺_dR completions, and G-torsors and the prestack of G-bundles on the curve.
+
+- [The Laurent series field k((t)) as equal-characteristic coefficient field](equal-characteristic-coefficient-models/README.md)
+- [Analytic annulus and curve models of the equal-characteristic Fargues–Fontaine curve](equal-characteristic-ffanalytic-models/README.md)
+- [Laurent series fields as local fields and the equal-characteristic FF construction](equal-characteristic-ffmodels/README.md)
+- [Period rings and rational charts of the equal-characteristic FF annulus](equal-characteristic-ffring-models/README.md)
+- [Frobenius sheaves and the invariant structure sheaf in equal characteristic](equal-characteristic-ffsheaf-models/README.md)
+- [Functoriality of Fargues–Fontaine points and Frobenius orbits](fargues-fontaine-point-functoriality/README.md)
+- [Invariant structure sheaf and vector bundles on a Fargues–Fontaine model](fargues-fontaine-sheaf-models/README.md)
+- [Global relative Fargues–Fontaine curves and the bundle prestack](global-ffcurve-models/README.md)
+- [Degree-one Cartier divisors on the relative Fargues–Fontaine curve and untilts](global-untilting-divisor-models/README.md)
+- [Integral annular models of the Fargues–Fontaine curve](integral-fargues-fontaine-models/README.md)
+- [Local-field scalars on doubly punctured Fargues–Fontaine charts](local-coefficient-scalar-frames/README.md)
+- [Period maps of marked untilts and modification lattices](marked-untilting-period-models/README.md)
+- [Residue-linear base maps and orbit maps of relative Fargues–Fontaine curves](relative-fargues-fontaine-maps/README.md)
+- [Relative mixed-characteristic Fargues–Fontaine annuli and period rings](relative-fargues-fontaine-rings/README.md)
+- [Structure sheaf and vector bundles on relative Fargues–Fontaine curves](relative-fargues-fontaine-sheaves/README.md)
+- [Analytic realizations of the relative Fargues–Fontaine quotient](relative-ffanalytic-models/README.md)
+- [Families of relative Fargues–Fontaine curves over affinoid perfectoid bases](relative-ffcurve-families/README.md)
+- [Untilting divisors and affine models of relative Fargues–Fontaine curves](relative-ffcurve-models/README.md)
+- [Local-field coefficients on relative Fargues–Fontaine curves](relative-fffield-coefficients/README.md)
+- [Residue-degree Frobenius on ramified Witt coefficients](relative-witt-frobenius/README.md)
+- [Local formal charts of untilt divisors on relative Fargues–Fontaine curves](untilting-cartier-chart-models/README.md)
+- [Untilts as Cartier divisors on relative Fargues–Fontaine curves](untilting-cartier-models/README.md)

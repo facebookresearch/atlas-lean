@@ -369,6 +369,7 @@ def render_site(
                 reviews=reviews,
                 left_out=snapshot.omitted,
                 tracked=tracked,
+                moves_root=top_level,
             ),
         )
     report.warnings[:0] = recovered
@@ -410,10 +411,12 @@ def _render_pages(
     reviews: dict[str, str],
     left_out: tuple[tuple[str, str], ...] = (),
     tracked: list[str] | None = None,
+    moves_root: Path | None = None,
 ) -> RenderReport:
     """Write the site into *destination* from the private copy at *blueprint*:
     *left_out* is what capture did not read, and *tracked* every file the
-    verified commit holds below the blueprint, if one was verified."""
+    verified commit holds below the blueprint, if one was verified. *moves_root*
+    is the repository whose move ledger gives the map's moved addresses."""
     # A missing or stale packaged runtime is a publication failure, not an
     # unhandled CLI exception or a reason to publish a different renderer.
     # Capture it once before writing any staged files; _publish keeps the old site.
@@ -633,6 +636,7 @@ def _render_pages(
         unavailable_source_ids=site.unavailable_source_ids,
         warnings_out=report.warnings,
         book_order=order,
+        moves_root=moves_root,
     )
     report.pages += sum(path != destination / graph_pages.WIKI_LINKS for path in generated_graph_pages)
 

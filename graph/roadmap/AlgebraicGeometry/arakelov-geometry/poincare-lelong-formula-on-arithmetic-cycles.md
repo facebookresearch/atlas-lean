@@ -85,8 +85,10 @@ with the sheet integrals defined above.
 - J.-P. Demailly, *Complex Analytic and Differential Geometry*, version of 21 June 2012,
   <https://www-fourier.univ-grenoble-alpes.fr/~demailly/manuscripts/agbook.pdf>: Chapter III,
   (4.10)–(4.12), pp. 155–157.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states the target as `GlobalTheory.CompanionTheory.Hypotheses₂.PoincareLelongInv`, with
   `ptsIntegral` (sheet integrals over a good projection `IsGoodProj`), `maDensity` (the density
   above), `logNorm` ($\log(|s|/h_A)$), `divSupp` (relevant minimal primes), `IsHorizontal`, `multAt`
