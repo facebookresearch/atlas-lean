@@ -26,9 +26,10 @@ namespace MathlibExt.Probability.ResetBudgetStationarityDefect
 open Finset
 variable {I : Type*} [Fintype I]
 
-/-- **Mass still needed from restarts.** For a finite target law $m$, take one
-transition under the old walk with probability $1-a$. Subtract that contribution from
-the desired mass at each destination. A negative residual records oversupply.
+/-- **Mass still needed from restarts.** For a finite target law $m$ and a restart rate $a$,
+take one transition under the old walk with probability $1-a$. Subtract that contribution
+from the desired mass at each destination. A negative residual records oversupply that no
+restart allocation removes (by `design`).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, one-step walk evolution, pp. 35–36; §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan
