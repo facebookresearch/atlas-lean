@@ -15,7 +15,7 @@ None.
 
 ## Expansion
 
-This node records an open complexity question. A good expansion adds separate settled pages for: Condon's membership proof of simple stochastic games in $\mathrm{NP} \cap \mathrm{coNP}$ and the rational bit-length bound for values, subexponential randomized algorithms (Ludwig and strategy-improvement bounds), the polynomial-time reductions from parity, mean-payoff, and discounted-payoff games into simple stochastic games, and the polynomial-time reduction of simple stochastic games to semidefinite programming feasibility (Bodirsky, Loho, and Skomra). This page stays a question until a settling source resolves it.
+A good expansion still adds separate settled pages for Condon's proof that the threshold problem lies in $\mathrm{NP} \cap \mathrm{coNP}$ and for subexponential randomized algorithms (Ludwig). The value bit-length bound, strategy improvement, the steps that reduce parity, mean-payoff and discounted-payoff games to simple stochastic games, and the reduction to semidefinite feasibility have pages of their own, listed under Related topics. This page stays a question until a settling source resolves it.
 
 ## What would settle it
 
@@ -24,6 +24,15 @@ Either a deterministic algorithm deciding whether $\mathrm{val}(v) \ge 1/2$ in t
 ## Status
 
 The cited sources list polynomial-time solvability of simple stochastic games as open in 2025–2026; this page does not certify its present status. Parity, mean-payoff, and discounted-payoff games reduce in polynomial time to simple stochastic games, and Bodirsky, Loho, and Skomra (ICALP 2025) give a polynomial-time reduction from simple stochastic games (and stochastic mean-payoff games) to semidefinite programming feasibility.
+
+## Related topics
+
+- [Values of stochastic reachability games are rationals with small denominators](../../../omega-automata-and-games/quantitative-games/stochastic-reachability-game-values-are-rationals-with-small-denominators.md)
+- [Strategy improvement for stochastic reachability games](../../../omega-automata-and-games/quantitative-games/strategy-improvement-for-stochastic-reachability-games.md)
+- [Stopping simple stochastic games reduce to semidefinite feasibility](../../../omega-automata-and-games/quantitative-games/stopping-simple-stochastic-games-reduce-to-semidefinite-feasibility.md)
+- [Stochastic reachability games reduce to simple stochastic games](../../../omega-automata-and-games/quantitative-games/stochastic-games-reduce-to-simple-stochastic-games.md): the reduction from discounted-payoff games
+- [Parity games reduce to mean-payoff games](../../../omega-automata-and-games/quantitative-games/parity-games-reduce-to-mean-payoff-games.md)
+- [Discounted payoff approximates mean payoff](../../../omega-automata-and-games/quantitative-games/discounted-payoff-approximates-mean-payoff.md)
 
 ## Sources
 
