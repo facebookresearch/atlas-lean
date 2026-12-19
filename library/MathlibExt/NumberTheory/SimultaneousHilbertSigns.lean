@@ -23,8 +23,7 @@ for each row determines its sign at that last prime.
 
 ## References
 
-* Pete L. Clark, *Quadratic Forms over Global Fields*, §2.1, Theorem 9, pp. 4–5,
-  <https://web.archive.org/web/20210107203231id_/http://math.uga.edu/~pete/qforms-global.pdf>.
+* Pete L. Clark, *Quadratic Forms over Global Fields*, §2.1, Theorem 9, pp. 4–5.
 -/
 
 namespace MathlibExt.NumberTheory
@@ -89,8 +88,7 @@ included) a single $x_v \in \mathbb Q_v^\times$ has $(x_v,a_i)_v=\varepsilon_{i,
 The second condition forces every $\varepsilon_{i,v}$ to be $\pm 1$, the only values of a
 Hilbert symbol.
 
-Source: Pete L. Clark, *Quadratic Forms over Global Fields*, §2.1, Theorem 9, pp. 4–5,
-<https://web.archive.org/web/20210107203231id_/http://math.uga.edu/~pete/qforms-global.pdf>.
+Source: Pete L. Clark, *Quadratic Forms over Global Fields*, §2.1, Theorem 9, pp. 4–5.
 The proof via one auxiliary prime includes details derived here. -/
 public theorem simultaneous_hilbert_signs {ι : Type*} [Finite ι] (a : ι → ℚˣ) (ε : ι → Place → ℤ) :
     let loc (i : ι) (v : Place) (x : (CompletedField v)ˣ) :=
