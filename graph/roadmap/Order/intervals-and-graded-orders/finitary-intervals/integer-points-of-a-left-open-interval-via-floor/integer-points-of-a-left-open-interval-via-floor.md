@@ -1,6 +1,6 @@
 # Integer points of a left-open interval via floors
 
-In a ring with a linear order and a floor-ring structure, an integer $n$, cast into the ring, belongs to $(a,b]$ exactly when $n$ belongs to the finite integer interval $(\lfloor a\rfloor,\lfloor b\rfloor]$.
+In a ring with a linear order and a floor-ring structure, fix endpoints $a,b$ in the ring. An integer $n$, viewed in the ring, belongs to $(a,b]$ exactly when $n$ belongs to the finite integer interval $(\lfloor a\rfloor,\lfloor b\rfloor]$. Here $\lfloor x\rfloor$ is the greatest integer whose image is at most $x$.
 
 ## Sources
 

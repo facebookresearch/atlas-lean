@@ -1,6 +1,6 @@
 # Membership in an integer range list
 
-An integer $r$ occurs in the range list from $m$ to $n$ exactly when $m\le r<n$.
+Let $m,n,r$ be integers. The range list starts at $m$, takes unit steps, and stops before $n$ (it is empty if $n\le m$). The integer $r$ occurs in this list exactly when $m\le r<n$.
 
 ## Sources
 
