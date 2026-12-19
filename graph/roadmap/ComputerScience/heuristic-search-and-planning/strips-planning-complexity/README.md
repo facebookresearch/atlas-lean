@@ -1,6 +1,7 @@
 # STRIPS planning complexity
 
-- [PLANSAT is in PSPACE](plansat-is-in-pspace.md)
+- [PLANSAT as a decision problem](plansat-as-a-decision-problem.md)
+- [PLANSAT is in PSPACE](plansat-belongs-to-pspace.md)
 - [PLANSAT is PSPACE-hard](plansat-is-pspace-hard.md)
 - [Delete relaxation](delete-relaxation.md)
 - [h_max and h_add](h-max-and-h-add.md)
