@@ -19,7 +19,7 @@ The series is the *Karhunen–Loève expansion* of the Gaussian measure $N(0, C)
 
 ## Depends on
 
-- [Trace class and trace](../../Analysis/operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md), for the trace-class covariance operator and its trace in item 3.
+- [Trace class and trace](../../Analysis/operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md), for the trace-class covariance operator and its trace in item 3.
 
 ## Proof depends on
 
