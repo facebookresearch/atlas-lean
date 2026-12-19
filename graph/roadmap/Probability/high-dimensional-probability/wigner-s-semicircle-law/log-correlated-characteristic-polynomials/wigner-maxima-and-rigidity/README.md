@@ -10,3 +10,7 @@ The leading bulk maxima and sharp eigenvalue rigidity for Wigner matrices, with 
 - [Leading bulk maximum of Wigner log-characteristic polynomials](wigner-leading-log-characteristic-maximum.md)
 - [Sharp constant for maximal bulk eigenvalue deviations of Wigner matrices](wigner-sharp-bulk-eigenvalue-rigidity.md)
 - [Tight coupling of the bulk maximum for Gaussian-divisible Wigner matrices](gaussian-divisible-wigner-maximum-tight-coupling.md)
+- [Bulk transport of the Dyson interpolation observable](dyson-interpolation-bulk-transport.md)
+- [Bulk eigenvalue relaxation with a log-characteristic shift](bulk-eigenvalue-relaxation-log-characteristic-shift.md)
+- [Tightness of the Wigner log-characteristic field along fixed bulk paths](wigner-log-characteristic-tightness-fixed-bulk-paths.md)
+- [Mesoscopic real-part maximum of Wigner log-characteristic polynomials](wigner-mesoscopic-real-log-characteristic-maximum.md)
