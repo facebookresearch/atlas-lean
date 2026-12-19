@@ -14,7 +14,10 @@ the characteristic.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+
+The [torsion density lemma](prime-to-characteristic-torsion-is-zariski-dense.md) and the [separable descent lemma](abelian-subvarieties-descend-to-finite-separable-extensions.md) are the inputs to Milne's argument over an imperfect field (§12, pp. 19–20).
+
+The perfect-field route still needs:
 
 - the identity component $G^0$ of a group scheme $G$ of finite type over a field: an open and closed
   subgroup scheme, geometrically connected, as it is connected and has the rational point $0$;
@@ -40,6 +43,8 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Reduced schemes over a perfect field are geometrically reduced](../../../schemes-and-morphisms/geometric-properties-of-schemes-over-a-field/of-is-reduced-of-perfect-field.md),
   for $(G^0)_{\mathrm{red}}$ over the perfect field $k$
+- [Prime-to-characteristic torsion is Zariski dense in an abelian variety](prime-to-characteristic-torsion-is-zariski-dense.md), for the density input to Milne's argument over an imperfect field
+- [Abelian subvarieties descend to finite separable extensions](abelian-subvarieties-descend-to-finite-separable-extensions.md), for descending the reduced subgroup constructed over an algebraic closure
 
 ## Sources
 
