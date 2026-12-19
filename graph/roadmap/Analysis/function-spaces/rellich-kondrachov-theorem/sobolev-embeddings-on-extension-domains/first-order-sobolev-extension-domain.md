@@ -14,7 +14,7 @@ such that $(Eu)|_\Omega=u$ almost everywhere for every $u\in W^{1,p}(\Omega)$. B
 - [Sobolev class `W^{k,p}(U)`](../../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../../sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Sources
 

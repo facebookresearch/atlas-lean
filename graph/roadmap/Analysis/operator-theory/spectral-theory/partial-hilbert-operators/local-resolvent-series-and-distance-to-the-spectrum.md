@@ -14,14 +14,14 @@ The series and disc assertion do not require a spectral point to exist. The ineq
 
 - [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): the domain, not necessarily the whole space, is part of the operator.
-- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md): the norm and the series are taken in the space of bounded operators on the Hilbert space.
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the norm and the series are taken in the space of bounded operators on the Hilbert space.
 - [The distance to a set is 1-Lipschitz](../../../../Topology/metric-spaces/distance-to-a-set.md): when the spectrum is nonempty its distance is the infimum of distances to its points.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the complex differentiability here is for a function with values in the operator-norm space.
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): this is the book's standing restriction on the ambient complex Hilbert space, not a consequence of the operator having dense domain.
 
 ## Proof depends on
 
-- [The operator norm is submultiplicative](../../bounded-operators/operator-norm-submultiplicative.md): write $R_0=R(z_0)$ and $h=z-z_0$. Repeated composition gives $\|h^jR_0^{j+1}\|\le \|R_0\|(|h|\|R_0\|)^j$.
+- [The operator norm is submultiplicative](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md): write $R_0=R(z_0)$ and $h=z-z_0$. Repeated composition gives $\|h^jR_0^{j+1}\|\le \|R_0\|(|h|\|R_0\|)^j$.
 - [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md): the scalar majorant is summable. In the complete normed space of bounded operators on $H$, the partial sums $S_n$ therefore have a norm limit $S$.
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): on any smaller closed disc $|z-z_0|\le r$ with $r\|R_0\|<1$, the summable bounds $\|R_0\|(r\|R_0\|)^j$ apply uniformly to the terms with values in the Banach space of bounded operators on $H$.
 - [Closedness of a partial linear map](closed-partial-linear-map.md): for $y\in H$ each $S_ny$ lies in $D(A)$. Using $(A-z_0I)R_0=I$ gives $AS_ny=y+hS_{n-1}y+z_0S_ny$ for $n\ge1$. Closedness of the graph yields $Sy\in D(A)$ and $(A-zI)Sy=y$. For $x\in D(A)$, use $R_0(A-z_0I)x=x$ in the same finite sums to get $S(A-zI)x=x$. Thus the sum is the actual resolvent. Every spectral point must lie outside the open disc so obtained.
