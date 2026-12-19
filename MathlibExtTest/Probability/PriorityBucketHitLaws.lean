@@ -17,12 +17,15 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 
 open MathlibExt.Probability.PriorityBucketHitLaws Finset
 namespace PriorityBucketHitLawsTest
+open Classical
 -- In two buckets with three higher-priority rivals, a bucket of capacity two retains
--- a queried key in 1+3 of the eight tables on the rivals, not in all seven nonconstant ones.
-example : #{h : Fin 3 → Bool | #(univ.filter (fun i ↦ h i=false)) < 2} = 4 := by decide +kernel
-example : #{h : Fin 3 → Bool | #(univ.filter (fun i ↦ h i=false)) < 1} = 1 := by decide +kernel
--- One rival is irrelevant: declaring only two higher-priority keys doubles the count
+-- a queried key in 1+3 of the eight tables on the rivals.
+example : #{h : Fin 3 → Bool | Hit univ 2 h false} = 4 := by rw [retained]; decide +kernel
+example : #{h : Fin 3 → Bool | Hit univ 1 h false} = 1 := by rw [retained]; decide +kernel
+-- Capacity zero retains nothing.
+example : #{h : Fin 3 → Bool | Hit univ 0 h false} = 0 := by rw [retained]; decide +kernel
+-- With only two higher-priority keys, the third key is free, which doubles the count
 -- of maps of those two keys that avoid the queried bucket.
-example : #{h : Fin 3 → Bool | #(({0,1} : Finset (Fin 3)).filter (fun i ↦ h i=false)) < 1} = 2 := by
-  decide +kernel
+example : #{h : Fin 3 → Bool | Hit ({0,1} : Finset (Fin 3)) 1 h false} = 2 := by
+  rw [retained]; decide +kernel
 end PriorityBucketHitLawsTest

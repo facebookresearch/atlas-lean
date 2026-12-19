@@ -106,10 +106,11 @@ theorem retained (H : Finset I) (b : B) (c : ℕ) :
   congr 1; apply sum_congr rfl; intro k _; by_cases le : k<c <;> simp [le,n]
 
 open Classical in
-/-- **Weighted expected query hits.** For finitely many queries and nonnegative frequency
-weights, sum each query's weight when it is retained. The total of this score over uniform
-tables equals the weighted sum of the rank-specific counts. The displayed counts use integer
-weights. The individual hit events may share the same entire table.
+/-- **Weighted hit total over all tables.** For finitely many queries with natural-number
+weights, score a table by summing the weights of the retained queries. The total of this
+score over all tables (a sum over every map, without dividing by the number of maps) equals
+the sum over queries of the weight times the number of tables that retain that query. The
+individual hit events may share the same entire table.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21 and the static dictionary construction, pp. 64, 66–67. This
