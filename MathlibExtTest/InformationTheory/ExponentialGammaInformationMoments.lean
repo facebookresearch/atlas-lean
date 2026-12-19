@@ -33,3 +33,18 @@ example :
   · simpa only [hΓ, show (3 : ℝ) - 1 = 2 by norm_num] using hD
   · rw [hV]
     ring
+
+-- Coincident laws (`a = 1`): the log-likelihood ratio vanishes almost surely, the divergence
+-- is finite and zero, and the variance vanishes.
+example :
+    let P := expMeasure 1
+    let Q := gammaMeasure 1 1
+    llr P Q =ᵐ[P] 0 ∧ klDiv P Q ≠ ⊤ ∧ (klDiv P Q).toReal = 0 ∧ variance (llr P Q) P = 0 := by
+  intro P Q
+  obtain ⟨hll, hfin, hD, hV⟩ :=
+    exponential_gamma_information_moments (a := 1) (by norm_num)
+  refine ⟨?_, hfin, ?_, ?_⟩
+  · filter_upwards [hll] with x hx
+    rw [hx]; simp
+  · simpa using hD
+  · rw [hV]; ring

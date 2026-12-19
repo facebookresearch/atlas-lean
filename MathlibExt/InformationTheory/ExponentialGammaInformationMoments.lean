@@ -10,7 +10,8 @@ module
 
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import MathlibExt.Probability.Distributions.ExponentialMoments
-public import MathlibExt.Analysis.SpecialFunctions.Gamma.IteratedDerivOne
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+import MathlibExt.Analysis.SpecialFunctions.Gamma.IteratedDerivOne
 import MathlibExt.Probability.Statistics.Measurement.AffineLaws
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -43,11 +44,12 @@ private theorem unitExp_log_moments :
   ring
 
 /-- **Information mean and variance for exponential versus gamma testing.**
-With a
-unit-rate exponential null and a unit-rate gamma alternative of positive shape `a`,
-the null-to-alternative log-likelihood ratio is `log Γ(a) + (1-a) log x` almost surely
-under the null. Its null mean is the finite KL divergence `log Γ(a) + (a-1) γ`.
-Its null variance is `(a-1)² π²/6`. Logarithms are natural.
+Let `a > 0`. Take the unit-rate exponential law `P` as the null and the gamma law `Q`
+with shape `a` and rate one as the alternative. The log-likelihood ratio `log (dP/dQ)` equals
+`log Γ(a) + (1-a) log x` for `P`-almost every `x`, where `Γ` is the gamma function. The KL
+divergence `D(P‖Q)` is finite and equals `log Γ(a) + (a-1) γ` nats, where `γ` is the
+Euler–Mascheroni constant. The variance of the log-likelihood ratio under `P` is
+`(a-1)² π²/6` nats². Logarithms are natural.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author
 edition of August 16, 2024, Exercise III.18(a), (III.4)–(III.5), p. 333, asks for
