@@ -5,12 +5,13 @@ Start with [Length of a module](../graduate-commutative-algebra/filtrations-and-
 ## Composition series and length formulas
 
 - [Length zero detects the zero module](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Length.lean#L46 "Module.length_eq_zero_iff")
-- [Simple modules are exactly the modules of length one](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Length.lean#L275 "Module.length_eq_one_iff")
+- [Simple modules are exactly the modules of length one](length-one-and-simplicity.md)
+- [Additivity of length in a short exact sequence](length-in-a-short-exact-sequence.md)
 - [A simple subquotient detects a step with no intermediate submodule](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/SimpleModule/Basic.lean#L122 "covBy_iff_quot_is_simple")
 - [Counting the steps of a composition series](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Length.lean#L65 "Module.length_compositionSeries")
 - [A proper submodule has smaller length under both chain conditions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Length.lean#L157 "Submodule.length_lt")
-- [Length of a vector space over a division ring](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Length.lean#L286 "Module.length_eq_rank")
-- [A surjective scalar map preserves module length](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Length.lean#L133 "Module.length_eq_of_surjective")
+- [Length of a vector space over a division ring](length-over-a-division-ring.md)
+- [A surjective scalar map preserves module length](length-under-surjective-scalars.md)
 - [Length under a local change of scalars and the residue-field degree](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/LocalRing/Length.lean#L54 "IsLocalRing.length_restrictScalars")
 - [Length after flat local extension of scalars](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/LocalRing/Length.lean#L105 "IsLocalRing.length_baseChange")
 
