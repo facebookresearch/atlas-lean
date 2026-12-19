@@ -16,18 +16,21 @@ namespace InformationTheory
 open Real Set Filter
 open scoped Topology
 
-/-- **Post-processing a binary erasure channel can retain a ratio arbitrarily near one.**
-A binary input equals one with probability $e$; independently, the channel erases with fixed
-probability $0<t<1$. Let $U$ indicate that the output is an unerased one. Its entropy is
-$h(e(1-t))$, while its conditional entropy given the input is $e h(t)$, where $h$ is binary
-entropy in nats. Thus the ratio of input-to-indicator information to output-to-indicator
-information tends to one as $e$ decreases to zero. The supremum over $0<e<1$ of these ratios
-is one although $t$ is strictly positive.
+/-- **An explicit binary-erasure post-processing ratio tends to one.**
+Fix $0<t<1$ and let $h$ be binary entropy in nats. For a real weight $e$, put weight $e$ on
+`true` and $1-e$ on `false`. Let the row of input `true` put mass $1-t$ on `true` and $t$ on
+`false`, and let the row of input `false` put all its mass on `false`. Then for every real $e$
+the entropy $-\sum_u q(u)\log q(u)$ (in nats) of the mixture $q$ of the two rows with these
+weights is $h(e(1-t))$, and the weighted average of the two row entropies is $e\,h(t)$.
+Moreover the explicit function $r(e) = (h(e(1-t)) - e\,h(t))/h(e(1-t))$ tends to one as $e$
+decreases to zero, and the supremum of $r$ over $0<e<1$ is one.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §33.10, Example 33.14 and Figure 33.6, p. 654, for the entropy formulas
-for a binary input law and the ratio tending to one. The finite-sum identities for arbitrary
-real input weights are proved here; the supremum concerns input probabilities $0<e<1$.
+for a binary input law and the limit of $r$. The source reads $r(e)$ as the ratio
+$I(X;U)/I(Y;U)$ for the erasure output $Y$ and the unerased-one indicator $U$; that reading is
+the source's derivation and is not proved here. The finite-sum identities for arbitrary real
+weights and the supremum over $0<e<1$ are proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem erasure_postprocessing_ratio {t : ℝ} (ht : t ∈ Ioo 0 1) :
     let h := binEntropy
