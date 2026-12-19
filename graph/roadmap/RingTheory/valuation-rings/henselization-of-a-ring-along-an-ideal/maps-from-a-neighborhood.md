@@ -8,7 +8,7 @@ Let $f:(A,I)\to(C,J)$ be a map of pairs, with $(C,J)$ Henselian. Let $A\to B$ be
 - [Étale neighborhoods that preserve the quotient by the ideal](etale-neighborhoods.md)
 - [Scalar extension and restriction of commutative algebras](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
 - [Universal-property criterion for a pushout square of algebras](../../algebras-and-differentials/is-pushout-of-forall-exists-unique-alg-h.md)
-- [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-morphism-of-schemes.md)
+- [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 
 ## Proof depends on
@@ -16,7 +16,7 @@ Let $f:(A,I)\to(C,J)$ be a map of pairs, with $(C,J)$ Henselian. Let $A\to B$ be
 - [Étale neighborhoods that preserve the quotient by the ideal](etale-neighborhoods.md)
 - [Scalar extension and restriction of commutative algebras](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
 - [Universal-property criterion for a pushout square of algebras](../../algebras-and-differentials/is-pushout-of-forall-exists-unique-alg-h.md)
-- [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-morphism-of-schemes.md)
+- [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Units characterization of the Jacobson radical of a commutative ring](../../commutative-rings/jacobson-radical-unit-characterization.md)
 - [Product decompositions and idempotents](../../ideals-and-constructions/products-of-rings-and-fields/ring-product-iff-nontrivial-idempotent.md)

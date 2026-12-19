@@ -31,4 +31,4 @@ for all $0<|h|<\operatorname{dist}(V,\partial\Omega)$. If $\Omega=\mathbb R^n$, 
 
 ## Related topics
 
-- [Interior $H^2$ regularity](../../partial-differential-equations/weak-solutions-of-elliptic-equations/interior-h2-regularity.md): this is a general estimate for a Sobolev function, rather than a regularity gain for a solution of an elliptic equation.
+- [Interior $H^2$ regularity](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/interior-h2-regularity.md): this is a general estimate for a Sobolev function, rather than a regularity gain for a solution of an elliptic equation.

@@ -35,7 +35,7 @@ $$
 \sum_k k\, e^{-\lambda_i t}(\lambda_i t)^k/k! = \lambda_i t\, e^{-\lambda_i t}\sum_{k \ge 1} (\lambda_i t)^{k-1}/(k-1)! = \lambda_i t
 $$
 
-by the [power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md). Hence $\mathbb{E} J_t = \mu t$.
+by the [power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md). Hence $\mathbb{E} J_t = \mu t$.
 
 *Welfare.* The map $(\omega, t) \mapsto e^{-\delta t} J_t(\omega) \ge 0$ is almost everywhere measurable for the product of $P$ and Lebesgue measure, as on the model page, so by Tonelli's theorem
 
@@ -75,7 +75,7 @@ Under constant relative risk aversion $\eta > 1$ the corresponding problem is [n
 
 - [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
 - [Joint law of a finite independent family of random variables](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
-- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Sources
 

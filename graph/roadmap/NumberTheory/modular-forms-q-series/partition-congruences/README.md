@@ -21,3 +21,4 @@ Ramanujan-type congruences, dissections and densities for partition functions an
 - [Two-color partitions modulo powers of 7](two-color-partitions-modulo-powers-of-7/README.md)
 - [ℓ-regular cubic partitions with overlined odd parts](regular-cubic-partitions-with-overlined-odd-part/README.md)
 - [ℓ-regular overpartitions](regular-overpartitions/README.md)
+- [Partition numbers are not proper powers (conjecture)](oeis-a41/README.md)

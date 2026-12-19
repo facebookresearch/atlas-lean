@@ -12,8 +12,8 @@ Both norms are operator norms; the dilation projection acts first on the input.
 
 - [Incoming and outgoing dilation subspaces](incoming-and-outgoing-dilation-subspaces.md)
 - [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](../../../dispersive-equations-and-bourgain-spaces/free-schrodinger-propagator-dispersive-decay.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../../operator-theory/bounded-operators/bounded-linear-operator.md)
-- [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 
 ## Proof depends on
 

@@ -16,7 +16,7 @@ The proof has two independent parts: [ALGEBRAIC EQUATIONS OVER GF(2) belongs to 
 - [ALGEBRAIC EQUATIONS OVER GF(2) belongs to NP](algebraic-equations-over-gf2-mem-np.md)
 - [SAT reduces to ALGEBRAIC EQUATIONS OVER GF(2)](sat-dec-poly-many-one-red-algebraic-equa.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

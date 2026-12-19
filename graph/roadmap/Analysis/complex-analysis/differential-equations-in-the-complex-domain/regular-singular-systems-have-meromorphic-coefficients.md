@@ -13,15 +13,15 @@ Then every entry of $A$ has at most a pole at $a$. Equivalently, some nonnegativ
 - [Fundamental matrix at an isolated singularity](fundamental-matrix-at-an-isolated-singularity.md)
 - [Power of a complex variable with a matrix exponent](power-of-a-complex-variable-with-matrix-exponent.md)
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the system is differentiated in the complex variable.
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): choose one branch on the slit disc; the matrix power is defined with that branch and the matrix exponential.
-- [Multiplicity of a pole](../entire-functions/tur-n-s-three-value-problem/pole-mult.md): the pole order is tested entry by entry, with a removable entry allowed.
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md): choose one branch on the slit disc; the matrix power is defined with that branch and the matrix exponential.
+- [Multiplicity of a pole](../entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/pole-mult.md): the pole order is tested entry by entry, with a removable entry allowed.
 
 ## Proof depends on
 
 - [Determinant of the matrix exponential](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/matrix-det-exp-eq-exp-trace.md): on the slit disc the matrix exponential has nonzero determinant and $W$ is invertible. Consequently the holomorphic choice of $\det U$ does not vanish identically on any neighborhood of $a$.
 - [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the scalar matrix $-kI$ commutes with $M$, so on the chosen branch $\exp((M-kI)\log(z-a))=(z-a)^{-k}\exp(M\log(z-a))$. This is the shift in (4.94).
 - [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md): the determinant and cofactors of $U$ are polynomials in its holomorphic entries. If $\det U(a)\ne0$, then $U^{-1}$ is holomorphic near $a$. If $\det U(a)=0$, it is $\det U$ that has a zero of finite order.
-- [Local normal form, nonconstant case](../cauchy-theory/local-normal-form-of-holomorphic-functions/exists-eq-add-pow.md): at that zero, $\det U$ is a finite power of a local coordinate. The adjugate formula then gives at most poles for $U^{-1}$. Differentiating $W$ on the slit gives $A=U'U^{-1}+(z-a)^{-1}UMU^{-1}$. The right-hand side has single-valued meromorphic entries near $a$; equality extends across the slit on a sufficiently small punctured disc by continuity.
+- [Local normal form, nonconstant case](../cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/exists-eq-add-pow.md): at that zero, $\det U$ is a finite power of a local coordinate. The adjugate formula then gives at most poles for $U^{-1}$. Differentiating $W$ on the slit gives $A=U'U^{-1}+(z-a)^{-1}UMU^{-1}$. The right-hand side has single-valued meromorphic entries near $a$; equality extends across the slit on a sufficiently small punctured disc by continuity.
 
 ## Expansion
 
