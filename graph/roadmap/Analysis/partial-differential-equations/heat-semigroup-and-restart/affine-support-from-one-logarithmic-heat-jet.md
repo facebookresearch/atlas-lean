@@ -1,0 +1,39 @@
+# The affine hull of the initial heat measure from derivatives at one point
+
+Fix $k>0$. Let $\mu$ be a nonzero finite positive Borel measure on $\mathbb R^n$, $n\ge1$. No first or second moment condition on $\mu$ is required. Its free heat evolution at time $t>0$ is
+
+$$
+ u(x,t)=\int K_t(x-y)\,d\mu(y),\qquad K_t(z)=(4\pi kt)^{-n/2}\exp(-|z|^2/(4kt)),
+$$
+
+so $K_t$ is the fundamental solution of the heat equation with unit diffusivity, taken at time $kt$. The support $\operatorname{supp}\mu$ is the set of points $y$ such that every open ball centred at $y$ has positive $\mu$-measure, and $\operatorname{aff}$ denotes the affine hull of a set, the smallest affine subspace of $\mathbb R^n$ containing it.
+
+At any one known point $x\in\mathbb R^n$ and positive time $t$ set $s=2kt$, $m=x+s\nabla_x\log u(x,t)$ and $C=sI+s^2\nabla_x^2\log u(x,t)$. Here $I$ is the $n\times n$ identity matrix, $|\cdot|$ is the Euclidean norm, $u(\cdot,t)$ is positive and twice continuously differentiable, $\nabla_x$ and $\nabla_x^2$ are the gradient and the Hessian matrix in the spatial variable, and $\operatorname{ran}C$ is the range (column space) of the matrix $C$. The affine hull of the initial support is exactly
+
+$$
+ \operatorname{aff}(\operatorname{supp}\mu)=m+\operatorname{ran} C.
+$$
+
+More precisely, $m$ and $C$ are the mean and covariance of the probability measure $K_t(x-y)\,d\mu(y)/u(x,t)$. Thus $C$ is positive semidefinite, and its rank is the dimension of the initial affine hull, independent of the observation point and time. This identifies the smallest affine subspace carrying all the initial mass, not the support set itself.
+
+## Depends on
+
+- [Fundamental solution of the heat equation](../heat-equation/heat-kernel.md)
+- [Hessian matrix](../../real-functions/multivariable-calculus/hessian-matrix/hessian-matrix.md)
+- [Covariance matrix](../../../Probability/high-dimensional-probability/isotropic-constant-of-log-concave-laws/covariance-matrix.md)
+- [Orthogonal complement in a Hilbert space](../../hilbert-spaces/hilbert-projection-theorem/orthogonal-complement.md)
+- [Range of a linear map as a subspace of its target](../../../Algebra/modules/range-linear-map.md)
+
+## Proof depends on
+
+- [The heat kernel is positive](../heat-equation/heat-kernel-pos.md)
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+
+## Related topics
+
+- [Multivariate Tweedie formula for general priors](../../../ComputerScience/machine-learning/diffusion-and-flow-generative-models/score-matching-and-tweedie/multivariate-tweedie-score-denoiser-identity.md): the Gaussian denoising mean is another interpretation of the first derivative. The affine support here also uses the second derivative.
+
+## Sources
+
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=121), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.2.4, (3.2.20)–(3.2.24), printed pp. 111–112, for the Euclidean Gaussian heat kernel $K_t$ with diffusivity $k$ and the convolution formula for the heat evolution of an initial function. The main result is derived here.
