@@ -11,6 +11,8 @@ module
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
 import Mathlib.NumberTheory.ModularForms.Discriminant
+import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
+import MathlibExt.NumberTheory.ModularForms.HeckeOperator
 public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.MDifferentiable
 import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
@@ -49,7 +51,11 @@ open scoped MatrixGroups ModularForm Real UpperHalfPlane BigOperators Manifold
 open Complex Matrix.SpecialLinearGroup ModularGroup ModularForm
 open UpperHalfPlane hiding I
 
+open PeriodMapPort.Internal.Regularity.M4cP1W2 (qParam_heckeDiagMatrix_smul)
+
 namespace MetaMathlibExt
+
+open f1_mul_f3_two_dissection (norm_pow_lt_one)
 
 /-- `f_k = (x;x)_∞` at `x = q^k`. -/
 local notation "𝔣" x:max => QPochhammer.qPochhammerInfRaw x x
@@ -665,12 +671,6 @@ open scoped ArithmeticFunction.sigma
 local notation "𝐗" => (PowerSeries.X : PowerSeries ℂ)
 local notation "𝐂" => (PowerSeries.C : ℂ →+* PowerSeries ℂ)
 
-/-- Euler’s function equals the diagonal infinite q-Pochhammer product in the unit disk. -/
-public lemma euler_eq_raw (q : ℂ) (hq : ‖q‖ < 1) :
-    eulerFunction q = 𝔣 q := by
-  rw [eulerFunction_eq_tprod hq, QPochhammer.qPochhammerInfRaw]
-  simp only [pow_succ']
-
 private lemma euler_ne_zero (q : ℂ) (hq : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
   rw [eulerFunction_eq_tprod hq]
   simp_rw [sub_eq_add_neg]
@@ -685,18 +685,12 @@ private lemma euler_ne_zero (q : ℂ) (hq : ‖q‖ < 1) : eulerFunction q ≠ 0
   · have hs : Summable (fun n : ℕ => q ^ n) := summable_geometric_of_norm_lt_one hq
     exact ((summable_nat_add_iff (f := fun n : ℕ => q ^ n) 1).mpr hs).neg.norm
 
-/-- Dilation by a positive integer `d` raises the width-one nome to the `d`th power. -/
-public lemma qparam_dilate {d : ℕ} (hd : d ≠ 0) (z : ℍ) :
-    𝕢 ((heckeDiagMatrix d • z : ℍ) : ℂ) = 𝕢 (z : ℂ) ^ d := by
-  rw [coe_heckeDiagMatrix_smul hd]
-  simp only [Function.Periodic.qParam, ofReal_one, div_one, ← exp_nat_mul]
-  congr 1
-  ring
-
 private lemma norm_qparam (z : ℍ) : ‖𝕢 (z : ℂ)‖ < 1 :=
   Function.Periodic.norm_qParam_lt_one one_pos z.2
 
-/-- The Lambert series at the nome of `z` equals the Eisenstein series `E₂(z)`. -/
+/-- For $z$ in the upper half-plane and $q = \exp(2\pi i z)$, the weight-two Eisenstein
+series satisfies
+$$1 - 24 \sum_{m \ge 1} \frac{m q^m}{1-q^m} = E_2(z).$$ -/
 public lemma lambert_eq_e2 (z : ℍ) : 𝐏 (𝕢 (z : ℂ)) = E2 z := by
   rw [E2_eq_tsum_cexp]
   have h := tsum_pow_div_one_sub_eq_tsum_sigma (norm_qparam z) 1
@@ -708,27 +702,33 @@ public lemma lambert_eq_e2 (z : ℍ) : 𝐏 (𝕢 (z : ℂ)) = E2 z := by
   rw [he, ← h]
   simp only [pow_one]
 
-/-- A power series representing `F` at the width-one nome throughout the upper half-plane. -/
+/-- For a complex power series $P = \sum_{n \ge 0} a_n X^n$ and a complex-valued function
+$F$ on the upper half-plane, `HasQSeries P F` means that for every $z$ in that half-plane,
+$\sum_{n \ge 0} a_n \exp(2\pi i n z)$ converges to $F(z)$. -/
 @[expose] public def HasQSeries (P : PowerSeries ℂ) (F : ℍ → ℂ) : Prop :=
   ∀ z : ℍ, HasSum (fun n : ℕ => P.coeff n * 𝕢 (z : ℂ) ^ n) (F z)
 
-/-- The Cauchy product represents the pointwise product. -/
+/-- If the complex power series $P,Q$ represent $F,G$ at $q=\exp(2\pi i z)$ throughout
+the upper half-plane, their Cauchy product represents $F(z)G(z)$ there. -/
 public lemma HasQSeries.mul {P Q : PowerSeries ℂ} {F G : ℍ → ℂ}
     (hP : HasQSeries P F) (hQ : HasQSeries Q G) :
     HasQSeries (P * Q) (F * G) :=
   ModularCurve.hasSum_qParam_mul 1 one_pos P Q F G hP hQ
 
-/-- The sum of two q-series represents the pointwise sum. -/
+/-- If $P,Q$ represent $F,G$ at $q=\exp(2\pi i z)$ throughout the upper half-plane,
+then $P+Q$ represents $F(z)+G(z)$ there. -/
 public lemma HasQSeries.add {P Q : PowerSeries ℂ} {F G : ℍ → ℂ}
     (hP : HasQSeries P F) (hQ : HasQSeries Q G) :
     HasQSeries (P + Q) (F + G) := fun z => by simpa [add_mul] using (hP z).add (hQ z)
 
-/-- The difference of two q-series represents the pointwise difference. -/
+/-- If $P,Q$ represent $F,G$ at $q=\exp(2\pi i z)$ throughout the upper half-plane,
+then $P-Q$ represents $F(z)-G(z)$ there. -/
 public lemma HasQSeries.sub {P Q : PowerSeries ℂ} {F G : ℍ → ℂ}
     (hP : HasQSeries P F) (hQ : HasQSeries Q G) :
     HasQSeries (P - Q) (F - G) := fun z => by simpa [sub_mul] using (hP z).sub (hQ z)
 
-/-- A single monomial represents the corresponding power of the nome with its scalar. -/
+/-- For $m \ge 0$ integral and $c \in \mathbb{C}$, the monomial $cX^m$ represents
+$c\exp(2\pi i m z)$ at $q=\exp(2\pi i z)$ throughout the upper half-plane. -/
 public lemma HasQSeries.monomial (m : ℕ) (c : ℂ) :
     HasQSeries (𝐂 c * 𝐗 ^ m) (fun z => c * 𝕢 (z : ℂ) ^ m) := fun z => by
   refine (hasSum_ite_eq m (c * 𝕢 (z : ℂ) ^ m)).congr_fun fun n => ?_
@@ -738,14 +738,16 @@ private lemma HasQSeries.one : HasQSeries 1 (1 : ℍ → ℂ) := by
   change HasQSeries 1 (fun _ => (1 : ℂ))
   simpa only [pow_zero, map_one, mul_one] using HasQSeries.monomial 0 1
 
-/-- Multiplication by a constant series represents scalar multiplication. -/
+/-- If $P$ represents $F$ at $q=\exp(2\pi i z)$ throughout the upper half-plane,
+then $cP$ represents $cF(z)$ there for each complex constant $c$. -/
 public lemma HasQSeries.smul (c : ℂ) {P : PowerSeries ℂ} {F : ℍ → ℂ}
     (hP : HasQSeries P F) : HasQSeries (𝐂 c * P) (c • F) := by
   have h := (HasQSeries.monomial 0 c).mul hP
   rw [show (fun z : ℍ => c * 𝕢 (z : ℂ) ^ 0) * F = c • F by ext z; simp] at h
   simpa only [pow_zero, mul_one] using h
 
-/-- A natural power of a q-series represents the same power of its sum. -/
+/-- If $P$ represents $F$ at $q=\exp(2\pi i z)$ throughout the upper half-plane,
+then $P^n$ represents $F(z)^n$ there for every nonnegative integer $n$. -/
 public lemma HasQSeries.pow {P : PowerSeries ℂ} {F : ℍ → ℂ}
     (hP : HasQSeries P F) (n : ℕ) : HasQSeries (P ^ n) (F ^ n) := by
   induction n with
@@ -764,7 +766,8 @@ private lemma HasQSeries.prod {ι : Type*} (s : Finset ι)
     exact (hP i (Finset.mem_insert_self _ _)).mul (ih
       fun j hj => hP j (Finset.mem_insert_of_mem hj))
 
-/-- Expanding a q-series by a positive integer `d` represents the function at `d z`. -/
+/-- If $P$ represents $F$ at $q=\exp(2\pi i z)$ throughout the upper half-plane,
+then $P(X^d)$ represents $F(dz)$ there for each positive integer $d$. -/
 public lemma HasQSeries.expand {d : ℕ} (hd : d ≠ 0) {P : PowerSeries ℂ} {F : ℍ → ℂ}
     (hP : HasQSeries P F) :
     HasQSeries (P.expand d hd) (fun z => F (heckeDiagMatrix d • z)) := by
@@ -774,8 +777,8 @@ public lemma HasQSeries.expand {d : ℕ} (hd : d ≠ 0) {P : PowerSeries ℂ} {F
   · rw [PowerSeries.coeff_expand_of_not_dvd _ _ _ (by
       rintro ⟨m, rfl⟩
       exact hn ⟨m, rfl⟩), zero_mul]
-  · simpa only [Function.comp_def, PowerSeries.coeff_expand_mul, pow_mul, qparam_dilate hd]
-      using hP (heckeDiagMatrix d • z)
+  · simpa only [Function.comp_def, PowerSeries.coeff_expand_mul, pow_mul,
+      qParam_heckeDiagMatrix_smul hd] using hP (heckeDiagMatrix d • z)
 
 private noncomputable def eulerSeries (i : Fin 8) : PowerSeries ℂ :=
   (PowerSeries.pentagonalSeries ℂ).expand (level i) (level_pos i).ne'
@@ -784,7 +787,7 @@ private lemma eulerSeries_spec (i : Fin 8) :
     HasQSeries (eulerSeries i) (fun z => eulerFunction (𝕢 (z : ℂ) ^ level i)) := by
   have h : HasQSeries (PowerSeries.pentagonalSeries ℂ) (eulerFunction ∘ (𝕢 ∘ ((↑) : ℍ → ℂ))) :=
     fun z => hasSum_eulerFunction_pentagonalSeries (norm_qparam z)
-  simpa only [eulerSeries, Function.comp_def, qparam_dilate (level_pos i).ne']
+  simpa only [eulerSeries, Function.comp_def, qParam_heckeDiagMatrix_smul (level_pos i).ne']
     using h.expand (level_pos i).ne'
 
 private noncomputable def eisensteinBase : PowerSeries ℂ :=
@@ -836,7 +839,7 @@ private lemma etaPowers_eq (s : Fin 8 → ℕ) (hs : 24 ∣ ∑ i, level i * s i
       Function.Periodic.qParam 24 (dilate i • z : ℍ) *
         eulerFunction (𝕢 (z : ℂ) ^ level i) := by
     rw [ModularForm.eta, eulerFunction_eq_tprod (h i)]
-    simp only [eta_q, dilate, qparam_dilate (level_pos i).ne']
+    simp only [eta_q, dilate, qParam_heckeDiagMatrix_smul (level_pos i).ne']
   simp only [etaPowers, he, mul_pow, Finset.prod_mul_distrib]
   congr 1
   simp only [Function.Periodic.qParam, ofReal_ofNat, ofReal_one, div_one, dilate_apply,
@@ -864,7 +867,8 @@ private lemma etaSeries_spec (s : Fin 8 → ℕ) (hs : 24 ∣ ∑ i, level i * s
 -- The common factor q^19 means degrees below 174 suffice for degrees 0 through 192.
 private def cutoff : ℕ := 174
 
-/-- Integral coefficients of `E₂`, computed with a finite divisor test. -/
+/-- The integer sequence with value $1$ at zero and $-24\sum_{d\mid n}d$ for $n>0$,
+where the sum runs over the positive divisors of $n$. -/
 @[expose] public def eisensteinCoefficient (n : ℕ) : ℤ :=
   if n = 0 then 1 else -24 * ((∑ d ∈ Finset.range (n + 1), if d ∣ n then d else 0 : ℕ) : ℤ)
 
@@ -888,10 +892,12 @@ section CoefficientComputation
 
 variable {R : Type*} [CommRing R]
 
-/-- Drop monomials of degree at least `L`. -/
+/-- For $x$ in a commutative ring and $n,L\in\mathbb{N}$, the truncated monomial is
+$x^n$ if $n<L$ and zero otherwise. -/
 @[expose] public def cutMonomial (L : ℕ) (x : R) (n : ℕ) : R := if n < L then x ^ n else 0
 
-/-- Pentagonal sum at `x ^ d`, truncated at degree `L` and indices `-r, …, r`. -/
+/-- For $x$ in a commutative ring and $L,r,d\in\mathbb{N}$, the sum of
+$(-1)^{|k|}x^{dk(3k-1)/2}$ over integers $-r\le k\le r$ with $dk(3k-1)/2<L$. -/
 @[expose] public def eulerApprox (L r : ℕ) (x : R) (d : ℕ) : R :=
   ∑ j ∈ Finset.range (2 * r + 1), let k : ℤ := (j : ℤ) - r
     (-1 : R) ^ k.natAbs * cutMonomial L x (d * (k * (3 * k - 1) / 2).toNat)
@@ -935,7 +941,8 @@ set_option maxHeartbeats 2000000 in
 private lemma packed_coefficients : differenceApprox radix % radix ^ cutoff = 0 := by
   decide +kernel
 
-/-- Below the cutoff the truncated monomial has the usual coefficients. -/
+/-- For $n<L$, the coefficient of degree $n$ in the complex monomial $X^m$
+truncated below degree $L$ is $1$ if $n=m$ and $0$ otherwise. -/
 public lemma coeff_cutMonomial {L n : ℕ} (hn : n < L) (m : ℕ) :
     (cutMonomial L 𝐗 m).coeff n = if n = m then 1 else 0 := by
   by_cases hm : m < L
@@ -1022,7 +1029,8 @@ private lemma eisensteinApprox_coeff {n : ℕ} (hn : n < cutoff) :
   · rw [ite_eq_right hd]
     exact Finset.sum_eq_zero fun j _ => ite_eq_right fun hj => hd ⟨j, hj⟩
 
-/-- Uniform bound on the absolute values of the coefficients of degrees less than `L`. -/
+/-- For $p\in\mathbb{Z}[X]$, `CoeffBound L p b` means that the coefficient of $X^n$
+in $p$ has absolute value at most $b$ for every $0\le n<L$. -/
 @[expose] public def CoeffBound (L : ℕ) (p : Polynomial ℤ) (b : ℤ) : Prop :=
   ∀ n < L, |p.coeff n| ≤ b
 
@@ -1075,7 +1083,9 @@ public lemma CoeffBound.mul {p q : Polynomial ℤ} {a b : ℤ}
       apply mul_le_mul_of_nonneg_right _ (mul_nonneg ha hb)
       exact_mod_cast Nat.succ_le_of_lt hn
 
-/-- A finite sum of uniformly bounded polynomials has a bound linear in its size. -/
+/-- If each integer polynomial in a finite family indexed by $S$ has coefficients
+bounded in absolute value by $b$ below degree $L$, the corresponding bound for their sum
+is $|S|b$. -/
 public lemma CoeffBound.sum {ι : Type*} (s : Finset ι) (p : ι → Polynomial ℤ) (b : ℤ)
     (h : ∀ i ∈ s, CoeffBound L (p i) b) : CoeffBound L (∑ i ∈ s, p i) (s.card * b) := by
   intro n hn
@@ -1091,7 +1101,8 @@ public lemma CoeffBound.X_pow (d : ℕ) : CoeffBound L ((Polynomial.X : Polynomi
 private lemma CoeffBound.one : CoeffBound L (1 : Polynomial ℤ) 1 := by
   simpa only [pow_zero] using CoeffBound.X_pow (L := L) 0
 
-/-- Iterate the convolution bound for a natural power. -/
+/-- If the coefficients of an integer polynomial $p$ below degree $L$ are bounded in
+absolute value by $b$, those of $p^k$ below $L$ are bounded by $(Lb)^k$ for $k\ge 0$. -/
 public lemma CoeffBound.pow {p : Polynomial ℤ} {b : ℤ} (hp : CoeffBound L p b) (k : ℕ) :
     CoeffBound L (p ^ k) (((L : ℤ) * b) ^ k) := by
   induction k with
@@ -1389,15 +1400,9 @@ private lemma modular_identity (z : ℍ) : combinedForm z = (144 : ℂ) * etaPow
   rw [series_identity] at h
   exact h.unique (hSeries_spec z)
 
-/-- The diagonal infinite q-Pochhammer product does not vanish in the unit disk. -/
+/-- For complex $q$ with $|q| < 1$, the product $\prod_{m \ge 1}(1-q^m)$ is nonzero. -/
 public lemma raw_ne_zero (q : ℂ) (hq : ‖q‖ < 1) : 𝔣 q ≠ 0 :=
-  euler_eq_raw q hq ▸ euler_ne_zero q hq
-
-/-- Positive powers of a point of the complex open unit disk remain in the disk. -/
-public lemma norm_pow_lt_one {q : ℂ} (hq : ‖q‖ < 1) {n : ℕ} (hn : n ≠ 0) :
-    ‖q ^ n‖ < 1 := by
-  rw [norm_pow]
-  exact pow_lt_one₀ (norm_nonneg _) hq hn
+  (QPochhammer.qPochhammerInfRaw_eq_eulerFunction hq).symm ▸ euler_ne_zero q hq
 
 private lemma square_term (q : ℂ) (n : ℤ) :
     ramanujanThetaTerm q q n = q ^ (n * n).toNat := by
@@ -1418,7 +1423,9 @@ private lemma square_term (q : ℂ) (n : ℤ) :
     Int.toNat_of_nonneg (Int.ediv_nonneg hm (by decide)), Int.toNat_of_nonneg (mul_self_nonneg _)]
   linarith only [hp', hm']
 
-/-- Ramanujan’s diagonal theta function as a quotient of Euler products on the unit disk. -/
+/-- For complex $q$ with $|q| < 1$, let $\varphi(q) = \sum_{n \in \mathbb{Z}} q^{n^2}$
+and $f_k = \prod_{m \ge 1}(1-q^{km})$. Then
+$$\varphi(q) = \frac{f_2^5}{f_1^2 f_4^2}.$$ -/
 public lemma phi_eq_products (q : ℂ) (hq : ‖q‖ < 1) :
     φ q = (𝔣 (q ^ 2)) ^ 5 / ((𝔣 q) ^ 2 * (𝔣 (q ^ 4)) ^ 2) := by
   have hq2 := norm_pow_lt_one hq two_ne_zero
@@ -1442,7 +1449,8 @@ private lemma etaPowers_at (s : Fin 8 → ℕ) (hs : 24 ∣ ∑ i, level i * s i
     (z : ℍ) {q : ℂ} (hQ : 𝕢 (z : ℂ) = q) (hq : ‖q‖ < 1) :
     etaPowers s z = q ^ ((∑ i, level i * s i) / 24) * ∏ i, (𝔣 (q ^ level i)) ^ s i := by
   rw [etaPowers_eq s hs z, hQ]
-  simp_rw [euler_eq_raw _ (norm_pow_lt_one hq (level_pos _).ne')]
+  simp_rw [← QPochhammer.qPochhammerInfRaw_eq_eulerFunction
+    (norm_pow_lt_one hq (level_pos _).ne')]
 
 private lemma eisenstein_eq (z : ℍ) {q : ℂ} (hQ : 𝕢 (z : ℂ) = q) :
     eForm z = 𝐏 q - 𝐏 (q ^ 2) + 2 * 𝐏 (q ^ 4) + 5 * 𝐏 (q ^ 5) - 8 * 𝐏 (q ^ 8) -
@@ -1450,7 +1458,7 @@ private lemma eisenstein_eq (z : ℍ) {q : ℂ} (hQ : 𝕢 (z : ℂ) = q) :
   change (∑ i, (eWeight i • eAt i) z) = _
   have he (i : Fin 8) : (eWeight i • eAt i) z = eCoeff i * 𝐏 (q ^ level i) := by
     simp only [Pi.smul_apply, smul_eq_mul, eWeight, eAt_apply, ← lambert_eq_e2,
-      dilate, qparam_dilate (level_pos i).ne', hQ]
+      dilate, qParam_heckeDiagMatrix_smul (level_pos i).ne', hQ]
     have hd : (level i : ℂ) ≠ 0 := by exact_mod_cast (level_pos i).ne'
     field_simp
   simp only [he, Fin.sum_univ_succ, eCoeff, eisensteinWeights, level, Matrix.cons_val_zero,

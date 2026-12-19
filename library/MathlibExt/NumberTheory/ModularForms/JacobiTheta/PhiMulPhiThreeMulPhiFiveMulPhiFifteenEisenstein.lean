@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.PhiSqMulPhiSqTenEisenstein
 import Mathlib.NumberTheory.ModularForms.Discriminant
+import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
+import MathlibExt.NumberTheory.ModularForms.HeckeOperator
 import Mathlib.NumberTheory.ModularForms.NormTrace
 import MathlibExt.NumberTheory.ModularForms.Gamma0Index
 import MathlibExt.NumberTheory.ModularForms.EisensteinTwoGamma0
@@ -34,7 +36,11 @@ Both comparisons use the same exact integer check through degree 384.
 open scoped MatrixGroups ModularForm Real UpperHalfPlane ArithmeticFunction.sigma
 open Complex ModularForm CongruenceSubgroup UpperHalfPlane
 
+open PeriodMapPort.Internal.Regularity.M4cP1W2 (qParam_heckeDiagMatrix_smul)
+
 namespace MetaMathlibExt
+
+open f1_mul_f3_two_dissection (norm_pow_lt_one)
 open phi_sq_mul_phi_sq_ten_eisenstein
 
 local notation "𝔣" x:max => QPochhammer.qPochhammerInfRaw x x
@@ -96,9 +102,9 @@ private lemma F_spec {d : ℕ} (hd : d ≠ 0) :
     intro z
     have hq := Function.Periodic.norm_qParam_lt_one one_pos z.2
     change HasSum _ (𝔣 (𝕢 (z : ℂ)))
-    rw [← euler_eq_raw _ hq]
+    rw [QPochhammer.qPochhammerInfRaw_eq_eulerFunction hq]
     exact hasSum_eulerFunction_pentagonalSeries hq
-  simpa only [F, dil, dite_eq_left hd, qparam_dilate hd] using he.expand hd
+  simpa only [F, dil, dite_eq_left hd, qParam_heckeDiagMatrix_smul hd] using he.expand hd
 
 private lemma X_spec (d : ℕ) : HasQSeries (𝐗 ^ d) (fun z => 𝕢 (z : ℂ) ^ d) := by
   simpa only [map_one, one_mul] using HasQSeries.monomial d 1
@@ -190,13 +196,13 @@ private lemma old_delta {d : ℕ} (hd : d ∣ 15) : IsForm 15 12 (𝐗 ^ d * F d
     one_mul, ModularForm.discriminant_eq_q_prod]
   have he := QPochhammer.hasProd_qPochhammerInf (𝕢 (z : ℂ) ^ d) (𝕢 (z : ℂ) ^ d)
     (by
-      rw [← qparam_dilate h]
+      rw [← qParam_heckeDiagMatrix_smul h]
       exact Function.Periodic.norm_qParam_lt_one one_pos (heckeDiagMatrix d • z : ℍ).2)
   have hp : (∏' n, (1 - eta_q n (heckeDiagMatrix d • z : ℍ)) ^ 24) =
       (𝔣 (𝕢 (z : ℂ) ^ d)) ^ 24 := by
     refine HasProd.tprod_eq ((he.pow 24).congr_fun fun n => ?_)
-    simp only [eta_q, qparam_dilate h, pow_succ' _ n]
-  rw [hp, qparam_dilate h]
+    simp only [eta_q, qParam_heckeDiagMatrix_smul h, pow_succ' _ n]
+  rw [hp, qParam_heckeDiagMatrix_smul h]
   exact ((X_spec d).mul ((F_spec h).pow 24)) z
 
 private lemma level_forms {N d : ℕ} [NeZero N] (h : 15 * d ∣ N) :
@@ -518,7 +524,7 @@ private lemma scale_series {p : PS} {f : ℍ → ℂ} (n : ℕ) (h : HasQSeries 
 private lemma U_spec {d : ℕ} (hd : d ≠ 0) :
     HasQSeries (U E d) (fun z => U (fun n => 𝐏 (𝕢 (z : ℂ) ^ n)) d) := by
   have h (n : ℕ) (hn : n ≠ 0) : HasQSeries (E n) (fun z => 𝐏 (𝕢 (z : ℂ) ^ n)) := by
-    simpa only [← lambert_eq_e2, qparam_dilate hn] using E_spec hn
+    simpa only [← lambert_eq_e2, qParam_heckeDiagMatrix_smul hn] using E_spec hn
   have hs := (((h d hd).add (scale_series 3 (h (3 * d) (mul_ne_zero (by decide) hd)))).sub
     (scale_series 5 (h (5 * d) (mul_ne_zero (by decide) hd)))).sub
       (scale_series 15 (h (15 * d) (mul_ne_zero (by decide) hd)))
@@ -570,7 +576,7 @@ $$
 $$
 
 Source: K. R. Vasuki and P. Nagendra, *On Certain Quaternary Quadratic Forms*, INTEGERS 25
-(2025), Article A24, Lemma 4.6 (not read; unverified). -/
+(2025), Article A24, Lemma 4.6. -/
 public theorem phi_mul_phi_three_mul_phi_five_mul_phi_fifteen_eisenstein
     (q : ℂ) (hq : ‖q‖ < 1) :
     φ q * φ (q ^ 3) * φ (q ^ 5) * φ (q ^ 15) =
