@@ -20,3 +20,5 @@ Birth-death and branching processes, quasi-stationary distributions, structured 
 - [Task allocation in social insect colonies](task-allocation-in-social-insect-colonies/README.md)
 - [Yoccoz–Birkeland population model](yoccoz-birkeland-population-model/README.md)
 - [Schaefer Gordon](schaefer-gordon/README.md)
+- [Response threshold colony model](response-threshold-colony.md)
+- [Vector field of the response threshold colony model](colony-field.md)
