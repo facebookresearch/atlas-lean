@@ -1,4 +1,4 @@
-# Odd Latin Square Transversal
+# Transversals in odd-order Latin squares
 
 - [Latin Square](latin-square.md)
 - [Is Transversal](is-transversal.md)

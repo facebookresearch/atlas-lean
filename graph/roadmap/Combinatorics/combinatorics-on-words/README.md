@@ -10,3 +10,4 @@ Finite and infinite words over finite alphabets: repetitions and avoidability, m
 - [Possible positive even Barker lengths](positive-even-barker-lengths.md)
 - [String correlations and pattern occurrences](string-correlations-and-pattern-occurrences/README.md)
 - [Unique decipherability in language monoids](unique-decipherability-in-language-monoids/README.md)
+- [Barker sequences](barker-sequences/README.md)

@@ -1,4 +1,4 @@
-# Palindrome Table Coloring Realization
+# Palindromes
 
 - [A substring is palindromic when its outer letters agree and its interior is palindromic](pal.md)
 - [Every reported positive span links its outer positions in the endpoint equality relation](classes.md)
