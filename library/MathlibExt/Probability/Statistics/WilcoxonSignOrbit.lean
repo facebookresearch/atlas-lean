@@ -13,6 +13,7 @@ public import MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Data.Finset.BooleanAlgebra
 public import Mathlib.MeasureTheory.Measure.Typeclasses.NoAtoms
+public import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 import Mathlib.MeasureTheory.Order.Group.Lattice
 import Mathlib.Tactic.Linarith
@@ -26,7 +27,9 @@ This is the finite combinatorial part of the exact signed-rank null law.
 The joint law of independent symmetric coordinates is invariant under sign
 flips. Continuity excludes zero coordinates and magnitude ties almost surely.
 Finite averaging of the orbit-count identity gives the exact null law, even
-when the coordinate laws differ.
+when the coordinate laws differ. Independent Gaussian coordinates with mean `0`
+and a common positive variance are a special case, since a finite measure on
+`ℝ` that gives every point measure `0` has no atoms.
 
 ## References
 
@@ -398,4 +401,81 @@ public theorem measureReal_signedRankStatistic_eq {Ω : Type*} [MeasurableSpace 
       WilcoxonSubsetSumMoments.subsetSumCount n t / (2 : ℝ) ^ n :=
   exact_law μ D hD hind hcont hsymm t
 
+-- A finite measure on `ℝ` that gives every point measure `0` has no atoms: on a set `s` of
+-- positive measure, `b ↦ ν (s ∩ (-∞, b])` is continuous, so it takes the value `ν s / 2`.
+open Set Filter Topology in
+private theorem noAtoms_of_nullSingletonClass (ν : Measure ℝ) [IsFiniteMeasure ν]
+    [NullSingletonClass ν] : NoAtoms ν := by
+  refine NoAtoms.mk' fun s _ hpos => ?_
+  set m := ν.restrict s with hm
+  let G : ℝ → ℝ := fun b => m.real (Iic b)
+  have hG : Continuous G := by
+    have hprim : (fun b => ∫ _ in Iic b, (1 : ℝ) ∂m) = G := by
+      funext b
+      simp [G]
+    rw [continuous_iff_continuousAt]
+    intro b
+    have h := ((integrable_const (μ := m) (1 : ℝ)).integrableOn
+      (s := Iic (b + 1))).continuousOn_Iic_primitive_Iic
+    rw [hprim] at h
+    exact h.continuousAt (Iic_mem_nhds (lt_add_one b))
+  have htop : Tendsto G atTop (𝓝 (m.real univ)) :=
+    (ENNReal.tendsto_toReal (measure_ne_top m univ)).comp (tendsto_measure_Iic_atTop m)
+  have hbot : Tendsto G atBot (𝓝 0) := by
+    have h := tendsto_measure_iInter_atBot (μ := m) (s := fun b : ℝ => Iic b)
+      (fun b => measurableSet_Iic.nullMeasurableSet) (fun a b hab => Iic_subset_Iic.mpr hab)
+      ⟨0, measure_ne_top m _⟩
+    rw [iInter_Iic_eq_empty_iff.mpr (by simp), measure_empty] at h
+    have h' := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h
+    rwa [ENNReal.toReal_zero] at h'
+  have hpos' : 0 < ν.real s := ENNReal.toReal_pos hpos.ne' (measure_ne_top ν s)
+  obtain ⟨b, hb⟩ : ν.real s / 2 ∈ range G := by
+    refine mem_range_of_exists_le_of_exists_ge hG ?_ ?_
+    · obtain ⟨a, ha⟩ := (hbot.eventually (gt_mem_nhds (half_pos hpos'))).exists
+      exact ⟨a, ha.le⟩
+    · have hhalf : ν.real s / 2 < m.real univ := by
+        rw [measureReal_restrict_apply_univ]
+        exact half_lt_self hpos'
+      obtain ⟨a, ha⟩ := (htop.eventually (lt_mem_nhds hhalf)).exists
+      exact ⟨a, ha.le⟩
+  have hGb : (ν (s ∩ Iic b)).toReal = ν.real s / 2 := by
+    rw [inter_comm, ← Measure.restrict_apply measurableSet_Iic, ← hm]
+    exact hb
+  refine ⟨s ∩ Iic b, inter_subset_left, ?_, ?_⟩
+  · refine (ENNReal.toReal_pos_iff.mp ?_).1
+    rw [hGb]
+    exact half_pos hpos'
+  · rw [← ENNReal.toReal_lt_toReal (measure_ne_top ν _) (measure_ne_top ν s), hGb]
+    exact half_lt_self hpos'
+
 end MathlibExt.Probability.Statistics.WilcoxonSignOrbit
+
+namespace WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
+
+open MeasureTheory ProbabilityTheory
+open MathlibExt.Probability.Statistics
+open WilcoxonSignOrbit (signedRankStatistic)
+
+/-- **Wilcoxon's normal null.** Let `μ` be a probability measure, `σ² > 0`, and
+`D_1, …, D_n : Ω → ℝ` independent measurable random variables, each Gaussian with mean `0` and
+variance `σ²`. Then for every `t`, `P(W⁺ = t) = c_n(t) / 2ⁿ`.
+
+Sources: F. Wilcoxon, "Individual comparisons by ranking methods", Biometrics Bull. 1 (1945) 80–83.
+-/
+public theorem measureReal_signedRankStatistic_eq_of_gaussian {Ω : Type*}
+    [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] {n : ℕ} (D : Fin n → Ω → ℝ)
+    (hD : ∀ i, Measurable (D i)) (hind : iIndepFun D μ) (σsq : NNReal) (hσ : 0 < σsq)
+    (hlaw : ∀ i, μ.map (D i) = gaussianReal 0 σsq) (t : ℕ) :
+    μ.real {ω | signedRankStatistic (fun i => D i ω) = t} =
+      WilcoxonSubsetSumMoments.subsetSumCount n t / (2 : ℝ) ^ n := by
+  have := nullSingletonClass_gaussianReal (μ := 0) hσ.ne'
+  refine WilcoxonSignOrbit.measureReal_signedRankStatistic_eq μ D hD hind (fun i => ?_)
+    (fun i => ?_) t
+  · rw [hlaw i]
+    exact WilcoxonSignOrbit.noAtoms_of_nullSingletonClass _
+  · have hneg := Measure.map_map (μ := μ) measurable_neg (hD i)
+    rw [hlaw i, gaussianReal_map_neg, neg_zero] at hneg
+    rw [hlaw i]
+    exact hneg
+
+end WantedExt.Probability.Statistics.WilcoxonSignedRankWanted

@@ -11,6 +11,8 @@ $I$-adic filtrations behind them, stable filtrations and the Rees algebra are us
 - [Hilbert polynomial of a finitely generated graded module](hilbert-polynomial-graded-module.md)
 - [Hilbert–Samuel function of a module over a Noetherian local ring](hilbert-samuel-function.md)
 - [The Hilbert–Samuel function is eventually polynomial](hilbert-samuel-polynomial.md)
+- [Hilbert–Samuel functions in a short exact sequence](hilbert-samuel-functions-short-exact-sequence.md)
+- [Degrees of Hilbert–Samuel polynomials in a short exact sequence](hilbert-samuel-degrees-short-exact-sequence.md)
 - [Dimension theorem for Noetherian local rings](dimension-theorem.md)
 - [System of parameters of a Noetherian local ring](system-of-parameters.md)
 - [Hilbert–Samuel multiplicity](hilbert-samuel-multiplicity.md)
