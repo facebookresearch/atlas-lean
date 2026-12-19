@@ -73,8 +73,8 @@ every choice of sample sizes, and asking for sample sizes $N_\ell \ge 1$, are th
 conventions. Taking the absolute value in condition 1, as Giles (2015), Theorem 1 i), does, is also
 this statement's convention: the source prints condition (i) without it. For $\beta = 1$ the
 source's proof gives only a mean square error at most $\varepsilon^2$; the source does not prove the
-strict bound in that case. [M. B. Giles, *Multilevel Monte Carlo methods* (§2.1, Theorem 1, pp. 6–7
-of the author copy)][giles2015multilevel] states a generalisation, with bounds $c_1 2^{-\alpha\ell}$
+strict bound in that case. [M. B. Giles, *Multilevel Monte Carlo methods* (§2.1, Theorem 1,
+pp. 6–7)][giles2015multilevel] states a generalisation, with bounds $c_1 2^{-\alpha\ell}$
 on the bias, $c_2 2^{-\beta\ell}$ on the variance of one sample and $c_3 2^{\gamma\ell}$ on its
 expected cost, $\alpha \ge \tfrac12 \min(\beta, \gamma)$ and the three cases $\beta > \gamma$,
 $\beta = \gamma$ and $\beta < \gamma$.
@@ -84,10 +84,12 @@ on the coefficients, the weak error $\mathbb E[P_\ell - P]$ and the mean square 
 terminal state are both $O(h_\ell)$, so that $\operatorname{Var}[P_\ell - P_{\ell-1}] = O(h_\ell)$,
 $\alpha = 1$, $\beta = 1$ and the cost is $O(\varepsilon^{-2} (\log \varepsilon)^2)$, against
 $O(\varepsilon^{-3})$ for standard Monte Carlo (Giles 2008, §1, p. 607, and §2, equations (4)–(5)
-and the variance bounds after them, pp. 608–609; Giles 2015, §5.1, pp. 29–30 of the author copy).
+and the variance bounds after them, pp. 608–609; Giles 2015, §5.1, pp. 29–30).
 Milstein's method for a scalar SDE gives $\operatorname{Var}[P_\ell - P_{\ell-1}] = O(h_\ell^2)$ for
 a Lipschitz payoff, so $\beta = 2$ (Giles 2008, §3, p. 611; Giles 2015, §5.2 (not read;
-unverified)). -/
+unverified)). The method extends Kebaier's two-level method to many levels (Giles 2008, §1,
+p. 607), and a multilevel idea was used earlier by Heinrich for parametric integration (Giles 2008,
+§1, p. 608; Giles 2015, §1.4, p. 5). -/
 theorem_wanted multilevel_monte_carlo_complexity {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (μ : Measure Ω) [IsProbabilityMeasure μ] (T : ℝ) (hT : 0 < T) (M : ℕ) (hM : 2 ≤ M)
     (P : Ω → ℝ) (Pl : ℕ → Ω → ℝ) (hP : MemLp P 2 μ) (hPl : ∀ ℓ, MemLp (Pl ℓ) 2 μ)
