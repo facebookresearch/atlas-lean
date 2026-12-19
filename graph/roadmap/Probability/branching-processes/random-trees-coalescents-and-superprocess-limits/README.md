@@ -19,3 +19,7 @@ Scaling limits linking branching and coalescence: the Brownian continuum random 
 - [Vague convergence of critical component start times and sizes](vague-convergence-of-critical-component-start-times-and-sizes.md)
 - [Large critical components meet an initial block of labels](large-critical-components-meet-an-initial-block-of-labels.md)
 - [Exponential graph construction of the multiplicative coalescent](exponential-graph-construction-of-the-multiplicative-coalescent.md)
+- [Reciprocal clocks in the Lamperti transformation](lamperti-reciprocal-clocks.md)
+- [Exponential martingale for a continuous-state branching process](csbp-exponential-martingale.md)
+- [Laplace equation for the Lamperti transform stopped at zero](lamperti-stopped-laplace-equation.md)
+- [Laplace transform of the total integrated population](csbp-total-population-laplace-transform.md)
