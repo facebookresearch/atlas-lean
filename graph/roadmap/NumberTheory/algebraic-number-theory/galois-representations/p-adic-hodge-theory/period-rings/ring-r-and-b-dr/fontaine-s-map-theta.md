@@ -20,4 +20,5 @@ for $x_n \in R$. It is a homomorphism of $W$-algebras, it commutes with the acti
 
 ## Sources
 
-- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §6.2.1, (6.1)–(6.3) (pp. 138–139), Lemma 6.9 and Remark 6.10 (p. 139), Proposition 6.11 (p. 140); §6.2.2, (6.7) (p. 141).
+- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009), <https://math.stanford.edu/~conrad/papers/notes.pdf>: §4.4, the definition of $\theta$ by $\sum [c_n] p^n \mapsto \sum c_n^{(0)} p^n$ and its Witt-coordinate form $\sum r_n^{(n)} p^n$ (p. 56), Lemma 4.4.1 with its proof through the ghost components and the surjectivity remark after it (p. 57), Proposition 4.4.2 ($\theta$ is a continuous, open, $G_K$-equivariant $W(\bar k)$-algebra map, p. 58), and the surjection $\theta_{\mathbb{Q}} \colon W(R)[1/p] \to C_K$ (p. 58).
+- For comparison, J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §6.2.1, (6.1)–(6.3) (pp. 138–139), Lemma 6.9 and Remark 6.10 (p. 139), Proposition 6.11 (p. 140); §6.2.2, (6.7) (p. 141).
