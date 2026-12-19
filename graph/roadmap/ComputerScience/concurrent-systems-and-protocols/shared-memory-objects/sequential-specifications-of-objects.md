@@ -1,11 +1,10 @@
-# Prefix-closed and total sequential specifications
+# Prefix-closed sequential specifications
 
-A [sequential specification](../linearizability/seq-spec.md) is *prefix-closed* if every prefix of a legal sequence is legal; the sequential specification of an object is usually a prefix-closed set of single-object sequential histories of that object, finite sequences of operations with their arguments and results, usually given by a state machine with an initial state and, for each operation, a transition relation on states and results. An operation is *total* if it is defined for every value of the object, that is, it has a legal result in every state; otherwise it is *partial*, like dequeuing from an empty queue.
+Fix sets of operation names, arguments and results. A *prefix-closed sequential specification* of one object is a set of finite sequences of completed operations of that object, each operation labelled by its name, its argument and its result, called the *legal* sequences, such that every prefix of a legal sequence is legal. The empty set is allowed; if some sequence is legal, then so is the empty sequence.
 
-## Depends on
+## Remarks
 
-- [Concurrent histories](concurrent-histories.md)
-- [Sequential specifications](../linearizability/seq-spec.md)
+The source's claims beyond the statement above. Herlihy and Wing write: "Many conventional techniques exist for defining sequential specifications. In this paper, we use the axiomatic style of Larch [19], in which an object's sequential history is summarized by a value, which (informally speaking) reflects the object's state at the end of the history." and "An operation is total if, like Enq, it is defined for every object value, otherwise it is partial, like Deq which is left undefined for the empty queue." (Section 2.1, p. 468).
 
 ## Sources
 
