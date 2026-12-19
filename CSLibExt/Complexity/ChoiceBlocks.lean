@@ -67,6 +67,34 @@ branchwise block limits are defined here. -/
 @[no_expose] def outcome {C} (M : C → View C) (ex : Bool) (t : ℕ) (c : C) : Bool × ℕ :=
   let tree := expand M t c; (evalT tree,cost ex tree)
 
+/-- **Acceptance and block count at a halting configuration.**
+If the lookup at $c$ halts with verdict $b$, then for every polarity and clock the verdict of
+`outcome` is $b$ and its block count is zero. -/
+theorem outcome_stop {C} (M : C → View C) (ex : Bool) (t : ℕ) {c : C} {b : Bool}
+    (h : M c = .stop b) : outcome M ex t c = (b, 0) := by
+  cases t <;> simp [outcome, expand, h, evalT, cost]
+
+/-- **A choice at clock zero rejects.**
+If the lookup at $c$ is a choice, then at clock $0$ the verdict of `outcome` is false and its
+block count is zero. -/
+theorem outcome_fork_zero {C} (M : C → View C) (ex : Bool) {c : C} {p : Bool} {l r : C}
+    (h : M c = .fork p l r) : outcome M ex 0 c = (false, 0) := by
+  simp [outcome, expand, h, evalT, cost]
+
+/-- **One choice step of `outcome`.**
+If the lookup at $c$ is a choice of polarity $p$ with successors $l,r$, then at clock $t+1$
+the verdict of `outcome` is the disjunction (if $p$ is true) or the conjunction (if $p$ is
+false) of the verdicts at $l$ and $r$ with clock $t$. The block count is $0$ if $p$ equals the
+current polarity and $1$ otherwise, plus the maximum of $1$ and the block counts at $l$ and $r$
+with clock $t$ and current polarity $p$. -/
+theorem outcome_fork_succ {C} (M : C → View C) (ex : Bool) (t : ℕ) {c : C} {p : Bool} {l r : C}
+    (h : M c = .fork p l r) :
+    outcome M ex (t + 1) c =
+      ((if p then (outcome M p t l).1 || (outcome M p t r).1
+        else (outcome M p t l).1 && (outcome M p t r).1),
+       (if ex = p then 0 else 1) + max 1 (max (outcome M p t l).2 (outcome M p t r).2)) := by
+  simp only [outcome, expand, h, evalT, cost]
+
 private def quantify {A : Type} (ex : Bool) (P : A → Prop) := if ex then ∃ a, P a else ∀ a, P a
 private theorem q_congr {A} (e : Bool) {P R : A → Prop} (h : ∀ a, P a ↔ R a) :
     quantify e P ↔ quantify e R := by cases e <;> simp [quantify] <;> grind
@@ -200,12 +228,30 @@ The claim states the class equalities and leaves the proof to the reader. The fi
 semantics is defined here. -/
 @[no_expose] def quantified (d T : ℕ) (e : Bool) (P : (Fin d → Fin T → Bool) → Prop) := game d e P
 
+/-- **No rows left.** With zero rows, `quantified` holds exactly when the predicate holds at
+the empty table. -/
+theorem quantified_zero (T : ℕ) (e : Bool) (P : (Fin 0 → Fin T → Bool) → Prop) :
+    quantified 0 T e P ↔ P Fin.elim0 := Iff.rfl
+
+/-- **An existential first row.** With $d+1$ rows and the flag true, `quantified` holds exactly
+when some first row $r$ makes `quantified` hold, with $d$ rows and the flag false, for the
+predicate of the remaining rows obtained by putting $r$ in front. -/
+theorem quantified_succ_true (d T : ℕ) (P : (Fin (d + 1) → Fin T → Bool) → Prop) :
+    quantified (d + 1) T true P ↔
+      ∃ r, quantified d T false (fun ws => P (Fin.cons r ws)) := Iff.rfl
+
+/-- **A universal first row.** With $d+1$ rows and the flag false, `quantified` holds exactly
+when every first row $r$ makes `quantified` hold, with $d$ rows and the flag true, for the
+predicate of the remaining rows obtained by putting $r$ in front. -/
+theorem quantified_succ_false (d T : ℕ) (P : (Fin (d + 1) → Fin T → Bool) → Prop) :
+    quantified (d + 1) T false P ↔
+      ∀ r, quantified d T true (fun ws => P (Fin.cons r ws)) := Iff.rfl
+
 /-- **Bounded alternation is equivalent to quantifying entire choice strings.**
 Suppose the clocked machine from the given configuration needs at most $d$ polarity blocks.
 For either initial polarity, its alternating verdict is true exactly when the alternating
 quantifiers on $d$ rows of $T$ bits make deterministic replay accept. Halts need no padding
-transitions, and a live configuration at timeout rejects. Count actual transitions rather than
-charging for the used and unused rows as though they were all traversed.
+transitions, and a live configuration at timeout rejects.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §5.3, Claim 5.11, pp. 95–96, <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -324,6 +370,38 @@ The claim states the class equalities and leaves the proof to the reader. The ve
 deterministic suffix is defined here. -/
 @[no_expose] def testTable {d W : ℕ} (h : ℕ) (ws : Fin d → Fin W → Bool) (s : S) : Bool :=
   compute delta h (table feed d ws s)
+
+private theorem word_eq_foldl (m : ℕ) (r : Fin m → Bool) (s : S) :
+    word feed m r s = (List.ofFn r).foldl feed s := by
+  induction m generalizing s with
+  | zero => rfl
+  | succ m ih => simp only [word, List.ofFn_succ, List.foldl_cons, ih]; rfl
+
+/-- **Feeding the first row.** For $d+1$ rows of $W$ bits, `testTable` at state $s$ equals
+`testTable` on the remaining $d$ rows at the state obtained from $s$ by feeding the bits of the
+first row in index order. -/
+theorem testTable_succ {d W : ℕ} (h : ℕ) (ws : Fin (d + 1) → Fin W → Bool) (s : S) :
+    testTable feed delta h ws s =
+      testTable feed delta h (fun i => ws i.succ) ((List.ofFn (ws 0)).foldl feed s) := by
+  simp only [testTable, table, word_eq_foldl]; rfl
+
+/-- **The verifier halts.** With no rows left, if the verifier returns the verdict $v$ at
+state $s$, then `testTable` at $s$ is $v$ for every budget. -/
+theorem testTable_stop {W : ℕ} (h : ℕ) (ws : Fin 0 → Fin W → Bool) {s : S} {v : Bool}
+    (hs : delta s = .inl v) : testTable feed delta h ws s = v := by
+  cases h <;> simp [testTable, table, compute, hs]
+
+/-- **The verifier times out.** With no rows left, if the verifier returns a successor at state
+$s$, then `testTable` at $s$ with budget $0$ is false. -/
+theorem testTable_timeout {W : ℕ} (ws : Fin 0 → Fin W → Bool) {s z : S}
+    (hs : delta s = .inr z) : testTable feed delta 0 ws s = false := by
+  simp [testTable, table, compute, hs]
+
+/-- **One verifier step.** With no rows left, if the verifier returns the successor $z$ at state
+$s$, then `testTable` at $s$ with budget $h+1$ equals `testTable` at $z$ with budget $h$. -/
+theorem testTable_step {W : ℕ} (h : ℕ) (ws : Fin 0 → Fin W → Bool) {s z : S}
+    (hs : delta s = .inr z) : testTable feed delta (h + 1) ws s = testTable feed delta h ws z := by
+  simp [testTable, table, compute, hs]
 
 /-- **Alternating bit loading realizes quantified string verification.**
 For $d>0$, a deterministic verifier, and either initial polarity, the compiled binary-choice
