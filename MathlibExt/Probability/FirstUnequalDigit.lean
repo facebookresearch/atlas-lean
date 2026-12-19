@@ -23,6 +23,10 @@ including one ending in repeated ones. Cost is charged for each round actually r
 for a predetermined precision. We analyze digit access and comparison charges, rather than
 formalizing the transition table of a probabilistic Turing machine.
 
+This module does not reuse the DDG-tree model `Cslib.Algorithms.Lean.Sampling.DDGTree` of
+`CSLibExt`, because `MathlibExt` may not import CSLib; it works directly with Mathlib's product
+measure on digit streams `ℕ → Fin 2`.
+
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 January 2007 web draft, Lemma 7.14, p. 124 (p. 7.10),
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -231,7 +235,6 @@ Fix binary expansion digits $d_j$ indexed from zero, and sample by comparing an 
 tape with them in order until the first disagreement. Suppose the cost of digit access, toss and
 comparison in round $j+1$ is at most $A(j + 1)^k$, for fixed natural numbers $A,k$. With integer
 round charges $c_j$ satisfying this bound, the expectation of the accumulated cost is finite.
-Its bound does not depend on a requested approximation precision.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, §7.4.3, Lemma 7.14 and its proof, p. 124,
