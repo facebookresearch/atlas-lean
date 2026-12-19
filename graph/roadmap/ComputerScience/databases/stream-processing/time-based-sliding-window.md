@@ -26,6 +26,10 @@ Two special cases are defined in the same notation:
 
 - [Streams and time-varying relations](streams-and-time-varying-relations.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - A. Arasu, S. Babu and J. Widom, *The CQL continuous query language: semantic foundations and query

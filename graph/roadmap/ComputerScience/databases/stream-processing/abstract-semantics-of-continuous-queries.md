@@ -52,6 +52,10 @@ the structure of $Q$:
 - [Bag relations and bag relational algebra](../bags-and-nulls/bag-relations-and-bag-relational-algebra.md)
 - [Streams and time-varying relations](streams-and-time-varying-relations.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - A. Arasu, S. Babu and J. Widom, *The CQL continuous query language: semantic foundations and query
