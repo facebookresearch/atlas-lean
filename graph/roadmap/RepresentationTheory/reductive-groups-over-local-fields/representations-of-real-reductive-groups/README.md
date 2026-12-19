@@ -6,6 +6,7 @@ Admissible representations of real reductive groups such as U(p, q): Harish-Chan
 - [Harish-Chandra modules](harish-chandra-modules.md)
 - [Dixmier–Malliavin theorem](dixmier-malliavin-theorem.md)
 - [Characters, principal series and the Langlands classification for real reductive groups](principal-series-of-real-reductive-groups.md)
+- [Minimal principal series of a linear reductive group](minimal-principal-series.md)
 - [Casselman–Wallach globalization theorem](casselman-wallach-globalization.md)
 - [Continuous extension of (g, K)-maps into smooth Fréchet representations](extension-of-gk-maps-to-smooth-frechet-representations.md)
 - [Discrete series representations and formal degrees](discrete-series-and-formal-degrees.md)
