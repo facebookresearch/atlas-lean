@@ -23,7 +23,7 @@ where $n(r) \cdot \nabla_r G(r - r') = -(r - r') \cdot n(r) / (4\pi\|r - r'\|_2^
 - [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
 - [Free-space fundamental solution of the negative Laplacian](../../../Analysis/potential-theory/green-s-identities-and-green-s-functions/free-space-fundamental-solution.md)
 - [Gradient of a function on Euclidean coordinate space](../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
-- [Is Harmonic On](../../../Analysis/not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../../Analysis/potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 

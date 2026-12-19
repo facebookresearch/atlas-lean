@@ -14,7 +14,7 @@ Then $y=p+w$ solves the forced equation with both ends fixed and with $y(x,0)=y_
 
 - [Fixed-end string problem with prescribed displacement and velocity](../fixed-end-string-problem.md)
 - [A real function of t and x as a one-component vector field](../../travelling-wave-solutions-of-the-wave-equation/scalar-wave-field.md): the scalar field is the transverse displacement, written here with position first.
-- [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): differentiate in time at fixed position and in position at fixed time.
+- [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): differentiate in time at fixed position and in position at fixed time.
 - [Angular frequency ω = 2πν of a frequency ν](../../frequency-wavenumber-and-wavelength/angular-frequency.md)
 
 ## Proof depends on

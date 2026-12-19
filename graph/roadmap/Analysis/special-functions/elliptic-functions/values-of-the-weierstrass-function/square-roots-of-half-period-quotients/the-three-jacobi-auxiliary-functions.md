@@ -12,7 +12,7 @@ with $C(0)=D(0)=1$. The equations are identities of meromorphic functions (holom
 
 ## Depends on
 
-- [Meromorphic function on a region](../../../../complex-analysis/cauchy-theory/isolated-singularities/meromorphic-function-on-a-region.md)
+- [Meromorphic function on a region](../../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-function-on-a-region.md)
 - [Lattice-periodic functions](../../is-lattice-periodic.md): the periods $2\omega_1,2\omega_2$ generate the original lattice.
 - [Weierstrass POne Point](../../a-complex-torus-modulo-z-z-is-homeomorphic-to-th/weierstrass-pone-point.md): the meromorphic Weierstrass function with poles on this lattice.
 

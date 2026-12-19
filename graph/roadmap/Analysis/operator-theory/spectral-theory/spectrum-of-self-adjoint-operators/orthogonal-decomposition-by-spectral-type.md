@@ -17,7 +17,7 @@ is an orthogonal direct sum. For $j\in\{\mathrm{ac},\mathrm{sc},\mathrm{pp}\}$ t
 - [Reducing subspace of a partially defined operator](reducing-subspace-of-a-partially-defined-operator.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../unbounded-self-adjoint-and-trace-class-operators.md)
 - [Projection-valued measures on a Hilbert space](../projection-valued-measures.md)
-- [Finite complex coefficient measure of a PVM](../../../not-yet-classified/scalar-measure/scalar-measure.md)
+- [Finite complex coefficient measure of a PVM](../scalar-measure/scalar-measure.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [A complete subspace has an orthogonal projection](../../../hilbert-spaces/of-complete-space.md)
 - [Inner product on a finite ℓ² product of inner product spaces](../../../hilbert-spaces/hilbert-direct-sum-finite.md)
