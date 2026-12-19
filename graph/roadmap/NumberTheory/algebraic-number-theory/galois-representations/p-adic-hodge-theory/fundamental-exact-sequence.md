@@ -20,12 +20,13 @@ is exact: every $y \in B_{\mathrm{cris}}$ is $\varphi(x) - x$ for some $x \in B_
 
 ## Depends on
 
+- [Induced filtration on the crystalline period rings](period-rings/a-cris-and-b-cris/induced-filtration-on-the-crystalline-period-rings.md)
 - [Crystalline representations](crystalline-representations.md), for $B_{\mathrm{cris}}$, its Frobenius and its embedding in $B_{\mathrm{dR}}$
 - [de Rham representations](de-rham-representations.md), for $B_{\mathrm{dR}}^+$ and $B_{\mathrm{dR}}$
 
 ## Proof depends on
 
-- [The exact sequences 0 → Q_p(r) → Fil^r B_cris → B_cris → 0](period-rings/a-cris-and-b-cris/exact-sequences-for-fil-r-b-cris.md), for Theorem 7.26 (3), the exact sequences $0 \to \mathbb{Q}_p(r) \to \operatorname{Fil}^r B_{\mathrm{cris}} \to B_{\mathrm{cris}} \to 0$ given by $p^{-r}\varphi - 1$
+- [The filtered Frobenius exact sequence for the crystalline period ring](period-rings/a-cris-and-b-cris/filtered-frobenius-sequence-for-b-cris.md), for Theorem 7.26 (3), the exact sequences $0 \to \mathbb{Q}_p(r) \to \operatorname{Fil}^r B_{\mathrm{cris}} \to B_{\mathrm{cris}} \to 0$ given by $p^{-r}\varphi - 1$
 - [Frobenius eigenspaces of B_cris^+ and the ring B_e](period-rings/frobenius-eigenspaces-of-b-cris-plus.md), for Theorem 7.28 (1)–(3), from which Theorem 7.28 (4) follows
 
 ## Sources

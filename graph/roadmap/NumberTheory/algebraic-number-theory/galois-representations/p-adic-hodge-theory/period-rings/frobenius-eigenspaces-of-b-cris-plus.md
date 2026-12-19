@@ -16,6 +16,7 @@ Each $P_{h,d}$ is a $\mathbb{Q}_p$-vector space and a module over the ring ${}^h
 
 ## Depends on
 
+- [Induced filtration on the crystalline period rings](a-cris-and-b-cris/induced-filtration-on-the-crystalline-period-rings.md)
 - [Crystalline representations](../crystalline-representations.md), for $B_{\mathrm{cris}}$ and its Frobenius
 - [The element t lies in A_cris, and the ring B_cris](a-cris-and-b-cris/t-in-a-cris.md), for $A_{\mathrm{cris}}$ and $B_{\mathrm{cris}}^+ = A_{\mathrm{cris}}[1/p]$
 - [de Rham representations](../de-rham-representations.md), for $\theta$, $t$, $B_{\mathrm{dR}}^+$ and its filtration
@@ -23,7 +24,7 @@ Each $P_{h,d}$ is a $\mathbb{Q}_p$-vector space and a module over the ring ${}^h
 
 ## Proof depends on
 
-- [The exact sequences 0 → Q_p(r) → Fil^r B_cris → B_cris → 0](a-cris-and-b-cris/exact-sequences-for-fil-r-b-cris.md), for Theorem 7.26 (3) with $r = 0$, which gives $\operatorname{Fil}^0 B_e = \mathbb{Q}_p$ (item 1)
+- [The filtered Frobenius exact sequence for the crystalline period ring](a-cris-and-b-cris/filtered-frobenius-sequence-for-b-cris.md), for Theorem 7.26 (3) with $r = 0$, which gives $\operatorname{Fil}^0 B_e = \mathbb{Q}_p$ (item 1)
 - [Frobenius maps the elements with all Frobenius iterates in Fil^0 into B_cris^+](a-cris-and-b-cris/frobenius-of-b-cris-zero.md), for Theorem 7.26 (1): an element $y \in B_{\mathrm{cris}}$ with $\varphi^n(y) \in B_{\mathrm{dR}}^+$ for all $n \ge 0$ lies in $B_{\mathrm{cris}}^+$ (item 3)
 - [The image U of the principal units of R under Fontaine's logarithm](a-cris-and-b-cris/logarithm-on-principal-units-of-r.md), for $U \subseteq P_{1,1}^+$, $U \cap \operatorname{Fil}^1 B_{\mathrm{dR}} = \mathbb{Q}_p t$ and $\theta(U) = C$ (Lemma 7.12, (7.16)), giving item 2 and the induction step of item 3
 - [de Rham representations](../de-rham-representations.md), for $t$ being a uniformizer of $B_{\mathrm{dR}}^+$: if $x \in P_{1,d}^+$ with $d < 0$, then $t^{-d}x \in B_e \cap \operatorname{Fil}^{-d} B_{\mathrm{dR}} = 0$; and the division by $t$ in the induction of item 3
