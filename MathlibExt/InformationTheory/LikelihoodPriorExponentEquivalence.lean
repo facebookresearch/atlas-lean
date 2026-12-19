@@ -26,17 +26,23 @@ private lemma bestError {I X : Type*} [Fintype I] [DecidableEq I] [Fintype X]
     simp_rw [h];rw [sum_sub_distrib];simp
   exact sum_le_sum fun x _ => by rw [point,point];exact sub_le_sub_left (hg x _) _
 
-/-- **Maximum likelihood and MAP have the same error exponent under bounded prior odds.**
-For finitely many hypotheses with a fixed positive prior, compare any likelihood-maximizing
-decoder with any maximum-a-posteriori decoder on each finite observation alphabet. Their
-average errors differ by at most a multiplicative ratio of the largest prior upper bound
-to the smallest prior lower bound. Thus the difference in normalized negative log errors
-tends to zero if the MAP error is positive at each length. No independence is needed.
+/-- **Maximum likelihood keeps an existing MAP error exponent under bounded prior weights.**
+Let $I$ be a finite set of hypotheses with weights $\pi_i$ satisfying $0 < l \le \pi_i \le u$.
+For each length $n$, let $X_n$ be a finite observation set with nonnegative scores
+$P_n(x, i)$. Let $\mathrm{ml}_n$ be a decoder maximizing $P_n(x, i)$ over $i$ for each $x$, and
+$\mathrm{mp}_n$ one maximizing $\pi_i P_n(x, i)$. For a decoder $g$ define the weighted
+misclassification sum $R_n(g) = \sum_{x} \sum_{i \ne g(x)} \pi_i P_n(x, i)$. Then for every $n$,
+$R_n(\mathrm{mp}) \le R_n(\mathrm{ml}) \le (u/l)\, R_n(\mathrm{mp})$. If moreover
+$R_n(\mathrm{mp}) > 0$ for every $n$, then
+$(\log R_n(\mathrm{ml}) - \log R_n(\mathrm{mp}))/n \to 0$. Neither the weights nor the scores
+need sum to one; when $\pi$ is a prior and each $P_n(\cdot, i)$ a probability law, $R_n(g)$ is
+the average error probability of $g$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part III, Exercise III.29(b), p. 337, asks if likelihood decoding has
-the MAP exponent from part (a). The finite comparison yields equality whenever the latter
-exponent exists; the pairwise Chernoff formula is not reproved here.
+the MAP exponent from part (a). The finite-alphabet comparison is derived here; it transfers
+an existing MAP exponent to likelihood decoding, not its existence, and the pairwise Chernoff
+formula is not reproved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem likelihood_prior_exponent_equivalence {I : Type*} [Fintype I] [DecidableEq I]
     {X : ℕ → Type*} [∀ n, Fintype (X n)] (π : I → ℝ) {l u : ℝ} (hl : 0 < l)
