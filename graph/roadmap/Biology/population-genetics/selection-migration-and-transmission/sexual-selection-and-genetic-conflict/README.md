@@ -11,7 +11,7 @@
 - [Boundary stability with parent-of-origin effects on viability](parent-of-origin-boundary-stability.md)
 
 - [Selfish genetic elements: separate transmission-conflict models](selfish-genetic-elements-and-suppressors.md)
-- [A recessive lethal limits meiotic drive except at complete transmission](meiotic-drive-with-a-recessive-lethal-converges.md)
+- [Equilibrium of meiotic drive with a recessive lethal](equilibrium-of-meiotic-drive-with-a-recessive-lethal.md)
 - [Female infection frequency under maternal transmission](maternal-transmission-map.md)
 - [Frequency bounds and endpoints under maternal transmission](maternal-transmission-bounds.md)
 - [Derivative and monotonicity of the maternal-transmission map](maternal-transmission-monotonicity.md)
