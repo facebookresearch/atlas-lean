@@ -13,6 +13,7 @@ Dilworth, Kutzarova, Randrianarivony, Revalski and Zhivkov (2016, §5) asked "Ar
 ## Expansion
 
 - Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
+- [Sign-change renorming bound for an unconditional Schauder basis](../schauder-bases/unconditional-basis-midpoint-to-auc-renorming.md) (Dilworth et al. 2016, Proposition 5.1).
 
 ## Sources
 
