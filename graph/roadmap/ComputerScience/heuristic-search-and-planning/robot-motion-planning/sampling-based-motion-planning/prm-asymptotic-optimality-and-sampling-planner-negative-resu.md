@@ -27,7 +27,20 @@ A good expansion adds a page for each pending prerequisite below and links it un
 
 ## Related topics
 
-- [Asymptotic optimality of RRT\* with the repaired radius (Solovey et al.)](asymptotic-optimality-of-rrt-with-the-repaired-radius.md)
+- [Fixed-stretch optimality of RRT* with the repaired radius](rrt-star-fixed-stretch-optimality.md)
+
+## Depends on
+
+- [Goal regions, robust optimality and asymptotic optimality for sampling planners](remaining-clauses-of-robust-feasibility-probabilistic-comple.md)
+- [Robustly Feasible](../../../not-yet-classified/robust-feasibility/robustly-feasible.md)
+- [Is Robustly Optimal](../../../not-yet-classified/optimality/is-robustly-optimal.md)
+- [KFAsymptotically Optimal](../../../not-yet-classified/optimality/kfasymptotically-optimal.md)
+- [Prm Star Output](../../../not-yet-classified/robust-feasibility/prm-star-output.md)
+- [Prm Star Best Cost](../../../not-yet-classified/optimality/prm-star-best-cost.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
