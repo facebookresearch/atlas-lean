@@ -69,7 +69,7 @@ private lemma orth (x : V n) : (∑ a, chi a x) = if x = 0 then (2:ℝ)^n else 0
 
 /-- **The dual words, expressed by orthogonality to the given code.**
 This finite set contains a vector precisely when its dot product with every original
-codeword vanishes. It includes zero even for the whole-space and zero-dimensional codes.
+codeword vanishes.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.4, p. 160; the linear-code setup motivates the annihilator used here, not a
@@ -117,8 +117,7 @@ noncomputable def mass (C : Submodule (ZMod 2) (Fin n → ZMod 2)) (u : Fin n �
   classical exact univ.expect (fun c : C ↦ noise p (y-(u+c.val)))
 
 /-- **Walsh transform for an output mass, not a density.**
-For masses $P_y$, sum $P_y\chi_a(y)$. Equivalently this is the uniform-average Fourier
-coefficient of the density $2^nP_y$; there is no second division by the ambient size.
+For masses $P_y$, sum $P_y\chi_a(y)$, with no division by the ambient size.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problems 5.3–5.4, p. 160; the convention for the uniform-input transform is fixed here. -/
@@ -136,7 +135,6 @@ private lemma noise_coeff (p : Fin n → ℝ) (a : V n) :
 /-- **Exact dual Fourier coefficient with its coset phase.**
 At a dual word the normalized density coefficient is the sign of the shift times the
 product of the coordinate biases on its support. Every nondual coefficient vanishes.
-Translation affects the sign but does not change squared coefficients.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problems 5.3–5.4, p. 160; the exact spectrum of a smoothed affine code is derived here. -/
@@ -219,9 +217,9 @@ theorem squared_bias (C : Submodule (ZMod 2) (Fin n → ZMod 2)) (u : Fin n → 
   · by_cases h : a ∈ dual C <;> simp [h,z,mul_pow,chi_sq,prod_pow]
 
 /-- **Exactly uniform iff the fair coordinates hit every nonzero dual support.**
-Each flip probability is in $[0,1]$. The output is pointwise uniform precisely when each
-nonzero dual word uses some coordinate with flip probability $1/2$. Deterministic flips
-can change a phase but do not erase any dual bias. The criterion is the same for every coset.
+For arbitrary real flip parameters, the output is pointwise uniform precisely when each
+nonzero dual word uses some coordinate with flip parameter $1/2$. The criterion is the same
+for every coset.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problems 5.3–5.4, p. 160; this criterion for uniformity is a local Fourier consequence, not
