@@ -14,7 +14,11 @@ For a nonzero proper ideal in a nonzero commutative ring with identity, two abso
 
 - [The chain of prime colons when the radical is prime](colons-over-one-prime.md)
 - [The chain of prime colons when there are two minimal primes](colons-over-two-primes.md)
-- [Zero divisors in the quotient by a nonradical two-absorbing ideal](zero-divisors-in-the-quotient.md)
+- [Primal ideal with a specified prime](primal-ideal.md)
+- [When a residue class is zero](zero-class-test.md)
+- [A common radical witness for a product in the ideal](common-radical-witness.md)
+- [The prime union of the radical colons](prime-colon-union.md)
+- [Zero divisors and radical colons of a two-absorbing ideal](zero-divisors-and-radical-colons.md)
 - [A colon criterion for two absorption with prime radical](test-with-prime-radical.md)
 - [Two colon criteria when the radical has two minimal primes](test-with-two-minimal-primes.md)
 - [Colons after scaling and combining radical elements](changes-of-colon.md)
