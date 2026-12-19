@@ -138,27 +138,6 @@ public theorem_wanted regularOverpartition_seven_self_similarity
       (regularOverpartitionCount 7 (7 ^ (2 * k) * (4 * n + 3)))
       (regularOverpartitionCount 7 (4 * n + 3))
 
-/--
-**Ramanujan-type congruences modulo 7 for 7-regular overpartitions.** Write $A_7(m)$ for the
-number of overpartitions of $m$ none of whose parts is divisible by $7$. For every natural number
-$n$, we have $A_7(16n+4) \equiv 0 \pmod 7$; $A_7(64n+i) \equiv 0 \pmod 7$ for every natural
-number $i < 64$ with $i \equiv 4 \pmod{32}$; $A_7(256n+i) \equiv 0 \pmod 7$ for every natural
-number $i < 256$ with $i \equiv 4 \pmod{32}$; and $A_7(1024n+i) \equiv 0 \pmod 7$ for every
-natural number $i < 1024$ with $i \equiv 4 \pmod{32}$.
-
-Source: Murugan P and Fathima S. N, *Arithmetic Density of Certain ℓ-Regular Overpartitions*,
-INTEGERS 25 (2025), Article A3, Theorem 8.
--/
-public theorem_wanted regularOverpartition_seven_ramanujan_congruences
-    (n : ℕ) :
-    Nat.ModEq 7 (regularOverpartitionCount 7 (16 * n + 4)) 0 ∧
-    (∀ i : ℕ, i % 32 = 4 → i < 64 →
-      Nat.ModEq 7 (regularOverpartitionCount 7 (64 * n + i)) 0) ∧
-    (∀ j : ℕ, j % 32 = 4 → j < 256 →
-      Nat.ModEq 7 (regularOverpartitionCount 7 (256 * n + j)) 0) ∧
-    (∀ k : ℕ, k % 32 = 4 → k < 1024 →
-      Nat.ModEq 7 (regularOverpartitionCount 7 (1024 * n + k)) 0)
-
 end
 
 end MetaMathlibExt

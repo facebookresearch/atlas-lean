@@ -23,7 +23,7 @@ $\zeta(s, a) - \zeta(s, a + 1) = a^{-s}$ at $s = 0$, and it is convex on $(0, \i
 differentiating the series termwise gives $\frac{\partial^2 \zeta}{\partial a^2}(s, a) = s(s + 1) \zeta(s + 2, a)$, both sides
 are holomorphic in $s$ on $\{\operatorname{Re} s > -1, s \neq 1\}$, so the identity holds there by the identity theorem, and
 differentiating it in $s$ at $s = 0$, which commutes with $\partial^2 / \partial a^2$ by
-[Clairaut's theorem](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
+[Clairaut's theorem](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
 applied twice, to $\partial \zeta / \partial a$ and then to $\zeta$, for the restriction $(x, a) \mapsto \zeta(x, a)$ to real
 $x$ near $0$ and $a > 0$ (a smooth real function, after a smooth cutoff, whose $x$-derivative is the complex derivative in $s$),
 gives $f''(a) = \zeta(2, a) > 0$. So $F(a) = e^{f(a) - f(1)}$ is a
@@ -42,7 +42,7 @@ $f(1) = f(\tfrac{1}{2}) - \log \Gamma(\tfrac{1}{2}) = -\frac{1}{2} \log (2\pi)$.
 - [The Gamma function at $r + \tfrac12$ and at $\tfrac12 - r$](../../../Analysis/sequences-and-series/trigonometric-and-harmonic-series/series-from-n-rlund-s-digamma-identity/gamma-add-half-and-gamma-half-sub-nat.md), at $r = 0$, for $\Gamma(\tfrac{1}{2}) = \sqrt{\pi}$
 - [A dominated series of holomorphic functions is holomorphic](../../../Analysis/complex-analysis/cauchy-theory/holomorphic-sum-of-dominated-series.md), for the holomorphy in $s$ of the integral
 - [Identity theorem for holomorphic maps](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md), for the continuation of $\zeta(s, a)$ and the identities extended from $\operatorname{Re} s > 1$
-- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md), for exchanging $\partial / \partial s$ and $\partial^2 / \partial a^2$
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md), for exchanging $\partial / \partial s$ and $\partial^2 / \partial a^2$
 - [Bohr–Mollerup theorem](../../../Analysis/special-functions/gamma-function/bohr-mollerup-theorem.md), for $F = \Gamma$
 
 ## Sources
