@@ -204,9 +204,12 @@ uniform tapes errs with probability at most $\exp(-k/18)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.9, p. 274, asks for inverse-polynomial simulation error. The exponentially small
-error of majority vote is §2.2.3, Proposition 2.22, pp. 22–23 (not read; unverified). The explicit
-constant $\exp(-k/18)$ (from the bounded-differences inequality with deviation $k/6$) and the tie
-convention are derived here. -/
+error of majority vote is §2.2.3, Proposition 2.22, pp. 22–23 (not read; unverified). The bound
+$\exp(-k/18)$ is Hoeffding's inequality $\Pr\{\bar X-\mu\ge t\}\le e^{-2nt^2}$ at $t = 1/6$
+(W. Hoeffding, *Probability inequalities for sums of bounded random variables*, J. Amer. Statist.
+Assoc. 58 (1963), Theorem 1, inequality (2.3)) (not read; unverified); Vadhan's Chapter 2 notes
+credit Theorem 2.21 to that paper (not read; unverified). The proof here obtains it from the
+bounded-differences inequality. The tie convention is fixed here. -/
 theorem amplified_error [Fintype V] [Nonempty V] (B : X → V → Bool) (x : X) (b : Bool)
     (hk : 0 < k) (h : (𝔼 v, err (B x v) b) ≤ 1 / 3) :
     (𝔼 z : Fin k → V, err (amplify k B x z) b) ≤ Real.exp (-(k : ℝ) / 18) := by
