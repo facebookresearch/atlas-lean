@@ -18,10 +18,12 @@ where $\alpha_R$ counts the nonzero elements annihilating $\mathfrak m$. The fir
 - [Characterization of $k$-vertex-connectivity by vertex deletion](../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected-iff.md)
 - [Edge cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/is-stedge-cut.md)
 - [Minimum degree of a finite graph](../../../../GraphTheory/graph-ramsey-theory/ramsey-graphs-for-the-triangle/has-min-degree.md)
+- [Noncompleteness when the maximal ideal has nonzero square](noncomplete-when-maximal-ideal-square-nonzero.md)
 
 ## Expansion
 
-Use noncompleteness in this range to compute vertex-connectivity by a separating cut and apply the mandatory-vertex result. The remaining bridge is the finite-graph comparison of vertex-connectivity, edge-connectivity and minimum degree, recalled in the paper as Proposition 2.2.
+
+The noncompleteness lemma lets vertex-connectivity be computed by a minimum separating vertex cut. The lower bound still depends on showing that every such cut contains all nonzero elements annihilating the maximal ideal. The two upper comparisons use Whitney’s inequalities, recalled as Proposition 2.2.
 
 ## Related results
 
