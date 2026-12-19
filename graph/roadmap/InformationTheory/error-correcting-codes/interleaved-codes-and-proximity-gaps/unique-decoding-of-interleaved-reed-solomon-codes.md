@@ -9,10 +9,12 @@ Two interleaved codewords within column distance $e$ of $W$ differ in at most $2
 ## Depends on
 
 - [Interleaved linear codes](interleaved-linear-code.md)
+- [Minimum distance of an interleaved field code](min-dist-interleave-2.md)
 - [Reed-Solomon code](../reed-solomon-codes/code.md)
 
 ## Proof depends on
 
+- [Membership in the interleaved code](mem-interleave.md)
 - [Berlekamp-Welch decoder](../reed-solomon-codes/decode.md)
 - [Berlekamp-Welch corrects every error of weight at most $\lfloor (n-k)/2 \rfloor$](../reed-solomon-codes/decode-encode-add.md)
 - [Reed-Solomon codes are MDS](../reed-solomon-codes/min-dist-code.md)

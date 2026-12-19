@@ -39,8 +39,15 @@ interleaving of $C$ is the submodule of words $W : \iota \to (\kappa \to M)$ suc
 every row $i \mapsto W(i)(r)$ belongs to $C$. A symbol is a whole column $W(i)$, not a
 single entry. With no rows the membership condition is vacuous.
 
-This generalizes the interleaved Reed–Solomon code of Ben-Sasson, Carmon, Ishai, Kopparty,
-and Saraf, *Proximity Gaps for Reed–Solomon Codes*, §3.1, before Theorem 3.1. -/
+Sources:
+- [E. Ben-Sasson, D. Carmon, Y. Ishai, S. Kopparty and S. Saraf, *Proximity Gaps for
+  Reed–Solomon Codes*, Journal of the ACM 70 (5), 2023 (§3.1, before Theorem 3.1)
+  (not read; unverified)][bensasson2023proximity], for the interleaved Reed–Solomon code,
+  which this definition generalizes.
+- [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §1.2,
+  Definition 1.2.1, p. 5, and §2.3, Definition 2.3.1, p. 37)][guruswami2025coding], for codes
+  over an alphabet and for linear codes over a finite field. The setting of a module over a
+  ring with an arbitrary finite row set is this definition's convention. -/
 def interleave [Finite ι] [Finite κ] (C : Submodule R (ι → M)) : Submodule R (ι → κ → M) :=
   ⨅ r : κ, C.comap ((LinearMap.proj (R := R) (φ := fun _ : κ ↦ M) r).compLeft ι)
 
