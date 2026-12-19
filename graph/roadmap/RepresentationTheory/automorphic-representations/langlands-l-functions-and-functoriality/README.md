@@ -18,3 +18,4 @@ Godement–Jacquet global L-functions for GLₙ, general automorphic Langlands a
 - [Stabilization of the local Whittaker integral for split G₂](g2-whittaker-integral-stabilization.md)
 - [Meromorphic proportionality of split G₂ Whittaker functionals](g2-local-coefficient-proportionality.md)
 - [Shahidi’s local coefficient for split G₂ at a finite place](g2-shahidi-local-coefficient.md)
+- [Kim–Shahidi tensor-product transfer from GL₂ × GL₃ to GL₆](kim-shahidi-gl2-gl3-tensor-product-transfer.md)
