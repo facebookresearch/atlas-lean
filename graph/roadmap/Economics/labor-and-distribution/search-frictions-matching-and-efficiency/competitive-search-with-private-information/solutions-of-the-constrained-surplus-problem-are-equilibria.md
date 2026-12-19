@@ -13,7 +13,7 @@ Let $(\hat v^*, \theta^*) \in \mathcal F$ maximize $J$ on $\mathcal F$, and put 
 
 ## Proof depends on
 
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): used twice below for continuous functions of $\theta$ on a closed interval.
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): used twice below for continuous functions of $\theta$ on a closed interval.
 
 Two facts about $m$ are used. First, $m(0) = 0$, because $0 \le m(0) \le \min\{0, 1\}$; with $m'' < 0$, the ratio $m(\theta)/\theta$ is then strictly decreasing on $[0, \infty)$ (with value $m'(0)$ at $0$, since $m(\theta) < m'(0)\theta$ for $\theta > 0$), continuous there, and tends to $0$ as $\theta \to \infty$ because $m \le 1$. Second, $m$ is strictly increasing, so $m(\theta) < m(\infty) \le 1$ for every finite $\theta$. On $\mathcal F$ the free-entry condition gives $m(\theta) F(\hat v)(y - \hat v - b) = \theta k$ (both sides vanish at $\theta = 0$), hence the identity
 
