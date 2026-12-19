@@ -14,12 +14,18 @@ with $\Lambda(s_K) = \infty$, a finite sum of exponentials in the $\Lambda(s_j)$
 - [Tavaré's formula for the number of ancestral lineages](../../ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
 - [Generator of Kingman's block-counting process](../../ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator.md)
 
+## Proof depends on
+
+- [Cumulative lineage occupation times from first-coalescence means](coalescence-manifold-and-step-function-moments/cumulative-lineage-occupation-times-from-first-coalescence-means.md)
+
 ## Expansion
 
 1. The piecewise-linear clock and its values at the change points.
 2. The law of the lineage count at each change point as a product of matrix exponentials of the block-counting generator.
 3. The occupation-time formula for $E[T^v_k]$ as a finite sum over pieces, and its closed form from Tavaré's formula.
 4. The resulting exact expected spectrum for a piecewise-constant history.
+
+The triangular first-coalescence formula gives an alternative way to compute cumulative mean occupation times: evaluate the closed-form first-coalescence means, then take differences of consecutive cumulative times to obtain the individual mean epoch lengths. The direct derivation still needs to specify the clock at the change points, compose the lineage-count transition laws, integrate Tavaré's formula over each piece, and substitute the resulting epoch lengths into the expected-spectrum formula.
 
 ## Sources
 
