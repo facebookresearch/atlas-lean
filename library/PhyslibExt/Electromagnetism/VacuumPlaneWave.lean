@@ -12,9 +12,13 @@ public import PhyslibExt.Electromagnetism.MaxwellHomogeneousLinearMedium
 public import PhyslibExt.Electromagnetism.ElectrostaticsAndLinearWaves
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import MathlibExt.Analysis.InnerProductSpace.EuclideanCross
+import Physlib.SpaceAndTime.Space.Origin
 
 /-!
 # Vacuum plane waves
+
+Transverse field relations and energy transport for travelling profiles in vacuum.
 
 ## i. Overview
 
@@ -26,6 +30,17 @@ and the first two moments of a cosine over one period.
 ## ii. Key results
 
 - `WantedExt.Physics.vacuumPlaneWave` gives the field relations and energy transport.
+
+## iii. Table of contents
+
+- A. Vector identities and differentiation of travelling profiles
+- B. Period integrals and Maxwell equations
+- C. Plane-wave fields and energy transport
+
+## iv. References
+
+- ATLAS, *Transversality, field magnitudes and energy flux of a vacuum plane wave*,
+  statement and expansion. See `WantedExt.Physics.vacuumPlaneWave` for the source details.
 -/
 
 open Filter Set Matrix
@@ -39,11 +54,11 @@ namespace VacuumPlaneWave
 
 local notation "V" => EuclideanSpace ℝ (Fin 3)
 
+/-! ## A. Vector identities and differentiation of travelling profiles -/
+
 /-- Left cross multiplication as a continuous linear map on Euclidean space. -/
 private noncomputable def cross (s : V) : V →L[ℝ] V :=
-  let L := WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)
-  LinearMap.toContinuousLinearMap
-    (L.symm.toLinearMap.comp ((crossProduct s.ofLp).comp L.toLinearMap))
+  LinearMap.toContinuousLinearMap (EuclideanSpace.cross s)
 
 private lemma triple (u v w : V) :
     cross u (cross v w) = inner ℝ w u • v - inner ℝ u v • w := by
@@ -51,18 +66,15 @@ private lemma triple (u v w : V) :
 
 private lemma norm_cross {s E : V} (hs : ‖s‖ = 1) (hE : inner ℝ s E = 0) :
     ‖cross s E‖ = ‖E‖ := by
-  apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-  rw [← real_inner_self_eq_norm_sq]
-  have h : inner ℝ (cross s E) (cross s E) =
-      inner ℝ s s * inner ℝ E E - inner ℝ E s * inner ℝ s E :=
-    cross_dot_cross s.ofLp E.ofLp s.ofLp E.ofLp
-  rw [h, hE, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq, hs]
-  ring
+  change ‖EuclideanSpace.cross s E‖ = ‖E‖
+  rw [EuclideanSpace.norm_cross, hs, one_mul,
+    (InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two s E).mp hE,
+    Real.sin_pi_div_two, mul_one]
 
 private lemma phase_linear (s : V) :
     ∃ L : Space 3 →L[ℝ] ℝ, ∀ x, L x = ∑ i, s i * x i := by
-  refine ⟨∑ i, s i • Space.coordCLM i, fun x => ?_⟩
-  simp only [sum_apply, smul_apply, Space.coordCLM_apply, Space.coord_apply, smul_eq_mul]
+  refine ⟨innerSL ℝ (Space.vectorToSpace s), fun x => ?_⟩
+  simp only [innerSL_apply_apply, Space.inner_apply, Space.vectorToSpace_apply]
 
 private lemma spatial (s : V) (r : ℝ) (x : Space 3) {f : ℝ → V} {v : V}
     (hf : HasDerivAt f v ((∑ i, s i * x i) - r)) :
@@ -89,6 +101,8 @@ private lemma temporal (a c t : ℝ) {f : ℝ → V} {v : V} (hf : HasDerivAt f 
   have hd : HasDerivAt (fun τ => a - c * τ) (-c) t := by
     simpa using ((hasDerivAt_id t).const_mul c).const_sub a
   exact (hf.scomp t hd).deriv
+
+/-! ## B. Period integrals and Maxwell equations -/
 
 private lemma moments (k c a δ t₀ : ℝ) (hk : 0 < k) (hc : 0 < c) :
     let T := 2 * Real.pi / (k * c)
@@ -197,6 +211,8 @@ private lemma harmonic_solves {ε μ c : ℝ} (hε : 0 < ε) (hμ : 0 < μ) (hc 
 end VacuumPlaneWave
 
 open VacuumPlaneWave
+
+/-! ## C. Plane-wave fields and energy transport -/
 
 /-- **Transversality, field magnitudes and energy flux of a vacuum plane wave.**
 Let `ε₀, μ₀ > 0`, `c = 1/√(ε₀μ₀)` and `s ∈ ℝ³` a unit vector. For field values `E, B ∈ ℝ³`,
