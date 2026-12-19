@@ -283,8 +283,8 @@ private lemma pair_same [Fintype ι] (k : ι) {x y : ℝ} (hx : 0 ≤ x) (hy : 0
     (fun h => absurd (Finset.mem_univ k) h)]
   simp only [forall_const]
   simp_rw [meiosis_pair_real hx hy]
-  rw [(transition_kronecker_stochastic 4 _ (haldane_nonneg (abs_nonneg _))
-    (haldane_lt_half _).le).1 v w, Fin.prod_univ_four, Fin.prod_univ_four, ← half_pow_four]
+  rw [(transition_kronecker_stochastic 4 _).1 v w, Fin.prod_univ_four, Fin.prod_univ_four,
+    ← half_pow_four]
   ring
 
 private lemma pair_ne [Fintype ι] {k k' : ι} (hkk : k ≠ k') {x y : ℝ} (hx : 0 ≤ x)
