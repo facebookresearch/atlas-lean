@@ -30,7 +30,7 @@ Formalize the two Sylvester single-sum evaluations and their use in the node tes
 ## Related results
 
 - [Barycentric weights](../../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/barycentric-interpolation/barycentric-weights.md)
-- [A bounded polynomial combination for each proper subresultant](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/subresultant-as-a-bounded-combination.md)
+- [A bounded polynomial combination for each proper subresultant](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/subresultant-as-a-bounded-combination.md)
 
 ## Sources
 
