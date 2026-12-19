@@ -1,18 +1,21 @@
 # The meridian equation at unit speed
 
-Rotate a smooth embedded unit-speed meridian $s\mapsto(r(s),h(s))$, with $r(s)>0$ on an open interval, about the height axis. Let $t\mapsto(s(t),\phi(t))$ describe a unit-speed geodesic on an open interval, with $\phi$ a real lift of longitude. Dots denote $t$-derivatives. With $J=r(s(t))^2\dot\phi(t)$ the constant angular momentum and $r'=dr/ds$, the meridian coordinate satisfies
+Rotate a smooth embedded unit-speed meridian $s\mapsto(r(s),h(s))$, with $r(s)>0$ on an open interval, about the height axis. Let $t\mapsto(s(t),\phi(t))$ describe a unit-speed geodesic on an open interval, with $\phi$ a real lift of longitude. Dots denote $t$-derivatives. With $J=r(s(t))^2\dot\phi(t)$ the signed angular momentum and $r'=dr/ds$, the geodesic satisfies
 
-$$\ddot s=r(s)r'(s)\dot\phi^2,\qquad \dot s^2=1-\frac{J^2}{r(s)^2}.$$
+$$
+\ddot s=r(s)r'(s)\dot\phi^2,\qquad r(s)\ddot\phi+2r'(s)\dot s\dot\phi=0.
+$$
+
+Moreover, $J$ is constant and $\dot s^2=1-J^2/r(s)^2$.
 
 ## Depends on
 
 - [Smooth regular surface chart](../smooth-embedded-surface-patches/is-surface-chart.md)
 - [Testing acceleration in the tangent plane](../embedded-surface-geodesics/tangent-acceleration.md)
-- [The signed first integral of the angular equation](signed-angular-momentum-of-a-geodesic.md)
 
 ## Proof depends on
 
-- [Testing acceleration in the tangent plane](../embedded-surface-geodesics/tangent-acceleration.md), for the tangential part of the acceleration in the two coordinate directions
+- [The signed first integral of the angular equation](signed-angular-momentum-of-a-geodesic.md)
 - [Reading lengths from a pair of parameters](../smooth-embedded-surface-patches/length-in-parameters.md)
 
 ## Expansion

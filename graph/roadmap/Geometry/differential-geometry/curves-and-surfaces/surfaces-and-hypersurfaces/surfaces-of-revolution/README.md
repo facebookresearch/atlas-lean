@@ -8,5 +8,5 @@ Two different questions about a rotated profile have answers in its radius funct
 - [The meridian equation at unit speed](unit-speed-meridian-equation.md)
 - [Meridians at zero angular momentum](meridians-at-zero-angular-momentum.md)
 - [The geodesic trace in longitude](geodesic-trace-in-longitude.md)
-- [Clairaut’s relation with the parallel line](clairaut-angle-with-a-parallel.md)
+- [Clairaut’s relation and axial angular momentum](clairaut-angle-with-a-parallel.md)
 - [Geodesic parallels, helices and returning paths](distinguished-paths.md)

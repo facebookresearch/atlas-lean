@@ -16,10 +16,11 @@ Longitude here parametrizes the trace, not necessarily by affine time.
 
 - [The meridian equation at unit speed](unit-speed-meridian-equation.md)
 - [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+- [Inverse function theorem on Banach manifolds, bijective form](../../../differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-bijective-mfderiv.md)
 
 ## Expansion
 
-Make the passage from angular coordinates to a real lift explicit. For arbitrary positive affine speed $v$, justify the trace equation with right hand side $r(s)^2(v^2r(s)^2-J^2)/J^2$, using $J$ for that clock.
+Make the passage from angular coordinates to a real lift explicit. Use strict monotonicity for injectivity and $\dot\phi=J/r^2\ne0$ for a differentiable local inverse at each time. Justify the derivative quotient in this parameter. For arbitrary positive affine speed $v$, justify the trace equation with right hand side $r(s)^2(v^2r(s)^2-J^2)/J^2$, using $J$ for that clock.
 
 ## Sources
 
