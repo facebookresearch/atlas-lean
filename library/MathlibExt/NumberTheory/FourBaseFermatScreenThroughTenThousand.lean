@@ -68,9 +68,9 @@ numbers $341, 561, 645, 1105, 1387, 1729, 1905, 2047, 2465, 2701, 2821, 3277, 40
 seven numbers $1105, 1729, 2465, 2701, 2821, 6601, 8911$, and none passes all of the bases
 $2,3,5,7$.
 
-Source: K. Conrad, [*Fermat’s test*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/fermattest.pdf),
-paragraph after Example 2.9, p. 3. The complete base-two list and finite certificates are
-derived here; the count and the seven two-base exceptions are stated in the source. -/
+Source: [K. Conrad, *Fermat’s test* (§2, p. 3, paragraph after Example 2.9)][conradfermattest].
+The complete base-two list and finite certificates are derived here; the count and the seven
+two-base exceptions are stated in the source. -/
 public theorem four_base_fermat_screen_through_ten_thousand :
     let S (bs : List ℕ) := (List.range 10001).filter fun n ↦
       decide (4≤n ∧ ¬n.Prime) && bs.all (fun a ↦ decide (a^(n-1) ≡ 1 [MOD n]))
