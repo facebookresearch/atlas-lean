@@ -26,3 +26,4 @@ Partial linear maps retain their actual domains. The adjoint uses the inner prod
 - [Core of a partial linear map](core-of-a-partial-linear-map.md)
 - [Weyl’s criterion for the essential spectrum of a self-adjoint operator](weyl-criterion-for-unbounded-self-adjoint-operators.md)
 - [Compact resolvent differences preserve the essential spectrum of self-adjoint operators](compact-resolvent-differences-preserve-essential-spectrum.md)
+- [The adjoint of the resolvent of a self-adjoint operator](adjoint-of-a-self-adjoint-resolvent.md)
