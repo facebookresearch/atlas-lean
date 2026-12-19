@@ -6,3 +6,4 @@ These pages cover angular sine modes and radial powers for the Dirichlet problem
 - [Separated harmonic expansion on a sector](separated-harmonic-expansion-on-a-sector.md)
 - [Matching two circular arcs of a half-annulus](matching-two-circular-arcs-of-a-half-annulus.md)
 - [Harmonic response to a ramp on the outer semicircle](harmonic-response-to-a-ramp-on-the-outer-semicircle.md)
+- [Fourier sine series of the semicircle ramp](fourier-sine-series-of-the-semicircle-ramp.md)

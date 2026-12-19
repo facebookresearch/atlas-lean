@@ -15,10 +15,12 @@ The outer value is prescribed for $0<\theta<\pi$ only. The formula makes no asse
 - [Separated harmonic expansion on a sector](separated-harmonic-expansion-on-a-sector.md)
 - [Matching two circular arcs of a half-annulus](matching-two-circular-arcs-of-a-half-annulus.md)
 - [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/dirichlet-pointwise-convergence.md): identifies the sum of the boundary sine series on the open arc, not the limit of the interior harmonic series as $r\uparrow2$.
+- [Fourier sine series of the semicircle ramp](fourier-sine-series-of-the-semicircle-ramp.md): identifies the unweighted angular series on the open outer arc.
 
 ## Expansion
 
-Justify compact-interior differentiation and passage to the open outer-arc trace of the solution stated in Example 6.5.1, pp. 233–234; the example computes the modes but does not give these limit arguments.
+
+The Fourier sine series of the semicircle ramp identifies the unweighted boundary series on the open outer arc. Still to justify are termwise differentiation on compact subsets of the open half-annulus and passage from the radially weighted interior series to the boundary value as the point approaches the open outer arc.
 
 ## Sources
 
