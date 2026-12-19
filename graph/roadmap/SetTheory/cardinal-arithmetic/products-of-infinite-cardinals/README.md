@@ -4,7 +4,7 @@ If $a$ and $b$ are cardinals both at least $\aleph_0$, then $a b=\max(a,b)$.
 
 ## Idea
 
-For two countable factors, a diagonal traversal of the natural-number grid exhibits the countability of the product. The cardinal formula extends this phenomenon to factors of unequal infinite sizes.
+The key step is that the square of every infinite cardinal $\kappa$ has size $\kappa$. Well-order a set of that size by its initial ordinal and order pairs by their larger coordinate first, breaking ties lexicographically. The predecessors of each pair fit inside the square of a smaller set, which allows induction on cardinals. For unequal infinite factors the product lies between $\max(a,b)$ and its square.
 
 ## Statements
 

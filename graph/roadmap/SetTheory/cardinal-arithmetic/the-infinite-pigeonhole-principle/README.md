@@ -4,7 +4,7 @@ Let $f:B\to A$ be a function between types in one universe. Suppose $B$ is infin
 
 ## Idea
 
-The codomain indexes the fibres. The cofinality hypothesis is stronger than merely saying that there are fewer values than inputs.
+The domain is the union of the fibres of $f$. If each fibre were smaller than $B$, this would express $B$ as a union of fewer than $\operatorname{cf}(|B|)$ smaller sets, which cofinality rules out. Merely having fewer values than inputs is not enough: $\aleph_\omega$ is the union of countably many sets of sizes $\aleph_n$.
 
 ## Statements
 
