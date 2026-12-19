@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Probability.Distributions.Gaussian.Real
-import MathlibExt.Probability.Martingale.BipowerVariation
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FunProp
@@ -45,6 +46,40 @@ private theorem sq_mean : (∫ x : ℝ, x ^ 2 ∂γ) = 1 := by
   have h := variance_fun_id_gaussianReal (μ := 0) (v := 1)
   rw [variance_eq_integral (by fun_prop), integral_id_gaussianReal] at h
   simpa using h
+
+-- The absolute first moment `E|N(0,1)| = √(2/π)`, proved here with narrow imports.
+private lemma integral_Ioi_mul_exp_neg_half_sq :
+    ∫ x in Ioi (0 : ℝ), x * Real.exp (-(1 / 2) * x ^ 2) = 1 := by
+  have h := integral_mul_cexp_neg_mul_sq (b := (1 / 2 : ℂ)) (by norm_num)
+  have h2 : ∫ r : ℝ in Ioi 0, (r : ℂ) * Complex.exp (-(1 / 2 : ℂ) * (r : ℂ) ^ 2) =
+      ((∫ r in Ioi (0 : ℝ), r * Real.exp (-(1 / 2) * r ^ 2) : ℝ) : ℂ) := by
+    rw [← integral_complex_ofReal]
+    refine setIntegral_congr_fun measurableSet_Ioi fun r _ => ?_
+    push_cast
+    ring_nf
+  have h3 : ((∫ r in Ioi (0 : ℝ), r * Real.exp (-(1 / 2) * r ^ 2) : ℝ) : ℂ) = 1 := by
+    rw [← h2, h]
+    norm_num
+  exact_mod_cast h3
+
+private theorem integral_abs_gaussianReal :
+    ∫ x, |x| ∂(gaussianReal 0 1) = Real.sqrt (2 / Real.pi) := by
+  rw [integral_gaussianReal_eq_integral_smul one_ne_zero]
+  let f : ℝ → ℝ := fun y => (Real.sqrt (2 * Real.pi))⁻¹ * (y * Real.exp (-(1 / 2) * y ^ 2))
+  have hf : (fun x : ℝ => gaussianPDFReal 0 1 x • |x|) = fun x => f |x| := by
+    funext x
+    simp only [f, gaussianPDFReal_def, smul_eq_mul, NNReal.coe_one, mul_one, sub_zero, sq_abs]
+    rw [show -x ^ 2 / 2 = -(1 / 2) * x ^ 2 by ring]
+    ring
+  rw [hf, integral_comp_abs]
+  simp only [f]
+  rw [integral_const_mul, integral_Ioi_mul_exp_neg_half_sq, mul_one]
+  have hpi : 0 < Real.pi := Real.pi_pos
+  rw [show (2 : ℝ) / Real.pi = 4 / (2 * Real.pi) by
+      rw [div_eq_div_iff (by positivity) (by positivity)]; ring, Real.sqrt_div' _
+    (by positivity : (0 : ℝ) ≤ 2 * Real.pi), show (4 : ℝ) = 2 ^ 2 by norm_num,
+    Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+  ring
 
 private theorem nearest_meas : Measurable nearest :=
   Measurable.ite (measurableSet_le measurable_const measurable_id)
@@ -94,7 +129,7 @@ private theorem risk_decomposition {q : ℝ → ℝ} (hm : Measurable q)
   have hb : Integrable (fun x : ℝ => x ^ 2 + 1 - 2 * |x|) γ := h0.sub (id_int.abs.const_mul 2)
   have hbase : (∫ x : ℝ, x ^ 2 + 1 - 2 * |x| ∂γ) = 2 - 2 * a₁ := by
     rw [integral_sub h0 (id_int.abs.const_mul 2), integral_add sq_int (integrable_const _),
-      integral_const_mul, sq_mean, MathlibExt.Probability.Martingale.integral_abs_gaussianReal]
+      integral_const_mul, sq_mean, integral_abs_gaussianReal]
     simp [a₁, γ]
     ring
   have hi := (wrong_int hm hq).2
@@ -119,18 +154,24 @@ private theorem independent_risk (c : ℝ) : risk (fun _ => c) = 2 := by
   ring
 
 /-- **Sharp distortion floor for a Gaussian source with binary reconstruction.**
-For standard normal `x`, let `q x` be the conditional probability of reconstructing `+1`
-rather than `−1`. The sign rule attains squared distortion `2 - 2√(2/π)` and every constant
-choice probability has distortion `2`. An arbitrary channel pays four times the expected
-absolute source value on wrong-sign decisions above the floor. Flipping the sign precisely
-where `|x| ≤ t` minimizes distortion at that disagreement probability: the last inequality
-also allows the competing channel to have a different disagreement probability.
+Let `x` be standard normal, and let `q` be a measurable function with values in `[0, 1]`,
+giving the probability of reconstructing `x` as `+1` rather than `−1`. Write `R q` for its
+expected squared distortion, `e q x` for the probability that its reconstruction disagrees
+with the sign rule `s` (which reconstructs `+1` exactly when `0 ≤ x`), and `P q` for the
+expected value of `e q x` (the error mass). For real `t`, the band rule `b t` reverses the
+sign rule exactly where `|x| ≤ t`. Then:
+* `R s = 2 - 2√(2/π)`, and `R q = 2` for every constant `q = c` with `c ∈ [0, 1]`;
+* for every real `t`, the error mass `P (b t)` is the Gaussian mass of `{x : |x| ≤ t}`;
+* every such `q` satisfies `R q = 2 - 2√(2/π) + 4 E[|x| e q x]`, hence `R s ≤ R q`;
+* for every such `q` and every real `t`, `R (b t) + 4t (P q − P (b t)) ≤ R q`.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise V.13, p. 547, asks for the endpoints and rate–distortion curve
-of a standard Gaussian source with fixed reproductions `±1`. The distortion endpoints, exact
-excess identity and central-band comparison are proved here. Neither the information-rate
-right limit nor the full parametric curve is asserted.
+of a standard Gaussian source with fixed reproductions `±1`. The two distortion endpoints
+(`2 - 2√(2/π)` for the sign rule and `2` for constant rules) answer the endpoint part of
+that exercise; the excess identity, the band error mass and the fixed-error-mass comparison are
+derived here and are not stated in the exercise. Neither the information-rate right limit
+nor the full parametric curve is asserted.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem gaussian_binary_reconstruction_floor :
     let μ := gaussianReal 0 1
@@ -145,7 +186,7 @@ public theorem gaussian_binary_reconstruction_floor :
       (∀ t : ℝ, P (b t) = μ.real {x : ℝ | |x| ≤ t}) ∧
       ∀ q : ℝ → ℝ, Measurable q → (∀ x, q x ∈ Icc (0 : ℝ) 1) →
         R q = D₀ + 4 * (∫ x, |x| * e q x ∂μ) ∧ R s ≤ R q ∧
-        ∀ t : ℝ, 0 ≤ t → R (b t) + 4 * t * (P q - P (b t)) ≤ R q := by
+        ∀ t : ℝ, R (b t) + 4 * t * (P q - P (b t)) ≤ R q := by
   intro μ R e P s b D₀
   have hs : risk nearest = 2 - 2 * a₁ := by
     have he (x : ℝ) : wrong nearest x = 0 := by
@@ -169,7 +210,7 @@ public theorem gaussian_binary_reconstruction_floor :
     refine ⟨hd, ?_, ?_⟩
     · change risk nearest ≤ risk q
       linarith only [hs, hd, hpos]
-    · intro t _ht
+    · intro t
       have hdb := risk_decomposition (band_meas t) (band_mem t)
       obtain ⟨hqI, hwqI⟩ := wrong_int hm hq
       obtain ⟨hbI, hwbI⟩ := wrong_int (band_meas t) (band_mem t)
