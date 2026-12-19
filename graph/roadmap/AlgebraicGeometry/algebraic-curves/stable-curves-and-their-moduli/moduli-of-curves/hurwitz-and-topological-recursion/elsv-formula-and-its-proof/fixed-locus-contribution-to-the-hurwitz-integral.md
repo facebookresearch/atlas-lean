@@ -20,6 +20,7 @@ where $\frac{1}{1 - \mu_i \psi_i} = \sum_{j \ge 0} \mu_i^j \psi_i^j$ and the int
 
 ## Proof depends on
 
+- [Inverse virtual normal Euler class of the ELSV fixed locus](inverse-virtual-normal-euler-class-for-elsv.md), with tangent weight $1$ at $0$ rather than at $\infty$; reverse the sign of the equivariant parameter when comparing the two conventions.
 - [Virtual localization](../../../../../enumerative-geometry/virtual-classes/virtual-localization-sources/virtual-localization.md)
 - [Cotangent line $\psi$-classes on $\overline{\mathcal{M}}_{g,n}$](../../tautological-ring/psi-classes-on-mbar-gn.md)
 - [Hodge $\lambda$-classes on $\overline{\mathcal{M}}_{g,n}$](../../tautological-ring/lambda-classes-on-mbar-gn.md)

@@ -7,4 +7,5 @@ The Ekedahl–Lando–Shapiro–Vainshtein formula for simple Hurwitz numbers, w
 - [Multiplicity of the Hurwitz component in the branch locus](multiplicity-of-the-hurwitz-component.md)
 - [Localization of the Hurwitz integral to one fixed locus](localization-of-the-hurwitz-integral.md)
 - [Tangent weights at the fixed branch divisor](tangent-weights-at-the-fixed-branch-divisor.md)
+- [Inverse virtual normal Euler class of the ELSV fixed locus](inverse-virtual-normal-euler-class-for-elsv.md)
 - [Contribution of the distinguished fixed locus to the Hurwitz integral](fixed-locus-contribution-to-the-hurwitz-integral.md)
