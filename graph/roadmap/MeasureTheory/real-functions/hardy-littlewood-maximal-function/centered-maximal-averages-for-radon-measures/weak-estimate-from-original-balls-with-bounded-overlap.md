@@ -3,9 +3,11 @@
 For $n\ge1$ there is a constant $C(n)$ such that the following holds for every positive Radon measure $\mu$ on $\mathbb R^n$ and every real $f\in L^1(\mathbb R^n;\mu)$. On $S=\operatorname{supp}\mu$ let $M_\mu f$ be the supremum of the $\mu$-averages of $|f|$ over positive-radius closed balls centered at the evaluation point. For every $\lambda>0$,
 
 $$
- \mu\bigl(\{x\in S:M_\mu f(x)>\lambda\}\bigr)
+ \mu^*\bigl(\{x\in S:M_\mu f(x)>\lambda\}\bigr)
  \le \frac{C(n)}{\lambda}\int_{\mathbb R^n}|f|\,d\mu.
 $$
+
+Here $\mu^*$ is the outer measure induced by $\mu$ on arbitrary subsets.
 
 One may take $C(n)$ to be the dimension-dependent multiplicity bound in the Besicovitch covering theorem.
 
@@ -15,11 +17,11 @@ One may take $C(n)$ to be the dimension-dependent multiplicity bound in the Besi
 - [Regular measure](../../../measures/regular-measures/radon-measures/regular.md)
 - [The space $L^p$ of a measure](../../../lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Bochner integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Besicovitch covering of a bounded set of centers](../../../differentiation-of-measures/besicovitch-covering-of-a-bounded-set-of-centers.md): the constant is the multiplicity bound in the first conclusion, for a cover of the centers by original balls.
-- [Sum of masses of closed balls with bounded overlap](sum-of-masses-of-closed-balls-with-bounded-overlap.md)
 
 ## Proof depends on
 
+- [Besicovitch covering of a bounded set of centers](../../../differentiation-of-measures/besicovitch-covering-of-a-bounded-set-of-centers.md): take $C(n)=P_n$, the multiplicity bound in the first conclusion for a cover of the centers by original balls.
+- [Sum of masses of closed balls with bounded overlap](sum-of-masses-of-closed-balls-with-bounded-overlap.md): use the measure with density $|f|$ on the selected balls.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md)
 - [Monotonicity of a measure](../../../measures/measures-and-countable-additivity/measures/measure-mono.md)
 - [Countable subadditivity of a measure](../../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
