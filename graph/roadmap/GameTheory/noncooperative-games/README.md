@@ -33,6 +33,7 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 - [Adaptive heuristics](adaptive-heuristics/README.md)
 - [Mean field games](mean-field-games/README.md)
 - [Mixed equilibrium support condition](mixed-equilibrium-support-condition/README.md)
+- [Dynamic bargaining and repeated monitoring](dynamic-bargaining-and-repeated-monitoring/README.md)
 - [Extensive-form, repeated and Bayesian games](extensive-form-repeated-and-bayesian-games/README.md)
 - [Feasible and individually rational payoffs](feasible-and-individually-rational-payoffs/README.md)
 - [Best-response (support) condition](best-response-condition.md)

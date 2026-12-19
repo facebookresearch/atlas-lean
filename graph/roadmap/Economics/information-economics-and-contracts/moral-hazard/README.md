@@ -1,7 +1,8 @@
 # Moral hazard
 
-Contracts for an agent whose effort the principal cannot observe: when the first-order approach to incentive compatibility is valid, how incentive compatibility looks when the agent controls the whole distribution of output, and how to give a team robust incentives. Algorithmic and combinatorial contract design, and the robustness of linear contracts, are under Game theory.
+Contracts for an agent whose effort the principal cannot observe: the classical results on informativeness, teams, the first-order approach and linear contracts; when the first-order approach to incentive compatibility is valid, how incentive compatibility looks when the agent controls the whole distribution of output, and how to give a team robust incentives. Algorithmic and combinatorial contract design, and the robustness of linear contracts, are under Game theory.
 
+- [Classical moral hazard and teams](classical-moral-hazard-and-teams/README.md)
 - [Linearized sufficient condition for global incentive compatibility](linearized-sufficient-condition-for-global-incentive-compatibility.md)
 - [Multiplicative separability iff incentives are ordered](multiplicative-separability-iff-incentives-are-ordered.md)
 - [Screening with moral hazard under limited liability](screening-with-moral-hazard-under-limited-liability.md)

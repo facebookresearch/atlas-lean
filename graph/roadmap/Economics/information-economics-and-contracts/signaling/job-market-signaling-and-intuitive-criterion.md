@@ -1,0 +1,12 @@
+# Job-market signaling and the intuitive criterion
+
+**Job-market signaling.** A worker has a productivity type $\theta\in\lbrace\theta_L,\theta_H\rbrace$ with $0\lt\theta_L\lt\theta_H$, and the type is $\theta_H$ with prior probability $\pi\in(0,1)$. The worker observes her type and chooses an education level $e\ge 0$. Competitive employers observe $e$, form a belief $\beta(e)\in[0,1]$ that the type is $\theta_H$, and pay the expected productivity $w(e)=\beta(e)\theta_H+\bigl(1-\beta(e)\bigr)\theta_L$. A worker of type $\theta$ receives $w(e)-c(e,\theta)$, where $c$ is continuous, $c(0,\theta)=0$, $c(\cdot,\theta)$ is strictly increasing and unbounded, and the **single-crossing condition** holds: $c(e',\theta)-c(e,\theta)$ is strictly decreasing in $\theta$ whenever $e'\gt e$.
+
+A **perfect Bayesian equilibrium** consists of a (possibly mixed) education strategy for each type and a belief function $\beta$ such that each type's strategy is optimal given the wages $w(e)$, and $\beta$ is derived from the prior and the strategies by Bayes' rule at every education level chosen with positive probability. It is **separating** if the two types choose disjoint sets of education levels and **pooling** if they choose the same level. Write $u^*(\theta)$ for the equilibrium payoff of type $\theta$.
+
+**Intuitive criterion.** Education $e$ is **equilibrium dominated** for type $\theta$ if $\theta_H-c(e,\theta)\lt u^*(\theta)$, so that even the most favorable wage after $e$ leaves the type worse off than in equilibrium. An equilibrium **fails the intuitive criterion** of Cho and Kreps if there are an education level $e$ chosen with probability zero and a type $\theta$ such that $e$ is not equilibrium dominated for $\theta$ and $\theta$ strictly prefers $e$ to its equilibrium payoff under every wage $w(e)$ derived from a belief concentrated on the types for which $e$ is not equilibrium dominated. Otherwise it **satisfies the intuitive criterion**.
+
+## Sources
+
+- Michael Spence, "Job Market Signaling", *The Quarterly Journal of Economics* 87(3):355–374, 1973, [doi:10.2307/1882010](https://doi.org/10.2307/1882010), Sections 3 and 4 (applicant signaling and the definition of equilibrium).
+- In-Koo Cho and David M. Kreps, "Signaling Games and Stable Equilibria", *The Quarterly Journal of Economics* 102(2):179–221, 1987, [doi:10.2307/1885060](https://doi.org/10.2307/1885060), Section IV.3 (equilibrium dominance and the intuitive criterion) and Section V (the Spence signaling model).
