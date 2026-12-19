@@ -60,25 +60,14 @@ open Cslib.Complexity.PolynomialEncoding.FrameLoop
 
 /-! #### Block expansion TM2 component -/
 
-private def splitFirstFrame : List Bool → Option (List Bool × List Bool)
-  | false :: r => some ([], r)
-  | true :: b :: r => (splitFirstFrame r).map fun p => (b :: p.1, p.2)
-  | _ => none
-
-private theorem splitFirstFrame_delimit (p r : List Bool) :
-    splitFirstFrame (delimit p ++ r) = some (p, r) := by
-  induction p with
-  | nil => rfl
-  | cons b p ih => simp [delimit, splitFirstFrame, ih]
-
 private def expandBlock (x : List Bool) : List Bool :=
-  match splitFirstFrame x with
+  match undelimit x with
   | some (p, r) => r.flatMap fun b => if b then p else [false]
   | none => []
 
 private theorem expandBlock_delimit (p r : List Bool) :
     expandBlock (delimit p ++ r) = r.flatMap fun b => if b then p else [false] := by
-  simp [expandBlock, splitFirstFrame_delimit]
+  simp [expandBlock, undelimit_delimit]
 
 private def expandProg : Fin 6 → TM2.Stmt (fun _ : Fin 5 => Bool) (Fin 6) Bool
   | 0 => Cslib.Complexity.FramedCNF.Block.read 0 1 some id 0 1 5
@@ -95,7 +84,7 @@ private def expandProg : Fin 6 → TM2.Stmt (fun _ : Fin 5 => Bool) (Fin 6) Bool
 
 private theorem expandProg_readP_none :
     ∀ (x : List Bool) (v : Bool) (S : Fin 5 → List Bool),
-      splitFirstFrame x = none → S 0 = x → S 4 = [] →
+      undelimit x = none → S 0 = x → S 4 = [] →
       ∃ n v' S', n ≤ x.length + 1 ∧
         Run expandProg n ⟨some 0, v, S⟩ ⟨some 5, v', S'⟩ ∧ S' 4 = [] := by
   intro x
@@ -106,15 +95,15 @@ private theorem expandProg_readP_none :
     | [] =>
       refine ⟨1, false, S, by omega, Run.single ?_, hS4⟩
       simp [expandProg, Cslib.Complexity.FramedCNF.Block.read, TM2.stepAux, isBit, hS0]
-    | false :: r => simp [splitFirstFrame] at hnone
+    | false :: r => simp [undelimit] at hnone
     | [true] =>
       refine ⟨1, false, update S 0 [], by omega, Run.single ?_, by rw [update_of_ne (by decide),
         hS4]⟩
       simp [expandProg, Cslib.Complexity.FramedCNF.Block.read, TM2.stepAux, isBit, bitOf, hS0,
         update_self]
     | true :: b :: r =>
-      have hnone' : splitFirstFrame r = none := by
-        simp only [splitFirstFrame, Option.map_eq_none_iff] at hnone; exact hnone
+      have hnone' : undelimit r = none := by
+        simp only [undelimit, Option.map_eq_none_iff] at hnone; exact hnone
       have hstep : Run expandProg 1 ⟨some 0, v, S⟩
           ⟨some 0, b, update (update S 0 r) 1 (b :: S 1)⟩ := by
         apply Run.single
@@ -191,7 +180,7 @@ private theorem isPolyTime_expandBlock : IsPolyTime expandBlock := by
   let S0 : Fin 5 → List Bool := update (fun _ => []) 0 (x.map id)
   have hS0_0 : S0 0 = x := by simp [S0]
   have hS0_rest : ∀ k : Fin 5, k ≠ 0 → S0 k = [] := fun k hk => by simp [S0, hk]
-  cases hsp : splitFirstFrame x with
+  cases hsp : undelimit x with
   | none =>
     obtain ⟨n, v', S', hn, hrun, h4⟩ :=
       expandProg_readP_none x false S0 hsp hS0_0 (hS0_rest 4 (by decide))
@@ -201,28 +190,7 @@ private theorem isPolyTime_expandBlock : IsPolyTime expandBlock := by
     nlinarith
   | some pr =>
     obtain ⟨p, r⟩ := pr
-    have hx_eq : x = delimit p ++ r := by
-      clear hS0_0 hS0_rest S0
-      induction p generalizing x with
-      | nil =>
-        cases x with
-        | nil => simp [splitFirstFrame] at hsp
-        | cons b xs =>
-          cases b
-          · simp [splitFirstFrame] at hsp; simp [delimit, hsp]
-          · cases xs <;> simp [splitFirstFrame] at hsp
-      | cons b p ih =>
-        cases x with
-        | nil => simp [splitFirstFrame] at hsp
-        | cons c xs =>
-          cases c
-          · simp [splitFirstFrame] at hsp
-          · cases xs with
-            | nil => simp [splitFirstFrame] at hsp
-            | cons d ys =>
-              simp only [splitFirstFrame, Option.map_eq_some_iff, Prod.mk.injEq] at hsp
-              obtain ⟨⟨p', r'⟩, hsp', ⟨rfl, rfl⟩, rfl⟩ := hsp
-              simp [delimit, ih ys hsp']
+    have hx_eq : x = delimit p ++ r := (Cslib.CookLevin.undelimit_eq_some_iff x p r).1 hsp
     have hpr_len : 2 * p.length + 1 + r.length = x.length := by
       rw [hx_eq, List.length_append, length_delimit]
     obtain ⟨S₁, hread, h1_0, h1_1, hk1⟩ := Cslib.Complexity.FramedCNF.Block.run_delimit
