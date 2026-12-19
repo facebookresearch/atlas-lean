@@ -12,7 +12,7 @@ $$
 
 where $\mathbb E_{\pi^*}$ is over the trajectory of $\pi^*$ in the true MDP, with the data-dependent functions $\Gamma_h$ held fixed. Off $\mathcal E$, an event of probability at most $\xi$, the theorem asserts nothing about the suboptimality.
 
-The bound involves neither a concentrability coefficient nor the learned policy's trajectories: if the data cover the pairs that $\pi^*$ visits, $\Gamma_h$ is small there regardless of coverage elsewhere. A concrete instance must still construct a valid quantifier, as the [linear-MDP version](pessimistic-value-iteration-in-linear-mdps.md) does; the event $\mathcal E$ concerns the data-dependent $\widehat V_{h+1}$, which is why a uniform concentration argument is needed there.
+The bound involves neither a concentrability coefficient nor the learned policy's trajectories: if the data cover the pairs that $\pi^*$ visits, $\Gamma_h$ is small there regardless of coverage elsewhere. For the linear case see [The elliptical penalty is an uncertainty quantifier](linear-pevi-uncertainty-quantifier.md). The event $\mathcal E$ concerns the data-dependent $\widehat V_{h+1}$, which is why a uniform concentration argument is needed there.
 
 ## Depends on
 
