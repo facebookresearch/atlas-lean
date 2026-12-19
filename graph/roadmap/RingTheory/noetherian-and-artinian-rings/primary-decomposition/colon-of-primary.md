@@ -7,7 +7,9 @@ $(Q:x)$ depends on where $x\in A$ lies:
 - For $x\notin Q$, the colon remains $P$-primary: it is primary and has radical $P$.
 - For $x\notin P$, one has the stronger equality $(Q:x)=Q$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
