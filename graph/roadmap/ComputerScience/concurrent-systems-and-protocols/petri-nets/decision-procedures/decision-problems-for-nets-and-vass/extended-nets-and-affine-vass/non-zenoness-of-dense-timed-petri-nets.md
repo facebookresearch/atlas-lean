@@ -1,6 +1,6 @@
 # Non-zenoness of dense-timed Petri nets is undecidable
 
-Given a dense-timed Petri net and a marking $M$, it is undecidable whether there is an infinite computation $\pi$ from $M$ with $\Delta(\pi)=\infty$. Here $\Delta(\pi)$ is the total delay, and delays must be separated by firings.
+Given a dense-timed Petri net and an initial marking $M$ whose tokens have nonnegative rational ages, it is undecidable whether there is an infinite computation $\pi$ from $M$ with $\Delta(\pi)=\infty$. Here $\Delta(\pi)$ is the total delay, and delays must be separated by firings.
 
 ## Depends on
 
@@ -14,4 +14,4 @@ Given a dense-timed Petri net and a marking $M$, it is undecidable whether there
 
 ## Sources
 
-- Parosh Aziz Abdulla, Pritha Mahata and Richard Mayr, "Dense-Timed Petri Nets: Checking Zenoness, Token Liveness and Boundedness", *Logical Methods in Computer Science* 3(1:1), 2007, <https://doi.org/10.2168/LMCS-3(1:1)2007>; read in [arXiv:cs/0611048v2](https://arxiv.org/abs/cs/0611048v2), Section 6, non-zenoness problem (p. 47) and Theorem 6.3 (p. 54).
+- Parosh Aziz Abdulla, Pritha Mahata and Richard Mayr, "Dense-Timed Petri Nets: Checking Zenoness, Token Liveness and Boundedness", *Logical Methods in Computer Science* 3(1:1), 2007, <https://doi.org/10.2168/LMCS-3(1:1)2007>; read in [arXiv:cs/0611048v2](https://arxiv.org/abs/cs/0611048v2), Section 6, non-zenoness problem (p. 47), Lemma 6.2 (one initial token of age zero, p. 53) and Theorem 6.3 (p. 54).
