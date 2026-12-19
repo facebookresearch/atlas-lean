@@ -10,3 +10,7 @@ Palm theory and structural characterizations of point processes: Palm distributi
 - [Renyi's theorem: void probabilities determine simple point processes](renyi-void-probability-theorem.md)
 - [Slivnyak's theorem on Palm distributions of Poisson processes](slivnyak-palm-distribution-of-poisson-process.md)
 - [Watanabe's martingale characterization of the Poisson process](watanabe-poisson-martingale-characterization.md)
+- [Iterated add-one differences](iterated-add-one-differences.md)
+- [Fock space isometry for Poisson functionals](poisson-fock-space-isometry.md)
+- [Orthogonality of compensated Poisson multiple integrals](poisson-multiple-integral-orthogonality.md)
+- [Wiener–Itô chaos expansion for Poisson functionals](poisson-wiener-ito-chaos-expansion.md)
