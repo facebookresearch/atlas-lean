@@ -232,9 +232,12 @@ theorem suffix (r x : List A) : play r x = play r [] ++ x.filter (fun a ↦ deci
       decide_not, List.mem_cons, not_or, Bool.decide_and]
     congr 2
 
-/-- **Finite-word expectation.** For finitely many keys with decidable equality, draw $n$
-requests independently with probabilities $p$. Reverse the chronological word before passing
-it to `play` and average the terminal observable over all words with their product weights.
+/-- **Finite-word expectation.** For finitely many keys with decidable equality, real weights
+$p$, a length $n$, an initial list $x$ and an observable $F$, this is the weighted sum, over all
+chronological words $w$ of $n$ keys, of $\prod_i p(w_i)$ times $F$ of `play` applied to the
+reversed (newest-first) word and $x$. When the weights are nonnegative and sum to one, it is the
+expectation of $F$ of the list reached from $x$ after $n$ independent requests drawn with
+probabilities $p$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 p. 36 gives a row-walk interpretation; the independent request word law and recency update
@@ -302,11 +305,11 @@ private lemma compare (hp : ∀ a, 0 < p a) (h1 : ∑ a, p a = 1) (n : ℕ) (x y
        _ = _ := by rw [sum_comm]; simp only [mass, missing p h1]
 
 /-- **Finite-horizon mixing for every terminal event.** On a finite key type with decidable
-equality and positive request probabilities summing to one, from any whole initial order the
-probability of any set $B$ of whole terminal orders differs from its size-biased stationary
-mass by at most $\sum_a(1-p_a)^n$. The bound comes from never requesting a particular key in
-$n$ independent draws; sharing requests couples the two lists once all keys appear. The
-bound can exceed one at short horizons, and coverage is sufficient, not necessary.
+equality and positive request probabilities summing to one, let $x$ be any initial list (it may
+be empty, partial or contain repeated keys) and $B$ any finite set of whole orders, that is,
+permutations of all keys. Then the probability that the list after $n$ requests from $x$ lies in
+$B$ differs from its size-biased stationary mass, the sum of `prob p y` over $y\in B$, by at
+most $\sum_a(1-p_a)^n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 pp. 35–38 discusses finite-time visitation and row transitions. This coupling bound and
@@ -330,10 +333,11 @@ theorem mixing (hp : ∀ a, 0 < p a) (h1 : ∑ a, p a = 1) (n : ℕ) (x : List A
   simp only [← sum_mul, norm, one_mul] at bnd
   exact (sum_congr rfl (fun y hy ↦ congrArg (· * _) (remove y hy))).le.trans bnd
 
-/-- **Convergence to the size-biased law.** For a finite key type with decidable equality and
-strictly positive normalized weights, every terminal event of whole orders converges to its
-stationary mass from any initial permutation. This uses independent requests in time, not
-independent positions in the final permutation.
+/-- **Convergence to the size-biased law.** On a finite key type with decidable equality and
+positive request probabilities summing to one, let $x$ be any initial list (it may be empty,
+partial or contain repeated keys) and $B$ any finite set of whole orders, that is, permutations
+of all keys. Then, as $n\to\infty$, the probability that the list after $n$ requests from $x$
+lies in $B$ tends to its size-biased stationary mass, the sum of `prob p y` over $y\in B$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 pp. 35–38 supplies walk context; this finite-key mixing limit follows here from the

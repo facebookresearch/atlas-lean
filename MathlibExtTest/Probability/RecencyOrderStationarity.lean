@@ -39,3 +39,14 @@ example : (∑ x ∈ orders (univ : Finset (Fin 3)).toList, prob p x * transitio
   have pos (i : Fin 3) : 0 < p i := by fin_cases i <;> norm_num [p]
   rw [(stationary p pos (by norm_num [p, Fin.sum_univ_three])).2 _ mem]
   norm_num [prob, p]
+
+-- Two distinct requests, newest first: `2` is requested before `1`. An oldest-first update would
+-- give `[2, 1, 0]` instead.
+example : play [1, 2] [(0 : Fin 3), 1, 2] = [1, 2, 0] := by decide +kernel
+
+-- After two requests from `[0, 1, 2]`, only the chronological word `2, 1` reaches `[1, 2, 0]`.
+example : expect p 2 [0, 1, 2] (fun u ↦ if u = [1, 2, 0] then 1 else 0) = 1 / 18 := by
+  rw [MathlibExt.Probability.RecencyOrder.expect, ← Equiv.sum_comp (finTwoArrowEquiv (Fin 3)).symm,
+    Fintype.sum_prod_type]
+  simp [Fin.sum_univ_three, Fin.prod_univ_two, play, move, p]
+  norm_num
