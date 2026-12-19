@@ -21,8 +21,10 @@ is **absolutely irreducible in $\operatorname{Int}(R)$**. Here this means that $
 - [Principal ideal ring and principal ideal domain](../../../factorization-domains/principal-ideal-ring.md) explains the generator notation $cR$ for this local principal ideal domain, and [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) identifies the finite field $R/M$.
 - [Bhargava p-ordering](../is-pordering.md) gives the sequence condition for the set $R$, and [Prefix-product valuation](../p-ordering-valuation.md) gives the valuation minimized at each step.
 - [Sum, intersection and product of two ideals](../../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md) gives the product iterated in $M^{\alpha_M(j)}$, with $M^0=R$.
+- [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md) gives the fraction field $K$ of $R$.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) gives the ambient polynomial ring over $K$; membership in $\operatorname{Int}(R)$ restricts values, not coefficients.
 - [Irreducible elements in a monoid](../../../../Algebra/divisibility-and-gcd/irreducible-elements.md) is applied to multiplication in $\operatorname{Int}(R)$; two factors are associates when one is the other times a unit of that ring.
+- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md) gives the units of $\operatorname{Int}(R)$ used in associates and in comparing factorizations.
 
 ## Proof depends on
 
