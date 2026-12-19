@@ -13,12 +13,12 @@ The first formula does not divide by $b$ and also applies where this normalizati
 ## Depends on
 
 - [Half-trace for a weighted periodic equation](half-trace-for-a-weighted-periodic-equation.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Eigenvalues of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 
 ## Proof depends on
 
-- [Entire dependence of the principal matrix on the spectral parameter](../../sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/entire-principal-matrix.md)
+- [Entire dependence of the principal matrix on the spectral parameter](../../boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/entire-principal-matrix.md)
 - [Spectral derivative in the endpoint Wronskian](spectral-derivative-in-the-endpoint-wronskian.md)
 - [Liouville's formula for the principal matrix solution](../../linear-systems-and-fundamental-matrices/fundamental-matrix-liouville-det.md): for real spectral parameter the weighted Cauchy system is real and trace zero, so its one-period determinant is one.
 

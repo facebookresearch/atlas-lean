@@ -9,7 +9,7 @@ The sign is strict for either edge value: the second derivative is negative at a
 ## Depends on
 
 - [Half-trace for a weighted periodic equation](half-trace-for-a-weighted-periodic-equation.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

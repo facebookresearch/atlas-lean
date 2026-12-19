@@ -9,7 +9,7 @@ The integral is positive, so the sign of $\dot\Delta(E)$ is opposite to that of 
 ## Depends on
 
 - [Half-trace for a weighted periodic equation](half-trace-for-a-weighted-periodic-equation.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Eigenvalues of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 
 ## Proof depends on
