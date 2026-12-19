@@ -31429,7 +31429,6 @@
   "WantedExt/NumberTheory/ZeckendorfDigitSumVariationWanted": {"to": "NumberTheory/digits-numeration/numeration-automatic", "title": "Zeckendorf sum of digits"},
   "WantedExt/NumberTheory/ZetaSubconvexityBoundsWanted": {"to": "NumberTheory/zeta-l-functions/riemann-zeta", "title": "Moments and subconvexity of the zeta function"},
   "WantedExt/Physics/AdmissibleSpinlessSpectrumWanted": {"to": "Physics/quantum-mechanics", "title": "Modular bootstrap"},
-  "WantedExt/Physics/AllowedBetaSpectrumWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Fermi statistics and beta spectra"},
   "WantedExt/Physics/BareSlabCriticalityWanted": {"to": "Physics/nuclear-reactor-physics", "title": "One-group criticality of a bare slab reactor"},
   "WantedExt/Physics/BohrTransitionCorrespondenceWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Bohr's one-electron atom", "folder": "bohr-atom"},
   "WantedExt/Physics/BreitRabiWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Atomic perturbation theory, Zeeman and Stark effects", "folder": "atomic-perturbation-and-zeeman-stark"},
