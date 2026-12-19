@@ -31,10 +31,13 @@ of real $w\in W^{1,p}(\mathbb R^n)$ that are at least one Lebesgue-almost everyw
 - [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md): quasiuniform convergence of the zero-extended test functions yields continuity on good complements.
 - [Meyers–Serrin theorem (H = W)](../../../function-spaces/sobolev-spaces-and-variational-foundations/meyers-serrin-density-theorem.md): compactly supported Sobolev approximants inside the open set can be smoothed there.
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): controls the gradient terms when the capacitary cutoffs are removed.
+- [Quasiuniformly convergent Sobolev subsequence](../../quasicontinuity-of-sobolev-functions/quasiuniformly-convergent-sobolev-subsequence.md): applied to the zero-extended test functions, it gives uniform convergence off open sets of arbitrarily small capacity.
+- [Compact support after a capacitary cutoff](compact-support-after-a-capacitary-cutoff.md): the cutoff makes the positive-part truncation vanish almost everywhere outside a compact subset of the open set.
 
 ## Expansion
 
-Supply the quasiuniform subsequence for necessity (Theorem 4.22) and the truncation and capacitary cutoff approximation for sufficiency in Theorems 4.33–4.34 (pp. 114–117).
+
+For necessity, zero-extend the smooth approximants (Kinnunen, §1.9, Remark 1.26, p. 23) and apply the [quasiuniform subsequence theorem](../../quasicontinuity-of-sobolev-functions/quasiuniformly-convergent-sobolev-subsequence.md). The pointwise limit agrees almost everywhere with the whole-space Sobolev limit, is continuous on the complements where convergence is uniform, and vanishes outside $\Omega$ off the exceptional set (Kinnunen, §4.3, Corollary 4.25, p. 107, and §4.5, Theorem 4.33, pp. 114–115). For sufficiency, use the [interior support of the cutoff truncation](compact-support-after-a-capacitary-cutoff.md). Supply the reduction to bounded, nonnegative, compactly supported representatives and the estimates for convergence in the Sobolev norm (Kinnunen, §4.5, Theorem 4.34, proof steps (1) and (3), pp. 115–117).
 
 ## Sources
 
