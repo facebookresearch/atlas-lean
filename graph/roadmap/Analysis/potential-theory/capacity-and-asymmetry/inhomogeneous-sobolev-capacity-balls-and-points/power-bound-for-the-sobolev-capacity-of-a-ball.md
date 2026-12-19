@@ -31,10 +31,7 @@ The infimum runs over real $u\in W^{1,p}(\mathbb R^n)$ for which some open $U\su
 
 - [Monotonicity of the integral almost everywhere](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md): bounds both terms of the energy by integrals over the ball of twice the radius.
 - [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): for a subset of a ball the class of tests is larger, so its energy infimum is no greater than the ball’s.
-
-## Expansion
-
-Supply the weak-gradient and energy estimates for the radial, piecewise linear cutoff in Lemma 4.11, including the finite-energy estimate at large radii used in Remark 4.12(1) (p. 99).
+- [Sobolev energy of a piecewise linear radial cutoff](sobolev-energy-of-a-piecewise-linear-radial-cutoff.md)
 
 ## Sources
 
