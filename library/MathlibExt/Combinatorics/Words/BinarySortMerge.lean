@@ -20,10 +20,8 @@ namespace BitMerge
 The empty word stays empty. Each zero goes before the sorted tail, while a one goes
 after it. False denotes zero throughout.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-Exercises 11–12, pp. 10–11,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is the sort
-recursion in Exercise 11. -/
+Source: [J. Erickson, *Models of Computation* (Lecture 1, Exercise 11, p. 10)][erickson2018models].
+This is the sort recursion in Exercise 11. -/
 def sort : List Bool → List Bool
   | [] => []
   | false :: w => false :: sort w
@@ -34,10 +32,8 @@ When either input is empty return the other. Otherwise take a leading zero when 
 preferring the left in a tie; with two leading ones take the left one. This rule is defined
 on unsorted inputs as well, but need not sort them.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-Exercises 11–12, pp. 10–11,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. Exercise 12
-specifies these cases. -/
+Source: [J. Erickson, *Models of Computation* (Lecture 1, Exercise 12, p. 11)][erickson2018models].
+Exercise 12 specifies these cases. -/
 def merge : List Bool → List Bool → List Bool
   | [], y => y
   | x, [] => x
@@ -87,10 +83,9 @@ private theorem middle (m b n : Nat) : merge (List.replicate m true) (blocks b n
 For all binary words `x` and `y`, sorted or not, `merge x y` equals `List.merge x y` with the
 comparison `fun a b => !a || b`, which is false only when `a` is true and `b` is false.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-Exercises 11–12, pp. 10–11,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This comparison with
-the core list merge is proved here for the merge recursion of Exercise 12. -/
+Source: [J. Erickson, *Models of Computation* (Lecture 1, Exercise 12, p. 11)][erickson2018models].
+This comparison with the core list merge is proved here for the merge recursion of
+Exercise 12. -/
 theorem merge_eq_listMerge (x y : List Bool) :
     merge x y = List.merge x y (fun a b => !a || b) := by
   induction x, y using merge.induct <;> simp_all [merge]
@@ -99,10 +94,8 @@ theorem merge_eq_listMerge (x y : List Bool) :
 For either selected bit, its count in the output equals the sum of its counts in the two
 inputs. This holds even for inputs on which the merge does not produce sorted output.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-Exercises 11–12, pp. 10–11,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This invariant is
-proved here for the merge recursion of Exercise 12. -/
+Source: [J. Erickson, *Models of Computation* (Lecture 1, Exercise 12, p. 11)][erickson2018models].
+This invariant is proved here for the merge recursion of Exercise 12. -/
 theorem counts (t : Bool) (x y : List Bool) : (merge x y).count t = x.count t + y.count t := by
   rw [merge_eq_listMerge, (List.merge_perm_append _).count_eq t, List.count_append]
 
@@ -111,10 +104,9 @@ For any two binary inputs, merging their separately sorted versions gives exactl
 sorted concatenation. The zero and one run lengths of the result are the sums of the two
 respective counts, including when an input or either run is empty.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-Exercises 11–12, pp. 10–11,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercises ask
-for this fusion identity and the sorted-run description. -/
+Source: [J. Erickson, *Models of Computation* (Lecture 1, Exercises 11–12,
+pp. 10–11)][erickson2018models]. The exercises ask for this fusion identity and the sorted-run
+description. -/
 theorem fusion (x y : List Bool) : merge (sort x) (sort y) = sort (x ++ y) ∧
     sort (x ++ y) = List.replicate (x.count false + y.count false) false ++
       List.replicate (x.count true + y.count true) true := by
