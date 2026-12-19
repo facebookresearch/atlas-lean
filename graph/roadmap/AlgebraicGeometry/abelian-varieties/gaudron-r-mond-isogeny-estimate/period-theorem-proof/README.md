@@ -51,6 +51,7 @@ theorem](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mon
 - [The Hermite constant in dimension 4](hermite-constant-dimension-four.md)
 - [The Hermite constant in dimension 6](hermite-constant-dimension-six.md)
 - [Blichfeldt's bound for even-dimensional Hermite constants](blichfeldt-bound-even-dimensional-hermite-constants.md)
+- [A Lagrangian subgroup of the polarization kernel](lagrangian-subgroup-of-polarization-kernel.md)
 
 ## Sources
 
