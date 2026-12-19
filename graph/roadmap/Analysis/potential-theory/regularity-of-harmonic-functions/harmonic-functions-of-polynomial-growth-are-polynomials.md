@@ -1,20 +1,10 @@
 # Harmonic functions of polynomial growth on $\mathbb{R}^n$ are polynomials
 
-Let $n \ge 1$ and let $u \in C^2(\mathbb{R}^n)$ satisfy $\Delta u = 0$ on $\mathbb{R}^n$. Suppose there are a
-nonnegative growth exponent $N$ and a constant $C$ such that
+Let $n \ge 1$ and let $u:\mathbb{R}^n\to\mathbb R$ be harmonic on all of $\mathbb{R}^n$: twice continuously differentiable with $\Delta u = 0$. Suppose there are a real number $N\ge 0$ and a real constant $C$ such that
 
-$$|u(x)| \le C \, (1 + |x|^N) \qquad \text{for every } x \in \mathbb{R}^n.$$
+$$|u(x)| \le C \, (1 + |x|^N) \qquad \text{for every } x \in \mathbb{R}^n,$$
 
-Then $u$ is a polynomial in $x_1, \dots, x_n$ of degree at most $N$.
-
-## Depends on
-
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
-- [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
-
-## Proof depends on
-
-- [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md): applied along lines, a function whose derivatives of order greater than $N$ vanish is a polynomial of degree at most $N$.
+where $|x|$ is the Euclidean norm and $|x|^N$ the real power. Then there is a real polynomial $p$ in $x_1, \dots, x_n$ of total degree at most $N$ with $u(x)=p(x)$ for every $x\in\mathbb R^n$.
 
 ## Related topics
 
