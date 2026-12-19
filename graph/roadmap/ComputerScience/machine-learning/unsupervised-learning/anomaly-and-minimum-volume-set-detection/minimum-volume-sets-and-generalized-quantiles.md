@@ -24,15 +24,21 @@ If $F$ has a density without flat parts at the relevant levels and $\mathcal C$ 
 
 ## Expansion
 
+
 Sandwich $V_n$: on the Glivenko–Cantelli event, sets feasible for level $\alpha+\varepsilon$ under $F$ are feasible for $\alpha$ under $F_n$ for large $n$ and conversely, so $V(\alpha-\varepsilon)\le V_n(\alpha)\le V(\alpha+\varepsilon)$ eventually, uniformly in $\alpha\in[a,b]$; continuity of $V$ on an open interval containing $[a,b]$ closes the gap (continuity only on $[a,b]$ is not enough at the endpoint). For the minimizers: on the Glivenko–Cantelli event, an empirical minimizer $C_n(\alpha)$ satisfies $F(C_n(\alpha))\ge\alpha-\xi$ for large $n$, uniformly in $\alpha$, and has volume $V_n(\alpha)\le V(\alpha)+o(1)$; the stability condition, which concerns approximately feasible sets, then forces $d_F(C_n(\alpha),C(\alpha))<\eta$. A condition on exactly feasible sets alone is not enough, since empirically feasible sets may have slightly less than mass $\alpha$. The functional CLT linearizes $V_n-V$ around the level sets and applies empirical-process CLTs.
+
+The [Glivenko–Cantelli condition](glivenko-cantelli-class-for-a-law.md) controls the mass error simultaneously over all candidate sets. It gives [uniform convergence of the infimum values](uniform-consistency-of-generalized-quantile-values.md) without any separation assumption: when the uniform mass error is at most $\varepsilon$, one has $V(\alpha-\varepsilon)\le V_n(\alpha)\le V(\alpha+\varepsilon)$, using continuity on a neighborhood of $[a,b]$ to control both shifts at the endpoints. Polonik’s [density criterion](continuity-of-minimum-volume-values-without-flat-density-levels.md) gives one setting in which that continuity holds. The remaining steps are to isolate how the uniform separation gap excludes empirically feasible sets whose population mass falls slightly short of $\alpha$, and to state the additional hypotheses and linearization for the Gaussian process limit.
 
 ## Depends on
 
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
+- [Glivenko–Cantelli class for a probability law](glivenko-cantelli-class-for-a-law.md)
 
 ## Proof depends on
 
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
+- [Uniform consistency of generalized quantile values](uniform-consistency-of-generalized-quantile-values.md)
+- [Continuity of minimum-volume values without flat density levels](continuity-of-minimum-volume-values-without-flat-density-levels.md)
 
 ## Sources
 
