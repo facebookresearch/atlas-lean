@@ -1071,7 +1071,7 @@ def get_pr(repo, number, token):
 
 def pr_snapshot(pr):
     try:
-        return {
+        snapshot = {
             "base": oid(pr["base"]["sha"]),
             "head": oid(pr["head"]["sha"]),
             "title": pr["title"],
@@ -1081,6 +1081,59 @@ def pr_snapshot(pr):
         }
     except (KeyError, TypeError) as error:
         raise IncompleteScan("Incomplete PR metadata") from error
+    if type(snapshot["commits"]) is not int or snapshot["commits"] < 0:
+        raise IncompleteScan("Invalid PR commit count")
+    return snapshot
+
+
+def get_compare_commits(repo, base, head, token, count):
+    """Read the complete immutable comparison, including merge parents.
+
+    The PR summary count can count only its first-parent commits. The compare
+    endpoint supplies the complete DAG and supports pagination beyond the
+    250-commit limit of the PR commits endpoint. Bound requests by the number
+    of commits actually scanned, and reject missing or repeated entries.
+    """
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+        raise IncompleteScan("Invalid repository name")
+    base, head = oid(base), oid(head)
+    commits = set()
+    for page in range(1, max(1, (count + 99) // 100) + 1):
+        request = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/compare/{base}...{head}"
+            f"?per_page=100&page={page}",
+            headers={
+                "Authorization": "Bearer " + token,
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+            },
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=45) as response:
+                comparison = json.load(response)
+        except (urllib.error.URLError, ValueError) as error:
+            raise IncompleteScan("Could not read complete PR comparison") from error
+        try:
+            total = comparison["total_commits"]
+            if (
+                type(total) is not int
+                or total != count
+                or oid(comparison["base_commit"]["sha"]) != base
+            ):
+                raise IncompleteScan("PR comparison does not match the scanned range")
+            rows = comparison["commits"]
+            if not isinstance(rows, list) or len(rows) > 100:
+                raise IncompleteScan("Malformed PR comparison page")
+            for row in rows:
+                commit = oid(row["sha"])
+                if commit in commits:
+                    raise IncompleteScan("Repeated commit in PR comparison")
+                commits.add(commit)
+        except (KeyError, TypeError) as error:
+            raise IncompleteScan("Incomplete PR comparison") from error
+    if len(commits) != count:
+        raise IncompleteScan("Incomplete PR comparison commit range")
+    return commits
 
 
 def check_pr(root, repo, number, token, expected_head=None):
@@ -1094,10 +1147,18 @@ def check_pr(root, repo, number, token, expected_head=None):
     if fetched != before["head"]:
         raise IncompleteScan("PR head moved before its scan")
     result = check_range(root, before["base"], before["head"], before)
-    if result["commits"] != before["commits"]:
+    commits = {
+        oid(row.decode("ascii"))
+        for row in git(root, "rev-list", before["head"], "^" + before["base"]).splitlines()
+    }
+    if len(commits) != result["commits"] or result["commits"] < before["commits"]:
         raise IncompleteScan(
-            "Commit count differs from the PR's complete range"
+            "Scanned commit count is smaller than the PR range"
         )
+    if commits != get_compare_commits(
+        repo, before["base"], before["head"], token, len(commits)
+    ):
+        raise IncompleteScan("Scanned commits differ from the complete PR comparison")
     if pr_snapshot(get_pr(repo, number, token)) != before:
         raise IncompleteScan(
             "PR content moved during its scan; run the check again"
