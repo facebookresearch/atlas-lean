@@ -69,7 +69,7 @@ the vertex records `R` and the leaves `L`. -/
 private abbrev Certificate := List (ℕ × ℕ) × List (ℕ × ℕ) × List (ℕ × ℕ) × List VRec × List ℕ
 
 /-- The vertex `v` is an endpoint of the edge `e`. -/
-private def touches (v : ℕ) (e : ℕ × ℕ) : Bool := decide (e.1 = v) || decide (e.2 = v)
+def touches (v : ℕ) (e : ℕ × ℕ) : Bool := decide (e.1 = v) || decide (e.2 = v)
 
 /-- The record `σ` lies below the record `ρ`: it has smaller depth, and the edge of `ρ` joins the
 vertices of `ρ` and `σ`. -/
@@ -236,7 +236,7 @@ private theorem dist_lt_of_connected {n : ℕ} {G : SimpleGraph (Fin n)} (hG : G
   exact this
 
 /-- A bound on the encoding of a list from a bound on the encodings of its entries. -/
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
+theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
     (h : ∀ a ∈ l, (bitEncode a).length ≤ B) : (bitEncode l).length ≤ l.length * (2 * B + 1) := by
   induction l with
   | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
