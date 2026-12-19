@@ -226,10 +226,11 @@ private lemma upperLine (l u s : ℝ) : 1 - s + s * u ≤ factor l u s :=
 private lemma lowerLine (l u s : ℝ) : -(1 - s + s * l) ≤ factor l u s :=
   (neg_le_abs _).trans (le_max_left ..)
 
-/-- **Optimal value and minimizer on the full allowed interval.** For signed endpoints
-$-1≤l≤u≤1$, `best` lies in $[1/2,1]$. It minimizes the absolute factor there; the minimum is
-$(u-l)/(2-l-u)$ in the balanced case $l+u<0$, and $u$ otherwise. Every other step rate is
-strictly worse if $u<1$. Thus uniqueness is not asserted when a centered fixed mode survives.
+/-- **Optimal value and minimizer on the full allowed interval.** For reals $l,u$ with
+$-1≤l≤u≤1$, write $F(s)=\max(|1-s+sl|,|1-s+su|)$ (`factor l u s`). The chosen rate `best l u`
+lies in $[1/2,1]$, but it minimizes $F$ over all of $[0,1]$: its value is $(u-l)/(2-l-u)$ if
+$l+u<0$ and $u$ otherwise, and this is at most $F(s)$ for every $s\in[0,1]$. If $u<1$, every
+other $s\in[0,1]$ gives a strictly larger value of $F$; for $u=1$ no uniqueness is stated.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.3, Lemma 2.55 p. 39 concerns the absolute contraction of a given walk. This minimization
@@ -268,10 +269,12 @@ theorem tuning {l u : ℝ} (hl : -1 ≤ l) (hlu : l ≤ u) (hu : u ≤ 1) :
     · nlinarith only [mul_nonneg (sub_nonneg.mpr hs.2) (sub_nonneg.mpr hu)]
     · nlinarith only [mul_pos (sub_pos.mpr (lt_of_le_of_ne hs.2 ne)) (sub_pos.mpr strict)]
 
-/-- **Globally smallest attainable contraction bound.** For a real symmetric stochastic row
-kernel on finite vertices with decidable equality and attained signed centered endpoints
-$l,u$, the stated value is the least bound over every admissible step rate and every valid
-nonnegative centered Euclidean bound at that rate. The minimum is attained at `best l u`.
+/-- **Globally smallest attainable contraction bound.** Let $P$ be a real symmetric
+row-stochastic kernel on a finite vertex set with decidable equality, with attained signed
+centered endpoints $l,u$ (`Extremes P l u`). Consider every base-step rate $s\in[0,1]$ and every
+$b\ge0$ with $\|((1-s)I+sP)x\|\le b\|x\|$ for all zero-sum real vectors $x$ (Euclidean norms).
+The least such $b$ is $(u-l)/(2-l-u)$ if $l+u<0$, and $u$ otherwise. By `tuning` and `sharp`,
+it is attained at the rate `best l u`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.3, Lemma 2.55 p. 39, concerns a fixed kernel. The global least-bound certificate over the
