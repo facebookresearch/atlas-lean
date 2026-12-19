@@ -11,14 +11,18 @@ Since Cayley biautomatic groups have decidable conjugacy problem, there are Cayl
 - [Group](../../../group-basics/group.md)
 - [Solvable conjugacy problem for a quotient of a free group](../../decision-problems-in-free-abelianized-extensions/conjugacy-problem-solvable.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Cayley biautomatic group](cayley-biautomatic-group.md)
 
 ## Proof depends on
 
 - [Some free-abelian-by-free groups with fibre of rank four have unsolvable conjugacy problem](../conjugacy-problem-in-group-extensions/free-abelian-by-free-unsolvable-conjugacy.md)
+- [Semidirect products of finite-rank free abelian groups by finite-rank free groups are Cayley automatic](free-abelian-by-free-cayley-automatic.md)
+- [Cayley biautomatic groups have decidable conjugacy problem](cayley-biautomatic-decidable-conjugacy.md)
 
 ## Expansion
 
-All groups $\mathbb{Z}^d \rtimes F_n$ are Cayley automatic (a consequence of results of Kharlampovich, Khoussainov and Miasnikov). Bogopolski, Martino and Ventura gave groups of this form with undecidable conjugacy problem, which gives the theorem. The examples are not automatic in the usual sense: a group $\mathbb{Z}^d \rtimes F_n$ with subexponential Dehn function has decidable conjugacy problem.
+
+The [rank-four undecidability result](../conjugacy-problem-in-group-extensions/free-abelian-by-free-unsolvable-conjugacy.md) supplies a group of the form $\mathbb{Z}^4 \rtimes F_n$ with undecidable conjugacy problem. [Automaticity of free-abelian-by-free groups](free-abelian-by-free-cayley-automatic.md) applies to that witness, and [decidability of conjugacy in Cayley biautomatic groups](cayley-biautomatic-decidable-conjugacy.md) excludes Cayley biautomaticity (arXiv:1108.2759v1, §1, p. 2, Theorems 4, 6 and 7). The rank-four construction, the fixed-matrix automata used in Theorem 6, and the conjugacy algorithm behind Theorem 7 are invoked rather than developed here. The examples are not automatic in the usual sense: within this family, subexponential Dehn function implies decidable conjugacy (Theorem 9, §1, p. 2; proof in §3, pp. 5–6).
 
 ## Sources
 
