@@ -8,6 +8,7 @@ Linear and nonlinear second-order uniformly elliptic PDEs: Gårding's energy ine
 - [Nondivergence-form second-order uniformly elliptic operator](nondivergence-uniformly-elliptic-operator.md)
 - [Weak maximum principle for nondivergence-form uniformly elliptic operators](weak-maximum-principle-for-nondivergence-elliptic.md)
 - [Hopf's boundary-point lemma](hopf-boundary-point-lemma.md)
+- [Optimal Robin heat loss at fixed boundary budget](optimal-robin-heat-loss-at-fixed-boundary-budget.md)
 - [Strong maximum principle for uniformly elliptic operators](strong-maximum-principle-for-elliptic-operators.md)
 - [Weak maximum principle for weak solutions of divergence-form elliptic equations](weak-maximum-principle-for-weak-elliptic-solutions.md)
 - [Harnack inequality for second-order uniformly elliptic equations](harnack-inequality-for-uniformly-elliptic-operators.md)
