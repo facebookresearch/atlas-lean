@@ -94,11 +94,43 @@ example : ((C 3 * X ^ 2 + X + C 5 : ℚ[X]) -
     (by compute_degree!)
 
 /-- A scalar denominator of degree zero: for $q = 1$ and $\pi = 7$, the realization without
-states has transfer matrix $\pi / q = 7$. -/
-example : (1 : ℚ[X]) = 1 ∧ (C 7 : ℚ[X]) = C ((C 7 : ℚ[X]).coeff 0) :=
-  ⟨(siso_realization_of_natDegree_eq_zero 1 monic_one natDegree_one (C 7)
-      (natDegree_C 7).le).1,
-    (siso_realization_of_natDegree_eq_zero 1 monic_one natDegree_one (C 7)
-      (natDegree_C 7).le).2.1⟩
+states has transfer matrix $\pi / q$, the constant $1 \times 1$ matrix with entry $7$. -/
+example : ControlTheory.RatMatrix.rationalTransferMatrix
+    (MetaMathlibExt.LinearRecurrence.companionMatrix
+      (⟨0, fun i => -(1 : ℚ[X]).coeff i⟩ : LinearRecurrence ℚ))
+    (Matrix.of fun (i : Fin 0) (_ : Fin 1) => if (i : ℕ) + 1 = 0 then (1 : ℚ) else 0)
+    (Matrix.of fun (_ : Fin 1) (j : Fin 0) =>
+      ((C 7 : ℚ[X]) - C ((C 7 : ℚ[X]).coeff 0) * 1).coeff j)
+    (Matrix.of fun _ _ => (C 7 : ℚ[X]).coeff 0) =
+      Matrix.of fun _ _ => (7 : RatFunc ℚ) :=
+  (siso_realization_of_natDegree_eq_zero 1 monic_one natDegree_one (C 7)
+    (natDegree_C 7).le).2.2.trans (by ext; simp)
+
+/-! The page's example of a realization that is neither observable nor minimal, for
+$d(s) = s$ and $N = D = 0$, with the controller-form matrices written out. -/
+
+private noncomputable abbrev A₁ : Matrix (Fin 1 × Fin 1) (Fin 1 × Fin 1) ℚ :=
+  MetaMathlibExt.LinearRecurrence.companionMatrix (⟨1, fun _ => -0⟩ : LinearRecurrence ℚ) ⊗ₖ 1
+
+private abbrev B₁ : Matrix (Fin 1 × Fin 1) (Fin 1) ℚ :=
+  Matrix.of fun i b => if (i.1 : ℕ) + 1 = 1 ∧ i.2 = b then 1 else 0
+
+private noncomputable abbrev C₁ : Matrix (Fin 1) (Fin 1 × Fin 1) ℚ :=
+  Matrix.of fun c j => ((0 : Matrix (Fin 1) (Fin 1) ℚ[X]) c j.2).coeff j.1
+
+/-- Two distinct initial states give the same outputs for every input. -/
+example : ∃ v w : Fin 1 × Fin 1 → ℚ, v ≠ w ∧ ∀ (u : ℕ → Fin 1 → ℚ) (t : ℕ),
+    C₁ *ᵥ ControlTheory.tvTraj (fun _ => A₁) (fun _ => B₁) u v t +
+        (0 : Matrix (Fin 1) (Fin 1) ℚ) *ᵥ u t =
+      C₁ *ᵥ ControlTheory.tvTraj (fun _ => A₁) (fun _ => B₁) u w t +
+        (0 : Matrix (Fin 1) (Fin 1) ℚ) *ᵥ u t :=
+  (not_observable_not_minimal_of_numerator_zero (0 : Matrix (Fin 1) (Fin 1) ℚ) 0).2.1
+
+/-- The one-state realization and the realization without states have the same transfer
+matrix. -/
+example : ControlTheory.RatMatrix.rationalTransferMatrix A₁ B₁ C₁ 0 =
+    ControlTheory.RatMatrix.rationalTransferMatrix (0 : Matrix (Fin 0) (Fin 0) ℚ) 0 0 0 :=
+  (not_observable_not_minimal_of_numerator_zero (0 : Matrix (Fin 1) (Fin 1) ℚ) 0).2.2.1.trans
+    (not_observable_not_minimal_of_numerator_zero (0 : Matrix (Fin 1) (Fin 1) ℚ) 0).2.2.2.symm
 
 end ControlTheory.ControllerForm

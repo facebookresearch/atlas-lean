@@ -31,11 +31,18 @@ controller form:
 * `ControlTheory.ControllerForm.siso_realization`: the scalar case `π / q`, with the companion
   matrix of `q`, for `n ≥ 1`.
 
-The other clauses of the page are proved in `MathlibExt/Analysis/Control/ControllerFormBlock.lean`:
-the characteristic polynomial `d ^ m` (`ControlTheory.ControllerForm.charpoly_eq_pow`), the
-invertibility of `sI - A` (`ControlTheory.ControllerForm.isUnit_scalar_sub_iff`), controllability
-(`ControlTheory.ControllerForm.exists_tvTraj_eq`), the degree-zero cases and the degree of the
-remainder in the scalar case.
+Only these two transfer identities are wanted. The other clauses of the page are proved in
+`MathlibExt/Analysis/Control/ControllerFormBlock.lean`: the characteristic polynomial `d ^ m`
+(`ControlTheory.ControllerForm.charpoly_eq_pow`), the invertibility of `sI - A`
+(`ControlTheory.ControllerForm.isUnit_scalar_sub_iff`), controllability
+(`ControlTheory.ControllerForm.exists_tvTraj_eq`), the degree-zero cases
+(`ControlTheory.ControllerForm.realization_of_natDegree_eq_zero`,
+`ControlTheory.ControllerForm.siso_realization_of_natDegree_eq_zero`), the degree of the remainder
+in the scalar case (`ControlTheory.ControllerForm.degree_sub_C_coeff_mul_lt`), and the page's
+example showing that the realization need not be observable or minimal: with one input, one
+state and numerator zero, distinct initial states give the same outputs, and the realization
+without states has the same transfer matrix
+(`ControlTheory.ControllerForm.not_observable_not_minimal_of_numerator_zero`).
 
 Values at a complex point `s` apply the canonical embedding `RCLike.map K ℂ` to matrix entries
 and to polynomial coefficients; a polynomial `f` is then evaluated as
@@ -146,13 +153,13 @@ inverse matrix, has entry $\pi^\varphi(s) / q^\varphi(s)$.
 
 Sources:
 - [T. Başar, S. Meyn and W. R. Perkins, *Lecture Notes on Control System Theory and Design*
-  (arXiv version 2: §1.6, p. 13)][basar2024lecture], for this realization of $\rho / q$, in the
-  same coordinates.
+  (arXiv version 2: §1.6, p. 13)][basar2024lecture], for the coordinate order of this realization
+  of $\rho / q$ only: where the entries of $A$, $b$ and $c$ sit.
 - [S. S. Kia, *Linear Systems I*, Lecture 4 (slides 5–10)][kia2018linear], for one input and one
   output, with the coordinates in the reverse order, for the realization of $\pi / q$ with
-  constant term $\delta$: slide 5 writes $\pi / q - \delta$ over its monic least common
-  denominator, and the proof on slides 7–10 uses only that the coefficients of $q$ are those in
-  $A$.
+  constant term $\delta$, including the signs: every coefficient of $q$ enters $A$ negated.
+  Slide 5 writes $\pi / q - \delta$ over its monic least common denominator, and the proof on
+  slides 7–10 uses only that the coefficients of $q$ are those in $A$.
 - [E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*
   (author's PDF of the 2nd edition: Definition 5.1.5, p. 184)][sontag1998mathematical], for the
   pair $(A, b)$, the controller form built from the coefficients of $q$. This source does not
