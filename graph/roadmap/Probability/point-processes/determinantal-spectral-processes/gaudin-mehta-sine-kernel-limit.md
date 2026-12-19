@@ -23,7 +23,7 @@ with $K_{\mathrm{sine}}(u, u) = 1$.
 
 ## Remarks
 
-The source's claims beyond the statement above. Anderson, Guionnet and Zeitouni, after Theorem 3.1.1: "(Similar results apply to the sets $A + c\sqrt{n}$ with $|c| < 2$, see Exercise 3.7.5.)"
+The source's claims beyond the statement above. Anderson, Guionnet and Zeitouni, after Theorem 3.1.1: results of the same kind hold for the sets $A + c\sqrt{n}$ with $|c| < 2$ (see Exercise 3.7.5).
 
 ## Sources
 
