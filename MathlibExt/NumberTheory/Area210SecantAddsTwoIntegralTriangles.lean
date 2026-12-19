@@ -17,12 +17,20 @@ namespace MetaMathlibExt
 open WeierstrassCurve.Affine
 
 /-- **Adding the points of two integral right triangles of area 210.**
-The area-$210$ triangles $(35,12,37)$ and $(21,20,29)$ give distinct points on
-$y^2=x^3-210^2x$. Their secant's third intersection is $(240,-1800)$, so their group sum
-is $(240,1800)$, yielding the new rational triangle $(15/2,56,113/2)$ of the same area.
+Let $W$ be the curve $y^2=x^3-210^2x$ over $\mathbb{Q}$, and send a pair $(x,y)$ of rationals
+to the triple $((x^2-210^2)/y,\ 420x/y,\ (x^2+210^2)/y)$. The points $(1260,44100)$,
+$(525,11025)$ and $(240,1800)$ are nonsingular points of $W$, and in the group of points of
+$W$ the sum of the first two is $(240,1800)$. The line $y=45x-12600$ passes through
+$(1260,44100)$, $(525,11025)$ and $(240,-1800)$, the reflection of the sum in the $x$-axis.
+The triple map sends the three points $(1260,44100)$, $(525,11025)$, $(240,1800)$ to
+$(35,12,37)$, $(21,20,29)$ and $(15/2,56,113/2)$, and $(15/2)^2+56^2=(113/2)^2$ and
+$\frac{15}{2}\cdot 56/2=210$.
 
 Source: K. Conrad, [*The congruent number problem*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/congnumber.pdf),
-Example 4.6, pp. 6–7, and Figure 4, p. 8. The explicit secant equation is derived here. -/
+Theorem 4.1 (not read; unverified) for the map from points to triangles; Example 4.6,
+pp. 6–7, and Figure 4, p. 8, for this example; Remark 4.10 (not read; unverified) for the
+group-law reading. The explicit secant line and the equality of the group sum are proved
+here. -/
 public theorem area_210_secant_adds_two_integral_triangles :
     let W : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -(210 ^ 2), 0⟩
     let triangle (x y : ℚ) := ((x ^ 2 - 210 ^ 2) / y, 420 * x / y, (x ^ 2 + 210 ^ 2) / y)
