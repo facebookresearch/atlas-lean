@@ -77,23 +77,30 @@ private theorem posterior_rows {α M : Type*} [Finite α] [DecidableEq M]
   exact ⟨K, hK⟩
 
 /-- **Balanced deterministic quantizers are optimal under block log loss.**
-For a finite source `p` and a deterministic message `f x`, the decoder that reports the
-posterior on each occupied fiber minimizes expected joint log loss. Its loss in bits per block
-is exactly `H(p) - H(p.map f)`. Thus two encoders' minimum losses are ordered in reverse order
-of their message entropies. In particular, if one encoder has uniform output, no other encoder
-using the same message alphabet can do better, even with a different decoder. Predictions of
-zero mass on possible outcomes may have infinite loss.
+Let `p` be a probability distribution on a finite set `α`, and let `M` be a finite nonempty
+message alphabet. For an encoder `f : α → M` and a decoder `D : M → PMF α`, the block log loss
+`L f D` is `∑ x, p x * surprisal (D (f x) x)`, in bits per block. There is a decoder `K f` for
+each encoder `f` such that, for every message `m` and outcome `x`, the product
+`(p.map f) m * K f m x` equals `p x` if `m = f x` and `0` otherwise. Thus on each message of
+positive probability `K f` is the posterior of the source given that message; rows of messages
+of probability zero are unconstrained. Moreover `L f (K f) ≤ L f D` for every decoder `D`, and
+`L f (K f)` is exactly `H(p) - H(p.map f)`, where `H` is Shannon entropy in bits. Hence
+`L f (K f) ≤ L g (K g)` if and only if `H(p.map g) ≤ H(p.map f)`. In particular, if `p.map f`
+is uniform on `M`, then `L f (K f) ≤ L g D` for every encoder `g : α → M` and every decoder `D`.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise V.19(c), p. 549, following (V.6), asks for optimality when a
-deterministic quantizer has uniform output. The exact finite-block comparison and posterior
-attainment are proved here in bits per block; (V.6) divides the loss by block length.
+of August 16, 2024, Exercise V.19(c), p. 549, following (V.6), as motivation. The exercise is a
+different statement: it concerns an information rate–distortion equality with the per-symbol
+normalization of (V.6). The theorem here compares deterministic encoders with a fixed message
+alphabet, with the loss in bits per block, and is proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem balanced_quantizer_log_loss {α M : Type*} [Fintype α] [Fintype M]
     [Nonempty M] (p : PMF α) :
     let L := fun (f : α → M) (D : M → PMF α) =>
       ∑ x, p x * surprisal (D (f x) x)
     ∃ K : (α → M) → M → PMF α,
+      (∀ f x, (p.map f) (f x) * K f (f x) x = p x) ∧
+      (∀ f m x, m ≠ f x → (p.map f) m * K f m x = 0) ∧
       (∀ f, L f (K f) = ENNReal.ofReal (shannonEntropy p - shannonEntropy (p.map f)) ∧
         ∀ D, L f (K f) ≤ L f D) ∧
       (∀ f g, L f (K f) ≤ L g (K g) ↔
@@ -135,7 +142,8 @@ public theorem balanced_quantizer_log_loss {α M : Type*} [Fintype α] [Fintype 
     rw [value f, value g,
       ENNReal.ofReal_le_ofReal_iff (sub_nonneg.mpr (shannonEntropy_map_le p g))]
     constructor <;> intro h <;> linarith only [h]
-  refine ⟨K, fun f => ⟨value f, best f⟩, ordering, ?_⟩
+  refine ⟨K, fun f x => by simpa using hK f (f x) x,
+    fun f m x h => by simpa [h] using hK f m x, fun f => ⟨value f, best f⟩, ordering, ?_⟩
   intro f hf g D
   apply le_trans ((ordering f g).mpr ?_) (best g D)
   rw [(shannonEntropy_eq_logb_card_iff (p.map f)).mpr hf]
