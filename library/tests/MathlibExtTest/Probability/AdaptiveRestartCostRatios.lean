@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Restart cutoffs for zero-error randomized algorithms
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.2, discussion of Las Vegas expected running time and Definition 2.15, pp. 20–21. Vadhan distinguishes zero-error random running time from bounded-error algorithms. The cutoff cost ratio and adaptive finite-horizon certificate are proved here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.2.2, discussion of Las Vegas expected running time, and Definition 2.15, pp. 20–21)][vadhan2012pseudorandomness]. Vadhan distinguishes zero-error random running time from bounded-error algorithms. The cutoff cost ratio and adaptive finite-horizon certificate are proved here. -/
 
 open MathlibExt.Probability.AdaptiveRestartCostRatios Finset
 namespace AdaptiveRestartCostRatiosTest
