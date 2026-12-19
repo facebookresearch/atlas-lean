@@ -8,3 +8,4 @@ Multiple integrals, line integrals of differential forms and integral theorems i
 - [Green's theorem](greens-theorem.md)
 - [Poincaré lemma for differential forms](poincar-lemma-for-differential-forms/README.md)
 - [Radial homotopy on a star-shaped open set](radial-homotopy-on-a-star-shaped-open.md)
+- [Polar coordinates for the nonnegative plane integral](polar-coordinates-for-the-nonnegative-plane-integral.md)
