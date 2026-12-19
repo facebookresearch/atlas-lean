@@ -14,7 +14,7 @@ and the residue field of $R^H$ is $k_L = \bar k^H$.
 
 - [Fontaine's ring R and its valuation](../period-rings/ring-r-and-b-dr/the-ring-r.md), for $R$ as the sequences $x = (x^{(n)})_{n}$ with $x^{(n)} \in \mathcal{O}_C$, $\operatorname{Frac} R$ as those with $x^{(n)} \in C$, and the componentwise action $h(x) = (h(x^{(n)}))_{n}$, so that $x$ is $H$-invariant exactly when every $x^{(n)}$ lies in $(\mathcal{O}_C)^H$ (resp. $C^H$)
 - [The Ax–Sen–Tate theorem for a closed subgroup](../../galois-invariants-of-the-p-adic-complex-numbers/forall-mem-map-eq-iff-mem-closure-fixed-2.md), for $C^H = \hat L$, whence $(\mathcal{O}_C)^H = \mathcal{O}_{\hat L}$, whose reduction modulo $p$ is $\mathcal{O}_L/p\mathcal{O}_L$
-- [The unit groups of Frac R](../period-rings/ring-r-and-b-dr/units-of-r.md), for the section $\bar k \hookrightarrow R$ of $R \to \bar k$, which induces $k_L \hookrightarrow R^H \to k_L$ with composite the identity, so the residue field of $R^H$ is $k_L$
+- [The residue section in Fontaine's ring](../period-rings/ring-r-and-b-dr/residue-section-in-fontaines-ring.md), for the section $\bar k \hookrightarrow R$ of $R \to \bar k$, which induces $k_L \hookrightarrow R^H \to k_L$ with composite the identity, so the residue field of $R^H$ is $k_L$
 
 ## Sources
 
