@@ -2,7 +2,7 @@
 
 Two distinct digit strings with the same endpoint under the Charles–Goren–Lauter walk give two isogenies of degree $\ell^n$ with different kernels between two supersingular curves, and an endomorphism of the start curve of degree $\ell^{2n}$ other than $\pm[\ell^n]$. A string mapping to a given $j$-invariant gives an isogeny of degree $\ell^n$ to a curve with that $j$-invariant.
 
-Let $h$ be the [Charles–Goren–Lauter walk with endpoint output](cgl-endpoint-walk-hash.md), with primes $p\equiv1\pmod{12}$ and $\ell\ne p$, length $n$, start curve $E_0=E_{j_0}$ and injective labelling as there. All isogenies are over $\bar{\mathbb{F}}_p$.
+Let $h$ be the [endpoint of a digit-labelled supersingular isogeny walk](cgl-digit-walk-endpoint.md), with primes $p\equiv1\pmod{12}$ and $\ell\ne p$, length $n$, start curve $E_0=E_{j_0}$ and injective labelling as there. All isogenies are over $\bar{\mathbb{F}}_p$.
 
 1. **Collisions.** Let $d\ne d'$ in $\{0,\dots,\ell-1\}^n$ with $h(d)=h(d')=v$, and let $f=\varphi'_n\circ\cdots\circ\varphi'_1$ and $f'=\psi'_n\circ\cdots\circ\psi'_1$ be the composites of the steps of the walks of $d$ and of $d'$, both $E_0\to E_v$, ending on the same fixed curve $E_v$. Then $f$ and $f'$ are cyclic isogenies of degree $\ell^n$ with $\ker f\ne\ker f'$, and
 
@@ -19,7 +19,7 @@ These are implications from a collision or preimage of $h$, a fixed-length map w
 
 ## Depends on
 
-- [The Charles–Goren–Lauter walk with endpoint output](cgl-endpoint-walk-hash.md)
+- [Endpoint of a digit-labelled supersingular isogeny walk](cgl-digit-walk-endpoint.md)
 - [Supersingular elliptic curves and isogenies](supersingular-curves.md)
 - [Existence and uniqueness of the dual isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/dual-isogeny.md)
 
