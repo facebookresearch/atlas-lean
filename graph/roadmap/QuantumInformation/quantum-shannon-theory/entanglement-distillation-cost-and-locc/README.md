@@ -8,6 +8,9 @@ LOCC and separable operations, Nielsen's majorization theorem for pure-state tra
 - [Squashed entanglement: additivity, monogamy and faithfulness](squashed-entanglement.md)
 - [Distillable entanglement, entanglement cost and extremal monotone bounds](distillable-entanglement-and-entanglement-cost.md)
 - [Asymptotic reversibility of pure-state entanglement under LOCC (BBPS theorem)](asymptotic-reversibility-for-pure-bipartite-states.md)
+- [Tensor-power additivity of entanglement cost](tensor-power-additivity-of-entanglement-cost.md)
+- [Entanglement of formation bounds entanglement cost](entanglement-of-formation-bounds-entanglement-cost.md)
+- [Regularized entanglement of formation is bounded by entanglement cost](regularized-entanglement-of-formation-is-bounded-by-entanglement-cost.md)
 - [Entanglement cost equals regularized entanglement of formation](entanglement-cost-equals-regularized-entanglement-of-formation.md)
 - [Hashing inequality for distillation and bound entanglement of PPT states](hashing-bound-and-bound-entanglement-of-ppt-states.md)
 
