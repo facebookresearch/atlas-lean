@@ -10,3 +10,6 @@ Complete specifications of local functions, footprints as the states a complete 
 - [Footprints suffice for well-founded resource](footprints-suffice-for-well-founded-resource.md)
 - [Small specifications for non-negative resource](small-specifications-for-non-negative-resource.md)
 - [Determinism constancy makes footprints the smallest safe states](determinism-constancy-gives-safety-footprints.md)
+- [Determinism constancy of allocation and deallocation in the stack-and-heap model](determinism-constancy-of-allocation-and-deallocation.md)
+- [The heap model with a free set](heap-model-with-a-free-set.md)
+- [Allocation satisfies the locality condition in the heap model with a free set](allocation-is-local-with-a-free-set.md)
