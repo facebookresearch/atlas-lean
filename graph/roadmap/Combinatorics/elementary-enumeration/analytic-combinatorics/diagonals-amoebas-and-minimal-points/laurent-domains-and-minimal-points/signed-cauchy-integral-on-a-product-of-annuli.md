@@ -25,9 +25,9 @@ The product integral means successive circle integrals, with coordinate $1$ oute
 ## Proof depends on
 
 - [Fréchet derivative of a composition](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md): restrict the function to a coordinate line.
-- [The divided differences of a holomorphic function are holomorphic](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities/differentiable-on-iterate-dslope.md): use the first divided difference at the evaluation point.
+- [The divided differences of a holomorphic function are holomorphic](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/differentiable-on-iterate-dslope.md): use the first divided difference at the evaluation point.
 - [Cauchy–Goursat on an annulus with continuous boundary values](annular-cauchy-goursat-with-boundary-continuity.md): apply to the regular divided difference, not to the integrand with a pole.
-- [Circle integrals of functions with simple poles](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/circle-integral-eq-sum-residue-of-simple.md): apply only to the reciprocal kernel, with one pole in the outer disc and none in the inner disc.
+- [Circle integrals of functions with simple poles](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/circle-integral-eq-sum-residue-of-simple.md): apply only to the reciprocal kernel, with one pole in the outer disc and none in the inner disc.
 - [Taking one coordinate outside a torus integral](one-coordinate-of-a-torus-integral.md)
 
 ## Sources
