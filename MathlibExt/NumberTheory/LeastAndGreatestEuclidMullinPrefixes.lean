@@ -24,9 +24,13 @@ private def hi : Fin 7 → ℕ := ![2,3,7,43,139,50207,340999]
 private def start (s : Fin 7 → ℕ) (i : Fin 6) := (∏ j : Fin (i.val+1), s ⟨j.val,by omega⟩)+1
 
 /-- **The least- and greatest-prime-factor Euclid–Mullin sequences diverge after 43.**
-Start both sequences at two and form one plus the product so far. Always choosing the
-least prime factor gives $2,3,7,43,13,53,5$; always choosing the greatest gives
-$2,3,7,43,139,50207,340999$. The two different fifth terms come from $1807=13\cdot139$.
+Start both sequences at $2$. At each step form $1$ plus the product of the terms so far, and
+take as the next term its least prime factor in one sequence and its greatest prime factor in
+the other. For the first six steps, the least-factor rule gives $2,3,7,43,13,53,5$ and the
+greatest-factor rule gives $2,3,7,43,139,50207,340999$. The two different fifth terms come from
+$1807=13\cdot139$. In the greatest-factor sequence, $1$ plus the product of the first five terms
+is $251035=5\cdot50207$, and $1$ plus the product of the first six terms is
+$12603664039=23\cdot1607\cdot340999$.
 
 Source: K. Conrad, [*The infinitude of the primes*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/infinitudeofprimes.pdf),
 §2, p. 2. The additional factorizations certifying the greatest-factor branch are derived here. -/
