@@ -14,6 +14,7 @@ Green’s identities relate the Laplacian inside a region to normal derivatives 
 - [Testing the free-space fundamental solution against a Laplacian](fundamental-solution-tested-against-a-laplacian.md)
 - [Representation formula with a harmonic correction](representation-with-a-harmonic-correction.md)
 - [Dirichlet Green's function from a harmonic correction](dirichlet-green-function.md)
+- [Hearing an annulus from its weighted boundary spectrum](hearing-an-annulus-from-its-weighted-boundary-spectrum.md)
 - [Recovery from Dirichlet data and the Laplacian](dirichlet-green-representation.md)
 - [Green's function and Poisson kernel of a half-space](green-and-poisson-kernels-of-a-half-space.md)
 - [Poisson extension of bounded continuous data on a half-space](poisson-extension-on-a-half-space.md)
