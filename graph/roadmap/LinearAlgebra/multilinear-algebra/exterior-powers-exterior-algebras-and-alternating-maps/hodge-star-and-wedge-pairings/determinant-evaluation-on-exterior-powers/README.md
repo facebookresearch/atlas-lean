@@ -12,4 +12,4 @@ Repeating a vector repeats a row and repeating a functional repeats a column. In
 
 ## In Mathlib
 
-- [The determinant formula induced by a bilinear form on the original module (`LinearMap.BilinForm.bilinForm_ιMulti_ιMulti`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/ExteriorPower/BilinForm.lean#L36 "LinearMap.BilinForm.bilinForm_ιMulti_ιMulti").
+- [`LinearMap.BilinForm.bilinForm_ιMulti_ιMulti`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/ExteriorPower/BilinForm.lean#L36 "LinearMap.BilinForm.bilinForm_ιMulti_ιMulti"): the determinant formula induced by a bilinear form on the original module.

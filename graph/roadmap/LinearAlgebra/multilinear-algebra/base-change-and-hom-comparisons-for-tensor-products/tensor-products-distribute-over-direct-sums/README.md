@@ -12,7 +12,7 @@ A vector in a direct sum has only finitely many nonzero components. Expanding tw
 
 ## In Mathlib
 
-- [Extracting finitely supported coordinates from the left factor (`TensorProduct.finsuppLeft`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/DirectSum/Finsupp.lean#L54 "TensorProduct.finsuppLeft").
-- [Transporting an internal direct-sum decomposition through tensoring (`DirectSum.tensorDecomposition`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Decomposition.lean#L122 "DirectSum.tensorDecomposition").
-- [Distributing over a finite product in the right factor (`TensorProduct.piRight`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Pi.lean#L89 "TensorProduct.piRight").
-- [The binary product comparison on the right (`TensorProduct.prodRight`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Prod.lean#L39 "TensorProduct.prodRight").
+- [`TensorProduct.finsuppLeft`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/DirectSum/Finsupp.lean#L54 "TensorProduct.finsuppLeft"): extracting finitely supported coordinates from the left factor.
+- [`DirectSum.tensorDecomposition`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Decomposition.lean#L122 "DirectSum.tensorDecomposition"): transporting an internal direct-sum decomposition through tensoring.
+- [`TensorProduct.piRight`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Pi.lean#L89 "TensorProduct.piRight"): distributing over a finite product in the right factor.
+- [`TensorProduct.prodRight`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Prod.lean#L39 "TensorProduct.prodRight"): the binary product comparison on the right.
