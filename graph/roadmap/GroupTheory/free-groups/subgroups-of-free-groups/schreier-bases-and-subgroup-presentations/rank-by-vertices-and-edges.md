@@ -11,3 +11,5 @@ Let $X$ be a finite connected graph with at least one vertex, and choose a verte
 ## Sources
 
 Source: posed as an exercise in A. Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.A, Exercise 3, p. 86, for a finite connected graph (rank part).
+
+Source: Hatcher, Proposition 1A.2 and its proof, pp. 84–85, for the basis indexed by edges outside a maximal tree; I. Kapovich and A. Myasnikov, [*Stallings foldings and subgroups of free groups*](https://arxiv.org/pdf/math/0202285v1), *Journal of Algebra* 248 (2002), 608–668; arXiv:math/0202285v1, Lemma 8.2 and its proof, p. 20, for the count of those edges after choosing an orientation.

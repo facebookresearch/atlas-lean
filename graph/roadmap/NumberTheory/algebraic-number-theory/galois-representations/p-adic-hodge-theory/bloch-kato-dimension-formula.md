@@ -20,7 +20,7 @@ weights in this convention.
 
 - [Fundamental exact sequence of p-adic Hodge theory](fundamental-exact-sequence.md), for the exact sequence $0 \to \mathbb{Q}_p \to B_{\mathrm{cris}} \oplus B_{\mathrm{dR}}^+ \to B_{\mathrm{cris}} \oplus B_{\mathrm{dR}} \to 0$ tensored with $V$
 - [Tate–Sen theorem on the Galois cohomology of C(i)](tate-sen-theorem.md), for the injectivity of $H^1(G_K, B_{\mathrm{dR}}^+ \otimes V) \to H^1(G_K, B_{\mathrm{dR}} \otimes V)$ (Bellaïche, Lemma 2.6)
-- [The long exact sequence of continuous cohomology](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/long-exact-sequence-for-continuous-cohomology.md), for the long exact sequences of continuous cohomology of the sequences of period rings tensored with $V$, which exist because their maps have continuous set-theoretic sections (Bloch–Kato, Remarks 1.18; NSW (2.7.2))
+- [The long exact sequence of continuous cohomology](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/long-exact-sequence-for-continuous-cohomology.md), for the long exact sequences of continuous cohomology of the sequences of period rings tensored with $V$, which exist because their maps have continuous set-theoretic sections (Bloch–Kato, Remarks 1.18; NSW (2.7.2))
 
 ## Sources
 
@@ -41,5 +41,5 @@ weights in this convention.
 - Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0,
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the formula as the part `DimFormula` of `GlobalTheory.Published.BlochKatoLocal`.
