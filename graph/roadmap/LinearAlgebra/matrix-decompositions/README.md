@@ -21,6 +21,8 @@ Factorizations of matrices (QR, Cholesky, singular value, polar, Schur and LU de
 - [Linear System Solution Count](card-fiber-of-surjective.md)
 - [Bounds on the optimal conditioning of sign matrices](sign-condition-number-exponent-upper/README.md)
 - [Factorization into two symmetric matrices](symmetric-factors/README.md)
+- [Upper Hessenberg matrices](upper-hessenberg-matrices/README.md)
+- [LDL factorization of a positive definite matrix](ldl-factorization-of-a-positive-definite-matrix/README.md)
 
 ## Related topics
 
