@@ -28,15 +28,11 @@ $\mathrm{Ker}(\nu')$ are both the annihilator of $\mu(\sum_{\sigma \in I} \mathb
 - [Multiplicity one and the dimension of Shimura's quotient](multiplicity-one-and-the-dimension.md)
 - [Tangent space of the kernel of a quotient of abelian varieties](tangent-space-of-the-kernel-of-a-quotient.md)
 - [Quotient of an abelian variety by an abelian subvariety](../../abelian-varieties/quotient-by-an-abelian-subvariety.md), for the uniqueness of a quotient up to isomorphism over $\mathbb{Q}$
+- [Uniqueness of the coefficient-field action on a fixed Shimura quotient](coefficient-field-action-on-a-fixed-shimura-quotient.md)
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- that an abelian subvariety of $J$ is determined by its tangent space at the origin, as a connected complex Lie
-  subgroup of the complex torus $J(\mathbb{C})$ is determined by its Lie algebra;
-- the determination of $\theta'$ by $\nu'$: $\nu'$ is surjective, so $\theta'(a_n)$ is determined by
-  $\nu' \circ \xi_n = \theta'(a_n) \circ \nu'$, and the $a_n$ generate $K$ as a $\mathbb{Q}$-algebra.
+The remaining step is to link a proof that the connected kernels $\mathrm{Ker}(\nu)$ and $\mathrm{Ker}(\nu')$ coincide because they have the same tangent space at the origin. Once the kernels agree, the universal property of the quotient gives an isomorphism $\varphi\colon A\to A'$ over $\mathbb{Q}$ with $\nu'=\varphi\circ\nu$. Both $\theta'$ and the transported action $a\mapsto\varphi\circ\theta(a)\circ\varphi^{-1}$ satisfy the Hecke relations for $\nu'$: for the transported action, compose the relations for $\nu$ with $\varphi$. The [uniqueness of the coefficient-field action on a fixed quotient](coefficient-field-action-on-a-fixed-shimura-quotient.md) then shows that these two actions agree.
 
 ## Sources
 
