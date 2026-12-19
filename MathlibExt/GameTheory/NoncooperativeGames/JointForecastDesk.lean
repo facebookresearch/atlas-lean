@@ -16,10 +16,11 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.JointForecastDesk
 
-/-- **Expected cost of one analyst's report.** Two unit-interval announcements $x,y$
-are averaged to produce a single desk forecast. The analyst with belief $p$ pays
-squared error of that average on the realized binary event, plus $c/4$ times the
-squared disagreement between the two announcements. It chooses only $x$.
+/-- **Expected cost of one analyst's report.** For reals $p,c,x,y$, with $m=(x+y)/2$,
+`cost p c x y` is $p(1-m)^2+(1-p)m^2+c(x-y)^2/4$. When $x,y\in[0,1]$ are two announcements
+averaged into the desk forecast $m$, and $p\in[0,1]$ is the analyst's belief in a binary
+event, this is the expected squared error of $m$ plus $c/4$ times the squared disagreement.
+The analyst chooses only $x$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 16.3, p. 294, presents quadratic
@@ -27,13 +28,18 @@ scoring. The jointly published forecast and disagreement charge are specified he
 def cost (p c x y : ℝ) := let m := (x + y) / 2
   p * (1 - m) ^ 2 + (1 - p) * m ^ 2 + c * (x - y) ^ 2 / 4
 
-/-- **Extreme announcements move the desk forecast toward one half.** Suppose
-$0<c<1$, $0≤p≤q$ and $p+q≤1$. There is a unique equilibrium. If
-$(1+c)p≤(1-c)q$, the lower analyst reports zero and the other reports the smaller
-of one and $2q/(1+c)$. Otherwise the two announcements straddle the mean belief
-at distance $(q-p)/(2c)$ on each side. Over all such pairs the published average
-never falls below the mean belief. The greatest upward distortion is $(1-c)/4$,
-achieved by beliefs zero and $(1+c)/2$ for which the announcements are zero and one.
+-- The greatest distortion is attained at beliefs $p=0$, $q=(1+c)/2$, with announcements
+-- zero and one.
+
+/-- **Extreme announcements move the desk forecast toward one half.** Let $0<c<1$. For
+beliefs $p,q$, an equilibrium is a pair $x,y\in[0,1]$ such that $x$ minimises
+$z\mapsto$ `cost p c z y` and $y$ minimises $z\mapsto$ `cost q c z x` over $z\in[0,1]$.
+Suppose $0≤p≤q$ and $p+q≤1$. Then there is exactly one equilibrium $(x,y)$. If
+$(1+c)p≤(1-c)q$, the analyst with belief $p$ reports $x=0$ and the other reports
+$y=\min(1,2q/(1+c))$. Otherwise the analyst with belief $p$ reports
+$x=(p+q)/2-(q-p)/(2c)$ and the other reports $y=(p+q)/2+(q-p)/(2c)$. The distortion
+$(x+y)/2-(p+q)/2$ of the equilibrium is nonnegative for every such pair $p,q$, and
+$(1-c)/4$ is its greatest value over all such pairs.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 16.3, p. 294, supplies the binary
