@@ -24,6 +24,7 @@ The theorem needs no realizability of the weight class: under the coverage condi
 
 - [Minimax weight learning](minimax-weight-learning.md)
 - [Action value of a stochastic policy](../performance-difference-lemma/stoch-qvalue.md)
+- [Discounted state-action density ratio](discounted-state-action-density-ratio.md)
 
 ## Proof depends on
 

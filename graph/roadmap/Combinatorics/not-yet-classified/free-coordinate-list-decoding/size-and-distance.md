@@ -7,4 +7,4 @@ differ in exactly one, so the minimum distance is one regardless of the original
 
 ## Sources
 
-- [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §7.6, Exercise 7.3(1), p. 151)](<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>). The exercise specifies the dimension parameter and unit distance. The exact cardinality $q|C|$ for an arbitrary nonempty code is derived here.
+- [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §7.6, Exercise 7.3(1), p. 151)](<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>). The exercise asks for dimension $k+1$, that is $q|C|$ words, and unit distance; the hypotheses that $C$ is nonempty and $q\ge2$, which distance one needs, are made explicit here.

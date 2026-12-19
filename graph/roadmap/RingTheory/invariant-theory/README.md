@@ -2,6 +2,7 @@
 
 Rings of invariants of finite groups acting on commutative rings: finiteness of invariant rings and Hilbert–Poincaré series of modular invariant rings of polynomial algebras.
 
+- [Faithful actions on rings and their fraction fields](faithful-actions-and-invariant-fraction-fields/README.md)
 - [Finiteness of rings of invariants](finiteness-of-rings-of-invariants/README.md)
 - [Invariants of finite groups acting on commutative rings](invariants-of-finite-groups/README.md)
 - [Separating monomials for diagonalizable actions](separating-monomials-for-diagonalizable-actions/README.md)
@@ -10,3 +11,5 @@ Rings of invariants of finite groups acting on commutative rings: finiteness of 
 - [Poincaré series of modular invariant rings](poincar-series-of-modular-invariant-rings/README.md)
 - [Quotient actions on fixed rings](quotient-actions-on-fixed-rings/README.md)
 - [Finiteness over a subring containing the invariants](module-finite-and-finite-type-of-finite.md)
+- [Separating rational cyclic orbits by polynomial invariants](separating-rational-cyclic-orbits-by-polynomial/README.md)
+- [Translation-invariant polynomials over finite fields](translation-invariant-polynomials-over-finite-fi/README.md)
