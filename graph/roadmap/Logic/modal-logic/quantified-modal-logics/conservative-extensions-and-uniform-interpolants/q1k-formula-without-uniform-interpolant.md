@@ -16,11 +16,12 @@ The source's claims beyond the statement above. The source states this result as
 
 ## Proof depends on
 
-None.
+
+- [Finite chain models for the Q¹S5 uniform interpolation counterexample](q1s5-uniform-interpolation-finite-chain-models.md)
 
 ## Expansion
 
-The source's proof (pp. 6:41–6:42) has four steps, each of which a good expansion states on a page of its own: that $\models_{\mathsf{Q^1K}} \Diamond a \wedge \varphi_0 \to \chi_s$ for every $s > 0$, for the formulas $\chi_s$ it builds with fresh predicates $a^h_1, \dots, a^h_s$ and $a^v_1, \dots, a^v_s$ (p. 6:41); that the models $\mathfrak M_s$ obtained from those of Example 5.4 by adding a root world $r$ from which every other world is accessible, with the interpretations of (7.10)–(7.12) and of $a^h_i$ and $a^v_i$ (p. 6:42), satisfy $\chi_{s'}$ at $(r, 0)$ for every $s' < s$ but not $\chi_s$; that an ultraproduct of the models $\mathfrak M_s$ over a non-principal ultrafilter on $\omega \setminus \{0\}$ makes $\Diamond a \wedge \neg\varrho$ true at the point given by $(r, 0)$, by the properties of ultraproducts the source cites from C. C. Chang and H. J. Keisler, *Model Theory*, Elsevier, 1998; and that $b$ can be interpreted in that ultraproduct so as to make $\varphi_0$ true there. The page [A Q¹S5 formula with no uniform interpolant in the signature of a, p₁ and p₂](q1s5-formula-without-uniform-interpolant.md) names the same missing statement of Łoś's theorem for constant-domain models.
+The [finite chain models from Example 5.4](q1s5-uniform-interpolation-finite-chain-models.md) supply the models before the new root is added. The proof in Example 7.8 (pp. 6:41–6:42) still needs four results: define the formulas $\chi_s$ with fresh markers and show that $\Diamond a(x) \wedge \varphi_0$ entails each one; construct the rooted models $\mathfrak M_s$ using (7.10)–(7.12) and show that $(r,0)$ satisfies $\chi_{s'}$ for $0<s'<s$ but not $\chi_s$; show that the nonprincipal ultraproduct satisfies $\Diamond a(x) \wedge \neg\varrho$ at the point represented by $(r,0)$ for any putative uniform interpolant $\varrho$; and interpret $b$ in that ultraproduct so that $\varphi_0$ holds at the same point. The [Q¹S5 counterexample](q1s5-formula-without-uniform-interpolant.md) shares the need for a statement of Łoś's theorem for constant-domain models.
 
 ## Sources
 
