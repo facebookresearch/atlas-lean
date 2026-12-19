@@ -25,6 +25,10 @@ Constraint system, label cover and independent set games played by players shari
 - [Dummy clauses preserve synchronous quantum value one](dummy-game-preserves-perfect-completeness.md)
 - [The connectivity graph of a two-player game](nonlocal-game-connectivity-graph.md)
 - [Collision bound for dummy clause projections](dummy-clause-projection-smoothness.md)
+- [Occurrence-graph replacement of a constraint system](occurrence-graph-replacement-of-a-constraint-system.md)
+- [Tracial defect as squared disagreement in a constraint–variable game](tracial-defect-in-a-constraint-variable-game.md)
+- [Rounding projection-valued measurements on a spectral expander](rounding-pvms-on-a-spectral-expander.md)
+- [Two-clause 3CNF gadget for Boolean equality](two-clause-3cnf-gadget-for-boolean-equality.md)
 
 ## Sources
 
