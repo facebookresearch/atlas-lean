@@ -20,12 +20,12 @@ The rank bound alone is not the first condition: it also requires the stated pro
 - [Range of a linear map as a subspace of its target](../../../modules/range-linear-map.md), for the image space.
 - [Dimension of a finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md), for the dimension of that image over the coefficient field.
 - [Proper position of real polynomials in several variables](proper-position-in-several-variables.md)
-- [Proper position in both orders forces proportionality](proper-position-in-both-orders.md), for a nonzero polynomial stable in both half-planes.
-- [Dimension bound for a real subspace of stable polynomials](dimension-of-a-real-stable-subspace.md), for the low-dimensional range alternative.
-- [Small perturbations of a translated product preserve stability](small-perturbations-of-a-translated-product.md), for the bounded perturbation used on the kernel of the map.
 
 ## Proof depends on
 
+- [Proper position in both orders forces proportionality](proper-position-in-both-orders.md), for a nonzero polynomial stable in both half-planes.
+- [Dimension bound for a real subspace of stable polynomials](dimension-of-a-real-stable-subspace.md), for the low-dimensional range alternative.
+- [Small perturbations of a translated product preserve stability](small-perturbations-of-a-translated-product.md), for the bounded perturbation used on the kernel of the map.
 - [Complex-linear maps preserving stability](complex-linear-preservers.md), for sufficiency of the stable-symbol alternative after extending scalars.
 - The real pencil criterion (Theorem 1.9): every nonzero polynomial in the real span of two real polynomials is real stable exactly when both polynomials are zero or they are in proper position in at least one order.
 - Hurwitz’s theorem (Theorem 1.6): on a connected open domain, a locally uniform limit of nowhere-zero holomorphic functions is either nowhere zero or identically zero.
