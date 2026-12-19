@@ -8,6 +8,8 @@ $$A(x)=\alpha+\int_c^x u_2(t)g(t)r(t)\,dt,\qquad B(x)=\beta-\int_c^x u_1(t)g(t)r
 
 $$f=u_1 A+u_2B,\qquad f^{[1]}=u_1^{[1]} A+u_2^{[1]}B.$$
 
+Every choice of $\alpha,\beta$ gives a solution: almost everywhere $u_1A'+u_2B'=0$, and $u_1^{[1]}A'+u_2^{[1]}B'=-rg$ because the modified Wronskian is one, so differentiating the two formulas gives $pf'=f^{[1]}$ and $(f^{[1]})'=(q-zr)f-rg$.
+
 If the two initial columns $(u_j(c),u_j^{[1]}(c))$ are $(1,0)$ and $(0,1)$ respectively, then $(\alpha,\beta)=(f(c),f^{[1]}(c))$.
 
 ## Depends on
