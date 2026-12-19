@@ -99,8 +99,9 @@ placed over its entrywise conjugate has nonzero determinant. The set of such `b`
 Source: Brian Conrad, Math 248B, *Vector bundles modulo relative lattices*, Lemmas 1.2 and
 2.1, pp. 1–2, <https://math.stanford.edu/~conrad/248BPage/handouts/relativeqt.pdf>.
 This is the coordinate formulation, stated for the integral span of the periods: the
-injectivity of the source's lattice inclusion is not stated separately. Continuity of the
-coordinates, rather than holomorphy, suffices for openness, as derived here. -/
+injectivity of the source's lattice inclusion is not stated separately. The source states
+Lemma 2.1 over a complex manifold with holomorphic coordinates; its proof uses only that the
+entries of the stacked matrix are continuous, which is the hypothesis here. -/
 public theorem conjugate_period_lattice {B : Type*} [TopologicalSpace B] {g : ℕ}
     (v : B → (Fin g ⊕ Fin g) → Fin g → ℂ) (hc : ∀ j i, Continuous fun b ↦ v b j i) :
     let L (b : B) := span ℤ (range (v b))
