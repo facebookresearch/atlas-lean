@@ -19,18 +19,16 @@ public import Mathlib.Data.ZMod.Basic
 public import Lean.Elab.Tactic.Omega
 
 /-!
-# A nonzero unbounded integer split row and coefficient loss
+# An unbounded integer split-cycle-row example
 
-Every term is the native biproduct (ℤ ⊞ ℤ) ⊞ ℤ. The differential
-projects to the last ℤ and includes it into the boundary summand at the
-next degree. It is nonzero and squares to zero. The middle ℤ represents
-nonzero homology, and the native split-row homotopy returns a primitive
-of an explicit nonzero boundary. The actual complex is K-projective.
+Each term is the biproduct (ℤ ⊞ ℤ) ⊞ ℤ. The differential projects onto the outgoing integer
+summand and includes it into the next boundary summand. It is nonzero and squares to zero; the
+middle integer summand represents nonzero homology. The complex is K-projective, and its
+opposite cochain realization is K-injective.
 
-The map id+id is not null-homotopic or a quasi-isomorphism. The additive
-coefficient functor (ℤ/2)⊗ℤ− kills that original map. It also takes an
-actual monomorphism ℤ→ℤ to a nonmonomorphism on a nonzero tensor object.
-No exactness or expected coefficient isomorphism is assumed.
+Doubling is neither null-homotopic nor a quasi-isomorphism. Tensoring on the left by ZMod two
+kills the double map and takes the integer doubling monomorphism to a nonmonomorphism on a
+nonzero tensor object.
 -/
 
 @[expose] public noncomputable section
@@ -43,32 +41,37 @@ open CategoryTheory CategoryTheory.Limits HomologicalComplex
   HomologicalComplex.SplitCycleRows Opposite
 open scoped TensorProduct
 
-/-- The actual regular integer module B is both the boundary and homology
-summand of the split row below. Its projectivity is the native free-module
-projectivity, not an extra property of the complex. -/
+/-- The rank-one integer module is the boundary and homology summand.
+
+Source: derived here. -/
 abbrev B : ModuleCat ℤ := ModuleCat.of ℤ ℤ
 
-/-- The original cycles object is the native biproduct of boundary B and
-homology B. Its maps are the native biproduct maps in ModuleCat ℤ. -/
+/-- The cycles object is the biproduct of the boundary and homology summands.
+
+Source: derived here. -/
 abbrev Z : ModuleCat ℤ := B ⊞ B
 
-/-- Every original complex term is the native biproduct Z ⊞ B, where the
-last summand maps to the boundary at the next original integer degree. -/
+/-- Each complex term is the biproduct of the cycles object and the outgoing boundary summand.
+
+Source: derived here. -/
 abbrev X : ModuleCat ℤ := Z ⊞ B
 
-/-- The original nonzero differential on X projects to the last B,
-includes that B into the boundary of Z, then includes Z into the next X. -/
+/-- The differential projects to the outgoing boundary and includes it in the next boundary summand.
+
+Source: derived here. -/
 def differential : X ⟶ X :=
   (biprod.snd : X ⟶ B) ≫ (biprod.inl : B ⟶ Z) ≫ (biprod.inl : Z ⟶ X)
 
-/-- The actual differential squares to zero because the cycles inclusion
-followed by the outgoing boundary projection is zero in the native biproduct. -/
+/-- The displayed differential squares to zero.
+
+Source: derived here. -/
 lemma differential_square_zero : differential ≫ differential = 0 := by
   simp only [differential, Category.assoc, biprod.inl_snd_assoc, comp_zero, zero_comp]
 
-/-- The original integer cochain complex has X in every degree and the
-displayed nonzero differential exactly at i→i+1. Every other differential
-is zero, and its chain equation is earned from differential_square_zero. -/
+/-- The unbounded integer cochain complex has the displayed term and differential at every successor
+degree.
+
+Source: derived here. -/
 def complex : CochainComplex (ModuleCat ℤ) ℤ where
   X _ := X
   d i j := if i + 1 = j then differential else 0
@@ -80,21 +83,22 @@ def complex : CochainComplex (ModuleCat ℤ) ℤ where
     change j + 1 = k at hjk
     simp only [if_pos hij, if_pos hjk, differential_square_zero]
 
-/-- For the original integer complex and i : ℤ, its actual adjacent
-differential is precisely the displayed native biproduct map. -/
+/-- The successor differential is the displayed biproduct map.
+
+Source: derived here. -/
 lemma complex_d_successor (i : ℤ) : complex.d i (i + 1) = differential :=
   if_pos rfl
 
-/-- The actual neighbour permutation for integer cochains is i↦i+1.
-Native Equiv.ofBijective uses the actual cancellation and predecessor
-witness, leaving the original integer indexing intact. -/
+/-- Addition by one is the neighbour permutation of the integer cochain shape.
+
+Source: derived here. -/
 def successor : ℤ ≃ ℤ := Equiv.ofBijective (fun i : ℤ => i + 1) ⟨
   (by intro i j h; exact add_right_cancel h),
   (by intro j; exact ⟨j - 1, sub_add_cancel j 1⟩)⟩
 
-/-- The original complex has actual split-cycle rows B→Z→B and Z→X→B.
-Both splittings are the native ofHasBinaryBiproduct structures. The original
-differential is the displayed projection-inclusion-inclusion composite. -/
+/-- The two biproduct splittings give split-cycle rows for the integer complex.
+
+Source: derived here. -/
 def row : SplitCycleRows complex successor where
   B _ := B
   Z _ := Z
@@ -112,13 +116,14 @@ def row : SplitCycleRows complex successor where
     exact if_pos rfl
   rel_iff _ _ := Iff.rfl
 
-/-- The actual boundary primitive is one in the outgoing B-summand of X,
-using the native biproduct inclusion. It is an element of the original term. -/
+/-- The chosen boundary primitive is one in the outgoing boundary summand.
+
+Source: derived here. -/
 def boundaryPrimitive : X := (biprod.inr : B ⟶ X) (1 : ℤ)
 
-/-- Applying the original differential to boundaryPrimitive and reading
-the incoming boundary coordinate gives one in B. This is a nonzero actual
-boundary, with both native projections and the original map retained. -/
+/-- The differential of the chosen primitive has incoming boundary coordinate one.
+
+Source: derived here. -/
 lemma differential_boundaryPrimitive_read :
     (biprod.fst : Z ⟶ B)
       ((biprod.fst : X ⟶ Z) (differential boundaryPrimitive)) = (1 : ℤ) := by
@@ -129,8 +134,9 @@ lemma differential_boundaryPrimitive_read :
   have h₁ := congrArg (fun f : B ⟶ B => f (1 : ℤ)) h
   simpa only [boundaryPrimitive, ModuleCat.comp_apply, ModuleCat.id_apply] using h₁
 
-/-- The original differential is not zero: the outgoing primitive has
-incoming boundary coordinate one under this exact differential. -/
+/-- The displayed differential is nonzero.
+
+Source: derived here. -/
 lemma differential_ne_zero : differential ≠ 0 := by
   intro h
   have hh := differential_boundaryPrimitive_read
@@ -140,8 +146,9 @@ lemma differential_ne_zero : differential ≠ 0 := by
   simp only [ModuleCat.hom_zero, LinearMap.zero_apply, map_zero] at hh
   exact (by decide : (0 : ℤ) ≠ 1) hh
 
-/-- The same actual boundary primitive is nonzero in X. Otherwise the
-original differential and both projections would read zero instead of one. -/
+/-- The chosen outgoing boundary primitive is nonzero.
+
+Source: derived here. -/
 lemma boundaryPrimitive_ne_zero : boundaryPrimitive ≠ 0 := by
   intro h
   have hh := differential_boundaryPrimitive_read
@@ -151,9 +158,9 @@ lemma boundaryPrimitive_ne_zero : boundaryPrimitive ≠ 0 := by
   simp only [map_zero] at hh
   exact (by decide : (0 : ℤ) ≠ 1) hh
 
-/-- Every actual integer term of the original complex is nonzero, because
-it contains boundaryPrimitive. This statement preserves the original
-unrestricted degree rather than imposing a support bound. -/
+/-- Every term of the unbounded integer complex is nonzero.
+
+Source: derived here. -/
 lemma complex_X_not_isZero (i : ℤ) : ¬ IsZero (complex.X i) := by
   intro h
   have hh := congrArg (fun f : X ⟶ X => f boundaryPrimitive)
@@ -162,13 +169,15 @@ lemma complex_X_not_isZero (i : ℤ) : ¬ IsZero (complex.X i) := by
   simp only [ModuleCat.hom_zero, LinearMap.zero_apply] at hh
   exact boundaryPrimitive_ne_zero hh
 
-/-- The actual homology representative is one in the homology B-summand
-of Z and then in the cycles summand of X, using both native inclusions. -/
+/-- One in the homology summand gives the chosen cycle representative.
+
+Source: derived here. -/
 def homologyOne : X :=
   ((biprod.inr : B ⟶ Z) ≫ (biprod.inl : Z ⟶ X)) (1 : ℤ)
 
-/-- The original differential kills the actual homology representative,
-because its cycles inclusion is killed by the outgoing projection. -/
+/-- The differential kills the chosen homology representative.
+
+Source: derived here. -/
 lemma differential_homologyOne : differential homologyOne = 0 := by
   have h : ((biprod.inr : B ⟶ Z) ≫ (biprod.inl : Z ⟶ X)) ≫ differential = 0 := by
     simp only [differential, Category.assoc, biprod.inl_snd_assoc, comp_zero, zero_comp]
@@ -176,8 +185,9 @@ lemma differential_homologyOne : differential homologyOne = 0 := by
   simpa only [homologyOne, ModuleCat.comp_apply, ModuleCat.hom_zero,
     LinearMap.zero_apply] using hh
 
-/-- The actual row-model projection reads homologyOne as one in the
-original homology B, distinguishing this cycle from every boundary. -/
+/-- The homology projection reads the chosen homology representative as one.
+
+Source: derived here. -/
 lemma homologyProjection_homologyOne : row.homologyProjection.f 0 homologyOne = (1 : ℤ) := by
   have h : ((biprod.inr : B ⟶ Z) ≫ (biprod.inl : Z ⟶ X)) ≫
       (biprod.fst : X ⟶ Z) ≫ (biprod.snd : Z ⟶ B) = 𝟙 B := by
@@ -186,15 +196,16 @@ lemma homologyProjection_homologyOne : row.homologyProjection.f 0 homologyOne = 
   change ((biprod.fst : X ⟶ Z) ≫ (biprod.snd : Z ⟶ B)) homologyOne = 1
   simpa only [homologyOne, ModuleCat.comp_apply, ModuleCat.id_apply] using hh
 
-/-- The original differential followed by the actual row-model projection
-is zero. Both maps are the native split-row maps in this same original X. -/
+/-- The differential followed by the homology projection is zero.
+
+Source: derived here. -/
 lemma differential_comp_homologyProjection : differential ≫ row.homologyProjection.f 0 = 0 := by
   change differential ≫ (biprod.fst : X ⟶ Z) ≫ (biprod.snd : Z ⟶ B) = 0
   simp only [differential, Category.assoc, biprod.inl_fst_assoc, biprod.inl_snd, comp_zero]
 
-/-- For every original x : X, differential(x) differs from homologyOne.
-The actual model projection reads a boundary as zero and the chosen cycle
-as one; no abstract nonboundary witness is assumed. -/
+/-- The chosen homology representative is not the differential of any term element.
+
+Source: derived here. -/
 lemma differential_ne_homologyOne (x : X) : differential x ≠ homologyOne := by
   intro h
   have hh := congrArg (fun y : X => row.homologyProjection.f 0 y) h
@@ -204,15 +215,15 @@ lemma differential_ne_homologyOne (x : X) : differential x ≠ homologyOne := by
   rw [hz', homologyProjection_homologyOne] at hh
   exact (by decide : (0 : ℤ) ≠ 1) hh
 
-/-- The actual native row homotopy supplies a primitive for the explicit
-nonzero boundary at degree zero: apply its predecessor component to the
-original boundary differential(boundaryPrimitive). -/
+/-- The row homotopy returns a primitive for the chosen boundary.
+
+Source: derived here. -/
 def returnedPrimitive : X :=
   row.homotopyIdProjectionSection.hom 0 (-1) (differential boundaryPrimitive)
 
-/-- The returned native homotopy primitive has exactly the original
-boundary as its differential. This follows from the actual homotopy comm
-equation, differential²=0 and the original projection's zero boundary value. -/
+/-- The differential of the returned primitive is the chosen boundary.
+
+Source: derived here. -/
 lemma differential_returnedPrimitive :
     differential returnedPrimitive = differential boundaryPrimitive := by
   have h := row.homotopyIdProjectionSection.comm 0
@@ -230,41 +241,43 @@ lemma differential_returnedPrimitive :
   have he := congrArg (fun f : X ⟶ X => f boundaryPrimitive) hp
   simpa only [returnedPrimitive, ModuleCat.comp_apply] using he.symm
 
-/-- The original unbounded integer complex is natively K-projective.
-Its actual row model has projective regular-module terms and zero
-differentials, and the proved original homotopy equivalence transports
-the native criterion. Term-projectivity alone is not used as a criterion. -/
+/-- The unbounded integer complex is K-projective.
+
+Source: derived here. -/
 lemma complex_isKProjective : complex.IsKProjective := by
-  let M := zeroDifferentialModel row.H (ComplexShape.up ℤ)
+  let M := ((zeroDifferentialFunctor (ComplexShape.up ℤ)).obj row.H)
   letI : ∀ i, Projective (M.X i) := fun _ => by change Projective B; infer_instance
   letI : M.IsKProjective :=
     CochainComplex.isKProjective_of_projective_of_zeroDifferentials M (fun _ _ => rfl)
   exact row.homotopyEquiv.symm.isKProjective
 
-/-- The actual opposite integer-cochain realization is K-injective.
-Its model terms are the native injective opposites of the projective
-regular modules, and its homotopy equivalence is transported natively. -/
+/-- The opposite integer-cochain realization is K-injective.
+
+Source: derived here. -/
 lemma complex_op_isKInjective :
     ((CochainComplex.opEquivalence (ModuleCat ℤ)).functor.obj (op complex)).IsKInjective := by
-  let M := zeroDifferentialModel row.H (ComplexShape.up ℤ)
+  let M := ((zeroDifferentialFunctor (ComplexShape.up ℤ)).obj row.H)
   let N := (CochainComplex.opEquivalence (ModuleCat ℤ)).functor.obj (op M)
   letI : ∀ i, Injective (N.X i) := fun _ => by change Injective (op B); infer_instance
   letI : N.IsKInjective := CochainComplex.isKInjective_of_injective_of_zeroDifferentials N
     (by intro i j; change (0 : B ⟶ B).op = 0; exact CategoryTheory.Limits.op_zero _ _)
   exact row.homotopyEquiv.opCochain.isKInjective
 
-/-- The original self-map doubleMap is id_complex + id_complex. It is an
-actual chain map of the nonzero original integer complex. -/
+/-- The complex endomorphism is the sum of two identities.
+
+Source: derived here. -/
 def doubleMap : complex ⟶ complex := 𝟙 complex + 𝟙 complex
 
-/-- The actual row-model readout of doubleMap is the sum of the two
-original model identities, using the proved additive and identity laws. -/
+/-- The model readout of the double map is twice the model identity.
+
+Source: derived here. -/
 lemma modelMap_doubleMap : row.modelMap row doubleMap =
-    𝟙 (zeroDifferentialModel row.H (ComplexShape.up ℤ)) + 𝟙 _ := by
+    𝟙 (((zeroDifferentialFunctor (ComplexShape.up ℤ)).obj row.H)) + 𝟙 _ := by
   rw [doubleMap, row.modelMap_add, row.modelMap_id]
 
-/-- The original doubleMap is not null-homotopic. Its actual model
-component sends one in the regular integer homology module to two. -/
+/-- The double map is not null-homotopic.
+
+Source: derived here. -/
 lemma doubleMap_not_nullHomotopic : ¬ Nonempty (Homotopy doubleMap 0) := by
   intro h
   have hm := (row.modelMap_eq_zero_iff_nonempty_homotopy_zero row doubleMap).mpr h
@@ -273,29 +286,32 @@ lemma doubleMap_not_nullHomotopic : ¬ Nonempty (Homotopy doubleMap 0) := by
   change (2 : ℤ) = 0 at hh
   exact (by decide : (2 : ℤ) ≠ 0) hh
 
-/-- The actual doubling map on the regular boundary/homology module is
-the sum of its two native identities. -/
+/-- The integer summand endomorphism is the sum of two identities.
+
+Source: derived here. -/
 def doubleB : B ⟶ B := 𝟙 B + 𝟙 B
 
-/-- The original doubling map B→B is mono: equality x+x=y+y of integers
-implies x=y. This is an actual native ModuleCat monomorphism. -/
+/-- Doubling on the rank-one integer module is a monomorphism.
+
+Source: derived here. -/
 lemma doubleB_mono : Mono doubleB :=
   (ModuleCat.mono_iff_injective doubleB).mpr (by
     intro x y h
     change x + x = y + y at h
     omega)
 
-/-- The original doubling map B→B is not epi: no integer x satisfies
-x+x=1. This is an actual native epimorphism obstruction. -/
+/-- Doubling on the rank-one integer module is not an epimorphism.
+
+Source: derived here. -/
 lemma doubleB_not_epi : ¬ Epi doubleB := by
   intro h
   obtain ⟨x, hx⟩ := (ModuleCat.epi_iff_surjective doubleB).mp h (1 : ℤ)
   change x + x = 1 at hx
   omega
 
-/-- The original doubleMap is not a quasi-isomorphism. If it were, its
-actual model map would be a zero-differential quasi-isomorphism and hence
-an isomorphism; its degree-zero component would make doubleB epi. -/
+/-- The double complex map is not a quasi-isomorphism.
+
+Source: derived here. -/
 lemma doubleMap_not_quasiIso : ¬ QuasiIso doubleMap := by
   intro h
   letI : QuasiIso doubleMap := h
@@ -313,17 +329,19 @@ lemma doubleMap_not_quasiIso : ¬ QuasiIso doubleMap := by
   rw [modelMap_doubleMap] at hm
   exact doubleB_not_epi hm
 
-/-- The actual coefficient object is the integer module ZMod 2. The
-coefficient functor below is its native tensor-left functor. -/
+/-- The coefficient module is the integer module ZMod two.
+
+Source: derived here. -/
 abbrev modTwo : ModuleCat ℤ := ModuleCat.of ℤ (ZMod 2)
 
-/-- The original additive coefficient functor is (ZMod 2)⊗ℤ− in the native
-ModuleCat monoidal structure. Exactness is not an assumption. -/
+/-- Tensoring on the left by ZMod two is the additive coefficient functor.
+
+Source: derived here. -/
 def tensorModTwo : ModuleCat ℤ ⥤ ModuleCat ℤ := MonoidalCategory.tensorLeft modTwo
 
-/-- For every actual integer module A, every element of tensorModTwo(A)
-has double zero. Native tensor induction has its two tmul/add cases;
-the coefficient relation is the literal 2=0 in ZMod 2. -/
+/-- Every element of the tensor coefficient image has double zero.
+
+Source: derived here. -/
 lemma tensorModTwo_double_zero (A : ModuleCat ℤ) (x : tensorModTwo.obj A) : x + x = 0 := by
   change (x : ZMod 2 ⊗[ℤ] A) + x = 0
   induction x using TensorProduct.inductionOn with
@@ -335,8 +353,9 @@ lemma tensorModTwo_double_zero (A : ModuleCat ℤ) (x : tensorModTwo.obj A) : x 
   | add x y hx hy =>
       rw [add_add_add_comm, hx, hy, zero_add]
 
-/-- The actual nonzero tensor element 1⊗1 in tensorModTwo(B) is detected
-by the native right-unit linear equivalence, which reads it as 1 in ZMod 2. -/
+/-- The tensor element one tensor one is nonzero.
+
+Source: derived here. -/
 lemma tensorModTwo_one_tmul_one_ne_zero :
     ((1 : ZMod 2) ⊗ₜ[ℤ] (1 : ℤ) : tensorModTwo.obj B) ≠ 0 := by
   intro h
@@ -345,9 +364,9 @@ lemma tensorModTwo_one_tmul_one_ne_zero :
     simpa only [TensorProduct.rid_tmul, one_smul, map_zero] using hh
   exact (by decide : (1 : ZMod 2) ≠ 0) he
 
-/-- The actual coefficient image of the original mono doubleB is zero.
-Native additivity maps its two original identities to two identities on
-the actual tensor object, whose every element has double zero. -/
+/-- The coefficient image of the integer doubling map is zero.
+
+Source: derived here. -/
 lemma tensorModTwo_map_doubleB : tensorModTwo.map doubleB = 0 := by
   rw [doubleB, tensorModTwo.map_add, tensorModTwo.map_id]
   apply ModuleCat.hom_ext
@@ -356,9 +375,9 @@ lemma tensorModTwo_map_doubleB : tensorModTwo.map doubleB = 0 := by
   change x + x = 0
   exact tensorModTwo_double_zero B x
 
-/-- The actual coefficient image of the original mono doubleB is not
-mono, because it is zero on the nonzero actual tensor element 1⊗1.
-This is a concrete nonflat coefficient loss, not an assumed failure. -/
+/-- The coefficient image of the integer doubling monomorphism is not monic.
+
+Source: derived here. -/
 lemma tensorModTwo_map_doubleB_not_mono : ¬ Mono (tensorModTwo.map doubleB) := by
   intro h
   have hi := (ModuleCat.mono_iff_injective (tensorModTwo.map doubleB)).mp h
@@ -366,8 +385,9 @@ lemma tensorModTwo_map_doubleB_not_mono : ¬ Mono (tensorModTwo.map doubleB) := 
       tensorModTwo.map doubleB 0 := by rw [tensorModTwo_map_doubleB]; rfl
   exact tensorModTwo_one_tmul_one_ne_zero (hi he)
 
-/-- Applying the original additive coefficient functor to doubleMap gives
-the zero actual chain map of the mapped original complex, in every degree. -/
+/-- The coefficient image of the double complex map is zero.
+
+Source: derived here. -/
 lemma tensorModTwo_map_doubleMap :
     (tensorModTwo.mapHomologicalComplex (ComplexShape.up ℤ)).map doubleMap = 0 := by
   apply HomologicalComplex.hom_ext
@@ -380,17 +400,17 @@ lemma tensorModTwo_map_doubleMap :
   change x + x = 0
   exact tensorModTwo_double_zero X x
 
-/-- The actual coefficient model readout of doubleMap is zero in the
-mapped split row. The original readout was nonzero, and no coefficient
-faithfulness or expected homology comparison is assumed. -/
+/-- The coefficient image of the double complex map has zero model readout.
+
+Source: derived here. -/
 lemma tensorModTwo_modelMap_doubleMap :
     (row.mapCoefficient tensorModTwo).modelMap (row.mapCoefficient tensorModTwo)
       ((tensorModTwo.mapHomologicalComplex (ComplexShape.up ℤ)).map doubleMap) = 0 := by
   rw [tensorModTwo_map_doubleMap, modelMap_zero]
 
-/-- The actual mapped doubleMap is null-homotopic, whereas the original
-doubleMap is not. The native mapped split row and its model-zero criterion
-give the homotopy, preserving the original additive coefficient functor. -/
+/-- The coefficient image of the double map is null-homotopic.
+
+Source: derived here. -/
 def tensorModTwo_doubleMap_homotopyZero :
     Homotopy ((tensorModTwo.mapHomologicalComplex (ComplexShape.up ℤ)).map doubleMap) 0 :=
   (row.mapCoefficient tensorModTwo).homotopyOfModelMapEq (row.mapCoefficient tensorModTwo)

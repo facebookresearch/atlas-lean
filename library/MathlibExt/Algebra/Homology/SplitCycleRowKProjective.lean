@@ -14,13 +14,11 @@ public import Mathlib.Algebra.Homology.CochainComplexOpposite
 public import Mathlib.CategoryTheory.Preadditive.Injective.Basic
 
 /-!
-# Native K-projectivity and opposite K-injectivity of actual split rows
+# K-projectivity and opposite K-injectivity of split-cycle rows
 
-The actual row homotopy model is extended through a native embedding
-into integer cochains. Its zero differentials and projective homology
-terms imply native K-projectivity. The opposite cochain model has actual
-injective terms; its transported homotopy equivalence gives native
-K-injectivity. No boundedness or expected middle equivalence is supplied.
+Extension along a shape embedding transports the split-row homotopy equivalence to integer
+cochains. Projective homology objects make the zero-differential extension K-projective.
+Opposite cochain duality turns these model terms into injectives and transports K-injectivity.
 -/
 
 @[expose] public noncomputable section
@@ -46,7 +44,7 @@ private lemma projective_extend_X (M : HomologicalComplex C c)
   · exact (M.isZero_extend_X a i' (fun i hi => h ⟨i, hi⟩)).projective
 
 private lemma zeroDifferentials_extend (M : HomologicalComplex C c)
-    (hd : ∀ i j, M.d i j = 0) (a : c.Embedding c') (i' j' : ι') :
+    (hd : HomologicalComplex.ZeroDifferential M) (a : c.Embedding c') (i' j' : ι') :
     (M.extend a).d i' j' = 0 := by
   classical
   by_cases hi : ∃ i, a.f i = i'
@@ -62,35 +60,39 @@ namespace SplitCycleRows
 variable {K : HomologicalComplex C c} {e : ι ≃ ι} (R : SplitCycleRows K e)
   (a : c.Embedding (ComplexShape.up ℤ)) [a.IsRelIff]
 
-/-- The native extension of the actual row projector is a homotopy
-equivalence. The witness is obtained from the proved row equivalence and
-native extension of homotopies, not from a supplied model comparison. -/
+/-- Extension along a shape embedding carries the split-row homology projection to a homotopy
+equivalence.
+
+Source: derived here. -/
 def extendedHomotopyEquiv :
-    HomotopyEquiv (K.extend a) ((zeroDifferentialModel R.H c).extend a) :=
+    HomotopyEquiv (K.extend a) ((((zeroDifferentialFunctor c).obj R.H)).extend a) :=
   Classical.choose
     ((HomologicalComplex.homotopyEquivalences_extendMap_iff
       R.homologyProjection a).mpr R.homotopyEquiv.homotopyEquivalences_hom)
 
-/-- The chosen native extension equivalence has the actual extended row
-projection as its forward morphism. -/
+/-- The forward map of the extended equivalence is the extended homology projection.
+
+Source: derived here. -/
 lemma extendedHomotopyEquiv_hom :
     (R.extendedHomotopyEquiv a).hom = extendMap R.homologyProjection a :=
   Classical.choose_spec
     ((HomologicalComplex.homotopyEquivalences_extendMap_iff
       R.homologyProjection a).mpr R.homotopyEquiv.homotopyEquivalences_hom)
 
-/-- The actual extended row projection is a native quasi-isomorphism by
-the constructed extended homotopy equivalence. -/
+/-- The extended homology projection is a quasi-isomorphism.
+
+Source: derived here. -/
 lemma quasiIso_extendedHomologyProjection : QuasiIso (extendMap R.homologyProjection a) := by
   rw [← R.extendedHomotopyEquiv_hom a]
   exact (R.extendedHomotopyEquiv a).quasiIso_hom
 
-/-- Projective original homology summands and the actual split rows imply
-native K-projectivity of their integer-cochain extension. The model's terms
-are projective and its differentials are zero; no support bound is used. -/
+/-- Projective homology objects give K-projectivity of the integer-cochain extension of a split-
+cycle-row complex.
+
+Source: derived here. -/
 lemma isKProjective_extend (hH : ∀ i, Projective (R.H i)) :
     CochainComplex.IsKProjective (K.extend a) := by
-  let M := zeroDifferentialModel R.H c
+  let M := ((zeroDifferentialFunctor c).obj R.H)
   letI : ∀ i, Projective (M.X i) := fun i => hH i
   letI : ∀ n, Projective ((M.extend a).X n) := fun n => projective_extend_X M a n
   letI : CochainComplex.IsKProjective (M.extend a) :=
@@ -109,8 +111,9 @@ open CategoryTheory Opposite
 variable {C : Type u} [Category.{v} C] [Abelian C]
   {K L : CochainComplex C ℤ}
 
-/-- The explicit native opposite cochain equivalence transports the two
-actual maps and their homotopies. Its source and target reverse order. -/
+/-- Opposite cochain duality reverses the maps and homotopies of a homotopy equivalence.
+
+Source: derived here. -/
 def opCochain (h : HomotopyEquiv K L) :
     HomotopyEquiv ((CochainComplex.opEquivalence C).functor.obj (op L))
       ((CochainComplex.opEquivalence C).functor.obj (op K)) where
@@ -131,7 +134,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 private lemma isKInjective_op_of_projective_of_zeroDifferentials
     (M : CochainComplex C ℤ) [∀ i, Projective (M.X i)]
-    (hd : ∀ i j, M.d i j = 0) :
+    (hd : HomologicalComplex.ZeroDifferential M) :
     ((opEquivalence C).functor.obj (op M)).IsKInjective := by
   let L := (opEquivalence C).functor.obj (op M)
   letI : ∀ i, Injective (L.X i) := by
@@ -154,13 +157,12 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   {ι : Type w} {c : ComplexShape ι} {K : HomologicalComplex C c} {e : ι ≃ ι}
   (R : SplitCycleRows K e) (a : c.Embedding (ComplexShape.up ℤ)) [a.IsRelIff]
 
-/-- The actual opposite cochain realization of an extended split row is
-natively K-injective. Projective homology terms become injective opposite
-model terms, and the constructed opposite homotopy equivalence transports
-that criterion. No global K-injective existence or bound is assumed. -/
+/-- Projective homology objects give K-injectivity of the opposite integer-cochain extension.
+
+Source: derived here. -/
 lemma isKInjective_op_extend (hH : ∀ i, Projective (R.H i)) :
     ((CochainComplex.opEquivalence C).functor.obj (op (K.extend a))).IsKInjective := by
-  let M := zeroDifferentialModel R.H c
+  let M := ((zeroDifferentialFunctor c).obj R.H)
   letI : ∀ i, Projective (M.X i) := fun i => hH i
   letI : ∀ n, Projective ((M.extend a).X n) := fun n => projective_extend_X M a n
   letI : ((CochainComplex.opEquivalence C).functor.obj (op (M.extend a))).IsKInjective :=

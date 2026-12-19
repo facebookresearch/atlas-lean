@@ -12,15 +12,12 @@ public import MathlibExt.Algebra.Homology.SplitCycleRowHomotopyModel
 public import Mathlib.CategoryTheory.Iso
 
 /-!
-# Actual weak equivalences between split-cycle rows
+# Weak equivalences of split-cycle-row complexes
 
-A quasi-isomorphism between zero-differential complexes is an actual
-isomorphism: the native cycles and homology projections identify each
-term with its homology. For actual split-cycle rows, conjugating a given
-quasi-isomorphism by the constructed row maps gives that situation.
-Native homotopy composition then constructs a homotopy equivalence whose
-forward morphism is the original map. No boundedness or expected inverse
-is an input.
+For zero-differential complexes, cycle inclusions and homology projections identify the degree
+maps with homology maps, so a quasi-isomorphism is an isomorphism. Conjugating a quasi-
+isomorphism of split-cycle-row complexes by their homology sections and projections gives a
+homotopy inverse whose forward map is the given map.
 -/
 
 @[expose] public noncomputable section
@@ -36,16 +33,17 @@ open CategoryTheory CategoryTheory.Limits
 variable {C : Type u} [Category.{v} C] [Abelian C]
   {ι : Type w} {c : ComplexShape ι} {K L : HomologicalComplex C c}
 
-/-- An actual quasi-isomorphism between zero-differential complexes is an
-isomorphism in any complex shape. Native cycles/homology isomorphisms factor
-each original term map through its actual homology map. -/
+/-- A quasi-isomorphism between zero-differential complexes is an isomorphism.
+
+Source: derived here. -/
 lemma isIso_of_quasiIso_of_zeroDifferentials (f : K ⟶ L) [QuasiIso f]
-    (hK : ∀ i j, K.d i j = 0) (hL : ∀ i j, L.d i j = 0) : IsIso f := by
+    (hK : HomologicalComplex.ZeroDifferential K)
+    (hL : HomologicalComplex.ZeroDifferential L) : IsIso f := by
   haveI (i : ι) : IsIso (f.f i) := by
-    letI := K.isIso_iCycles i (c.next i) rfl (hK i (c.next i))
-    letI := L.isIso_iCycles i (c.next i) rfl (hL i (c.next i))
-    letI := K.isIso_homologyπ (c.prev i) i rfl (hK (c.prev i) i)
-    letI := L.isIso_homologyπ (c.prev i) i rfl (hL (c.prev i) i)
+    letI := HomologicalComplex.ZeroDifferential.isIso_cycles hK i
+    letI := HomologicalComplex.ZeroDifferential.isIso_cycles hL i
+    letI := HomologicalComplex.ZeroDifferential.isIso_projection hK i
+    letI := HomologicalComplex.ZeroDifferential.isIso_projection hL i
     letI : IsIso (homologyMap f i) :=
       (quasiIsoAt_iff_isIso_homologyMap f i).mp (inferInstance : QuasiIsoAt f i)
     have hf : f.f i = inv (K.iCycles i) ≫ K.homologyπ i ≫ homologyMap f i ≫
@@ -70,10 +68,10 @@ namespace SplitCycleRows
 
 variable {eK eL : ι ≃ ι} (RK : SplitCycleRows K eK) (RL : SplitCycleRows L eL)
 
-/-- An actual quasi-isomorphism between the two split rows has a constructed
-native homotopy inverse. The actual model map is section_K, original f,
-projection_L; its isomorphism follows from the proved zero-differential
-criterion and native quasi-isomorphism composition. -/
+/-- A quasi-isomorphism between split-cycle-row complexes has a homotopy inverse obtained from their
+homology models.
+
+Source: derived here. -/
 def homotopyEquivOfQuasiIso (f : K ⟶ L) [QuasiIso f] : HomotopyEquiv K L := by
   let M := RK.homologySection ≫ f ≫ RL.homologyProjection
   letI : QuasiIso RK.homologySection := RK.quasiIso_homologySection
@@ -97,8 +95,9 @@ def homotopyEquivOfQuasiIso (f : K ⟶ L) [QuasiIso f] : HomotopyEquiv K L := by
     EL.homotopyHomInvId.compLeftId f
   exact E.copy ((Homotopy.ofEq he).trans (h₁.trans h₂))
 
-/-- The native homotopy equivalence constructed from the original weak
-equivalence retains that exact original map as its forward morphism. -/
+/-- The forward map of the constructed homotopy equivalence is the given quasi-isomorphism.
+
+Source: derived here. -/
 lemma homotopyEquivOfQuasiIso_hom (f : K ⟶ L) [QuasiIso f] :
     (RK.homotopyEquivOfQuasiIso RL f).hom = f := rfl
 

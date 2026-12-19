@@ -12,13 +12,12 @@ public import MathlibExt.Algebra.Homology.SplitCycleRowModelMaps
 public import Mathlib.Algebra.Homology.HomotopyCategory
 
 /-!
-# Functorial actual split-row models and their homotopy-category comparison
+# Functorial models and splitting-choice comparisons
 
-A diagram with supplied actual split rows has a strict zero-differential
-model functor. Its projection is natural in the native homotopy category,
-using the proved original homotopies. Different supplied splittings give
-actual model isomorphisms with composition and choice naturality. The
-original diagram and its maps are retained throughout.
+Split-cycle rows at each object of a diagram give a functor of canonical zero-differential
+models. Natural transformations give model transformations. The model choices compare by natural
+isomorphisms satisfying identity, symmetry and cocycle laws. After quotienting by homotopy, the
+original diagram is naturally isomorphic to the model diagram.
 -/
 
 @[expose] public noncomputable section
@@ -39,11 +38,11 @@ section Choice
 variable {K : HomologicalComplex C c} {eR eS eT : ι ≃ ι}
   (R : SplitCycleRows K eR) (S : SplitCycleRows K eS) (T : SplitCycleRows K eT)
 
-/-- For two actual split rows R,S of the same original K, their actual
-zero-differential models are isomorphic. The forward and inverse maps are
-the model readouts of id_K in the two orders. Both inverse identities are
-earned from modelMap composition and its identity law. -/
-def modelChoiceIso : zeroDifferentialModel R.H c ≅ zeroDifferentialModel S.H c where
+/-- Two splitting choices on one complex give isomorphic zero-differential model complexes.
+
+Source: derived here. -/
+def modelChoiceIso :
+    ((zeroDifferentialFunctor c).obj R.H) ≅ ((zeroDifferentialFunctor c).obj S.H) where
   hom := R.modelMap S (𝟙 K)
   inv := S.modelMap R (𝟙 K)
   hom_inv_id := by
@@ -57,34 +56,38 @@ def modelChoiceIso : zeroDifferentialModel R.H c ≅ zeroDifferentialModel S.H c
           S.modelMap S (𝟙 K ≫ 𝟙 K) := (S.modelMap_comp R S _ _).symm
       _ = 𝟙 _ := by rw [Category.id_comp, S.modelMap_id]
 
-/-- For actual rows R,S of K, the forward choice map is precisely R's
-original section followed by S's original projection. This formula retains
-the supplied splittings and has no expected choice isomorphism as input. -/
+/-- The forward choice comparison is the first section followed by the second projection.
+
+Source: derived here. -/
 lemma modelChoiceIso_hom :
     (R.modelChoiceIso S).hom = R.homologySection ≫ S.homologyProjection := by
   change (R.homologySection ≫ 𝟙 K) ≫ S.homologyProjection = _
   rw [Category.comp_id]
 
-/-- For actual rows R,S of K, the inverse choice map uses S's original
-section and R's original projection, with the order reversed. -/
+/-- The inverse choice comparison is the second section followed by the first projection.
+
+Source: derived here. -/
 lemma modelChoiceIso_inv :
     (R.modelChoiceIso S).inv = S.homologySection ≫ R.homologyProjection := by
   change (S.homologySection ≫ 𝟙 K) ≫ R.homologyProjection = _
   rw [Category.comp_id]
 
-/-- Comparing a supplied split row R of K to itself gives the actual
-identity of its model. This follows from the stored section-projection law. -/
-lemma modelChoiceIso_self : R.modelChoiceIso R = Iso.refl (zeroDifferentialModel R.H c) := by
+/-- Comparing one splitting choice with itself gives the identity isomorphism.
+
+Source: derived here. -/
+lemma modelChoiceIso_self :
+    R.modelChoiceIso R = Iso.refl (((zeroDifferentialFunctor c).obj R.H)) := by
   apply Iso.ext
   exact R.modelMap_id
 
-/-- For actual rows R,S of K, reversing the choice comparison reverses
-the two original model-map formulas. -/
+/-- Reversing the splitting choices gives the inverse comparison.
+
+Source: derived here. -/
 lemma modelChoiceIso_symm : (R.modelChoiceIso S).symm = S.modelChoiceIso R := rfl
 
-/-- For three actual split rows R,S,T of the same K, comparison through S
-equals the direct comparison R→T. The intermediate original projector is
-removed by the proved modelMap composition law, not by a coherence premise. -/
+/-- Choice comparisons satisfy the three-choice cocycle law.
+
+Source: derived here. -/
 lemma modelChoiceIso_trans :
     (R.modelChoiceIso S).trans (S.modelChoiceIso T) = R.modelChoiceIso T := by
   apply Iso.ext
@@ -99,12 +102,11 @@ variable {A : Type uA} [Category.{vA} A]
   (J : A ⥤ HomologicalComplex C c)
   (e : ∀ X : A, ι ≃ ι) (R : ∀ X : A, SplitCycleRows (J.obj X) (e X))
 
-/-- Let J be an actual diagram of complexes in an abelian C, with actual
-split rows R_X and index permutations e_X for each object X of A. Its model
-functor has objects zeroDifferentialModel(R_X.H) and maps the original J(f)
-through the supplied sections and projections. Composition is proved. -/
+/-- A diagram with split-cycle rows gives a functor of canonical zero-differential model complexes.
+
+Source: derived here. -/
 def modelFunctor : A ⥤ HomologicalComplex C c where
-  obj X := zeroDifferentialModel (R X).H c
+  obj X := ((zeroDifferentialFunctor c).obj (R X).H)
   map {X Y} f := (R X).modelMap (R Y) (J.map f)
   map_id X := by
     change (R X).modelMap (R X) (J.map (𝟙 X)) = _
@@ -114,14 +116,15 @@ def modelFunctor : A ⥤ HomologicalComplex C c where
       (R X).modelMap (R Y) (J.map f) ≫ (R Y).modelMap (R Z) (J.map g)
     rw [J.map_comp, (R X).modelMap_comp (R Y) (R Z)]
 
-/-- For the actual diagram J,R and f : X ⟶ Y in A, the model functor
-uses exactly the original chain map J(f) and the supplied model readout. -/
+/-- The model functor maps a diagram arrow by its split-row model readout.
+
+Source: derived here. -/
 lemma modelFunctor_map {X Y : A} (f : X ⟶ Y) :
     (modelFunctor J e R).map f = (R X).modelMap (R Y) (J.map f) := rfl
 
-/-- If the original parameter category A is preadditive and J is additive,
-the actual model functor is additive. The new maps are the native additive
-readouts of the original maps, so no additive-outcome hypothesis is supplied. -/
+/-- An additive diagram has an additive model functor.
+
+Source: derived here. -/
 instance modelFunctor_additive [Preadditive A] [J.Additive] :
     (modelFunctor J e R).Additive where
   map_add {X Y} {f g} := by
@@ -134,10 +137,9 @@ variable {J}
   (e' : ∀ X : A, ι ≃ ι) (S : ∀ X : A, SplitCycleRows (J'.obj X) (e' X))
   (e'' : ∀ X : A, ι ≃ ι) (T : ∀ X : A, SplitCycleRows (J''.obj X) (e'' X))
 
-/-- For an arbitrary actual natural transformation α : J ⟶ J', the two
-supplied row families R,S give a natural transformation of their strict
-model functors. Its component is the original α_X read by R_X and S_X;
-naturality follows from α's original square and modelMap composition. -/
+/-- A natural transformation of diagrams gives a natural transformation of their model functors.
+
+Source: derived here. -/
 def modelNatTrans (α : J ⟶ J') : modelFunctor J e R ⟶ modelFunctor J' e' S where
   app X := (R X).modelMap (S X) (α.app X)
   naturality {X Y} f := by
@@ -147,22 +149,24 @@ def modelNatTrans (α : J ⟶ J') : modelFunctor J e R ⟶ modelFunctor J' e' S 
       ← (R X).modelMap_comp (S X) (S Y)]
     exact congrArg (fun a => (R X).modelMap (S Y) a) (α.naturality f)
 
-/-- For an actual α : J ⟶ J' and object X, the model transformation's
-component is precisely the supplied split-row readout of α_X. -/
+/-- The component of a model transformation is the model readout of the given component map.
+
+Source: derived here. -/
 lemma modelNatTrans_app (α : J ⟶ J') (X : A) :
     (modelNatTrans e R e' S α).app X = (R X).modelMap (S X) (α.app X) := rfl
 
-/-- The identity transformation of an actual diagram J reads as the
-identity transformation of its supplied model functor. -/
+/-- The identity diagram transformation has identity model transformation.
+
+Source: derived here. -/
 lemma modelNatTrans_id :
     modelNatTrans e R e R (𝟙 J) = 𝟙 (modelFunctor J e R) := by
   apply NatTrans.ext
   funext X
   exact (R X).modelMap_id
 
-/-- For actual transformations α : J ⟶ J' and β : J' ⟶ J'', and supplied
-row families R,S,T, the model transformation of α≫β is the composite of
-the two actual model transformations. No invertibility of α or β is used. -/
+/-- Model transformations preserve composition.
+
+Source: derived here. -/
 lemma modelNatTrans_comp (α : J ⟶ J') (β : J' ⟶ J'') :
     modelNatTrans e R e'' T (α ≫ β) =
       modelNatTrans e R e' S α ≫ modelNatTrans e' S e'' T β := by
@@ -170,10 +174,9 @@ lemma modelNatTrans_comp (α : J ⟶ J') (β : J' ⟶ J'') :
   funext X
   exact (R X).modelMap_comp (S X) (T X) (α.app X) (β.app X)
 
-/-- For actual transformations α,β : J ⟶ J', equality of their model
-transformations is equivalent to a native homotopy between α_X and β_X
-at every original object X. This is pointwise homotopy, without asserting
-a stronger homotopy structure on the whole diagram. -/
+/-- Model transformations are equal exactly when their components are pointwise homotopic.
+
+Source: derived here. -/
 lemma modelNatTrans_eq_iff_pointwise_homotopy (α β : J ⟶ J') :
     modelNatTrans e R e' S α = modelNatTrans e R e' S β ↔
       ∀ X : A, Nonempty (Homotopy (α.app X) (β.app X)) := by
@@ -194,11 +197,9 @@ variable {A : Type uA} [Category.{vA} A]
   (J : A ⥤ HomologicalComplex C c)
   (e : ∀ X : A, ι ≃ ι) (R : ∀ X : A, SplitCycleRows (J.obj X) (e X))
 
-/-- For the actual diagram J with supplied split rows R, the original
-diagram and its strict model functor are naturally isomorphic after the
-native homotopy-category quotient. Each component is the native image of
-R_X's constructed HomotopyEquiv. Its square is earned by the actual
-projection homotopy, rather than supplied as a premise. -/
+/-- After the homotopy-category quotient, the diagram is naturally isomorphic to its model functor.
+
+Source: derived here. -/
 def quotientModelNatIso :
     J ⋙ HomotopyCategory.quotient C c ≅
       modelFunctor J e R ⋙ HomotopyCategory.quotient C c :=
@@ -212,24 +213,25 @@ def quotientModelNatIso :
       exact HomotopyCategory.eq_of_homotopy _ _
         ((R X).projectionModelMapHomotopy (R Y) (J.map f)))
 
-/-- At object X of the actual diagram J, the quotient comparison's hom
-is the native quotient of the original split homology projection of R_X. -/
+/-- The forward quotient comparison component is the quotient image of the homology projection.
+
+Source: derived here. -/
 lemma quotientModelNatIso_hom_app (X : A) :
     (quotientModelNatIso J e R).hom.app X =
       (HomotopyCategory.quotient C c).map (R X).homologyProjection := rfl
 
-/-- At the same original X, the inverse quotient comparison is the native
-quotient of the supplied split homology section. -/
+/-- The inverse quotient comparison component is the quotient image of the homology section.
+
+Source: derived here. -/
 lemma quotientModelNatIso_inv_app (X : A) :
     (quotientModelNatIso J e R).inv.app X =
       (HomotopyCategory.quotient C c).map (R X).homologySection := rfl
 
 variable (e' : ∀ X : A, ι ≃ ι) (S : ∀ X : A, SplitCycleRows (J.obj X) (e' X))
 
-/-- Two supplied actual row families R,S on the same J give an actual
-natural isomorphism of their strict model functors. Its pointwise choice
-map uses the original identity of J(X); naturality is proved using strict
-modelMap composition on the original J(f). -/
+/-- Two row families on one diagram give a natural isomorphism of model functors.
+
+Source: derived here. -/
 def modelChoiceNatIso : modelFunctor J e R ≅ modelFunctor J e' S :=
   NatIso.ofComponents (fun X => (R X).modelChoiceIso (S X)) (by
     intro X Y f
@@ -238,14 +240,15 @@ def modelChoiceNatIso : modelFunctor J e R ≅ modelFunctor J e' S :=
     rw [← (R X).modelMap_comp (R Y) (S Y),
       ← (R X).modelMap_comp (S X) (S Y), Category.comp_id, Category.id_comp])
 
-/-- The choice comparison at an original object X of J uses exactly the
-two given pointwise split rows. No fresh choice of a splitting is made. -/
+/-- The choice comparison component is the model readout of the identity at that diagram object.
+
+Source: derived here. -/
 lemma modelChoiceNatIso_hom_app (X : A) :
     (modelChoiceNatIso J e R e' S).hom.app X = ((R X).modelChoiceIso (S X)).hom := rfl
 
-/-- For an actual diagram J and its supplied row family R, comparing the
-family with itself is the actual identity natural isomorphism of its
-strict model functor. This uses the pointwise modelMap identity law. -/
+/-- The self-comparison of a row family is the identity natural isomorphism.
+
+Source: derived here. -/
 lemma modelChoiceNatIso_self :
     modelChoiceNatIso J e R e R = Iso.refl (modelFunctor J e R) := by
   apply Iso.ext
@@ -253,9 +256,9 @@ lemma modelChoiceNatIso_self :
   funext X
   exact (R X).modelMap_id
 
-/-- For two supplied actual row families R,S on J, reversing the choice
-comparison swaps the original pointwise model maps, so it equals the
-comparison from S back to R. -/
+/-- Reversing row-family choices gives the inverse natural comparison.
+
+Source: derived here. -/
 lemma modelChoiceNatIso_symm :
     (modelChoiceNatIso J e R e' S).symm = modelChoiceNatIso J e' S e R := by
   apply Iso.ext
@@ -264,9 +267,9 @@ lemma modelChoiceNatIso_symm :
 
 variable (e'' : ∀ X : A, ι ≃ ι) (T : ∀ X : A, SplitCycleRows (J.obj X) (e'' X))
 
-/-- For three actual row families R,S,T on the same original diagram J,
-comparison through S equals direct comparison from R to T. This is an
-equality of natural isomorphisms earned from the original pointwise maps. -/
+/-- Row-family choice comparisons satisfy the cocycle law.
+
+Source: derived here. -/
 lemma modelChoiceNatIso_trans :
     (modelChoiceNatIso J e R e' S).trans (modelChoiceNatIso J e' S e'' T) =
       modelChoiceNatIso J e R e'' T := by
@@ -277,10 +280,10 @@ lemma modelChoiceNatIso_trans :
     (S X).modelMap (T X) (𝟙 (J.obj X)) = (R X).modelMap (T X) (𝟙 (J.obj X))
   rw [← (R X).modelMap_comp (S X) (T X), Category.id_comp]
 
-/-- For actual J and supplied row families R,S, the original quotient
-projection through R followed by the actual choice map equals the direct
-quotient projection through S. The original projection homotopy earns
-this compatibility; no naturality or choice square is a premise. -/
+/-- The quotient projection and a row-family choice comparison compose to the direct quotient
+projection.
+
+Source: derived here. -/
 lemma quotientModelNatIso_choice :
     (quotientModelNatIso J e R).hom ≫
         Functor.whiskerRight (modelChoiceNatIso J e R e' S).hom

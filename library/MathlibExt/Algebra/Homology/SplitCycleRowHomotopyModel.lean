@@ -13,13 +13,12 @@ public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Mathlib.Algebra.Homology.QuasiIso
 
 /-!
-# Actual split-cycle rows and their native homotopy model
+# Split-cycle rows and their homotopy model
 
-The two adjacent short complexes have actual native splittings. Their
-maps factor the original differential. For a complete complex shape
-whose neighbour graph is an index permutation, the split maps construct
-the zero-differential homology model and a native homotopy equivalence.
-No boundedness or expected model isomorphism is a hypothesis.
+Two adjacent split short complexes factor the differential along an index permutation. Their
+retractions and sections define chain maps between the complex and the canonical zero-
+differential complex of the graded homology objects. The two splitting identities give inverse
+homotopies.
 -/
 
 @[expose] public noncomputable section
@@ -37,7 +36,11 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   {hb : b ≫ p = 0} {hz : z ≫ d = 0}
 
 
-private lemma nestedSplittingIdentity
+/-- Two adjacent splittings decompose the identity into the boundary, homology and outgoing
+components.
+
+Source: derived here. -/
+lemma nestedSplittingIdentity
     (s₁ : (ShortComplex.mk b p hb).Splitting)
     (s₂ : (ShortComplex.mk z d hz).Splitting) :
     s₂.r ≫ s₁.r ≫ b ≫ z + s₂.r ≫ p ≫ s₁.s ≫ z + d ≫ s₂.s = 𝟙 X := by
@@ -59,18 +62,10 @@ open CategoryTheory CategoryTheory.Limits
 variable {C : Type u} [Category.{v} C] [Abelian C]
   {ι : Type w} {c : ComplexShape ι}
 
-/-- The actual zero-differential complex on a graded family in the original
-shape. This is the model object used below, constructed from its components. -/
-def zeroDifferentialModel (H : ι → C) (c : ComplexShape ι) : HomologicalComplex C c where
-  X := H
-  d _ _ := 0
-  shape := by intros; rfl
-  d_comp_d' := by intros; simp
+/-- Two families of split short complexes B → Z → H and Z → K → B factor the differential along the
+given index permutation.
 
-/-- Actual adjacent split-cycle rows for the original complex. The first row
-is B → Z → H and the second is Z → K → B at the next index. The original
-differential is their displayed composite, and the neighbour graph is the
-actual index permutation. The fields are structural maps and splittings. -/
+Source: derived here. -/
 structure SplitCycleRows (K : HomologicalComplex C c) (e : ι ≃ ι) where
   B : ι → C
   Z : ι → C
@@ -90,10 +85,11 @@ namespace SplitCycleRows
 
 variable {K : HomologicalComplex C c} {e : ι ≃ ι} (R : SplitCycleRows K e)
 
-/-- The actual split homology projection uses the cycles retraction followed
-by the original homology quotient. Its chain-map equation follows from the
-two adjacent split rows and the original differential factorization. -/
-def homologyProjection : K ⟶ zeroDifferentialModel R.H c where
+/-- The cycles retraction followed by the homology quotient defines the projection to the canonical
+zero-differential complex.
+
+Source: derived here. -/
+def homologyProjection : K ⟶ ((zeroDifferentialFunctor c).obj R.H) where
   f i := (R.splitting₂ i).r ≫ R.p i
   comm' := by
     intro i j hij
@@ -103,9 +99,11 @@ def homologyProjection : K ⟶ zeroDifferentialModel R.H c where
     simp only [Category.assoc, (R.splitting₂ (e i)).f_r_assoc,
       R.bp, comp_zero]
 
-/-- The actual split homology section uses the original quotient section
-followed by the cycles inclusion. The original differential kills it. -/
-def homologySection : zeroDifferentialModel R.H c ⟶ K where
+/-- The homology section followed by the cycles inclusion defines a chain map from the canonical
+zero-differential complex.
+
+Source: derived here. -/
+def homologySection : ((zeroDifferentialFunctor c).obj R.H) ⟶ K where
   f i := (R.splitting₁ i).s ≫ R.z i
   comm' := by
     intro i j hij
@@ -116,38 +114,48 @@ def homologySection : zeroDifferentialModel R.H c ⟶ K where
     rw [← Category.assoc (R.z i) (R.d i) (R.b (e i) ≫ R.z (e i)),
       R.zd, zero_comp, comp_zero]
 
-/-- The actual split homology section followed by its projection is the
-identity of the constructed graded model. -/
+/-- The homology section followed by its projection is the identity of the zero-differential
+complex.
+
+Source: derived here. -/
 lemma homologySection_comp_projection :
-    R.homologySection ≫ R.homologyProjection = 𝟙 (zeroDifferentialModel R.H c) := by
+    R.homologySection ≫ R.homologyProjection = 𝟙 (((zeroDifferentialFunctor c).obj R.H)) := by
   apply HomologicalComplex.hom_ext
   intro i
   change ((R.splitting₁ i).s ≫ R.z i) ≫ ((R.splitting₂ i).r ≫ R.p i) = 𝟙 (R.H i)
   simp only [Category.assoc, (R.splitting₂ i).f_r_assoc, (R.splitting₁ i).s_g]
 
-private def rowHomComponent (i j : ι) : K.X i ⟶ K.X j := by
+/-- The boundary retractions and outgoing section give the homotopy component along a shape
+relation, and zero otherwise.
+
+Source: derived here. -/
+def rowHomComponent (i j : ι) : K.X i ⟶ K.X j := by
   classical
   exact if h : c.Rel j i then
     (R.splitting₂ i).r ≫ (R.splitting₁ i).r ≫
       eqToHom (congrArg R.B ((R.rel_iff j i).mp h).symm) ≫ (R.splitting₂ j).s
   else 0
 
-private lemma rowHomComponent_successor (i : ι) :
+/-- At a successor pair, the homotopy component is the composite of the two boundary retractions and
+the outgoing section.
+
+Source: derived here. -/
+lemma rowHomComponent_successor (i : ι) :
     R.rowHomComponent (e i) i =
       (R.splitting₂ (e i)).r ≫ (R.splitting₁ (e i)).r ≫ (R.splitting₂ i).s := by
   classical
   have h : c.Rel i (e i) := (R.rel_iff i (e i)).mpr rfl
-  simp only [rowHomComponent, dif_pos h, eqToHom_refl, Category.id_comp]
+  simp only [rowHomComponent, dite_eq_left h, eqToHom_refl, Category.id_comp]
 
-/-- The actual boundary sections give the native homotopy from the identity
-to the split homology projector. Surjectivity of the index permutation
-covers every index, with no endpoint or boundedness assumption. -/
+/-- The boundary sections give a homotopy from the identity to the homology projector.
+
+Source: derived here. -/
 def homotopyIdProjectionSection :
     Homotopy (𝟙 K) (R.homologyProjection ≫ R.homologySection) := by
   classical
   refine { hom := R.rowHomComponent, zero := ?_, comm := ?_ }
   · intro i j h
-    simp only [rowHomComponent, dif_neg h]
+    simp only [rowHomComponent, dite_eq_right h]
   · intro i
     obtain ⟨j, rfl⟩ := e.surjective i
     rw [dNext_eq _ ((R.rel_iff (e j) (e (e j))).mpr rfl),
@@ -168,27 +176,32 @@ def homotopyIdProjectionSection :
       (CategoryTheory.ShortComplex.nestedSplittingIdentity
         (R.splitting₁ (e j)) (R.splitting₂ (e j))).symm
 
-/-- Actual split-cycle rows construct a native homotopy equivalence to the
-zero-differential homology model. The model equivalence is a proved result. -/
-def homotopyEquiv : HomotopyEquiv K (zeroDifferentialModel R.H c) where
+/-- Split-cycle rows give a homotopy equivalence with their canonical zero-differential homology
+complex.
+
+Source: derived here. -/
+def homotopyEquiv : HomotopyEquiv K (((zeroDifferentialFunctor c).obj R.H)) where
   hom := R.homologyProjection
   inv := R.homologySection
   homotopyHomInvId := R.homotopyIdProjectionSection.symm
   homotopyInvHomId := Homotopy.ofEq R.homologySection_comp_projection
 
-/-- The constructed split homology projection is a native quasi-isomorphism
-because its explicit inverse and homotopies give the homology isomorphisms. -/
+/-- The homology projection of split-cycle rows is a quasi-isomorphism.
+
+Source: derived here. -/
 lemma quasiIso_homologyProjection : QuasiIso R.homologyProjection :=
   R.homotopyEquiv.quasiIso_hom
 
-/-- The constructed split homology section is a native quasi-isomorphism
-by the same actual homotopy equivalence. -/
+/-- The homology section of split-cycle rows is a quasi-isomorphism.
+
+Source: derived here. -/
 lemma quasiIso_homologySection : QuasiIso R.homologySection :=
   R.homotopyEquiv.quasiIso_inv
 
-/-- Actual projective boundary and homology terms make the original terms
-projective: the two native splitting isomorphisms exhibit the two successive
-binary biproducts. This is derived from the supplied original structures. -/
+/-- Projective boundary and homology objects make each complex term projective through the two
+splitting biproducts.
+
+Source: derived here. -/
 lemma projective_X_of_projective_boundaries_homology
     (hB : ∀ i, Projective (R.B i)) (hH : ∀ i, Projective (R.H i)) (i : ι) :
     Projective (K.X i) := by

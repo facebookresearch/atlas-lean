@@ -12,13 +12,12 @@ public import MathlibExt.Algebra.Homology.SplitCycleRowModelMaps
 public import Mathlib.Algebra.Homology.Homotopy
 
 /-!
-# Actual split-row models under arbitrary additive coefficient functors
+# Additive coefficient transport of split-cycle-row models
 
-An additive functor maps the given two native splittings and their original
-differential factorization. The image model is compared by an earned native
-component isomorphism. Arbitrary natural coefficient transformations commute
-with the actual model maps. Exactness, projectivity preservation and global
-quasi-isomorphism preservation are not assumed.
+An additive functor maps the two split rows, their homology projection and section, and their
+homotopy equivalence. Identity-component comparisons identify the mapped zero-differential
+models with the models of the mapped graded objects. Natural coefficient transformations give
+componentwise model maps compatible with chain-map readouts.
 -/
 
 @[expose] public noncomputable section
@@ -38,10 +37,9 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   (R : SplitCycleRows K eK) (S : SplitCycleRows L eL)
   (F : C ⥤ D) [F.Additive]
 
-/-- Let R be actual split-cycle rows of K in an abelian C, and let F be
-an arbitrary additive functor to an abelian D. Its image rows use F on the
-original objects and maps, and native Splitting.map on both splittings.
-The original differential factorization is mapped, not assumed anew. -/
+/-- An additive functor maps the objects, maps and splittings of split-cycle rows.
+
+Source: derived here. -/
 def mapCoefficient : SplitCycleRows ((F.mapHomologicalComplex c).obj K) eK where
   B i := F.obj (R.B i)
   Z i := F.obj (R.Z i)
@@ -61,32 +59,33 @@ def mapCoefficient : SplitCycleRows ((F.mapHomologicalComplex c).obj K) eK where
     simp only [Functor.map_comp]
   rel_iff := R.rel_iff
 
-/-- Let H : ι → C and F : C ⥤ D be additive. The actual image of the
-zero-differential complex on H is isomorphic to the zero-differential
-complex on F(H). The native component isomorphisms are identities; the
-chain-map equations are proved using F.map_zero. -/
+/-- An additive functor takes the canonical zero-differential model to the model of the mapped
+graded objects by identity components.
+
+Source: derived here. -/
 def zeroModelCoefficientIso (H : ι → C) :
-    (F.mapHomologicalComplex c).obj (zeroDifferentialModel H c) ≅
-      zeroDifferentialModel (fun i => F.obj (H i)) c :=
+    (F.mapHomologicalComplex c).obj (((zeroDifferentialFunctor c).obj H)) ≅
+      ((zeroDifferentialFunctor c).obj (fun i => F.obj (H i))) :=
   HomologicalComplex.Hom.isoOfComponents (fun i => Iso.refl (F.obj (H i))) (by
     intro i j hij
     change 𝟙 (F.obj (H i)) ≫ 0 = F.map (0 : H i ⟶ H j) ≫ 𝟙 (F.obj (H j))
     simp only [Functor.map_zero, comp_zero, zero_comp])
 
-/-- For additive F and the graded family H in the original shape c, the
-earned coefficient-model isomorphism has the actual identity component
-on F(H_i) in its forward direction. -/
+/-- The forward coefficient comparison has identity degree components.
+
+Source: derived here. -/
 lemma zeroModelCoefficientIso_hom_f (H : ι → C) (i : ι) :
     (zeroModelCoefficientIso (c := c) F H).hom.f i = 𝟙 (F.obj (H i)) := rfl
 
-/-- For the same additive F,H,c, the inverse coefficient-model comparison
-also has the actual identity component on F(H_i). -/
+/-- The inverse coefficient comparison has identity degree components.
+
+Source: derived here. -/
 lemma zeroModelCoefficientIso_inv_f (H : ι → C) (i : ι) :
     (zeroModelCoefficientIso (c := c) F H).inv.f i = 𝟙 (F.obj (H i)) := rfl
 
-/-- For actual rows R and arbitrary additive F, the image row projection
-is F of the original projection followed by the earned model comparison.
-This proves the original coefficient square without a preservation premise. -/
+/-- Coefficient mapping carries the homology projection through the coefficient-model comparison.
+
+Source: derived here. -/
 lemma mapCoefficient_homologyProjection :
     (R.mapCoefficient F).homologyProjection =
       (F.mapHomologicalComplex c).map R.homologyProjection ≫
@@ -97,9 +96,10 @@ lemma mapCoefficient_homologyProjection :
     F.map ((R.splitting₂ i).r ≫ R.p i) ≫ 𝟙 (F.obj (R.H i))
   simp only [Functor.map_comp, Category.comp_id]
 
-/-- For actual rows R and arbitrary additive F, the image row section
-uses the inverse of the earned model comparison followed by F of the
-original section. The native mapped Splitting retains both original maps. -/
+/-- Coefficient mapping carries the homology section through the inverse coefficient-model
+comparison.
+
+Source: derived here. -/
 lemma mapCoefficient_homologySection :
     (R.mapCoefficient F).homologySection =
       (zeroModelCoefficientIso (c := c) F R.H).inv ≫
@@ -110,9 +110,9 @@ lemma mapCoefficient_homologySection :
     𝟙 (F.obj (R.H i)) ≫ F.map ((R.splitting₁ i).s ≫ R.z i)
   simp only [Functor.map_comp, Category.id_comp]
 
-/-- For actual split rows R,S and f : K ⟶ L, an arbitrary additive F
-transports the actual model map by the two earned model isomorphisms.
-No identification of F(homology K) with a separate homology object is input. -/
+/-- Coefficient mapping carries a model map through the two coefficient-model comparisons.
+
+Source: derived here. -/
 lemma mapCoefficient_modelMap (f : K ⟶ L) :
     (R.mapCoefficient F).modelMap (S.mapCoefficient F)
         ((F.mapHomologicalComplex c).map f) =
@@ -128,9 +128,9 @@ lemma mapCoefficient_modelMap (f : K ⟶ L) :
         ((S.splitting₂ i).r ≫ S.p i)) ≫ 𝟙 (F.obj (S.H i))
   simp only [Functor.map_comp, Category.assoc, Category.id_comp, Category.comp_id]
 
-/-- For F,R,S,f and original degree i, the image model-map component is
-exactly F applied to the original model-map component. The two model
-isomorphisms have identity components, so the formula is an actual equality. -/
+/-- The mapped model-map component is the functor image of the model-map component.
+
+Source: derived here. -/
 lemma mapCoefficient_modelMap_f (f : K ⟶ L) (i : ι) :
     ((R.mapCoefficient F).modelMap (S.mapCoefficient F)
       ((F.mapHomologicalComplex c).map f)).f i = F.map ((R.modelMap S f).f i) := by
@@ -140,46 +140,47 @@ lemma mapCoefficient_modelMap_f (f : K ⟶ L) (i : ι) :
   change 𝟙 _ ≫ (F.map ((R.modelMap S f).f i) ≫ 𝟙 _) = _
   simp only [Category.id_comp, Category.comp_id]
 
-/-- For actual rows R and arbitrary additive F, F of the original split
-projection is a native quasi-isomorphism. This special conclusion follows
-from native mapHomotopyEquiv on R's constructed equivalence; it makes no
-claim that F preserves arbitrary quasi-isomorphisms. -/
+/-- An additive functor takes the split homology projection to a quasi-isomorphism.
+
+Source: derived here. -/
 lemma quasiIso_map_homologyProjection :
     QuasiIso ((F.mapHomologicalComplex c).map R.homologyProjection) :=
   (F.mapHomotopyEquiv R.homotopyEquiv).quasiIso_hom
 
-/-- The same actual image of the supplied split section is a native
-quasi-isomorphism for arbitrary additive F, by the transported actual
-homotopy equivalence. No exactness or projectivity preservation is used. -/
+/-- An additive functor takes the split homology section to a quasi-isomorphism.
+
+Source: derived here. -/
 lemma quasiIso_map_homologySection :
     QuasiIso ((F.mapHomologicalComplex c).map R.homologySection) :=
   (F.mapHomotopyEquiv R.homotopyEquiv).quasiIso_inv
 
 variable {F} {G : C ⥤ D} [G.Additive]
 
-/-- Let θ : F ⟶ G be an arbitrary natural coefficient transformation
-between additive functors. For H : ι → C, its actual map of the two
-zero-differential coefficient models is the native mapHomologicalComplex
-component transported by the two earned model isomorphisms. -/
+/-- A natural coefficient transformation gives a map between the canonical zero-differential
+coefficient models.
+
+Source: derived here. -/
 def coefficientModelMap (H : ι → C) (θ : F ⟶ G) :
-    zeroDifferentialModel (fun i => F.obj (H i)) c ⟶
-      zeroDifferentialModel (fun i => G.obj (H i)) c :=
+    ((zeroDifferentialFunctor c).obj (fun i => F.obj (H i))) ⟶
+      ((zeroDifferentialFunctor c).obj (fun i => G.obj (H i))) :=
   (zeroModelCoefficientIso (c := c) F H).inv ≫
-    (θ.mapHomologicalComplex c).app (zeroDifferentialModel H c) ≫
+    (θ.mapHomologicalComplex c).app (((zeroDifferentialFunctor c).obj H)) ≫
       (zeroModelCoefficientIso (c := c) G H).hom
 
-/-- For arbitrary θ : F ⟶ G, H : ι → C and original degree i, the
-actual coefficient-model map has component θ_(H_i). This is the native
-component, with no invertibility or outcome square hypothesis. -/
+/-- The coefficient-model map at a degree is the coefficient transformation at the graded object.
+
+Source: derived here. -/
 lemma coefficientModelMap_f (H : ι → C) (θ : F ⟶ G) (i : ι) :
     (coefficientModelMap (c := c) H θ).f i = θ.app (H i) := by
   change 𝟙 (F.obj (H i)) ≫ θ.app (H i) ≫ 𝟙 (G.obj (H i)) = _
   simp only [Category.id_comp, Category.comp_id]
 
-/-- For additive F and graded H, the identity coefficient transformation
-gives the identity of the actual zero-differential coefficient model. -/
+/-- The identity coefficient transformation gives the identity model map.
+
+Source: derived here. -/
 lemma coefficientModelMap_id (H : ι → C) :
-    coefficientModelMap (c := c) H (𝟙 F) = 𝟙 (zeroDifferentialModel (fun i => F.obj (H i)) c) := by
+    coefficientModelMap (c := c) H (𝟙 F) =
+      𝟙 (((zeroDifferentialFunctor c).obj (fun i => F.obj (H i)))) := by
   apply HomologicalComplex.hom_ext
   intro i
   rw [coefficientModelMap_f]
@@ -187,9 +188,9 @@ lemma coefficientModelMap_id (H : ι → C) :
 
 variable {E : C ⥤ D} [E.Additive]
 
-/-- For arbitrary θ : F ⟶ G and η : G ⟶ E, actual coefficient-model
-maps preserve their composition. The equality uses the original natural
-transformation components at H_i, with neither map required to be invertible. -/
+/-- Coefficient-model maps preserve composition of coefficient transformations.
+
+Source: derived here. -/
 lemma coefficientModelMap_comp (H : ι → C) (θ : F ⟶ G) (η : G ⟶ E) :
     coefficientModelMap (c := c) H (θ ≫ η) =
       coefficientModelMap (c := c) H θ ≫ coefficientModelMap (c := c) H η := by
@@ -199,10 +200,9 @@ lemma coefficientModelMap_comp (H : ι → C) (θ : F ⟶ G) (η : G ⟶ E) :
     coefficientModelMap_f, coefficientModelMap_f]
   rfl
 
-/-- For actual rows R,S, original f : K ⟶ L and arbitrary θ : F ⟶ G,
-the two actual coefficient model maps commute with the original model
-readout. The square is precisely θ's native naturality at each original
-component of modelMap f; no coefficient inverse or preservation is assumed. -/
+/-- Coefficient-model maps commute with the chain-map model readout.
+
+Source: derived here. -/
 lemma coefficientModelMap_modelMap_naturality (f : K ⟶ L) (θ : F ⟶ G) :
     (R.mapCoefficient F).modelMap (S.mapCoefficient F)
         ((F.mapHomologicalComplex c).map f) ≫ coefficientModelMap (c := c) S.H θ =
