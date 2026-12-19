@@ -3,11 +3,13 @@
 Let $n \ge 1$ and let $\varepsilon_1, \dots, \varepsilon_n$ be roots of unity in $\mathbb{C}$, that is, complex numbers each of which satisfies $\varepsilon_i^{N} = 1$ for some positive integer $N$. If
 $\tfrac{1}{n}(\varepsilon_1 + \dots + \varepsilon_n)$ is an algebraic integer, then either $\varepsilon_1 = \varepsilon_2 = \dots = \varepsilon_n$ or $\varepsilon_1 + \dots + \varepsilon_n = 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The elements integral over a commutative ring form a subalgebra](../../../../RingTheory/integral-extensions/algebraic-integers-ring.md), for algebraic integers, the complex numbers integral over $\mathbb{Z}$
 
-## Proof depends on
+Proof prerequisites:
 
 - [Strict triangle inequality for unit complex numbers](../../burnside-s-p-a-q-b-theorem/abs-sum-roots-of-unity-lt.md)
 - [Conjugates](../../../../NumberTheory/heights-mahler-measure/schur-siegel-smyth-trace-problem/conjugates.md), for the roots of the minimal polynomial over $\mathbb{Q}$.
