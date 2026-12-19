@@ -29,7 +29,10 @@ Entropic optimal transport, Schrödinger bridges, Sinkhorn–Knopp Hilbert-metri
 - [Static inverse optimal transport problem for ground-cost recovery](inverse-optimal-transport-cost-recovery.md)
 - [Identifiability up to marginal shifts and convexity of entropic inverse optimal transport](inverse-entropic-ot-identifiability-and-convexity.md)
 - [Dynamic optimal-transport regularization for velocity-field and flow recovery](dynamic-inverse-transport-velocity-recovery.md)
-- [Well-posedness and sparse trajectory representation for dynamic inverse transport](dynamic-ot-inverse-flow-well-posedness.md)
+- [Dynamic inverse transport: well-posedness and sparse minimizers](dynamic-transport-minimizers/README.md)
+- [Pettis criterion for time-dependent observations](pettis-criterion-for-time-dependent-observations.md)
+- [Uniform variation bound for narrowly continuous curves](uniform-variation-bound-for-narrowly-continuous-curves.md)
+- [Finite-dimensional representation of extreme minimizers](finite-dimensional-representation-of-extreme-minimizers.md)
 
 ## Related topics
 
