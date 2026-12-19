@@ -42,8 +42,8 @@ here a normalized mass vector with atom cap 1/K represents log₂ K bits. -/
 def Capped [Fintype Y] (c : ℝ) (q : Y → ℝ) : Prop :=
   (∀ y, 0 ≤ q y ∧ q y ≤ c) ∧ ∑ y, q y = 1
 
-/-- **Statistical distance of finite laws.** For normalized masses this is the sum of all
-positive excesses of the first law over the second, equivalently half their $\ell^1$ distance.
+/-- **Statistical distance of finite laws.** For two real mass vectors on a finite type, the sum
+over all points of the positive excess `max (p y - q y) 0` of the first over the second.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.3.3, Proposition 6.33, p. 193; The source uses statistical distance to a high-entropy law;
 here distance is expressed by summing positive excess masses. -/
@@ -121,8 +121,8 @@ theorem repair_flat [Fintype E] [Nonempty E] [Fintype Y] [DecidableEq Y] (f : E 
 
 /-- **Relocation of repeated edge labels.**
 For a finite labeled endpoint map $f:E\to Y$ and any $|E|$-element output set $T$ containing
-its image, there is a bijection from labels to $T$ retaining precisely one edge per original
-neighbor. The new law on $T$ is flat; exactly $|E|-|\operatorname{image}(f)|$ edges move.
+its image, there is a bijection $g : E \simeq T$ under which exactly $|\operatorname{image}(f)|$
+labels keep their endpoint, so exactly $|E|-|\operatorname{image}(f)|$ labels move.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.3.3, Proof of Proposition 6.33, p. 193; The proof redirects repeated edges;
 here a bijection to any N-element superset of the image moves exactly N−|image| labels. -/
@@ -275,7 +275,12 @@ labeled neighbor map and real tolerance $\varepsilon$. Every input law capped at
 output within TV $\varepsilon$ of a $1/(KD)$-capped law exactly when every $K$-element left set
 has at least $(1-\varepsilon)KD$ distinct neighbors. No graph construction is assumed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.3.3, Proposition 6.33, p. 193; The bit-string equivalence is proved for finite alphabets and integer K, requiring |Y|≥KD; expansion is tested on exactly K vertices. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.3.3, Proposition 6.33, p. 193.
+The source states the equivalence for bit strings with $K = 2^k$; the form for finite alphabets,
+any positive integer $K \le |X|$ and the hypothesis $|Y| \ge KD$ is derived here. Expansion is
+tested on sets of exactly $K$ vertices. -/
+-- The hypothesis `|Y| ≥ KD` is needed: without it no `1/(KD)`-capped law exists (see
+-- `feasible`), while the expansion side can still hold for large `ε`.
 theorem condenser_iff [Fintype X] [Fintype D] [Nonempty D] [Fintype Y] [DecidableEq Y]
     (f : X → D → Y) {K : ℕ} (hk : 0 < K) (hK : K ≤ Fintype.card X)
     (hY : K * Fintype.card D ≤ Fintype.card Y) (ε : ℝ) :
