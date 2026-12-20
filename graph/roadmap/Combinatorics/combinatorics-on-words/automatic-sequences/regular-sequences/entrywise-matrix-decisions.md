@@ -1,27 +1,26 @@
 # Testing matrix digit products entry by entry
 
-Let $S$ be a ring and let $P$ be a property of scalar sequences over $S$. Fix $k\ge 2$. Given square matrices $F_0,\ldots,F_{k-1}$ over $S$ of the same size, define
+Let $S$ be a ring whose elements have a computable encoding and let $P$ be a property of scalar sequences over $S$. Fix $k\ge 2$. Given square matrices $F_0,\ldots,F_{k-1}$ over $S$ of the same size, define
 
 $$
 F(n)=F_{n_0}\cdots F_{n_{s-1}},\qquad (n)_k=n_{s-1}\cdots n_0,
 $$
 
-using the standard expansion, so $F(0)=I$. Suppose a scalar algorithm takes **every** finite base-$k$ linear representation over $S$ as input. On a row $v$, digit matrices $M_0,\ldots,M_{k-1}$ and a column $w$ of compatible sizes, it halts and decides $P$ for the sequence they represent. Then one can decide whether $P$ holds for **all** fixed-entry sequences of $F(n)$, or instead whether it holds for **at least one** of them.
+using the standard expansion, so $F(0)=I$. Suppose a multi-stack machine takes **every** finite base-$k$ linear representation over $S$ as input. On a row $v$, digit matrices $M_0,\ldots,M_{k-1}$ and a column $w$ of compatible sizes, it decides whether $P$ holds for $n \mapsto v\,M(n)\,w$, where $M(n)$ is the digit-matrix product of $M_0,\ldots,M_{k-1}$. Then each of the following is decidable by a multi-stack machine, on input a size $d$ and $F_0,\ldots,F_{k-1}$:
 
-Here $k$-regularity uses Krenn and Shallit’s convention (§1): the $k$-kernel is **contained in** a finitely generated $S$-module of sequences. The algorithm must not require the kernel span itself to be finitely generated. Over $\mathbb Q$ the two conditions agree, since every subspace of a finite-dimensional vector space is finite-dimensional.
+- $P$ holds for every entry sequence $n \mapsto F(n)_{ij}$;
+- $P$ holds for at least one of them.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The digit-matrix product of zero is the identity](k-digit-matrix-prod-zero.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [A linear representation bounds the span of the $k$-kernel](exists-fg-ge-span-k-kernel.md)
-
-## Proof outline
-
-For each row $i$ and column $j$, the scalar sequence $n\mapsto e_i^{\mathsf T}F(n)e_j$ is given by the original digit matrices with the two coordinate vectors as endpoints. This is a finite scalar representation, so the algorithm applies without a separate test on the kernel span. Apply it to each of the finitely many pairs $(i,j)$ and take the conjunction or disjunction of its answers, respectively. The pair stays fixed as $n$ varies.
 
 ## Sources
 
