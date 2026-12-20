@@ -12,8 +12,8 @@ $$
 
 ## Depends on
 
-- [Weighted Laplacian of a multigraph](../../part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
-- [Laplacian quadratic form](../../part-01/graph-laplacians-and-cheeger-s-inequality/dot-product-mul-vec-laplacian.md)
+- [Weighted Laplacian of a multigraph](../graph-laplacians-and-cheeger-s-inequality/laplacian.md)
+- [Laplacian quadratic form](../graph-laplacians-and-cheeger-s-inequality/dot-product-mul-vec-laplacian.md)
 - [Pseudoinverse of a linear map](../../../../LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/pseudoinverse/moore-penrose-pseudoinverse.md)
 
 ## Proof depends on

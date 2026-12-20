@@ -10,8 +10,8 @@ Explicit infinite families of $(p+1)$-regular Cayley graphs of projective linear
 
 ## Depends on
 
-- [Ramanujan graphs and bipartite Ramanujan graphs](../../algebraic-graph-theory/interlacing-families-and-ramanujan-lifts/ramanujan-graphs-and-bipartite-ramanujan-graphs.md)
-- [Cayley digraph](../../algebraic-graph-theory/part-01/directed-cayley-graph.md)
+- [Ramanujan graphs and bipartite Ramanujan graphs](../../../algebraic-graph-theory/graph-spectra/interlacing-families-and-ramanujan-lifts/ramanujan-graphs-and-bipartite-ramanujan-graphs.md)
+- [Cayley digraph](../../../algebraic-graph-theory/part-01/directed-cayley-graph.md)
 
 ## Proof depends on
 

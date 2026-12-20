@@ -10,7 +10,7 @@ A low-conductance cluster near a given seed vertex can be discovered in time pro
 
 ## Depends on
 
-- [Cut conductance, phi-expanders and degree-preserving induced subgraphs](../../../graph-families-and-operations/expander-decomposition-and-pruning/conductance-and-phi-expanders.md)
+- [Cut conductance, phi-expanders and degree-preserving induced subgraphs](../../../graph-families-and-operations/expansion-and-mixing/expander-decomposition-and-pruning/conductance-and-phi-expanders.md)
 - [Volume of a vertex set](volume.md)
 
 ## Proof depends on

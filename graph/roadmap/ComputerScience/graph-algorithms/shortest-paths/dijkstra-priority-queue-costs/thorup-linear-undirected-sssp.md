@@ -6,7 +6,7 @@ In undirected graphs with positive integer edge weights, the single-source short
 
 ## Depends on
 
-- [Weighted Dist](../../../../Combinatorics/not-yet-classified/weighted-distance/weighted-dist.md)
+- [Weighted Dist](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/weighted-distance/weighted-dist.md)
 
 ## Proof depends on
 

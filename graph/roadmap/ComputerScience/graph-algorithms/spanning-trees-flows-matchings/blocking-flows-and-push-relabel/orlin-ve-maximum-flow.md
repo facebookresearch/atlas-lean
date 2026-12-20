@@ -12,7 +12,7 @@ $$
 
 ## Depends on
 
-- [Max-flow min-cut theorem for arc networks](../../../../GraphTheory/matchings-and-flows/flows-on-arc-networks/arc-max-flow-min-cut.md)
+- [Max-flow min-cut theorem for arc networks](../../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/arc-max-flow-min-cut.md)
 
 ## Proof depends on
 

@@ -12,15 +12,15 @@ where $\mathrm{OPT}_{\mathrm{cong}}(G, D)$ is the minimum achievable congestion 
 
 ## Depends on
 
-- [Multicommodity flows and sparsest cuts](../../../GraphTheory/matchings-and-flows/t-joins-dijoins-and-network-flows/multicommodity-flow-and-sparsest-cut.md)
+- [Multicommodity flows and sparsest cuts](../../../GraphTheory/matchings-and-flows/network-flows/t-joins-dijoins-and-network-flows/multicommodity-flow-and-sparsest-cut.md)
 
 ## Proof depends on
 
-- [Fakcharoenphol-Rao-Talwar O(log n) expected-stretch tree embeddings](../../randomized-algorithms/sketching-streaming-and-sublinear-algorithms/johnson-lindenstrauss-optimality-and-metric-embeddings/frt-logarithmic-stretch-tree-embedding.md)
+- [Fakcharoenphol-Rao-Talwar O(log n) expected-stretch tree embeddings](../../randomized-algorithms/sketching-streaming-and-similarity-hashing/sketching-streaming-and-sublinear-algorithms/johnson-lindenstrauss-optimality-and-metric-embeddings/frt-logarithmic-stretch-tree-embedding.md)
 
 ## Expansion
 
-Formalize oblivious routing schemes, relative edge congestion, and routing-tree convex combinations. Follow Räcke's 2008 multiplicative-weights + FRT proof: frame the optimal convex combination of routing trees as a two-player zero-sum game between a tree-embedding player and an edge-weight adversary; given any edge-length vector $\ell$, apply [Fakcharoenphol-Rao-Talwar O(log n) expected-stretch tree embeddings](../../randomized-algorithms/sketching-streaming-and-sublinear-algorithms/johnson-lindenstrauss-optimality-and-metric-embeddings/frt-logarithmic-stretch-tree-embedding.md) to produce a routing tree $T$ with expected edge stretch $O(\log n)$ (so the dual edge-load bound holds on average); apply multiplicative weights update over $O(m \log m)$ iterations to extract a convex combination of trees achieving $O(\log n)$ congestion distortion for all demands simultaneously.
+Formalize oblivious routing schemes, relative edge congestion, and routing-tree convex combinations. Follow Räcke's 2008 multiplicative-weights + FRT proof: frame the optimal convex combination of routing trees as a two-player zero-sum game between a tree-embedding player and an edge-weight adversary; given any edge-length vector $\ell$, apply [Fakcharoenphol-Rao-Talwar O(log n) expected-stretch tree embeddings](../../randomized-algorithms/sketching-streaming-and-similarity-hashing/sketching-streaming-and-sublinear-algorithms/johnson-lindenstrauss-optimality-and-metric-embeddings/frt-logarithmic-stretch-tree-embedding.md) to produce a routing tree $T$ with expected edge stretch $O(\log n)$ (so the dual edge-load bound holds on average); apply multiplicative weights update over $O(m \log m)$ iterations to extract a convex combination of trees achieving $O(\log n)$ congestion distortion for all demands simultaneously.
 
 ## Sources
 
