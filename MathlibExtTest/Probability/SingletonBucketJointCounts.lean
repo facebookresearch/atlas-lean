@@ -27,4 +27,14 @@ private def affine (s : ZMod 3 × ZMod 3) (i : ZMod 3) := s.1*i+s.2
 example : (∀ i j : ZMod 3, i ≠ j → ∀ a b : ZMod 3,
     #{s : ZMod 3 × ZMod 3 | affine s i=a ∧ affine s j=b} = 1) ∧
     #{s : ZMod 3 × ZMod 3 | ∀ i j, affine s i=affine s j → i=j} = 6 := by decide +kernel
+-- The public API on the same example: one marked key, and both factorial-moment totals.
+open Classical in
+example : #{h : Fin 3 → Bool | Alone h 0} = 2 := by
+  simpa [Nat.descFactorial] using joint (I := Fin 3) (B := Bool) {0}
+open Classical in
+example : ∑ h : Fin 3 → Bool, #{i | Alone h i} = 6 := by
+  simpa [Nat.descFactorial] using (moments (I := Fin 3) (B := Bool)).1
+open Classical in
+example : ∑ h : Fin 3 → Bool, #{i | Alone h i} * (#{i | Alone h i} - 1) = 0 := by
+  simpa [Nat.descFactorial] using (moments (I := Fin 3) (B := Bool)).2
 end SingletonBucketJointCountsTest

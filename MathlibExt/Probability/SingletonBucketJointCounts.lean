@@ -89,11 +89,15 @@ theorem joint (S : Finset I) :
     smul_eq_mul,Fintype.card_embedding_eq] at eq; exact eq
 
 open Classical in
-/-- **Factorial moments of the isolated-key count.** Sum over the whole finite hash table
-space. The total number of singleton keys uses one marked key; the total ordered distinct
-pairs of singleton keys uses two. Division by the table count gives the first and second
-factorial moments whenever that space is nonempty. This does not approximate the isolation
-events by independent coin tosses.
+/-- **Factorial moments of the isolated-key count.**
+Let $I$ be a finite set of $n$ keys and $B$ a finite set of $q$ buckets, and for a map
+$h : I \to B$ let $A(h)$ be the number of keys alone in their bucket (`Alone`). Summing over all
+maps $h$, $\sum_h A(h) = n\,(q)_1\,(q-1)^{n-1}$ and
+$\sum_h A(h)\,(A(h)-1) = n(n-1)\,(q)_2\,(q-2)^{n-2}$; that is,
+$\sum_h (A(h))_r = (n)_r\,(q)_r\,(q-r)^{n-r}$ for $r = 1, 2$. Here $(m)_r$ is the falling
+factorial, subtraction of natural numbers is truncated at $0$, and $0^0 = 1$. When there is at
+least one map, dividing by the number $q^n$ of maps gives the first and second factorial moments
+of $A$ for a uniformly random map.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64; §3.5.5, Definition 3.31, p. 72. Definition 3.31 concerns
