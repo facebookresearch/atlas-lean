@@ -8,13 +8,13 @@ $$
 
 ## Depends on
 
-- [Matching databases](matching-databases.md)
+- [Matching databases](../matching-databases.md)
 - [Query characteristic](query-characteristic.md)
-- [Answers](../conjunctive-queries/answers-2.md)
+- [Answers](../../conjunctive-queries/answers-2.md)
 
 ## Proof depends on
 
-- [Matching condition on a relation](is-matching.md)
+- [Matching condition on a relation](../is-matching.md)
 
 ## Sources
 

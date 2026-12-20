@@ -12,18 +12,18 @@ In particular, for sufficiently large $p$ (as $p = \omega(1)$), the failure prob
 
 ## Depends on
 
-- [MPC(eps) model](mpc-model.md)
-- [Matching databases](matching-databases.md)
-- [Query hypergraph and fractional vertex covering number](query-hypergraph-and-fractional-vertex-covering-number.md)
+- [MPC(eps) model](../mpc-model.md)
+- [Matching databases](../matching-databases.md)
+- [Query hypergraph and fractional vertex covering number](../query-hypergraph-and-fractional-vertex-covering-number.md)
 - [Query characteristic](query-characteristic.md)
-- [Answers](../conjunctive-queries/answers-2.md)
+- [Answers](../../conjunctive-queries/answers-2.md)
 
 ## Proof depends on
 
 - [Expected answer bound for deterministic one-round MPC algorithms](one-round-mpc-expected-answers-lower-bound.md)
 - [Expected answer count of a connected query on a random matching database](expected-answers-matching-database.md)
 - [Answer size of a connected query on a matching database](connected-query-answer-size-matching-database.md)
-- [Yao's principle, lower-bound form](../../../../TheoryOfComputation/randomized-and-quantum-complexity/yao-s-minimax-principle/exists-le-expected-cost.md)
+- [Yao's principle, lower-bound form](../../../../../TheoryOfComputation/randomized-and-quantum-complexity/yao-s-minimax-principle/exists-le-expected-cost.md)
 
 ## Remarks
 

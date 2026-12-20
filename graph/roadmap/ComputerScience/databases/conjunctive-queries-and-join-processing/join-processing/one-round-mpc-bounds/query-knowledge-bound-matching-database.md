@@ -22,19 +22,19 @@ $$
 
 ## Depends on
 
-- [Matching databases](matching-databases.md)
-- [Uniform sampling of matching databases](map-independent-permutations.md)
-- [Query hypergraph and fractional vertex covering number](query-hypergraph-and-fractional-vertex-covering-number.md)
+- [Matching databases](../matching-databases.md)
+- [Uniform sampling of matching databases](../map-independent-permutations.md)
+- [Query hypergraph and fractional vertex covering number](../query-hypergraph-and-fractional-vertex-covering-number.md)
 - [Query characteristic](query-characteristic.md)
-- [Answers](../conjunctive-queries/answers-2.md)
+- [Answers](../../conjunctive-queries/answers-2.md)
 
 ## Proof depends on
 
 - [Expected answer count of a connected query on a random matching database](expected-answers-matching-database.md)
 - [Friedgut's inequality for fractional edge covers](friedgut-hypergraph-inequality.md)
-- [Is Fractional Edge Packing](is-fractional-edge-packing.md)
-- [Fractional Edge Packing Values](fractional-edge-packing-values.md)
-- [Strong linear programming duality](../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/strong-linear-programming-duality.md)
+- [Is Fractional Edge Packing](../is-fractional-edge-packing.md)
+- [Fractional Edge Packing Values](../fractional-edge-packing-values.md)
+- [Strong linear programming duality](../../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/strong-linear-programming-duality.md)
 
 ## Sources
 

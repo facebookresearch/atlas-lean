@@ -10,12 +10,12 @@ $$
 
 ## Depends on
 
-- [MPC(eps) model](mpc-model.md)
-- [Matching databases](matching-databases.md)
-- [Uniform sampling of matching databases](map-independent-permutations.md)
-- [Query hypergraph and fractional vertex covering number](query-hypergraph-and-fractional-vertex-covering-number.md)
+- [MPC(eps) model](../mpc-model.md)
+- [Matching databases](../matching-databases.md)
+- [Uniform sampling of matching databases](../map-independent-permutations.md)
+- [Query hypergraph and fractional vertex covering number](../query-hypergraph-and-fractional-vertex-covering-number.md)
 - [Query characteristic](query-characteristic.md)
-- [Answers](../conjunctive-queries/answers-2.md)
+- [Answers](../../conjunctive-queries/answers-2.md)
 
 ## Proof depends on
 

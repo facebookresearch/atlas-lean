@@ -16,9 +16,9 @@ The **HyperCube (HC) algorithm** with shares $(p_1, \dots, p_k)$ and load cap $L
 
 ## Depends on
 
-- [MPC(eps) model](mpc-model.md)
-- [Query](../conjunctive-queries/query.md)
-- [Answers](../conjunctive-queries/answers-2.md)
+- [MPC(eps) model](../mpc-model.md)
+- [Query](../../conjunctive-queries/query.md)
+- [Answers](../../conjunctive-queries/answers-2.md)
 
 ## Sources
 
