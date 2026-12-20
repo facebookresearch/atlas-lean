@@ -8,3 +8,5 @@ $(U : V : W) = (u : v : 1)$. Then every rational solution $(u, v)$ of $v^2 = u^3
 ## Sources
 
 - Dimitrios Poulakis, *Lower Bounds for the Height of Rational Points of Elliptic Curves*, INTEGERS 25 (2025), Article A66, Corollary 1.
+
+The source assumes $ab \ne 0$, $4a^3 + 27b^2 \ne 0$, and $uv \ne 0$; under the same smallness assumption, the bound without the two product restrictions is derived here. No separate nonsingularity hypothesis is needed.

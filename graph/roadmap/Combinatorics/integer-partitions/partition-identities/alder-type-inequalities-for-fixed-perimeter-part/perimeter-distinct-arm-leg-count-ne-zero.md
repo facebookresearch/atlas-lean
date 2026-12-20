@@ -8,3 +8,5 @@ $h_d^{(a)}(m, k) = \binom{m - a - (d - 1)(k - 1)}{k - 1}$.
 ## Sources
 
 - Ling Chen, Isabelle Hernandez, Zain Shields, and Holly Swisher, *Analogues of Alder-Type Partition Inequalities for Fixed Perimeter Partitions*, INTEGERS 24 (2024), Article A102, Lemma 1.
+
+The source assumes $m \ge 1$ and $a \le d + 1$; the extension to $m = 0$ and arbitrary $a \ge 1$ is derived here.

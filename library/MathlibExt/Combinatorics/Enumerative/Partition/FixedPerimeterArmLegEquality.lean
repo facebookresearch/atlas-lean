@@ -33,7 +33,9 @@ positive, and then both sides vanish.
 
 Source: Ling Chen, Isabelle Hernandez, Zain Shields, and Holly Swisher, *Analogues of Alder-Type
 Partition Inequalities for Fixed Perimeter Partitions*, INTEGERS 24 (2024), Article A102,
-Theorem 1. -/
+Theorem 1.
+The source assumes $m \ge 1$ (positive perimeter); the case $m = 0$ (where both counts vanish,
+including zero perimeter at $m = 0, k = 1$) is derived here. -/
 public theorem perimeterDistinctArmLegCount_eq_perimeterResidueArmLegCount
     {d a m k : ℕ} (hd : 0 < d) (ha : 1 ≤ a) (had : a ≤ d + 1) (hk : 0 < k) :
     perimeterDistinctArmLegCount d a m k =
