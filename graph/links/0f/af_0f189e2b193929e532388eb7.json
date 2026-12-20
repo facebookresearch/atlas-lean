@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/eilenberg-mac-lane/eilenberg-mac-lane-module-day-structure.md"}], "id": "af_0f189e2b193929e532388eb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSequence.eilenbergMacLaneModule_dayStructureMap"}}]}

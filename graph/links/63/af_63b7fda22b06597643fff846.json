@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/model-count-preserving-cnf-transformations/satisfies-compact-iff.md"}], "id": "af_63b7fda22b06597643fff846", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.satisfies_compact_iff"}}]}

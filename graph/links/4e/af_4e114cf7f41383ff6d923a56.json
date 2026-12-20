@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/second-moment-eq-weighted-sum.md"}], "id": "af_4e114cf7f41383ff6d923a56", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.KantorovichInequality.second_moment_eq_weighted_sum"}}]}

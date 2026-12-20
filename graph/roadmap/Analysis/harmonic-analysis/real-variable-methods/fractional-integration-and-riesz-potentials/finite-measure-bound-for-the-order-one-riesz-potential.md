@@ -18,7 +18,7 @@ Both norms are on $\Omega$; in particular the target exponent is the same as the
 
 - [Order-one Riesz kernel on finite-measure sets](order-one-riesz-kernel-on-finite-measure-sets.md): the integrals of the kernel in either variable over the finite-measure set have the same uniform bound.
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): for $p>1$ apply Hölder in the kernel-weighted measure: the $p$th power of the potential is bounded by the kernel mass to the power $p-1$ times the integral of $|f|^p$ against the kernel.
-- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): integrate in the other variable and interchange the nonnegative integrals. For $p=1$, this interchange and the kernel-mass bound suffice on their own.
+- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): integrate in the other variable and interchange the nonnegative integrals. For $p=1$, this interchange and the kernel-mass bound suffice on their own.
 
 ## Sources
 

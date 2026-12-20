@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/fin-satisfies.md"}], "id": "af_021e84d7bfea1929035ac7ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.GroundRule.FinSatisfies"}}]}

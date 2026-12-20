@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/missing-not-at-random-the-full-data-mean-is-not/respondent-mean-map-obs-ry.md"}], "id": "af_ef3b999ba872d7377b06c0d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.respondentMean_map_obsRY"}}]}

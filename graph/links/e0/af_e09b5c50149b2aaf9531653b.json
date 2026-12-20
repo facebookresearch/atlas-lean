@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/completeness-of-simulation-methods/states.md"}], "id": "af_e09b5c50149b2aaf9531653b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.UntimedAutomaton.Fragment.states"}}]}

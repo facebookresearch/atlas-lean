@@ -19,17 +19,17 @@ In terms of the Euler operator $\theta = t \frac{d}{dt}$, these operators read $
 ## Depends on
 
 - [Apéry sequences for $\zeta(2)$](apery-zeta-two-sequences.md)
-- [A](../../../../not-yet-classified/sequences/a.md)
-- [B](../../../../not-yet-classified/sequences/b.md)
+- [A](../../../../diophantine-approximation/transcendence-irrationality/sequences/a.md)
+- [B](../../../../diophantine-approximation/transcendence-irrationality/sequences/b.md)
 
 ## Proof depends on
 
 - [Apéry sequences for $\zeta(2)$](apery-zeta-two-sequences.md)
-- [A](../../../../not-yet-classified/sequences/a.md)
-- [B](../../../../not-yet-classified/sequences/b.md)
+- [A](../../../../diophantine-approximation/transcendence-irrationality/sequences/a.md)
+- [B](../../../../diophantine-approximation/transcendence-irrationality/sequences/b.md)
 - [Apéry's recurrence, Casoratian, and denominator bound for $\zeta(2)$](apery-zeta-two-recurrence-and-denominators.md)
-- [A recurrence](../../../../not-yet-classified/recurrence/a-recurrence.md)
-- [B recurrence](../../../../not-yet-classified/recurrence/b-recurrence.md)
+- [A recurrence](../../../../diophantine-approximation/transcendence-irrationality/recurrence/a-recurrence.md)
+- [B recurrence](../../../../diophantine-approximation/transcendence-irrationality/recurrence/b-recurrence.md)
 
 ## Proof route
 

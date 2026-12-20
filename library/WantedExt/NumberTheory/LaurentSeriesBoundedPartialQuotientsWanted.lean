@@ -47,27 +47,6 @@ public theorem_wanted baumSweet_unboundedPartialQuotients (n : ℕ) (hn : 1 < n)
     (hf : f ^ (2 ^ n + 1) + (polyToLaurentInv g)⁻¹ * f + 1 = 0) :
     ¬ LaurentHasBoundedPartialQuotients f
 
-/-- **Baum–Sweet: explicit continued fractions of roots.** Let $n \ge 0$ and let
-$P, Q \in \mathbb{F}_2[x]$ with $P + Q^{2^n} \ne 0$ and $P + Q^{2^n} \ne 1$. Then some
-$f \in \mathbb{F}_2((x^{-1}))$ satisfies $f^{2^n+1} + Q f^{2^n} + P f + QP + 1 = 0$ and has partial
-quotients $b_0 = Q$ and $b_k = P^{2^{(k-1)n}} + Q^{2^{kn}}$ for all $k \ge 1$, that is,
-$f = [Q; P + Q^{2^n}, P^{2^n} + Q^{2^{2n}}, P^{2^{2n}} + Q^{2^{3n}}, \dots]$.
-
-The paper also claims that this root is unique, which fails: for $n = 0$, $P = x$ and $Q = 0$ the
-equation $f(f + x) = 1$ has the two roots $[0; x, x, \dots]$ and $[x; x, x, \dots]$.
-
-Source: Tuangrat Chaichana, Natthaphong Chitmung, and Vichian Laohakosol, *Certain Algebraic
-Formal Laurent Series with Bounded Partial Quotients*, INTEGERS 26 (2026), Article A57,
-Theorem 3 (quoting Baum and Sweet) (`integers-2026-A57-thm-3`). -/
-public theorem_wanted baumSweet_exists_root_continuedFraction (n : ℕ)
-    (P Q : Polynomial (ZMod 2)) (h0 : P + Q ^ (2 ^ n) ≠ 0) (h1 : P + Q ^ (2 ^ n) ≠ 1) :
-    ∃ f : LaurentSeries (ZMod 2),
-      f ^ (2 ^ n + 1) + polyToLaurentInv Q * f ^ (2 ^ n) + polyToLaurentInv P * f +
-          polyToLaurentInv Q * polyToLaurentInv P + 1 = 0 ∧
-        laurentPartialQuotient f 0 = polyToLaurentInv Q ∧
-        ∀ k, 1 ≤ k → laurentPartialQuotient f k =
-          polyToLaurentInv (P ^ (2 ^ ((k - 1) * n)) + Q ^ (2 ^ (k * n)))
-
 /-- **Lasjaunias's criterion for unbounded partial quotients.** Let $\mathbb{F}_q$ be a finite
 field, let $A, B, C, D \in \mathbb{F}_q[x]$ with $\Delta = AD - BC \ne 0$ and $C \ne 0$, and let
 $\alpha \in \mathbb{F}_q((x^{-1}))$ be irrational with $\alpha = (A\alpha^q + B)/(C\alpha^q + D)$.

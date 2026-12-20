@@ -13,6 +13,6 @@ estimated,
 `T*_N = (N^(−1/2) ∑_{m<N} (x_m − E[x_0]) (c_m − E[c_0]))² / (Var(x_0) Var(c_0))`,
 
 converges in distribution under `P`, as `N → ∞`, to the
-[χ² law with one degree of freedom](../../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md),
+[χ² law with one degree of freedom](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md),
 the same limit as the [estimated statistic](tendsto-in-distribution-ca-stat.md). For `N = 0` the
 factor `N^(−1/2)` is taken to be `0`.

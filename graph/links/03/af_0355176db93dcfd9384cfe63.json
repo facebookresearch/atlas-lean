@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/lobachevsky-function-and-ideal-tetrahedra/lobachevsky-triangle.md"}], "id": "af_0355176db93dcfd9384cfe63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.lobachevskyTriangle"}}]}

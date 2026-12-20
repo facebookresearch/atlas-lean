@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/distribution-freeness-of-ranks/monte-carlo-permutation-pvalue-eq-empiri.md"}], "id": "af_42c044ecc76cdbb1428fff27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.monteCarloPermutationPValue_eq_empiricalPValue"}}]}

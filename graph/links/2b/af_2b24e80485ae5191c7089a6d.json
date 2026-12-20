@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/free-presentations-and-path-categories/quiver-hom-dictionary/quiver-eta.md"}], "id": "af_2b24e80485ae5191c7089a6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FixedLabelPathMaps.quiver_eta"}}]}

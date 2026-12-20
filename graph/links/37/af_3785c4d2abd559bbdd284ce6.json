@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/vector-identities-and-inequalities/inner-norm-rpow-smul-sub-ge.md"}], "id": "af_3785c4d2abd559bbdd284ce6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InnerProductSpace.inner_norm_rpow_smul_sub_ge"}}]}

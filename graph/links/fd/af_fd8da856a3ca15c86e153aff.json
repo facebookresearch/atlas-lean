@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/sheafification-and-limits-of-sheaves/limits-and-colimits-of-sheaves/units-presheaf.md"}], "id": "af_fd8da856a3ca15c86e153aff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Sheaf.unitsPresheaf"}}]}

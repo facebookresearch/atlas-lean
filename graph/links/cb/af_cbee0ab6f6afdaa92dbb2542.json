@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/negative-triangle-reductions/is-negative-triangle-iff.md"}], "id": "af_cbee0ab6f6afdaa92dbb2542", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.isNegativeTriangle_iff"}}]}

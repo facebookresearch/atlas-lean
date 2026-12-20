@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-dynamical-systems/covariant-representation/continuous-action.md"}], "id": "af_7fc63f4d58e6559e0fa39a41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StronglyContinuousUnitaryRepresentation.continuous_action"}}]}

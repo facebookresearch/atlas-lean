@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/degree-lt-card.md"}], "id": "af_802dce12c31d2486d28542a2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciTree.Valid.degree_lt_card"}}]}

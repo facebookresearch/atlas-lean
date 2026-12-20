@@ -6,7 +6,7 @@ Call a **circle in $S^2$** a circle of positive radius that is the intersection 
 
 - [Stereographic projection onto the extended complex plane](stereographic-projection.md)
 - [Extended complex plane](extended-complex-plane.md)
-- [Unit Sphere](../../not-yet-classified/sphere-restriction-exponent/unit-sphere.md)
+- [Unit Sphere](../../harmonic-analysis/sphere-restriction-exponent/unit-sphere.md)
 - [Circle in the plane](../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md)
 - [Hyperplane](../../../Geometry/euclidean-geometry/inversion/inversion-in-spheres-and-moebius-transformations/inversions-and-reflections/hyperplane.md)
 - [Is Generalized Sphere](../../../Geometry/euclidean-geometry/inversion/inversion-in-spheres-and-moebius-transformations/generalised-spheres/is-generalized-sphere.md)

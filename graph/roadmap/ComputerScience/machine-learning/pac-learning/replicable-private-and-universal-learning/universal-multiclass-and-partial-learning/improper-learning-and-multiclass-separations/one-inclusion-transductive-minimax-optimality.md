@@ -18,13 +18,13 @@ and the upper bound $\mu_{\mathcal{H}}(m) / m$ is achieved by the deterministic 
 
 ## Depends on
 
-- [One-inclusion graph and the one-inclusion graph predictor](../../../sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-graph-predictor.md)
+- [One-inclusion graph and the one-inclusion graph predictor](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-graph-predictor.md)
 - [One-inclusion hypergraphs, orientations and out-degree](../list-learning-and-multiclass-pseudo-cubes/one-inclusion-hypergraph.md)
 
 ## Proof depends on
 
-- [Edge density and bounded-outdegree orientations of one-inclusion graphs](../../../sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-graph-edge-density.md)
-- [Haussler-Littlestone-Warmuth expected error bound for the one-inclusion predictor](../../../sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-predictor-error-bound.md)
+- [Edge density and bounded-outdegree orientations of one-inclusion graphs](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-graph-edge-density.md)
+- [Haussler-Littlestone-Warmuth expected error bound for the one-inclusion predictor](../../../sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-predictor-error-bound.md)
 
 ## Sources
 

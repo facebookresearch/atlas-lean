@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/bounded-multiplication/norm-mul-zero-at-infty-le.md"}], "id": "af_44a9264dec73bf2a5382ccf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.norm_mulZeroAtInfty_le"}}]}

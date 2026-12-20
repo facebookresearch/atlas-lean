@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/exists-smul-mem-rreach.md"}], "id": "af_5e2f8777e1881a5f6e3488f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.NestedEqualityDecision.NestedNominalSystem.exists_smul_mem_rreach"}}]}

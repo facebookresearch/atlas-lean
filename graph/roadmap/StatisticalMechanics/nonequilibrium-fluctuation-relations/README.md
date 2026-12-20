@@ -8,3 +8,5 @@ Fluctuation relations for Hamiltonian and stochastic dynamics driven out of equi
 - [Fluctuation theorems for entropy production](entropy-production-fluctuation-theorems/README.md)
 - [Langevin–Fokker–Planck detailed balance, linear response, and Onsager reciprocity](langevin-fokker-planck-and-linear-response/README.md)
 - [Gallavotti–Cohen and Lebowitz–Spohn fluctuation theorems](gallavotti-cohen-fluctuation-theorem/README.md)
+- [The Crooks fluctuation theorem for Markov protocols](crooks-fluctuation-theorem/README.md)
+- [The Jarzynski equality for Hamiltonian switching](jarzynski-equality/README.md)

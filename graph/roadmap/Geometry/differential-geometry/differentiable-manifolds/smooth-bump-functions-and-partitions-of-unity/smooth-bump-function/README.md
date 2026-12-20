@@ -11,6 +11,8 @@ On a manifold one does this in the chart at $c$ and extends by $0$ outside the c
 ## Statements
 
 - [Smooth bump function centred at a point](smooth-bump-function-centred-at-a-point.md) — the definition.
+- [A bump equals one near its centre](a-bump-equals-one-near-its-centre.md)
+- [Smoothness of the function determined by bump radii](smoothness-of-the-function-determined-by-bump-ra.md)
 
 ## Sources
 

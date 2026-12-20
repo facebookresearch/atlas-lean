@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/weighted-vertex-cover-by-the-pricing-method/price-le-sum-drop.md"}], "id": "af_2ee348ff3e821c47ee1b31e8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.price_le_sum_drop"}}]}

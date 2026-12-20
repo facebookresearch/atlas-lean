@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/inv-nonneg.md"}], "id": "af_4b7cc6adc7d49d8c64c46edb", "object": [{"location": {"declaration": "Matrix.IsNonsingularMMatrix.inv_nonneg"}}]}
