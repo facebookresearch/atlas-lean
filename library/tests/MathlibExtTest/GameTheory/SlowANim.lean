@@ -16,15 +16,6 @@ namespace MetaMathlibExt.slowANim_n_sub_one_option_of_reduced
 private abbrev start : Fin 3 → ℕ := ![1, 1, 2]
 private abbrev middle : Fin 3 → ℕ := ![1, 0, 1]
 
-private theorem middle_reaches_zero :
-    Relation.ReflTransGen (fun p q => q ∈ slowANimMoves {2} p) middle (fun _ => 0) :=
-  .single (by decide)
-
-private theorem reduced_of_reaches_zero {p : Fin 3 → ℕ}
-    (h : Relation.ReflTransGen (fun x y => y ∈ slowANimMoves {2} x) p (fun _ => 0)) :
-    SlowANimReduced {2} p :=
-  fun _ => ⟨_, h, slowANimMoves_zero _, rfl⟩
-
 -- Omitting an odd stack sends residue 0 to 2 and leaves two odd stacks.
 example :
     (∑ i, slowANimAfter start {1, 2} i) % 4 = 2 ∧

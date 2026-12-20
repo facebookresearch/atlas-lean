@@ -20,11 +20,6 @@ attribute [local instance] Ultrafilter.semigroup
 example : ∃ C : ℕ → Set ℕ, Antitone C ∧ (∀ n, C n ⊆ {1, 2}) ∧
     ∃ m, ∀ n ≥ m, C n = {1} := by
   let F := {E : Set ℕ | E.Nonempty}
-  have hF : IsRamseyFamily F :=
-    ⟨⟨{1}, Set.singleton_nonempty 1⟩, Set.not_nonempty_empty,
-      fun _ _ h hsub => h.mono hsub, fun _ _ => Set.union_nonempty.mp⟩
-  have hsub : ∀ p ∈ betaFamily F, ∀ q ∈ betaFamily F, p * q ∈ betaFamily F := by
-    simp [F, betaFamily_nonempty_sets]
   have hp : (pure 1 : Ultrafilter ℕ) ∈ betaFamily F := by simp [F, betaFamily_nonempty_sets]
   have hid : (pure 1 : Ultrafilter ℕ) * pure 1 = pure 1 := by
     apply Ultrafilter.ext
