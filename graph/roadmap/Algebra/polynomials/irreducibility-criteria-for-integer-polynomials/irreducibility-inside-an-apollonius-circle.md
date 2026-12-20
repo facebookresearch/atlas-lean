@@ -27,12 +27,16 @@ then $f$ is irreducible in $\mathbb Q[X]$. The strict inequality selects the int
 - [Hasse differentiation of order $k$](../univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/definition.md), at order one for the formal derivative in the admissibility test.
 - [Circle of Apollonius](../../../Geometry/euclidean-geometry/spheres/radical-axes-and-coaxal-circles/circle-of-apollonius.md), taking the two points in that page's order to be $b,a$, respectively.
 - [Irreducible elements in a monoid](../../divisibility-and-gcd/irreducible-elements.md), applied to multiplication in $\mathbb Q[X]$.
+- [Admissible divisors of a polynomial value](admissible-divisors-of-a-polynomial-value.md)
+- [Threshold for ratios of admissible divisors](threshold-for-admissible-divisor-ratios.md)
 
 ## Proof depends on
 
-- [Undergraduate ring theory: a reading guide](../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §8: Gauss's lemma applied to the primitive part permits the positive-degree integer factors used in the proof.
+- Undergraduate ring theory: a reading guide, §8: Gauss's lemma applied to the primitive part permits the positive-degree integer factors used in the proof.
 - [The product rule for Hasse differentiation](../univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/product-rule.md), at order one: the proof tests the values of each putative factor against the admissibility condition (v1, p. 8).
 - [Nonconstant complex polynomials have a root](../../zeros-of-polynomials/real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md), for factorization into linear factors over $\mathbb C$ in the comparison of root distances (v1, pp. 8–9, (5)–(6)).
+- [Gauss's lemma: a factorization over the field of fractions gives one over the ring](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/gauss-lemma-factorization.md)
+- [A root with a small distance ratio](a-root-with-small-distance-ratio.md)
 
 ## Expansion
 
