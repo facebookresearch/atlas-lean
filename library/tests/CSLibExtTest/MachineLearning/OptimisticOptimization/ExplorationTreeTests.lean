@@ -60,7 +60,7 @@ example : (expandedNodes T₂).ncard = 2 := isExplorationTree_T₂.ncard_expande
 
 /-- The node `(1, 0)` is still a leaf of `T₂`. -/
 example : IsLeaf T₂ (root.child 0) := by
-  refine ⟨subset_expand _ _ (isLeaf_T₁ 0).1, fun j hj ↦ ?_⟩
+  refine ⟨Set.subset_union_left (isLeaf_T₁ 0).1, fun j hj ↦ ?_⟩
   rcases mem_expand.1 hj with hj | ⟨i, hi⟩
   · exact (isLeaf_T₁ 0).2 j hj
   · exact absurd (child_inj.1 (child_inj.1 hi).1).2 (by decide)
