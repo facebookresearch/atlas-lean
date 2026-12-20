@@ -28,12 +28,14 @@ private lemma edgeParity (a : Fin 5 → ℝ) (S : Finset (Fin 5)) :
   simp_rw [bit]; rw [prod_ite_mem_eq]
 
 /-- **Positive edge correlations identify the split and edge means of a four-leaf sign tree.**
-Transmit a common root sign along independent binary edges; the root cancels in leaf pairs.
-Number the pendant edges $0,1,2,3$ with $0,1$ on one side of interior edge $4$. Assume all
-five edge means are positive, at most one, and the interior mean is less than one. The
-product of the two within-side pair correlations exceeds the other two matching products,
-which are equal. Their ratio gives the squared interior mean. Even the five numerical edge
-means are uniquely determined in this topology by the six pair correlations.
+Number the pendant edges $0,1,2,3$ with $0,1$ on one side of interior edge $4$. Give the five
+edges independent $\pm1$ signs with means $a_i$, and let leaf $i$ carry the product of the edge
+signs on its path from the vertex joining leaves $0$ and $1$. Assume all five edge means are
+positive, at most one, and the interior mean is less than one. The edge-sign law is then a
+probability weight. The product of the two within-side pair correlations exceeds the other two
+matching products, which are equal. A cross matching product divided by the within-side product
+is the squared interior mean. The five edge means are uniquely determined, among edge-mean
+vectors with all five entries positive, by the six pair moments.
 
 Source: T. Warnow,
 [*Computational Phylogenetics*](https://tandy.cs.illinois.edu/warnow-textbook-chapter1.pdf),
