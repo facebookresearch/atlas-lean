@@ -22,6 +22,8 @@ Identify column $i$ with the two opposite vertices $i$ and $i+m$ on the long cyc
 length $2m$. Some false denotes top and some true denotes bottom. Adjacent columns in the
 interior may not select the same rail. At the seam, the top rail leads into the bottom
 rail, so two occupied end columns must instead select the same rail. None leaves a gap.
+This reading of the test as the edges of `ladder` is not proved here; `indepNum_ladder` is
+proved directly on the graph.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §1.3.2, Theorem 1.3.5, p. 10,
@@ -32,10 +34,10 @@ def check (first prev : Option Bool) : List (Option Bool) → Bool
   | [] => decide (first=none ∨ prev=none ∨ first=prev)
   | x::s => decide (prev=none ∨ x=none ∨ x≠prev) && check first x s
 
-/-- **The checker enforces exactly the rail edges and the two twisted boundary edges.**
-At neighboring columns equal occupied rails would include an interior edge, whereas at
-the seam it is opposite occupied rails that would include an edge. Chord edges are
-excluded by the option representation itself: a column selects at most one of its vertices.
+/-- **The rail test as a chain condition and a seam condition.**
+`check first prev s` holds exactly when no two consecutive entries of `prev :: s` are the same
+occupied rail, and `first` equals the last entry of `prev :: s` unless one of the two is
+empty.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §1.3.2, Theorem 1.3.5, p. 10,
