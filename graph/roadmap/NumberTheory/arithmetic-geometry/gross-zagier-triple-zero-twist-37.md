@@ -45,9 +45,7 @@ analytic rank-one case of the same circle of results.
 ## Depends on
 
 - [Kronecker symbol](../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md), for $\chi_0$
-- [The twisted newform](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-characterization.md), for $f_1$
-- [The level of the twist](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-level.md)
-- [The sign of the twist](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-sign.md)
+- [Twists of weight-two newforms by quadratic characters](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-characterization.md), for [$f_1$](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-level.md) and [its sign](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-sign.md)
 
 ## Proof depends on
 

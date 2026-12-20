@@ -7,7 +7,7 @@ For either newform $h$ of level $M$ use the sign $\varepsilon(h)\in\{1,-1\}$ def
 
 $$h(-1/(M\tau))=-\varepsilon(h) M\tau^2 h(\tau)\qquad(\operatorname{Im}\tau>0).$$
 
-Thus the Fricke eigenvalue is $-\varepsilon(h)$. With $a_n(h)$ the coefficient of
+The Fricke eigenvalue in this convention is $-\varepsilon(h)$. With $a_n(h)$ the coefficient of
 $e^{2\pi i n\tau}$ at infinity, the completed function given for $\operatorname{Re}s>2$ by
 
 $$\Lambda(h,s)=M^{s/2}(2\pi)^{-s}\Gamma(s)\sum_{n\ge1}a_n(h)n^{-s}$$
@@ -19,8 +19,8 @@ squarefree divisor of $d$. Then the sign giving the above transformation at $M=N
 
 $$\varepsilon(g)=\chi(-N_1)\left(\prod_{p\mid N_2}(-a_p(f))\right)\varepsilon(f),$$
 
-with one factor per prime divisor of $N_2$. In the coprime case $N_2=1$ the empty product
-is one, giving $\varepsilon(g)=\chi(-N)\varepsilon(f)$.
+with one factor per prime divisor of $N_2$ and empty product one. In the coprime case
+$N_2=1$ the sign is $\varepsilon(g)=\chi(-N)\varepsilon(f)$.
 
 ## Depends on
 
