@@ -12,6 +12,7 @@ Calderón's inverse conductivity problem (electrical impedance tomography): weak
 - [Liouville reduction from conductivity to the Schrödinger equation](liouville-reduction-to-schrodinger.md)
 - [Schrödinger Dirichlet-to-Neumann map and Alessandrini identity](schrodinger-dtn-map-and-alessandrini.md)
 - [Boundary determination of conductivity and normal derivatives](boundary-determination-of-conductivity.md)
+- [Recovering concentric conductivity layers from sparse angular boundary measurements](recovering-concentric-conductivity-layers.md)
 
 ## Complex geometrical optics and global uniqueness
 
