@@ -22,10 +22,10 @@ holds exactly when $J$ contains every coordinate appearing in a nonzero Fourier 
 A coordinate belongs to that union exactly when flipping it somewhere changes the score.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 2.11, p. 62, asks why every coordinate of a nonzero Fourier
-term matters for a sign table. The least determining set for arbitrary real scores, its exact
-characterization by nonzero frequencies, and the converse detection by a single flip are proved
-here. -/
+May 2021 arXiv edition: Definition 2.18 with Theorem 2.20, pp. 47-48, for the characterization
+of the coordinates that some flip changes; Corollary 8.20 with Proposition 8.19, pp. 212-213
+(Exercise 3.28, p. 88, for the uniform cube), for the sets of coordinates that determine the
+function. See also Exercise 2.11, p. 62. -/
 theorem least_determining_walsh_support {n : ℕ} (f : BoolCube n → ℝ) :
     let U := (univ.filter fun S : Finset (Fin n) => boolFourierCoeff n f S ≠ 0).biUnion id
     let det := fun J : Finset (Fin n) => ∀ x y : BoolCube n, (∀ i∈J,x i=y i) → f x=f y
