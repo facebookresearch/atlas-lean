@@ -16,7 +16,7 @@ import Mathlib.Tactic
 namespace BooleanCube
 open Finset
 
-/-- **The largest inner DNF of subfull width removes exactly the isolated positive inputs.**
+/-- **The largest inner DNF of width less than $n$ removes exactly the isolated positive inputs.**
 A term prescribes a pattern on a set of coordinates. If the set omits a bit, every matched
 point belongs to a whole matched edge. Conversely all edges whose endpoints satisfy a given
 predicate form an inner DNF of width strictly below $n$. It contains any other inner DNF of
@@ -24,8 +24,11 @@ that width. Exact representation therefore fails precisely at isolated accepting
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 4.1, p. 107, asks for a DNF of width at most n for every n-bit
-predicate. The exact obstruction to lowering the width to n−1, and the largest one-sided
-approximation of that width, are proved here rather than attributed to the exercise. -/
+predicate. The proof of Proposition 4.7, p. 95, shows that a term made true by $x$ and omitting
+coordinate $i$ is still made true by $x^{\oplus i}$. So each true input of a width-$w$ DNF has
+at most $w$ pivotal coordinates, and $w = n-1$ gives the obstruction and the containment. The
+edge DNF, and the fact that it computes exactly the accepting inputs with an accepting
+neighbour, are derived here. -/
 theorem proper_width_dnf_interior {n : ℕ} (P : BoolCube n → Prop) :
     let T := Finset (Fin n) × BoolCube n
     let eval := fun (D : Finset T) (x : BoolCube n) => ∃ t∈D,∀ j∈t.1,x j=t.2 j
