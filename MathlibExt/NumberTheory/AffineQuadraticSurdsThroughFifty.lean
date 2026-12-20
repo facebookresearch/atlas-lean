@@ -11,6 +11,9 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Algebra.ContinuedFractions.Computation.Basic
+import Mathlib.Algebra.ContinuedFractions.Computation.Translations
+import Mathlib.Algebra.ContinuedFractions.Translations
 import Mathlib.Tactic
 
 namespace MetaMathlibExt
@@ -171,10 +174,10 @@ private lemma bounds (i : I) : 0<period i ∧ (data i 0).1=15 ∧ (data i 0).2.1
     0≤root i ∧ (root i)^2<100*(rad i:ℤ) ∧ 100*(rad i:ℤ)<(root i+1)^2) i
 private lemma good (i : I) (j : Fin (first i + period i)) : invariant i j.val :=
   (by decide +kernel : ∀ (i:I) (j:Fin (first i+period i)), invariant i j.val) i j
-public noncomputable def complete (i : I) : ℕ → ℝ
+private noncomputable def complete (i : I) : ℕ → ℝ
   | 0 => (3+2*Real.sqrt (rad i))/5
   | n+1 => 1/(complete i n-⌊complete i n⌋)
-public noncomputable def quotient (i : I) (n : ℕ) := ⌊complete i n⌋
+private noncomputable def quot (i : I) (n : ℕ) := ⌊complete i n⌋
 private noncomputable def big (i : I) := 10*Real.sqrt (rad i)
 private lemma bigSq (i : I) : (big i)^2=100*(rad i:ℝ) := by
   unfold big; rw [mul_pow,Real.sq_sqrt (by positivity)]; ring
@@ -217,9 +220,9 @@ private lemma interpret (i : I) (n : ℕ) : complete i n=value i (walk i n) := b
   | succ n ih =>
     obtain ⟨a,b⟩:=transition i (walk i n) (walkBound i n)
     rw [complete,ih,a]; exact b
-private lemma actual (i : I) (n : ℕ) : quotient i n=word i n := by
-  rw [quotient,interpret]; exact (transition _ _ (walkBound i n)).1
-private lemma returning (i : I) (n : ℕ) : quotient i (first i+n+period i)=quotient i
+private lemma actual (i : I) (n : ℕ) : quot i n=word i n := by
+  rw [quot,interpret]; exact (transition _ _ (walkBound i n)).1
+private lemma returning (i : I) (n : ℕ) : quot i (first i+n+period i)=quot i
     (first i+n) := by
   have wk (k : ℕ) : walk i (first i+k+period i)=walk i (first i+k) := by
     induction k with
@@ -229,12 +232,51 @@ private lemma returning (i : I) (n : ℕ) : quotient i (first i+n+period i)=quot
       exact congrArg (nxt i) ih
   rw [actual,actual]; unfold word; rw [wk]
 private lemma mismatch (i : I) (t : ℕ) (p : 0 < t) (h : t < period i) :
-    ∃ j:Fin (period i), quotient i (first i+j.val)≠quotient i (first i+j.val+t) := by
+    ∃ j:Fin (period i), quot i (first i+j.val)≠quot i (first i+j.val+t) := by
   simp_rw [actual]
   exact (by decide +kernel : ∀ (i:I) (t:Fin (period i)),0<t.val → ∃ j:Fin (period i),
     word i (first i+j.val)≠word i (first i+j.val+t.val)) i ⟨t,h⟩ p
+private lemma wordPos (i : I) (n : ℕ) : 1 ≤ word i n :=
+  (by decide +kernel : ∀ (i:I) (j:Fin (first i+period i)), 1 ≤ (data i j.val).2.2) i
+    ⟨walk i n, walkBound i n⟩
+private lemma fract_ne (i : I) (n : ℕ) : Int.fract (complete i n) ≠ 0 := by
+  intro h
+  have e : quot i (n + 1) = 0 := by
+    rw [quot, complete, show complete i n - ⌊complete i n⌋ = 0 from h]; simp
+  have := wordPos i (n + 1); rw [← actual, e] at this; omega
+open GenContFract in
+private lemma streamEq (i : I) (n : ℕ) :
+    IntFractPair.stream ((3 + 2 * Real.sqrt (rad i)) / 5) n =
+      some (IntFractPair.of (complete i n)) := by
+  induction n with
+  | zero => exact IntFractPair.stream_zero _
+  | succ n ih =>
+    rw [IntFractPair.stream_succ_of_some ih (fract_ne i n)]
+    congr 2
+    change (Int.fract (complete i n))⁻¹ = 1 / (complete i n - ⌊complete i n⌋)
+    rw [Int.fract, one_div]
+/-- **The regular continued-fraction quotients** of $(3+2\sqrt D)/5$ for $D$ = `rad i`, read
+from Mathlib's `GenContFract.of`: index $0$ is the integer part `h`, and index $n+1$ is the
+$n$-th partial denominator (zero if the expansion stopped, which never happens here). -/
+public noncomputable def quotient (i : I) : ℕ → ℝ
+  | 0 => (GenContFract.of ((3 + 2 * Real.sqrt (rad i)) / 5)).h
+  | n + 1 => ((GenContFract.of ((3 + 2 * Real.sqrt (rad i)) / 5)).partDens.get? n).getD 0
+open GenContFract in
+private lemma bridge (i : I) (n : ℕ) : quotient i n = (quot i n : ℝ) := by
+  cases n with
+  | zero => rw [quotient, of_h_eq_floor]; rfl
+  | succ n =>
+    rw [quotient, partDen_eq_s_b (get?_of_eq_some_of_succ_get?_intFractPair_stream
+      (streamEq i (n + 1)))]
+    rfl
+/-- **Periodicity of the quotients**: from index `start` on, shifting by `shift` leaves every
+quotient unchanged. -/
 public def periodicAt (i : I) (start shift : ℕ) := ∀ n, start≤n → quotient i (n+shift)=quotient i n
+private lemma periodicAt_iff (i : I) (start shift : ℕ) :
+    periodicAt i start shift ↔ ∀ n, start≤n → quot i (n+shift)=quot i n := by
+  simp only [periodicAt, bridge, Int.cast_inj]
 private lemma starts (i : I) (r t : ℕ) (ht : 0 < t) (h : periodicAt i r t) : first i≤r := by
+  rw [periodicAt_iff] at h
   by_contra! bad; let n:=first i-1; have rn:r≤n := by dsimp [n]; omega
   have a:=h n rn; have b:=h (n+period i) (by omega)
   have e:=returning i (n+t-first i)
@@ -251,7 +293,8 @@ open FriendlySurds
 
 /-- **First repetitions of the continued fractions of shifted square roots.**
 For each nonsquare $D$ with $2\le D\le50$ take the regular continued fraction of
-$(3+2\sqrt D)/5$. Its least preperiod is two for $D=2$, zero for the eleven nonsquares
+$(3+2\sqrt D)/5$, as computed by Mathlib's `GenContFract.of` (see `quotient`). Its least
+preperiod is two for $D=2$, zero for the eleven nonsquares
 from 3 to 15, and one for the 31 nonsquares from 17 to 50. The least periods
 $2,4,6,8,10,12,14,16,18,20,22,28,46$ occur respectively $1,3,10,6,4,1,3,5,2,5,1,1,1$
 times. Only $D=43$ has the longest period, 46.
@@ -271,7 +314,8 @@ public theorem first_repetitions_of_the_continued_fractions_of_shifted_square_ro
   refine ⟨by decide +kernel,?_,by decide +kernel,by decide +kernel,by decide +kernel,
     by decide +kernel⟩
   intro i; refine ⟨?_,(bounds i).1,starts i,?_⟩
-  · intro n h; obtain ⟨k,rfl⟩:=Nat.exists_eq_add_of_le h; exact returning i k
-  · intro t ht hp; by_contra! h; obtain ⟨j,e⟩:=mismatch i t ht h
+  · rw [periodicAt_iff]
+    intro n h; obtain ⟨k,rfl⟩:=Nat.exists_eq_add_of_le h; exact returning i k
+  · intro t ht hp; rw [periodicAt_iff] at hp; by_contra! h; obtain ⟨j,e⟩:=mismatch i t ht h
     exact e (hp _ (by omega)).symm
 end MetaMathlibExt
