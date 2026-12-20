@@ -18,10 +18,14 @@ open Finset
 open scoped BigOperators
 
 /-- **The first-order variance of a pairwise band-energy estimate has unique additive controls.**
-From independently sampled cube inputs, multiply the two scores and the sum of the paired
-characters in a band. Its mean is the band energy. Removing the centered score times its
-band projection at each input leaves a residual with both conditional means zero. Any
-other centered additive corrections increase its variance by exactly their squared errors.
+Let $f$ be a real function on the Boolean cube and $B$ a set of labels; write
+$P=\sum_{S\in B}\hat f(S)\chi_S$ for the band projection, $E=\sum_{S\in B}\hat f(S)^2$ for the
+band energy and $K(x,y)=f(x)f(y)\sum_{S\in B}\chi_S(x)\chi_S(y)$. Means are over independent
+uniform inputs $x,y$. Then the mean of $K$ is $E$; the centered product $a(x)=f(x)P(x)-E$ has
+mean zero; and the residual $R(x,y)=K(x,y)-E-a(x)-a(y)$ has mean zero in each argument with the
+other fixed. For all real functions $u,v$ on the cube with mean zero, the mean of
+$(K(x,y)-E-u(x)-v(y))^2$ equals its value at $u=v=a$ plus the mean of $(u-a)^2$ plus the mean
+of $(v-a)^2$, so the two are equal exactly when $u=a$ and $v=a$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.41(a), p. 90, asks about estimating Fourier coefficients with
