@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/rotor-ports/shaft-power-out-eq.md"}], "id": "af_f862e2e6e6e6455449ebd37a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.RotorPorts.shaftPowerOut_eq"}}]}

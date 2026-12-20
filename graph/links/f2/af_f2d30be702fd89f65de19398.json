@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/is-greatest-pos-semidef-sub-smul-vec-mul.md"}], "id": "af_f2d30be702fd89f65de19398", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.PosDef.isGreatest_posSemidef_sub_smul_vecMulVec"}}]}

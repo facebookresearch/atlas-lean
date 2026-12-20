@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependency-reasoning/infinite-result.md"}], "id": "af_f9f4ec14358bb5645d04cd12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.INDChase.InfiniteExample.infinite_result"}}]}

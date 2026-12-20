@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/level-1-network-identifiability/well-founded-flip-adj.md"}], "id": "af_8702f28a524fb2b6e766414b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork.wellFounded_flip_adj"}}]}

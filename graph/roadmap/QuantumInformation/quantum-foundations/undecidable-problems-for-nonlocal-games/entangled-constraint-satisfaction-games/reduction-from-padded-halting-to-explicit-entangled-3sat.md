@@ -1,10 +1,10 @@
 # Reduction from padded halting to explicit entangled 3SAT
 
-There exist $s\in(0,1)$ and a polynomially bounded function $p:\mathbb N\to\mathbb N$ with $2^{p(n)}\ge n$ for every $n$ such that there is a [polynomial-time reduction](../../../../TheoryOfComputation/randomized-and-quantum-complexity/local-hamiltonian-problem/promise-reduces.md) from the $f$-[padded halting problem](padded-halting-problem.md) with $f(n)=2^{p(n)}$ to [$\mathrm{CSP}_{c\text{-}v}(\mathrm{3SAT})^{\ast}_{1,s}$](constraint-system-games-and-entangled-csps.md).
+There exist $s\in(0,1)$ and a polynomially bounded function $p:\mathbb N\to\mathbb N$ with $2^{p(n)}\ge n$ for every $n$ such that there is a [polynomial-time reduction](../../../../TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/promise-reduces.md) from the $f$-[padded halting problem](padded-halting-problem.md) with $f(n)=2^{p(n)}$ to [$\mathrm{CSP}_{c\text{-}v}(\mathrm{3SAT})^{\ast}_{1,s}$](constraint-system-games-and-entangled-csps.md).
 
 ## Depends on
 
-- [Polynomial-time reduction between promise problems](../../../../TheoryOfComputation/randomized-and-quantum-complexity/local-hamiltonian-problem/promise-reduces.md)
+- [Polynomial-time reduction between promise problems](../../../../TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/promise-reduces.md)
 - [The padded halting problem](padded-halting-problem.md)
 - [Constraint system games and entangled constraint satisfaction problems](constraint-system-games-and-entangled-csps.md)
 

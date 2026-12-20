@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/cache-oblivious-sorting-and-tall-cache/tall-cache-predicates.md"}], "id": "af_9d67dda326d3e9b896f770b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IdealCache.TallCachePredicates"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/laplace-and-exponential-mechanisms/opt-utility.md"}], "id": "af_3ce66f80a357ca1d25eabe42", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["CSLibExt.Privacy.DiscreteMechanisms.expOPT"]}}, "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.optUtility"}}]}

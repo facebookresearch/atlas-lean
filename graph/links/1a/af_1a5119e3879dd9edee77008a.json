@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/quartet-support-and-determination-of-trees-by-qu/quartet-score.md"}], "id": "af_1a5119e3879dd9edee77008a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.Splits.quartetScore"}}]}

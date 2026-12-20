@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/graph-based-and-expander-codes/low-density-parity-check-codes/gallager-matrix.md"}], "id": "af_6e82a6d4fd089beace777723", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LDPC.gallagerMatrix"}}]}

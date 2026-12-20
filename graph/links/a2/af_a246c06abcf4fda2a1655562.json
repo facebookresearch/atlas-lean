@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/slow-nim/exact-slow-nim-mrule-length-eq.md"}], "id": "af_a246c06abcf4fda2a1655562", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.exactSlowNimMRuleLength_eq"}}]}

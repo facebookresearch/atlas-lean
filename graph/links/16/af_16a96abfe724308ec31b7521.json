@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/semantic-tableaux/strict-tableau-expansions-are-finite.md"}], "id": "af_16a96abfe724308ec31b7521", "object": [{"location": {"declaration": "Cslib.Logic.PL.Tableau.strict_tableau_expansions_finite"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/continuous-riesz-measure-regular.md"}], "id": "af_b75d34c43df7b4443ddc1e02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.continuousRieszMeasure_regular"}}]}

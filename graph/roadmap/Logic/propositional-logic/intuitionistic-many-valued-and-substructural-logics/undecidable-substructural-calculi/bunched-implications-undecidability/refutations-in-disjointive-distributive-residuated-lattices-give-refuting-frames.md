@@ -16,8 +16,8 @@ The statement is Lemma 18 of the source (p. 46:8), whose proof starts from a hom
 
 ## Proof depends on
 
-- [Prime ideal theorem for distributive lattices](../../../../../Order/lattices-boolean-algebras/prime-ideal-theorem-for-distributive-lattices.md)
-- [Zorn's lemma](../../../../../Order/ordered-sets/zorns-lemma.md)
+- [Prime ideal theorem for distributive lattices](../../../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/prime-ideal-theorem-for-distributive-lattices.md)
+- [Zorn's lemma](../../../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
 
 ## Sources
 

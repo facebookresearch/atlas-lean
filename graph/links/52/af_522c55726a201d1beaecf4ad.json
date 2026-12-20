@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/adic-and-derived-completion/adic-completion/evaluating-a-power-series-in-an-adic-completion/eval-eval-power-series.md"}], "id": "af_522c55726a201d1beaecf4ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AdicCompletion.evalₐ_evalPowerSeries"}}]}

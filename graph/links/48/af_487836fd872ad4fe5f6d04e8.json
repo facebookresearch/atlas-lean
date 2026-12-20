@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/haar-measure/integration-against-invariant-measures/is-pairwise-cocycle.md"}], "id": "af_487836fd872ad4fe5f6d04e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CubistCocycle.IsPairwiseCocycle"}}]}

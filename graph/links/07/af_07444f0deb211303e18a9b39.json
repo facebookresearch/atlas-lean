@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/chapter11/generalized-klein-inequality.md"}], "id": "af_07444f0deb211303e18a9b39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.GeneralizedKleinInequality.generalized_klein_inequality"}}]}

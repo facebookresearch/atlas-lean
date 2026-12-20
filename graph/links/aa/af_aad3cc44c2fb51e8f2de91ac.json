@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/prime-of-local-elliptic-points.md"}], "id": "af_aad3cc44c2fb51e8f2de91ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.prime_of_local_elliptic_points"}}]}

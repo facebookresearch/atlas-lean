@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/prism-map/map-cut.md"}], "id": "af_8de1c00af277fac21d03ba02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategory.PrismMap.map_cut"}}]}

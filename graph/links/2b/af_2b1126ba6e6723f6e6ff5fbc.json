@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-covering-and-domination/kemeny-score/well-formed.md"}], "id": "af_2b1126ba6e6723f6e6ff5fbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KemenyScoreFourVoters.WellFormed"}}]}

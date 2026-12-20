@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/ergodic-theorems-and-averages/maximal-birkhoff/birkhoff-sum-le-add-max-birkhoff.md"}], "id": "af_ba7a9800d503279d5ddfc3a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Birkhoff.birkhoffSum_le_add_maxBirkhoff"}}]}

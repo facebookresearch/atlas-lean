@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encodings-of-context-free-grammars/decode-symbol.md"}], "id": "af_a0caee170bf717ee2a513028", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.decodeSymbol"}}]}

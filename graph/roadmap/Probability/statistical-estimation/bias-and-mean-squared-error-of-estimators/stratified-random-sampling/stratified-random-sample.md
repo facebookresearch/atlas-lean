@@ -3,14 +3,14 @@
 Let $U$ be a finite population of $N$ units, [partitioned](../../../../SetTheory/sets-functions-relations/set-partition.md) into $H \ge 1$ strata $U_1, \dots, U_H$: nonempty, pairwise disjoint subsets of $U$ whose union is $U$. Write $N_h = |U_h|$, so that $N = N_1 + \dots + N_H$, and let $n_1, \dots, n_H$ be integers with $1 \le n_h \le N_h$. A *stratified random sample* of sizes $n_1, \dots, n_H$, drawn without replacement, is a family $(S_1, \dots, S_H)$ of random subsets $S_h \subseteq U_h$ on a [probability space](../../../foundations/probability-measures/is-probability-measure.md) $(\Omega, \mathcal F, P)$, each event $\{S_h = s\}$ lying in $\mathcal F$, such that:
 
 - for each $h$, $S_h$ is a simple random sample of $n_h$ units of $U_h$ drawn without replacement: its law is the [uniform distribution](../../../distributions/discrete/discrete-uniform-distribution/uniform-finset.md) on the $\binom{N_h}{n_h}$ subsets of $U_h$ with $n_h$ elements, so that $P(S_h = s) = \binom{N_h}{n_h}^{-1}$ for each such subset $s$;
-- the random subsets $S_1, \dots, S_H$ are [independent](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md): the σ-fields $\sigma(S_h) = \{\{S_h \in A\} : A \text{ a set of subsets of } U_h\}$, $h = 1, \dots, H$, are independent.
+- the random subsets $S_1, \dots, S_H$ are [independent](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md): the σ-fields $\sigma(S_h) = \{\{S_h \in A\} : A \text{ a set of subsets of } U_h\}$, $h = 1, \dots, H$, are independent.
 
 ## Depends on
 
 - [Partition of a set into nonempty pairwise disjoint blocks](../../../../SetTheory/sets-functions-relations/set-partition.md)
 - [Probability measure](../../../foundations/probability-measures/is-probability-measure.md)
 - [Uniform distribution on a finite set](../../../distributions/discrete/discrete-uniform-distribution/uniform-finset.md)
-- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Sources
 
