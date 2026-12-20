@@ -74,8 +74,7 @@ open Classical in
 /-- **Support deficit and commutation of the two noise laws.** Multiplying independent
 uniform subgroup elements gives the uniform distribution on the product support. Its total
 variation from uniform on the finite ambient group is one minus the density of that support.
-Reversing the order preserves the entire law iff the two ordered supports coincide. This
-need not hold for subgroups that do not permute, although their intersections have equal size.
+Reversing the order preserves the entire law iff the two ordered supports coincide.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan identifies variation with half the sum of
