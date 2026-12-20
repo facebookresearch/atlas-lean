@@ -17,10 +17,10 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.TickAuctionWelfare
 
-/-- **Utility under a tick-sized first-price rule.** With tick size $d>0$, each bidder reports
-a nonnegative integer. A winner selected at the highest report pays that report times $d$;
-the others pay nothing. Values are fixed nonnegative reals. Any deterministic tie rule is
-allowed. Losing means utility zero, including when there are equal bids at the top.
+/-- **Utility under a tick-sized first-price rule.** Bids are natural numbers, read as
+multiples of a tick $d$. Given a winner-selection function `win` on bid profiles, the selected
+bidder $i$ receives $v_i-d\,b_i$ and every other bidder receives $0$, including a bidder tied
+at the top who is not selected. No condition is placed on `win`, $d$ or $v$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 8.8, p. 167, gives the first-price rule.
@@ -28,12 +28,13 @@ This discrete report convention is defined here. -/
 def utility {I : Type*} [DecidableEq I] (win : (I → ℕ) → I) (v : I → ℝ) (d : ℝ)
     (b : I → ℕ) (i : I) := if i=win b then v i - d * b i else 0
 
-/-- **Welfare loss at an approximate pure equilibrium.** Suppose a deterministic winner rule
-always chooses a highest integer report, the tick is $d>0$, and values are nonnegative. If
-bidder $i$ cannot gain more than $e_i≥0$ by any unilateral bid, the winner $w$ satisfies
-$v_i-v_w≤d+e_i+e_w$ for every loser. If the winner's bid in money units does not exceed its
-value, the sharper bound $d+e_i$ suffices. No probability law or no-overbidding assumption
-is needed for the first conclusion.
+/-- **Welfare loss at an approximate pure equilibrium.** Suppose the winner rule `win` always
+chooses a highest bid and values are nonnegative; no sign condition is assumed on the tick $d$
+or on the tolerances $e_i$. If no bidder $i$ gains more than $e_i$ by a unilateral change of
+bid, then the winner $w$, paying $P=d\,b_w$, satisfies $P≤v_w+e_w$, and every loser $i$
+satisfies $v_i≤P+d+e_i$ and $v_i-v_w≤d+e_i+e_w$. If moreover $P≤v_w$, the sharper bound
+$v_i-v_w≤d+e_i$ holds. No probability law is involved, and the bound $d+e_i+e_w$ needs no
+no-overbidding assumption.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 8.8, p. 167, asks for a multiplicative
