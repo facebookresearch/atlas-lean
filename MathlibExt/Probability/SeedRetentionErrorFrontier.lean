@@ -16,8 +16,14 @@ import Mathlib.Tactic
 /-!
 # Selective retention of public extractor seeds
 
+Probabilistic reading of `joint`: when each `p s` and `u` are probability laws, `w s` is the
+mass of accepted runs with seed `s` and `b = ∑ s, w s`, conditioning on acceptance leaves the
+output law at each seed unchanged, and `joint` gives the statistical distance between the
+retained seed paired with its output and the retained seed paired with an independent
+reference output. The retained seed need not remain uniform.
+
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2, p. 169; §6.2.1, Definition 6.16, p. 178. Vadhan defines strong extraction
+§6.1.1, Lemma 6.3(7), p. 169; §6.2.1, Definition 6.16, p. 178. Vadhan defines strong extraction
 when every seed is disclosed. This exact conditional retention frontier is pointwise for one
 source, not a single filter promised to work for all sources.
 -/
@@ -32,19 +38,18 @@ between that seed's conditional output law and a reference law. Uniform referenc
 usual error from fairness. No optimization over the source is performed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2, p. 169; §6.2.1, Definition 6.16, p. 178. Vadhan gives the half-norm
-formula for statistical distance. This score is conditional on one seed. -/
+§6.1.1, Lemma 6.3(7), p. 169, for the half-norm formula for statistical distance; §6.2.1,
+Definition 6.16, p. 178, for the strong-extractor setting. This score is conditional on one
+seed. -/
 noncomputable def localError (p : S → Y → ℝ) (u : Y → ℝ) (s : S) := (∑ y, |p s y-u y|)/2
 
 omit [Nonempty S] in
-/-- **Error after seed-only retention.** Let $w_s$ be the unconditional mass of accepted
-runs with seed $s$, with positive total $b$. Conditioning leaves the output law at each seed
-unchanged. The joint distance from the retained seed paired with an independent reference
-output is the weighted sum of local errors divided by $b$. The retained seed need not remain
-uniform. The sum identity is valid for real tables; probability readings require laws.
+/-- **Error after seed-only retention.** For real tables `p` and `u`, nonnegative weights
+$w_s$ and any $b>0$, half the $\ell^1$ distance between the tables $(w_s/b)\,p_s(y)$ and
+$(w_s/b)\,u(y)$ equals $\bigl(\sum_s w_s\,\mathrm{localError}(p,u,s)\bigr)/b$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2, p. 169; §6.2.1, Definition 6.16, p. 178. Definition 6.16 exposes the
+§6.1.1, Lemma 6.3(7), p. 169; §6.2.1, Definition 6.16, p. 178. Definition 6.16 exposes the
 whole original seed. The conditional calculation after a seed-only release decision is derived
 here. -/
 theorem joint (p : S → Y → ℝ) (u : Y → ℝ) (w : S → ℝ) (hw : ∀ s, 0 ≤ w s) (b : ℝ) (hb : 0 < b) :
@@ -53,16 +58,19 @@ theorem joint (p : S → Y → ℝ) (u : Y → ℝ) (w : S → ℝ) (hw : ∀ s,
   rw [sum_div, sum_div]; apply sum_congr rfl; intro s _; ring
 
 /-- **Fill the least-error seeds first.** On a finite nonempty seed set with nonnegative
-prior mass $q_s$ and a positive feasible retention budget $b$, there is an attained
-threshold error $t$. Accept all mass below $t$, no mass above $t$, and a common fraction of
-the mass at $t$. This yields exactly $b$ total mass. Every competitor of the same budget has
-weakly larger weighted error, and equality requires the same decisions away from threshold
-on the mass scale. When $q_s=0$ its conditional retention probability is irrelevant.
+prior mass $q_s$, errors $e_s$ and a retention budget $b$ with $0<b\le\sum_s q_s$, there are
+a threshold $t$ and a fraction $0\le\alpha\le1$ such that the profile $w$ accepting all of
+$q_s$ when $e_s<t$, the mass $\alpha q_s$ when $e_s=t$ and nothing when $e_s>t$ satisfies
+$0\le w_s\le q_s$ and $\sum_s w_s=b$. Every $z$ with $0\le z_s\le q_s$ and $\sum_s z_s=b$
+has $\sum_s w_s e_s\le\sum_s z_s e_s$, with equality exactly when $z_s=q_s$ whenever
+$e_s<t$ and $z_s=0$ whenever $e_s>t$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2, p. 169; §6.2.1, Definition 6.16, p. 178. The strong extractor definition
-supplies the public-seed error metric. This source-specific retention optimization and equality
-case are local. -/
+Sources: E. H. Lieb and M. Loss, *Analysis*, 2nd ed., Theorem 1.14 (the bathtub principle),
+for the optimality of $w$: take $f=e$, $G=b$ and $g=z/q$ on the finite measure space with
+point masses $q_s$. Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§6.2.1, Definition 6.16, p. 178, for the public-seed error setting. The equality
+characterization is proved here. -/
 theorem frontier (q e : S → ℝ) (hq : ∀ s, 0 ≤ q s) (b : ℝ) (hb : 0 < b) (cap : b ≤ ∑ s, q s) :
     ∃ t α : ℝ, 0 ≤ α ∧ α ≤ 1 ∧
       let w := fun s ↦ if e s<t then q s else if e s=t then α*q s else 0

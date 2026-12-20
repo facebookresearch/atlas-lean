@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Selective retention of public extractor seeds
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Definition 6.2, p. 169; §6.2.1, Definition 6.16, p. 178. Vadhan defines strong extraction when every seed is disclosed. This exact conditional retention frontier is pointwise for one source, not a single filter promised to work for all sources. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Lemma 6.3(7), p. 169; §6.2.1, Definition 6.16, p. 178. Vadhan defines strong extraction when every seed is disclosed. This exact conditional retention frontier is pointwise for one source, not a single filter promised to work for all sources. -/
 
 open MathlibExt.Probability.SeedRetentionErrorFrontier Finset
 namespace SeedRetentionErrorFrontierTest
