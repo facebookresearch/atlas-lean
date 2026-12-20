@@ -45,9 +45,7 @@ commodities, i.e., `k` pairs `(s_i, t_i) ∈ V²` and a demand `d_i` for each pa
 Cut and treats "the uniform-demand case" separately. `UniformSparsestCut` is that special case
 (unit capacities, one unit-demand commodity for every pair of vertices); Matula and Shahrokhi
 prove that case NP-hard (Gupta, Talwar and Witmer, Section 1: NP-hard "even for unit capacity
-edges and uniform demands"). An integer bound loses nothing: scaling the capacities by `q` and
-the demands by `p` turns a rational bound `p / q` into `1`. Membership in NP: `V₁` is a
-certificate.
+edges and uniform demands").
 
 The ratio is defined only when the demand across the cut is positive, so a cut qualifies when
 that demand is positive and the capacity is at most `K` times it (no division); a positive
@@ -62,15 +60,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`)
+to RATIO-CUT. Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.RatioCutMemNP`.
 -/
-
-/-- **RATIO-CUT belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted ratioCut_mem_NP :
-    ratioCutDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to RATIO-CUT.** The reduction is polynomial-time and preserves the decision on
 every bit string.
