@@ -22,14 +22,16 @@ import Mathlib.Tactic.Linarith
 # UniFrac distances
 
 The UniFrac distances compare two microbial communities (samples) through a phylogeny of their
-taxa. Each is a sum over the branches of the phylogeny of a term built from the descendant
-proportions of the branch, the shares of the abundance of each sample that descend from it.
+taxa. Each is built from sums over the branches of the phylogeny of terms in the branch lengths
+and the descendant proportions, the shares of the abundance of each sample that descend from a
+branch.
 
 A phylogeny is a finite digraph `T` whose arcs (branches) point away from the root; results that
 need the tree structure assume `T.IsRootedTree r`. Its leaves `T.leaves`, the vertices with no
 outgoing arc, carry the taxa, and a vertex lies below an arc `(u, v)` when it is reachable from
 `v`, `v` included. Abundance vectors are functions `V → ℝ≥0`, of which only the leaf values
-enter, and branch lengths are a function `l : V × V → ℝ`, of which only the values on arcs enter.
+enter, and branch lengths are a function `l : V × V → ℝ`, of which the distances use only the
+values on arcs.
 
 ## Main definitions
 
@@ -56,12 +58,12 @@ enter, and branch lengths are a function `l : V × V → ℝ`, of which only the
 * `patristicDistance_of_adj`, `patristicDistance_add_of_reach`: on a rooted tree, the two ends of
   an arc are at distance its length, and distances add along directed paths.
 * `earthmover_patristicDistance_eq_weightedUniFrac`: on a rooted tree with nonnegative branch
-  lengths, raw weighted UniFrac is the earth mover's distance (`FiniteTransport.earthmover`)
-  between the normalized leaf abundances of the two samples, with the patristic distance as
-  cost.
-* `isLeast_primalValues_patristicDistance`: the same for couplings of probability measures
-  (`KantorovichWanted.IsCoupling`): raw weighted UniFrac is the least transport cost, and a
-  coupling attains it.
+  lengths, raw weighted UniFrac is the earth mover's distance (`FiniteTransport.earthmover`),
+  with the patristic distance as cost, between probability vectors that normalize the leaf
+  abundances of the two samples.
+* `isLeast_primalValues_patristicDistance`: the same for probability measures that normalize the
+  leaf abundances and their couplings (`KantorovichWanted.IsCoupling`): raw weighted UniFrac is
+  the least transport cost, and a coupling attains it.
 
 ## Implementation notes
 
@@ -70,14 +72,7 @@ and read a division by zero as zero; generalized UniFrac omits from both of its 
 with `p_a(e) + p_b(e) = 0`. The source works with rooted trees and forests, abundance counts that
 are natural numbers and `α ∈ [0, 1]`, and gives no convention for vanishing denominators.
 
-The earth mover identity is derived here. The cost of a coupling for the patristic distance is the
-sum over the arcs of the length of the arc times the mass the coupling moves across it, and that
-mass is at least the difference of the masses of the two distributions below the arc. Equality
-is attained because the vertex sets below the arcs form a laminar family: moving mass from a
-vertex charged by the first distribution to a vertex charged by the second, inside a smallest
-member of the family (or the whole vertex set) that both distributions charge, moves mass across
-each arc in the direction of its excess only, and recursion on the number of charged vertices
-gives a coupling that moves across each arc exactly the difference of the masses below it.
+The earth mover identity is derived here.
 
 ## References
 
@@ -206,8 +201,8 @@ $$d_g(a, b, \alpha) = \frac{\sum_e l_e \, (p_a(e) + p_b(e))^{\alpha} \left|\dfra
 p_b(e)}{p_a(e) + p_b(e)}\right|}{\sum_e l_e \, (p_a(e) + p_b(e))^{\alpha}},$$
 
 where both sums run over the arcs $e$ of $T$ with $p_a(e) + p_b(e) \neq 0$, the arcs with
-$p_a(e) + p_b(e) = 0$ being omitted, $s^{\alpha}$ is the real power of the positive number $s$,
-and the quotient is read as $0$ when its denominator is $0$.
+$p_a(e) + p_b(e) = 0$ being omitted, $s^{\alpha}$ is the real power of $s$, and the quotient is
+read as $0$ when its denominator is $0$.
 
 Source: introduced here, for the generalized UniFrac distance of [J. Fukuyama, *Emphasis on the
 deep or shallow parts of the tree provides a new characterization of phylogenetic distances*
@@ -286,8 +281,8 @@ $\alpha$ put
 $$t_e = l_e \, (p_a(e) + p_b(e))^{\alpha} \left|\frac{p_a(e) - p_b(e)}{p_a(e) +
 p_b(e)}\right|,$$
 
-with $s^{\alpha}$ the real power of $s$ and divisions by $0$ read as $0$, so that $t_e = 0$ when
-$p_a(e) + p_b(e) = 0$. The share of $e$ in the generalized UniFrac distance is
+with $s^{\alpha}$ the real power of $s$ and divisions by $0$ read as $0$. The share of $e$ in the
+generalized UniFrac distance is
 
 $$\frac{t_e}{\sum_f t_f},$$
 
@@ -1123,8 +1118,7 @@ the vertices with no outgoing arc. Give its arcs nonnegative lengths $l_e$, and 
 $a, b : V \to [0, \infty)$ be the abundance vectors of two samples. Let $S$ and $Q$ be probability
 vectors on $V$ (nonnegative, with sum $1$) that normalize the leaf abundances:
 $S(x) = a(x) / \sum_{y \text{ a leaf}} a(y)$ for a leaf $x$ and $S(x) = 0$ for any other vertex,
-and $Q$ in the same way from $b$ (such $S$ and $Q$ exist exactly when the leaves carry positive
-total abundance in each sample). Let $d_T(x, y)$ be the patristic distance, the total length of
+and $Q$ in the same way from $b$. Let $d_T(x, y)$ be the patristic distance, the total length of
 the arcs $e = (u, v)$ such that exactly one of $x$ and $y$ is reachable from $v$ by a directed walk
 ($v$ included). Then the earth mover's distance between $S$ and $Q$ with cost $d_T$, the infimum of
 $\sum_{x, y} \pi(x, y) \, d_T(x, y)$ over the couplings $\pi$ of $S$ and $Q$ (nonnegative matrices
@@ -1240,8 +1234,7 @@ lengths $l_e$, give $V$ a measurable structure in which every point is a measura
 $a, b : V \to [0, \infty)$ be the abundance vectors of two samples. Let $\mu$ and $\nu$ be
 probability measures on $V$ that normalize the leaf abundances:
 $\mu(\{x\}) = a(x) / \sum_{y \text{ a leaf}} a(y)$ for a leaf $x$ and $\mu(\{x\}) = 0$ for any other
-vertex, and $\nu$ in the same way from $b$ (such $\mu$ and $\nu$ exist exactly when the leaves carry
-positive total abundance in each sample). Let $d_T(x, y)$ be the patristic distance, the total
+vertex, and $\nu$ in the same way from $b$. Let $d_T(x, y)$ be the patristic distance, the total
 length of the arcs $e = (u, v)$ such that exactly one of $x$ and $y$ is reachable from $v$ by a
 directed walk ($v$ included). Then, among the transport costs $\int d_T \, d\pi$ of the couplings
 $\pi$ of $\mu$ and $\nu$ (the probability measures on $V \times V$ with marginals $\mu$ and $\nu$),
