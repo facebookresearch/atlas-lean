@@ -30,7 +30,7 @@ Finite automata extended with counters, checking stacks, several heads or tapes,
 - [Is Letter Bounded](is-letter-bounded.md)
 - [Mem length Fiber](mem-length-fiber.md)
 - [Count At Length mono](count-at-length-mono.md)
-- [Finite fiber](finite-fiber.md)
+- [A set with extended natural cardinality bounded by a natural number is finite](finite-fiber.md)
 - [Is Thin iff](is-thin-iff.md)
 - [Union](union.md)
 - [Union](union-2.md)

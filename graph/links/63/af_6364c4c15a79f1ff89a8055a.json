@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/special-scheduling-models/well-formed-9.md"}], "id": "af_6364c4c15a79f1ff89a8055a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TwoStageHybridFlowShop.WellFormed"}}]}

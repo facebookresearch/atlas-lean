@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/multiple-testing/adaptive-shrinkage-and-local-false-sign-rate/sign-error-prob.md"}], "id": "af_8f1e1e3a3a30c1c72461394b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LocalFalseDiscoveryRateWanted.signErrorProb"}}]}

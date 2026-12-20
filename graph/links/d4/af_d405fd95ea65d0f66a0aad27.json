@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-for-matrix-semigroups/membership-of-mem.md"}], "id": "af_d405fd95ea65d0f66a0aad27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.MatrixSemigroupMembership.membership_of_mem"}}]}

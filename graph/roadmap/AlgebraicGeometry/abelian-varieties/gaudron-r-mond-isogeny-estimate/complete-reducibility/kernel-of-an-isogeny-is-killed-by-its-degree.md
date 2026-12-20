@@ -9,10 +9,7 @@ where $n_A \colon A \to A$ is multiplication by $n$, $a \mapsto n a$.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links, from a source that
-settles them, that $\operatorname{Ker}(f)$ is a finite commutative group scheme over $k$ whose
-order is $\deg(f)$, and that a finite commutative group scheme over a field is killed by its
-order. The cited article states the inclusion without proof.
+The remaining step is to prove that for every finite commutative group scheme $G$ over a field $k$, multiplication by its order $\dim_k\Gamma(G,\mathcal O_G)$ is the zero morphism, including when $G$ is nonreduced. Milne states the resulting inclusion for isogeny kernels without proof.
 
 ## Depends on
 
@@ -21,6 +18,10 @@ order. The cited article states the inclusion without proof.
 - [Isogeny of abelian schemes](../is-isogeny.md), for isogenies and their degree
 - [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for the finite flat kernel
   of an isogeny (its item 1) and for $n_A$ and its kernel (its item 2)
+
+## Proof depends on
+
+- [The order of an isogeny kernel equals the degree](isogeny-kernel-order-equals-degree.md)
 
 ## Sources
 

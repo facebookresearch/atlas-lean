@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/segregating-sites-and-pairwise-differences/variance-mean-pair-diff.md"}], "id": "af_4b5862b5d7c12cdb07afe8b2", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.variance_meanPairDiff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homology-projection/homology-zero-complex-map-comp.md"}], "id": "af_839ca8afd9635e1292565a30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.homologyZeroComplexMap_comp"}}]}

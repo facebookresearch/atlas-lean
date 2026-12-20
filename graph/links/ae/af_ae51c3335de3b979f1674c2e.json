@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/system-f-erasure-and-closing-environments/close-var.md"}], "id": "af_ae51c3335de3b979f1674c2e", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Tm.close_var"}}]}

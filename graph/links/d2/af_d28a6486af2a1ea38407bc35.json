@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/delaunay-triangulations/exists-delaunay-triangulation.md"}], "id": "af_d28a6486af2a1ea38407bc35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.exists_delaunayTriangulation"}}]}

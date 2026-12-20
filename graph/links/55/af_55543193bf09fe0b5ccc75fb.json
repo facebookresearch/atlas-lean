@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/enumerators/tm2-recognizable-iff-exists-enumerator.md"}], "id": "af_55543193bf09fe0b5ccc75fb", "object": [{"location": {"declaration": "Cslib.Decidability.tm2Recognizable_iff_exists_enumerator"}}]}

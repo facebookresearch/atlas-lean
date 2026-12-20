@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-02/hedetniemi-s-conjecture/tensor-prod.md"}], "id": "af_25634281b80832f75f69499c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.HedetniemiTensorProductOpenGardenProblem806Wanted.tensorProd"}}]}

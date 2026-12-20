@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/deterministic-state-transition-systems/run-steps.md"}], "id": "af_3dc6cb231630462a83293bd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StepFunction.runSteps"}}]}

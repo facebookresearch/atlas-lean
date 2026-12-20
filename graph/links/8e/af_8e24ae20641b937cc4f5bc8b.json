@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/riemann-zeta/stride-series-for-zeta-and-eta-values/tendsto-stride-signed-sum-dirichlet-eta-2.md"}], "id": "af_8e24ae20641b937cc4f5bc8b", "object": [{"location": {"declaration": "MetaMathlibExt.tendsto_strideSignedSum_dirichletEta_add"}}]}

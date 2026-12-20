@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/replicable-private-and-universal-learning/le-vcl-dimension-iff.md"}], "id": "af_badf3b276bf2e86e8ed4e569", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Littlestone.le_vclDimension_iff"}}]}

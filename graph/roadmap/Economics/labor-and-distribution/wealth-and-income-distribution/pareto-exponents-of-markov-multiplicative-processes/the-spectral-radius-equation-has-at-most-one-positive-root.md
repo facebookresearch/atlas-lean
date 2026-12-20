@@ -13,8 +13,8 @@ In the [Markov multiplicative process with reset](markov-multiplicative-process-
 
 ## Proof depends on
 
-- [The spectral radius of a matrix of moment generating functions is convex](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/the-spectral-radius-of-a-matrix-of-moment-generating-functions-is-convex.md): a proof prerequisite, for item 1.
-- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md): a proof prerequisite, for item 2.
+- [The spectral radius of a matrix of moment generating functions is convex](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/the-spectral-radius-of-a-matrix-of-moment-generating-functions-is-convex.md): a proof prerequisite, for item 1.
+- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md): a proof prerequisite, for item 2.
 
 The proof is not yet broken down into graph pages; see Expansion.
 
@@ -22,7 +22,7 @@ The proof is not yet broken down into graph pages; see Expansion.
 
 The proof is not yet broken down into graph pages; it needs:
 
-- [the convexity of the spectral radius](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/the-spectral-radius-of-a-matrix-of-moment-generating-functions-is-convex.md) is applied to the entries $\pi\upsilon\psi(z)$, which are nonnegative multiples of moment generating functions finite on $\mathcal I$ (proof obligation);
+- [the convexity of the spectral radius](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/the-spectral-radius-of-a-matrix-of-moment-generating-functions-is-convex.md) is applied to the entries $\pi\upsilon\psi(z)$, which are nonnegative multiples of moment generating functions finite on $\mathcal I$ (proof obligation);
 - $\rho(A(0)) < 1$ is derived from the Perron–Frobenius theorem for the irreducible substochastic matrix $\Pi \circ \Upsilon$, which has a row with sum below one (proof obligation);
 - item 3 is derived from continuity and divergence of $\rho(A(z))$ (proof obligation).
 

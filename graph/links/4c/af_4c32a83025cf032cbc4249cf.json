@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-bounds-for-polynomial-matrices/pos-def-map-eval-of-bernstein-coeff-box.md"}], "id": "af_4c32a83025cf032cbc4249cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.posDef_map_eval_of_bernsteinCoeff_box"}}]}

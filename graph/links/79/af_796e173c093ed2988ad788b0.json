@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/list-ranking-by-pointer-jumping/list-sums-get-d.md"}], "id": "af_796e173c093ed2988ad788b0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ListPrefix.listSums_getD"}}]}
