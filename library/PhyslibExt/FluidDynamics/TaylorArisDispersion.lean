@@ -16,28 +16,51 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Taylor–Aris dispersion in a circular tube
 
+Long-time effective axial diffusivity `D + U ^ 2 * R ^ 2 / (48 * D)` for a passive, nonreacting
+solute in steady cylindrical Poiseuille flow through a straight circular tube of radius `R > 0`.
+
 ## i. Overview
 
 This module proves `WantedExt.Chemistry.taylorAris_dispersion` for steady, fully developed
-Poiseuille flow in a straight circular tube of radius `R > 0`, mean axial velocity `U`, and
-constant molecular diffusivity `D > 0`, retiring `WantedExt.Chemistry.TaylorArisDispersionWanted`.
+Poiseuille flow in a straight circular tube of radius `R > 0`, signed mean axial velocity `U`,
+and constant isotropic molecular diffusivity `D > 0`, retiring
+`WantedExt.Chemistry.TaylorArisDispersionWanted`.
 
-## ii. Method of proof
+Part A matches the cross-sectional Poiseuille velocity profile `u r = 2 * U * (1 - r ^ 2 / R ^ 2)`
+to `FlowCoordinateBernoulli.pipePoiseuilleVelocity` and evaluates the weighted polynomial mean
+`R ^ 2 / 12`. Part B introduces the explicit quartic radial corrector
+`χ₀ r = -(U / (4 * D)) * (r ^ 2 - r ^ 4 / (2 * R ^ 2) - R ^ 2 / 3)` and checks its derivatives
+and zero weighted mean. Part C proves uniqueness of `derivWithin χ (Icc 0 R)` for any `C²`
+corrector via the mean value theorem and derives the flux–energy identity
+`D_eff - D = D * ⟨(χ')²⟩` by integration by parts. Part D assembles
+`WantedExt.Chemistry.taylorAris_dispersion`, including positivity and flow-reversal invariance.
 
-We verify that the cross-section profile `u r = 2 * U * (1 - r ^ 2 / R ^ 2)` matches
-`FlowCoordinateBernoulli.pipePoiseuilleVelocity`, exhibit the explicit quartic radial corrector
-`χ₀ r = -(U / (4 * D)) * (r ^ 2 - r ^ 4 / (2 * R ^ 2) - R ^ 2 / 3)`, deduce uniqueness of the
-radial derivative `derivWithin χ (Icc 0 R)` for any `C²` corrector via the mean value theorem,
-establish the flux–energy identity by integration by parts (`intervalIntegral` fundamental theorem
-of calculus), and evaluate the weighted polynomial mean `R ^ 2 / 12` to obtain
-`D_eff = D + U ^ 2 * R ^ 2 / (48 * D)`.
+## ii. Key results
 
-## iii. References
+- `WantedExt.Chemistry.taylorAris_dispersion`: proves the parabolic profile, existence of a `C²`
+  radial corrector, the weighted mean `R ^ 2 / 12`, uniqueness of the radial derivative, the
+  flux–energy identity, the effective diffusivity `D + U ^ 2 * R ^ 2 / (48 * D)`, sign properties,
+  and flow-reversal invariance.
 
+## iii. Table of contents
+
+- A. Cross-sectional Poiseuille velocity profile and weighted polynomial mean
+- B. Explicit quartic radial corrector
+- C. Uniqueness of the radial derivative and flux–energy identity
+- D. Taylor–Aris dispersion theorem
+
+## iv. References
+
+- G. I. Taylor, *Dispersion of soluble matter in solvent flowing slowly through a tube*,
+  Proceedings of the Royal Society of London. Series A 219 (1953), 186–203,
+  https://doi.org/10.1098/rspa.1953.0139 (not read; unverified).
 - R. Aris, *On the dispersion of a solute in a fluid flowing through a tube*,
-  Proceedings of the Royal Society A 235 (1956), 67–77,
-  https://doi.org/10.1098/rspa.1956.0065
-- H. S. Fogler, *Elements of Chemical Reaction Engineering*, 5th ed., §18.4.4, Eq. (18-33).
+  Proceedings of the Royal Society of London. Series A 235 (1956), 67–77,
+  https://doi.org/10.1098/rspa.1956.0065 (not read; unverified).
+- H. S. Fogler, *Elements of Chemical Reaction Engineering*, 5th ed., Pearson Education (2016),
+  §18.4.4, Eq. (18-33) (not read; unverified).
+- `FlowCoordinateBernoulli.pipePoiseuilleVelocity` and `FlowCoordinateBernoulli.pipeMeanVelocity_eq`
+  (`PhyslibExt.FluidDynamics.LaminarFlowPorts`).
 -/
 
 @[expose] public section
@@ -45,6 +68,8 @@ of calculus), and evaluate the weighted polynomial mean `R ^ 2 / 12` to obtain
 open Set MeasureTheory
 
 namespace WantedExt.Chemistry
+
+/-! ## A. Cross-sectional Poiseuille velocity profile and weighted polynomial mean -/
 
 private lemma pipeProfile_eq {μ R : ℝ} (G U z : ℝ)
     (hμ : 0 < μ) (hR : 0 < R)
@@ -92,6 +117,8 @@ private lemma weighted_mean_profile_sq {R : ℝ} (hR : 0 < R) :
   norm_num
   field_simp
   ring
+
+/-! ## B. Explicit quartic radial corrector -/
 
 private lemma hasDerivAt_polyCorrector (U D R r : ℝ) :
     HasDerivAt (fun s : ℝ => -(U / (4 * D)) * (s ^ 2 - s ^ 4 / (2 * R ^ 2) - R ^ 2 / 3))
@@ -158,6 +185,8 @@ private lemma mean_polyCorrector_eq_zero {R : ℝ} (hR : 0 < R) (U D : ℝ) :
   right; right
   field_simp
   ring
+
+/-! ## C. Uniqueness of the radial derivative and flux–energy identity -/
 
 private lemma radialDeriv_eq_of_isCorrector {R D : ℝ} (U : ℝ) (u χ : ℝ → ℝ)
     (hR : 0 < R) (hD : 0 < D)
@@ -270,6 +299,8 @@ private lemma flux_energy_eq {R D : ℝ} (U : ℝ) (u χ : ℝ → ℝ)
     (2 / R ^ 2) * ∫ r in (0 : ℝ)..R, H₁ r
         = (2 / R ^ 2) * (D * ∫ r in (0 : ℝ)..R, H₂ r) := by rw [hint_eq]
     _ = D * ((2 / R ^ 2) * ∫ r in (0 : ℝ)..R, H₂ r) := by ring
+
+/-! ## D. Taylor–Aris dispersion theorem -/
 
 /-- In steady, fully developed Poiseuille flow through a straight circular tube of radius
 `R > 0`, a passive, nonreacting solute with constant isotropic molecular diffusivity `D > 0`
