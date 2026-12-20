@@ -164,9 +164,9 @@ private lemma poisson_rec (r : ℝ≥0) (ν : Measure ℕ) [IsProbabilityMeasure
   exact H.trans (sum_congr rfl fun j _ ↦ by dsimp [h, G, mass]; ring)
 
 /-- **Identification of the positive jump intensities of a compound Poisson law.**
-For nonnegative rates $r,t$ and arbitrary jump laws $F,H$ on the nonnegative integers,
+For nonnegative rates $r,t$ and probability jump laws $F,H$ on the nonnegative integers,
 the two compound Poisson laws coincide if and only if $rF\{j\}=tH\{j\}$ for every
-positive integer $j$. The rates need not agree when jumps of size zero are possible.
+positive integer $j$. The criterion does not involve the masses $F\{0\}$ and $H\{0\}$.
 
 Sources:
 - H. H. Panjer, *Recursive Evaluation of a Family of Compound Distributions*,
