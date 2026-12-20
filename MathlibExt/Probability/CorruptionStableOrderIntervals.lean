@@ -28,8 +28,10 @@ open Finset
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- **Bracket a threshold by count requirements.** Require at least $l$ observations at or
-below the threshold and at least $u$ at or above it. For positive ranks these are respectively
-the $l$th smallest and $u$th largest observations. A tie at the threshold counts on both sides.
+below the threshold and at least $u$ at or above it. For ranks from $1$ through the sample size
+these say respectively that the $l$th smallest observation is at most the threshold and the $u$th
+largest is at least it. A rank of zero imposes no constraint, and a rank larger than the sample
+size always fails. A tie at the threshold counts on both sides.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22; §3.6, Problem 3.6(4), p. 76. The textbook discusses majority error
@@ -44,9 +46,10 @@ private lemma worst (T : Finset I) (b : ℕ) : ∃ D ⊆ T, D.card ≤ b ∧ (T 
 omit [DecidableEq I] in
 /-- **Sharp robust coverage after replacements.** On a finite real sample, an adversary
 seeing every value may replace at most $b$ observations by arbitrary reals. Every resulting
-interval covers the threshold exactly when each original one-sided count, reduced by $b$
-with truncation at zero, meets its rank requirement. The extremal modifications on the two
-sides need not be the same. Zero rank requirements and ties are permitted.
+sample has at least $l$ observations at or below the threshold $t$ and at least $u$ at or above
+it exactly when the original number of observations at or below $t$, minus $b$ and truncated at
+zero, is at least $l$, and the original number at or above $t$, minus $b$ and truncated at zero,
+is at least $u$. Any natural numbers $b$, $l$, $u$ are allowed, and ties count on both sides.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22; §3.6, Problem 3.6(4), p. 76. The source bounds errors of independent
@@ -80,12 +83,20 @@ theorem robust (x : I → ℝ) (t : ℝ) (b l u : ℕ) :
       simpa [U,← e] using l
 
 omit [Fintype I] in
-/-- **Exact independent-pattern mass with ties.** Let each observation fall strictly below,
-strictly above, or exactly on the target with probabilities $p,q,r$. Enumerate the below set
-and a disjoint above set; all remaining indices are ties. For the indicated finite sample,
-the mass of robust patterns is the displayed double binomial sum. For a probability reading
-the three weights are nonnegative and sum to one; the polynomial identity itself does not
-need normalization. Unlike a union bound, this counts each accepted pattern exactly once.
+/-- **Exact independent-pattern mass with ties.** Let $S$ be a finite index set with $n$
+elements, let $p$, $q$, $r$ be arbitrary real weights and $b$, $l$, $u$ natural numbers. A
+labelled pattern is a set $A \subseteq S$ of indices strictly below the threshold together with
+a set $C \subseteq S \setminus A$ of indices strictly above it; the other indices are ties.
+Writing $a = |A|$ and $c = |C|$, the pattern is accepted when $l \le \max(0, n - c - b)$ and
+$u \le \max(0, n - a - b)$, and then has weight $p^a q^c r^{n-a-c}$; otherwise its weight is
+zero. The sum of the weights over all labelled patterns equals
+$$\sum_{a=0}^{n} \binom{n}{a} \sum_{c=0}^{n-a} \binom{n-a}{c}\, w(a, c),$$
+where $w(a, c) = p^a q^c r^{n-a-c}$ if $l \le \max(0, n - c - b)$ and
+$u \le \max(0, n - a - b)$, and $w(a, c) = 0$ otherwise. When $p$, $q$, $r$ are nonnegative and
+sum to one, this is the probability that $n$ independent observations, each strictly below,
+strictly above or equal to the threshold with probabilities $p$, $q$, $r$, form an accepted
+pattern. That probability reading is an interpretation; the statement itself is the identity
+for arbitrary real weights.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22; §3.6, Problem 3.6(4), p. 76. The book gives concentration for
