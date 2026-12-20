@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Dynamics.FixedPoints.Basic
+public import Mathlib.Dynamics.PeriodicPts.Defs
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.Order.MonotoneConvergence
@@ -31,6 +31,9 @@ For a fixed point `x` of a continuous map of a metric space and `S` the whole sp
 the notions stable, attracting and asymptotically stable (stable and attracting) of Teschl's
 §10.2. Here `X` is any pseudometric space, `f` any map and `x` any point, and only initial
 states in `S` count; the orbits themselves may leave `S`.
+
+For differentiable real maps, `IsAttractingPeriodicPt f p` uses the derivative test at the
+fixed point `p` of the first return map, rather than convergence of the full sequence of iterates.
 
 ## Main results
 
@@ -252,6 +255,18 @@ theorem isLocallyAsymptoticallyStableOn_of_hasDerivAt {g : ℝ → ℝ} {S : Set
     _ ≤ |g y - c - (y - c) * g'| + |(y - c) * g'| := abs_add_le _ _
     _ ≤ (1 - |g'|) / 2 * |y - c| + |y - c| * |g'| := by rw [habs]; linarith
     _ = (1 + |g'|) / 2 * |y - c| := by ring
+
+/-- **Attracting periodic points of real maps.** A real number $p$ is an attracting periodic
+point of $f : \mathbb R \to \mathbb R$ if $f$ is differentiable everywhere, some positive
+iterate of $f$ fixes $p$, and $|(f^n)'(p)| < 1$ for the least positive $n$ with $f^n(p) = p$.
+Here $f^n$ is the $n$-fold iterate, and the orbit of such a point is called an attracting cycle.
+
+Source: [A. Arbieto and C. Matheus, *Decidability of chaos for some families of dynamical
+systems* (Foundations of Computational Mathematics 4 (2004), no. 3,
+doi:10.1007/s10208-003-0085-y; arXiv:math/0212101v2, Section 2(d), definition preceding
+Theorem 2.4 (p. 4)) (not read; unverified)][arbieto2004chaos]. -/
+def IsAttractingPeriodicPt (f : ℝ → ℝ) (p : ℝ) : Prop :=
+  Differentiable ℝ f ∧ p ∈ periodicPts f ∧ |deriv (f^[minimalPeriod f p]) p| < 1
 
 /-! ### Maps of `[0, 1]` -/
 
