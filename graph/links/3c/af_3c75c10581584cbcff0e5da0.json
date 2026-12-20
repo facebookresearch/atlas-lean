@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/quasi-coherent-sheaves/derived-global-tensor-models/coevaluation.md"}], "id": "af_3c75c10581584cbcff0e5da0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedGlobalTensorModels.coevaluation"}}]}

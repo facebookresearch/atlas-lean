@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/bounded-ambient-acyclic-filtrations/raw-row.md"}], "id": "af_f183da9301243b627b996dee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.Bounded.TruncationFiltration.Stage.rawRow"}}]}

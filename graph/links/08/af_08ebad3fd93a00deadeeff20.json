@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/module-objects-in-cartesian-monoidal-categories/regular.md"}], "id": "af_08ebad3fd93a00deadeeff20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ModuleObj.regular"}}]}

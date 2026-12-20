@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/k-relevancy/k-relevancy-mem-np.md"}], "id": "af_9e4b87ae00f8f35365d3782f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KRelevancy.kRelevancy_mem_NP"}}]}

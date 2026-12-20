@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/random-k-sat/clause-step-eq-sum.md"}], "id": "af_2c7395b8427e8fe813d72cc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.RandomKSat.clauseStep_eq_sum"}}]}

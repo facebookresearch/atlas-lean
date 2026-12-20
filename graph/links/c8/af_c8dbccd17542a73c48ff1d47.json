@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/dynamic-programming-principles/weighted-interval-scheduling-exchange-identity.md"}], "id": "af_c8dbccd17542a73c48ff1d47", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.WeightedIntervalScheduling.wisOpt_insert"}}]}

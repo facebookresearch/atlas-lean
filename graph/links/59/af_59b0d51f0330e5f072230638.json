@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/quartet-support-and-determination-of-trees-by-qu/exists-induces.md"}], "id": "af_59b0d51f0330e5f072230638", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.Splits.exists_induces"}}]}

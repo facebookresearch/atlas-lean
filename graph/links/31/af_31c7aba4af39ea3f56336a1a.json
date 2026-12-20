@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/overlap-and-string-graphs-of-reads/row-read.md"}], "id": "af_31c7aba4af39ea3f56336a1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.FMIndexStringGraph.rowRead"}}]}

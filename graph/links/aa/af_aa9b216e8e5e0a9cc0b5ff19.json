@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/adjunction-base-change/strong-embase-change.md"}], "id": "af_aa9b216e8e5e0a9cc0b5ff19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.strongEMBaseChange"}}]}

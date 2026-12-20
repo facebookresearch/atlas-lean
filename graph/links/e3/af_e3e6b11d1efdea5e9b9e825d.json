@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/unitig-safety-under-incomplete-coverage/is-periodic-cycle.md"}], "id": "af_e3e6b11d1efdea5e9b9e825d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.UnsafeUnitigs.IsPeriodicCycle"}}]}

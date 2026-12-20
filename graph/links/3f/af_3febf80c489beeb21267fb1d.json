@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/dominant-sizes.md"}], "id": "af_3febf80c489beeb21267fb1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.GEE.Triangular.dominantSizes"}}]}

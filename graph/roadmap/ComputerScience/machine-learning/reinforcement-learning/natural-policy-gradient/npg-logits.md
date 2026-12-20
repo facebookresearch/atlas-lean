@@ -4,7 +4,7 @@ Let $M$ be a Markov decision process with a finite set of states $S$, a finite n
 
 $$\theta_{t+1} = \theta_t + \frac{\eta}{1-\gamma} A^{\pi_{\theta_t}},$$
 
-equivalently $\pi_{t+1}(a \mid s) \propto \pi_t(a \mid s) \exp\bigl(\eta A^{\pi_t}(s,a)/(1-\gamma)\bigr)$: multiplicative weights in every state, with the advantages as gains, as in the [Hedge algorithm](../../online-learning-and-boosting/hedge-algorithm/README.md). This is the closed form that the Fisher-preconditioned update $\theta \leftarrow \theta + \eta F(\theta)^\dagger \nabla V^{\pi_\theta}$ takes for softmax policies on the states reachable from the start distribution $\rho$ (AKLM, Lemma 5.1 and footnote 6), up to a state-dependent offset that the softmax ignores (AJKS Lemma 12.6). Here the soft policy iteration is applied at every state; the iteration is defined by its closed form, without the derivation from the Fisher update.
+equivalently $\pi_{t+1}(a \mid s) \propto \pi_t(a \mid s) \exp\bigl(\eta A^{\pi_t}(s,a)/(1-\gamma)\bigr)$: multiplicative weights in every state, with the advantages as gains, as in the [Hedge algorithm](../../online-learning-and-boosting/prediction-with-expert-advice/hedge-algorithm/README.md). This is the closed form that the Fisher-preconditioned update $\theta \leftarrow \theta + \eta F(\theta)^\dagger \nabla V^{\pi_\theta}$ takes for softmax policies on the states reachable from the start distribution $\rho$ (AKLM, Lemma 5.1 and footnote 6), up to a state-dependent offset that the softmax ignores (AJKS Lemma 12.6). Here the soft policy iteration is applied at every state; the iteration is defined by its closed form, without the derivation from the Fisher update.
 
 ## Sources
 

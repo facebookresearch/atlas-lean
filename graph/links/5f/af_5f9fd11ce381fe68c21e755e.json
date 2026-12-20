@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/commutators-and-small-matrix-identities/mul-mul-eq-self-iff-of-mul-self-eq-one.md"}], "id": "af_5f9fd11ce381fe68c21e755e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.End.mul_mul_eq_self_iff_of_mul_self_eq_one"}}]}

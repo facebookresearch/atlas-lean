@@ -3,6 +3,7 @@
 - [Is Left Ideal](is-left-ideal.md)
 - [Right Order](right-order.md)
 - [The quaternion algebra ramified at p and infinity and its maximal orders](quaternion-algebra-bp.md)
+- [Reduced norm and equivalence of left ideals of a maximal order](norm-and-equivalence-of-left-ideals.md)
 - [Supersingular elliptic curves and isogenies](supersingular-curves.md)
 - [The CSIDH class group action on F_p-rational supersingular curves](csidh-group-action.md)
 - [The Deuring correspondence between supersingular curves and maximal orders](deuring-correspondence.md)

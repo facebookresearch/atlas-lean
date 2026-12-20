@@ -16,7 +16,7 @@ The proof has two independent parts: [AC-MATCHING belongs to NP](ac-matching-mem
 - [AC-MATCHING belongs to NP](ac-matching-mem-np.md)
 - [SAT reduces to AC-MATCHING](sat-dec-poly-many-one-red-ac-matching.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

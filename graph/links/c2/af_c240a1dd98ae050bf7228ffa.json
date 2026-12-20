@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/equivalence-transport/whisker-heq.md"}], "id": "af_c240a1dd98ae050bf7228ffa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NativeMappingSourceFrame.Primitive.whisker_heq"}}]}

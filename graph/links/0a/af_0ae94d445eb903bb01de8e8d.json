@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/transport-cost-inequalities/satisfies-log-sobolev-dirac.md"}], "id": "af_0ae94d445eb903bb01de8e8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LogSobolevTalagrand.satisfiesLogSobolev_dirac"}}]}

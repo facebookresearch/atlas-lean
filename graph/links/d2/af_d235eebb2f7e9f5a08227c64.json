@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/left-to-right-merge-transcription/merge-lo-gallop-round.md"}], "id": "af_d235eebb2f7e9f5a08227c64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mergeLoGallopRound?"}}]}

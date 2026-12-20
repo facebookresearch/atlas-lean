@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/exists-pos-def-add-smul-iff.md"}], "id": "af_3ecc05d91503f23facf5b306", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Matrix.exists_posDef_add_smul_iff"}}]}

@@ -1,6 +1,6 @@
 # Minimum s-t cut of a set function
 
-Let $V$ be a finite set with decidable equality and let $f$ assign to each subset of $V$ a value in a linearly ordered abelian group $\beta$. For vertices $s, t \in V$, a subset $X \subseteq V$ is a **minimum $s$-$t$ cut** of $f$ when $X$ is an [$s$-$t$ cut](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/is-stcut.md), that is $s \in X$ and $t \notin X$, and $f(X) \le f(Y)$ for every subset $Y \subseteq V$ with $s \in Y$ and $t \notin Y$. When $s = t$ no subset is an $s$-$t$ cut, so no subset is a minimum $s$-$t$ cut. Several subsets may be minimum $s$-$t$ cuts at once, and $f$ need be neither symmetric nor submodular.
+Let $V$ be a finite set with decidable equality and let $f$ assign to each subset of $V$ a value in a linearly ordered abelian group $\beta$. For vertices $s, t \in V$, a subset $X \subseteq V$ is a **minimum $s$-$t$ cut** of $f$ when $X$ is an [$s$-$t$ cut](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/is-stcut.md), that is $s \in X$ and $t \notin X$, and $f(X) \le f(Y)$ for every subset $Y \subseteq V$ with $s \in Y$ and $t \notin Y$. When $s = t$ no subset is an $s$-$t$ cut, so no subset is a minimum $s$-$t$ cut. Several subsets may be minimum $s$-$t$ cuts at once, and $f$ need be neither symmetric nor submodular.
 
 ## Remarks
 

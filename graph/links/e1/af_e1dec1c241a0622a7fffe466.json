@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/microcrypt-and-quantum-one-wayness/qubits.md"}], "id": "af_e1dec1c241a0622a7fffe466", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.OneWayPuzzleWanted.QuantumProcedure.qubits"}}]}

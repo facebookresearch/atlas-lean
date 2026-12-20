@@ -6,10 +6,10 @@
 # GitHub applies the last line that matches a path: the general rule comes
 # first, then the files kept for the core maintainers.
 
-# Everything: the Lean sources, the graph, the site, the scripts, AutoformBot,
+# Everything: the Lean sources, the graph, the site, the scripts, autoform,
 # the docs and NOTICE (where Apache 2.0 attributions go). Any maintainer can
 # approve them.
-*                                 @VivienCabannes @CharlesArnal @akiezun @Anuj-meta @BenjaminisCoding @Deicyde @Logan-Cole-Luna @marco-dossantos @neelsomani @rammalahmad @rmunos @rubendahan @toskua @zibo-yang
+*                                 @VivienCabannes @CharlesArnal @akiezun @Anuj-meta @BenjaminisCoding @Deicyde @Logan-Cole-Luna @marco-dossantos @neelsomani @Paul-Antoine-Bonin @rammalahmad @rmunos @rubendahan @toskua @zibo-yang
 
 # Kept for the core maintainers: Vivien, Charles and Adam.
 #
@@ -37,7 +37,7 @@
 # Agent skills: any maintainer can ship one in .agents/skills/. The rest of
 # .agents/ stays with the core maintainers, and so does the security skill,
 # which AGENTS.md sends every agent to first.
-/.agents/skills/                  @VivienCabannes @CharlesArnal @akiezun @Anuj-meta @BenjaminisCoding @Deicyde @Logan-Cole-Luna @marco-dossantos @neelsomani @rammalahmad @rmunos @rubendahan @toskua @zibo-yang
+/.agents/skills/                  @VivienCabannes @CharlesArnal @akiezun @Anuj-meta @BenjaminisCoding @Deicyde @Logan-Cole-Luna @marco-dossantos @neelsomani @Paul-Antoine-Bonin @rammalahmad @rmunos @rubendahan @toskua @zibo-yang
 /.agents/skills/atlas-security/   @VivienCabannes @CharlesArnal @akiezun
-/.claude/skills/                  @VivienCabannes @CharlesArnal @akiezun @Anuj-meta @BenjaminisCoding @Deicyde @Logan-Cole-Luna @marco-dossantos @neelsomani @rammalahmad @rmunos @rubendahan @toskua @zibo-yang
+/.claude/skills/                  @VivienCabannes @CharlesArnal @akiezun @Anuj-meta @BenjaminisCoding @Deicyde @Logan-Cole-Luna @marco-dossantos @neelsomani @Paul-Antoine-Bonin @rammalahmad @rmunos @rubendahan @toskua @zibo-yang
 /.claude/skills/atlas-security    @VivienCabannes @CharlesArnal @akiezun

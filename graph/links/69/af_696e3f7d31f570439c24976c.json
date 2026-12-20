@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/pipe-reversed-flow-not-navier-stokes.md"}], "id": "af_696e3f7d31f570439c24976c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.pipeReversedFlow_not_navierStokes"}}]}

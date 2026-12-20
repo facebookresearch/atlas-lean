@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/chemical-reaction-network-theory/is-vertex-balanced.md"}], "id": "af_f368682d21631fdb71a0f7a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.DisguisedToricFluxParametrizationWanted.EGraph.IsVertexBalanced"}}]}

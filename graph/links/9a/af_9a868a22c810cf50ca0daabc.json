@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sumsets-inverse-theorems/card-add-sq-le-card-mul-card-add-mul-car.md"}], "id": "af_9a868a22c810cf50ca0daabc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.card_add_sq_le_card_mul_card_add_mul_card_add"}}]}

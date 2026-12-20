@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/unitary-hom-classes/weak-unitary-hom-setoid.md"}], "id": "af_22a8eece4bc27166c7f6e635", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarExtension.weakUnitaryHomSetoid"}}]}

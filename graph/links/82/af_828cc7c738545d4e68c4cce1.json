@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/luria-delbr-ck-distribution/simpson-index-eq-inv-inverse-simpson.md"}], "id": "af_828cc7c738545d4e68c4cce1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.RecurrentTumourClones.simpsonIndex_eq_inv_inverseSimpson"}}]}
