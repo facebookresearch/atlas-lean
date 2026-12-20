@@ -15,9 +15,20 @@ import Mathlib.Tactic
 /-!
 # Complete contour surveys of closed binary trace inventories
 
+Interpretation (not stated by the declarations below). For the two-state chain with
+zero- and one-stay probabilities $s,t$, use closed paths that start and end at zero and make
+at least one full excursion. Row $i$ fixes the number of zero stays and column $j$ fixes
+$j+1$ excursions. For $t\ne0$, a closed path with $i$ zero stays, $j+1$ excursions and $u$
+one stays has probability $t^N v (s/t)^i v^j$ with $N=i+2(j+1)+u$ and $v=(1-s)(1-t)/t^2$, so
+`readout` is a pooled closed-trace contrast after removing the common factor $t^Nv$; the
+signed coefficients are differences of aggregate trace weights. In `threshold`, the row sums
+and column sums of a signed change are zero, the contour levels are values of $v$, and level
+one is supplied by the row totals. When the count fails, the witness moves opposite signed
+profiles in two different rows, so the excursion histogram cannot replace the missing contour.
+
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan treats walks through their transition
-operators. The threshold for identifying pooled two-state path contrasts is local.
+§2.4.2, p. 36, for the random-walk transition matrix and the distribution after $t$ steps.
+The threshold for identifying pooled two-state path contrasts is local.
 -/
 
 @[expose] public section
@@ -25,18 +36,14 @@ operators. The threshold for identifying pooled two-state path contrasts is loca
 namespace MathlibExt.Probability.ClosedTraceContourThreshold
 open Finset Polynomial
 
-/-- **Pooled closed binary trace contrast after removing its common stay factor.**
-Use paths that start and end at zero and make at least one full excursion. Row $i$
-fixes the number of zero stays; column $k$ fixes $k+1$ excursions. For zero- and
-one-stay probabilities $s,t$, the normalized response sums $i$th powers of $s/t$
-against the row polynomials evaluated at $v=(1-s)(1-t)/t^2$. A common path length
-large enough for the whole rectangle is understood: the removed factor is $t^Nv$ at
-length $N$. The signed coefficients measure differences of aggregate trace weights,
-not probabilities of individual paths.
+/-- **Contour readout of a family of polynomials.** For $m\in\mathbb N$, real polynomials
+$P_0,P_1,\ldots$ and real $s,t$,
+$$\operatorname{readout}_m(P,s,t)=\sum_{i<m}(s/t)^i\,P_i\big((1-s)(1-t)/t^2\big),$$
+where division by $0$ gives $0$ (so the value at $t=0$ is $P_0(0)$ when $m\ge1$). Only
+$P_0,\ldots,P_{m-1}$ enter.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan describes probabilities of paths through
-transition products. The closed-trace contour survey is defined here. -/
+§2.4.2, p. 36, for transition matrices of walks. The contour readout is defined here. -/
 noncomputable def readout (m : ℕ) (P : ℕ → ℝ[X]) (s t : ℝ) :=
   ∑ i∈range m,(s/t)^i * (P i).eval ((1-s)*(1-t)/t^2)
 
@@ -64,20 +71,16 @@ private theorem isolate (m : ℕ) (f : ℕ → ℝ) (h : ∀ x : ℝ, 0 < x → 
   simpa only [finsetSum_coeff,coeff_C_mul,coeff_X_pow,mul_ite,mul_one,
     mul_zero,sum_ite_eq,mem_range.mpr hi,ite_true,coeff_zero] using v
 
-/-- **The number of switch-odds contours determines which pooled binary traces remain invisible.**
-There are $m+2$ zero-stay rows and excursion counts one through $k+1$. Assume both
-marginal inventories have already been audited: a signed change has every row sum zero
-and every column sum zero. At each listed positive contour level observe all strictly
-interior binary chains with that switch-odds ratio. These readings rule out every
-nonzero balanced change exactly when adjoining level one gives more
-than $k$ distinct levels. The row totals supply level one for free, but it cannot be counted twice.
-When coverage fails the witness moves opposite signed profiles in two different rows,
-so even exact knowledge of the entire excursion histogram cannot replace the missing
-contour. Small perturbations of a strictly positive table can realize signed changes.
+/-- **Contour count for invisible balanced changes.** Let $m,k\in\mathbb N$ and let $Z$ be a
+finite set of positive reals. The following are equivalent:
+(i) for all real polynomials $P_0,\ldots,P_{m+1}$ of degree at most $k$ with $P_i(1)=0$ for
+each $i$ and $P_0+\cdots+P_{m+1}=0$, if
+$\sum_{i=0}^{m+1}(s/t)^i P_i\big((1-s)(1-t)/t^2\big)=0$ for all $s,t\in(0,1)$ with
+$(1-s)(1-t)/t^2\in Z$, then every $P_i$ is $0$;
+(ii) $k<|Z\cup\{1\}|$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan describes transition powers of finite
-walks. The completeness threshold for aggregated closed-path inventories is local. -/
+§2.4.2, p. 36, for transition matrices of walks. The threshold is proved here. -/
 theorem threshold (m k : ℕ) (Z : Finset ℝ) (pos : ∀ z ∈ Z, 0 < z) :
     (∀ P : ℕ → ℝ[X], (∀ i<m+2,(P i).natDegree≤k ∧ (P i).eval 1=0) →
       (∑ i∈range (m+2),P i)=0 →
