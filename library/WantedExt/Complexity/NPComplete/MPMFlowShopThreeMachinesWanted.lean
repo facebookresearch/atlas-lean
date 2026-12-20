@@ -71,13 +71,4 @@ yes-instance has a polynomially bounded certificate checkable in polynomial time
 public theorem_wanted mpmFlowShopThreeMachines_mem_NP :
     mpmFlowShopThreeMachinesDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MULTI-PURPOSE MACHINE FLOW SHOP WITH THREE MACHINES (`FMPM3||C_max`).** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey, Johnson and Sethi (1976) (`F3||C_max`, the special
-case `μⱼ = {Mⱼ}`); Brucker (2004) (model). -/
-public theorem_wanted satDec_polyManyOneRed_mpmFlowShopThreeMachines :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec mpmFlowShopThreeMachinesDec
-
 end MetaMathlibExt.Complexity.NPComplete.MPMFlowShopThreeMachines
