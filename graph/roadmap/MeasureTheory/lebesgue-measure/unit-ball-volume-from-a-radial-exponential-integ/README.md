@@ -4,7 +4,7 @@ Let $E$ be a finite-dimensional real normed space with its Borel measurable stru
 
 ## Idea
 
-Dilation by a positive factor scales Haar volume by that factor to the power $d$. The level sets of the radial exponential are balls, so integrating their volumes separates the unit-ball mass from a one-variable gamma integral. The formula uses the given Haar measure, not a particular normalization.
+Dilation by a positive factor scales Haar volume by that factor to the power $d$. For $0<t<1$ the strict superlevel set $\{x : \exp(-\|x\|^p)>t\}$ is the open ball of radius $(-\log t)^{1/p}$ (the ordinary level set at that height is the sphere of that radius); it is empty for $t\ge 1$ and all of the space for $t\le 0$. Integrating the volumes of these superlevel sets over $t$ separates the unit-ball mass from a one-variable gamma integral. The formula uses the given Haar measure, not a particular normalization.
 
 ## Statements
 
