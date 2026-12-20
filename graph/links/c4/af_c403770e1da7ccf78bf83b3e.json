@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/group-objects/unit-iso.md"}], "id": "af_c403770e1da7ccf78bf83b3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monoidal.GrpFunctorCategoryEquivalence.unitIso"}}]}

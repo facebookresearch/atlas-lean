@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/constraint-satisfaction-problems/binary-constraint-satisfaction/emit-csp-comp.md"}], "id": "af_c871525f714f91d901609600", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Karp.emitCspComp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/matches-eq-iff-forall-length-lt.md"}], "id": "af_17891f7b5d42caabc638f979", "object": [{"location": {"declaration": "Cslib.Automata.Thompson.matches'_eq_iff_forall_length_lt"}}]}

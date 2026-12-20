@@ -1,0 +1,26 @@
+# The Witt vector affine Grassmannian
+
+Witt loop and positive loop groups over perfect rings, unramified or ramified, and the Witt vector affine Grassmannian: as their fpqc quotient, as framed torsors on Witt discs and through Witt lattices, with its algebraic-space and ind-perfect stages, the loop group action and convolution.
+
+- [Bounded lattice stages of the Witt vector affine Grassmannian](direct-witt-bounded-stages/README.md)
+- [The loop group quotient as the Witt vector lattice functor](direct-witt-quotient-transport/README.md)
+- [Local coefficient fields for ramified Witt vector loop groups](local-witt-coefficient-fields/README.md)
+- [The loop group action on the Witt vector affine Grassmannian](native-loop-quotient-actions.md)
+- [Ramified Witt coefficient rings over a perfect residue field](relative-witt-coefficient-dvrmodels/README.md)
+- [General linear Witt loops and their lattice orbits](relative-witt-general-linear-orbits/README.md)
+- [Ind-perfect geometry of the Witt vector affine Grassmannian](relative-witt-group-ind-models/README.md)
+- [Finite projective Witt lattices over perfect residue algebras](relative-witt-lattice-models/README.md)
+- [Witt vector affine Grassmannian and convolution as quotient sheaves](relative-witt-loop-correspondences/README.md)
+- [Witt-loop test rings and the fpqc topology on perfect algebras](relative-witt-loop-tests/README.md)
+- [Ind-representability and convolution of the Witt vector affine Grassmannian](relative-witt-source-comparisons/README.md)
+- [Algebraic-space stages of the relative Witt lattice functor](relative-witt-space-stages/README.md)
+- [Unramified normalization of the Witt lattice functor](relative-witt-unramified-normalization/README.md)
+- [Witt vector affine Grassmannian as moduli of framed torsors on Witt discs](witt-disc-quotient/README.md)
+- [Torsors on Witt discs with punctured trivializations](witt-disc-torsor-models/README.md)
+- [Restriction of framed torsors and quotient comparisons on Witt discs](witt-framing-comparison-models/README.md)
+- [Families of Witt lattices over perfect algebras and bounded subfunctors](witt-lattice-families/README.md)
+- [Projectivity of bounded Witt-lattice Grassmannians](witt-lattice-grassmannian/README.md)
+- [Convolution Grassmannian of Witt loop groups over unramified bases](witt-loop-correspondences/README.md)
+- [Witt loop and positive loop groups and their fpqc quotient](witt-loop-groups/README.md)
+- [Perfect proper finite stages of Witt loop quotients and their convolution](witt-loop-ind-geometry/README.md)
+- [Left loop-group action on the Witt vector affine Grassmannian](witt-quotient-action-models/README.md)

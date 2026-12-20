@@ -21,7 +21,7 @@ The recurrence is fixed; only the initial conditions are the input, given as a f
 ## Proof depends on
 
 - [Tag systems emulate Turing machines](../../equivalence-of-models/tag-systems/tag-systems-emulate-turing-machines.md)
-- [Halting is undecidable](../halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

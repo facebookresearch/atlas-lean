@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/monoid-action/monoid-module-interval-generator-apply.md"}], "id": "af_0691e5a60d8c55e5943f7728", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.monoidModuleInterval_generator_apply"}}]}

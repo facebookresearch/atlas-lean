@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/invariant-theory/invariant-point-maps/exists-apply-eq-apply-smul.md"}], "id": "af_14f5a1e50bf83ab7783b16db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.Algebra.IsInvariant.exists_apply_eq_apply_smul"}}]}

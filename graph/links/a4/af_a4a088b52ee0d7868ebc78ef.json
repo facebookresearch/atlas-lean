@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/universal-hashing-bounds-for-actual-chain-scans/valid-build-table.md"}], "id": "af_a4a088b52ee0d7868ebc78ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HashTable.valid_buildTable"}}]}

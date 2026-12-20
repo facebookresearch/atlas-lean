@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/basic/tgt-gen-res.md"}], "id": "af_9a79cb81099a7dc9851e4767", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DeRhamSource.Stacks.DeRham.DifferentialDescent.SourceDeRham.tgtGenRes"}}]}

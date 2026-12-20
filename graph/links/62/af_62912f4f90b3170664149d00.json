@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/chebyshev-series-and-interpolation/has-sum-cheb-coeff-of-lipschitz.md"}], "id": "af_62912f4f90b3170664149d00", "object": [{"location": {"declaration": "MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted.hasSum_chebCoeff_of_lipschitz"}}]}

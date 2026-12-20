@@ -19,7 +19,7 @@ The hypothesis $r\nmid q-1$ cannot be dropped: when $r\mid q-1$ the embedding de
 
 ## Proof depends on
 
-- [Frobenius trace](../../../../../AlgebraicGeometry/elliptic-curves/point-counts-and-frobenius-traces/frobenius-trace.md)
+- [Frobenius trace](../../../../../AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/point-counts-and-frobenius-traces/frobenius-trace.md)
 
 ## Expansion
 

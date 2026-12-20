@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/fake-elliptic-curves/act-hom-apply.md"}], "id": "af_bfc139ab3cccfe1d8709fb1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CerednikDrinfeld.QM.FakeEllipticCurve.act_hom_apply"}}]}

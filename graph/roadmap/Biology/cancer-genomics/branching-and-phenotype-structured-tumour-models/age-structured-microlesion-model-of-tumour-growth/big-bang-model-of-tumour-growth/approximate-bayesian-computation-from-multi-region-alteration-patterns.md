@@ -25,7 +25,10 @@ each class of alteration occurred.
 
 ## Depends on
 
-- [Gland-fission cellular automaton with Gaussian fitness changes](gland-fission-cellular-automaton-with-gaussian-fitness-changes.md)
+- [Source parameters of the gland-fission automaton](../../phenotype-structured-models-of-tumour-evolution/part-02/source-params.md)
+- [Law of the draw sequence](../../phenotype-structured-models-of-tumour-evolution/part-02/draw-seq-law.md)
+- [Tumour at the target size](../../phenotype-structured-models-of-tumour-evolution/part-02/final-tumour.md)
+- [Sampled presence pattern](../../phenotype-structured-models-of-tumour-evolution/part-02/sample-pattern.md)
 
 ## Remarks
 

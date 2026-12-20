@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/bitonic-sorter/length-half-cleaner.md"}], "id": "af_3759c5fca0937a9915978fe9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.Bitonic.length_halfCleaner"}}]}

@@ -19,7 +19,7 @@ An irrational circle homeomorphism can have open intervals whose integer iterate
 
 ## Proof depends on
 
-- [Variation of a continuously differentiable curve on an interval](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/e-variation-on-icc-eq-of-real-integral-n.md)
+- [Variation of a continuously differentiable curve on an interval](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/e-variation-on-icc-eq-of-real-integral-n.md)
 
 ## Sources
 

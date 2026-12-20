@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/optimum-arborescences-and-branchings/spanning-arborescences-and-branchings.md"}], "id": "af_381a3565567679d4528a629e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Arborescence.IsBranching"}}]}

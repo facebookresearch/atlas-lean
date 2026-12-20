@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/from-simplicial-pointed-map-app.md"}], "id": "af_a55cb54066cdd462417da927", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.fromSimplicialPointed_map_app"}}]}

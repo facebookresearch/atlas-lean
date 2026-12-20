@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/shape-parameters-of-triangles/shape-and-similarity/triangle-shape-rel.md"}], "id": "af_bf6d4a613af8f8ebd5c15c6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complex.triangleShape_rel"}}]}

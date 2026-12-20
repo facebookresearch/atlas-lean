@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/characteristic-roots-of-delay-equations/char-fun.md"}], "id": "af_3009416981eb1600217ddd0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ShiftedExponentialDelay.charFun"}}]}

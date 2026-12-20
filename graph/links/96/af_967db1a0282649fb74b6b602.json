@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/enlargement/envelope-short-complex-short-exact-eval.md"}], "id": "af_967db1a0282649fb74b6b602", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.envelopeShortComplex_shortExact_eval"}}]}

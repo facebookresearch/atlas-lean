@@ -13,11 +13,12 @@ solution of cost $C^*$.
 
 ## Proof depends on
 
-- [Iterative deepening depth-first search](../search-problems-and-uninformed-search/iterative-deepening-depth-first-search.md)
+None.
 
 ## Related topics
 
 - [Consistent heuristic](consistent.md)
+- [Iterative deepening depth-first search](../search-problems-and-uninformed-search/iterative-deepening-depth-first-search.md)
 
 ## Sources
 

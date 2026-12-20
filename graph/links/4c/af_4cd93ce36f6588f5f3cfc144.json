@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/mem-price-simplex.md"}], "id": "af_4cd93ce36f6588f5f3cfc144", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.RentalHarmony.mem_priceSimplex"}}]}

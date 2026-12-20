@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-additive-approx-nash-cost-zero-iff-is.md"}], "id": "af_92859a6c8bafb700ecf9d984", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.isAdditiveApproxNashCost_zero_iff_isMixedNash"}}]}

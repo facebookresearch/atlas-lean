@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/algebra/comap-regular-one-hom.md"}], "id": "af_d34ba9570425e302e8e74d0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.comapRegular_one_hom"}}]}

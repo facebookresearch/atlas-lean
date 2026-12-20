@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/kernel-bias/kernel-density-estimation/kde-mse-eq-bias-sq-add-variance.md"}], "id": "af_f697c007b61605fa9ee8f630", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.kde_mse_eq_bias_sq_add_variance"}}]}
