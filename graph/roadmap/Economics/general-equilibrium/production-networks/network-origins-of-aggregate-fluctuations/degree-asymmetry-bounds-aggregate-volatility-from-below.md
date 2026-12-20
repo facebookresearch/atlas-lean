@@ -1,6 +1,6 @@
 # Degree asymmetry bounds aggregate volatility from below
 
-Consider a sequence of [Cobb–Douglas input–output economies](cobb-douglas-input-output-economy-and-influence-vector.md) $\mathcal E_n$ indexed by the number of sectors $n$, with one labor share $\alpha \in (0,1)$, input–output matrices $W_n$ with nonnegative entries and unit row sums, degrees $d^n_i$, coefficients of variation $CV_n$ and influence vectors $v_n$, and aggregate output $y_n = v_n^{\top} \varepsilon_n$. Assume that for each $n$ the log shocks $\varepsilon_{1n}, \dots, \varepsilon_{nn}$ are independent with $\mathbb E\, \varepsilon_{in} = 0$ and
+Consider a sequence of [Cobb–Douglas input–output economies](cobb-douglas-input-output-economy.md) $\mathcal E_n$ indexed by the number of sectors $n$, with one labor share $\alpha \in (0,1)$, input–output matrices $W_n$ with nonnegative entries and unit row sums, degrees $d^n_i$, coefficients of variation $CV_n$ and influence vectors $v_n$, and aggregate output $y_n = v_n^{\top} \varepsilon_n$. Assume that for each $n$ the log shocks $\varepsilon_{1n}, \dots, \varepsilon_{nn}$ are independent with $\mathbb E\, \varepsilon_{in} = 0$ and
 
 $$\operatorname{var}(\varepsilon_{in}) \in (\underline\sigma^2, \overline\sigma^2),$$
 
@@ -12,7 +12,10 @@ $$(\operatorname{var} y_n)^{1/2} = \Omega\Bigl(\frac1n \Bigl(\sum_{i=1}^n (d^n_i
 
 ## Depends on
 
-- [Cobb–Douglas input–output economy and its influence vector](cobb-douglas-input-output-economy-and-influence-vector.md)
+- [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy.md)
+- [Degree of a sector](degree.md)
+- [Coefficient of variation of the degrees](coefficient-of-variation.md)
+- [Influence vector](influence-vector.md)
 - [Aggregate output is an influence-weighted sum of sectoral shocks](aggregate-output-is-influence-weighted-sum-of-sectoral-shocks.md)
 
 ## Proof depends on

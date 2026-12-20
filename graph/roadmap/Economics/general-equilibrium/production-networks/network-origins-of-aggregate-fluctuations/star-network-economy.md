@@ -1,6 +1,6 @@
 # Star network economy
 
-Let $\mathcal E$ be a [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy-and-influence-vector.md) with $n$ sectors and labor share $\alpha \in (0,1)$, in which sector $1$ is the only input supplier of every sector: $w_{i1} = 1$ and $w_{ij} = 0$ for $j \ne 1$, for every $i$.
+Let $\mathcal E$ be a [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy.md) with $n$ sectors and labor share $\alpha \in (0,1)$, in which sector $1$ is the only input supplier of every sector: $w_{i1} = 1$ and $w_{ij} = 0$ for $j \ne 1$, for every $i$.
 
 **Theorem.** The influence vector is
 
@@ -20,7 +20,8 @@ $$v = \frac{\alpha}{n}\Bigl(\mathbf 1 + \frac{1-\alpha}{\alpha}\, n e_1\Bigr) = 
 
 ## Depends on
 
-- [Cobb–Douglas input–output economy and its influence vector](cobb-douglas-input-output-economy-and-influence-vector.md)
+- [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy.md)
+- [Influence vector](influence-vector.md)
 
 ## Proof depends on
 
