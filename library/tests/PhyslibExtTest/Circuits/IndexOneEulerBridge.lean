@@ -59,14 +59,14 @@ lemma fixture_euler_error :
         ‖reconstructedAlgebraic (1 : Matrix (Fin 1) (Fin 1) ℝ) 1 (fun _ _ => 0) 0 h
             (scalarEulerIterates h) k - (fun _ => -Real.exp (-((k : ℝ) * h)))‖ ≤
           Real.exp 1 * (1 / 10) + K * h := by
-  obtain ⟨hX, -, -, hcons, -, -, -⟩ := scalarEuler_twoStepSizes (1 / 2) (Or.inl rfl)
+  obtain ⟨hX, -, -, hcons, -, -, -⟩ := scalarEuler_twoStepSizes (1 / 2)
   obtain ⟨-, K, hK, hbound⟩ := indexOneEuler_error (0 : Matrix (Fin 1) (Fin 1) ℝ)
     (1 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ)
     (fun _ _ => 0) (fun _ _ => 0) contDiff_const contDiff_const 0 1 one_pos (fun _ => 1)
     (fun _ => -1) hcons
   clear hX
   refine ⟨K, hK, fun h hh k hk => ?_⟩
-  obtain ⟨hX, h0, -, -, hsol, -, -⟩ := scalarEuler_twoStepSizes h hh
+  obtain ⟨hX, h0, -, -, hsol, -, -⟩ := scalarEuler_twoStepSizes h
   have hpos : h ∈ Set.Ioc (0 : ℝ) (1 - 0) := by
     rcases hh with rfl | rfl <;> norm_num
   have hx0 : (fun (t : ℝ) (_ : Fin 1) => Real.exp (-t)) 0 = fun _ => 1 := by
@@ -86,8 +86,8 @@ example :
       |11 / 40 - Real.exp (-1)| ≤ Real.exp 1 * (1 / 10) + K * (1 / 2) ∧
       |891 / 2560 - Real.exp (-1)| ≤ Real.exp 1 * (1 / 10) + K * (1 / 4) := by
   obtain ⟨K, hK, hbound⟩ := fixture_euler_error
-  obtain ⟨-, -, -, -, -, h2, -⟩ := scalarEuler_twoStepSizes (1 / 2) (Or.inl rfl)
-  obtain ⟨-, -, -, -, -, -, h4⟩ := scalarEuler_twoStepSizes (1 / 4) (Or.inr rfl)
+  obtain ⟨-, -, -, -, -, h2, -⟩ := scalarEuler_twoStepSizes (1 / 2)
+  obtain ⟨-, -, -, -, -, -, h4⟩ := scalarEuler_twoStepSizes (1 / 4)
   have hA := (hbound (1 / 2) (Or.inl rfl) 2 (by norm_num)).1
   have hB := (hbound (1 / 4) (Or.inr rfl) 4 (by norm_num)).1
   rw [h2, norm_const_sub_const] at hA
@@ -101,7 +101,7 @@ example :
     ∃ K : ℝ, 0 ≤ K ∧
       |-(11 / 40) + Real.exp (-1)| ≤ Real.exp 1 * (1 / 10) + K * (1 / 2) := by
   obtain ⟨K, hK, hbound⟩ := fixture_euler_error
-  obtain ⟨-, -, hrec, -, -, h2, -⟩ := scalarEuler_twoStepSizes (1 / 2) (Or.inl rfl)
+  obtain ⟨-, -, hrec, -, -, h2, -⟩ := scalarEuler_twoStepSizes (1 / 2)
   have hA := (hbound (1 / 2) (Or.inl rfl) 2 (by norm_num)).2
   rw [hrec, h2] at hA
   rw [show (-(fun _ : Fin 1 => (11 / 40 : ℝ)) - fun _ => -Real.exp (-(((2 : ℕ) : ℝ) * (1 / 2)))) =

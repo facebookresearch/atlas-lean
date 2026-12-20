@@ -53,7 +53,7 @@ open FluidDynamics.Traffic.SignalQueue
 /-! ## A. Sample cycle and pointwise value -/
 
 -- W1 premises at the sample (1, 3, 2, 2) and the five conclusions
-example : 0 < (1 : ℝ) * (2 + 2) := arrivalVolume_pos (mu := 3) (by norm_num) (by norm_num)
+example : 0 < (1 : ℝ) * (2 + 2) := arrivalVolume_pos (mu := 3) (by norm_num)
   (by norm_num) (by norm_num) (by norm_num)
 example : (∫ t in (0 : ℝ)..(2 + 2), queueLen 1 3 2 t) / (1 * (2 + 2)) = 3 / 4 := by
   rw [queueArea_div_arrivalVolume (by norm_num) (by norm_num) (by norm_num) (by norm_num)
