@@ -23,9 +23,9 @@ composable history summary are derived here.
 @[expose] public section
 namespace MathlibExt.Combinatorics.SaturatedBucketStreamSummary
 
-/-- **A clipped signed update.** Add the signed increment and retain a value between
-zero and the supplied nonnegative capacity. Clipping happens after every event, not only
-once at the end of the history. Thus opposite increments do not necessarily cancel.
+/-- **Clipping an integer.** For integers $a$, $b$ and $x$, `clip a b x` is
+$\max(a, \min(b, x))$. When $a \le b$ this clamps $x$ to the interval $[a, b]$; when
+$a > b$ it returns $a$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, finite hash tables, pp. 66–67; §3.6, Problem 3.6, pp. 75–76. Vadhan asks about signed
@@ -33,9 +33,11 @@ stream counters. This bounded-counter semantics is an additional choice, not a p
 source algorithm. -/
 def clip (a b x : ℤ) := max a (min b x)
 
-/-- **Chronological saturated-counter history.** Replay the listed integer increments,
-clipping at each step. The empty history leaves the initial amount unchanged. The statements
-below restrict the initial amount to an allowed counter value.
+/-- **Chronological saturated-counter history.** For an integer $C$, a list of integer
+increments and an initial integer $x$, `run C ds x` processes the increments in order: each
+increment $d$ sends the current value $x$ to `clip 0 C (x + d)`. The empty list returns $x$.
+For $C \ge 0$ this is a counter kept between $0$ and the capacity $C$, clipped after every
+event, so opposite increments need not cancel.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, finite hash tables, pp. 66–67; §3.6, Problem 3.6, pp. 75–76. The source uses an address
