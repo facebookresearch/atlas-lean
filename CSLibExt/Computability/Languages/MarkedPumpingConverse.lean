@@ -81,7 +81,7 @@ private theorem marker (i j : Nat) : row 1 i j ∈ lang ↔ i = j := by
     omega
   · intro e; exact ⟨1,i,j,rfl,Or.inr e⟩
 
-/-- **The marker language is not regular despite its pumping property.**
+/-- **The marker language is not regular.**
 The language `lang` is not regular: no deterministic finite automaton accepts exactly it.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
