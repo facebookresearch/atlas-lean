@@ -1,6 +1,6 @@
 # Nonzero scalars preserve Archimedean classes
 
-Let $K$ be an Archimedean linearly ordered ring and $M$ a $K$-module whose additive group has a translation-invariant linear order. Suppose multiplication by each positive scalar is monotone on $M$. For $a\in M$ and nonzero $k\in K$, $ka$ and $a$ have the same Archimedean class: each absolute value is bounded by a natural-number multiple of the other.
+Let $K$ be an Archimedean ring with a translation-invariant linear order. Assume $0\le 1$ and that multiplication on either side by a nonnegative element preserves weak inequalities. Let $M$ be a $K$-module with a translation-invariant linear order on its additive abelian group, and suppose each nonnegative scalar acts monotonically on $M$. For every $a\in M$ and $k\in K$ with $k\ne 0$, the scalar multiple $k\mathbin{\bullet}a$ has the same Archimedean class as $a$: each absolute value is bounded by a natural-number multiple of the other. This includes negative $k$ and $a=0$. No strict multiplication axiom is needed, and the hypothesis $k\ne 0$ already ensures the scalar ring is nontrivial.
 
 ## Idea
 
