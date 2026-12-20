@@ -29,9 +29,10 @@ variable {I : Type*} [DecidableEq I]
 
 /-- **Histogram of the earliest marked prefix.** Order all elements of $S$ and inspect
 its prefix sets, including the empty set. The result is the first marked set, or none
-when all are avoided. To count the orders, distinguish the last element and keep the
-previous answer if present; a new hit at $S$ is possible only after a safe shorter order.
-Each order contributes once because it has a unique final element.
+when all are avoided. If $S$ is empty, its one (empty) order contributes one to `some ∅` if
+the empty set is marked and one to `none` otherwise. If $S$ is nonempty, each order has a
+unique last element, so the count sums over that element: the answer of the shorter order is
+kept if present, and a new hit at $S$ is possible only after a shorter order with no hit.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.9, p. 77; §4.2, hitting properties, pp. 93–95. Vadhan asks about hitting
