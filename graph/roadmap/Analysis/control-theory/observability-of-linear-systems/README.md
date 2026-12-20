@@ -7,6 +7,7 @@
 - [Late-time values determine the coefficients of an exponential sum](late-time-values-determine-the-coefficients-of-an-exponential-sum.md)
 - [Lagrange reduction of a planar lattice and the bound on its rows](lagrange-reduction-of-a-planar-lattice.md)
 - [Orthogonal symmetries of a planar lattice and of its angular dual](orthogonal-symmetries-of-a-planar-lattice-and-its-dual.md)
+- [Two-point observation of periodic Schrödinger evolution](two-point-observation-of-periodic-schrodinger-evolution.md)
 - [Observability Gramian of a time-varying linear system](observability-gramian-time-varying.md)
 - [Admissible sensor traces of a semibounded unitary group](admissible-sensor-traces-of-a-semibounded-unitary-group.md)
 - [Observability of discrete-time linear systems over a finite horizon](observability-rank-condition-discrete-time.md)
