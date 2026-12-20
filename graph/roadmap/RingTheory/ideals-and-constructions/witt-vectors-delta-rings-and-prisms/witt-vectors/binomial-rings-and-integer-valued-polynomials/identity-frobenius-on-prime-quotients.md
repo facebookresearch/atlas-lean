@@ -4,19 +4,19 @@ Let $R$ be a commutative ring with identity whose additive group is torsion-free
 
 ## Depends on
 
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Torsion-free abelian group](../../../../GroupTheory/abelian-groups/direct-sum-cancellation-for-torsion-free-abelian/is-torsion-free-add-group.md)
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Torsion-free abelian group](../../../../../GroupTheory/abelian-groups/direct-sum-cancellation-for-torsion-free-abelian/is-torsion-free-add-group.md)
 - [Binomial structure from rising factorials](binomial-structure.md)
-- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
-- [The Frobenius power endomorphism](../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md), for nonzero quotients. On a zero quotient the statement still uses the equation $u^p=u$.
+- [Prime number](../../../../../NumberTheory/primes-primality/prime-number.md)
+- [Ideal of a ring](../../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [The Frobenius power endomorphism](../../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md), for nonzero quotients. On a zero quotient the statement still uses the equation $u^p=u$.
 
 ## Proof depends on
 
 - [The binomial coefficient operation on a binomial structure](binomial-coefficient-operation.md)
-- [The falling factorial as a polynomial over a ring](../../../../Algebra/orthogonal-polynomials/rising-and-falling-factorial-polynomials/falling-factorial-polynomial.md)
-- [The rising factorial as a polynomial over a semiring](../../../../Algebra/orthogonal-polynomials/rising-and-falling-factorial-polynomials/rising-factorial-polynomial.md)
+- [The falling factorial as a polynomial over a ring](../../../../../Algebra/orthogonal-polynomials/rising-and-falling-factorial-polynomials/falling-factorial-polynomial.md)
+- [The rising factorial as a polynomial over a semiring](../../../../../Algebra/orthogonal-polynomials/rising-and-falling-factorial-polynomials/rising-factorial-polynomial.md)
 - [A falling factorial is a shifted rising factorial](falling-as-shifted-rising.md)
 - [The falling factorial as a multiple of the binomial coefficient](falling-factorial-and-binomial-coefficient.md)
 

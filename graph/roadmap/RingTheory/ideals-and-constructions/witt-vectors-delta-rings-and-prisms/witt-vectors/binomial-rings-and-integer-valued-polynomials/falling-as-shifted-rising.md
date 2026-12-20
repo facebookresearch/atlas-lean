@@ -10,8 +10,8 @@ Here $n\cdot 1$ denotes repeated addition of the unit. Both constant polynomials
 
 ## Related results
 
-- [The falling factorial as a polynomial over a ring](../../../../Algebra/orthogonal-polynomials/rising-and-falling-factorial-polynomials/falling-factorial-polynomial.md)
-- [The rising factorial as a polynomial over a semiring](../../../../Algebra/orthogonal-polynomials/rising-and-falling-factorial-polynomials/rising-factorial-polynomial.md)
+- [The falling factorial as a polynomial over a ring](../../../../../Algebra/orthogonal-polynomials/rising-and-falling-factorial-polynomials/falling-factorial-polynomial.md)
+- [The rising factorial as a polynomial over a semiring](../../../../../Algebra/orthogonal-polynomials/rising-and-falling-factorial-polynomials/rising-factorial-polynomial.md)
 
 ## Sources
 

@@ -14,7 +14,7 @@ The dot denotes repeated addition. Length zero uses the empty product $1$ and $0
 
 - [Binomial structure from rising factorials](binomial-structure.md)
 - [The binomial coefficient operation on a binomial structure](binomial-coefficient-operation.md)
-- [The falling factorial as a polynomial over a ring](../../../../Algebra/orthogonal-polynomials/rising-and-falling-factorial-polynomials/falling-factorial-polynomial.md)
+- [The falling factorial as a polynomial over a ring](../../../../../Algebra/orthogonal-polynomials/rising-and-falling-factorial-polynomials/falling-factorial-polynomial.md)
 
 ## Sources
 
