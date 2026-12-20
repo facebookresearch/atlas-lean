@@ -76,7 +76,9 @@ instance rowGoodTruncGEFunctor_additive (n : ℤ) : (rowGoodTruncGEFunctor (C :=
   letI : (((ComplexShape.embeddingUpIntGE n).truncGEFunctor C).op).Additive :=
     Functor.op_additive ((ComplexShape.embeddingUpIntGE n).truncGEFunctor C)
   dsimp only [rowGoodTruncGEFunctor]
-  infer_instance
+  refine { map_add := ?_ }
+  intro X Y f g
+  simp only [Functor.comp_map, Functor.map_add]
 
 /-- The transported native projection is a natural inclusion in the original opposite rows. -/
 def rowGoodTruncGEInclusion (n : ℤ) : rowGoodTruncGEFunctor (C := C) n ⟶ 𝟭 _ := by

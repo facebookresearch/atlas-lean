@@ -83,9 +83,17 @@ lemma map_z_homologyProjection (i : ι) :
   let M := (F.mapHomologicalComplex c).obj K
   let Z := (zeroDifferentialFunctor c).obj (fun i => F.obj (R.H i))
   let P := (R.mapCoefficient F).homologyProjection
-  let E := zeroDifferentialHomologyIso
-      ((zeroDifferentialFunctor c).obj (fun i => F.obj (R.H i))) i (fun _ _ => rfl)
-  rw [mapHomologyIso_hom, ← Category.assoc]
+  have hd : ∀ j k, Z.d j k = 0 := by
+    intro j k
+    rfl
+  let E : Z.homology i ≅ Z.X i := zeroDifferentialHomologyIso Z i hd
+  have hπ : Z.homologyπ i ≫ E.hom = Z.iCycles i := by
+    let hdata := zeroDifferentialHomologyData Z i hd
+    change (Z.sc i).homologyπ ≫ hdata.homologyIso.hom = (Z.sc i).iCycles
+    rw [ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom]
+    exact hdata.cyclesIso_hom_comp_i
+  change ((R.mappedCycleLift F i ≫ M.homologyπ i) ≫ homologyMap P i) ≫ E.hom =
+    F.map (R.p i)
   calc
     ((R.mappedCycleLift F i ≫ M.homologyπ i) ≫ homologyMap P i) ≫ E.hom =
         (R.mappedCycleLift F i ≫ (cyclesMap P i ≫ Z.homologyπ i)) ≫ E.hom := by
@@ -95,7 +103,7 @@ lemma map_z_homologyProjection (i : ι) :
       rw [Category.assoc (R.mappedCycleLift F i) (cyclesMap P i ≫ Z.homologyπ i) E.hom,
         Category.assoc (cyclesMap P i) (Z.homologyπ i) E.hom]
     _ = R.mappedCycleLift F i ≫ (cyclesMap P i ≫ Z.iCycles i) := by
-      rw [zeroDifferentialHomologyIso_π]
+      rw [hπ]
     _ = R.mappedCycleLift F i ≫ (M.iCycles i ≫ P.f i) := by
       rw [HomologicalComplex.cyclesMap_i]
     _ = (R.mappedCycleLift F i ≫ M.iCycles i) ≫ P.f i := (Category.assoc _ _ _).symm
