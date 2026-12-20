@@ -4,7 +4,7 @@ Let $X$ be a densely ordered linear order with its order topology and $Y$ a regu
 
 ## Idea
 
-For a real-valued function this fills a removable endpoint discontinuity with the one-sided limit, which need not be the original endpoint value. No claim about continuity outside the closed interval is needed.
+For $a<b$ and a real-valued function, the construction fills each endpoint with its one-sided limit and leaves the values on $(a,b)$ unchanged. Agreement with $f$ on $(a,b)$ uses the Hausdorff condition to make limits unique. For a merely regular target, the conclusion is continuity of $g$ on $[a,b]$, not equality with $f$ on $(a,b)$. When $a=b$ it asserts only continuity on a singleton.
 
 ## Statements
 
