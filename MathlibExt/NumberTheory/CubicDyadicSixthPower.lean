@@ -74,7 +74,7 @@ private lemma powerIdeal {R : Type*} [CommRing R] (a : R) (h : a ^ 3 + 10 * a + 
       Fin.sum_univ_succ,Fin.sum_univ_two]; dsimp [t,c]
     linear_combination ((77) + (-55)*a^1 + (-107)*a^2 + (-77)*a^3 + (-30)*a^4 + (-5)*a^5)*h
 
-private lemma localTest {K : Type*} [Field K] [NumberField K] (p : ℕ)
+private lemma localTest {K : Type*} [Field K] (p : ℕ)
     (v : 𝓞 K →+* ZMod p) {u : 𝓞 K} (h : IsSquare (u : K)) : IsSquare (v u) := by
   obtain ⟨y,hy⟩ := h; have int : IsIntegral ℤ y := IsIntegral.of_pow (n := 2) (by decide)
     (by rw [pow_two,←hy]; exact u.property)
@@ -110,10 +110,12 @@ private lemma dyadicPrime {K : Type*} [Field K] [NumberField K] (a : 𝓞 K)
   exact ⟨eq ▸ Q.2.1,eq ▸ norm.symm⟩
 
 /-- **A marked ideal above two has an explicit sixth power and a square obstruction.**
-Let $a$ be a root of $X^3+10X+1$ generating the ring of integers, and $\mathfrak p=(2,1+a)$. Then
-$\mathfrak p^6=(-1-3a)$, with $-1-3a=(a-1)^3/(a+2)$. For every integer $m$ and sign $\varepsilon$,
-the element $\varepsilon a^m(a-1)/(a+2)$ is not a square in the field. This is not a claim that the
-ideal generates the full class group.
+Let $K$ be a number field with a real embedding $\sigma$, let $a$ be an algebraic integer of $K$
+with minimal polynomial $X^3+10X+1$ generating the ring of integers, and let
+$\mathfrak p=(2,1+a)$. Then $\mathfrak p$ is prime of absolute norm $2$, $\mathfrak p^6=(-1-3a)$,
+and $-1-3a=(a-1)^3/(a+2)$ in $K$. For every integer $m$ and sign $\varepsilon$, the element
+$\varepsilon a^m(a-1)/(a+2)$ is not a square in $K$. This is not a claim that the ideal generates
+the full class group.
 
 Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf),
 v3.08, Example 5.14, p. 93. The integral polynomial for the sixth-power generator is computed
