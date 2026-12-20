@@ -23,6 +23,7 @@ namespace ContinuousMap.CompactNorming
 
 variable {X : Type*} [TopologicalSpace X]
 
+/-- Every point of `X` has the same image under the Stone–Čech unit as some point of `K`. -/
 abbrev Covers (K : Set X) := ∀ x : X, ∃ y ∈ K, stoneCechUnit y = stoneCechUnit x
 
 lemma fiber_value {Y : Type*} [TopologicalSpace Y] [T35Space Y] {f : X → Y} (hf : Continuous f)

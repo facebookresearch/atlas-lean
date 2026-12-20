@@ -22,6 +22,8 @@ open Set Function Topology Filter Metric BoundedContinuousFunction
 open scoped unitInterval BoundedContinuousFunction
 namespace ContinuousMap.CompactNorming
 
+/-- The topology on `A` whose open sets are the empty set and the sets with countable
+complement. -/
 @[implicit_reducible]
 def countableComplement (A : Type*) : TopologicalSpace A where
   IsOpen U := U.Nonempty → U ∈ Filter.cocountable

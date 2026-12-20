@@ -24,6 +24,9 @@ variable {X : Type*} [TopologicalSpace X]
 
 lemma interval_bound (y z : I) : dist y z ≤ 1 := Real.dist_le_of_mem_Icc_01 y.property z.property
 
+/-- The equivalence between continuous maps `X → [0, 1]` and bounded continuous maps
+`X →ᵇ [0, 1]`: a continuous map is viewed as a bounded one with bound 1, and a bounded one is
+sent to its underlying continuous map. -/
 @[expose]
 def pack (X : Type*) [TopologicalSpace X] : C(X, I) ≃ (X →ᵇ I) where
   toFun f := mkOfBound f 1 fun x y => interval_bound (f x) (f y)

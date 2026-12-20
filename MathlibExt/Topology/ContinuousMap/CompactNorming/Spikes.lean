@@ -21,6 +21,7 @@ open Set Function Topology Filter Metric BoundedContinuousFunction
 open scoped unitInterval BoundedContinuousFunction
 namespace ContinuousMap.CompactNorming
 
+/-- The continuous map from discrete `ℕ` to `[0, 1]` that is 1 at `n` and 0 elsewhere. -/
 @[expose]
 def spike (n : ℕ) : C(ℕ, I) := ⟨fun k => if k = n then 1 else 0,continuous_of_discreteTopology⟩
 
