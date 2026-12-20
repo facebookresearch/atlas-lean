@@ -33,23 +33,21 @@ evolves walk probabilities by transition rows. This coordinate records both bina
 affine function. -/
 noncomputable def step (a b x : ℝ) := a+(1-a-b)*x
 
-/-- **Stochastic square-root candidates.** For a nonidentity observed binary walk with
-crossing probabilities $A,B$, a candidate slope $h$ determines its two crossing probabilities
-as $A/(1+h)$ and $B/(1+h)$. This predicate requires both candidates to be valid probabilities,
-so a formal negative square root is not accepted solely on the basis of its square.
+/-- **Both crossing probabilities lie in the unit interval.** For real $a$ and $b$, the predicate
+holds exactly when $0\le a\le1$ and $0\le b\le1$, that is, when $(a,b)\in[0,1]^2$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite transition matrix, pp. 35–36; §4.3, graph squaring and Lemma 4.30, p. 106. The
-source squares regular walks to improve expansion. The inverse feasibility constraints below are
-specific to stochastic binary rows. -/
+source squares regular walks to improve expansion. This interval test for two binary rows is
+stated here. -/
 def admissible (a b : ℝ) := 0 ≤ a ∧ a ≤ 1 ∧ 0 ≤ b ∧ b ≤ 1
 
-/-- **All stochastic one-step aliases of a nonidentity observation.** For a stochastic walk,
-assume its two crossing probabilities have positive sum. A real pair gives a
-stochastic square root exactly when the observed slope is nonnegative and one of its two
-signed square roots yields the stated valid rows. A negative observed slope cannot arise
-from squaring a binary stochastic kernel. Equality of the two-step laws is quantified only
-on initial probabilities in the unit interval.
+/-- **All stochastic one-step aliases of a nonidentity observation.** Let $A,B$ be real with
+$A+B>0$ (no other hypothesis on them), let $a,b$ be real, and write
+$\operatorname{step}(a,b,x)=a+(1-a-b)x$. The pair $(a,b)$ lies in $[0,1]^2$ and
+$\operatorname{step}(a,b,\operatorname{step}(a,b,x))=\operatorname{step}(A,B,x)$ for every
+$x\in[0,1]$ if and only if $1-A-B\ge0$, $(a,b)\in[0,1]^2$, and $a=A/(1+h)$ and $b=B/(1+h)$ for
+the same $h$, where $h=\sqrt{1-A-B}$ or $h=-\sqrt{1-A-B}$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite transition matrix, pp. 35–36; §4.3, graph squaring and Lemma 4.30, p. 106. Vadhan
@@ -89,7 +87,7 @@ the states with certainty. The latter possibility is lost by taking only a nonne
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite transition matrix, pp. 35–36; §4.3, graph squaring and Lemma 4.30, p. 106. The
-source notes periodic behavior of walks. This exhausts the identity case for two states. -/
+classification of the identity case (identity or swap) is derived here. -/
 theorem identity (a b : ℝ) (ok : admissible a b) :
     (∀ x : ℝ,0 ≤ x → x ≤ 1 → step a b (step a b x)=x) ↔ (a=0 ∧ b=0) ∨ (a=1 ∧ b=1) := by
   obtain ⟨ha,ua,hb,ub⟩ := ok; constructor
