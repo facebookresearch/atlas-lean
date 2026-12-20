@@ -1,7 +1,7 @@
 # Characterizations of Dominant-Strategy Incentive Compatibility
 
 - [Affine maximizer and weighted Groves mechanism](affine-maximizer-and-weighted-groves-mechanism.md)
-- [Universally truthful and truthful-in-expectation randomized mechanisms](universally-truthful-and-truthful-in-expectation-randomized-mechanisms.md)
+- [Universally truthful randomized mechanisms](universally-truthful-and-truthful-in-expectation-randomized-mechanisms.md)
 - [Taxation principle](taxation-principle.md)
 - [Weak monotonicity and cyclic monotonicity of social choice rules](weak-monotonicity-and-cyclic-monotonicity-of-social-choice-rules.md)
 - [Weighted Groves mechanisms are dominant-strategy incentive compatible](weighted-groves-mechanisms-are-dominant-strategy-incentive-compatible.md)
