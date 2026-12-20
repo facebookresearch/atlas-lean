@@ -25,8 +25,9 @@ No rule deletes visited points. Equal distances on disjoint edges are allowed.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.9, p. 190, proposes using the unique stable
-partner. The strict incident-distance hypothesis, finite strategy certificate and exact
-criterion in the presence of ties are established here.
+partner. §10.3.1, p. 184, requires that no row and no column of the score matrix repeats a
+value, and its Figure 10.7 takes the scores from distances. The finite strategy certificate
+and the exact criterion in the presence of ties are established here.
 -/
 
 @[expose] public section
@@ -123,8 +124,8 @@ strictly descending moves, not only the first two edges.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.9, p. 190, asks for these winning replies
-from either opening color. The explicit row and column no-tie conditions and finite
-strategy-tree proof are supplied here. -/
+from either opening color. §10.3.1, p. 184, requires that no row and no column of the score
+matrix repeats a value. The finite strategy-tree proof is supplied here. -/
 theorem partner_wins [Finite A] [Finite B] (d : A → B → D) (M : A ≃ B) (stable : PairStable d M)
     (rows : ∀ a, Function.Injective (d a)) (cols : ∀ b, Function.Injective (fun a => d a b)) :
     (∀ a, Forces d M a none) ∧ ∀ b, Forces (Function.swap d) M.symm b none := by
@@ -165,7 +166,7 @@ This includes empty sides, when the empty bijection is unique and there is no op
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, §10.3.1 and Lemma 10.3.4, p. 184, give bipartite
 uniqueness for strict shared scores; Exercise 10.9, p. 190, proposes the game strategy.
-The cost-order formulation, uniqueness proof by descent, and game certificate are given here. -/
+The uniqueness proof by descent and the game certificate are given here. -/
 theorem exists_unique_partner [Fintype A] [Fintype B] (equal : Fintype.card A = Fintype.card B)
     (d : A → B → D) (rows : ∀ a, Function.Injective (d a))
     (cols : ∀ b, Function.Injective (fun a => d a b)) :
@@ -260,8 +261,9 @@ partner response wins the strict-distance game from either color, including ever
 and every legal continuation. Equal lengths for edges with no common endpoint are allowed.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Exercise 10.9, p. 190, asks about plane distances.
-The metric-space conclusion with explicit local strictness and both orientations is proved here. -/
+authors' draft of 13 December 2016, Exercise 10.9, p. 190, asks about plane distances from
+either opening color, and §10.3.1, p. 184, gives the no-repeat condition. The metric-space
+conclusion is proved here. -/
 theorem metric_partner [Fintype A] [Fintype B] {X : Type*} [MetricSpace X]
     (red : A → X) (blue : B → X) (equal : Fintype.card A = Fintype.card B)
     (rows : ∀ a, Function.Injective (fun b => dist (red a) (blue b)))
