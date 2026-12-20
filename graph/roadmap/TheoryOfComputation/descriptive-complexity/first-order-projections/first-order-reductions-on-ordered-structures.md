@@ -4,7 +4,7 @@ Consider finite relational structures whose universe is $\{0, \ldots, n-1\}$ wit
 
 ## Depends on
 
-- [Logics on finite structures as query languages](../finite-model-theory/logics-on-finite-structures-as-query-languages.md)
+- [First-order logic on finite relational structures](../finite-model-theory/first-order-logic-on-finite-structures.md)
 - [Finite ordered graphs](../immerman-vardi-theorem/ordered-graph.md)
 
 ## Sources
