@@ -12,7 +12,7 @@ where the term $(1 - fM)\log(1/(1 - fM))$ is $0$ when $fM = 1$.
 
 ## Remarks
 
-The source's Proposition 2 gives the lower bound as $\lfloor M^{-1} \rfloor M \log \frac{1}{M} + (1 - \lfloor M^{-1} \rfloor M) \log \big(\frac{1}{1 - \lfloor M^{-1} \rfloor M}\big)$, which it then defines as $S_{\min}(M)$ (its Eq. (3) prints the closing floor bracket after the $M$ outside the last fraction), and it says that $S_{\min}$ "is continuous at the interval boundaries $M = \frac{1}{2}, \frac{1}{3}, \dots, \frac{1}{I-1}$ (and at $M = \frac{1}{I}$)" (Section 2, before Theorem 3).
+The source's Proposition 2 gives the lower bound as $\lfloor M^{-1} \rfloor M \log \frac{1}{M} + (1 - \lfloor M^{-1} \rfloor M) \log \big(\frac{1}{1 - \lfloor M^{-1} \rfloor M}\big)$, which it then defines as $S_{\min}(M)$ (its Eq. (3) prints the closing floor bracket after the $M$ outside the last fraction), and it notes that $S_{\min}$ stays continuous at the boundaries $M = \frac{1}{2}, \frac{1}{3}, \dots, \frac{1}{I-1}$ of its intervals (and at $M = \frac{1}{I}$) (Section 2, before Theorem 3).
 
 ## Expansion
 
