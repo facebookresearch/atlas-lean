@@ -23,6 +23,16 @@ The first upper bound is attained in operator norm by $A=-\Delta$ on $L^2(\mathb
 - [Fourier realization of the negative Laplacian](../../../../operator-theory/integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md)
 - [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
 
+## Expansion
+
+A good expansion links:
+
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../../../operator-theory/spectral-theory/separable-unbounded-spectral-multiplication.md), for writing $D_n(t)$ as multiplication by $f_n(ta)$ with $f_n(x)=(1+x/n)^{-n}-e^{-x}$;
+- a page stating that the multiplier of a nonnegative self-adjoint operator in such a representation is nonnegative almost everywhere, and that $(I+hA)^{-1}$ is then multiplication by $1/(1+ha)$;
+- a page computing the maximum of $f_n$ on $[0,\infty)$ as $x_ne^{-x_n}/n$, attained at $x_n$;
+- a page stating that $2<x_n$ and $x_n\to2$;
+- a page stating that the operator norm of multiplication by a continuous bounded function on $L^2(\mathbb R^d)$ is its supremum, for the attainment by $-\Delta$.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=210), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.1, Theorem 3.6, (3.51), printed p. 109, for the spectral resolution of a self-adjoint operator and the functional calculus that defines $e^{-tA}$; §7.3, (7.31)–(7.32) and Theorem 7.17, (7.33), printed p. 198, for the free Laplacian $-\Delta$ on $L^2(\mathbb R^d)$ and its Fourier realization. The main result is derived here.
