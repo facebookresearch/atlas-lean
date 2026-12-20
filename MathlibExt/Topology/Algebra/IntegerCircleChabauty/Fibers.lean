@@ -82,17 +82,18 @@ lemma circle_gcd (a b c : ℕ) : ((roots a, roots b), roots c) ∈
   (transfer_graph circleChart roots circle_read _ circleMeet circle_meet ..).trans (gcd_fibers ..).1
 
 /-- **Integer sums and circle intersections have the same full divisor-valued cluster fibers.**
-Label $n>0$ by $n\mathbb Z$ and by the $n$-torsion of the circle; label zero by the zero
-integer subgroup and the whole circle. For integer sum and circle intersection, allowing
-positive inputs alone gives the same graph closure as allowing all inputs. Over two
-positive labels the only limiting output is the gcd; over one zero and one positive label
-it is any positive divisor of the positive label. Over two zero labels every subgroup on
-the respective side is a limiting output.
+Give the closed subgroups of $\mathbb Z$ and of the circle the Chabauty topology, and pairs and
+triples of them the product topology. Label $n>0$ by $n\mathbb Z$ and by the $n$-torsion of the
+circle; label zero by the zero integer subgroup and the whole circle. For integer sum and circle
+intersection, allowing positive inputs alone gives the same graph closure as allowing all
+inputs. Over two positive labels the only limiting output is the gcd; over one zero and one
+positive label it is any positive divisor of the positive label. Over two zero labels every
+subgroup on the respective side is a limiting output.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′3x, 28.Qx, printed p. 153, for context on the circle as a quotient group only.
-The statement here is derived. -/
+§28′3x, 28.Qx, printed p. 153, only for the identification of $\mathbb R/\mathbb Z$ with the
+multiplicative unit circle. The statement, written for $\mathbb R/\mathbb Z$, is derived here. -/
 theorem closure_fibers :
     closure (range fun p => (p, intJoin p)) = closure (positiveGraph multiples intJoin) ∧
     closure (range fun p => (p, circleMeet p)) = closure (positiveGraph roots circleMeet) ∧
@@ -115,14 +116,17 @@ lemma lcm_fibers (a b c : ℕ) :
     (transfer_graph circleChart _ circle_read _ circleJoin circle_join ..).trans (lcm_graph.2 ..)⟩
 
 /-- **Continuity of integer and circle subgroup operations at all label pairs.**
+Give the closed subgroups of $\mathbb Z$ and of the circle the Chabauty topology, and pairs of
+them the product topology. Label $n>0$ denotes $n\mathbb Z$ and the $n$-torsion subgroup of
+the circle, so label one denotes $\mathbb Z$ itself and the trivial circle subgroup.
 Integer subgroup intersection and circle closed join are continuous everywhere. Integer sum
 and circle intersection are continuous at a marked pair exactly when both labels are positive
 or one of them is one. Label zero denotes the zero integer subgroup or the full circle.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′3x, 28.Qx, printed p. 153, for context on the circle as a quotient group only.
-The statement here is derived. -/
+§28′3x, 28.Qx, printed p. 153, only for the identification of $\mathbb R/\mathbb Z$ with the
+multiplicative unit circle. The statement, written for $\mathbb R/\mathbb Z$, is derived here. -/
 theorem subgroup_loci : Continuous intMeet ∧ Continuous circleJoin ∧ ∀ a b : ℕ,
     (ContinuousAt intJoin (multiples a, multiples b) ↔ (0 < a ∧ 0 < b) ∨ a = 1 ∨ b = 1) ∧
     (ContinuousAt circleMeet (roots a, roots b) ↔ (0 < a ∧ 0 < b) ∨ a = 1 ∨ b = 1) := by

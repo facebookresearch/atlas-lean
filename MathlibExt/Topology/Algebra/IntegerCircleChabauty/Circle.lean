@@ -104,8 +104,8 @@ the extra point, coded by zero, goes to the full circle.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′3x, 28.Qx, printed p. 153, for context on the circle as a quotient group only.
-The convergent-sequence model is classical, not stated in this exercise. -/
+§28′3x, 28.Qx, printed p. 153, only for the identification of $\mathbb R/\mathbb Z$ with the
+multiplicative unit circle. The statement, written for $\mathbb R/\mathbb Z$, is derived here. -/
 theorem circle_model : ∃ e : L ≃ₜ S(UnitAddCircle), ∀ n, e (label n) = roots n :=
   ⟨circleChart, circle_read⟩
 

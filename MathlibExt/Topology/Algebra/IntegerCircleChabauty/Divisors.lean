@@ -72,13 +72,8 @@ private lemma at_one_tip {c b : ℕ} (pos : 0 < b) (dv : c ∣ b) : Realized Nat
 In the convergent sequence of positive integers with one extra point, the closure of the gcd
 graph has just the usual gcd over a pair of positive labels. Over one extra point and one
 positive label $b$, in either order, its outputs are exactly the positive divisors of $b$.
-Over two extra points every output occurs, including the extra point itself. Each listed
-triple is a limit of a sequence whose two inputs are always positive.
-
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′3x, 28.Qx, printed p. 153, for context on the circle as a quotient group only.
-The statement here is derived. -/
+Over two extra points every output occurs, including the extra point itself. Each such
+triple is a limit of a sequence whose two inputs are always positive. -/
 theorem gcd_fibers (a b c : ℕ) :
     (((label a, label b), label c) ∈ closure (finiteGraph Nat.gcd) ↔ permitted a b c) ∧
     (Realized Nat.gcd a b c ↔ permitted a b c) := by

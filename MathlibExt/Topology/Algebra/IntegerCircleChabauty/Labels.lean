@@ -82,12 +82,7 @@ def Realized (op : ℕ → ℕ → ℕ) (a b c : ℕ) : Prop :=
 Give the positive integer labels the discrete topology and adjoin one point, denoted by label
 zero, with cofinite neighborhoods. A triple lies in the closure of the positive-input graph
 of a binary label operation exactly when a sequence of positive pairs converges to the inputs
-and its outputs converge to the marked output.
-
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′3x, 28.Qx, printed p. 153, for context on the circle as a quotient group only.
-The statement here is derived. -/
+and its outputs converge to the marked output. -/
 theorem graph_iff (op : ℕ → ℕ → ℕ) (a b c : ℕ) :
     ((label a, label b), label c) ∈ closure (finiteGraph op) ↔ Realized op a b c := by
   rw [mem_closure_iff_seq_limit]; constructor

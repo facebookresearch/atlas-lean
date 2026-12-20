@@ -78,12 +78,7 @@ private lemma candidates (a : ℕ) : ∃ s : ℕ → ℕ, (∀ k, 0 < s k) ∧
 /-- **Least common multiple extends continuously with a unique graph value at every pair.**
 On the positive indices with a cofinite extra point, using zero as that extra label makes
 least common multiple continuous. The closure of its positive-input graph is single-valued:
-its value is the usual lcm at positive labels and the extra point if either input is extra.
-
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′3x, 28.Qx, printed p. 153, for context on the circle as a quotient group only.
-The statement here is derived. -/
+its value is the usual lcm at positive labels and the extra point if either input is extra. -/
 theorem lcm_graph : Continuous (codeOp Nat.lcm) ∧ ∀ a b c,
     ((label a, label b), label c) ∈ closure (finiteGraph Nat.lcm) ↔ c = a.lcm b := by
   refine ⟨lcm_cont, ?_⟩; intro a b c; rw [graph_iff]; refine ⟨forced lcm_cont.continuousAt, ?_⟩
@@ -103,12 +98,7 @@ private lemma at_unit (b : ℕ) : ContinuousAt (codeOp Nat.gcd) (label 1, label 
 /-- **Gcd is continuous at a boundary pair precisely when the other label is one.**
 Gcd on the compactified positive integers, with the usual convention that zero is the extra
 label, is continuous at every pair of positive labels. At a pair with an extra input it is
-continuous exactly when one of the inputs is label one.
-
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′3x, 28.Qx, printed p. 153, for context on the circle as a quotient group only.
-The statement here is derived. -/
+continuous exactly when one of the inputs is label one. -/
 theorem gcd_locus (a b : ℕ) : ContinuousAt (codeOp Nat.gcd) (label a, label b) ↔
     (0 < a ∧ 0 < b) ∨ a = 1 ∨ b = 1 := by
   constructor

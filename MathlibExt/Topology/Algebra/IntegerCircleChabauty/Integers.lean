@@ -106,12 +106,7 @@ def integerChart : L ≃ₜ S(ℤ) := by
 /-- **Positive indices isolate the nonzero closed subgroups of the integers.**
 The one-point compactification of the positive integer labels is homeomorphic to the Chabauty
 space of subgroups of the discrete integers. A positive label $n$ marks $n\mathbb Z$, and the
-extra point marks the zero subgroup.
-
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
-[*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§28′3x, 28.Qx, printed p. 153, for context on the circle as a quotient group only.
-The convergent-sequence model is classical, not stated in this exercise. -/
+extra point marks the zero subgroup. -/
 theorem integer_model : ∃ e : L ≃ₜ S(ℤ), ∀ n, e (label n) = multiples n :=
   ⟨integerChart, fun n => congrArg multiples (label.symm_apply_apply n)⟩
 
