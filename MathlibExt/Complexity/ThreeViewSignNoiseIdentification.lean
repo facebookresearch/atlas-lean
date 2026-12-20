@@ -20,8 +20,7 @@ open BooleanCube Finset
 Given the hidden sign, observe three independent one-bit noise channels. The joint law
 of signs $x,y,z$ is $(1+abxy+acxz+bcyz)/8$ for channel correlations $a,b,c\in[-1,1]$.
 When the three rates are nonzero, a second triple has the same table exactly when it is
-the original triple or its simultaneous negation. With a positive first rate the convention
-is fixed, including when one or more channels are deterministic.
+the original triple or its simultaneous negation.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 2.40, p. 53, specifies one-bit noise at a given correlation.
