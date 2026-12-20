@@ -7,12 +7,23 @@ The defining relations make pairs of module generators commute. This topic start
 - [The symmetric algebra of a semimodule](symmetric-algebra.md)
 - [The canonical linear map into the symmetric algebra](canonical-generator-map.md)
 - [Extending a linear map out of the generators](universal-property.md)
-
-## Bases and localization
-
 - [A basis identifies the symmetric algebra with a polynomial algebra](polynomial-presentation.md)
+
+## Localization
+
+The tensor comparison involves two choices of scalars. Tensoring the localization maps gives a tensor product over the original ring, whereas the tensor powers of the localized module use the localized ring.
+
 - [Tensoring two module localization maps](localizing-tensor-factors.md)
-- [Symmetric algebras commute with localization](localization.md)
+- [Tensor products over the original and localized semirings](tensor-scalars.md)
+
+The tensor algebra collects all the tensor powers, including degree zero. For the symmetric algebra one must also account for the quotient by the commutation relations. The quotient comparison below is linear; the final comparison is an isomorphism of algebras.
+
+- [The tensor algebra as a direct sum of tensor powers](tensor-power-sum.md)
+- [Module localization as a change of scalars](localization-as-base-change.md)
+- [Direct sums of scalar extension maps](base-change-of-direct-sums.md)
+- [Localizing a quotient module](localization-of-quotients.md)
+- [Recognizing an algebra localization on the underlying module](algebra-and-module-localization.md)
+- [Symmetric algebras commute with localization](localized-symmetric-algebra.md)
 
 ## Sources
 

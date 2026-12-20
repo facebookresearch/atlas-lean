@@ -10,18 +10,21 @@ $$
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../../../Algebra/modules/module.md)
+- [Identity-containing subsets closed under multiplication](../../../../../GroupTheory/semigroups-and-monoids/submonoids-and-subsemigroups/submonoids/identity-containing-subsets-closed-under-multipl.md)
+- [Fractions with denominators in a submonoid](../../../../../GroupTheory/semigroups-and-monoids/monoid-localization-and-group-completion/localization-of-commutative-monoids/fractions-with-denominators-in-a-submonoid.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../../Algebra/modules/module-localization.md)
 - [The symmetric algebra of a semimodule](symmetric-algebra.md)
 
 ## Proof depends on
 
-- [Localization of a module at a multiplicatively closed subset](../../../../../Algebra/modules/module-localization.md)
-- [The symmetric algebra of a semimodule](symmetric-algebra.md)
+- [The canonical linear map into the symmetric algebra](canonical-generator-map.md)
 - [Tensoring two module localization maps](localizing-tensor-factors.md)
-
-## Expansion
-
-The tensor comparison in Stacks 00DL uses the localized ring as scalars on the localized factors; [IsLocalization.moduleTensorEquiv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Localization/BaseChange.lean#L132 "IsLocalization.moduleTensorEquiv") compares that tensor product with the one over the original ring. The symmetric-algebra assertion in 0C6F also uses compatibility of localization with the direct sum of tensor powers and the quotient by the commutation relations (00DM).
+- [Tensor products over the original and localized semirings](tensor-scalars.md)
+- [The tensor algebra as a direct sum of tensor powers](tensor-power-sum.md)
+- [Module localization as a change of scalars](localization-as-base-change.md)
+- [Direct sums of scalar extension maps](base-change-of-direct-sums.md)
+- [Localizing a quotient module](localization-of-quotients.md)
+- [Recognizing an algebra localization on the underlying module](algebra-and-module-localization.md)
 
 ## Sources
 
