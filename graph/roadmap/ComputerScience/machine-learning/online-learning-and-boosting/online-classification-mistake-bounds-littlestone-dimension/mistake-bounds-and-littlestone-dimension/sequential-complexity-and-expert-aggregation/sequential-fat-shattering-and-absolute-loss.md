@@ -19,8 +19,8 @@ Finiteness of the sequential fat-shattering dimension at this scale means that t
 - State the dual game formula and the sequential symmetrization inequality used in [Sequential complexity of the loss class bounds minimax regret](loss-class-regret-bound.md).
 - Separate the bounded-slope symmetrization in [Supervised regret bound for convex Lipschitz losses](convex-lipschitz-supervised-regret.md) from the logarithmic contraction estimate for sequential complexities.
 - Define pathwise sequential covers and integrated complexity, then give the entropy integral and the covering bound in terms of fat-shattering.
-- State the remaining comparisons in Proposition 9, including the lower bound on complexity at a fixed scale.
-- Relate binary shattering to [Littlestone Dimension](../../../pac-learning/replicable-private-and-universal-learning/littlestone-dimension.md), distinguishing the label and loss conventions in [Online classification protocol, mistakes and regret](../../online-classification-protocol-mistakes-and-regret.md).
+- State the remaining comparisons in Proposition 9, including the lower bound on complexity at a fixed scale: the fat-shattering lower bound and the integrated complexity upper bound in equation (12), linked under `## Proof depends on` once they have pages.
+- Relate binary shattering to [Littlestone Dimension](../../../../pac-learning/replicable-private-and-universal-learning/littlestone-dimension.md), distinguishing the label and loss conventions in [Online classification protocol, mistakes and regret](../../../online-classification-protocol-mistakes-and-regret.md).
 
 ## Depends on
 
@@ -31,7 +31,6 @@ Finiteness of the sequential fat-shattering dimension at this scale means that t
 ## Proof depends on
 
 - [Two-sided supervised regret bounds for absolute loss](absolute-loss-regret-bounds.md)
-- The fat-shattering lower bound and the integrated complexity upper bound in Proposition 9, equation (12).
 
 ## Sources
 

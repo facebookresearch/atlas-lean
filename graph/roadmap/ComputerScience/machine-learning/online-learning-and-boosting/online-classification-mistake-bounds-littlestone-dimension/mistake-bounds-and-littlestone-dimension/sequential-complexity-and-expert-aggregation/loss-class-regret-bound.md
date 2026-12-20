@@ -22,22 +22,24 @@ $$
 
 Here $P$ ranges over all joint laws of $(Z_1,\ldots,Z_T)$ on $Z^T$. Each inner mean uses the conditional law of the next move given the past, or the marginal law at $t=1$.
 
+## Expansion
+
+The cited proof of Theorem 7 uses two results that have no page yet. Give each a planned page and link both under `## Proof depends on`:
+
+- the dual expression for the value of the repeated game, under the minimax interchange assumed above (Theorem 1, p. 157);
+- sequential symmetrization: the expected supremum of the averaged martingale differences is at most twice the sequential Rademacher complexity (§3, equation (3), p. 159).
+
 ## Depends on
 
 - [Minimax value of online prediction](minimax-value-of-online-prediction.md)
 - [Sequential Rademacher complexity](sequential-rademacher-complexity.md)
-- [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
-- [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-- [Independent random variables](../../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
-- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
-- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
-
-## Proof depends on
-
-- The dual expression for the repeated game (Theorem 1).
-- Sequential symmetrization for the supremum of martingale differences (equation (3)).
+- [Separable space](../../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [Compact subset](../../../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Independent random variables](../../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Conditional expectation given a σ-field](../../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Regular conditional distribution (kernel form)](../../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 
 ## Sources
 

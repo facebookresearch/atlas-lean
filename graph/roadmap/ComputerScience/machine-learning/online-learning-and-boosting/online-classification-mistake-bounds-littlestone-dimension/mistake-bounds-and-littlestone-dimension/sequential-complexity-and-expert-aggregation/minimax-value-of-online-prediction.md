@@ -32,8 +32,8 @@ Only the comparator must come from $\mathcal F$. In either game, online learnabi
 
 ## Depends on
 
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 
 ## Proof depends on
 

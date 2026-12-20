@@ -17,7 +17,7 @@ Characterizations and algorithms for sequential prediction beyond binary mistake
 
 For binary classification, see:
 
-- [Online classification protocol, mistakes and regret](../../online-classification-protocol-mistakes-and-regret.md)
-- [Littlestone Dimension](../../../pac-learning/replicable-private-and-universal-learning/littlestone-dimension.md)
+- [Online classification protocol, mistakes and regret](../../../online-classification-protocol-mistakes-and-regret.md)
+- [Littlestone Dimension](../../../../pac-learning/replicable-private-and-universal-learning/littlestone-dimension.md)
 - [The Littlestone dimension is the optimal mistake bound](../../the-littlestone-dimension-is-the-optimal-mistake-bound.md)
 - [Agnostic online learnability is characterized by the Littlestone dimension](../../agnostic-online-learnability-is-characterized-by-the-littlestone-dimension.md)

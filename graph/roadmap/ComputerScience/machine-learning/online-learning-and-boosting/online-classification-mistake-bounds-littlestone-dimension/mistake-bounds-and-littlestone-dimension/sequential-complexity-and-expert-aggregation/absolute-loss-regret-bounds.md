@@ -6,6 +6,12 @@ $$
 \mathfrak R_T(\mathcal F)\le \frac{V_T^S(\mathcal F)}{T}\le 2\mathfrak R_T(\mathcal F).
 $$
 
+## Expansion
+
+The lower bound has no page yet. Give it a planned page and link it under `## Proof depends on`:
+
+- the lower bound on the game value from a particular law of the adversary's moves in the dual expression (§2, equation (2), p. 157, as used in the proof of Proposition 9, Appendix B, p. 178).
+
 ## Depends on
 
 - [Minimax value of online prediction](minimax-value-of-online-prediction.md)
@@ -15,8 +21,7 @@ $$
 
 - [Supervised regret bound for convex Lipschitz losses](convex-lipschitz-supervised-regret.md)
 - [Z-valued trees for sequential prediction](sign-indexed-tree.md)
-- [Product Rademacher distribution](../../../../../Analysis/banach-spaces/geometry-of-banach-spaces/rademacher-type-and-cotype/rademacher-product-distribution.md)
-- The lower bound from a particular law of the adversary moves in the dual game (equation (2), as used in the proof of Proposition 9).
+- [Product Rademacher distribution](../../../../../../Analysis/banach-spaces/geometry-of-banach-spaces/rademacher-type-and-cotype/rademacher-product-distribution.md)
 
 ## Sources
 

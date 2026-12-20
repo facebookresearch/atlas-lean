@@ -14,6 +14,13 @@ $$
 
 The complexity is that of the predictors on $X$-valued trees, not of their losses on input and outcome pairs.
 
+## Expansion
+
+The cited proof of Theorem 8 uses two steps that have no page yet. Give each a planned page and link both under `## Proof depends on`:
+
+- the minimax interchange for predictions in $[-1,1]$ and distributions on slopes in $[-L,L]$ (Appendix A, pp. 171–172, as used in the proof of Theorem 8);
+- symmetrization of the bounded slopes, with the nested suprema it produces written as a supremum over trees (Appendix B, equations (25)–(28) and the end of the proof of Theorem 8, pp. 175–178).
+
 ## Depends on
 
 - [Minimax value of online prediction](minimax-value-of-online-prediction.md)
@@ -22,9 +29,7 @@ The complexity is that of the predictors on $X$-valued trees, not of their losse
 
 ## Proof depends on
 
-- [Subdifferential of a convex function](../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
-- The minimax interchange for predictions in $[-1,1]$ and distributions on slopes in $[-L,L]$ (Appendix A and the proof of Theorem 8).
-- Symmetrization of the bounded slopes and the representation of the resulting nested suprema by trees (equations (25)–(28) and the end of the proof).
+- [Subdifferential of a convex function](../../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 
 ## Sources
 
