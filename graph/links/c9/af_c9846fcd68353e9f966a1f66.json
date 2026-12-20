@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/detection-power-for-somatic-mutations/ops-prod.md"}], "id": "af_c9846fcd68353e9f966a1f66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SomaticVariantLikelihood.ArithTerm.ops_prod"}}]}

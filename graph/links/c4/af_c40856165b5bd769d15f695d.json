@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/chomsky-normal-form/cnf-grammar-is-chomsky-normal-form.md"}], "id": "af_c40856165b5bd769d15f695d", "object": [{"location": {"declaration": "Cslib.Language.cnfGrammar_isChomskyNormalForm"}}]}

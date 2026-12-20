@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/endemic-force.md"}], "id": "af_828a9a61fe79c94867f1e0bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcation.endemicForce"}}]}

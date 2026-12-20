@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-segment-down-counterexample/ksd-king-row-linked.md"}], "id": "af_e6b89a03df851785be685442", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ksd_kingRowLinked"}}]}

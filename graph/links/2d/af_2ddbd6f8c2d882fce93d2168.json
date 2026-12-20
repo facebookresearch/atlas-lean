@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/parallel-machine-scheduling/well-formed-2.md"}], "id": "af_2ddbd6f8c2d882fce93d2168", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MultiprocessorSchedulingSpeedFactors.WellFormed"}}]}

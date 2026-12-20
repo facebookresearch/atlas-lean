@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/unequal-allele-frequencies-in-the-sexes-and-x-li/bind-map-prod-mk-apply.md"}], "id": "af_791bb5a293631511c5589446", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Classical.Dioecy.bind_map_prodMk_apply"}}]}

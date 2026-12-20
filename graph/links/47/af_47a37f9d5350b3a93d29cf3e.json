@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/log-structures-on-ringed-grothendieck-sites/inverse-image-map.md"}], "id": "af_47a37f9d5350b3a93d29cf3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LogStructures.ZariskiLogScheme.inverseImageMap"}}]}

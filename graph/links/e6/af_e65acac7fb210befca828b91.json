@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/optimal-stopping-and-the-snell-envelope/cond-exp-stopped-value-le-snell-envelope.md"}], "id": "af_e65acac7fb210befca828b91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.condExp_stoppedValue_le_snellEnvelope"}}]}

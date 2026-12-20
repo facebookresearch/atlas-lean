@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/average-consensus-for-weighted-undirected-multig/laplacian-trajectory.md"}], "id": "af_571ca2706494f45562eb6cf6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.laplacianTrajectory"}}]}

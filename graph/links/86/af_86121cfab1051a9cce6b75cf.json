@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/bool-satisfiable-iff-forall-finset.md"}], "id": "af_86121cfab1051a9cce6b75cf", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.boolSatisfiable_iff_forall_finset"}}]}

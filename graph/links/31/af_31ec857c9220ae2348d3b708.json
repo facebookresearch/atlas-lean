@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/relative-cochain-homotopies/lifting-square.md"}], "id": "af_31ec857c9220ae2348d3b708", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.RelativeCochainHomotopies.liftingSquare"}}]}

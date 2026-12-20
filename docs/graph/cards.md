@@ -19,7 +19,7 @@ subfolder with `autoform move` (keeps ids, rewrites links) and record each move
 in the [move ledger](#move-ledger) (mint missing `id`s before moving).
 
 ```json
-{"subject": [{"type": "generic", "uri": "../roadmap/MeasureTheory/<field>/<topic>/<card>/README.md"}],
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/<field>/<topic>/<card>/README.md"}],
  "id": "af_0123456789abcdef01234567",
  "extensions": {"org.atlas-wiki": {"card": {
    "kind": "result",
@@ -77,7 +77,7 @@ Markdown with no raw HTML (Autoform publishes HTML as typed text):
   [move ledger](#move-ledger).
 - A card holds only 1 to 24 statement pages (Autoform's `overfull-container`
   limit), sits at or inside a topic folder (never a subject, field, subfield of
-  `scripts/taxonomy.json` or generated `part-NN`), and never nests.
+  `graph/taxonomy.json` or generated `part-NN`), and never nests.
 - A statement page belongs to its folder's card, or is *unassigned* if the
   folder is not a card. `supports` is separate and many-to-many: no page
   supports its own card.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/primes-with-a-given-number-of-binary-digits/support-uniform-nbit-prime-eq-ioo.md"}], "id": "af_094c39be7a4d16f8d47d1ca7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.support_uniformNBitPrime_eq_Ioo"}}]}

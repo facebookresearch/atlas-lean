@@ -19,7 +19,7 @@ the first term estimating the process variance and the second the conditional es
 ## Depends on
 
 - [Factor](../../chain-ladder-completion-of-a-run-off-triangle/factor.md): chain-ladder factors.
-- [Independence of σ-fields, random variables and events](../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md): independent accident years and errors.
+- [Independence of σ-fields, random variables and events](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md): independent accident years and errors.
 - [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md): moment assumptions on the errors.
 
 ## Proof depends on

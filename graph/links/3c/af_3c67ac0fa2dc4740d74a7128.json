@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/solid-angles/measure-of-cones/solid-angle-eq-volume-ratio.md"}], "id": "af_3c67ac0fa2dc4740d74a7128", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.solidAngle_eq_volume_ratio"}}]}
