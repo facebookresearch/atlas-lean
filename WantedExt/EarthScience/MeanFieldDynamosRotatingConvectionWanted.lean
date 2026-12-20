@@ -166,9 +166,8 @@ Sources:
   beeinflußter Bewegung. *Zeitschrift für Naturforschung A* 21(4), pp. 369-376,
   https://doi.org/10.1515/zna-1966-0401 (not read; unverified).
 - Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*, 1st edition. Cambridge
-  University Press, Ch. 7, §7.5 "First-order smoothing" (pp. 195-196) and §7.10 "Lagrangian
-  approach to the weak diffusion limit" (pp. 206-209), and Ch. 9, §9.2 "Free modes of the
-  α²-dynamo" (pp. 233-236), https://doi.org/10.1017/9781107588691 (not read; unverified). -/
+  University Press, Ch. 7, §7.5 (pp. 195-196) and §7.10 (pp. 206-209), and Ch. 9, §9.2 (pp.
+  233-236), https://doi.org/10.1017/9781107588691 (not read; unverified). -/
 public theorem_wanted steenbeck_krause_radler_mean_field_alpha
     {Ωs : Type*} [MeasurableSpace Ωs] (P : Measure Ωs) [IsProbabilityMeasure P]
     (u : Ωs → ℝ → R3 → R3)
@@ -367,9 +366,7 @@ Sources:
   rapidly rotating sphere. *Journal of Fluid Mechanics* 405, pp. 157-179,
   https://doi.org/10.1017/s0022112099007235 (not read; unverified).
 - Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*, 1st edition. Cambridge
-  University Press, Ch. 13, §13.2 "Onset of thermal convection in a rotating spherical shell"
-  (§13.2.1 "The Roberts–Busse localised asymptotic theory for small E" and §13.2.2 "The
-  Soward–Jones global theory for the onset of spherical convection"), pp. 357-363,
+  University Press, Ch. 13, §13.2 (§§13.2.1-13.2.2), pp. 357-363,
   https://doi.org/10.1017/9781107588691 (not read; unverified). -/
 public theorem_wanted busse_columnar_rotating_sphere_convection
     (noSlip : Bool) (Pr : ℝ) (hPr : 0 < Pr) :

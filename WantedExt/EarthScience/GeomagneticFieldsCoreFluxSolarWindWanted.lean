@@ -148,9 +148,7 @@ Sources:
 - Backus, G. (1986). Poloidal and toroidal fields in geomagnetic field modeling. *Reviews of
   Geophysics* 24(1), pp. 75-109, https://doi.org/10.1029/rg024i001p00075 (not read; unverified).
 - Backus, G., Parker, R. and Constable, C. (1996). *Foundations of Geomagnetism*, 1st edition.
-  Cambridge University Press, Ch. 5, §5.2 "The Mie Representation of Vector Fields" (§5.2.1
-  "Solenoidal Vector Fields" and §5.2.2 "Poloidal and Toroidal Fields"), pp. 173-182 (not read;
-  unverified). -/
+  Cambridge University Press, Ch. 5, §§5.2, 5.2.1-5.2.2, pp. 173-182 (not read; unverified). -/
 public theorem_wanted mie_elsasser_poloidal_toroidal_decomposition
     (r₁ : ℝ) (r₂ : WithTop ℝ) (B : R3 → R3) (hr₁ : 0 ≤ r₁) (hr : (r₁ : WithTop ℝ) < r₂)
     (hB : ∀ n : ℕ, ContDiffOn ℝ n B (shellE r₁ r₂))
@@ -245,8 +243,7 @@ Sources:
   intensity measurements. *Journal of Geophysical Research* 75(31), pp. 6339-6341,
   https://doi.org/10.1029/ja075i031p06339 (not read; unverified).
 - Backus, G., Parker, R. and Constable, C. (1996). *Foundations of Geomagnetism*, 1st edition.
-  Cambridge University Press, Ch. 4, §4.4.1 "Nonuniqueness of Fields Based on Total Field
-  Observations", p. 138 (not read; unverified). -/
+  Cambridge University Press, Ch. 4, §4.4.1, p. 138 (not read; unverified). -/
 public theorem_wanted backus_scalar_intensity_nonuniqueness (a : ℝ) (ha : 0 < a) :
     (∃ B B' : R3 → R3, InInternalFieldSpace a B ∧ InInternalFieldSpace a B' ∧
       (∃ x ∈ extClosedE a, B' x ≠ B x) ∧ (∃ x ∈ extClosedE a, B' x ≠ -B x) ∧
@@ -308,8 +305,7 @@ Sources:
   core. *Philosophical Transactions of the Royal Society of London A* 263(1141), pp. 239-266,
   https://doi.org/10.1098/rsta.1968.0014 (not read; unverified).
 - Backus, G., Parker, R. and Constable, C. (1996). *Foundations of Geomagnetism*, 1st edition.
-  Cambridge University Press, Ch. 6, §6.4.1 "The Hypothesis of Roberts and Scott" and §6.4.2
-  "Null-Flux Curves", pp. 247-260 (not read; unverified). -/
+  Cambridge University Press, Ch. 6, §§6.4.1-6.4.2, pp. 247-260 (not read; unverified). -/
 public theorem_wanted roberts_scott_backus_null_flux_theorem
     (c : ℝ) (u B Y : ℝ → R3 → R3) (hc : 0 < c)
     (hu : ∀ n : ℕ, ContDiffOn ℝ n (fun q : ℝ × R3 => u q.1 q.2) (Ici 0 ×ˢ closedBallE c))
@@ -371,9 +367,9 @@ Sources:
 - Parker, E. N. (1958). Dynamics of the interplanetary gas and magnetic fields. *The
   Astrophysical Journal* 128, pp. 664-676, https://doi.org/10.1086/146579 (not read;
   unverified).
-- Priest, E. (2014). *Magnetohydrodynamics of the Sun*. Cambridge University Press, Ch. 13 "The
-  Solar Wind", §13.3 "Parker's Isothermal Solution", pp. 453-455, and §13.4 "Breeze, Wind or
-  Accretion?", pp. 455-457, https://doi.org/10.1017/CBO9781139020732 (not read; unverified). -/
+- Priest, E. (2014). *Magnetohydrodynamics of the Sun*. Cambridge University Press, Ch. 13,
+  §13.3 (pp. 453-455) and §13.4 (pp. 455-457), https://doi.org/10.1017/CBO9781139020732 (not
+  read; unverified). -/
 public theorem_wanted parker_transonic_solar_wind_critical_point
     (G M c r₀ : ℝ) (hG : 0 < G) (hM : 0 < M) (hc : 0 < c) (hr₀ : 0 < r₀)
     (hr₀c : r₀ < G * M / (2 * c ^ 2)) :

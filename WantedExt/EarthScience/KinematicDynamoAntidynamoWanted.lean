@@ -122,8 +122,7 @@ Sources:
 - Alfvén, H. (1942). Existence of electromagnetic-hydrodynamic waves. *Nature* 150(3805), pp.
   405-406, https://doi.org/10.1038/150405d0 (not read; unverified).
 - Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*, 1st edition. Cambridge
-  University Press, Ch. 2, §2.6 "Lagrangian variables and magnetic field evolution", pp. 43-47,
-  and Ch. 3, §3.1 "Alfvén's theorem and related results", pp. 59-62,
+  University Press, Ch. 2, §2.6, pp. 43-47, and Ch. 3, §3.1, pp. 59-62,
   https://doi.org/10.1017/9781107588691 (not read; unverified). -/
 public theorem_wanted alfven_frozen_in_magnetic_flux
     (Ω Ω₀ K : Set R3) (T : ℝ) (u B X : ℝ → R3 → R3)
@@ -233,9 +232,8 @@ Sources:
   Sciences of the USA* 42(3), pp. 105-109, https://doi.org/10.1073/pnas.42.3.105 (not read;
   unverified).
 - Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*, 1st edition. Cambridge
-  University Press, Ch. 6, §6.4 "The impossibility of axisymmetric dynamo action" (with §6.4.1
-  "Ultimate decay of the toroidal field"), pp. 149-151, and §6.5 "Cowling's neutral point
-  argument", pp. 151-153, https://doi.org/10.1017/9781107588691 (not read; unverified). -/
+  University Press, Ch. 6, §6.4 (with §6.4.1), pp. 149-151, and §6.5, pp. 151-153,
+  https://doi.org/10.1017/9781107588691 (not read; unverified). -/
 public theorem_wanted cowling_axisymmetric_antidynamo_theorem
     (a η : ℝ) (u B : ℝ → R3 → R3) (hP : CowlingInductionProblem a η u B)
     (hu_axi : ∀ t ≥ (0 : ℝ), IsAxisymmetricOn (closedBallE a) (u t))
@@ -296,11 +294,10 @@ Sources:
   *Philosophical Transactions of the Royal Society of London A* 247(928), pp. 213-278,
   https://doi.org/10.1098/rsta.1954.0018 (not read; unverified).
 - Backus, G., Parker, R. and Constable, C. (1996). *Foundations of Geomagnetism*, 1st edition.
-  Cambridge University Press, Ch. 6, §6.5.2 "Elsasser; Blackett and Runcorn; Bullard and
-  Gellman", pp. 267-272 (not read; unverified).
+  Cambridge University Press, Ch. 6, §6.5.2, pp. 267-272 (not read; unverified).
 - Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*, 1st edition. Cambridge
-  University Press, Ch. 6, §6.7 "The impossibility of dynamo action with purely toroidal
-  motion", pp. 153-156, https://doi.org/10.1017/9781107588691 (not read; unverified). -/
+  University Press, Ch. 6, §6.7, pp. 153-156, https://doi.org/10.1017/9781107588691 (not read;
+  unverified). -/
 public theorem_wanted elsasser_bullard_toroidal_antidynamo
     (a η : ℝ) (u B : ℝ → R3 → R3) (hP : CowlingInductionProblem a η u B)
     (htor : ∀ t ≥ (0 : ℝ), ∀ x ∈ closedBallE a, dot x (u t x) = 0) :
