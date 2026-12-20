@@ -15,12 +15,12 @@ Consequently, $C(\mathbb{A}_{\mathbb{Q}}) = \prod_v C(\mathbb{Q}_v) \ne \emptyse
 ## Depends on
 
 - [Smoothness and Jacobian of Selmer's cubic](selmer-cubic-smoothness-and-genus-one.md)
-- [Hasse bound from Manin degree data](../../../../AlgebraicGeometry/elliptic-curves/hasse-bound/hasse-bound-2.md)
+- [Hasse bound from Manin degree data](../../../../AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/hasse-bound/hasse-bound-2.md)
 
 ## Proof depends on
 
 - [Smoothness and Jacobian of Selmer's cubic](selmer-cubic-smoothness-and-genus-one.md)
-- [Hasse bound from Manin degree data](../../../../AlgebraicGeometry/elliptic-curves/hasse-bound/hasse-bound-2.md)
+- [Hasse bound from Manin degree data](../../../../AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/hasse-bound/hasse-bound-2.md)
 
 ## Sources
 

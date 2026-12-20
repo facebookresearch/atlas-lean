@@ -9,9 +9,9 @@ $\mathcal{O}_{Y,y} \to \mathcal{O}_{X,x}$ is flat and the fibre $X_y \to \operat
 
 ## Depends on
 
-- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md), for
+- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md), for
   étaleness
-- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md), for flatness
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md), for flatness
 
 ## Proof depends on
 

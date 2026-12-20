@@ -19,4 +19,4 @@ Formalize the reduction from general final-state DPDA equivalence to empty-stack
 
 ## Sources
 
-- G. Sénizergues, "L(A)=L(B)? decidability results from complete formal systems", *Theoretical Computer Science* 251(1–2) (2001), 1–166, Sections 2–6 (Theorem 2 and Corollary 3) (conference version: *ICALP 1997*, LNCS 1256, 671–681).
+- G. Sénizergues, "L(A)=L(B)? decidability results from complete formal systems", *Theoretical Computer Science* 251(1–2) (2001), 1–166, Section 2.1 ((7), normalization) and Section 9 (Theorems 86 and 87) (conference version: *ICALP 1997*, LNCS 1256, 671–681).

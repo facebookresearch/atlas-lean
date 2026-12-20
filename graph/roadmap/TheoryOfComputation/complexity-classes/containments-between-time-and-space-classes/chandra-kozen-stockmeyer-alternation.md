@@ -18,10 +18,10 @@ Here $\mathsf{ALOGSPACE} = \mathsf{ASPACE}(O(\log n))$, $\mathsf{APTIME} = \bigc
 
 ## Depends on
 
-- [Polynomial time on multi-tape machines](../time-and-space-classes-on-multi-tape-machines/p.md)
-- [Polynomial space on multi-tape machines](../time-and-space-classes-on-multi-tape-machines/pspace.md)
-- [Deterministic time classes on multi-tape machines](../time-and-space-classes-on-multi-tape-machines/dtime.md)
-- [Deterministic space classes on multi-tape machines](../time-and-space-classes-on-multi-tape-machines/dspace.md)
+- [Polynomial time on multi-tape machines](../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
+- [Polynomial space on multi-tape machines](../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/pspace.md)
+- [Deterministic time classes on multi-tape machines](../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dtime.md)
+- [Deterministic space classes on multi-tape machines](../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dspace.md)
 - [The class EXP](../time-and-space-complexity-classes/exp.md)
 
 ## Proof depends on

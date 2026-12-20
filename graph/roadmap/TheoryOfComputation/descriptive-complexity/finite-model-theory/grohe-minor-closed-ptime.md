@@ -7,7 +7,7 @@ While fixed-point logic with counting fails to capture polynomial time on all fi
 ## Depends on
 
 - [Graph minor relation](../../../GraphTheory/planar-graphs-and-minors/graph-minors/is-minor.md)
-- [Polynomial time on multi-tape machines](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/p.md)
+- [Polynomial time on multi-tape machines](../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
 
 ## Proof depends on
 

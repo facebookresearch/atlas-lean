@@ -9,7 +9,6 @@ Context-free grammars, Chomsky and Greibach normal forms, ambiguity, parsing alg
 - [Elimination of empty and unit productions](elimination-of-empty-and-unit-productions/README.md)
 - [Chomsky normal form](chomsky-normal-form/README.md)
 - [CYK algorithm](cyk-algorithm/README.md)
-- [Valiant's theorem: context-free recognition in the time of Boolean matrix multiplication](valiant-context-free-parsing.md)
 - [Greibach normal form](greibach-normal-form/README.md)
 - [Independent branch choices at finite binary addresses](independent-branch-choices-at-finite-binary-addr/README.md)
 - [Meanings of the two fragment parses](meanings-of-the-two-fragment-parses/README.md)
@@ -20,3 +19,5 @@ Context-free grammars, Chomsky and Greibach normal forms, ambiguity, parsing alg
 - [Deterministic context-free languages](deterministic-context-free-languages/README.md)
 - [LR(1) grammars](lr-1-grammars/README.md)
 - [Semantic LL(1) predictive parsing](semantic-ll-1-predictive-parsing/README.md)
+- [Grammars and pushdown automata for specific languages](grammars-for-specific-languages/README.md)
+- [Valiant's theorem: context-free recognition in the time of Boolean matrix multiplication](valiant-context-free-parsing.md)

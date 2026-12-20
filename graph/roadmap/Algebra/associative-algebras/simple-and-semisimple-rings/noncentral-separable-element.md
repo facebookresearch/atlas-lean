@@ -6,7 +6,7 @@ The Jacobson–Noether theorem asserts that there exists $x\in D\setminus K$ who
 
 ## Related results
 
-- [Coprimality test for polynomial separability](../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/separability-and-the-formal-derivative.md)
+- [Coprimality test for polynomial separability](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/separability-and-the-formal-derivative.md)
 - [A simple Artinian ring is a full matrix ring](simple-artinian.md)
 
 ## Sources

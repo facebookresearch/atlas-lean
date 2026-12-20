@@ -10,7 +10,7 @@ $\forall X.\, p = \{(s, h) : (s[s_X], h) \in p \text{ for all } s_X : X \to \mat
 
 $$X \# r \implies t(q) \ast r \subseteq t(q \ast r) \qquad \text{for all } q, r \in \mathrm{Pred},$$
 
-equivalently, if $X \# r$ and $p \subseteq t(q)$ imply $p \ast r \subseteq t(q \ast r)$. The local transformers form $\mathrm{LPT}(X)$, a complete sublattice of $\mathrm{PT}$ in the sense of [complete lattices](../../../../Order/lattices-boolean-algebras/complete-lattice.md): joins and meets of families of local transformers are computed pointwise by union and intersection.
+equivalently, if $X \# r$ and $p \subseteq t(q)$ imply $p \ast r \subseteq t(q \ast r)$. The local transformers form $\mathrm{LPT}(X)$, a complete sublattice of $\mathrm{PT}$ in the sense of [complete lattices](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): joins and meets of families of local transformers are computed pointwise by union and intersection.
 
 For a command $C$ with a small-step semantics on configurations $C, s, h$ as in the operational form of [safety monotonicity and the frame property](safety-monotonicity-and-the-frame-property.md), such as a command of the heap language,
 
@@ -20,13 +20,13 @@ and $\mathrm{wp}(C)(q)$ is defined in the same way with "must terminate normally
 
 ## Depends on
 
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 - [Predicate transformers and refinement](../../refinement/predicate-transformers-and-refinement.md)
 - [Safety monotonicity and the frame property](safety-monotonicity-and-the-frame-property.md)
 
 ## Proof depends on
 
-- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 
 ## Expansion
 
