@@ -14,7 +14,7 @@ Its elements are finite sums of monomials $d\,y_1^{a_1}\cdots y_n^{a_n}$ with $d
 
 - [One-step cluster exchanges over a coefficient group ring](one-step-exchanges.md)
 - [The coefficient ring inside its fraction field](../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md)
-- [The generated subalgebra of a finite set](../../algebras-and-differentials/finitely-generated-algebra.md)
+- [The generated subalgebra of a finite set](../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
 
 ## Proof depends on
 
