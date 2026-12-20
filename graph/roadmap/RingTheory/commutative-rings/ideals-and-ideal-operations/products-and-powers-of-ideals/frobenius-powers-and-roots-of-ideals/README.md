@@ -4,6 +4,7 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 
 ## Bracket powers and existence of roots
 
+- [Iterated Frobenius map](iterated-frobenius.md)
 - [Frobenius power of an ideal](bracket-power.md)
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
 - [Frobenius powers commute with arbitrary intersections](intersections.md)
