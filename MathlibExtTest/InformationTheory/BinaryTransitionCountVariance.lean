@@ -11,21 +11,22 @@ module
 import MathlibExt.InformationTheory.BinaryTransitionCountVariance
 import Mathlib.Tactic
 
-open InformationTheory
+open InformationTheory Finset
 
--- Five neighboring transitions at bias 1/4 have variance 99/64, strictly more than
+-- Five neighboring transitions at bias 1/4 have weighted variance 99/64, strictly more than
 -- the 75/64 that treating those transition indicators as independent would predict.
 example : let p : ℝ := 1/4
-    let E : ℕ → ℝ → ℝ × ℝ := Nat.rec (fun x => (x^2,x^2)) (fun _ prev x =>
-      ((1-p)*(prev x).1 + p*(prev (x+1)).2, (1-p)*(prev (x+1)).1 + p*(prev x).2))
-    let q := (1-p)*(E 5 (-(5*(3/8)))).1 + p*(E 5 (-(5*(3/8)))).2
+    let T := fun w : Fin 6 → Bool =>
+      ((univ.filter fun i : Fin 5 => w i.castSucc ≠ w i.succ).card : ℝ)
+    let P := fun w : Fin 6 → Bool => ∏ i, if w i then p else 1 - p
+    let q := ∑ w, P w * (T w - 5 * (3/8)) ^ 2
     q = 99/64 ∧ 75/64 < q := by
-  intro p E q
-  have h := (binary_transition_count_variance p 3).2
-  let m := 2*p*(1-p)
-  have hm : m = 3/8 := by norm_num [m,p]
-  change (1-p)*(E 5 (-((((3:ℕ):ℝ)+2)*m))).1 + p*(E 5 (-((((3:ℕ):ℝ)+2)*m))).2 = _ at h
-  change _ = (2*(((3:ℕ):ℝ)+2)-1)*m-(3*(((3:ℕ):ℝ)+2)-2)*m^2 at h
+  intro p T P q
+  have h := (binary_transition_count_variance p 3).2.2
+  have hm : (((3 : ℕ) : ℝ) + 2) * (2 * p * (1 - p)) = 5 * (3/8) := by norm_num [p]
   rw [hm] at h
-  have equal : q = 99/64 := by convert h using 1 <;> norm_num [q]
+  have equal : q = 99/64 := by
+    simp only [q, T, P]
+    rw [h]
+    norm_num [p]
   exact ⟨equal, by rw [equal]; norm_num⟩
