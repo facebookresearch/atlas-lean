@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/square-api/cayley-matrix.md"}], "id": "af_5f22ca98a7fb4b5c6c686791", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.GoodLTC.SymmGen.cayleyMatrix"}}]}

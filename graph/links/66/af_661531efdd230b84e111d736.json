@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/talagrand-s-concentration-inequality/weight-of.md"}], "id": "af_661531efdd230b84e111d736", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ConvexDistance.weightOf"}}]}

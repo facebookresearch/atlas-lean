@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/well-structured-transition-systems/finitely-branching.md"}], "id": "af_74eb8706e1642bcd5d23e3b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.WSTS.FinitelyBranching"}}]}

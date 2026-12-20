@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-multi-sconstruction/multi-interval-restriction.md"}], "id": "af_562c9261bd1a2da7b5cb4775", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityMultiSConstruction.multiIntervalRestriction"}}]}

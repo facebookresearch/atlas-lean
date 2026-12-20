@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/fontaine-s-map-and-de-rham-period-rings/algebra-map-mem-a-max.md"}], "id": "af_10e02c9b63aa9f86c0870645", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplexInt.algebraMap_mem_aMax"}}]}

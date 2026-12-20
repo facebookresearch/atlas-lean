@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/enriched-limits/lift-projection.md"}], "id": "af_40c12e02bf27e131ca960373", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.EnrichedLimit.lift_projection"}}]}

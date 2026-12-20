@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/perfect-torsion-determinants/even-index.md"}], "id": "af_09626e71a2834f16e1a8e926", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.PerfectTorsionDeterminants.EvenIndex"}}]}

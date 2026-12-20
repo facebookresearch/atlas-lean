@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/robinson-s-theorem-fictitious-play-solves-finite/sub-v.md"}], "id": "af_49dcd25948b685d96602266e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FictitiousPlay.IsRobinsonPlay.sub_V"}}]}

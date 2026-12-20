@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/tendsto-expected-births-div.md"}], "id": "af_d12f1877b8bb97dcf3d1d4ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.tendsto_expectedBirths_div"}}]}

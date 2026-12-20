@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/unitization-comparison/state-gnsmap-norm-to-gns.md"}], "id": "af_60d575fe90860e30585aa49a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.stateGNSMap_norm_toGNS"}}]}

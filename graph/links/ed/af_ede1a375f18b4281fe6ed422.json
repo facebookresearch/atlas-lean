@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/killed-by/nsmul-eq-zero-of-nat-cast.md"}], "id": "af_ede1a375f18b4281fe6ed422", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.nsmul_eq_zero_of_natCast"}}]}

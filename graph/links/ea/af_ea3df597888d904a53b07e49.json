@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/is-point-load-solution.md"}], "id": "af_ea3df597888d904a53b07e49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.WinklerBeam.IsPointLoadSolution"}}]}

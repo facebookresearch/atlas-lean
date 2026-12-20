@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/cyclic-locally-nilpotent/neg-pow-apply-eq-zero-iff.md"}], "id": "af_9f6e0cd7f2b6e24356763b02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.End.neg_pow_apply_eq_zero_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/graded-mixed-cochain-models/is-negative-cyclic-map.md"}], "id": "af_c99703448f2af8091e0bb9af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.GradedMixedCochainModels.IsNegativeCyclicMap"}}]}

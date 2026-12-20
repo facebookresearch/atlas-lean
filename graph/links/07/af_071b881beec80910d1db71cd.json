@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/convex-corner-cut/sht-cut-witness-orbit-is-cycle.md"}], "id": "af_071b881beec80910d1db71cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.sht_cutWitness_orbit_isCycle"}}]}

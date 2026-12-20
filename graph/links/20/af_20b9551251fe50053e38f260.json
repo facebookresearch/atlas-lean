@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/linear-time-string-transforms-on-the-word-ram/invert-table.md"}], "id": "af_20b9551251fe50053e38f260", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.BWT.invertTable"}}]}
