@@ -23,8 +23,9 @@ A mask contains precisely the live components. One previously absent component i
 The sum distinguishes the pre-upgrade mask and the component switched on.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §9.1 introductory GraphReliability example, Example 9.1, p. 171,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This statistic refines survival counts
+draft, Example 9.1, p. 171, <https://theory.cs.princeton.edu/complexity/book.pdf>. That
+passage motivates the count: it counts the subgraphs in which node 1 has a path to node n.
+It does not define this statistic. This statistic refines survival counts
 by the location of the success boundary. -/
 def flux {V : Type*} [DecidableEq V] (U : Finset V) (ok : Finset V → Bool) (k : Nat) :=
   ∑ s ∈ U.powersetCard k, if ok s then 0 else ((U \ s).filter (fun i => ok (insert i s))).card
@@ -37,10 +38,9 @@ all remaining edges are pivotal. Thus equality of the two scaled success counts 
 that no single component can cause a transition to success between these layers.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §9.1 introductory GraphReliability example, Example 9.1, p. 171,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The example counts surviving
-configurations for reachability. This layerwise edge accounting applies to monotone success
-events and does not equate edge and vertex failures. -/
+draft, Example 9.1, p. 171, <https://theory.cs.princeton.edu/complexity/book.pdf>. That
+passage motivates the identity: it counts the subgraphs in which node 1 has a path to node n.
+It does not state this identity, which is proved here. -/
 theorem balance {V : Type*} [DecidableEq V] (U : Finset V) (ok : Finset V → Bool)
     (mono : ∀ s t, s ⊆ t → ok s = true → ok t = true) (k : Nat) :
     let low := ((U.powersetCard k).filter (fun s => ok s)).card
