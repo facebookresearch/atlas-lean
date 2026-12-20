@@ -47,7 +47,8 @@ variable {V : Type*} {G : SimpleGraph V}
 /-- The vertices other than `b` that are not adjacent to `b`. -/
 private def Far (G : SimpleGraph V) (b : V) : Set V := {v | v ≠ b ∧ ¬G.Adj b v}
 
-/-- Adjacency in a cycle graph, read on the values of the vertices. -/
+/-- Two vertices of the cycle graph on `k ≥ 2` vertices are adjacent exactly when their values
+differ by one, or one is `0` and the other `k - 1`. -/
 private theorem cycle_adj {k : ℕ} (hk : 2 ≤ k) {u v : Fin k} :
     (cycleGraph k).Adj u v ↔ u.val + 1 = v.val ∨ v.val + 1 = u.val ∨
       (u.val = 0 ∧ v.val + 1 = k) ∨ (v.val = 0 ∧ u.val + 1 = k) := by
@@ -66,8 +67,9 @@ private theorem cycle_adj {k : ℕ} (hk : 2 ≤ k) {u v : Fin k} :
   rw [cycleGraph_adj', key, key]
   omega
 
-/-- A walk in the graph induced on the far vertices of `b`, preceded by a neighbour `z` of its
-start and followed by a neighbour `c` of its end, as a map `g : ℕ → V` along `0, …, m`. -/
+/-- A walk from `x` to `y` in the graph induced on the far vertices of `b`, a neighbour `z` of `x`
+and a neighbour `c` of `y` give a walk `g : ℕ → V` from `z` to `c` along `0, …, m` whose inner
+vertices are far from `b`. -/
 private theorem exists_path_of_walk {b c : V} :
     ∀ {x y : Far G b}, (G.induce (Far G b)).Walk x y → G.Adj y.val c →
       ∀ z, G.Adj z x.val → ∃ (m : ℕ) (g : ℕ → V), g 0 = z ∧ g m = c ∧
@@ -387,9 +389,9 @@ private def separated (es : List (ℕ × ℕ)) (vs : List ℕ) (R : List (ℕ ×
   R.all fun r => R.all fun s => !(decide (r.1 = s.1) && decide (r.2.2 = s.2.2)) ||
     vs.all fun a => vs.all fun c => !hole es r.1 r.2.1 s.2.1 a c
 
-/-- The check of a certificate `(l, vs, R)` against an instance `(n, E)`: the edge list is
-simple, `l` lists `0, …, n - 1` in increasing order and `vs` lists each of them once, in the order
-of a Hamiltonian cycle, and the records `R` pass `closed`, `covered` and `separated`. -/
+/-- The check of a certificate `(l, vs, R)` against an instance `(n, E)`: `n ≥ 3`, the edge list
+is simple, `l` lists `0, …, n - 1` in increasing order and `vs` lists each of them once, in the
+order of a Hamiltonian cycle, and the records `R` pass `closed`, `covered` and `separated`. -/
 private def check (n : ℕ) (es : List (ℕ × ℕ)) (l vs : List ℕ) (R : List (ℕ × ℕ × ℕ)) : Bool :=
   decide (2 < n) && GraphColoring.Verification.ok n n es es && decide (l.length = n) &&
     decide (vs.length = n) && ascending id l n && l.all (fun a => vs.any fun v => decide (a = v)) &&
@@ -397,8 +399,8 @@ private def check (n : ℕ) (es : List (ℕ × ℕ)) (l vs : List ℕ) (R : List
       (vs.zip (vs.tail ++ [vs.headD 0])).all fun p => linked es p.1 p.2) &&
     closed es R && covered es vs R && separated es vs R
 
-/-- The tour check of a list of vertices: each vertex is adjacent to the next, and the last to the
-first. -/
+/-- The tour check passes on a nonempty list of vertices exactly when each vertex is adjacent to
+the next, and the last to the first. -/
 private theorem tour_iff {n : ℕ} {es : List (ℕ × ℕ)} {us : List (Fin n)} (hne : us ≠ []) :
     ((us.map Fin.val).length =
         ((us.map Fin.val).tail ++ [(us.map Fin.val).headD 0]).length ∧
@@ -418,11 +420,12 @@ private theorem tour_iff {n : ℕ} {es : List (ℕ × ℕ)} {us : List (Fin n)} 
   simpa only [List.map_cons, List.tail_cons, List.headD_cons, List.head_cons, Bool.and_eq_true,
     decide_eq_true_eq, List.all_eq_true, Prod.forall] using hh
 
-/-- Every vertex of a Hamiltonian graph on at least three vertices lies on an edge, so the
-vertex count is at most twice the length of the edge list. -/
+/-- If the graph of an edge list on `n ≥ 3` vertices is Hamiltonian, then `n` is at most twice the
+length of the list. -/
 private theorem vertices_le {n : ℕ} {es : List (ℕ × ℕ)} (hn : 3 ≤ n)
     (hg : (Graph (n, es)).IsHamiltonian) :
     n ≤ 2 * es.length := by
+  -- Every vertex lies on an edge, and each entry of the list gives two vertices.
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 (by omega)
   have hs : List.range n ⊆ es.flatMap fun e => [e.1, e.2] := by
     intro i hi
@@ -507,7 +510,8 @@ private theorem check_sound {n : ℕ} {es : List (ℕ × ℕ)} {l vs : List ℕ}
       omega
 
 /-- **Completeness of the check.** A well-formed instance with a Hamiltonian cycle has a passing
-certificate, with every entry below `n` and at most `n²` records. -/
+certificate whose first list is `0, …, n - 1` and whose second list has length `n`, with every
+entry below `n` and at most `n²` records. -/
 private theorem check_complete {n : ℕ} {es : List (ℕ × ℕ)} (hw : WellFormed (n, es))
     (hf : HamiltonianCycleUndirectedFeasible (n, es)) :
     ∃ vs R, check n es (List.range n) vs R = true ∧ vs.length = n ∧ (∀ v ∈ vs, v < n) ∧
@@ -657,7 +661,8 @@ private theorem polyRest (k : ℕ) : IsPolyTime (rest k) := by
   | zero => exact polyAfterFrame
   | succ k ih => exact polyAfterFrame.comp ih
 
-/-- The entries of a raw record that decodes to `x`. -/
+/-- The frames `nth 0`, `nth 1` and `rest 1` of a raw record that decodes to `x` decode to its
+three entries. -/
 private theorem decode_rec {r : List Bool} {x : ℕ × ℕ × ℕ} (h : bitDecode r = some x) :
     decodeNat (nth 0 r) = x.1 ∧ decodeNat (nth 1 r) = x.2.1 ∧ decodeNat (rest 1 r) = x.2.2 := by
   obtain ⟨h₁, h₂⟩ := decode_pair_fields h
@@ -736,7 +741,7 @@ private def holeRaw (E b u w a c : List Bool) : Bool :=
   adj E a b && adj E c b && !decide (decodeNat a = decodeNat c) && !adj E a c && adj E a u &&
     adj E c w
 
-/-- `hole` for two records and two vertices, on the raw tuple `c, a, s, r, E, …`. -/
+/-- `!hole` for two records and two vertices, on the raw tuple `c, a, s, r, E, …`. -/
 private def sepTop (c : List Bool) : Bool :=
   !holeRaw (nth 4 c) (nth 0 (nth 3 c)) (nth 1 (nth 3 c)) (nth 1 (nth 2 c)) (nth 1 c) (nth 0 c)
 
