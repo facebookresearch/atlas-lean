@@ -253,8 +253,10 @@ determinant of the principal submatrix on vertices outside $p$. The empty determ
 Source: A. Roverato and R. Castelo, *Path weights in concentration graphs*, Biometrika 107
 (2020), no. 3, 705–722 ([DOI](https://doi.org/10.1093/biomet/asaa010)), read in
 [arXiv:1907.05781v2, Theorem 2.1, Eqs. (1)–(2), p. 3](https://arxiv.org/pdf/1907.05781v2#page=3),
-where they attribute the covariance decomposition to Jones and West. The diagonal case with the
-length-zero path is derived here. -/
+where they attribute the covariance decomposition to Jones and West. At $x=y$ the sum has only
+the trivial path's term, and the identity is the cofactor formula for a diagonal entry of the
+inverse: B. Jones and M. West, *Covariance decomposition in undirected Gaussian graphical
+models*, Biometrika 92 (2005), 779–786, Lemma 1(i) (not read; unverified). -/
 public theorem Matrix.PosDef.inv_apply_eq_sum_simple_paths {V : Type*} [Fintype V] [DecidableEq V]
     {K : Matrix V V ℝ} (hK : K.PosDef) (G : SimpleGraph V) [DecidableRel G.Adj]
     (hG : ∀ u v, u ≠ v → ¬ G.Adj u v → K u v = 0) (x y : V) :
