@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/minimum-modulus-of-covering-systems/periodic-mask.md"}], "id": "af_9ef01f9dbdee1aa851f0a7f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.TrifonovCovering.periodicMask"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/algebraic-laws/add-mul.md"}], "id": "af_c7acbf5f293527818e0626db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.AlgebraicTensorProduct.add_mul"}}]}

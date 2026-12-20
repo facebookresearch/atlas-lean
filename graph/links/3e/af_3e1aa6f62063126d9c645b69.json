@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/checked-replay-of-the-interleaved-powersort-poli/logical-merge-cost.md"}], "id": "af_3e1aa6f62063126d9c645b69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.PolicyEvent.logicalMergeCost"}}]}

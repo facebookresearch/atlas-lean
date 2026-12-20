@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/ld-based-haplotype-blocks/region-weight-characterization-of-gabriel-haplotype-blocks.md"}], "id": "af_04b5ba94381bc991f483e678", "object": [{"location": {"declaration": "Cslib.Bioinformatics.PopulationGenetics.GabrielHaplotypeBlocks.isHaplotypeBlock_iff_regionWeight"}}]}

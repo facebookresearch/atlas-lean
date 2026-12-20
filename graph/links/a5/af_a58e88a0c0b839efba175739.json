@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/radix-trie/common-prefix-self.md"}], "id": "af_a58e88a0c0b839efba175739", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RadixTrie.commonPrefix_self"}}]}

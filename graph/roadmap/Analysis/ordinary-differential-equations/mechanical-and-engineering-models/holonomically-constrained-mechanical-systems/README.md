@@ -9,4 +9,6 @@
 - [Equal pendulum travel times on either side of the vertical](pendulum-return-through-the-vertical.md)
 - [A quarter of a pendulum period from the vertical to the turning point](pendulum-travel-time-from-vertical-to-turning-point.md)
 - [Period integral for the nonlinear pendulum](period-integral-for-the-nonlinear-pendulum.md)
-- [Pendulum periods diverge near the inverted position](pendulum-periods-near-the-inverted-position.md)
+- [The pendulum period as a complete elliptic integral](pendulum-period-in-elliptic-integral-form.md)
+- [A logarithmic lower bound for the complete elliptic integral of the first kind](logarithmic-lower-bound-for-the-complete-elliptic-integral.md)
+- [The pendulum period diverges as the release angle approaches the inverted position](divergence-of-the-pendulum-period-at-the-inverted-position.md)

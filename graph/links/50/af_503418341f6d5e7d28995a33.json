@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/powersort-policy-and-cost-bridge/replay-boundary-power-absorb-left.md"}], "id": "af_503418341f6d5e7d28995a33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.replayBoundaryPower_absorb_left"}}]}

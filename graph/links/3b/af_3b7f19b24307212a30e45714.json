@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homotopy-functor/linear-homotopy-functor.md"}], "id": "af_3b7f19b24307212a30e45714", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.linearHomotopyFunctor"}}]}

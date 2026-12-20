@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/visibility-graph-shortest-paths-around-two-squar/vis-adj.md"}], "id": "af_530b87a838a3e01d439b3480", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.TwoSquaresGraph.VisAdj"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/spatial-and-pde-tumour-growth/cahn-hilliard-darcy-tumour-model/source-norm.md"}], "id": "af_057b91b9ff31669be8f8897c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CahnHilliardDarcy.Model.sourceNorm"}}]}

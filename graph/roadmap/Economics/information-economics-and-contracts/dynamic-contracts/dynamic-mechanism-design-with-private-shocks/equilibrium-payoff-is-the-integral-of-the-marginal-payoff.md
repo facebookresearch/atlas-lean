@@ -19,7 +19,7 @@ None: the statement introduces every object it uses.
 ## Proof depends on
 
 - [Touching differentiable functions have equal derivatives](../../../consumer-theory/has-fderiv-at-eq-of-eventually-le-of-eq.md)
-- [Lebesgue's theorem: a non-decreasing function on the real line is differentiable almost everywhere](../../../../Analysis/real-functions/differential-calculus/monotone-differentiable-almost-everywhere.md)
+- [Lebesgue's theorem: a non-decreasing function on the real line is differentiable almost everywhere](../../../../Analysis/real-functions/differential-calculus/almost-everywhere-differentiability/monotone-differentiable-almost-everywhere.md)
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
 
 ## Remarks

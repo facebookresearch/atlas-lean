@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/revelation-principle/is-dominant-strategy-incentive-compatibl.md"}], "id": "af_e30fd9419222b588bdd1ab19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.IsDominantStrategyIncentiveCompatible"}}]}

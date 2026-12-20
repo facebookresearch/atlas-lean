@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/clocked-universal-turing-machine/parse-time.md"}], "id": "af_35daa1c7f014676baf840ed8", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Clocked.parseTime"}}]}

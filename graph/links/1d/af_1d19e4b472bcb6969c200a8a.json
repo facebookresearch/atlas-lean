@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/common-knowledge-and-the-agreement-theorem/knows-chain.md"}], "id": "af_1d19e4b472bcb6969c200a8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.InteractiveEpistemology.knowsChain"}}]}

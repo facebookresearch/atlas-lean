@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/divergence-decomposition-for-stochastic-bandits.md"}], "id": "af_3bc48bae600d6afd7fb6f7b8", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bandit.klDiv_canonicalLaw_eq_sum"}}]}

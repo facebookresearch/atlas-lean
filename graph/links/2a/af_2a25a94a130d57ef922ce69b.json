@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/kolmogorov-complexity/upper-semicomputability-of-kolmogorov-complexity/exists-bound-of-re-pred-le-k.md"}], "id": "af_2a25a94a130d57ef922ce69b", "object": [{"location": {"declaration": "Cslib.Kolmogorov.exists_bound_of_rePred_le_K"}}]}

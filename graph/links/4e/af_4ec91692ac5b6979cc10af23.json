@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/range-tree/size-build.md"}], "id": "af_4ec91692ac5b6979cc10af23", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RangeTree.size_build"}}]}

@@ -16,7 +16,7 @@ The error term is for fixed $d$. This is a leading asymptotic term, not an exact
 ## Proof depends on
 
 - The Lenz construction reported by Swanepoel: put points on $p$ circles of radius $1/\sqrt{2}$ in pairwise orthogonal two-dimensional linear subspaces with a common center. Every pair on different circles is at unit distance. The [two-circle construction](../unit-distance-pairs-from-two-orthogonal-circles.md) gives the $p=2$ instance of this lower bound.
-- Erdős's exclusion of the complete $(p+1)$-partite graph with three vertices in each class as a unit-distance graph in $\mathbb R^d$, as reported by Swanepoel. Apply the [Erdős–Stone theorem](../../../../../../GraphTheory/extremal-graph-theory/erd-s-stone-theorem/eventually-complete-equipartite-graph-is.md) with $r=p$ and three vertices per class.
+- Erdős's exclusion of the complete $(p+1)$-partite graph with three vertices in each class as a unit-distance graph in $\mathbb R^d$, as reported by Swanepoel. Apply the [Erdős–Stone theorem](../../../../../../GraphTheory/extremal-graph-theory/turan-problems-for-cliques/erd-s-stone-theorem/eventually-complete-equipartite-graph-is.md) with $r=p$ and three vertices per class.
 
 ## Expansion
 

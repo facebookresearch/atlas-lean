@@ -2,6 +2,11 @@
 
 This node covers a research programme on Wiuf and Hein's sequence-direction construction of the ancestral recombination graph under homogeneous recombination $\rho\,dx$. The algorithm moves along the sequence: at position $x$ it carries the ancestral graph of the material on $[0, x]$, and it adds a new recombination breakpoint and regrows the affected part of the graph according to a transition kernel. The target is the law equality, for every finite set of loci, between the joint law of the local trees produced by the algorithm and the finite-locus marginal law of the [continuum ancestral recombination graph](continuum-arg-homogeneous-rho-dx-finite-locus-ma.md), not only a match of covariances.
 
+## Proof depends on
+
+- [Continuum ARG with homogeneous recombination: finite-locus marginals and two-point law](continuum-arg-homogeneous-rho-dx-finite-locus-ma.md)
+- [Candidate and visible local-tree changes along the chromosome](../site-frequency-spectrum/pairwise-differences-under-poisson-mutation/candidate-vs-visible-local-tree-changes-expected.md)
+
 ## Expansion
 
 A good expansion first fixes, from Wiuf and Hein (1999), the full carried state of the algorithm (the ancestral graph of the material $[0, x]$) and its transition kernel, then states and proves, as separate pages:

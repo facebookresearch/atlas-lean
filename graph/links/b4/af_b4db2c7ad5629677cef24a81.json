@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/verification-of-nash-equilibria/is-additive-approx-bimatrix-nash-iff-for.md"}], "id": "af_b4db2c7ad5629677cef24a81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.isAdditiveApproxBimatrixNash_iff_forall_mixed"}}]}

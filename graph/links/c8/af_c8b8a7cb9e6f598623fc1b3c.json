@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-glasses/sherrington-kirkpatrick-model/free-energy-le-parisi-functional.md"}], "id": "af_c8b8a7cb9e6f598623fc1b3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ParisiFormulaWanted.freeEnergy_le_parisiFunctional"}}]}

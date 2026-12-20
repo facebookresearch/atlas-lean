@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/brute-lik-node.md"}], "id": "af_11b575999b8039a849d9565a", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.FelsensteinPruning.bruteLik_node"}}]}

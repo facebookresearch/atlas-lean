@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/model-count-preserving-cnf-transformations/satisfies-of-satisfies-to3-parsimonious.md"}], "id": "af_61a166cc9f53180bf6c9a1b9", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.satisfies_of_satisfies_to3Parsimonious"}}]}
