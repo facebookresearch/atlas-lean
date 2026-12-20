@@ -4,7 +4,7 @@ Let $I$ be a finitely generated ideal of a commutative ring $R$ with identity. I
 
 ## Idea
 
-Going from $I^n$ to $I^{n+1}$ introduces one more layer of residue classes. A finite generating set for $I$ gives finitely many products generating $I^n$, and the layer $I^n/I^{n+1}$ is spanned by their images over the finite ring $R/I$. This explains why finiteness survives each step, without implying an exact formula for the index.
+Going from $I^n$ to $I^{n+1}$ introduces one more layer of residue classes. A finite generating set for $I$ gives finitely many products generating $I^n$, and the layer $I^n/I^{n+1}$ is spanned by their images, so it is a [finitely generated module](../../../modules/finitely-generated-module.md) over the finite [quotient ring](../../quotient-ring.md) $R/I$. This explains why finiteness survives each step, without implying an exact formula for the index.
 
 ## Statements
 
@@ -13,11 +13,6 @@ Going from $I^n$ to $I^{n+1}$ introduces one more layer of residue classes. A fi
 - [A generator bound for the index of an ideal times a submodule](a-generator-bound-for-the-index.md) — bounds the growth of the additive index in terms of a chosen generating set.
 - [A product of finitely generated finite-index ideals has finite quotient](finite-quotient-by-a-product.md) — allows different finite-index ideals as factors instead of repeated copies of one ideal.
 - [Bounding the number of residue classes modulo an ideal power](a-bound-for-the-size-of-a-power-quotient.md) — turns the successive generator bounds into a bound for the whole quotient.
-
-## Background
-
-- [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
 
 ## Sources
 
