@@ -94,8 +94,10 @@ Subsets may include the zero vector. The number of $k$-element subsets of $\math
 it is $\binom{q^3}{k}-(q^2+q+1)\binom{q^2}{k}+q(q^2+q+1)\binom{q}{k}-q^3\binom1k$. The count of
 subspaces is taken as known.
 
-Source: Pete L. Clark, *Number Theory: A Contemporary Introduction*, Example 8.29 and
-formula (38), p. 113, <https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=113>. The example sets up the span partition and leaves the inversion open; the size-refined dimension-three formula is derived here. -/
+Source: Pete L. Clark, *Number Theory: A Contemporary Introduction* (2018), Example 8.29 and
+formula (38), p. 113.
+The example sets up the span partition and leaves the inversion open; the size-refined
+dimension-three formula is derived here. -/
 public theorem three_space_spanning_subset_enumerator (k : ℕ) :
     let q := Nat.card K
     (spanningSubsetCount K 3 k : ℤ) = ((q^3).choose k : ℤ) -
