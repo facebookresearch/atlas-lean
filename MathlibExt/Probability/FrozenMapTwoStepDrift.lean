@@ -27,13 +27,15 @@ namespace MathlibExt.Probability.FrozenMapTwoStepDrift
 open Finset
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-/-- **Endpoint mass from one frozen successor table.** Draw one successor per state
-independently from the state's row, then apply the same table twice. When the first call
-returns its own input, the second call cannot make a new independent choice.
+/-- **Endpoint mass from one frozen successor table.** For a finite state type and arbitrary
+real weights $P(k, v)$, `frozen P i j` is the sum, over all maps $f$ from states to states with
+$f(f(i)) = j$, of the product over all states $k$ of the row weights $P(k, f(k))$. When the entries
+are nonnegative and every row sums to one, this is the probability of ending at $j$ from $i$ by
+applying one independently sampled successor table twice.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transition rows, pp. 35–36; §3.5.2, finite random mappings, p. 64. Vadhan
-uses random functions and random walks. This average is over whole tables, not sequences of fresh
+uses random functions and random walks. This sum is over whole tables, not sequences of fresh
 maps. -/
 noncomputable def frozen (P : I → I → ℝ) (i j : I) :=
   ∑ f : I → I,if f (f i)=j then ∏ k,P k (f k) else 0
