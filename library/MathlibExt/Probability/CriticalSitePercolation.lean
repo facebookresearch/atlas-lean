@@ -808,4 +808,400 @@ private lemma explore (r : Rim F c) (hδ : 0 < δ) (k : Fin (n + 3)) (hk : k ≠
   rintro m ⟨mh, ml, mn, mc, _⟩
   exact unique_chain hJ mc ch mn nd (mh.trans hh.symm) (ml.trans hl.symm)
 
+/-! ### Crossing certificates
+
+A certificate for `t` is a face potential whose differences, after adding the boundary
+arc from 0 to `t`, vanish wherever the alternating interface current vanishes. The resulting
+current must stay inside the support of that interface. Thus `t` is in the source component.
+Conversely, if that component ends at `t`, close it by subtracting the boundary arc and
+integrate the resulting current.
+-/
+
+private def Certificate (J : Current) (c : Fin (n + 3) → V) (t : Fin (n + 3)) : Prop :=
+  ∃ p : Site → ℤ, ∀ u d, J u d = 0 → grad p u d + along c (initial t) u d = 0
+
+private lemma Rim.cert_iff (r : Rim F c) {J : Current} (hs : Skew J) {S : Finset V}
+    (hc : ∀ u d, J u d ≠ 0 → (step u d ∈ S ↔ u ∈ S)) (h0 : c 0 ∈ S)
+    (t : Fin (n + 3)) (hend : c t ∈ S → ∀ u,
+      (if u ∈ S then net J u else 0) = pulse (c 0) u - pulse (c t) u) :
+    Certificate J c t ↔ c t ∈ S := by
+  constructor
+  · rintro ⟨p, hp⟩
+    let K := grad p + along c (initial t)
+    have sk : Skew K := by
+      intro u d
+      simp only [K, Pi.add_apply]
+      rw [grad_skew, along_skew]
+      omega
+    have h := cancel_net K sk S (fun u d h => hc u d (fun z => h (hp u d z)))
+    simp only [K, net_add, grad_net, zero_add, r.net_initial, Finset.sum_sub_distrib,
+      sum_pulse, h0, ↓reduceIte] at h
+    split at h <;> simp_all only [sub_zero, one_ne_zero]
+  · intro ht
+    let K : Current := fun u d => if u ∈ S then J u d else 0
+    have sk : Skew K := by
+      intro u d
+      unfold K
+      rw [hs]
+      by_cases h : J u d = 0
+      · simp [h]
+      by_cases hu : u ∈ S <;> simp [hc u d h, hu]
+    have hk (u : V) : net K u = pulse (c 0) u - pulse (c t) u := by
+      rw [← hend ht]
+      by_cases h : u ∈ S <;> simp [net, K, h]
+    have sk' : Skew (K - along c (initial t)) := by
+      intro u d
+      simp only [Pi.sub_apply]
+      rw [sk, along_skew]
+      omega
+    obtain ⟨p, heq⟩ := integrate sk' (fun u => by rw [net_sub, hk, r.net_initial, sub_self])
+    refine ⟨p, fun u d hd => ?_⟩
+    rw [← heq, Pi.sub_apply, Pi.sub_apply, sub_add_cancel]
+    simp [K, hd]
+
+private lemma adjacentLR (u : V) (d : D) (h : left u d ≠ right u d) :
+    FaceAdjacent (left u d) (right u d) :=
+  ⟨h, u, step u d, ⟨d, rfl⟩, (common _ _ _).2 (.inl rfl), (common _ _ _).2 (.inr rfl)⟩
+
+-- Along the boundary the external faces at two consecutive edges coincide or
+-- share an entirely external edge. Hence a certificate is constant on these faces.
+private lemma Rim.exterior (r : Rim F c) {p : Site → ℤ}
+    (he : ∀ u d, left u d ∉ F → right u d ∉ F → p (left u d) = p (right u d)) :
+    ∃ z : ℤ, ∀ (i : Fin (n + 3)) d, step (c i) d = c (i + 1) → p (right (c i) d) = z := by
+  choose f hf using r.edge
+  let s (i) := right (c i) (f i)
+  have outF i : s i ∉ F := ((r.boundary _ _).mpr ⟨i, rfl, (hf i).symm⟩).2
+  have adj i : s i ∈ incidentSites (c i) ∩ incidentSites (c (i + 1)) := by
+    rw [← hf i, common]
+    exact .inr rfl
+  have next (i) : p (s (i + 1)) = p (s i) := by
+    by_cases h : s (i + 1) = s i
+    · rw [h]
+    obtain ⟨d, hv | hv⟩ := incidentPair (Finset.mem_inter.mp (adj (i + 1))).1
+      (Finset.mem_inter.mp (adj i)).2 h
+    · exact hv.1 ▸ hv.2 ▸ he (c (i + 1)) d (by rw [hv.1]; apply outF) (by rw [hv.2]; apply outF)
+    · have h' := he (c (i + 1)) d (by rw [hv.1]; apply outF) (by rw [hv.2]; apply outF)
+      rwa [hv.1, hv.2, eq_comm] at h'
+  refine ⟨p (s 0), fun i d hd => ?_⟩
+  rw [step_injective _ (hd.trans (hf i).symm)]
+  change p (s i) = p (s 0)
+  clear hd d
+  induction i using Fin.induction with
+  | zero => rfl
+  | succ i ih => rw [← Fin.coeSucc_eq_succ, next, ih]
+
+private def Access (δ : ℝ) (F : Finset Site) (c : Fin (n + 3) → V) (lo hi : ℕ)
+    (b : Bool) (ω : Site → Bool) (y : Site) :=
+  ∃ x, TouchesArc δ n c lo hi x ∧ PathIn FaceAdjacent (fun s => s ∈ F ∧ ω s = b) x y
+
+private lemma Access.extend {lo hi : ℕ} {b : Bool} {ω : Site → Bool} {y z : Site}
+    (ha : Access δ F c lo hi b ω y) (he : FaceAdjacent y z) (hz : z ∈ F ∧ ω z = b) :
+    Access δ F c lo hi b ω z := by
+  obtain ⟨x, hx, h⟩ := ha
+  exact ⟨x, hx, h.extend he hz⟩
+
+private def bit (b : Bool) : ℤ := if b then 1 else 0
+
+private lemma bit_inj {b b' : Bool} : bit b = bit b' ↔ b = b' := by
+  cases b <;> cases b' <;> simp [bit]
+
+-- On the two arcs of colour b, the initial segment takes the values 1 and 0,
+-- respectively. Its value is constant on arcs of the other colour.
+private structure Labels (a : Fin (n + 3) → ℤ) (t : Fin (n + 3)) (b : Bool)
+    (lo hi lo' hi' : ℕ) (m : ℤ) : Prop where
+  first : ∀ i, lo ≤ i.val → i.val < hi → a i = bit b ∧ initial t i = 1
+  last : ∀ i, lo' ≤ i.val → i.val < hi' → a i = bit b ∧ initial t i = 0
+  cover : ∀ i, a i = bit b → (lo ≤ i.val ∧ i.val < hi) ∨ (lo' ≤ i.val ∧ i.val < hi')
+  other : ∀ i, a i ≠ bit b → initial t i = m
+
+variable {a : Fin (n + 3) → ℤ} {t : Fin (n + 3)} {b : Bool} {lo hi lo' hi' : ℕ}
+  {m : ℤ} {ω : Site → Bool}
+
+private lemma Rim.on_edge (r : Rim F c) (a : Fin (n + 3) → ℤ) (ω : Site → Bool)
+    {i : Fin (n + 3)} {d : D} (hd : step (c i) d = c (i + 1)) :
+    flow F c ω a (c i) d = a i - bit (ω (left (c i) d)) := by
+  obtain ⟨hl, hr⟩ := (r.boundary _ _).mpr ⟨i, rfl, hd.symm⟩
+  simp [flow, grad, dye, hl, hr, bit, r.along_eq a rfl hd.symm, sub_eq_add_neg, add_comm]
+
+private lemma Rim.cert_forbids (r : Rim F c) (hδ : 0 < δ)
+    (lab : Labels a t b lo hi lo' hi' m) (h : Certificate (flow F c ω a) c t) :
+    ¬ Crossing δ F n c lo hi lo' hi' b ω := by
+  obtain ⟨p, hp⟩ := h
+  obtain ⟨z, hz⟩ := r.exterior (p := p) (by
+    intro u d hl hr
+    have he := hp u d (r.outside ω a hl hr)
+    rw [r.along_zero _ (by tauto), grad] at he
+    omega)
+  have edge (s : Site) (hs : ω s = b) (i : Fin (n + 3)) (ha : a i = bit b)
+      (he : ∃ v, EdgeSides δ (c i) (c (i + 1)) s v) : p s = z + initial t i := by
+    obtain ⟨v, he⟩ := he
+    obtain ⟨d, hd⟩ := r.edge i
+    rw [← hd, sides hδ] at he
+    have hj := hp (c i) d (by rw [r.on_edge _ _ hd, ← he.1, hs, ha, sub_self])
+    rw [grad, hz i d hd, ← he.1, r.along_eq _ rfl hd.symm] at hj
+    omega
+  rintro ⟨l, _, hc, hall, ⟨x, hx, i, il, ih, he⟩, ⟨y, hy, j, jl, jh, he'⟩⟩
+  have hfirst := lab.first i il ih
+  have hlast := lab.last j jl jh
+  have px := edge x (hall x (List.mem_of_head? hx)).2 i hfirst.1 he
+  have py := edge y (hall y (List.mem_of_getLast? hy)).2 j hlast.1 he'
+  have eq (s v : Site) (h : FaceAdjacent s v) (hs : s ∈ l) (hv : v ∈ l) : p s = p v := by
+    obtain ⟨u, d, rfl, rfl⟩ := neighbours h
+    obtain ⟨fs, cs⟩ := hall _ hs
+    obtain ⟨fv, cv⟩ := hall _ hv
+    have ef : left u d ∈ F ↔ right u d ∈ F := iff_of_true fs fv
+    have heq := hp u d (by simp [flow, grad, dye, fs, fv, cs, cv, r.along_zero a ef])
+    rw [grad, r.along_zero _ ef] at heq
+    omega
+  have const (q : List Site) (s : Site) (hs : q.head? = some s) (ht : q.getLast? = some y)
+      (hq : q.IsChain FaceAdjacent) (hl : q ⊆ l) : p s = p y := by
+    induction q generalizing s with
+    | nil => contradiction
+    | cons u q ih =>
+      have hu : u = s := Option.some.inj hs
+      subst u
+      cases q with
+      | nil => exact congrArg p (Option.some.inj ht)
+      | cons v q =>
+        rw [List.getLast?_cons_cons] at ht
+        exact (eq s v hq.rel (hl (by simp)) (hl (by simp))).trans
+          (ih v rfl ht hq.tail (fun _ h => hl (List.mem_cons_of_mem _ h)))
+  have same := const l x hx hy hc (fun _ h => h)
+  rw [hfirst.2] at px
+  rw [hlast.2] at py
+  omega
+
+-- If the crossing is absent, mark exactly the sites of colour b connected to the
+-- first arc. On the second arc none of them is marked. Give the other colour its
+-- constant boundary value. Equal colours then give equal values across every edge.
+private lemma Rim.cert_of_absent (r : Rim F c) (hδ : 0 < δ)
+    (lab : Labels a t b lo hi lo' hi' m) (hn : ¬ Crossing δ F n c lo hi lo' hi' b ω) :
+    Certificate (flow F c ω a) c t := by
+  classical
+  let A := Access δ F c lo hi b ω
+  let p (s : Site) : ℤ := if s ∈ F then (if ω s = b then (if A s then 1 else 0) else m) else 0
+  have touch (i : Fin (n + 3)) (d : D) (hd : step (c i) d = c (i + 1)) (v w : ℕ)
+      (hv : v ≤ i.val) (hw : i.val < w) : TouchesArc δ n c v w (left (c i) d) := by
+    refine ⟨i, hv, hw, right (c i) d, ?_⟩
+    rw [← hd, sides hδ]
+    exact ⟨rfl, rfl⟩
+  have onRim (u : V) (d : D) (hl : left u d ∈ F) (hr : right u d ∉ F)
+      (hz : flow F c ω a u d = 0) : grad p u d + along c (initial t) u d = 0 := by
+    obtain ⟨i, rfl, he⟩ := (r.boundary _ _).1 ⟨hl, hr⟩
+    rw [r.on_edge a ω he.symm, sub_eq_zero] at hz
+    rw [grad, r.along_eq _ rfl he]
+    suffices p (left (c i) d) = initial t i by rw [this]; simp [p, hr]
+    by_cases h : ω (left (c i) d) = b
+    · rw [h] at hz
+      rcases lab.cover i hz with ⟨hv, hw⟩ | ⟨hv, hw⟩
+      · have hA : A (left (c i) d) := ⟨_, touch i d he.symm _ _ hv hw, PathIn.start ⟨hl, h⟩⟩
+        simp [p, hl, h, hA, (lab.first i hv hw).2]
+      · have hA : ¬ A (left (c i) d) := by
+          rintro ⟨x, hx, l, hh, ht, nd, ch, hcol⟩
+          exact hn ⟨l, nd, ch, hcol, ⟨x, hh, hx⟩, ⟨_, ht, touch i d he.symm _ _ hv hw⟩⟩
+        simp [p, hl, h, hA, (lab.last i hv hw).2]
+    · have hne : a i ≠ bit b := by rwa [hz, Ne, bit_inj]
+      simp [p, hl, h, lab.other i hne]
+  refine ⟨p, fun u d hz => ?_⟩
+  by_cases hl : left u d ∈ F
+  · by_cases hr : right u d ∈ F
+    · have ef := iff_of_true hl hr
+      rw [flow, Pi.add_apply, Pi.add_apply, r.along_zero _ ef, add_zero, grad, sub_eq_zero] at hz
+      have eq : ω (right u d) = ω (left u d) := by
+        apply bit_inj.mp
+        simpa [dye, bit, hl, hr] using hz
+      rw [r.along_zero _ ef, add_zero, grad, sub_eq_zero]
+      by_cases h : left u d = right u d
+      · rw [h]
+      have hadj := adjacentLR u d h
+      have hrev : FaceAdjacent (right u d) (left u d) := by
+        obtain ⟨hn', v, w, he, h₁, h₂⟩ := hadj
+        exact ⟨hn'.symm, v, w, he, h₂, h₁⟩
+      by_cases hcol : ω (left u d) = b
+      · have hA : A (left u d) ↔ A (right u d) :=
+          ⟨fun h => Access.extend h hadj ⟨hr, eq.trans hcol⟩,
+           fun h => Access.extend h hrev ⟨hl, hcol⟩⟩
+        simp [p, hl, hr, eq, hA]
+      · simp [p, hl, hr, eq, hcol]
+    · exact onRim u d hl hr hz
+  · by_cases hr : right u d ∈ F
+    · have h := onRim (step u d) d (by rwa [revLeft]) (by rwa [revRight])
+        (by rw [flow_skew, hz, neg_zero])
+      rw [grad_skew, along_skew] at h
+      omega
+    · rw [r.along_zero _ (by tauto), grad]
+      simp [p, hl, hr]
+
+private def alternating (i j k : Fin (n + 3)) : Fin (n + 3) → ℤ :=
+  initial i - initial j + initial k
+
+private lemma Rim.net_alt (r : Rim F c) (i j k : Fin (n + 3)) (u : V) :
+    net (along c (alternating i j k)) u =
+      pulse (c 0) u - pulse (c i) u + pulse (c j) u - pulse (c k) u := by
+  have he (v w : V) : out c (alternating i j k) v w =
+      out c (initial i) v w - out c (initial j) v w + out c (initial k) v w := by
+    unfold out
+    rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro x _
+    split <;> simp [alternating]
+  have ha : along c (alternating i j k) =
+      along c (initial i) - along c (initial j) + along c (initial k) := by
+    funext v d
+    simp only [along, he, Pi.add_apply, Pi.sub_apply]
+    omega
+  rw [ha, net_add, net_sub, r.net_initial, r.net_initial, r.net_initial]
+  omega
+
+private lemma mask_pulse (S : Finset V) (u v : V) :
+    (if u ∈ S then pulse v u else 0) = if v ∈ S then pulse v u else 0 := by
+  by_cases h : v = u
+  · rw [h]
+  · simp [pulse, h]
+
+-- With four alternating arcs there are two sources and two sinks. The component
+-- reached from the first source cannot include the other source (no entry).
+-- Summing divergence over this component shows it contains precisely one sink.
+private lemma duality (r : Rim F c) (hδ : 0 < δ) (i j k : Fin (n + 3))
+    (hi : 0 < i.val) (hj : i.val < j.val) (hk : j.val < k.val)
+    (h0 : AdmissibleMark F (c 0)) (h₁ : AdmissibleMark F (c i))
+    (h₂ : AdmissibleMark F (c j)) (h₃ : AdmissibleMark F (c k)) (ω : Site → Bool) :
+    Crossing δ F n c 0 i.val j.val k.val true ω ↔
+      ¬ Crossing δ F n c i.val j.val k.val (n + 3) false ω := by
+  let a := alternating i j k
+  have ha (x) : a x = 0 ∨ a x = 1 := by
+    simp only [a, alternating, Pi.add_apply, Pi.sub_apply, initial]
+    split_ifs <;> omega
+  have black : Labels a i true 0 i.val j.val k.val 0 := by
+    constructor <;> intro x <;>
+      simp only [a, alternating, Pi.add_apply, Pi.sub_apply, initial, bit, ↓reduceIte] <;>
+      split_ifs <;> omega
+  have white : Labels a k false i.val j.val k.val (n + 3) 1 := by
+    constructor <;> intro x <;>
+      simp only [a, alternating, Pi.add_apply, Pi.sub_apply, initial, bit, Bool.false_eq_true,
+        ↓reduceIte] <;> split_ifs <;> omega
+  let J := flow F c ω a
+  have hs : Skew J := flow_skew ω a
+  have hJ : Routed J := by
+    refine r.routed ω ha fun u hu => ?_
+    by_cases hu₀ : c 0 = u
+    · exact hu₀ ▸ h0
+    by_cases hu₁ : c i = u
+    · exact hu₁ ▸ h₁
+    by_cases hu₂ : c j = u
+    · exact hu₂ ▸ h₂
+    by_cases hu₃ : c k = u
+    · exact hu₃ ▸ h₃
+    simp [a, r.net_alt, pulse, hu₀, hu₁, hu₂, hu₃] at hu
+  have hn (u : V) : net J u = pulse (c 0) u - pulse (c i) u + pulse (c j) u - pulse (c k) u := by
+    unfold J a
+    rw [flow_net, r.net_alt]
+  have src : net J (c 0) = 1 := by
+    simp only [hn, pulse, r.inj.eq_iff, Fin.ext_iff, Fin.val_zero]
+    split_ifs <;> omega
+  have src' : net J (c j) = 1 := by
+    simp only [hn, pulse, r.inj.eq_iff, Fin.ext_iff, Fin.val_zero]
+    split_ifs <;> omega
+  obtain ⟨S, hS⟩ := r.component ω a (c 0)
+  have hstart : c 0 ∈ S := (hS _).2 .refl
+  have hout : c j ∉ S := by
+    intro h
+    have he : (0 : Fin (n + 3)) = j := r.inj (hJ.no_entry hs ((hS _).1 h) src')
+    rw [Fin.ext_iff, Fin.val_zero] at he
+    omega
+  have hc := closed_component hJ hs src hS
+  have one := cancel_net J hs S hc
+  simp only [hn, Finset.sum_sub_distrib, Finset.sum_add_distrib, sum_pulse, hstart, hout,
+    ↓reduceIte] at one
+  have alt : c i ∈ S ↔ c k ∉ S := by split_ifs at one <;> first | omega | tauto
+  have mask (u : V) : (if u ∈ S then net J u else 0) = pulse (c 0) u -
+      (if c i ∈ S then pulse (c i) u else 0) - (if c k ∈ S then pulse (c k) u else 0) := by
+    have a₀ := mask_pulse S u (c 0)
+    have a₁ := mask_pulse S u (c i)
+    have a₂ := mask_pulse S u (c j)
+    have a₃ := mask_pulse S u (c k)
+    simp only [hstart, hout, ↓reduceIte] at a₀ a₂
+    rw [hn, ← a₁, ← a₃]
+    by_cases h : u ∈ S <;> simp only [h, ↓reduceIte] at a₀ a₂ ⊢ <;> omega
+  have cb : ¬ Crossing δ F n c 0 i.val j.val k.val true ω ↔ c i ∈ S := by
+    refine Iff.trans ⟨r.cert_of_absent hδ black, r.cert_forbids hδ black⟩
+      (r.cert_iff hs hc hstart i fun h u => ?_)
+    simp [mask, h, alt.mp h]
+  have cw : ¬ Crossing δ F n c i.val j.val k.val (n + 3) false ω ↔ c k ∈ S := by
+    refine Iff.trans ⟨r.cert_of_absent hδ white, r.cert_forbids hδ white⟩
+      (r.cert_iff hs hc hstart k fun h u => ?_)
+    have hi' : c i ∉ S := fun he => alt.mp he h
+    simp [mask, hi', h]
+  exact not_iff_not.mp (cb.trans (alt.trans (not_congr cw.symm)))
+
+/-! ### The product law -/
+
+private noncomputable def coin := StatMech.bernoulliMeasure (1 / 2) (by norm_num)
+
+private lemma fair (b : Bool) : coin {b} = (1 / 2 : ℝ≥0∞) := by
+  cases b <;> simp [coin]
+
+private lemma coin_swap : Measure.map Bool.not coin = coin := by
+  apply Measure.ext_of_singleton
+  intro b
+  rw [Measure.map_apply (measurable_of_countable Bool.not) (measurableSet_singleton _)]
+  have he : Bool.not ⁻¹' {b} = {!b} := by
+    ext x
+    cases b <;> cases x <;> simp
+  rw [he, fair, fair]
+
+/-- Critical triangular-lattice site percolation and its exploration interface.
+The sites embedded by `sitePoint 1` are `ℤ + exp(iπ/3)ℤ`; their dual faces are `hexagon`.
+Under `criticalLaw`, site (equivalently face) colors are independent, with each color having
+probability `1/2`. The law is invariant under exchanging the colors. In a hexagonal Jordan
+domain, a black crossing between opposite arcs is complementary to a white crossing between
+the other two arcs. For every coloring and two distinct admissible boundary tips, Dobrushin
+boundary conditions determine a unique simple path from the first mark to the second,
+keeping black faces on the right and white faces on the left.
+
+The standard discrete-domain conditions are explicit: positive mesh, finitely many nonempty
+faces, simple connectivity, an entire simple counterclockwise boundary cycle, distinct marked
+tips incident to one interior face, and prescribed exterior colors along the two arcs. The tip
+condition supplies the discrete endpoint admissibility omitted by the terse formulation.
+Prescribing exterior sides edge by edge covers boundary contacts without requiring one exterior
+face to have conflicting colors.
+Four cyclically ordered distinct admissible tips specify the complementary crossing arcs;
+this excludes an arc junction lying between two differently colored interior faces.
+
+Source: S. Smirnov, *Critical percolation in the plane: conformal invariance, Cardy's formula,
+scaling limits*, C. R. Acad. Sci. Paris Sér. I Math. 333 (2001), 239–244,
+https://doi.org/10.1016/S0764-4442(01)01991-7.
+
+Source: W. Werner, *Lectures on two-dimensional critical percolation*, IAS/Park City Math. Ser. 16,
+AMS (2009), §1.2, https://doi.org/10.1090/pcms/016. -/
+public theorem criticalSitePercolation_exploration :
+    iIndepFun (fun s ω => ω s) criticalLaw ∧
+    (∀ (s : Site) (b : Bool), criticalLaw {ω | ω s = b} = (1 / 2 : ℝ≥0∞)) ∧
+    Measure.map swapColors criticalLaw = criticalLaw ∧
+    (∀ (δ : ℝ), 0 < δ → ∀ (F : Finset Site) (n : ℕ)
+      (c : Fin (n + 3) → HoneycombVertex), ValidDomain δ F n c →
+      (∀ i j k : Fin (n + 3), 0 < i.val → i.val < j.val → j.val < k.val →
+        AdmissibleMark F (c 0) → AdmissibleMark F (c i) →
+        AdmissibleMark F (c j) → AdmissibleMark F (c k) →
+        ∀ ω : StatMech.ConfigSpace Site,
+          Crossing δ F n c 0 i.val j.val k.val true ω ↔
+          ¬ Crossing δ F n c i.val j.val k.val (n + 3) false ω) ∧
+      (∀ k : Fin (n + 3), k ≠ 0 → AdmissibleMark F (c 0) →
+        AdmissibleMark F (c k) → ∀ ω : StatMech.ConfigSpace Site,
+        ∃! γ : List HoneycombVertex, IsExploration δ F n c k ω γ)) := by
+  have : IsProbabilityMeasure coin := by unfold coin; infer_instance
+  let μ := fun _ : Site => coin
+  refine ⟨?_, ?_, ?_, fun δ hδ F n c hc => ?_⟩
+  · exact iIndepFun_infinitePi (P := μ) (X := fun _ x => x) (fun _ => measurable_id)
+  · intro s b
+    change Measure.infinitePi μ ((fun ω => ω s) ⁻¹' {b}) = _
+    rw [← Measure.map_apply (measurable_pi_apply s) (measurableSet_singleton _),
+      Measure.infinitePi_map_eval]
+    exact fair b
+  · change Measure.map (fun ω i => !(ω i)) (Measure.infinitePi μ) = Measure.infinitePi μ
+    rw [Measure.infinitePi_map_pi μ (f := fun _ => Bool.not)
+      (fun _ => measurable_of_countable _)]
+    simp only [μ, coin_swap]
+  · exact ⟨duality (rim hδ hc) hδ, explore (rim hδ hc) hδ⟩
+
 end MathlibExt.Probability.CriticalSitePercolationExplorationWanted
