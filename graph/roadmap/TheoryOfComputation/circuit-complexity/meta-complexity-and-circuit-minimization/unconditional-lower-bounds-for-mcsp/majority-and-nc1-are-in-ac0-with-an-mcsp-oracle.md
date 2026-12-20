@@ -14,15 +14,9 @@ Majority is computed by polynomial-size non-uniform $\mathrm{AC}^0$ circuits wit
 
 The proof of the $\mathrm{AC}^0[p]$ lower bound shows that MCSP with a fixed threshold solves a coin problem with bias $\varepsilon=\Theta(N^{-0.49})$. By a known reduction quoted as Theorem 2.5, any oracle that solves the $\varepsilon$-coin problem with constant advantage gives non-uniform $\mathrm{AC}^0$ circuits of size $\mathrm{poly}(n/\varepsilon)$ with oracle gates for majority on $1/\varepsilon$ bits. Combined with $\mathrm{NC}^1\subseteq(\mathrm{TC}^0)^{\mathrm{MCSP}}$ this gives item 2. For item 5, $\mathrm{NEXP}\subseteq\mathrm{P/poly}$ gives $\mathrm{NEXP}=\mathrm{EXP}$ by the easy witness lemma, so item 4 and $\mathrm{MCSP}\in\mathrm{ACC}^0$ would put NEXP in $\mathrm{ACC}^0$, contradicting Williams's theorem.
 
-
 Known unstated proof prerequisites needed before this node is ready for formalization:
 
-- Shaltiel–Viola reduction from Majority to the coin problem in AC0 (Golovnev et al. Theorem 2.5)
-- Oliveira–Santhanam inclusion $\mathrm{NC}^1 \subseteq (\mathrm{TC}^0)^{\mathrm{MCSP}}$ (Golovnev et al., before Corollary 5.2)
-- Every function in $\mathrm{P/poly}$ agrees on all but an inverse-polynomial fraction of inputs with a polynomial-size non-uniform $(\mathrm{TC}^0)^{\mathrm{MCSP}}$ circuit (Carmosino–Impagliazzo–Kabanets–Kolokolova, CCC 2016, used in the proof of Golovnev et al. Theorem 5.3)
-- Determinant is complete for $\mathrm{GapL}$ under $\mathrm{AC}^0$ reductions (Golovnev et al., before Corollary 5.4, citing Allender's survey "Arithmetic Circuits and Counting Complexity Classes")
-- Determinant has a random self-reduction computable in $\mathrm{TC}^0$, as Theorem 5.3 requires (used without statement or citation in Golovnev et al. Corollary 5.4)
-- An $\mathrm{EXP}$-complete language that is random-self-reducible via a $\mathrm{TC}^0$-computable reduction, from the $\mathrm{TC}^0$-computable locally list-decodable binary codes of Goldwasser–Gutfreund–Healy–Kaufman–Rothblum, STOC 2007 (Golovnev et al., proof of Theorem 5.5)
+- Determinant has a random self-reduction computable in $\mathrm{TC}^0$, as Theorem 5.3 requires for item 3's GapL case (used without statement or citation in Golovnev et al. Corollary 5.4)
 
 ## Depends on
 
@@ -40,6 +34,12 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 - [MCSP is not in AC0(p)](mcsp-is-not-in-ac0-p.md)
 - [Williams: NEXP is not in ACC0](../../williams-nexp-not-in-acc0.md)
 - [Impagliazzo–Kabanets–Wigderson easy witness lemma for NEXP](../../algorithmic-method-nqp-and-almost-everywhere-bounds/easy-witness-ikw.md)
+- [Shaltiel–Viola: distinguishers for the coin problem compute majority in AC0](shaltiel-viola-coin-problem-distinguishers-compute-majority.md)
+- [Oliveira–Santhanam: NC1 is contained in TC0 with an MCSP oracle](oliveira-santhanam-nc1-in-tc0-with-mcsp-oracle.md)
+- [Functions in P/poly are approximated by polynomial-size TC0 circuits with MCSP oracle gates](functions-in-p-poly-are-approximated-by-tc0-mcsp-circuits.md)
+- [The determinant is complete for GapL under AC0 reductions](determinant-is-complete-for-gapl-under-ac0-reductions.md)
+- [EXP has a complete language that is random-self-reducible via a TC0-computable reduction](exp-has-a-complete-language-random-self-reducible-in-tc0.md)
+- [MCSP with a fixed size threshold solves the coin problem with bias N^(-0.49)](fixed-threshold-mcsp-solves-the-coin-problem.md)
 
 ## Sources
 
