@@ -30,7 +30,7 @@ Earlier hardness results for range avoidance needed subexponentially secure indi
 
 ## Proof depends on
 
-- [Leftover hash lemma as a strong extractor](../../../pseudorandomness-and-one-way-functions/derandomization/leftover-hash-lemma-as-a-strong-extractor.md)
+- [Leftover hash lemma as a strong extractor](../../../computational-complexity/pseudorandomness-and-one-way-functions/derandomization/leftover-hash-lemma-as-a-strong-extractor.md)
 
 ## Sources
 

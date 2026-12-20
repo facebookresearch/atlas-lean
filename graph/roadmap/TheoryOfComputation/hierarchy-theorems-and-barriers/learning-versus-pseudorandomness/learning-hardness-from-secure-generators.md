@@ -14,7 +14,7 @@ The GGM functions built from $G$ with keys of polynomial length have circuits of
 ## Depends on
 
 - [Learners computed by small circuits, with adaptive or non-adaptive membership queries](../../circuit-complexity/learning-under-the-uniform-distribution/learners-computed-by-small-circuits.md)
-- [Pseudorandom generators against circuits](../../pseudorandomness-and-one-way-functions/derandomization/pseudorandom-generators-against-circuits.md)
+- [Pseudorandom generators against circuits](../../computational-complexity/pseudorandomness-and-one-way-functions/derandomization/pseudorandom-generators-against-circuits.md)
 - [The GGM construction: pseudorandom generators give pseudorandom functions](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-functions/the-ggm-construction-pseudorandom-generators.md)
 
 ## Proof depends on

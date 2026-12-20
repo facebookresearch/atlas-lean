@@ -14,10 +14,10 @@ Necessity is the coins-to-public-key argument. For sufficiency, one-way function
 ## Proof depends on
 
 - [Secure signatures imply one-way functions, and one-way functions give one-time signatures](signatures-and-one-way-functions.md)
-- [Rompel: one-way functions yield universal one-way hash functions](../../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/inaccessible-entropy-and-universal-one-way-hashing/rompel-one-way-functions-yield-uowhfs.md)
+- [Rompel: one-way functions yield universal one-way hash functions](../../../../../TheoryOfComputation/computational-complexity/pseudorandomness-and-one-way-functions/inaccessible-entropy-and-universal-one-way-hashing/rompel-one-way-functions-yield-uowhfs.md)
 - [Signing a fresh target collision-resistant hash extends signatures to long messages](tcr-hash-and-sign.md)
 - [Stateless tree signatures from an indexed scheme and a PRF](stateless-tree-signatures.md)
-- [One-way functions imply adaptively secure pseudorandom functions](../../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/hard-core-predicates-and-stretch/one-way-functions-imply-pseudorandom-functions.md)
+- [One-way functions imply adaptively secure pseudorandom functions](../../../../../TheoryOfComputation/computational-complexity/pseudorandomness-and-one-way-functions/hard-core-predicates-and-stretch/one-way-functions-imply-pseudorandom-functions.md)
 
 ## Sources
 

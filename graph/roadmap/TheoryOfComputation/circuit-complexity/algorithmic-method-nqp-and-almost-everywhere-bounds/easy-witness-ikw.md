@@ -13,7 +13,7 @@ If some verifier had infinitely many instances without succinct witnesses, then 
 ## Proof depends on
 
 - [Non-trivial satisfiability and derandomization algorithms for a circuit class](nontrivial-circuit-analysis.md)
-- [Pseudorandom generators against circuits](../../pseudorandomness-and-one-way-functions/derandomization/pseudorandom-generators-against-circuits.md)
+- [Pseudorandom generators against circuits](../../computational-complexity/pseudorandomness-and-one-way-functions/derandomization/pseudorandom-generators-against-circuits.md)
 
 ## Sources
 

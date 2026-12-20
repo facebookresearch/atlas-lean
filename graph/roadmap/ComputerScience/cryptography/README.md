@@ -30,7 +30,7 @@ Cryptographic schemes and their correctness and security reductions: the game-ba
 
 ## Related topics
 
-- [Pseudorandomness and one-way functions](../../TheoryOfComputation/pseudorandomness-and-one-way-functions/README.md):
+- [Pseudorandomness and one-way functions](../../TheoryOfComputation/computational-complexity/pseudorandomness-and-one-way-functions/README.md):
   the complexity-theoretic foundations: one-way functions, hard-core predicates (Goldreich–Levin)
   and hardness amplification (Yao's XOR lemma).
 - [Natural proofs barrier](../../TheoryOfComputation/hierarchy-theorems-and-barriers/natural-proofs-barrier/README.md):

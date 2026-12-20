@@ -9,7 +9,7 @@ Each listed construction problem reduces to Avoid, so composing the reduction wi
 ## Depends on
 
 - [Single-valued FΣ2P and FS2P algorithms for search problems](single-valued-fsigma2p-and-fs2p.md)
-- [Pseudorandom generators against circuits](../../pseudorandomness-and-one-way-functions/derandomization/pseudorandom-generators-against-circuits.md)
+- [Pseudorandom generators against circuits](../../computational-complexity/pseudorandomness-and-one-way-functions/derandomization/pseudorandom-generators-against-circuits.md)
 
 ## Proof depends on
 

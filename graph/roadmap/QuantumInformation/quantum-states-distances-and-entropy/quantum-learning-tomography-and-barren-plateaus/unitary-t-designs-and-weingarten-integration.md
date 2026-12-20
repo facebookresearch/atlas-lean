@@ -10,7 +10,7 @@ $$
 
 ## Depends on
 
-- [Haar-random states and t-copy indistinguishability](../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/pseudorandom-quantum-states-and-unitaries/haar-random-states.md)
+- [Haar-random states and t-copy indistinguishability](../../../TheoryOfComputation/computational-complexity/pseudorandomness-and-one-way-functions/pseudorandom-quantum-states-and-unitaries/haar-random-states.md)
 - [Density matrices, pure states and reduced states](../density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
 
 ## Proof depends on

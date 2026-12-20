@@ -12,7 +12,7 @@ For $\mathcal{D} \in \{\mathsf{P}, \mathsf{BPP}, \mathsf{ZPP}\}$ and a class $\m
 
 ## Context
 
-The output length requirement $|R(1^n)| = n$ matters: with outputs of length $\log n$ the refuter would have time exponential in its output and the task would become easy. The notion goes back to Kabanets' refuters in derandomization and is close to the Chen–Tell–Williams [refuters against a class](../../../pseudorandomness-and-one-way-functions/instance-wise-hardness-versus-randomness/refuter-for-a-function.md), which receive the code of the algorithm; here one fixed refuter is required per algorithm and only infinitely many lengths. Unlike relativization, algebrization and naturalization, constructivity is a property that lower bound proofs should have.
+The output length requirement $|R(1^n)| = n$ matters: with outputs of length $\log n$ the refuter would have time exponential in its output and the task would become easy. The notion goes back to Kabanets' refuters in derandomization and is close to the Chen–Tell–Williams [refuters against a class](../../../computational-complexity/pseudorandomness-and-one-way-functions/instance-wise-hardness-versus-randomness/refuter-for-a-function.md), which receive the code of the algorithm; here one fixed refuter is required per algorithm and only infinitely many lengths. Unlike relativization, algebrization and naturalization, constructivity is a property that lower bound proofs should have.
 
 ## Sources
 

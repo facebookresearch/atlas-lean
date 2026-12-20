@@ -17,7 +17,7 @@ The non-existence of natural proofs is equivalent to the zero-error average-case
 ## Depends on
 
 - [Natural property](../../natural-proofs-barrier/natural-property.md)
-- [Auxiliary-input one-way functions](../../../pseudorandomness-and-one-way-functions/worst-case-characterizations-of-one-way-functions/auxiliary-input-one-way-functions.md)
+- [Auxiliary-input one-way functions](../../../computational-complexity/pseudorandomness-and-one-way-functions/worst-case-characterizations-of-one-way-functions/auxiliary-input-one-way-functions.md)
 - [The time-bounded Kolmogorov complexity problem MINKT](../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/the-minkt-problem.md)
 - [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problem.md)
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)

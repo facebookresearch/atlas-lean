@@ -36,7 +36,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
-- [Impagliazzo-Wigderson: exponential circuit hardness in E derandomizes BPP](../../../pseudorandomness-and-one-way-functions/nisan-wigderson.md)
+- [Impagliazzo-Wigderson: exponential circuit hardness in E derandomizes BPP](../../../computational-complexity/pseudorandomness-and-one-way-functions/nisan-wigderson.md)
 
 ## Sources
 

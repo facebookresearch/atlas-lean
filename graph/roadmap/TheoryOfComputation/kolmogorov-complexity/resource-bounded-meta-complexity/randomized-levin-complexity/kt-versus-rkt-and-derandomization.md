@@ -19,7 +19,7 @@ For item 1, consider the promise problem whose instances $(M',t',1^{c\log t'},i)
 
 ## Proof depends on
 
-- [Pseudorandom generators with logarithmic seed derandomize BPP](../../../pseudorandomness-and-one-way-functions/derandomization/pseudorandom-generators-with-logarithmic-seed.md)
+- [Pseudorandom generators with logarithmic seed derandomize BPP](../../../computational-complexity/pseudorandomness-and-one-way-functions/derandomization/pseudorandom-generators-with-logarithmic-seed.md)
 
 ## Sources
 
