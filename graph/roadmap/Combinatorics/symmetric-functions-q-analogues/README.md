@@ -2,6 +2,7 @@
 
 Algebraic combinatorics of symmetric functions and Young tableaux, Gaussian binomial coefficients and other q-analogues, alternating sign matrices and plane partitions (q-TSPP, Robbins numbers), Coxeter–Catalan positivity, chromatic symmetric functions, minuscule polynomials, and positivity or real-rootedness of permanents and gamma vectors.
 
+- [Semistandard Young tableaux](semistandard-young-tableaux/README.md)
 - [Alternating sign matrices and Robbins numbers](alternating-sign-matrices-and-robbins-numbers/README.md)
 - [Gaussian binomial coefficients](gaussian-binomial-coefficients/README.md)
 - [Minuscule polynomials of type A](minuscule-polynomials-of-type-a/README.md)
@@ -15,3 +16,6 @@ Algebraic combinatorics of symmetric functions and Young tableaux, Gaussian bino
 - [The $q$-TSPP theorem](q-tspp.md)
 - [Zeilberger's lemma for gamma vectors](zeilberger-gamma-coefficient.md)
 - [Elementary expansion for natural unit interval graph colorings](chromatic-quasisymmetric-elementary-expansion.md)
+- [Gaussian binomials at roots of unity](gaussian-binomial-root-of-unity/README.md)
+- [Finite $q$-binomial theorem](prod-one-add-mul-pow-eq-sum-gauss-binom.md)
+- [Inversions of words and q-multinomial coefficients](word-inversions/README.md)

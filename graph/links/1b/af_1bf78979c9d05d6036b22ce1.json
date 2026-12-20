@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/encryption-from-hard-core-predicates/win-prob-predict-game-predictor.md"}], "id": "af_1bf78979c9d05d6036b22ce1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.HardCoreEncryption.winProb_predictGame_predictor"}}]}

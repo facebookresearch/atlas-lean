@@ -1,7 +1,7 @@
 # Erdős–Heilbronn conjecture (Dias da Silva–Hamidoune theorem)
 
 If $p$ is a prime and $A$ a nonempty subset of $\mathbb{Z}_p$, then the
-[restricted sumset](../sumsets-inverse-theorems/restricted-signed-sumsets/restricted-sumset.md) $2^{\wedge}A = \{a + a' : a, a' \in A,\ a \ne a'\}$ satisfies
+[restricted sumset](../sumsets-inverse-theorems/restricted-sumsets/restricted-signed-sumsets/restricted-sumset.md) $2^{\wedge}A = \{a + a' : a, a' \in A,\ a \ne a'\}$ satisfies
 
 $$|2^{\wedge}A| \ge \min(p, 2|A| - 3).$$
 
@@ -21,7 +21,7 @@ $p$ does not divide because $m < p$, so the Combinatorial Nullstellensatz gives 
 
 ## Background
 
-- [Dias da Silva–Hamidoune theorem](../sumsets-inverse-theorems/sumsets-with-at-least-r-distinct-terms/dias-da-silva-hamidoune.md): the general statement for sums of $h$ distinct elements, whose case $h = 2$ is this bound.
+- [Dias da Silva–Hamidoune theorem](../sumsets-inverse-theorems/restricted-sumsets/sumsets-with-at-least-r-distinct-terms/dias-da-silva-hamidoune.md): the general statement for sums of $h$ distinct elements, whose case $h = 2$ is this bound.
 - [Cauchy–Davenport–Chowla theorem](../sumsets-inverse-theorems/cauchy-davenport-chowla.md): the unrestricted sumset bound $|A + B| \ge \min(p, |A| + |B| - 1)$ and its extension to composite moduli.
 
 ## Related topics

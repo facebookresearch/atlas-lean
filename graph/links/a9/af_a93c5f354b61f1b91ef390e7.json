@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cooper-s-reduction-sat-to-positive-probability-i/pa.md"}], "id": "af_a93c5f354b61f1b91ef390e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Cooper.RatNet.pa"}}]}

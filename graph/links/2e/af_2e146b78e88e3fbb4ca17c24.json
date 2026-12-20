@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/covers-gluing-and-limits/limits-of-schemes/is-limit-pullback-spec-stalk-cone.md"}], "id": "af_2e146b78e88e3fbb4ca17c24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.isLimit_pullback_specStalkCone"}}]}

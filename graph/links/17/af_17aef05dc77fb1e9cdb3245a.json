@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/graph-limits/cut-distance-eq-zero-iff.md"}], "id": "af_17aef05dc77fb1e9cdb3245a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.GraphLimitsWanted.cutDistance_eq_zero_iff"}}]}

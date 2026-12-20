@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/stochastic-shortest-path-problems/tendsto-sum-pow-mul-vec.md"}], "id": "af_b4e6e03ce77f442e22de8302", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.tendsto_sum_pow_mulVec"}}]}

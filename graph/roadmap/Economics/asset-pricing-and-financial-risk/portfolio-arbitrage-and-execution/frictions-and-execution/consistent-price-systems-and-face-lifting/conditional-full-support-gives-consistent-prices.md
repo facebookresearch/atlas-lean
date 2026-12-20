@@ -13,7 +13,7 @@ Let $T > 0$ and let $(S_t)_{t \in [0, T]}$ be a continuous adapted $(0, \infty)$
 - [Positive step probabilities under conditional full support](positive-step-probabilities-under-conditional-full-support.md)
 - [Equivalent conditions for uniform integrability of a martingale](../../../../../Probability/martingales/martingale-convergence-theorems/uniform-integrable-tfae-2.md)
 - [Filtrations and stopping times](../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
-- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof
 

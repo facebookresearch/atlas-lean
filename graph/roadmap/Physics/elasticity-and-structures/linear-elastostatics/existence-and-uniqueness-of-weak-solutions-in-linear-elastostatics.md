@@ -13,7 +13,7 @@ where $\varepsilon(v) = \tfrac12(\nabla v + \nabla v^{\mathsf T})$, and $u$ is t
 
 ## Depends on
 
-- [Existence and uniqueness of weak solutions](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/exists-unique-weak-solution.md)
+- [Existence and uniqueness of weak solutions](../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/exists-unique-weak-solution.md)
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-split-of-ctl-count-eq-one.md"}], "id": "af_2b2aca23619729411b1ed455", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.exists_split_of_ctlCount_eq_one"}}]}

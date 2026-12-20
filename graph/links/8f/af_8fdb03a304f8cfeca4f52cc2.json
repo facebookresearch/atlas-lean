@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/kkt-sufficient.md"}], "id": "af_8fdb03a304f8cfeca4f52cc2", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LagrangeDuality.kkt_sufficient"}}]}

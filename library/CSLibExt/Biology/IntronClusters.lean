@@ -43,7 +43,8 @@ def splitReadCounts {Read Sample Site : Type*} [DecidableEq Site]
 
 /-- **Intron clusters and their quantification from split reads.** In LeafCutter this applies to
 an overlapping intron group (optionally restricted to one strand), though the theorem itself
-requires neither genomic-interval overlap connectivity nor strand tagging (any `Site` type with decidable equality suffices).
+requires neither genomic-interval overlap connectivity nor strand tagging
+(any `Site` type with decidable equality suffices).
 `intron r` is the ordered donor–acceptor pair of a split-read alignment, and `hobserved` is the
 support condition stating that `s` contains exactly the distinct introns supported by reads meeting
 the minimum exon overhang on both sides. Finite alignment sets and finitely many samples express

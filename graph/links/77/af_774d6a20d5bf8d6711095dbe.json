@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/sat-iff-check.md"}], "id": "af_774d6a20d5bf8d6711095dbe", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.sat_iff_check"}}]}

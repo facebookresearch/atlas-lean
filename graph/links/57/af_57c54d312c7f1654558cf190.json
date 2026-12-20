@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/type-checking-for-the-simply-typed-lambda-calcul/normalize-raw-erase.md"}], "id": "af_57c54d312c7f1654558cf190", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.normalizeRaw_erase"}}]}

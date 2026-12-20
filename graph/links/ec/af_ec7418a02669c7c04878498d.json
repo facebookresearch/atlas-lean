@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/free/free-zero-unit-iso.md"}], "id": "af_ec7418a02669c7c04878498d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSequence.freeZeroUnitIso"}}]}

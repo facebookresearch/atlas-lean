@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/nonlinear-shallow-water-equations/shallow-water-primitive-matrix.md"}], "id": "af_5cf6bf9b7b1a950217f4b437", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.shallowWaterPrimitiveMatrix"}}]}

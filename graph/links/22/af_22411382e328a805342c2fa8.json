@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/le-count-at-length-two-blocks.md"}], "id": "af_22411382e328a805342c2fa8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.le_countAtLength_two_blocks"}}]}

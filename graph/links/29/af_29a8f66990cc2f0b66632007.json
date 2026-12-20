@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/smoothed-best-response-vaccination/is-solution.md"}], "id": "af_29a8f66990cc2f0b66632007", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SIRVLogitVaccination.IsSolution"}}]}

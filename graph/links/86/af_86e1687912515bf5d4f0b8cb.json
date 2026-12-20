@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/safety-verification/h-well-founded-iff-no-infinite-chain.md"}], "id": "af_86e1687912515bf5d4f0b8cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.hWellFounded_iff_no_infinite_chain"}}]}

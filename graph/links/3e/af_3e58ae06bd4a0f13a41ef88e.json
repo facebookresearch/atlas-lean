@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/is-regular-preimage.md"}], "id": "af_3e58ae06bd4a0f13a41ef88e", "object": [{"location": {"declaration": "Cslib.Automata.SequentialTransducer.isRegular_preimage"}}]}

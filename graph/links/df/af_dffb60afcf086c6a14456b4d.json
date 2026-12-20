@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/hanner-polytopes/zero-mem-interior.md"}], "id": "af_dffb60afcf086c6a14456b4d", "object": [{"location": {"declaration": "MetaMathlibExt.IsHannerPolytope.zero_mem_interior"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/measures/lyapunov-convexity-theorem/lyapunov-convexity.md"}], "id": "af_7ca0f1db21dcaf0a59330e5a", "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.Integral.LyapunovConvexityWanted.lyapunov_convexity"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/saturated-models/is-aleph1-saturated.md"}], "id": "af_873ea1a3fcc996c114d3b540", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.ElementaryChain.IsUnion.isAleph1Saturated"}}]}

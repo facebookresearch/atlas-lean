@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/periodic-and-locally-finite-groups/periodic-centralizer-local-finiteness/conjecture.md"}], "id": "af_7e2ba178a24b44dd5305862d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.PeriodicCentralizerLocalFinitenessWanted.conjecture"}}]}

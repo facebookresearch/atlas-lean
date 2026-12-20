@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/fixed-key-cpa-tests/pub-cpa-exp-eq-bind-public-key.md"}], "id": "af_0d2217d7a867d750f91c2a83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.pubCpaExp_eq_bind_publicKey"}}]}

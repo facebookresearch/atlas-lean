@@ -33,7 +33,7 @@ For example, on the four-node diamond $1 \to 2 \to 4$, $1 \to 3 \to 4$ with $K =
 
 - [Kleene star max-times path-weight representation of max-linear SCMs](kleene-star-max-times-path-weights.md)
 - [d-separation via moralization of ancestral graphs](../../../ComputerScience/machine-learning/markov-properties-and-structure-learning/the-moralization-criterion-for-d-separation/d-separated-iff-separated-by-moral-graph.md)
-- [Regular conditional distribution](../../foundations/regular-conditional-distributions/regular-conditional-distribution.md)
+- [Regular conditional distribution](../../foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/regular-conditional-distribution.md)
 
 ## Proof depends on
 

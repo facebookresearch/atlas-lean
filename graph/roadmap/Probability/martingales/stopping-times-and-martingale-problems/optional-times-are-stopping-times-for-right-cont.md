@@ -1,0 +1,3 @@
+# Optional times are stopping times for a right-continuous filtration
+
+Let $\iota$ be a linearly ordered set in which every nonempty set bounded above has a least upper bound and every nonempty set bounded below has a greatest lower bound, which is densely ordered and has no greatest element, and whose order topology is first countable; for example $\iota=[0,\infty)$. Let $(\mathcal F_i)_{i\in\iota}$ be a [filtration](filtrations-and-stopping-times.md) on a measurable space $\Omega$ that is right-continuous: $\mathcal F_i=\bigcap_{j>i}\mathcal F_j$ for every $i\in\iota$. Let $\tau:\Omega\to\iota\cup\{\infty\}$ satisfy $\{\tau<i\}\in\mathcal F_i$ for every $i\in\iota$. Then $\tau$ is an $(\mathcal F_i)$-stopping time: $\{\tau\le i\}\in\mathcal F_i$ for every $i\in\iota$.
