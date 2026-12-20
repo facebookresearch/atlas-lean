@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/created-limit-functor/compare-choices-hom.md"}], "id": "af_7bcbb5bec3a189ceaa7fc768", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.CreatedLimitFunctor.compareChoices_hom_π"}}]}

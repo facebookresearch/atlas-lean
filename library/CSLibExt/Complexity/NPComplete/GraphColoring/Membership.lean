@@ -2340,7 +2340,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Top
 open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.TM2Embedding
 open MetaMathlibExt.BitstringEncoding Cslib.Complexity.PolynomialEncoding Cslib.Complexity.FramedCNF
 
-private theorem decode_delimit_append {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+theorem decode_delimit_append {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (p r : List Bool) :
     bitDecode (α := α × β) (delimit p ++ r) =
       (bitDecode (α := α) p).bind fun a => (bitDecode (α := β) r).map fun b => (a, b) := by

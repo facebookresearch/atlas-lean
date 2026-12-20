@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/counting-temporal-logics/counting-ctl-2.md"}], "id": "af_53e6ef88c8319b19dbe1b3b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCTL.countingCTL"}}]}

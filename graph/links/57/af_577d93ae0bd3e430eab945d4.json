@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/homogeneous-dynamics/unipotent-flows/margulis-oppenheim.md"}], "id": "af_577d93ae0bd3e430eab945d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.UnipotentFlowsWanted.margulis_oppenheim"}}]}

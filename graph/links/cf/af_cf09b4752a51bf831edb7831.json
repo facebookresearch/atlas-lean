@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-7-4-code/hamming-crc-and-reed-solomon-codec-instances/encoding-encode-length.md"}], "id": "af_cf09b4752a51bf831edb7831", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Hamming74.encoding_encode_length"}}]}

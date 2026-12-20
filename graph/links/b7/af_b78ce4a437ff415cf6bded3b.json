@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/all-pay-uniform-bid.md"}], "id": "af_b78ce4a437ff415cf6bded3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.QuasilinearMechanism.allPayUniformBid"}}]}

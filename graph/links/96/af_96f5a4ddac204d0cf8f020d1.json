@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/weighted-topological-overlap/centered.md"}], "id": "af_96f5a4ddac204d0cf8f020d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeightedTopologicalOverlap.Profile.centered"}}]}

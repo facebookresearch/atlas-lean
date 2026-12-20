@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/t-joins-dijoins-and-network-flows/directed-cut-and-dijoin.md"}], "id": "af_dcd611a3155e8caecf2e9dfe", "object": [{"location": {"declaration": "MathlibExt.GraphTheory.DirectedCutDijoinWanted.IsDijoin"}}]}

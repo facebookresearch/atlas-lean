@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/boolean-cube-moment-bounds/khintchine-lower.md"}], "id": "af_8c838250d967464ff1d55ce8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.khintchine_lower"}}]}

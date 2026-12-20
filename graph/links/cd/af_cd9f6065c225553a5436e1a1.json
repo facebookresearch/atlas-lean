@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/education-as-an-investment/prefers-education-iff.md"}], "id": "af_cd9f6065c225553a5436e1a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.EducationInvestment.prefersEducation_iff"}}]}

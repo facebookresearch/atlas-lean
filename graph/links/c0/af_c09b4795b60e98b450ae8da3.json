@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/banded-sequence-alignment/alignment-score-le-banded-score.md"}], "id": "af_c09b4795b60e98b450ae8da3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.alignmentScore_le_bandedScore"}}]}

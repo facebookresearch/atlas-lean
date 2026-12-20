@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/asymptotic-analysis/akra-bazzi-theorem/shift.md"}], "id": "af_097917abcd6feccee1dc55d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AkraBazziRecurrence.shift"}}]}

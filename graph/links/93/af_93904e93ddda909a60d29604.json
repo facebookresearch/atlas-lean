@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/matching-one/matching-one-source-target-iso-inv-natur.md"}], "id": "af_93904e93ddda909a60d29604", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.matchingOneSourceTargetIso_inv_naturality"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/chi-square-law-of-gaussian-projection-residuals/gauss-proj-stat-top.md"}], "id": "af_b6adf4f244420ceb6995c64d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Admixture.gaussProjStat_top"}}]}

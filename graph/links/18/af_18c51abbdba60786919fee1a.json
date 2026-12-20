@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/lehmer-pierce-realizability/is-locally-realizable-at-fib.md"}], "id": "af_18c51abbdba60786919fee1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isLocallyRealizableAt_fib"}}]}

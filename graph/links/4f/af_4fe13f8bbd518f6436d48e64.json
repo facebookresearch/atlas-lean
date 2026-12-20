@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/sieve-methods/gpy-maynard-sieve/exists-lt-prime-shift-count-of-sum-pos.md"}], "id": "af_4fe13f8bbd518f6436d48e64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.GPYMaynard.exists_lt_primeShiftCount_of_sum_pos"}}]}

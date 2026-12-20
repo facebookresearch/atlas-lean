@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/source-arrow-iso.md"}], "id": "af_3db818a7d7e644004c7e2eda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.PullbackObjObj.sourceArrowIso"}}]}

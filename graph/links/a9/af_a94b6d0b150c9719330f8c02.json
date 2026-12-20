@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/remove-min-tree.md"}], "id": "af_a94b6d0b150c9719330f8c02", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciForest.removeMinTree"}}]}

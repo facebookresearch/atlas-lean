@@ -89,8 +89,9 @@ with a resistant daughter, migration) with rates proportional to the counts.
 * `tendsto_conditionalNoResistance`, `conditionalNoResistance_eq_one`: `p_s(t) → 0` when `G`
   has a limit at `∞`, and `p_s(t) = 1` when `G(t) = 1` and `G(∞) ≠ 1`.
 
-That the generating functions solve the backward equations, and the branching property, are
-stated in `WantedExt.Biology.CancerGenomics.DrugSanctuaryBranchingWanted`.
+The backward equations for the generating functions are stated in
+`WantedExt.Biology.CancerGenomics.DrugSanctuaryBranchingWanted`. The branching property is
+proved in `Domains.Biology.CancerGenomics.DrugSanctuaryBranchingPopulationGFEqProd`.
 
 ## References
 

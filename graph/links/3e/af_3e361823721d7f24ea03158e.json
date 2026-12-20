@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/derives-set-two.md"}], "id": "af_3e361823721d7f24ea03158e", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.derives_set_two"}}]}

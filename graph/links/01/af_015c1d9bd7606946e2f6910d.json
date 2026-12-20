@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/minimal-graded-resolution/exists-minimal-resolution.md"}], "id": "af_015c1d9bd7606946e2f6910d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.AlgebraicGeometry.MinimalGradedResolutionWanted.exists_minimalResolution"}}]}

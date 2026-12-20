@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/character-one-point/character-with-zero-precomposition.md"}], "id": "af_e8741fb3cd4ba6b7c9d6f07e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakDual.characterWithZeroPrecomposition"}}]}

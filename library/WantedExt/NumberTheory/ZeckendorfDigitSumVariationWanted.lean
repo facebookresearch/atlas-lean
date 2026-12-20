@@ -10,9 +10,11 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.ZeckendorfOdometer
+public import MathlibExt.NumberTheory.ZeckendorfBlockMixing
 public import MathlibExt.NumberTheory.ZeckendorfNewInformationZone
 public import MathlibExt.NumberTheory.ZeckendorfRenewal
 public import MathlibExt.NumberTheory.ZeckendorfVariationOne
+public import MathlibExt.NumberTheory.ZeckendorfVariationShift
 public import MathlibExt.Probability.MixingCoefficients
 public import Mathlib.Data.Nat.Fib.Zeckendorf
 public import Mathlib.NumberTheory.Real.GoldenRatio
@@ -68,6 +70,8 @@ The result `zeckOdometer_iterate_block_digits` is not stated here either: it is 
 `MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerIterateBlockDigits`.
 The result `zeckOdometer_stopping_block_one` is not stated here either: it is proved in
 `MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerStoppingBlockOne`.
+The cylinder lift `zeckNIZ_variation_shift` is proved in
+`MathlibExt.NumberTheory.ZeckendorfVariationShift`.
 -/
 
 namespace MetaMathlibExt
@@ -372,32 +376,6 @@ An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Inte
 public theorem zeckNIZ_subset_zeckCST (r k : ℕ) : zeckNIZ r k ⊆ zeckCST r k :=
   fun _ hx => hx.1
 
-/-- **Lifting a cylinder of $\mathrm{NIZ}_k$ to order $k + 2$ lowers the variation by $1$.**
-Let $\ell \ge 2$, let $r$ satisfy $F_\ell \le r < F_{\ell+1}$, where $F_1 = F_2 = 1, F_3 = 2,
-\dots$ are the Fibonacci numbers, and let $k \ge \ell$. Write $\Delta^{(r)}$ for the variation
-of the Zeckendorf sum of digits under adding $r$ on the Zeckendorf-adic integers $\mathbb{X}$,
-and $\mathrm{NIZ}_k$ for the new-information zone of order $k$ for $r$. Let $y \in \mathbb{X}$
-and $d \in \mathbb{Z}$. Let $C$ be the set of $x \in \mathbb{X}$ with $x_{k+1} = x_k = 0$ and
-$x_i = y_i$ for $2 \le i \le k - 1$, and let $C'$ be the set of $x \in \mathbb{X}$ with
-$x_{k+3} = x_{k+2} = 0$, $x_{k+1} = 1$, $x_k = 0$ and $x_i = y_i$ for $2 \le i \le k - 1$. If
-$C \subseteq \mathrm{NIZ}_k$ and $\Delta^{(r)}(x) = d$ for every $x \in C$, then
-$\Delta^{(r)}(x) = d - 1$ for every $x \in C'$.
-
-In the paper's notation, $C = C_{00 n_{k-1} \cdots n_2}$ and $C' = C_{0010 n_{k-1} \cdots n_2}$
-with $n_i = y_i$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Lemma 35 (`jis-2024-24.3.2-lem-35`). -/
-public theorem_wanted zeckNIZ_variation_shift {r ℓ k : ℕ} (hℓ : 2 ≤ ℓ) (hr : Nat.fib ℓ ≤ r)
-    (hr' : r < Nat.fib (ℓ + 1)) (hk : ℓ ≤ k) {y : ℕ → Bool} (hy : y ∈ zeckAdic)
-    (h : zeckAdic ∩ {x | x (k + 1) = false ∧ x k = false ∧
-      ∀ i, 2 ≤ i → i ≤ k - 1 → x i = y i} ⊆ zeckNIZ r k) {d : ℤ}
-    (hd : ∀ x ∈ zeckAdic ∩ {x | x (k + 1) = false ∧ x k = false ∧
-      ∀ i, 2 ≤ i → i ≤ k - 1 → x i = y i}, zeckAdicVariation r x = d) :
-    ∀ x ∈ zeckAdic ∩ {x | x (k + 3) = false ∧ x (k + 2) = false ∧ x (k + 1) = true ∧
-      x k = false ∧ ∀ i, 2 ≤ i → i ≤ k - 1 → x i = y i}, zeckAdicVariation r x = d - 1
-
 /-- **Exactly $2r$ new-information cylinders carry each small value.** Let $r \ge 1$, and let
 $F_n$ denote the $n$-th Fibonacci number ($F_1 = F_2 = 1$). There is an integer $D$ such that for
 every integer $d \le D$ there are exactly $2r$ pairs $(k, v)$ of natural numbers with
@@ -415,83 +393,6 @@ public theorem_wanted zeckNIZ_count_small_values {r : ℕ} (hr : 1 ≤ r) :
     ∃ D : ℤ, ∀ d ≤ D,
       {p : ℕ × ℕ | p.2 < Nat.fib (p.1 + 2) ∧ zeckAdicOfNat p.2 ∈ zeckNIZ r p.1 ∧
         zeckAdicVariation r (zeckAdicOfNat p.2) = d}.encard = 2 * r
-
-/-! ### Mixing of the block actions -/
-
-/-- **Blocks of a Zeckendorf representation.** Let $r \in \mathbb{N}$ have Zeckendorf
-representation $r = F_{i_1} + \dots + F_{i_s}$ with $i_1 > \dots > i_s \ge 2$ (Fibonacci numbers
-with $F_1 = F_2 = 1$). The blocks of $r$ are the maximal runs of successive terms of the list
-$i_1, \dots, i_s$ in which each index is exactly $2$ less than the one before it (the maximal
-factors $(10)^m$ of the expansion, a final $1$ at the unit position counting as $10$). The blocks
-are listed from the unit digit, so the first block contains $i_s$ and the last contains $i_1$, and
-each block lists its indices in decreasing order. The number of blocks of $r$ is $\rho(r)$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Definition 2 (blocks) and Section 7.1. -/
-public def zeckBlocks (r : ℕ) : List (List ℕ) :=
-  ((Nat.zeckendorf r).splitBy fun a b => a == b + 2).reverse
-
-/-- **Block prefixes of a natural number.** The blocks of $r \in \mathbb{N}$ are the maximal runs
-of Zeckendorf indices of $r$ in which consecutive indices differ by exactly $2$, listed from the
-unit digit. For $i \in \mathbb{N}$, the block prefix $r[i]$ is the sum of the Fibonacci numbers
-$F_j$ over the indices $j$ in the first $i$ blocks of $r$, or in all blocks when $i$ exceeds the
-number $\rho(r)$ of blocks. Thus $r[0] = 0$ and $r[i] = r$ for $i \ge \rho(r)$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Section 7.1 (definition of `r[i]`). -/
-public def zeckBlockPrefix (r i : ℕ) : ℕ :=
-  (((zeckBlocks r).take i).map fun B => (B.map Nat.fib).sum).sum
-
-/-- **The empty block prefix is zero.** For every natural number $r$, the block prefix $r[0]$,
-formed by the first $0$ blocks of the Zeckendorf representation of $r$, equals $0$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Section 7.1 (convention `r[0] := 0`). -/
-public theorem zeckBlockPrefix_zero (r : ℕ) : zeckBlockPrefix r 0 = 0 := by
-  simp [zeckBlockPrefix]
-
-/-- **Zero has no blocks.** The list of blocks of $0$ is empty; that is, the number $\rho(0)$ of
-blocks of $0$ is $0$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Definition 2 (characteristic lemma: `ρ(0) = 0`). -/
-public theorem zeckBlocks_zero : zeckBlocks 0 = [] := by
-  simp [zeckBlocks]
-  rfl
-
-/-- **An $\alpha$-mixing bound for the block variations.** Let $\mu$ be a probability measure on
-the digit sequences $x : \mathbb{N} \to \{0, 1\}$ that gives the complement of the
-Zeckendorf-adic integers measure zero and is preserved by the odometer $T$. Let $r \ge 1$, let
-$\rho(r)$ be the number of blocks of $r$ and $r[i]$ its block prefixes, and for
-$1 \le i \le \rho(r)$ let $X_i(x) = \Delta^{(r[i] - r[i-1])}(T^{r[i-1]}(x))$, where $\Delta^{(m)}$
-is the variation and $T^{m}$ the $m$-fold iterate of $T$. Let $k, p \ge 1$, let $A$ be
-measurable for the $\sigma$-algebra generated by the $X_i$ with $1 \le i \le \min(p, \rho(r))$,
-and let $B$ be measurable for the $\sigma$-algebra generated by the $X_i$ with
-$k + p \le i \le \rho(r)$ (the trivial $\sigma$-algebra when there is no such $i$). Then, with
-$\varphi$ the golden ratio,
-$$|\mu(A \cap B) - \mu(A)\mu(B)| \le 12 (1 - 1/\varphi^8)^{k/6} + 1/\varphi^{2k}.$$
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Theorem 6 (`jis-2024-24.3.2-thm-6`) and its restatement in Section 7
-(`jis-2024-24.3.2-thm-unnumbered-2`). -/
-public theorem_wanted zeckBlockAction_alpha_mixing (μ : Measure (ℕ → Bool))
-    [IsProbabilityMeasure μ] (hX : μ zeckAdicᶜ = 0) (hT : MeasurePreserving zeckOdometer μ μ)
-    {r k p : ℕ} (hr : 1 ≤ r) (hk : 1 ≤ k) (hp : 1 ≤ p) {A B : Set (ℕ → Bool)}
-    (hA : MeasurableSet[⨆ (i : ℕ) (_ : 1 ≤ i ∧ i ≤ p ∧ i ≤ (zeckBlocks r).length),
-      MeasurableSpace.comap (fun x => zeckAdicVariation
-        (zeckBlockPrefix r i - zeckBlockPrefix r (i - 1))
-        (zeckOdometer^[zeckBlockPrefix r (i - 1)] x)) inferInstance] A)
-    (hB : MeasurableSet[⨆ (i : ℕ) (_ : k + p ≤ i ∧ i ≤ (zeckBlocks r).length),
-      MeasurableSpace.comap (fun x => zeckAdicVariation
-        (zeckBlockPrefix r i - zeckBlockPrefix r (i - 1))
-        (zeckOdometer^[zeckBlockPrefix r (i - 1)] x)) inferInstance] B) :
-    |(μ (A ∩ B)).toReal - (μ A).toReal * (μ B).toReal| ≤
-      12 * (1 - 1 / Real.goldenRatio ^ 8) ^ ((k : ℝ) / 6) + 1 / Real.goldenRatio ^ (2 * k)
 
 end
 
