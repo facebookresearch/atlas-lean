@@ -12,12 +12,12 @@ U\sim\operatorname{Bin}_{N-c,x},
 V\sim\operatorname{Bin}_{c,x}.
 $$
 
-Here $\operatorname{Hyp}_{M,c,yM}$ is the [hypergeometric distribution](../../../../Probability/distributions/discrete/hypergeometric-distribution/hypergeometric.md) of the number of type-$a$ individuals in a uniform sample of size $c$ without replacement from $M$ individuals, of whom $yM$ are type $a$. Here $\operatorname{Bin}_{r,p}$ is the [binomial law](../../../../Probability/central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md) with $r$ trials and success probability $p$.
+Here $\operatorname{Hyp}_{M,c,yM}$ is the [hypergeometric distribution](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/hypergeometric.md) of the number of type-$a$ individuals in a uniform sample of size $c$ without replacement from $M$ individuals, of whom $yM$ are type $a$. Here $\operatorname{Bin}_{r,p}$ is the [binomial law](../../../../Probability/central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md) with $r$ trials and success probability $p$.
 
 ## Depends on
 
 - [Binomial law as a probability measure](../../../../Probability/central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)
-- [Hypergeometric distribution](../../../../Probability/distributions/discrete/hypergeometric-distribution/hypergeometric.md)
+- [Hypergeometric distribution](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/hypergeometric.md)
 - [Wright–Fisher model with a geometric seed bank](wright-fisher-model-with-geometric-seed-bank.md)
 
 ## Proof depends on

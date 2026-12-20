@@ -28,7 +28,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Dirichlet–multinomial conjugacy](../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/with-density-prod-pow-dirichlet-measure.md)
+- [Dirichlet–multinomial conjugacy](../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/with-density-prod-pow-dirichlet-measure.md)
 
 ## Sources
 

@@ -13,7 +13,7 @@ Each bidder faces a price independent of its own report, which gives truthfulnes
 ## Depends on
 
 - [Single-parameter quasilinear mechanisms: model, DSIC and IR](../myerson-s-lemma-and-revenue-equivalence/remaining-clauses-of-single-parameter-quasilinear-mechanisms.md)
-- [Prophet inequality with a single threshold](../../../Probability/martingales/prophet-inequalities/prophet-inequality-with-a-single-threshold.md)
+- [Prophet inequality with a single threshold](../../../Probability/martingales/optimal-stopping/prophet-inequalities/prophet-inequality-with-a-single-threshold.md)
 
 ## Proof depends on
 

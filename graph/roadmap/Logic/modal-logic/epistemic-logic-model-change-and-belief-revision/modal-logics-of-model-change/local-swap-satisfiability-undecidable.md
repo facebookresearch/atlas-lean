@@ -20,7 +20,7 @@ reversing the edge to its switch world.
 
 - [Monomodal memory logic satisfiability is undecidable](monomodal-memory-satisfiability-undecidable.md)
 - [Memory satisfiability reduces to local swap satisfiability](memory-to-local-swap.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

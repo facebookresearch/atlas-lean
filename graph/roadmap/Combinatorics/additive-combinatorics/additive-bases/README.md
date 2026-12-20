@@ -26,3 +26,4 @@ Sets whose h-fold sums cover the integers or a group: asymptotic, exact and rest
 - [Sumsets of sets of density zero](sumsets-of-sets-of-density-zero/README.md)
 - [Thin additive bases](thin-additive-bases/README.md)
 - [Rohrbach's symmetric basis theorem](exists-add-eq-of-image-sub-eq-self.md)
+- [Minimal additive bases of an initial interval](additive-basis-sqrt-asymptotic/README.md)

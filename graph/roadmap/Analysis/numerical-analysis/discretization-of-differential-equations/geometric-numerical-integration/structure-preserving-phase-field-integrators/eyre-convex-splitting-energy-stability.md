@@ -34,12 +34,12 @@ gives convex $E_c$ and $E_e$ (with $E_c$ strictly convex and coercive, guarantee
 
 ## Depends on
 
-- [Ginzburg–Landau free energy and phase-field gradient flows](../../../../partial-differential-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/ginzburg-landau-free-energy-and-phase-field-flows.md)
+- [Ginzburg–Landau free energy and phase-field gradient flows](../../../../partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/ginzburg-landau-free-energy-and-phase-field-flows.md)
 - [Theta-method for ordinary differential equations](../../euler-method/is-theta-method-run.md)
 
 ## Proof depends on
 
-- [Ginzburg–Landau free energy and phase-field gradient flows](../../../../partial-differential-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/ginzburg-landau-free-energy-and-phase-field-flows.md)
+- [Ginzburg–Landau free energy and phase-field gradient flows](../../../../partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/ginzburg-landau-free-energy-and-phase-field-flows.md)
 
 ## Sources
 

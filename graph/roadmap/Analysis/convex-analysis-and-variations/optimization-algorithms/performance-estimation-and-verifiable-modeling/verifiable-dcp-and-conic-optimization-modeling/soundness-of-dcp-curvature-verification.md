@@ -23,7 +23,7 @@ Proof proceeds by structural induction on the expression tree $e$: base cases (c
 
 - [DCP expression trees, atom specifications, and compliant problems](dcp-expression-tree-and-atom-library.md)
 - [Multivariate extended-value convex composition rule](multivariate-convex-composition-rule.md)
-- [Finite sums of convex functions are convex](../../../convex-on-finset-sum.md)
+- [Finite sums of convex functions are convex](../../../convex-functions/convex-on-finset-sum.md)
 
 ## Sources
 

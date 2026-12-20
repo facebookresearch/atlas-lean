@@ -5,7 +5,7 @@ Fix $m,n,d\ge1$ and choose one certificate class: polynomial, polytopic, maximum
 ## Depends on
 
 - [Complexity of common Lyapunov certificates](common-lyapunov-certificate-complexity.md)
-- [Semialgebraic set](../../../../AlgebraicGeometry/not-yet-classified/semialgebraic-sets/is-semialgebraic.md)
+- [Semialgebraic set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/real-algebraic-geometry/semialgebraic-sets/is-semialgebraic.md)
 
 ## Proof depends on
 

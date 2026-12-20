@@ -20,6 +20,7 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
 - [A square-root mode where Dirichlet and conormal data meet on a straight edge](square-root-mode-at-a-dirichlet-conormal-junction.md)
 - [Harmonic functions with the same derivatives at a point of a connected open set coincide](harmonic-functions-with-equal-derivatives-at-a-point-coincide.md)
 - [Compactness of sequences of harmonic functions bounded in $L^1$ on compact sets](compactness-of-locally-integrable-bounded-harmonic-sequences.md)
+- [Radius derivative of the spherical mean](spherical-mean-radius-derivative.md)
 
 ## Related topics
 
@@ -28,5 +29,5 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
   mean-value property used here, as well as the maximum principles and Harnack's inequality.
 - [Liouville-type theorems](../../complex-analysis/entire-functions/liouville-type-theorems/README.md): the
   corresponding rigidity results for entire functions.
-- [Weak solutions of elliptic equations](../../partial-differential-equations/weak-solutions-of-elliptic-equations/README.md):
+- [Weak solutions of elliptic equations](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/README.md):
   interior regularity for general elliptic equations.

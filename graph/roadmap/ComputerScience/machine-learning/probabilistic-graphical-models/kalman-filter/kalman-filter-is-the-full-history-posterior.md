@@ -36,7 +36,7 @@ If $x_{k+1} = F_k x_k + B_k u_k + G_k w_k$ for $0 \le k < N$ with deterministic 
 ## Informally uses
 
 - [One filter step is the exact posterior](cond-distrib-step.md): one predict-and-update step as an exact conditional law, which the source applies conditionally on the past observations
-- [The conditional mean minimizes the expected squared error](../../../../Probability/foundations/conditional-expectation-as-the-best-predictor/integral-sq-sub-cond-exp-le.md): the conditional mean minimizes the mean squared error
+- [The conditional mean minimizes the expected squared error](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation-as-the-best-predictor/integral-sq-sub-cond-exp-le.md): the conditional mean minimizes the mean squared error
 
 ## Sources
 

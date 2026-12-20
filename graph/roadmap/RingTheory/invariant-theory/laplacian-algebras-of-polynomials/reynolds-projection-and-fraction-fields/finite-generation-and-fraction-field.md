@@ -11,7 +11,7 @@ Then:
 ## Depends on
 
 - [Laplacian algebra of polynomials](../is-laplacian-algebra.md) gives the hypothesis on $A$ (Mendes–Radeschi, Definition 4, p. 5).
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md) specifies generation as an algebra over the ground field.
+- [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md) specifies generation as an algebra over the ground field.
 
 ## Proof depends on
 

@@ -21,7 +21,7 @@ None.
 
 ## Informally uses
 
-- [Ehrenfeucht–Fraïssé theorem](../../../descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md)
+- [Ehrenfeucht–Fraïssé theorem](../../../computational-complexity/descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md)
 
 ## Sources
 
