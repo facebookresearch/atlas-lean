@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Fiber laws under observation of a coarse walk
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.48 and transition matrices, pp. 35–36. Vadhan evolves finite walk distributions. The fiber-supported lifting criterion and unnormalized filtering identity here concern a supplied initial family, not strong lumpability for arbitrary initial states. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, random-walk transition matrix, p. 36. Vadhan evolves finite walk distributions. The fiber-supported lifting criterion and unnormalized filtering identity here concern a supplied initial family, not strong lumpability for arbitrary initial states. -/
 
 open MathlibExt.Probability.FiberFilterWalkIntertwining Finset
 namespace FiberFilterWalkIntertwiningTest

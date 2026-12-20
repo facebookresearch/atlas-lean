@@ -16,7 +16,7 @@ import Mathlib.Tactic
 # Fiber laws under observation of a coarse walk
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and transition matrices, pp. 35–36. Vadhan evolves finite walk
+§2.4.2, random-walk transition matrix, p. 36. Vadhan evolves finite walk
 distributions. The fiber-supported lifting criterion and unnormalized filtering identity here
 concern a supplied initial family, not strong lumpability for arbitrary initial states.
 -/
@@ -31,7 +31,7 @@ whose label is not the one observed. Retain the unnormalized mass, so impossible
 represented by zero rather than an arbitrary posterior distribution.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and transition matrices, pp. 35–36. Vadhan evolves a walk distribution by
+§2.4.2, random-walk transition matrix, p. 36. Vadhan evolves a walk distribution by
 row multiplication. This update includes a coarse observation mask. -/
 noncomputable def observe (P : I → I → ℝ) (label : I → B) (a : I → ℝ) (b : B) (j : I) :=
   if label j=b then ∑ i,a i*P i j else 0
@@ -41,7 +41,7 @@ paths that have agreed with every observation so far. The empty history retains 
 law. This operation works for arbitrary finite real tables.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and transition matrices, pp. 35–36. The source describes successive walk
+§2.4.2, random-walk transition matrix, p. 36. The source describes successive walk
 steps. This finite filter propagates a weighted subpopulation of compatible paths. -/
 noncomputable def history (P : I → I → ℝ) (label : I → B) (a : I → ℝ) : List B → I → ℝ
   | [] => a
@@ -52,7 +52,7 @@ transition entries along the observed label sequence. The last label is retained
 weight, including the starting label for a zero-step path.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and transition matrices, pp. 35–36. Vadhan uses finite walk transition
+§2.4.2, random-walk transition matrix, p. 36. Vadhan uses finite walk transition
 matrices. This record is used to compare a coarse path to its hidden lifts. -/
 noncomputable def coarse (Q : B → B → ℝ) (b : B) : List B → B × ℝ
   | [] => (b,1)
@@ -76,7 +76,7 @@ the rows as conditional laws requires stochastic tables and normalized nonnegati
 rows. No positive-probability condition is imposed on the tested histories.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and transition matrices, pp. 35–36. Vadhan gives the ordinary walk
+§2.4.2, random-walk transition matrix, p. 36. Vadhan gives the ordinary walk
 evolution. This pathwise observation criterion for a family of lifted initial laws is derived
 here. -/
 theorem criterion (P : I → I → ℝ) (Q : B → B → ℝ) (label : I → B) (μ : B → I → ℝ)
