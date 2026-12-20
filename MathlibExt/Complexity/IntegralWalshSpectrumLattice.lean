@@ -18,10 +18,12 @@ open Finset
 open scoped BigOperators
 
 /-- **Superset congruences characterize integrality of the inverse binary Walsh transform.**
-For integer numerators $a_T$, Walsh inversion at the vertex with negative coordinates $X$
-has numerator $H(X)=\sum_T a_T(-1)^{|X\cap T|}$ and denominator $2^n$. All these
-quotients are integers exactly when $2^n$ divides $(-2)^{|U|}\sum_{T\supseteq U}a_T$
-for every $U$. No degree or sign restriction is imposed on the inverse table.
+For $X,T,U$ ranging over subsets of the $n$ coordinates and integer numerators $a_T$, Walsh
+inversion at the vertex with negative coordinates $X$ has numerator
+$H(X)=\sum_T a_T(-1)^{|X\cap T|}$ and denominator $2^n$. Put
+$b(U)=(-2)^{|U|}\sum_{T\supseteq U}a_T$. Then $H(X)=\sum_{U\subseteq X}b(U)$ for every $X$,
+and all the quotients $H(X)/2^n$ are integers exactly when $2^n$ divides $b(U)$ for every $U$.
+No degree or sign restriction is imposed on the inverse table.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.11(b), p. 36, asks for degree-dependent granularity of the
