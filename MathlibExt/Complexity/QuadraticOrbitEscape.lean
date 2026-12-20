@@ -21,7 +21,7 @@ The parameter is fixed and complex. Index zero denotes the initial value, so ind
 is the parameter itself. Only exact finite iterates occur in the escape certificate.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §14.3.2, Definition 14.24 and the escape exercise following it, p. 265,
+draft, §14.3.3, Definition 14.24 and the escape exercise following it, p. 265,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This recurrence is the orbit in the
 definition of the parameter set. -/
 def orbit (c : ℂ) : Nat → ℂ
@@ -34,7 +34,7 @@ step increases the running lower bound by at least $R(R-2)>0$. Consequently a si
 crossing gives arbitrarily large later norms, not just the existence of an outside point.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §14.3.2, Definition 14.24 and the escape exercise following it, p. 265,
+draft, §14.3.3, Definition 14.24 and the escape exercise following it, p. 265,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This quantitative lower estimate
 supplies the escape direction of the exercise. -/
 theorem growth (c : ℂ) (n : Nat) (cross : 2 < ‖orbit c n‖) (dom : ‖c‖ ≤ ‖orbit c n‖) (k : Nat) :
@@ -60,7 +60,7 @@ iterate supplies the dominating crossing. Equality at the threshold is deliberat
 enough: the orbit for parameter minus two reaches norm two and stays bounded.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §14.3.2, Definition 14.24 and the escape exercise following it, p. 265,
+draft, §14.3.3, Definition 14.24 and the escape exercise following it, p. 265,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This proves the finite escape
 criterion, not any impossibility of deciding membership or a runtime bound for numerical
 approximations. -/
