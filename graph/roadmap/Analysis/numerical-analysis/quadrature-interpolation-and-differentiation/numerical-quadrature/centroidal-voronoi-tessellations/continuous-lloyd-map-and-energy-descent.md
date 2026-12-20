@@ -8,7 +8,7 @@ $$
 T(Z) = \bigl(c(V_1(Z)), \dots, c(V_k(Z))\bigr), \qquad c(V_i(Z)) = \frac{\int_{V_i(Z)} y\,\rho(y)\,dy}{\int_{V_i(Z)} \rho(y)\,dy}.
 $$
 
-(This generalizes the discrete finite-sample [Lloyd step](../../../../ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/cost-lloyd-le.md) to continuous densities.)
+(This generalizes the discrete finite-sample [Lloyd step](../../../../../ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/cost-lloyd-le.md) to continuous densities.)
 
 **(1) Well-definedness and distinctness.** Every Voronoi cell $V_i(Z)$ is open, convex, and nonempty; therefore $c(V_i(Z)) \in V_i(Z) \subset \Omega$ for every $i$, and the updated generators $T(Z)$ are pairwise distinct ($T(\mathcal{U}_k) \subseteq \mathcal{U}_k$).
 

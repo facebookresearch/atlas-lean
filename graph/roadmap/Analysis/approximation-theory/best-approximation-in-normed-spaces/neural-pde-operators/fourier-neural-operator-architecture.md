@@ -25,7 +25,7 @@ $$
 ## Depends on
 
 - [Neural operator integral-kernel architecture](neural-operator-integral-kernel-architecture.md)
-- [Periodic convolution](../../../harmonic-analysis/fourier-series/periodic-convolution.md)
+- [Periodic convolution](../../../harmonic-analysis/fourier-series/fourier-coefficients/periodic-convolution.md)
 
 ## Proof depends on
 

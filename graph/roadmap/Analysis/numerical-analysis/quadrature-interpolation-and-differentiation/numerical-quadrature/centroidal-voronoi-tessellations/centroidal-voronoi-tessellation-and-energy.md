@@ -30,8 +30,8 @@ For every pairwise distinct configuration $Z \in \Omega^k$, $\mathcal{F}(Z) = \m
 
 ## Depends on
 
-- [Voronoi diagram](../../../../ComputerScience/computational-geometry/voronoi-diagrams/voronoi-diagram.md)
-- [Convexity of Voronoi cells](../../../../ComputerScience/computational-geometry/voronoi-diagrams/convex-voronoi-diagram.md)
+- [Voronoi diagram](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/voronoi-diagram.md)
+- [Convexity of Voronoi cells](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/convex-voronoi-diagram.md)
 
 ## Proof depends on
 

@@ -14,5 +14,5 @@ Discrete finite-sample clustering and planar Voronoi cell convexity already live
 
 ## Related topics
 
-- [Voronoi diagram](../../../../ComputerScience/computational-geometry/voronoi-diagrams/README.md)
-- [k-means clustering](../../../../ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/README.md)
+- [Voronoi diagram](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/README.md)
+- [k-means clustering](../../../../../ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/README.md)
