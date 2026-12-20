@@ -128,7 +128,7 @@ and $(-313,18)$. At $(7,4)$ both $(-48638,2797)$ and $(45841,2797)$ attain the m
 At $(13,4),(13,10)$ they are $(-17,1),(16,1)$. All have norm $-p$.
 
 Source: The underlying problem is posed as an exercise in Peter Stevenhagen, *Number Rings*,
-[§7, example 7.1 and exercise 1, pp. 69–71](https://websites.math.leidenuniv.nl/algebra/ant.pdf#page=70). -/
+2026 version, [§7, example 7.1 and exercise 1, pp. 69–71](https://websites.math.leidenuniv.nl/algebra/ant.pdf#page=70). -/
 public theorem least_coefficient_generators_for_the_small_primes_at_discriminant_1141 :
     (∀ (j:Fin 6) (a:ℕ),a<primes j → ((a^2)%primes j=(a+285)%primes j ↔ ∃ i:I,p i=primes j ∧
       r i=a)) ∧
