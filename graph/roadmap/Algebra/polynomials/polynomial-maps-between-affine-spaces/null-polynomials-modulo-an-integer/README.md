@@ -13,6 +13,9 @@ Fix $n\geq2$. Two polynomials over $\mathbb Z/n\mathbb Z$ may have different coe
 - [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
 - [Consecutive-factor products attain the two least degrees for null polynomials](basic-null-polynomials.md)
 - [Unique expansion of a null polynomial in the basic null polynomials](unique-expansion.md)
+- [Endpoints of the factorial gcd sequence](factorial-gcd-endpoints.md) — locates the first nontrivial gcd and the first gcd equal to the modulus.
+- [A factorial gcd first occurs at its own factorial threshold](factorial-gcd-first-occurrence.md) — determines the left endpoint of the constant interval containing a given index.
+- [A factorial gcd jumps exactly at a fixed point of the threshold map](factorial-gcd-jumps.md) — tests a candidate degree by comparing two consecutive gcds.
 
 ## Counting functions rather than representatives
 
