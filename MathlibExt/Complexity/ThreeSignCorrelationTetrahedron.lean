@@ -19,14 +19,16 @@ open Finset BooleanCube
 /-- **Four opposite-pair masses characterize all correlations among three signs.**
 For signs $X,Y,Z$ write $a,b,c$ for the means of $XY,XZ,YZ$. The probability of the orbit
 with $XY=s,XZ=t$ is $(1+as+bt+cst)/4$ for $s,t\in\{-1,1\}$. Thus these four numbers
-must be nonnegative, and this is sufficient. Among laws with prescribed correlations there
-is exactly one invariant under simultaneous negation: it splits each orbit equally.
+must be nonnegative, and this is sufficient. When the four numbers are nonnegative, exactly
+one law with these correlations is invariant under simultaneous negation; it gives the two
+points of each orbit equal mass.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 2.41, p. 53, describes the correlation of fair sign pairs by
-their mean product. The joint feasibility region for three pairwise correlations, its unique
-simultaneous-sign-symmetric representative and the all-equal mass are proved here without any
-conditional independence assumption. -/
+their mean product. The mass $(1+a+b+c)/4$ of the all-equal orbit comes from the expansion of
+$\mathrm{NAE}_3$ and the expectation step in the proof of Theorem 2.56 (§2.5, p. 59). The joint
+feasibility region for three pairwise correlations and its unique simultaneous-sign-symmetric
+representative are proved here. -/
 theorem three_sign_correlation_tetrahedron (a b c : ℝ) :
     let E := fun (p : Bool → Bool → Bool → ℝ) (f : Bool → Bool → Bool → ℝ) =>
       ∑ x,∑ y,∑ z,p x y z*f x y z
