@@ -22,6 +22,7 @@
 ## Spectral heat and Poisson semigroups
 
 - [Heat evolution for a nonpositive self-adjoint operator](spectral-heat-evolution.md)
+- [Arc length of a normalized heat orbit](arc-length-of-a-normalized-heat-orbit.md)
 - [Smoothing bound for the spectral heat semigroup](smoothing-bound-for-the-spectral-heat-semigroup.md)
 - [Normalized heat flow at the bottom of a state’s spectral support](bottom-spectral-mass-in-normalized-heat-flow.md)
 - [Heat semigroup representation of the Poisson semigroup](subordination-formula-for-the-poisson-semigroup.md)
