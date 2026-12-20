@@ -29,7 +29,7 @@ $$
 \sum_i f_i x^{q^i}=0\quad\Longleftrightarrow\quad D\mid f.
 $$
 
-For every pair $(q,n)$ outside the following table, some choice of $S,T$ satisfies the two inequalities. The table lists cases left for a separate check, not counterexamples to existence.
+For every pair $(q,n)$ outside the following table, some choice of $S,T$ satisfies the two inequalities. For the 19 pairs in the table, the separate checks establish that a single element has multiplicative order $q^n-1$ and conjugate-span dimension $n-1$ over $F$. They do not prescribe its Frobenius annihilator.
 
 | $n$ | $q$ |
 | --- | --- |
