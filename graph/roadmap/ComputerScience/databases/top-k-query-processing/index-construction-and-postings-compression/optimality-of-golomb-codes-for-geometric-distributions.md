@@ -6,8 +6,8 @@ This node covers the optimality of Golomb codes for geometric gap distributions.
 
 A good expansion adds a page for each pending prerequisite below, links it under the dependency sections, and states the optimal parameter exactly from a source read first-hand.
 
-- Statement prerequisite: the Golomb code with parameter $b \ge 1$ on the positive integers, stated in the gap-coding subtopic of this folder's parent topic.
-- Proof prerequisite: the Golomb code is prefix-free, stated in the same subtopic.
+- Statement prerequisite: the Golomb code with parameter $b \ge 1$ on the positive integers (a page still to add; it is also a pending prerequisite of [Gap coding with prefix codes is lossless](../gap-coding-with-prefix-codes-is-lossless.md)).
+- Proof prerequisite: the Golomb code is prefix-free (a page still to add).
 - Statement prerequisite: the exact optimal parameter. Zobel and Moffat (Section 8, p. 21 (not read; unverified)) give $b = \lceil \log(2 - p) / (-\log(1 - p)) \rceil$; Pibiri and Venturini (Section 2.4, p. 8) print the formula with the minus sign outside the ceiling, which read literally is a floor, so their locator does not settle it.
 
 ## Depends on
