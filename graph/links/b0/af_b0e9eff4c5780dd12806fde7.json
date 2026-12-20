@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-for-computation-tree-logic/forall-until-bad-iff.md"}], "id": "af_b0e9eff4c5780dd12806fde7", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.forallUntil_bad_iff"}}]}

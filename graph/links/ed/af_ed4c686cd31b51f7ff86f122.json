@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/multiplication-formula-predicates-for-division-p/star-identity.md"}], "id": "af_ed4c686cd31b51f7ff86f122", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.StarIdentity"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/simulating-component-machines-in-a-host-machine/embeds-vprog.md"}], "id": "af_5bb353285d720e05425be873", "object": [{"location": {"declaration": "Cslib.Complexity.Host.embeds_vprog"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/valuation-subrings-of-field-extensions/extension-index/of-height-one-spectrum.md"}], "id": "af_28ab25596f5f8f1f2fee9665", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Valuation.HasExtensionWithIndex.ofHeightOneSpectrum"}}]}

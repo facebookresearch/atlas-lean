@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homology-sequence-map/eq-comp-of-iso-inv.md"}], "id": "af_6f30bbbfa73361698872b524", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.ShortExact.δ_eq_comp_of_iso_inv"}}]}

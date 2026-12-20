@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/hardening-duffing-oscillator/duffing-energy-orbital.md"}], "id": "af_1f4d8926083f592c0b8df984", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.DuffingOscillator.duffingEnergy_orbital"}}]}

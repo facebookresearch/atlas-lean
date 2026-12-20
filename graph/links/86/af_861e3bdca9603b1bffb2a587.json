@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/endocrine-feedback/mathematical-homeostasis/circadian-pacemaker-models/phase-drift.md"}], "id": "af_861e3bdca9603b1bffb2a587", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TwoPopulationSCNWanted.phaseDrift"}}]}

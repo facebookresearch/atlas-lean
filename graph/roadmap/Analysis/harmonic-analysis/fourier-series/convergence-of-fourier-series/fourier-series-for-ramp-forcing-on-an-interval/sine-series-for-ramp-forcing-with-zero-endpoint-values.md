@@ -18,15 +18,15 @@ The sine coefficient of the forcing $t$ is $2(-1)^{n+1}/(n\pi)$. Applying the di
 
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the derivatives are interior derivatives; the endpoint values are continuous traces.
 - [Symmetric Fourier partial sums](../fourier-partial-sum.md): the odd extension gives a real sine sum when frequencies of opposite signs are paired.
-- [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Convergence of a series in order](../../../../sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
 - [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
 - [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../dirichlet-pointwise-convergence.md): the period-two odd reflection of the ramp gives its forcing coefficients in the interior. Apply the same theorem to the odd reflection of the classical solution: this reflection is piecewise smooth and continuous at both joins because $u(0)=u(1)=0$. Thus its sine series recovers $u$ on the closed interval, regardless of the forcing’s jump at the right endpoint.
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): integration by parts gives $2\int_0^1 t\sin(n\pi t)\,dt=2(-1)^{n+1}/(n\pi)$. For the solution coefficients, test the equation against $s_n(t)=\sin(n\pi t)$ and integrate by parts twice. The endpoint expression $[u's_n-us_n']_0^1$ vanishes since both $s_n$ and $u$ vanish at the ends. Hence $(2-n^2\pi^2)b_n=2(-1)^{n+1}/(n\pi)$.
-- [Dirichlet eigenvalues of $-y'' = \lambda y$ on $[0, \pi]$](../../../../ordinary-differential-equations/dirichlet-eigenvalues-eq-nat-sq.md): rescaling to length one gives the Dirichlet eigenvalues $n^2\pi^2$, distinct from the shift $2$.
-- [Second derivative of a Dirichlet sine eigenfunction](../../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md): the unit-interval eigenfunction in the linked result differs from $s_n$ by a constant normalization, so the multiplier is the same.
+- [Dirichlet eigenvalues of $-y'' = \lambda y$ on $[0, \pi]$](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/dirichlet-eigenvalues-eq-nat-sq.md): rescaling to length one gives the Dirichlet eigenvalues $n^2\pi^2$, distinct from the shift $2$.
+- [Second derivative of a Dirichlet sine eigenfunction](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md): the unit-interval eigenfunction in the linked result differs from $s_n$ by a constant normalization, so the multiplier is the same.
 
 ## Sources
 

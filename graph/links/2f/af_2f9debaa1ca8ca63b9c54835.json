@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/matrix-concentration-inequalities/integral-lambda-max-le.md"}], "id": "af_2f9debaa1ca8ca63b9c54835", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MatrixLaplaceTransform.integral_lambdaMax_le"}}]}

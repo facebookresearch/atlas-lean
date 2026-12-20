@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/sphere-restriction-exponent/admissible-exponents.md"}], "id": "af_9e5e749a058995d3951509ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SphereRestrictionExponentWanted.admissibleExponents"}}]}

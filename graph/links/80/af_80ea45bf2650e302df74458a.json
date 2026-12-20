@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/projective-resolution/projective-to-module-cat.md"}], "id": "af_80ea45bf2650e302df74458a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FGModuleCat.projective_toModuleCat"}}]}

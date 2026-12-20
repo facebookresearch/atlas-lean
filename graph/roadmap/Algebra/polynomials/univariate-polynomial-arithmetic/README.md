@@ -32,3 +32,6 @@ For repeated roots, see [Coprimality test for polynomial separability](../../../
 - [Laurent polynomials over a unique factorization domain](unique-factorization-monoid.md)
 - [Resultants, linear factors and polynomial ideals](resultants-linear-factors-and-polynomial-ideals/README.md)
 - [Reflection-invariant polynomials](expand-contract-of-comp-neg-x-eq.md)
+- [Degree from the largest exponent](degree-from-the-largest-exponent/README.md)
+- [Monic polynomials of fixed degree](monic-polynomials-of-fixed-degree/README.md)
+- [Natural degree of a product](natural-degree-of-a-product/README.md)

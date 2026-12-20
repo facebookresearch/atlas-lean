@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/rationalizable-set-nonempty.md"}], "id": "af_d3589047d6e99e56bdb2f38b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.rationalizableSet_nonempty"}}]}

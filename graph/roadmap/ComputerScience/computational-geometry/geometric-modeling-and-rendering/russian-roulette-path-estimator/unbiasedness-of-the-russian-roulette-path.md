@@ -16,7 +16,7 @@ the $i$-th entry of the solution $I$ of $I = E + TI$. If moreover the matrix $K$
 
 - [The rendering equation as a fixed-point equation](../the-rendering-equation-as-a-fixed-point-equation.md)
 - [Unbiasedness of the visit-sum random-walk estimator of the entries of $(I - A)^{-1}$, for nonnegative $A$](visit-sum-estimator-of-inverse-matrix-entries.md)
-- [Neumann series under a spectral radius below one](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
+- [Neumann series under a spectral radius below one](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
 
 ## Expansion
 

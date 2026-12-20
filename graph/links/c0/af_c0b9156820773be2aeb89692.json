@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/enclosure-radiation/is-radiosity-iff-of-emissivity-eq-one.md"}], "id": "af_c0b9156820773be2aeb89692", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.EnclosureRadiation.isRadiosity_iff_of_emissivity_eq_one"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/exists-conductor-decomposition.md"}], "id": "af_fb38f8e5ebafe9a8d10df139", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ImaginaryQuadraticDiscriminant.exists_conductor_decomposition"}}]}

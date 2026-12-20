@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/atom-val.md"}], "id": "af_f068f7e21eb17773bba69dd5", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Tseitin.atomVal"}}]}

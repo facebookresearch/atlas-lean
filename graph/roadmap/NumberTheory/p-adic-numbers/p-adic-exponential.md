@@ -21,8 +21,8 @@ terms $x^k / k!$ tend to $0$ exactly when $\mathrm{ord}_p(x) > 1 / (p - 1)$.
 ## Depends on
 
 - [Completed field at a rational place](../algebraic-number-theory/adeles-class-field-theory/places-and-completions-of-the-rationals/completed-field.md), for $\mathbb{Q}_p$ with its $p$-adic absolute value, of which $K$ is a finite extension
-- [The ring of p-adic integers](p-adic-integers.md), for $\mathbb{Z}_p$, the ring $\mathcal{O}_K$ when $K = \mathbb{Q}_p$
-- [Spectral-norm unit ball is the integral closure](spectral-norm-on-algebraic-extensions/spectral-norm-le-one-iff-is-integral.md), for $\mathcal{O}_K$, the closed unit ball of $K$ for the absolute value extending that of $\mathbb{Q}_p$, which is the integral closure of $\mathbb{Z}_p$ in $K$
+- [The ring of p-adic integers](p-adic-integers-perfections-and-tilts/p-adic-integers.md), for $\mathbb{Z}_p$, the ring $\mathcal{O}_K$ when $K = \mathbb{Q}_p$
+- [Spectral-norm unit ball is the integral closure](local-fields-units-and-extensions/spectral-norm-on-algebraic-extensions/spectral-norm-le-one-iff-is-integral.md), for $\mathcal{O}_K$, the closed unit ball of $K$ for the absolute value extending that of $\mathbb{Q}_p$, which is the integral closure of $\mathbb{Z}_p$ in $K$
 
 ## Proof depends on
 

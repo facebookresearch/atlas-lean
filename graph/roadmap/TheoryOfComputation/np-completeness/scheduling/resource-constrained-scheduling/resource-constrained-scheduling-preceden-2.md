@@ -16,7 +16,7 @@ The proof has two independent parts: [RESOURCE CONSTRAINED SCHEDULING with an ar
 - [RESOURCE CONSTRAINED SCHEDULING with an arbitrary partial order, `m = 2`, `r = 1` and every requirement `0` or `B_1` belongs to NP](resource-constrained-scheduling-preceden-2-2.md)
 - [SAT reduces to RESOURCE CONSTRAINED SCHEDULING with an arbitrary partial order, `m = 2`, `r = 1` and every requirement `0` or `B_1`](sat-dec-poly-many-one-red-resource-const-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
