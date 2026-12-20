@@ -17,11 +17,11 @@ import Mathlib.Tactic
 /-!
 # One-sided colorful path search
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.2, Definition 2.9, p. 18; §3.5.5, Definition 3.31 and Proposition 3.33, p. 72. Vadhan defines
-one-sided randomized decision and k-wise uniform hash families, and proves uniformity for a
-finite-field polynomial construction. The path recurrence, detection probability and amplification
-for this application are derived here, not a machine-time theorem.
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.2.2, Definition 2.9, p. 18; §3.5.5, Definition 3.31
+and Proposition 3.33, p. 72)][vadhan2012pseudorandomness]. Vadhan defines one-sided randomized
+decision and k-wise uniform hash families, and proves uniformity for a finite-field polynomial
+construction. The path recurrence, detection probability and amplification for this application are
+derived here, not a machine-time theorem.
 -/
 
 @[expose] public section
@@ -37,8 +37,8 @@ local notation "C" => Fin k
 list entry has an arc to the preceding entry. Reading the list backwards follows the arcs.
 Loops are allowed in the input; distinctness of path vertices is a separate condition.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.2, Definition 2.9, p. 18, provides one-sided decision context. This finite directed-path
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.2.2, Definition 2.9,
+p. 18)][vadhan2012pseudorandomness] provides one-sided decision context. This finite directed-path
 model is local. -/
 def walk (G : V → V → Bool) (p : List V) : Prop := p.IsChain fun v u => G u v = true
 
@@ -46,8 +46,8 @@ def walk (G : V → V → Bool) (p : List V) : Prop := p.IsChain fun v u => G u 
 of used colors paired with an ending vertex. Singletons start the table; extend any stored key
 by an outgoing edge only to a color not already used. Finset union merges duplicate keys.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.5, p. 72, supplies a hashing notion, not this subset recurrence. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.5.5, p. 72)][vadhan2012pseudorandomness] supplies a
+hashing notion, not this subset recurrence. -/
 def layer (G : V → V → Bool) (c : V → C) : ℕ → Finset (Finset C × V)
   | 0 => univ.image fun v => ({c v}, v)
   | m + 1 => (layer G c m).biUnion fun (S, u) =>
@@ -71,9 +71,9 @@ private theorem next (G : V → V → Bool) (c : V → C) (S : Finset C) (v : V)
 walk ending at `v` on `m+1` vertices with pairwise distinct colors whose color set is precisely
 `S`. Distinct colors imply distinct vertices even on graphs containing loops and cycles.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.5, p. 72, concerns random functions. This combinatorial invariant and both directions of the
-dynamic program are proved here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.5.5, p. 72)][vadhan2012pseudorandomness] concerns
+random functions. This combinatorial invariant and both directions of the dynamic program are proved
+here. -/
 theorem layer_iff (G : V → V → Bool) (c : V → C) (S : Finset C) (v : V) (m : ℕ) :
     (S, v) ∈ layer G c m ↔ ∃ l : List V, l.length = m ∧ walk G (v :: l) ∧
       ((v :: l).map c).Nodup ∧ ((v :: l).map c).toFinset = S := by
@@ -99,9 +99,8 @@ theorem layer_iff (G : V → V → Bool) (c : V → C) (S : Finset C) (v : V) (m
 layer with the endpoint's color erased. Prepend the endpoint and continue. Only the behavior
 on reachable keys is specified. This returns the actual vertices in endpoint-first order.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.2, p. 18, motivates one-sided decision. This deterministic witness reconstruction is
-supplied here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.2.2, p. 18)][vadhan2012pseudorandomness] motivates
+one-sided decision. This deterministic witness reconstruction is supplied here. -/
 def trace (G : V → V → Bool) (c : V → C) : ℕ → Finset C → V → List V
   | 0, _, v => [v]
   | m + 1, S, v =>
@@ -140,9 +139,9 @@ private theorem traced (G : V → V → Bool) (c : V → C) (m : ℕ) (S : Finse
 not `k` edges. At positive length select an endpoint with full color set; at zero return the
 empty path. The result is a deterministic function of the supplied coloring.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.2, p. 18, defines one-sided randomized decision. This colorful path algorithm is separate; a
-successful output is a witness, not a uniform random path. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.2.2, p. 18)][vadhan2012pseudorandomness] defines
+one-sided randomized decision. This colorful path algorithm is separate; a successful output is a
+witness, not a uniform random path. -/
 def search (G : V → V → Bool) : {k : ℕ} → (V → Fin k) → Option (List V)
   | 0, _ => some []
   | m + 1, c =>
@@ -153,8 +152,8 @@ def search (G : V → V → Bool) : {k : ℕ} → (V → Fin k) → Option (List
 `k` distinct vertices joined by directed arcs (endpoint first), with distinct colors. Conversely
 any such colorful walk makes the search succeed, even if it chooses a different witness.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.2, Definition 2.9, p. 18, requires no false positives. This certificate applies that
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.2.2, Definition 2.9,
+p. 18)][vadhan2012pseudorandomness] requires no false positives. This certificate applies that
 principle to the search defined here, without an RP time claim. -/
 theorem search_spec (G : V → V → Bool) (c : V → C) :
     (∀ p, search G c = some p → p.length = k ∧ p.Nodup ∧ walk G p ∧ (p.map c).Nodup) ∧
@@ -180,8 +179,8 @@ theorem search_spec (G : V → V → Bool) (c : V → C) :
 i.e. the number of seeds satisfying it divided by the number of seeds. On an empty seed type
 every event, even the sure one, gets chance `0` (division by zero is `0`).
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.5, Definition 3.31, p. 72, draws a random hash function. Here uniform seeds may represent
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.5.5, Definition 3.31,
+p. 72)][vadhan2012pseudorandomness] draws a random hash function. Here uniform seeds may represent
 repeated colorings. -/
 noncomputable def chance {R : Type*} [Fintype R] (P : R → Prop) : ℚ := by
   classical exact (#{s | P s} : ℚ) / Fintype.card R
@@ -193,8 +192,8 @@ prescribed ordered tuple of `k` colors to `k` distinct vertices with probability
 No joint independence involving more than `k` vertices is assumed. When `k > n` there are no
 `k` distinct vertices, so the condition holds vacuously, for any seed type, even an empty one.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.5, Definition 3.31, p. 72; Construction 3.32 and Proposition 3.33 give a finite-field
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.5.5, Definition 3.31,
+p. 72)][vadhan2012pseudorandomness]; Construction 3.32 and Proposition 3.33 give a finite-field
 polynomial example. No such field construction is assumed here. -/
 def KUniform (h : R → V → C) : Prop := ∀ (e : C ↪ V) (y : C → C),
   chance (fun s => h s ∘ e = y) = 1 / (k : ℚ) ^ k
@@ -221,9 +220,9 @@ positions into the vertex set and any k-wise uniform coloring family, the tuple 
 collision on precisely a `k!/k^k` fraction of seeds. This statement does not count successful
 paths or assume that they are disjoint events. It also holds for the empty tuple.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.5, Definition 3.31, p. 72. The ratio of permutations to color tuples and its use for a path
-search are derived here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.5.5, Definition 3.31,
+p. 72)][vadhan2012pseudorandomness]. The ratio of permutations to color tuples and its use for a
+path search are derived here. -/
 theorem colorful (h : R → V → C) (hh : KUniform h) (e : C ↪ V) :
     chance (fun s => Function.Injective (h s ∘ e)) = k.factorial / (k : ℚ) ^ k := by
   classical
@@ -238,9 +237,9 @@ endpoint-first order. The chance of returning some path is *at least* `k!/k^k`: 
 of this path suffices, but the search may succeed using another path when this one collides.
 With no simple path, `search_spec` prevents a positive answer on any seed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.2, Definition 2.9, p. 18, supplies the one-sided framework; §3.5.5, p. 72, supplies the hash
-hypothesis. This path-success guarantee is local. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.2.2, Definition 2.9, p. 18; §3.5.5,
+p. 72)][vadhan2012pseudorandomness] supplies the one-sided framework and the hash hypothesis. This
+path-success guarantee is local. -/
 theorem success (G : V → V → Bool) (h : R → V → C) (hh : KUniform h) (e : C ↪ V)
     (hw : walk G (List.ofFn e)) : k.factorial / (k : ℚ) ^ k ≤
       chance (fun s => (search G (h s)).isSome = true) := by
@@ -253,9 +252,9 @@ theorem success (G : V → V → Bool) (h : R → V → C) (hh : KUniform h) (e 
 all colorings failed. Two separate conditions enter `amplified`: the `t` seeds are independent
 uniform draws (the product seed space is uniform), and each single draw is k-wise uniform.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.2, p. 18, defines the RP setting. This finite search and its repeat-trial analysis are
-proved here, not a polynomial-time claim. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.2.2, p. 18)][vadhan2012pseudorandomness] defines the
+RP setting. This finite search and its repeat-trial analysis are proved here, not a polynomial-time
+claim. -/
 def attempts {R : Type*} (G : V → V → Bool) (h : R → V → C) {t : ℕ} (r : Fin t → R) :=
   (List.finRange t).findSome? fun j => search G (h (r j))
 
@@ -281,8 +280,8 @@ and uniformly. On a graph containing the fixed `k`-vertex path `e`, the
 probability that all `t` attempts fail is at most `(1-k!/k^k)^t`. A single trial
 may do strictly better than the fixed-path bound.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.2, p. 18 and §3.5.5, p. 72, motivate the probability model. The amplification formula for
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.2.2, p. 18; §3.5.5,
+p. 72)][vadhan2012pseudorandomness] motivates the probability model. The amplification formula for
 this local search is proved here. -/
 theorem amplified [Nonempty R] (G : V → V → Bool) (h : R → V → C) (hh : KUniform h) (e : C ↪ V)
     (hw : walk G (List.ofFn e)) (t : ℕ) : chance (fun r : Fin t → R => attempts G h r = none) ≤
@@ -300,9 +299,9 @@ theorem amplified [Nonempty R] (G : V → V → Bool) (h : R → V → C) (hh : 
 there are no `k` distinct vertices. Swapping colors separately at the selected
 vertices gives bijections between any two restriction fibers.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.5, p. 72, defines k-wise independence. This is the unrestricted table, not the finite-field
-polynomial construction of Proposition 3.33. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§3.5.5, p. 72)][vadhan2012pseudorandomness] defines
+k-wise independence. This is the unrestricted table, not the finite-field polynomial construction of
+Proposition 3.33. -/
 theorem independent (hk : 0 < k) : KUniform (fun f : V → C => f) := by
   classical
   intro e y

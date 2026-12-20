@@ -13,9 +13,9 @@ import Mathlib.Tactic
 
 /-! # Directed witnesses, repeated walks and exact small coloring counts
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
-published December 2012, §2.2.2, p. 18 and §3.5.5, p. 72. The following graph and coloring
-examples test the local algorithm, not examples supplied by the source.
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.2.2, p. 18; §3.5.5,
+p. 72)][vadhan2012pseudorandomness]. The following graph and coloring examples test the local
+algorithm, not examples supplied by the source.
 -/
 
 open ColorfulPathSampling Finset
