@@ -52,11 +52,13 @@ private lemma count (f : X → D → Y) (S : Finset X) (T : Finset Y) :
   unfold bad cost; rw [card_filter,sum_product]; simp_rw [← card_filter]
 
 omit [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq D] in
-/-- **Exact erasure-resilient disperser test.** With finite inputs, seeds and outputs,
-every $k$-input source intersects every forbidden output set of size $m$ through a surviving
-incidence after *any* $b$ deletions exactly when each such rectangle contains more than $b$
-incidences originally. This says that fewer than $m$ outputs may be absent from the surviving
-neighborhood. Erasures are charged per input-seed pair, not per distinct neighbor.
+/-- **Exact erasure-resilient disperser test.** Let the seed type be finite; the input and
+output types are arbitrary, and sources and forbidden output sets are finite sets of them.
+Every $k$-input source intersects every forbidden output set of size $m$ through a surviving
+incidence after deleting at most $b$ distinct input–seed pairs exactly when each such
+rectangle contains more than $b$ incidences originally. This says that fewer than $m$ outputs
+may be absent from the surviving neighborhood. Erasures are charged per input-seed pair, not
+per distinct neighbor.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.2.2, Definition 6.19 and Proposition 6.20, p. 182. The book gives a no-deletion support test.
