@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/div-pow2-round-even/div-pow2-round-even-le-of-le.md"}], "id": "af_320c5a25427f0ded3accedb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.divPow2RoundEven_le_of_le"}}]}

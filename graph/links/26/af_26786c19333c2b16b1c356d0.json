@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/surjective-hom.md"}], "id": "af_26786c19333c2b16b1c356d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.WeierstrassModel.surjective_hom"}}]}

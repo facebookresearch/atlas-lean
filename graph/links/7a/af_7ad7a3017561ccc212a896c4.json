@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/asymptotic-security/nonempty.md"}], "id": "af_7ad7a3017561ccc212a896c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.PubCPAAdversary.nonempty"}}]}

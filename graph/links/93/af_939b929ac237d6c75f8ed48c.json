@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/affine-obstruction-complexes/cochain-map.md"}], "id": "af_939b929ac237d6c75f8ed48c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineObstructionComplexes.cochainMap"}}]}

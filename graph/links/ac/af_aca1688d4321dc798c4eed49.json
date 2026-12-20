@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/finite-bayesian-games-and-the-agent-normal-form/marginal.md"}], "id": "af_aca1688d4321dc798c4eed49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BayesianGame.marginal"}}]}

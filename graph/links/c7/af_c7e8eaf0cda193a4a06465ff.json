@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/supports-iff-carrier.md"}], "id": "af_c7e8eaf0cda193a4a06465ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.FSSet.supports_iff_carrier"}}]}

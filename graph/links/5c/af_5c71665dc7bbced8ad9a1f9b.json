@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/radix-trie/build-from.md"}], "id": "af_5c71665dc7bbced8ad9a1f9b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RadixTrie.buildFrom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/stability-of-linear-policy-models/policy-iterate.md"}], "id": "af_e6a537262aae083aaf77733a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.LinearPolicy.policyIterate"}}]}

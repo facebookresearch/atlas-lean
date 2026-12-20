@@ -18,7 +18,7 @@ Separate the area centroid of the enclosed region from the one-vertex flow that 
 
 ## Remarks
 
-Guan, arXiv:2607.22981v3 (October 23, 2026), Section 1: “For both centroids, orientation is the only obstruction to exact control between simple polygons and to shape control under one-sided motion.” The source is an unrefereed preprint.
+Guan, arXiv:2607.22981v3 (October 23, 2026), Section 1: whichever centroid is used, orientation alone obstructs exact control from one simple polygon to another, and shape control when the motion is one-sided. The source is an unrefereed preprint.
 
 ## Sources
 

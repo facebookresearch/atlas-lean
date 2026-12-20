@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/langmuir-loading-strict-mono-on.md"}], "id": "af_dca19729a64af60ea04719e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.LangmuirIsotherm.langmuirLoading_strictMonoOn"}}]}

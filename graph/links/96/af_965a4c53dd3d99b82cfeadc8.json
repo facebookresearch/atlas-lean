@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/path-dec-eq-path-check.md"}], "id": "af_965a4c53dd3d99b82cfeadc8", "object": [{"location": {"declaration": "Cslib.Complexity.Path.pathDec_eq_pathCheck"}}]}

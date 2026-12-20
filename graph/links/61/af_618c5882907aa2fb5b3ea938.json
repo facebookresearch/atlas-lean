@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-7-4-code/decode-encode-add-single.md"}], "id": "af_618c5882907aa2fb5b3ea938", "object": [{"location": {"declaration": "Cslib.CodingTheory.Hamming74.decode_encode_add_single"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/brauer-zero-cycles/cycle-evaluation.md"}], "id": "af_e42f7794b896950302ae2020", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.BrauerZeroCycles.cycleEvaluation"}}]}

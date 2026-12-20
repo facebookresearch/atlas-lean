@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/boundary-class/is-iso-oriented-boundary-class.md"}], "id": "af_8e1b1a108f1f6475442f0225", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SSet.stdSimplex.isIso_orientedBoundaryClass"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/voltage-dim-mul-current-dim.md"}], "id": "af_4525b8fc85699f052d35fc8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.voltageDim_mul_currentDim"}}]}

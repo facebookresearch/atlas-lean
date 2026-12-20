@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/grammars-for-specific-languages/bounded-witness/cnf-witness.md"}], "id": "af_3cd33ac29e43a7f263e2b7e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.cnfWitness?"}}]}
