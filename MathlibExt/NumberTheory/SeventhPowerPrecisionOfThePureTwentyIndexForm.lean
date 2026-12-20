@@ -650,6 +650,7 @@ of pairs of determinant $c\pmod m$ are respectively $7^{e-1}$ times $18,0,6,9,9,
 Thus $5\cdot7^{e-1}$ distinct residues occur at each precision.
 
 Source: The underlying problem is posed as an exercise in Peter Stevenhagen, *Number Rings*,
+online version of September 23, 2026,
 [§4, exercise 16, p. 50](https://websites.math.leidenuniv.nl/algebra/ant.pdf#page=50). -/
 public theorem the_cubic_index_form_of_the_cube_root_of_twenty_at_powers_of_seven :
     (∀ z:V,(triple z).det=form (z 1) (z 2) ∧ (triple z).det≠1 ∧ (triple z).det≠ -1 ∧ ¬∀ w,
