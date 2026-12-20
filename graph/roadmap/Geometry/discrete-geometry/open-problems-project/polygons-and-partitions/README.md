@@ -13,7 +13,7 @@
 - TOPP 50: [Pointed spanning trees inside a triangulation](pointed-spanning-trees-inside-a-triangulation.md)
 - [TOPP 59: Circularity of a convex partition](circularity-of-a-convex-partition.md)
 - [TOPP 59: Interior-angle lower bound for a piece's circularity](corner-angle-lower-bound-for-partition-circularity.md)
-- [TOPP 59: Square corner-neighbor lower bound for partition circularity](square-corner-neighbor-circularity-bound.md)
+- [TOPP 59: Square partition circularity lower bound](square-partition-circularity-lower-bound/README.md)
 - [TOPP 59: A 92-piece square partition with circularity below 1.30](finite-square-partition-with-circularity-below-1-30.md)
 - [TOPP 59: Optimal circularity of a square partition](optimal-circularity-of-a-square-partition.md)
 - TOPP 60: [Regularizing a polygon by centroid moves](regularizing-a-polygon-by-centroid-moves/README.md)

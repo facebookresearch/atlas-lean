@@ -8,7 +8,7 @@ $$
 
 where the infimum ranges over all finite convex polygonal partitions of the square, with additional vertices allowed? Is the infimum achieved by any finite partition, and if so, which partitions achieve it?
 
-Taking the infimum only after computing the maximum ratio of the pieces is part of the question. A sequence of finite partitions with scores tending to $\gamma_*$ would not by itself give a finite partition achieving $\gamma_*$. The [corner-neighbor lower bound](square-corner-neighbor-circularity-bound.md) and the [92-piece upper construction](finite-square-partition-with-circularity-below-1-30.md) give partial bounds.
+Taking the infimum only after computing the maximum ratio of the pieces is part of the question. A sequence of finite partitions with scores tending to $\gamma_*$ would not by itself give a finite partition achieving $\gamma_*$. The [square partition circularity lower bound](square-partition-circularity-lower-bound/square-partition-circularity-bound.md) and the [92-piece upper construction](finite-square-partition-with-circularity-below-1-30.md) give partial bounds.
 
 ## Depends on
 
