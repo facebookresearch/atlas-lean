@@ -11,10 +11,10 @@ module
 public import CSLibExt.Complexity.NPComplete.StorageTimeSequencingDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.SSVerifyAdd
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
@@ -56,9 +56,10 @@ running total of edge products ends at most `K`.
   `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` on canonical arc codes (adapted from
   the arc-canonicalization scans of `CSLibExt.Complexity.NPComplete.BanksWinnerMemNP` and
   `CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP`, using
-  `Cslib.Complexity.PolynomialEncoding.FrameMap.closeBit`), the binary-addition test
-  `Cslib.Complexity.Karp.SSVerify.polyAddEq`, the list-encoding size
-  helpers adapted from `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP` and
+  `Cslib.Complexity.PolynomialEncoding.FrameMap.canonCloseBit`), the binary-addition test
+  `MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling.polyAddEq`, the
+  list-encoding size helpers adapted from
+  `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP` and
   `CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP`, and the SUBSET-SUM verifier
   `Cslib.Complexity.Karp.SSVerify.ssCheck` (`polyVerify`); `checkRaw_eq` relates it to `check`.
 * `storageTimeSequencing_mem_NP`: STORAGE-TIME SEQUENCING belongs to NP.
@@ -72,7 +73,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.StorageTimeSequencing
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.Karp (encodeSS)
-open Cslib.Complexity.Karp.SSVerify (pick ssCheck polyAddEq)
+open Cslib.Complexity.Karp.SSVerify (pick ssCheck)
+open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling (polyAddEq)
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameMap
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
@@ -658,10 +660,10 @@ private def arcStep :
     Fin 3 × Bool × Option Bool → Bool → (Fin 3 × Bool × Option Bool) × List Bool
   | (0, true, _), b => ((0, false, some b), [true, b])
   | (0, false, l), true => ((0, true, l), [])
-  | (0, false, l), false => ((1, false, none), delimit (closeBit l))
+  | (0, false, l), false => ((1, false, none), delimit (canonCloseBit l))
   | (1, true, _), b => ((1, false, some b), [b])
   | (1, false, l), true => ((1, true, l), [])
-  | (1, false, l), false => ((2, false, none), closeBit l)
+  | (1, false, l), false => ((2, false, none), canonCloseBit l)
   | (2, _, _), _ => ((2, false, none), [])
 
 private theorem scan_arc_skip (r : List Bool) (d : Bool) (l : Option Bool) :
@@ -672,7 +674,7 @@ private theorem scan_arc_skip (r : List Bool) (d : Bool) (l : Option Bool) :
 
 private theorem scan_arc_snd (q r : List Bool) (l : Option Bool) :
     scan arcStep (fun _ => []) (1, false, l) (delimit q ++ r) =
-      q ++ closeBit (q.getLast?.or l) := by
+      q ++ canonCloseBit (q.getLast?.or l) := by
   induction q generalizing l with
   | nil => simp [delimit, scan, arcStep, scan_arc_skip]
   | cons b q ih =>
@@ -681,7 +683,7 @@ private theorem scan_arc_snd (q r : List Bool) (l : Option Bool) :
 
 private theorem scan_arc_fst (p r : List Bool) (l : Option Bool) :
     scan arcStep (fun _ => []) (0, false, l) (delimit p ++ r) =
-      delimit (p ++ closeBit (p.getLast?.or l)) ++
+      delimit (p ++ canonCloseBit (p.getLast?.or l)) ++
         scan arcStep (fun _ => []) (1, false, none) r := by
   induction p generalizing l with
   | nil => simp [delimit, scan, arcStep]
@@ -694,8 +696,8 @@ private theorem scan_arc_triple {r : List Bool} {e : ℕ × ℕ × ℕ} (h : bit
   obtain ⟨t₁, t₂, w⟩ := e
   obtain ⟨p₁, r₁, rfl, hp₁, hr₁⟩ := decoded_pair_parts h
   obtain ⟨p₂, p₃, rfl, hp₂, -⟩ := decoded_pair_parts hr₁
-  rw [scan_arc_fst, scan_arc_snd, Option.or_none, Option.or_none, append_closeBit, append_closeBit,
-    Option.some.inj hp₁, Option.some.inj hp₂]
+  rw [scan_arc_fst, scan_arc_snd, Option.or_none, Option.or_none, append_canonCloseBit,
+    append_canonCloseBit, Option.some.inj hp₁, Option.some.inj hp₂]
   rfl
 
 -- Canonical `(t₁, t₂)` codes of the triples in a raw edge list, framed.
@@ -874,7 +876,7 @@ private theorem schedChainRaw_eq {schedW : List Bool} {sched : List SchedEntry}
     (h : bitDecode schedW = some sched) :
     all2 schedChainStepRaw [] (delimit [] ++ schedW) (schedW ++ delimit []) =
       schedChainOk sched := by
-  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode h
+  obtain ⟨bs, rfl, hf⟩ := eq_flatten_delimit_of_decode h
   have h₁ : delimit [] ++ (bs.map delimit).flatten = (([] :: bs).map delimit).flatten := by simp
   have h₂ : (bs.map delimit).flatten ++ delimit [] = ((bs ++ [[]]).map delimit).flatten := by simp
   rw [h₁, h₂, all2_frames]
@@ -910,7 +912,7 @@ private theorem edgeChainRaw_eq (Kw : List Bool) {edgesW : List Bool} {edges : L
     (h : bitDecode edgesW = some edges) :
     all2 edgeChainStepRaw Kw (delimit [] ++ edgesW) (edgesW ++ delimit []) =
       edgesChainOk (decodeNat Kw) edges := by
-  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode h
+  obtain ⟨bs, rfl, hf⟩ := eq_flatten_delimit_of_decode h
   have h₁ : delimit [] ++ (bs.map delimit).flatten = (([] :: bs).map delimit).flatten := by simp
   have h₂ : (bs.map delimit).flatten ++ delimit [] = ((bs ++ [[]]).map delimit).flatten := by simp
   rw [h₁, h₂, all2_frames]
@@ -945,7 +947,7 @@ private theorem doubleTailRaw_eq : ∀ {b : List Bool} {a : ℕ} {bs : List (Lis
 private theorem mulOkRaw_eq (ww Sw Pw : List Bool) {Tw : List Bool} {T : List ℕ}
     (hT : bitDecode Tw = some T) :
     mulOkRaw ww Sw Pw Tw = mulOk (decodeNat ww) (decodeNat Sw) (decodeNat Pw) T := by
-  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode hT
+  obtain ⟨bs, rfl, hf⟩ := eq_flatten_delimit_of_decode hT
   have hlen : all2 (fun _ _ _ => true) [] (bs.map delimit).flatten
       (frameEachBit (Cslib.Complexity.FramedCNF.normalizeNat ww)) =
       decide (T.length = (encodeNat (decodeNat ww)).length) := by
@@ -1222,7 +1224,7 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (B : �
 private theorem size_mem_nat_list_le {Lw : List Bool} {L : List ℕ} (hL : bitDecode Lw = some L)
     {a : ℕ} (ha : a ∈ L) : a.size ≤ Lw.length + 1 := by
   have hsum := sum_le_of_decode (fun x : ℕ => x.size - 1) (fun p x hp => by
-    have := size_decodeNat_le p
+    have := size_decodeNat_le_length_add_one p
     rw [Option.some.inj hp] at this
     omega) hL
   have hle : a.size - 1 ≤ (L.map fun x : ℕ => x.size - 1).sum :=
@@ -1235,7 +1237,7 @@ private theorem size_weight_le {Ew : List Bool} {E : List (ℕ × ℕ × ℕ)} (
     intro q ⟨a₁, a₂, a₃⟩ hq
     obtain ⟨p₁, r₁, rfl, -, hr₁⟩ := decoded_pair_parts hq
     obtain ⟨p₂, p₃, rfl, -, hp₃⟩ := decoded_pair_parts hr₁
-    have := size_decodeNat_le p₃
+    have := size_decodeNat_le_length_add_one p₃
     rw [Option.some.inj hp₃] at this
     simp only [List.length_append, length_delimit]
     omega
@@ -1282,7 +1284,7 @@ private theorem length_certificateOf_le {x : List Bool} {i : StorageTimeSequenci
   have hnX : L.length ≤ X := (decoded_list_length_le hL).trans hLwX
   have hmX : E.length ≤ X := (decoded_list_length_le hE).trans hEwX
   have hKs : K.size ≤ X + 1 := by
-    have := size_decodeNat_le Kw
+    have := size_decodeNat_le_length_add_one Kw
     rw [Option.some.inj hKdec] at this
     omega
   have hplen : perm.length = L.length := by simpa using hperm.length_eq

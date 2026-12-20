@@ -358,7 +358,7 @@ private theorem sidesOf_frameAt {T : List Bool} {ts : List (ℕ × ℕ × ℕ ×
   by_cases hj : decodeNat j < ts.length
   · rw [sidesOf_decode (frameAt_decode hT hj), List.getD_eq_getElem _ _ hj]
   · rw [List.getD_eq_default _ _ (by omega)]
-    obtain ⟨ps, rfl, hps⟩ := blocks_of_decode hT
+    obtain ⟨ps, rfl, hps⟩ := eq_flatten_delimit_of_decode hT
     have hl := hps.length_eq
     have he : frameAt j (ps.map delimit).flatten = [] := by
       simp only [frameAt, undelimitBlocks_flatten_delimit]
@@ -509,7 +509,7 @@ private theorem rowRaw_eq {T W b : List Bool} {ts : List (ℕ × ℕ × ℕ × �
     obtain ⟨j, t⟩ := a
     rw [turnRaw, Option.some.inj (decode_pair_fields he).2]
     rfl
-  obtain ⟨ps, rfl, hps⟩ := blocks_of_decode hb
+  obtain ⟨ps, rfl, hps⟩ := eq_flatten_delimit_of_decode hb
   simp only [rowRaw, rowOk, firstFrame_delimit, afterFrame_delimit]
   rw [frameCountEq_decode hb, hW, allF_decode hb hturn,
     all2_tail_frames _ _ (fun p => by simp [hRaw]) ps,
@@ -523,7 +523,7 @@ private theorem rowsRaw_eq {T b b' : List Bool} {ts : List (ℕ × ℕ × ℕ ×
     rowsRaw T b b' = rowsOk ts r r' := by
   rw [rowsRaw, rowsOk, all2_decode hb hb' (fun e e' a a' he he' => vRaw_eq hT he he')]
   congr 1
-  obtain ⟨ps, rfl, hps⟩ := blocks_of_decode hb'
+  obtain ⟨ps, rfl, hps⟩ := eq_flatten_delimit_of_decode hb'
   cases hps with
   | nil => rfl
   | @cons p a ps as _ _ =>
@@ -546,13 +546,13 @@ private theorem unframeBits_frames (ps : List (List Bool)) :
 private theorem unframe_grid {g : List Bool} {G : Certificate} (h : bitDecode g = some G) :
     ∃ L : List (List Bool), unframeBits g = (L.map delimit).flatten ∧
       List.Forall₂ (fun p a => bitDecode (α := Entry) p = some a) L G.flatten := by
-  obtain ⟨rs, rfl, hrs⟩ := blocks_of_decode h
+  obtain ⟨rs, rfl, hrs⟩ := eq_flatten_delimit_of_decode h
   rw [unframeBits_frames]
   clear h
   induction hrs with
   | nil => exact ⟨[], rfl, List.Forall₂.nil⟩
   | @cons r row rs G' hr _ ih =>
-    obtain ⟨ls, rfl, hls⟩ := blocks_of_decode hr
+    obtain ⟨ls, rfl, hls⟩ := eq_flatten_delimit_of_decode hr
     obtain ⟨L, hL, hf⟩ := ih
     refine ⟨ls ++ L, ?_, ?_⟩
     · simp [hL]
@@ -632,7 +632,7 @@ private theorem checkRaw_eq {x g : List Bool} {i : EdgeMatchingPuzzleInstance} {
     allF_decode hg fun b r hb => rowRaw_eq hT ew hb
   have hvert : all2 rowsRaw (firstFrame x) g (afterFrame g ++ [false]) =
       (decide (G ≠ []) && (G.zip G.tail).all fun q => rowsOk ts q.1 q.2) := by
-    obtain ⟨qs, rfl, hqs⟩ := blocks_of_decode hg
+    obtain ⟨qs, rfl, hqs⟩ := eq_flatten_delimit_of_decode hg
     rw [all2_tail_frames _ _ (fun p => by simp [rowsRaw]) qs,
       all_zip_tail_forall₂ (fun b b' r r' hb hb' => rowsRaw_eq hT hb hb') hqs]
     have hl := hqs.length_eq
