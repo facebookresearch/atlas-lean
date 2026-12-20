@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-03/ham-path-separator-false.md"}], "id": "af_604e6bdcaae500f4ee9ebaa0", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.hamPath_separator_false"}}]}

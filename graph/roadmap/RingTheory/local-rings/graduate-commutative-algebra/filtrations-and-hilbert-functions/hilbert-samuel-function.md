@@ -24,7 +24,7 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 - [Length of a module](module-length.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Radical of an ideal](../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
 
 ## Sources
 

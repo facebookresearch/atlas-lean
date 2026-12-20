@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/comparing-genome-segmentations/pseudo-count.md"}], "id": "af_9faf6b7752551d430101de78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCMultiReadAllocation.pseudoCount"}}]}

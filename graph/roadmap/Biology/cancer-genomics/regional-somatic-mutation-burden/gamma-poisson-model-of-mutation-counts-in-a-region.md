@@ -29,7 +29,7 @@ a union of regions is obtained by convolving their negative binomial distributio
 
 - [Greenwood–Yule](../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/gamma-poisson-mixture/poisson-mixture-real-gamma-measure.md)
 - [Mean parametrization of the negative binomial law](../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/neg-binomial-real-eq-neg-binomial-pmf.md)
-- [Scaling a gamma random variable](../../../Probability/distributions/continuous/gamma-distribution/gamma-scaling/gamma-measure-map-const-mul.md)
+- [Scaling a gamma random variable](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-scaling/gamma-measure-map-const-mul.md)
 
 ## Remarks
 

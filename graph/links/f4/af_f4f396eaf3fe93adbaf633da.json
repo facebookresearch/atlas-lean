@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/zuker-s-minimum-free-energy-algorithm/sparse-wp-terms.md"}], "id": "af_f4f396eaf3fe93adbaf633da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.SparseZuker.sparseWpTerms"}}]}

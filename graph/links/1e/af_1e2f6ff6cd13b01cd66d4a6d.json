@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/randomly-matchable/balanced-iff-neighbor.md"}], "id": "af_1e2f6ff6cd13b01cd66d4a6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.RandomMatching.balanced_iff_neighbor"}}]}

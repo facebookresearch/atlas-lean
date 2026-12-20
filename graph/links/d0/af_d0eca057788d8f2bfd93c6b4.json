@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-attitude-and-reaction-wheels/has-deriv-at-rot-matrix-mul-vec.md"}], "id": "af_d0eca057788d8f2bfd93c6b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.AttitudePorts.hasDerivAt_rotMatrix_mulVec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/non-unital-commutative/to-non-unital-cstar-alg-cat.md"}], "id": "af_aadf103813627e2c6e91e84a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalCommCStarAlgCat.toNonUnitalCStarAlgCat"}}]}

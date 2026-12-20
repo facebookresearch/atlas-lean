@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/descent-labelings-and-stable-sorting-fibers/descent-prefix-le-label.md"}], "id": "af_002ba34b6c82c08a6ae538d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.descentPrefix_le_label"}}]}

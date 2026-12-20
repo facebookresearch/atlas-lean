@@ -2,6 +2,8 @@
 
 ℓ^p and c₀: duality, Schauder bases, compactness criteria, Schur and Rosenthal ℓ¹ theorems, Pitt's theorem, quotients of ℓ¹, finite ℓ^p geometry, convolution on ℓ^p(ℤ).
 
+- [Membership in an ℓᵖ space](membership-in-an-space/README.md)
+- [The ℓᵖ distance on finitely supported functions](the-distance-on-finitely-supported-functions/README.md)
 - [Duals of ℓ^p and c₀](duals-of-p-and-c/README.md)
 - [Convolution on ℓ^p(ℤ)](convolution-on-p/README.md)
 - [Coordinate norms and isometries](coordinate-norms-and-isometries/README.md)
@@ -15,3 +17,4 @@
 - [The sequence quasinorm and its power metric below exponent one](quasinorm-and-power-metric-on-sequences-below-exponent-one.md)
 - [Separable real Banach spaces are quotients of ℓ¹](separable-real-banach-quotient-l1.md)
 - [Tail separation of null sequences in the supremum norm](tail-separation-of-null-sequences-in-the-supremum-norm.md)
+- [Examples on ℓᵖ and L¹ norms](lp-norm-examples/README.md)

@@ -33,7 +33,7 @@ holds. Under this condition, the solution $\chi$ is unique up to an additive con
 - [Fast–slow multiscale diffusion system](fast-slow-diffusion-system.md)
 - [Fredholm alternative, Riesz–Schauder form](../../../../Analysis/operator-theory/compact-and-fredholm/riesz-schauder-theory/fredholm-alternative.md)
 - [Maximum principle on `ℝⁿ` for subsolutions bounded above with bounded drift](../../../stochastic-calculus/fokker-planck-equation/le-zero-of-backward-kolmogorov.md)
-- [Existence and uniqueness of weak solutions of the abstract Poisson problem](../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/exists-unique-weak-solution.md)
+- [Existence and uniqueness of weak solutions of the abstract Poisson problem](../../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/exists-unique-weak-solution.md)
 
 ## Sources
 

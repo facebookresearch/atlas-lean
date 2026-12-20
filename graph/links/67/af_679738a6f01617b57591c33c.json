@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/truthful-utility.md"}], "id": "af_679738a6f01617b57591c33c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleParameter.truthfulUtility"}}]}

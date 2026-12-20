@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/read-depth-mixtures/count-law-eq-of-interval-prob-eq.md"}], "id": "af_32a05d677f5ca2c4b4a2aa8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ReadDepthMixture.Profile.countLaw_eq_of_intervalProb_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/primality-tests-pseudoprimes/oeis-a108866/numerator-prime-criterion-holds.md"}], "id": "af_ee751bea2f3341f735fa6d13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA108866Wanted.numeratorPrimeCriterion_holds"}}]}

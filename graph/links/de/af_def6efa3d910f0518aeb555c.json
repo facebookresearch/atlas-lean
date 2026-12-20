@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/election-control/destructive-control-by-deleting-candidat.md"}], "id": "af_def6efa3d910f0518aeb555c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.ElectionControl.DestructiveControlByDeletingCandidates"}}]}

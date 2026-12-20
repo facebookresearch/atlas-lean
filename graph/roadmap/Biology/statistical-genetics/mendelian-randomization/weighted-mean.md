@@ -16,10 +16,10 @@ their total, and when they already sum to $1$ the rate is $\sum_i S_i T_i$. Both
 the total of the weights is $0$.
 
 For a
-[valid population](../../population-dynamics/life-tables-and-direct-standardization/is-valid-population.md)
+[valid population](../../population-dynamics/structured-population-models-and-demography/life-tables-and-direct-standardization/is-valid-population.md)
 or standard, with nonnegative sizes and a positive total, the crude or standardized rate is an
 average of the category rates and lies between the smallest and the largest of them
-([bounds](../../population-dynamics/life-tables-and-direct-standardization/crude-rate-mem-icc.md)).
+([bounds](../../population-dynamics/structured-population-models-and-demography/life-tables-and-direct-standardization/crude-rate-mem-icc.md)).
 With signed sizes it can lie outside that range: sizes $(2, -1)$ with rates $(0, 1)$ give $-1$.
 
 Source for direct standardization: P. Das Gupta, *Standardization and Decomposition of Rates: A

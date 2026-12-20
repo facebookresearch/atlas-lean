@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/comp-run-state-init-out.md"}], "id": "af_70ff7c7ac15258f4de8fc51e", "object": [{"location": {"declaration": "Cslib.Automata.SequentialTransducer.comp_runState_initOut"}}]}

@@ -1445,25 +1445,21 @@ private lemma newman_left_part_bound (G : ℂ → ℂ) (R δ : ℝ) (hδ : 0 < �
     (fun x hx => le_trans (hC₂ x hx) hC₂M)
     (fun y hy => le_trans (hC₃ y hy) hC₃M)
 
-/-- The Newman estimate. -/
-private lemma newman_newman_estimate (f : ℝ → ℂ) (B : ℝ)
-    (hfmeas : AEStronglyMeasurable f (MeasureTheory.volume.restrict (Set.Ioi 0)))
+/-- The contour estimate with a given bound on the left part. -/
+private lemma newman_estimate_aux (f : ℝ → ℂ) (B : ℝ)
+    (hfmeas : AEStronglyMeasurable f (volume.restrict (Set.Ioi 0)))
     (hB : 0 ≤ B) (hbound : ∀ t : ℝ, 0 ≤ t → ‖f t‖ ≤ B)
-    (G : ℂ → ℂ)
-    (hG_analytic : AnalyticOnNhd ℂ G {s | 0 ≤ s.re})
-    (hG : ∀ s : ℂ, 0 < s.re → HasLaplace f s (G s))
-    (R : ℝ) (hR : 0 < R) :
-    ∃ δ M : ℝ, 0 < δ ∧ δ < R ∧ 0 ≤ M ∧ ∀ T : ℝ, 0 < T →
-      2 * Real.pi * ‖G 0 - newman_partial f T 0‖
-        ≤ 20 * B / R + 2 * M / T + 2 * R * M * Real.exp (-δ * T) := by
-  obtain ⟨δ, hδ, hδR, hmem⟩ := newman_exists_delta G hG_analytic R hR
-  obtain ⟨M, hM0, hM⟩ := newman_left_part_bound G R δ hδ hδR hmem
-  refine ⟨δ, M, hδ, hδR, hM0, fun T hT => ?_⟩
+    (G : ℂ → ℂ) (hG : ∀ s : ℂ, 0 < s.re → HasLaplace f s (G s))
+    (R δ M T : ℝ) (hδ : 0 < δ) (hδR : δ < R) (hT : 0 < T)
+    (hmem : ∀ z : ℂ, -δ ≤ z.re → z.re ≤ R → |z.im| ≤ R → AnalyticAt ℂ G z)
+    (h14 : ‖newman_JL (newman_FG G T R) δ R‖ ≤ 2 * M / T + 2 * R * M * Real.exp (-δ * T)) :
+    2 * Real.pi * ‖G 0 - newman_partial f T 0‖ ≤
+      20 * B / R + 2 * M / T + 2 * R * M * Real.exp (-δ * T) := by
+  have hR := hδ.trans hδR
   have hT0 : (0 : ℝ) ≤ T := hT.le
   have hN11 := newman_contour_identity f B hfmeas hB hbound G R δ T hδ hδR hT0 hmem
   have h12 := newman_right_part_bound f B hB hbound G hG R T hR hT0
   have h13 := newman_far_left_bound f B hB hbound R T hR hT0
-  have h14 := hM T hT
   have h2 : ‖(2 : ℂ)‖ = 2 := RCLike.norm_two
   have hnorm : ‖2 * Real.pi * Complex.I * (G 0 - newman_partial f T 0)‖
       = 2 * Real.pi * ‖G 0 - newman_partial f T 0‖ := by
@@ -1479,6 +1475,39 @@ private lemma newman_newman_estimate (f : ℝ → ℂ) (B : ℝ)
           + (10 * B / R) :=
           add_le_add (add_le_add h12 h14) h13
       _ = 20 * B / R + 2 * M / T + 2 * R * M * Real.exp (-δ * T) := by ring
+
+/-- **Newman's estimate at finite height.** Let $B,M \ge 0$, $0 < \delta < R$ and $T > 0$.
+Let $f : \mathbb{R} \to \mathbb{C}$ be almost everywhere strongly measurable with respect to
+Lebesgue measure on $(0,\infty)$ and satisfy $|f(t)| \le B$ for every $t \ge 0$.
+Suppose that for every $z$ with $\operatorname{Re} z > 0$, the Laplace transform of $f$
+converges absolutely and equals $G(z)$, and that $G : \mathbb{C} \to \mathbb{C}$ is analytic
+at every point of the closed rectangle $[-\delta,R] \times [-R,R]$.
+
+For the kernel $K_R(z) = (1 + z^2/R^2)/z$, assume $|G(z)K_R(z)| \le M$ on the segment
+$\operatorname{Re} z = -\delta$, $|\operatorname{Im} z| \le R$ and on both segments
+$\operatorname{Im} z = \pm R$, $-\delta \le \operatorname{Re} z \le 0$. Then
+$$2\pi \left|G(0) - \int_0^T f(t)\,dt\right| \le 20 B/R + 2 M/T + 2 R M e^{-\delta T}.$$ -/
+theorem newman_tauberian_bound (f : ℝ → ℂ) (B : ℝ)
+    (hfmeas : AEStronglyMeasurable f (volume.restrict (Set.Ioi 0)))
+    (hB : 0 ≤ B) (hbound : ∀ t : ℝ, 0 ≤ t → ‖f t‖ ≤ B)
+    (G : ℂ → ℂ) (hG : ∀ s : ℂ, 0 < s.re → HasLaplace f s (G s))
+    (R δ M T : ℝ) (hδ : 0 < δ) (hδR : δ < R) (hM : 0 ≤ M) (hT : 0 < T)
+    (hmem : ∀ z : ℂ, -δ ≤ z.re → z.re ≤ R → |z.im| ≤ R → AnalyticAt ℂ G z)
+    (hleft : ∀ z : ℂ, -δ ≤ z.re → z.re ≤ 0 → |z.im| ≤ R → (z.re = -δ ∨ |z.im| = R) →
+      ‖G z * ((1 + z ^ 2 / (R : ℂ) ^ 2) / z)‖ ≤ M) :
+    2 * Real.pi * ‖G 0 - ∫ t in (0 : ℝ)..T, f t‖ ≤
+      20 * B / R + 2 * M / T + 2 * R * M * Real.exp (-δ * T) := by
+  have hR := hδ.trans hδR
+  have hpart : newman_partial f T 0 = ∫ t in (0 : ℝ)..T, f t := by simp [newman_partial]
+  rw [← hpart]
+  apply newman_estimate_aux f B hfmeas hB hbound G hG R δ M T hδ hδR hT hmem
+  apply newman_JL_FG_bound_aux G R δ M T hδ hδR hT hM
+  · intro x hx
+    apply hleft <;> simp [hx.1, hx.2, abs_of_pos hR]
+  · intro x hx
+    apply hleft <;> simp [hx.1, hx.2, abs_of_pos hR]
+  · intro y hy
+    apply hleft <;> simp [hδ.le, abs_le.mpr hy]
 
 /-- **Newman's Tauberian theorem.** Let $f : \mathbb{R} \to \mathbb{C}$ be almost everywhere
 strongly measurable on $(0, \infty)$ and bounded on $[0, \infty)$: for some real $B \ge 0$,
@@ -1520,8 +1549,10 @@ theorem newman_tauberian (f : ℝ → ℂ) (B : ℝ)
     have h2 : Real.pi * ε * (20 * B / (Real.pi * ε) + 1) ≤ Real.pi * ε * R :=
       mul_le_mul_of_nonneg_left hRge hπε.le
     linarith
-  obtain ⟨δ, M, hδ, hδR, hM0, hest⟩ :=
-    newman_newman_estimate f B hfmeas hB hbound G hG_analytic hG R hR0
+  obtain ⟨δ, hδ, hδR, hmem⟩ := newman_exists_delta G hG_analytic R hR0
+  obtain ⟨M, hM0, hM⟩ := newman_left_part_bound G R δ hδ hδR hmem
+  have hest (T : ℝ) (hT : 0 < T) :=
+    newman_estimate_aux f B hfmeas hB hbound G hG R δ M T hδ hδR hT hmem (hM T hT)
   -- The `M`-terms tend to `0`.
   have hlim1 : Filter.Tendsto (fun T : ℝ => 2 * M / T) Filter.atTop (𝓝 0) := by
     have h : Filter.Tendsto (fun T : ℝ => (2 * M) * T⁻¹) Filter.atTop

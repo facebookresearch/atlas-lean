@@ -27,13 +27,13 @@ This is an umbrella theorem linking Faltings's surface calculus to the higher-di
 ## Depends on
 
 - [Arakelov–Faltings arithmetic adjunction formula](faltings-adjunction-formula.md)
-- [Arithmetic Riemann–Roch theorem](../../../arakelov-geometry/arithmetic-riemann-roch-theorem.md)
+- [Arithmetic Riemann–Roch theorem](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-riemann-roch-theorem.md)
 - [Noether's formula for curves over $\overline{\mathbb{Q}}$](../../../algebraic-curves/arakelov-invariants-of-curves/noether-formula.md)
 
 ## Proof depends on
 
 - [Arakelov–Faltings arithmetic adjunction formula](faltings-adjunction-formula.md)
-- [Analytic torsion and Quillen metrics](../../../arakelov-geometry/analytic-torsion-and-quillen-metrics.md)
+- [Analytic torsion and Quillen metrics](../../../arakelov-geometry/arithmetic-intersection-theory/analytic-torsion-and-quillen-metrics.md)
 - [Noether's formula for curves over $\overline{\mathbb{Q}}$](../../../algebraic-curves/arakelov-invariants-of-curves/noether-formula.md)
 
 ## Sources
