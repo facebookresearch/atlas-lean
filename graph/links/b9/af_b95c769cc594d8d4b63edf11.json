@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/limits/limit-cone-hom.md"}], "id": "af_b95c769cc594d8d4b63edf11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.limitCone_π_hom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/lorentz-group-and-isometries/linear-map-ext.md"}], "id": "af_b79dd0b348673612bc636a3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.Hyperboloid.linearMap_ext"}}]}

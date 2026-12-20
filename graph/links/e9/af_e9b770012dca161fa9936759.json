@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/finite-boundaries/diagram-iso.md"}], "id": "af_e9b770012dca161fa9936759", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.BoundaryOpposite.diagramIso"}}]}

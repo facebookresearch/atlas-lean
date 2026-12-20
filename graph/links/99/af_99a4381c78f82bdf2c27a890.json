@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-attitude-dynamics-and-control/conserved-of-euler.md"}], "id": "af_99a4381c78f82bdf2c27a890", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.Poinsot.conserved_of_euler"}}]}

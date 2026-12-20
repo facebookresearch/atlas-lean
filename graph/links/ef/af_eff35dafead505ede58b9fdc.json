@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/finite-population-survey-sampling/inclusion-probability.md"}], "id": "af_eff35dafead505ede58b9fdc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Sampling.inclusionProbability"}}]}

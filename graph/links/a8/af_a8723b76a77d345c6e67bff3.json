@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/specific-security-experiments-as-instances-of-th/to-cpaadversary.md"}], "id": "af_a8723b76a77d345c6e67bff3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.Migration.toCPAAdversary"}}]}

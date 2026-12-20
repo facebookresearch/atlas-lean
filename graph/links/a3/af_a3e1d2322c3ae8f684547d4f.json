@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/toeplitz-operators/toeplitz-summable-slices.md"}], "id": "af_a3e1d2322c3ae8f684547d4f", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ToeplitzOperator.toeplitz_summable_slices"}}]}

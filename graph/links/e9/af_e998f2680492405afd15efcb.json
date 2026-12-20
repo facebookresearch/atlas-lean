@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/numerical-constants-of-the-gaudron-r-mond-isogen/isogeny-bound-exponents.md"}], "id": "af_e998f2680492405afd15efcb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GaudronRemond.isogeny_bound_exponents"}}]}

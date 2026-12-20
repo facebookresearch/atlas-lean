@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/transitive-closure/transitive-closure-time.md"}], "id": "af_561cd7463f463ae3e2692d18", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TransitiveClosure.transitiveClosure_time"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/zero-order-sol-rate-group.md"}], "id": "af_dd0b0bbbf11e46fa8e118acb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.zeroOrderSol_rateGroup"}}]}

@@ -11,9 +11,9 @@ There is no corresponding closure under finite direct products: although $\mathb
 ## Depends on
 
 - [Weakly nil clean decompositions in a commutative ring](signed-decompositions.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
-- [Radical of an ideal](../../../../RingTheory/commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md), for the elementwise nil condition on the ideal.
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [Radical of an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md), for the elementwise nil condition on the ideal.
 - [Field](../../field.md)
 
 ## Proof depends on

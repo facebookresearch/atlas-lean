@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/descriptive-complexity/monadic-graph-coloring/vocabulary.md"}], "id": "af_45b8e67d8c9dce8035008cb6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FirstOrder.MonadicColoring.vocabulary"}}]}

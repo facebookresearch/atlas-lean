@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/asymptotic-analysis/euler-maclaurin-formula-and-bernoulli-kernels/trapezoidal-error-le-sub-div-eight.md"}], "id": "af_e5196543cce7e3b9d6ac0c8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.trapezoidal_error_le_sub_div_eight"}}]}

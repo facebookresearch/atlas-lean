@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/segregating-sites-and-pairwise-differences/integral-pair-time-mul-total-length.md"}], "id": "af_7ce8e05bd65745c1196a7351", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.KingmanTimes.integral_pairTime_mul_totalLength"}}]}

@@ -13,14 +13,14 @@ solves the insulated-end heat problem with initial profile $x\mapsto\cos(q_nx)$.
 - [Heat problem on an interval with insulated ends](insulated-interval-heat-problem.md)
 - [Neumann wavenumber on an interval](../../../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md)
 - [Sealed-end cosine mode of a cable](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/cos-mode.md): the spatial factor.
-- [Real Exp Solution](../../../../ordinary-differential-equations/stability-of-linear-systems/instability-of-linear-delay-equations/real-exp-solution.md): the scalar time factor.
+- [Real Exp Solution](../../../../ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/instability-of-linear-delay-equations/real-exp-solution.md): the scalar time factor.
 
 ## Proof depends on
 
 - [Second derivative of a sealed-end mode](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/deriv-deriv-cos-mode.md)
 - [Every sealed-end mode has zero slope at x = 0](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/deriv-cos-mode-zero.md)
 - [For L ≠ 0, every sealed-end mode has zero slope at x = L](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/deriv-cos-mode-length.md)
-- [Scalar exponential solution](../../../../ordinary-differential-equations/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
+- [Scalar exponential solution](../../../../ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
 - [The zeroth sealed-end mode is the constant 1](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/cos-mode-zero-mode.md)
 
 ## Expansion

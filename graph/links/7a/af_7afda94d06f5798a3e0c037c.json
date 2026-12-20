@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity/fracminhash-sketching/first-min.md"}], "id": "af_7afda94d06f5798a3e0c037c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.LocalKmerSelectionDensity.firstMin"}}]}

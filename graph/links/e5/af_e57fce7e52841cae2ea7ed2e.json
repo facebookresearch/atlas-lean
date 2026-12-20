@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/linear-functor/linear-functor-obj-additive.md"}], "id": "af_e57fce7e52841cae2ea7ed2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.linearFunctor_obj_additive"}}]}

@@ -16,7 +16,7 @@ The proof has two independent parts: [`1|prec(l); pᵢ = 1|C_max` belongs to NP]
 - [`1|prec(l); pᵢ = 1|C_max` belongs to NP](part-02/precedence-time-lag-makespan-mem-np.md)
 - [SAT reduces to `1|prec(l); pᵢ = 1|C_max`](part-02/sat-dec-poly-many-one-red-precedence-tim.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

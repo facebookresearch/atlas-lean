@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/exact-categories/morphism-property/is-admissible-epi-id.md"}], "id": "af_e50da6921c7fb410882ce0d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ExactCategory.isAdmissibleEpi_id"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-02/delimit-append-true.md"}], "id": "af_33b4331ee6275b0c6db7b10c", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitSS.delimit_append_true"}}]}

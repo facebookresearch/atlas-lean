@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/surface-divergence.md"}], "id": "af_af9943a261704651a88704cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ReactionDiffusionGrowingManifoldWanted.surfaceDivergence"}}]}
