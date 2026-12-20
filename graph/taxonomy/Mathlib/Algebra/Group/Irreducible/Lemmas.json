@@ -1,1 +1,1 @@
-{"module": "Mathlib/Algebra/Group/Irreducible/Lemmas", "title": "Irreducible elements of monoids", "to": "Algebra/divisibility-and-gcd"}
+{"module": "Mathlib/Algebra/Group/Irreducible/Lemmas", "title": "A product is irreducible exactly when one factor is irreducible and the other is a unit", "to": "Algebra/divisibility-and-gcd"}
