@@ -25,14 +25,13 @@ open MeasureTheory Metric Set
 open scoped RealInnerProductSpace
 
 /-- **An orthogonal image of a sufficiently large symmetric body contains a coordinate vector.**
-If $\Omega\subset\mathbb R^n$, $n\ge1$, is convex, centrally symmetric and of volume greater than
-that of the Euclidean unit ball, then some orthogonal image $M\Omega$ contains the first standard
-unit vector $e_1$, a nonzero lattice point. The strict comparison with the Euclidean unit ball is
-essential.
+If $\Omega\subset\mathbb R^n$, $n\ge1$, is convex, symmetric about the origin ($x\in\Omega$ implies
+$-x\in\Omega$) and of volume greater than that of the Euclidean unit ball, then some orthogonal
+image $M\Omega$ contains the first standard unit vector $e_1$, a nonzero lattice point.
 
-Source: Pete L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 13,
-Theorem 13.15 (Hammer), p. 169, with the definition of convex body on p. 161,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf>.
+Source: Pete L. Clark, *Number Theory: A Contemporary Introduction*, 2018 version,
+Chapter 13, Theorem 13.15 (Hammer), p. 169, with the definition of convex body on p. 161
+(not read; unverified).
 Clark states the theorem without proof; the proof, the choice of $e_1$ and the omission of
 boundedness are derived here. -/
 public theorem orthogonal_image_contains_nonzero_lattice_point_of_volume_gt_unit_ball
