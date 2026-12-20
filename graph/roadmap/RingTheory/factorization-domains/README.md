@@ -3,6 +3,11 @@
 
 Unique factorization domains and monoids, principal ideal domains, Euclidean and Bézout domains, multiplicities and radicals of elements, contents of polynomials and Gauss's lemma, and criteria for factoriality and irreducibility over integral domains. Divisibility and GCD monoids as such are under algebra; factorization of ideals in Dedekind domains is under Dedekind domains.
 
+- [Multiplicativity from prime powers and coprime pairs](multiplicativity-from-prime-powers-and-coprime-p/README.md)
+- [Finite enumeration of divisors in a factorial monoid](finite-enumeration-of-divisors-in-a-factorial-mo/README.md)
+- [Multisets of irreducible associate classes](multisets-of-irreducible-associate-classes/README.md)
+- [Prime multiplicities as a finitely supported function](prime-multiplicities-as-a-finitely-supported-fun/README.md)
+- [The multiset of normalized prime factors](the-multiset-of-normalized-prime-factors/README.md)
 - [Euclidean domains and principal ideals](euclidean-domains/README.md)
 - [A Noetherian integral domain is a unique factorization domain if and only if every height-one prime ideal is principal](noetherian-domain-ufd-iff-height-one-primes-principal.md)
 - [Chains of divisors](chains-of-divisors/README.md)
