@@ -4,7 +4,7 @@ Let $X$ and $Y$ be extended pseudometric spaces: distances may be infinite and d
 
 ## Idea
 
-One ruler must work for all pairs: doubling one length and tripling another cannot define a dilation. Distance preservation is the case where a ruler of scale one works.
+A single factor must work for every pair. If one finite, positive distance doubles while another finite, positive distance triples, the map cannot be a dilation. In contrast, zero and infinite distances cannot distinguish factors: every finite positive factor preserves both.
 
 ## Statements
 
