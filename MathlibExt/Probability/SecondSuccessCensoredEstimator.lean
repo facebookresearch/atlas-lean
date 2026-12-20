@@ -41,11 +41,12 @@ success occurs after $t$ earlier positions, return $1/t$. When the positive cap 
 with only one success, return its fraction $1/n$; with zero successes return zero. The
 following expression integrates any power of the estimator for positive integer exponents.
 It omits the zero-return class, so exponent zero is not a normalization formula.
+At cap $h+1$, the one-success class contributes $p(1-p)^h$ to the mean, bringing the total
+to $p$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, variance, pp. 68–69.
-Algorithm 2.24 averages a fixed batch. Here the early stop and the separate treatment of a
-censored sample are necessary for unbiasedness. -/
+Algorithm 2.24 averages a fixed batch. -/
 noncomputable def moment (p : ℝ) (h k : ℕ) :=
   (∑ j ∈ range h,(p*(live p (j+1)).2)*(1/((j:ℝ)+1))^k)+(live p (h+1)).2*(1/((h:ℝ)+1))^k
 
