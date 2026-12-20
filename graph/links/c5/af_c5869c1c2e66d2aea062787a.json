@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/prismatic-members/eq-on-4.md"}], "id": "af_c5869c1c2e66d2aea062787a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.PrismaticMembers.IsSimplySupportedSolution.eqOn"}}]}

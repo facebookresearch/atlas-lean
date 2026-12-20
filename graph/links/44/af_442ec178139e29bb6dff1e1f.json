@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/closest-vector-problem/closest-vector-dec.md"}], "id": "af_442ec178139e29bb6dff1e1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ClosestVector.closestVectorDec"}}]}

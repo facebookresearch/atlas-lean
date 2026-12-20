@@ -28,8 +28,9 @@ namespace MetaMathlibExt
 
 open PerfectSubsetSumCover
 
--- Transport the count along an additive equivalence, using the induced reindexing of each cover.
-private theorem count_addEquiv {G K : Type*} [AddCommGroup G] [DecidableEq G]
+/-- **The perfect cover count is invariant under isomorphism.** Isomorphic abelian groups have
+the same number of perfect covers. -/
+public theorem PerfectSubsetSumCover.count_congr {G K : Type*} [AddCommGroup G] [DecidableEq G]
     [AddCommGroup K] [DecidableEq K] (e : G ≃+ K) : count G = count K := by
   unfold count
   apply Nat.card_congr (Equiv.subtypeEquiv (Equiv.finsetCongr e.toEquiv) ?_)
@@ -128,7 +129,7 @@ of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Theorem 2
 (`jis-2025-25.7.8-thm-2`). -/
 public theorem count_zmod_two_pow (n : ℕ) :
     count (ZMod (2 ^ n)) = 2 ^ (n * (n - 1) / 2) := by
-  rw [← count_addEquiv (AddEquiv.uniqueProd : ZMod 1 × ZMod (2 ^ n) ≃+ ZMod (2 ^ n)),
+  rw [← count_congr (AddEquiv.uniqueProd : ZMod 1 × ZMod (2 ^ n) ≃+ ZMod (2 ^ n)),
     ← Finset.sum_range_id]
   induction n with
   | zero =>

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/facility-location/metric-facility-location/cost.md"}], "id": "af_6af6725e28b61ed7b9caeceb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MetricFacilityLocation.cost"}}]}

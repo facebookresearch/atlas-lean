@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/is-infinite-execution.md"}], "id": "af_6eabcd9f62b3e62d0c5bd823", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.AsyncMessagePassing.Protocol.IsInfiniteExecution"}}]}

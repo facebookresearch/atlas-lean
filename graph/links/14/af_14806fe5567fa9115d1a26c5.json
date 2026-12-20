@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/network-control-and-stability/contraction-and-entrainment/matrix-measure.md"}], "id": "af_14806fe5567fa9115d1a26c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.Contraction.matrixMeasure"}}]}

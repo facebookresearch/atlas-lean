@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/fomite-mediated-transmission-with-vaccination/rc-eq-r0.md"}], "id": "af_2fb25d067bc9c3898a0ddd49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SVEIRFomite.Rc_eq_R0"}}]}

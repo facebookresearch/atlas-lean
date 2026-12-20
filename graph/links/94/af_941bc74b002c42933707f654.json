@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/integral-root-enumeration/checks-root.md"}], "id": "af_941bc74b002c42933707f654", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "IntegerRootSearch.checksRoot"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/rectangular-subgame-payoffs/binary-merge.md"}], "id": "af_11cf507a3cc2aef502b0776e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RectangularSubgamePayoffs.binary_merge"}}]}

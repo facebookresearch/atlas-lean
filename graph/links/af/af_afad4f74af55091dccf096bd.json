@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/false-discovery-fraction-eq.md"}], "id": "af_afad4f74af55091dccf096bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.DeNovoTransmissionFDR.falseDiscoveryFraction_eq"}}]}

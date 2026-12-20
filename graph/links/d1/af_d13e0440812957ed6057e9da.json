@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/higher-order-sequences/leonardo-p-numbers/seq-az-of-mem-zero.md"}], "id": "af_d13e0440812957ed6057e9da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.LeonardoPWanted.seqAZ_of_mem_zero"}}]}

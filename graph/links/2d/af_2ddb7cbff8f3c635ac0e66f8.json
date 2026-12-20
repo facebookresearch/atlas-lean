@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/kolmogorov-sinai-entropy/infinite-pi-cylinder-word.md"}], "id": "af_2ddb7cbff8f3c635ac0e66f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.BernoulliEntropy.infinitePi_cylinder_word"}}]}

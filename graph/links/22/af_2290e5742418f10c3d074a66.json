@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/arithmetic-circuits/evaluate-node.md"}], "id": "af_2290e5742418f10c3d074a66", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.ArithmeticCircuit.evaluateNode"}}]}

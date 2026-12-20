@@ -11,6 +11,10 @@ Multivariate expressivity bounds and depth-width tradeoffs for feedforward netwo
 - [Eldan–Shamir radial depth separation between two and three layers](radial-function-depth-separation.md)
 - [Depth-width separation for the Euclidean ball and smooth functions](smooth-function-depth-separation.md)
 - [Compositional approximation without the curse of dimensionality](hierarchical-compositional-approximation.md)
+- [Smoothness unit ball on a cube](cube-smoothness-unit-ball.md)
+- [Shallow ridge-network class with a fixed number of units](shallow-ridge-network-class.md)
+- [Equal-width binary-tree networks](equal-width-binary-tree-networks.md)
+- [Hidden-unit count of an equal-width binary-tree network](equal-width-binary-tree-unit-count.md)
 
 ## Related topics
 

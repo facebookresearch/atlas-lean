@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-coordinates/prod-contract-nth-cast-succ.md"}], "id": "af_8d3aca583a0a18275b39c57c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.prod_contractNth_castSucc"}}]}

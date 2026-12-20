@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/chain-sound.md"}], "id": "af_98b44f37d432924692fbff5e", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.chain_sound"}}]}

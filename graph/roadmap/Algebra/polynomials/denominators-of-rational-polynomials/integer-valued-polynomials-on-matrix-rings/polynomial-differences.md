@@ -21,7 +21,7 @@ Construct the polynomial quotient before specializing its variables, as in Perug
 
 ## Related results
 
-- [Divided differences](../../../../Analysis/numerical-analysis/polynomial-and-spline-interpolation/divided-differences.md)
+- [Divided differences](../../../../Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/divided-differences.md)
 
 ## Sources
 

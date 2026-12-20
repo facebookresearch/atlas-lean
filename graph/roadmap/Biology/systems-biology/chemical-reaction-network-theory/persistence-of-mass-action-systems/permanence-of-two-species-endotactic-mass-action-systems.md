@@ -4,15 +4,29 @@ A reaction network is endotactic if for every direction $v$ the following holds 
 
 ## Depends on
 
+- [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
 - [Stoichiometric subspace](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
+- [Stoichiometric compatibility class](stoichiometric-compatibility-class.md)
+- [Stoichiometric compatibility classes are forward invariant](stoichiometric-compatibility-classes-are-forward-invariant.md)
+- [$\kappa$-variable mass-action system](kappa-variable-mass-action-system.md)
+- [Permanence on a forward invariant set](permanence-on-a-forward-invariant-set.md)
+- [Permanent $\kappa$-variable mass-action system](permanent-kappa-variable-mass-action-system.md)
+
+## Proof depends on
+
+- [Dominant source-monomial directional estimate](dominant-source-monomial-directional-estimate.md)
 
 ## Expansion
 
-1. Definitions: endotactic networks (with orthogonal reactions discarded before the extreme sources are found), $\kappa$-variable mass-action systems with a piecewise differentiable rate-constant function, and permanence with one compact set per compatibility class.
-2. The construction of a family of invariant polygons $P(\alpha)$ in the positive quadrant, decreasing with $\alpha$, from the endotactic condition (the source's construction before Theorem 6.4).
-3. The proof that trajectories enter and remain in a polygon, giving permanence.
-4. The relation with the [extended permanence conjecture](../../reaction-network-structure/extended-permanence-conjecture.md).
+- Define the polygon boundary $\mathcal P(\alpha)$, for $\alpha\in(0,\alpha_0)$, by conditions (P1)–(P5) and (P*) (§5).
+- Prove that $\mathcal P(\alpha)$ exists and is the boundary of a convex polygon, that it varies continuously with $\alpha$, and that the convex hulls $\operatorname{conv}(\mathcal P(\alpha))$ decrease in $\alpha$ and cover $\mathbb R^2_{>0}$ (Section 5, equation (5.1)).
+- Let $\Phi(x,y)=\alpha$ for $(x,y)\in\mathcal P(\alpha)$, and let $\Phi_1,\Phi_2$ be the smooth functions that define $\Phi$ on the two sides of a fractional index curve. Prove that for every compact set $K\subset\mathbb R^2_{>0}$ there is $\zeta>0$ such that $\nabla\Phi_1(c(t))\cdot\dot c(t)>\zeta$ and $\nabla\Phi_2(c(t))\cdot\dot c(t)>\zeta$ whenever $c(t)\in K$ (§6.2, proof of Theorem 6.4).
+- Define the subgradient (Rockafellar and Wets, Definition 8.3).
+- Define strict continuity (Rockafellar and Wets, Definition 9.1).
+- Prove that if $\varphi:[0,t]\to\mathbb R$ is strictly continuous, then $\varphi(t)-\varphi(0)=s\,t$ for some $\tau\in(0,t)$ and some $s$ in the convex hull of $\partial\varphi(\tau)$ (Rockafellar and Wets, Theorem 10.48).
+- Prove that if $\Phi$ is strictly continuous and $c$ is a smooth curve, then $\partial(\Phi\circ c)(t)\subseteq\{v\cdot\dot c(t)\mid v\in\partial\Phi(c(t))\}$ (Rockafellar and Wets, Theorem 10.6).
 
 ## Sources
 
 - G. Craciun, F. Nazarov and C. Pantea, Persistence and permanence of mass-action and power-law dynamical systems, SIAM J. Appl. Math. 73 (2013), 305–329, Theorem 6.4. <https://arxiv.org/abs/1010.3050>
+- R. T. Rockafellar and R. J.-B. Wets, *Variational Analysis*, Grundlehren der mathematischen Wissenschaften 317, Springer, 1998, Definitions 8.3 and 9.1, Theorems 10.6 and 10.48.

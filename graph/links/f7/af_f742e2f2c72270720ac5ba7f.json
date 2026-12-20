@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution-size-and-width/refutation-narrow.md"}], "id": "af_f742e2f2c72270720ac5ba7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.TheoryOfComputation.BenSassonWigdersonWanted.refutation_narrow"}}]}

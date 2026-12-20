@@ -63,15 +63,12 @@ theorem eulerTerm_mul (σ : ℝ) {m n : ℕ} (h : m.Coprime n) :
   · rw [ite_eq_right_of_eq_false _ _ (eq_false fun h' ↦ hmN (Nat.coprime_mul_iff_left.1 h').1),
       ite_eq_right_of_eq_false _ _ (eq_false hmN), zero_mul]
 
--- `e ↦ F(p ^ e)` is summable for a prime `p` when `F` is.
-theorem summable_pow {σ : ℝ} (hF : Summable (eulerTerm a b N σ)) {p : ℕ} (hp : p.Prime) :
-    Summable fun e ↦ eulerTerm a b N σ (p ^ e) :=
-  hF.comp_injective (Nat.pow_right_injective hp.two_le)
-
 -- Each local factor `∑_e F(p ^ e)` is at least `1`.
 theorem one_le_tsum_pow {σ : ℝ} (hF : Summable (eulerTerm a b N σ)) {p : ℕ} (hp : p.Prime) :
     1 ≤ ∑' e, eulerTerm a b N σ (p ^ e) := by
-  have := (summable_pow hF hp).le_tsum 0 fun e _ ↦ eulerTerm_nonneg σ _
+  have hs : Summable fun e ↦ eulerTerm a b N σ (p ^ e) :=
+    hF.comp_injective (Nat.pow_right_injective hp.two_le)
+  have := hs.le_tsum 0 fun e _ ↦ eulerTerm_nonneg σ _
   rwa [pow_zero, eulerTerm_one] at this
 
 /-- **The Euler product, truncated.** For `a b : ℕ → ℂ`, `N : ℕ` and `σ : ℝ` such that

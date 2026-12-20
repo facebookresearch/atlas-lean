@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/random-reshuffling/random-reshuffling-epoch-zero.md"}], "id": "af_9ad7bdbea54d42930cf1edc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.randomReshuffling_epoch_zero"}}]}
