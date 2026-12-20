@@ -43,7 +43,7 @@ any prescribed finite bound as the finite exponent tends to infinity. The measur
 finite or σ-finite.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.4, p. 155, hint p. 441. -/
+Exercise 15.4, p. 155, hint p. 441 (not read; unverified). -/
 theorem tendsto_eLpNorm_top_of_infinite_essSup {X E : Type*} [MeasurableSpace X]
     [NormedAddCommGroup E] {μ : Measure X} {f : X → E} (hf : AEStronglyMeasurable f μ)
     (hInf : eLpNorm f ∞ μ = ∞) : Tendsto (fun p : ℝ≥0 ↦ eLpNorm f p μ) atTop (𝓝 ∞) := by
@@ -81,7 +81,7 @@ exponent tends to infinity. In particular the norms tend to infinity if $f$ is n
 bounded; no finite moment is required.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
-Exercise 15.4, p. 155, hint p. 441. -/
+Exercise 15.4, p. 155, hint p. 441 (not read; unverified). -/
 theorem tendsto_eLpNorm_highExponent_finiteMeasure {X E : Type*} [MeasurableSpace X]
     [NormedAddCommGroup E] {μ : Measure X} [IsFiniteMeasure μ] {f : X → E}
     (hf : AEStronglyMeasurable f μ) :
