@@ -19,4 +19,4 @@ Given a finite promise template $(\mathbb A,\mathbb B)$ with $|A|\le 3$, let $W$
 
 ## Sources
 
-- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” arXiv:2504.04639v4 (25 May 2026; listed among the accepted papers of FOCS 2025), Theorem 1.2(2)(i–iv) in §3 and its proof in §§9.4.1–9.4.2.
+- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” FOCS 2025, doi:10.1109/FOCS63196.2025.00070; arXiv:2504.04639v4, Theorem 1.2(2)(i–iv) in §3 and its proof in §§9.4.1–9.4.2.

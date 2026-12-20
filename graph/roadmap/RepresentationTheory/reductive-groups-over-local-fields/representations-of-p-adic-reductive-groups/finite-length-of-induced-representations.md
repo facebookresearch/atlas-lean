@@ -50,6 +50,8 @@ generated and admissible.
   §2.1 (admissibility of extensions), Theorem 3.3.1, Corollary 6.3.7, the Corollary of the
   Corollary 6.3.8 (induction of admissible representations of finite length) and Theorem 6.3.10
   (item 3).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states a form of item 2 for $\mathrm{GL}_n$ as `GlobalTheory.Published.BernsteinZelevinskyFiniteness`.

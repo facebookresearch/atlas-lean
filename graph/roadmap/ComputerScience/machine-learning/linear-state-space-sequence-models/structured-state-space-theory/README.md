@@ -13,4 +13,4 @@ Continuous-to-discrete theory of structured state-space sequence models (SSMs): 
 ## Related topics
 
 - [Time-invariant state-space layers are lower-triangular Toeplitz matrices](../lti-ssm-eq-lower-toeplitz.md): equivalence of linear state-space recurrence and causal convolution
-- [Zero-order-hold sampling of a linear time-invariant system](../../../../Analysis/control-theory/sampled-data-systems/zero-order-hold-sampled-system.md): zero-order-hold sampled-data discretization of linear systems
+- [Zero-order-hold sampling of a linear time-invariant system](../../../../Analysis/control-theory/transfer-functions-and-feedback/sampled-data-systems/zero-order-hold-sampled-system.md): zero-order-hold sampled-data discretization of linear systems
