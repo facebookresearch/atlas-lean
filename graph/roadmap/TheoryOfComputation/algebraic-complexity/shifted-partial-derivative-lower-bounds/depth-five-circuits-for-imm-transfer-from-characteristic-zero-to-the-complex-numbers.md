@@ -1,0 +1,11 @@
+# Depth-five circuits for iterated matrix multiplication transfer from characteristic zero to the complex numbers
+
+The input polynomial is the $(0,0)$ entry of the ordered product of $n$ generic $n\times n$ matrices with independent variables (zero at $n=0$). Circuits consist of scalar or variable leaves and five layers: weighted sums, products, weighted sums, products, and one final weighted sum. Each sum has a common formal input degree even for entries with zero weight; empty sums have degree zero. Product degree is the sum of the formal degrees in its input list, with repetitions counted. Size is the total number of leaves and gates including the output. For every field $K$ of characteristic zero and every $n$, if a circuit over $K$ computes the input polynomial over $K$, then some circuit over $\mathbb{C}$ of the same size computes the input polynomial over $\mathbb{C}$.
+
+## Proof depends on
+
+- [Countable fields of characteristic zero embed in the complex numbers](countable-fields-of-characteristic-zero-embed-in-the-complex-numbers.md)
+
+## Sources
+
+- OpenAI, [`OAI.Problem335.exists_complex_circuit`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Algebra/DepthFive/CharacteristicZeroTransfer.lean#L44-L51), at commit `3344da59991e` of the openai/math repository, with the circuit model of the [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DepthFive.lean#L12-L106). The proof of `OAI.Problem335.main` uses this lemma through [`characteristic_zero_depth_five_lower_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Algebra/DepthFive/Bounds.lean#L21-L23). The development has no `sorry` and no axioms of its own, and its Comparator configuration [`ComparatorChallenges/DepthFive.json`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DepthFive.json) checks `OAI.Problem335.main` against the challenge statement with the axioms `propext`, `Quot.sound` and `Classical.choice` only; the repository's [Comparator instructions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/README.md) describe the check.
