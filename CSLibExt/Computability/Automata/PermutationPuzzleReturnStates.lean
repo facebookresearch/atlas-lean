@@ -12,7 +12,7 @@ public import Mathlib.Computability.DFA
 public import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic
 
-/-! # Distinct reversible positions have different return languages -/
+/-! # Distinct reachable positions of a reversible puzzle have different return languages -/
 
 @[expose] public section
 namespace ReturnPuzzle
@@ -30,11 +30,14 @@ def machine {A Q : Type*} (move : A → Equiv.Perm Q) (home : Q) : DFA A Q :=
   ⟨fun q a => move a q,home,{home}⟩
 
 /-- **Reachable puzzle positions are pairwise distinguishable by undoing their prefixes.**
-Assume each move has a letter acting as its inverse. The word obtained by reversing a
-prefix and inverting its letters returns its endpoint to the solved position. No other
-endpoint is returned there by that same suffix. Consequently any DFA for the return
-language has at least as many states as any finite family of distinct reachable positions.
-This is a lower bound on the reachable orbit, not an enumeration of a physical puzzle.
+Let every letter $a$ act on positions by a permutation, with a letter $\mathrm{inv}(a)$ acting
+as its inverse, and let $M$ be the return-to-start automaton with solved position $h$.
+Suppose $D$ is a DFA with a finite state set $S$ accepting the same language as $M$, and
+$(w_i)_{i\in I}$, with $I$ finite, are words whose endpoints from $h$ in $M$ are pairwise
+distinct. Then, for every word $w$ and position $q$, the word obtained by reversing $w$ and
+inverting its letters takes $q$ to $h$ if and only if $q$ is the endpoint of $w$ from $h$;
+and $|I|\le|S|$. The bound is on the number of states of the recogniser $D$, not on the
+number of positions.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.4 and §3.8 (fooling sets), pp. 6–7 and 13–14,
