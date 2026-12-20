@@ -10,4 +10,4 @@ module
 
 import MathlibExt.NumberTheory.GaussianConductorSquareNormDefect
 
-#print axioms MathlibExt.NumberTheory.gaussian_conductor_square_norm_defect
+#print axioms MathlibExt.NumberTheory.gaussian_order_ideal_square_norm_defect

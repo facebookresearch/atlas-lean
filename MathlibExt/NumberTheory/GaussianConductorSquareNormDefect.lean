@@ -17,9 +17,10 @@ import Mathlib.Tactic
 /-!
 # A squared ideal in the nonmaximal Gaussian order
 
-Use coordinates $a+b\sqrt{-4}$, embedded as $a+2bi$ in the Gaussian integers. The
-conductor ideal has even real coordinate. Its square is cut out by two congruences, one
-modulo four and one modulo two, so the additive quotient has eight elements.
+Use coordinates $a+b\sqrt{-4}$, embedded as $a+2bi$ in the Gaussian integers. The ideal
+$[2,2\sqrt{-4}]$ consists of the elements with even real coordinate. Its square is cut out by
+two congruences, one modulo four and one modulo two, so the additive quotient has eight
+elements.
 -/
 
 namespace MathlibExt.NumberTheory
@@ -50,14 +51,18 @@ private lemma size (r t : ℕ) [NeZero r] [NeZero t] (h₁ : (r : ℤ) ∣ -4 * 
   rw [ker,Nat.card_congr (QuotientAddGroup.quotientKerEquivOfSurjective f onto).toEquiv]
   simp
 
-/-- **The Gaussian conductor of index two has square of index eight.**
-The order is identified with the Gaussian integers having even imaginary coordinate by the
-specified embedding. Norm means additive index in that order.
+/-- **The ideal $[2,2\sqrt{-4}]$ of $\mathbb Z[\sqrt{-4}]$ has index two and its square has index
+eight.**
+There are an injective ring map $j:\mathbb Z[\sqrt{-4}]\to\mathbb Z[i]$ with
+$j(a+b\sqrt{-4})=a+2bi$, whose range is the set of Gaussian integers with even imaginary part,
+and an ideal $I$ of $\mathbb Z[\sqrt{-4}]$ such that $a+b\sqrt{-4}\in I$ exactly when $a$ is even
+and $a+b\sqrt{-4}\in I^2$ exactly when $4\mid a$ and $b$ is even. The quotient ring
+$\mathbb Z[\sqrt{-4}]/I$ has $2$ elements and $\mathbb Z[\sqrt{-4}]/I^2$ has $8$.
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2017, Lecture 18, §18.2,
-worked example before Corollary 18.6, p. 3,
+Warning 18.5 (the worked example before Corollary 18.6), p. 3,
 <https://math.mit.edu/classes/18.783/2017/LectureNotes18.pdf>. -/
-public theorem gaussian_conductor_square_norm_defect :
+public theorem gaussian_order_ideal_square_norm_defect :
     ∃ (j : Zsqrtd (-4) →+* Zsqrtd (-1)) (I : Ideal (Zsqrtd (-4))),
       Function.Injective j ∧ (∀ z, (j z).re=z.re ∧ (j z).im=2*z.im) ∧
       (∀ z, z ∈ j.range ↔ Even z.im) ∧ (∀ z, z ∈ I ↔ Even z.re) ∧
