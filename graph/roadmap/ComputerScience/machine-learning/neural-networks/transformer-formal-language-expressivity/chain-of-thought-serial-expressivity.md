@@ -12,13 +12,13 @@ Under the uniform log-precision model of Merrill and Sabharwal (ICLR 2024):
 
 ## Depends on
 
-- [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
+- [Strict attention mask](../transformer-recognizers/masked-hard-attention-transformers/strict-mask.md)
 - [Transformer expressivity: Turing completeness vs log-precision TC0 upper bound](../../transformers-and-language-models/transformer-expressivity-turing-completeness-vs-log-precisio.md)
 - [Deterministic logarithmic space](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/log-space.md)
 
 ## Proof depends on
 
-- [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
+- [Unmasked positions](../transformer-recognizers/masked-hard-attention-transformers/visible-2.md)
 - [Transformer expressivity: Turing completeness vs log-precision TC0 upper bound](../../transformers-and-language-models/transformer-expressivity-turing-completeness-vs-log-precisio.md)
 - [Deterministic logarithmic space](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/log-space.md)
 

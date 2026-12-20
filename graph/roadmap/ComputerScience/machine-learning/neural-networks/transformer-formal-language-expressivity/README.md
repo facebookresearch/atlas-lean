@@ -2,7 +2,6 @@
 
 Formal-language and circuit-complexity characterizations of fixed-depth transformer encoders and autoregressive decoders: unique-hard-attention formal-language recognizers, Hahn's hard-attention and softmax limitations on Parity, membership in non-uniform $\mathsf{AC}^0$, characterization of masked hard attention by $\mathsf{FO}[<]$, and serial expressivity with chain of thought.
 
-- [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
 - [Hard-attention transformers cannot compute Parity or 2-Dyck](hard-attention-cannot-compute-parity.md)
 - [Lipschitz sensitivity limitation of softmax transformers](softmax-attention-lipschitz-limitation-on-parity.md)
 - [Unique-hard-attention transformers lie in non-uniform $\mathsf{AC}^0$](unique-hard-attention-in-ac0.md)
