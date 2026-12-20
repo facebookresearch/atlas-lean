@@ -34,35 +34,39 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   {D : Type uD} [Category.{vD} D] [Abelian D] [HasDerivedCategory.{wD} D]
   (F : C ⥤ D) [F.Additive]
 
-local notation "FH" => F.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh
-local notation "W" => HomotopyCategory.quasiIso C (.up ℤ)
-local notation "RF" => FH.totalRightDerived DerivedCategory.Qh W
-local notation "uF" => FH.totalRightDerivedUnit DerivedCategory.Qh W
+set_option quotPrecheck false in
+local notation "FH" => F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
+set_option quotPrecheck false in
+local notation "W" => HomotopyCategory.quasiIso C (ComplexShape.up ℤ)
+set_option quotPrecheck false in
+local notation "RF" => (FH).totalRightDerived DerivedCategory.Qh W
+set_option quotPrecheck false in
+local notation "uF" => (FH).totalRightDerivedUnit DerivedCategory.Qh W
 
 /-- The total right-derived unit on cochain complexes, expressed through the
 cochain localization and the induced homotopy functor. -/
 def totalRightDerivedCochainUnit :
-    F.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q ⟶ DerivedCategory.Q ⋙ RF := by
-  let source : F.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q ≅
-      HomotopyCategory.quotient C (.up ℤ) ⋙ FH :=
+    F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q ⟶ DerivedCategory.Q ⋙ RF := by
+  let source : F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q ≅
+      HomotopyCategory.quotient C (ComplexShape.up ℤ) ⋙ FH :=
     isoWhiskerLeft _ (DerivedCategory.quotientCompQhIso D).symm ≪≫
       (Functor.associator _ _ _).symm ≪≫
-      isoWhiskerRight (F.mapHomotopyCategoryFactors (.up ℤ)).symm DerivedCategory.Qh ≪≫
+      isoWhiskerRight (F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).symm DerivedCategory.Qh ≪≫
       Functor.associator _ _ _
-  let target : HomotopyCategory.quotient C (.up ℤ) ⋙ (DerivedCategory.Qh ⋙ RF) ≅
+  let target : HomotopyCategory.quotient C (ComplexShape.up ℤ) ⋙ (DerivedCategory.Qh ⋙ RF) ≅
       DerivedCategory.Q ⋙ RF :=
     (Functor.associator _ _ _).symm ≪≫
       isoWhiskerRight (DerivedCategory.quotientCompQhIso C) RF
-  exact source.hom ≫ whiskerLeft (HomotopyCategory.quotient C (.up ℤ)) uF ≫ target.hom
+  exact source.hom ≫ whiskerLeft (HomotopyCategory.quotient C (ComplexShape.up ℤ)) uF ≫ target.hom
 
 /-- The cochain unit component retains both localization comparison maps. -/
 lemma totalRightDerivedCochainUnit_app (K : CochainComplex C ℤ) :
     F.totalRightDerivedCochainUnit.app K =
       (DerivedCategory.quotientCompQhIso D).inv.app
-          ((F.mapHomologicalComplex (.up ℤ)).obj K) ≫
-        DerivedCategory.Qh.map ((F.mapHomotopyCategoryFactors (.up ℤ)).inv.app K) ≫
-        uF.app ((HomotopyCategory.quotient C (.up ℤ)).obj K) ≫
-        RF.map ((DerivedCategory.quotientCompQhIso C).hom.app K) := by
+          ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≫
+        DerivedCategory.Qh.map ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).inv.app K) ≫
+        (uF).app ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj K) ≫
+        (RF).map ((DerivedCategory.quotientCompQhIso C).hom.app K) := by
   simp only [totalRightDerivedCochainUnit, Iso.trans_hom, NatTrans.comp_app,
     isoWhiskerLeft_hom, isoWhiskerRight_hom, whiskerLeft_app, whiskerRight_app,
     Functor.associator_hom_app, Functor.associator_inv_app, Category.id_comp,
@@ -71,15 +75,15 @@ lemma totalRightDerivedCochainUnit_app (K : CochainComplex C ℤ) :
 /-- The cochain unit is natural for maps between complexes with arbitrary tails. -/
 @[reassoc]
 lemma totalRightDerivedCochainUnit_naturality {K L : CochainComplex C ℤ} (f : K ⟶ L) :
-    DerivedCategory.Q.map ((F.mapHomologicalComplex (.up ℤ)).map f) ≫
+    DerivedCategory.Q.map ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map f) ≫
         F.totalRightDerivedCochainUnit.app L =
-      F.totalRightDerivedCochainUnit.app K ≫ RF.map (DerivedCategory.Q.map f) :=
+      F.totalRightDerivedCochainUnit.app K ≫ (RF).map (DerivedCategory.Q.map f) :=
   F.totalRightDerivedCochainUnit.naturality f
 
 /-- The total cochain unit is invertible at every K-injective complex. -/
 instance isIso_totalRightDerivedCochainUnit_app (I : CochainComplex C ℤ) [I.IsKInjective] :
     IsIso (F.totalRightDerivedCochainUnit.app I) := by
-  letI : IsIso (uF.app ((HomotopyCategory.quotient C (.up ℤ)).obj I)) :=
+  letI : IsIso ((uF).app ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I)) :=
     isIso_rightDerivedUnit_app_of_isKInjective FH DerivedCategory.Qh RF uF I
   rw [F.totalRightDerivedCochainUnit_app]
   infer_instance
@@ -88,9 +92,9 @@ instance isIso_totalRightDerivedCochainUnit_app (I : CochainComplex C ℤ) [I.Is
 @[reassoc]
 lemma totalRightDerivedCochainUnit_map_to_kInjective
     {K I : CochainComplex C ℤ} (q : K ⟶ I) [I.IsKInjective] :
-    F.totalRightDerivedCochainUnit.app K ≫ RF.map (DerivedCategory.Q.map q) ≫
+    F.totalRightDerivedCochainUnit.app K ≫ (RF).map (DerivedCategory.Q.map q) ≫
         inv (F.totalRightDerivedCochainUnit.app I) =
-      DerivedCategory.Q.map ((F.mapHomologicalComplex (.up ℤ)).map q) := by
+      DerivedCategory.Q.map ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map q) := by
   rw [← F.totalRightDerivedCochainUnit_naturality_assoc]
   simp
 

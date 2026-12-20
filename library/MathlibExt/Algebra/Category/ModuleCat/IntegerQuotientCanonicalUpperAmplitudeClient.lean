@@ -39,20 +39,25 @@ namespace CategoryTheory.IntegerQuotientCanonicalUpperAmplitudeClient
 
 open Limits IntegerQuotientDerivedCoefficientClient
 
+/-- The quotient coefficient ring with four elements. -/
 abbrev R := ZMod 4
+/-- The free rank-one module over the quotient coefficient ring. -/
 abbrev V : ModuleCat.{0} R := ModuleCat.of R R
 
 local notation "F" => integerQuotientRestriction
 
+/-- The original singleton cochain complex concentrated in degree minus two. -/
 abbrev singleton : CochainComplex (ModuleCat.{0} R) ℤ :=
   (CochainComplex.singleFunctor (ModuleCat.{0} R) (-2)).obj V
 
+/-- The original degree-zero singleton used for the shift and truncation bounds. -/
 abbrev zeroSingleton : CochainComplex (ModuleCat.{0} R) ℤ :=
   (CochainComplex.singleFunctor (ModuleCat.{0} R) 0).obj V
 
 instance singleton_isLE_negTwo : singleton.IsLE (-2) := by infer_instance
 instance zeroSingleton_isLE_zero : zeroSingleton.IsLE 0 := by infer_instance
 
+/-- Sharp-degree cohomology of the termwise integer restriction of the singleton. -/
 abbrev RawCohomology : ModuleCat.{0} ℤ :=
   ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj singleton).homology (-2)
 
@@ -64,9 +69,12 @@ def rawSharpIso : F.obj V ≅ RawCohomology :=
       ((HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) (-2)).symm.app V)
       (-2)
 
+/-- The raw sharp-degree class of one through the constructed singleton chart. -/
 def rawOne : RawCohomology := rawSharpIso.hom.hom (1 : R)
+/-- The raw sharp-degree class of two through the constructed singleton chart. -/
 def rawTwo : RawCohomology := rawSharpIso.hom.hom (2 : R)
 
+/-- The sharp-degree homology map of the original doubling coefficient transformation. -/
 def rawCoefficient : RawCohomology ⟶ RawCohomology :=
   HomologicalComplex.homologyMap
     ((integerQuotientDouble.mapHomologicalComplex (ComplexShape.up ℤ)).app singleton) (-2)
@@ -105,6 +113,7 @@ local notation "RF" =>
   (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived
     DerivedCategory.Qh (HomotopyCategory.quasiIso (ModuleCat.{0} R) (ComplexShape.up ℤ))
 
+/-- Sharp-degree cohomology of the actual canonical total right-derived singleton. -/
 abbrev CanonicalCohomology : ModuleCat.{0} ℤ :=
   (DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) (-2)).obj
     (RF.obj (DerivedCategory.Q.obj singleton))
@@ -114,9 +123,11 @@ any computing model. -/
 def canonicalOne : CanonicalCohomology :=
   (F.totalRightDerivedCohomologyUnit singleton (-2)).hom rawOne
 
+/-- The class of two under the actual canonical cohomology unit. -/
 def canonicalTwo : CanonicalCohomology :=
   (F.totalRightDerivedCohomologyUnit singleton (-2)).hom rawTwo
 
+/-- The sharp-degree component of the canonical total-derived doubling transformation. -/
 def canonicalCoefficient : CanonicalCohomology ⟶ CanonicalCohomology :=
   (DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) (-2)).map
     ((Functor.totalRightDerivedCoefficient integerQuotientDouble).app
