@@ -43,7 +43,7 @@ The following results are needed for finite groups and, more generally, for grou
 
 ## Related results
 
-- [Krull–Schmidt theorem for groups with operators](krull-schmidt-theorem-for-groups-with-operators.md)
+- [Krull–Schmidt theorem for groups with operators](direct-decompositions-with-operators/README.md)
 
 ## Sources
 
