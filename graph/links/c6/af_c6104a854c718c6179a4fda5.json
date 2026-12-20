@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/facility-location-without-money/strategyproof-facility-location-on-the-line/leftmost-exists.md"}], "id": "af_c6104a854c718c6179a4fda5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FacilityLocation.leftmost_exists"}}]}

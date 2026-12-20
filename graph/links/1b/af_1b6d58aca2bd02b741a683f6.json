@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/finite-population-survey-sampling/rand-exp-sample-mean.md"}], "id": "af_1b6d58aca2bd02b741a683f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Sampling.randExp_sampleMean"}}]}

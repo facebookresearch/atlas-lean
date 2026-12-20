@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/matrix-spaces-wong-sequences-and-blow-ups/grid-reduction-preserving-a-nonzero-matrix-minor/reduce-minor-grid-with-trace.md"}], "id": "af_6fd98713db9a2621fb1963f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.reduceMinorGridWithTrace"}}]}

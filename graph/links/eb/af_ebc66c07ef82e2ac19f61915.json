@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/knot-diagrams/admits-alternating-diagram-of-double-poi.md"}], "id": "af_ebc66c07ef82e2ac19f61915", "object": [{"location": {"declaration": "MathlibExt.Topology.Knot.Euclidean.ParametrizedLink.admitsAlternatingDiagram_of_doublePointSet_eq_empty"}}]}

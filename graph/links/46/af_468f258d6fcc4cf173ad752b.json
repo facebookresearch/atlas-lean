@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/is-af-of-finite-dimensional.md"}], "id": "af_468f258d6fcc4cf173ad752b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.isAF_of_finiteDimensional"}}]}

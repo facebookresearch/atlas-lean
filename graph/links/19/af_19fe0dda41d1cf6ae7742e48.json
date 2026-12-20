@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/pauli-expansion-of-a-matrix.md"}], "id": "af_19fe0dda41d1cf6ae7742e48", "object": [{"location": {"declaration": "MathlibExt.Quantum.PauliExpansion.sum_pauliCoeff_smul_hermPauli"}}]}

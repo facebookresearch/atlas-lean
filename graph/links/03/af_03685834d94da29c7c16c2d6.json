@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/foldable-codes-and-binary-tower-commitments/monomial.md"}], "id": "af_03685834d94da29c7c16c2d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WiedemannTower.monomial"}}]}

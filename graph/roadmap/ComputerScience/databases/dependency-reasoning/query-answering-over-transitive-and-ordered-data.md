@@ -8,12 +8,12 @@ Open-world query answering asks whether a finite set of facts and first-order co
 
 - over transitive relations, written $\mathrm{QA}^{tr}(F_0, \Sigma, Q)$: each distinguished relation $R^+_i$ must be transitive in $F$ (not necessarily reflexive);
 - over transitive closure, written $\mathrm{QA}^{tc}(F_0, \Sigma, Q)$: each distinguished relation $R^+_i$ must be the transitive closure in $F$ of a corresponding binary base relation $R_i \in \sigma_B$;
-- over linear orders, written $\mathrm{QA}^{lin}(F_0, \Sigma, Q)$: each distinguished relation $<_i$ must be a [strict linear order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md) (transitive, irreflexive and total) on the elements of $F$.
+- over linear orders, written $\mathrm{QA}^{lin}(F_0, \Sigma, Q)$: each distinguished relation $<_i$ must be a [strict linear order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md) (transitive, irreflexive and total) on the elements of $F$.
 
 ## Depends on
 
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Answers of a conjunctive query](../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 
 ## Proof depends on
 

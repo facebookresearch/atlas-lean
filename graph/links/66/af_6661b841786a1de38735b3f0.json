@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/condition-numbers-of-sign-matrices/one-le-condition-number.md"}], "id": "af_6661b841786a1de38735b3f0", "object": [{"location": {"declaration": "Matrix.SignConditionNumber.one_le_conditionNumber"}}]}

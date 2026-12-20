@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/mem-unit-elim-rules.md"}], "id": "af_59494163145e0ef21c81675b", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.mem_unitElim_rules"}}]}

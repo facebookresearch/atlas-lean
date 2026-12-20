@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/total-tardiness-scheduling/total-tardiness-mem-np.md"}], "id": "af_23b2cd212fc56bb6c2d57e58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.TotalTardiness.totalTardiness_mem_NP"}}]}

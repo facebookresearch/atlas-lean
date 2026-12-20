@@ -8,7 +8,7 @@ For every $k\ge 1$ there is a finite simple graph $G$ with $\mathrm{fw}_1(G)>k$.
 
 ## Proof depends on
 
-- [Erdős's theorem on graphs of high girth and high chromatic number](../../../graph-coloring/part-01/erdos-high-girth-chromatic.md)
+- [Erdős's theorem on graphs of high girth and high chromatic number](../../../graph-coloring/chromatic-number-girth-and-cycle-lengths/erdos-high-girth-chromatic.md)
 
 ## Sources
 

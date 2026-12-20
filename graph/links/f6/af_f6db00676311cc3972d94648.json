@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/differential-calculus/kemperman-s-inequality-and-monotonicity/monotone-on-i.md"}], "id": "af_f6db00676311cc3972d94648", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ErdosProblem1125.monotoneOn_I"}}]}

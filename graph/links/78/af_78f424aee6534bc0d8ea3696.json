@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/bayes-classifier/avg-risk-le.md"}], "id": "af_78f424aee6534bc0d8ea3696", "object": [{"location": {"declaration": "Cslib.MachineLearning.BayesClassifier.IsPosteriorArgmax.avgRisk_le"}}]}

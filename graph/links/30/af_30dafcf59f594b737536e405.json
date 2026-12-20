@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exact-limits/homology-limit-iso-hom-comp.md"}], "id": "af_30dafcf59f594b737536e405", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.homologyLimitIso_hom_comp_π"}}]}

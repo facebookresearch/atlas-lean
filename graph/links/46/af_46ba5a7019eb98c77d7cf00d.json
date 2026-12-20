@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/paging-and-k-server/match-dist-last-config-le-trace-cost.md"}], "id": "af_46ba5a7019eb98c77d7cf00d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.KServer.matchDist_lastConfig_le_traceCost"}}]}

@@ -11,7 +11,7 @@ solves the Dirichlet problem with all four sets of boundary data.
 ## Depends on
 
 - [Dirichlet data on the open edges of a rectangle](one-edge-dirichlet-problem.md)
-- [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 
 ## Proof depends on
 
