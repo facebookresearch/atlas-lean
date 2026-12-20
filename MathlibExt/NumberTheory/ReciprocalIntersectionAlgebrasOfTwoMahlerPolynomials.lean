@@ -496,7 +496,11 @@ and two simple points in characteristic thirteen. For $Q$ in characteristic two 
 geometric multiplicities coalesce at $(1,1)$. This concerns the reciprocal intersections,
 not equality of the two Mahler measures.
 
-Source: Fernando Rodriguez Villegas, [Course and Project Description: Periods and special values of L-functions](https://swc-math.github.io/aws/2002/02FRVCD.pdf#page=1), Problem 2, p. 1. The two Laurent polynomials come directly from the proposed measure identity. The reciprocal intersection algebras, degenerations and unit-circle loci are derived here.
+Source: Fernando Rodriguez Villegas, [Course and Project Description: Periods and special values
+of L-functions](https://swc-math.github.io/aws/2002/02FRVCD.pdf#page=1), Arizona Winter School
+2002, Problem 2, p. 1. The two Laurent polynomials come directly from the proposed measure
+identity. The reciprocal intersection algebras, degenerations and unit-circle loci are derived
+here.
 -/
 public theorem reciprocal_intersection_algebras_of_two_mahler_polynomials (R : Type*)
     [CommRing R] :
