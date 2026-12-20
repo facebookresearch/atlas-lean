@@ -14,9 +14,15 @@ where $\csc u=1/\sin u$. The centers of the two disks are not constrained to coi
 
 ## Proof depends on
 
-## Expansion
+## Remarks
 
-Separate the disk-in-a-wedge distance estimate from the diameter estimate for a disk containing a point and a second disk. The latter only gives a lower bound on the enclosing radius; it does not require finding the enclosing disk's center.
+**The source's claims beyond the statement above.**
+
+Damian and O’Rourke, CCCG 2003, §1.2: "The square is an interesting intermediate case. Here the one-piece partition is not optimal, but nor is the trivial lower bound approachable. So $\gamma^*\in(\gamma_{90^\circ},\gamma_1)$." §4: "the one-angle lower bound of $\gamma_{90^\circ}=1.20711$ (Table 1) cannot be approached."
+
+Here $\gamma^*$ is the [optimal circularity](optimal-circularity-of-a-square-partition.md) $\gamma_*$ of a convex partition of the unit square, $\gamma_1=\sqrt{2}$ is the circularity of the square as a single piece, and $\gamma_{90^\circ}=(1+\sqrt{2})/2$ is the bound above at $\theta=\pi/2$.
+
+The [square corner-neighbor lower bound](square-corner-neighbor-circularity-bound.md) states a larger lower bound for every finite convex partition of the unit square.
 
 ## Sources
 
