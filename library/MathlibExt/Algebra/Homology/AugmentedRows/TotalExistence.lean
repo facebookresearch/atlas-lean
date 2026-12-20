@@ -116,12 +116,15 @@ theorem diagonalInj_desc (s : Cofan (diagonalFamily P A ε hε n)) (d : Diagonal
       | zero =>
           have hpn : p = n := by change p + 0 = n at hpq; omega
           subst p
-          simp only [diagonalInj, diagonalDesc, targetDesc, Category.assoc,
-            eqToHom_refl, Category.id_comp, biprod.inr_desc, Iso.hom_inv_id_assoc]
+          dsimp only [diagonalInj, Nat.casesAuxOn]
+          simp only [diagonalDesc, targetDesc, Category.assoc,
+            eqToHom_refl, Category.id_comp, biprod.inr_desc, Iso.hom_inv_id_assoc] <;> rfl
       | succ m =>
-          simp only [diagonalInj, diagonalDesc, Category.assoc, biprod.inl_desc,
-            originalDesc, HomologicalComplex₂.ι_totalDesc, originalLeg,
-            Iso.hom_inv_id_assoc]
+          dsimp only [diagonalInj, Nat.casesAuxOn]
+          simp only [diagonalDesc, Category.assoc, biprod.inl_desc,
+            originalDesc, HomologicalComplex₂.ι_totalDesc]
+          dsimp only [originalLeg]
+          simp only [Category.assoc, Iso.hom_inv_id_assoc] <;> rfl
 
 /-- No other morphism from the diagonal biproduct has all the prescribed component values. -/
 theorem diagonalDesc_unique (s : Cofan (diagonalFamily P A ε hε n))
@@ -142,11 +145,13 @@ theorem diagonalDesc_unique (s : Cofan (diagonalFamily P A ε hε n))
         have h := (hf d).trans (diagonalInj_desc P A ε hε n s d).symm
         have h' := congrArg
           (fun g => (augmentedOriginalIso P A ε hε p m).inv ≫ g) h
-        simpa only [d, diagonalInj, Category.assoc, Iso.inv_hom_id_assoc] using h'
+        dsimp only [d, diagonalInj, Nat.casesAuxOn] at h'
+        simpa only [Category.assoc, Iso.inv_hom_id_assoc] using h'
   · let d : Diagonal n := ⟨⟨n, 0⟩, by simp⟩
     have h := (hf d).trans (diagonalInj_desc P A ε hε n s d).symm
     have h' := congrArg (fun g => (augmentedZeroIso P A ε hε n).inv ≫ g) h
-    simpa only [d, diagonalInj, Category.assoc, eqToHom_refl, Category.id_comp,
+    dsimp only [d, diagonalInj, Nat.casesAuxOn] at h'
+    simpa only [Category.assoc, eqToHom_refl, Category.id_comp,
       Iso.inv_hom_id_assoc] using h'
 
 /-- The diagonal biproduct satisfies the complete coproduct universal property. -/

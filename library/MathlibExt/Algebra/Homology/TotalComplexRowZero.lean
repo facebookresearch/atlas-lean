@@ -81,7 +81,9 @@ theorem totalAugmentationDownInt_comp
         (show B.flip.d 1 0 ≫ (a ≫ f) = 0 by
           rw [← Category.assoc, ha, zero_comp]))
     (𝟙 B) f (by
-      simp only [Functor.map_id, HomologicalComplex.id_f, Category.id_comp])
+      dsimp only [HomologicalComplex₂.flipFunctor]
+      change (𝟙 (B.flip.X 0)) ≫ (a ≫ f) = a ≫ f
+      exact Category.id_comp _)
   simpa only [HomologicalComplex₂.total.map_id, Category.id_comp] using h.symm
 
 /-- The zero row map has zero integer total augmentation. -/
