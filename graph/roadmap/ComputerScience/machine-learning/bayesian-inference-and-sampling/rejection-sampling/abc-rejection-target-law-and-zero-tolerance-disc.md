@@ -34,8 +34,8 @@ This condition is part of the claim, not a property of arbitrary summaries.
 
 ## Proof depends on
 
-- [Mass of a rectangle under a measure and a kernel](../../../../Probability/foundations/product-spaces-and-conditional-expectations/comp-prod-apply-prod.md)
-- [Finite intersections for independent functions](../../../../Probability/foundations/independent-events-and-random-variables/i-indep-fun-meas-bi-inter.md)
+- [Mass of a rectangle under a measure and a kernel](../../../../Probability/foundations/conditional-expectation-and-conditioning/product-spaces-and-conditional-expectations/comp-prod-apply-prod.md)
+- [Finite intersections for independent functions](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-meas-bi-inter.md)
 - [Normalization of the geometric law](../../../../Probability/distributions/discrete/geometric-distribution/has-sum-geometric-trials-pmf.md)
 - [First marginal of a measure composed with a Markov kernel](../../../../Biology/coalescent-theory/site-frequency-spectrum/poisson-mutation-on-the-kingman-genealogy/measure-preserving-fst-comp-prod.md)
 - [Bayes' rule for discrete observations](../bayes-rule/posterior-eq-bayes-posterior.md)
