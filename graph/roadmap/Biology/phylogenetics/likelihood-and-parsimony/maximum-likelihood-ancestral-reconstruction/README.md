@@ -15,4 +15,6 @@
 - [Pupko's joint reconstruction](pupko.md)
 - [Likelihood of Pupko's joint reconstruction](joint-lik-pupko.md)
 - [Pupko's reconstruction is a joint maximum-likelihood reconstruction](pupko-is-joint-ml.md)
+- [Marginal posterior on one topology](teb-posterior-unique.md)
+- [Integrating over topologies with the column's own weights](teb-posterior-column.md)
 - [Empirical Bayes marginal reconstruction integrated over topologies](empirical-bayes-marginal-reconstruction-integrated-over-topologies.md)
