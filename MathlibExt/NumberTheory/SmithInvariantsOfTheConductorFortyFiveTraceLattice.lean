@@ -404,7 +404,7 @@ order forty-five. The signed field discriminant is $3^{36}5^{18}$.
 
 Source: Robert B. Ash, [*A Course in Algebraic Number Theory*](https://faculty.math.illinois.edu/~r-ash/Ant/AntChapter7.pdf#page=4),
 §7.1, problems 1–3, and §§7.2.4–7, pp. 4–7; see also §2.2, problems 6–9,
-pp. 7–8, on dual bases. The size and structure of the trace-dual quotient
+pp. 7–8, on dual bases (not read; unverified). The size and structure of the trace-dual quotient
 at conductor forty-five are derived here. -/
 public theorem smith_invariants_of_the_conductor_forty_five_trace_lattice (K : Type*)
     [Field K] [NumberField K] [IsCyclotomicExtension { 45 } ℚ K] {z : K}
