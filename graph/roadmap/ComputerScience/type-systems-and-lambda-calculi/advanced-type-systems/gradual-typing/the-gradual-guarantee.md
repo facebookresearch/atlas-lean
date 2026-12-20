@@ -14,6 +14,7 @@ can change its behaviour only by introducing trapped cast errors (adding an anno
 
 - [Precision of gradual types and terms](precision-of-gradual-types-and-terms.md)
 - [The cast calculus and cast insertion](cast-calculus-and-cast-insertion.md)
+- [The gradually typed λ-calculus](the-gradually-typed-lambda-calculus.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/equalizers-kernels-and-images/idempotent-coequalizer-split/cofork.md"}], "id": "af_7b272fae06fb60ff755e2c97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.IdempotentCoequalizerSplit.cofork"}}]}

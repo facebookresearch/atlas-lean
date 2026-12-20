@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/random-k-sat/block-kill-probability-zero.md"}], "id": "af_fa485d30e09da2a83f6e714a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.RandomKSat.blockKillProbability_zero"}}]}

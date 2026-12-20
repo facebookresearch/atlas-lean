@@ -20,11 +20,11 @@ separating local stochastic variance, partial-participation client-sampling vari
 
 ## Proof depends on
 
+- [Heterogeneous non-i.i.d. multi-site federated estimation model](federated-non-iid-multi-site-model.md)
 - [Federated Averaging (FedAvg / Local SGD) protocol](fedavg-local-sgd-algorithm.md)
-
-## Expansion
-
-A good expansion states the intermediate results of the proof of Theorem I as Karimireddy et al. (2020) state them in Appendix D.2 (Theorem V, the detailed form of Theorem I, and its lemmas), with their locators: the bound on the client drift, the one-round progress bound under partial participation, and the choice of step sizes that gives the stated round complexities. It states no bound that the source does not state.
+- [Detailed strongly convex convergence of FedAvg under partial participation](fedavg-strongly-convex-detailed-convergence.md)
+- [Detailed convex convergence of FedAvg under partial participation](fedavg-convex-detailed-convergence.md)
+- [Detailed non-convex convergence of FedAvg under partial participation](fedavg-nonconvex-detailed-convergence.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/map-moduli-charts/fixed-base-change.md"}], "id": "af_5ee05d630808a17f65766b96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MapModuliCharts.fixedBaseChange"}}]}

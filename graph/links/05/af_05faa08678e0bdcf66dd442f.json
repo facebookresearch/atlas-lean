@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/weight/zero-weight.md"}], "id": "af_05faa08678e0bdcf66dd442f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.ScalarWeight.zeroWeight"}}]}

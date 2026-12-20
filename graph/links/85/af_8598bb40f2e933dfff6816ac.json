@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/binomial-chains/matrix-last-last.md"}], "id": "af_8598bb40f2e933dfff6816ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BinomialChain.matrix_last_last"}}]}

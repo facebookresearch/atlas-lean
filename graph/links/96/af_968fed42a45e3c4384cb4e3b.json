@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/categories-of-internal-modules/of-group-operations.md"}], "id": "af_968fed42a45e3c4384cb4e3b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ModuleObjCat.ofGroupOperations"}}]}

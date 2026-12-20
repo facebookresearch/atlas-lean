@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/missing-not-at-random-identification-with-a-shad/measure-real-eq-sum.md"}], "id": "af_d20a4d1465606c75efc274db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.measureReal_eq_sum"}}]}

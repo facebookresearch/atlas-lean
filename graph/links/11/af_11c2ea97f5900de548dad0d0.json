@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/alternating-automata/exists-depth-eq-zero-accepting-iff.md"}], "id": "af_11c2ea97f5900de548dad0d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.AlternatingFinite.exists_depth_eq_zero_accepting_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-08/shear-reduction/shear-kinetic-energy.md"}], "id": "af_0ccea57bcaac152d9c0d0856", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ShearReduction.shearKineticEnergy"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/tag-systems/step-eq-some-iff.md"}], "id": "af_8b98f812c486734f4dbf4b65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TagSystem.step_eq_some_iff"}}]}

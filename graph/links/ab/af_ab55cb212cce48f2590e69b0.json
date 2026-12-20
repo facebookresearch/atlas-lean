@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/digits/to-bytes-le-of-bytes-le.md"}], "id": "af_ab55cb212cce48f2590e69b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.toBytesLE_ofBytesLE"}}]}

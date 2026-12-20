@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/rectangular-subgame-payoffs/behavior.md"}], "id": "af_07db47c0d3fbd335678faf4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.RectangularSubgamePayoffs.Behavior"}}]}

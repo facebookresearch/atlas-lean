@@ -26,7 +26,7 @@ Here $0\cdot\infty=0$. At any scale where the signed convolution $(K_t*f)(x)=\in
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): a positive multiple of a ball indicator gives a multiple of a centered ball average after substitution.
+- [Change of variables on an injective differentiable image](../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): a positive multiple of a ball indicator gives a multiple of a centered ball average after substitution.
 - [Integral of a constant on a set](../../nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): each ball indicator contributes its volume to the mass of a radial step kernel.
 - [Monotone convergence theorem with suprema](../../monotone-convergence-theorem/lintegral-i-sup.md): passes from nonnegative radial step kernels to the integral against $|f(x-\cdot)|$.
 - [Norm of an integral](../../nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): at absolute convergence, the nonnegative integral bounds the absolute signed convolution.

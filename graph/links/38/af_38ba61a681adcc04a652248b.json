@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/skip-list/height-of-erase.md"}], "id": "af_38ba61a681adcc04a652248b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SkipList.heightOf_erase"}}]}

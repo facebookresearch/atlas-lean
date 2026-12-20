@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/localization-of-categories/original-equivalence/original-forward-inverse-projection.md"}], "id": "af_89223e74c3b26d3a9faa9a93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Localization.originalForwardInverse_projection"}}]}
