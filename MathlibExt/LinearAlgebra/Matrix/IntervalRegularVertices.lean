@@ -132,7 +132,7 @@ open IntervalVertices in
 For a square real midpoint matrix $A$ and entrywise nonnegative radii $\Delta$, every matrix
 $B$ with $|B-A|\le\Delta$ is nonsingular if and only if the determinants of
 $A-\operatorname{diag}(y)\Delta\operatorname{diag}(z)$ have a common strict sign as $y,z$
-range independently over all sign vectors. Merely testing for nonzero determinants is weaker.
+range independently over all sign vectors.
 
 Source: J. Rohn, *Forty Necessary and Sufficient Conditions for Regularity of Interval
 Matrices: A Survey*, Electronic Journal of Linear Algebra 18 (2009), 500–512,

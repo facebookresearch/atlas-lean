@@ -37,6 +37,8 @@ example (B : M) (hB : ∀ i j, |B i j - A i j| ≤ 1) : B.det ≠ 0 := by
 
 -- Upper triangular members with two independently uncertain diagonal entries. Every signed
 -- vertex is invertible, but the midpoint is singular: their signs cannot all agree.
+-- So nonzero signed-vertex determinants alone do not give regularity (compare Rohn's
+-- comment on (xxxi)-(xxxii), §6.3, pp. 509-510).
 private abbrev C : M := !![0, 2; 0, 0]
 
 example : (∀ y z : Fin 2 → ℝ, (∀ i, |y i| = 1) → (∀ i, |z i| = 1) →
