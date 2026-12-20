@@ -736,9 +736,12 @@ The groups are trivial through $r=3$. For $r=4,5$ they are $C_2^2$, for $r=6$ th
 $C_2^4$, and for $r=7$ it is $C_2^2\oplus C_4^2$. At level seven there are three nontrivial
 characters of conductor exponent four, twelve of exponent six and forty-eight of exponent
 seven; no others occur. In particular level five adds no new characters. With
-$g_r=1-|G_r|+\sum_{s=1}^r s(|G_s|-|G_{s-1}|)$ and $N_r=3|G_r|$, the genus and rational-place
-counts supplied by the class-field formula are $9$ and $12$ at both levels four and five,
-$69$ and $48$ at six, and $357$ and $192$ at seven. The finite unit quotients and the
+$g_r=1-|G_r|+\sum_{s=1}^r s(|G_s|-|G_{s-1}|)$ and $N_r=3|G_r|$, the values of $(g_r, N_r)$
+are $(9, 12)$ at both levels four and five, $(69, 48)$ at six, and $(357, 192)$ at seven.
+Reading $g_r$ and $N_r$ as the genus and the number of rational places of the corresponding
+class field is derived here, from the conductor–discriminant formula and the fact that
+$\infty$, $t$ and $t+1$ are all the degree-one places of $\mathbf F_2(t)$; the Lean statement
+proves only the values. The finite unit quotients and the
 conductor sums are the statement; no class-field existence theorem is being reproved.
 
 Source: Kristin Lauter and Michael Zieve, [Using class field theory to construct curves with many points](https://swc-math.github.io/aws/2000/00LZPD.pdf#page=2), §1, p. 2, the ray-class theorem and the splitting-place construction. The quadratic-prime tower and its conductor filtration are computed here.
