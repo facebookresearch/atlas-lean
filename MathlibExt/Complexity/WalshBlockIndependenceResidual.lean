@@ -19,9 +19,9 @@ open scoped BigOperators
 
 /-- **The block-independence residual is exactly a sum of mixed Walsh defects.**
 For a joint density relative to two uniform bit blocks, form the product of its actual
-marginals. Its squared distance from the joint density is the sum of the squared differences
-between joint coefficients and products of marginal coefficients. The terms with an empty
-label vanish. Factorization at all nonempty label pairs therefore characterizes independence.
+marginals. Its squared distance from the joint density is the sum, over pairs of nonempty
+labels, of the squared differences between joint coefficients and products of marginal
+coefficients. Factorization at all nonempty label pairs therefore characterizes independence.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 1.20, p. 29, defines densities relative to the uniform cube
