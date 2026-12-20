@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/homotopy-and-derived-categories/dg-categories-and-dg-functors/dgclosed-category/dg-closed-hom-comp.md"}], "id": "af_b404e67fa62a2856cf7a3591", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.dgClosedHom_comp"}}]}

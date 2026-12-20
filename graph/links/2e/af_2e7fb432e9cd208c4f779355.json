@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/discrete-dirac/discrete-dirac-eigenvalue-bound-of-mem-p.md"}], "id": "af_2e7fb432e9cd208c4f779355", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "lp.discreteDirac_eigenvalue_bound_of_mem_pointSpectrum"}}]}

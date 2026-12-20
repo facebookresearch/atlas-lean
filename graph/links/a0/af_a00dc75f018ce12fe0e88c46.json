@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/closed-monoidal-categories/closed-monoidal-categories-and-internal-homs/uncurry-lift-ihom.md"}], "id": "af_a00dc75f018ce12fe0e88c46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalClosed.uncurry_lift_ihom_μ"}}]}

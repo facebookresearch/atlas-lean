@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/ergodic-theorems-and-averages/maximal-birkhoff/pos-max-birkhoff-iff-pos-max-partial-sum.md"}], "id": "af_a5d3166cc6f4f1c469e226d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Birkhoff.pos_maxBirkhoff_iff_pos_maxPartialSum"}}]}

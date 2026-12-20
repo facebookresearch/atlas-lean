@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/sheaves-on-spaces/flasque-sheaves/injective-short-complex-short-exact.md"}], "id": "af_e714a83d950a4c57c03ed50d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.Sheaves.injectiveShortComplex_shortExact"}}]}

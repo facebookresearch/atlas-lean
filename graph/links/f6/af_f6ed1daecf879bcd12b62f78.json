@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/simplex-coordinates/simplex-map-comp.md"}], "id": "af_f6ed1daecf879bcd12b62f78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.simplexMap_comp"}}]}

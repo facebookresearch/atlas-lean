@@ -15,6 +15,7 @@
 - [Adjacency in a hypercube parity class](hypercube-parity-subgraph-adj.md)
 - [Hypercube parity classes consist of cube edges](hypercube-parity-subgraph-le.md)
 - [Hypercube parity classes are hexagon-free](hypercube-parity-subgraph-free-cycle-gra.md)
+- [Hypercube neighbors and coordinates](hypercube-neighbor-equiv.md)
 - [Edge count of a hypercube](hypercube-graph-edge-set-ncard.md)
 - [A large hypercube parity class](exists-large-hypercube-parity-subgraph.md)
 - [Four-cycle-free subgraphs of the hypercubes of dimensions one to six](hypercube-turan-number-cycle-graph-four.md)

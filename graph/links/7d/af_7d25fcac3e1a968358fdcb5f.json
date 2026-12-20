@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/has-at-most-orbits-add-constants.md"}], "id": "af_7d25fcac3e1a968358fdcb5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.hasAtMostOrbits_add_constants"}}]}

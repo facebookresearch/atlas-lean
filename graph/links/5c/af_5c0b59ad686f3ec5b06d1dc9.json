@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exact-functor-connecting/delta-map-functor.md"}], "id": "af_5c0b59ad686f3ec5b06d1dc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.ShortExact.delta_mapFunctor"}}]}

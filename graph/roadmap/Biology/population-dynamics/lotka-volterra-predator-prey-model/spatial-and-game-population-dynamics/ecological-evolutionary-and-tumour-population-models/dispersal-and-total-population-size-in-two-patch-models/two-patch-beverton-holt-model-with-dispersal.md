@@ -14,7 +14,7 @@ Here $\delta=0$ means isolated patches, $\delta=1/2$ equalizes the two patches a
 
 $$\lim_{t\to\infty}(N_{A,t},N_{B,t})=(N_A(\delta),N_B(\delta))$$
 
-for every initial condition in $[0,\infty)^2\setminus\{(0,0)\}$ when $0<\delta<1$, and for every initial condition in $(0,\infty)^2$ when $\delta\in\{0,1\}$. The restriction at the endpoints is needed: from $(K_A,0)$ the orbit is fixed at $(K_A,0)$ when $\delta=0$ and alternates between $(K_A,0)$ and $(0,K_A)$ when $\delta=1$, so neither converges to the positive fixed point. (The source's Lemma 1 states the broad version; its recurrence gives these counterexamples.)
+for every initial condition in $[0,\infty)^2\setminus\{(0,0)\}$ when $0<\delta<1$, and for every initial condition in $(0,\infty)^2$ when $\delta\in\{0,1\}$. The restriction at the endpoints is needed: from $(K_A,0)$ the orbit is fixed at $(K_A,0)$ when $\delta=0$ and alternates between the two axes when $\delta=1$, through $(0,K_A)$ and then $(f_B(K_A),0)$, so neither converges to the positive fixed point. (The source's Lemma 1 states the broad version; its recurrence gives these counterexamples.)
 
 **Neutrality for equal capacities (Lemma 2).** If in addition $K_A=K_B$, then $N_A(\delta)+N_B(\delta)=K_A+K_B$ for every $\delta\in(0,1]$: dispersal does not change the asymptotic total population size.
 

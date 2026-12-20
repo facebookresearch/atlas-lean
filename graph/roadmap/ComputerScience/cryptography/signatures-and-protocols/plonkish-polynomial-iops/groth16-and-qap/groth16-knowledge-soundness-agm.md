@@ -19,15 +19,15 @@ Multiply out denominators in Groth16's CRS by $\gamma \delta$ so that every CRS 
 ## Depends on
 
 - [Groth16 pairing-based preprocessing zk-SNARK](groth16-nizk-construction.md)
-- [The algebraic group model (AGM)](../../zero-knowledge-and-arguments/interactive-oracle-proofs/agm-kzg-and-ipa-extractability/algebraic-group-model.md)
-- [Knowledge soundness](../../zero-knowledge-and-arguments/knowledge-soundness.md)
+- [The algebraic group model (AGM)](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/interactive-oracle-proofs/agm-kzg-and-ipa-extractability/algebraic-group-model.md)
+- [Knowledge soundness](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/knowledge-soundness.md)
 
 ## Proof depends on
 
 - [Groth16 pairing-based preprocessing zk-SNARK](groth16-nizk-construction.md)
 - [Laurent-polynomial separation in the Groth16 verification equation](groth16-qap-span-independence.md)
-- [The algebraic group model (AGM)](../../zero-knowledge-and-arguments/interactive-oracle-proofs/agm-kzg-and-ipa-extractability/algebraic-group-model.md)
-- [Knowledge soundness](../../zero-knowledge-and-arguments/knowledge-soundness.md)
+- [The algebraic group model (AGM)](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/interactive-oracle-proofs/agm-kzg-and-ipa-extractability/algebraic-group-model.md)
+- [Knowledge soundness](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/knowledge-soundness.md)
 
 ## Sources
 

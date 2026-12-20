@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/turan-problems-for-bipartite-graphs/tur-n-numbers-of-bipartite-graphs/nonempty-iso-pair-layer-graph.md"}], "id": "af_ff5cd1a3bbb74380344b4ab5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.nonempty_iso_pairLayerGraph"}}]}
