@@ -33,13 +33,12 @@ private theorem permutation_mean {A : Type*} [Fintype A] [Nonempty A] [Decidable
 Uniformly permute a fixed real table on a cube with $N>1$ vertices. The constant coefficient
 stays equal to the table mean. Each nonconstant coefficient has mean zero, and the second
 mixed moment for two nonconstant frequencies equals the original variance divided by $N-1$
-when they coincide and zero otherwise. The output histogram is fixed in every draw.
+when they coincide and zero otherwise.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.7, p. 35, asks for individual coefficient means and variances
 under independent fair output signs. The full nonconstant covariance for a uniformly permuted
-fixed real table, which preserves the output histogram rather than sampling independent signs,
-is proved here. -/
+fixed real table, rather than independent signs, is proved here. -/
 theorem permuted_table_walsh_covariance {n : ℕ} (hn : 0 < n) (f : BoolCube n → ℝ) :
     let N := (2:ℝ)^n
     let m := 𝔼 x,f x
