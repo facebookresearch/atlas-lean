@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/viscous-dispersive-and-kinetic-evolution/is-test-function.md"}], "id": "af_b8c1fd8d2b012bc4d42b2844", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.CoagulationTransport.IsTestFunction"}}]}

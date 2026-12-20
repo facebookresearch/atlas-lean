@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/query-state.md"}], "id": "af_8c20046a436c7a199f09c2f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.queryState"}}]}

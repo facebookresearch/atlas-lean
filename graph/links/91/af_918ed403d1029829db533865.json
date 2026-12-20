@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/nand-bit-code/exists-short-description.md"}], "id": "af_918ed403d1029829db533865", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.NandCode.exists_short_description"}}]}

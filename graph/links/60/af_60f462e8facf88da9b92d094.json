@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/zeckendorf-sum-of-digits/zeck-adic-prefix-value-succ.md"}], "id": "af_60f462e8facf88da9b92d094", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.zeckAdicPrefixValue_succ"}}]}

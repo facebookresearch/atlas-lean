@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/cone-reparam-homotopy-apply-cone-base.md"}], "id": "af_ad3d1c5e43e968e1ec841d65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.coneReparamHomotopy_apply_coneBase"}}]}

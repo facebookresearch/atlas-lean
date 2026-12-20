@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/supply-demand-and-partial-equilibrium/eq-of-strict-anti-on.md"}], "id": "af_602e49840f8f94a28b264e4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Market.IsEquilibrium.eq_of_strictAntiOn"}}]}

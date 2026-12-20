@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/standardized-selection/standardized-upper-event-neg.md"}], "id": "af_626aed53c0559c47b7a0ea2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.standardizedUpperEvent_neg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/congruences-modular-arithmetic/modular-inverses-from-the-euclidean-algorithm/euclid-bezout-coeffs-least-abs-inverse.md"}], "id": "af_f39393fcf53189ff111cd78f", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ModInverseSwitchingWanted.euclid_bezout_coeffs_leastAbsInverse"}}]}

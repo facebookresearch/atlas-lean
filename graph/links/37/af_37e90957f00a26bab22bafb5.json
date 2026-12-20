@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/one-le-right-slope-of-antitone-on.md"}], "id": "af_37e90957f00a26bab22bafb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.one_le_rightSlope_of_antitoneOn"}}]}

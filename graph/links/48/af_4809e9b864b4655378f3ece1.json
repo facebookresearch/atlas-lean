@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/regulatory-and-signalling-circuits/genetic-toggle-switch/one-le-ncard-equilibria-one.md"}], "id": "af_4809e9b864b4655378f3ece1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ToggleSwitch.one_le_ncard_equilibria_one"}}]}

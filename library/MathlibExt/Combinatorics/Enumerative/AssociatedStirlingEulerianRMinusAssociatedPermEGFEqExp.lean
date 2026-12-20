@@ -10,6 +10,7 @@ module
 
 public import Mathlib.RingTheory.PowerSeries.Exp
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
+public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc
 import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedStirlingEulerianSucc
 import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq
 
@@ -20,6 +21,10 @@ The excedance-weighted generating function of permutations with cycle lengths at
 `r`, for `2 ≤ r`, is the exponential of the bounded circular-permutation generating
 function. The proof converts the counting recurrence to a differential equation and
 uses uniqueness with a prescribed constant coefficient.
+
+For `1 ≤ r`, differentiating `s` times when the first `s` points lie in distinct cycles
+leaves an EGF indexed by the unmarked points. Splitting off the cycle of the first marked
+point gives one factor of the derivative of the circular EGF at each induction step.
 
 ## References
 
@@ -332,6 +337,81 @@ public theorem rMinusAssociatedPermEGF_eq_exp {R : Type*} [CommRing R] [Algebra 
     rw [← PowerSeries.coeff_zero_eq_constantCoeff]
     simp [coeff_permExcedanceCycleEGF, Finset.filter_singleton, hp, excedanceCount]
   · exact derivative_rMinus x r hr
+
+/-! ### Marking separated points -/
+
+private theorem coeff_iterate_derivative_permEGF {R : Type*} [CommRing R] [Algebra ℚ R]
+    (P : ∀ n, Equiv.Perm (Fin n) → Prop) [∀ n, DecidablePred (P n)] (x : R) (s n : ℕ) :
+    PowerSeries.coeff n ((PowerSeries.derivative (R := R))^[s] (permExcedanceCycleEGF P x 1)) =
+      ((n.factorial : ℚ)⁻¹) • ∑ σ ∈ Finset.univ.filter (P (n + s)),
+        x ^ excedanceCount (n + s) σ := by
+  induction s generalizing n with
+  | zero => simp [coeff_permExcedanceCycleEGF]
+  | succ s ih =>
+    rw [Function.iterate_succ_apply', PowerSeries.coeff_derivative, ih, factorial_succ_weight,
+      show n + 1 + s = n + s.succ by omega]
+
+private theorem derivative_marked_cycle {R : Type*} [CommRing R] [Algebra ℚ R]
+    (x : R) (r : ℕ) (hr : 1 ≤ r) :
+    PowerSeries.derivative
+        (permExcedanceCycleEGF (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n ≤ r) x 1) =
+      1 + ∑ j ∈ Finset.Icc 1 (r - 1),
+        PowerSeries.C (((j.factorial : ℚ)⁻¹) •
+          (x * ∑ σ : Equiv.Perm (Fin j), x ^ excedanceCount j σ)) * PowerSeries.X ^ j := by
+  rw [circularRMinusPermEGF_eq x r hr, map_add, PowerSeries.derivative_X, map_sum]
+  congr 1
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Derivation.leibniz, PowerSeries.derivative_C, smul_zero, add_zero, smul_eq_mul,
+    PowerSeries.derivative_X_pow_succ, ← mul_assoc, ← map_mul, factorial_succ_weight]
+
+/-- **Derivative formula for permutations with cycle lengths at most $r$ and separated first
+points.** Let $R$ be a commutative $\mathbb{Q}$-algebra, $x \in R$, and let $r, s$ be natural
+numbers with $r \ge 1$. For a permutation $\sigma$ of $\{0, \dots, n-1\}$ write $e(\sigma)$ for
+its number of excedances (indices $i$ with $\sigma(i) > i$), and let
+$A_j(x) = \sum_{\sigma \in S_j} x^{e(\sigma)}$. Say that the first $s$ points of $\sigma$ are
+separated when the points $i < \min(s, n)$ lie in pairwise distinct cycles. Let
+$A^{r-}(x,u) = \sum_{n \ge 0} \sum_{\sigma} x^{e(\sigma)} u^n/n! \in R[[u]]$, the inner sum over
+the permutations $\sigma$ of $\{0, \dots, n-1\}$ all of whose cycles, fixed points included, have
+at most $r$ elements, and let $F(u)$ be the same series with the inner sum restricted to those
+$\sigma$ whose first $s$ points are separated. Then the $s$-th derivative of $F$ with respect to
+$u$ is
+$$F^{(s)}(u) = \left(1 + x \sum_{i=1}^{r-1} \frac{A_i(x)\, u^i}{i!}\right)^s A^{r-}(x,u).$$
+
+The paper states $r \ge 2$; the case $r = 1$ also holds (both sides are $\exp(u)$), while for
+$r = 0$ and $s = 1$ the identity fails (the left side is $0$, the right side $1$).
+
+Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
+Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
+(2025), Article 25.5.7, Theorem 17 (`jis-2025-25.5.7-thm-17`). -/
+public theorem rMinusAssociatedPermEGF_firstPoints_iterate_derivative {R : Type*}
+    [CommRing R] [Algebra ℚ R] (x : R) (r s : ℕ) (hr : 1 ≤ r) :
+    (PowerSeries.derivative (R := R))^[s]
+        (permExcedanceCycleEGF
+          (fun n σ => IsRMinusAssociatedCyclePerm r n σ ∧ FirstPointsInDistinctCycles s n σ)
+          x 1) =
+      (1 + ∑ i ∈ Finset.Icc 1 (r - 1),
+          PowerSeries.C (((i.factorial : ℚ)⁻¹) •
+            (x * ∑ σ : Equiv.Perm (Fin i), x ^ excedanceCount i σ)) * PowerSeries.X ^ i) ^ s *
+        permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm r) x 1 := by
+  rw [← derivative_marked_cycle x r hr]
+  induction s with
+  | zero =>
+    simp only [Function.iterate_zero_apply, pow_zero, one_mul]
+    congr 1
+    funext n σ
+    simp [FirstPointsInDistinctCycles]
+  | succ s ih =>
+    rw [pow_succ', mul_assoc, ← ih]
+    apply PowerSeries.ext
+    intro n
+    rw [coeff_iterate_derivative_permEGF, PowerSeries.coeff_mul,
+      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, ← Nat.add_assoc n s 1,
+      rMinusFirstPoints_weight_succ x r n s, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    rw [PowerSeries.coeff_derivative, coeff_permExcedanceCycleEGF, factorial_succ_weight,
+      coeff_iterate_derivative_permEGF, factorial_choose_weight n j (Nat.le_of_lt_succ
+        (Finset.mem_range.mp hj))]
+    simp only [one_pow, mul_one]
 
 end
 

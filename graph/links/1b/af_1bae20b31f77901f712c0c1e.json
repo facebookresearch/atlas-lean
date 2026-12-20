@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/balanced-prop-rebalance-node.md"}], "id": "af_1bae20b31f77901f712c0c1e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.balancedProp_rebalance_node"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/simple-and-semisimple-modules/exists-base-change-linear-equiv-of-charp.md"}], "id": "af_8e79ae58580548d758f3a868", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsSemisimpleModule.exists_baseChange_linearEquiv_of_charpoly_mem"}}]}

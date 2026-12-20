@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/mechanical-systems-and-passivity/eq-first-order-rhs-iff.md"}], "id": "af_48970c243150bd2837f5aa28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.eq_firstOrderRhs_iff"}}]}

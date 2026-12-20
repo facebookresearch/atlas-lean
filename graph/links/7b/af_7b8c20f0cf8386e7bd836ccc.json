@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-scalar-composition-sources/single-derived-iso.md"}], "id": "af_7b8c20f0cf8386e7bd836ccc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeScalarCompositionSources.singleDerivedIso"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/pso-uptake-bounds.md"}], "id": "af_59a4dc48468314fe09f15f28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.PseudoSecondOrderSorption.psoUptake_bounds"}}]}

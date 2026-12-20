@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/hierarchy-theorems-and-barriers/time-hierarchy-theorem/diag-sq-add-one-mem-p.md"}], "id": "af_80500b6c84b91bf0966d4781", "object": [{"location": {"declaration": "Cslib.Turing.Universal.diag_sq_add_one_mem_P"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cartesian-monoidal/cartesian-monoidal-unit.md"}], "id": "af_9feb7c2a3ddffa6b8a53fa35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.cartesianMonoidal_unit"}}]}

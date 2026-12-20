@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-permutations/abs-prf-rand-sub-prp-rand-le-birthday.md"}], "id": "af_66dbde6a66da01bfabbad6b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRP.abs_prfRand_sub_prpRand_le_birthday"}}]}

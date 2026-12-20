@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/the-key-renewal-theorem-for-an-exp-1-tilted-law/key-renewal-exp-measure-one.md"}], "id": "af_c9009eb7b6ca0ffb71d26e50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Renewal.ExpKeyRenewal.keyRenewal_expMeasure_one"}}]}

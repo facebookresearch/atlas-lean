@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/rural-hospitals-theorem/matched-man-matched-at-every-stable-matching.md"}], "id": "af_1c53f1a89cf0320b8ce5e042", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RuralHospitals.isSome_of_isStableSingle"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-performance-models/strong-efficiency-eq-one-iff.md"}], "id": "af_ba55cf410acd6f0a4ab061e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ParallelTiming.strongEfficiency_eq_one_iff"}}]}

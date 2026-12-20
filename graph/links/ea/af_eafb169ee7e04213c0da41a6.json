@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/householder-reflection-maps-a-vector-to-a-multiple-of-e1.md"}], "id": "af_eafb169ee7e04213c0da41a6", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.QR.householder_reflection_maps_to_first"}}]}
