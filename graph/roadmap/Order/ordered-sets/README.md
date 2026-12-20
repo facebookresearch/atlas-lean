@@ -7,3 +7,4 @@ Partial, strict and total orders, dense linear orders, monotone maps and sequenc
 - [Monotone functions, maxima and minima](monotone-functions-maxima-and-minima/README.md)
 - [Preorders, partial orders and bounds](preorders-partial-orders-and-bounds/README.md)
 - [Chains, directed sets and maximality](chains-directed-sets-and-maximality/README.md)
+- [Semiconjugating two actions by taking a supremum](semiconjugating-two-actions-by-taking-a-supremum/README.md)
