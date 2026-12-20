@@ -39,8 +39,12 @@ private lemma coord (x : ℤ_[7]) (r : ℕ) (h : (r : ZMod 7) ^ 2 + (toZMod x) ^
   · rw [N,small,map_sub,map_natCast,B,sub_self]
 
 /-- **Either coordinate gives an isometric chart on a seven-adic conic residue box.**
-The solutions of $x^2+y^2=-4$ near $(1,3)$ form the graph of a bijective isometry
-between the two residue classes. Fixing different coordinates gives distinct solutions.
+In the $7$-adic integers, the solutions of $x^2+y^2=-4$ with $x\in1+7\mathbb Z_7$ and
+$y\in3+7\mathbb Z_7$ form the graph of a bijective isometry $e$ from $1+7\mathbb Z_7$ onto
+$3+7\mathbb Z_7$: such a pair is a solution exactly when $y=e(x)$, and
+$|e(x)-e(x')|_7=|x-x'|_7$. This graph is infinite. It contains the distinct points $(a,3)$ and
+$(1,b)$, where $a\in1+7\mathbb Z_7$, $b\in3+7\mathbb Z_7$, $a^2=-13$, $b^2=-5$, $a\equiv141$
+and $b\equiv311\pmod{343}$.
 
 Source: K. Conrad, [*A multivariable Hensel’s lemma*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/multivarhensel.pdf),
 Example 2.2, p. 2. The full graph, its isometry and the residues mod 343 are derived here. -/
