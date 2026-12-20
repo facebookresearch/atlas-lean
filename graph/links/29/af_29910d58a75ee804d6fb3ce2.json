@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/integration/integrated-mean-field.md"}], "id": "af_29910d58a75ee804d6fb3ce2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.Integration.integrated_meanField"}}]}

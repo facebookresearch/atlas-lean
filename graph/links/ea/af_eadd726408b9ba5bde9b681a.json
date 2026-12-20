@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/ironing-and-irregular-distributions/le-envelope-slope.md"}], "id": "af_eadd726408b9ba5bde9b681a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleParameter.le_envelopeSlope"}}]}

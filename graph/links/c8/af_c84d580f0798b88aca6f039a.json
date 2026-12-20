@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/hankel-operators/hankel-operator-apply.md"}], "id": "af_c84d580f0798b88aca6f039a", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HankelOperator.hankelOperator_apply"}}]}

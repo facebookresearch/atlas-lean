@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/is-threshold-graph-iff.md"}], "id": "af_9d15fcbe8c49a47e6948763e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ThresholdNumber.isThresholdGraph_iff"}}]}

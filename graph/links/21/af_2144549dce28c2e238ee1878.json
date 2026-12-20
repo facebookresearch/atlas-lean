@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/idempotent-monads-and-modalities/cohesive-modal-absorption/shape-fixed-iff-flat-fixed.md"}], "id": "af_2144549dce28c2e238ee1878", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Cohesive.shapeFixed_iff_flatFixed"}}]}

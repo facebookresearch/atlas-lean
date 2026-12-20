@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/functoriality/completed-left-operator-star.md"}], "id": "af_0f34ccca9e9d0dbd2576abcd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.completedLeftOperator_star"}}]}

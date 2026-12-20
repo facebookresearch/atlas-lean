@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/lucky-cars-in-parking-functions/lucky-of-lt-before.md"}], "id": "af_1199655559f76b1cbf0198ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted.lucky_of_lt_before"}}]}

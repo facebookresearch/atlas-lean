@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/expected-site-frequency-spectrum/comps.md"}], "id": "af_2f120162874903c71aed7a07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.SiteFrequencySpectrum.comps"}}]}

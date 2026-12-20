@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/lin-take-eq.md"}], "id": "af_dc67cbd197655da42dbc406d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.PollakPartialParking.linTake_eq"}}]}

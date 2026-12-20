@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/winding-witness/wwit-star-hull-exists-convex-corner.md"}], "id": "af_c259230165fea0d702c5ff4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wwit_starHull_exists_convex_corner"}}]}

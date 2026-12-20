@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reduced-free/induction-on.md"}], "id": "af_2d7fd0982b3df08a1e8fc451", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.ReducedFreeModule.induction_on"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/kernels-images-complements-and-exactness/equivalence/ker-eq-iff-exists-linear-equiv-comp.md"}], "id": "af_3cb7edbd414c599c42b04d7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.ker_eq_iff_exists_linearEquiv_comp"}}]}

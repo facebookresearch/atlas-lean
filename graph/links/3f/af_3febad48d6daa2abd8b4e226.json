@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-filtered-de-rham-outputs/coefficient-filtration.md"}], "id": "af_3febad48d6daa2abd8b4e226", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeFilteredDeRhamOutputs.CoefficientFiltration"}}]}

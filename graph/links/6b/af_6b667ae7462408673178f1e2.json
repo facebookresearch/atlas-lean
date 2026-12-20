@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/selection-bias/att.md"}], "id": "af_6b667ae7462408673178f1e2", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["MathlibExt.Probability.Statistics.DifferenceInDifferences.attPost"]}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.att"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/viscoelasticity/maxwell-branch-energy-balance-and-held-strain-re/stored-energy.md"}], "id": "af_d483946f2121426d2ebf2d7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Viscoelasticity.MaxwellBranch.storedEnergy"}}]}

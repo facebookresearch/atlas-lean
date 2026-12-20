@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/series-for-constants/ramanujan-s-1103-series/summable-ramanujan1103-term.md"}], "id": "af_f1b95773d29d873571c0e39e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Ramanujan.summable_ramanujan1103Term"}}]}

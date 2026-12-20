@@ -13,8 +13,8 @@ This is a supremum on the open disc: the base of the power has modulus less than
 
 ## Proof depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): holomorphy applies because $(1+w/\delta)/2$ stays in the right half-plane; for a real exponent the modulus depends only on its modulus.
-- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md): holomorphy applies because $(1+w/\delta)/2$ stays in the right half-plane; for a real exponent the modulus depends only on its modulus.
+- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 
 ## Sources
 

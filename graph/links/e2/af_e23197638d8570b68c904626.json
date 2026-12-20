@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/financial-accounting/dupont-decomposition/equity-multiplier.md"}], "id": "af_e23197638d8570b68c904626", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Accounting.DuPontInputs.equityMultiplier"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/partial-equilibrium-and-public-economics/pigouvian-taxes/marginal-benefit-eq-marginal-cost-add-ta.md"}], "id": "af_f5c35bc9b02e583a8e8587a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Pigouvian.marginalBenefit_eq_marginalCost_add_tax"}}]}

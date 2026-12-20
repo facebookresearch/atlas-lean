@@ -13,7 +13,7 @@ $\mathcal E(u, u) = \lim_{t \downarrow 0} \frac{1}{t} (u - T_t u, u)$.
 
 ## Background
 
-- [Existence of Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md): Le Gall's construction of the process whose semigroup
+- [Existence of Brownian motion](../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md): Le Gall's construction of the process whose semigroup
   $T_t f(x) = \mathbb E f(x + B_t)$ appears here.
 - [Dirichlet form of a sub-Markovian generator on a finite set](form.md): the discrete analogue,
   where $\tfrac12 \int |f'|^2$ becomes $\tfrac12 \sum m(x) Q(x,y) (f(x) - f(y))^2$.

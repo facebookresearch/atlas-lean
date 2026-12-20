@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/thresholds-and-expectation-thresholds/containment-threshold.md"}], "id": "af_dc792e460d56f722dce80899", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.containmentThreshold"}}]}

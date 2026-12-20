@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/composition-of-multi-stack-machines/iterate.md"}], "id": "af_f64b69c120d42ed97c03a4c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ComplexityTheory.IsPolyTime.iterate"}}]}

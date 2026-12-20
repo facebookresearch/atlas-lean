@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/reduced-splitting-trees/homogeneous-scale-solves-integrated-tail.md"}], "id": "af_55e8dfca5cad3eaccbe2df76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ReducedSplitting.homogeneousScale_solvesIntegratedTail"}}]}

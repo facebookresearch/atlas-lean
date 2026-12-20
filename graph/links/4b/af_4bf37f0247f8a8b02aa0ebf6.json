@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/hqc-encryption/nandcircuit.md"}], "id": "af_4bf37f0247f8a8b02aa0ebf6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.HQC.NANDCircuit"}}]}
