@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/hodge-theory-for-matroids/ell-class-mem-graded-piece-one.md"}], "id": "af_72cd6e7c2edf5931da832f6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matroid.Chow.ellClass_mem_gradedPiece_one"}}]}

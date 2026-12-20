@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/map-points-functor-app-injective-of-surj.md"}], "id": "af_81021fcafc0028655a4ddc11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommHopfAlgCat.Hom.mapPointsFunctor_app_injective_of_surjective"}}]}

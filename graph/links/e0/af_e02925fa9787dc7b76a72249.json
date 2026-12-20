@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/line-segment-intersection-reporting/classifies-right-turns.md"}], "id": "af_e02925fa9787dc7b76a72249", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.ClassifiesRightTurns"}}]}

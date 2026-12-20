@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/rice-shapiro-theorem/tm2-recognizable-iff-exists-basis.md"}], "id": "af_b4dd396b5fa1d2751f0f7980", "object": [{"location": {"declaration": "Cslib.Decidability.tm2Recognizable_iff_exists_basis"}}]}

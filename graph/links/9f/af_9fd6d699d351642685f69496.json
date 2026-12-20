@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity/fracminhash-sketching/window-guarantee.md"}], "id": "af_9fd6d699d351642685f69496", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.LocalKmerSelectionDensity.WindowGuarantee"}}]}

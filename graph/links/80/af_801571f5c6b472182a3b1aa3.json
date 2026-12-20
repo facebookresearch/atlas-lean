@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/markov-and-strong-markov-properties/mul-one-sub-div-le-pow-apply.md"}], "id": "af_801571f5c6b472182a3b1aa3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MarkovChain.LyapunovReturn.mul_one_sub_div_le_pow_apply"}}]}

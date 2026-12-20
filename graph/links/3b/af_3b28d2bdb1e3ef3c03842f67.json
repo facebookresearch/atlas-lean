@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/point-location/map-vertices.md"}], "id": "af_3b28d2bdb1e3ef3c03842f67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.TrapezoidalMapInput.mapVertices"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/derived-stacks/derived-etale-stack-models/is-derived-etale.md"}], "id": "af_d7373326dd7686d87baeddc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedEtaleStackModels.IsDerivedEtale"}}]}

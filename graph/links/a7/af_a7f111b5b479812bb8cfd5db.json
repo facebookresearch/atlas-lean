@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/abelian-verschiebung/torsion-to-kernel-fst.md"}], "id": "af_a7f111b5b479812bb8cfd5db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbelianVerschiebung.VerschiebungData.torsionToKernel_fst"}}]}

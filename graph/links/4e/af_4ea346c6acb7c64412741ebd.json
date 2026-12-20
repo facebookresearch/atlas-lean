@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/exists-interval-copies-iso.md"}], "id": "af_4ea346c6acb7c64412741ebd", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.IntervalCopies.exists_intervalCopiesIso"}}]}

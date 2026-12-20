@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/grothendieck-group/class-of-triangle.md"}], "id": "af_a1257c0bf8c83dd8a0ce4787", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.TriangulatedGrothendieck.classOf_triangle"}}]}

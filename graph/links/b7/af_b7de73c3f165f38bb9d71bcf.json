@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/trivial-grading-sign.md"}], "id": "af_b7de73c3f165f38bb9d71bcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GradedAlgebra.trivialGrading_sign"}}]}

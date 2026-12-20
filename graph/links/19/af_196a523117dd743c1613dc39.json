@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/radius-empty-demands.md"}], "id": "af_196a523117dd743c1613dc39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.KCenterObjective.radius_empty_demands"}}]}

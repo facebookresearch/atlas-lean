@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/universal-hashing/mod-prime-is-universal-on.md"}], "id": "af_73aeec5cbf21dea1c6ee4f01", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UniversalHashing.modPrime_isUniversalOn"}}]}

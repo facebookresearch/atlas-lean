@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/cost-feedback-eq.md"}], "id": "af_aef85b5791c4b3de06c8b40d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.FiniteStateGraphonGame.Model.cost_feedback_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/nearby-and-vanishing-cycles/generic-etale-model.md"}], "id": "af_deba4b9b07a9fcc2a0acdfcb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FormalNearbyCycleModels.GenericEtaleModel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/zero-sum-subset-sums/a-payload-form-of-chung-s-pebbling-theorem-for-w/vertex.md"}], "id": "af_cce192939fe7c2b643ff03c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.WeightedCubePebbling.Vertex"}}]}

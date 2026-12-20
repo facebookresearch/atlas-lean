@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/stable-matrix-algebra-and-finite-stage-products/to-module-of-finite.md"}], "id": "af_bb68ca08c1e89e0fcad9ce20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.Stable.toModule_ofFinite"}}]}

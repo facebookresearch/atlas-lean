@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/regular-total-variation-of-vector-signed-and-com/has-regular-variation-iff-re-im.md"}], "id": "af_cc16e0dc7d32d8750c6c6ddf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.ComplexMeasure.hasRegularVariation_iff_re_im"}}]}

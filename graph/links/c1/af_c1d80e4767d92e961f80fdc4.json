@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/sylvester-s-criterion/from-blocks.md"}], "id": "af_c1d80e4767d92e961f80fdc4", "object": [{"location": {"declaration": "Matrix.PosDef.fromBlocks"}}]}

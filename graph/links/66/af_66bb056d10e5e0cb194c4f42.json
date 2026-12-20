@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/total-homotopy/flip-conjugate-eq-total-map.md"}], "id": "af_66bb056d10e5e0cb194c4f42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex₂.flipConjugate_eq_totalMap"}}]}

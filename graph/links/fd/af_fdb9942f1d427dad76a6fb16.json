@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/peierls-and-klein-inequalities/add-deriv-mul-sub-le-of-convex-on.md"}], "id": "af_fdb9942f1d427dad76a6fb16", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.PeierlsKlein.add_deriv_mul_sub_le_of_convexOn"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-states-distances-and-entropy/absolutely-maximally-entangled-states/permute-config.md"}], "id": "af_098baaf6dbccfb49183e4f25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OpenQuantumProblem35.permuteConfig"}}]}
