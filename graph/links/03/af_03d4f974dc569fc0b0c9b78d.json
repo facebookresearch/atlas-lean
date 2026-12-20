@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generalization-bounds-and-concentration/pac-bayes-bounds/measurable-of-real-exp-gap.md"}], "id": "af_03d4f974dc569fc0b0c9b78d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PACBayes.measurable_ofReal_exp_gap"}}]}

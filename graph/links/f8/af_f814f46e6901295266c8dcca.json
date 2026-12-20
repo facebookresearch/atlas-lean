@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homotopy/map-at-homotopy.md"}], "id": "af_f814f46e6901295266c8dcca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.ModuleTensor.mapAtHomotopy"}}]}

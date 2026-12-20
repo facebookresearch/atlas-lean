@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/wildcard/eps-closure-sound.md"}], "id": "af_8aa96e84dfb13622bf9b6520", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.Wildcard.epsClosure_sound"}}]}

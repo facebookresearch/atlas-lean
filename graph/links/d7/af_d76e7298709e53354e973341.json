@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/clausen-functions/eq-lobachevsky-of-has-deriv-at.md"}], "id": "af_d76e7298709e53354e973341", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.eq_lobachevsky_of_hasDerivAt"}}]}

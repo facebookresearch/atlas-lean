@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/cake-cutting-and-the-robertson-webb-model/eval-half-cut-one.md"}], "id": "af_787ce78a1d8c7664d852a681", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.RobertsonWebb.RWValuation.eval_halfCut_one"}}]}

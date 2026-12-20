@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/read-depth-mixtures/interval-prob-eq-weight-and-normalize.md"}], "id": "af_c57b2b51c085548157d01f14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.ReadDepthMixture.Profile.intervalProb_eq_weightAndNormalize"}}]}

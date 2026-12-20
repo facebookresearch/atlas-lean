@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/proposer-optimal-stable-matching/not-rejects-of-is-stable-single.md"}], "id": "af_06315e348022c149d559fa75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RuralHospitals.not_rejects_of_isStableSingle"}}]}

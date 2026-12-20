@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/bipower-variation-jump-robust-realized-quadratic/tendsto-in-measure-sup-abs-mul.md"}], "id": "af_287e80e20ad0043fe2d2f3e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.tendstoInMeasure_sup_abs_mul"}}]}

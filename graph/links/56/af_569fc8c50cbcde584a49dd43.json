@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/ld-based-haplotype-blocks/region-pairs.md"}], "id": "af_569fc8c50cbcde584a49dd43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.PopulationGenetics.GabrielHaplotypeBlocks.regionPairs"}}]}

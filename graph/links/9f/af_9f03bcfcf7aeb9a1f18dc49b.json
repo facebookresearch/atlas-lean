@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/syntax-and-consistency-of-gradual-types/is-static.md"}], "id": "af_9f03bcfcf7aeb9a1f18dc49b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.GradualTyping.IsStatic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/multi-tape-machines-decide-only-recursive-predic/multi-tape-decidable-implies-tm2-decidab.md"}], "id": "af_75fc89eeae1219efa63e63b7", "object": [{"location": {"declaration": "Cslib.Decidability.multiTapeDecidable_implies_tm2Decidable"}}]}

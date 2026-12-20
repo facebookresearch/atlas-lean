@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/is-pure-bayes-nash-iff.md"}], "id": "af_f36e5a9e4c311e41994b737d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.IndependentBayesianCostGame.isPureBayesNash_iff"}}]}

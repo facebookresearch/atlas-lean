@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/exposed-and-extreme-faces/is-extreme-minimal-convex-face.md"}], "id": "af_e5938fb28c1c1cd945e346fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Set.isExtreme_minimalConvexFace"}}]}

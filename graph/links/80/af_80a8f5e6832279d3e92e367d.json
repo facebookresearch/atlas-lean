@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/scalar-split-lifting-from-induced-modules/lift-of-restricted-split-epi.md"}], "id": "af_80a8f5e6832279d3e92e367d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.liftOfRestrictedSplitEpi"}}]}

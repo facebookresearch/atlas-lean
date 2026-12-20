@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/zeckendorf-sum-of-digits/zeck-odometer-iterate-fib-eq-update.md"}], "id": "af_b8d8799894fa47f0a66c3e9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.zeckOdometer_iterate_fib_eq_update"}}]}

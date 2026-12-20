@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/aircraft-performance-drag-polar-power-required-a/has-deriv-at-weight-of-mass.md"}], "id": "af_9a43f3a0bbe4762da7559719", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AircraftPerformance.hasDerivAt_weight_of_mass"}}]}

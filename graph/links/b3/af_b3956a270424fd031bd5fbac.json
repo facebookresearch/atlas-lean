@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/non-negative-matrix-factorization/is-kktpoint-of-sweep-eq.md"}], "id": "af_b3956a270424fd031bd5fbac", "object": [{"location": {"declaration": "Cslib.MachineLearning.NMF.isKKTPoint_of_sweep_eq"}}]}
