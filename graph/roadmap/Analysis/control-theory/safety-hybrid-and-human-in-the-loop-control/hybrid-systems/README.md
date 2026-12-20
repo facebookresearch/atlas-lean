@@ -18,7 +18,7 @@
 - [CTL model checking of singular hybrid automata with two variables is undecidable](ctl-model-checking-of-two-variable-sha.md)
 - [Qualitative reachability for stochastic hybrid systems with simple features is undecidable](stochastic-hybrid-system-reachability.md)
 - [Reachability for constant-rate multi-mode systems with one added clock is undecidable](multi-mode-systems-with-one-clock.md)
-- [Reachability for piecewise-constant derivative systems is undecidable from dimension three](pcd-reachability-undecidable-in-dimension-three.md)
+- [Piecewise-constant derivative systems](piecewise-constant-derivative-systems/README.md)
 - [Output of a non-ideal relay](is-on.md)
 - [The relay is on at the upper threshold](is-on-of-le.md)
 - [An on relay sees an input above the lower threshold](lt-of-is-on.md)
