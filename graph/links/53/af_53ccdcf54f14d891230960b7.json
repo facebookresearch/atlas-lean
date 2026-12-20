@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/varadhan-s-integral-lemma/le-liminf-log-lintegral-exp.md"}], "id": "af_53ccdcf54f14d891230960b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.VaradhanIntegralLemma.le_liminf_log_lintegral_exp"}}]}

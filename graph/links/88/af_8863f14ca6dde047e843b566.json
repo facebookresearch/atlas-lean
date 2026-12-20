@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/directed-acyclic-graphs/consistent-subgraphs-of-directed-acyclic-graphs/subgraphs-on.md"}], "id": "af_8863f14ca6dde047e843b566", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.subgraphsOn"}}]}

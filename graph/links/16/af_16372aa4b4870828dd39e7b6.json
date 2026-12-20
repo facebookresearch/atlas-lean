@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/iid-random-environments/escapes-in-direction-iff.md"}], "id": "af_16372aa4b4870828dd39e7b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.NearestNeighborEnvironment.escapesInDirection_iff"}}]}

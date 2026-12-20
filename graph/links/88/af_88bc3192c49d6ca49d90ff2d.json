@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/support-enumeration/lawful.md"}], "id": "af_88bc3192c49d6ca49d90ff2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SupportEnumeration.SupportOracle.Lawful"}}]}

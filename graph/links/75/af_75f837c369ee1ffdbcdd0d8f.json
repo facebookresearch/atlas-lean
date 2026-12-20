@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/strain-gauge-calibration-and-its-covariance/quad-calibration-qty-val.md"}], "id": "af_75f837c369ee1ffdbcdd0d8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.CalibrationPorts.quadCalibrationQty_val"}}]}

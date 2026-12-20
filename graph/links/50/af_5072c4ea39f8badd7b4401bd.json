@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/rayleigh-eq-weighted-sum.md"}], "id": "af_5072c4ea39f8badd7b4401bd", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.KantorovichInequality.rayleigh_eq_weighted_sum"}}]}

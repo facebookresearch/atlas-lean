@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/pebbling-contradictions-of-directed-acyclic-grap/card-clause-le.md"}], "id": "af_eafea3e0befd06252dba43bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Pebbling.Dag.card_clause_le"}}]}

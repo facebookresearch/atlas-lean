@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/traversal-of-implicit-binary-trees/leaves-eq-of-le.md"}], "id": "af_2544fdd856ce1c43d21fa8d5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinaryBranching.leaves_eq_of_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/re-pred-halts-on.md"}], "id": "af_d707b92997ed41e0195bd812", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.rePred_haltsOn"}}]}

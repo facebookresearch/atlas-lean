@@ -2,6 +2,7 @@
 
 - [Causal version of the strong-solution functional](causal-nonanticipating-version-of-the-strong-sol.md)
 - [Gluing two weak solutions over a common initial value and Brownian motion](gluing-two-weak-solutions-over-a-common-initial.md)
+- [Global strong solutions of multidimensional Itô SDEs under local monotonicity and coercivity](multidimensional-ito-sde-global-strong-solution-local-monotonicity.md)
 - [Invariance of [0,1] and absorption for degenerate one-dimensional SDEs](invariance-of-0-1-and-absorption-for-degenerate.md)
 - [L2 maximal estimate for stochastic integrals of coefficient differences](l2-maximal-estimate-for-stochastic-integrals-of.md)
 - [Locally Lipschitz SDEs up to the exit time](locally-lipschitz-sdes-explosion-and-exit-times.md)

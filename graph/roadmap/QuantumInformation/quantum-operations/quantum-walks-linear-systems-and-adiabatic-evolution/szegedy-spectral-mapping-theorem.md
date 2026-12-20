@@ -19,7 +19,7 @@ Direct matrix calculation gives $A^\dagger B = D$ and $\|D\| \le 1$. Since $\Pi_
 ## Depends on
 
 - [Szegedy quantum walk operator](szegedy-quantum-walk-operator.md)
-- [Absolute spectral gap and l2 contraction factor of a reversible chain](../../../Probability/markov-chains/mixing-time-bounds/spectral-bounds-on-mixing-times/absolute-spectral-gap.md)
+- [Absolute spectral gap and l2 contraction factor of a reversible chain](../../../Probability/markov-chains/mixing-times-and-card-shuffling/mixing-time-bounds/spectral-bounds-on-mixing-times/absolute-spectral-gap.md)
 
 ## Proof depends on
 

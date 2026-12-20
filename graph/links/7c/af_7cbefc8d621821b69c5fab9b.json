@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/constructible-sheaves-and-d-modules/constructible-complexes-and-rational-perverse-sh/perverse-ambient.md"}], "id": "af_7cbefc8d621821b69c5fab9b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PerverseSheaves.perverseAmbient"}}]}

@@ -1,11 +1,10 @@
 # Gaussian and discrete schemas
 
-Criteria for convergence of discrete laws, Gaussian approximation from marked series, and local estimates for individual lattice probabilities.
+Criteria for convergence of discrete laws, Gaussian approximation from marked series, and local estimates for individual lattice probabilities. The continuity theorem for moment generating functions, which extends the criterion for probability generating functions to continuous limit laws, is [Weak convergence from moment generating functions](../../../../../Probability/characteristic-functions/moment-generating-function-continuity/weak-convergence-from-mgf-convergence.md).
 
 - [Convergence of laws on the nonnegative integers](discrete-law-convergence.md)
 - [Convergence from probability generating functions](pgf-continuity.md)
 - [Generating-function bounds for discrete distribution functions](pgf-distribution-function-bounds.md)
-- [Weak convergence from moment generating functions](laplace-transform-continuity.md)
 - [A probability measure with integrable characteristic function has a bounded continuous density](integrable-characteristic-function-density.md)
 - [Pólya's distribution](polya-distribution.md)
 - [Smoothing by Pólya's distribution and the distance between distribution functions](smoothing-by-polya-distribution.md)
@@ -20,10 +19,13 @@ Criteria for convergence of discrete laws, Gaussian approximation from marked se
 - [Component-count limits for supercritical compositions](supercritical-component-normal-limit.md)
 - [Normal convergence for a marked positive rational system](positive-rational-system-normal-limit.md)
 - [Uniform coefficient transfer for power remainders](uniform-power-remainder-transfer.md)
-- [Normal convergence from a varying singular exponent](varying-exponent-normal-limit.md)
+- [Uniform coefficient estimate under a variable singular exponent](variable-exponent-uniform-coefficients.md)
+- [Gaussian limit law under a variable singular exponent](variable-exponent-gaussian-limit.md)
 - [Component-count limits for labelled sets of logarithmic components](logarithmic-set-component-normal-limit.md)
-- [Normal convergence from a moving algebraic singularity](moving-algebraic-normal-limit.md)
-- [Normal convergence with a varying analytic exponent](generalised-quasi-power-normal-limit.md)
+- [Uniform extraction at a moving algebraic singularity](moving-algebraic-singularity-coefficients.md)
+- [Normal convergence from a moving algebraic singularity](normal-limit-at-a-moving-algebraic-singularity.md)
+- [Normal convergence with a varying analytic exponent](normal-limit-for-generalised-quasi-powers.md)
+- [Characteristic-function limit for generalised quasi-powers](characteristic-function-limit-for-generalised-quasi-powers.md)
 - [Gaussian local convergence on the integer lattice](gaussian-unit-lattice-local-limit.md)
 - [Uniform Fourier inversion on matched arcs for quasi-powers](uniform-fourier-inversion-on-matched-arcs.md)
 - [Uniform local normal approximation for quasi-powers](local-limit-law-for-quasi-powers.md)

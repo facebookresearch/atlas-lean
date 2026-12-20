@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/integral-sq-process-succ-sub-le.md"}], "id": "af_bc8338df3ccd8d0803ce77ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SizeDependentSplitting.integral_sq_process_succ_sub_le"}}]}

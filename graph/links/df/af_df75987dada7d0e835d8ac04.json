@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/realized-quadratic-variation-uniform-convergence/measure-lt-sum-cond-exp-le.md"}], "id": "af_df75987dada7d0e835d8ac04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.measure_lt_sum_condExp_le"}}]}

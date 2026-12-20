@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/harmonic-numbers/real/monotone-on-harmonic-number.md"}], "id": "af_d9a9ab0e553867cdc0780819", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.monotoneOn_harmonicNumber"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/mapping-cone-functor.md"}], "id": "af_679e8e76ce9c5a8a9a2611fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.mappingConeFunctor"}}]}

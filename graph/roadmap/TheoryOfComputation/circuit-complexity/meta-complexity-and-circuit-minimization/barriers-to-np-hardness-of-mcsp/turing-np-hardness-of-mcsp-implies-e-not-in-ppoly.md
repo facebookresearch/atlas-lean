@@ -34,7 +34,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
-- [There is an EXP language outside P (time-hierarchy separation)](../../../hierarchy-theorems-and-barriers/time-hierarchy-theorem/p-ne-exp.md)
+- [There is an EXP language outside P (time-hierarchy separation)](../../../computational-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/p-ne-exp.md)
 
 ## Sources
 

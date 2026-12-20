@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/random-reshuffling/vector-sample-mean-square-error-without-replacement.md"}], "id": "af_801b5cae07a23b86c171fc38", "object": [{"location": {"declaration": "MathlibExt.Probability.Sampling.randExp_sum_sq_sampleMean_sub_popMean"}}]}
