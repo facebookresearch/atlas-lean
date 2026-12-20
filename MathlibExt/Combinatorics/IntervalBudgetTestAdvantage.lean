@@ -111,12 +111,11 @@ private theorem spec (xs : List ℝ) (prev : Bool) (k : ℕ) :
       have z : k=0 := by omega
       exact ⟨false::skipMask,by simp [l₀],skipOK,by simpa [h,z,opt] using skipScore⟩
 
-/-- **The signed and absolute interval budgets are attained.** On a finite list of
+/-- **The signed and absolute optima at an interval budget are attained.** On a finite list of
 real discrepancies the recursion gives exactly the largest signed score of a mask with
 at most the given number of runs. The absolute advantage is the larger of the two signed
 optima obtained before and after negating all discrepancies. This comparison does not
-require the total discrepancy to vanish; for differences of probability laws it gives a
-restricted statistical distance. Runs start closed before the first alphabet position.
+require the total discrepancy to vanish. Runs start closed before the first alphabet position.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.1.1, Definition 7.1, p. 214; §6.1.1, Definition 6.2, p. 169. Vadhan defines
