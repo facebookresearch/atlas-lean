@@ -10,17 +10,17 @@ $$
 $$
 
 where the right side is the moment generating function at $\lambda$ of the Bernoulli law with parameter $\mu$, and
-$e^{x}$ is the [exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md).
+$e^{x}$ is the [exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md).
 
 ## Depends on
 
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
 - [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
-- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Proof depends on
 
-- [Convexity of the real exponential](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/convex-on-exp.md)
+- [Convexity of the real exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/convex-on-exp.md)
 - [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
 - [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
 - [Homogeneity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md)

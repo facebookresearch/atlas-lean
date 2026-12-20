@@ -18,7 +18,7 @@ Since $u = \tilde u - \tau\dot{\tilde u}$, the Euler–Lagrange operator becomes
 
 Statement prerequisites:
 
-- [Euler–Lagrange equation](../../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/euler-lagrange-equation.md)
+- [Euler–Lagrange equation](../../../../../Analysis/convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/euler-lagrange-equation.md)
 
 ## Remarks
 
