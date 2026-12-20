@@ -20,11 +20,14 @@ namespace InformationTheory
 open Real Nat
 
 /-- **Exposure-weighted Poisson splitting and the likelihood classes of a rate.**
-Two independent counts have means $a\lambda,b\lambda$ for known positive exposures.
-Their joint mass factors into a Poisson mass for the sum and a binomial allocation with
-first-coordinate probability $a/(a+b)$. The latter has no dependence on the unknown rate.
-Moreover, two count pairs have proportional likelihood functions on positive rates exactly
-when their totals agree: no coarser statistic can keep every likelihood ratio constant.
+Fix exposures $a, b > 0$, let $m(\mu,k) = e^{-\mu}\mu^k/k!$ (with $0^0 = 1$) and
+$L(r,(i,j)) = m(ar,i)\, m(br,j)$. For every real $r$ and all counts $i, j$,
+$L(r,(i,j)) = m((a+b)r,\, i+j)\binom{i+j}{i}(a/(a+b))^i(b/(a+b))^j$;
+this is an algebraic identity, and for $r \ge 0$ it factors the joint mass of independent
+Poisson counts with means $ar$ and $br$ into a Poisson mass with mean $(a+b)r$ for the total and
+a binomial allocation that does not depend on $r$. Moreover, for count pairs $u, v$ there is a
+constant $c > 0$ with $L(r,u) = c\,L(r,v)$ for every $r > 0$ exactly when $u$ and $v$ have the same
+total.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise I.17, p. 178, asks for sufficiency of the sum for equal-rate
