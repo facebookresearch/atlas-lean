@@ -17,7 +17,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import MathlibExt.Geometry.DiameterPairsCountErdosProblem223HighDimDiameterPairsAsymptoticHolds
+public import MathlibExt.Geometry.PlanarDiameterPairs
 
 @[expose] public section
 
@@ -35,17 +35,6 @@ fall outside the formulas), and `f_d(n) = ((p - 1) / (2p) + o(1)) n²` for `d �
 2⌋`. Swanepoel's exact values for `d ≥ 4` and large `n` are not formalized.
 -/
 
-open Filter
-
-/-- Erdős Problem 223, `d = 2` (Hopf and Pannwitz): for `n ≥ 3`, the maximum number of pairs at
-distance `1` among `n` points of `ℝ²` of diameter `1` is `n`. -/
-def planarDiameterPairsMax : Prop :=
-  ∀ n : ℕ, 3 ≤ n →
-    (∀ A : Finset (EuclideanSpace ℝ (Fin 2)), A.card = n →
-      Metric.diam (A : Set (EuclideanSpace ℝ (Fin 2))) = 1 → unitPairCount A ≤ 2 * n) ∧
-    ∃ A : Finset (EuclideanSpace ℝ (Fin 2)), A.card = n ∧
-      Metric.diam (A : Set (EuclideanSpace ℝ (Fin 2))) = 1 ∧ unitPairCount A = 2 * n
-
 /-- Erdős Problem 223, `d = 3` (Grünbaum, Heppes, Straszewicz): for `n ≥ 4`, the maximum number of
 pairs at distance `1` among `n` points of `ℝ³` of diameter `1` is `2n - 2`. -/
 def spatialDiameterPairsMax : Prop :=
@@ -54,21 +43,6 @@ def spatialDiameterPairsMax : Prop :=
       Metric.diam (A : Set (EuclideanSpace ℝ (Fin 3))) = 1 → unitPairCount A ≤ 2 * (2 * n - 2)) ∧
     ∃ A : Finset (EuclideanSpace ℝ (Fin 3)), A.card = n ∧
       Metric.diam (A : Set (EuclideanSpace ℝ (Fin 3))) = 1 ∧ unitPairCount A = 2 * (2 * n - 2)
-
-/--
-Resolved true: Hopf and Pannwitz proved that `n` points of diameter `1` in the plane have at most
-`n` pairs at distance `1`, and the maximum is `n` for every `n ≥ 3` (Swanepoel, §1.2). Source: T. F.
-Bloom, Erdős Problems, Problem #223, https://www.erdosproblems.com/223 (status SOLVED); resolution:
-H. Hopf and E. Pannwitz (1934) (d = 2); B. Grünbaum (1956), A. Heppes (1956) and S. Straszewicz
-(1957) (d = 3); P. Erdős, On sets of distances of n points in Euclidean space, Magyar Tud. Akad.
-Mat. Kutató Int. Közl. 5 (1960), 165-169 (d ≥ 4); K. J. Swanepoel, Unit distances and diameters in
-Euclidean spaces, Discrete Comput. Geom. 41 (2009), 1-27, Swanepoel §1.2: M_2(n) = n for n ≥ 3,
-M_3(n) = 2n - 2 for n ≥ 4 (Grünbaum, Heppes, Straszewicz), M_d(n) = ((p - 1)/(2p)) n² + o(n²) for d
-≥ 4 (Erdős), with M_d(n) the largest number of diameters of n points in ℝ^d; erdosproblems.com/223:
-f_2(n) = n (Hopf-Pannwitz), f_3(n) = 2n - 2, f_d(n) = ((p - 1)/(2p) + o(1)) n² for d ≥ 4, exact for
-large n (Swanepoel), https://doi.org/10.1007/s00454-008-9082-x.
--/
-public theorem_wanted planarDiameterPairsMax_holds : planarDiameterPairsMax
 
 /--
 Resolved true: Grünbaum, Heppes and Straszewicz independently proved Vázsonyi's conjecture that the
