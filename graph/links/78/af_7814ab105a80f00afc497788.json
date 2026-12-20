@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/lattices-of-ancestral-configurations/lower-set-of.md"}], "id": "af_7814ab105a80f00afc497788", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.AncestralConfiguration.lowerSetOf"}}]}

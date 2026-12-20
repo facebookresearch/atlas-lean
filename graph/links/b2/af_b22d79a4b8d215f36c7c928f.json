@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/arithmetic-circuits/to-circuit.md"}], "id": "af_b22d79a4b8d215f36c7c928f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.StraightLineProgram.toCircuit"}}]}

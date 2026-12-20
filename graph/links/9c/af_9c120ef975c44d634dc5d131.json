@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/is-nash.md"}], "id": "af_9c120ef975c44d634dc5d131", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExtensiveFormGame.IsSubgamePerfect.isNash"}}]}

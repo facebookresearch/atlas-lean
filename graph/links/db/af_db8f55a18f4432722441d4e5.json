@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/is-row-lpoptimal.md"}], "id": "af_db8f55a18f4432722441d4e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ZeroSumLP.IsRowLPOptimal"}}]}

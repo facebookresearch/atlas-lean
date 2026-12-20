@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-metric-and-area-on-the-upper-half-pla/volume-region-above.md"}], "id": "af_8d94234c75104f8d00e5cedc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UpperHalfPlane.volume_regionAbove"}}]}

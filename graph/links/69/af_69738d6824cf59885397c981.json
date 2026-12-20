@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/kolmogorov-sinai-entropy/is-measurable-partition-time-zero.md"}], "id": "af_69738d6824cf59885397c981", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.BernoulliEntropy.isMeasurablePartition_timeZero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/spanning-structures-in-random-graphs/random-graph-linear-path.md"}], "id": "af_a1318e94b1fd8093916025c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.RandomGraphLongPathErdosProblem900Wanted.randomGraphLinearPath"}}]}

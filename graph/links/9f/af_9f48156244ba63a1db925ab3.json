@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/rotate-right.md"}], "id": "af_9f48156244ba63a1db925ab3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.rotateRight"}}]}

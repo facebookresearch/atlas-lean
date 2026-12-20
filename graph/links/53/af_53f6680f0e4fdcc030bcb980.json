@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/bisimulation/divergent-iff-exists-tau-omega-run.md"}], "id": "af_53f6680f0e4fdcc030bcb980", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LTS.divergent_iff_exists_tau_omegaRun"}}]}

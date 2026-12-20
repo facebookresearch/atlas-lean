@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/functor-homology/mapped-normalized-homology-naturality.md"}], "id": "af_96068db2b4b05e546be9c38f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.DoldKan.mappedNormalizedHomology_naturality"}}]}

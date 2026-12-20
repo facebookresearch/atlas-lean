@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/tensor-products-of-modules-in-independent-univer/tensor-hom-at-id.md"}], "id": "af_116a17ac86f867055aba3876", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.tensorHomAt_id"}}]}

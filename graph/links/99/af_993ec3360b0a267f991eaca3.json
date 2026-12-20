@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/round-work.md"}], "id": "af_993ec3360b0a267f991eaca3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.roundWork"}}]}

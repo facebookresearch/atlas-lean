@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/random-coding-bound-and-gallager-s-exponent/concave-on-gallager-e0.md"}], "id": "af_74ab6cdfd411627c468e3224", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.GallagerExponent.concaveOn_gallagerE0"}}]}

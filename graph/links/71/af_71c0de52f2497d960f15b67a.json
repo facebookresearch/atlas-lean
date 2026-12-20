@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/truncated-gamma-mixtures/continuous-law.md"}], "id": "af_71c0de52f2497d960f15b67a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SaturatedGammaMixture.continuousLaw"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/places-of-a-number-field/res-equiv.md"}], "id": "af_15371bbab3e07082e7c1ea7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.NumberFieldLocalRing.resEquiv"}}]}

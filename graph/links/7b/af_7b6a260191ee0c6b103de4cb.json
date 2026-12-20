@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/free-bicategories-strictification-and-coherence/the-strict-bicategory-of-strings/path-eval.md"}], "id": "af_7b6a260191ee0c6b103de4cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.StrictificationHom.pathEval"}}]}

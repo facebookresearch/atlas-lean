@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/iid-random-environments/measurable-set-escapes-in-direction.md"}], "id": "af_efb0a5a4e08b67c46eb058d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.NearestNeighborEnvironment.measurableSet_escapesInDirection"}}]}

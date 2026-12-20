@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/partition-problem/partition-dec-mem-np.md"}], "id": "af_ef54d8ad340fcb0e0a269828", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec_mem_NP"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/integration-subcritical/isc-gronwall-decay.md"}], "id": "af_c86899e2bc8f88bbf4a904e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.IntegrationSubcritical.isc_gronwall_decay"}}]}

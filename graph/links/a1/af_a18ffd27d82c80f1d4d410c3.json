@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/counting-partitions/bounds-on-the-partition-function/card-count-ge.md"}], "id": "af_a18ffd27d82c80f1d4d410c3", "object": [{"location": {"declaration": "Nat.Partition.card_count_ge"}}]}

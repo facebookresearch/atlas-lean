@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/cond-exp-sum-count.md"}], "id": "af_847989866af5d7658161a2ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.PlateEffects.IsPlateEffectModel.condExp_sum_count"}}]}

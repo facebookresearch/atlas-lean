@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/omnitigs-and-safe-walks-in-genome-assembly/is-safe-2.md"}], "id": "af_7e31166515762c1c160a11c5", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.Omnitig.IsOmnitig.isSafe"}}]}

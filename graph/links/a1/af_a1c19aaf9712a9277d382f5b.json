@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/hankel-operators/hankel-is-compact-operator-partial-sum.md"}], "id": "af_a1c19aaf9712a9277d382f5b", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HankelOperator.hankel_isCompactOperator_partialSum"}}]}

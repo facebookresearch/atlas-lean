@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/weighted-permutation-averages-and-four-row-power/uniform-marginals.md"}], "id": "af_8903fa7b89a7b772c96d62f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.WeightedPermutationAverage.Law.UniformMarginals"}}]}

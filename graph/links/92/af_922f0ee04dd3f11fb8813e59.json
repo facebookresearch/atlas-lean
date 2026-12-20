@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/power/smash-pow-map-comp-smash-pow-to-unit.md"}], "id": "af_922f0ee04dd3f11fb8813e59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.smashPowMap_comp_smashPowToUnit"}}]}

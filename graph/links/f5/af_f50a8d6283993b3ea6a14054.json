@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/method-of-types/exists-perm-of-seq-type-eq.md"}], "id": "af_f50a8d6283993b3ea6a14054", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.MethodOfTypes.exists_perm_of_seqType_eq"}}]}

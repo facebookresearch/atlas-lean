@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/bin-packing/vector-bin-packing/well-formed-2.md"}], "id": "af_bc299bf47d7b1f78390deebb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.VectorBinPacking.WellFormed"}}]}

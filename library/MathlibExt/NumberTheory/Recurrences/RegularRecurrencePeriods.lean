@@ -40,7 +40,10 @@ Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
 @[expose] public noncomputable def recurrenceRestrictedPeriodMod (w : ℕ → ℤ) (m : ℕ) : ℕ :=
   sInf {f | 0 < f ∧ ∃ M : ℤ, IsCoprime M m ∧ ∀ n : ℕ, w (n + f) ≡ M * w n [ZMOD m]}
 
-private theorem transfer_shift {a b : ℤ} {u v : ℕ → ℤ}
+/-- Let `p` be prime and `u` a `p`-regular solution of `u (n + 2) = a * u (n + 1) + b * u n`
+over the integers. If shifting `u` by `t` multiplies its terms by `M` modulo `p ^ e`,
+the same congruence holds for every solution of the same recurrence. -/
+public theorem IsRegularMod.transfer_shift {a b : ℤ} {u v : ℕ → ℤ}
     (hu : ∀ n, u (n + 2) = a * u (n + 1) + b * u n)
     (hv : ∀ n, v (n + 2) = a * v (n + 1) + b * v n)
     {p : ℕ} [Fact p.Prime] (hreg : IsRegularMod u p) (e t : ℕ) (M : ℤ)
@@ -96,7 +99,7 @@ public theorem recurrencePeriodMod_eq_of_isRegularMod
       recurrenceRestrictedPeriodMod w (p ^ e) = recurrenceRestrictedPeriodMod w' (p ^ e) := by
   have same (t : ℕ) (M : ℤ) : (∀ n, w (n + t) ≡ M * w n [ZMOD (p ^ e : ℕ)]) ↔
       ∀ n, w' (n + t) ≡ M * w' n [ZMOD (p ^ e : ℕ)] :=
-    ⟨transfer_shift hw hw' hreg e t M, transfer_shift hw' hw hreg' e t M⟩
+    ⟨hreg.transfer_shift hw hw' e t M, hreg'.transfer_shift hw' hw e t M⟩
   constructor
   · apply congrArg sInf
     ext t

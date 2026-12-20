@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-into-odd-parts/composition-count-mod-univ-eq-circular-s.md"}], "id": "af_83560b206abe11d736b96c3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.compositionCountMod_univ_eq_circular_sub"}}]}

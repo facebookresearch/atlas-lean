@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/grammars-for-specific-languages/middle-letter/skip-all.md"}], "id": "af_0fd4a4c223cc1e839eb5cbfb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.MiddleLetter.skip_all"}}]}
