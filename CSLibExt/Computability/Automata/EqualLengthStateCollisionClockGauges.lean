@@ -10,6 +10,7 @@ module
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Algebra.Group.End
+public import Mathlib.Computability.DFA
 import Mathlib.Tactic
 
 /-! # Anonymous endpoint comparisons at equal word lengths -/
@@ -24,12 +25,15 @@ state, and neither state names nor output colors are added to the transcript.
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transition words, pp. 3–4,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies deterministic word transitions. The local endpoint notation is used throughout.
-Defined here. -/
-def endpoint {A Q : Type*} (d : A → Q → Q) (q : Q) (w : List A) := w.foldl (fun x a => d a x) q
+supplies deterministic word transitions. This is Mathlib's `DFA.evalFrom` for the step
+function built from `d`; the accepting set plays no role. -/
+abbrev endpoint {A Q : Type*} (d : A → Q → Q) (q : Q) (w : List A) : Q :=
+  (⟨fun x a => d a x, q, ∅⟩ : DFA A Q).evalFrom q w
 
+-- Mathlib's `DFA.evalFrom_of_append`, read through `endpoint`.
 private theorem cat {A Q : Type*} (d : A → Q → Q) (q : Q) (a b : List A) :
-    endpoint d q (a++b) = endpoint d (endpoint d q a) b := List.foldl_append
+    endpoint d q (a++b) = endpoint d (endpoint d q a) b :=
+  DFA.evalFrom_of_append _ q a b
 
 private theorem clock {A Q : Type*} (d : A → Q → Q) (q : Q) (a : A) (b : Equiv.Perm Q)
     (tick : d a = b) (k : ℕ) : endpoint d q (List.replicate k a) = (b ^ k) q := by
