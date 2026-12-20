@@ -16,6 +16,7 @@ import Mathlib.Tactic
 # Fair thinning of a two-hit source with two heavy labels
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.2, Definition 6.9, p. 173. Vadhan bounds source atom masses. The selective retention problem
 with equal single-label marginals and the two support transitions are local.
 -/
@@ -35,6 +36,7 @@ labels, and $z$ is the mass of the heavy-heavy pair. A thinning is fair at degre
 when it respects every supply and gives each label the same total incident mass $r$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.2, Definition 6.9, p. 173. Vadhan bounds atoms of finite sources. The fair submass of the
 two-hit product source is defined here. -/
 def fair {n : ℕ} (a b r : ℝ) (L : Fin n → Fin n → ℝ) (x y : Fin n → ℝ) (z : ℝ) : Prop :=
@@ -52,6 +54,7 @@ same heavy-heavy mass. An optimum in which each light label sends to at most one
 label exists exactly when $ab≥2g$. The weights are unnormalized.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §6.1.2, Definition 6.9, p. 173. Vadhan describes finite sources with a bounded largest atom.
 These two transitions for fair pair retention are proved here. -/
 theorem regimes (m : ℕ) (hm : 2 ≤ m) (a b : ℝ) (ha : 0 < a) (ab : a ≤ b) :
