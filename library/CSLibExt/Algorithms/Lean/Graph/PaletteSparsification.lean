@@ -92,7 +92,8 @@ For a graph on $n$ labeled vertices with a finite color list at each vertex, its
 instance is accepted exactly when one can choose a color per vertex from its list and
 separate adjacent vertices.
 
-Source: Assadi, Chen and Khanna, [§4, ColoringAlgorithm and Lemma 4.1(1), pp. 13–14](https://arxiv.org/pdf/1807.08886v2#page=15),
+Source: [S. Assadi, Y. Chen and S. Khanna, *Sublinear Algorithms for (Δ + 1) Vertex Coloring*
+(§4, ColoringAlgorithm and Lemma 4.1(1), pp. 13–14)][assadi2018sublinear],
 for list coloring with specified palettes. The equivalence with this bitstring representation
 is not stated there and is proved here. -/
 theorem listColoringDec_encode_iff {n : ℕ} (G : SimpleGraph (Fin n)) (L : Fin n → Finset ℕ) :

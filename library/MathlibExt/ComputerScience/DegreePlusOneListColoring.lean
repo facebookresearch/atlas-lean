@@ -391,7 +391,8 @@ def conflictGraph (n : ℕ) (G : SimpleGraph (Fin n))
 For any finite lists on a simple graph, an assignment is a proper list coloring if and only
 if it is a proper list coloring after deleting the edges with disjoint endpoint lists.
 
-Source: Assadi, Chen and Khanna, [*Sublinear Algorithms for (Δ + 1) Vertex Coloring*, §4, proof of Lemma 4.1(1), p. 14](https://arxiv.org/pdf/1807.08886v2#page=16),
+Source: [S. Assadi, Y. Chen and S. Khanna, *Sublinear Algorithms for (Δ + 1) Vertex Coloring*
+(§4, proof of Lemma 4.1(1), p. 14)][assadi2018sublinear],
 for lists sampled from the common palette. The assignment equivalence does not require a
 probability assumption. -/
 theorem isListColoring_conflict_iff {n : ℕ} (G : SimpleGraph (Fin n))

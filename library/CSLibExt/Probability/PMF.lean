@@ -77,7 +77,8 @@ For a finite index set and nonempty finite outcome sets $S_i$, the uniform distr
 families with $x_i\in S_i$ assigns each family the product of its coordinate probabilities.
 Its support consists exactly of the families satisfying all coordinate restrictions.
 
-Source: Assadi and Yazdanyar, [arXiv:2502.17629v1, §3, Theorem 2 and Lemma 3.3, pp. 5–6](https://arxiv.org/pdf/2502.17629v1#page=5),
+Source: [S. Assadi and H. Yazdanyar, *Simple Sublinear Algorithms for (Δ+1) Vertex Coloring via
+Asymmetric Palette Sparsification* (§3, Theorem 2 and Lemma 3.3, pp. 5–6)][assadi2025asymmetric],
 use uniform fixed-cardinality color subsets conditional on the chosen list sizes. The finite
 product formula for arbitrary nonempty outcome sets is the generalization proved here. -/
 theorem uniformPiFinset {ι : Type*} [Fintype ι] {α : ι → Type*}
