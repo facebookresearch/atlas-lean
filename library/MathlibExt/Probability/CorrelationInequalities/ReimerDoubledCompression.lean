@@ -174,10 +174,6 @@ theorem boxDoubled_mono {𝒜 𝒜' ℬ ℬ' : Finset (Finset α)} (h𝒜 : 𝒜
   obtain ⟨S, hS, T, hT, hd, hU⟩ := hU
   exact ⟨S, h𝒜 hS, T, hℬ hT, hd, hU⟩
 
-theorem card_boxDoubled_mono {𝒜 𝒜' ℬ ℬ' : Finset (Finset α)} (h𝒜 : 𝒜 ⊆ 𝒜') (hℬ : ℬ ⊆ ℬ') :
-    (boxDoubled 𝒜 ℬ).card ≤ (boxDoubled 𝒜' ℬ').card :=
-  Finset.card_le_card (boxDoubled_mono h𝒜 hℬ)
-
 omit [DecidableEq α] in
 theorem dbl_parts_disjoint (S T : Finset α) :
     Disjoint (S.map ⟨Sum.inl, Sum.inl_injective⟩) (T.map ⟨Sum.inr, Sum.inr_injective⟩) := by
