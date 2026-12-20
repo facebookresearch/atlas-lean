@@ -36,9 +36,10 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 repeated decisions. Here the aggregation is an order statistic of fixed data. -/
 def atRank (x : I → A) (v : A) (l h : ℕ) := #{i | x i<v} ≤ l ∧ #{i | v<x i} ≤ h
 
-/-- **Replacement bill.** Each changed observation incurs its nonnegative price exactly
-once, regardless of the size or direction of the replacement. Unchanged observations are
-not charged. The cost model does not resample any position.
+/-- **Replacement bill.** Given real weights $c_i$ and two samples $x$ and $y$, the bill is
+the sum of $c_i$ over exactly the indices $i$ with $y_i \ne x_i$, regardless of the size or
+direction of the change. The weights may be any real numbers here; `feasible` assumes them
+nonnegative.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, repetition and majority, pp. 22–23; §2.3.1, oracle sampling, p. 24. The source samples a
@@ -46,18 +47,18 @@ bounded oracle. These edit costs are for observed values after sampling and are 
 -/
 noncomputable def bill (c : I → ℝ) (x y : I → A) := ∑ i with y i ≠ x i,c i
 
-/-- **Exact price feasibility by one-sided deletions.** For a finite ordered sample,
-nonnegative position costs, a proposed value and a budget, some edited sample attains the
-rank predicate iff one can buy a subset on each strict side whose removal brings both
-counts within tolerance. The total cost is the sum of the two subset prices. One may always
-replace the purchased observations by the proposed value itself, and editing ties cannot
-improve the optimum. For an ordinary single rank at most one side initially exceeds its
-tolerance, so only that side ever needs paying for.
+/-- **Exact price feasibility by one-sided deletions.** Let $x$ be a sample indexed by a finite
+set with values in a linear order, $v$ a proposed value, $l, h$ natural numbers, $c$
+nonnegative real weights and $B$ a real budget. Let $L$ be the set of indices $i$ with
+$x_i < v$ and $H$ the set with $v < x_i$. Then there is a sample $y$ with at most $l$ entries
+below $v$, at most $h$ entries above $v$ and bill at most $B$ if and only if there are
+$D \subseteq L$ and $U \subseteq H$ with $|L \setminus D| \le l$, $|H \setminus U| \le h$ and
+$\sum_{i \in D} c_i + \sum_{i \in U} c_i \le B$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, repetition and majority, pp. 22–23; §2.3.1, oracle sampling, p. 24. Vadhan uses
-probabilistic repetition to reduce error. The two-sided deterministic optimal cost certificate
-for a fixed observed sample is derived here. -/
+probabilistic repetition to reduce error. The two-sided deterministic budget-feasibility
+criterion for a fixed observed sample is derived here. -/
 theorem feasible (x : I → A) (v : A) (l h : ℕ) (c : I → ℝ) (pos : ∀ i, 0 ≤ c i) (B : ℝ) :
     let L := univ.filter (fun i ↦ x i<v); let H := univ.filter (fun i ↦ v<x i)
     (∃ y : I → A,atRank y v l h ∧ bill c x y ≤ B) ↔
@@ -81,6 +82,8 @@ theorem feasible (x : I → A) (v : A) (l h : ℕ) (c : I → ℝ) (pos : ∀ i,
     · rw [← sum_union (dis.mono inter_subset_left inter_subset_left)]
       exact (sum_le_sum_of_subset_of_nonneg (union_subset inter_subset_right inter_subset_right)
         (fun i _ _ ↦ pos i)).trans cost
+  -- Construction: replace the purchased entries `D ∪ U` by `v` itself; editing ties never
+  -- helps. For an ordinary single rank at most one side initially exceeds its tolerance.
   · rintro ⟨D,ds,U,us,lo,hi,budget⟩; let y := fun i ↦ if i ∈ D ∪ U then v else x i
     have du := dis.mono ds us
     refine ⟨y,⟨?_,?_⟩,?_⟩
