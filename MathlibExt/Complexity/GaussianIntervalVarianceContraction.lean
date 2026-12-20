@@ -18,9 +18,11 @@ namespace MathlibExt.Probability
 open MeasureTheory ProbabilityTheory intervalIntegral Set
 
 /-- **Conditioning a Gaussian on a bounded interval strictly reduces its variance.**
-Let $Z$ be the probability of $[a,b]$, $p$ the density and $m$ the mean on the interval.
-The shift from the original mean is $v(p(a)-p(b))/Z$. The reduction in variance equals
-$v((m-a)p(a)+(b-m)p(b))/Z$ and is positive for every $a<b$ and $v>0$.
+Let $p$ be the original Gaussian density with mean $\mu$ and variance $v>0$, let $Z$ be the
+probability of $[a,b]$ and $m$ the conditional mean on the interval. For $a<b$, the interval
+has positive probability $Z$, and its conditional mean $m$ satisfies $a<m<b$. The shift from
+the original mean is $v(p(a)-p(b))/Z$. The reduction in variance equals
+$v((m-a)p(a)+(b-m)p(b))/Z$ and is positive.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Notation 11.1, p. 328, specifies the standard Gaussian density and its
