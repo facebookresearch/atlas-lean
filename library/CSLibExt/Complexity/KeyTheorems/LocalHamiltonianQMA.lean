@@ -22,12 +22,13 @@ Hamiltonian.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Computability.Complexity.QMA.Definitions
+public import CSLibExt.Computability.Complexity.QMA.LocalHamiltonianInQMA.Membership
+public import CSLibExt.Computability.Complexity.QMA.Hardness.PolyTimeGlue
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Algebra.BigOperators.Fin
@@ -76,6 +77,13 @@ term must have exactly 16 entries with nonzero denominators, be positive semidef
 operator norm at most `1`); without a norm bound, exponentially large coefficients would
 make the absolute inverse-polynomial gap exponentially small after normalization, and
 the usual QMA verifier would not establish the promise pair.
+
+The proof combines the two halves proved in
+`CSLibExt/Computability/Complexity/QMA/LocalHamiltonianInQMA/Membership.lean` (a verifier
+that measures a uniformly random Pauli term of the instance under index-register control,
+amplified by parallel repetition) and `CSLibExt/Computability/Complexity/QMA/Hardness/`
+(Kitaev's circuit-to-Hamiltonian construction, followed by perturbative gadgets that reduce
+the locality from five to two).
 -/
 
 /-- **The 2-local Hamiltonian problem is QMA-complete.** The 2-local Hamiltonian promise
@@ -97,9 +105,11 @@ Computing 35 (2006), 1070-1097 (the 2-local reduction); A. D. Bookatz,
 QMA-completeness of the local Hamiltonian problem); S. Arora and B. Barak, Computational
 Complexity: A Modern Approach, 2009, Chapter 10, for the QMA-completeness of 2-local
 Hamiltonian. -/
-public theorem_wanted local_hamiltonian_qma_complete :
+public theorem local_hamiltonian_qma_complete :
     QMAPromise LocalHamYes LocalHamNo ∧
     ∀ Yes No : Set (List Bool), Disjoint Yes No → QMAPromise Yes No →
-      PromiseReduces Yes No LocalHamYes LocalHamNo
+      PromiseReduces Yes No LocalHamYes LocalHamNo :=
+  ⟨LocalHamiltonian.localHam_qmaPromise,
+    fun _ _ _ h => Hardness.localHam_promiseReduces h⟩
 
 end MetaMathlibExt.Complexity.KeyTheorems.LocalHamiltonianQMA

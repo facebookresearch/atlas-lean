@@ -227,7 +227,11 @@ theorem ceil_mul_log_two_eq (M : ℕ) (hM : 1 ≤ M) :
 
 /-! ### Polynomial time -/
 
-private theorem size_mul_le (a b : ℕ) : (a * b).size ≤ a.size + b.size := by
+/-- **Bit length of a product.** For all natural numbers $a$ and $b$, the bit length of $a b$ is
+at most the sum of the bit lengths of $a$ and $b$.
+
+Source: derived here. -/
+theorem size_mul_le (a b : ℕ) : (a * b).size ≤ a.size + b.size := by
   rw [Nat.size_le, pow_add]
   exact Nat.mul_lt_mul'' (Nat.lt_size_self a) (Nat.lt_size_self b)
 

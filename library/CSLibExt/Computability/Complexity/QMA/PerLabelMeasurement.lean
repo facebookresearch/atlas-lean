@@ -11,6 +11,7 @@ module
 public import CSLibExt.Computability.Complexity.QuantumGates.PauliBasisChange
 public import CSLibExt.Computability.Complexity.QuantumGates.GateAction
 public import MathlibExt.Quantum.PauliExpansion
+public import MathlibExt.Data.ZMod.BoolBit
 import CSLibExt.Computability.Complexity.QMA.BlockEigenbasis
 import Mathlib.LinearAlgebra.Matrix.Defs
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
@@ -131,7 +132,12 @@ private theorem agree_refl {k : ℕ} (addr : Fin k → ℕ) (s : ℕ) :
     ∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q s = qBit q s :=
   fun _ _ => rfl
 
-private theorem eq_of_agree {N k : ℕ} {addr : Fin k → ℕ} {s t : Fin (2 ^ N)}
+/-- **Indices agreeing off and on the addressed qubits are equal.** Two basis indices $s, t$ of
+$N$ qubits whose bits agree at every qubit outside the image of an address map, and whose
+addressed bits agree, are equal.
+
+Source: derived here. -/
+theorem eq_of_agree {N k : ℕ} {addr : Fin k → ℕ} {s t : Fin (2 ^ N)}
     (h : ∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q s.val = qBit q t.val)
     (hloc : localBits addr s.val = localBits addr t.val) : s = t := by
   apply fin_eq_of_qBit_eq
@@ -167,11 +173,25 @@ private theorem hermPauli_zero_zero {k : ℕ} :
   rw [hexp, pow_zero, one_smul]
   exact pauliXZ_zero_zero
 
-private def zmodToFinTwo (z : ZMod 2) : Fin 2 := ⟨z.val, ZMod.val_lt z⟩
+/-- **A bit of $\mathbb{Z}/2$ as an element of $\{0, 1\}$.** The element of $\{0, 1\}$ with the
+same value. -/
+def zmodToFinTwo (z : ZMod 2) : Fin 2 := ⟨z.val, ZMod.val_lt z⟩
 
-private theorem zmodToFinTwo_val (z : ZMod 2) : (zmodToFinTwo z).val = z.val := rfl
+/-- **Value of a converted bit.** The conversion of a bit of $\mathbb{Z}/2$ to $\{0, 1\}$
+preserves its value. -/
+theorem zmodToFinTwo_val (z : ZMod 2) : (zmodToFinTwo z).val = z.val := rfl
 
-private theorem fold_qBit_off {N k : ℕ} (addr : Fin k → ℕ)
+/-- **Bit as a residue.** A Boolean read as an element of $\mathbb{Z}/2$: $1$ for true and $0$ for
+false. -/
+abbrev zbit : Bool → ZMod 2 :=
+  MetaMathlibExt.Complexity.NPComplete.MaximumLikelihoodDecodingOfReedSolomonCodes.bit
+
+/-- **Setting addressed bits leaves other qubits unchanged.** Setting, in turn, the bits at the
+addresses of a list of indices leaves the bit at every qubit $q$ that none of them addresses
+unchanged.
+
+Source: derived here. -/
+theorem fold_qBit_off {N k : ℕ} (addr : Fin k → ℕ)
     (x : Fin k → ZMod 2) (l : List (Fin k)) (u : Fin (2 ^ N)) (q : ℕ)
     (hq : ∀ i ∈ l, addr i ≠ q) :
     qBit q (l.foldl (fun u i => setQBit N (addr i) (zmodToFinTwo (x i)) u) u).val =
@@ -189,7 +209,12 @@ private theorem fold_qBit_off {N k : ℕ} (addr : Fin k → ℕ)
     rw [ih _ hq']
     exact qBit_setQBit_of_ne (Ne.symm (hq i (List.mem_cons.mpr (Or.inl rfl)))) _ _
 
-private theorem fold_qBit_mem {N k : ℕ} (addr : Fin k → ℕ)
+/-- **Setting addressed bits sets them.** For an injective address map with values below $N$ and
+a duplicate-free list of indices containing $j$, setting in turn the bits $x_i$ at the addresses
+of the listed indices leaves bit $x_j$ at the address of $j$.
+
+Source: derived here. -/
+theorem fold_qBit_mem {N k : ℕ} (addr : Fin k → ℕ)
     (x : Fin k → ZMod 2) (l : List (Fin k)) (u : Fin (2 ^ N)) (j : Fin k)
     (hj : j ∈ l) (hnodup : l.Nodup)
     (haddr : Function.Injective addr) (hlt : ∀ i, addr i < N) :
@@ -216,11 +241,18 @@ private theorem fold_qBit_mem {N k : ℕ} (addr : Fin k → ℕ)
     | inr hj' =>
       exact ih _ hj' hnodup'
 
-private noncomputable def fiberIndex {N k : ℕ} (addr : Fin k → ℕ) (s : Fin (2 ^ N))
+/-- **The basis index with prescribed addressed bits.** The basis index that agrees with $s$ at
+every qubit outside the image of the address map and carries the bits $x$ at the addressed
+qubits. -/
+noncomputable def fiberIndex {N k : ℕ} (addr : Fin k → ℕ) (s : Fin (2 ^ N))
     (x : Fin k → ZMod 2) : Fin (2 ^ N) :=
   (List.finRange k).foldl (fun u i => setQBit N (addr i) (zmodToFinTwo (x i)) u) s
 
-private theorem fiberIndex_localBits {N k : ℕ} {addr : Fin k → ℕ}
+/-- **Addressed bits of a fiber index.** For an injective address map with values below $N$,
+the addressed bits of the fiber index of $s$ and $x$ are $x$.
+
+Source: derived here. -/
+theorem fiberIndex_localBits {N k : ℕ} {addr : Fin k → ℕ}
     (haddr : Function.Injective addr) (hlt : ∀ i, addr i < N)
     (s : Fin (2 ^ N)) (x : Fin k → ZMod 2) :
     localBits addr (fiberIndex addr s x).val = x := by
@@ -230,14 +262,22 @@ private theorem fiberIndex_localBits {N k : ℕ} {addr : Fin k → ℕ}
     haddr hlt, zmodToFinTwo_val]
   exact ZMod.natCast_zmod_val (x j)
 
-private theorem fiberIndex_agree {N k : ℕ} (addr : Fin k → ℕ)
+/-- **A fiber index agrees off the addressed qubits.** The fiber index of $s$ and $x$ has the
+same bits as $s$ at every qubit outside the image of the address map.
+
+Source: derived here. -/
+theorem fiberIndex_agree {N k : ℕ} (addr : Fin k → ℕ)
     (s : Fin (2 ^ N)) (x : Fin k → ZMod 2) :
     ∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q s.val = qBit q (fiberIndex addr s x).val := by
   intro q hq
   simp only [fiberIndex]
   exact (fold_qBit_off addr x _ s q (fun i _ => hq i)).symm
 
-private theorem fiberIndex_injective {N k : ℕ} {addr : Fin k → ℕ}
+/-- **Fiber indices are injective in the addressed bits.** For an injective address map with
+values below $N$, distinct addressed bits give distinct fiber indices of $s$.
+
+Source: derived here. -/
+theorem fiberIndex_injective {N k : ℕ} {addr : Fin k → ℕ}
     (haddr : Function.Injective addr) (hlt : ∀ i, addr i < N) (s : Fin (2 ^ N)) :
     Function.Injective (fiberIndex addr s) := by
   intro x y hxy
@@ -246,7 +286,12 @@ private theorem fiberIndex_injective {N k : ℕ} {addr : Fin k → ℕ}
   rw [hxy] at hx
   exact hx.symm.trans hy
 
-private theorem fiberIndex_cover {N k : ℕ} {addr : Fin k → ℕ}
+/-- **Every index agreeing off the addressed qubits is a fiber index.** For an injective address
+map with values below $N$, a basis index $u$ that agrees with $s$ off the addressed qubits is the
+fiber index of $s$ and the addressed bits of $u$.
+
+Source: derived here. -/
+theorem fiberIndex_cover {N k : ℕ} {addr : Fin k → ℕ}
     (haddr : Function.Injective addr) (hlt : ∀ i, addr i < N)
     (s : Fin (2 ^ N)) (u : Fin (2 ^ N))
     (h : ∀ q : ℕ, (∀ i, addr i ≠ q) → qBit q s.val = qBit q u.val) :
@@ -620,17 +665,22 @@ private noncomputable def ancCorr {N k : ℕ} (anc : ℕ) (addr : Fin k → ℕ)
     (φ : Fin (2 ^ N) → ℂ) : ℂ :=
   star φ ⬝ᵥ zAnc N anc (pauliEmb N addr a b *ᵥ φ)
 
-/-- Every `Fin 2` bit is `0` or `1`. -/
-private theorem fin2_dichot : ∀ b : Fin 2, b = 0 ∨ b = 1 := by decide
+/-- **Bits are $0$ or $1$.** Every element of $\{0, 1\}$ is $0$ or $1$. -/
+theorem fin2_dichot : ∀ b : Fin 2, b = 0 ∨ b = 1 := by decide
 
-/-- Every `ZMod 2` element is `0` or `1`. -/
-private theorem zmod2_dichot : ∀ γ : ZMod 2, γ = 0 ∨ γ = 1 := by decide
+/-- **Elements of $\mathbb{Z}/2$ are $0$ or $1$.** Every element of $\mathbb{Z}/2$ is $0$ or
+$1$. -/
+theorem zmod2_dichot : ∀ γ : ZMod 2, γ = 0 ∨ γ = 1 := by decide
 
-private theorem zmod2_val_one : (1 : ZMod 2).val = 1 := by decide
-private theorem zmod2_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide
+/-- **The value of $1$ in $\mathbb{Z}/2$.** The element $1$ of $\mathbb{Z}/2$ has value $1$. -/
+theorem zmod2_val_one : (1 : ZMod 2).val = 1 := by decide
 
-/-- A `Fin 2` value round-trips through `ZMod 2`. -/
-private theorem fin2_cast_val (b : Fin 2) :
+/-- **$1 + 1 = 0$ in $\mathbb{Z}/2$.** -/
+theorem zmod2_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide
+
+/-- **Bits round-trip through $\mathbb{Z}/2$.** For $b \in \{0, 1\}$, the value of the image of
+$b$ in $\mathbb{Z}/2$ is $b$. -/
+theorem fin2_cast_val (b : Fin 2) :
     (((b.val : ℕ) : ZMod 2).val) = b.val := by
   rcases fin2_dichot b with rfl | rfl <;> decide
 
