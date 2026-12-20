@@ -1,6 +1,6 @@
 # Doob decomposition of a discrete-time process
 
-Let $X_n$ be a process with values in a real normed vector space and let the filtration $𝓕_n$ record information available at time $n$. Under a measure $μ$, the predictable part at $n$ is the sum, for $0≤i<n$, of the conditional means of $X_{i+1}-X_i$ given $𝓕_i$. The empty sum at time zero is zero. The conditional mean of an increment is set to zero if that increment is not integrable or the measure is not σ-finite on the conditioning σ-algebra.
+Let $X_n$ be a process with values in a real normed vector space and let the filtration $𝓕_n$ record information available at time $n$. Under a measure $μ$, the predictable part at $n$ is the sum, for $0≤i<n$, of the conditional means of $X_{i+1}-X_i$ given $𝓕_i$. The empty sum at time zero is zero. The conditional mean of an increment is set to zero if that increment is not integrable or the measure is not σ-finite on the conditioning σ-algebra. For an integrable increment with σ-finite trimmed measure, Mathlib returns the increment itself if it is strongly measurable for the conditioning σ-algebra. Otherwise it uses a representative of the conditional expectation in $L^1$ (`condExpL1`); that representative is zero almost everywhere if the corresponding $L^1$ space is incomplete.
 
 ## Idea
 
