@@ -46,8 +46,11 @@ the table, read as a function of row and seed, is an `ExtractorSampler.Extractor
 $1/K$ and error $ε$: every source with atom masses at most $1/K$ gives an output within $ε$ of
 uniform in half-$\ell_1$ distance.
 
-Source: this equivalence between the two encodings is derived here from
-`ExtractorSampler.extractor_iff_events`. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §6.1.1, Definition 6.2 and Lemma 6.3(7), p. 169: statistical
+difference is the largest absolute event-probability gap and equals half the $\ell_1$ distance.
+The Lean proof goes through `ExtractorSampler.extractor_iff_events`. -/
 public theorem extracts_iff_extractor {N D M : ℕ} (hd : 0 < D) (hm : 0 < M)
     (E : Fin N × Fin D → Fin M) (K : ℕ) (ε : ℝ) :
     Extracts E K ε ↔ ExtractorSampler.Extractor (fun x d ↦ E (x, d)) (1 / K) ε := by
