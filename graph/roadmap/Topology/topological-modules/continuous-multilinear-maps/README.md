@@ -12,5 +12,7 @@ Separate linearity is an algebraic test in one slot at a time. Joint continuity 
 
 ## In Mathlib
 
-- [Preservation of von Neumann bounded sets by continuous multilinear maps when scalar multiplication on the target is continuous](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/Multilinear/Bounded.lean#L97 "Bornology.IsVonNBounded.image_multilinear")
-- [Uniform convergence of multilinear maps on von Neumann bounded subsets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/Multilinear/Topology.lean#L64 "ContinuousMultilinearMap.instTopologicalSpace")
+The following results take the factors and target to be vector spaces over a normed field, each with a topology. The family of factors can be infinite.
+
+- [Images of von Neumann bounded sets are bounded](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/Multilinear/Bounded.lean#L97 "Bornology.IsVonNBounded.image_multilinear") under a continuous multilinear map if scalar multiplication on the target is jointly continuous.
+- [The topology of uniform convergence on von Neumann bounded sets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/Multilinear/Topology.lean#L64 "ContinuousMultilinearMap.instTopologicalSpace") uses the uniformity of the target's additive topological group.

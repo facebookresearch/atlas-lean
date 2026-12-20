@@ -12,4 +12,4 @@ This measures size using the space's own neighbourhoods rather than one chosen n
 
 ## In Mathlib
 
-- [Continuity from preservation of von Neumann bounded sets for first-countable domains and isometric scalar change](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/LocallyConvex/ContinuousOfBounded.lean#L125 "LinearMap.continuous_of_locally_bounded")
+- [Continuity from preservation of von Neumann bounded sets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/LocallyConvex/ContinuousOfBounded.lean#L125 "LinearMap.continuous_of_locally_bounded"): let $E$ be a first-countable topological vector space over a nontrivially normed field $k$, and let $F$ be a vector space over a normed field $l$ whose underlying additive group is a topological group. If $\sigma:k\to l$ is an isometric ring homomorphism, a $\sigma$-semilinear map $E\to F$ is continuous whenever it sends every $k$-bounded set to an $l$-bounded set in the von Neumann sense.
