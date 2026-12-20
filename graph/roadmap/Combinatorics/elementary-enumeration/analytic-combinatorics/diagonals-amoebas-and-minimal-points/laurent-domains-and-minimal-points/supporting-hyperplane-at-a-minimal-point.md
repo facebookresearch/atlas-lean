@@ -10,12 +10,14 @@ Let $A,H$ be real polynomials in $n\ge 1$ variables, relatively prime when viewe
 
 ## Proof depends on
 
+
 - [Logarithmic convexity of Laurent convergence](log-convex-laurent-convergence.md)
 - [Nonremovable singularities of a reduced rational function](singular-locus-of-reduced-rational-function.md)
+- [Log-modulus tangent image at a smooth zero](log-modulus-tangent-image.md)
 
 ## Expansion
 
-A good expansion adds, from a settled source, a page for the tangent plane at $\ell(w)$ of the image under $\ell$ of a neighbourhood of $w$ in $\{H=0\}$ and its relation to the boundary of $U$, and links it under `## Proof depends on`.
+The [log-modulus tangent image](log-modulus-tangent-image.md) identifies the affine first-order image plane at $x=\ell(w)\in\partial U$. The remaining step is to show that, because $U$ is open and convex and avoids the log-modulus image of the local zero set of $H$ near $w$, this plane leaves $U$ in a single closed half-space. This boundary argument must not assume that the local image or $\partial U$ is a smooth hypersurface.
 
 ## Sources
 
