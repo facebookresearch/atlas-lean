@@ -1,6 +1,11 @@
 # Stochastic differential equations
 
 - [Causal version of the strong-solution functional](causal-nonanticipating-version-of-the-strong-sol.md)
+- [Weak solution of a scalar Itô equation](weak-solution-of-a-scalar-ito-equation.md)
+- [Weak solutions persist under the usual augmentation](weak-solutions-under-usual-augmentation.md)
+- [Conditional law of the past of a weak solution](conditional-law-of-the-past-of-a-weak-solution.md)
+- [Brownian increments in the glued filtration](brownian-increments-in-the-glued-filtration.md)
+- [Transfer of the joint law of the state and the Itô equation terms](joint-law-of-state-and-ito-equation-terms.md)
 - [Gluing two weak solutions over a common initial value and Brownian motion](gluing-two-weak-solutions-over-a-common-initial.md)
 - [Global strong solutions of multidimensional Itô SDEs under local monotonicity and coercivity](multidimensional-ito-sde-global-strong-solution-local-monotonicity.md)
 - [Invariance of [0,1] and absorption for degenerate one-dimensional SDEs](invariance-of-0-1-and-absorption-for-degenerate.md)
