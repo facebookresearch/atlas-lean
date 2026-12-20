@@ -32,17 +32,18 @@ private lemma col_zero {X : Type*} [Fintype X] {p q : X → ℝ} {c : X → X �
   exact (single_le_sum (fun x _ => h.1 x j) (mem_univ i)).trans_eq ((h.2.2 j).trans e)
 
 /-- **All maximal couplings are parameterized by transport between the excess masses.**
-For finite laws $p,q$, put $d_i=\min(p_i,q_i)$. Subtracting $d$ on the diagonal is a
-bijection from the agreement-maximizing couplings to the nonnegative matrices with row
-sums $p-d$ and column sums $q-d$. The best agreement is $\sum_i d_i$. In particular, if
-all excess on one side lies at one letter, the optimal coupling is unique even if the
-other side has many excess letters. Zero masses are allowed.
+For nonnegative masses $p,q$ with equal totals on a finite type, put $d_i=\min(p_i,q_i)$.
+Subtracting $d$ on the diagonal is a bijection from the agreement-maximizing couplings to the
+nonnegative matrices with row sums $p-d$ and column sums $q-d$. The best agreement is
+$\sum_i d_i$. In particular, if all excess on one side lies at one letter, the optimal coupling
+is unique even if the other side has many excess letters. Zero masses are allowed.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise I.44(a), pp. 183–184, suggests a coupling attaining the total
-variation bound in the Marton-divergence problem. The bijection for the whole set of optimal
-couplings and its uniqueness consequence are derived here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>:
+Theorem 7.7(b), eq. (7.20), and its proof, pp. 122–123, together with (7.3), for the best
+agreement $\sum_i d_i$ and the coupling that attains it (not read; unverified). See also
+Exercise I.44(a), pp. 183–184. The bijection for the whole set of optimal couplings and its
+uniqueness consequence are derived here. -/
 public theorem maximal_coupling_face {X : Type*} [Fintype X] [DecidableEq X]
     (p q : X → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i) (mass : ∑ i, p i = ∑ i, q i) :
     let C := fun (a b : X → ℝ) (c : X → X → ℝ) =>
