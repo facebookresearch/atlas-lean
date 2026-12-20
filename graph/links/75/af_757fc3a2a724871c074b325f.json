@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/height-sequence.md"}], "id": "af_757fc3a2a724871c074b325f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbelianArithmeticHeights.SymmetricProjectiveModel.heightSequence"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/coefficient-l1-norm-of-multivariate-polynomials/coeff-l1-norm-sum-le.md"}], "id": "af_d67245212160e33c0842d0e7", "object": [{"location": {"declaration": "MvPolynomial.coeffL1Norm_sum_le"}}]}

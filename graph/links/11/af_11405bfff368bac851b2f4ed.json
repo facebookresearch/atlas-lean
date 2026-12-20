@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/reciprocal-totient-means.md"}], "id": "af_11405bfff368bac851b2f4ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.reciprocal_totient_means"}}]}

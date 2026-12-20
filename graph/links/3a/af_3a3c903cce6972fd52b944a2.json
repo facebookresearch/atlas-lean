@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/constraint-satisfaction-problems/finite-domain-csp-dichotomy/operation.md"}], "id": "af_3a3c903cce6972fd52b944a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.CSP.Operation"}}]}

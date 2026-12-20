@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/interatomic-pair-potentials/madelung-one-dim.md"}], "id": "af_84b316e94adbb5d2c67cea5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PairPotentials.madelung_one_dim"}}]}

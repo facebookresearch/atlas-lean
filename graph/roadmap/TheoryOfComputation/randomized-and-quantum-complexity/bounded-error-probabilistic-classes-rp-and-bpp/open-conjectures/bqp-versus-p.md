@@ -15,8 +15,8 @@ The page concerns languages (total decision problems), not promise problems or s
 
 ## Proof depends on
 
-- [BPP is contained in BQP](../../bounded-error-quantum-polynomial-time-bqp/bpp-subset-bqp.md)
-- [BQP is contained in PSPACE](../../bounded-error-quantum-polynomial-time-bqp/bqp-subset-pspace.md)
+- [BPP is contained in BQP](../../quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/bpp-subset-bqp.md)
+- [BQP is contained in PSPACE](../../quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/bqp-subset-pspace.md)
 - [Bounded-error quantum polynomial time is independent of the universal gate set](../../../../QuantumInformation/quantum-operations/solovay-kitaev-gate-compilation/bqp-is-independent-of-the-universal-gate-set.md)
 
 ## What would settle it

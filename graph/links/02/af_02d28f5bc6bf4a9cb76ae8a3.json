@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/extremal-set-theory/intersecting-families/macaulay-pow/macaulay-pow.md"}], "id": "af_02d28f5bc6bf4a9cb76ae8a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.macaulayPow"}}]}

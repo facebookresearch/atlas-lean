@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/propositional-strips-semantics/to-lts.md"}], "id": "af_492edfbac4d882f8f2974473", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["Cslib.Planning.Strips.Task.toLTS_tr_iff"]}}, "object": [{"location": {"declaration": "Cslib.Planning.Strips.Task.toLTS"}}]}

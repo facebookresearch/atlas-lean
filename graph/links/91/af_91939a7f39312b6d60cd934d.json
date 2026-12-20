@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/responsive-admissions-and-hospital-choice/responsive-choice-irc.md"}], "id": "af_91939a7f39312b6d60cd934d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.CollegeAdmissions.responsiveChoice_irc"}}]}

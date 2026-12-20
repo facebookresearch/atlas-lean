@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/trace-dispersion-of-real-symmetric-matrices/trace-sq-eq-sum-sq-eigenvalues.md"}], "id": "af_f92aeec46099f42e7af5f711", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsHermitian.trace_sq_eq_sum_sq_eigenvalues"}}]}

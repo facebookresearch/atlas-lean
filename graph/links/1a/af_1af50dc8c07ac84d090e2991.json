@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/formal-differential-equations-and-cole-hopf-series/formal-causal-differential-equations/solution.md"}], "id": "af_1af50dc8c07ac84d090e2991", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.Causal.solution"}}]}

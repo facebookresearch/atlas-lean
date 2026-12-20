@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/region-quadtree/boolean-region-quadtree-operations/height-qt-diff-le.md"}], "id": "af_f238a8ad556c850dfffe0414", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.QTree.Boolean.height_qtDiff_le"}}]}

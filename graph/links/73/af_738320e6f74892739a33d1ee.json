@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/permutations-decomposed-by-an-endpoint-value/ordered-first-equiv-succ.md"}], "id": "af_738320e6f74892739a33d1ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.orderedFirstEquiv_succ"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/farey-sequences-and-the-stern-brocot-tree/unique-neighbor-den-pair.md"}], "id": "af_096461b8a5ef72d519cee179", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Farey.unique_neighbor_den_pair"}}]}

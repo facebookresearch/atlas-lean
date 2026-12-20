@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-05/clauses-fail.md"}], "id": "af_fcaa95b6ff85da93337c8335", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.Tokenizer.clauses_fail"}}]}
