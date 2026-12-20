@@ -410,10 +410,7 @@ coefficient of its own simple root by the sum at neighboring roots minus that co
 
 Modulo two, all 255 nonzero vectors have least period 15. Modulo three, 80 nonzero vectors
 have period 10 and 6480 have period 30; modulo five, 24 have period 6 and 390600 have
-period 30. Zero has period one in each case. This gives respectively 17 nonzero cycles;
-8 and 216 cycles; and 4 and 13020 cycles. Including zero, the spaces of period dividing
-10 over the field of three elements and 6 over the field of five elements have cardinalities
-81 and 25, hence dimensions four and two.
+period 30. Zero has period one in each case.
 
 Source: Henry Cohn,
 [A conceptual breakthrough in sphere packing](https://arxiv.org/pdf/1611.01685v1#page=9),
