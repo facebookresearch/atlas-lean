@@ -38,6 +38,24 @@ If both are free with $n,L,V$ fixed, the only maximizers (up to rotation and lab
 - [Weak lower semicontinuity of the norm](../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/norm-le-liminf-norm-of-forall-tendsto.md)
 - [Prüfer coordinates of a nonzero solution](../../numerical-analysis/numerical-boundary-value-problems/phase-shooting-and-interior-zeros/prufer-radius-and-continuous-phase.md)
 
+## Expansion
+
+A good expansion links:
+
+- Point evaluations are bounded on $H^1(0,L)$, so the form $q$ on $H^1_{\mathrm{per}}(0,L)$ is closed and densely defined.
+- The domain of $A$: continuity, periodicity, $H^2$ on each closed gap and the jump conditions $u'(x_i+)-u'(x_i-)=v_iu(x_i)$.
+- The ground state: $\lambda$ is the minimum of the Rayleigh quotient of $q$, it is positive and simple, and its eigenfunction can be taken strictly positive.
+- A positive eigenfunction of $A$ is a ground mode.
+- The phase identity $\sqrt\lambda\,L=\sum_i\big[\arctan(z_i+v_i/\sqrt\lambda)-\arctan z_i\big]$ for the ground mode, with $z_i$ its scaled left derivative at sink $i$.
+- The fixed-strengths optimum: $\lambda\le k^2$, with equality exactly for the gaps $\ell_i=(\theta_i+\theta_{i+1})/k$.
+- The fixed-gaps optimum: $\lambda\le k^2$, with equality exactly for the allocation $v_i=k[\tan(k\ell_{i-1}/2)+\tan(k\ell_i/2)]$.
+- The joint optimum with equal strengths and equal gaps, from strict concavity of $v\mapsto\arctan(v/(2h))$.
+- [Representation of a densely defined closed nonnegative form](../spectral-theory/closed-nonnegative-form-representation.md) (Teschl, §2.3, Theorem 2.14).
+- [Bounded sequences in a uniformly convex Banach space have weakly convergent subsequences](../../banach-spaces/geometry-of-banach-spaces/exists-subseq-tendsto-real-dual-of-norm.md)
+- [Weak lower semicontinuity of the norm](../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/norm-le-liminf-norm-of-forall-tendsto.md)
+- [Prüfer coordinates of a nonzero solution](../../numerical-analysis/numerical-boundary-value-problems/phase-shooting-and-interior-zeros/prufer-radius-and-continuous-phase.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=187), §6.5, example immediately before Theorem 6.24, printed p. 175, for the point-evaluation form on a Dirichlet interval; and [§2.3, Theorem 2.14](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=93), (2.63), printed p. 81, for representation of a closed semibounded form. The main result is derived here.
