@@ -72,10 +72,9 @@ theorem lap (g : List ℝ) (t : ℝ) (ht : 0 ≤ t) : run g t = max (run g 0) (t
 
 /-- **When the cycle is feasible and which subsidies are least.** A nonnegative closed
 schedule exists exactly when the cycle's total gain is nonpositive. In that case let $u$
-be the endpoint of a single lap from zero. Starting at $u$ closes exactly after one lap
-and is the least possible boundary subsidy. Replaying any prefix from $u$ gives a subsidy
+be the endpoint of a single lap from zero. Some closed schedule starts and ends at $u$,
+and $u$ is the least possible boundary subsidy. Replaying any prefix from $u$ gives a subsidy
 no larger than the end of that prefix for any feasible starting value of a closed schedule.
-Consequently this one schedule minimizes all individual subsidies and their total at once.
 The empty cycle has least boundary zero.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
