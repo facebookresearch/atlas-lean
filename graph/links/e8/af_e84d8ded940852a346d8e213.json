@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/equivalence/adaptive-minrun-sequence-results/minrun-prefix-sum.md"}], "id": "af_e84d8ded940852a346d8e213", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.minrunPrefixSum"}}]}

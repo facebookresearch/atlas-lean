@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-newton/jacobian-matrix-eq-map-regular-function.md"}], "id": "af_33c446242d7dc155b84d0ce9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MultilinearSystem.jacobianMatrix_eq_map_regularFunctionJacobian"}}]}

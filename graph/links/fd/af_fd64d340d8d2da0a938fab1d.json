@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/reachable-2.md"}], "id": "af_fd64d340d8d2da0a938fab1d", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.reachable"}}]}

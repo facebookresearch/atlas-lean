@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/computation-tree-logic/forall-finally-iff-not-exists-globally-n.md"}], "id": "af_e50d8646b9bd82559a0282d1", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.forallFinally_iff_not_existsGlobally_not_of_serial"}}]}

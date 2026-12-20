@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/lazy-sampling-and-the-prp-prf-switching-lemma/rp-step-fst-mem-fresh-set.md"}], "id": "af_1dbd89a57475283fe812bed7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.LazySampling.rpStep_fst_mem_freshSet"}}]}

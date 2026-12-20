@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/preservation-and-creation/source-hom-colimit/preserves-colimit-left-adjoint-source.md"}], "id": "af_6b94bad3745507b12144d0c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.preservesColimit_leftAdjointSource"}}]}

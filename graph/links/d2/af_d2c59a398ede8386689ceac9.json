@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/coherent-gtheory/finitely-presented.md"}], "id": "af_d2c59a398ede8386689ceac9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CoherentGTheory.finitelyPresented"}}]}

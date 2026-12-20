@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/de-bruijn-graph-genome-assembly/qgram/q-gram-multiset.md"}], "id": "af_41f1f282c1118c75b64c915f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Biology.ComputationalBiology.QGram.qGramMultiset"}}]}

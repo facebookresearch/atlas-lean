@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/relative-words-over-a-category/relative-word-hom-equivalence/map-same-label-bijective.md"}], "id": "af_1b927ad58a0ea9f803f26a35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.RelativeWords.mapSameLabel_bijective"}}]}

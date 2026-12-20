@@ -1,0 +1,1 @@
+{"module": "MathlibExt/LinearAlgebra/TensorProduct/NotSumTwoPure", "title": "Two pure tensors do not suffice when both factors have dimension greater than two", "to": "LinearAlgebra/multilinear-algebra"}

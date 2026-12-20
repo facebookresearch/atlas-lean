@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/local-euclidean-path-shortening/wbtw-of-minimal.md"}], "id": "af_69eeb1701ab7d8b2769aa7c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.PathShortening.wbtw_of_minimal"}}]}

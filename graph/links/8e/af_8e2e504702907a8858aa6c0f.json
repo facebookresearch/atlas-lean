@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/exists-card-eq-forall-le.md"}], "id": "af_8e2e504702907a8858aa6c0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.exists_card_eq_forall_le"}}]}

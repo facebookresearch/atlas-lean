@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-with-shared-services/part-02/rekey-singleton.md"}], "id": "af_6c33c2be43a5d3154aacd3a5", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Runtime.rekey_singleton"}}]}
