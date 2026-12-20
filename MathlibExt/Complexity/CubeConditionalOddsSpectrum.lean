@@ -17,11 +17,21 @@ namespace BooleanCube
 open Finset Real
 open scoped BigOperators
 
-/-- **The log spectrum detects conditional independence on every forbidden cube square.**
-The mean squared log cross-product ratio on a coordinate square is sixteen times the
-log-Walsh energy on labels containing both directions. A positive weight has unit odds on
-all forbidden squares precisely when its log spectrum avoids their pairs; then the weight
-is a product of positive factors indexed by the allowed labels.
+/-- **The log spectrum detects unit odds on every forbidden pair of cube directions.**
+Let `p` be a strictly positive weight on the Boolean cube, `c` the Walsh coefficients of
+`log p`, and `R` any relation on coordinates; its pairs `(i, j)` are the forbidden ordered pairs,
+which may include pairs `(i, i)`. The odds of `(i, j)` at `x` are `p x` times `p` at `x` flipped
+in `i` and then `j`, divided by the product of `p` at `x` flipped in `i` and at `x` flipped in
+`j`; for distinct coordinates this is the cross-product ratio of the square through `x` in
+directions `i, j`, and for `i = j` it is `p x ^ 2` divided by the square of `p` at `x` flipped
+in `i`. A label `S` is allowed when no ordered pair of its elements (equal ones included) lies
+in `R`. Then:
+* for all coordinates `i, j`, the uniform average over the whole cube of the squared logarithm
+  of the odds of `(i, j)` equals sixteen times the sum of `c S ^ 2` over the labels `S`
+  containing both `i` and `j`;
+* the odds of every forbidden pair equal one at every point exactly when `c S = 0` for every
+  label `S` that is not allowed;
+* in that case `p x` is the product, over the allowed labels `S`, of `exp (c S * cubeChi n S x)`.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 2.26, p. 49, gives the Walsh expansion of a coordinate
