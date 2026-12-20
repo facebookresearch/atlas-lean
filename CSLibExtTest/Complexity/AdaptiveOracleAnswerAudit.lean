@@ -8,12 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Complexity.AdaptiveOracleAnswerAudit
-public meta import MathlibExt.Complexity.AdaptiveOracleAnswerAudit
+public import CSLibExt.Complexity.AdaptiveOracleAnswerAudit
+public meta import CSLibExt.Complexity.AdaptiveOracleAnswerAudit
 
-open OracleAudit
+open OracleAudit StatMech.OSSS
 private def test (q w : Bool) := q && w
-private def tree : Tree Bool := .ask false (.ask true (.leaf false) (.leaf true)) (.leaf false)
+private def tree : DecisionTree Bool := .node false (.leaf false) (.node true (.leaf true) (.leaf false))
 #guard replay test tree [none,some true] == some [false]
 #guard replay test tree [none] == none
 #guard replay test tree [some true] == none
