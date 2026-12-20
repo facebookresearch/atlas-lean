@@ -11,7 +11,14 @@ module
 public import Mathlib.Data.List.Basic
 import Mathlib.Tactic
 
-/-! # Delimited segments for a tape of independent stacks -/
+/-!
+# Delimited segments for a list zipper of stacks
+
+A list zipper of stacks (stacks left of the current one, the current stack, stacks to its right)
+is represented by a pair of delimited symbol lists under four list operations. This does not
+state the simulation of a stack-tape machine by a standard Turing machine asked for in Erickson,
+Lecture 6, Exercise 12.
+-/
 
 @[expose] public section
 namespace StackCells
@@ -23,8 +30,8 @@ stack letters, even when the symbol alphabet already contains a blank of its own
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, Exercise 12, p. 20,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This flat storage
-convention implements the independent stacks in the exercise. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise
+concerns independent stacks; this delimited encoding of a list of stacks is defined here. -/
 def encode {A : Type*} (cells : List (List A)) : List (Option A) :=
   cells.flatMap fun s => s.map some ++ [none]
 
@@ -39,9 +46,9 @@ private theorem split_ok {A} (s : List A) (r : List (Option A)) :
   | nil => rfl
   | cons a s ih => simp [split,ih]
 
-/-- **Local command on a stack tape.**
+/-- **Command on a list zipper of stacks.**
 In addition to motion left or right, push a letter or pop the current stack. Popping an
-empty stack does nothing. At the left boundary a left move leaves the head fixed.
+empty stack does nothing. At the left boundary a left move leaves the position fixed.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, Exercise 12, p. 20,
@@ -52,14 +59,14 @@ inductive Cmd (A : Type*) where
   deriving DecidableEq, Repr
 
 /-- **One step on the reference cells.**
-Represent the cells left of the head in nearest-first order, then the current stack and a
-right list in increasing order. Omitted cells to the right are empty. The head may move
-outward onto fresh blank stacks without imposing any preset tape length.
+Represent the cells left of the current one in nearest-first order, then the current stack and a
+right list in increasing order. Omitted cells to the right are empty. The position may move
+outward onto fresh empty stacks without any preset length.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, Exercise 12, p. 20,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This models the
-exercise's per-cell stacks with a semi-infinite head. -/
+exercise's per-cell stacks, with a left boundary at which a left move stays put. -/
 def reference {A : Type*} (c : Cmd A) (x : List (List A) × List A × List (List A)) :
     List (List A) × List A × List (List A) := match c with
   | .push a => (x.1,a::x.2.1,x.2.2)
@@ -67,16 +74,17 @@ def reference {A : Type*} (c : Cmd A) (x : List (List A) × List A × List (List
   | .left => match x.1 with | [] => x | s::l => (l,s,x.2.1::x.2.2)
   | .right => (x.2.1::x.1,x.2.2.headD [],x.2.2.tail)
 
-/-- **Command on delimited segments to the left and right of the head.**
-The forward tape begins with the current segment. Pushing prepends a letter; popping removes
-it only if the front symbol is not a delimiter. Motion splits at the first delimiter and
-moves the completed segment between the forward and backward tapes. The forward tape always
-has a current segment; moving beyond its end materializes a new empty segment.
+/-- **Command on a pair of delimited symbol lists.**
+The forward list begins with the current segment. Pushing prepends a letter; popping removes
+the front symbol only if it is not a delimiter. A move splits a list at its first delimiter and
+moves that whole segment to the front of the other list. Moving right past the end of the
+forward list leaves a single new empty segment. These are list operations, not single-cell
+steps of a standard Turing machine.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, Exercise 12, p. 20,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is the
-segmented implementation supplied here for the exercise. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. These list
+operations are defined here. -/
 @[no_expose] def step {A : Type*} (c : Cmd A) (x : List (Option A) × List (Option A)) :
     List (Option A) × List (Option A) := match c with
   | .push a => (x.1,some a::x.2)
@@ -101,16 +109,16 @@ private theorem one {A} (c : Cmd A) (x : List (List A) × List A × List (List A
     | nil => simp [step,reference,repr,split_ok,encode]
     | cons u r => cases u <;> simp [step,reference,repr,cons_enc,split_ok]
 
-/-- **Encoded execution gives the same stacks and top symbol throughout every finite trace.**
-From any finite reference description with implicit blank extension, reading the front
-symbol of the represented current segment gives its stack top or none. Folding any list of
-commands on the two delimited tapes yields exactly the encoding of the reference result.
-The invariant holds on every prefix, so it also applies to instructions selected by top reads.
+/-- **Delimited lists represent a list zipper of stacks under a fixed command list.**
+For a reference configuration $(l,s,r)$, the front symbol of the encoding of $s::r$ is the top
+of $s$ (or none when $s$ is empty). For any fixed list of commands, folding `step` from the pair
+of encodings of $l$ and $s::r$ gives exactly the pair of encodings of the result of folding
+`reference` from $(l,s,r)$. This does not state a simulation by a standard Turing machine.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, Exercise 12, p. 20,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This proves storage
-correctness, not a primitive single-head time bound. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+a simulation by a standard Turing machine; this representation lemma is proved here. -/
 theorem simulation {A : Type*} (cs : List (Cmd A)) (l : List (List A)) (s : List A)
     (r : List (List A)) :
     ((encode (s::r)).head?).join = s.head? ∧
