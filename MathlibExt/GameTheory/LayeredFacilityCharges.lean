@@ -21,8 +21,7 @@ open Finset MathlibExt.GameTheory.ShapleyValue
 /-- **Layer-by-layer pricing formula.** Given finitely many possibly overlapping nonempty
 user sets $T_k$, the coalition cost is the sum of $c_k$ over the layers it activates. Its
 Shapley charge to $i$ is the sum of $c_k/|T_k|$ over precisely the layers used by $i$.
-For nested requirements this gives incremental pricing for the largest requirement in the
-coalition. The linear identity permits arbitrary real layer coefficients, including zero.
+The linear identity permits arbitrary real layer coefficients, including zero.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 12.3.5, p. 208, characterizes Shapley
