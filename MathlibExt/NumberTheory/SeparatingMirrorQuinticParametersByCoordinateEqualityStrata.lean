@@ -1009,7 +1009,13 @@ $P(1+u)=20$. Thus the single-equality count does not resolve the ambiguity, wher
 together with $P$ recovers the Frobenius orbit. These are counts on the open part, not point
 counts of a smooth compactification.
 
-Source: Johan de Jong, [Variation of Hodge Structures: some examples, Lecture 4](https://swc-math.github.io/aws/2002/02deJongLN4.pdf#page=3), §4.1.2, manuscript p. 60; [course project](https://swc-math.github.io/aws/2002/02deJongCD.html), “Additional, late-breaking details.” The quotient equation and the project’s point-counting question are the starting point. The restriction to the open fiber and the recovery of the parameter orbit from equality strata are derived here.
+Source: Johan de Jong,
+[Variation of Hodge Structures: some examples, Lecture 4](https://swc-math.github.io/aws/2002/02deJongLN4.pdf#page=3),
+Arizona Winter School 2002, §4.1.2, manuscript p. 60;
+[course project](https://swc-math.github.io/aws/2002/02deJongCD.html) of the same school,
+“Additional, late-breaking details.” The quotient equation and the project’s point-counting
+question are the starting point. The restriction to the open fiber and the recovery of the
+parameter orbit from equality strata are derived here.
 -/
 public theorem separating_mirror_quintic_parameters_by_coordinate_equality_strata
     (i : Fin 2) :
