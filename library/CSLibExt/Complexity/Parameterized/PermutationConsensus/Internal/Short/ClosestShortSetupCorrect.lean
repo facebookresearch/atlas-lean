@@ -36,8 +36,7 @@ lemma mask_permWord (x y : Perm (Fin n)) :
   apply List.ext_getElem (by rw [mask_length_permWord, List.length_ofFn])
   intro i hi hj
   have h : i < n := by simpa only [mask_length_permWord] using hi
-  rw [ClosestPositionMask.mask_getElem (permWord x) (permWord y) i (by simpa only [length_permWord])
-    (by simpa only [length_permWord])]
+  simp only [rawMask, ClosestPositionMask.mask, List.getElem_zipWith]
   apply Bool.eq_iff_iff.mpr
   simp only [permWord, List.getElem_ofFn, decide_eq_true_eq]
   let j : Fin n := ⟨i, h⟩
