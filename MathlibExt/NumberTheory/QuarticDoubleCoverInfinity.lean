@@ -37,6 +37,8 @@ private lemma sat {K : Type*} [Field K] (S : K[X][X]) (hs : eval 0 S ≠ 0) (g :
 On the chart where the projective ordinate is one, write $z=xv$ and then $v=xw$.
 The other charts add no new points above the singularity. The exceptional intersection
 has coordinate algebra $k[w]/(w^2-a)$, where $a$ is the nonzero leading coefficient.
+Over a field $k$ of characteristic different from 2, the exceptional polynomial has simple roots,
+and the fibre has a $k$-point exactly when $a$ is a square in $k$.
 
 Source: J. S. Milne, [*Elliptic Curves*](https://www.jmilne.org/math/Books/EC2.pdf), second
 edition, IV, Remark 8.4, p. 145 and pp. 146–147. The chart equations, saturation and
