@@ -258,8 +258,20 @@ private theorem bs_relation (n : ℕ) :
     (y := FreeGroup.of 0 ^ n) (Set.mem_singleton _)
   simpa only [map_mul, map_inv, map_pow, pow_one, PresentedGroup.of] using h
 
--- The base generator of the presented group acts as a nonidentity translation on ℚ.
-private theorem bs_generator_ne_one {n : ℕ} (hn : 1 < n) : (PresentedGroup.of 0 : BS1 n) ≠ 1 := by
+/-- **Addition encoded by powers in a Baumslag–Solitar group.** For an integer $n \ge 2$,
+let $a$ be the base generator in $\mathrm{BS}(1,n) = \langle a,t \mid tat^{-1} = a^n \rangle$.
+For nonnegative integers $x,y,z$, we have $x+y=z$ if and only if $a^x a^y (a^{-1})^z = 1$.
+
+Source: [M. Ganardi, M. Lohrey and G. Zetzsche, *Knapsack and the power word problem in
+solvable Baumslag–Solitar groups* (arXiv:2002.03837v3, §5, proof of Theorem 5.1, p. 14)
+(not read; unverified)][ganardi2023knapsack]. -/
+theorem BS1.add_eq_iff {n : ℕ} (hn : 1 < n) (x y z : ℕ) :
+    let a : BS1 n := PresentedGroup.of 0
+    x + y = z ↔ a ^ x * a ^ y * a⁻¹ ^ z = 1 := by
+  dsimp only
+  rw [inv_pow, mul_inv_eq_one, ← pow_add]
+  refine ⟨fun h ↦ by rw [h], fun h ↦ ?_⟩
+  -- Act on ℚ by translation by one and dilation by n, so the translation records the exponent.
   let r : ℚˣ := Units.mk0 n (by exact_mod_cast (show n ≠ 0 by omega))
   let gen : Fin 2 → Aff r := fun i ↦ if i = 0 then translation 1 else inr (ofAdd 1)
   have hrel : inr (ofAdd 1) * translation 1 = (translation 1 : Aff r) ^ n * inr (ofAdd 1) := by
@@ -270,9 +282,13 @@ private theorem bs_generator_ne_one {n : ℕ} (hn : 1 < n) : (PresentedGroup.of 
     rintro _ rfl
     simp only [map_mul, map_pow, map_inv, FreeGroup.lift_apply_of]
     simp [gen, hrel, mul_assoc])
-  intro he
-  have he' := congrArg (fun x ↦ (rep x).left.toAdd) he
-  simp [rep, gen, translation] at he'
+  have he := congrArg rep h
+  simp only [map_pow, rep, PresentedGroup.toGroup.of, gen, ↓reduceIte, translation_pow] at he
+  suffices ((x + y : ℕ) : ℚ) = z by exact_mod_cast this
+  simpa [translation] using congrArg (fun g : Aff r ↦ g.left.toAdd) he
+
+private theorem bs_generator_ne_one {n : ℕ} (hn : 1 < n) : (PresentedGroup.of 0 : BS1 n) ≠ 1 := by
+  simpa using (BS1.add_eq_iff hn 1 0 0).not
 
 private theorem witness_no_bs {n : ℕ} (hn : 1 < n) (f : BS1 n →* witness) :
     ¬ Function.Injective f := by
