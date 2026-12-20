@@ -260,7 +260,7 @@ second gives the three orbit columns. Index refers to the additive index in
 the full integer ring, not the discriminant of one power generator.
 
 Source: Robert B. Ash, [*A Course in Algebraic Number Theory*](https://faculty.math.illinois.edu/~r-ash/Ant/AntChapter2.pdf#page=5),
-§2.1, problem 1, p. 5, with the power integral basis from §7.1. The exercise
+§2.1, problem 1, p. 5, with the power integral basis from §7.1 (not read; unverified). The exercise
 asks for the trace and norm of the squared generator; the orbit index and
 minimizers are derived here. -/
 public theorem least_normal_orbit_index_in_the_real_ninth_cyclotomic_field :
