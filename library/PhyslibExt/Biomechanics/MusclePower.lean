@@ -143,23 +143,23 @@ noncomputable def hillPower (a b F0 F : ℝ) : ℝ := F * hillVelocity a b F0 F
 lemma hillVelocity_eq {a b F0 F : ℝ} :
     hillVelocity a b F0 F = b * (F0 - F) / (F + a) := rfl
 
-set_option linter.unusedVariables false in
-/-- **Mechanical power under the Hill law.** On the declared domain
-(`a, b, F0 > 0`, `F ∈ [0, F0]`), the mechanical power is
-`P(F) = b * F * (F0 - F) / (F + a)`. -/
-lemma muscle_power_formula {a b F0 F : ℝ} (ha : 0 < a) (hb : 0 < b)
-    (hF0 : 0 < F0) (hF : F ∈ Set.Icc 0 F0) :
+/-- **Mechanical power under the Hill law.** For `a > 0`, `F ∈ [0, F0]`, and any real `b, F0`,
+the mechanical power is `P(F) = b * F * (F0 - F) / (F + a)`. Positivity of `a` and `F ∈ [0, F0]`
+are retained so the denominator `F + a` is strictly positive even though Lean's totalized division
+lets the algebraic proof avoid them. -/
+lemma muscle_power_formula {a b F0 F : ℝ} (_ha : 0 < a)
+    (_hF : F ∈ Set.Icc 0 F0) :
     hillPower a b F0 F = b * F * (F0 - F) / (F + a) := by
   rw [hillPower, hillVelocity_eq]
   ring
 
-set_option linter.unusedVariables false in
-/-- **Work at constant force.** Let `a, b, F0 > 0`, `c ∈ [0, F0]` and `T ≥ 0`. If the
+/-- **Work at constant force.** Let `a > 0`, `c ∈ [0, F0]`, and any real `b, F0, T`. If the
 displacement `x` has constant derivative `x' = v(c) = b * (F0 - c) / (c + a)` at every point of
-`[0, T]` (constant force `c` under the Hill law), then the mechanical work over `[0, T]`, the
-time integral of the power `c * x'`, equals `c * (x T - x 0)`. -/
-lemma muscle_work_constant {a b F0 c T : ℝ} (ha : 0 < a) (hb : 0 < b)
-    (hF0 : 0 < F0) (hc : c ∈ Set.Icc 0 F0) (hT : 0 ≤ T) {x : ℝ → ℝ}
+`uIcc 0 T` (constant force `c` under the Hill law), then the mechanical work over `0..T`, the
+time integral of the power `c * x'`, equals `c * (x T - x 0)`. Positivity of `a` and
+`c ∈ [0, F0]` are retained so the denominator `c + a` is strictly positive. -/
+lemma muscle_work_constant {a b F0 c T : ℝ} (_ha : 0 < a)
+    (_hc : c ∈ Set.Icc 0 F0) {x : ℝ → ℝ}
     (hx : ∀ t ∈ Set.uIcc 0 T, HasDerivAt x (b * (F0 - c) / (c + a)) t) :
     (∫ _t in (0:ℝ)..T, c * (b * (F0 - c) / (c + a))) = c * (x T - x 0) := by
   have hFTC : (∫ _t in (0:ℝ)..T, b * (F0 - c) / (c + a)) = x T - x 0 :=
