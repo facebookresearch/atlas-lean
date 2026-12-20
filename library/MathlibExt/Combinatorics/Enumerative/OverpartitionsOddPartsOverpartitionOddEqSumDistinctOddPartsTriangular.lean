@@ -72,18 +72,9 @@ private lemma distinctOddSeries_mul_eulerTwo {D : ℤ⟦X⟧}
     distinctOddSeries * expand 2 two_ne_zero (pentagonalSeries ℤ) = D := by
   let e (i : ℕ) : ℤ⟦X⟧ := if Even i then 1 - X ^ i else 1
   let d (i : ℕ) : ℤ⟦X⟧ := if Odd i then 1 + X ^ i else 1
-  have h2 : Multipliable (fun j : ℕ => (1 : ℤ⟦X⟧) - X ^ (2 * (j + 1))) := by
-    simp_rw [sub_eq_add_neg]
-    apply WithPiTopology.multipliable_one_add_of_tendsto_order_atTop_nhds_top
-    refine ENat.tendsto_nhds_top_iff_natCast_lt.mpr fun n =>
-      Filter.eventually_atTop.mpr ⟨n, fun j hj => ?_⟩
-    rw [order_neg, order_X_pow]
-    norm_cast
-    omega
   have hEven : HasProd (fun j : ℕ => e (j + 1))
       (expand 2 two_ne_zero (pentagonalSeries ℤ)) := by
-    have hprod : HasProd (fun j : ℕ => (1 : ℤ⟦X⟧) - X ^ (2 * (j + 1)))
-        (qEulerProduct 2) := h2.hasProd
+    have hprod := hasProd_qEulerProduct 2 two_ne_zero
     rw [qEulerProduct_eq_expand 2 two_ne_zero] at hprod
     simpa only [one_mul] using HasProd.even_mul_odd
       (f := fun j : ℕ => e (j + 1))

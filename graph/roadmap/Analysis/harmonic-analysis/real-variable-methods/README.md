@@ -16,6 +16,7 @@ These are the methods of C. Fefferman and E. M. Stein (*Some maximal inequalitie
 - [Maximal averages and integrability failures](maximal-averages-and-integrability-failures/README.md)
 - [Agreement-preserving Lipschitz truncation](agreement-preserving-lipschitz-truncation/README.md)
 - [Fractional maximal averages of Sobolev gradients](fractional-maximal-averages-of-sobolev-gradients/README.md)
+- [Hörmander's condition for truncated Hilbert kernels](truncated-hilbert-hormander/README.md)
 
 ## Related topics
 

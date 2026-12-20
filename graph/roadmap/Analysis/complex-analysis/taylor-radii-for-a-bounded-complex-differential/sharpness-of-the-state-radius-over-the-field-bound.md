@@ -19,7 +19,7 @@ Thus for every such $R$ some member has Taylor radius strictly below $R$. This i
 
 - [Size of the root field on the open disc](size-of-the-root-field-on-the-open-disc.md)
 - [A branch point fixes the Taylor radius](a-branch-point-fixes-the-taylor-radius.md)
-- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): $2^{1/m}=\exp((\log 2)/m)$ tends to one.
+- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): $2^{1/m}=\exp((\log 2)/m)$ tends to one.
 
 ## Sources
 

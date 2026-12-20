@@ -12,13 +12,13 @@ is relatively compact with respect to $H$: $K(H-iI)^{-1}$ is compact. The attrac
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): at $k=p=2$, apply the weak-derivative definition to the real and imaginary parts for complex $L^2$.
 - [Gradient of a function on Euclidean coordinate space](../../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
-- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
+- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../finite-rank-closure/is-compact-operator-iff-mem-topological.md)
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 
 ## Proof depends on
 
 - [Vanishing resolvent tails imply relative compactness](vanishing-resolvent-tails-imply-relative-compactness.md): apply the criterion to each localized nuclear term using its zero free relative bound and to each bounded gradient-square multiplier using its vanishing exterior supremum.
-- [Compact operators as a closed star ideal](../../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md): sum the compact products for the finitely many localization terms.
+- [Compact operators as a closed star ideal](../../calkin/compact-endomorphism-closed-star-ideal.md): sum the compact products for the finitely many localization terms.
 - [Almost everywhere bound for a multiplication operator](../../../integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm-apply-le-of-ae-bound.md): on the exterior support of a cutoff the nuclear multiplier is bounded by $\gamma_{ne}/(CR)$; no such global bound is assumed at the nucleus.
 
 ## Expansion

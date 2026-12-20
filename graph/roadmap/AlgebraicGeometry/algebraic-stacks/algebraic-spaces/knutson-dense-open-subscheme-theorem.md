@@ -18,7 +18,7 @@ In addition, the underlying topological space $|X|$ of any Zariski-locally quasi
 
 - [Étale equivalence relation presentation of an algebraic space](etale-equivalence-relation-presentation-of-an-algebraic-space.md)
 - [Effective fpqc descent for affine morphisms](../flat-descent/effective-fpqc-descent-for-affine-morphisms.md)
-- [Effective of finite Etale](../../not-yet-classified/descent-action/effective-of-finite-etale.md)
+- [Effective of finite Etale](../../schemes-and-morphisms/flat-morphisms-and-descent/descent-action/effective-of-finite-etale.md)
 
 ## Sources
 

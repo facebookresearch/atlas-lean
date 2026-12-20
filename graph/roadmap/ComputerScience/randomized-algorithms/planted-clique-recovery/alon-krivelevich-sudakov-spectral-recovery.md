@@ -13,9 +13,9 @@ Following Alon, Krivelevich and Sudakov, Section 2.2, let $z$ have $z_v = n - k$
 ## Proof depends on
 
 - [Exact recovery of a planted clique by degree cleanup](planted-clique-deterministic-recovery.md)
-- [Strong Bai–Yin theorem, upper bound](../../../Probability/high-dimensional-probability/operator-norm-of-random-matrices/wigner-op-norm-le-two-add.md)
+- [Strong Bai–Yin theorem, upper bound](../../../Probability/high-dimensional-probability/random-matrices/operator-norm-of-random-matrices/wigner-op-norm-le-two-add.md)
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
-- [Chebyshev's inequality](../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Chebyshev's inequality](../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 - [Courant–Fischer min–max, lower-bound form](../../../Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/exists-unit-ge-of-submodule.md)
 
 ## Sources
