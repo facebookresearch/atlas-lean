@@ -94,14 +94,21 @@ private lemma indices : A.toAddSubgroup.index=3 ∧ B.toAddSubgroup.index=6 ∧
   rw [index _ _ kerA (sur 3 2),index _ _ kerB (sur 6 4),index _ _ kerC onto,Nat.card_prod]
   simp
 
-/-- **Two ideal norm forms compose into twice a square plus seven times a square.**
-Let $s^2=-14$, $A=(5+s,2+s)$ and $B=(4+s,2-s)$, so that $AB=(6,3s)$. In suitable $\mathbb Z$-bases
-the normalized norm forms of $A$ and $B$ are $13x^2+16xy+6y^2$ and $5x^2-2xy+3y^2$, and they compose
-to $2x^2+7y^2$. The four elementary products together span the entire target lattice.
+/-- **Two ideal norm forms in $\mathbb Z[\sqrt{-14}]$ compose into twice a square plus seven
+times a square.** Let $s^2=-14$, $A=(5+s,2+s)$, $B=(4+s,2-s)$ and $C=(6,3s)$ in $\mathbb Z[s]$.
+Then $AB=C$, and as additive subgroups $A$, $B$ and $C$ have index $3$, $6$ and $18$. The elements
+of $A$ are exactly the $x(5+s)+y(2+s)$, those of $B$ the $u(4+s)+v(2-s)$, and those of $C$ the
+$6m+3ns$, for integers $x,y,u,v,m,n$. For all integers $x,y,u,v$, the norms of $x(5+s)+y(2+s)$
+and $u(4+s)+v(2-s)$ are $3F$ and $6G$ with $F=13x^2+16xy+6y^2$ and $G=5u^2-2uv+3v^2$; their
+product is $6m+3ns$ with $m=xu+4xv-yu+3yv$ and $n=3xu-xv+2yu$, its norm is $18(2m^2+7n^2)$, and
+$FG=2m^2+7n^2$. Every element of $C$ is an integer combination of the four products of a
+generator of $A$ with a generator of $B$.
 
 Source: K. Conrad, [*Factoring in quadratic fields*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/quadraticgrad.pdf),
-Example 4.15, p. 9: the final ideal equality is posed as an exercise. Its proof and the
-normalized forms, indices, bilinear coordinates and spanning certificate are derived here. -/
+Example 4.15, p. 9, which poses $AB=(6,3s)$ as an exercise, and §9, p. 24, which proves it from
+the prime ideal factorizations of Table 5. Example 6.9, p. 17, computes the ideal norm $6$ of $B$.
+The coordinate descriptions, subgroup indices, normalized forms, bilinear law and spanning
+certificate are derived here. -/
 public theorem a_bilinear_composition_of_norm_forms_in_the_minus_fourteen_order :
     let R := Zsqrtd (-14); let A : Ideal R := span {⟨5,1⟩,⟨2,1⟩}
     let B : Ideal R := span {⟨4,1⟩,⟨2,-1⟩}; let C : Ideal R := span {⟨6,0⟩,⟨0,3⟩}
