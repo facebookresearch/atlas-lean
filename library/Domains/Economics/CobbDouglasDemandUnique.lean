@@ -41,10 +41,8 @@ namespace Domains.Economics.CobbDouglasDemandUnique
 
 open MathlibExt.Economics.Producer
 
--- The proof also works for `q ≤ 0`; retain the pinned positive-output hypothesis `hq`.
-set_option linter.unusedVariables false in
 /-- **Unique cost-minimizing Cobb–Douglas bundle.** For finitely many inputs with `A > 0`,
-exponents `aᵢ > 0` summing to `1`, input prices `wᵢ > 0` and output `q > 0`, every nonnegative
+exponents `aᵢ > 0` summing to `1`, input prices `wᵢ > 0` and any real output `q`, every nonnegative
 input bundle producing at least `q` at the closed-form cost `cobbDouglasCost A a w q` equals the
 conditional factor demand `cobbDouglasDemand A a w q`, i.e. `xᵢ = (aᵢ / wᵢ) · c(w, q)` for every
 `i`, spending the share `aᵢ` of its cost on input `i`.
@@ -55,7 +53,7 @@ proofs of Lemma 1 and Lemma 3), `https://doi.org/10.3982/ECTA15899`. -/
 public theorem cobbDouglasDemand_unique {ι : Type*} [Fintype ι]
     {A q : ℝ} {a w x : ι → ℝ}
     (hA : 0 < A) (ha : ∀ i, 0 < a i) (hsum : ∑ i, a i = 1) (hw : ∀ i, 0 < w i)
-    (hq : 0 < q) (hx : ∀ i, 0 ≤ x i) (hout : q ≤ cobbDouglas A a x)
+    (hx : ∀ i, 0 ≤ x i) (hout : q ≤ cobbDouglas A a x)
     (hopt : w ⬝ᵥ x = cobbDouglasCost A a w q) :
     x = cobbDouglasDemand A a w q := by
   have hdot : w ⬝ᵥ x = ∑ i, w i * x i := by simp only [dotProduct]

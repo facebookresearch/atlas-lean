@@ -24,14 +24,14 @@ open _root_.ArithmeticFunction MetaMathlibExt
 
 example (r : ℕ) : (ArithmeticFunction.id : ArithmeticFunction ℂ) (7 ^ r) = (7 ^ r : ℕ) :=
   multiplicative_nonagonal_additive_seven_pow _ isMultiplicative_id.natCast
-    (fun a b _ _ _ _ ↦ Nat.cast_add a b) r (fun _ _ ↦ rfl)
+    (fun a b _ _ _ _ ↦ Nat.cast_add a b) r
 
 example (f : ArithmeticFunction ℂ) (hf : f.IsMultiplicative)
     (hadd : ∀ a b : ℕ, 0 < a → 0 < b →
       (∃ m : ℤ, 2 * (a : ℤ) = m * (7 * m - 5)) → (∃ m : ℤ, 2 * (b : ℤ) = m * (7 * m - 5)) →
         f (a + b) = f a + f b)
-    (hind : ∀ n : ℕ, n < 49 → f n = n) : f 49 = 49 := by
-  have h := multiplicative_nonagonal_additive_seven_pow f hf hadd 2 (by simpa using hind)
+    : f 49 = 49 := by
+  have h := multiplicative_nonagonal_additive_seven_pow f hf hadd 2
   simpa using h
 
 end MathlibExtTest.NumberTheory.ArithmeticFunction.NonagonalAdditiveUniquenessMultiplicativeNonagonalAdditiveSevenPow

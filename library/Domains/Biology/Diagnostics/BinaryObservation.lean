@@ -44,25 +44,23 @@ noncomputable def ppv (θ : ℝ × ℝ × ℝ) : ℝ :=
 theorem ppv_eq (θ : ℝ × ℝ × ℝ) :
     ppv θ = θ.1 * θ.2.1 / (θ.1 * θ.2.1 + (1 - θ.1) * (1 - θ.2.2)) := rfl
 
-set_option linter.unusedVariables false in
 /-- **PPV coverage transfer.** Let `μ` be a probability measure, `θ ω = (π, se, sp)` the true
 diagnostic parameters, `S ω` a joint confidence set for them, and `T ω` a conservative PPV output
 set containing the PPV image of `S ω` (`ppv '' S ω ⊆ T ω`, so `θ ω ∈ S ω → ppv (θ ω) ∈ T ω`), with
-both coverage events measurable. On the admissible domain, whenever `θ ω ∈ S ω` the parameters lie
-in `π, se, sp ∈ [0, 1]` and the PPV denominator is strictly positive. Then the coverage event for
-`T` has at least the measure of the joint coverage event: coverage transfers conservatively through
-the PPV map, for any (not necessarily rectangular) joint set and any measurable conservative output
-set. Only the PPV denominator appears; no NPV denominator condition is imposed. -/
+both coverage events measurable and the PPV denominator strictly positive whenever `θ ω ∈ S ω`.
+Then the coverage event for `T` has at least the measure of the joint coverage event: coverage
+transfers conservatively through the PPV map, for any (not necessarily rectangular) joint set and
+any measurable conservative output set. Event measurability and denominator positivity are retained
+so the probabilities and PPV ratio are well defined mathematically, though outer-measure
+monotonicity and Lean's totalized division let the proof avoid them. Only the PPV denominator
+appears; no NPV denominator condition is imposed. -/
 theorem ppv_coverage_transfer {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ]
     (S : Ω → Set (ℝ × ℝ × ℝ)) (T : Ω → Set ℝ) (θ : Ω → ℝ × ℝ × ℝ)
-    (hS : MeasurableSet {ω | θ ω ∈ S ω})
-    (hT : MeasurableSet {ω | ppv (θ ω) ∈ T ω})
+    (_hS : MeasurableSet {ω | θ ω ∈ S ω})
+    (_hT : MeasurableSet {ω | ppv (θ ω) ∈ T ω})
     (hcover : ∀ ω, Set.image ppv (S ω) ⊆ T ω)
-    (hdom : ∀ ω, θ ω ∈ S ω →
-      0 ≤ (θ ω).1 ∧ (θ ω).1 ≤ 1 ∧ 0 ≤ (θ ω).2.1 ∧ (θ ω).2.1 ≤ 1 ∧
-      0 ≤ (θ ω).2.2 ∧ (θ ω).2.2 ≤ 1)
-    (hden : ∀ ω, θ ω ∈ S ω →
+    (_hden : ∀ ω, θ ω ∈ S ω →
       0 < (θ ω).1 * (θ ω).2.1 + (1 - (θ ω).1) * (1 - (θ ω).2.2)) :
     μ.real {ω | θ ω ∈ S ω} ≤ μ.real {ω | ppv (θ ω) ∈ T ω} := by
   apply measureReal_mono _ (measure_ne_top _ _)
