@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Intersections of downward binary error balls
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Vadhan uses open ordinary Hamming balls for symmetric substitution errors. The exact counts and unequal closed one-sided budgets here are derived separately. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Vadhan uses open ordinary Hamming balls for symmetric substitution errors. H. Zhou, A. Jiang and J. Bruck, *Nonuniform Codes for Correcting Asymmetric Errors in Data Storage*, §II, definition of the one-sided ball $S_s(x)$, and Lemma 2 (disjoint balls with codeword-dependent budgets). The exact counts and the unequal-budget overlap test are derived here. -/
 
 open MathlibExt.InformationTheory.DownwardWordBallIntersections Finset
 namespace DownwardWordBallIntersectionsTest

@@ -17,8 +17,11 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Vadhan uses open ordinary Hamming
-balls for symmetric substitution errors. The exact counts and unequal closed one-sided budgets
-here are derived separately.
+balls for symmetric substitution errors. H. Zhou, A. Jiang and J. Bruck, *Nonuniform Codes for
+Correcting Asymmetric Errors in Data Storage*,
+§II, definition of the one-sided ball $S_s(x)$, and Lemma 2 (disjoint balls with
+codeword-dependent budgets). The exact counts and the unequal-budget overlap test are derived
+here.
 -/
 
 @[expose] public section
@@ -32,7 +35,9 @@ received supports are subsets of the parent; an absent coordinate cannot be intr
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. The source uses relative symmetric
-Hamming distance and open balls. These one-sided closed balls are defined here. -/
+Hamming distance and open balls. H. Zhou, A. Jiang and J. Bruck,
+*Nonuniform Codes for Correcting Asymmetric Errors in Data Storage*, §II: this is the ball
+$S_s(x)$, read through supports. -/
 def ball (A : Finset I) (t : ℕ) := A.powerset.filter fun U ↦ A.card-U.card ≤ t
 
 /-- **Common received supports.** For two finite binary supports and separate deletion
@@ -42,7 +47,10 @@ can afford to remove their exclusive ones. There is no factor of two or open-rad
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Proposition 5.5 uses disjoint
-ordinary decoding balls. This overlap test is derived here for asymmetric losses. -/
+ordinary decoding balls. H. Zhou, A. Jiang and J. Bruck, *Nonuniform Codes for
+Correcting Asymmetric Errors in Data Storage*, §II (definition of $S_s(x)$) and the proofs of Lemmas
+3 and 12 (the meet of two words decides
+whether two equal-budget balls meet). This overlap test with unequal budgets is derived here. -/
 theorem compatible (A B : Finset I) (s t : ℕ) :
     ball A s ∩ ball B t = (A ∩ B).powerset.filter (fun U ↦ max (A.card-s) (B.card-t) ≤ U.card) ∧
       ((ball A s ∩ ball B t).Nonempty ↔ (A \ B).card ≤ s ∧ (B \ A).card ≤ t) := by
@@ -58,9 +66,10 @@ theorem compatible (A B : Finset I) (s t : ℕ) :
   · rintro ⟨a,b⟩; exact ⟨A ∩ B,(mem _).mpr ⟨Subset.rfl,max_le (by omega) (by omega)⟩⟩
 
 /-- **Exact size of an asymmetric ball intersection.** Only the number of common ones, the
-two parent sizes, and their integer deletion budgets matter. Add the binomial coefficient
-for every possible received weight at least the larger residual parent weight. In particular
-empty intersections have count zero and singleton intersections need not come from equal parents.
+two parent sizes, and their integer deletion budgets matter. With $c = |A \cap B|$ and
+$k = \max(|A| - s, |B| - t)$ (truncated subtraction), the intersection of the ball of $A$ with
+budget $s$ and the ball of $B$ with budget $t$ has $\sum_{j=0}^{c} [k \le j] \binom{c}{j}$
+elements.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. The book characterizes list size by
@@ -80,7 +89,10 @@ budget. No fixed code rate, alphabet order, or global symmetric noise budget is 
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Proposition 5.5 treats symmetric
-Hamming errors. This pair criterion permits different one-sided budgets for different messages.
+Hamming errors. H. Zhou, A. Jiang and J. Bruck, *Nonuniform Codes for Correcting
+Asymmetric Errors in Data Storage*, §II, Lemma 2 (pairwise disjoint balls $S_{t(x)}(x)$ with
+codeword-dependent budgets). The pair criterion in terms of exclusive ones is
+derived here.
 -/
 theorem unique (enc : M → Finset I) (t : M → ℕ) :
     (∀ U i j, U ∈ ball (enc i) (t i) → U ∈ ball (enc j) (t j) → i=j) ↔
