@@ -38,8 +38,7 @@ noncomputable def chance (P : I → I → ℝ) (label : I → Bool) (i : I) := �
 omit [Fintype I] in
 /-- **Best one-number prediction on a block.** On any finite nonempty family of states
 with real next-step predictions, the midpoint of the extreme values minimizes worst absolute
-error and is the only minimizer. The attained error is half the block's range, zero exactly
-when all these predictions coincide.
+error and is the only minimizer. The attained error is half the block's range.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, pp. 36–37. The source bounds mixing with an operator
@@ -90,11 +89,11 @@ theorem oneStep (p : I → ℝ) (h0 : ∀ i, 0 ≤ p i) (h1 : ∑ i, p i = 1) (l
          exact mul_le_mul_of_nonneg_left (err i) (h0 i)
        _ = d := by rw [← sum_mul,h1,one_mul]
 
-/-- **Finite-horizon forecast error.** Suppose an actual binary mass trajectory makes at
-most error $d$ at each forecast step, as ensured by the row test for any sequence of hidden
-laws. After $n$ steps the discrepancy from the iterated fitted forecast is at most the
-initial error times $|b-a|^n$ plus $d$ times the first $n$ powers of $|b-a|$. The formula
-also covers a noncontracting coefficient, and needs no stationary law.
+/-- **Finite-horizon forecast error.** Let $x_0,x_1,\dots$ be real numbers with
+$|x_{n+1}-f(x_n)|\le d$ for every $n$, where $f(t)=a+(b-a)t$ is the fitted forecast.
+Then for every $z$ and $n$,
+$|x_n-f^{n}(z)|\le|b-a|^n|x_0-z|+d\,(1+|b-a|+\dots+|b-a|^{n-1})$, with no condition on $a$
+and $b$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, pp. 36–37. Lemma 2.51 iterates an exact spectral
