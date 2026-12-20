@@ -1,0 +1,25 @@
+# Oligopoly and product differentiation
+
+Flagship mathematical results and companion definitions in oligopoly and product differentiation.
+
+- [n-firm Cournot game with general demand](cournot-game-general-demand.md)
+- [Hotelling linear city](hotelling-linear-city-model.md)
+- [Differentiated-products Bertrand game](differentiated-bertrand-game.md)
+- [Novshek existence of Cournot equilibrium](novshek-cournot-existence.md)
+- [Szidarovszky-Yakowitz uniqueness of Cournot equilibrium](szidarovszky-yakowitz-uniqueness.md)
+- [Amir-Lambson effects of entry in Cournot markets](amir-lambson-entry-effects.md)
+- [Dixit comparative statics for oligopoly](dixit-cournot-comparative-statics.md)
+- [d'Aspremont-Gabszewicz-Thisse nonexistence with linear transport](dagt-linear-transport-nonexistence.md)
+- [Maximum differentiation with quadratic transport costs](dagt-quadratic-max-differentiation.md)
+- [Salop circular-city symmetric price equilibrium](salop-circle-price-equilibrium.md)
+- [Excess entry in the circular city](salop-excess-entry.md)
+- [Dixit-Stiglitz constrained optimality of CES variety](dixit-stiglitz-optimal-diversity.md)
+- [Shaked-Sutton finiteness property](shaked-sutton-finiteness.md)
+- [Quality differentiation relaxes price competition](shaked-sutton-quality-relaxation.md)
+- [Singh-Vives Bertrand versus Cournot ranking](singh-vives-bertrand-efficiency.md)
+- [Dominance of quantity contracts for substitutes](singh-vives-quantity-dominant.md)
+- [Novshek free-entry Cournot convergence to competition](novshek-free-entry-cournot.md)
+- [Bulow-Geanakoplos-Klemperer strategic substitutes and complements](bgk-multimarket-strategic-effects.md)
+- [Caplin-Nalebuff existence of differentiated Bertrand equilibrium](caplin-nalebuff-bertrand-existence.md)
+- [Maskin-Tirole Edgeworth cycles and kinked demand](maskin-tirole-edgeworth-cycles.md)
+- [Allen-Hellwig Bertrand-Edgeworth in large markets](allen-hellwig-large-bertrand-edgeworth.md)
