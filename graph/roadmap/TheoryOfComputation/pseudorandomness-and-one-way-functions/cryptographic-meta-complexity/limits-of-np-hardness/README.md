@@ -4,7 +4,7 @@ Cryptographic evidence that gap versions of MCSP and time-bounded Kolmogorov com
 
 - [Mazor–Pass: gap versions of time-bounded Kolmogorov complexity are not NP-hard under Levin reductions if iO exists](gap-mktp-not-levin-np-hard-in-obfustopia.md)
 - [Mazor–Pass: GapMCSP is not NP-hard under Levin reductions if iO exists](gapmcsp-not-levin-np-hard-in-obfustopia.md)
-- [Levin reductions (witness-preserving many-one reductions)](levin-reductions.md)
+- [Levin reductions (witness-preserving many-one reductions)](is-levin-reduction.md)
 - [The instance map of a Levin reduction is a Karp reduction](is-karp-reduction.md)
 - [Honest reductions](is-honest.md)
 - [NP-hardness under Levin reductions](levin-nphard.md)

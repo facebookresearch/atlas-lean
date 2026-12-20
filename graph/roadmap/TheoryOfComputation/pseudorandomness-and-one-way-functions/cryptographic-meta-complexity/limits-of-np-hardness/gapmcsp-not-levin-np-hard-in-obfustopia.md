@@ -14,7 +14,7 @@ Use a target collision-resistant hash $T:\{0,1\}^{n}\to\{0,1\}^{n-\omega(\log n)
 
 ## Depends on
 
-- [Levin reductions (witness-preserving many-one reductions)](levin-reductions.md)
+- [Levin reductions (witness-preserving many-one reductions)](is-levin-reduction.md)
 - [Honest reductions](is-honest.md)
 - [NP-hardness under Levin reductions](levin-nphard.md)
 - [Levin reductions between promise problems](is-promise-levin-reduction.md)
