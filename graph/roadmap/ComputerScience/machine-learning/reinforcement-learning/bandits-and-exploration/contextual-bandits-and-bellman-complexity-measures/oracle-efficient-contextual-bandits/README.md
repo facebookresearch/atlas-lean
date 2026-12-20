@@ -7,6 +7,10 @@ Contextual bandits with policy classes and regression oracles: Exp4 for expert a
 - [Expected regret of Exp4 tuned to a reward bound](exp4-tuned-regret.md)
 - [Optimal contextual bandits from offline regression oracles](falcon-offline-regression-oracle-contextual-bandits.md)
 - [Fixed-kernel offline regression guarantee](fixed-kernel-offline-regression-guarantee.md)
+- [Uniform exploration reward estimator](epoch-greedy-uniform-reward-estimator.md) — unbiased policy scores and their second moment under uniform arm selection.
+- [Finite-class empirical reward maximization](epoch-greedy-finite-class-erm.md) — uniform Bernstein control and the expected reward gap after exploration.
+- [Epoch-greedy regret decomposition](epoch-greedy-regret-decomposition.md) — a horizon bound for sample-dependent exploitation lengths.
+- [Epoch count for square-root exploitation lengths](epoch-greedy-epoch-count.md) — converts rounded epoch lengths into a horizon bound.
 - [Policy classes and the arg max oracle for i.i.d. contextual bandits](policy-class-and-arg-max-oracle.md)
 - [The policy optimisation problem in ILOVETOCONBANDITS](smoothed-policy-optimization.md)
 - [Coordinate descent for the bandit policy constraints](bandit-coordinate-descent.md)
