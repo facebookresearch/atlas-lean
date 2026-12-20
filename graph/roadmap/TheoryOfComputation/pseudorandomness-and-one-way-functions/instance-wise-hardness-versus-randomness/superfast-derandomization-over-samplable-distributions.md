@@ -18,7 +18,7 @@ The hard string $f(x)$ is computed from the input and used as the truth table fo
 ## Proof depends on
 
 - [Targeted pseudorandom generators and targeted hitting-set generators](targeted-prg-and-targeted-hsg.md)
-- [Nisan–Wigderson generator](../derandomization/nisanwigderson-generator.md)
+- [Nisan–Wigderson generator](../derandomization/nisan-wigderson-generator-construction.md)
 
 ## Sources
 
