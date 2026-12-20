@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/branching-process-approximation-of-early-epidemi/epi-hit.md"}], "id": "af_37236cce8b4c366246fdd14b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.EarlyEpidemicBranching.epiHit"}}]}

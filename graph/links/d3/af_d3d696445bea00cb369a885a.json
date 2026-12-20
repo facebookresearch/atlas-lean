@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/special-scheduling-models/well-formed-5.md"}], "id": "af_d3d696445bea00cb369a885a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.FixedIntervalSchedulingEligibleMachines.WellFormed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/uniform-interval-gluing/uniform-continuous-on-piecewise-of-inter.md"}], "id": "af_451e201521d0a1e7f9fd19a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.uniformContinuousOn_piecewise_of_interval_overlap"}}]}

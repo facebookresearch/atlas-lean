@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/follow-the-leader-and-fictitious-play/is-fictitious-play.md"}], "id": "af_7e74998c980dd9f4da2e1706", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.FollowTheLeader.IsFictitiousPlay"}}]}

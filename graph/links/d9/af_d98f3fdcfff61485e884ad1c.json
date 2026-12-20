@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elgamal-encryption/one-way-and-unpredictable-public-key-encryption/is-one-way-pure-iff.md"}], "id": "af_d98f3fdcfff61485e884ad1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.isOneWay_pure_iff"}}]}

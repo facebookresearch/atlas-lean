@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/trie/set-child-valid.md"}], "id": "af_77770eed13552a5453f5ee61", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Trie.setChild_valid"}}]}

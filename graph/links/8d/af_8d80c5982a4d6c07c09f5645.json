@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/global-progress-for-session-typing-with-prioriti/subst-endpoint-from-split.md"}], "id": "af_8d80c5982a4d6c07c09f5645", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.RankedType.subst_endpoint_from_split"}}]}

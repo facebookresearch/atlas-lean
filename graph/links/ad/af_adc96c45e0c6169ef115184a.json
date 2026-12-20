@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/adelic-periodization/principal-equiv.md"}], "id": "af_adc96c45e0c6169ef115184a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicPeriodization.principalEquiv"}}]}

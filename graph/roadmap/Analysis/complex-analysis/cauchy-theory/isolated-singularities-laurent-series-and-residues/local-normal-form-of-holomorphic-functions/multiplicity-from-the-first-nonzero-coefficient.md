@@ -18,7 +18,7 @@ The multiplicity of $a$ is the least index $j$ for which $b_j\ne 0$.
 
 ## Proof depends on
 
-- [Every nonempty set of natural numbers has a least element](../../../../../Order/ordered-sets/well-ordering-naturals.md)
+- [Every nonempty set of natural numbers has a least element](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-ordering-naturals.md)
 
 ## Expansion
 

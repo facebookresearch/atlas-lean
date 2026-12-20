@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/free-mod-adjunction.md"}], "id": "af_c1d70ab8a92205a4d3aa3ef9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.freeModAdjunction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/generalized-frobenius-numbers/frobenius-rep-count-triple-eq-card.md"}], "id": "af_f19e3a7bb23fafe64965bd4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.frobeniusRepCount_triple_eq_card"}}]}

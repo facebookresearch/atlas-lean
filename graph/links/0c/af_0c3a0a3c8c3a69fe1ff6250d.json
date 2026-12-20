@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/form-class-group-proof/mk-mem-pos-def-subgroup.md"}], "id": "af_0c3a0a3c8c3a69fe1ff6250d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.FormClass.mk_mem_posDefSubgroup"}}]}

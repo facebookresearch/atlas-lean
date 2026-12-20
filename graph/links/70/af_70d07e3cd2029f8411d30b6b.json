@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/x-fast-trie/prefix-of-lt.md"}], "id": "af_70d07e3cd2029f8411d30b6b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.XFastTrie.prefixOf_lt"}}]}

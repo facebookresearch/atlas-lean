@@ -33,7 +33,7 @@ subject includes [special functions](special-functions/README.md) such as the ga
 [real functions](real-functions/README.md), from nowhere-differentiable functions to the Hyers–Ulam stability of
 additive maps; [sequences and series](sequences-and-series/README.md), with Tauberian theorems and series for
 constants such as Catalan's constant; and [numerical analysis](numerical-analysis/README.md), from Newton's method to
-[Céa's lemma](numerical-analysis/discretization-of-differential-equations/c-a-s-lemma/README.md) for Galerkin approximation.
+[Céa's lemma](numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/README.md) for Galerkin approximation.
 [Control theory](control-theory/README.md) proves the Kalman rank condition, the Hautus test and the pole-shifting
 theorem for linear systems, and records the Rashevskii–Chow theorem and Brockett's obstruction to continuous feedback
 stabilisation for nonlinear ones.

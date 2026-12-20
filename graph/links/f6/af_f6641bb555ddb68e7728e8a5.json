@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/is-max-on-log-lik-truncating-iff.md"}], "id": "af_f6641bb555ddb68e7728e8a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PoissonDNdS.isMaxOn_logLik_truncating_iff"}}]}

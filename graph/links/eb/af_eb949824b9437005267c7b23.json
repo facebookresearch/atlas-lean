@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/exists-eventually-measure-lt-le.md"}], "id": "af_eb949824b9437005267c7b23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.exists_eventually_measure_lt_le"}}]}

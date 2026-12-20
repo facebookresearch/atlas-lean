@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/multiresolution-approximations/exists-wavelet-hilbert-basis.md"}], "id": "af_55305af6cccadccf5d39a5c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.MultiresolutionWanted.exists_wavelet_hilbertBasis"}}]}

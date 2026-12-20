@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/fine-grained-complexity/tensor-network-contraction/state-padding-preserves-tensor-network-values/state-padding.md"}], "id": "af_edffe299be93d39e46b60abd", "object": [{"location": {"declaration": "TensorNetwork.Factored.StatePadding"}}]}
