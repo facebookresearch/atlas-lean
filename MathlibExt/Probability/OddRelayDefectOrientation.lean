@@ -31,7 +31,7 @@ open scoped Fin.NatCast
 
 private abbrev RingSite (m : ℕ) := Fin (m+m+1)
 private def onEdge {m : ℕ} (s j : RingSite m) : Prop := (j-s).val%2=1
-private instance {m} (s j : RingSite m) : Decidable (onEdge s j) :=
+private instance instDecidableOnEdge {m} (s j : RingSite m) : Decidable (onEdge s j) :=
   inferInstanceAs (Decidable (_%2=1))
 private theorem edge_step {m} (s j : RingSite m) :
     onEdge s j ↔ j≠s ∧ ¬onEdge s (j-1) := by
