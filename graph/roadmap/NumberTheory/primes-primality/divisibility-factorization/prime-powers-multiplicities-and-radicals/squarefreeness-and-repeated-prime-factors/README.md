@@ -12,4 +12,4 @@ The set of prime divisors does not distinguish $6$ from $12$: both have $2$ and 
 
 ## In Mathlib
 
-- [`Nat.squarefree_iff_prime_squarefree`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Squarefree.lean#L46 "Nat.squarefree_iff_prime_squarefree") — the test that no prime square divides the input holds for all natural numbers, including zero.
+- [`Nat.squarefree_iff_prime_squarefree`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Squarefree.lean#L46 "Nat.squarefree_iff_prime_squarefree") — A natural number is squarefree exactly when no prime square divides it. This equivalence also applies at zero, which is not squarefree.
