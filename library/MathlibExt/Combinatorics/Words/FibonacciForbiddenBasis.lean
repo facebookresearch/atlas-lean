@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.List.Infix
+public import MathlibExt.Combinatorics.InfiniteWord.FibonacciWordReversal
 import Mathlib.Tactic
 
 /-! # The forbidden-factor antichain of the finite Fibonacci words -/
@@ -16,27 +17,16 @@ import Mathlib.Tactic
 @[expose] public section
 namespace ForbiddenBasis
 
-/-- **The pair of consecutive finite Fibonacci words in old-then-new order.**
-The initial singleton words are zero and one. Advance by appending the newer word to the
-older one. Factors are taken from every finite block, rather than from an arbitrary
-concatenation of separately generated blocks.
-
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-Exercise 26(g), pp. 15–16,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This gives the word
-sequence in the exercise, with indices starting at zero. -/
-def blocks : Nat → List Bool × List Bool
-  | 0 => ([false],[true]) | n+1 => let (u,v) := blocks n; (v,u++v)
-
-/-- **A word occurs when it appears contiguously within one of the finite Fibonacci blocks.**
-The empty word occurs. Any contiguous factor of an occurring word occurs by transitivity,
-including its suffix after deleting the first letter or its prefix after deleting the last.
+/-- **A word occurs when it appears contiguously within one of the finite Fibonacci words.**
+A binary word occurs when it is a contiguous factor of `MetaMathlibExt.ericksonFibWord n` for
+some $n$: the finite Fibonacci words in older-word-first order, whose values at $0$ and $1$ are
+the one-letter words `[false]` and `[true]`.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 26(g), pp. 15–16,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is the
 language whose forbidden factors the exercise seeks. -/
-def occurs (w : List Bool) : Prop := ∃ n, w <:+: (blocks n).1
+def occurs (w : List Bool) : Prop := ∃ n, w <:+: MetaMathlibExt.ericksonFibWord n
 
 /-- **Select an absent word by testing just its two one-letter end deletions.**
 The original word must be absent and both shortened words must occur. These are tests in
