@@ -10,3 +10,4 @@
 ## Cards
 
 - [Inversion on the positive elements of an ordered field](inversion-on-the-positive-elements-of-an-ordered/README.md)
+- [Subfields inherit the strict order of the ambient field](subfields-inherit-the-strict-order-of-the-ambien/README.md)
