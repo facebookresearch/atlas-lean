@@ -29,7 +29,7 @@ if $Q$ is not absolutely continuous with respect to $P$.
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §7.13 and §29.1.1, equation (29.2), for probability laws. -/
+version of August 16, 2024, equations (7.2) and (7.4), p. 116, for probability laws. -/
 noncomputable def pearson (Q P : Measure Ω) : ℝ≥0∞ :=
   if Q ≪ P then evariance (fun x => (Q.rnDeriv P x).toReal) P else ∞
 
