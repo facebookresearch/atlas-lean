@@ -8,6 +8,7 @@
 - [Reflected heat kernels for three interval boundary pairs](reflected-heat-kernels-for-three-interval-boundary-pairs.md)
 - [The even and odd heat images do not impose a Robin condition](one-reflected-gaussian-cannot-impose-a-robin-condition.md)
 - [The heat solution at nonpositive times](heat-solution-of-nonpos.md)
+- [Sharp log-concavity time and merger of two heat peaks](sharp-log-concavity-time-and-merger-of-two-heat-peaks.md)
 - [Heat evolution at time zero](heat-solution-zero.md)
 - [Integrability of the heat convolution integrand](integrable-heat-kernel-mul.md)
 - [The half-line heat kernel with storage at the endpoint](half-line-heat-kernel-with-endpoint-storage.md)
