@@ -250,9 +250,8 @@ positive integral multiples of an irrational step, its limiting distribution is 
 minus four to four. A reduced rational step with denominator k instead gives k equally weighted
 atoms. Convergence is in distribution.
 
-Source: P. L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 12, §2, square example,
-pp. 157–158,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=157>.
+Source: P. L. Clark, *Number Theory: A Contemporary Introduction* (2018), Chapter 12, §2,
+square example, pp. 157–158 (not read; unverified).
 The integral-radius count is stated. The real-radius formula and both limiting laws are derived. -/
 public theorem square_lattice_signed_error_distribution :
     (∀ r : ℝ, 0 ≤ r → (squareDilationPoints r).card=(2*⌊r⌋₊+1)^2) ∧
