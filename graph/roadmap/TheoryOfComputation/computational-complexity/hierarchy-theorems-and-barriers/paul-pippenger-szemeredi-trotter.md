@@ -12,8 +12,8 @@ Equivalently, there exists a language decided in $O(n)$ steps by a nondeterminis
 
 ## Depends on
 
-- [Deterministic time classes on multi-tape machines](../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dtime.md)
-- [Nondeterministic time classes](../complexity-classes/time-and-space-complexity-classes/ntime.md)
+- [Deterministic time classes on multi-tape machines](../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dtime.md)
+- [Nondeterministic time classes](../../complexity-classes/time-and-space-complexity-classes/ntime.md)
 
 ## Proof depends on
 
