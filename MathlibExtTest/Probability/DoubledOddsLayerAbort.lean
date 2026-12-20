@@ -19,6 +19,6 @@ namespace DoubledOddsLayerAbortTest
 open MathlibExt.Probability.DoubledOddsLayerAbort
 
 example : fits 2 (1/5) ∧ ¬fits 2 (1/6) := by
-  rw [minimax 2 (by decide),minimax 2 (by decide)]; norm_num
+  rw [minimax 2,minimax 2]; norm_num
 
 end DoubledOddsLayerAbortTest

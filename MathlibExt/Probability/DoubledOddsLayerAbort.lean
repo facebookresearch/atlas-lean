@@ -75,17 +75,16 @@ private theorem altBound (u : ℚ) (P R : ℚ[X])
   · rw [e.neg_pow]; nlinarith only [mul_nonneg (h i).1 pos]
 
 /-- **The optimal worst count-layer abort probability for doubling odds is $2/(3^n+1)$.**
-For a cap of $n≥2$ tosses, a randomized layer allocation simulates exactly twice the
+For a cap of $n$ tosses, a randomized layer allocation simulates exactly twice the
 input odds with abort rate at most $u$ in every heads-count layer if and only if
 $u≥2/(3^n+1)$. The guarantee is conditional on the observed count, not averaged over
 a chosen input bias. The positive output weights must work for all input biases at once;
 the same allocation reaches the stated threshold without knowing which layer is tested.
-The proof does not need the two-toss minimum; it selects the genuinely batched setting.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan uses independent tosses to reduce error. The exact minimax
 abort cost under an odds transfer is established here. -/
-theorem minimax (n : ℕ) (_batch : 2 ≤ n) (u : ℚ) : fits n u ↔ 2 / ((3 : ℚ) ^ n + 1) ≤ u := by
+theorem minimax (n : ℕ) (u : ℚ) : fits n u ↔ 2 / ((3 : ℚ) ^ n + 1) ≤ u := by
   let k := (3:ℚ)^n+1; have pk : 0<k := by dsimp [k]; positivity
   let P : ℚ[X] := (1+X)^n
   constructor
