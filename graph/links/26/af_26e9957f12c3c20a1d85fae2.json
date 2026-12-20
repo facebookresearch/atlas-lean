@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/proper-scoring-rules/is-proper-iff-exists-convex-on-subgradie.md"}], "id": "af_26e9957f12c3c20a1d85fae2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.isProper_iff_exists_convexOn_subgradient"}}]}

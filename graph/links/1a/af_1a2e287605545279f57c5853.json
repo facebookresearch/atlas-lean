@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-03/toks-length-le.md"}], "id": "af_1a2e287605545279f57c5853", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.toks_length_le"}}]}

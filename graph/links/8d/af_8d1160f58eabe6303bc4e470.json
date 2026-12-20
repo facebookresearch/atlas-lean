@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/two-list-queue/total-charge.md"}], "id": "af_8d1160f58eabe6303bc4e470", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Queue.Amortized.totalCharge"}}]}

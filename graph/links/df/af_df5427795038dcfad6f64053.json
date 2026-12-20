@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/distribution-shift-and-robustness/randomized-smoothing-the-certified-radius/smoothed-prob-lower.md"}], "id": "af_df5427795038dcfad6f64053", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Robustness.smoothedProb_lower"}}]}

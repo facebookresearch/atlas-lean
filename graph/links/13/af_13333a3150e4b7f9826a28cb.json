@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/second-order-aasol-half-life.md"}], "id": "af_13333a3150e4b7f9826a28cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.secondOrderAASol_halfLife"}}]}

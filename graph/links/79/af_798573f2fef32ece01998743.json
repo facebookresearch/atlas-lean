@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/final-size-of-a-stochastic-epidemic-in-a-large-p/final-size-gap.md"}], "id": "af_798573f2fef32ece01998743", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.EarlyEpidemicFinalSize.finalSizeGap"}}]}

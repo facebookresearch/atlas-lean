@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/fargues-fontaine-curves/global-ffcurve-models/bundle-fibre.md"}], "id": "af_a0d64dd1d6efc00d9634bc43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GlobalFFCurveModels.Family.bundleFibre"}}]}

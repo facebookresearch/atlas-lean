@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/sobolev-spaces-and-variational-foundations/composition-and-truncation/weak-gradients-of-the-positive-and-negative-parts.md"}], "id": "af_d8e2ce3179a5c3d3a8f83a1c", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "HasFDerivAt.abs", "relation": "variant"}]}}}

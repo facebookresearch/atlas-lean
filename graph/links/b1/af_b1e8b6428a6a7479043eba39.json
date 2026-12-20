@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/nonlocal-selection-mutation-equations/is-forward-solution.md"}], "id": "af_b1e8b6428a6a7479043eba39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PeriodicLogisticWanted.IsForwardSolution"}}]}

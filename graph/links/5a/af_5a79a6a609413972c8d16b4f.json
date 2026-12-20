@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/minimum-degree-matching/maximal.md"}], "id": "af_5a79a6a609413972c8d16b4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Combinatorics.MinimumDegree.Round.maximal"}}]}

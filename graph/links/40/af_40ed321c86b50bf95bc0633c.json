@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/adaptive-event-count/tail-bounds.md"}], "id": "af_40ed321c86b50bf95bc0633c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.AdaptiveCount.tail_bounds"}}]}

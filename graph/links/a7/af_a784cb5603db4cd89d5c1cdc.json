@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/stability-of-linear-policy-models/linear-policy-matrix-mul-vec-second.md"}], "id": "af_a784cb5603db4cd89d5c1cdc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.LinearPolicy.linearPolicyMatrix_mulVec_second"}}]}

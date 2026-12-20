@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/greedy-set-cover/best-ratio-set.md"}], "id": "af_61404df3f6e83b17016b18ea", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.bestRatioSet"}}]}

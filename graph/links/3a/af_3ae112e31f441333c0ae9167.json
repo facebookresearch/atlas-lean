@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/max-degree.md"}], "id": "af_3ae112e31f441333c0ae9167", "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.maxDegree"}}]}

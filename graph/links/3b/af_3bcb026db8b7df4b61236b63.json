@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plastic-analysis-of-beams/section-force-fully-plastic-stress.md"}], "id": "af_3bcb026db8b7df4b61236b63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.PlasticSection.sectionForce_fullyPlasticStress"}}]}

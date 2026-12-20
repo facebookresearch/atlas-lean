@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/ideal-class-group/conductor-ideal-ne-bot.md"}], "id": "af_4fbe47bff49b515578d425ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.conductorIdeal_ne_bot"}}]}

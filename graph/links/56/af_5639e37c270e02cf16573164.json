@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependency-reasoning/holds-in-of-forall-mem-new-atom.md"}], "id": "af_5639e37c270e02cf16573164", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.INDChase.holdsIn_of_forall_mem_newAtom"}}]}

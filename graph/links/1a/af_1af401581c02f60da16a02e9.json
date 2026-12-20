@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/back-step.md"}], "id": "af_1af401581c02f60da16a02e9", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.Filter3.back_step"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/wang-tiles/combinatorial-substitutions/support.md"}], "id": "af_d818ff63a776e1dd237b0d7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CombinatorialSubstitutionWanted.support"}}]}
