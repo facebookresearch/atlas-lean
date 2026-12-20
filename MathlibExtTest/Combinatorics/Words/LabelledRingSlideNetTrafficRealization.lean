@@ -22,3 +22,9 @@ private def initial (i : ℤ) : ℤ := (i+2)/3 + (i+1)/3
 example : tape 3 2 initial := by
   refine ⟨?_,?_⟩ <;> intro i <;> dsimp [initial] <;> omega
 example : (initial 1)%2 ≠ (initial 1-1)%2 := by decide
+-- `label` reads a hole as `none` and a token as its seam-relative label.
+example : label 2 initial 2 = none := by decide
+example : label 2 initial 0 = some 1 := by decide
+-- A whole-lap shift by the population `2` leaves the labels unchanged.
+example : label 2 (fun i => initial i + 2) 0 = label 2 initial 0 := by decide
+example : label 2 (fun i => initial i + 2) 2 = label 2 initial 2 := by decide
