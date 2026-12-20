@@ -1,5 +1,11 @@
 # Iterated derivations and the Leibniz rule
 
+## Scaled derivations
+
+- [The pth iterate of a scaled derivation](the-pth-iterate-of-a-scaled-derivation.md)
+
+## Iteration formulas and constructions
+
 - [Hasse–Schmidt integrability and leaps](hasse-schmidt-integrability-and-leaps/README.md)
 - [Iterated Leibniz rule](iterated-leibniz-rule/README.md)
 - [Generalized Wronskians of formal power series](generalized-wronskians-of-formal-power-series/README.md)
