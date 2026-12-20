@@ -24,6 +24,15 @@ Thus a single sequence returns *every* vector to its starting point, uniformly o
 - [Spectral theorem for bounded self-adjoint operators, multiplication form](bounded-self-adjoint-spectral-multiplica.md)
 - [Smooth compactly supported functions are dense in $L^p$](../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page stating that, for multiplication $A$ by a bounded real Borel function $a$ on $L^2$, $\phi(A)$ is multiplication by $\phi\circ a$ for every bounded Borel $\phi$, so that the scalar spectral measure of $f$ is the image of $|f|^2\,dx$ under $a$.
+- A page stating that $a(x)=\sum_{j\ge1}d_j(x)/b_j$ is injective on $(0,1)$ and takes values in a compact Lebesgue-null set.
+- A page stating that the Rademacher functions $(-1)^{d_n}$ tend weakly to $0$: $\int_0^1g(x)(-1)^{d_n(x)}\,dx\to0$ for every $g\in L^1(0,1)$.
+- A page stating that, if a unitary group satisfies $U(s_k)\to0$ in the weak operator topology along some $s_k\to\infty$, then no nonzero vector has a relatively compact forward orbit.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), AMS Graduate Studies in Mathematics 157 (2014), §3.2, (3.64)–(3.69), printed p. 113, and (3.75)–(3.77), p. 115, for scalar spectral measures and their types. The main result is derived here.
