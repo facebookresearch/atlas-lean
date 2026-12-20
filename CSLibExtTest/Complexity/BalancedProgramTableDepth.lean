@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Complexity.BalancedProgramTableDepth
-public meta import MathlibExt.Complexity.BalancedProgramTableDepth
+public import CSLibExt.Complexity.BalancedProgramTableDepth
+public meta import CSLibExt.Complexity.BalancedProgramTableDepth
 
 open LayerTables
 private def negBit (_ : Unit) (p : Fin 1 → Bool) := fun i => !p i

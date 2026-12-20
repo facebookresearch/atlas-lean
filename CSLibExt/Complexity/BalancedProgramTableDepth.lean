@@ -23,8 +23,9 @@ above leaves. Any cost of evaluating the elementary layer tests must be added se
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 13 exercises, Exercise 8, p. 253,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the bounded-fan-in model used
-for the layer-composition exercise. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The predicate-leaf model is introduced
+here: its leaves are arbitrary supplied input predicates, whereas the book's circuits take input
+bits (Def. 6.1, p. 102); the exercise does not supply this model. -/
 inductive Form (X : Type*) where
   | atom (test : X → Bool) | both (l r : Form X) | either (l r : Form X)
 
@@ -84,9 +85,9 @@ The result is not a synthesis or uniformity theorem for arbitrary atomic predica
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 13 exercises, Exercise 8, p. 253,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source asks for the width-five
-inclusion in NC1. This gives the finite composition and depth calculation rather than the full
-class-level assertion. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The exercise asks to show that languages
+computed by polynomial-size, width-five branching programs are in NC¹. This gives the finite
+composition and depth calculation rather than the full class-level assertion. -/
 theorem correct {X : Type*} (b h i : Nat) (L : List (X → (Fin b → Bool) → (Fin b → Bool)))
     (x : X) (p q : Fin b → Bool) :
     let go := fun j v => (L[j]?.getD (fun _ => id)) x v
