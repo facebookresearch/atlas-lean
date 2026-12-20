@@ -187,7 +187,7 @@ Source: Nakano, Piani and Adesso, Phys. Rev. A 88 (2013), 012117,
 [DOI](https://doi.org/10.1103/PhysRevA.88.012117), read in
 [arXiv:1211.4022v2, Definition IV.1, p. 5](https://arxiv.org/pdf/1211.4022v2#page=5) and
 [Theorem IV.5, p. 7](https://arxiv.org/pdf/1211.4022v2#page=7). They credit the negativity
-to G. Vidal and R. F. Werner [33] (as attributed, not read). -/
+to G. Vidal and R. F. Werner [33]. -/
 public def apparatusNegativity (ρ : MState (Qubit × B)) (u : unitaryGroup Qubit ℂ) : ℝ :=
   ((of fun i j : (Qubit × B) × Qubit ↦ (premeasurement ρ u).m (i.1, j.2) (j.1,
     i.2)).traceNorm - 1) / 2
@@ -375,8 +375,7 @@ Phys. Rev. A 88 (2013), 012117, [DOI](https://doi.org/10.1103/PhysRevA.88.012117
 [Theorem V.4, (18), p. 8](https://arxiv.org/pdf/1211.4022v2#page=8) and
 [Theorem V.5, (19), p. 9](https://arxiv.org/pdf/1211.4022v2#page=9).
 The authors credit the minimized negativity in Definition IV.2, (11), p. 5, to M. Piani et al.
-[20] (as attributed, not read). The fixed-basis distance bound is proved here by phase
-reflection. -/
+[20]. The fixed-basis distance bound is proved here by phase reflection. -/
 public theorem common_minimum (ρ : MState (Qubit × B)) : ∃ u : unitaryGroup Qubit ℂ,
     let m := apparatusNegativity ρ u
     m = TrDistance ρ (dephased ρ u) ∧ IsLeast (Set.range (apparatusNegativity ρ)) m ∧
