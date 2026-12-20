@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 namespace InformationTheory
 open Real
 
-/-- **The two linear pieces and reciprocal middle of the Laplace-shift testing curve.**
+/-- **Log likelihood ratio and threshold formulas for a Laplace location shift.**
 Let $f(x)=e^{-|x|}/2$ be the unit-scale Laplace density and $d>0$. The log ratio
 $\log(f(x-d)/f(x))$ is the line $2x-d$ clipped to $[-d,d]$. Put $S(x)=e^{-x}/2$ for $x\ge0$
 and $S(x)=1-e^{x}/2$ for $x<0$. For every $u$ in $(0,1)$, the threshold $t=-\log(2u)$ if
@@ -33,7 +33,7 @@ Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, 
 of August 16, 2024, §14.2, pp. 280–282, analyzes likelihood-ratio tests. The closed-form
 threshold, clipped score and power curve for a Laplace location pair are derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem laplace_shift_testing_frontier (d : ℝ) (hd : 0 < d) :
+public theorem laplace_shift_threshold_test_power (d : ℝ) (hd : 0 < d) :
     let f := fun x : ℝ => exp (-|x|)/2
     let S := fun x : ℝ => if 0 ≤ x then exp (-x)/2 else 1-exp x/2
     (∀ x, log (f (x-d)/f x) = max (-d) (min d (2*x-d))) ∧ ∀ u ∈ Set.Ioo (0:ℝ) 1,
