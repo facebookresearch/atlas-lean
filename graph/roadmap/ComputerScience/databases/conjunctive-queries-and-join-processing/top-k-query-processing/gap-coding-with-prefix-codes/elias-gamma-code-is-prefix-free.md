@@ -9,12 +9,12 @@ Let $\gamma$ and $\mathrm{gammaDecodeOne}$ be the single-integer encoder and dec
     \mathrm{gammaDecodeOne}(\gamma(x) \cdot t) = \mathrm{some}(x, t).
     $$
 
-3. The map $\gamma$ is a [prefix-free code](../../../../InformationTheory/source-coding/prefix-codes/is-prefix-free.md) on the positive integers, and its image $\{\gamma(x) : x \ge 1\} \subseteq \{0, 1\}^*$ is a prefix-free set of nonempty bit lists.
+3. The map $\gamma$ is a [prefix-free code](../../../../../InformationTheory/source-coding/prefix-codes/is-prefix-free.md) on the positive integers, and its image $\{\gamma(x) : x \ge 1\} \subseteq \{0, 1\}^*$ is a prefix-free set of nonempty bit lists.
 
 ## Depends on
 
 - [Elias gamma code](elias-gamma-code.md)
-- [Prefix-free code](../../../../InformationTheory/source-coding/prefix-codes/is-prefix-free.md)
+- [Prefix-free code](../../../../../InformationTheory/source-coding/prefix-codes/is-prefix-free.md)
 
 ## Sources
 

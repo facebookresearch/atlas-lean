@@ -9,12 +9,12 @@ Fix a positive integer parameter $b \ge 1$, and let $G_b$ and $\mathrm{golombDec
     \mathrm{golombDecodeOne}_b(G_b(x) \cdot t) = \mathrm{some}(x, t).
     $$
 
-3. The map $G_b$ is a [prefix-free code](../../../../InformationTheory/source-coding/prefix-codes/is-prefix-free.md) on the positive integers, and its image $\{G_b(x) : x \ge 1\} \subseteq \{0, 1\}^*$ is a prefix-free set of nonempty bit lists.
+3. The map $G_b$ is a [prefix-free code](../../../../../InformationTheory/source-coding/prefix-codes/is-prefix-free.md) on the positive integers, and its image $\{G_b(x) : x \ge 1\} \subseteq \{0, 1\}^*$ is a prefix-free set of nonempty bit lists.
 
 ## Depends on
 
 - [Golomb code](golomb-code.md)
-- [Prefix-free code](../../../../InformationTheory/source-coding/prefix-codes/is-prefix-free.md)
+- [Prefix-free code](../../../../../InformationTheory/source-coding/prefix-codes/is-prefix-free.md)
 
 ## Sources
 
