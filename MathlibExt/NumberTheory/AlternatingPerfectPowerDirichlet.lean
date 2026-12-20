@@ -161,9 +161,8 @@ half-plane. Absolute convergence requires real part greater than the reciprocal 
 positive real boundary the ordered sum is the logarithm of two. The unsmoothed coefficient
 partial sums are zero or one although the coefficients do not tend to zero.
 
-Source: P. L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 16 §4, Example 3,
-p. 203, with §§5 and 8, pp. 205–206 and 210–211,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=203>.
+Source: P. L. Clark, *Number Theory: A Contemporary Introduction* (2018), Chapter 16 §4,
+Example 3, p. 203, with §§5 and 8, pp. 205–206 and 210–211 (not read; unverified).
 The zeta absolute-convergence comparison and the alternating series are the inputs; the
 perfect-power family and its precise convergence domains are derived. -/
 public theorem alternating_perfect_power_dirichlet_convergence_domains (r : ℕ) (hr : 2 ≤ r) :
