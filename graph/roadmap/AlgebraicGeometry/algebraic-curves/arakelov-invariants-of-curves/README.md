@@ -15,3 +15,7 @@ self-intersection of the dualizing sheaf.
 - [Noether's formula for curves over $\overline{\mathbb{Q}}$](noether-formula.md)
 - [Proof of Noether's formula](noether-formula-proof/README.md)
 - [Faltings' bounds for the self-intersection of the dualizing sheaf](faltings-self-intersection-bounds.md)
+- [Existence of semistable minimal regular models of curves](semistable-minimal-regular-model-existence.md)
+- [Arakelov intersection pairing on an arithmetic surface](arakelov-intersection-pairing.md)
+- [Arithmetic degree of the dualizing sheaf along a section](dualizing-sheaf-degree-along-a-section.md)
+- [Wronskian divisor of a compact Riemann surface](wronskian-divisor-of-a-riemann-surface.md)
