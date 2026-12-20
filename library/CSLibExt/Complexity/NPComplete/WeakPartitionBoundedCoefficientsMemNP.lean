@@ -38,10 +38,7 @@ twice on the instance with target `T` whose numbers are `K` copies of the certif
 `a₀, …, aₙ₋₁, a₀, …`: in copy `k`, the positive mask selects `aⱼ` when `sⱼ` and `bⱼₖ` are set,
 and the negative mask selects `aⱼ` when `bⱼₖ` is set and `sⱼ` is not. The SUBSET-SUM verifier
 reads only canonical binary, which is why the certificate repeats the sizes: the instance may
-write them with trailing zeros. If both masked sums equal `T`, then `∑ⱼ xⱼ aⱼ = T - T = 0`, and
-`T > 0` makes some `xⱼ` positive. Conversely, a vector `x` of a yes-instance gives a certificate:
-`T` is the sum of the positive terms `xⱼ aⱼ`, and the record of `aⱼ` is the sign of `xⱼ` followed
-by `|xⱼ|` set bits.
+write them with trailing zeros.
 
 * `weakPartitionBoundedCoefficientsDec_mem_NP`: the problem belongs to NP for every natural
   number `K`.
