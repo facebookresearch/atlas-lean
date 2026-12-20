@@ -30,6 +30,21 @@ For one spring of stiffness $\alpha$ at $c\in(0,1)$ ($m=1$, $x_1=c$, $w_1=1$), t
 - [Energy pairing with a P1 function via nodal differences](../../../Analysis/numerical-analysis/finite-element-method-in-one-dimension/energy-p1.md)
 - [Stiffness matrix is the Gram matrix of the hat functions](../../../Analysis/numerical-analysis/finite-element-method-in-one-dimension/energy-hat-hat.md)
 
+## Expansion
+
+A good expansion links:
+
+- Existence and uniqueness of the displacement $R_\alpha f$ for every $\alpha\ge0$: the energy form with the interior point springs is positive definite on $H^1_0(0,1)$.
+- Existence and uniqueness of $R_Df$, and its formula on each mesh cell through the Green's kernel of $[0,1]$ rescaled to that cell.
+- Energy orthogonality: a function of $H^1_0(0,1)$ vanishing at every node has zero energy pairing $\int_0^1u'v'\,dx$ with each nodal hat $h_j$.
+- Splitting of each $v\in H^1_0(0,1)$ as a function vanishing at every node plus the combination of nodal hats with the nodal values of $v$.
+- Positive definiteness of the matrix $K$, and injectivity of $H$ from $\mathbb R^m$ into $L^2(0,1)$.
+- The operator norm of the rank-one operator $f\mapsto\langle h,f\rangle h$ on $L^2(0,1)$ equals $\|h\|^2$.
+- [Weak solutions of steady diffusion on (0, 1) exist and are unique](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/weak-diffusion-exists-unique.md)
+- [Integration by parts of a primitive against a function of H¹₀(0, 1)](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/weak-diffusion-ibp.md)
+- [Adjoint preserves the operator norm](../../../Analysis/operator-theory/bounded-operators/douglas-factorization-lemma/norm-adjoint.md)
+- [The operator norm is submultiplicative](../../../Analysis/operator-theory/bounded-operators/operator-norm-submultiplicative.md)
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=187), AMS Graduate Studies in Mathematics 157 (2014), §6.5, point-evaluation form example, printed p. 175, for the setting: the Dirichlet energy form on $[0,1]$ perturbed by a point-evaluation form at an interior point. The main result is derived here.
