@@ -91,12 +91,20 @@ private def rim : C(Circle, D) :=
 
 variable {n : ℕ}
 
+/-- **Attaching $n$ closed disks to the two-sphere.** For continuous maps $f_i$ from the unit
+circle to the unit sphere $S^2$ of $\mathbb R^3$, `space f` is the pushout in `TopCat` of two
+maps out of $n$ disjoint circles: the map to $S^2$ given by $f_i$ on the $i$-th circle, and the
+inclusion of the circles as the boundaries of $n$ disjoint closed unit disks of $\mathbb C$. -/
 def space (f : Fin n → C(Circle, S)) : TopCat :=
   paste rim f
 
+/-- **The original sphere in the attachment space.** The pushout map from $S^2$ to
+`space f`. -/
 def original (f : Fin n → C(Circle, S)) : C(S, space f) :=
   base rim f
 
+/-- **The $i$-th attached disk.** The pushout map from the $i$-th closed unit disk to
+`space f`. On the boundary circle it agrees with `original f` after `f i` (`attaching`). -/
 def disk (f : Fin n → C(Circle, S)) (i : Fin n) : C(D, space f) :=
   page rim f i
 
@@ -466,12 +474,19 @@ private def peg (p : S) : C(Unit, S) :=
 
 private def pins (n : ℕ) (p : S) : Fin n → C(Unit, S) := fun _ ↦ peg p
 
+/-- **The wedge of $n+1$ two-spheres at a point $p$.** The pushout in `TopCat` that glues $n$
+further copies of $S^2$ to $S^2$ by identifying the point $p$ of each copy with the point $p$ of
+the original sphere. -/
 def wedge (n : ℕ) (p : S) : TopCat :=
   paste (peg p) (pins n p)
 
+/-- **The original summand of the wedge.** The pushout map from the original sphere to
+`wedge n p`. -/
 def first (n : ℕ) (p : S) : C(S, wedge n p) :=
   base (peg p) (pins n p)
 
+/-- **The $i$-th added summand of the wedge.** The pushout map from the $i$-th added copy of
+$S^2$ to `wedge n p`. It sends $p$ to the image of $p$ under `first n p` (`common`). -/
 def leaf (p : S) (i : Fin n) : C(S, wedge n p) :=
   page (peg p) (pins n p) i
 
@@ -542,6 +557,8 @@ private lemma back_leaf (p : S) (i : Fin n) (z : S) :
     capBack n p (leaf p i z) = uncap p i z :=
   desc_page (peg p) (pins n p) _ _ _ i z
 
+/-- **Constant attaching maps give the wedge.** When every attaching map is constant at $p$,
+the attachment space is homeomorphic to `wedge n p`. -/
 def constantAttachment (n : ℕ) (p : S) :
     space (fun _ : Fin n ↦ ContinuousMap.const Circle p) ≃ₜ wedge n p where
   toFun := capForward n p
@@ -611,6 +628,8 @@ private lemma wedge_maps {Z : Type} [TopologicalSpace Z] (p : S) (a : C(S, Z))
   · exact (hj.1 y).trans (desc_base (peg p) (pins n p) a d h y).symm
   · exact (hj.2 i y).trans (desc_page (peg p) (pins n p) a d h i y).symm
 
+/-- **All $n+1$ summands of the wedge.** `summand n p 0` is `first n p`, and
+`summand n p i.succ` is `leaf p i` (`first_summand`, `other_summand`). -/
 def summand (n : ℕ) (p : S) : Fin (n + 1) → C(S, wedge n p) :=
   Fin.cases (first n p) (leaf p)
 
@@ -708,6 +727,8 @@ lemma old_embedding (f : Fin n → C(Circle, S)) : IsEmbedding (original f) := b
   obtain ⟨r, h⟩ := original_retract f ⟨EuclideanSpace.single 0 1, by simp⟩
   exact h.isEmbedding r.continuous (original f).continuous
 
+/-- **Attaching no disks.** With no attaching maps, the attachment space is homeomorphic to
+$S^2$; the inverse map is `original f`. -/
 def emptyAttachment (f : Fin 0 → C(Circle, S)) : space f ≃ₜ S := by
   let d : Fin 0 → C(D, S) := Fin.elim0
   have h : ∀ i s, (ContinuousMap.id S) (f i s) = d i (rim s) := fun i ↦ Fin.elim0 i
