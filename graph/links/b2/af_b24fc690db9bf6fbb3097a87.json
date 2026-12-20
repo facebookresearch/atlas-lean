@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/exceptional-generation/hom-shift-linear-equiv.md"}], "id": "af_b24fc690db9bf6fbb3097a87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pretriangulated.ExceptionalAux.homShiftLinearEquiv"}}]}

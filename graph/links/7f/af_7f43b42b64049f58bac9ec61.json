@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/computation-of-the-derived-associator-and-unitor/left-cofibrant-comparison.md"}], "id": "af_7f43b42b64049f58bac9ec61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.leftCofibrantComparison"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/gauss-pde.md"}], "id": "af_58bc9eef414568364f143167", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CondensedMatter.Diffusion.gauss_pde"}}]}

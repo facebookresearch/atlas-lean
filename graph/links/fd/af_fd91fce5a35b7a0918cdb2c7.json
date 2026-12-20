@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/is-perfect-information.md"}], "id": "af_fd91fce5a35b7a0918cdb2c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExtensiveFormGame.IsPerfectInformation"}}]}

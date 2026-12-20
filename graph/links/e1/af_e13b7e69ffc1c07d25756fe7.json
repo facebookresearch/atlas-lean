@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/selection-migration-and-transmission/spatial-wright-fisher-spde/heat-kernel.md"}], "id": "af_e13b7e69ffc1c07d25756fe7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.WrightFisherSPDEWanted.heatKernel"}}]}

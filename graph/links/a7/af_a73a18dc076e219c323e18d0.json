@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/vertex-state-de-bruijn-graph-compaction/vertex-dfa.md"}], "id": "af_a73a18dc076e219c323e18d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.FlankingVertexAutomaton.vertexDFA"}}]}

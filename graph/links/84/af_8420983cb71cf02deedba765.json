@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/routing-protocols/asynchronous-distributed-iterations/buffer-history.md"}], "id": "af_8420983cb71cf02deedba765", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.TotallyAsynchronousIteration.BufferHistory"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/dynamic-information-flow/store-compatible.md"}], "id": "af_f08779c575bd707ec7e97919", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.UniversalLabelling.StoreCompatible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/free-spanning-forests/works-on-graph.md"}], "id": "af_af9d87f7291da2d3caa518d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.FreeSpanningForest.WorksOnGraph"}}]}

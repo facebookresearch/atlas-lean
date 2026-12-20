@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/mul-sum-geometric-mass-le-two.md"}], "id": "af_d2e4e6da3edf7d4aa36fb54c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.mul_sum_geometricMass_le_two"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/projective-space/proj-to-spec.md"}], "id": "af_5708308443c8f91596c08f6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ProjectiveSpace.projToSpec"}}]}

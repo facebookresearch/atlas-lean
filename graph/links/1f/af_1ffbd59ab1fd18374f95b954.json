@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/bayes-updating-and-posterior-consistency-for-fin/ae-tendsto-post-weight-one.md"}], "id": "af_1ffbd59ab1fd18374f95b954", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Bayesian.ae_tendsto_postWeight_one"}}]}

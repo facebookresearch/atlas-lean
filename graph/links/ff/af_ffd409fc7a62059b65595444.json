@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/mem-matches-of-mem-node-rules.md"}], "id": "af_ffd409fc7a62059b65595444", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.mem_matches_of_mem_nodeRules"}}]}

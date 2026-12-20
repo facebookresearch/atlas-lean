@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/schur-test/schur-inf-nonneg-of-row.md"}], "id": "af_8ca03b22949c3a25a70420df", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.SchurTestInfinite.schurInf_nonneg_of_row"}}]}

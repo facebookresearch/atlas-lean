@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/transport-of-affine-weierstrass-points/map-point-equiv.md"}], "id": "af_70e85404790e1e18a3eeb8bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.mapPointEquiv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/diagonal-operators/is-self-adjoint-diagonal-clm-iff.md"}], "id": "af_20ff551e2e10cec809031323", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpDiagonalOperator.isSelfAdjoint_diagonalCLM_iff"}}]}

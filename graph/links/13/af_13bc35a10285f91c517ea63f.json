@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-power-flow/ac-branch-real-power-eq-mul-sin.md"}], "id": "af_13bc35a10285f91c517ea63f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.LosslessDCFlowModel.acBranchRealPower_eq_mul_sin"}}]}

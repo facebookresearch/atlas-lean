@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/quadratic-overhead-of-single-tape-simulation/exists-tm0-halt-of-tm2-halt.md"}], "id": "af_0cdd9a69745a9ed888829876", "object": [{"location": {"declaration": "Cslib.Turing.TM2Time.exists_tm0_halt_of_tm2_halt"}}]}

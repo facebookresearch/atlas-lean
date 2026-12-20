@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/std-simplex-compat/of-simplex-representable-by-id.md"}], "id": "af_62c85fcf541b2ce9cde7dfc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Subcomplex.ofSimplexRepresentableBy_id"}}]}

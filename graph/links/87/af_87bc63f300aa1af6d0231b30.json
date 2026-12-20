@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/universal-ctl-and-state-run-semantics/state-sat-not-atom-iff.md"}], "id": "af_87bc63f300aa1af6d0231b30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CTLStar.stateSat_not_atom_iff"}}]}

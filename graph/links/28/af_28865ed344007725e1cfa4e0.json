@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sum-of-squares-average-case-lower-bounds/null-mean.md"}], "id": "af_28865ed344007725e1cfa4e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.PseudoCalibration.nullMean"}}]}

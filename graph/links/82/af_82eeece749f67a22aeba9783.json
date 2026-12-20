@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/crossing-visits-rows/amo-row-cell-of-v-crossing.md"}], "id": "af_82eeece749f67a22aeba9783", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.amo_rowCell_of_vCrossing"}}]}

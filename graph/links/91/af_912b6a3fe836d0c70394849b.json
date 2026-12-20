@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/planar-support-of-a-hypergraph/hyperedge-set.md"}], "id": "af_912b6a3fe836d0c70394849b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.HypergraphPlanarSupport.hyperedgeSet"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/subgroup-embedding/isolated-subgroups-of-torsion-free-groups/is-separable.md"}], "id": "af_04602c0fd3f584834f91ca4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.RGroupSeparableKourovka1Problem64Wanted.IsSeparable"}}]}

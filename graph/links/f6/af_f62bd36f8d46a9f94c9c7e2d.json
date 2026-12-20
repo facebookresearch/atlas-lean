@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/generated-by/generated-by-compact-haus-probes-eq-comp.md"}], "id": "af_f62bd36f8d46a9f94c9c7e2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopologicalSpace.generatedBy_compactHausProbes_eq_compactlyGenerated"}}]}

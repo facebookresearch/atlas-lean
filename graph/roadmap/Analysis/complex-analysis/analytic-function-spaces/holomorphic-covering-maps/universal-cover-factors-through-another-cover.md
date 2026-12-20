@@ -5,7 +5,7 @@ Let $E,B,X$ be plane domains. Suppose $p:E\to B$ and $q:X\to B$ are holomorphic 
 ## Depends on
 
 - [Holomorphic covering maps and universal covers of plane domains](holomorphic-covering-map.md)
-- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Is Plane Domain](../../geometric-function-theory/univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 
 ## Proof depends on
