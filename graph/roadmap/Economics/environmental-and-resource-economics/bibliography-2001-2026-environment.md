@@ -208,7 +208,7 @@ Background used by several entries lives elsewhere: [Pigouvian taxes](../partial
 - Robert S. Pindyck, "Optimal timing problems in environmental economics", *Journal of Economic Dynamics and Control* (vol. 26, no. 9-10, pp. 1677-1697), 2002. <https://doi.org/10.1016/s0165-1889(01)00090-2>
     - Contribution: Solves a continuous-time policy-adoption problem with sunk policy costs and irreversible environmental damage driven by two stochastic state variables (environmental change and social cost of damage), showing how each type of uncertainty affects the optimal adoption threshold.
     - Text consulted: only a working-paper version read.
-    - In this wiki: [model](irreversibility-and-optimal-timing/optimal-timing-of-emission-reduction-under-uncertainty.md).
+    - In this wiki: [Model of the optimal timing of an irreversible emission reduction](irreversibility-and-optimal-timing/emission-reduction-timing-model.md).
 - Anthony C. Fisher and Urvashi Narain, "Global Warming, Endogenous Risk, and Irreversibility", *Environmental and Resource Economics* (vol. 25, no. 4, pp. 395-416), 2003. <https://doi.org/10.1023/a:1025056530035>
     - Contribution: Shows in a two-period model with learning about damages that sunk abatement capital lowers and a nondegradable GHG stock raises optimal first-period abatement investment, and that endogenous risk (damage risk depending on the stock) raises investment for any degree of sunkness or degradability.
     - Text consulted: only a working-paper version read.

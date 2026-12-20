@@ -1,6 +1,6 @@
 # Bellman solutions for adopting emission reduction when the pollutant does not decay
 
-Consider [optimal timing of an irreversible emission reduction under uncertainty](optimal-timing-of-emission-reduction-under-uncertainty.md) with no natural decay of the pollutant, $\delta = 0$.
+Consider the setting of [Model of the optimal timing of an irreversible emission reduction](emission-reduction-timing-model.md) with no natural decay of the pollutant, $\delta = 0$.
 
 **Theorem.**
 
@@ -28,7 +28,9 @@ The source then fixes $M$, chooses $\gamma$, $\eta$ and $a$ to solve the charact
 
 ## Depends on
 
-- [Optimal timing of an irreversible emission reduction under uncertainty](optimal-timing-of-emission-reduction-under-uncertainty.md)
+- [Model of the optimal timing of an irreversible emission reduction](emission-reduction-timing-model.md)
+- [Bellman equation before adoption](bellman-equation-before-adoption.md)
+- [Bellman equation after adoption](bellman-equation-after-adoption.md)
 
 ## Proof depends on
 
