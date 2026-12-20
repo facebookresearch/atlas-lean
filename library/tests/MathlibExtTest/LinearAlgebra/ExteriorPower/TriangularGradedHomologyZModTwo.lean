@@ -434,7 +434,9 @@ example : filtration ℤ ℤ ℤ 1 0 = ⊤ ∧ filtration ℤ ℤ ℤ 1 2 = ⊥ 
 /-- Stage differentials are restrictions of the actual exterior map, and grade differentials
 are the original adjacent-stage quotient maps. -/
 example (q : Fin 2) (x : filtration ℤ ℤ ℤ 1 q.val) :
-    (((stageComplex q.val).d 1 0).hom x : V) = (totalComplex.d 1 0).hom (x : V) ∧
+    ((show filtration ℤ ℤ ℤ 1 q.val from
+        ((stageComplex q.val).d 1 0).hom x).val : V) =
+      (totalComplex.d 1 0).hom (x : V) ∧
     ((gradedComplex q).d 1 0).hom (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk (delta.stageMap 1 q.val x) := by
   constructor
