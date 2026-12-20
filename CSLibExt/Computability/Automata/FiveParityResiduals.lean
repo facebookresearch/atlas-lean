@@ -33,8 +33,11 @@ def row (q : Fin 5) : Finset (Fin 14) := match q.val with
   | _ => {0,1,2,10,9,12,13}
 
 /-- **Silent successors of the fourteen labeled vertices.**
-This finite table lists every outgoing silent arc at a numbered vertex; omitted rows are
-empty. Real-letter arcs are handled separately.
+Vertex s has index 0 and the vertices a through m have indices 1 through 13 alphabetically.
+The nonempty silent successor sets are s(0) → {a(1), m(13)}, a(1) → {b(2), j(10)},
+c(3) → {d(4)}, d(4) → {e(5), g(7)}, f(6) → {g(7)}, g(7) → {d(4), h(8)}, i(9) → {l(12)},
+k(11) → {l(12)}, l(12) → {m(13)} and m(13) → {s(0)}. Every other vertex (b, e, h, j) has
+the empty set of silent successors. Real-letter arcs are handled separately.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 §4.6, pp. 8–9, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
@@ -83,9 +86,11 @@ theorem closures (q : Fin 5) (t : Fin 14) : t ∈ row q ↔
     | tail _ edge ih => exact stable q _ _ ih edge
 
 /-- **Consume one genuine symbol and close its destinations.**
-On zero only the arcs from j to k and e to f can contribute. On one only the arcs from b
-to c and h to i can contribute. Take the union of the precomputed destination closures;
-no other consuming arc appears in this diagram.
+The letter `false` stands for 0 and `true` for 1. An arc contributes exactly when its source
+belongs to the input set $S$; $S$ itself is not closed first. On 0 the result is the union of
+row 1 (the closure of k) if j(10) is in $S$ and row 3 (the closure of f) if e(5) is in $S$.
+On 1 it is the union of row 2 (the closure of c) if b(2) is in $S$ and row 4 (the closure
+of i) if h(8) is in $S$. For example, the update of {s} on 0 is empty.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 §4.6, pp. 8–9, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
