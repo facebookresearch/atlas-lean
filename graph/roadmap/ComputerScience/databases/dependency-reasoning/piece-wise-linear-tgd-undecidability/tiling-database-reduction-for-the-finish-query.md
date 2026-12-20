@@ -16,11 +16,11 @@ The left side asks for a rectangle of some positive width and height, with one a
 - [Unbounded rectangle tiling systems](unbounded-rectangle-tiling-system.md)
 - [Database of a tiling system](tiling-system-database.md) (encoding convention only)
 - [Database instance](../../dependencies-and-the-chase/instance.md)
-- [Query](../../conjunctive-queries/query.md)
+- [Query](../../conjunctive-queries-and-join-processing/conjunctive-queries/query.md)
 - [Tuple- and equality-generating dependencies and the chase](../../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
 - [Piece-wise linear sets of TGDs](../piece-wise-linear-sets-of-tgds.md)
-- [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Answers of a conjunctive query](../../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 
