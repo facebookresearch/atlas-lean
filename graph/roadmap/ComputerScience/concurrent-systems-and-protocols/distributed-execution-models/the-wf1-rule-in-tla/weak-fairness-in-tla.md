@@ -19,8 +19,8 @@ It requires infinitely many $A$ steps that change $v$ if, from some index onward
 
 ## Related topics
 
-- [Weak and strong fairness](weak-and-strong-fairness.md)
-- [Weakly Fair](weakly-fair.md)
+- [Weak and strong fairness](../weak-and-strong-fairness.md)
+- [Weakly Fair](../weakly-fair.md)
 
 ## Sources
 

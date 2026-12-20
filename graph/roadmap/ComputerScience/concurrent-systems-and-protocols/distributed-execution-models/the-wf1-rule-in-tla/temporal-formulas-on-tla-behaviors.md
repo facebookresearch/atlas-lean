@@ -15,9 +15,9 @@ The notation $\Diamond\langle A\rangle_v$ abbreviates $\neg\Box[\neg A]_v$: some
 
 ## Related topics
 
-- [Satisfaction at a position of a run](../../../Logic/temporal-logic/linear-temporal-logic/satisfies-at-2.md)
-- [The always operator of LTL](../../../Logic/temporal-logic/linear-temporal-logic/always.md)
-- [The eventually operator of LTL](../../../Logic/temporal-logic/linear-temporal-logic/eventually.md)
+- [Satisfaction at a position of a run](../../../../Logic/temporal-logic/linear-temporal-logic/satisfies-at-2.md)
+- [The always operator of LTL](../../../../Logic/temporal-logic/linear-temporal-logic/always.md)
+- [The eventually operator of LTL](../../../../Logic/temporal-logic/linear-temporal-logic/eventually.md)
 
 ## Sources
 

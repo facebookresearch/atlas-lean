@@ -14,7 +14,7 @@ The target $t$ ranges over the entire state space $\mathrm{St}$.
 
 ## Related topics
 
-- [Action Class Enabled](action-class-enabled.md)
+- [Action Class Enabled](../action-class-enabled.md)
 
 ## Sources
 
