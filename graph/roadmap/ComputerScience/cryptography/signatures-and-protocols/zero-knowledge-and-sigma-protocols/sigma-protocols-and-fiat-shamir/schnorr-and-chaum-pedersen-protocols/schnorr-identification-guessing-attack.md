@@ -22,7 +22,7 @@ challenge and an answer. On the public key $u$ it sends the commitment
 $t = g_n^z (u^{c_0})^{-1}$ of the
 [simulated transcript](../../schnorr-identification-scheme/sim-transcript.md) $(t, c_0, z)$, and it
 answers $z$ to every challenge. A real function of $n$ is negligible when, for every natural number $j$, it is at most
-$1/n^j$ for all large enough $n$ (a [negligible advantage](../../../security-games/asymptotic-security/negligible-adv.md)).
+$1/n^j$ for all large enough $n$ (a [negligible advantage](../../../../security-games/asymptotic-security/negligible-adv.md)).
 Then:
 
 1. for every $n$ and every $u \in G_n$, the guessing impersonator succeeds in an attempt against
@@ -31,7 +31,7 @@ Then:
 3. take any class of admissible families $(A_n)_n$ of impersonation adversaries with coins in
    $C_n \times \mathbb{Z}/q_n$ that contains the family of guessing impersonators. If every
    admissible family has negligible advantage, that is, the protocol is
-   [asymptotically secure](../../../security-games/asymptotic-security/asymptotically-secure.md)
+   [asymptotically secure](../../../../security-games/asymptotic-security/asymptotically-secure.md)
    against direct attacks by admissible families, then $n \mapsto 1/N_n$ is negligible: the
    number $N_n$ of challenges is super-polynomial.
 
