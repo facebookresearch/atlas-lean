@@ -21,17 +21,50 @@ namespace MathlibExt.GameTheory.VolunteerSupport
 open Finset
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-/-- **Nash conditions for independent volunteers.** A volunteer $i$ is paid $1-θ_i$; an
-abstainer gets one if somebody else volunteers and zero otherwise. The number $q_i∈[0,1]$
-is the probability of abstaining, so the product of the other $q_j$ is the failure probability
-facing $i$. Against fixed opponents, replacing $q_i$ by any $r∈[0,1]$ changes expected utility
-by $(r-q_i)(θ_i-\prod_{j≠i}q_j)$. Nash play makes every such change nonpositive.
+/-- **Expected payoff in the volunteering game.** Player $i$ abstains with probability $r$
+while every other player $j$ abstains independently with probability $q_j$. A volunteer gets
+$1-θ_i$; an abstainer gets $1$ unless every other player abstains, and $0$ then. The value is
+$r(1-\prod_{j≠i}q_j)+(1-r)(1-θ_i)$.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, Exercise 4.7, p. 95, asks for the symmetric
+solution with rewards 1000 and 1500. The heterogeneous normalization is defined here. -/
+def payoff (θ q : I → ℝ) (i : I) (r : ℝ) : ℝ :=
+  r * (1 - ∏ j ∈ univ.erase i, q j) + (1 - r) * (1 - θ i)
+
+/-- **Payoff change from a unilateral deviation.** For all real $θ$, $q$ and $r$, switching
+player $i$'s abstention probability from $q_i$ to $r$ changes `payoff` by
+$(r-q_i)(θ_i-\prod_{j≠i}q_j)$.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, Exercise 4.7, p. 95, asks for the symmetric
+solution with rewards 1000 and 1500. The heterogeneous normalization is defined here. -/
+theorem payoff_sub (θ q : I → ℝ) (i : I) (r : ℝ) :
+    payoff θ q i r - payoff θ q i (q i) = (r - q i) * (θ i - ∏ j ∈ univ.erase i, q j) := by
+  unfold payoff; ring
+
+/-- **Nash conditions for independent volunteers.** The profile $q$ of abstention
+probabilities satisfies `Nash θ q` when, for every player $i$ and every $r∈[0,1]$,
+$(r-q_i)(θ_i-\prod_{j≠i}q_j)≤0$. By `nash_iff_payoff`, this says that no player raises
+their `payoff` by switching to any abstention probability in $[0,1]$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 4.7, p. 95, asks for the symmetric
 solution with rewards 1000 and 1500. The heterogeneous normalization is defined here. -/
 def Nash (θ q : I → ℝ) : Prop := ∀ i, ∀ r ∈ Set.Icc (0 : ℝ) 1,
   (r - q i) * (θ i-∏ j ∈ univ.erase i, q j) ≤ 0
+
+/-- **`Nash` is the mixed Nash condition for `payoff`.** For all real $θ$ and $q$,
+`Nash θ q` holds iff for every player $i$ and every $r∈[0,1]$,
+`payoff θ q i r ≤ payoff θ q i (q i)`.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, Exercise 4.7, p. 95, asks for the symmetric
+solution with rewards 1000 and 1500. The heterogeneous normalization is defined here. -/
+theorem nash_iff_payoff (θ q : I → ℝ) :
+    Nash θ q ↔ ∀ i, ∀ r ∈ Set.Icc (0 : ℝ) 1, payoff θ q i r ≤ payoff θ q i (q i) := by
+  refine forall_congr' fun i => forall₂_congr fun r _ => ?_
+  rw [← sub_nonpos (a := payoff θ q i r), payoff_sub]
 
 private theorem support {q t f : ℝ} :
     (∀ r ∈ Set.Icc (0 : ℝ) 1, (r - q) * (t - f) ≤ 0) ↔
