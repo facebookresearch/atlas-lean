@@ -174,7 +174,13 @@ private theorem sumBits_spec {s : Bits} {l : List ℕ} (h : bitDecode s = some l
     firstFrame_delimit]
   exact bitDecode_bitEncode l.sum
 
-private theorem Reads.add {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
+/-- The sum of a polynomial-time readable list of naturals is readable in polynomial time. -/
+theorem Reads.sum {f : α → List ℕ} (hf : Reads f) : Reads fun a => (f a).sum := by
+  obtain ⟨_, h, e⟩ := hf
+  exact ⟨_, h.comp polySumBits, fun hx => sumBits_spec (e hx)⟩
+
+/-- The sum of two polynomial-time readable naturals is readable in polynomial time. -/
+theorem Reads.add {f g : α → ℕ} (hf : Reads f) (hg : Reads g) :
     Reads fun a => f a + g a := by
   obtain ⟨_, h, e⟩ := hf
   obtain ⟨_, k, d⟩ := hg

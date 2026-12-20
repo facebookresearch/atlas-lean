@@ -53,9 +53,14 @@ private def incident (q a b : ℤ × ℤ) : Bool :=
 private def Covers (i : CoveringPointsByLinesInstance) (c : Cert) : Prop :=
   c.length ≤ i.2 ∧ ∀ q ∈ i.1, ∃ l ∈ c, incident (point q) (point l.1) (point l.2)
 
-private def realPt (a : Pt) : ℝ × ℝ := (point a).map Int.cast Int.cast
+/-- The real point obtained by casting the two signed integer coordinates of `a`. -/
+@[expose] public def realPt (a : (ℕ × ℕ) × (ℕ × ℕ)) : ℝ × ℝ :=
+  (point a).map Int.cast Int.cast
 
-private theorem realPt_eq {a b : Pt} : realPt a = realPt b ↔ point a = point b := by
+/-- Equality of the real points is equivalent to equality of the represented integer points,
+not necessarily of their positive and negative parts. -/
+public theorem realPt_eq {a b : (ℕ × ℕ) × (ℕ × ℕ)} :
+    realPt a = realPt b ↔ point a = point b := by
   simp [realPt, Prod.ext_iff]
 
 private theorem on_line {p a b : ℝ × ℝ} (hne : a ≠ b) :
@@ -322,18 +327,24 @@ private theorem point_length {w : Bits} {a : Pt} (h : bitDecode w = some a) :
   have := hz hr
   omega
 
+/-- For any word decoding to a list of pairs of signed coordinates and a natural bound,
+the canonical encoding of each listed pair is at most nine bits longer than the input word. -/
+public theorem input_point_length {x : List Bool} {i : CoveringPointsByLinesInstance}
+    (hx : bitDecode x = some i) (a : (ℕ × ℕ) × (ℕ × ℕ)) (ha : a ∈ i.1) :
+    (bitEncode a).length ≤ x.length + 9 := by
+  let f (b : Pt) := (bitEncode b).length - 9
+  have ht := sum_le_of_decode f (fun _ _ h => Nat.sub_le_iff_le_add.mpr (point_length h))
+    (decode_pair_fields hx).1
+  have h₁ := (List.le_sum_of_mem (List.mem_map_of_mem (f := f) ha)).trans ht
+  have := length_frames x
+  unfold f at h₁
+  omega
+
 private theorem certificate_length {x : Bits} {i : CoveringPointsByLinesInstance} {c : Cert}
     (hx : bitDecode x = some i) (hc : c.length ≤ i.1.length)
     (hm : ∀ l ∈ c, l.1 ∈ i.1 ∧ l.2 ∈ i.1) :
     (bitEncode c).length ≤ x.length * (6 * x.length + 57) := by
-  have hp (a : Pt) (ha : a ∈ i.1) : (bitEncode a).length ≤ x.length + 9 := by
-    let f (b : Pt) := (bitEncode b).length - 9
-    have ht := sum_le_of_decode f (fun _ _ h => Nat.sub_le_iff_le_add.mpr (point_length h))
-      (decode_pair_fields hx).1
-    have h₁ := (List.le_sum_of_mem (List.mem_map_of_mem (f := f) ha)).trans ht
-    have := length_frames x
-    unfold f at h₁
-    omega
+  have hp := input_point_length hx
   refine le_trans (b := c.length * (6 * x.length + 57)) ?_
     (Nat.mul_le_mul_right _ (hc.trans (decoded_fst_list_length_le hx)))
   clear hc
