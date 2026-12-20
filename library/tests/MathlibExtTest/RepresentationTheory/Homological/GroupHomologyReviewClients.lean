@@ -25,9 +25,10 @@ meta import Mathlib.Tactic.NormNum
 # Nonzero group homology, nerve and free-chain coordinates
 
 Infinite-cyclic classes are formed from native cycles before their oriented comparison.
-An order-three word distinguishes inversion from identity and reversal in the direct nerve,
-and its actual homology class has a nonzero detector. Raw free-simplex injections test
-ULift and coefficient-shrink presentations with distinct generators and nonidentity maps.
+The pair (g, a) distinguishes inversion from reversal in degree-two direct-nerve chains;
+directWord has boundary coefficient -3 and is not a cycle. Separately, parity detects the
+degree-one homology class of the transposition a. Raw free-simplex injections test ULift and
+coefficient-shrink presentations with distinct generators and nonidentity maps.
 -/
 
 noncomputable section

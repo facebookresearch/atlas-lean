@@ -30,9 +30,10 @@ Homogeneous vertices a₀,…,a_n correspond to
 ordered prefix products of g. This identifies the simplicial linearization
 of EG with full inhomogeneous tuple degrees.
 
-The degree projection kills exactly identity-containing tuples;
-its raw degree section includes the nonidentity tuples.
-The projection kernel is their degeneracy span over k[G].
+The degree projection retains coordinates on tuples without identity entries and discards
+the others. Its kernel consists of vectors supported on identity-containing tuples, and its
+raw section includes the retained tuples. The empty tuple passes this filter even over the
+zero ring, where its basis symbol is zero.
 
 When k and G share a universe, the standard complex is the native
 Rep.standardComplex k G. The free-coordinate comparison has the basis
@@ -134,8 +135,9 @@ theorem basisLinearEquiv_symm_single_single (n : ℕ) (g : Fin n → G) (h : G) 
       MonoidAlgebra.single (h • Fin.partialProd g) r := by
   simp [basisLinearEquiv, Finsupp.domLCongr_symm, Finsupp.uncurry_single]
 
-/-- The standard symbol r[a] is the basis vector at homogeneous
-vertices a∈G^(n+1) in the simplicial standard representation. -/
+/-- The standard symbol r[a] is r times the basis vector at homogeneous
+vertices a∈G^(n+1) in the simplicial standard representation. When r=0,
+it is the zero vector, including over the zero ring. -/
 @[reducible]
 def standardSymbol (n : ℕ) (a : Fin (n + 1) → G) (r : k) :
     ((standardSimplicial k G).obj (Opposite.op ⦋n⦌)).V :=
