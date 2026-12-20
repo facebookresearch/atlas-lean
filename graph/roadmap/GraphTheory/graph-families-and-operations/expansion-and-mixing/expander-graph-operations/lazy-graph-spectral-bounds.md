@@ -19,7 +19,7 @@ The lazy walk operator is positive semidefinite, so its spectral expansion equal
 
 ## Proof depends on
 
-- [Cheeger's inequality, hard direction](../../../algebraic-graph-theory/part-02/conductance-and-cheeger-s-inequality/exists-threshold-cut-le-sqrt.md)
+- [Cheeger's inequality, hard direction](../../../algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/conductance-and-cheeger-s-inequality/exists-threshold-cut-le-sqrt.md)
 
 ## Sources
 

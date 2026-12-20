@@ -5,7 +5,7 @@ Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices
 ## Depends on
 
 - [Topological thrackle drawing](../topological-thrackle-drawing.md).
-- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md): triangle-freeness.
+- [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-covers/cycle.md): triangle-freeness.
 - [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/is-vertex-connected.md), with $k=2$.
 - [Parity embedding in the projective plane](../projective-plane-parity-embedding.md).
 - [Face size in a graph embedding](../face-size-in-a-graph-embedding.md).

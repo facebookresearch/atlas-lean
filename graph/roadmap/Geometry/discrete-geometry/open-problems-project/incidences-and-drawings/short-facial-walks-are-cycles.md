@@ -8,7 +8,7 @@ Let $G$ be a $2$-connected, triangle-free finite simple graph with a topological
 - [Parity embedding in the projective plane](projective-plane-parity-embedding.md).
 - [Face size in a graph embedding](face-size-in-a-graph-embedding.md).
 - [$k$-vertex-connected graph](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/is-vertex-connected.md), with $k=2$.
-- [Cycles in a graph](../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md): triangle-freeness excludes cycle subgraphs of length three, and the conclusion requires the facial walk to be a cycle.
+- [Cycles in a graph](../../../../GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/cycle-covers/cycle.md): triangle-freeness excludes cycle subgraphs of length three, and the conclusion requires the facial walk to be a cycle.
 
 ## Proof depends on
 

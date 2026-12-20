@@ -20,8 +20,8 @@ Start from a maximal matching computed in one pass. By the Hopcroft–Karp count
 ## Proof depends on
 
 - [Single-pass greedy maximal matching is a 1/2-approximate matching and 2-approximate vertex cover](single-pass-greedy-maximal-matching.md)
-- [Augmenting path](../../../../../GraphTheory/matchings-and-flows/berge-s-lemma/is-augmenting-walk.md)
-- [A short augmenting path exists (Hopcroft–Karp, Corollary 2)](../../../../../GraphTheory/matchings-and-flows/berge-s-lemma/exists-is-augmenting-walk-length-le.md)
+- [Augmenting path](../../../../../GraphTheory/matchings-and-flows/maximum-matchings-blossoms-and-gallai-edmonds/berge-s-lemma/is-augmenting-walk.md)
+- [A short augmenting path exists (Hopcroft–Karp, Corollary 2)](../../../../../GraphTheory/matchings-and-flows/maximum-matchings-blossoms-and-gallai-edmonds/berge-s-lemma/exists-is-augmenting-walk-length-le.md)
 
 ## Sources
 

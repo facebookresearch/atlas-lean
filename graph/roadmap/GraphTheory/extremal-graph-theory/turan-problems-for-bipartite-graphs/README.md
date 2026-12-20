@@ -11,3 +11,4 @@ Extremal numbers of bipartite graphs and cycles: Kővári–Sós–Turán and Za
 - [Rational exponents of bipartite Turán numbers (Erdős Problem 571)](erdos-problem571/README.md)
 - [Projective norm graphs](projective-norm-graph/README.md)
 - [Roman's bounds for Zarankiewicz numbers](zarankiewicz-pair-bounds/README.md)
+- [Six-cycles in unbalanced bipartite graphs](erdos-problem1080/README.md)
