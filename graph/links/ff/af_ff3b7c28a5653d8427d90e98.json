@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/mann-whitney-statistic-and-roc-area/size-mass.md"}], "id": "af_ff3b7c28a5653d8427d90e98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RankedAUC.sizeMass"}}]}

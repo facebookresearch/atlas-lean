@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/prob.md"}], "id": "af_193e1246b75d1aad2ef34529", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BirthDeathChain.prob"}}]}

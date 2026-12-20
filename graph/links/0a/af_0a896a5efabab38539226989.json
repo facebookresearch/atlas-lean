@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/keys-of-a-relation-instance/well-formed.md"}], "id": "af_0a896a5efabab38539226989", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.RelationInstanceKey.WellFormed"}}]}

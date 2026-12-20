@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-bases/essential-components/sparse-of-polylog-count.md"}], "id": "af_749670e8f462368dfc26e2b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem38.sparse_of_polylog_count"}}]}

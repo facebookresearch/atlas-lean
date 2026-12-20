@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/exists-has-sum-of-pairwise-orthogonal.md"}], "id": "af_3dd318be00a2358b7601edda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ProjectionValuedMeasure.exists_hasSum_of_pairwise_orthogonal"}}]}

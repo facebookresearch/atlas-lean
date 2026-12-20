@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/propositional-dynamic-logic/partial-correctness-and-loop-invariants-for-pdl/while-do-iff-exists-invariant.md"}], "id": "af_99b3bfd0028914f9bb8eb682", "object": [{"location": {"declaration": "Cslib.PDL.Hoare.whileDo_iff_exists_invariant"}}]}

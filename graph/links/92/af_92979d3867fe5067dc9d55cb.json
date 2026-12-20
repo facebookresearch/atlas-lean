@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/value-law-real-iio-eq-one-of-le.md"}], "id": "af_92979d3867fe5067dc9d55cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.valueLaw_real_Iio_eq_one_of_le"}}]}

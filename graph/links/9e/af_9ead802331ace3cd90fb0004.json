@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/pooled-variance-eq-weighted.md"}], "id": "af_9ead802331ace3cd90fb0004", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.StatisticalTreatment.pooledVariance_eq_weighted"}}]}

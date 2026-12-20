@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torus-actions/torus-differential-geometry-models/negative-normal.md"}], "id": "af_5311e26cd9e3d623cb1ef7d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TorusDifferentialGeometryModels.negativeNormal"}}]}

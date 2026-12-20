@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/alexandrov-curvature-bounds/four-point-comparison/angle-formulas-bounds-and-symmetries/model-angle-zero-left.md"}], "id": "af_5db55bed93f04970c71ed22f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlexandrovGeometry.modelAngle_zero_left"}}]}

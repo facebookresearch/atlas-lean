@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/closure-properties-of-context-free-languages/inf-dfa-accepts.md"}], "id": "af_1fd93542ce638bd21129cb66", "object": [{"location": {"declaration": "Cslib.Language.IsContextFree.inf_dfa_accepts"}}]}

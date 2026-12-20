@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/bisimulation/saturate-mtr.md"}], "id": "af_69a7dd44cdd5342bafa3178b", "object": [{"location": {"declaration": "Cslib.LTS.HomWeakBisimilarity.saturate_mtr"}}]}

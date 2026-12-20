@@ -14,8 +14,8 @@ from scripts.graph import sync_wiki
 
 
 class BlueprintTaxonomyTests(unittest.TestCase):
-    # A PR that changes only scripts/taxonomy.json skips the site's build and runs these tests alone: the next ones
-    # read the committed files as the build and the declarations sync do.
+    # A PR that changes only the taxonomy (graph/taxonomy.json and graph/taxonomy/) skips the site's build and runs
+    # these tests alone: the next ones read the committed files as the build and the declarations sync do.
     def test_every_committed_placement_names_a_field_or_subfield_of_its_subject(self):
         # The generator and the importer read every placement's `to` and `title` (placement, topic_folders), the
         # title being a topic's one-line name, and the generator refuses a subject that places topics in fields it does
@@ -44,16 +44,15 @@ class BlueprintTaxonomyTests(unittest.TestCase):
         # page), and the generator reads its `description` (subject_tree), which may be empty.
         taxonomy = wiki.load_taxonomy()
 
-        def named(component, grammar, spec, suffix=""):
-            # A file or folder name is at most 255 bytes: a subject's annotations are `<subject>.jsonl`
-            # (sync_wiki.links_file).
-            return bool(re.fullmatch(grammar, component)) and len((component + suffix).encode()) <= 255 \
+        def named(component, grammar, spec):
+            # A file or folder name is at most 255 bytes.
+            return bool(re.fullmatch(grammar, component)) and len(component.encode()) <= 255 \
                 and isinstance(spec.get("description"), str)
 
         slug = r"[a-z0-9]+(?:-[a-z0-9]+)*"
         wrong = []
         for subject, entry in taxonomy["subjects"].items():
-            if not named(subject, r"[A-Z][A-Za-z]*", entry, ".jsonl"):
+            if not named(subject, r"[A-Z][A-Za-z]*", entry):
                 wrong.append(subject)
             wrong += [f"{subject}/{path}" for path, spec in wiki.taxonomy_folders(entry.get("fields", []))
                       if not named(spec["slug"], slug, spec)]
@@ -134,7 +133,7 @@ class BlueprintTaxonomyTests(unittest.TestCase):
 
         covered = set()
         seen = set()
-        for shard, rows in annotations.items():
+        for file, rows in annotations.items():
             for row in rows:
                 name = sync_wiki.lean_name(row)
                 if name not in index.declarations:
@@ -145,7 +144,8 @@ class BlueprintTaxonomyTests(unittest.TestCase):
                     self.assertNotIn(name, seen)
                     self.assertTrue(page.is_file(), page)
                     self.assertTrue(page.is_relative_to(wiki.ROADMAP / cases[module]), page)
-                    self.assertEqual(shard, sync_wiki.links_file(page))
+                    # Each row is in its own file, named by its article id.
+                    self.assertEqual(file, sync_wiki.row_file(row["id"]))
                 covered.add(module)
                 seen.add(name)
         self.assertEqual(covered, set(cases))

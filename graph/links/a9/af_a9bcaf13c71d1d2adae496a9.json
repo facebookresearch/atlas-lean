@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/term-rewriting/knuth-bendix-terms/term-weight.md"}], "id": "af_a9bcaf13c71d1d2adae496a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.KnuthBendixOrderingWanted.termWeight"}}]}
