@@ -40,9 +40,11 @@ def law (s w l : ℝ) (i j : Fin 3) : ℝ :=
 
 /-- **Obedience of a cyclic recommendation.** In a three-action game numbered modulo three,
 an action beats its predecessor for payoff one; a loss pays zero and a tie pays $-d$.
-The device assigns total probabilities $s,w,l$ to ties, row wins and column wins, uniformly
-within each orbit. Obedience compares each recommended action to each fixed replacement
-for either player, without dividing by the probability of the signal.
+The device gives real weights $s,w,l$ to ties, row wins and column wins, split uniformly
+within each orbit as in `law`. Obedience compares each recommended action to each fixed
+replacement for either player, without dividing by the weight of the signal; it checks these
+incentive inequalities only. When the weights are nonnegative and sum to one, they are the
+probabilities of ties, row wins and column wins.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 7.4, p. 147, asks about a specific device
@@ -71,10 +73,11 @@ theorem region (d s w l : ℝ) : Obedient d s w l ↔
   · rintro ⟨a, b, c, e⟩; constructor <;> intro i j <;> fin_cases i <;> fin_cases j <;>
       norm_num [Fin.sum_univ_three, law, gain] <;> linarith
 
-/-- **Maximum tie probability.** For a positive tie cost and probability masses summing
-to one, a cyclic correlated equilibrium has tie probability at most $1/3$. Equality forces
-both win probabilities to be $1/3$ as well, and these masses satisfy obedience. The upper
-bound thus concerns recommendations, not just independently randomized Nash play.
+/-- **Maximum tie probability.** Let the tie cost $d$ be positive and let real weights
+$s,w,l$ summing to one satisfy `Obedient`. Then $s\le 1/3$, with $s=1/3$ exactly when
+$w=l=1/3$, and the weights $1/3,1/3,1/3$ satisfy `Obedient`. When the weights are also
+nonnegative, they are the probabilities of a cyclic correlated equilibrium, so its tie
+probability is at most $1/3$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 7.4, p. 147, poses the unit-cost instance.
@@ -99,10 +102,11 @@ theorem tie_bound (d s w l : ℝ) (hd : 0 < d) (h : Obedient d s w l)
     exact ⟨by linarith, by linarith⟩
   · rintro ⟨a, b⟩; linarith
 
-/-- **Efficient payoff divisions.** With tie cost $d>0$ and no ties, let $w$ be the row
-player's win probability, so column wins with probability $1-w$. The device is obedient
-exactly for $1/(2+d)≤w≤(1+d)/(2+d)$. These win probabilities are also the players' expected
-payoffs, because a win pays one and a loss zero.
+/-- **Efficient payoff divisions.** With tie cost $d>0$, take the rotation-invariant device
+with no ties in which each row-winning pair gets $w/3$ and each column-winning pair gets
+$(1-w)/3$, for $0\le w\le1$. This device is obedient exactly for $1/(2+d)≤w≤(1+d)/(2+d)$.
+The row and column win probabilities $w$ and $1-w$ are also the players' expected payoffs,
+because a win pays one and a loss zero.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 7.4, p. 147, asks about the balanced
