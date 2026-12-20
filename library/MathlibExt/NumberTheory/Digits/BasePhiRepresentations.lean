@@ -655,9 +655,12 @@ public theorem mem_naturalExpansions_iff_of_bergman {N : ℕ} {S T : Finset ℤ}
   · rintro ⟨hS, hmin⟩
     exact ⟨hS, T, hT, hval, hmin.symm⟩
 
-namespace naturalExpansionCount_fib
-
-private theorem slice_card_succ (R : ℤ) (n : ℕ) (x : ℝ) :
+/-- **Splitting a slice at its top position.** For `R : ℤ`, `n : ℕ` and `x : ℝ`, a support in the
+window `[R, R + n + 1)` with base-φ value `x` either avoids the top position `R + n`, so it lies in
+`slice R n x`, or contains it, and removing `R + n` leaves a support in
+`slice R n (x - φ ^ (R + n))`. Hence, writing $S_m(y)$ for `slice R m y`,
+$|S_{n+1}(x)| = |S_n(x)| + |S_n(x - \varphi^{R + n})|$. -/
+public theorem BasePhiRepresentations.card_slice_succ (R : ℤ) (n : ℕ) (x : ℝ) :
     (slice R (n + 1) x).card =
       (slice R n x).card + (slice R n (x - φ ^ (R + n : ℤ))).card := by
   classical
@@ -705,6 +708,14 @@ private theorem slice_card_succ (R : ℤ) (n : ℕ) (x : ℝ) :
       obtain ⟨T, _, rfl⟩ := Finset.mem_image.mp h
       exact hnot hS (Finset.mem_insert_self _ _)
 
+/-- **The least position of a support.** If `R ∈ S` and every position `i ∈ S` satisfies `R ≤ i`,
+then `R` is the minimum of `S`: $\min S = R$. -/
+public theorem BasePhiRepresentations.min_eq_of_mem_of_le {S : Finset ℤ} {R : ℤ}
+    (hR : R ∈ S) (hmin : ∀ i ∈ S, R ≤ i) : S.min = (R : WithTop ℤ) :=
+  le_antisymm (Finset.min_le hR) (Finset.le_min fun i hi => WithTop.coe_le_coe.mpr (hmin i hi))
+
+namespace naturalExpansionCount_fib
+
 -- The carry is measured in units of the power just above the remaining word.
 private noncomputable def count (R : ℤ) (w : List Bool) (c : ℝ) : ℕ :=
   (slice R w.length (basePhiValue (positions R w) + c * φ ^ (R + w.length : ℤ))).card
@@ -718,7 +729,7 @@ private theorem count_nil (R : ℤ) (c : ℝ) : count R [] c = if c = 0 then 1 e
 private theorem count_cons (R : ℤ) (w : List Bool) (a : Bool) (c : ℝ) :
     count R (a :: w) c =
       count R w (φ * c + if a then 1 else 0) + count R w (φ * c + (if a then 1 else 0) - 1) := by
-  simp only [count, List.length_cons, value_cons, slice_card_succ]
+  simp only [count, List.length_cons, value_cons, card_slice_succ]
   rw [show (R + (w.length + 1 : ℕ) : ℤ) = R + w.length + 1 by omega,
     zpow_add_one₀ Real.goldenRatio_ne_zero]
   congr 2 <;> ring_nf
@@ -763,10 +774,6 @@ private theorem count_one (R : ℤ) (w : List Bool) :
   rw [show (1 : ℝ) + 1 = 2 by norm_num, count_eq_zero_of_ge R w h₁,
     count_eq_zero_of_ge R w le_rfl, count_eq_zero_of_ge R w Real.goldenRatio_lt_two.le]
   simp [add_comm]
-
-private theorem min_eq_of_mem_of_le {S : Finset ℤ} {R : ℤ}
-    (hR : R ∈ S) (hmin : ∀ i ∈ S, R ≤ i) : S.min = (R : WithTop ℤ) :=
-  le_antisymm (Finset.min_le hR) (Finset.le_min fun i hi => WithTop.coe_le_coe.mpr (hmin i hi))
 
 private theorem naturalExpansionCount_eq_count (R : ℤ) (w : List Bool) (N : ℕ)
     (hB : IsBergmanExpansion (positions R w)) (hR : R ∈ positions R w)
