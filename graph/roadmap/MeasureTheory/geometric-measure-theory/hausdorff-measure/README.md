@@ -9,6 +9,7 @@
 - [Mass distribution principle for a diameter bound](mass-distribution-diameter-bound.md)
 - [Frostman's lemma for Borel sets](frostman-lemma.md)
 - [Hausdorff dimension from finite energy](finite-energy-dimension.md)
+- [Hausdorff measure bound for a Lipschitz image](hausdorff-measure-bound-for-a-lipschitz-image.md)
 - [Hausdorff Measure image circle Map Icc](hausdorff-measure-image-circle-map-icc.md)
 - [Hausdorff Measure sphere](hausdorff-measure-sphere.md)
 - [Hausdorff Measure image sphere complex](hausdorff-measure-image-sphere-complex.md)
