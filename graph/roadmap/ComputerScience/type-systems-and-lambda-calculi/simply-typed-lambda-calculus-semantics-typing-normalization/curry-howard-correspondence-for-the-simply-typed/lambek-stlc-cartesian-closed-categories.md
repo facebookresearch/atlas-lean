@@ -13,10 +13,10 @@ Then $C \dashv L$ forms an adjunction whose counit $\varepsilon_{\mathcal{D}} : 
 
 ## Depends on
 
-- [Category](../../../CategoryTheory/categories-and-functors/category.md)
-- [Functor](../../../CategoryTheory/categories-and-functors/functor.md)
-- [Equivalence of categories](../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md)
-- [Adjunction between functors](../../../CategoryTheory/adjunctions-and-kan-extensions/adjunction.md)
+- [Category](../../../../CategoryTheory/categories-and-functors/category.md)
+- [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
+- [Equivalence of categories](../../../../CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/equivalence-of-categories.md)
+- [Adjunction between functors](../../../../CategoryTheory/adjunctions-and-kan-extensions/adjunction.md)
 
 ## Proof depends on
 
@@ -24,7 +24,7 @@ None.
 
 ## Expansion
 
-Add planned definition pages for chosen-structure Cartesian closed categories with strict CCC functors and for general simply typed $\lambda$-theories with $\beta\eta$-congruence (terms/translations modulo provable equality). Prove: (1) $C(\mathcal{T})$ satisfies the universal properties of terminal object, products, and exponentials via surjective pairing and $\beta\eta$-rules; (2) Lambek's functional completeness theorem for polynomial Cartesian closed categories $\mathcal{D}[x]$ (every polynomial arrow $1 \to B$ in $\mathcal{D}[x : A]$ corresponds uniquely to a morphism $A \to B$ in $\mathcal{D}$); (3) functoriality and the adjunction $C \dashv L$ ([adjunctions](../../../CategoryTheory/adjunctions-and-kan-extensions/adjunction.md)), showing that the counit $\varepsilon_{\mathcal{D}} : C(L(\mathcal{D})) \cong \mathcal{D}$ is a strict isomorphism of chosen-structure CCCs and the unit $\eta_{\mathcal{T}} : \mathcal{T} \to L(C(\mathcal{T}))$ is an isomorphism modulo provable equality, establishing the equivalence $\mathbf{Typed}\lambda \simeq \mathbf{CCC}$ ([equivalence of categories](../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md)).
+Add planned definition pages for chosen-structure Cartesian closed categories with strict CCC functors and for general simply typed $\lambda$-theories with $\beta\eta$-congruence (terms/translations modulo provable equality). Prove: (1) $C(\mathcal{T})$ satisfies the universal properties of terminal object, products, and exponentials via surjective pairing and $\beta\eta$-rules; (2) Lambek's functional completeness theorem for polynomial Cartesian closed categories $\mathcal{D}[x]$ (every polynomial arrow $1 \to B$ in $\mathcal{D}[x : A]$ corresponds uniquely to a morphism $A \to B$ in $\mathcal{D}$); (3) functoriality and the adjunction $C \dashv L$ ([adjunctions](../../../../CategoryTheory/adjunctions-and-kan-extensions/adjunction.md)), showing that the counit $\varepsilon_{\mathcal{D}} : C(L(\mathcal{D})) \cong \mathcal{D}$ is a strict isomorphism of chosen-structure CCCs and the unit $\eta_{\mathcal{T}} : \mathcal{T} \to L(C(\mathcal{T}))$ is an isomorphism modulo provable equality, establishing the equivalence $\mathbf{Typed}\lambda \simeq \mathbf{CCC}$ ([equivalence of categories](../../../../CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/equivalence-of-categories.md)).
 
 ## Sources
 

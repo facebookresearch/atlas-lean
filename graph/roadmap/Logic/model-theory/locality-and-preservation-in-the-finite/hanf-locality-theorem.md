@@ -9,15 +9,15 @@ Every first-order sentence over relational structures is local: two structures o
 
 ## Depends on
 
-- [Logics on finite structures as query languages](../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
+- [Logics on finite structures as query languages](../../../TheoryOfComputation/computational-complexity/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)
 
 ## Proof depends on
 
-- [Ehrenfeucht–Fraïssé theorem](../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md)
+- [Ehrenfeucht–Fraïssé theorem](../../../TheoryOfComputation/computational-complexity/descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md)
 
 ## Expansion
 
-Add a planned definition page extending quantifier rank and $\equiv_q$ equivalence from finite structures ([logics on finite structures](../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)) to arbitrary relational structures, together with Gaifman graphs and rooted $r$-neighborhoods $N_r^{\mathfrak{A}}(a)$. Prove Hanf's theorem by constructing a winning Duplicator strategy in the $q$-round Ehrenfeucht–Fraïssé game ([the Ehrenfeucht–Fraïssé theorem](../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md)): maintain the invariant after round $i \le q$ that for $r_i = (3^{q-i} - 1)/2$, the union of $r_i$-balls around the pebbled elements $(a_1, \dots, a_i)$ in $\mathfrak{A}$ is isomorphic (preserving pebbles) to the union of $r_i$-balls around $(b_1, \dots, b_i)$ in $\mathfrak{B}$. On Spoiler's move $a_{i+1}$ at round $i+1$, either $a_{i+1}$ lies within distance $2r_{i+1} + 1$ of an existing pebble (so the existing $r_i$-isomorphism immediately supplies $b_{i+1}$, using $r_i = 3 r_{i+1} + 1$), or $a_{i+1}$ is far from all existing pebbles, in which case the multiplicity/bijection hypothesis guarantees a fresh matching $r_{i+1}$-neighborhood disjoint from all existing $r_{i+1}$-balls in $\mathfrak{B}$.
+Add a planned definition page extending quantifier rank and $\equiv_q$ equivalence from finite structures ([logics on finite structures](../../../TheoryOfComputation/computational-complexity/descriptive-complexity/finite-model-theory/logics-on-finite-structures-as-query-languages.md)) to arbitrary relational structures, together with Gaifman graphs and rooted $r$-neighborhoods $N_r^{\mathfrak{A}}(a)$. Prove Hanf's theorem by constructing a winning Duplicator strategy in the $q$-round Ehrenfeucht–Fraïssé game ([the Ehrenfeucht–Fraïssé theorem](../../../TheoryOfComputation/computational-complexity/descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md)): maintain the invariant after round $i \le q$ that for $r_i = (3^{q-i} - 1)/2$, the union of $r_i$-balls around the pebbled elements $(a_1, \dots, a_i)$ in $\mathfrak{A}$ is isomorphic (preserving pebbles) to the union of $r_i$-balls around $(b_1, \dots, b_i)$ in $\mathfrak{B}$. On Spoiler's move $a_{i+1}$ at round $i+1$, either $a_{i+1}$ lies within distance $2r_{i+1} + 1$ of an existing pebble (so the existing $r_i$-isomorphism immediately supplies $b_{i+1}$, using $r_i = 3 r_{i+1} + 1$), or $a_{i+1}$ is far from all existing pebbles, in which case the multiplicity/bijection hypothesis guarantees a fresh matching $r_{i+1}$-neighborhood disjoint from all existing $r_{i+1}$-balls in $\mathfrak{B}$.
 
 ## Sources
 

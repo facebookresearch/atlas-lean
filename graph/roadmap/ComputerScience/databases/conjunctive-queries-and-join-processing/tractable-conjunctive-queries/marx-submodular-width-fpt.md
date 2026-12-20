@@ -18,8 +18,8 @@ In particular, submodular width strictly generalizes fractional hypertree width 
 ## Depends on
 
 - [Constraint satisfaction instances and their hypergraphs](constraint-satisfaction-instances-and-their-hypergraphs.md)
-- [Fixed-parameter tractable problems](../../../TheoryOfComputation/complexity-classes/parameterized-complexity/fpt.md)
-- [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
+- [Fixed-parameter tractable problems](../../../../TheoryOfComputation/complexity-classes/parameterized-complexity/fpt.md)
+- [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
 
 ## Proof depends on
 

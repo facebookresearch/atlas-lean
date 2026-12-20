@@ -9,8 +9,8 @@ Deciding typability in the Hindley–Milner (Damas–Milner) polymorphic type sy
 
 - [Expressions of the λ-calculus with let](expr.md)
 - [Hindley–Milner typing](has-type.md)
-- [EXPTIME-completeness](../../../TheoryOfComputation/complexity-classes/polynomial-time-on-single-tape-machines/exptimecomplete.md)
-- [Exponential-time membership](../../../TheoryOfComputation/complexity-classes/polynomial-time-on-single-tape-machines/in-exptime.md)
+- [EXPTIME-completeness](../../../TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/polynomial-time-on-single-tape-machines/exptimecomplete.md)
+- [Exponential-time membership](../../../TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/polynomial-time-on-single-tape-machines/in-exptime.md)
 
 ## Proof depends on
 
