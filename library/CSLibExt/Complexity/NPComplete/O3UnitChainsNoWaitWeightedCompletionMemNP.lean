@@ -11,10 +11,12 @@ module
 public import CSLibExt.Complexity.NPComplete.O3UnitChainsNoWaitWeightedCompletionDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
 import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -47,8 +49,8 @@ the total before job `j`, and `tot` the total after job `j`.
   (`length_certificate_le`).
 * `verify`: the check on bit strings, composed from `Cslib.Complexity.PolynomialEncoding.FrameLoop`,
   the multiplicity check `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` on projected
-  canonical endpoint codes (using the local closing bit `canonCloseBit`), and the binary addition
-  test
+  canonical endpoint codes (using `MetaMathlibExt.Complexity.NPComplete.BanksWinner.closeBit`), and
+  the binary addition test
   `MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling.polyAddEq`.
 * `o3UnitChainsNoWaitWeightedCompletion_mem_NP`: NO-WAIT OPEN SHOP
   `O3|p_ij=1;chains;no-wait|Σw_iC_i` belongs to NP.
@@ -68,6 +70,8 @@ open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.Fra
 open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameMap
 open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling
   (polyAddEq size_decodeNat_le blocks_of_decode)
+open Cslib.Complexity.PolynomialEncoding.FrameHelpers (fld₀ fld₁ isEmpty_eq)
+open MetaMathlibExt.Complexity.NPComplete.BanksWinner (closeBit append_closeBit)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
@@ -690,26 +694,6 @@ private theorem check_complete {w : List ℕ} {chains : List (ℕ × ℕ)} {K : 
   intro a ha
   simpa [Bool.and_eq_true, decide_eq_true_eq] using hbounds a ha
 
-/-! ### Local decoding helpers -/
-
-private theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
-  have h := decodeNat_eq_zero_iff p
-  cases p with
-  | nil => simp [h.2 rfl]
-  | cons b p =>
-    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
-    simp [this]
-
--- The closing bit that turns a binary payload into the canonical code of its value.
-private def canonCloseBit (l : Option Bool) : List Bool := if l = some false then [true] else []
-
-private theorem append_canonCloseBit (p : List Bool) :
-    p ++ canonCloseBit p.getLast? = bitEncode (decodeNat p) := by
-  rw [BinaryNatEncoding.bitEncode_nat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, canonCloseBit,
-    Cslib.Complexity.FramedCNF.normalizeNat]
-  split_ifs <;> simp
-
 /-! ### Canonical endpoint projection scans for `chains` -/
 
 /-- Finite-state scan projecting a framed pair `delimit q ++ r` to the canonical code of `q`
@@ -718,16 +702,16 @@ private def projStep (takeFst : Bool) :
     Bool × Bool × Option Bool → Bool → (Bool × Bool × Option Bool) × List Bool
   | (false, false, l), true => ((false, true, l), [])
   | (false, true, _), b => ((false, false, some b), if takeFst then [b] else [])
-  | (false, false, l), false => ((true, false, none), if takeFst then canonCloseBit l else [])
+  | (false, false, l), false => ((true, false, none), if takeFst then closeBit l else [])
   | (true, _, _), b => ((true, false, some b), if takeFst then [] else [b])
 
 private def projFinish (takeFst : Bool) : Bool × Bool × Option Bool → List Bool
-  | (true, _, l) => if takeFst then [] else canonCloseBit l
+  | (true, _, l) => if takeFst then [] else closeBit l
   | (false, _, _) => []
 
 private theorem scan_proj_rest (takeFst : Bool) (r : List Bool) (p : Bool) (l : Option Bool) :
     scan (projStep takeFst) (projFinish takeFst) (true, p, l) r =
-      if takeFst then [] else r ++ canonCloseBit (r.getLast?.or l) := by
+      if takeFst then [] else r ++ closeBit (r.getLast?.or l) := by
   induction r generalizing p l with
   | nil => cases takeFst <;> simp [scan, projFinish]
   | cons b r ih =>
@@ -736,8 +720,8 @@ private theorem scan_proj_rest (takeFst : Bool) (r : List Bool) (p : Bool) (l : 
 
 private theorem scan_proj_frame (takeFst : Bool) (q r : List Bool) (l : Option Bool) :
     scan (projStep takeFst) (projFinish takeFst) (false, false, l) (delimit q ++ r) =
-      if takeFst then q ++ canonCloseBit (q.getLast?.or l)
-      else r ++ canonCloseBit r.getLast? := by
+      if takeFst then q ++ closeBit (q.getLast?.or l)
+      else r ++ closeBit r.getLast? := by
   induction q generalizing l with
   | nil =>
     cases takeFst <;> simp [delimit, scan, projStep, scan_proj_rest]
@@ -755,8 +739,8 @@ private theorem scan_proj_pair (takeFst : Bool) {p : List Bool} {e : ℕ × ℕ}
   have h₂ : decodeNat r = e₂ := Option.some.inj hr
   rw [scan_proj_frame, Option.or_none]
   cases takeFst
-  · simp [append_canonCloseBit, h₂]
-  · simp [append_canonCloseBit, h₁]
+  · simp [append_closeBit, h₂]
+  · simp [append_closeBit, h₁]
 
 /-- Projected endpoint codes of a raw list of arcs, framed. -/
 private def projCodes (takeFst : Bool) : List Bool → List Bool :=
@@ -800,8 +784,7 @@ private theorem countCheck_proj (takeFst : Bool) {r : List Bool} {chains : List 
 
 /-! ### The check on raw bit strings -/
 
-private def weightsRaw (x : List Bool) : List Bool := firstFrame x
-private def chainsRaw (x : List Bool) : List Bool := firstFrame (afterFrame x)
+-- A raw instance `delimit w ++ delimit chains ++ K`: `fld₀` reads `w`, `fld₁` reads `chains`.
 private def boundRaw (x : List Bool) : List Bool := afterFrame (afterFrame x)
 
 private def jobRaw (e : List Bool) : List Bool := firstFrame (firstFrame e)
@@ -853,13 +836,13 @@ private def precRaw (Cw a : List Bool) : Bool :=
     decodeNat (compRaw (frameAt (firstFrame a) Cw)))
 
 private def checkRaw (x w : List Bool) : Bool :=
-  FrameCount.countCheck false (projCodes true (chainsRaw x)) [true, true] &&
-    FrameCount.countCheck false (projCodes false (chainsRaw x)) [true, true] &&
-    allF arcInBoundsRaw (weightsRaw x) (chainsRaw x) &&
-    all2 entryRaw [] w (weightsRaw x) &&
+  FrameCount.countCheck false (projCodes true (fld₁ x)) [true, true] &&
+    FrameCount.countCheck false (projCodes false (fld₁ x)) [true, true] &&
+    allF arcInBoundsRaw (fld₀ x) (fld₁ x) &&
+    all2 entryRaw [] w (fld₀ x) &&
     all2 chainStepRaw (boundRaw x) (delimit [] ++ w) (w ++ delimit []) &&
     allF (fun W p => allF distinctRaw p W) w w &&
-    allF precRaw w (chainsRaw x)
+    allF precRaw w (fld₁ x)
 
 /-- The verifier on raw bit strings. -/
 private def verify (q : List Bool × List Bool) : Bool :=
@@ -1020,19 +1003,19 @@ private theorem checkRaw_eq {x w : List Bool} {i : F3UnitChainsWeightedCompletio
   obtain ⟨ws, chains, K⟩ := i
   obtain ⟨hws, hx₁⟩ := decode_pair_fields hx
   obtain ⟨hch, hK⟩ := decode_pair_fields hx₁
-  have h1 : FrameCount.countCheck false (projCodes true (chainsRaw x)) [true, true] =
+  have h1 : FrameCount.countCheck false (projCodes true (fld₁ x)) [true, true] =
       decide (chains.map Prod.fst).Nodup := by
-    simpa [chainsRaw] using countCheck_proj true hch
-  have h2 : FrameCount.countCheck false (projCodes false (chainsRaw x)) [true, true] =
+    simpa [fld₁] using countCheck_proj true hch
+  have h2 : FrameCount.countCheck false (projCodes false (fld₁ x)) [true, true] =
       decide (chains.map Prod.snd).Nodup := by
-    simpa [chainsRaw] using countCheck_proj false hch
-  have h3 : allF arcInBoundsRaw (weightsRaw x) (chainsRaw x) =
+    simpa [fld₁] using countCheck_proj false hch
+  have h3 : allF arcInBoundsRaw (fld₀ x) (fld₁ x) =
       chains.all fun a => decide (a.1 < ws.length) && decide (a.2 < ws.length) := by
     refine allF_decode hch fun p a hp => ?_
     obtain ⟨ha₁, ha₂⟩ := decode_pair_fields hp
-    simp [arcInBoundsRaw, weightsRaw, frameLt_decode hws, Option.some.inj ha₁,
+    simp [arcInBoundsRaw, fld₀, frameLt_decode hws, Option.some.inj ha₁,
       Option.some.inj ha₂]
-  have h4 : all2 entryRaw [] w (weightsRaw x) =
+  have h4 : all2 entryRaw [] w (fld₀ x) =
       (decide (C.length = ws.length) && (C.zip ws).all fun p => entryOk p.1 p.2) :=
     all2_decode hw hws fun _ _ _ _ hp hq => entryRaw_eq hp hq
   have h5 : all2 chainStepRaw (boundRaw x) (delimit [] ++ w) (w ++ delimit []) = chainOk K C :=
@@ -1045,7 +1028,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : F3UnitChainsWeightedCompletio
   by_cases hvalid : C.length = ws.length ∧ ∀ a ∈ chains, a.1 < ws.length ∧ a.2 < ws.length
   · obtain ⟨hlen, hb⟩ := hvalid
     congr 1
-    have hch' : (undelimitBlocks (chainsRaw x)).bind (List.mapM bitDecode) = some chains := hch
+    have hch' : (undelimitBlocks (fld₁ x)).bind (List.mapM bitDecode) = some chains := hch
     obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp hch'
     have hfa := List.mapM_eq_some_iff_forall₂.mp hm
     simp only [allF, hps]
@@ -1124,7 +1107,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hK := (hX.comp hA).comp hA
   -- Chain endpoint multiplicity checks.
   have hcount (b : Bool) : IsPolyTime fun s =>
-      FrameCount.countCheck false (projCodes b (chainsRaw (X s))) [true, true] :=
+      FrameCount.countCheck false (projCodes b (fld₁ (X s))) [true, true] :=
     (polyPair (hch.comp (polyFrameMap (projStep b) (projFinish b) (false, false, none)))
       (polyConst [true, true])).comp (FrameCount.isPolyTime_countCheck false)
   have h1 := hcount true
