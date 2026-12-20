@@ -76,23 +76,6 @@ public theorem_wanted imagQuadratic_units_isCyclic_card {K : Type*} [Field K] [N
     IsCyclic (𝓞 K)ˣ ∧
       Nat.card (𝓞 K)ˣ = if discr K = -4 then 4 else if discr K = -3 then 6 else 2
 
-/-- **Explicit primorial thresholds for the Gaussian integers.** Let $K$ be a number field of
-discriminant $-4$ (so $K \cong \mathbb{Q}(i)$). Put $N(\pi_0) = 1$ and, for $n \ge 1$, let
-$N(\pi_n)$ be the $n$-th smallest number that is the norm of a nonzero prime ideal of
-$\mathcal{O}_K$; let $N(\pi_n\#)$ be the product of the norms of the nonzero prime ideals of
-$\mathcal{O}_K$ of norm at most $N(\pi_n)$. For each pair $(\ell, n_\ell)$ among $(1, 3)$,
-$(2, 4)$, $(3, 5)$, $(4, 5)$, $(5, 6)$, $(6, 7)$, $(7, 7)$ and every $n \ge n_\ell$,
-$N(\pi_{n+1})^{\ell+1} < N(\pi_n\#)$.
-
-Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
-Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Proposition 5
-(`integers-2026-A110-prop-5`). -/
-public theorem_wanted gaussian_quadPrimeNorm_pow_lt_quadPrimorialNorm {K : Type*} [Field K]
-    [NumberField K]
-    (hK : discr K = -4) :
-    ∀ p ∈ [(1, 3), (2, 4), (3, 5), (4, 5), (5, 6), (6, 7), (7, 7)], ∀ n ≥ p.2,
-      quadPrimeNorm K (n + 1) ^ (p.1 + 1) < quadPrimorialNorm K n
-
 /-- **The first three Schatunowsky sets of the Gaussian integers.** Let $K$ be a number field
 of discriminant $-4$ (so $K \cong \mathbb{Q}(i)$). For $\alpha \in \mathcal{O}_K$ let $N(\alpha)$
 be the absolute norm of the ideal $(\alpha)$, and let $Q_\ell$ be the set of
