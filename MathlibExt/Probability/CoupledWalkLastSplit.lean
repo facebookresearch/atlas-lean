@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic
 
 /-!
@@ -26,19 +27,10 @@ namespace MathlibExt.Probability.CoupledWalkLastSplit
 open Finset
 variable {I : Type*} [Fintype I]
 
-/-- **Move a finite mass profile forward.** A row indexed by the current state gives
-the weights of its possible successors. In a coupled walk a state is a pair of positions;
-the subset used below consists of the unequal pairs. Normalization is only needed for a
-probability interpretation, not for the finite transport formulas.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, walk transition probabilities, pp. 35–36. Vadhan describes updating a walk by its
-transition table. The disagreement excursion here uses a marked subset of the joint state space.
--/
-noncomputable def push (P : I → I → ℝ) (u : I → ℝ) (j : I) := ∑ i,u i*P i j
-
-/-- **Mass surviving consecutive steps inside a marked set.** Discard a transition
-if its destination leaves the set, and iterate for the given number of steps on an initially
+/-- **Mass surviving consecutive steps inside a marked set.** One step moves a real profile
+`u` forward by the table `P` (the row vector-matrix product `Matrix.vecMul u (Matrix.of P)`,
+whose value at `j` is the sum over `i` of `u i * P i j`) and then discards a transition
+if its destination leaves the set; iterate for the given number of steps on an initially
 supported profile. In the application the marked set is disagreement, so this counts only
 trajectories that have not met again since their most recent split.
 
@@ -47,22 +39,27 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 agreement here distinguishes the current disagreement excursion from all earlier ones. -/
 noncomputable def survive (P : I → I → ℝ) (S : Finset I) [DecidableEq I] : ℕ → (I → ℝ) → I → ℝ
   | 0,u => u
-  | n+1,u => fun j ↦ if j ∈ S then push P (survive P S n u) j else 0
+  | n+1,u => fun j ↦ if j ∈ S then Matrix.vecMul (survive P S n u) (Matrix.of P) j else 0
 
-/-- **Resolve terminal disagreement by the last entrance.** For a finite joint walk,
-restrict its law to the disagreement set at each time. The final restriction splits into
-initial disagreement surviving throughout and later entrances surviving since their entry.
-Entrances are computed from the unrestricted law on agreeing states, so the walkers may
-split after a reunion. If the next disagreeing mass from existing disagreement is at most
-$q$ times its current mass, and new entrances have mass at most $e$ each step, obtain the
-geometric finite-time bound. Nonnegative $q$ suffices algebraically; $q<1$ makes it contract.
+/-- **Resolve terminal disagreement by the last entrance.** Let real weights $u_n$ on a finite
+set evolve by an arbitrary real table $P$, $u_{n+1} = u_n P$, and fix an arbitrary marked set
+$S$. Let $\mathrm{off}_n$ be $u_n$ restricted to $S$, and let the entrance $\mathrm{enter}_t$
+put, at each $j \in S$, the weight sent to $j$ in one step from states outside $S$. Then for
+every $n$, $\mathrm{off}_n$ is the surviving mass of $\mathrm{off}_0$ after $n$ steps plus, for
+each $t < n$, the surviving mass of $\mathrm{enter}_t$ after $n-(t+1)$ steps. Let $D_n$ be the
+sum of the time-$n$ weights on $S$. If $q \ge 0$, one surviving step from $\mathrm{off}_n$ has
+total weight at most $q D_n$ for every $n$, and every entrance has total weight at most $e$,
+then $D_n \le q^n D_0 + e\sum_{t=0}^{n-1} q^t$ for every $n$ (the sum is empty at $n = 0$).
+In the coupled-walk reading the weights are probability laws of a pair of walkers, the rows of
+$P$ are stochastic, and $S$ is the set of unequal pairs, so walkers may split again after
+meeting.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, walk transition probabilities, pp. 35–36. Vadhan evolves a finite walk on a graph. The
 killed excursions, reinjection term and repeated-split bound here are derived for a supplied
 joint walk. -/
 theorem resolve [DecidableEq I] (P : I → I → ℝ) (S : Finset I) (u : ℕ → I → ℝ)
-    (evolve : ∀ n j, u (n + 1) j = push P (u n) j) :
+    (evolve : ∀ n j, u (n + 1) j = Matrix.vecMul (u n) (Matrix.of P) j) :
     let off := fun n j ↦ if j ∈ S then u n j else 0
     let enter := fun n j ↦ if j ∈ S then ∑ i ∈ univ \ S,u n i*P i j else 0
     let mass := fun f : I → ℝ ↦ ∑ i,f i
@@ -74,7 +71,8 @@ theorem resolve [DecidableEq I] (P : I → I → ℝ) (S : Finset I) (u : ℕ �
   intro off enter mass
   have one n j : off (n+1) j=survive P S 1 (off n) j+enter n j := by
     by_cases h : j ∈ S
-    · simp only [off,enter,survive,h,ite_true,evolve,push]; simp_rw [ite_mul,zero_mul,sum_ite_mem]
+    · simp only [off,enter,survive,h,ite_true,evolve,Matrix.vecMul,dotProduct,Matrix.of_apply]
+      simp_rw [ite_mul,zero_mul,sum_ite_mem]
       rw [univ_inter,add_comm,sum_sdiff (subset_univ S)]
     · simp [off,enter,survive,h]
   constructor
@@ -85,7 +83,8 @@ theorem resolve [DecidableEq I] (P : I → I → ℝ) (S : Finset I) (u : ℕ �
       have step t (ht : t ∈ range n) : n+1-(t+1)=(n-(t+1))+1 := by have := mem_range.mp ht; omega
       rw [sum_congr rfl fun t ht ↦ congrArg (fun k ↦ survive P S k (enter t) j) (step t ht)]
       by_cases h : j ∈ S
-      · simp only [h,ite_true,survive,push]; simp_rw [ih,add_mul,sum_mul,sum_add_distrib]
+      · simp only [h,ite_true,survive,Matrix.vecMul,dotProduct,Matrix.of_apply]
+        simp_rw [ih,add_mul,sum_mul,sum_add_distrib]
         rw [sum_comm (s := (univ : Finset I)) (t := range n)]; ring
       · simp [h,survive]
   · intro q e hq stay fresh n; induction n with

@@ -20,5 +20,5 @@ namespace CoupledWalkLastSplitTest
 -- A sole disagreement state persists with probability one half on each step.
 -- Its mass surviving two consecutive steps is one quarter, excluding all reentries.
 example : survive (fun _ _ : Unit ↦ (1/2:ℝ)) univ 2 (fun _ ↦ 1) ()=1/4 := by
-  norm_num [survive,push]
+  norm_num [survive,Matrix.vecMul,dotProduct]
 end CoupledWalkLastSplitTest
