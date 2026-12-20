@@ -1,6 +1,6 @@
 # The scalar-power test for a proper submodule
 
-Let $M$ be a module over a commutative semiring $R$. A submodule $S$ is primary if $S\ne M$ and whenever $r x\in S$ for $r\in R$ and $x\in M$, either $x\in S$ or there exists a natural number $n$ such that $r^n y\in S$ for every $y\in M$.
+Let $M$ be a module over a commutative semiring $R$. A submodule $S$ is primary if and only if $S\ne M$ and whenever $r x\in S$ for $r\in R$ and $x\in M$, either $x\in S$ or there exists a natural number $n$ such that $r^n y\in S$ for every $y\in M$.
 
 ## Sources
 
