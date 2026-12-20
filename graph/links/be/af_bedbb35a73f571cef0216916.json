@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/ordered-algebraic-structures/ordered-rings-and-fields/ordered-fields-and-semifields/strict-anti-on-affine-ratio.md"}], "id": "af_bedbb35a73f571cef0216916", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.strictAntiOn_affineRatio"}}]}

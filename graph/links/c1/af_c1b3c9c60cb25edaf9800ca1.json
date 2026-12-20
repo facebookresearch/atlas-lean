@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/basic/exists-eq-sum-tmul-of-span-eq-top.md"}], "id": "af_c1b3c9c60cb25edaf9800ca1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.exists_eq_sum_tmul_of_span_eq_top"}}]}

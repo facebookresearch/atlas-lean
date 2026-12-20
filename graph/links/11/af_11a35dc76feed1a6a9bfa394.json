@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/corner/latching-corner-retract-target.md"}], "id": "af_11a35dc76feed1a6a9bfa394", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.latchingCornerRetract_target"}}]}

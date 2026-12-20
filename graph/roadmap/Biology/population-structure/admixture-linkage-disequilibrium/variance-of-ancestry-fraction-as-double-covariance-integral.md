@@ -11,7 +11,7 @@ $$\operatorname{Var}(X)=L^{-2}\int_0^L\int_0^L\operatorname{Cov}(I_x,I_y)\,dx\,d
 
 ## Proof depends on
 
-- [Variance of the integral of a bounded process](../../../Probability/moments/covariance-of-random-variables/variance-integral.md)
+- [Variance of the integral of a bounded process](../../../Probability/moments/variances-and-covariances/covariance-of-random-variables/variance-integral.md)
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 

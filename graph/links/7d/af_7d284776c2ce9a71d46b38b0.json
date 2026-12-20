@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/finite-and-flat-and-finrank-expand-eq-po.md"}], "id": "af_7d284776c2ce9a71d46b38b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.finite_and_flat_and_finrank_expand_eq_pow"}}]}

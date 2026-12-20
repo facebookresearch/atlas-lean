@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/coherence-of-extension-and-restriction-of-scalar/extend-scalars-comp.md"}], "id": "af_442fd9c91aeb0d119a7ff933", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.extendScalarsComp"}}]}

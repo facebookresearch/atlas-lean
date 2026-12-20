@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/disk-jet-restriction/jet-restriction-of-factorization-comp-co.md"}], "id": "af_800017819d983a5d68ae3048", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DiskJet.jetRestrictionOfFactorization_comp_counit"}}]}

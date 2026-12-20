@@ -27,7 +27,7 @@ $$
 ## Proof depends on
 
 - [Two permutations of a finite set are conjugate if and only if they have the same cycle type](../../../permutation-groups/symmetric-groups/conjugate-permutations-have-same-cycle-type.md)
-- [Number of transpositions in the symmetric group](../../../../Probability/random-walks/random-walks-on-finite-groups/two-mul-card-is-swap.md)
+- [Number of transpositions in the symmetric group](../../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/random-walks-on-finite-groups/two-mul-card-is-swap.md)
 
 ## Expansion
 

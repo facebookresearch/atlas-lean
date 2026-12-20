@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/myhill-nerode-theorem/nerode-rel-append-right.md"}], "id": "af_11bfd1a2faa6dec04573c75c", "object": [{"location": {"declaration": "Cslib.Language.nerodeRel_append_right"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/eigenanalysis-of-population-structure/lift-pop.md"}], "id": "af_7bb3a0c176e2c85cb1d6eb08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.GenotypeCovarianceEigenstructureWanted.liftPop"}}]}

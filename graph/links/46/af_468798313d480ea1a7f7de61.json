@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/cluster-algebras/cluster-algebras-of-rank-two/rank-two-matrix.md"}], "id": "af_468798313d480ea1a7f7de61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ClusterAlgebra.rankTwoMatrix"}}]}

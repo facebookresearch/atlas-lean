@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/strict/mem-icc-of-strict-tendsto.md"}], "id": "af_96ae8a41ad2c5244c1bab5f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.mem_Icc_of_strictTendsto"}}]}

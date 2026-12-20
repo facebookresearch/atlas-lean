@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-and-observation-congruence-in/relabelling-lift-is-weak-simulation.md"}], "id": "af_2eaed79d6dab8013a3f2533b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.relabellingLift_isWeakSimulation"}}]}

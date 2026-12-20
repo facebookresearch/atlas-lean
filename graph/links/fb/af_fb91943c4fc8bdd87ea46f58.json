@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/distribution-of-fitness-effects/tendsto-kimura-fixation-at-bot.md"}], "id": "af_fb91943c4fc8bdd87ea46f58", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.GammaLethalDFE.tendsto_kimuraFixation_atBot"}}]}

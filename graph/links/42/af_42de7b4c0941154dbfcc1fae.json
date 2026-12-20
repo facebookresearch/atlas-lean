@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/multiresolution-approximations/exists-scaling-function.md"}], "id": "af_42de7b4c0941154dbfcc1fae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.MultiresolutionWanted.exists_scaling_function"}}]}

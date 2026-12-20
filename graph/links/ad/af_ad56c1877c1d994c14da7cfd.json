@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-06/emb-f.md"}], "id": "af_ad56c1877c1d994c14da7cfd", "object": [{"location": {"declaration": "Cslib.Complexity.SatVerifier.Machine.embF"}}]}

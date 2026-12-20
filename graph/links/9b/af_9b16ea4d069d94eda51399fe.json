@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/weighted-lattice-tiling/comp-equiv-iff.md"}], "id": "af_9b16ea4d069d94eda51399fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.IsWeightedTiling.comp_equiv_iff"}}]}

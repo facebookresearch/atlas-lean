@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/product-structure-of-quasiconformal-maps/conjecture.md"}], "id": "af_66e2ef789b4be2250ea30953", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ProductQuasiconformalMapsWanted.conjecture"}}]}

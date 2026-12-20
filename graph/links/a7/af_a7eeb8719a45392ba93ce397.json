@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/attractor-strategy-reaches-of-mem-attrac.md"}], "id": "af_a7eeb8719a45392ba93ce397", "object": [{"location": {"declaration": "Cslib.Games.ParityGame.attractorStrategy_reaches_of_mem_attractor"}}]}

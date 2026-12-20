@@ -8,7 +8,7 @@ Packing lets one encoding symbol over $\mathcal{T}_\tau$ carry many small-field 
 
 ## Depends on
 
-- [Polynomial commitment schemes](../zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
+- [Polynomial commitment schemes](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
 - [Wiedemann towers of binary fields](binary-tower.md)
 
 ## Proof depends on

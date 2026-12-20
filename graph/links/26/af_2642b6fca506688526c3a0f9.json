@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/knot-diagrams/exists-unique-is-under-point.md"}], "id": "af_2642b6fca506688526c3a0f9", "object": [{"location": {"declaration": "MathlibExt.Topology.Knot.Euclidean.ParametrizedLink.existsUnique_isUnderPoint"}}]}

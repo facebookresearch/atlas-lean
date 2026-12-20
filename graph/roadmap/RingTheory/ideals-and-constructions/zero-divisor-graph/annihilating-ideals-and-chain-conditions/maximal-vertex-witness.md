@@ -5,8 +5,8 @@ Suppose $P$ is a maximal ideal of a commutative ring $R$ with identity and $P$ i
 ## Depends on
 
 - [The graph of ideals with nonzero annihilator](ideal-vertices.md)
-- [Maximal ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Maximal ideal of a commutative ring](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

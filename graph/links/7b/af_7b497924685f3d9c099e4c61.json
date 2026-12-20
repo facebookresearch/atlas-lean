@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/hypercube-path-decomposition/hypercube-graph-necessary.md"}], "id": "af_7b497924685f3d9c099e4c61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.HasPathEdgePartition.hypercubeGraph_necessary"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/function-spaces/discrete-topology-of-compact-domain.md"}], "id": "af_a1d461cc58b7daa549a8b1d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.discreteTopology_of_compact_domain"}}]}

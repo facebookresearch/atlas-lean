@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/cofibered-comma-adjunction/costructured-fiber-hom-equiv.md"}], "id": "af_8f38d15123a89c4ff7d7caa9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.IsCofibered.costructuredFiberHomEquiv"}}]}

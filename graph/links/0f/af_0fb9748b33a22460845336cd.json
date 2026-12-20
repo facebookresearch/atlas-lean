@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/incidence-algebras-and-the-m-bius-function/mu-bot-top-eq-sum-powerset.md"}], "id": "af_0fb9748b33a22460845336cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Order.IncidenceAlgebra.Lattice.mu_bot_top_eq_sum_powerset"}}]}

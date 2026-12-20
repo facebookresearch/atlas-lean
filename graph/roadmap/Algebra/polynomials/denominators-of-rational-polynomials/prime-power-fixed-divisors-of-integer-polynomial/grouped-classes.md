@@ -9,7 +9,7 @@ Thus $f\in Q_{n,j}$ requires vanishing modulo $p^n$ on all residue classes over 
 ## Depends on
 
 - [Congruence modulo an element of an additive commutative monoid](../../../../GroupTheory/group-basics/congruence-modulo.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

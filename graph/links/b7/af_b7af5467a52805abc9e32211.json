@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/finite-golden-ratio-approximants.md"}], "id": "af_b7af5467a52805abc9e32211", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Real.finite_goldenRatio_approximants"}}]}
