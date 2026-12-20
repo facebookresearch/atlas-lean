@@ -39,15 +39,17 @@ block. -/
 def copies (T : S →+ G) (a y : G) := #{s | a+T s=y}
 
 open Classical in
-/-- **Uniform fibers and offset equivalence.** Over finite abelian groups, every attained
-output has the same positive number of preimages as zero has under the homomorphism. Two
-offsets yield identical output distributions exactly when their difference lies in the
-image. Otherwise no possible output under one offset can occur under the other.
+/-- **Uniform fibers and offset equivalence.** Let $T : S \to G$ be a homomorphism of abelian
+groups with $S$ finite, and let $a, b \in G$. Every output $y$ with $y - a$ in the image of $T$
+has as many preimages $s$ with $a + T(s) = y$ as zero has under $T$, and every other output has
+none. The counts for the offsets $a$ and $b$ agree at every output exactly when $b - a$ lies in
+the image. Otherwise no output is attained under both offsets.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169; §6.1.2, oblivious bit-fixing example, p. 173. The
-book lists uniform free-coordinate sources. The translated-image dichotomy for the observed law
-is derived here. -/
+book lists uniform free-coordinate sources. The fiber count is the fact that the fibers of a
+homomorphism over its image are cosets of its kernel (`AddMonoidHom.card_fiber_eq_of_mem_range`),
+and the dichotomy is the coset criterion `leftAddCoset_eq_iff` for the subgroup `T.range`. -/
 theorem cosets (T : S →+ G) (a b : G) :
     (∀ y,copies T a y = if y-a ∈ T.range then copies T 0 0 else 0) ∧
       ((∀ y,copies T a y=copies T b y) ↔ b-a ∈ T.range) ∧
@@ -81,9 +83,8 @@ theorem cosets (T : S →+ G) (a b : G) :
 open Classical in
 /-- **Exact output distance from full uniformity.** For a uniform finite free block,
 the variation distance of its translated homomorphic output from uniform on the entire
-finite output group is one minus the fraction of attained symbols. Thus a large input
-block is not enough by itself: its image must occupy the output space. The expression
-is independent of the particular fixed-coordinate offset.
+finite output group is one minus the fraction of attained symbols, that is, of the outputs
+$y$ with $y - a$ in the image of the homomorphism.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169; §6.1.2, oblivious bit-fixing example, p. 173.
