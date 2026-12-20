@@ -1,6 +1,7 @@
 # Products of rings and fields
 
 - [Amalgamated duplication along an ideal](amalgamated-duplication-along-an-ideal/README.md)
+- [Product of a family of commutative rings](product-of-commutative-rings.md)
 - [Coordinate restriction](restrict.md)
 - [Coordinates of a restriction](restrict-apply.md)
 - [Coordinate restriction is surjective](restrict-surjective.md)
