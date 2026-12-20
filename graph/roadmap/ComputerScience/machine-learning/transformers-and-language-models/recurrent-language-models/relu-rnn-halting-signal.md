@@ -5,7 +5,7 @@ For any deterministic Turing machine $M$ there is a rational single-layer ReLU n
 ## Depends on
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
-- [Halting of a single-tape machine](../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
+- [Halting of a single-tape machine](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
 
 ## Proof depends on
 

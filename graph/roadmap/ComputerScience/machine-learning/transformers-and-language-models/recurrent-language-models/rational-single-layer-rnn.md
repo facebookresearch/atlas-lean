@@ -18,7 +18,7 @@ The activation acts on each coordinate. In a ReLU network it is $\rho(x)=\max(0,
 
 ## Depends on
 
-- [Rectified linear unit](../neural-networks/iterated-tent-map-as-a-feedforward-relu-network/relu.md)
+- [Rectified linear unit](../../neural-networks/iterated-tent-map-as-a-feedforward-relu-network/relu.md)
 
 ## Proof depends on
 

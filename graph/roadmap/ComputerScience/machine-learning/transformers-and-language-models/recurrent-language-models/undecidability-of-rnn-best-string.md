@@ -13,7 +13,7 @@ The empty word is eligible. Equality with the threshold does not suffice.
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
 - [The weighted language of a recurrent neural network](rnn-weighted-language.md)
 - [Consistency of a recurrent neural network](rnn-consistency.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
