@@ -18,6 +18,20 @@ Thus the *unclosed* product equals $A$ exactly when $D(A)\subseteq D(f(T))$, for
 - [Spectral integration against a projection-valued measure](../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md): the scalar measures $\mu_x$ and the truncation construction, used here for complex $f$ and $g$.
 - [Closable operator and its closure](../../operator-theory/symmetric-and-closed-unbounded-operators/closable-operator-and-closure.md): the closure $\overline C$.
 
+## Expansion
+
+A good expansion links:
+
+- the splitting of $T$ as its part on $(\ker A)^\perp$ plus zero on $\ker A$, and the unitary part of $U$ from $(\ker A)^\perp$ onto $\overline{\operatorname{ran}A}$;
+- the resulting forms of $A^*$ and $AA^*$, and $S=|A^*|$ as $T$ transported by that unitary part, plus zero, by uniqueness of the nonnegative square root;
+- the intertwining relation $g(S)U=Ug(T)$, with equal domains;
+- the product rule $D(h(R)k(R))=D(k(R))\cap D((hk)(R))$, with $h(R)k(R)=(hk)(R)$ there, for the Borel functional calculus of a self-adjoint operator $R$;
+- the fact that $D(f(T))\cap D(A)$ is a core for $A$, using the spectral truncations $P_T(\{t\le m,\ |f(t)|\le m\})x$;
+- an example in $\ell^2$ where $C$ is a proper restriction of $A$;
+- [Polar decomposition of a closed densely defined operator](../../operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md);
+- [Spectral integration against a projection-valued measure](../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md);
+- [Closable operator and its closure](../../operator-theory/symmetric-and-closed-unbounded-operators/closable-operator-and-closure.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=151), AMS Graduate Studies in Mathematics 157 (2014), §4.3, Theorem 4.10 and Corollary 4.11, printed p. 139, for the polar decomposition $A=U|A|$. The main result is derived here.
