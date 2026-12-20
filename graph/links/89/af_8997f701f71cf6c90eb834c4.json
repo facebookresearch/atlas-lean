@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/app-subst.md"}], "id": "af_8997f701f71cf6c90eb834c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.HindleyMilner.Expr.app_subst"}}]}

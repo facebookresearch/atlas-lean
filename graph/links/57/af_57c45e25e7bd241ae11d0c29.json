@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/housing-markets/ttc-remaining-succ-ssubset.md"}], "id": "af_57c45e25e7bd241ae11d0c29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.HousingMarket.ttcRemaining_succ_ssubset"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generalization-bounds-and-concentration/rademacher-complexity/cost-vectors.md"}], "id": "af_a40956ede1ed8dc7f36384fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Rademacher.costVectors"}}]}

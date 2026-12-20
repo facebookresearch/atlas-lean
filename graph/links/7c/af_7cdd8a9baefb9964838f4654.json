@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/determinacy/gale-stewart-games/iwins.md"}], "id": "af_7cdd8a9baefb9964838f4654", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SetTheory.Determinacy.IWins"}}]}

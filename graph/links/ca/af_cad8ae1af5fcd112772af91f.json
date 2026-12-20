@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/cyclic-head-fixing/rotation-head-uncurry-injective.md"}], "id": "af_cad8ae1af5fcd112772af91f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.rotationHead_uncurry_injective"}}]}

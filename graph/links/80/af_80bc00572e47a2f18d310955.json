@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/dirichlet-forms/form-sub-one-self-nonneg.md"}], "id": "af_80bc00572e47a2f18d310955", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.DirichletForm.form_sub_one_self_nonneg"}}]}

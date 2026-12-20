@@ -12,7 +12,7 @@ and the second term does not depend on $f$.
 $$\Theta_s = E[\{\tau(X) - \tau_s(X)\}^2] = \mathrm{var}\{\tau(X)\} - \mathrm{var}\{\tau_s(X)\} \ \ge 0,$$
 
 and is identified: $\Theta_s = \mathrm{var}\{\mu(1, X) - \mu(0, X)\} - \mathrm{var}\bigl[E\{\mu(1, X) - \mu(0, X) \mid X_{-s}\}\bigr]$. Moreover $\Theta_{\{1,\dots,p\}} = \mathrm{var}\{\tau(X)\}$. For the scaled share $\Psi_s$ ([its definition](te-vimscaled.md)): when $\mathrm{var}\{\tau(X)\} > 0$, $\Psi_s = \Theta_s / \mathrm{var}\{\tau(X)\}$ is defined and lies in $[0, 1]$; when $\mathrm{var}\{\tau(X)\} = 0$, $\Psi_s$ is undefined and $\Theta_s = 0$.
-3. With the doubly robust pseudo-outcome, the [AIPW score](../../../../../Probability/causal-inference/aipw-score-and-identifying-assumptions/aipw-score.md)
+3. With the doubly robust pseudo-outcome, the [AIPW score](../../../../../Probability/causal-inference/augmented-inverse-probability-weighting/aipw-score-and-identifying-assumptions/aipw-score.md)
 
 $$\varphi(Z) = \mu(1, X) - \mu(0, X) + \frac{\mathbf 1\{A = 1\}\{Y - \mu(1, X)\}}{\pi(X)} - \frac{\mathbf 1\{A = 0\}\{Y - \mu(0, X)\}}{1 - \pi(X)},$$
 
@@ -25,7 +25,7 @@ one has $E\{\varphi(Z) \mid X\} = \tau(X)$ and $E\{\varphi(Z) \mid X_{-s}\} = \t
 - [Cate RV](cate-rv.md)
 - [Cate Sub RV](cate-sub-rv.md)
 - [Pred Risk](pred-risk.md)
-- [AIPW score](../../../../../Probability/causal-inference/aipw-score-and-identifying-assumptions/aipw-score.md)
+- [AIPW score](../../../../../Probability/causal-inference/augmented-inverse-probability-weighting/aipw-score-and-identifying-assumptions/aipw-score.md)
 - [Observed](../../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/observed.md)
 
 ## Sources

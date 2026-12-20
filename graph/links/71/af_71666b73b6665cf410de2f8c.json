@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/iterate-mark-pass-mono.md"}], "id": "af_71666b73b6665cf410de2f8c", "object": [{"location": {"declaration": "Cslib.Complexity.Path.iterate_markPass_mono"}}]}

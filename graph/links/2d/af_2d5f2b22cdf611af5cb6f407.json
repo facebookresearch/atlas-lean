@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/sharp-threshold/kst-sharp-threshold-of-dominated.md"}], "id": "af_2d5f2b22cdf611af5cb6f407", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kst_sharpThreshold_of_dominated"}}]}

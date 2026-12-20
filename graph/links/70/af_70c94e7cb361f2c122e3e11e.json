@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/shtuka-partial-frobenius/rotation-pole.md"}], "id": "af_70c94e7cb361f2c122e3e11e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ShtukaPartialFrobenius.Shtuka.rotationPole"}}]}

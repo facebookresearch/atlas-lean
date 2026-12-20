@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/moran-model/fixation-prob-from-singleton.md"}], "id": "af_ad67c1384c09f94d1441a246", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.MoranEnvironment.Environment.fixationProbFrom_singleton"}}]}

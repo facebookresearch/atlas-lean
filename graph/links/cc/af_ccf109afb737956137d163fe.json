@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/orientation-and-segment-intersection-tests/straddles-or-endpoint-mem.md"}], "id": "af_ccf109afb737956137d163fe", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.straddles_or_endpoint_mem"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/first-quadrant-filtrations-and-totals/total-augmentations-of-bicomplexes/total-augmentation-down-int.md"}], "id": "af_57ea669eac29fb413918885e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex₂.totalAugmentationDownInt"}}]}

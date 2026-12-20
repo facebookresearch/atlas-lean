@@ -2,7 +2,7 @@
 
 In RGSep, interference on shared state is defined by actions $P \rightsquigarrow Q$: each replaces a part of the shared heap satisfying $P$ by a part satisfying $Q$ and leaves the rest unchanged. Rely and guarantee conditions are finite sets of actions, read as the reflexive-transitive closure of their union.
 
-Fix a [separation algebra](../../separation-logic-metatheory/abstract-separation-logic/separation-algebras.md) $(M, \uplus, \emptyset)$ of heaps, such as finite partial maps from locations to values with union of maps with disjoint domains. A separation-logic assertion $P$ is interpreted as a set of pairs $(h, i)$ of a heap $h \in M$ and an interpretation $i$ of the logical variables; write $h, i \models_{SL} P$. The separating conjunction is
+Fix a [separation algebra](../../hoare-style-program-logics-and-verification-conditions/separation-logic-metatheory/abstract-separation-logic/separation-algebras.md) $(M, \uplus, \emptyset)$ of heaps, such as finite partial maps from locations to values with union of maps with disjoint domains. A separation-logic assertion $P$ is interpreted as a set of pairs $(h, i)$ of a heap $h \in M$ and an interpretation $i$ of the logical variables; write $h, i \models_{SL} P$. The separating conjunction is
 
 $$h, i \models_{SL} P \ast Q \iff \exists h_1, h_2.\ h_1 \uplus h_2 = h \wedge h_1, i \models_{SL} P \wedge h_2, i \models_{SL} Q.$$
 
@@ -19,7 +19,7 @@ The empty set of actions means no interference: $[\![\emptyset]\!]$ is the ident
 
 ## Depends on
 
-- [Separation algebras](../../separation-logic-metatheory/abstract-separation-logic/separation-algebras.md)
+- [Separation algebras](../../hoare-style-program-logics-and-verification-conditions/separation-logic-metatheory/abstract-separation-logic/separation-algebras.md)
 
 ## Proof depends on
 

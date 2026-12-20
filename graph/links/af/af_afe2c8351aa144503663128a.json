@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/cbc-mac-and-mac-security/prf-advantage-prf-uhf-le-batch.md"}], "id": "af_afe2c8351aa144503663128a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.HashThenPRF.prfAdvantage_prfUhf_le_batch"}}]}
