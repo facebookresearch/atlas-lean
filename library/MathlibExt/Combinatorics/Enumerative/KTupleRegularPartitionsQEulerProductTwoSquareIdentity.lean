@@ -38,9 +38,11 @@ sum is encoded by `positiveUnilateralSeries`.
 * The analytic part of the proof is adapted from `hasSum_signedTwiceSquare` and
   `signedTwiceSquare_mul_euler_four` in
   `MathlibExt.Combinatorics.Enumerative.Partition.MercaTwiceSquareSum`, `square_sum` in
-  `MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientThreeDissection`, and `euler_ne`,
-  `odd_minus_prod`, `represents_euler`, `Represents.mul` and `Represents.eq_of_eval` in
-  `MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence`.
+  `MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientThreeDissection`, `odd_minus_prod`
+  in `MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence`, and the
+  transfer lemmas `represents_euler`, `Represents.mul`, `Represents.eq_of_eval` and
+  `eulerFunction_ne_zero` (formerly that module's `euler_ne`), now in
+  `MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer`.
 -/
 
 open PowerSeries

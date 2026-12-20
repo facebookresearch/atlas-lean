@@ -21,6 +21,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
+import MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProduct
@@ -396,18 +397,18 @@ Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of In
 public theorem f3_div_f1_cube_two_dissection :
     𝔣 3 * 𝔣 2 ^ 9 * 𝔣 12 ^ 2 =
       𝔣 1 ^ 3 * 𝔣 4 ^ 6 * 𝔣 6 ^ 3 + 3 * X * 𝔣 1 ^ 3 * 𝔣 2 ^ 2 * 𝔣 4 ^ 2 * 𝔣 6 * 𝔣 12 ^ 4 := by
-  have h1 := one_div_f1_pow_four_eight_twelve_two_dissection.represents_euler 1 one_ne_zero
+  have h1 := QSeriesTransfer.represents_euler 1 one_ne_zero
   simp only [pow_one] at h1
-  have h2 := one_div_f1_pow_four_eight_twelve_two_dissection.represents_euler 2 two_ne_zero
-  have h3 := one_div_f1_pow_four_eight_twelve_two_dissection.represents_euler 3 (by decide)
-  have h4 := one_div_f1_pow_four_eight_twelve_two_dissection.represents_euler 4 (by decide)
-  have h6 := one_div_f1_pow_four_eight_twelve_two_dissection.represents_euler 6 (by decide)
-  have h12 := one_div_f1_pow_four_eight_twelve_two_dissection.represents_euler 12 (by decide)
-  have hc : one_div_f1_pow_four_eight_twelve_two_dissection.Represents 3 (fun _ ↦ 3) := by
-    simpa using one_div_f1_pow_four_eight_twelve_two_dissection.represents_const 3
+  have h2 := QSeriesTransfer.represents_euler 2 two_ne_zero
+  have h3 := QSeriesTransfer.represents_euler 3 (by decide)
+  have h4 := QSeriesTransfer.represents_euler 4 (by decide)
+  have h6 := QSeriesTransfer.represents_euler 6 (by decide)
+  have h12 := QSeriesTransfer.represents_euler 12 (by decide)
+  have hc : QSeriesTransfer.Represents 3 (fun _ ↦ 3) := by
+    simpa using QSeriesTransfer.represents_const 3
   have hlhs := ((h3.mul (h2.pow 9)).mul (h12.pow 2))
   have hrhs1 := (((h1.pow 3).mul (h4.pow 6)).mul (h6.pow 3))
-  have hrhs2 := ((((((hc.mul one_div_f1_pow_four_eight_twelve_two_dissection.represents_X).mul
+  have hrhs2 := ((((((hc.mul QSeriesTransfer.represents_X).mul
     (h1.pow 3)).mul (h2.pow 2)).mul (h4.pow 2)).mul h6).mul (h12.pow 4))
   exact hlhs.eq_of_eval (hrhs1.add hrhs2) fun q hq h =>
     f3_div_f1_cube_two_dissection.analytic_dissection hq h

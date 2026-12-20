@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
+import MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 import all MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import all MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientThreeDissection
 
@@ -25,7 +26,7 @@ namespace MetaMathlibExt
 
 namespace qEulerProduct_fourth_two_dissection
 
-open one_div_f1_pow_four_eight_twelve_two_dissection
+open ReciprocalEulerDissection QSeriesTransfer
 
 /-- The product of the theta-series terms at indices `a + b + e` and `a - b`, each of the form
 $(-1)^n q^{n^2}$, equals $(-1)^e q^{e^2} (q^2)^{a^2 + ea} (q^2)^{b^2 + eb}$ for nonzero `q`. With
@@ -74,12 +75,12 @@ private lemma analytic_dissection {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
           -q * ((q ^ 2) ^ (a * a + a) * (q ^ 2) ^ (b * b + b))
       simpa using parity_term_mul hq a b 1)
   have hid := hs.unique (parityEquiv.hasSum_iff.mp hd)
-  have h2ne := euler_ne h2
-  have h4ne := euler_ne (norm_sq_lt h2)
-  have h8ne := euler_ne (norm_sq_lt (norm_sq_lt h2))
+  have h2ne := eulerFunction_ne_zero h2
+  have h4ne := eulerFunction_ne_zero (norm_sq_lt h2)
+  have h8ne := eulerFunction_ne_zero (norm_sq_lt (norm_sq_lt h2))
   simp only [← pow_mul] at hid h4ne h8ne
   norm_num1 at hid h4ne h8ne
-  field_simp [euler_ne h, h2ne, h4ne, h8ne] at hid
+  field_simp [eulerFunction_ne_zero h, h2ne, h4ne, h8ne] at hid
   linear_combination hid
 
 /-- The dissection with the shifted term moved to the left, for transfer to power series. -/

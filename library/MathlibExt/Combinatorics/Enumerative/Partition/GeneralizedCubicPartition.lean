@@ -15,6 +15,7 @@ import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 import Mathlib.NumberTheory.ModularForms.QExpansion
 import Mathlib.RingTheory.PowerSeries.Expand
 import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductCongruence
+import MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanSummability
@@ -27,9 +28,10 @@ The congruence for $p \equiv 5, 7 \pmod{8}$ follows by reducing the generating f
 $\psi(q) f_2^3 / f_{2p}$ modulo $p$. In the numerator, the exponents from Ramanujan's $\psi$
 and Jacobi's cube give a quadratic form whose only zero modulo $p$ is the trivial one.
 
-The Lean helpers `Represents` and `Represents.mul`, the coefficient cases in `represents_euler`,
-and the Euler expansion, uniqueness, and nonvanishing proofs are adapted from
-`OddDistinctsPentagonalRecurrence` in this directory.
+The transfer between functions on the unit disk and integer power series (`Represents`,
+`represents_euler`, `Represents.eq_of_eval'` and `eulerFunction_ne_zero`) comes from
+`QSeriesTransfer` in this directory. The Euler expansion `euler_eq_expand` follows from
+`qEulerProduct_eq_expand` and `qEulerProduct_one` in `QEulerProduct`.
 -/
 
 open PowerSeries
@@ -102,19 +104,11 @@ end
 
 namespace generalizedCubicPartition
 
+open QSeriesTransfer
+
 private lemma euler_eq_expand (k : ℕ) (hk : k ≠ 0) :
     𝔣 k = expand k hk (𝔣 1) := by
-  have hcont : Continuous (expand k hk : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-    rw [continuous_iff_continuousAt]
-    intro F
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro n
-    by_cases hd : k ∣ n
-    · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto F
-    · simp [coeff_expand, hd]
-  have h := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) hcont
-  rw [qEulerProduct_one]
-  simpa [qEulerProduct, Function.comp_def, pow_mul] using h.tprod_eq
+  rw [qEulerProduct_one, qEulerProduct_eq_expand k hk]
 
 private abbrev triangular (u : ℕ) : ℕ := (u + 1).choose 2
 
@@ -174,59 +168,6 @@ open UpperHalfPlane Function
 
 local notation "𝕢" => Periodic.qParam 1
 
-/-- An integer power series representing a complex function on the punctured disk. -/
-private def Represents (F : ℤ⟦X⟧) (f : ℂ → ℂ) : Prop :=
-  ∀ τ : ℍ, HasSum (fun n : ℕ ↦ (F.coeff n : ℂ) * 𝕢 τ ^ n) (f (𝕢 τ))
-
-private lemma Represents.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g) :
-    Represents (F * G) (fun q ↦ f q * g q) := by
-  intro τ
-  let ι := Int.castRingHom ℂ
-  simpa [← map_mul, coeff_map, ι] using
-    ModularCurve.hasSum_qParam_mul 1 one_pos (map ι F) (map ι G)
-      (fun z ↦ f (𝕢 z)) (fun z ↦ g (𝕢 z))
-      (by simpa [coeff_map, ι, Represents] using hf)
-      (by simpa [coeff_map, ι, Represents] using hg) τ
-
-private lemma Represents.eq_of_eval {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g)
-    (heq : ∀ q : ℂ, ‖q‖ < 1 → f q = g q) : F = G := by
-  have hzero : cuspFunction 1 (0 : ℍ → ℂ) = 0 := by
-    simp [cuspFunction, Pi.zero_comp, Periodic.cuspFunction_zero]
-  have han : AnalyticAt ℂ (cuspFunction 1 (0 : ℍ → ℂ)) 0 := hzero ▸ analyticAt_const
-  let c (m : ℕ) : ℂ := (F.coeff m : ℂ) - G.coeff m
-  have hh := hasFPowerSeriesOnBall_cuspFunction (c := c) one_pos han (fun τ ↦ by
-    have he := heq _ (Periodic.norm_qParam_lt_one one_pos τ.im_pos)
-    simpa [c, smul_eq_mul, sub_mul, he] using (hf τ).sub (hg τ))
-  rw [hzero] at hh
-  have hz := hh.hasFPowerSeriesAt.eq_zero_of_eventually (Filter.EventuallyEq.refl _ _)
-  apply PowerSeries.ext
-  intro n
-  have hc := (FormalMultilinearSeries.ofScalars_eq_zero (E := ℂ) (c := c) n).mp
-    (congrFun hz n)
-  simpa [c, sub_eq_zero] using hc
-
-private lemma represents_euler (k : ℕ) (hk : k ≠ 0) :
-    Represents (𝔣 k) (fun q ↦ eulerFunction (q ^ k)) := by
-  rw [euler_eq_expand k hk, qEulerProduct_one]
-  intro τ
-  have hq : ‖𝕢 τ ^ k‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) (Periodic.norm_qParam_lt_one one_pos τ.im_pos) hk
-  have hinj : Function.Injective (k * ·) := mul_right_injective₀ hk
-  apply (hinj.hasSum_iff ?_).mp
-  · refine (hasSum_eulerFunction_pentagonalSeries hq).congr_fun fun n ↦ ?_
-    simp only [Function.comp_apply, coeff_expand_mul, pow_mul]
-    congr 1
-    by_cases hn : n ∈ Set.range pentagonal
-    · obtain ⟨m, rfl⟩ := hn
-      simp [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
-    · simp [coeff_pentagonalSeries_eq_zero _ hn]
-  · intro n hn
-    have hd : ¬ k ∣ n := by simpa [dvd_def, eq_comm] using hn
-    simp [coeff_expand_of_not_dvd _ _ _ hd]
-
 private lemma represents_psi : Represents psiSeries (fun q ↦ ramanujanThetaRaw q (q ^ 3)) := by
   intro τ
   have hq := Periodic.norm_qParam_lt_one one_pos τ.im_pos
@@ -244,27 +185,16 @@ private lemma diagonal_eq_euler {q : ℂ} (hq : ‖q‖ < 1) :
   rw [eulerFunction_eq_tprod hq]
   simp only [QPochhammer.qPochhammerInfRaw, pow_succ']
 
-private lemma euler_ne_zero {q : ℂ} (hq : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
-  rw [eulerFunction_eq_tprod hq]
-  simp_rw [sub_eq_add_neg]
-  apply tprod_one_add_ne_zero_of_summable
-  · intro n he
-    have he' : q ^ (n + 1) = 1 := by linear_combination -he
-    have hn := pow_lt_one₀ (norm_nonneg q) hq (Nat.succ_ne_zero n)
-    rwa [← norm_pow, he', norm_one, lt_self_iff_false] at hn
-  · simpa [pow_succ, norm_mul, norm_pow] using
-      (summable_geometric_of_lt_one (norm_nonneg q) hq).mul_right ‖q‖
-
 private lemma psi_mul_euler : psiSeries * 𝔣 1 = 𝔣 2 ^ 2 := by
   have h₁ := represents_euler 1 one_ne_zero
   have h₂ := represents_euler 2 two_ne_zero
   rw [pow_two]
-  refine (represents_psi.mul h₁).eq_of_eval (h₂.mul h₂) fun q hq ↦ ?_
+  refine (represents_psi.mul h₁).eq_of_eval' (h₂.mul h₂) fun q hq ↦ ?_
   have hq₂ : ‖q ^ 2‖ < 1 := by
     rw [norm_pow]
     exact pow_lt_one₀ (norm_nonneg _) hq two_ne_zero
   have h := (ramanujan_psi_f_chi_eq_qPochhammer q hq).1
-  rw [diagonal_eq_euler hq, diagonal_eq_euler hq₂, eq_div_iff (euler_ne_zero hq)] at h
+  rw [diagonal_eq_euler hq, diagonal_eq_euler hq₂, eq_div_iff (eulerFunction_ne_zero hq)] at h
   simpa [sq] using h
 
 end Transfer

@@ -17,6 +17,7 @@ import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
+import MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
 
 /-!
@@ -44,8 +45,8 @@ then gives the two-dissection of `1 / f₁⁴`. Squaring and cubing it gives the
   Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of Integer Sequences 28 (2025),
   Article 25.6.1, Lemma 10.
 * The reciprocal-square proof reuses the theta evaluations `theta_sum` and `shifted_sum`
-  and the transfer lemmas `represents_euler` and `Represents.eq_of_eval` of the reciprocal
-  fourth-power proof in this module.
+  of the reciprocal fourth-power proof in this module, and the transfer lemmas
+  `represents_euler` and `Represents.eq_of_eval` of `QSeriesTransfer`.
 -/
 
 open PowerSeries
@@ -53,24 +54,14 @@ open scoped PowerSeries.WithPiTopology
 
 namespace MetaMathlibExt
 
-namespace one_div_f1_pow_four_eight_twelve_two_dissection
+namespace ReciprocalEulerDissection
 
 open Analysis.SpecialFunctions.JacobiTripleProduct
+open QSeriesTransfer
 
 private lemma norm_sq_lt {q : ℂ} (h : ‖q‖ < 1) : ‖q ^ 2‖ < 1 := by
   rw [norm_pow]
   exact pow_lt_one₀ (norm_nonneg _) h two_ne_zero
-
-private lemma euler_ne {q : ℂ} (h : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
-  rw [eulerFunction_eq_tprod h]
-  simp_rw [sub_eq_add_neg]
-  apply tprod_one_add_ne_zero_of_summable
-  · intro n he
-    have he' : q ^ (n + 1) = 1 := by linear_combination -he
-    have := pow_lt_one₀ (norm_nonneg q) h (Nat.succ_ne_zero n)
-    rwa [← norm_pow, he', norm_one, lt_self_iff_false] at this
-  · simpa [pow_succ, norm_mul, norm_pow] using
-      (summable_geometric_of_lt_one (norm_nonneg q) h).mul_right ‖q‖
 
 private lemma plus_prod {q : ℂ} (h : ‖q‖ < 1) :
     HasProd (fun n : ℕ ↦ 1 + q ^ (n + 1)) (eulerFunction (q ^ 2) / eulerFunction q) := by
@@ -81,7 +72,7 @@ private lemma plus_prod {q : ℂ} (h : ‖q‖ < 1) :
   have hprod := hp.hasProd.mul (hasProd_eulerFunction h)
   have he := (hasProd_eulerFunction (norm_sq_lt h)).congr_fun
     (g := fun n : ℕ ↦ (1 + q ^ (n + 1)) * (1 - q ^ (n + 1))) fun n ↦ by ring
-  rw [← (eq_div_iff (euler_ne h)).mpr (hprod.unique he)]
+  rw [← (eq_div_iff (eulerFunction_ne_zero h)).mpr (hprod.unique he)]
   exact hp.hasProd
 
 private lemma odd_plus_prod {q : ℂ} (h : ‖q‖ < 1) :
@@ -95,8 +86,8 @@ private lemma odd_plus_prod {q : ℂ} (h : ‖q‖ < 1) :
   have he := (plus_prod (norm_sq_lt h)).congr_fun
     (g := fun n : ℕ ↦ 1 + q ^ ((2 * n + 1) + 1)) fun n ↦ by ring
   have hprod := HasProd.even_mul_odd (f := fun n : ℕ ↦ 1 + q ^ (n + 1)) ho.hasProd he
-  rw [← (eq_div_iff (div_ne_zero (euler_ne (norm_sq_lt (norm_sq_lt h)))
-    (euler_ne (norm_sq_lt h)))).mpr (hprod.unique (plus_prod h))]
+  rw [← (eq_div_iff (div_ne_zero (eulerFunction_ne_zero (norm_sq_lt (norm_sq_lt h)))
+    (eulerFunction_ne_zero (norm_sq_lt h)))).mpr (hprod.unique (plus_prod h))]
   exact ho.hasProd
 
 /-- The Jacobi triple product as an integer-exponent sum: for `z ≠ 0` and `‖q‖ < 1`, if the
@@ -120,7 +111,8 @@ private lemma theta_sum {q : ℂ} (h : ‖q‖ < 1) :
   have hj := jacobi_hasSum one_ne_zero h
   simp only [one_zpow, inv_one, one_mul] at hj
   convert hj (odd_plus_prod h) (odd_plus_prod h) using 1
-  field_simp [euler_ne h, euler_ne (norm_sq_lt h), euler_ne (norm_sq_lt (norm_sq_lt h))]
+  field_simp [eulerFunction_ne_zero h, eulerFunction_ne_zero (norm_sq_lt h),
+    eulerFunction_ne_zero (norm_sq_lt (norm_sq_lt h))]
 
 /-- At `z = q` the third product starts at exponent zero, contributing a factor of two. -/
 private lemma shifted_sum {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
@@ -136,7 +128,7 @@ private lemma shifted_sum {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
   · funext n
     rw [← zpow_add₀ hq, add_comm]
   · simp only [pow_zero]
-    field_simp [euler_ne (norm_sq_lt h)]
+    field_simp [eulerFunction_ne_zero (norm_sq_lt h)]
     ring
 
 /-- The two cosets of the image of the change of variables `(a, b) ↦ (a + b, a - b)`. -/
@@ -186,93 +178,15 @@ private lemma analytic_dissection {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
       congr 1
       ring)
   have hid := hs.unique (parityEquiv.hasSum_iff.mp hd)
-  have h2 := euler_ne (norm_sq_lt h)
-  have h4 := euler_ne (norm_sq_lt (norm_sq_lt h))
-  have h8 := euler_ne (norm_sq_lt (norm_sq_lt (norm_sq_lt h)))
+  have h2 := eulerFunction_ne_zero (norm_sq_lt h)
+  have h4 := eulerFunction_ne_zero (norm_sq_lt (norm_sq_lt h))
+  have h8 := eulerFunction_ne_zero (norm_sq_lt (norm_sq_lt (norm_sq_lt h)))
   simp only [← pow_mul] at hid h4 h8
   norm_num1 at hid h4 h8
-  field_simp [euler_ne h, h2, h4, h8] at hid
+  field_simp [eulerFunction_ne_zero h, h2, h4, h8] at hid
   linear_combination hid
 
-open UpperHalfPlane Function
 
-local notation "𝕢" => Periodic.qParam 1
-
--- A complex function represented by an integer power series on the punctured unit disk.
-public def Represents (F : ℤ⟦X⟧) (f : ℂ → ℂ) : Prop :=
-  ∀ τ : ℍ, HasSum (fun n : ℕ ↦ (F.coeff n : ℂ) * 𝕢 τ ^ n) (f (𝕢 τ))
-
-public lemma Represents.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g) :
-    Represents (F * G) (fun q ↦ f q * g q) := by
-  intro τ
-  let ι := Int.castRingHom ℂ
-  simpa [← map_mul, coeff_map, ι] using
-    ModularCurve.hasSum_qParam_mul 1 one_pos (map ι F) (map ι G)
-      (fun z ↦ f (𝕢 z)) (fun z ↦ g (𝕢 z))
-      (by simpa [coeff_map, ι, Represents] using hf)
-      (by simpa [coeff_map, ι, Represents] using hg) τ
-
-public lemma Represents.add {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g) :
-    Represents (F + G) (fun q ↦ f q + g q) := by
-  intro τ
-  simpa [add_mul] using (hf τ).add (hg τ)
-
-public lemma represents_const (c : ℤ) : Represents (C c) (fun _ ↦ (c : ℂ)) := by
-  intro τ
-  refine (hasSum_ite_eq (0 : ℕ) (c : ℂ)).congr_fun fun n ↦ ?_
-  rw [coeff_C]
-  split_ifs with h <;> simp_all
-
-public lemma represents_X : Represents X id := by
-  intro τ
-  simpa +contextual [coeff_X, apply_ite, ite_mul] using hasSum_ite_eq (1 : ℕ) (𝕢 τ)
-
-public lemma Represents.pow {F : ℤ⟦X⟧} {f : ℂ → ℂ} (hf : Represents F f) (n : ℕ) :
-    Represents (F ^ n) (fun q ↦ f q ^ n) := by
-  induction n with
-  | zero => simpa using represents_const 1
-  | succ n ih => simpa only [pow_succ] using ih.mul hf
-
-public lemma represents_euler (k : ℕ) (hk : k ≠ 0) :
-    Represents (qEulerProduct k) (fun q ↦ eulerFunction (q ^ k)) := by
-  rw [qEulerProduct_eq_expand k hk]
-  intro τ
-  have lt1 : ‖𝕢 τ‖ < 1 := Periodic.norm_qParam_lt_one one_pos τ.im_pos
-  have hk1 : ‖𝕢 τ ^ k‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) lt1 hk
-  have inj : Function.Injective (k * ·) := mul_right_injective₀ hk
-  apply (inj.hasSum_iff ?_).mp
-  · refine (hasSum_eulerFunction_pentagonalSeries hk1).congr_fun fun n ↦ ?_
-    simp only [Function.comp_apply, coeff_expand_mul, pow_mul]
-    congr 1
-    by_cases hn : n ∈ Set.range pentagonal
-    · obtain ⟨m, rfl⟩ := hn
-      simp [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
-    · simp [coeff_pentagonalSeries_eq_zero _ hn]
-  · intro n hn
-    have hd : ¬ k ∣ n := by simpa [dvd_def, eq_comm] using hn
-    simp [coeff_expand_of_not_dvd _ _ _ hd]
-
-public lemma Represents.eq_of_eval {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g)
-    (heq : ∀ q : ℂ, q ≠ 0 → ‖q‖ < 1 → f q = g q) : F = G := by
-  have hzero : cuspFunction 1 (0 : ℍ → ℂ) = 0 := by
-    simp [cuspFunction, Pi.zero_comp, Periodic.cuspFunction_zero]
-  have han : AnalyticAt ℂ (cuspFunction 1 (0 : ℍ → ℂ)) 0 := hzero ▸ analyticAt_const
-  let c (m : ℕ) : ℂ := (F.coeff m : ℂ) - G.coeff m
-  have hh := hasFPowerSeriesOnBall_cuspFunction (c := c) one_pos han (fun τ ↦ by
-    have he := heq _ (Periodic.qParam_ne_zero _) (Periodic.norm_qParam_lt_one one_pos τ.im_pos)
-    simpa [c, smul_eq_mul, sub_mul, he] using (hf τ).sub (hg τ))
-  rw [hzero] at hh
-  have hz := hh.hasFPowerSeriesAt.eq_zero_of_eventually (Filter.EventuallyEq.refl _ _)
-  apply PowerSeries.ext
-  intro n
-  have hc := (FormalMultilinearSeries.ofScalars_eq_zero (E := ℂ) (c := c) n).mp
-    (congrFun hz n)
-  simpa [c, sub_eq_zero] using hc
 
 private lemma fourth_power :
     qEulerProduct 2 ^ 14 * qEulerProduct 8 ^ 4 =
@@ -321,18 +235,18 @@ private lemma analytic_reciprocal_square {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ <
       congr 1
       ring
   have hid := (theta_sum h).unique (e.hasSum_iff.mp (HasSum.sum he ho))
-  have h2ne := euler_ne (norm_sq_lt h)
-  have h4ne := euler_ne h4
-  have h8ne := euler_ne (norm_sq_lt h4)
-  have h16ne := euler_ne (norm_sq_lt (norm_sq_lt h4))
+  have h2ne := eulerFunction_ne_zero (norm_sq_lt h)
+  have h4ne := eulerFunction_ne_zero h4
+  have h8ne := eulerFunction_ne_zero (norm_sq_lt h4)
+  have h16ne := eulerFunction_ne_zero (norm_sq_lt (norm_sq_lt h4))
   simp only [← pow_mul] at hid h8ne h16ne
   norm_num1 at hid h8ne h16ne
-  field_simp [euler_ne h, h2ne, h4ne, h8ne, h16ne] at hid
+  field_simp [eulerFunction_ne_zero h, h2ne, h4ne, h8ne, h16ne] at hid
   linear_combination hid
 
-end one_div_f1_pow_four_eight_twelve_two_dissection
+end ReciprocalEulerDissection
 
-open QPochhammer one_div_f1_pow_four_eight_twelve_two_dissection in
+open QPochhammer ReciprocalEulerDissection QSeriesTransfer in
 /--
 **2-dissection of the reciprocal square of Euler's product.** Let $q$ be a complex number with
 $|q| < 1$, and for $k \ge 1$ let $f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$
@@ -365,12 +279,13 @@ public theorem qPochhammer_two_dissection_inverse_square (q : ℂ) (hq : ‖q‖
   rw [qPochhammerInfRaw_eq_eulerFunction hq, qPochhammerInfRaw_eq_eulerFunction h₂,
     qPochhammerInfRaw_eq_eulerFunction h₄, qPochhammerInfRaw_eq_eulerFunction h₈,
     qPochhammerInfRaw_eq_eulerFunction h₁₆]
-  field_simp [euler_ne hq, euler_ne h₂, euler_ne h₈, euler_ne h₁₆]
+  field_simp [eulerFunction_ne_zero hq, eulerFunction_ne_zero h₂, eulerFunction_ne_zero h₈,
+    eulerFunction_ne_zero h₁₆]
   linear_combination analytic_reciprocal_square hq₀ hq
 
 local notation "𝔣" => qEulerProduct
 
-open one_div_f1_pow_four_eight_twelve_two_dissection in
+open ReciprocalEulerDissection QSeriesTransfer in
 /-- **The 2-dissection of $1/f_1^2$.** For $k \ge 1$ let
 $f_k = \prod_{m \ge 1} (1 - q^{km})$, an integer power series in $q$. Then
 $$f_2^5 f_8 f_{16}^2 = f_1^2 f_8^6 + 2 q f_1^2 f_4^2 f_{16}^4.$$
@@ -428,7 +343,7 @@ public theorem one_div_f1_pow_four_eight_twelve_two_dissection :
         𝔣 1 ^ 12 * 𝔣 4 ^ 42 + 12 * X * 𝔣 1 ^ 12 * 𝔣 2 ^ 4 * 𝔣 4 ^ 30 * 𝔣 8 ^ 8 +
           48 * X ^ 2 * 𝔣 1 ^ 12 * 𝔣 2 ^ 8 * 𝔣 4 ^ 18 * 𝔣 8 ^ 16 +
           64 * X ^ 3 * 𝔣 1 ^ 12 * 𝔣 2 ^ 12 * 𝔣 4 ^ 6 * 𝔣 8 ^ 24 := by
-  have h := one_div_f1_pow_four_eight_twelve_two_dissection.fourth_power
+  have h := ReciprocalEulerDissection.fourth_power
   refine ⟨h, ?_, ?_⟩
   · linear_combination (norm := ring) congrArg (· ^ 2) h
   · linear_combination (norm := ring) congrArg (· ^ 3) h

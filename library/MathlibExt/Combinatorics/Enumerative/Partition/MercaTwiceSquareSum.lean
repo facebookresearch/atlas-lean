@@ -16,6 +16,7 @@ import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import all MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientThreeDissection
 import all MathlibExt.Combinatorics.Enumerative.Partition.MercaSignedTriangularSum
 import all MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence
+import MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 
 /-!
 # Merca's twice-square identity
@@ -100,7 +101,7 @@ private lemma signedTwiceSquare_mul_euler_four :
   have h₂sq : Represents (qEulerProduct 2 ^ 2) (fun q => eulerFunction (q ^ 2) ^ 2) := by
     simpa only [pow_two] using h₂.mul h₂
   exact (hT.mul h₄).eq_of_eval h₂sq fun q hq =>
-    div_mul_cancel₀ _ (oddDistincts_pentagonal_recurrence.euler_ne
+    div_mul_cancel₀ _ (QSeriesTransfer.eulerFunction_ne_zero
       (norm_pow_lt hq (by decide : (4 : ℕ) ≠ 0)))
 
 open oddDistincts_pentagonal_recurrence (Dser formal_D)
