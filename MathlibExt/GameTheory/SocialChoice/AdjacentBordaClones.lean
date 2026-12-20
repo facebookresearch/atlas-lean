@@ -67,16 +67,17 @@ theorem score_change {X : Type*} [Fintype X] (r : Option X → Option X → Bool
   · intro b; unfold score; rw [Fintype.sum_sum_type, Fintype.sum_option, Fintype.sum_bool]
     cases b <;> cases f <;> simp [twins, irr, add_comm]
 
-/-- **Sharp outsider threshold for possible and guaranteed weak wins against both twins.**
-Let $S$ be the old candidate's Borda total, and $A$ the outsider's post-cloning total
-(including its gains above the old candidate). On $N$ ballots the internal ordering can be
-chosen to make the outsider tie or beat both twins exactly when $A≥S+\lceil N/2\rceil$.
-For the outsider to do so under every choice one needs $A≥S+N$. These tests compare to
-both twins; beating every other outsider is a separate, unchanged-by-internal-orders condition.
+/-- **Thresholds for two complementary totals.** Let $V$ be a finite set with $N$ elements and
+let $S,A$ be natural numbers. Some subset $F$ of $V$ satisfies both $S+|F|\le A$ and
+$S+(N-|F|)\le A$ exactly when $S+\lceil N/2\rceil\le A$, and every subset does exactly when
+$S+N\le A$. Read with $V$ the ballots, $F$ the ballots placing the first twin higher, $S$ the
+cloned candidate's total and $A$ an outsider's total, these are the conditions for the outsider
+to tie or beat both twins under some, or every, choice of internal orders; the theorem proves
+the arithmetic statement, not this reading.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, §13.6, p. 222, uses Borda score totals. The
-attainability and the two thresholds under adjacent cloning are proved here. -/
+authors' 13 December 2016 edition, §13.6, p. 222, uses Borda score totals. The two
+thresholds are proved here. -/
 theorem outsider {V : Type*} [Fintype V] (S A : ℕ) : let N := Fintype.card V
     let good := fun F : Finset V => S + F.card ≤ A ∧ S + (N - F.card) ≤ A
     ((∃ F, good F) ↔ S + (N + 1) / 2 ≤ A) ∧ ((∀ F, good F) ↔ S + N ≤ A) := by
