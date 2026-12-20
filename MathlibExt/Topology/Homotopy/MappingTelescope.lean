@@ -139,7 +139,8 @@ homotopy fixes the included tail pointwise, including the first stage of that ta
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, proof of Proposition A.11, assertion (2), p. 528, for the homotopy
-equivalence after deleting a stage. The stationary deformation is given here. -/
+equivalence after deleting a stage; and §3.F, p. 312, for deformation retracting the first
+mapping cylinder onto its right end, a homotopy that fixes the tail. -/
 theorem tail_deformation : IsEmbedding (tailIn f) ∧
     Function.LeftInverse (tailRet f) (tailIn f) ∧
     (.id _ : C(MappingTelescope f, _)).HomotopicRel ((tailIn f).comp (tailRet f))
