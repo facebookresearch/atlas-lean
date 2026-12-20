@@ -20,9 +20,8 @@ namespace LiteralCensus
 A literal is a variable and its required Boolean value. Repeated copies are counted
 separately; a clause containing both signs is still accepted under either value.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Chapter 6, Exercise 6.8, pp. 237–238,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This supplies the
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (Ch. 6,
+Ex. 6.8, pp. 237–238)][maheshwari2024toc]. This supplies the
 per-clause count for evaluating the CNF in the exercise. -/
 def score {V : Type*} (x : V → Bool) (c : List (V × Bool)) :=
   (c.filter (fun p => x p.1 == p.2)).length
@@ -39,9 +38,8 @@ new counter is $1$. When every counter equals the number of satisfied literal oc
 its clause, no truncation occurs and the counters stay exact after any sequence of flips
 (`invariant`).
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Chapter 6, Exercise 6.8, pp. 237–238,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The update rule is
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (Ch. 6,
+Ex. 6.8, pp. 237–238)][maheshwari2024toc]. The update rule is
 derived here for the book's CNF syntax. -/
 def update {V : Type*} [DecidableEq V] (st : (V → Bool) × List (List (V × Bool) × Nat)) (v : V) :=
   let b := st.1 v
@@ -53,9 +51,8 @@ counts equal a full reevaluation. For a single update the new number of violated
 plus the number leaving zero equals the old number plus the number entering zero. Empty
 clauses remain violated, and the empty conjunction has no violations.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Chapter 6, Exercise 6.8, pp. 237–238,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source defines
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (Ch. 6,
+Ex. 6.8, pp. 237–238)][maheshwari2024toc]. The source defines
 CNF satisfiability. This certifies evaluation at the visited assignments, not a search bound
 for satisfiability. -/
 theorem invariant {V : Type*} [DecidableEq V] (x : V → Bool) (cs : List (List (V × Bool)))
