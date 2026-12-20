@@ -10,7 +10,7 @@ So one microgram of RAE is one microgram of all-trans-retinol, two of supplement
 
 ## Context
 
-Undergraduate biochemistry and nutrition. Vitamin A requirements are stated in RAE so that one number covers the preformed vitamin A (retinol and retinyl esters) of animal foods and the provitamin A carotenoids of plant foods, which the body converts to retinol. The weights are the ones adopted for the Dietary Reference Intakes; they describe average bioactivity, and conversion varies between people. The page counts preformed vitamin A by its content of all-trans-retinol, as in the equivalences of the Institute of Medicine table cited below. The page defines the unit only. It gives no recommended intake, and it does not model absorption, storage or the conversion step itself.
+Biochemistry and nutrition. Vitamin A requirements are stated in RAE so that one number covers the preformed vitamin A (retinol and retinyl esters) of animal foods and the provitamin A carotenoids of plant foods, which the body converts to retinol. The weights are the ones adopted for the Dietary Reference Intakes; they describe average bioactivity, and conversion varies between people. The page counts preformed vitamin A by its content of all-trans-retinol, as in the equivalences of the Institute of Medicine table cited below. The page defines the unit only. It gives no recommended intake, and it does not model absorption, storage or the conversion step itself.
 
 ## Depends on
 
