@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/p-divisible-groups/pdivisible-tangent-tests/algebra-augmentations.md"}], "id": "af_f43713e84cb4d7a0d644a73d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PDivisibleTangentTests.algebraAugmentations"}}]}

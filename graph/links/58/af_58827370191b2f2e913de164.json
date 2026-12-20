@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/reward-structure.md"}], "id": "af_58827370191b2f2e913de164", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Probabilistic.MarkovDecisionProcessWanted.RewardStructure"}}]}

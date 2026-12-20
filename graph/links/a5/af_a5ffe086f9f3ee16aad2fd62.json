@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/turan-problems-for-bipartite-graphs/erdos-problem571/conjecture-holds.md"}], "id": "af_a5ffe086f9f3ee16aad2fd62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem571Wanted.conjecture_holds"}}]}

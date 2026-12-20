@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/division-ring-scalar-change/regular-representation-injective.md"}], "id": "af_d00118c5b402a7dd7d855732", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.regularRepresentation_injective"}}]}

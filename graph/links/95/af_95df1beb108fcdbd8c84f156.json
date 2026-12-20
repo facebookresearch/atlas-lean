@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/stable-interval-graded/stable-interval-image-cokernel-iso.md"}], "id": "af_95df1beb108fcdbd8c84f156", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.stableIntervalImageCokernelIso"}}]}

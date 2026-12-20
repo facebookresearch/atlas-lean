@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/solow-growth-model/solow-tendsto-map.md"}], "id": "af_0aaa3deee7c3ac8d948a0388", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowSteadyState.solow_tendsto_map"}}]}

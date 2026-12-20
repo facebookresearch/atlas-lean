@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/finite-tensor-folds-with-independently-sized-coe/map-at.md"}], "id": "af_067f082061368d85a17e512d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorFold.mapAt"}}]}

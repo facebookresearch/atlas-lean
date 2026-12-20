@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/universal-walk-labels/universal.md"}], "id": "af_fe23a790e78fe77a3cb55632", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Complexity.UniversalWalkLabels.universal"}}]}

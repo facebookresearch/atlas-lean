@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/is-chain-adjacent-root-path.md"}], "id": "af_85b7db86e5adcc298b3b3397", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.isChain_adjacent_rootPath"}}]}

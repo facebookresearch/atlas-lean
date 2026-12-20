@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/geodesics-in-metric-spaces/properness-of-geodesic-spaces/proper-space-iff.md"}], "id": "af_3b7fe2d22db6d7ce76a67c10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Metric.IsGeodesicSpace.properSpace_iff"}}]}

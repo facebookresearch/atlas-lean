@@ -1,0 +1,28 @@
+# Spectral norms, sparsity and spectra of formulas
+
+Spectral norms and sparse Fourier spectra, sums of absolute singleton coefficients against degree, regularity and concentration on few coefficients, and the spectra and total influence of DNFs, tribes, decision trees and restrictions.
+
+- [Unbounded absolute Fourier singleton sums relative to square-root degree](unbounded-absolute-fourier-singleton-ratios.md)
+- [A spectral norm gap recognizes affine membership](affine-membership-norm-gap.md)
+- [A spectral-tail bound for a Boolean combination of noisy features](composed-feature-spectral-tail.md)
+- [Leaf count controls the Fourier tail of a decision tree](decision-tree-spectral-tail.md)
+- [Total influence of a narrow DNF](dnf-total-influence-le.md)
+- [Width truncation of a DNF](dnf-truncation-error.md)
+- [Concentration on a small set of Fourier coefficients](exists-sparse-spectrum.md)
+- [Four-point criterion for small Fourier bias](four-point-regularity.md)
+- [Logarithmically many low degrees capture a vanishing fraction of a sparse indicator](log-density-spectral-window.md)
+- [A minimum-energy parity interpolant at one input](parity-spike-kernel.md)
+- [First two moments of a randomly restricted Fourier coefficient](random-restriction-moments.md)
+- [Higher Fourier levels constrain the total singleton bias of a nonnegative score](rare-event-singleton-sum.md)
+- [Spectral norm of a read-once disjunction of equal-width terms](read-once-dnf-spectral-norm.md)
+- [Covariance tests for Fourier regularity](regularity-junta-covariance.md)
+- [Regularity and subcube means](regularity-subcube-means.md)
+- [Fourier complexity after fixing input bits](restriction-spectral-complexity.md)
+- [Sparse parity approximation in the uniform norm](sparse-parity-approximation.md)
+- [A sparse parity spectrum bounds a test's fourth norm](sparse-parity-fourth-norm.md)
+- [Exact extraction of one coefficient from a supplied sparse spectrum](sparse-parity-isolation.md)
+- [Two and three are impossible Walsh support sizes for sign-valued scores](sparse-sign-spectrum-gap.md)
+- [Mixing tests loses exactly half their mean pairwise spectral energy](spectral-test-mixture-gap.md)
+- [Restriction leaf counts bound the weighted Fourier norm](subcube-leaf-spectral-norm.md)
+- [Fourier coefficients of tribes](tribes-fourier-coefficient.md)
+- [Measuring truncated spectral degree at a single noise level](truncated-spectral-noise.md)

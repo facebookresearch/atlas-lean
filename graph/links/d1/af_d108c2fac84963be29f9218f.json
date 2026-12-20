@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/pulley-principle-logdet-distances-and-felsenstei/parsimony-score.md"}], "id": "af_d108c2fac84963be29f9218f", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.FelsensteinZone.parsimonyScore"}}]}

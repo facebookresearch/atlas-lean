@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/perfect-hashing/total-secondary-space.md"}], "id": "af_81a190c06d29a4c90e2d047a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PerfectHashing.totalSecondarySpace"}}]}

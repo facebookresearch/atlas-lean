@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/a-search-algorithm/path-to.md"}], "id": "af_2c2df21bc3b77aa7a6a6e143", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AStar.AStarResult.pathTo?"}}]}

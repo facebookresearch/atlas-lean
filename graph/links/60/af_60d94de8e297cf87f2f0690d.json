@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/reward-stack-model-of-a-stochastic-bandit.md"}], "id": "af_60d94de8e297cf87f2f0690d", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bandit.rewardStackLaw"}}]}

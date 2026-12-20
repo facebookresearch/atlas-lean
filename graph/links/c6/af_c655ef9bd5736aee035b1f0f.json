@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/one-vector/dense-unitization-gnsvector-span.md"}], "id": "af_c655ef9bd5736aee035b1f0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveContinuousLinearMap.dense_unitizationGNSVector_span"}}]}

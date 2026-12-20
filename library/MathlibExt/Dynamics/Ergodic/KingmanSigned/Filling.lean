@@ -283,7 +283,7 @@ variable [IsFiniteMeasure μ]
 theorem gLow_le_kingmanLimit_ae (h : SubadditiveCocycle T μ X) (hnn : ∀ n, 0 ≤ᵐ[μ] X n) :
     ∀ᵐ x ∂μ, gLow T X x ≤ kingmanLimit T X x := by
   filter_upwards [gStarLow_nonneg_ae (T := T) hnn, gStar_lt_top_ae h] with x hg0 htop
-  have hlow_le : gStarLow T X x ≤ gStar T X x := gStarLow_le_gStar x
+  have hlow_le : gStarLow T X x ≤ gStar T X x := liminf_le_limsup
   have hlowbot : gStarLow T X x ≠ ⊥ := (lt_of_lt_of_le EReal.bot_lt_zero hg0).ne'
   exact EReal.toReal_le_toReal hlow_le hlowbot htop.ne
 
@@ -314,7 +314,7 @@ theorem gLow_orbit_mono (h : SubadditiveCocycle T μ X) (hnn : ∀ n, 0 ≤ᵐ[�
     ae_forall_iterate h.measurePreserving (gStarLow_nonneg_ae (T := T) (μ := μ) hnn)
   have htop' : ∀ᵐ x ∂μ, ∀ i, gStarLow T X (T^[i] x) < ⊤ := by
     filter_upwards [ae_forall_iterate h.measurePreserving (gStar_lt_top_ae h)] with x hx i
-    exact lt_of_le_of_lt (gStarLow_le_gStar _) (hx i)
+    exact lt_of_le_of_lt liminf_le_limsup (hx i)
   filter_upwards [hstep, hnn', htop'] with x hstepx hnnx htopx
   have hchain : ∀ i j, i ≤ j → gStarLow T X (T^[i] x) ≤ gStarLow T X (T^[j] x) := by
     have key : ∀ i d, gStarLow T X (T^[i] x) ≤ gStarLow T X (T^[i + d] x) := by
@@ -360,7 +360,7 @@ theorem gStarLow_finite_ae (h : SubadditiveCocycle T μ X) (hnn : ∀ n, 0 ≤�
     ∀ᵐ x ∂μ, gStarLow T X x ≠ ⊥ ∧ gStarLow T X x ≠ ⊤ := by
   filter_upwards [gStarLow_nonneg_ae (T := T) hnn, gStar_lt_top_ae h] with x hg0 htop
   exact ⟨(lt_of_lt_of_le EReal.bot_lt_zero hg0).ne',
-    (lt_of_le_of_lt (gStarLow_le_gStar x) htop).ne⟩
+    (lt_of_le_of_lt liminf_le_limsup htop).ne⟩
 
 theorem exists_good (h : SubadditiveCocycle T μ X) (hnn : ∀ n, 0 ≤ᵐ[μ] X n) {ε : ℝ} (hε : 0 < ε) :
     ∀ᵐ x ∂μ, ∃ m, 1 ≤ m ∧ X m x ≤ (gLow T X x + ε) * m := by
@@ -550,7 +550,7 @@ theorem gStar_le_gStarLow_ae_of_gamma_le_integral (h : SubadditiveCocycle T μ X
   simp only [Pi.zero_apply] at hx
   have htoReal_eq : (gStar T X x).toReal = (gStarLow T X x).toReal := by
     simp only [kingmanLimit, gLow] at hx; linarith
-  have hlow_le : gStarLow T X x ≤ gStar T X x := gStarLow_le_gStar x
+  have hlow_le : gStarLow T X x ≤ gStar T X x := liminf_le_limsup
   have hlowbot : gStarLow T X x ≠ ⊥ := (lt_of_lt_of_le EReal.bot_lt_zero hg0).ne'
   exact ge_of_eq (eq_of_le_toReal_eq hlow_le hlowbot htop.ne htoReal_eq.symm)
 

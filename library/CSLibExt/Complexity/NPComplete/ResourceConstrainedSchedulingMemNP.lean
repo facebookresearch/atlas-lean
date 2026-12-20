@@ -728,7 +728,7 @@ private theorem ssCheck_sumInstance (a b c : List Bool) :
 /-- **Testing a sum of binary naturals is polynomial-time**, with the SUBSET-SUM verifier and the
 full mask. For polynomial-time maps `a`, `b` and `c` on bit strings, so is the test whether
 `decodeNat (a s) + decodeNat (b s) = decodeNat (c s)`. -/
-private theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
+public theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
     (hc : IsPolyTime c) :
     IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
   have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
@@ -747,6 +747,9 @@ private theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) 
 
 /-- `a ≤ b` on binary payloads. -/
 private def leRaw (_c a b : List Bool) : Bool := !decide (decodeNat b < decodeNat a)
+
+/-- A positive binary natural, that is, a nonempty payload. -/
+private def posRaw (_c b : List Bool) : Bool := !b.isEmpty
 
 /-- A requirement row `row`, read on `delimit B ++ row`: entry by entry within the bounds `B`. -/
 private def rowOkRaw (B row : List Bool) : Bool := all2 leRaw [] row B
@@ -836,14 +839,42 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
+theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
   Option.some.inj h
+
+private theorem notEmpty_eq (p : List Bool) : (!p.isEmpty) = decide (0 < decodeNat p) := by
+  have h := decodeNat_eq_zero_iff p
+  cases p with
+  | nil => simp [h.2 rfl]
+  | cons b p =>
+    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
+    simp only [List.isEmpty_cons, Bool.not_false]
+    exact (decide_eq_true (Nat.pos_of_ne_zero this)).symm
 
 private theorem not_decide_lt (a b : ℕ) : (!decide (b < a)) = decide (a ≤ b) := by
   by_cases h : a ≤ b
   · simp [h, Nat.not_lt.2 h]
   · simp [h, Nat.lt_of_not_le h]
+
+private theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
+  have h := decodeNat_eq_zero_iff p
+  cases p with
+  | nil => simp [h.2 rfl]
+  | cons b p =>
+    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
+    simp [this]
+
+/-- A successfully decoded list is a concatenation of frames whose payloads decode to the
+corresponding list entries, in order. -/
+public theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
+    {as : List α} (h : bitDecode (α := List α) x = some as) :
+    ∃ bs : List (List Bool), x = (bs.map delimit).flatten ∧
+      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
+  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
+  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
+  exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb,
+    List.mapM_eq_some_iff_forall₂.mp hm⟩
 
 private theorem ne_nil_of_decode_entry {p : List Bool} {e : Entry}
     (h : bitDecode (α := Entry) p = some e) : p ≠ [] := by
@@ -924,11 +955,11 @@ private theorem stepPairRaw_eq {p q : List Bool} {e e' : Entry} (hp : bitDecode 
   rfl
 
 -- All pairs of consecutive frames, with an empty frame after the last.
-private def consec (f : List Bool → List Bool → Bool) : List Bool → List (List Bool) → Bool
+def consec (f : List Bool → List Bool → Bool) : List Bool → List (List Bool) → Bool
   | p, [] => f p []
   | p, q :: bs => f p q && consec f q bs
 
-private theorem zip_all_eq_consec (f : List Bool → List Bool → Bool) :
+theorem zip_all_eq_consec (f : List Bool → List Bool → Bool) :
     ∀ (p : List Bool) (bs : List (List Bool)),
       ((p :: bs).zip (bs ++ [[]])).all (fun x => f x.1 x.2) = consec f p bs
   | p, [] => by simp [consec]
@@ -1112,7 +1143,14 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### Passing certificates are short -/
 
-private theorem length_encode_loads_le (Q : List (ℕ × ℕ)) (a : ℕ)
+theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+  rw [← BinaryNatEncoding.length_encodeNat,
+    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
+  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
+
+/-- A list of pairs of naturals with at most `a` bits per component takes at most `6 * a + 3`
+bits per entry, including framing. -/
+public theorem length_encode_loads_le (Q : List (ℕ × ℕ)) (a : ℕ)
     (h : ∀ q ∈ Q, q.1.size ≤ a ∧ q.2.size ≤ a) :
     (bitEncode Q).length ≤ Q.length * (6 * a + 3) := by
   induction Q with

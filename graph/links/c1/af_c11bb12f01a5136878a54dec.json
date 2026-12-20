@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/partition-identities/rr-trunc-rr.md"}], "id": "af_c11bb12f01a5136878a54dec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.Partition.RogersRamanujanWanted.rrTrunc_RR"}}]}
