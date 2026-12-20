@@ -47,9 +47,8 @@ def fifo {A : Type*} : List (Option A) → List A → List (Option A) × List A
 
 /-- **Transfers telescope exactly, while every pop agrees with the abstract queue.**
 For any initial stacks and finite trace, the initial rear length plus the enqueue count
-is exactly the number of transferred elements plus the final rear length. Thus one may
-charge two stack edits per transferred element without treating a long reversal as one
-edit. This is not a clock for an entire Turing-machine simulation.
+is exactly the number of transferred elements plus the final rear length. This is not a
+clock for an entire Turing-machine simulation.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 9, deterministic queue simulation, pp. 2–3,
