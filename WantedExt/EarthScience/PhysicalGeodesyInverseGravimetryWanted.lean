@@ -271,9 +271,8 @@ $|V(x) - \sum_{n \le N} P_n(x - c)/|x - c|^{2n+1}| < \varepsilon$ for every $x \
 (the terms are $Y_n((x - c)/|x - c|)/|x - c|^{n+1}$ for spherical harmonics $Y_n$).
 
 Sources:
-- H. Moritz, *Advanced Physical Geodesy*, Wichmann, Karlsruhe, 1980, Sec. 7 ("Convergence of
-  Spherical Harmonics II"), pp. 63-66, and Sec. 8 ("Runge's Theorem"), from p. 67 (not read;
-  unverified).
+- H. Moritz, *Advanced Physical Geodesy*, Wichmann, Karlsruhe, 1980, Sec. 7, pp. 63-66, and
+  Sec. 8, from p. 67 (not read; unverified).
 - C. Runge, Zur Theorie der eindeutigen analytischen Functionen, *Acta Mathematica* 6 (1885),
   pp. 229-244, [DOI:10.1007/bf02400416](https://doi.org/10.1007/bf02400416), credited through H.
   Moritz, *Advanced Physical Geodesy*, Wichmann, Karlsruhe, 1980, Sec. 8 ("Runge's Theorem"),
