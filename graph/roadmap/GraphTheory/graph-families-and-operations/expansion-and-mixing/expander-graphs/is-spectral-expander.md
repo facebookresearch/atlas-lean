@@ -10,7 +10,7 @@ For a $d$-regular undirected graph with $d \ge 1$ and $N \ge 1$ vertices the ran
 
 ## Background
 
-- [Graph Laplacians and Cheeger's inequality](../../../algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/README.md):
+- [Graph Laplacians and Cheeger's inequality](../../../algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/README.md):
   for a $d$-regular graph the Laplacian is $d I - A$, so for $N \ge 2$ a bound on $\lambda$ bounds the second-smallest
   Laplacian eigenvalue $\lambda_2(L) \ge d(1 - \lambda)$, the quantity in Cheeger's inequality; the Rayleigh-quotient
   form is proved in [Laplacian Rayleigh quotient of a spectral expander](laplacian-rayleigh-quotient.md).
