@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/rod-cutting/extended-bottom-up-cut-rod-zero.md"}], "id": "af_af868f536a666aaa92d9a652", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RodCutting.extendedBottomUpCutRod_zero"}}]}

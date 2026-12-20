@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/group-objects/inverse-obj.md"}], "id": "af_d873ed2e72992ab6483c9780", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monoidal.GrpFunctorCategoryEquivalence.inverseObj"}}]}

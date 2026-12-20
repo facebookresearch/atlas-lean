@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-08/is-chain-hf-path.md"}], "id": "af_4a78697dbf711eaaf1e9a816", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.isChain_hfPath"}}]}

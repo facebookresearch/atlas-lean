@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/prefix-verdict-eq-inconclusive-iff.md"}], "id": "af_ef4631105a2e50ee1855cae8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Word.prefixVerdict_eq_inconclusive_iff"}}]}

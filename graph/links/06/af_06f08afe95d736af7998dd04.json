@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/interleaved-codes-and-proximity-gaps/mem-interleave.md"}], "id": "af_06f08afe95d736af7998dd04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.mem_interleave"}}]}

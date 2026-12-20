@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/groups-and-monoids/additive-universal-property-of-grothendieck-grou/lift-add-equiv-apply.md"}], "id": "af_4f952c4e00a8860ca3413349", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.GrothendieckAddGroup.liftAddEquiv_apply"}}]}

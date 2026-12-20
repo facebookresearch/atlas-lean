@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/probabilistic-program-runtime/step-while.md"}], "id": "af_ee0f5f1654109860b4a0bc64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.ProbabilisticProgram.step_while"}}]}

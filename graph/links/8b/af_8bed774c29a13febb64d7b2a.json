@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/basic/gaps.md"}], "id": "af_8bed774c29a13febb64d7b2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddSubmonoid.IsNumericalSemigroup.gaps"}}]}

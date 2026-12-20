@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/aalen-johansen-estimator-and-multi-state-models/part-01/cell-mean.md"}], "id": "af_3009499a5b57a75291ff1a8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.AalenJohansenCLT.cellMean"}}]}

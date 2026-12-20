@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/dynamic-matching-markets/dynamic-kidney-exchange/is-admissible.md"}], "id": "af_42c7ef53212db25362347f74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.DynamicExchangeWanted.IsAdmissible"}}]}

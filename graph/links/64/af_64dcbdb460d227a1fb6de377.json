@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exact-sequence-four/exact-sequence-four-short-complex.md"}], "id": "af_64dcbdb460d227a1fb6de377", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ComposableArrows.exactSequenceFourShortComplex"}}]}
