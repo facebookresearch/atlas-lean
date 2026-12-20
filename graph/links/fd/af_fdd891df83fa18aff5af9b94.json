@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/gluing-objects-along-subobjects/types-relation-equivalence.md"}], "id": "af_fdd891df83fa18aff5af9b94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.GlueData.typesRelation_equivalence"}}]}

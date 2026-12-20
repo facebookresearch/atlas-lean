@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/encode-price-three-col-perm.md"}], "id": "af_06ed7f516a3d02808a1f2218", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.encode_priceThree_colPerm"}}]}

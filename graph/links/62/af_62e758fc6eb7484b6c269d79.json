@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/weighted-interval-scheduling/weighted-interval-scheduling-recurrence.md"}], "id": "af_62e758fc6eb7484b6c269d79", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.WeightedIntervalScheduling.isOptimalSchedule_wisTrace_and_wisSchedule"}}]}

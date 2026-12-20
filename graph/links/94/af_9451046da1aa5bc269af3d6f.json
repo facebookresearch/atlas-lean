@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/shift-sub-smul-one-eq.md"}], "id": "af_9451046da1aa5bc269af3d6f", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftEssentialSpectrum.shift_sub_smul_one_eq"}}]}

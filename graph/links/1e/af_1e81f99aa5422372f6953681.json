@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/dgone-sided/is-one-sided-of-is-empty.md"}], "id": "af_1e81f99aa5422372f6953681", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGTwistedObject.isOneSided_of_isEmpty"}}]}

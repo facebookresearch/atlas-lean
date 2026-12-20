@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/2-satisfiability/decide2-sat-eq-true-iff.md"}], "id": "af_7a15d52ba808d3d6e1d4dd7c", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.TwoSAT.decide2SAT_eq_true_iff"}}]}

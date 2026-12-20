@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/query-language-expressiveness/witness-free-vars.md"}], "id": "af_6d70ec3cfa7303603261aaea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.REWB.witness_freeVars"}}]}

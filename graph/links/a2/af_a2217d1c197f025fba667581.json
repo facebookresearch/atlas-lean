@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/balanced-relative-resolution-comparison/balanced-free-bar-chain.md"}], "id": "af_a2217d1c197f025fba667581", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.balancedFreeBarChain"}}]}

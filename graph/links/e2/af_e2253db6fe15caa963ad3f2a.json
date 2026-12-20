@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/cut-at-remainder-valid.md"}], "id": "af_e2253db6fe15caa963ad3f2a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciTree.cutAt_remainder_valid"}}]}

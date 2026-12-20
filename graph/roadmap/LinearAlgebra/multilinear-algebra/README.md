@@ -22,3 +22,7 @@ Multilinear and alternating maps, tensor products of modules and of families of 
 - [A Newton method for multilinear systems with M-tensors](tensor-newton/README.md)
 - [The volume element of a Clifford algebra](volume-element/README.md)
 - [The Clifford algebra of the zero form](zero-form-collapse/README.md)
+- [Clifford algebras](clifford-algebras/README.md)
+- [The even Clifford subalgebra](the-even-clifford-subalgebra/README.md)
+- [Multilinear maps](multilinear-maps/README.md)
+- [Currying a multilinear map at its first argument](currying-a-multilinear-map-at-its-first-argument/README.md)

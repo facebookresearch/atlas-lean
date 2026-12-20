@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/sigma-component/sigma-component-mul-equiv-apply.md"}], "id": "af_e3bd25d97bb310309cdda04e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FundamentalGroup.sigmaComponentMulEquiv_apply"}}]}

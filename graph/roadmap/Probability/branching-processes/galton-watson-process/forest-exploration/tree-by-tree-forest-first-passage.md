@@ -8,16 +8,16 @@ For $1\le i\le k$, the walk first reaches $k-i$ at $n_1+\cdots+n_i$. In particul
 
 ## Depends on
 
+
 - [Labelled Galton–Watson trees and projection to generation counts](../ulam-harris-labelled-galton-watson-trees-and-pro.md) (the underlying ordered tree only)
 - [First passage of the exploration walk](../../total-progeny-and-the-hitting-time-theorem/is-first-passage.md)
+- [Preorder of a forest](../../../../ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/preorder.md)
+- [Breadth-first forest queue and offspring code](offspring-law-under-forest-exploration.md)
 
 ## Proof depends on
 
-None.
 
-## Expansion
-
-State the vertex enumerations of a finite ordered tree for preorder and for breadth-first search, and the one-tree first-passage coding used for both orders.
+- [Single-tree first-passage coding in preorder and breadth-first order](single-tree-first-passage-coding.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/projective-dimension-transport-through-exact-mod/has-projective-dimension-le-map.md"}], "id": "af_115adcb4db5c582f976d6a8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.hasProjectiveDimensionLE_map"}}]}

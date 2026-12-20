@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/flip-distance-of-point-set-triangulations/t.md"}], "id": "af_8b7be5b25eca0821dd5c4e5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.FlipDistancePointSetTriangulation.T₁"}}]}

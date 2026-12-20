@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/secure-compilation/produces-open-nil-iff.md"}], "id": "af_e5e7832ff910ab18662098d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.SecureCompilation.Language.produces_open_nil_iff"}}]}

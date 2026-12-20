@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/thresholds-and-expectation-thresholds/binomial-containment-probability.md"}], "id": "af_6bd7882e455e4279e9ff76a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.binomialContainmentProbability"}}]}

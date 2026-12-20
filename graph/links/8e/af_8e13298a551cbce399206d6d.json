@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/isomorphisms-of-dialgebras/is-iso-of-is-iso-f.md"}], "id": "af_8e13298a551cbce399206d6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Dialgebra.isIso_of_isIso_f"}}]}

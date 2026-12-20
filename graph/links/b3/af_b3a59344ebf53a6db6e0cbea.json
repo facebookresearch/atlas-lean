@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-in-finite-ccs/parallel-rooted-weakly-bisimilar-congr.md"}], "id": "af_b3a59344ebf53a6db6e0cbea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.Process.parallel_rootedWeaklyBisimilar_congr"}}]}

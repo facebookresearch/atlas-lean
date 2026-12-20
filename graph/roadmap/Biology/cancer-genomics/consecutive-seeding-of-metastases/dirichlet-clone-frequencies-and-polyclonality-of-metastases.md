@@ -31,13 +31,13 @@ which falls as the total seeding influx $k$ grows.
 ## Depends on
 
 - [Negative binomial clone sizes under consecutive seeding](negative-binomial-clone-sizes-under-consecutive-seeding.md)
-- [Dirichlet distribution](../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
+- [Dirichlet distribution](../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
 ## Proof depends on
 
 - [Negative binomial splitting for random variables](../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial-splitting/measure-cond-eq-beta-binomial-pmf.md)
 - [Convolution of negative binomial laws with a common $p$](../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial-splitting/sum-neg-binomial-pmf-mul.md)
-- [Mean of the Dirichlet distribution](../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/lintegral-dirichlet-measure-apply.md)
+- [Mean of the Dirichlet distribution](../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/lintegral-dirichlet-measure-apply.md)
 
 ## Proof sketch
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/affine-vertex/affine-fun-nonneg-hull-iff.md"}], "id": "af_9a49f81a6a776d180a18b714", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AffineVertex.affineFun_nonneg_hull_iff"}}]}

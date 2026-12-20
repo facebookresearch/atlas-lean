@@ -15,7 +15,7 @@ This is a generating set, not a claim that all its elements are minimal. The den
 ## Depends on
 
 - [Rational powers from the lattice points of a Newton polyhedron](lattice-points-and-integral-closure.md), for the rational power and its lattice-point membership test.
-- [Ideal of a ring](../../../commutative-rings/ideal.md), for generation of an ideal by a set of monomials.
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md), for generation of an ideal by a set of monomials.
 - [Exponent vectors as integer vectors](../../../syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/multigraded-polynomial-modules/nat-degree-to-int.md), for the nonnegative integer lattice.
 - [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md), for the setwise sum of convex sets.
 

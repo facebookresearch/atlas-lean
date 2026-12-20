@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-list/erase-edge.md"}], "id": "af_a7b3733c524acb72bf9569ce", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.eraseEdge"}}]}
