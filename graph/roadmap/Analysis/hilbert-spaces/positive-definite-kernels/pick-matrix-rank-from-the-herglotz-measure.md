@@ -34,6 +34,16 @@ Thus a positive slope counts as one extra direction, regardless of its magnitude
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
 - [Rank–nullity theorem](../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page defining the closed support of a Borel measure on $\mathbb R$, with the fact that its complement is a null set;
+- a page for the integral form $P_{jk}=b+\int\frac{d\mu(t)}{(t-z_j)(t-\overline{z_k})}$ of the Pick matrix of such an $F$;
+- a page showing that the kernel of a positive semidefinite Hermitian matrix is the set where its quadratic form vanishes;
+- a page for the dimension of the space of polynomials of degree at most $d$ vanishing on $m$ given points;
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md) and the [rank–nullity theorem](../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=133), AMS Graduate Studies in Mathematics 157 (2014), §3.4, Theorem 3.20, (3.94)–(3.96), printed pp. 121–122, for the setting: functions on the upper half-plane of the form $a+bz+\int(\frac1{t-z}-\frac{t}{1+t^2})\,d\mu(t)$ with $a$ real, $b\ge0$ and $\int(1+t^2)^{-1}d\mu<\infty$. The main result is derived here.
