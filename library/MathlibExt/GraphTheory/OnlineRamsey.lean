@@ -46,12 +46,12 @@ far, each with the colour Painter gave it (`true` red, `false` blue). -/
 abbrev OnlineRamseyPosition : Type := List (Sym2 ℕ × Bool)
 
 /-- Some colour class of the position contains a complete graph on `n` vertices. -/
-def HasMonochromaticClique (n : ℕ) (P : OnlineRamseyPosition) : Prop :=
+@[expose] def HasMonochromaticClique (n : ℕ) (P : OnlineRamseyPosition) : Prop :=
   ∃ b : Bool, ∃ S : Finset ℕ, S.card = n ∧ ∀ x ∈ S, ∀ y ∈ S, x ≠ y → (s(x, y), b) ∈ P
 
 /-- From position `P`, Builder can force a monochromatic `K_n` within `k` more moves: each move
 draws a new edge `xy` and Painter colours it either way. -/
-def BuilderForcesWithin (n : ℕ) : ℕ → OnlineRamseyPosition → Prop
+@[expose] def BuilderForcesWithin (n : ℕ) : ℕ → OnlineRamseyPosition → Prop
   | 0, P => HasMonochromaticClique n P
   | k + 1, P => HasMonochromaticClique n P ∨
       ∃ x y : ℕ, x ≠ y ∧ (∀ b : Bool, (s(x, y), b) ∉ P) ∧
@@ -64,7 +64,7 @@ of two colours.
 
 Source: [AIM workshop, *Graph Ramsey theory* (problem list, Problem 7)
 (not read; unverified)][aimGraphRamsey]. -/
-def onlineRamseyExceedsSqrtTwoPower : Prop :=
+@[expose] def onlineRamseyExceedsSqrtTwoPower : Prop :=
   ∃ ε : ℝ, 0 < ε ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ k : ℕ,
     BuilderForcesWithin n k [] → (Real.sqrt 2 + ε) ^ n ≤ k
 
