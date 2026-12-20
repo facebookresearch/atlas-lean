@@ -19,6 +19,8 @@ Choose a finite nonempty set $O$ of monomials closed under divisors in a polynom
 - [The coordinate ring of the border basis scheme](border-basis-coordinate-ring.md)
 - [A free basis over the ring of border coefficients](universal-family.md)
 - [Commuting coefficient tables classify the border bases over the field](specializing.md)
+- [Generic multiplication matrices for a four-monomial order ideal](four-monomial-multiplication-matrices.md) — Computes the two matrices for the ordered monomials $1,x,y,xy$.
+- [The first column gives monomial coordinates](first-column-monomial-coordinates.md) — Reads the coordinates of a monomial from the matrix of multiplication by that monomial.
 
 ## Comparison with standard monomials
 
