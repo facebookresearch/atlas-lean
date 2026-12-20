@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/ideal-class-group/coprime-class-mul.md"}], "id": "af_69690130b404e43374333b36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.coprimeClass_mul"}}]}

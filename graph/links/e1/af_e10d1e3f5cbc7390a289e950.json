@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/role-based-access-control/exists-assigned-role-of-mem-permissions.md"}], "id": "af_e10d1e3f5cbc7390a289e950", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.AccessControl.RBAC0.exists_assigned_role_of_mem_permissions"}}]}

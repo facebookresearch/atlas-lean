@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/chaos-game-representation/forward-at-floor.md"}], "id": "af_2102382d65e70f8606bebd72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.ChaosGameRepresentation.forwardAt_floor"}}]}

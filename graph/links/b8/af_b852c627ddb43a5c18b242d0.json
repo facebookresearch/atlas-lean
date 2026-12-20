@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/discrete-key-renewal-theorem-and-the-ladder-heig/past-le.md"}], "id": "af_b852c627ddb43a5c18b242d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Renewal.past_le"}}]}

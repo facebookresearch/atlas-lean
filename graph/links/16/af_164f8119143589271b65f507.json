@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/is-totally-isotropic-span-image-iff.md"}], "id": "af_164f8119143589271b65f507", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.IsSymplecticBasis.isTotallyIsotropic_span_image_iff"}}]}

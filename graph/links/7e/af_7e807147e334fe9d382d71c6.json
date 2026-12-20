@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-filtered-de-rham-outputs/higher-filtration.md"}], "id": "af_7e807147e334fe9d382d71c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeFilteredDeRhamOutputs.higherFiltration"}}]}

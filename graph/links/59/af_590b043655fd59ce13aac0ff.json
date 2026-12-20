@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-winds/wwc2-unit-cell-primal-loop-is-cycle.md"}], "id": "af_590b043655fd59ce13aac0ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wwc2_unitCell_primalLoop_isCycle"}}]}

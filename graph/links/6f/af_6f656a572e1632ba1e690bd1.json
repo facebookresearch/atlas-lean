@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/multiple-sequence-alignment/center-star/center-star-bound.md"}], "id": "af_6f656a572e1632ba1e690bd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ComputationalBiology.CenterStarWanted.centerStar_bound"}}]}

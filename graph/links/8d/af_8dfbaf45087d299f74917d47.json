@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/coordinate-norms-and-isometries/equiv-unit-euclidean-sphere.md"}], "id": "af_8dfbaf45087d299f74917d47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.UnitVector.equivUnitEuclideanSphere"}}]}

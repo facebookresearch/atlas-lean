@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-01/cell-transmission/capacity.md"}], "id": "af_1e76db455390ab5080b3a081", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.CellTransmission.capacity"}}]}

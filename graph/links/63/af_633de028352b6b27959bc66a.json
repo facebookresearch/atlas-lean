@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/multiplier-recovery/continuous-scalar-function.md"}], "id": "af_633de028352b6b27959bc66a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.continuous_scalarFunction"}}]}
