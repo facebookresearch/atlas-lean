@@ -18,6 +18,7 @@ A vector $v$ and its scalar spectral measure give coordinates on the part of the
 - [Changing the generator of a cyclic spectral model](changing-the-cyclic-generator.md)
 - [Spectral basis size in two dimensions](spectral-basis-size-in-two-dimensions/README.md)
 - [When squaring preserves a single spectral coordinate](when-squaring-preserves-a-single-spectral-coordinate.md)
+- [Trace normalization after a measurable change of spectral coordinates](trace-normalization-for-two-spectral-channels.md)
 
 ## Sources
 
