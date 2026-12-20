@@ -68,8 +68,11 @@ Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washi
 13 December 2016, §8.1.4, Definition 8.1.13 (p. 155), defines the two-link comparison
 at a fixed demand. Exercise 8.2 (p. 166) asks for a $4/3$ upper bound for nonnegative
 nondecreasing concave delays. §8.1.2 and Figure 8.4 (pp. 150–151) show that the linear delay
-attains $4/3$ (not read; unverified). The proof of the upper bound, its validity at every demand
-and the zero-cost convention are derived here. -/
+attains $4/3$ (not read; unverified). J. R. Correa, A. S. Schulz and N. E. Stier-Moses,
+*Selfish routing in capacitated networks*, Math. Oper. Res. 29(4) (2004), (3.8) with its
+convention $0/0=0$, Lemma 4.1 and Corollary 4.3, bound this supremum by $4/3$ for continuous
+nondecreasing latencies with $\ell(cx)\ge c\,\ell(x)$ for $c\in[0,1]$, a class that contains
+the nonnegative concave ones (not read; unverified). -/
 theorem bound_concave : bound {c : Latency | ConcaveOn ℝ≥0 Set.univ c} =
     ENNReal.ofReal (4 / 3) := by
   apply le_antisymm
@@ -131,8 +134,11 @@ the same demands. The inequality also holds when the comparison cost is zero.
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, §8.1.4, Theorem 8.1.15, p. 155, bounds the single-commodity price of
 anarchy by a demand-indexed Pigou bound. Exercises 8.2 and 8.4, p. 166, ask respectively
-for the concave-class upper bound and a multicommodity extension. The $4/3$ inequality for
-every same-demand feasible comparison, even at zero comparison cost, is proved here. -/
+for the concave-class upper bound and a multicommodity extension. The proof of Theorem 3.6 of
+J. R. Correa, A. S. Schulz and N. E. Stier-Moses, *Selfish routing in capacitated networks*,
+Math. Oper. Res. 29(4) (2004), bounds a user equilibrium's cost against any feasible flow in
+product form; with their Corollary 4.3 this gives the factor $4/3$ for these delays (not read;
+unverified). -/
 theorem IsWardrop.cost_le_of_concave {E I P : Type*} [Fintype E] [Fintype P] [Finite I]
     [DecidableEq E] [DecidableEq I] {N : SelfishRouting.RoutingInstance E I P}
     (hC : ∀ e, ∃ c : Latency, ConcaveOn ℝ≥0 Set.univ c ∧ ∀ x : ℝ≥0, N.latency e x = c x)
