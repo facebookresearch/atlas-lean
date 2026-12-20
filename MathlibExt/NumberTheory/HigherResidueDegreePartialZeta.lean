@@ -106,7 +106,8 @@ assertion on the line $\operatorname{Re}s=1/2$.
 
 Source: Andrew V. Sutherland, MIT 18.785 *Number Theory I*, Fall 2021, Lecture 21,
 proof of Proposition 21.14(d), p. 8,
-<https://math.mit.edu/classes/18.785/2021fa/LectureNotes21.pdf>.
+<https://math.mit.edu/classes/18.785/2021fa/LectureNotes21.pdf>. Local uniform convergence
+and nonvanishing throughout the half-plane are derived here from the comparison argument.
 -/
 public theorem higher_residue_degree_partial_zeta_holomorphic_nonvanishing :
     let S := {v : HeightOneSpectrum (𝓞 K) | 2 ≤ v.asIdeal.inertiaDeg ℤ}
