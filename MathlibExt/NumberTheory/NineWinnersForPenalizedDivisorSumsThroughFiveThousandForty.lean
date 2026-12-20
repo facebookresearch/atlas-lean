@@ -2158,12 +2158,12 @@ private theorem scale (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (h : s a * b ≤ s b
     (s a : ℚ) / a ≤ (s b : ℚ) / b := by
   apply (div_le_div_iff₀ (by exact_mod_cast ha) (by exact_mod_cast hb)).mpr; exact_mod_cast h
 
-private theorem formula (k n : ℕ) (_hn : 0 < n) : score k n = ((s n : ℚ) / n) ^ k / n := by
+private theorem formula (k n : ℕ) : score k n = ((s n : ℚ) / n) ^ k / n := by
   unfold score; rw [div_pow, pow_succ]; ring
 
 private theorem under (k n r : ℕ) (hn : 0 < n) (hr : 0 < r) (lt : r < n)
     (h : s n * r ≤ s r * n) (pos : 0 < s r) : score k n < score k r := by
-  rw [formula _ _ hn, formula _ _ hr]; have v := scale n r hn hr h
+  rw [formula k n, formula k r]; have v := scale n r hn hr h
   have vp := pow_le_pow_left₀ (by positivity : 0 ≤ (s n : ℚ) / n) v k
   exact
     (div_le_div_of_nonneg_right vp (by positivity)).trans_lt
