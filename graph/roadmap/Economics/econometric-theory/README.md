@@ -20,3 +20,4 @@ For canonical LATE identification, Hahn's ATE variance bound, and fixed-effects 
 - [Networks, demand and matching markets](networks-and-demand/README.md)
 
 - [Bibliography: mathematical econometric theory, 2001–2026](bibliography-2001-2026-econometrics.md)
+- [Asymptotics, causal inference and identification](asymptotics-causal-and-identification/README.md)
