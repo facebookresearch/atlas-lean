@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Selection bias among independent timed replicas
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.3, independent repetitions and error reduction, pp. 22–23; §2.3.1, Algorithm 2.24, p. 24. Vadhan uses independent runs for amplification or averaging. Selecting a result solely by completion time changes its distribution; the resulting score identity is derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.3, independent repetitions and error reduction, pp. 22–23; §2.3.1, Algorithm 2.24, p. 24. Vadhan uses independent runs for amplification or averaging. Selecting a result solely by completion time can change its distribution; the resulting score identity is derived here. -/
 
 open MathlibExt.Probability.FastestReplicaScoreBias Finset
 namespace FastestReplicaScoreBiasTest

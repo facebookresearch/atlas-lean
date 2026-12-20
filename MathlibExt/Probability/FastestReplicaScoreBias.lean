@@ -18,18 +18,25 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, independent repetitions and error reduction, pp. 22–23; §2.3.1, Algorithm 2.24, p. 24.
 Vadhan uses independent runs for amplification or averaging. Selecting a result solely by
-completion time changes its distribution; the resulting score identity is derived here.
+completion time can change its distribution; the resulting score identity is derived here.
+
+The declarations are algebraic. The weights `s i ^ r - s (i + 1) ^ r` in `mean` are the
+probabilities that the fastest of `r` runs finishes in bin `i` when `r` is positive, `s` is the
+common survival sequence of the replicas (nonincreasing, from `1` at bin `0` to `0` after the last
+bin), the replicas are independent, and ties are broken independently of the scores given the
+durations; `z i` is then the conditional mean score given the bin. Under the uniform-draw reading
+of `bins`, the ticket type must be nonempty.
 -/
 
 @[expose] public section
 namespace MathlibExt.Probability.FastestReplicaScoreBias
 open Finset
 
-/-- **Count replicas finishing first in a time bin.** Each run draws an independent uniform
-ticket from a finite set and has the given integer duration. Among $r$ runs the number of
-ticket tuples whose minimum duration equals $k$ is the difference of two survival-count
-powers. The subtraction compares the events that every duration is at least $k$ and at least
-$k+1$. When there are no replicas the resulting bin counts vanish.
+/-- **Count replicas finishing first in a time bin.** Let $A$ be a finite type (possibly empty)
+and $t : A \to \mathbb{N}$ a duration. For all $r, k \in \mathbb{N}$, the number of maps
+$u : \{0,\dots,r-1\} \to A$ such that $t(u_i) \ge k$ for every $i$ but not $t(u_i) \ge k+1$ for
+every $i$ equals $N_k^r - N_{k+1}^r$, where $N_j$ is the number of $x \in A$ with $t(x) \ge j$.
+For $r = 0$ both sides are zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, independent repetitions and error reduction, pp. 22–23; §2.3.1, Algorithm 2.24, p. 24.
@@ -51,22 +58,22 @@ theorem bins {A : Type*} [Fintype A] (t : A → ℕ) (r k : ℕ) :
         U k \ U (k+1) := by ext u; simp [U]
   rw [eq,card_sdiff_of_subset sub,count,count]
 
-/-- **Mean score of the first finisher.** Multiply each conditional score by the
-probability that the fastest duration occupies its bin. Runs must be independent and ties
-resolved without inspecting scores for the race interpretation. The inputs are the tails
-of a single-run duration law and the conditional mean given each duration.
+/-- **Mean score of the first finisher.** For $n, r \in \mathbb{N}$ and real sequences $s, z$,
+`mean n r s z` is the sum over the bins $i = 0, \dots, n$ of $z_i (s_i^r - s_{i+1}^r)$. The
+sequences are arbitrary; for $r = 0$ every term, hence the sum, is zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, independent repetitions and error reduction, pp. 22–23; §2.3.1, Algorithm 2.24, p. 24.
 The book averages independent observations. Choosing by duration instead is modeled here. -/
 noncomputable def mean (n r : ℕ) (s z : ℕ → ℝ) := ∑ i ∈ range (n+1),z i*(s i^r-s (i+1)^r)
 
-/-- **Bias from adding one replica.** For finite ordered duration bins with survival
-one at entry and zero after the last bin, adding one run to a nonempty independent race
-reduces the mean of a score nondecreasing with duration. The exact decrement weights each
-score jump by the probability that all old runs reach this boundary but the new run does
-not. Equality occurs precisely when each boundary with survival strictly between zero and
-one has zero score jump. A constant conditional mean is therefore race-invariant.
+/-- **Bias from adding one replica.** Let $n, r \in \mathbb{N}$ and let $s, z$ be real
+sequences with $s_0 = 1$, $s_{n+1} = 0$, $0 \le s_{i+1} \le 1$ for every $i < n$, and
+$z_0 \le z_1 \le \dots \le z_n$ (no monotonicity of $s$ is assumed). Then
+`mean n (r+1) s z - mean n (r+2) s z` equals
+$\sum_{i<n} (z_{i+1} - z_i)\, s_{i+1}^{r+1} (1 - s_{i+1})$; hence
+`mean n (r+2) s z ≤ mean n (r+1) s z`, with equality if and only if $z_i = z_{i+1}$ for every
+$i < n$ with $0 < s_{i+1} < 1$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, independent repetitions and error reduction, pp. 22–23; §2.3.1, Algorithm 2.24, p. 24.
