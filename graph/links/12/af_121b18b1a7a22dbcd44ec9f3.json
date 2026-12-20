@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/tree-percolation/tree-gf-has-deriv-at-one.md"}], "id": "af_121b18b1a7a22dbcd44ec9f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.treeGF_hasDerivAt_one"}}]}

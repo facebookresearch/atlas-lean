@@ -9,12 +9,12 @@ Each bottleneck augmentation saturates at least one level arc, which stays satur
 ## Depends on
 
 - [Level networks and blocking flows](level-networks-and-blocking-flows.md)
-- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
+- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
 
 ## Proof depends on
 
 - [Dinitz phase lemma](dinitz-phase-lemma.md)
-- [Weak duality for flows and cuts](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/flow-value-le-cut-capacity.md)
+- [Weak duality for flows and cuts](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/flow-value-le-cut-capacity.md)
 
 ## Sources
 

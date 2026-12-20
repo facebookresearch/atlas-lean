@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/kermack-mckendrick-sir-model/occupancy-sir-life-cycle.md"}], "id": "af_10577d8d3da11d85990babad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.DecoratedAgeOfInfection.occupancy_sirLifeCycle"}}]}

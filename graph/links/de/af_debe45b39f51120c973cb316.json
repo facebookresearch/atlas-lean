@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/maximal-colimits/maximal-preserves-colimits.md"}], "id": "af_debe45b39f51120c973cb316", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.maximal_preservesColimits"}}]}

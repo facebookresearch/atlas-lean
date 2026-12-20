@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/shapley-table-ret-real.md"}], "id": "af_1af1202207b27ffc49790fd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CoalitionalGames.shapleyTable_ret_real"}}]}

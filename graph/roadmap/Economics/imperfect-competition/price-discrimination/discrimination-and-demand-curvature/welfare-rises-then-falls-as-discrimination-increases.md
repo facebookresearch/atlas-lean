@@ -41,8 +41,8 @@ subintervals of $[0, \hat r]$ and of $[\hat r, r^*]$ gives the monotonicity.
 - [Marginal welfare effect and the welfare-to-curvature ratios](welfare-effect-and-the-ratio-difference.md)
 - [Discrimination reduces welfare when strong-market demand is at least as convex](discrimination-reduces-welfare-when-strong-demand-is-at-least-as-convex.md)
 - [Discrimination raises welfare when weak-market inverse demand is more convex at the discriminatory prices](discrimination-raises-welfare-when-weak-inverse-demand-is-more-convex.md)
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

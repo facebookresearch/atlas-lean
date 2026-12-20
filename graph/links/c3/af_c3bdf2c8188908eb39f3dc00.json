@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/kripke-semantics/satisfies-iff.md"}], "id": "af_c3bdf2c8188908eb39f3dc00", "object": [{"location": {"declaration": "Cslib.Modal.BoundedMorphism.satisfies_iff"}}]}

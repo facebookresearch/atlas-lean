@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/motivic-homotopy-theory/motivic-power-operations/motivic-power-descent-models/map.md"}], "id": "af_8de295745a74e4ba35dca5c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MotivicPowerDescentModels.PullbackPowerBundle.map"}}]}

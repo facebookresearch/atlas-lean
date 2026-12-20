@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/tensor/tensor-associator-inv-hom.md"}], "id": "af_7cfefabee23efeb3884a2498", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.tensorπ_associator_inv_hom"}}]}

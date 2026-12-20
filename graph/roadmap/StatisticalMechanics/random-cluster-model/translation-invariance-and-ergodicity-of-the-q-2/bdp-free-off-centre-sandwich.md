@@ -6,8 +6,8 @@ For $d, N \in \mathbb{N}$, the free off-centre sandwich holds when for every edg
 
 - [Logistic function $e^t/(1+e^t)$](../convexity-of-the-free-energy-and-edge-densities/fsc-logistic.md)
 - [Edge marginal of a mass function](../fkg-inequality-and-monotonicity-of-random-cluste/edge-marg-prob.md)
-- [Nearest-neighbour graph on a box](../infinite-volume-random-cluster-measures/finite-and-infinite-volume-fk-measures-on-d/box-graph.md)
-- [Vertices of the box $\{-n, \dots, n\}^d$](../infinite-volume-random-cluster-measures/finite-and-infinite-volume-fk-measures-on-d/box-verts.md)
-- [Inclusion of box edges into $\mathbb{Z}^d$](../infinite-volume-random-cluster-measures/finite-and-infinite-volume-fk-measures-on-d/edge-incl.md)
+- [Nearest-neighbour graph on a box](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/box-graph.md)
+- [Vertices of the box $\{-n, \dots, n\}^d$](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/box-verts.md)
+- [Inclusion of box edges into $\mathbb{Z}^d$](../infinite-volume-random-cluster-measures/infinite-volume-limits-invariance-mixing-connectivity/finite-and-infinite-volume-fk-measures-on-d/edge-incl.md)
 - [Free infinite-volume edge density](../per-box-agreement-of-free-and-wired-random-clust/free-edge-density.md)
 - [Probability of an ambient FK configuration](../random-cluster-measures-on-finite-graphs/fk-prob.md)

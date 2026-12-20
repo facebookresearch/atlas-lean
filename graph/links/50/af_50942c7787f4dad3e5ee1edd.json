@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/of-turing-reducible.md"}], "id": "af_50942c7787f4dad3e5ee1edd", "object": [{"location": {"declaration": "Cslib.Decidability.ComputablePred.of_turingReducible"}}]}

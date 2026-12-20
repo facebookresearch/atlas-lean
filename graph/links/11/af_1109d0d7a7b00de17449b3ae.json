@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/hopf-division/finrank-le-two-of-symmetric-division.md"}], "id": "af_1109d0d7a7b00de17449b3ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "LinearMap.finrank_le_two_of_symmetric_division"}}]}

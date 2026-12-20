@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/session-typing-up-to-protocol-equivalence/part-05/weaken-completed.md"}], "id": "af_2bbb7f6d22cb7c68ab57a796", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Conversion.RankedType.weaken_completed"}}]}

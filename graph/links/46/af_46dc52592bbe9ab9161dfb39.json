@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/logistic-and-delayed-growth/logistic-piecewise-constant/roots-norm-lt-one-iff.md"}], "id": "af_46dc52592bbe9ab9161dfb39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.LogisticPiecewiseConstant.roots_norm_lt_one_iff"}}]}

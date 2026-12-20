@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/halts-on-iff-halts-from.md"}], "id": "af_6afda478de8897512762679f", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.haltsOn_iff_haltsFrom"}}]}

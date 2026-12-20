@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-probability-moments-least-squares-and-mod/is-unit-transpose-mul-self-iff.md"}], "id": "af_2a9f43b1cca924a76f80ba81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.isUnit_transpose_mul_self_iff"}}]}
