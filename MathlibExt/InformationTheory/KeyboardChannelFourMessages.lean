@@ -50,8 +50,9 @@ private lemma ceiling (f : Fin 4 → Fin 9) (g : Fin 9 → Fin 4) : success f g 
       rw [sum_add_distrib, sum_add_distrib, ←mul_sum, num, ends]; simp
     _ ≤ _ := by omega
 
-/-- **Deterministic four-message keyboard codes have optimal average error one in forty.**
-The keys form a path. Each available one-step move occurs with probability one tenth;
+/-- **Deterministic four-message codes on the nine-key noisy keyboard have optimal average
+error one in forty.**
+The nine keys form a path. Each available one-step move occurs with probability one tenth;
 the remaining probability stays on the key. With four equiprobable messages and one use,
 no deterministic encoder `Fin 4 → Fin 9` and decoder `Fin 9 → Fin 4` (always outputting a
 message, with no erasure) can have more than 39 successful outcomes in 40 equally weighted
