@@ -113,7 +113,8 @@ imposed on the output distribution or invertibility of the map.
 Sources: J. Daemen, R. Govaerts and J. Vandewalle, “Correlation Matrices”, Definition 1
 and §4, https://doi.org/10.1007/3-540-60590-8_21 (with the mask index order transposed);
 J. Daemen, *Cipher and Hash Function Design*, §5.4.2;
-C. Carlet, *Boolean Functions for Cryptography and Coding Theory*, §2.3 and §3.4.
+C. Carlet,
+*Boolean Functions for Cryptography and Coding Theory*, §2.3 and §3.4 (not read; unverified).
 The theorem proved here holds for all natural widths `n, m : ℕ`, including zero widths. -/
 public theorem signedMaskCorrelationMatrix_spec (n m : ℕ)
     (S : (Fin n → Bool) → (Fin m → Bool)) (u : Fin n → Bool) (v : Fin m → Bool) :

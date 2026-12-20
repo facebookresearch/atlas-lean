@@ -117,7 +117,8 @@ randomizes with the single constant `γ` on the tie set `q = k * p`, has null si
 has alternative weight at least that of every test of null size at most `α`.
 
 Source: J. Neyman and E. S. Pearson (1933), DOI `10.1098/rsta.1933.0009`; E. L. Lehmann and
-J. P. Romano, *Testing Statistical Hypotheses*, 3rd ed., Theorem 3.2.1 (i)–(ii).
+J. P. Romano,
+*Testing Statistical Hypotheses*, 3rd ed., Theorem 3.2.1 (i)–(ii) (not read; unverified).
 In the theorem proved here, no normalization of the nonnegative alternative weight `q` is needed. -/
 theorem exists_exact_size_most_powerful_finite
     {Ω : Type*} [Fintype Ω]
