@@ -15,7 +15,7 @@ $$\begin{aligned} (\cosh z-\cos z)A+(\sinh z-\sin z)B&=0,\\ (\sinh z+\sin z)A+(\
 
 ## Proof depends on
 
-- [Positive-parameter profiles at a left beam end](positive-parameter-profiles-at-a-left-beam-end.md)
+- [Positive-parameter profiles with a clamped left end](left-clamped-beam-profile.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 - [A singular real 2 × 2 matrix has exactly the eigenvalues 0 and tr M](../../../../Analysis/partial-differential-equations/bifurcation-of-turing-pattern-branches/exists-eigenvector-iff-of-det-eq-zero.md): a singular real two-by-two boundary matrix has a nonzero null vector; its real or imaginary part supplies a real one.
 

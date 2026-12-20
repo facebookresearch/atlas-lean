@@ -28,7 +28,7 @@ with real $(A,B)\ne(0,0)$ satisfying $X''(L)=X^{(3)}(L)=0$. The comparison exclu
 
 ## Proof depends on
 
-- [Positive-parameter profiles at a left beam end](positive-parameter-profiles-at-a-left-beam-end.md)
+- [Positive-parameter profiles with a free left end](left-free-beam-profile.md)
 - [Mode Family traces](../beam-modes-simply-supported-mode-and-clamped-fre/mode-family-traces.md): the two right-end derivatives for the coefficient vector $(A,B,A,B)$.
 - [Positive eigenvalues for two clamped ends](positive-eigenvalues-for-two-clamped-ends.md)
 
