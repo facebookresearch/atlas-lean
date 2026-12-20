@@ -28,6 +28,8 @@ Fix $n\geq2$. Two polynomials over $\mathbb Z/n\mathbb Z$ may have different coe
 - [Factorial degrees for a prime-power modulus](prime-power-factorial-degrees.md) — the factorial degrees are exactly the positive multiples of the prime up to the top threshold.
 - [Counting bounded null polynomials modulo a prime power](prime-power-bounded-null-count.md) — count the degree-bounded kernel of polynomial evaluation using factorial valuations.
 - [Factorial valuation deficits sum to the prime-power thresholds](prime-power-threshold-sum.md) — convert the exponent obtained from the bounded-degree count into a sum over all levels.
+- [Factorial degrees and multipliers modulo ninety](modulus-ninety-factorial-data.md) — Computes the four degree–multiplier pairs from the factorial gcds.
+- [Counting null polynomials of degree less than six modulo ninety](modulus-ninety-bounded-null-count.md) — Counts the remainders that induce the zero function.
 
 ## Related results
 
