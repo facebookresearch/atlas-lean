@@ -30,6 +30,20 @@ Every nonnegative (possibly zero) measure on $(0,\infty)$ that scales dyadically
 - [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](uniqueness-of-laplace-transforms-for-finite-nonn.md)
 - [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page writing $D_1(t)$ and $D_2(t)$ as integrals of explicit kernels in $t\lambda$ against the spectral measure $\mu$, through the [measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md) (Teschl, §3.1, Theorem 3.2, (3.30)–(3.33), for the spectral measure and the calculus);
+- a page defining vague convergence of measures on $(0,\infty)$ and the rescaled measures $\nu_x$, with vague limits obtained from [Helly's selection theorem](../../../../Probability/convergence-of-measures/helly-s-selection-theorem/helly-selection.md);
+- a page on measures with the tail bound $\eta((u,\infty))\le C/u$: the layer-cake formula and passage to vague limits for test functions bounded by a multiple of $\min(1,y^2)$, using [dominated convergence](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md) and [Fubini's theorem](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md);
+- a page showing that a limiting measure with linear first-increment integral scales dyadically, with the octave identity, using [uniqueness of Laplace transforms at the nonnegative integers](uniqueness-of-laplace-transforms-for-finite-nonn.md);
+- a page showing that linear first and second increment integrals force a limiting measure $L'y^{-2}dy$, by density of $\{m\log2+n\log3\}$ in $\mathbb R$;
+- a page for the single-increment characterization (tail bound and dyadic limiting measures);
+- a page for the two-increment criterion and the two limits $2L\log2$ and $L(3\log3-2\log2)$;
+- a page realizing every dyadically scaling measure with finite octave integral as a limiting measure, in the multiplication model;
+- a page for the diagonal example $Ae_j=2^je_j$ with a first slope but no tail limit.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=116), §3.1, Theorem 3.2, (3.30)–(3.33), printed pp. 104–105, for the setting: the spectral measure of a vector and the Borel functional calculus of a self-adjoint operator.
