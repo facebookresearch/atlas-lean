@@ -37,6 +37,9 @@ Let $F\in\mathbb C[X]$ have degree $n\ge2$ and leading coefficient $a_n$ with $1
 - [Fixed separation factors guarantee success after Graeffe iteration](constant-separation.md)
 - [Graeffe iteration reaches the unaccelerated Pellet separation radii](graeffe-pellet-separation-radii.md) — Turns the fixed isolation factors into the degree-dependent radii needed for the coefficient test.
 - [Power-of-two normalization preserves the Pellet test](pellet-normalization-invariance.md) — Normalizes the leading coefficient without changing the root multiset or the strict comparison.
+- [The Graeffe iteration budget](graeffe-iteration-budget.md) — gives the exact number of root-squaring steps as a function of the degree.
+- [An integer cutoff for the Graeffe iteration budget](graeffe-budget-integer-cutoff.md) — determines whether a given number of steps meets the budget using integer powers.
+- [Graeffe iteration squares an overall scalar factor](graeffe-iterates-under-scaling.md) — explains why scalar normalization does not affect the final coefficient comparison.
 
 ## Related results
 
