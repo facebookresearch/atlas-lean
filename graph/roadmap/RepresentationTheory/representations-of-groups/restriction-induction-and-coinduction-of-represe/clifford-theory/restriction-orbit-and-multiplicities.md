@@ -16,10 +16,16 @@ Let $N\trianglelefteq G$ with $G$ finite, let $k$ be any field, and let $U$ be a
 
 - [A translate realizes the conjugate normal-subgroup module](translate-realizes-conjugate-module.md)
 - [Clifford’s theorem on semisimplicity of restriction](semisimple-restriction-to-a-normal-subgroup.md)
+- [Semisimple modules and complements](../../../../Algebra/modules/simple-and-semisimple-modules/complements.md)
+- [Submodule](../../../../Algebra/modules/submodule.md)
 
 ## Expansion
 
-Proof input to attach: the characterization of each homogeneous summand as the largest submodule that is a direct sum of copies of its simple type (Webb, Corollary 1.2.7, p. 10; proof of Theorem 5.3.2, pp. 79–80).
+- Prove that the restriction of $U$ to $k[N]$ is a direct sum of simple $k[N]$-modules ([Clifford’s theorem on semisimplicity of restriction](semisimple-restriction-to-a-normal-subgroup.md)).
+- Prove that in a [semisimple](../../../../Algebra/modules/simple-and-semisimple-modules/complements.md) module $\bigoplus_{i=1}^r S_i^{\oplus a_i}$ over a ring with $1$, with pairwise nonisomorphic simple $S_i$, each summand $S_i^{\oplus a_i}$ is the unique largest [submodule](../../../../Algebra/modules/submodule.md) that is a direct sum of copies of $S_i$ (Webb, 2016, §1.2, Corollary 1.2.7 and its proof, p. 10).
+- Prove that for $g\in G$ and a simple $k[N]$-submodule $W$ of the restriction of $U$, the map ${}^gW\to gW$, $w\mapsto g\cdot w$, is an isomorphism of $k[N]$-modules, where $gW$ carries the action inherited from $U$ ([A translate realizes the conjugate normal-subgroup module](translate-realizes-conjugate-module.md)).
+- Prove that each $g\in G$ maps the homogeneous component of type $S_i$ onto a homogeneous component (Webb, 2016, §5.3, proof of Theorem 5.3.2, pp. 79–80).
+- Prove that the sum of the translates $gC$, $g\in G$, of one homogeneous component $C$ is a nonzero $G$-invariant submodule of $U$, and hence equals $U$ (Webb, 2016, §5.3, proof of Theorem 5.3.2, p. 80).
 
 ## Sources
 
