@@ -104,8 +104,8 @@ a transcendence basis, and extensions of the rescalings of that basis to field a
 No continuity for the usual complex topology is asserted for those choices.
 
 Source: The cardinality question is posed as an exercise in Pete L. Clark, *Algebraic Number
-Theory II*, §11.5, Exercise 2.27, p. 81, following the example of multi-completeness,
-<https://web.archive.org/web/20211114060904id_/http://alpha.math.uga.edu/~pete/8410FULL.pdf#page=81>.
+Theory II*, §11.5, Exercise 2.27, p. 81, following the example of multi-completeness
+(not read; unverified).
 The fixed-prime construction is derived here. -/
 public theorem complete_complex_norms_over_one_prime (p : ℕ) [hp : Fact p.Prime] :
     ∃ V : Set ℝ → AbsoluteValue ℂ ℝ,
