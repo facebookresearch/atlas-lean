@@ -257,66 +257,6 @@ private theorem isBinaryHierarchy_swap {S : Finset α} {H : Finset (Finset α)}
     exact ⟨D₁, hne_of_mem D₁ hD₁ (key hD₁ hD₂ hd hDC), D₂,
       hne_of_mem D₂ hD₂ (key hD₂ hD₁ hd.symm (by rw [union_comm]; exact hDC)), hd, hDC⟩
 
--- The nonempty restrictions to a nonempty subset `Y` of `S` of the members of a binary hierarchy
--- on `S` form a binary hierarchy on `Y`.
-private theorem isBinaryHierarchy_restrict {S Y : Finset α} {H : Finset (Finset α)}
-    (hH : IsBinaryHierarchy S H) (hYS : Y ⊆ S) (hY : Y.Nonempty) :
-    IsBinaryHierarchy Y ((H.image (· ∩ Y)).filter (·.Nonempty)) := by
-  obtain ⟨hS, hsub, hsing, hnest, hbin⟩ := hH
-  have hmem : ∀ {C}, C ∈ (H.image (· ∩ Y)).filter (·.Nonempty) ↔
-      C.Nonempty ∧ ∃ D ∈ H, D ∩ Y = C := by
-    intro C
-    rw [mem_filter, mem_image]
-    tauto
-  refine ⟨hmem.2 ⟨hY, S, hS, inter_eq_right.2 hYS⟩, fun C hC => ?_, fun x hx => ?_,
-    fun C hC D hD => ?_, fun C hC hcard => ?_⟩
-  · obtain ⟨hne, D, -, rfl⟩ := hmem.1 hC
-    exact ⟨hne, inter_subset_right⟩
-  · refine hmem.2 ⟨singleton_nonempty x, {x}, hsing x (hYS hx), ?_⟩
-    ext y
-    simp only [mem_inter, mem_singleton]
-    constructor
-    · exact fun h => h.1
-    · rintro rfl
-      exact ⟨rfl, hx⟩
-  · obtain ⟨-, C₀, hC₀, rfl⟩ := hmem.1 hC
-    obtain ⟨-, D₀, hD₀, rfl⟩ := hmem.1 hD
-    rcases hnest C₀ hC₀ D₀ hD₀ with h | h | h
-    · exact Or.inl (inter_subset_inter_right h)
-    · exact Or.inr (Or.inl (inter_subset_inter_right h))
-    · exact Or.inr (Or.inr (disjoint_of_subset_left inter_subset_left
-        (disjoint_of_subset_right inter_subset_left h)))
-  · obtain ⟨hCne, -⟩ := hmem.1 hC
-    -- A member of `H` of least size whose restriction is `C`.
-    have hex : (H.filter fun D => D ∩ Y = C).Nonempty := by
-      obtain ⟨-, D, hD, hDC⟩ := hmem.1 hC
-      exact ⟨D, mem_filter.2 ⟨hD, hDC⟩⟩
-    obtain ⟨C₀, hC₀, hmin⟩ := exists_min_image _ card hex
-    rw [mem_filter] at hC₀
-    obtain ⟨hC₀H, hC₀C⟩ := hC₀
-    have hcard₀ : 1 < C₀.card := hcard.trans_le (hC₀C ▸ card_le_card inter_subset_left)
-    obtain ⟨D₁, hD₁, D₂, hD₂, hd, hDC⟩ := hbin C₀ hC₀H hcard₀
-    have hD₁ne := (hsub D₁ hD₁).1
-    have hD₂ne := (hsub D₂ hD₂).1
-    have hcardD : C₀.card = D₁.card + D₂.card := by rw [← hDC, card_union_of_disjoint hd]
-    have hrestr : D₁ ∩ Y ∪ D₂ ∩ Y = C := by rw [← union_inter_distrib_right, hDC, hC₀C]
-    -- Both restrictions are nonempty, by the minimality of `C₀`.
-    have hne₁ : (D₁ ∩ Y).Nonempty := by
-      by_contra h
-      rw [not_nonempty_iff_eq_empty] at h
-      have := hmin D₂ (mem_filter.2 ⟨hD₂, by rw [← hrestr, h, empty_union]⟩)
-      have := hD₁ne.card_pos
-      omega
-    have hne₂ : (D₂ ∩ Y).Nonempty := by
-      by_contra h
-      rw [not_nonempty_iff_eq_empty] at h
-      have := hmin D₁ (mem_filter.2 ⟨hD₁, by rw [← hrestr, h, union_empty]⟩)
-      have := hD₂ne.card_pos
-      omega
-    exact ⟨_, hmem.2 ⟨hne₁, D₁, hD₁, rfl⟩, _, hmem.2 ⟨hne₂, D₂, hD₂, rfl⟩,
-      disjoint_of_subset_left inter_subset_left (disjoint_of_subset_right inter_subset_left hd),
-      hrestr⟩
-
 -- A binary hierarchy pulls back along an embedding.
 private theorem isBinaryHierarchy_of_map {β : Type*} [DecidableEq β] (e : β ↪ α) {S : Finset β}
     {H : Finset (Finset β)} (h : IsBinaryHierarchy (S.map e) (H.image (·.map e))) :
@@ -356,19 +296,6 @@ variable {X : Type} [Fintype X] [DecidableEq X]
 private noncomputable def restrictedSplits (T : UnrootedBinaryTree X) (Y : Finset X) :
     Finset (Finset X) :=
   ((edgeSplits T).image (· ∩ Y)).filter fun A => A.Nonempty ∧ A ≠ Y
-
--- The clusters of a tree seen from the leaf of `b` are its splits not containing `b`.
-private theorem clusterSet_eq_filter {Z : Type} [Fintype Z] [DecidableEq Z]
-    (U : UnrootedBinaryTree Z) (b : Z) : clusterSet U b = (edgeSplits U).filter (b ∉ ·) := by
-  rw [← splitSet_eq_edgeSplits U b, splitSet, filter_union]
-  ext C
-  simp only [mem_union, mem_filter, mem_image]
-  constructor
-  · intro hC
-    exact Or.inl ⟨hC, notMem_of_mem_clusterSet U b hC⟩
-  · rintro (⟨hC, -⟩ | ⟨⟨D, hD, rfl⟩, hb⟩)
-    · exact hC
-    · exact absurd (mem_compl.2 (notMem_of_mem_clusterSet U b hD)) hb
 
 -- Two trees with the same splits are isomorphic.
 private theorem iso_of_edgeSplits_eq {Z : Type} [Fintype Z] [DecidableEq Z] [Nonempty Z]

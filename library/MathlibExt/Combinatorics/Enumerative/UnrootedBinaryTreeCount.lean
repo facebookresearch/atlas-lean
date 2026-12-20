@@ -377,6 +377,72 @@ theorem isBinaryHierarchy_filter {α : Type u} [DecidableEq α] {S D : Finset α
     · exact (hu ▸ Finset.subset_union_left).trans hC.2
     · exact (hu ▸ Finset.subset_union_right).trans hC.2
 
+open Finset in
+/-- **Restricting a binary hierarchy to a subset.** Let $S$ be a finite set, $Y \subseteq S$ a
+nonempty subset, and $H$ a binary hierarchy on $S$: a family of nonempty subsets of $S$ that
+contains $S$ and every singleton $\{x\}$ with $x \in S$, any two of whose members are nested or
+disjoint, and each of whose members with at least two elements is the union of two disjoint
+members. Then the nonempty sets $C \cap Y$, for $C \in H$, form a binary hierarchy on $Y$.
+
+Source: derived here. -/
+theorem isBinaryHierarchy_restrict {α : Type*} [DecidableEq α] {S Y : Finset α}
+    {H : Finset (Finset α)} (hH : IsBinaryHierarchy S H) (hYS : Y ⊆ S) (hY : Y.Nonempty) :
+    IsBinaryHierarchy Y ((H.image (· ∩ Y)).filter (·.Nonempty)) := by
+  obtain ⟨hS, hsub, hsing, hnest, hbin⟩ := hH
+  have hmem : ∀ {C}, C ∈ (H.image (· ∩ Y)).filter (·.Nonempty) ↔
+      C.Nonempty ∧ ∃ D ∈ H, D ∩ Y = C := by
+    intro C
+    rw [mem_filter, mem_image]
+    tauto
+  refine ⟨hmem.2 ⟨hY, S, hS, inter_eq_right.2 hYS⟩, fun C hC => ?_, fun x hx => ?_,
+    fun C hC D hD => ?_, fun C hC hcard => ?_⟩
+  · obtain ⟨hne, D, -, rfl⟩ := hmem.1 hC
+    exact ⟨hne, inter_subset_right⟩
+  · refine hmem.2 ⟨singleton_nonempty x, {x}, hsing x (hYS hx), ?_⟩
+    ext y
+    simp only [mem_inter, mem_singleton]
+    constructor
+    · exact fun h => h.1
+    · rintro rfl
+      exact ⟨rfl, hx⟩
+  · obtain ⟨-, C₀, hC₀, rfl⟩ := hmem.1 hC
+    obtain ⟨-, D₀, hD₀, rfl⟩ := hmem.1 hD
+    rcases hnest C₀ hC₀ D₀ hD₀ with h | h | h
+    · exact Or.inl (inter_subset_inter_right h)
+    · exact Or.inr (Or.inl (inter_subset_inter_right h))
+    · exact Or.inr (Or.inr (disjoint_of_subset_left inter_subset_left
+        (disjoint_of_subset_right inter_subset_left h)))
+  · obtain ⟨hCne, -⟩ := hmem.1 hC
+    -- A member of `H` of least size whose restriction is `C`.
+    have hex : (H.filter fun D => D ∩ Y = C).Nonempty := by
+      obtain ⟨-, D, hD, hDC⟩ := hmem.1 hC
+      exact ⟨D, mem_filter.2 ⟨hD, hDC⟩⟩
+    obtain ⟨C₀, hC₀, hmin⟩ := exists_min_image _ card hex
+    rw [mem_filter] at hC₀
+    obtain ⟨hC₀H, hC₀C⟩ := hC₀
+    have hcard₀ : 1 < C₀.card := hcard.trans_le (hC₀C ▸ card_le_card inter_subset_left)
+    obtain ⟨D₁, hD₁, D₂, hD₂, hd, hDC⟩ := hbin C₀ hC₀H hcard₀
+    have hD₁ne := (hsub D₁ hD₁).1
+    have hD₂ne := (hsub D₂ hD₂).1
+    have hcardD : C₀.card = D₁.card + D₂.card := by rw [← hDC, card_union_of_disjoint hd]
+    have hrestr : D₁ ∩ Y ∪ D₂ ∩ Y = C := by rw [← union_inter_distrib_right, hDC, hC₀C]
+    -- Both restrictions are nonempty, by the minimality of `C₀`.
+    have hne₁ : (D₁ ∩ Y).Nonempty := by
+      by_contra h
+      rw [not_nonempty_iff_eq_empty] at h
+      have := hmin D₂ (mem_filter.2 ⟨hD₂, by rw [← hrestr, h, empty_union]⟩)
+      have := hD₁ne.card_pos
+      omega
+    have hne₂ : (D₂ ∩ Y).Nonempty := by
+      by_contra h
+      rw [not_nonempty_iff_eq_empty] at h
+      have := hmin D₁ (mem_filter.2 ⟨hD₁, by rw [← hrestr, h, union_empty]⟩)
+      have := hD₂ne.card_pos
+      omega
+    exact ⟨_, hmem.2 ⟨hne₁, D₁, hD₁, rfl⟩, _, hmem.2 ⟨hne₂, D₂, hD₂, rfl⟩,
+      disjoint_of_subset_left inter_subset_left (disjoint_of_subset_right inter_subset_left hd),
+      hrestr⟩
+
 /-- In a binary hierarchy, a member `C` contained in the union of two disjoint members `D₁` and
 `D₂` is that union or lies inside `D₁` or inside `D₂`. -/
 private theorem eq_union_or_subset_of_subset_union {α : Type*} [DecidableEq α] {S : Finset α}
