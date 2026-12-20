@@ -2,7 +2,7 @@
 
 **Question as posed (TOPP 70).** For which numbers of sectors $k$ is there a finite $t_k$ such that for every finite planar set $P$, the graph $YY_k(P)$ is a geometric $t_k$-spanner? Uniformity here means independence from $P$ for a fixed $k$, not that the same number must work for all $k$.
 
-The [degree bound](../degree-bound-for-yao-yao-graphs.md) is not a stretch bound. The [odd-count counterexamples](../odd-yao-yao-nonspanner-proof/odd-yao-yao-nonspanner-theorem.md) exclude every fixed odd $k\ge3$ under their convention. The [large-even theorem](../large-even-yao-yao-spanner-proof/large-even-yao-yao-spanner-theorem.md) gives a positive result for even $k\ge84$ under its convention, while the [multiples-of-six theorem](multiple-of-six-yao-yao-spanners.md) gives positive results at $36,42,48,54,60,66,72,78$ as well as at larger multiples of six. Neither positive theorem supplies a verdict for every smaller even count. These results are not a classification of all cone counts.
+The [degree bound](../degree-bound-for-yao-yao-graphs.md) is not a stretch bound. The [odd-count counterexamples](../odd-yao-yao-nonspanner-proof/odd-cone-counts-have-unbounded-yao-yao-stretch.md) exclude every fixed odd $k\ge3$ under their convention. The [large-even theorem](../large-even-yao-yao-spanner-proof/large-even-yao-yao-spanner-theorem.md) gives a positive result for even $k\ge84$ under its convention, while the [multiples-of-six theorem](multiple-of-six-yao-yao-spanners.md) gives positive results at $36,42,48,54,60,66,72,78$ as well as at larger multiples of six. Neither positive theorem supplies a verdict for every smaller even count. These results are not a classification of all cone counts.
 
 ## Depends on
 

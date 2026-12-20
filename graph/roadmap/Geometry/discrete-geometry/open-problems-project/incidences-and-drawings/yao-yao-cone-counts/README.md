@@ -6,4 +6,4 @@ The number of cones affects whether incoming-edge pruning preserves uniformly sh
 - [Yao–Yao spanners with a multiple of six cones](multiple-of-six-yao-yao-spanners.md)
 - [Short Yao–Yao paths for six-cone Theta edges](six-cone-theta-edge-replacement.md)
 
-See also the [odd-count counterexamples](../odd-yao-yao-nonspanner-proof/odd-yao-yao-nonspanner-theorem.md) and the [theorem for all even counts from 84 onward](../large-even-yao-yao-spanner-proof/large-even-yao-yao-spanner-theorem.md).
+See also the [odd-count counterexamples](../odd-yao-yao-nonspanner-proof/odd-cone-counts-have-unbounded-yao-yao-stretch.md) and the [theorem for all even counts from 84 onward](../large-even-yao-yao-spanner-proof/large-even-yao-yao-spanner-theorem.md).
