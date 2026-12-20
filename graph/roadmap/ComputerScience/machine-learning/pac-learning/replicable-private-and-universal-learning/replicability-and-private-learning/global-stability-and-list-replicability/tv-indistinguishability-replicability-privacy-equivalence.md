@@ -25,7 +25,7 @@ Replicability implies TV indistinguishability because for fixed samples the prob
 - [Replicable heavy hitters with domain-independent sample complexity](replicable-heavy-hitters.md)
 - [Private learning requires log-star of the Littlestone dimension samples](../private-learning-and-littlestone-classes/private-learning-requires-log-star-littlestone.md)
 - [Finite Littlestone dimension implies private learnability](../private-learning-and-littlestone-classes/littlestone-classes-are-privately-learnable.md)
-- [Global stability and list replicability of learning rules](global-stability-and-list-replicability.md)
+- [Global stability of a learning rule on realizable distributions](globally-stable-learning-rule.md)
 - [Sample-efficient reductions between replicability and approximate differential privacy](replicability-privacy-reductions.md)
 
 ## Sources
