@@ -332,14 +332,34 @@ private theorem basis_inverse {ι κ : Type*} [Fintype ι] [DecidableEq ι]
           Complex.ofReal_div]
       _ = (resolventKernel ρ σ t : ℂ) := by rw [hk, Complex.ofReal_sum]
 
-/-- For positive semidefinite complex matrices `ρ, σ` and real `t > 0`, the resolvent
-objective attains its maximum, `resolventKernel ρ σ t`.
-In arbitrary orthonormal eigenbases `u`, `v` of `ρ`, `σ`, the matrix units `vᵢ uⱼᴴ`
-form a Hilbert–Schmidt orthonormal basis diagonalizing `L_σ + t R_ρ`. Their coefficients
-in `ρ` vanish on zero eigenvalues of this operator, and the kernel is the double sum
-of squared coefficients divided by `μᵢ + t λⱼ`. Real division assigns zero to every
-zero-denominator term. For positive definite `σ`, the operator is a linear equivalence;
-its inverse applied to `ρ` attains the maximum, whose value is `Tr (ρ A⁻¹(ρ))`.
+/-- For positive semidefinite complex matrices $\rho,\sigma$ on a finite index type and real
+$t > 0$, write
+$$
+R_t(\rho,\sigma) = \sup_X \Big( 2\operatorname{Re}\operatorname{Tr}(X^*\rho) -
+\operatorname{Re}\operatorname{Tr}(X^*\sigma X) -
+t\operatorname{Re}\operatorname{Tr}(X^*X\rho) \Big)
+$$
+for the resolvent kernel `resolventKernel ρ σ t`, the supremum of the resolvent objective over
+all square complex matrices $X$ of the same shape. The supremum is attained, also for
+singular $\sigma$.
+
+Let $A = L_\sigma + tR_\rho$ be the operator $X \mapsto \sigma X + tX\rho$
+(`resolventOperator ρ σ t`), with the Hilbert–Schmidt inner product $\operatorname{Tr}(Y^*Z)$
+on matrices and $\langle x,y\rangle = x^*y$ on vectors. For any orthonormal eigenbases
+$\rho u_j = \lambda_j u_j$ and $\sigma v_i = \mu_i v_i$, the matrices $E_{ij} = v_iu_j^*$ form a
+Hilbert–Schmidt orthonormal basis with $A(E_{ij}) = (\mu_i + t\lambda_j)E_{ij}$. The coefficient
+of $\rho$ along $E_{ij}$ is
+$$
+c_{ij} = \operatorname{Tr}(E_{ij}^*\rho) = \lambda_j\langle v_i,u_j\rangle,
+$$
+it vanishes when $\mu_i + t\lambda_j = 0$, and
+$$
+R_t(\rho,\sigma) = \sum_j\sum_i \frac{|c_{ij}|^2}{\mu_i + t\lambda_j} =
+\sum_j\sum_i \frac{\lambda_j^2\,|\langle u_j,v_i\rangle|^2}{\mu_i + t\lambda_j},
+$$
+with every zero-denominator term read as zero. When $\sigma$ is positive definite, $A$ is
+invertible, the supremum is attained at $X = A^{-1}(\rho)$, and
+$R_t(\rho,\sigma) = \operatorname{Tr}(\rho A^{-1}(\rho))$.
 
 The finite index type expresses the finite-dimensional matrix setting of the source;
 no trace normalization or nonemptiness of the index type is required.
