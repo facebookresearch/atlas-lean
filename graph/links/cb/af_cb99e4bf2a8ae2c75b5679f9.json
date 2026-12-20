@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/exists-tree-majority-splits-subset.md"}], "id": "af_cb99e4bf2a8ae2c75b5679f9", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.Splits.exists_tree_majoritySplits_subset"}}]}

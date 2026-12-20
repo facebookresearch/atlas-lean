@@ -11,7 +11,7 @@ $$g_{E(tv)}(dE_{tv}u,dE_{tv}v)=g_p(u,v),\qquad 0\le t\le1.$$
 ## Proof depends on
 
 - [Metric compatibility and zero torsion of the canonical connection](../../levi-civita-connection/canonical-connection-laws.md)
-- [Symmetry of ordinary mixed partials](../../../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
+- [Symmetry of ordinary mixed partials](../../../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
 
 ## Sources
 

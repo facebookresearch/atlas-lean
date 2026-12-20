@@ -6,10 +6,6 @@ on `Ω` (random effect vectors). Define
 
 `C_S(a, b) = ∫ ∑_j ∑_k a_j S_jk b_k dμ = ∫ aᵀ S b dμ`.
 
-The integral of a non-integrable function is taken to be `0`; the integrand is integrable when every
-`a_j` and `b_k` is square integrable. For fixed effect vectors, `aᵀ S b` is the cross moment of the
-scores `xᵀ a` and `xᵀ b` in a target population whose genotypes `x` have raw second moments `S`
-([cross moment of a target phenotype with a polygenic score](integral-pheno-mul-score.md));
-`C_S(a, b)` integrates it over training, which is an expectation when `μ` is a probability measure.
+The integral of a non-integrable function is taken to be `0`.
 For true effects `β` and estimated effects `β̂`, `C_S(β, β̂)`, `C_S(β, β)` and `C_S(β̂, β̂)` are
 called the cross term, the genetic-value term and the score term.

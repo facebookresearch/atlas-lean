@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/logic-problems/token-value.md"}], "id": "af_8b7c46a7ab1d9c4ff8a8f47e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.FiniteGroupEquationSatisfiability.tokenValue"}}]}

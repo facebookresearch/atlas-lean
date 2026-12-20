@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/variable-elimination-and-belief-propagation/max-message.md"}], "id": "af_2243b06344dec6c7c66d8b7a", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.TreeModel.maxMessage"}}]}

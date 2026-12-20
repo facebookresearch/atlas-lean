@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/nonunital-commutator-lie-algebras/of-nonunital-associative-ring-bracket.md"}], "id": "af_53c7bdf0ecb460f7cf15e9b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieRing.of_nonunital_associative_ring_bracket"}}]}

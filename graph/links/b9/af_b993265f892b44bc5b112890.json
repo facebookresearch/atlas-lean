@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/homogeneous-variable-change-aux-comp.md"}], "id": "af_b993265f892b44bc5b112890", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.homogeneousVariableChangeAux_comp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-07/hf-diamond-perm.md"}], "id": "af_7f6e167b9e2b47d4b20b9527", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.hfDiamond_perm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/declassification/weak-indistinguishable.md"}], "id": "af_6577cadb04fe4949b6039d96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.RobustDeclassification.WeakIndistinguishable"}}]}

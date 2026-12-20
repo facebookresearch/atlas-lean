@@ -21,7 +21,7 @@
 - [Shift of a real sequence](shift-seq.md)
 - [Coordinate process on sequence space](coord-seq.md)
 - [Dropping the first term preserves the limsup](limsup-succ-eq.md)
-- [Dropping the first term does not change the liminf](liminf-succ-eq.md)
+- [Shifting a sequence preserves its limit inferior](liminf-succ-eq.md)
 - [Limsup commutes with adding a constant](limsup-add-const.md)
 - [Liminf commutes with adding a constant](liminf-add-const.md)
 - [One-step shift identity for the limsup of partial sums](limsup-shift.md)
@@ -52,3 +52,4 @@
 - [Random-walk dichotomy on sequence space, finite-limit form](dichotomy-product.md)
 - [Random-walk dichotomy](random-walk-dichotomy-zero.md)
 - [Random-walk dichotomy, finite-limit form](random-walk-dichotomy.md)
+- [Drift and diffusion in a lattice walk](drift-and-diffusion-in-a-lattice-walk/README.md)

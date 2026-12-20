@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/optimality/exists-tendsto-bv-dist.md"}], "id": "af_cdd4fa4bb7c64baa2934f5cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.WeakClearance.exists_tendsto_bvDist"}}]}

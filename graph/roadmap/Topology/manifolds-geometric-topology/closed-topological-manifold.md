@@ -11,14 +11,11 @@ Hatcher's definition, at the start of his section on Poincaré duality, asks of 
 - [Compact space](../topological-spaces/compact-space.md)
 - [Hausdorff space](../general-topology/hausdorff-separation/hausdorff-space.md)
 - [Homeomorphism](../topological-spaces/homeomorphism.md)
+- [Topological manifold](topological-manifold.md)
 
 ## Proof depends on
 
 None.
-
-## Expansion
-
-The remaining prerequisite is the topological manifold, with second countability in the convention used here.
 
 ## Sources
 

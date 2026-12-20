@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/sorting-networks-and-the-zero-one-principle/comparator-comp.md"}], "id": "af_266d162cd67ef2f8875b96d2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.comparator_comp"}}]}

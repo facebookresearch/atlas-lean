@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/dirichlet-l-functions/subconvexity-bounds-for-dirichlet-l-functions/dirichlet-subconvexity-exponent-nonneg.md"}], "id": "af_60d91b70c9ba3fe3fd5281f0", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.DirichletSubconvexity.dirichletSubconvexityExponent_nonneg"}}]}

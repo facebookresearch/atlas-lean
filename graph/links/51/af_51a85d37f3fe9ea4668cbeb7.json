@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/circles-and-conics/conics/cone-section-plane.md"}], "id": "af_51a85d37f3fe9ea4668cbeb7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.coneSectionPlane"}}]}

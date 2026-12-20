@@ -2,6 +2,7 @@
 
 Fourier analysis on finite abelian groups and the Boolean cube: DFT and FFT, Plancherel, finite uncertainty, Young and Hausdorff–Young, Riesz–Thorin on finite sets, influences and noise operators.
 
+- [The standard circle character of a cyclic group](the-standard-circle-character-of-a-cyclic-group/README.md)
 - [Fourier analysis on the Boolean cube](fourier-analysis-on-the-boolean-cube/README.md)
 - [Fourier transform on finite abelian groups](fourier-transform-on-finite-abelian-groups/README.md)
 - [Character sums of linear and affine forms over ZMod N](character-sums-of-linear-and-affine-forms-over-z/README.md)
@@ -19,3 +20,6 @@ Fourier analysis on finite abelian groups and the Boolean cube: DFT and FFT, Pla
 - [Symmetrization and the approximate degree of parity](symmetrization-and-the-approximate-degree-of-par/README.md)
 - [Structure factors of finite crystals](structure-factors-of-finite-crystals/README.md)
 - [Normalization of the discrete Fourier transform](normalization-of-the-discrete-fourier-transform/README.md)
+- [Noisy linearity testing and Walsh moments](noisy-linearity/README.md)
+- [Fourier extension from spheres over finite fields](sphere-extension/README.md)
+- [Chebotarev's theorem on minors of the Fourier matrix](chebotarev-minors/README.md)

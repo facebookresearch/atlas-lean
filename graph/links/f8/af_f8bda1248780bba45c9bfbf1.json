@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/list-decoding-bounds/list-decoding/nat-degree-eval-le.md"}], "id": "af_f8bda1248780bba45c9bfbf1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.GuruswamiSudan.natDegree_eval_le"}}]}

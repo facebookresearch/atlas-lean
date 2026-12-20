@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/i-projections/tangent-line-of-x-log-x.md"}], "id": "af_d2e41607ac936168b9fb2d38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.IProjection.mul_log_sub_mul_log_le"}}]}

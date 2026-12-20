@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/gaussian-rate-distortion-converse/gaussian-test-zero-zero.md"}], "id": "af_e36be2b27d89c586e46c4bcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.GaussianDistortionConverse.gaussianTest_zero_zero"}}]}

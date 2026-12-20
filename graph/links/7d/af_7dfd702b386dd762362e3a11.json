@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/additivity-of-derived-functors/left-derived-degree-functor.md"}], "id": "af_7dfd702b386dd762362e3a11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.leftDerivedDegreeFunctor"}}]}

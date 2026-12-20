@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/preference-relations-and-choice/maximal-eq-choice.md"}], "id": "af_7b5733702396f842d1a1d082", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.PreferenceRelation.maximal_eq_choice"}}]}

@@ -12,9 +12,9 @@ for every real $t$. The static rule changes by the same amount every day: $W(t+1
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Hall (2008), first paragraph of the text: "One of the most pervasive weight loss rules states that a cumulative energy deficit of 3500 kcal is required to lose 1 pound of body weight, or equivalently 32.2 MJ per kg. The origin of this rule can be traced back to a calculation that assumes exclusive loss of adipose tissue consisting of 87% fat". Hall (2008), abstract: "The rule of thumb approximately matches the predicted energy density of lost weight in obese subjects with an initial body fat above 30 kg but overestimates the cumulative energy deficit required per unit weight loss for people with lower initial body fat."
+**The source's claims beyond the statement above.** Hall (2008), first paragraph of the text: among the most widespread weight-loss rules is that losing one pound in body weight takes 3500 kcal of cumulative energy deficit, that is, 32.2 MJ per kg; the rule goes back to a calculation in which only adipose tissue, 87% fat, is lost. Hall (2008), abstract: in obese subjects whose initial body fat exceeds 30 kg, the rule of thumb roughly agrees with the energy density predicted for the weight lost, but for people with less initial body fat it overstates how large a cumulative energy deficit each unit of weight lost needs.
 
-Hall and Chow (2013), third paragraph (italics not reproduced): "the typical assumption of a static ΔEB leads to exaggerated weight loss predictions with no plateau". Fourth paragraph (italics not reproduced): "Conservation of energy requires that the cumulative energy deficit (that is, the integral of ΔEB) equals the energy lost from the body. The 3500-kcal rule was motivated by calculating that a pound of adipose tissue stores approximately 3500 kcal."
+Hall and Chow (2013), third paragraph: assuming, as is usual, that ΔEB stays fixed gives weight-loss predictions that are too large and never plateau. Fourth paragraph: energy conservation makes the cumulative energy deficit, which is the integral of ΔEB, equal to the energy the body loses; the 3500-kcal rule came from the calculation that adipose tissue holds about 3500 kcal per pound.
 
 ## Sources
 

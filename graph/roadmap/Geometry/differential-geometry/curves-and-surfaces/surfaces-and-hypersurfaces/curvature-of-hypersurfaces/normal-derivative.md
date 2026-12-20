@@ -13,8 +13,8 @@ A tangent vector field can acquire a normal component when differentiated, even 
 
 ## Depends on
 
-- [Local defining function](is-local-defining-function.md)
-- [Second fundamental form of a level set](level-set-second-fundamental-form.md)
+- [Local defining function](curvature-of-regular-level-sets/is-local-defining-function.md)
+- [Second fundamental form of a level set](curvature-of-regular-level-sets/level-set-second-fundamental-form.md)
 
 ## Sources
 

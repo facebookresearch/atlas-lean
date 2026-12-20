@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/stirling-permutations/count-of-fn.md"}], "id": "af_e723578c515991a7110d0c41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsStirlingPermutation.count_ofFn"}}]}
