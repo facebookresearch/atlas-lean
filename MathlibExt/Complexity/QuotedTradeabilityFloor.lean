@@ -41,8 +41,9 @@ $w_jP/Q$. Here $F_i$ is the chance the seller accepts $i$ and $G_i$ the chance t
 accepts it. The formula counts each nonempty interval of jointly accepted prices once.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent draws of the seller floor
-and buyer ceiling. The feasible quote curves and sharp total tradeability bound are proved here. -/
+May 2021 arXiv edition, introduction to Chapter 8, p. 207, for the product distribution
+$\pi_1 \otimes \pi_2$ of the independent seller floor and buyer ceiling. The feasible quote
+curves and sharp total tradeability bound are proved here. -/
 theorem quoted_tradeability_floor (n j : ℕ) (t : ℕ → ℝ) (live : ∀ i ≤ n, 0 < t i) (jp : j < n)
     (cheapest : ∀ i < n, min (t j) (t (j + 1)) ≤ min (t i) (t (i + 1))) :
     let w := fun i => min (t i) (t (i+1))
