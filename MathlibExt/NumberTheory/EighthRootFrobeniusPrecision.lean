@@ -75,9 +75,8 @@ odd prime $p$ and $r\ge1$, put $\tau_r=\zeta^{p^r}+\zeta^{-p^r}=\sigma^r(\tau)$,
 the automorphism $\zeta\mapsto\zeta^p$. Then $\tau^{p^r}\equiv\tau_r\pmod{p^k}$ exactly when
 $p^k\mid2^{p-1}-1$. At 1093 and 3511 the precision is exactly two.
 
-Source: P. L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 4, §§6–7,
-pp. 63–65, equation (23),
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=64>.
+Source: P. L. Clark, *Number Theory: A Contemporary Introduction* (2018), Chapter 4, §§6–7,
+pp. 63–65, equation (23) (not read; unverified).
 Clark uses the first congruence; the exact precision at all iterates is derived here. -/
 public theorem eighth_root_frobenius_precision_at_odd_primes (K : Type*) [Field K] [NumberField K]
     [IsCyclotomicExtension {8} ℚ K] (p r : ℕ) [hp : Fact p.Prime] (odd : p ≠ 2) (hr : 0 < r) :
