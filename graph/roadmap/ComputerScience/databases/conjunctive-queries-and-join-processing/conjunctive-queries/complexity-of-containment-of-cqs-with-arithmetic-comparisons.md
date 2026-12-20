@@ -8,16 +8,16 @@ Consider the containment decision problem for pairs $(Q_1, Q_2)$ of safe [conjun
 ## Depends on
 
 - [Conjunctive queries with arithmetic comparisons](conjunctive-queries-with-arithmetic-comparisons.md)
-- [NP-complete decision problems](../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
-- [The universal levels of the polynomial hierarchy](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pi-k.md)
-- [Polynomial-time many-one reduction](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [The universal levels of the polynomial hierarchy](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pi-k.md)
+- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Proof depends on
 
 - [Canonical-database criterion for containment of conjunctive queries with arithmetic comparisons](canonical-database-criterion-for-cqs-with-arithmetic-comparisons.md)
 - [Chandra-Merlin containment criterion](conjunctive-queries-and-the-chandra-merlin-theor/contained-iff-hom.md)
-- [CONJUNCTIVE QUERY CONTAINMENT is NP-complete](../../../TheoryOfComputation/not-yet-classified/part-01/part-10/conjunctive-query-containment/conjunctive-query-containment-np-complet.md)
-- [$\mathrm{QSAT}_k$ is $\Sigma_k^p$-complete, uniformly in $k$](../../../TheoryOfComputation/completeness-other-classes/quantified-boolean-formulas-with-bounded-alterna/qsat-k-sigma-k-complete.md)
+- [CONJUNCTIVE QUERY CONTAINMENT is NP-complete](../../../../TheoryOfComputation/np-completeness/databases-and-concurrency/conjunctive-query-containment/conjunctive-query-containment-np-complet.md)
+- [$\mathrm{QSAT}_k$ is $\Sigma_k^p$-complete, uniformly in $k$](../../../../TheoryOfComputation/completeness-other-classes/quantified-boolean-formulas-with-bounded-alterna/qsat-k-sigma-k-complete.md)
 
 ## Sources
 
