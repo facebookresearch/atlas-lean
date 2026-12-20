@@ -19,16 +19,20 @@ open Finset
 open scoped BigOperators
 
 /-- **Cube flip gradients have exactly the Gram matrices of random subset indicators.**
-For a real table of mean square one, take the half-difference from each coordinate flip.
-Their Gram matrix is the second moment matrix of a random zero-one vector, with subset
-probabilities given by squared Walsh coefficients. Conversely every such matrix occurs,
-with an explicit realizing table having nonnegative Walsh coefficients.
+For every real table $f$, the half-differences $(f(x) - f(x^{\oplus i}))/2$ have Gram matrix
+with $(i, j)$ entry $\sum_{S \ni i, j} \hat f(S)^2$. For every probability vector $p$ on the
+subsets of the coordinates, the table $\sum_S \sqrt{p_S}\,\chi_S$ has mean square one, and its
+Gram matrix has $(i, j)$ entry $\sum_{S \ni i, j} p_S$. A matrix is the Gram matrix of the
+half-differences of some table of mean square one if and only if it has the form
+$(\sum_{S \ni i, j} p_S)_{i,j}$ for some probability vector $p$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 2.37, p. 51, expresses the cube Laplacian in terms of
-single-coordinate flips and Walsh degrees. The matrix realization theorem for centered flip
-differences of a unit-energy real score is proved here: its off-diagonal entries are joint, not
-independent, inclusion probabilities. -/
+May 2021 arXiv edition. Proposition 2.26, p. 49, expands the half-difference
+$(f(x) - f(x^{\oplus i}))/2$ as $\sum_{S \ni i} \hat f(S)\,\chi_S$ and identifies its mean
+square with the influence of coordinate $i$; with Theorem 2.20, p. 48, which writes that influence
+as $\sum_{S \ni i} \hat f(S)^2$, this gives the diagonal entries of the first identity.
+Proposition 2.37, p. 51, expresses the cube Laplacian in terms of single-coordinate flips and
+Walsh degrees. The off-diagonal entries and the converse realization are proved here. -/
 theorem cube_flip_gram_realization {n : ℕ} :
     let D := fun (f : BoolCube n → ℝ) i x => (f x-f (flipCoord x i))/2
     let G := fun f (i j : Fin n) => 𝔼 x,D f i x*D f j x
