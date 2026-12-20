@@ -265,7 +265,8 @@ private lemma uniq (S : Finset V) (e : S → Bool) :
     simp only [signs, neg, decide_true]
 
 /--
-**Prime support controls rational squares and all Kummer characters in a multiquadratic field.**
+**Prime support controls rational squares and all Kummer characters in
+$\mathbb Q(\sqrt p : p\in S)$ and $\mathbb Q(i,\sqrt p : p\in S)$.**
 For a finite set $S$ of primes, let $K=\mathbb Q(\sqrt p:p\in S)$, or $K=\mathbb Q(i,\sqrt p:p\in
 S)$. Then $[K:\mathbb Q]=2^{|S|}$, respectively $2^{|S|+1}$. A rational unit becomes a square
 exactly when its valuations are even off the chosen primes and its sign is positive unless i was
