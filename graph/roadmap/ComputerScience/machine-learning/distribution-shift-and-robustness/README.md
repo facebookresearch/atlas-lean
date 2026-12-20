@@ -8,6 +8,7 @@ Robustness of learned predictors to input perturbations and to shifts between th
 - [Heavy-tailed robust estimation](heavy-tailed-robust-estimation/README.md)
 - [Domain adaptation: the deterministic population bound](domain-adaptation-deterministic-population-bound/README.md)
 - [A fixed-ball gradient bound for a competing score](fixed-ball-score-gap-gradient-bound.md)
+- [Regression under covariate shift](regression-under-covariate-shift/README.md): [minimax upper bound](regression-under-covariate-shift/upper-bound.md).
 
 ## Validating a score across sites
 

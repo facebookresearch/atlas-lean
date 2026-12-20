@@ -7,6 +7,7 @@
 - [Appending a singleton coordinate preserves entropy](shannon-entropy-map-prod-singleton.md)
 - [Relative entropy of measures](kl-div.md)
 - [Chain rule for the relative entropy](kl-div-comp-prod-eq-add.md)
+- [Relative entropy as an integral of kernel divergences](kl-div-comp-prod-eq-lintegral.md)
 - [Kullback–Leibler divergence on a finite space](to-real-kl-div-eq-sum.md)
 - [Kullback–Leibler divergence of finite probability laws](to-real-kl-div-to-measure.md)
 - [Relative entropy between Bernoulli laws](relative-entropy-between-bernoulli-laws.md)

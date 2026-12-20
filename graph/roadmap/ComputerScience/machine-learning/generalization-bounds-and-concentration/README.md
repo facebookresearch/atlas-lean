@@ -46,7 +46,7 @@ In the [PAC-Bayes bounds](pac-bayes-bounds/README.md), Catoni's bound for bounde
 ## Research directions
 
 - [Generalization of trained finite-width neural networks with feature learning](generalization-of-trained-finite-width-networks.md)
-- [Sharp guarantees for out-of-distribution generalization](out-of-distribution-generalization-guarantees.md)
+- [Sharp guarantees for out-of-distribution generalization](out-of-distribution-generalization-guarantees.md): [minimax upper bound for regression under covariate shift](../distribution-shift-and-robustness/regression-under-covariate-shift/upper-bound.md).
 - [Occam and Description-Length Bounds](occam-and-description-length-bounds/README.md)
 - [Rademacher Generalization and Margin Bounds](rademacher-and-margin-bounds/README.md)
 
