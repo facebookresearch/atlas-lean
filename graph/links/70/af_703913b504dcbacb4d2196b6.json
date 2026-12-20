@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/exists-pos-mem-spectrum-of-det-neg.md"}], "id": "af_703913b504dcbacb4d2196b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_pos_mem_spectrum_of_det_neg"}}]}

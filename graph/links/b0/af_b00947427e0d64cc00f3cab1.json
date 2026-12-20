@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/taxonomic-classifier-evaluation/supported-depth-mono.md"}], "id": "af_b00947427e0d64cc00f3cab1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Bioinformatics.TaxonomicEvaluation.supportedDepth_mono"}}]}

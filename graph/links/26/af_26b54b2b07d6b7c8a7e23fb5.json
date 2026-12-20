@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/cactus-representation-and-sparse-certificates/is-tree-edge.md"}], "id": "af_26b54b2b07d6b7c8a7e23fb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeightedCactus.IsTreeEdge"}}]}

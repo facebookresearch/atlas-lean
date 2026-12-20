@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/finrank-add-finrank-dual.md"}], "id": "af_2d8193e623f8e2ec7c1304d1", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.finrank_add_finrank_dual"}}]}

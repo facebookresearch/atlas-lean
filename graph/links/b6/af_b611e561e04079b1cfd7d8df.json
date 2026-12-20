@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/c0-sum/c0-sum-inclusion-apply-ne.md"}], "id": "af_b611e561e04079b1cfd7d8df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalCStarAlgCat.c0SumInclusion_apply_ne"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/sum-of-squares-lower-bounds-and-pseudocalibration/edge-sign.md"}], "id": "af_ee8d93abd874c78d355c40d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.GraphMatricesNormBoundsWanted.edgeSign"}}]}

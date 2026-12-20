@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/dary-move-last-to-root-elements.md"}], "id": "af_b57320dd64783dc61055ed87", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.daryMoveLastToRoot_elements"}}]}

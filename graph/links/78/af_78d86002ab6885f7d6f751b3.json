@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/q-gram-filtering-and-approximate-matching/exists-q-gram-eq-of-mul-lt.md"}], "id": "af_78d86002ab6885f7d6f751b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Filtering.QGramLemma.exists_qGram_eq_of_mul_lt"}}]}

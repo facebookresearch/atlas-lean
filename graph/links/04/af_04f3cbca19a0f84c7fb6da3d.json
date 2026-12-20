@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/quantity-dimensions-amount-of-substance-and-cons/dim-of-amount-of-count.md"}], "id": "af_04f3cbca19a0f84c7fb6da3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.QuantityDimensions.dimOf_amountOfCount"}}]}

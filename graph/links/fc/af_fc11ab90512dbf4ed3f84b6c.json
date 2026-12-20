@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/byzantine-generals-problem/state-succ.md"}], "id": "af_fc11ab90512dbf4ed3f84b6c", "object": [{"location": {"declaration": "Cslib.Distributed.Byzantine.Impossibility.OralProtocol.state_succ"}}]}

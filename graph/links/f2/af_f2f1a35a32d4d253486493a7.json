@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/cotangent-complexes/independent.md"}], "id": "af_f2f1a35a32d4d253486493a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineSquareZeroCotangentClasses.Independent"}}]}

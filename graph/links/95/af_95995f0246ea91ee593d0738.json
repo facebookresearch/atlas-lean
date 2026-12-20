@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/prf-rand-cpa-reduction.md"}], "id": "af_95995f0246ea91ee593d0738", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.prfRand_cpaReduction"}}]}

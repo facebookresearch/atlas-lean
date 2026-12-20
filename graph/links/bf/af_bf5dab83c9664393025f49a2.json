@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/unimodular-taylor/zero-count-mono.md"}], "id": "af_bf5dab83c9664393025f49a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.zeroCount_mono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/contraction-principle/i-inf-preimage-eq-i-inf-pushforward-rate.md"}], "id": "af_d6c80c5b044ce45ccff7b97f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ContractionPrinciple.iInf_preimage_eq_iInf_pushforwardRate"}}]}

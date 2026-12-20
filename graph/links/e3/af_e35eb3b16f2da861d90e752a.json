@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/amenable-groups/invariant-means/of-subgroup.md"}], "id": "af_e35eb3b16f2da861d90e752a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.LeftInvariantMean.ofSubgroup"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/probabilistic-oracle-programs/run-probabilistic-oracle-query-then.md"}], "id": "af_8958ebdfedfb2daf110b5bd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.runProbabilisticOracle_queryThen"}}]}
