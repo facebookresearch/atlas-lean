@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/lp-based-approximation/dual-value.md"}], "id": "af_1d87f9b78cf745d4d6169ecd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Approximation.PrimalDualSetCover.Problem.dualValue"}}]}

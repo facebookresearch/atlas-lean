@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-time-bounds/relaxation-time-eq-inv.md"}], "id": "af_ee93c5003a1ff9b704451c8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.AbsoluteSpectralGap.relaxationTime_eq_inv"}}]}

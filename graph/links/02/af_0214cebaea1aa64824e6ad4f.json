@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sos-certificate-model-holds.md"}], "id": "af_0214cebaea1aa64824e6ad4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.SumsOfSquaresProofSystemWanted.sosCertificateModel_holds"}}]}

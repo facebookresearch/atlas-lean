@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/toric-ideals-and-markov-bases/birkhoff-binomials.md"}], "id": "af_ef4c5570f47952e5905a5bab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.BirkhoffMarkovDegreeAIMComputationProblem16Wanted.birkhoffBinomials"}}]}

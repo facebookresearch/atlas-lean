@@ -10,6 +10,6 @@ Finite-sample decision-theoretic comparison of statistical experiments following
 ## Related topics
 
 - [Sufficient statistics and the factorization theorem](../../sufficient-statistics-and-the-factorization-theo/README.md)
-- [Contiguity and Le Cam's lemmas](../../contiguity-and-le-cam-s-lemmas/README.md)
-- [Asymptotic efficiency and adaptive estimation](../../asymptotic-efficiency-and-adaptive-estimation/README.md)
+- [Contiguity and Le Cam's lemmas](../../likelihood-fisher-information-and-efficiency/contiguity-and-le-cam-s-lemmas/README.md)
+- [Asymptotic efficiency and adaptive estimation](../../likelihood-fisher-information-and-efficiency/asymptotic-efficiency-and-adaptive-estimation/README.md)
 - [Data-processing inequality](../../../../InformationTheory/information-inequalities/data-processing-inequality/README.md)

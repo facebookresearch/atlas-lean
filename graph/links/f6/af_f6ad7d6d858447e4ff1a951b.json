@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/parallel-links-cost.md"}], "id": "af_f6ad7d6d858447e4ff1a951b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.FairCostSharing.parallelLinks_cost"}}]}

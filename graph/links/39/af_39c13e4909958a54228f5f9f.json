@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-machines-and-equivalence/full-beta.md"}], "id": "af_39c13e4909958a54228f5f9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Stlc.StrategyAgreement.CBV.fullBeta"}}]}

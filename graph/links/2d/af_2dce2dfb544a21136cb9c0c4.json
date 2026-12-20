@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/edge-precedence-graph-label-iff.md"}], "id": "af_2dce2dfb544a21136cb9c0c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.edge_precedenceGraph_label_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/standard-examples/smooth-structure-on-grassmannians/iso-with-ker-fst.md"}], "id": "af_9c2d0f386d03ad7c94bb897a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RealGrassmannian.isoWithKerFst"}}]}

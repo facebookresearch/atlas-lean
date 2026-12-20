@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/idempotent-monads-and-modalities/idempotent-monads-from-coherent-natural-units/of-coherent-unit-mul-app.md"}], "id": "af_8ea060d44804ee1b01877618", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.ofCoherentUnit_mul_app"}}]}

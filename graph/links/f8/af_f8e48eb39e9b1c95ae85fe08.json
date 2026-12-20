@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/duffing-exact-multiplicity/duffing-exact-multiplicity.md"}], "id": "af_f8e48eb39e9b1c95ae85fe08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.duffing_exact_multiplicity"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/operational-semantics-of-imp/escape-hatches.md"}], "id": "af_3369e1f9eb9d5afa16c9b156", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.DeclassCmd.escapeHatches"}}]}

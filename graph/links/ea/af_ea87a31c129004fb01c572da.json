@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/basic/mem-gaps.md"}], "id": "af_ea87a31c129004fb01c572da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddSubmonoid.IsNumericalSemigroup.mem_gaps"}}]}

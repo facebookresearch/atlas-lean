@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/memory-hierarchy-algorithms/cache-oblivious-algorithms/the-ideal-cache-model.md"}], "id": "af_e56e28405131e6b455abafec", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IdealCache.Config.cacheMisses"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/fibration-pullback/fiber-equiv-homotopy-fiber.md"}], "id": "af_adf7112334f58919512ff431", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.fiberEquivHomotopyFiber"}}]}

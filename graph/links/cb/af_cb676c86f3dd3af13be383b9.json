@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/move-input.md"}], "id": "af_cb676c86f3dd3af13be383b9", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Code.Config.moveInput"}}]}

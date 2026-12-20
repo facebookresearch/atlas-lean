@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/universal-ctl-and-state-run-semantics/state-sat-exists-unit-iff.md"}], "id": "af_f35e11079535817cab4330ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CTLStar.stateSat_exists_unit_iff"}}]}

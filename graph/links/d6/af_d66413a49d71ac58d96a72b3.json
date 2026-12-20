@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lebesgue-measure/lebesgue-measurability/null-measurable-set-iff-forall-exists-is-2.md"}], "id": "af_d66413a49d71ac58d96a72b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.nullMeasurableSet_iff_forall_exists_isClosed"}}]}

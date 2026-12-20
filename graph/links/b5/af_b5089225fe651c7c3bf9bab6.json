@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/coherence/balanced-free-bar-coefficient-augmentati.md"}], "id": "af_b5089225fe651c7c3bf9bab6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.balancedFreeBar_coefficient_augmentation_naturality"}}]}

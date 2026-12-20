@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/hom-complexes-and-coefficients/linear-maps-on-hom-cochains/map-linear-over-id.md"}], "id": "af_62994bfb879d4d6b723eaf47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.mapLinearOver_id"}}]}

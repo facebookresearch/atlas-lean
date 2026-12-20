@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/codon-model-tests-for-positive-selection/lrt-rejects-m1a-m2a-iff.md"}], "id": "af_0ea6379948b83cce1ef68a4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.SiteModelLRT.lrtRejects_m1a_m2a_iff"}}]}

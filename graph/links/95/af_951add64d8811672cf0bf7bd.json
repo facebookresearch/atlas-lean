@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/meta-analysis/sum-inverse-variance-weights-mul.md"}], "id": "af_951add64d8811672cf0bf7bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MetaAnalysis.sum_inverseVarianceWeights_mul"}}]}

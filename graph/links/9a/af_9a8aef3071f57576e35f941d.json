@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/substitution-lemma-for-boolean-expressions.md"}], "id": "af_9a8aef3071f57576e35f941d", "object": [{"location": {"declaration": "Cslib.IMP.BExp.eval_subst"}}]}

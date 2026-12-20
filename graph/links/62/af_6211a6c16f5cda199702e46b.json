@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/associated-graded/scalar-stage-coe.md"}], "id": "af_6211a6c16f5cda199702e46b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FilteredAlgebra.scalarStage_coe"}}]}
