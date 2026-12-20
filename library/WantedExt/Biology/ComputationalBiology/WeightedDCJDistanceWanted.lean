@@ -44,9 +44,10 @@ evenly weighted genomes on `N` genes:
    input length and `3^{n_u}`, that is `2^{O(n_u)} · poly` (the source's bound is `O*(3^{n_u})`).
 
 Complexity is stated with the repository's frameworks: decision problems over bitstrings with the
-canonical bitstring encoding, as in `WantedExt.Complexity.NPComplete.DCJMedianWanted`;
+canonical bitstring encoding, as in `CSLibExt.Complexity.NPComplete.DCJMedianDefs`;
 NP-completeness `Cslib.Complexity.NPComplete` (membership in NP and NP-hardness, which
-`DCJMedianWanted` writes out); polynomial time `IsPolyTime`; and fixed-parameter time `FPTTime`.
+`DCJMedianMemNP` and `DCJMedian.Hardness` prove for DCJ MEDIAN); polynomial time `IsPolyTime`;
+and fixed-parameter time `FPTTime`.
 Strong NP-completeness is NP-completeness of the problem with its intergene sizes and bound in
 unary. An `O*(3^{n_u})` bound counts operations of an algorithm on a random-access machine;
 simulating it on the multi-stack Turing machines behind `IsPolyTime` keeps it polynomial in the
@@ -75,7 +76,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Bioinformatics.Rearrangement.DCJDistance
 public import WantedExt.Complexity.KeyTheorems.ParameterizedWanted
-public import WantedExt.Complexity.NPComplete.DCJMedianWanted
+public import CSLibExt.Complexity.NPComplete.DCJMedianDefs
 
 @[expose] public section
 
