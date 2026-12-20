@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.MovingSofaHammersley
 public import MathlibExt.Geometry.MovingSofaHammersleyLower
+public import MathlibExt.Geometry.MovingSofaGerverPrintedLower
 
 /-!
 # Moving sofa catalogue bounds: unproved public requests
@@ -23,6 +24,8 @@ These requests retain printed inequalities, not proofs or exact shape areas.
 No Baek numerical upper endpoint or maximum-attainment request is introduced.
 The Gerver row is only the printed lower target, not an exact Gerver optimum.
 The primary texts, constructions and numerical certificate are not retained.
+
+Proved and moved to `MathlibExt.Geometry.MovingSofaGerverPrintedLower`: `gerver_printed_lower`.
 -/
 
 open scoped ENNReal
@@ -38,13 +41,5 @@ can carry through the right-angled corridor of width $1$, is at most $2.37$.
 Source: catalogue line 14, Kallus-Romik (2018). Numerical certificate not retained. -/
 public theorem_wanted kallus_romik_upper :
     MovingSofa.optimalArea ≤ ENNReal.ofReal ((237 : ℝ) / 100)
-
-/-- **Gerver's lower bound for the moving sofa constant.** The moving sofa constant, the
-supremum of the areas of connected Lebesgue-measurable planar shapes that a continuous rigid motion
-can carry through the right-angled corridor of width $1$, is at least $2.2195$.
-
-Source: catalogue line 22, printed Gerver lower target, not an exact area formula. -/
-public theorem_wanted gerver_printed_lower :
-    ENNReal.ofReal ((4439 : ℝ) / 2000) ≤ MovingSofa.optimalArea
 
 end MovingSofaWanted
