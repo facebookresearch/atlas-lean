@@ -13,7 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 
 /-!
 # HAPLOTYPE INFERENCE BY PURE PARSIMONY belongs to NP
@@ -203,8 +203,9 @@ private theorem check_complete {i : HaplotypeInferencePureParsimonyInstance} (hw
 
 /-! ### The certificate is short -/
 
--- A list of entries whose encodings all have `n` bits takes `2 n + 1` bits per entry.
-private theorem length_bitEncode_list_of_eq {α : Type} [BitstringEncoding α] (L : List α)
+/-- If each entry of `L` encodes in `n` bits, framing the entries takes `2 * n + 1` bits per
+entry, including the delimiter. -/
+theorem length_bitEncode_list_of_eq {α : Type} [BitstringEncoding α] (L : List α)
     (n : ℕ) (h : ∀ a ∈ L, (bitEncode a).length = n) :
     (bitEncode L).length = L.length * (2 * n + 1) := by
   change (((L.map bitEncode).map delimit).flatten).length = _
@@ -275,8 +276,9 @@ private def sideRaw (half : List Bool → List Bool) (e h : List Bool) : Bool :=
 private def explRaw (H g e : List Bool) : Bool :=
   all2 siteRaw [] g e && anyF (sideRaw firstFrame) e H && anyF (sideRaw afterFrame) e H
 
-/-- The genotype `g` has `m` sites and symbols at most `2`; read on `delimit m ++ g`. -/
-private def genoRaw (m g : List Bool) : Bool :=
+/-- Test whether `g` consists of `decodeNat m` complete frames, each encoding a number at
+most `2`. The input to the frame loop's predicate is `delimit m ++ g`. -/
+def genoRaw (m g : List Bool) : Bool :=
   frameCountEq m g && allF (fun c v => !decide (decodeNat c < decodeNat v)) [false, true] g
 
 /-- The check on a raw instance `x` and a raw certificate `w`. -/
@@ -322,7 +324,9 @@ private theorem explRaw_eq {Hr gr er : List Bool} {H : List (List Bool)} {g : Li
     anyF_decode hH fun _ _ hh => sideRaw_eq hfst he hh,
     anyF_decode hH fun _ _ hh => sideRaw_eq hsnd he hh]
 
-private theorem genoRaw_eq (mr : List Bool) {gr : List Bool} {g : List ℕ}
+/-- When `gr` decodes as `g`, `genoRaw mr gr` checks the length against the number encoded
+by `mr` and checks that every entry is at most `2`. -/
+theorem genoRaw_eq (mr : List Bool) {gr : List Bool} {g : List ℕ}
     (hg : bitDecode gr = some g) :
     genoRaw mr gr = (decide (g.length = decodeNat mr) && g.all fun v => !decide (2 < v)) := by
   rw [genoRaw, frameCountEq_decode hg, allF_decode hg (Q := fun v => !decide (2 < v))
@@ -344,6 +348,13 @@ private theorem checkRaw_eq {x w : List Bool} {i : HaplotypeInferencePureParsimo
     (Option.some.inj hx₂.2 : decodeNat (afterFrame (afterFrame x)) = K)]
 
 /-! ### The raw check is polynomial-time -/
+
+/-- Checking the number of sites and the alphabet of a genotype, with the site count in
+the first frame and the genotype in the suffix, takes polynomial time. -/
+theorem polyGenoRaw : IsPolyTime fun s => genoRaw (firstFrame s) (afterFrame s) :=
+  combine Bool.and (polyFrameCountEq polyFirstFrame polyAfterFrame)
+    (polyAllF (P := fun c v => !decide (decodeNat c < decodeNat v))
+      (polyNotB (polyNatLt polyFirstFrame polyAfterFrame)) (polyConst [false, true]) polyAfterFrame)
 
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
@@ -380,13 +391,8 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
       (combine Bool.and (polyAll2 hSite (polyConst []) (hA.comp hF) (hA.comp hA))
         (polyAnyF (hSide hF) (hA.comp hA) hF))
       (polyAnyF (hSide hA) (hA.comp hA) hF)
-  -- a genotype, read on `delimit m ++ g`
-  have hGeno : IsPolyTime fun s => genoRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyFrameCountEq hF hA)
-      (polyAllF (P := fun c v => !decide (decodeNat c < decodeNat v))
-        (polyNotB (polyNatLt hF hA)) (polyConst [false, true]) hA)
   exact combine Bool.and
-    (combine Bool.and (polyAllF hGeno (hX.comp hF) ((hX.comp hA).comp hF))
+    (combine Bool.and (polyAllF polyGenoRaw (hX.comp hF) ((hX.comp hA).comp hF))
       (polyNotB (polyFrameLt ((hX.comp hA).comp hA) (hW.comp hF))))
     (polyAll2 hExpl (hW.comp hF) ((hX.comp hA).comp hF) (hW.comp hA))
 
