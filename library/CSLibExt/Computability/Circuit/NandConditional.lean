@@ -31,7 +31,8 @@ inputs give a one-output circuit on $n+1$ inputs. Its last bit selects the first
 and the second at $1$.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The two-branch NAND selector and its
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The two-branch NAND selector and its
 input order are defined here. -/
 def nandConditional (c d : Circuit Nand n 1) : Circuit Nand (n + 1) 1 :=
   let branches := (c.append d).mapInputs Fin.castSucc
@@ -48,7 +49,8 @@ def nandConditional (c d : Circuit Nand n 1) : Circuit Nand (n + 1) 1 :=
 and $t$ on the same $n$ inputs, the conditional circuit has exactly $s+t+4$ gates.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The exact four-gate overhead of this
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The exact four-gate overhead of this
 selector is proved here. -/
 @[simp] theorem size_nandConditional (c d : Circuit Nand n 1) :
     (c.nandConditional d).size = c.size + d.size + 4 := rfl
@@ -58,7 +60,8 @@ one-output NAND circuits returns the first branch's value if the last bit is $0$
 branch's value if it is $1$. Both branch values are taken on the first $n$ bits.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The conditional's value on both settings
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The conditional's value on both settings
 of the last input is proved here. -/
 theorem eval_nandConditional (c d : Circuit Nand n 1) (x : Fin (n + 1) → Bool) (i : Fin 1) :
     (c.nandConditional d).eval evalNand x i =
@@ -75,7 +78,8 @@ $n+1$ bits returns $f$ of the first $n$ bits when the last bit is $0$ and $g$ of
 when it is $1$.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The stated conditional circuit-size
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The stated conditional circuit-size
 bound is proved here. -/
 theorem exists_nandConditional_le {s t : ℕ} {f g : (Fin n → Bool) → Bool}
     (hf : ∃ c : Circuit Nand n 1, c.Computes evalNand (single f) ∧ c.size ≤ s)

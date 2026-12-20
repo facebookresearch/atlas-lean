@@ -23,7 +23,8 @@ so the cellular automaton can follow even a halted run. We also give the pointwi
 with a left endpoint: only the update at zero changes, to retain a head trying to leave.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The marked-cell encoding and the trajectory
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The marked-cell encoding and the trajectory
 simulation by the local rule are established here.
 -/
 
@@ -37,7 +38,8 @@ open Cslib.Computability (CellularAutomaton)
 The unmarked blank is $(0,\mathrm{none})$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The alphabet carrying a symbol and an
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The alphabet carrying a symbol and an
 optional head state is defined here. -/
 abbrev MarkedSymbol (M : Machine) := Fin (M.extraSymbols + 3) × Option (Fin (M.extraStates + 3))
 
@@ -45,7 +47,8 @@ abbrev MarkedSymbol (M : Machine) := Fin (M.extraSymbols + 3) × Option (Fin (M.
 exactly when $i$ is the head position. This also marks the head of a halted configuration.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The encoding of the symbol at a particular
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The encoding of the symbol at a particular
 tape position is defined here. -/
 def markedCell {M : Machine} (c : Configuration M) (i : ℤ) : MarkedSymbol M :=
   (c.tape i, if i = c.head then some c.state else none)
@@ -54,7 +57,8 @@ def markedCell {M : Machine} (c : Configuration M) (i : ℤ) : MarkedSymbol M :=
 if and only if exactly one cell carries a state. Its tape symbols can be arbitrary.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The characterization of encoded rows by a
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The characterization of encoded rows by a
 unique marked cell is proved here. -/
 theorem exists_markedCell_eq_iff {M : Machine} (r : ℤ → MarkedSymbol M) :
     (∃ c : Configuration M, markedCell c = r) ↔ ∃! i, (r i).2.isSome := by
@@ -94,7 +98,8 @@ private theorem step_eq_effectiveTransition (M : Machine) (c : Configuration M) 
 move; send nothing on any other move or if the letter is unmarked.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The state transferred to a neighbouring cell
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The state transferred to a neighbouring cell
 is defined here. -/
 def incomingState (M : Machine) (direction : Move) (cell : MarkedSymbol M) :
     Option (Fin (M.extraStates + 3)) :=
@@ -108,7 +113,8 @@ the state of a head moving into it. On malformed windows a marked centre takes p
 then an incoming head from the left. A halted head stays unchanged.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The local update, including its behaviour on
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The local update, including its behaviour on
 malformed neighbourhoods, is defined here. -/
 def localStep (M : Machine) (left center right : MarkedSymbol M) (atLeftEnd : Bool := false) :
     MarkedSymbol M :=
@@ -124,7 +130,8 @@ an actual configuration, so it has exactly one head. There is no boundary at zer
 successor of a halted configuration is that configuration itself.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Pointwise step agreement on the two-sided
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Pointwise step agreement on the two-sided
 tape with absorbing halted configurations is proved here. -/
 theorem markedCell_step (M : Machine) (c : Configuration M) (i : ℤ) :
     markedCell (step M c) i = localStep M (markedCell c (i - 1)) (markedCell c i)
@@ -146,7 +153,8 @@ head position to $\max(0,h')$. On nonnegative head positions this makes a left m
 stay at zero, without undoing the write. Accept and reject remain absorbing.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The left-end step preserving the write on a
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The left-end step preserving the write on a
 blocked move is defined here. -/
 def leftBoundedStep (M : Machine) (c : Configuration M) : Configuration M :=
   let c' := step M c
@@ -158,7 +166,8 @@ left neighbour is an unmarked blank and the centre uses the left-end rule. No re
 the unused part of the tape is needed; in particular this applies to blank-padded finite words.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The half-line local update with the missing
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The half-line local update with the missing
 neighbour treated as blank is proved correct here. -/
 theorem markedCell_leftBoundedStep (M : Machine) (c : Configuration M) {i : ℤ}
     (hc : 0 ≤ c.head) (hi : 0 ≤ i) :
@@ -181,7 +190,8 @@ theorem markedCell_leftBoundedStep (M : Machine) (c : Configuration M) {i : ℤ}
 machine cell at its integer coordinate $x_0$.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The lattice-row encoding is defined here. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The lattice-row encoding is defined here. -/
 def encodeRow {M : Machine} (c : Configuration M) :
     CellularAutomaton.Configuration 1 (MarkedSymbol M) := fun x => markedCell c (x 0)
 
@@ -189,7 +199,8 @@ def encodeRow {M : Machine} (c : Configuration M) :
 and the three-cell update on the machine's finite marked alphabet.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The cellular automaton for this single-tape
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The cellular automaton for this single-tape
 machine is defined here. -/
 def stepAutomaton (M : Machine) : CellularAutomaton 1 (MarkedSymbol M) where
   n := 3
@@ -206,7 +217,8 @@ def stepAutomaton (M : Machine) : CellularAutomaton 1 (MarkedSymbol M) where
 gives the same row as updating and then translating by $v$. The row need not encode a machine.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Equivariance of the update on arbitrary
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Equivariance of the update on arbitrary
 lattice rows is proved here. -/
 theorem stepAutomaton_translate (M : Machine)
     (r : CellularAutomaton.Configuration 1 (MarkedSymbol M)) (v : Fin 1 → ℤ) :
@@ -220,7 +232,8 @@ updates give the encoding of the configuration after exactly $t$ machine steps, 
 $t=0$ and times after halting.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Agreement at every time from an encoded
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Agreement at every time from an encoded
 configuration is proved here. -/
 theorem iterate_stepAutomaton_encodeRow (M : Machine) (c : Configuration M) (t : ℕ) :
     (stepAutomaton M).globalTrans^[t] (encodeRow c) = encodeRow ((step M)^[t] c) := by
