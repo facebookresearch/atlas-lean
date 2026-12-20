@@ -12,7 +12,7 @@ where $J(u_1,u_2)=(-u_2,u_1)$ and $D_{Jf(a)}M(a)$ denotes the derivative at $s=0
 
 - [Period annulus of a planar system](period-annulus-of-a-planar-system.md)
 - [Melnikov integral for an autonomous planar perturbation](melnikov-integral-for-an-autonomous-planar-perturbation.md)
-- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [The Euclidean plane](../../../low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/closed/tensor-hom-equiv-apply-hom-comp-ihom.md"}], "id": "af_83a3f760578d2280c0a7c012", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.tensorHomEquiv_apply_hom_comp_ihomι"}}]}

@@ -11,7 +11,7 @@
 ## Proof depends on
 
 - [The square-torus domino problem is undecidable](square-torus-domino-problem-is-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Proof sketch
 

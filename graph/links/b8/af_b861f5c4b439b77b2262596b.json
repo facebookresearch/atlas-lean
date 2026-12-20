@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/finite-fourier-polynomials-on-the-two-dimensiona/coefficient-realize.md"}], "id": "af_b861f5c4b439b77b2262596b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TorusFourier.coefficient_realize"}}]}

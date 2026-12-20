@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/competing-risks/sum-cif-increment.md"}], "id": "af_0dbeaa9fcd76c93be08348e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CompetingRisks.CompetingRiskData.sum_cifIncrement"}}]}

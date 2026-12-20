@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-shifted-dgspectrum-models/dgspectral-category.md"}], "id": "af_0b7b7594b9d44678ad1b97ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeShiftedDGSpectrumModels.DGSpectralCategory"}}]}

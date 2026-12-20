@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/prod-simplex.md"}], "id": "af_bc87571b04c32868f637741d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.BrouwerFixedPoint.prodSimplex"}}]}

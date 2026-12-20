@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/forest-root-has-no-parent.md"}], "id": "af_14e988eb988c46999ec1a2ce", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.forestRoot_has_no_parent"}}]}

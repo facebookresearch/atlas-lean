@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/static-analysis/is-least-reaching-definitions.md"}], "id": "af_171ea5824a41278e7d598de3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StaticAnalysis.ReachingDefinitions.isLeast_reachingDefinitions"}}]}

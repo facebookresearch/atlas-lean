@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/to-two-way-na.md"}], "id": "af_3bd8b9a609ec2f3d17d7ba23", "object": [{"location": {"declaration": "Cslib.Automata.TwoWayDFA.toTwoWayNA"}}]}

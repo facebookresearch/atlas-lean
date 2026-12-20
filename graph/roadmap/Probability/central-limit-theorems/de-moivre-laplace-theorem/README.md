@@ -36,5 +36,5 @@ continuity theorem turns this into convergence in distribution.
 
 - [Lévy's continuity theorem](../../characteristic-functions/levy-continuity-theorem/README.md):
   converts convergence of characteristic functions into convergence in distribution.
-- [Variance of the binomial distribution](../../distributions/discrete/binomial-distribution/README.md):
+- [Variance of the binomial distribution](../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/binomial-distribution/README.md):
   the scale $\sqrt{np(1-p)}$.

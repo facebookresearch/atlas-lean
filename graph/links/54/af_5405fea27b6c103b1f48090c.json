@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/information-retrieval-and-ranking/ranking-and-retrieval-evaluation/nonrel-lik-pos.md"}], "id": "af_5405fea27b6c103b1f48090c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.InformationRetrieval.BinaryIndependenceModel.nonrelLik_pos"}}]}

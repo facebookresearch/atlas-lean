@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/rigid-bodies-and-mechanisms/gear-trains-and-the-four-bar-linkage/mesh-torque.md"}], "id": "af_4110858471611e8e38f492cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.MachineElements.IsLossless.mesh_torque"}}]}

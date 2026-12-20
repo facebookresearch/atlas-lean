@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/property-testing-linearity-and-dictator-tests/blr-reject-ge-cubic.md"}], "id": "af_e47635f142c6a065bc16a71f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.blr_reject_ge_cubic"}}]}

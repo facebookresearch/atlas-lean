@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/cache-correct-erase-min.md"}], "id": "af_d9d096f42d4c4c34876502dc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.cacheCorrect_eraseMin"}}]}

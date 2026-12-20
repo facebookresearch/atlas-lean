@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/constant-group-schemes/eq-to-unit-comp-constant-point.md"}], "id": "af_3bca965600aa683b2d39f2ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.eq_toUnit_comp_constantPoint"}}]}

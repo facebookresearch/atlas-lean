@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/constant-source-prism/homotopy.md"}], "id": "af_a5204e5a455b8fbd8dc6b393", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.ConstantSourcePrism.homotopy"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/beacon-flood-fill/ocov-not-beacon-covers.md"}], "id": "af_4c7b333476e9dad1b25d027c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.ocov_not_beaconCovers"}}]}

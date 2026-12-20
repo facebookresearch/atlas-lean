@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/multi-purpose-machine-scheduling/stage.md"}], "id": "af_f8551b84bb8f304efe09714d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobs.Stage"}}]}

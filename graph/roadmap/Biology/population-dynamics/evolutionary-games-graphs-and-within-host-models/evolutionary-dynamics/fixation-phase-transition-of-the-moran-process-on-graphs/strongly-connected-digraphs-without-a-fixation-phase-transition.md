@@ -15,8 +15,8 @@ The source's claims beyond the statement above. Theorem 3 (Section 1.2) states t
 
 ## Depends on
 
-- [Transition matrix of the Moran process with Bd updating on a weighted graph](../../evolutionary-dynamics-on-graphs/bd-matrix.md)
-- [Fixation probability of a Moran process on mutant sets](../../evolutionary-dynamics-on-graphs/fixation-prob-from.md)
+- [Transition matrix of the Moran process with Bd updating on a weighted graph](../../moran-processes-and-fixation-on-graphs/evolutionary-dynamics-on-graphs/bd-matrix.md)
+- [Fixation probability of a Moran process on mutant sets](../../moran-processes-and-fixation-on-graphs/evolutionary-dynamics-on-graphs/fixation-prob-from.md)
 - [Strongly connected vertices](../../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/strongly-connected.md)
 
 ## Expansion

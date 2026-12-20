@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/single-linkage-hierarchical-clustering/sl-equiv-trans-max.md"}], "id": "af_a104c4d577ef3a0640ea8532", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.SLEquiv.trans_max"}}]}
