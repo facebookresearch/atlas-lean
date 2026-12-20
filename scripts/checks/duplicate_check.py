@@ -661,7 +661,7 @@ def library_rows(items: list[tuple[str, str]]) -> tuple[list[tuple[dict, dict]],
             names[d["name"]] = d["kind"]
             if is_library(d):
                 d = {k: v for k, v in d.items() if k not in ("proof", "complete", "compared", "fields")}
-                out.append((d, {f: tokens(d[f]) for f in Library.FIELDS}))
+                out.append((d, {f: [sys.intern(t) for t in tokens(d[f])] for f in Library.FIELDS}))
     return out, names
 
 
@@ -1187,6 +1187,7 @@ def branch(base: str, head: str, library: str, max_targets: int | None = None) -
         for chunk, chunk_kinds in pool.map(library_rows, [items[k:k + 500] for k in range(0, len(items), 500)]):
             rows += [r for r in chunk if key(r[0]) not in deleted]
             kinds.update(chunk_kinds)
+    del items  # the files' text, which only the rows needed
     names = set(kinds) - {k[0] for k in deleted} | {k[0] for k in after}  # the declarations at head, nearly
     theorems = [r[0] for r in rows]
     # A row that names a declaration that exists credits it; one that names nothing that exists credits nothing. A
