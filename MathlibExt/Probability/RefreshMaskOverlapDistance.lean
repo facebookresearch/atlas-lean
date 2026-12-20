@@ -28,21 +28,26 @@ namespace MathlibExt.Probability.RefreshMaskOverlapDistance
 open Finset
 variable {I A : Type*} [Fintype I] [DecidableEq I] [Fintype A] [DecidableEq A]
 
-/-- **Density factor of a frozen coordinate.** Against the reference row $p_i$, an
-untouched coordinate has likelihood ratio $1/p_i(a_i)$ at its starting symbol and zero
-elsewhere. A refreshed coordinate contributes one. The mask lists the untouched coordinates.
+/-- **Density factor of a frozen coordinate.** For a mask $S$ of untouched coordinates, the
+totalised factor at coordinate $i$ and symbol $v$ is $1/p_i(v)$ (zero if $p_i(v)=0$) when $i\in S$
+and $v=a_i$, zero when $i\in S$ and $v\ne a_i$, and one when $i\notin S$. When $p_i(a_i)>0$ it is
+the likelihood ratio, against the row $p_i$, of keeping coordinate $i$ at $a_i$ (for $i\in S$) or
+of redrawing it from $p_i$ (for $i\notin S$).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transition rows, pp. 35–36; §4.3.2.2, tensor walks, pp. 107–108. Vadhan gives
-walk transitions on products. These are likelihood factors for partial resampling from a
-nonuniform product law. -/
+walk transitions on products. For positive starting atoms these are likelihood factors for
+partial resampling from a nonuniform product law. -/
 noncomputable def factor (p : I → A → ℝ) (a : I → A) (S : Finset I) (i : I) (v : A) :=
   if i ∈ S then (if v=a i then 1/p i v else 0) else 1
 
-/-- **Endpoint likelihood after a random refresh schedule.** Conditional on its untouched
-set, every other coordinate has been independently redrawn from its reference row. Average
-the product likelihood over exogenous mask weights, allowing arbitrary dependence among
-survival of different coordinates. A data-dependent choice of mask need not obey this law.
+/-- **Endpoint likelihood after a random refresh schedule.** For real mask weights $w$, the
+density at $x$ is the weighted sum over masks $S$ of $w(S)\prod_i \mathrm{factor}(S,i,x_i)$.
+When every row $p_i$ is a positive probability vector and the weights are nonnegative and sum
+to one, it is the likelihood ratio, against the product law $\prod_i p_i$, of the law obtained by
+drawing a mask $S$ with probability $w(S)$, keeping the coordinates in $S$ at their starting
+values and redrawing every other coordinate independently from its row; the weights may make
+the survival of different coordinates dependent.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transition rows, pp. 35–36; §4.3.2.2, tensor walks, pp. 107–108. The source
@@ -51,12 +56,14 @@ coordinates at deterministic starting values. -/
 noncomputable def density (p : I → A → ℝ) (a : I → A) (w : Finset I → ℝ) (x : I → A) :=
   ∑ S,w S*∏ i,factor p a S i (x i)
 
-/-- **Two-mask formula for the chi-square excess.** With finite alphabets, normalized
-positive reference rows and normalized mask weights, the reference expectation of the squared
-likelihood minus one equals an average over two independent masks, minus one. Each coordinate
-untouched in both contributes its initial inverse reference probability; all others contribute
-one. Thus nonuniform reference atoms retain their own penalties. With nonnegative mask weights
-the density is a probability likelihood and this excess is the usual chi-square divergence.
+/-- **Two-mask formula for the chi-square excess.** Let the alphabets be finite, let every row
+$p_i$ be positive with sum one, and let the mask weights $w$ be real numbers (signs allowed)
+summing to one. Write $\mathrm{ref}(x)=\prod_i p_i(x_i)$. Then the reference mean
+$\sum_x \mathrm{ref}(x)\,\mathrm{density}(x)$ equals one, and
+$\sum_x \mathrm{ref}(x)\,\mathrm{density}(x)^2-1$ equals
+$\sum_S\sum_T w(S)w(T)\prod_{i\in S\cap T}1/p_i(a_i)-1$. When the weights are also nonnegative,
+the double sum is the mean over two independent masks drawn from $w$, and the left side is the
+chi-square divergence of the refreshed law from the product law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk transition rows, pp. 35–36; §4.3.2.2, tensor walks, pp. 107–108. Vadhan
