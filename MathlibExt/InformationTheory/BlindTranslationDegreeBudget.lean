@@ -95,19 +95,17 @@ private theorem period_degree (S : Finset F) (nz : 0 ∈ S) (add : ∀ a ∈ S, 
       rw [sizes]; exact dvd_add (dvd_refl _) (ih Q.natDegree lt Q qi rfl)
 
 /-- **Degree divisibility is exactly the budget for a prescribed blind translation group.**
-In a field, take a finite set $S$ of at least two distinct displacements, containing
-zero and closed under addition. Fix positive numerator and denominator degrees $m,n$.
+In a field, take a finite set $S$ of displacements containing zero and closed under
+addition. Fix a positive numerator degree $m$ and a denominator degree $n$.
 A coprime polynomial pair of exactly those degrees has blind displacements precisely
 $S$ if and only if $|S|$ divides both degrees. No closure of the ambient field or
-primality of the set size is assumed. The characteristic-zero singleton case is excluded.
-The proof does not need the two-element minimum or positivity of the denominator degree;
-they specify the nontrivial translation and readout regime.
+primality of the set size is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Construction 5.14, p. 139. Vadhan defines evaluation codes over finite fields. The complete
 blind-shift realization and the degree restriction are proved here. -/
-theorem budget (S : Finset F) (_two : 2 ≤ S.card) (zero : 0 ∈ S)
-    (add : ∀ a ∈ S, ∀ b ∈ S, a + b ∈ S) (m n : ℕ) (pm : 0 < m) (_pn : 0 < n) :
+theorem budget (S : Finset F) (zero : 0 ∈ S)
+    (add : ∀ a ∈ S, ∀ b ∈ S, a + b ∈ S) (m n : ℕ) (pm : 0 < m) :
     (∃ P Q : F[X], IsCoprime P Q ∧ P.natDegree=m ∧ Q.natDegree=n ∧
       ∀ h : F, blind P Q h ↔ h ∈ S) ↔ S.card ∣ m ∧ S.card ∣ n := by
   constructor

@@ -21,8 +21,8 @@ open MathlibExt.InformationTheory.BlindTranslationDegreeBudget Polynomial
 
 example : ∃ P Q : (ZMod 2)[X], IsCoprime P Q ∧ P.natDegree = 2 ∧ Q.natDegree = 4 ∧
     ∀ h : ZMod 2, blind P Q h ↔ h ∈ (Finset.univ : Finset (ZMod 2)) := by
-  apply (budget Finset.univ (by decide) (Finset.mem_univ _)
-    (fun _ _ _ _ ↦ Finset.mem_univ _) 2 4 (by decide) (by decide)).2
+  apply (budget Finset.univ (Finset.mem_univ _)
+    (fun _ _ _ _ ↦ Finset.mem_univ _) 2 4 (by decide)).2
   decide
 
 end BlindTranslationDegreeBudgetTest
