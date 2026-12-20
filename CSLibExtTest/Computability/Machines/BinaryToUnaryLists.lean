@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Machines.WeightedTallyTapes
-public meta import CSLibExt.Computability.Machines.WeightedTallyTapes
+public import CSLibExt.Computability.Machines.BinaryToUnaryLists
+public meta import CSLibExt.Computability.Machines.BinaryToUnaryLists
 
-open WeightedTally
+open BinaryToUnaryLists
 #guard (convert [true,false,true] [()] []).2.1.length == 5
 #guard (convert [true,false,true] [()] []).2.2 == 12
 #guard (convert [false,true] [(),()] [()]).2.1.length == 5
