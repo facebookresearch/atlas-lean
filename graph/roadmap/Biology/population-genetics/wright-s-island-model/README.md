@@ -16,7 +16,12 @@
 - [Identity-by-descent recursion of the finite island model](identity-recursion-of-the-finite-island-model.md)
 - [Effective size of the finite island model](effective-size-of-the-finite-island-model.md)
 
-- [The island-model diffusion and $F_{ST}$](island-model-diffusion-and-fst.md)
+- [Jump moments for neutral copying between islands](island-copying-jump-moments.md)
+- [Neutral allele-frequency diffusion on symmetric islands](neutral-island-frequency-diffusion.md)
+- [Frequency moments and the ancestral pair on symmetric islands](island-frequency-moment-equations.md)
+- [Identity before mutation for a pair of island lineages](island-identity-with-mutation.md)
+- [Low-mutation identity ratio in the finite island model](island-low-mutation-limit.md)
+- [Diffusion limit of low-mutation $F_{ST}$ in the finite island model](island-fst-diffusion-limit.md)
 
 - [Asymmetric two-island frequency process](asymmetric-two-island-frequency-process/README.md)
 - [Fleming–Viot limit under fast density regulation](fleming-viot-limit-under-fast-density-regulation/README.md)
