@@ -17,7 +17,7 @@ namespace MetaMathlibExt
 namespace MurtyGaussian
 open Polynomial Finset MathlibExt
 /-- The two values of $n$ treated in this file: $n=60$ for `false` and $n=84$ for `true`. -/
-public def N (b : Bool) : ℕ := if b then 84 else 60
+@[expose] public def N (b : Bool) : ℕ := if b then 84 else 60
 /-- Indices for $k$: the elements of `Fin (N b / 2)`. The index $i$ stands for $k=i+1$, so the
 indices run over $1\le k\le n/2$, where $n$ is `N b`. -/
 public abbrev I (b : Bool) := Fin (N b/2)
