@@ -19,7 +19,8 @@ import Mathlib.Tactic
 Use finite nonnegative odds in chronological order. Dividing out the probability of the
 all-failure trajectory gives it weight one. At a success, the weight of winning by stopping
 is then one, to be compared with the best continuation weight. This yields Bruss's backward
-odds threshold, its value, and the sharp lower bound when the odds sum to at least one.
+odds threshold, its value, the lower bound $1/e$ when the odds sum to at least one, and the
+limit of the value for $n$ equal odds $1/n$.
 -/
 
 noncomputable section
@@ -211,8 +212,9 @@ public theorem winProb_le_threshold (r : List ℝ≥0) (rule : List Bool → Boo
     winProb r rule ≤ winProb r (firstSuccess (threshold r)) := by
   rw [prob_eq, prob_eq]; exact div_le_div_of_nonneg_right (optimal r rule) (positive r).le
 
-/-- **Exact optimal last-success probability.**
-For the suffix starting at the threshold, the optimal win probability is the sum of its
+/-- **Exact win probability of the threshold rule.**
+For the suffix starting at the threshold, the threshold rule's win probability (optimal by
+`winProb_le_threshold`) is the sum of its
 odds multiplied by the probability that all trials in that suffix fail. If the total odds
 are below one, this uses the entire sequence.
 
@@ -241,7 +243,8 @@ private lemma total_le_exp (r : List ℝ≥0) : total r ≤ Real.exp r.sum := by
     simpa [add_comm] using Real.add_one_le_exp (a : ℝ)
 
 /-- **One-over-$e$ guarantee for the odds rule.**
-If the total odds are at least one, the optimal last-success probability is at least $1/e$.
+If the total odds are at least one, the threshold rule's win probability (optimal by
+`winProb_le_threshold`) is at least $1/e$.
 
 Source: F. T. Bruss, *A note on bounds for the odds theorem of optimal stopping* (2003),
 as reported in R. Dendievel, *New developments of the odds theorem*,
@@ -271,17 +274,16 @@ public theorem exp_neg_one_le_winProb {r : List ℝ≥0} (h : 1 ≤ r.sum) :
           nlinarith [mul_nonneg (sub_nonneg.2 hhi.le) (sub_nonneg.2 hlo)]
         _ ≤ _ := by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hb (by positivity)
 
-/-- **Sharpness of the one-over-$e$ guarantee.**
-For $n$ independent trials all having odds $1/n$, the optimal last-success probability tends
-to $1/e$. For every $n>0$ this family has total odds one, so no larger uniform lower bound
-can hold under the total-odds hypothesis.
+/-- **Equal-odds limit of the odds rule.**
+For $n$ independent trials all having odds $1/n$, the threshold rule's win probability tends
+to $1/e$ as $n \to \infty$.
 
 Sources:
 - F. T. Bruss, *A note on bounds for the odds theorem of optimal stopping* (2003), for the
   best possible uniform lower bound.
 - R. Dendievel, *New developments of the odds theorem*, [§1, Remark, p. 3](https://arxiv.org/pdf/1212.1391v1#page=3),
   reports Bruss’s lower bound under the total-odds condition. The equal-odds limit here is
-  computed from the exact optimal value. -/
+  computed from the exact value of the threshold rule. -/
 public theorem tendsto_winProb_equal_odds :
     Tendsto (fun n : ℕ ↦ let r := List.replicate n (n : ℝ≥0)⁻¹
       winProb r (firstSuccess (threshold r))) atTop (𝓝 (Real.exp (-1))) := by
