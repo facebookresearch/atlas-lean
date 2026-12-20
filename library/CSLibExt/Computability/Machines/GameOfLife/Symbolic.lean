@@ -19,8 +19,8 @@ lets local checks enumerate only the variables that occur in a cell's neighbourh
 
 ## References
 
-* [Myreen and Carneiro, *GOL in GOL in HOL*, `gol_sim` and
-  `gol_sim_ok`][myreenCarneiro2025GolFormalization]
+* [Myreen and Carneiro, *Verified compilation into Conway's Game of Life*,
+  `gol_sim` and `gol_sim_ok`][myreenCarneiro2025GolFormalization]
 -/
 
 @[expose] public section
