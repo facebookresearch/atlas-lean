@@ -35,18 +35,18 @@ private theorem exists_le_two_iff {P : ℕ → Prop} :
 -- Smallest case: `I_3 ∪ {4, 6, 8}`.
 example : ¬ IsMSTDSet (realIntervalSet 3 ∪ realAPSet ((4 : ℕ) : ℝ) 2 ((2 : ℕ) : ℝ)) :=
   not_isMSTDSet_intervalAP_nat_of_le_two_mul_sub_two 3 2 2 4
-    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)
 
 -- Larger gap and step: `I_5 ∪ {8, 12, 16, 20}`.
 example : ¬ IsMSTDSet (realIntervalSet 5 ∪ realAPSet ((8 : ℕ) : ℝ) 3 ((4 : ℕ) : ℝ)) :=
   not_isMSTDSet_intervalAP_nat_of_le_two_mul_sub_two 5 3 4 8
-    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)
 
 -- Start strictly inside the window `[6, 8]`, with disjoint cross-sum blocks:
 -- `I_5 ∪ {7, 12, 17}`.
 example : ¬ IsMSTDSet (realIntervalSet 5 ∪ realAPSet ((7 : ℕ) : ℝ) 2 ((5 : ℕ) : ℝ)) :=
   not_isMSTDSet_intervalAP_nat_of_le_two_mul_sub_two 5 2 5 7
-    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)
 
 /-- The smallest instance of the hypotheses is the set $\{0, 1, 2, 3, 5, 7\}$, whose
 progression starts at $x = n$, directly after the interval. -/

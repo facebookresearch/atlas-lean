@@ -39,7 +39,7 @@ namespace MetaMathlibExt
 @[expose] public section
 
 private theorem three_forces_square_block (n p : ℕ) (hn : 2 ≤ n) (hp : p.Prime)
-    (hpn : p ∣ n) (hp2 : p ≠ 2) (hr : Odd (n.factorization p)) :
+    (hp2 : p ≠ 2) (hr : Odd (n.factorization p)) :
     3 ∈ weightedConsecutiveDefiningSet n (squareSet n) := by
   classical
   let r := n.factorization p
@@ -61,7 +61,7 @@ private theorem three_forces_square_block (n p : ℕ) (hn : 2 ≤ n) (hp : p.Pri
       (ZMod.cast (ZMod.cast (S j) : ZMod (p ^ r)) : ZMod p))).trans
       (Finset.sum_coe_sort J (fun i => b i *
         (ZMod.cast (ZMod.cast (S i) : ZMod (p ^ r)) : ZMod p)))).trans hsum
-  obtain ⟨a, ha, hz'⟩ := squareWeightedZeroSum_of_primePower_reduction n p r _ hn hp hpn rfl
+  obtain ⟨a, ha, hz'⟩ := squareWeightedZeroSum_of_primePower_reduction n p r _ hn hp rfl
     (fun i => S (e i))
     (squareWeightedZeroSum_of_reduction_oddPower p r _ hp.two_le hr
       (fun i => (ZMod.cast (S (e i)) : ZMod (p ^ r))) ⟨fun i => b (e i), hb', hz⟩)
@@ -217,8 +217,8 @@ public theorem squareSet_constants_nonsquare_even_twoValuation (n : ℕ)
       weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 3 ∧
       weightedConsecutiveConstant n (squareSet n) = 3
     := by
-  obtain ⟨p, hp, hpn, hp2, hr⟩ := exists_odd_factor n hnotSquare hvalEven
-  have h3 := three_forces_square_block n p hn hp hpn hp2 hr
+  obtain ⟨p, hp, _, hp2, hr⟩ := exists_odd_factor n hnotSquare hvalEven
+  have h3 := three_forces_square_block n p hn hp hp2 hr
   have hl : 3 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) := by
     have hm : Odd (n / 2 ^ n.factorization 2) :=
       Nat.coprime_two_left.mp (Nat.coprime_ordCompl Nat.prime_two (by omega : n ≠ 0))

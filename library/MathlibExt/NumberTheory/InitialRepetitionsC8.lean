@@ -733,21 +733,21 @@ public theorem initialRepetitionsC8_even_of_not_isSquare (N : ℕ)
   rw [← thetaPairs_card, hk, Nat.cast_add, CharTwo.add_self_eq_zero] at h
   exact ZMod.natCast_eq_zero_iff_even.mp h
 
--- The modular reduction also works without the bounds on the prime and residue.
-set_option linter.unusedVariables false in
-/-- **Parity of $c_8$ on residue classes modulo a prime.** Let $c_8$ be the initial-repetitions
-partition function of Nyirenda and Mugwangwavari. Let $p \ge 7$ be a prime and let $r$ be an
-integer with $1 \le r \le p - 1$ such that $15r + 1$ is not a square modulo $p$. Then
+/-- **Parity of $c_8$ on residue classes modulo $p$.** Let $c_8$ be the initial-repetitions
+partition function of Nyirenda and Mugwangwavari. Let $p$ and $r$ be natural numbers such that
+$15r + 1$ is not a square in $\mathbb{Z}/p\mathbb{Z}$. Then
 $c_8(pn + r)$ is even for every integer $n \ge 0$.
 
 Here $x$ is a square modulo $p$ when $x \equiv y^2 \pmod{p}$ for some integer $y$, so multiples
 of $p$ count as squares.
 
+The cited Corollary 2 of Greene and Sellers assumes that $p \ge 7$ is prime and
+$1 \le r \le p - 1$; the general case for arbitrary natural numbers $p, r, n$ is proved here.
+
 Source: John Greene and James A. Sellers, *Extending Recent Parity Results of Nyirenda and
 Mugwangwavari for Partitions with Initial Repetitions*, INTEGERS 25 (2025), Article A32,
 Corollary 2 (`integers-2025-A32-cor-2`). -/
-public theorem initialRepetitionsC8_prime_mul_add_even (p r n : ℕ) (hp : p.Prime)
-    (hp7 : 7 ≤ p) (hr : r ∈ Finset.Icc 1 (p - 1))
+public theorem initialRepetitionsC8_prime_mul_add_even (p r n : ℕ)
     (h15 : ¬ IsSquare ((15 * r + 1 : ℕ) : ZMod p)) :
     Even (initialRepetitionsC8 (p * n + r)) := by
   apply initialRepetitionsC8_even_of_not_isSquare
