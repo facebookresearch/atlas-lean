@@ -55,10 +55,22 @@ and `r`.
 Source: derived here. -/
 def fld₂ (q : List Bool) : List Bool := firstFrame (afterFrame (afterFrame q))
 
+/-- **The first field takes polynomial time.** `fld₀` is polynomial-time computable
+(`IsPolyTime fld₀`).
+
+Source: derived here. -/
 theorem polyFld₀ : IsPolyTime fld₀ := polyFirstFrame
 
+/-- **The second field takes polynomial time.** `fld₁` is polynomial-time computable
+(`IsPolyTime fld₁`).
+
+Source: derived here. -/
 theorem polyFld₁ : IsPolyTime fld₁ := polyAfterFrame.comp polyFirstFrame
 
+/-- **The third field takes polynomial time.** `fld₂` is polynomial-time computable
+(`IsPolyTime fld₂`).
+
+Source: derived here. -/
 theorem polyFld₂ : IsPolyTime fld₂ :=
   (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
 
@@ -120,6 +132,10 @@ theorem normFrames_frames (bs : List (List Bool)) :
     · simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq, List.flatMap_append]
     · simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq]
 
+/-- **Normalizing every frame takes polynomial time.** `normFrames` is polynomial-time
+computable (`IsPolyTime normFrames`).
+
+Source: derived here. -/
 theorem polyNormFrames : IsPolyTime normFrames := polyBlocks _ _ _
 
 end Cslib.Complexity.PolynomialEncoding.FrameHelpers
