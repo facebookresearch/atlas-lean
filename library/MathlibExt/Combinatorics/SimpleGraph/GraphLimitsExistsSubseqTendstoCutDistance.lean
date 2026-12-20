@@ -51,6 +51,7 @@ namespace MathlibExt.Combinatorics.SimpleGraph.GraphLimitsWanted
 
 open MathlibExt.Combinatorics.SimpleGraph.GraphLimits
 open MathlibExt.Combinatorics.FinitelyForcibleOptimumOWR4212Problem011Wanted (IsGraphon)
+open StatMech.Probability (unitMeasure)
 open Filter Topology
 
 section Helpers
