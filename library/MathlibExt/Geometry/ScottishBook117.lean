@@ -24,6 +24,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Positivity
 import Mathlib.Topology.Connected.Clopen
+import MathlibExt.Basic.Real.Sign
 
 /-!
 # Fréchet's Problem 117 from the Scottish Book
@@ -219,13 +220,6 @@ private lemma curve_injOn : Set.InjOn curve (Set.Ico 0 1) := by
       ⟨by positivity, mul_le_of_le_one_right pi_pos.le ht'.2.le⟩ hc
     exact mul_left_cancel₀ pi_ne_zero this
 
-private lemma sign_mul_abs_self (r : ℝ) : Real.sign r * |r| = r := by
-  rcases lt_trichotomy r 0 with h | rfl | h
-  · rw [Real.sign_of_neg h, abs_of_neg h]
-    ring
-  · simp
-  · rw [Real.sign_of_pos h, abs_of_pos h, one_mul]
-
 /-- A curve that is differentiable at `t` with nonzero derivative has an oriented tangent at `t`,
 in the direction of its derivative. -/
 private lemma hasTangentLineAt_of_hasDerivAt {γ : ℝ → EuclideanSpace ℝ (Fin 3)} {t : ℝ}
@@ -265,7 +259,7 @@ private lemma hasTangentLineAt_of_hasDerivAt {γ : ℝ → EuclideanSpace ℝ (F
   have hdecomp : w - (Real.sign r * ‖w‖) • v
       = (w - r • u) + (Real.sign r * (|r| * ‖u‖ - ‖w‖)) • v := by
     have hsc : Real.sign r * (|r| * ‖u‖ - ‖w‖) = r * ‖u‖ - Real.sign r * ‖w‖ := by
-      linear_combination ‖u‖ * sign_mul_abs_self r
+      linear_combination ‖u‖ * Real.sign_mul_abs r
     rw [hsc, hru_v, sub_smul]
     abel
   rw [hdecomp]

@@ -346,13 +346,12 @@ private theorem mix_large {l r : ℕ} {u : Fin (2 * l) → ℕ} {v : Fin (2 * r)
     have := Finset.mem_Icc.mp (hv.1 j)
     omega
 private theorem mix_small {l r : ℕ} {u : Fin (2 * l) → ℕ} {v : Fin (2 * r) → ℕ}
-    (hu : IsStirlingPermutation l u) (i : Fin (2 * (l + r + 1)))
+    (i : Fin (2 * (l + r + 1)))
     (hi : mixWord u v i < r + 1) : ∃ j, i = rightPos l r j := by
   rcases position_cases l r i with rfl | ⟨j, rfl⟩ | rfl | ⟨j, rfl⟩
   · rw [mix_start] at hi
     omega
   · rw [mix_left] at hi
-    have := Finset.mem_Icc.mp (hu.1 j)
     omega
   · rw [mix_close] at hi
     omega
@@ -396,7 +395,7 @@ private theorem mix_count {l r : ℕ} {u : Fin (2 * l) → ℕ} {v : Fin (2 * r)
       omega
     · intro j hj
       have he := (Finset.mem_filter.mp hj).2
-      obtain ⟨i, rfl⟩ := mix_small hu j (he ▸ h)
+      obtain ⟨i, rfl⟩ := mix_small j (he ▸ h)
       refine ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, rfl⟩
       simpa only [mix_right] using he
   · subst x
@@ -436,8 +435,8 @@ private theorem mix_between {l r : ℕ} {u : Fin (2 * l) → ℕ} {v : Fin (2 * 
     {a b c : Fin (2 * (l + r + 1))} (hab : a < b) (hbc : b < c)
     (he : mixWord u v a = mixWord u v c) : mixWord u v a < mixWord u v b := by
   rcases lt_trichotomy (mixWord u v a) (r + 1) with ha | ha | ha
-  · obtain ⟨i, rfl⟩ := mix_small hu a ha
-    obtain ⟨k, rfl⟩ := mix_small hu c (he ▸ ha)
+  · obtain ⟨i, rfl⟩ := mix_small a ha
+    obtain ⟨k, rfl⟩ := mix_small c (he ▸ ha)
     have hb : 2 * l + 2 ≤ b.val := by
       have := Fin.lt_def.mp hab
       simp only [rightPos, Fin.val_mk] at this
@@ -530,7 +529,7 @@ private theorem mix_second_left {l r : ℕ} {u : Fin (2 * l) → ℕ} {v : Fin (
     change j.val + 1 < i.val + 1
     exact Nat.add_lt_add_right hj 1
 private theorem mix_second_right {l r : ℕ} {u : Fin (2 * l) → ℕ} {v : Fin (2 * r) → ℕ}
-    (hu : IsStirlingPermutation l u) (hv : IsStirlingPermutation r v) (i : Fin (2 * r)) :
+    (hv : IsStirlingPermutation r v) (i : Fin (2 * r)) :
     (∃ j < rightPos l r i, mixWord u v j = mixWord u v (rightPos l r i)) ↔
       ∃ j < i, v j = v i := by
   constructor
@@ -539,7 +538,7 @@ private theorem mix_second_right {l r : ℕ} {u : Fin (2 * l) → ℕ} {v : Fin 
       rw [he, mix_right]
       have := (Finset.mem_Icc.mp (hv.1 i)).2
       omega
-    obtain ⟨k, rfl⟩ := mix_small hu j hsmall
+    obtain ⟨k, rfl⟩ := mix_small j hsmall
     simp only [mix_right] at he
     refine ⟨k, ?_, he⟩
     have := Fin.lt_def.mp hj
@@ -602,7 +601,7 @@ private theorem mix_lucky {l r : ℕ} {u : Fin (2 * l) → ℕ} {v : Fin (2 * r)
       simp only [rightPos, closePos, Fin.val_mk] at hh
       omega
     · rw [mix_right, mix_right]
-      apply hdv i j ((mix_second_right hu hv i).mp ha) ((mix_second_right hu hv j).mp hb)
+      apply hdv i j ((mix_second_right hv i).mp ha) ((mix_second_right hv j).mp hb)
       have hh := Fin.lt_def.mp hab
       simp only [rightPos, Fin.val_mk] at hh
       exact Fin.lt_def.mpr (by omega)
@@ -640,7 +639,7 @@ private theorem mix_steps {l r : ℕ} {u : Fin (2 * l) → ℕ} {v : Fin (2 * r)
       Fin.ext (by simp [rightPos, j]; omega)
     rw [he]
     have hstep : steps (mixWord u v) (rightPos l r j) = steps v j := by
-      simp only [steps, mix_second_right hu hv]
+      simp only [steps, mix_second_right hv]
     rw [hstep]
     simp [List.getElem_cons, h₀, List.getElem_append, List.length_ofFn,
       show ¬i - 1 < 2 * l by omega, show i - 1 - 2 * l ≠ 0 by omega, j,

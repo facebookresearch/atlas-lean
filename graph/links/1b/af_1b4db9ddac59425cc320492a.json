@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/entails-of-propagate.md"}], "id": "af_1b4db9ddac59425cc320492a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.DPLLT.TheorySolver.entails_of_propagate"}}]}

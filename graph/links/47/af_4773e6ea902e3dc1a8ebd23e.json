@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/numeration-by-fibonacci-and-pell-numbers/pell-half-companion-place-odd-step.md"}], "id": "af_4773e6ea902e3dc1a8ebd23e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.pell_halfCompanion_place_odd_step"}}]}

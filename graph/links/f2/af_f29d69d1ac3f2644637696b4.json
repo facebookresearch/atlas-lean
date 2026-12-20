@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/facility-location/k-facility-location/well-formed-4.md"}], "id": "af_f29d69d1ac3f2644637696b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KFacilityLocation.WellFormed"}}]}

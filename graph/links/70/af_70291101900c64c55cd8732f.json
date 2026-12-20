@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-security-games/ciphertext-laws-under-the-scheme-embeddi.md"}], "id": "af_70291101900c64c55cd8732f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.SymmEncScheme.ofEncScheme_ciphertextDist"}}]}

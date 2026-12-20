@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/igusa-scheme/igusa-to.md"}], "id": "af_eca7aa15e9e195410f95285b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.IgusaScheme.igusaTo"}}]}

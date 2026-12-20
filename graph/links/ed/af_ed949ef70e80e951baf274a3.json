@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/irreproducible-discovery-rate/best-score.md"}], "id": "af_ed949ef70e80e951baf274a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.TargetDecoyPValue.bestScore"}}]}

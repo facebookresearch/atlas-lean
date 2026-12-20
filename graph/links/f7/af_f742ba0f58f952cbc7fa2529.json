@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/map-moduli-charts/fixed-map.md"}], "id": "af_f742ba0f58f952cbc7fa2529", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MapModuliCharts.FixedMap"}}]}

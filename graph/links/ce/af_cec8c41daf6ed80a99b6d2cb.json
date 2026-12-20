@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/subsingleton-of-is-empty.md"}], "id": "af_cec8c41daf6ed80a99b6d2cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.subsingleton_of_isEmpty"}}]}

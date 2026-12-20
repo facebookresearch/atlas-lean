@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/hide-and-seek/uniform-optimal.md"}], "id": "af_71faea43908c9a772d41ea4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.HideAndSeek.uniform_optimal"}}]}

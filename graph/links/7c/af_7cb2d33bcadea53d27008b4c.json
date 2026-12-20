@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/derivatives-of-the-norm/fderiv-norm-apply-real.md"}], "id": "af_7cb2d33bcadea53d27008b4c", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NormDerivative.fderiv_norm_apply_real"}}]}

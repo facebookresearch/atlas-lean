@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/to-directed-adjacency.md"}], "id": "af_9270134e443fb19bb9b3a4fb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BellmanFord.toDirectedAdjacency"}}]}

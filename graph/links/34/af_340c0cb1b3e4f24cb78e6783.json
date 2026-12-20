@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/geometric-unramified-evaluation/evaluation-independent.md"}], "id": "af_340c0cb1b3e4f24cb78e6783", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricUnramifiedEvaluation.evaluation_independent"}}]}

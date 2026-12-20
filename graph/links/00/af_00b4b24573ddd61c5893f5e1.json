@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/euler-gamma-function/weierstrass-product-for-the-reciprocal-gamma-function.md"}], "id": "af_00b4b24573ddd61c5893f5e1", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Complex.differentiable_one_div_Gamma", "relation": "weaker"}]}}}

@@ -2,7 +2,7 @@
 
 Let $(A, L)$ be a polarized
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
-$g \ge 1$ over a number field $k$, with $L$ a [polarization](../../polarization.md) and $\deg_L A
+$g \ge 1$ over a number field $k$, with $L$ a [polarization](../../rigidity-line-bundles-and-duality/polarization.md) and $\deg_L A
 = (L^g)$. For each embedding $\sigma \colon k \hookrightarrow \mathbb{C}$ let $\rho(A_\sigma,
 L_\sigma)$ be the
 [injectivity diameter](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md)
@@ -51,7 +51,7 @@ and Rémond prove in their appendix (§8, p. 34) as their Théorème 8.1.
 
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 - [The injectivity diameter of a polarized complex abelian variety](../autissier-matrix-lemma-proof/injectivity-diameter-of-a-polarization.md),
   for $\rho(A_\sigma, L_\sigma)$
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md), for $h(A)$
@@ -67,7 +67,7 @@ and Rémond prove in their appendix (§8, p. 34) as their Théorème 8.1.
   item 1, for $h(B) \le h(A) + \frac{1}{2} \log \deg f$
 - [The stable Faltings height is invariant under finite extension](../../stable-faltings-height/faltings-height-field-base-change.md),
   to define the isogeny over $k$
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for $h^0(A, L) =
+- [Line bundles on abelian varieties](../../rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for $h^0(A, L) =
   \deg_L A / g!$
 - [Comparison of the constants of the polarized matrix lemma](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/polarized-matrix-lemma-constant-le.md), $c_2(g) \le
   11\, c_1(g)$

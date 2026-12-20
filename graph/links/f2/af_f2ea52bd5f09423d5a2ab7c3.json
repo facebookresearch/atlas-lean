@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/survival-regression-and-large-sample-theory/landmarking-and-competing-risks/survival.md"}], "id": "af_f2ea52bd5f09423d5a2ab7c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGray.survival"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/critical-hessian-models/hessian-coefficient.md"}], "id": "af_e1a0d2ea9e8e9ba95bc7f55a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CriticalHessianModels.hessianCoefficient"}}]}

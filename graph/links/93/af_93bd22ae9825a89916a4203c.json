@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-complex-homology/comp-to-cycles-eq-zero.md"}], "id": "af_93bd22ae9825a89916a4203c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.comp_toCycles_eq_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/probabilistic-combinatorics/random-k-sat/proper-clause-probability.md"}], "id": "af_f7ed840c27c2fd186d72c51e", "object": [{"location": {"declaration": "Cslib.Combinatorics.RandomKSat.properSatProb"}}]}

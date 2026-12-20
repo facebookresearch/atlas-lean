@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/sylvester-schur-theorem/erdos-choose-prime-factor-gt.md"}], "id": "af_f93b01788fd3e06f12446921", "object": [{"location": {"declaration": "Nat.SylvesterSchur.Internal.erdos_choose_prime_factor_gt"}}]}

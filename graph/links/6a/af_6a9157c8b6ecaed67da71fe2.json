@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-linear-ret.md"}], "id": "af_6a9157c8b6ecaed67da71fe2", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftLinear_ret"}}]}
