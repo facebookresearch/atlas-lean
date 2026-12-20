@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/relative-words-over-a-category/relative-words/comp-id.md"}], "id": "af_9a3aad2933f15b68b39ce74f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.RelativeWords.Word.comp_id"}}]}

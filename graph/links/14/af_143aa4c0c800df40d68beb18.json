@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-complex/cokernel-triangle-sequence.md"}], "id": "af_143aa4c0c800df40d68beb18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.cokernelTriangleSequence"}}]}

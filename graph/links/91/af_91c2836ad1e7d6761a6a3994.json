@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/silver-dollar/equiv-nim-heap-gap-xor.md"}], "id": "af_91c2836ad1e7d6761a6a3994", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SilverDollar.equiv_nimHeap_gapXor"}}]}

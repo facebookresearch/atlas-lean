@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/finite-continuous-time-markov-chains/a-finite-occupancy-chain-with-symmetric-rate-per/birth-rate-nonneg.md"}], "id": "af_d8fcf1d8756641334a4ef806", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.FiniteOccupancy.birthRate_nonneg"}}]}

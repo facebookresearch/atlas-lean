@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/integral-abs-process-succ-sub-le.md"}], "id": "af_48d010986f439aaf7601eb3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SizeDependentSplitting.integral_abs_process_succ_sub_le"}}]}

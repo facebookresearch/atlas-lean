@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/specific-security-experiments-as-instances-of-th/lamport-correct.md"}], "id": "af_f524e398941a76c5aa1aaf1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.Migration.lamport_correct"}}]}

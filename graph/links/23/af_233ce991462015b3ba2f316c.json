@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/nonempty-refutation-iff.md"}], "id": "af_233ce991462015b3ba2f316c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Nullstellensatz.nonempty_refutation_iff"}}]}

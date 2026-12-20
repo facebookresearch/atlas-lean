@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/inner-sandwich-covariance-apply.md"}], "id": "af_9410d516fcc74e208baf5534", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.GEE.inner_sandwichCovariance_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/safe-walks-in-metagenomic-assembly/mem-t-dom-tree-path-iff.md"}], "id": "af_dcd4cd9fa6713fae043bc5bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.IsSTGraph.mem_tDomTreePath_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/geometric-measure-theory/euclidean-hausdorff-measure/euclidean-hausdorff-measure-eq-smul-haus.md"}], "id": "af_d0599462b392bb0ef3516b06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.euclideanHausdorffMeasure_eq_smul_hausdorffMeasure"}}]}

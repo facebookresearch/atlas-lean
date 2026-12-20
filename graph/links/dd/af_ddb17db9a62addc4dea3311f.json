@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/actuarial-mathematics/capped-loss-layers/stop-loss-transform.md"}], "id": "af_ddb17db9a62addc4dea3311f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.Actuarial.stopLossTransform"}}]}

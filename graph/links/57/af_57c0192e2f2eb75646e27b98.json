@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/nonlinear-turing-instability/pointwise-matrix.md"}], "id": "af_57c0192e2f2eb75646e27b98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringInstability.pointwiseMatrix"}}]}

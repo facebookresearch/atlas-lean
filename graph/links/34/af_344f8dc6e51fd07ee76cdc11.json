@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/is-poly-time-check.md"}], "id": "af_344f8dc6e51fd07ee76cdc11", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.isPolyTime_check"}}]}

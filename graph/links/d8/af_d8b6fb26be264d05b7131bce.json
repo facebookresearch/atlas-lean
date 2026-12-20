@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/sheaf-local-ext-scalars/scalar-map-restrict.md"}], "id": "af_d8b6fb26be264d05b7131bce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.SheafLocalExtScalars.scalarMap_restrict"}}]}

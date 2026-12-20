@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/nerve-basic/edge-mk.md"}], "id": "af_2eefad56f827567cd07a03f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialNerve.edgeMk"}}]}

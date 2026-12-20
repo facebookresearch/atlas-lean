@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/chain-complex-augmentation/epi-kernel-lift-augmentation.md"}], "id": "af_9221ca75638fbe682f6660ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.epi_kernelLift_augmentation"}}]}

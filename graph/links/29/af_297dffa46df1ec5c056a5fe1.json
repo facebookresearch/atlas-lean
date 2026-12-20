@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-02/is-t.md"}], "id": "af_297dffa46df1ec5c056a5fe1", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.EmitSS.isT"}}]}

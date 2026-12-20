@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/toeplitz-operators/norm-toeplitz-slice-le.md"}], "id": "af_4093721c9a091bedc5162835", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ToeplitzOperator.norm_toeplitzSlice_le"}}]}

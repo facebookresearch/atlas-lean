@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/unsplittable-flow-conversion/is-unsplittable.md"}], "id": "af_7c7635ba3d96b2309ebeef2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ComputerScience.UnsplittableFlowConversionWanted.IsUnsplittable"}}]}

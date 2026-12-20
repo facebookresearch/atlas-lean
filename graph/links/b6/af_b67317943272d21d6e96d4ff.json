@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/optimal-robust-and-adaptive-control/model-predictive-control/value-decrease-recursive-feasibility-and-stability-of-nominal-mpc.md"}], "id": "af_b67317943272d21d6e96d4ff", "object": [{"location": {"declaration": "ControlTheory.MPC.nominal_value_and_stability"}}]}

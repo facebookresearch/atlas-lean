@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/eq-rationalizable-set-of-refl-trans-gen.md"}], "id": "af_ff34aad26d5cbc555a0d42b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.eq_rationalizableSet_of_reflTransGen"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/has-deriv-at-thermal-storage.md"}], "id": "af_98b1fd596d0eb0920e588574", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.hasDerivAt_thermalStorage"}}]}

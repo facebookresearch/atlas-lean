@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/connected-subtraction-tail/graft.md"}], "id": "af_7ef9164e0b8009951c6fd6df", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ConnectedSubtractionTail.graft"}}]}

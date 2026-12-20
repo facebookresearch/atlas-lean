@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/sauer-spencer/sauer-spencer-packing.md"}], "id": "af_c831719054bece26cc9f2bf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.sauerSpencer_packing"}}]}

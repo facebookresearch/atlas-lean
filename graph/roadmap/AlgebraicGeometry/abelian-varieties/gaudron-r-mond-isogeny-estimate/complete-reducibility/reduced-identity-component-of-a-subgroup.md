@@ -4,7 +4,7 @@ Let $A$ be an [abelian variety](../../../abelian-varieties/abelian-schemes/abeli
 perfect field $k$, $G$ a closed subgroup scheme of $A$, and $G^0$ the connected component of $G$ that
 contains $0$, an open and closed subscheme of $G$. Then the reduced closed subscheme $(G^0)_{\mathrm{red}}$
 of $A$ on the underlying space of $G^0$ is an
-[abelian subvariety](../../quotient-by-an-abelian-subvariety.md) of $A$; in particular
+[abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md) of $A$; in particular
 $\dim (G^0)_{\mathrm{red}} = \dim G^0$.
 
 The perfect field is used in the argument below, to make $(G^0)_{\mathrm{red}}$ geometrically
@@ -19,7 +19,7 @@ This node is still to be broken down. A good expansion states and links:
 - the identity component $G^0$ of a group scheme $G$ of finite type over a field: an open and closed
   subgroup scheme, geometrically connected, as it is connected and has the rational point $0$;
 - over a perfect field, the reduced subscheme $H = (G^0)_{\mathrm{red}}$ is geometrically reduced
-  ([reduced schemes over a perfect field are geometrically reduced](../../../schemes-and-morphisms/geometric-properties-of-schemes-over-a-field/of-is-reduced-of-perfect-field.md)),
+  ([reduced schemes over a perfect field are geometrically reduced](../../../schemes-and-morphisms/schemes-and-varieties-over-a-field/geometric-properties-of-schemes-over-a-field/of-is-reduced-of-perfect-field.md)),
   so $H \times_k H$ is reduced, the group law and the inverse of $G^0$ map $H \times_k H$ and $H$ into
   $H$, and $H$ is a closed subgroup scheme, as `AlgebraicGeometry.grpObjNilradicalSubscheme` and
   `AlgebraicGeometry.isMonHom_nilradicalSubschemeι` state for a group scheme over a perfect field,
@@ -33,12 +33,12 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Abelian Scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
-- [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
+- [Quotient of an abelian variety by an abelian subvariety](../../rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
 
 ## Proof depends on
 
-- [Reduced schemes over a perfect field are geometrically reduced](../../../schemes-and-morphisms/geometric-properties-of-schemes-over-a-field/of-is-reduced-of-perfect-field.md),
+- [Reduced schemes over a perfect field are geometrically reduced](../../../schemes-and-morphisms/schemes-and-varieties-over-a-field/geometric-properties-of-schemes-over-a-field/of-is-reduced-of-perfect-field.md),
   for $(G^0)_{\mathrm{red}}$ over the perfect field $k$
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/valid-euclidean-iff-valid-in.md"}], "id": "af_e4ca422338a5e8aa920f20b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.RCC8.validEuclidean_iff_validIn"}}]}
