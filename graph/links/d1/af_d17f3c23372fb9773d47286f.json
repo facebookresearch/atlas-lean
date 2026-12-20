@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/selective-sweeps-with-arbitrary-dominance/fixation-time.md"}], "id": "af_d17f3c23372fb9773d47286f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Diffusion.DominanceSweep.fixationTime"}}]}

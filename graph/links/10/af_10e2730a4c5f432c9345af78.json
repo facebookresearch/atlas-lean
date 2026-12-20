@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/iid-random-environments/uniformly-elliptic.md"}], "id": "af_10e2730a4c5f432c9345af78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.NearestNeighborEnvironment.UniformlyElliptic"}}]}

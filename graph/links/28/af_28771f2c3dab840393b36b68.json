@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/periodic-and-locally-finite-groups/bounded-burnside-problem/bounded-burnside-problem.md"}], "id": "af_28771f2c3dab840393b36b68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.BoundedBurnsideProblemWanted.bounded_burnside_problem"}}]}

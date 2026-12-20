@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/unramified-residual-representations-of-weierstra/model-map.md"}], "id": "af_be87a5409d9f18f2c76e1d0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.IsGoodModel.model_map"}}]}

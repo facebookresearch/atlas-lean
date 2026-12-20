@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/jacobians-and-compactified-jacobians/compactified-poincare-kernels/big-open.md"}], "id": "af_fcc80e7ed74e64e391c3ad93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.CompactifiedPoincareKernels.bigOpen"}}]}

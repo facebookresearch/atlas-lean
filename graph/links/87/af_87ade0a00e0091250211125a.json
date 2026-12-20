@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/passivity-of-network-plants/finite-horizon-passive-on.md"}], "id": "af_87ade0a00e0091250211125a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.NetworkPlantPassivity.FiniteHorizonPassiveOn"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/strong-normalization-of-pure-f-type-operators/steps-2.md"}], "id": "af_32e7628dd47138b6a91f1770", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Ty.Par.steps"}}]}

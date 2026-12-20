@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/min-entropy-leakage/vulnerability.md"}], "id": "af_bd9a6297f2315b1fa6b746b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.QuantitativeInformationFlow.vulnerability"}}]}

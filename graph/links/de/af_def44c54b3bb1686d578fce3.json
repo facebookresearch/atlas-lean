@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/clausen-relation.md"}], "id": "af_def44c54b3bb1686d578fce3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Ramanujan.ReciprocalPi1103.Clausen1103.clausen_relation"}}]}

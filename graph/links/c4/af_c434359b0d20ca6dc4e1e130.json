@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/right-inner-of-pre-of-pre.md"}], "id": "af_c434359b0d20ca6dc4e1e130", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.rightInner_ofPre_ofPre"}}]}

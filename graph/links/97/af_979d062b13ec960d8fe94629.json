@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/stabbing-planes-and-semi-algebraic-branching/monotone.md"}], "id": "af_979d062b13ec960d8fe94629", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.MonotoneRealCircuit.monotone"}}]}

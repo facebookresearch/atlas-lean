@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tensor-restriction/coefficient-map-at-tmul.md"}], "id": "af_ef72be4aa31f7f3433d68c75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.TensorRestriction.coefficientMapAt_tmul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/kadison-singer-problem/pure-state-unique-extension.md"}], "id": "af_7c0725d222313ef87c4e93da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.KadisonSingerPureStateExtensionOWR4807Problem001Wanted.pureStateUniqueExtension"}}]}

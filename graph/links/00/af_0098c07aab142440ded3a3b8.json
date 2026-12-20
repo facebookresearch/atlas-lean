@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/graph-minors/num-cliques.md"}], "id": "af_0098c07aab142440ded3a3b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.CliquesMinorFreeOpenGardenProblem37081Wanted.numCliques"}}]}

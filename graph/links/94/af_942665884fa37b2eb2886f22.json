@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/realization-theory/exponential-polynomials-that-do-not-decay-are-not-integrable.md"}], "id": "af_942665884fa37b2eb2886f22", "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.ExponentialPolynomialIntegrability.exponential_polynomial_integrability_criteria"}}]}

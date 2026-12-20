@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/groupoids-and-connected-categories/free-groupoid-equivalence/map-equivalence-functor.md"}], "id": "af_a33eceeda16a6324bfff0456", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FreeGroupoid.mapEquivalence_functor"}}]}

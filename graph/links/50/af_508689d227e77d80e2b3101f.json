@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/glivenko-cantelli-theorem/ks-reduction-quantile-coupling-emp-cdf.md"}], "id": "af_508689d227e77d80e2b3101f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ks_reduction_quantile_coupling_empCDF"}}]}
