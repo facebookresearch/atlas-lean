@@ -161,7 +161,7 @@ correct on other inputs.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 8.22, p. 163,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This specifies the graph domain on
-which completeness is required; the marked oracle queries stay in that domain. -/
+which completeness is required. -/
 abbrev Simple {X : Type*} (A : X → X → Bool) := (∀ x, A x x = false) ∧ ∀ x y, A x y = A y x
 
 private theorem simple_rename {X Y : Type*} (e : X ≃ Y) {A : Table X} (h : Simple A) :
@@ -304,8 +304,7 @@ def search {n : ℕ} (P : Oracle) (a b : Adjacency n) : ℕ × Option (Perm (Fin
 
 /-- **A correct decision program yields a witness with at most quadratically many calls.**
 The $n^2$ query budget holds even if the program lies. For isomorphic simple graphs, a program
-correct on all simple graphs returns an adjacency-preserving permutation. The checker can
-validate that permutation without further oracle calls.
+correct on all simple graphs returns an adjacency-preserving permutation.
 
 Source: Arora and Barak, 8 January 2007 draft, Theorem 8.23, p. 163, with Exercise 8, p. 167,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This proves the positive-branch search
@@ -324,8 +323,8 @@ theorem search_spec {n : ℕ} (P : Oracle) (a b : Adjacency n) : (search P a b).
 /-- **Recover and check an isomorphism using only the decision program.**
 At the next unassigned vertex try its possible images, asking the same oracle about two ordinary
 adjacency tables with the prefix marked by pendant leaves. Keep the first extendible choice.
-After at most $n^2$ such queries, check every adjacency entry against the resulting permutation.
-No answer of a faulty oracle can make a nonisomorphic pair pass this branch.
+Then check every adjacency entry against the resulting permutation (`search_spec` bounds the
+number of queries by $n^2$).
 
 Source: Arora and Barak, 8 January 2007 draft, Example 8.22 and Theorem 8.23, p. 163, and
 Exercise 8, p. 167, <https://theory.cs.princeton.edu/complexity/book.pdf>. The source calls for
@@ -400,8 +399,8 @@ private theorem half {n : ℕ} (P : Oracle) (a b : Adjacency n) (iso : Iso a b) 
 
 /-- **Perfect completeness and instance soundness of the oracle-only checker.**
 On simple graphs a decision program correct on all simple graphs passes on every tape. If the
-input is answered incorrectly, at most $2^{-k}$ of the $k$-trial tapes pass; a false yes answer
-never passes. No conclusion is demanded for a correct answer of a globally faulty program.
+input is answered incorrectly, at most $2^{-k}$ of the $k$-trial tapes pass. No conclusion
+is demanded for a correct answer of a globally faulty program.
 Graphs are finite Boolean adjacency tables on a common labeled vertex set. The count is over
 uniform independent bits and uniform permutations; no independent-oracle-error assumption occurs.
 
