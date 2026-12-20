@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.GameTheory.WeightedVoting
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Data.Fintype.Card
@@ -23,8 +24,9 @@ open Finset
 /-- **Pivotal quotas for a fixed predecessor weight.** In a weighted election with integer
 weights and positive total weight $W$, index quotas by $t=0,\ldots,W-1$, with actual
 threshold $t+1$. If the weight already present is $b$ and the next player's weight is $w$,
-then this player changes the decision exactly when $b<t+1≤b+w$. Zero-weight players
-therefore never change the decision.
+then this player changes the decision exactly when $b<t+1≤b+w$
+(`pivots_iff_isPivotal_weightedGame`). Zero-weight players therefore never change the decision
+(`not_pivots_zero`).
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 12.3.3 and Remark 12.3.4, p. 208, describe
@@ -32,6 +34,28 @@ pivotal power in a fixed-quota stockholder game. The quota index convention is d
 def Pivots (b w t : ℕ) : Prop := b<t + 1 ∧ t + 1 ≤ b + w
 
 instance (b w t : ℕ) : Decidable (Pivots b w t) := by unfold Pivots; infer_instance
+
+/-- **`Pivots` is pivotality in the weighted voting game with quota $t+1$.** For weights $w$, a
+coalition $T$ and a player $i\notin T$, `Pivots` holds for the weight of $T$, the weight of $i$
+and the index $t$ exactly when $i$ is pivotal for $T$ in the weighted voting game with quota
+$t+1$, that is, when adding $i$ turns $T$ from losing into winning.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, Remark 12.3.4, p. 208, describes a player whose arrival
+turns a losing coalition into a winning one. The equivalence is derived here. -/
+theorem pivots_iff_isPivotal_weightedGame {I : Type*} [Fintype I] (w : I → ℕ) {T : Finset I}
+    {i : I} (hi : i ∉ T) (t : ℕ) :
+    Pivots (∑ j ∈ T, w j) (w i) t ↔
+      SimpleGame.IsPivotal (WeightedVoting.weightedGame w (t + 1) t.succ_pos) ↑T i :=
+  (WeightedVoting.isPivotal_weightedGame_coe_iff_of_notMem hi).symm
+
+/-- **A player of weight zero is never pivotal.** For every predecessor weight $b$ and quota
+index $t$, `Pivots b 0 t` fails.
+
+Source: derived here from the definition of `Pivots`, following Karlin and Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors'
+13 December 2016 edition, Remark 12.3.4, p. 208. -/
+theorem not_pivots_zero (b t : ℕ) : ¬ Pivots b 0 t := by unfold Pivots; omega
 
 /-- **One arrival order gives a consecutive quota block.** For natural predecessor weight
 $b$ and voter weight $w$ with $b+w≤W$, the set of pivotal quota indices inside $0,\ldots,W-1$
