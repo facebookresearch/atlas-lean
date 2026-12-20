@@ -12,6 +12,7 @@ public import CSLibExt.Complexity.NPComplete.MinimumErrorCorrectionDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
+import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.MapFirst
@@ -507,26 +508,31 @@ private theorem polyEdges : IsPolyTime edges :=
 private theorem polyCount : IsPolyTime (fun x => frameMarks (edges x)) :=
   polyEdges.comp (polyScan _ _ _)
 
-private theorem polyRow {g : Word → Word} {r : Word → Label} (hg : IsPolyTime g)
-    (hr : PolyLabel r) : IsPolyTime (fun x => delimit (rowCode (g x) (r x))) := by
-  have hr' := hr.comp polyFirstFrame
+private theorem polyTests {g : Word → Word} (hg : IsPolyTime g) (f : Word → Triple → Word)
+    (hf : ∀ {a b c}, PolyLabel a → PolyLabel b → PolyLabel c →
+      IsPolyTime fun x => f (firstFrame x) (a x, b x, c x)) :
+    IsPolyTime (fun x => (tests (vertices (g x)).length (edgeList (g x))).flatMap (f x)) := by
   have hv : IsPolyTime (fun x => (List.range (vertices (g x)).length).flatMap
-      (fun v => triangleCode (r x) (vertexTest v))) :=
-    polyRange (hg.comp polyVertices) (polyTriangle hr' (polyIndexed 0) (polyIndexed 1)
-      (polyIndexed 2))
+      (fun v => f x (vertexTest v))) :=
+    polyRange (hg.comp polyVertices) (hf (polyIndexed 0) (polyIndexed 1) (polyIndexed 2))
   have hpair := polyFrameAt (polyAfterFrame.comp polyLengthCode)
     ((polyFirstFrame.comp hg).comp polyEdges)
-  have hc (c : ℕ) : IsPolyTime (fun x => triangleCode (r (firstFrame x))
+  have hc (c : ℕ) : IsPolyTime (fun x => f (firstFrame x)
       (edgeTest (edgeAt (g (firstFrame x)) (afterFrame x).length) c)) :=
-    polyTriangle hr' (polyTagged (hpair.comp polyFirstFrame) c)
-      (polyTagged (hpair.comp polyAfterFrame) c) polyAnchor
+    hf (polyTagged (hpair.comp polyFirstFrame) c) (polyTagged (hpair.comp polyAfterFrame) c)
+      polyAnchor
   have he : IsPolyTime (fun x => (List.range (frameMarks (edges (g x))).length).flatMap
       (fun j => [edgeTest (edgeAt (g x) j) 0, edgeTest (edgeAt (g x) j) 1,
-        edgeTest (edgeAt (g x) j) 2].flatMap (triangleCode (r x)))) :=
+        edgeTest (edgeAt (g x) j) 2].flatMap (f x))) :=
     polyRange (hg.comp polyCount) (polyAppend (hc 0) (polyAppend (hc 1)
       (polyAppend (hc 2) (polyConst []))))
-  simpa only [Function.comp_def, rowCode, tests, edgeList, List.flatMap_append, List.flatMap_map,
-    List.flatMap_assoc] using (polyAppend hv he).comp polyDelimit
+  simpa only [Function.comp_def, tests, edgeList, List.flatMap_append, List.flatMap_map,
+    List.flatMap_assoc] using polyAppend hv he
+
+private theorem polyRow {g : Word → Word} {r : Word → Label} (hg : IsPolyTime g)
+    (hr : PolyLabel r) : IsPolyTime (fun x => delimit (rowCode (g x) (r x))) :=
+  (polyTests hg (fun x => triangleCode (r x)) fun ha hb hc =>
+    polyTriangle (hr.comp polyFirstFrame) ha hb hc).comp polyDelimit
 
 private def build (x : Word) : MinimumErrorCorrectionInstance :=
   matrix (labels (vertices x).length) (tests (vertices x).length (edgeList x))
@@ -565,7 +571,9 @@ private theorem polyBuild : IsPolyTime (fun x => bitEncode (build x)) := by
 
 private theorem build_correct {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
-    col3Dec (encodeE n es) = minimumErrorCorrectionDec (bitEncode (build (encodeE n es))) := by
+    col3Dec (encodeE n es) = minimumErrorCorrectionDec (bitEncode (build (encodeE n es))) ∧
+      (col3Dec (encodeE n es) = true ↔ ∃ s, ∀ t ∈ tests (vertices (encodeE n es)).length
+        (edgeList (encodeE n es)), splitTriple s t) := by
   have hr : ∀ e ∈ es, e.1 < n ∧ e.2 < n := fun e he => ⟨(hb e he).1, (hb e he).2.1⟩
   have hsize : es.length ≤ (edgeBits es).length := by
     clear hb hr
@@ -584,10 +592,51 @@ private theorem build_correct {n : ℕ} {es : List (ℕ × ℕ)}
     intro e he
     obtain ⟨hu, hv, hn⟩ := hg e he
     exact ⟨hu.trans_le hbound, hv.trans_le hbound, hn⟩
-  rw [Bool.eq_iff_iff, col3Dec_encodeE_eq_true, and_iff_right hr, ← colorable_target_iff hb]
-  change (edgeGraph (n + 3 * es.length) (gad n es)).Colorable 3 ↔ _
-  simp only [colorable_iff_exists_colProper hg, minimumErrorCorrectionDec, bitDecode_bitEncode,
-    decide_eq_true_eq, build, edgeList_graph, wellFormed_matrix, true_and, coloring_iff hg']
+  have hm : col3Dec (encodeE n es) =
+      minimumErrorCorrectionDec (bitEncode (build (encodeE n es))) := by
+    rw [Bool.eq_iff_iff, col3Dec_encodeE_eq_true, and_iff_right hr, ← colorable_target_iff hb]
+    change (edgeGraph (n + 3 * es.length) (gad n es)).Colorable 3 ↔ _
+    simp only [colorable_iff_exists_colProper hg, minimumErrorCorrectionDec, bitDecode_bitEncode,
+      decide_eq_true_eq, build, edgeList_graph, wellFormed_matrix, true_and, coloring_iff hg']
+  refine ⟨hm, ?_⟩
+  rw [hm]
+  simp only [minimumErrorCorrectionDec, bitDecode_bitEncode, decide_eq_true_eq, build,
+    edgeList_graph, wellFormed_matrix, true_and, feasible_iff (nodup_labels _) (valid_pairs hg')]
+
+private theorem PolyLabel.encode {r : Word → Label} (hr : PolyLabel r) :
+    IsPolyTime fun x => bitEncode (r x) := by
+  obtain ⟨u, v, hu, hv, he⟩ := hr
+  have h := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
+  convert polyPack (hu.comp h) (hv.comp h) using 2 with x
+  rw [← he x]
+  simp only [Function.comp_apply, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
+  rfl
+
+/-- For each bit string, SAT accepts exactly when the labels in a generated list of triples
+can be colored with two colors so that no triple is monochromatic. The list supports
+polynomial-time concatenation: given a polynomial-time transformation `g` of the input, emit
+one block per triple generated from `g x`. This takes polynomial time if `f` produces a block
+in polynomial time whenever its parameter and the encoded triple are polynomial-time computable. -/
+public theorem satDec_splitTriples :
+    ∃ ts : List Bool → List ((ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ)),
+      (∀ x, Cslib.CookLevin.satDec x = true ↔ ∃ s : ℕ × ℕ → Bool, ∀ t ∈ ts x,
+        ¬(s t.1 = s t.2.1 ∧ s t.2.1 = s t.2.2)) ∧
+      ∀ (g : List Bool → List Bool) (f : List Bool → ((ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ)) → List Bool),
+        IsPolyTime g → (∀ (u : List Bool → List Bool) (t : List Bool → (ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ)),
+          IsPolyTime u → IsPolyTime (fun x => bitEncode (t x)) →
+          IsPolyTime (fun x => f (u x) (t x))) →
+        IsPolyTime (fun x => (ts (g x)).flatMap (f x)) := by
+  refine ⟨fun x => tests (vertices (reduceCol x)).length (edgeList (reduceCol x)), ?_, ?_⟩
+  · intro x
+    rw [satDec_eq_col3Dec_reduceCol]
+    obtain ⟨n, es, he, hb⟩ := reduceCol_range x
+    simp only [he]
+    exact (build_correct hb).2
+  · intro g f hg hf
+    apply polyTests (hg.comp isPolyTime_reduceCol) f
+    intro a b c ha hb hc
+    exact hf firstFrame (fun x => (a x, b x, c x)) polyFirstFrame
+      (polyPack ha.encode (polyPack hb.encode hc.encode))
 
 /-- **SAT reduces to MINIMUM ERROR CORRECTION.** The reduction is polynomial-time and preserves
 the decision on every bit string.
@@ -601,6 +650,6 @@ public theorem satDec_polyManyOneRed_minimumErrorCorrection :
   rw [satDec_eq_col3Dec_reduceCol, Function.comp_apply]
   obtain ⟨n, es, he, hb⟩ := reduceCol_range x
   rw [he]
-  exact build_correct hb
+  exact (build_correct hb).1
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumErrorCorrection
