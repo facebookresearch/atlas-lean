@@ -21,11 +21,11 @@ $$\int_E f \, d\nu_t = \int_E f \, d\mu + \int_0^t \int_E Af \, d\nu_s \, ds.$$
 ## Proof depends on
 
 - [Set integrals of a martingale agree at comparable times](../../../martingales/martingales-submartingales-and-supermartingales/martingale-set-integral-eq.md)
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 
 ## Expansion
 
-The source prints no proof. No page states the joint measurability of $(s, \omega) \mapsto Af(X_s(\omega))$ on $[0, t] \times \Omega$ for an adapted process $X$ with continuous or càdlàg paths, which the integrability hypothesis of [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md) needs for the exchange of $\mathbb E$ and $\int_0^t ds$. Leads: [Progressive processes are jointly measurable](../../it-integral/measurable-to-nnreal.md), and Mathlib's `MeasureTheory.StronglyAdapted.isStronglyProgressive_of_continuous` (`Mathlib/Probability/Process/Adapted.lean`), which makes a continuous strongly adapted process strongly progressive. A good expansion gives that step a page from a source that proves it, for càdlàg paths as well.
+The source prints no proof. No page states the joint measurability of $(s, \omega) \mapsto Af(X_s(\omega))$ on $[0, t] \times \Omega$ for an adapted process $X$ with continuous or càdlàg paths, which the integrability hypothesis of [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md) needs for the exchange of $\mathbb E$ and $\int_0^t ds$. Leads: [Progressive processes are jointly measurable](../../it-integral/measurable-to-nnreal.md), and Mathlib's `MeasureTheory.StronglyAdapted.isStronglyProgressive_of_continuous` (`Mathlib/Probability/Process/Adapted.lean`), which makes a continuous strongly adapted process strongly progressive. A good expansion gives that step a page from a source that proves it, for càdlàg paths as well.
 
 ## Sources
 
