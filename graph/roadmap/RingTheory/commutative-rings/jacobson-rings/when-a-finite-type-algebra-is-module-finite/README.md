@@ -4,20 +4,13 @@ Let $R$ be a commutative Artinian ring with identity and let $A$ be a commutativ
 
 ## Idea
 
-A finite list of algebra generators need not span a module: even the powers of one polynomial variable give infinitely many independent vectors over a field. The criteria here use the ideal structure of the base and of the algebra to detect the stronger module property. The one-way result needs only a Jacobson base, whereas the equivalences use an Artinian base.
+A finite list of algebra generators (a [finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)) need not span a module: even the powers of one polynomial variable give infinitely many independent vectors over a field. The criteria here use the ideal structure of the base and of the algebra to detect the stronger module property. The one-way result needs only a Jacobson base, whereas the equivalences use an Artinian base; [commutative Artinian rings are Jacobson](../fields-are-jacobson.md), so the one-way result also applies there. Over a field, [a finite-dimensional algebra is Artinian](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/finite-dimensional-algebra-artinian.md), and the [Akizuki–Hopkins theorem](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/akizuki-hopkins-theorem.md) relates Artinian rings to Noetherian rings in which every prime ideal is maximal.
 
 ## Statements
 
 - [Over an Artinian base, module-finiteness is equivalent to being Artinian](artinian-base.md)
 - [An Artinian finite-type algebra over a Jacobson ring is module-finite](artinian-algebra.md) — proves the direction from an Artinian algebra under the weaker Jacobson assumption on the base.
 - [Module-finiteness detected by prime ideals of the algebra](prime-ideal-test.md) — gives the equivalent dimension-at-most-zero criterion over an Artinian base.
-
-## Background
-
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
-- [A finite-dimensional algebra over a field is Artinian](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/finite-dimensional-algebra-artinian.md)
-- [Akizuki–Hopkins theorem](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/akizuki-hopkins-theorem.md)
-- [Commutative Artinian rings are Jacobson](../fields-are-jacobson.md)
 
 ## Sources
 
