@@ -9,6 +9,15 @@ Use indices $i,j,n=0,1,2,\ldots$. Let $k_n$ be complex numbers and suppose $|k_n
 - [Hankel operator with absolutely summable symbol](../hankel-operators/hankel-operator.md)
 - [Matrix entries of the Hankel operator](../hankel-operators/hankel-operator-apply.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page stating that $(n+1)c_n\le\sum_{j\ge0}c_j$ for a nonnegative nonincreasing sequence $(c_n)$ (no page yet).
+- A page stating that the squared Hilbert–Schmidt sum of a Hankel matrix $(k_{i+j})$ equals $\sum_{n\ge0}(n+1)|k_n|^2$ (no page yet).
+- [Squared Hilbert–Schmidt norm of a matrix](../../compact-and-fredholm/hilbert-schmidt-operators/hs-norm-sq.md).
+- [Operator with Hilbert–Schmidt matrix is the operator of its matrix](../../compact-and-fredholm/hilbert-schmidt-operators/eq-hs-operator-of-is-hilbert-schmidt-mat.md), for identifying $K$ with $H_k$.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=181), AMS Graduate Studies in Mathematics 157 (2014), §6.3, Problem 6.14, second bullet, printed p. 169, for the setting: a Hankel matrix on $\ell^2$ whose entries are dominated by a decreasing summable sequence. The main result, with the zero-based indices and the constant $C$ above, is derived here.
