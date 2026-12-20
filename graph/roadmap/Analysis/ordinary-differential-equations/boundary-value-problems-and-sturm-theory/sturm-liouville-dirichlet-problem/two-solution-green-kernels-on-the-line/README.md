@@ -11,6 +11,7 @@
 - [Interior Green kernel at large nonreal energy](interior-green-kernel-at-large-nonreal-energy.md)
 - [Derivative jump of the Green kernel at the diagonal](deriv-within-kernel-jump.md)
 - [Green rows in interior matrix spectral coordinates](green-rows-in-interior-matrix-spectral-coordinates.md)
+- [The two-endpoint resolvent of the Dirichlet Laplacian on an interval](two-endpoint-resolvent-of-the-interval-dirichlet-laplacian.md)
 - [Variation of constants for the Schrödinger equation](schrodinger-variation-of-constants.md)
 - [Endpoint-product representation of the Schrödinger resolvent](endpoint-product-resolvent.md)
 - [Dirichlet Weyl functions at an interior cut](dirichlet-cut-weyl-functions.md)
