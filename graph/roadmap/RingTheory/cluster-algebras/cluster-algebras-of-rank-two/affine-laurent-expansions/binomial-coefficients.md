@@ -15,11 +15,12 @@ Both sums are indexed by integers. Only the numerator for $x_{n+3}$ has the sepa
 - [Initial cluster of the ambient field](../../seed-mutation-and-the-laurent-phenomenon/initial-cluster.md)
 - [Rank-two exchange recurrence](../rank-two-seq.md), for the exchange relation in the initial variables.
 - [Laurent polynomials in the initial cluster](../../seed-mutation-and-the-laurent-phenomenon/laurent-subalgebra.md)
-- [Pascal's rule for binomial coefficients](../../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/binomial-sums-of-fibonacci-and-lucas-numbers/choose-succ-int.md), for the ordinary binomial coefficients.
+- [The auxiliary sequence in affine rank two](the-auxiliary-sequence-in-affine-rank-two.md) for the sequence $s_n$.
+- [Number of fixed-cardinality subsets](../../../../SetTheory/finite-sets/card-powerset-card.md) for the ordinary binomial coefficients.
 
 ## Proof depends on
 
-- [Laurent expansions indexed by nonconsecutive subsets](nonconsecutive-subsets.md)
+- [Coupled recurrences in affine rank two](coupled-recurrences-in-affine-rank-two.md)
 - [Pascal's rule for binomial coefficients](../../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/binomial-sums-of-fibonacci-and-lucas-numbers/choose-succ-int.md), for the identity relating adjacent binomial coefficients.
 - [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md), for induction on $n$.
 
