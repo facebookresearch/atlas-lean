@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/lt-of-never-best-reply-iter-succ-ne.md"}], "id": "af_78e8d84d36c692a18b78bd22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.lt_of_neverBestReplyIter_succ_ne"}}]}

@@ -15,8 +15,8 @@ The framework common to Wulff-Nilsen and to Nanongkai and Saranurak is: decompos
 
 - [Holm-de Lichtenberg-Thorup: deterministic polylogarithmic amortized connectivity and MSF](hdt-amortized-connectivity.md)
 - [Nanongkai-Saranurak: adaptive Las Vegas dynamic spanning forest in O(n^0.49306) worst-case time](ns-adaptive-spanning-forest.md)
-- [Saranurak-Wang expander pruning under online edge deletions](../../../../GraphTheory/graph-families-and-operations/expander-decomposition-and-pruning/expander-pruning-theorem.md)
-- [Saranurak-Wang near-linear-time strong expander decomposition](../../../../GraphTheory/graph-families-and-operations/expander-decomposition-and-pruning/saranurak-wang-expander-decomposition.md)
+- [Saranurak-Wang expander pruning under online edge deletions](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-decomposition-and-pruning/expander-pruning-theorem.md)
+- [Saranurak-Wang near-linear-time strong expander decomposition](../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-decomposition-and-pruning/saranurak-wang-expander-decomposition.md)
 
 ## Sources
 

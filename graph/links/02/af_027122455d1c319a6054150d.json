@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/belief-eq-finite-posterior.md"}], "id": "af_027122455d1c319a6054150d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SignalingGame.IsWeakPBE.belief_eq_finitePosterior"}}]}

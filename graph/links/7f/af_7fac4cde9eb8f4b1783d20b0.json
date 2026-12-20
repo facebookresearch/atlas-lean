@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/gamma-and-chi-square-laws/truncated-gamma-mixtures/continuous-moment.md"}], "id": "af_7fac4cde9eb8f4b1783d20b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SaturatedGammaMixture.continuousMoment"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcyclic-hodge-models/hodge-filtration-model.md"}], "id": "af_519a5f0be9d5ec490f7f7999", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCyclicHodgeModels.HodgeFiltrationModel"}}]}

@@ -3,7 +3,7 @@
 Let $k$, $G$, $K$, $\mathfrak{g}$ and the height $\lVert \cdot \rVert$ be as for
 [automorphic forms](automorphic-forms-and-automorphic-representations.md), let
 $G(\mathbb{A})^1 = \{x \in G(\mathbb{A}) : H_G(x) = 0\}$, and let $\mathfrak{S}$ range over the
-[Siegel sets](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md) of $G(\mathbb{A})$, with
+[Siegel sets](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md) of $G(\mathbb{A})$, with
 $\mathfrak{S}^1 = \mathfrak{S} \cap G(\mathbb{A})^1$. A smooth function $\varphi$ on
 $G(k) \backslash G(\mathbb{A})^1$ is uniformly of moderate growth if there is $N_0$ such that for every left
 invariant differential operator $X$ on $G(\mathbb{R})^1$ there is $c_X$ with
@@ -36,11 +36,11 @@ on $\mathfrak{S}^1$.
 ## Depends on
 
 - [Automorphic forms, cusp forms and automorphic representations](automorphic-forms-and-automorphic-representations.md), for automorphic forms, cusp forms, constant terms, the height and $L^2_0(\omega)$
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for Siegel sets and $G(\mathbb{A})^1$
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for Siegel sets and $G(\mathbb{A})^1$
 
 ## Proof depends on
 
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for the covering of $G(k) \backslash G(\mathbb{A})^1$ by a Siegel set, on which the estimates are made, and the properties of the height
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the covering of $G(k) \backslash G(\mathbb{A})^1$ by a Siegel set, on which the estimates are made, and the properties of the height
 - [Constant terms and Harish-Chandra's convolution identity for automorphic forms](constant-terms-and-convolution-identity.md), for Harish-Chandra's convolution identity $\varphi = \varphi \star \alpha$ for $K$-finite, $\mathcal{Z}$-finite functions (Borel, §4.2), from which uniform moderate growth (item 1) follows since $D(\varphi \star \alpha) = \varphi \star D\alpha$ (Borel, §4.3), and for the reduction along the split centre
 
 ## Sources

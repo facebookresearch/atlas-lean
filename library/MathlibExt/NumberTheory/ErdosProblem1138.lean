@@ -46,19 +46,11 @@ less than $x$. -/
 noncomputable def supPrimeGap (x : ℝ) : ℕ :=
   (Finset.range (Nat.primeCounting' ⌈x⌉₊)).sup primeGap
 
-/-- Deprecated alias for `supPrimeGap`. -/
-@[deprecated (since := "2026-10-21"), nolint defsWithUnderscore]
-alias sup_primeGap := supPrimeGap
-
 /-- **The regime $x \to \infty$ with $x/2 < y < x$.** The filter on pairs $(x, y)$ of real
 numbers along which $x \to \infty$ while $x/2 < y < x$: a set of pairs belongs to it exactly
 when it contains every pair $(x, y)$ with $x/2 < y < x$ and $x$ sufficiently large. -/
 abbrev sndGtHalfFst : Filter (ℝ × ℝ) :=
   atTop.comap Prod.fst ⊓ Filter.principal {p | p.2 ∈ Set.Ioo (p.1 / 2) p.1}
-
-/-- Deprecated alias for `sndGtHalfFst`. -/
-@[deprecated (since := "2026-10-21"), nolint defsWithUnderscore]
-alias snd_gt_half_fst := sndGtHalfFst
 
 /-- **Primes in a window of $C$ maximal prime gaps.** Let $p_0 = 2 < p_1 = 3 < p_2 = 5 < \dots$
 be the primes in increasing order, let $\pi$ be the prime-counting function, and for real $x$
@@ -71,10 +63,6 @@ difference is taken in $\mathbb{R}$.
 When $C \ge 0$ this is the number of primes in the interval $(y, y + C\,d(x)]$. -/
 noncomputable def primeCountIocMulConst (C : ℝ) : (ℝ × ℝ) → ℝ :=
   fun (x, y) ↦ (Nat.primeCounting ⌊y + C * supPrimeGap x⌋₊ - Nat.primeCounting ⌊y⌋₊)
-
-/-- Deprecated alias for `primeCountIocMulConst`. -/
-@[deprecated (since := "2026-10-21"), nolint defsWithUnderscore]
-alias primeCount_Ioc_mul_const := primeCountIocMulConst
 
 /-- **Vardi's prime-gap asymptotic.** Let $\pi$ be the prime-counting function and, for real $x$,
 let $d(x)$ be the largest prime gap $p_{n+1} - p_n$ over the primes $p_n < x$. The proposition

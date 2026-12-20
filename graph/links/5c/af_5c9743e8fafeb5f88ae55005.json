@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/infinite-and-stable-matrix-algebras/basic/tensor-component-equiv-apply.md"}], "id": "af_5c9743e8fafeb5f88ae55005", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.tensorComponentEquiv_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/inverse-homomorphic-images-of-regular-languages/word-morphism-recognizer.md"}], "id": "af_0c5410740c213f6ab122b9c6", "object": [{"location": {"declaration": "Cslib.Language.wordMorphismRecognizer"}}]}

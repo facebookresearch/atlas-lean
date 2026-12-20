@@ -21,7 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.GraphContractabilityDefs
+public import CSLibExt.Complexity.NPComplete.GraphContractabilityMemNP
 
 @[expose] public section
 
@@ -57,11 +57,6 @@ and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to
 `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
 NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
-
-/-- **GRAPH CONTRACTABILITY belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted graphContractability_mem_NP :
-    graphContractabilityDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to GRAPH CONTRACTABILITY.** The reduction is polynomial-time and preserves the
 decision on every bit string.

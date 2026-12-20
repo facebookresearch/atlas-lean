@@ -31,12 +31,12 @@ $$
 - [Ruelle stability, superstability, and temperedness of pair potentials](../ruelle-thermodynamic-limit/ruelle-stability-and-temperedness.md): stability and temperedness hypotheses on the pair potential $\Phi$
 - [Van Hove convergence of bounded domains](../ruelle-thermodynamic-limit/van-hove-convergence-of-domains.md): Van Hove domain convergence for the grand-canonical pressure
 - [Ruelle's theorem on existence of thermodynamic pressure](../ruelle-thermodynamic-limit/ruelle-existence-of-thermodynamic-pressure.md): existence of the grand-canonical thermodynamic pressure $p(\beta,\mu)$
-- [Fenchel–Moreau theorem](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-moreau.md): Fenchel–Moreau duality inverting the convex conjugate
+- [Fenchel–Moreau theorem](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-moreau.md): Fenchel–Moreau duality inverting the convex conjugate
 
 ## Proof depends on
 
 - [Ruelle's theorem on existence of thermodynamic pressure](../ruelle-thermodynamic-limit/ruelle-existence-of-thermodynamic-pressure.md): existence and bounds of the grand-canonical pressure $p(\beta, \mu)$
-- [Fenchel–Moreau theorem](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-moreau.md): biconjugate identity recovering $f(\beta,\rho)$ from $p(\beta,\mu)$
+- [Fenchel–Moreau theorem](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-moreau.md): biconjugate identity recovering $f(\beta,\rho)$ from $p(\beta,\mu)$
 
 ## Expansion
 

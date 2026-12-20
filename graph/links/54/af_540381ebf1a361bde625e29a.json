@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/three-valued-semantics-of-ltl-on-finite-prefixes.md"}], "id": "af_540381ebf1a361bde625e29a", "object": [{"location": {"declaration": "Cslib.LTL.Word.prefixVerdict_specification"}}]}

@@ -10,8 +10,8 @@ A bound label may be renamed together with the occurrences bound by its introduc
 
 ## Depends on
 
-- [Implicational propositions](curry-howard-correspondence-for-the-simply-typed/is-imp-prop.md)
-- [Simple types as implicational propositions](curry-howard-correspondence-for-the-simply-typed/to-prop.md)
+- [Implicational propositions](simply-typed-lambda-calculus-semantics-typing-normalization/curry-howard-correspondence-for-the-simply-typed/is-imp-prop.md)
+- [Simple types as implicational propositions](simply-typed-lambda-calculus-semantics-typing-normalization/curry-howard-correspondence-for-the-simply-typed/to-prop.md)
 
 ## Proof depends on
 

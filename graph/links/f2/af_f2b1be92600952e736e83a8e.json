@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/hopf-spec/is-cocomm-iff-is-comm-mon-obj-hopf-spec.md"}], "id": "af_f2b1be92600952e736e83a8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.isCocomm_iff_isCommMonObj_hopfSpec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/poisson-network-sir-model/susceptible-rhs.md"}], "id": "af_2e5228f5481bb1b96f7d04a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.PoissonNetworkSIR.susceptibleRhs"}}]}
