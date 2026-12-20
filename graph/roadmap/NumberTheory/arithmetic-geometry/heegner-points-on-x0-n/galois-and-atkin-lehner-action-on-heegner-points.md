@@ -29,7 +29,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/quadratic-field-prime-decomposition.md), for the splitting of the prime factors of $N$ when $D$ is a square modulo $4N$ (at $2$, an odd discriminant that is a square modulo $8$ is $1$ modulo $8$)
+- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-field-prime-decomposition.md), for the splitting of the prime factors of $N$ when $D$ is a square modulo $4N$ (at $2$, an odd discriminant that is a square modulo $8$ is $1$ modulo $8$)
 - [Heegner points are rational over the Hilbert class field](rationality-of-heegner-points.md), for the rationality over $H$
 - [Main theorem of complex multiplication for elliptic curves](../../algebraic-number-theory/adeles-class-field-theory/hilbert-class-field/main-theorem-of-complex-multiplication.md), for the Galois action on the CM curves and their torsion
 
