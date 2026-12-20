@@ -37,7 +37,7 @@ every dimension are stated as well.
 ## Radial profiles on spherical shells
 
 - [Radial harmonic profile between two isothermal spheres](radial-harmonic-profile-on-a-spherical-shell.md)
-- [Gaussian barrier on the annulus between radii one-half and one](gaussian-barrier-on-an-annulus.md)
+- [Bounds and outward derivative of the Gaussian barrier on an annulus](outer-normal-derivative-of-the-gaussian-barrier.md)
 
 ## Related topics
 
