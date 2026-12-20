@@ -34,16 +34,6 @@ public theorem_wanted commaSequence_terminates_of_base_le_633
     (b v : ℕ) (hb1 : 3 ≤ b) (hb2 : b ≤ 633) (hv : 0 < v) :
     IsCommaTerminating b v
 
-/-- For `b ≥ 2`, all base-`b` comma sequences with positive initial values terminate if and only if
-`G_b'` has no cycle.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
-Proposition 11 (`jis-2025-25.5.5-prop-11`). -/
-public theorem_wanted commaTerminating_iff_no_cycle (b : ℕ) (hb : 2 ≤ b) :
-    (∀ v, 0 < v → IsCommaTerminating b v) ↔
-      ¬ ∃ x, Relation.TransGen (commaReducedGraphEdge b) x x
-
 end
 
 end MetaMathlibExt
