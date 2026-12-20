@@ -1387,9 +1387,9 @@ for the two substitutions, not a description of the full monodromy group.
 
 Source: Johan de Jong,
 [Variation of Hodge Structures: some examples, Lecture 1](https://swc-math.github.io/aws/2002/02deJongLN1.pdf#page=10),
-§1.2.5.2, manuscript p. 29. The cusp action $\begin{pmatrix}1&3\\0&1\end{pmatrix}$
-is from the lecture. Its symmetric-power coinvariants with the opposite shear
-are computed here. -/
+Arizona Winter School 2002 lecture notes, §1.2.5.2, manuscript p. 29. The cusp action
+$\begin{pmatrix}1&3\\0&1\end{pmatrix}$ is from the lecture. Its symmetric-power coinvariants
+with the opposite shear are computed here. -/
 public theorem cubic_cusp_coinvariants_in_three_symmetric_powers (i : Fin 3) :
     let k := i.val + 2
     let m := (![7, 25, 79] : Fin 3 → ℕ) i
