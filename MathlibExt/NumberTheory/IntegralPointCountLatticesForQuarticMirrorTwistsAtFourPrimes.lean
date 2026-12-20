@@ -1163,7 +1163,7 @@ parameters at which the three counts are pairwise different are $0,9,13,16$.
 
 Source: Daqing Wan,
 [Zeta Functions of Toric Calabi-Yau Hypersurfaces](https://swc-math.github.io/aws/2004/04WanNotes.pdf#page=8),
-§1.8, Proposition 1.18, printed pp. 7–8. The quartic monomial quotient is the
+5 March 2004, §1.8, Proposition 1.18, printed pp. 7–8. The quartic monomial quotient is the
 input. The twisted counts, their integral spans and separation are derived here. -/
 public theorem integral_point_count_lattices_for_quartic_mirror_twists_at_four_primes
     (i : Fin 4) :
