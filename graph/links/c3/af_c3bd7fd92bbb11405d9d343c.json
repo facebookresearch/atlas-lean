@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reedy-structure/matching-object-iso.md"}], "id": "af_c3bd7fd92bbb11405d9d343c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.matchingObjectIso"}}]}

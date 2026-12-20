@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/sort-slice/memmove-backward.md"}], "id": "af_0865fcc424bfea31ec773df1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.SortSlice.memmoveBackward?"}}]}

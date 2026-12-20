@@ -12,9 +12,9 @@ For every relatively compact $K\subseteq\mathbb C^n$, its hull with respect to a
 
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the norm and ball here are Euclidean.
 - [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): on the ball the logarithm is evaluated only at positive arguments.
-- [Is Plurisubharmonic](../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-plurisubharmonic.md): for these continuous functions the submean condition is tested on each affine complex line.
+- [Is Plurisubharmonic](../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-plurisubharmonic.md): for these continuous functions the submean condition is tested on each affine complex line.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): relative compactness means that the closure is compact and stays within the domain.
-- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md): the hull comparisons use the supremum of the test function on the given set.
+- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): the hull comparisons use the supremum of the test function on the given set.
 
 ## Proof depends on
 

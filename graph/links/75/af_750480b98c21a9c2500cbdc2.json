@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/halts-on-recognizer-tm-iff.md"}], "id": "af_750480b98c21a9c2500cbdc2", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.OfTM2.haltsOn_recognizerTM_iff"}}]}

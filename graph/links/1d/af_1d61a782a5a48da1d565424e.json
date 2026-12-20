@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/dependence-on-initial-data/tendsto-uniformly-on-linear-picard-itera.md"}], "id": "af_1d61a782a5a48da1d565424e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.tendstoUniformlyOn_linearPicardIterate"}}]}

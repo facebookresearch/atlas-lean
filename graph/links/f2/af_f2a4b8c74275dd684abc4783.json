@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/davenport-schinzel-sequences/is-greatest-extremal-length.md"}], "id": "af_f2a4b8c74275dd684abc4783", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.DavenportSchinzel.isGreatest_extremalLength"}}]}

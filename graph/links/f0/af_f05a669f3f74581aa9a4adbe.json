@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/fibonacci-nim/is-p-iff-threshold.md"}], "id": "af_f05a669f3f74581aa9a4adbe", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SpragueGrundy.FibonacciNim.isP_iff_threshold"}}]}

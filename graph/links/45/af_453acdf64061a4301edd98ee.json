@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-7-4-code/min-dist-code.md"}], "id": "af_453acdf64061a4301edd98ee", "object": [{"location": {"declaration": "Cslib.CodingTheory.Hamming74.minDist_code"}}]}

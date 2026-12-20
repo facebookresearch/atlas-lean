@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/reduced-free/reduced-free-tensor-map-app.md"}], "id": "af_44ca34359d8e42843f7086ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.reducedFreeTensor_map_app"}}]}

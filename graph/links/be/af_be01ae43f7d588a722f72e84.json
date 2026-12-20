@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/unification-and-subsumption/congruent.md"}], "id": "af_be01ae43f7d588a722f72e84", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.UnificationForFinitelyPresentedAlgebras.Congruent"}}]}

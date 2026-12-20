@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/games-and-advantages/exists-advantage-div-le-advantage.md"}], "id": "af_199726fca24f28b9f06e0d2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.exists_advantage_div_le_advantage"}}]}

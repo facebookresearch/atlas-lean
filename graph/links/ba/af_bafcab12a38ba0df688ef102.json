@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-processes/two-phase-inspection-spacing.md"}], "id": "af_bafcab12a38ba0df688ef102", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.two_phase_inspection_spacing"}}]}

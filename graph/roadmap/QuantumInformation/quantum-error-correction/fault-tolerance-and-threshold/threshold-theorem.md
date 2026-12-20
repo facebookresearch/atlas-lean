@@ -24,7 +24,9 @@ probabilistic and quasi-independent noise.
 
 ## Proof depends on
 
-- [Error recursion for concatenated fault-tolerant codes](../error-recursion-for-concatenated-fault-tolerant-codes.md)
+- [Error recursion for concatenated fault-tolerant codes](quadratic-error-reduction/concatenated-error-le.md)
+- [Sufficient concatenation depth for a target error](quadratic-error-reduction/concatenated-error-le-of-depth.md)
+- [Growth of the sufficient concatenation depth](quadratic-error-reduction/concatenated-error-depth-is-big-o.md)
 - [The threshold theorem from fault-tolerant gadgets](threshold-theorem-from-fault-tolerant-gadgets.md)
 - [Steane error correction](steane-error-correction.md)
 - [Transversal gates are fault tolerant](../fault-tolerant-gates/transversal-gates-are-fault-tolerant.md)

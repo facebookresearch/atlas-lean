@@ -33,9 +33,9 @@ for $2m = 4$, $6$, $8$, $10$, $12$ and $16$, those for $2m = 4$ being the ones i
 the results for tetraploids and octoploids had been given by Muller (1914) and Lawrence (1929), and that the
 gametic output of homozygotes, which he omits from the table, is of one kind only, as an $A^{10}$ decaploid
 produces only $A^5$ gametes (p. 359). Compare
-[Hypergeometric distribution](../../../Probability/distributions/discrete/hypergeometric-distribution/hypergeometric.md)
+[Hypergeometric distribution](../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/hypergeometric.md)
 and
-[Marked items in a uniform random sample](../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md).
+[Marked items in a uniform random sample](../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md).
 
 Haldane observes, of random mating in a large population, that whatever the mating system the ratio $u$ of the
 dominant allelomorph to the recessive one stays the same, and that all the plants' gametes may legitimately be

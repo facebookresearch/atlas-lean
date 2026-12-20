@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dold-kan-normalized-coefficients/coefficient-map.md"}], "id": "af_10c64f4dcffaf1415f908b03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DoldKanNormalizedCoefficients.coefficientMap"}}]}

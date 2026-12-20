@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/lattice-energies-and-crystallisation/aimgeometry-problem81/conjecture-holds.md"}], "id": "af_dc8076c2c546898bfcaa6b52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.AIMGeometryProblem81Wanted.conjecture_holds"}}]}

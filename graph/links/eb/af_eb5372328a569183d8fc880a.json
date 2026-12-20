@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/cox-processes-and-survival-hazards/measure-real-survival-inter.md"}], "id": "af_eb5372328a569183d8fc880a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.IsCoxConstruction.measureReal_survival_inter"}}]}

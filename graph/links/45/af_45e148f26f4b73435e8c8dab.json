@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/designs-latin-squares/odd-latin-square-transversal/conjecture-holds.md"}], "id": "af_45e148f26f4b73435e8c8dab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.OddLatinSquareTransversalWanted.conjecture_holds"}}]}

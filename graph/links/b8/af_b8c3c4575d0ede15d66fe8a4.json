@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/int-lattice-dist.md"}], "id": "af_b8c3c4575d0ede15d66fe8a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.PosDef.intLatticeDist"}}]}
