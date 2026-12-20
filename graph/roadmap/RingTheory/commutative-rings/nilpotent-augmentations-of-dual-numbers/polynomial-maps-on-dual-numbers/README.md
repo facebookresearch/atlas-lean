@@ -4,7 +4,9 @@ A polynomial on the dual numbers has an ordinary part and an infinitesimal part.
 
 - [Three value tables determine a polynomial function on dual numbers](equality-of-functions.md)
 - [The derivative test for a permutation of the dual numbers](permutation-test.md)
-- [How many polynomial maps and permutations do the dual numbers over a finite field have?](finite-field-counts.md)
+- [Interpolating values and first derivatives over a finite field](value-and-derivative-interpolation.md)
+- [Three independent tables for polynomial maps on dual numbers](independent-value-tables.md)
+- [Counting polynomial maps and permutations of dual numbers over a finite field](polynomial-map-and-permutation-counts.md)
 
 ## Related results
 
