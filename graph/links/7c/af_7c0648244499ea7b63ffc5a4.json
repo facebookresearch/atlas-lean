@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/clausen-functions/integral-log-abs-two-mul-sin-zero-pi.md"}], "id": "af_7c0648244499ea7b63ffc5a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.integral_log_abs_two_mul_sin_zero_pi"}}]}

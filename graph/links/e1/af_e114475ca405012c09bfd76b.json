@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependency-reasoning/subset.md"}], "id": "af_e114475ca405012c09bfd76b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.INDChase.Step.subset"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/relative-words-over-a-category/relative-words/precompose-comp.md"}], "id": "af_d92b41bff6b64c518314047d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.RelativeWords.Word.precompose_comp"}}]}

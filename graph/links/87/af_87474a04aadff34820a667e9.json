@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcyclic-bar-models/cyclic-rotation.md"}], "id": "af_87474a04aadff34820a667e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCyclicBarModels.cyclicRotation"}}]}

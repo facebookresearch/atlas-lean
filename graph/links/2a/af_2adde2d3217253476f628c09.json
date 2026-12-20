@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/feller-branching-diffusion/has-deriv-at-laplace-exponent-right.md"}], "id": "af_2adde2d3217253476f628c09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FellerBranchingDiffusion.hasDerivAt_laplaceExponent_right"}}]}

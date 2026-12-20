@@ -9,7 +9,7 @@ As a special case, the pattern-searching problem is in P: given words $\alpha, \
 ## Depends on
 
 - [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
-- [Polynomial time on multi-tape machines](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/p.md)
+- [Polynomial time on multi-tape machines](../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
 - [Solution of a word equation](../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
 ## Proof depends on

@@ -17,7 +17,7 @@ Essential spectrum here means the spectrum after removal of isolated eigenvalues
 
 - [Relative bound and noncompactness of the pair potential](relative-bound-and-noncompactness-of-the-pair-potential.md): the sum is self-adjoint and semibounded on the stated domain; noncompactness alone would not identify its essential spectrum.
 - [Dense factor spans generate a dense completed tensor span](../../../Analysis/hilbert-spaces/hilbert-tensor-products/dense-span-completed-tmul.md): it suffices to test the uniformly norm-bounded products against elementary tensors. Only the center sequence must tend weakly to zero; the relative sequence is normalized but need not tend weakly to zero. For attraction one may keep a relative ground state fixed; otherwise use unit approximate eigenvectors at zero.
-- [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): for product wave functions the squared norm and inner product factor into those on the center and relative coordinates. The two terms in the tensor-sum residual therefore tend to zero when both one-body residuals do.
+- [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md): for product wave functions the squared norm and inner product factor into those on the center and relative coordinates. The two terms in the tensor-sum residual therefore tend to zero when both one-body residuals do.
 
 ## Expansion
 

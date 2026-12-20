@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/bifurcation-of-turing-pattern-branches/neutral-diffusion.md"}], "id": "af_15d577809fc97e170a7a561c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringBranches.neutralDiffusion"}}]}

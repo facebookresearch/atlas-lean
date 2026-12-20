@@ -1,0 +1,28 @@
+# Finitely supported functions
+
+Functions and dependent families that vanish outside a finite set, their supports, singletons, algebraic operations, orders and descriptions by multiplicities. Free modules and polynomials are treated under Linear Algebra and Algebra.
+
+- [Functions of finite support](functions-of-finite-support/README.md)
+- [Testing additive maps on one-coordinate functions](testing-additive-maps-on-one-coordinate-function/README.md)
+- [Coordinate intervals of finite-support functions](coordinate-intervals-of-finite-support-functions/README.md)
+- [Lexicographic comparison of finite-support families](lexicographic-comparison-of-finite-support-famil/README.md)
+- [Scaling values of a finite-support family](scaling-values-of-a-finite-support-family/README.md)
+- [Multisets from multiplicity functions](multisets-from-multiplicity-functions/README.md)
+- [Disagreement sets of finite-support functions](disagreement-sets-of-finite-support-functions/README.md)
+- [Pointwise comparison of finite-support functions](pointwise-comparison-of-finite-support-functions/README.md)
+- [Finite multiplicative support](finite-multiplicative-support/README.md)
+- [Dependent functions with finite support](dependent-functions-with-finite-support/README.md)
+- [Pointwise addition of finitely supported functions](pointwise-addition-of-finitely-supported-functio/README.md)
+- [Products indexed by dependent finite support](products-indexed-by-dependent-finite-support/README.md)
+- [Size of finite-support functions on an infinite type](size-of-finite-support-functions-on-an-infinite/README.md)
+- [Counting finite-support functions on finite types](counting-finite-support-functions-on-finite-type/README.md)
+- [Universe smallness for finite-support families](universe-smallness-for-finite-support-families/README.md)
+- [Encoding dependent finite support by its entries](encoding-dependent-finite-support-by-its-entries/README.md)
+- [Scalar actions on finite-support indices](scalar-actions-on-finite-support-indices/README.md)
+- [Currying a dependent finite-support function](currying-a-dependent-finite-support-function/README.md)
+- [Finite products with constrained support](finite-products-with-constrained-support/README.md)
+- [Association lists for finite-support functions](association-lists-for-finite-support-functions/README.md)
+- [Multiplicities of additive splits](multiplicities-of-additive-splits/README.md)
+- [Prepending a finite-support coordinate](prepending-a-finite-support-coordinate/README.md)
+- [Extending finite coordinate data by zero](extending-finite-coordinate-data-by-zero/README.md)
+- [Pointwise multiplication of finitely supported functions](pointwise-multiplication-of-finitely-supported-f/README.md)

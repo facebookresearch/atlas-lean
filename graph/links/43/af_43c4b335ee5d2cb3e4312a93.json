@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/raw-domain-erasure-for-the-traced-merge-chain/erase-merge-lo-loop-traced.md"}], "id": "af_43c4b335ee5d2cb3e4312a93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.erase_mergeLoLoopTraced"}}]}

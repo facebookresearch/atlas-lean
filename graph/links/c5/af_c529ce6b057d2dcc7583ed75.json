@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/plug-flow-reactor/pfr-conversion.md"}], "id": "af_c529ce6b057d2dcc7583ed75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.AutocatalyticReactorComparison.pfrConversion"}}]}

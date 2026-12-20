@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/wavefront-alignment-algorithm/exists-wavefront-end-iff-nw-score.md"}], "id": "af_61ad6332716335601fd91365", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Wavefront.exists_wavefront_end_iff_nwScore"}}]}
