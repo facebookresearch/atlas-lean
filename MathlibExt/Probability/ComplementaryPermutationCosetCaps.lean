@@ -62,7 +62,7 @@ noncomputable abbrev regularModule (n : ℕ) :=
 noncomputable abbrev IrreducibleIndex (n : ℕ) :=
   isotypicComponents (MonoidAlgebra ℂ (Equiv.Perm (Fin n))) (regularModule n)
 
-noncomputable instance (n : ℕ) : Fintype (IrreducibleIndex n) := by
+noncomputable instance instFintypeIrreducibleIndex (n : ℕ) : Fintype (IrreducibleIndex n) := by
   letI : IsNoetherian (MonoidAlgebra ℂ (Equiv.Perm (Fin n))) (regularModule n) :=
     isNoetherian_of_tower ℂ inferInstance
   exact Fintype.ofFinite _
@@ -111,44 +111,20 @@ structure CosetCapSetup.{u, v} {X : Type u} [Fintype X] [DecidableEq X] {b : ℕ
     sSup {a : ℝ | ∃ n : ℕ, 1 ≤ n ∧
       a = ∑ lam : IrreducibleIndex n, (d n lam : ℝ) ^ (-u.val)}
 
-/-- **Complementary permutation coset caps.** Let `X` be finite and partitioned into
-`b > 0` nonempty, pairwise disjoint blocks `M i`. Put `G = Sym(X)`, and let `H i` be the
-subgroup of permutations fixing every point outside `M i`. The setup bundles five
-conventions, each fixed by its formula.
+/-- The coset-cap setup of an arbitrary finite family of blocks `M i` of a finite set `X`.
+The cap of block `i` is the predicate
+`caps i f B ↔ ∀ g, ∑ h ∈ H i, f (g * h) ≤ B / [Sym(X) : H i]`, where `H i` is the subgroup of
+permutations fixing every point outside `M i`. The mass of `f` is `∑ g, f g`, and the Fourier
+operator at a unitary representation `ρ` is `∑ g, (f g : ℂ) • ρ g`. For each isotypic
+component `λ` of the regular module of `S_n`, `d n λ` is the complex dimension of a simple
+submodule chosen from the membership of `λ` among the isotypic components, and `C u` is the
+real supremum `sSup {∑ λ, d n λ ^ (-u) | n ≥ 1}` of the sums built from these same degrees.
 
-The cap predicates satisfy
-`caps i f B ↔ ∀ g, ∑ h ∈ H i, f (g * h) ≤ B / [G : H i]`; no positivity or normalization
-is imposed on `f`. The mass of `f` is `∑ g, f g`. At each unitary complex representation
-`ρ` on a finite-dimensional inner-product space, the Fourier operator is the unnormalized
-`∑ g, (f g : ℂ) • ρ g`.
-
-Irreducibles of `S_n` are indexed by the isotypic components of its left regular
-representation. For each such component `λ`, `d_λ` is the complex dimension of a simple
-submodule whose isotypic component is `λ`, not the dimension of `λ` itself. For `u > 0`,
-`C(u) = sup_{n ≥ 1} ∑ λ, d_λ^(-u)` is the totalized real supremum, with no boundedness
-hypothesis. In the construction, membership in the isotypic index supplies the simple
-submodule. Its degree is used both as the `d` field and in the sum defining `C`. No
-comparison between a Fourier norm and a cap is asserted.
-
-The four partition assumptions retain the source model but are not needed to assemble this
-data. For any block, including an empty one, its complement has a pointwise stabilizer; neither
-disjointness nor coverage is used because each cap is defined one block at a time. With no blocks
-the cap field is an empty family. The mass, Fourier operator and symmetric-group degrees do not
-depend on the blocks.
-
-Sources: [OAI.PartialPermutation model definitions](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/RepresentationTheory/PartialPermutation/Model.lean#L9-L108)
-and [the matching challenge statement](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/PartialPermutation.lean#L9-L111).
--/
-@[deprecated_arg hb _hb (since := "2026-12-14"),
-  deprecated_arg hM _hM (since := "2026-12-14"),
-  deprecated_arg hdisjoint _hdisjoint (since := "2026-12-14"),
-  deprecated_arg hcover _hcover (since := "2026-12-14")]
-noncomputable def complementaryPermutationCosetCaps {X : Type*} [Fintype X] [DecidableEq X]
-    (b : ℕ) (_hb : 0 < b) (M : Fin b → Set X)
-    (_hM : ∀ i, (M i).Nonempty)
-    (_hdisjoint : Pairwise (fun i j => Disjoint (M i) (M j)))
-    (_hcover : (⋃ i, M i) = Set.univ) :
-    CosetCapSetup.{_, w} M := by
+No hypothesis is placed on the blocks: they may be empty, overlap or fail to cover `X`, and
+the family may be empty (then there are no caps). The mass, Fourier operator, degrees and `C`
+do not depend on the blocks. -/
+noncomputable def cosetCapSetup {X : Type*} [Fintype X] [DecidableEq X] {b : ℕ}
+    (M : Fin b → Set X) : CosetCapSetup.{_, w} M := by
   classical
   let degree (n : ℕ) (lam : IrreducibleIndex n) := Module.finrank ℂ lam.property.choose
   exact
@@ -167,5 +143,35 @@ noncomputable def complementaryPermutationCosetCaps {X : Type*} [Fintype X] [Dec
       d_spec := fun _ lam =>
         ⟨lam.property.choose, lam.property.choose_spec.1, lam.property.choose_spec.2, rfl⟩
       C_spec := fun _ => rfl }
+
+/-- **Complementary permutation coset caps.** Let `X` be finite and partitioned into
+`b > 0` nonempty, pairwise disjoint blocks `M i`. Put `G = Sym(X)`, and let `H i` be the
+subgroup of permutations fixing every point outside `M i`. The setup bundles five
+conventions, each fixed by its formula.
+
+The cap predicates satisfy
+`caps i f B ↔ ∀ g, ∑ h ∈ H i, f (g * h) ≤ B / [G : H i]`; no positivity or normalization
+is imposed on `f`. The mass of `f` is `∑ g, f g`. At each unitary complex representation
+`ρ` on a finite-dimensional inner-product space, the Fourier operator is the unnormalized
+`∑ g, (f g : ℂ) • ρ g`.
+
+Irreducibles of `S_n` are indexed by the isotypic components of its left regular
+representation. For each such component `λ`, `d_λ` is the complex dimension of a simple
+submodule whose isotypic component is `λ`, not the dimension of `λ` itself. For `u > 0`,
+`C(u) = sup_{n ≥ 1} ∑ λ, d_λ^(-u)` is the totalized real supremum, with no boundedness
+hypothesis.
+
+Sources: [OAI.PartialPermutation model definitions](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/RepresentationTheory/PartialPermutation/Model.lean#L9-L108)
+and [the matching challenge statement](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/PartialPermutation.lean#L9-L111).
+-/
+-- The four block hypotheses keep the source model's statement; the construction is
+-- `cosetCapSetup`, which needs none of them, hence the `_` names.
+noncomputable def complementaryPermutationCosetCaps {X : Type*} [Fintype X] [DecidableEq X]
+    (b : ℕ) (_hb : 0 < b) (M : Fin b → Set X)
+    (_hM : ∀ i, (M i).Nonempty)
+    (_hdisjoint : Pairwise (fun i j => Disjoint (M i) (M j)))
+    (_hcover : (⋃ i, M i) = Set.univ) :
+    CosetCapSetup.{_, w} M :=
+  cosetCapSetup M
 
 end MathlibExt.Probability.ComplementaryPermutationCosetCapsWanted
