@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/choices-and-stability-in-contract-markets/choose-d.md"}], "id": "af_714da53f95b650b7f0ab5ff2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.Market.chooseD"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/projected-euler-coord.md"}], "id": "af_e6c661fe60cda74de886a840", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.projected_euler_coord"}}]}

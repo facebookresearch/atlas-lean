@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/relational-algebra/consts-const.md"}], "id": "af_ab26f319b6b05323726d88f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.ConstExpr.consts_const"}}]}

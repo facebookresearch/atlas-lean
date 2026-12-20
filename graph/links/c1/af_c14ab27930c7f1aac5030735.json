@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-group-upper-horn-correction/correct-upper-preserves-lower.md"}], "id": "af_c14ab27930c7f1aac5030735", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.SimplicialGroupHorn.correctUpper_preserves_lower"}}]}

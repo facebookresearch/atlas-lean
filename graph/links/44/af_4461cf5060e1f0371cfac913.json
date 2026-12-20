@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/stiffness-method-for-beams-and-frames/galerkin-error-of-a-two-cell-bar/abs-two-cell-coeff-sub-le.md"}], "id": "af_4461cf5060e1f0371cfac913", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhysicalGalerkinError.abs_twoCellCoeff_sub_le"}}]}

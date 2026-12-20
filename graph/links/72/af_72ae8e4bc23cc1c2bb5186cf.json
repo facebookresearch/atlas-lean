@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/set-partitions-of-a-given-type/card-disjoint-families-of-type-eq.md"}], "id": "af_72ae8e4bc23cc1c2bb5186cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.card_disjointFamiliesOfType_eq"}}]}

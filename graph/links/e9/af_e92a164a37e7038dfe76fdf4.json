@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/isomorphism-words-and-functor-transport/conjugate-naturality.md"}], "id": "af_e92a164a37e7038dfe76fdf4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Iso.conjugate_naturality"}}]}

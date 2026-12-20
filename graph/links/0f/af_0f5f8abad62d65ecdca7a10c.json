@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-separation-swcorner/etp-fjord-nonvacuous.md"}], "id": "af_0f5f8abad62d65ecdca7a10c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.etp_fjord_nonvacuous"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/im-basis.md"}], "id": "af_700c0c3312f5f9c8e83a698a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionRotation.imBasis"}}]}

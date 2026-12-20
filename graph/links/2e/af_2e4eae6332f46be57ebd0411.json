@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/s-sup-image-convex-hull.md"}], "id": "af_2e4eae6332f46be57ebd0411", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.sSup_image_convexHull"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f-omega/capture-avoiding-binding-laws-for-kinded-type-op/subst-subst.md"}], "id": "af_449f68510bcf49e91b6bc616", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.FOmega.Ty.subst_subst"}}]}

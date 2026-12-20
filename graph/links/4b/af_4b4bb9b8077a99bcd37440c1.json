@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/relative-homological-algebra/comparison-of-relative-resolutions/lift-at-succ.md"}], "id": "af_4b4bb9b8077a99bcd37440c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.liftAtSucc"}}]}

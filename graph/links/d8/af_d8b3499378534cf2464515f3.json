@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/partial-proper-map/domain-is-open.md"}], "id": "af_d8b3499378534cf2464515f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PointedOnePointMap.domain_isOpen"}}]}

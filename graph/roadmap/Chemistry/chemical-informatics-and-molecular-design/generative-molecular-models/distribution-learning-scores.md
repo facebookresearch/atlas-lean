@@ -18,7 +18,7 @@ None.
 
 ## Proof depends on
 
-- [Second Borel–Cantelli lemma for independent measurable sets](../../../Probability/foundations/borel-cantelli-lemmas/second-borel-cantelli-lemma/measure-limsup-eq-one.md)
+- [Second Borel–Cantelli lemma for independent measurable sets](../../../Probability/foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/second-borel-cantelli-lemma/measure-limsup-eq-one.md)
 
 ## Expansion
 

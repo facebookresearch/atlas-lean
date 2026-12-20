@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/morphic-sturmian-words/morphic-words/is-non-erasing-iff.md"}], "id": "af_6acd90674ec67be3ad14da23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isNonErasing_iff"}}]}

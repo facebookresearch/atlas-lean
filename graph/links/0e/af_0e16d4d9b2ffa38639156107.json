@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/directed-configuration-meeting-time-scale/return-factor.md"}], "id": "af_0e16d4d9b2ffa38639156107", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectedConfiguration.Degrees.returnFactor"}}]}

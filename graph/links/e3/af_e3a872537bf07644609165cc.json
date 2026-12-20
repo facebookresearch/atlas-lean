@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/outcomes-best-responses-and-welfare/expected-utility-sum.md"}], "id": "af_e3a872537bf07644609165cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Preference.expectedUtility_sum"}}]}

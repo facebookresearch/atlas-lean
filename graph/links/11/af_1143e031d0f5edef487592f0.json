@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/hilbert-s-inequality/hilbert-kernel-row-continuous-on.md"}], "id": "af_1143e031d0f5edef487592f0", "object": [{"location": {"declaration": "MathlibExt.Analysis.Series.HilbertInequality.hilbertKernelRow_continuousOn"}}]}

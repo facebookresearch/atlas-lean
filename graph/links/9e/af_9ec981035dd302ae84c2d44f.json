@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/permittivity-dim-mul-permeability-dim.md"}], "id": "af_9ec981035dd302ae84c2d44f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.permittivityDim_mul_permeabilityDim"}}]}

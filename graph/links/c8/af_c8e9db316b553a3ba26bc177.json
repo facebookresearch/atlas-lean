@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/elliptic-cyclic-nine-mod-five/generator.md"}], "id": "af_c8e9db316b553a3ba26bc177", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SteinCurveFive.generator"}}]}
