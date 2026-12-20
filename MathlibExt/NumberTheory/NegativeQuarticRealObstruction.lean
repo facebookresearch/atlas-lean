@@ -58,7 +58,8 @@ $Z=0$ are exactly those with $X=0$, $U\ne0$ and $(Y/U)^2=-1$.
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 1,
 slide 7, <https://math.mit.edu/classes/18.783/2019/Lecture1.pdf#page=7>.
-The two-quadric presentation and the separate check at infinity are derived here. -/
+The two-quadric presentation, the absence of real points and the separate check at infinity are
+derived here. -/
 public theorem negative_quartic_double_cover_has_no_real_projective_point :
     (∀ X Y U Z : ℝ, negativeQuarticModel X Y U Z → X = 0 ∧ Y = 0 ∧ U = 0 ∧ Z = 0) ∧
     (∀ X Y U Z : ℚ, negativeQuarticModel X Y U Z → X = 0 ∧ Y = 0 ∧ U = 0 ∧ Z = 0) ∧
