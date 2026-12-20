@@ -51,8 +51,9 @@ noncomputable def val (P : ℕ → I → I → ℝ) (g : I → ℝ) : ℕ → I 
   | n+1 => act (P n) (val P g n)
 
 /-- **Accumulated local changes.** Charge an arbitrary state- and stage-dependent cost
-at each step and propagate the remaining charges by the new transition rows. In probability
-terms this weights a cost only by paths actually reaching its state.
+at each step and propagate the remaining charges by the new transition rows. When every row
+of `Q` is nonnegative with total one, this weights a cost only by paths actually reaching its
+state.
 
 Source: Salil P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
@@ -69,7 +70,7 @@ changes a terminal payoff by the accumulated row differences against the old con
 Any row-specific constant may be subtracted from each continuation before charging its
 absolute change. Thus the bound uses where the new walk travels and how much the old payoff
 varies there, not just a worst change over every state. The probability interpretation uses
-unit stochastic rows; the algebraic identity needs only equal row totals.
+unit stochastic rows.
 
 Source: Salil P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
