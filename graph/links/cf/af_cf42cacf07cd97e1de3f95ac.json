@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/fixed-point-theory/kakutani-fixed-point-theorem/exists-mem-self-of-brouwer.md"}], "id": "af_cf42cacf07cd97e1de3f95ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.KakutaniFixedPoint.exists_mem_self_of_brouwer"}}]}

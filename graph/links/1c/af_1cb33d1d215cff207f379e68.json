@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/correlated-equilibria/chicken-ce-is-correlated-eq.md"}], "id": "af_1cb33d1d215cff207f379e68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CorrelatedEquilibrium.chickenCE_isCorrelatedEq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/level-1-network-identifiability/is-hybrid-edge.md"}], "id": "af_82697b4192c8b3ee4624d5ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.TreeOfBlobs.RootedBinaryNetwork.IsHybridEdge"}}]}

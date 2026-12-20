@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/aircraft-performance-drag-polar-power-required-a/induced-drag-factor.md"}], "id": "af_ffa367eac5d08fbd724a4a7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AircraftPerformance.inducedDragFactor"}}]}

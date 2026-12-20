@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optional-stopping-theorem/cond-exp-stopped-value-le-stopped-value.md"}], "id": "af_a06b355da13e1a36ceca5431", "object": [{"location": {"declaration": "MeasureTheory.Supermartingale.condExp_stoppedValue_le_stoppedValue"}}]}

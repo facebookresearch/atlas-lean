@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/neron-models/base-change-generic-iso.md"}], "id": "af_85e4d3c29745db24e72be04d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NeronModels.NeronModel.baseChange_genericIso"}}]}

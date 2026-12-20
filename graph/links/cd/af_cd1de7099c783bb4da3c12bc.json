@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/directed-acyclic-graphs/consistent-subgraphs-of-directed-acyclic-graphs/children-of.md"}], "id": "af_cd1de7099c783bb4da3c12bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.childrenOf"}}]}

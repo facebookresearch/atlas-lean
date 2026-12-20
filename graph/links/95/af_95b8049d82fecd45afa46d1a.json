@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/repetitions-in-words/binary-square-free-word/exists-short-square-infix-bool.md"}], "id": "af_95b8049d82fecd45afa46d1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.exists_short_square_infix_bool"}}]}

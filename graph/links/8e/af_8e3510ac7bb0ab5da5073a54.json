@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/selection-from-allele-frequency-time-series/estimate-logistic.md"}], "id": "af_8e3510ac7bb0ab5da5073a54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.SelectionScan.InitialRelativeFitness.estimate_logistic"}}]}

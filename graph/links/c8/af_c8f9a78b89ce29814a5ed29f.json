@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/reversible-michaelis-menten-kinetics/haldane-div.md"}], "id": "af_c8f9a78b89ce29814a5ed29f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ReversibleMichaelisMenten.haldane_div"}}]}

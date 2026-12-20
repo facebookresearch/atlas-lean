@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/projected-flux-cones/is-elementary-mode.md"}], "id": "af_b9e4d4522666520e0ae336c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ProjectedElementaryModes.IsElementaryMode"}}]}

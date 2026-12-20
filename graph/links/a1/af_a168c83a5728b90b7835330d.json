@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/unary-advice/mem-ppoly-of-unary.md"}], "id": "af_a168c83a5728b90b7835330d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.mem_ppoly_of_unary"}}]}

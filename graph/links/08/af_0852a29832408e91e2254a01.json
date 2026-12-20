@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/discrete-key-renewal-theorem-and-the-ladder-heig/not-has-sum-exp-mul-of-has-sum-one.md"}], "id": "af_0852a29832408e91e2254a01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Renewal.not_hasSum_exp_mul_of_hasSum_one"}}]}

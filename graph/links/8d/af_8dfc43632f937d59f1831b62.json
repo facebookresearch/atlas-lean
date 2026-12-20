@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/consistent-2-term-dnf/well-formed.md"}], "id": "af_8dfc43632f937d59f1831b62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ConsistentTwoTermDNF.WellFormed"}}]}

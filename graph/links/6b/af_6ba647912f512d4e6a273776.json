@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/value-functions-and-shadow-prices/lp-value-supporting-price-inequality.md"}], "id": "af_6ba647912f512d4e6a273776", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LPDuality.lp_value_le_add_optimal_dual_dot"}}]}

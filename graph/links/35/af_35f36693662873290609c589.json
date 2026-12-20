@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/lotka-volterra-darboux/skew-symmetric-lotka-volterra-vector-fie.md"}], "id": "af_35f36693662873290609c589", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.skewSymmetricLotkaVolterraVectorField"}}]}

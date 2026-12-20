@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basepoint-change/change-basepoint-eq-of-trace.md"}], "id": "af_45921d23e6579cb1b562f679", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "HomotopyGroup.changeBasepoint_eq_of_trace"}}]}
