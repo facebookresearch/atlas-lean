@@ -18,7 +18,7 @@ In particular, $\Omega(x(s))$ is constant on any interval on which a field line 
 
 ## Depends on
 
-- [Perfect conduction in ideal MHD](ideal-mhd-dynamics.md)
+- [Ideal induction in the steady limit and perfect conduction](ideal-mhd-dynamics.md)
 
 ## Proof depends on
 

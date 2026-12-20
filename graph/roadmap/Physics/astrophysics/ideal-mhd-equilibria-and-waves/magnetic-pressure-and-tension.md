@@ -16,7 +16,9 @@ The identity requires no condition on $\nabla\cdot B$.
 
 ## Proof depends on
 
-None.
+- [Curl from coordinate derivatives](../../fields-electromagnetism/electromagnetic-fields-and-waves/separable-vacuum-maxwell-fields/space-curl.md)
+- [Euclidean cross product](../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross.md)
+- [Vector triple product identity](../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross-cross-eq-smul-sub-smul.md)
 
 ## Sources
 
