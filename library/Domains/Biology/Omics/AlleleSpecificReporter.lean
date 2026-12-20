@@ -158,8 +158,6 @@ instance [Fintype ι] (p : Parameters) : IsProbabilityMeasure (D.countLaw p) :=
 
 /-! ### The mean and its parametrization -/
 
-theorem mean_pos (p : Parameters) (i : ι) : 0 < D.mean p i := exp_pos _
-
 /-- **Logarithmic link with offset**: `log μᵢ = β₀ + β₁ Xᵢ + log Pᵢ`. -/
 theorem log_mean (p : Parameters) (i : ι) :
     log (D.mean p i) = p.β₀ + p.β₁ * D.alleleIndicator i + log (D.plasmidCount i) := by
@@ -201,7 +199,7 @@ theorem integral_countLaw [Fintype ι] (p : Parameters) (i : ι) :
     ∫ y, (y i : ℝ) ∂D.countLaw p = D.mean p i :=
   (integral_comp_eval (μ := D.fragmentLaw p) (i := i) (f := fun k : ℕ => (k : ℝ))
     Measurable.of_discrete.aestronglyMeasurable).trans
-    (integral_negBinomialMeasure p.θ_pos (D.mean_pos p i).le)
+    (integral_negBinomialMeasure p.θ_pos (exp_pos _).le)
 
 /-- **The regression equation** `log E(Yᵢ) = β₀ + β₁ Xᵢ + log Pᵢ`: the negative-binomial regression
 of the RNA counts with logarithmic link and offset `log Pᵢ`. -/
@@ -216,7 +214,7 @@ theorem countLaw_real_singleton [Fintype ι] (p : Parameters) (y : ι → ℕ) :
   rw [countLaw, measureReal_def, ← Set.univ_pi_singleton y, Measure.pi_pi, ENNReal.toReal_prod]
   refine prod_congr rfl fun i _ => ?_
   rw [← measureReal_def]
-  exact negBinomialMeasure_real_singleton p.θ_pos (D.mean_pos p i).le (y i)
+  exact negBinomialMeasure_real_singleton p.θ_pos (exp_pos _).le (y i)
 
 /-- The design matrix of the regression: row `i` is `(1, Xᵢ)`, an intercept and the allele
 indicator. -/
@@ -236,7 +234,8 @@ theorem log_countLaw_real_singleton [Fintype ι] (p : Parameters) (y : ι → �
       ∑ i, (log ((ascPochhammer ℝ (y i)).eval p.θ / (y i)!) + p.θ * log p.θ) +
         nbLogLik p.θ D.designMatrix D.offset (fun i => (y i : ℝ)) p.coef := by
   rw [countLaw_real_singleton,
-    log_prod fun i _ => (negBinomialReal_pos p.θ_pos (D.mean_pos p i) (y i)).ne']
+    log_prod fun i _ =>
+      (negBinomialReal_pos p.θ_pos (show 0 < D.mean p i from exp_pos _) (y i)).ne']
   simp only [nbLogLik, designMatrix_mulVec, ← sum_add_distrib]
   refine sum_congr rfl fun i _ => ?_
   rw [mean, log_negBinomialReal_exp p.θ_pos]
