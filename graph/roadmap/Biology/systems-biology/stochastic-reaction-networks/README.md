@@ -24,3 +24,5 @@
 - [Well-posedness of stochastic jump kinetics](well-posedness-of-stochastic-jump-kinetics/README.md)
 - [Product-form stationary distributions](product-form-stationary-distributions/README.md)
 - [Occupation measures of transcriptional processes](occupation-measures-of-transcriptional-processes/README.md)
+- [Glioblastoma–immune vector field](field.md)
+- [Tumour-free equilibrium and parameter dependence](tumour-free-equilibrium.md)

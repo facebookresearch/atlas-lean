@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-reaction-networks/tumour-free-equilibrium.md"}], "id": "af_bd4250e940af66ebe21c57d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.GlioblastomaImmune.tumourFree_equilibrium"}}]}
