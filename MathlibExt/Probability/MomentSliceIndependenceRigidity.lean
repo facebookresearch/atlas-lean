@@ -11,6 +11,7 @@ module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Topology.MetricSpace.Basic
+public import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic
 
 /-!
@@ -34,12 +35,8 @@ two conditional success probabilities unless they are independent within the cla
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses averages of random indicators. This notation for
-pooled marginal and joint readings is local. -/
-def pool {I : Type*} [Fintype I] (p a : I → ℝ) := ∑ i,p i*a i
-
-private theorem line {I : Type*} [Fintype I] (p h a : I → ℝ) (t : ℝ) :
-    pool (fun i ↦ p i+t*h i) a=pool p a+t*pool h a := by
-  simp only [pool,add_mul,mul_assoc,sum_add_distrib,←mul_sum]
+pooled marginal and joint readings is local. It is Mathlib's `dotProduct`, `p ⬝ᵥ a`. -/
+abbrev pool {I : Type*} [Fintype I] (p a : I → ℝ) : ℝ := p ⬝ᵥ a
 
 private theorem plane {I : Type*} [Fintype I] (s a : I → ℝ) (l r : I) (diff : s r ≠ s l)
     (flat : ∀ h : I → ℝ, (∑ i,h i)=0 → pool h s=0 → pool h a=0) :
@@ -50,8 +47,9 @@ private theorem plane {I : Type*} [Fintype I] (s a : I → ℝ) (l r : I) (diff 
   let e := fun (j x : I) ↦ if x=j then (1:ℝ) else 0
   let H := fun x ↦ (s r-s l)*e i x-(s r-s i)*e l x-(s i-s l)*e r x
   have pair (b : I → ℝ) : pool H b=(s r-s l)*b i-(s r-s i)*b l-(s i-s l)*b r := by
-    simp only [pool,H,sub_mul,mul_assoc,sum_sub_distrib,←mul_sum]; simp [e,ite_mul]
-  have total : ∑ x,H x=0 := by simpa [pool] using (show pool H (fun _ ↦ 1)=0 by rw [pair]; ring)
+    simp only [pool,dotProduct,H,sub_mul,mul_assoc,sum_sub_distrib,←mul_sum]; simp [e,ite_mul]
+  have total : ∑ x,H x=0 := by
+    simpa [pool,dotProduct] using (show pool H (fun _ ↦ 1)=0 by rw [pair]; ring)
   have h := flat H total (by rw [pair]; ring); rw [pair] at h
   dsimp [k]; field_simp [sub_ne_zero.mpr diff]; linear_combination h
 
@@ -78,16 +76,20 @@ theorem criterion {I : Type*} [Fintype I] (s a b j p : I → ℝ) (l r : I) (lev
   classical
   intro aligned
   let tang := fun (h : I → ℝ) ↦ (∑ i,h i)=0 ∧ pool h s=0
+  have line (h f : I → ℝ) (t : ℝ) : pool (fun i ↦ p i+t*h i) f=pool p f+t*pool h f := by
+    change (p+t • h) ⬝ᵥ f=_; rw [add_dotProduct,smul_dotProduct,smul_eq_mul]
   have combine (q f : I → ℝ) (A D : ℝ) :
       pool q (fun i ↦ A+D*f i)=A*(∑ i,q i)+D*pool q f := by
-    dsimp [pool]; rw [mul_sum,mul_sum,←sum_add_distrib]; apply sum_congr rfl; intro _ _; ring
+    dsimp [pool,dotProduct]; rw [mul_sum,mul_sum,←sum_add_distrib]
+    apply sum_congr rfl; intro _ _; ring
   have suff {f g : I → ℝ} (z : aligned f g) (q : I → ℝ) (sm : ∑ i,q i=1) (sc : pool q s=0) :
       pool q j=pool q f*pool q g := by
     obtain ⟨A,D,E,m,k⟩ := z
     have fval : pool q f=A := by rw [funext m,combine,sm,sc]; ring
-    rw [fval,funext k]; dsimp [pool]; rw [mul_sum]
+    rw [fval,funext k]; dsimp [pool,dotProduct]; rw [mul_sum]
     have id : (∑ i,q i*(A*g i+E*s i)) = (∑ i,A*(q i*g i))+E*pool q s := by
-      dsimp only [pool]; rw [mul_sum,←sum_add_distrib]; apply sum_congr rfl; intro _ _; ring
+      dsimp only [pool,dotProduct]; rw [mul_sum,←sum_add_distrib]
+      apply sum_congr rfl; intro _ _; ring
     rw [id,sc]; ring
   constructor
   · intro all
@@ -117,7 +119,8 @@ theorem criterion {I : Type*} [Fintype I] (s a b j p : I → ℝ) (l r : I) (lev
       have fp : pool p f=A := by rw [funext af,combine,unit,center]; ring
       let J := fun i ↦ j i-A*g i
       have gap (h) : pool h J=pool h j-A*pool h g := by
-        dsimp [pool,J]; rw [mul_sum,←sum_sub_distrib]; apply sum_congr rfl; intro _ _; ring
+        dsimp [pool,dotProduct,J]; rw [mul_sum,←sum_sub_distrib]
+        apply sum_congr rfl; intro _ _; ring
       obtain ⟨K,E,bj⟩ := plane s J l r levels (fun h m u ↦ by rw [gap,res h ⟨m,u⟩,fp,sub_self])
       have zero : K=0 := by
         have id := combine p s K E; rw [←funext bj,unit,center,gap,atBase,fp] at id
@@ -133,7 +136,7 @@ theorem criterion {I : Type*} [Fintype I] (s a b j p : I → ℝ) (l r : I) (lev
           change (∑ i,(h i+v i)*s i)=0
           simp only [add_mul,sum_add_distrib]; change pool h s+pool v s=0; rw [th.2,tv.2,zero_add]
         have lin (f) : pool (fun i ↦ h i+v i) f=pool h f+pool v f := by
-          simp [pool,add_mul,sum_add_distrib]
+          simp [pool,dotProduct,add_mul,sum_add_distrib]
         have e := (coeff _ zz).1; rw [lin,lin,hb,zero_add] at e
         by_contra bad; have va := (mul_eq_zero.mp (coeff v tv).1).resolve_right bad
         rw [va,add_zero] at e; exact (mul_ne_zero non bad) e

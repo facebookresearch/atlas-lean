@@ -19,6 +19,6 @@ namespace MomentSliceIndependenceRigidityTest
 open MathlibExt.Probability.MomentSliceIndependenceRigidity
 
 example : pool ![(1/4 : ℝ),1/2,1/4] ![(-1:ℝ),0,1] = 0 := by
-  norm_num [pool,Fin.sum_univ_succ]
+  norm_num [pool,dotProduct,Fin.sum_univ_succ]
 
 end MomentSliceIndependenceRigidityTest
