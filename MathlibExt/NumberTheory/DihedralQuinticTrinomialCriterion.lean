@@ -367,8 +367,7 @@ private lemma action (a b : ℚ) (ir : Irreducible (f a b)) :
 
 /-- **The Galois group of $X^5+aX+b$ over $\mathbb Q$ is dihedral exactly under three conditions.**
 Its splitting group is dihedral of order ten if and only if it is irreducible, its discriminant
-$4^4a^5+5^5b^4$ is a rational square, and all roots are expressible by radicals. The binomial shape
-of its derivative rules out a totally real cyclic quintic.
+$4^4a^5+5^5b^4$ is a rational square, and all roots are expressible by radicals.
 
 Source: posed as an exercise in J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10, Exercise 4-7, p. 60, with Milne's solution on pp. 134–135. The Vandermonde trace-matrix certificate and the subgroup-index proof are derived here.
 -/
