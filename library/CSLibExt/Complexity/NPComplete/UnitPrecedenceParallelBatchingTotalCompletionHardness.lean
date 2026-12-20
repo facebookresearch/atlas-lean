@@ -43,12 +43,12 @@ the `Host.isPolyTime_reduction` assembly pattern adapt the corresponding private
 `CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction`.
 
 Source:
-E. L. Lawler and J. K. Lenstra, "Machine scheduling with precedence constraints", Report BW 148/81,
+E. L. Lawler and J. K. Lenstra, *Machine scheduling with precedence constraints*, Report BW 148/81,
 Mathematisch Centrum, Amsterdam, September 1981, Section 5, pp. 13-15, Figure 4;
-J. K. Lenstra and A. H. G. Rinnooy Kan, "Complexity of scheduling under precedence constraints",
+J. K. Lenstra and A. H. G. Rinnooy Kan, *Complexity of scheduling under precedence constraints*,
 Operations Research 26 (1978), 22-35, doi:10.1287/opre.26.1.22 (not read; unverified);
 P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universität Osnabrück,
-class "Parallel batching problems" (`1|prec;p_i=1;p-batch;b<n|ΣC_i`) (not read; unverified).
+class of parallel batching problems (`1|prec;p_i=1;p-batch;b<n|ΣC_i`) (not read; unverified).
 -/
 
 @[expose] public section
