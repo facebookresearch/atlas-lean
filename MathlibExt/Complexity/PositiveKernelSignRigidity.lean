@@ -39,17 +39,18 @@ private lemma row_abs {I : Type*} [Fintype I] (z : I → ℝ) :
       exact abs_of_nonpos (sum_nonpos fun i _ => h i)
 
 /-- **Equality under a positive kernel is a rowwise sign condition.**
-Let a finite matrix $K$ have nonnegative entries and assign a positive weight to each row.
-For every $q>0$, replacing a real input by its absolute value can only increase the sum of
-weighted output magnitudes to power $q$. The sums agree exactly when each row's positive
-entries see inputs of one weak sign. With at least one row and every entry positive, equality
+Let a finite matrix $K$ with at least one row have nonnegative entries and assign a positive
+weight to each row. For every $q>0$, replacing a real input by its absolute value can only
+increase the sum of weighted output magnitudes to power $q$. The sums agree exactly when each
+row's positive entries see inputs of one weak sign. With every entry positive, equality
 requires the whole input to have one weak sign, and this condition suffices.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 9.7, p. 271, which asks to reduce a cube-noise norm inequality
-to nonnegative inputs. For arbitrary nonnegative finite kernels and strictly positive output
-weights, the exact equality criterion at any positive finite power, and its
-strict-positive-kernel consequence, are proved here. -/
+May 2021 arXiv edition, §2.6, Exercise 2.34, p. 63, gives the pointwise inequality
+$|T_\rho f|\le T_\rho|f|$ and, for $-1<\rho<1$, its equality exactly for inputs of constant
+sign; Exercise 9.7, p. 271, uses it to reduce a cube-noise norm inequality to nonnegative
+inputs. Arbitrary nonnegative finite kernels with positive row weights, every $q>0$, the
+rowwise equality criterion and general strictly positive kernels are derived here. -/
 theorem positive_kernel_sign_rigidity {I J : Type*} [Fintype I] [Fintype J] [Nonempty J]
     (K : J → I → ℝ) (hk : ∀ j i, 0 ≤ K j i) (w : J → ℝ) (hw : ∀ j, 0 < w j)
     (f : I → ℝ) (q : ℝ) (hq : 0 < q) :
