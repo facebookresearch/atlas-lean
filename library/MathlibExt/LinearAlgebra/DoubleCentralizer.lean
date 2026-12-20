@@ -75,9 +75,8 @@ The endomorphisms commuting with every endomorphism that commutes with $T$ form 
 subalgebra $K[T]$ of polynomials in $T$. Both centralizers are taken in the full endomorphism
 algebra, not just among its invertible elements. No cyclicity or splitting assumption is needed.
 
-Source: X.-D. Hou, *On the centralizer of the centralizer of a matrix*, Linear Algebra Appl.
-256 (1997), 251–261,
-[abstract, p. 251](https://www.sciencedirect.com/science/article/pii/S0024379596000353).
+Source: [X.-D. Hou, *On the centralizer of the centralizer of a matrix*
+(abstract, p. 251)][hou1997centralizer].
 The abstract recalls this identity over an arbitrary field before considering invertible
 centralizers. The basis-free formulation including the zero space is derived here. -/
 public theorem centralizer_centralizer_singleton_eq_adjoin (T : End K V) :
