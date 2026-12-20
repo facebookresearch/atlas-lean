@@ -15,7 +15,7 @@ The same holds for both classes on the class $\mathcal{C}$ of finite loopless di
 
 ## Proof depends on
 
-- [Active-domain zero-one law for constant-free relational calculus](active-domain-zero-one-law-for-relational-calculus.md): supplies the constant-free `CALC` transfer property and zero-one law across all three regimes (arity at least $2$ via conditioning out isolated labels, loopless directed graphs via conditioning out isolated vertices, and purely unary schemas via the separate nonempty-unary-type model).
+- [Active-domain zero-one law for constant-free relational calculus](active-domain-zero-one-law-for-relational-calculus.md): supplies only the dichotomy $\lim \mu_n(\sigma) \in \{0, 1\}$ for constant-free `CALC` sentences $\sigma$ in all three regimes (arity at least $2$, loopless directed graphs, and purely unary schemas). The proof of this page establishes the rest itself, with the compactness and Löwenheim–Skolem pages below: in each regime the extension axioms are almost surely true; a constant-free `CALC` sentence is almost surely true if and only if the countable model of those axioms satisfies it; and for each $k$ the automorphism group of that model has finitely many orbits on $k$-tuples.
 - [Domain-independent calculus and relational algebra have the same expressive power](../relational-calculus/remaining-clauses-of-codd-s-theorem-safe-range-calculus-rela.md): translates each constant-free relational-algebra assignment in a `while` or `while+` program into a constant-free `CALC` formula.
 - [Compactness theorem for first-order logic](../../../Logic/model-theory/compactness-theorem-for-first-order-logic.md)
 - [Downward Löwenheim–Skolem theorem](../../../Logic/model-theory/downward-lowenheim-skolem-theorem.md)

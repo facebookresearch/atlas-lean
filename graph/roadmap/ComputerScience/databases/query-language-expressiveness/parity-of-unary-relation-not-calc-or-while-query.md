@@ -19,7 +19,7 @@ Let $\mathbf{R} = \{R\}$ be the database schema consisting of a single unary rel
 ## Related topics
 
 - [Zero-one law for first-order logic](../../../Logic/model-theory/zero-one-law-for-first-order-logic/zero-one-law.md): the classical first-order zero-one law for the labelled finite-structure measure on a fixed universe $\{1, \dots, n\}$, which is not the active-domain measure.
-- [Even cardinality is not first-order definable](../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/even-cardinality-is-not-first-order-definable.md): the Ehrenfeucht–Fraïssé inexpressibility result for parity over the empty signature and over finite linear orders.
+- [Even cardinality is not first-order definable](../../../TheoryOfComputation/computational-complexity/descriptive-complexity/finite-model-theory/even-cardinality-is-not-first-order-definable.md): the Ehrenfeucht–Fraïssé inexpressibility result for parity over the empty signature and over finite linear orders.
 
 ## Sources
 
