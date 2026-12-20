@@ -85,9 +85,10 @@ theorem trace {X : Type*} (f : X → List X) (n : Nat) (roots : List X) :
   simpa only [counts] using sim n roots
 
 /-- **Exact frontier membership and branching-factor size bound.**
-A configuration belongs to the $n$th frontier precisely when a path of $n$ child choices
-from a root ends there. If each node has at most $r$ children then the frontier contains
-at most $m r^n$ occurrences for $m$ roots. The empty root list and zero branching are allowed.
+Suppose every configuration has at most $r$ children. Then a configuration belongs to the
+$n$th frontier precisely when a path of $n$ child choices from a root ends there, and the
+frontier contains at most $m r^n$ occurrences for $m$ roots. The empty root list and zero
+branching are allowed.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 9, §9.4, pp. 2–3,
