@@ -16,7 +16,7 @@ The proof has two independent parts: [SEQUENCING TO MINIMIZE TOTAL TARDINESS WIT
 - [SEQUENCING TO MINIMIZE TOTAL TARDINESS WITH RELEASE TIMES belongs to NP](part-03/total-tardiness-with-release-times-mem-n.md)
 - [SAT reduces to SEQUENCING TO MINIMIZE TOTAL TARDINESS WITH RELEASE TIMES](part-03/sat-dec-poly-many-one-red-total-tardines.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

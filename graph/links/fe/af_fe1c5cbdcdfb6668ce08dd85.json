@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/partial-assignment-tables/of-finset.md"}], "id": "af_fe1c5cbdcdfb6668ce08dd85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.LazySampling.Table.ofFinset"}}]}

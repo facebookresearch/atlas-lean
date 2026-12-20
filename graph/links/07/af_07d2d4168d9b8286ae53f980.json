@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parameter-associativity/parameter-pushout-product-associativity.md"}], "id": "af_07d2d4168d9b8286ae53f980", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.parameterPushoutProductAssociativityIso"}}]}

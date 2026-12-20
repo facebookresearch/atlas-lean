@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/excess-mutation-tests-for-regulatory-elements/cluster-rate-nonneg.md"}], "id": "af_e977ace5f07c4ffe65c545e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PoissonExcessMutation.clusterRate_nonneg"}}]}

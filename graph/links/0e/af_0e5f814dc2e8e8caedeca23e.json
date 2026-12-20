@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/scan.md"}], "id": "af_0e5f814dc2e8e8caedeca23e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.ForwardOnlyExpectedCounts.scan"}}]}

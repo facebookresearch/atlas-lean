@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/diameter-spanning-subgraph/spanning.md"}], "id": "af_d9c27cec060a07efef997d6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DiameterSpanningSubgraph.spanning"}}]}

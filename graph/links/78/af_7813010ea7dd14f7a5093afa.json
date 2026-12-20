@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/euler-bernoulli-beam-under-uniform-load/uniform-load-deflection-zero-left.md"}], "id": "af_7813010ea7dd14f7a5093afa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.EulerBernoulli.uniformLoadDeflection_zero_left"}}]}

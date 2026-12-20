@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/depth-separation-and-multivariate-expressivity/act-pattern-const-on.md"}], "id": "af_696347310f3628978c04cee5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.DepthSeparationPieces.ActPatternConstOn"}}]}

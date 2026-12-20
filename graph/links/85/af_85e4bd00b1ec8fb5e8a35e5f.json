@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/toric-ideals-and-markov-bases/toric-map-monomial.md"}], "id": "af_85e4bd00b1ec8fb5e8a35e5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.ToricIdeal.toricMap_monomial"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/slice-card.md"}], "id": "af_2a46d64bfa4ca3cbfa8e9b16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.Sequence.SingleSweepBaumWelch.slice_card"}}]}

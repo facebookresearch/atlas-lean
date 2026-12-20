@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/hartogs-extension-theorem/mem-codim-two-locus.md"}], "id": "af_b119360e41f5bb5aeb3c2ef3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.mem_codimTwoLocus"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/may-s-theorem-and-independence-of-the-conditions/is-anonymous-reversed-majority.md"}], "id": "af_b047d851057fe4919fd7c5cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.May.isAnonymous_reversedMajority"}}]}

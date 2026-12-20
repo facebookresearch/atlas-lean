@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/toric-and-tropical-geometry/toric-minkowski-weights/face-normal.md"}], "id": "af_50d92e2793ba3416b193a713", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ToricMinkowskiWeights.FaceNormal"}}]}

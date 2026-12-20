@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/prismatic-members/deriv-cantilever-deflection-zero.md"}], "id": "af_6c44aae0ad67130f2e39a5de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.PrismaticMembers.deriv_cantileverDeflection_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-mixed-nash-neg-iff-cost-polynomial-le.md"}], "id": "af_be9ed047e156ad98147fd0e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.isMixedNash_neg_iff_costPolynomial_le"}}]}

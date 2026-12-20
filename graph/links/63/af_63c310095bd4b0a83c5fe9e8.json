@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/path-open-cover-grid/cell-source.md"}], "id": "af_63c310095bd4b0a83c5fe9e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SubordinatePathGrid.cell_source"}}]}

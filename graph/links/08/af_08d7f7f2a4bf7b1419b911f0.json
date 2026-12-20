@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/sum-table-marginal-vector-order-prefix.md"}], "id": "af_08d7f7f2a4bf7b1419b911f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.sum_tableMarginalVector_orderPrefix"}}]}

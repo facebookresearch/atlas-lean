@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/zeta-polynomial/zeta-polynomial-eval-nat-add-two.md"}], "id": "af_7c51a200b544373b16c3e7ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Poset.zetaPolynomial_eval_nat_add_two"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/operational-semantics-of-the-simply-typed-lambda/exists-closed.md"}], "id": "af_9159552ec8cf4f5aa0a2bc76", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.Eval.exists_closed"}}]}

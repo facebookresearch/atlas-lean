@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/critical-point-of-the-random-cluster-model/zhang-s-argument-at-a-fixed-central-box/zfk-rot-box-iso.md"}], "id": "af_ed59f2649c54ff314f93cd3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.zfk_rotBoxIso"}}]}

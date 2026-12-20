@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/sharp-bound-and-hanner-equality/ambient-space.md"}], "id": "af_f0aa2ebcb27d9ce2a82e3525", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SymmetricMahlerVolumeWanted.AmbientSpace"}}]}

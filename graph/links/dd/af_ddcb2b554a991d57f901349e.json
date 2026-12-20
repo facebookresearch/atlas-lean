@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/mg1-queue/workload-eq-on-of-same-inputs.md"}], "id": "af_ddcb2b554a991d57f901349e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Queueing.WorkConservingSchedule.workload_eqOn_of_same_inputs"}}]}
