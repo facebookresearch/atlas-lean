@@ -25,6 +25,17 @@ where the right side is Lebesgue measure, possibly infinite. No cyclicity of $v$
 - [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 - [Lebesgue decomposition theorem](../../../../MeasureTheory/absolute-continuity-densities/lebesgue-decomposition-of-measures/have-lebesgue-decomposition-of-sigma-finite.md)
 
+## Expansion
+
+A good expansion links:
+
+- Bounded symmetric perturbations: if $A$ is self-adjoint and $K$ is bounded and symmetric, then $A+K$ is self-adjoint on $D(A)$.
+- The Borel transform of the spectral measure: $\langle v,(A_a-z)^{-1}v\rangle=\int d\mu_a(t)/(t-z)$ for $\operatorname{Im}z>0$, whose imaginary part is $\pi$ times the Poisson integral of $\mu_a$.
+- The rank-one resolvent formula: with $m_a(z)=\langle v,(A_a-z)^{-1}v\rangle$, $m_a=m_0/(1+a\,m_0)$ on the upper half-plane.
+- Measurability in the coupling: $a\mapsto\mu_a(B)$ is Borel for every Borel set $B$.
+- Poisson integrals determine a measure: a Borel measure on $\mathbb R$ whose Poisson integral is $1$ at every point of the upper half-plane is Lebesgue measure.
+- [Poisson extension of bounded continuous data on a half-space](../../../potential-theory/green-s-identities-and-green-s-functions/poisson-extension-on-a-half-space.md)
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=172), AMS Graduate Studies in Mathematics 157 (2014), §6.1, Problem 6.4, p. 160, for the setting: the rank-one perturbation $A+\alpha\langle\psi,\cdot\rangle\psi$ of a self-adjoint operator $A$.
