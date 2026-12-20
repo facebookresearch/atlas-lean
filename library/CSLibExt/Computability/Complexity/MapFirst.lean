@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Computability.TuringMachine.Composition
+public import CSLibExt.Computability.Complexity.DenseSATVerifier
 import CSLibExt.Computability.Complexity.EncodingConverters
 import MathlibExt.Computability.TuringMachine.ExactStackEmbedding
 
@@ -18,6 +19,8 @@ import MathlibExt.Computability.TuringMachine.ExactStackEmbedding
 Run a bit-list function on the first component of a canonical pair while
 preserving the second. Every conversion uses the canonical encodings.
 Output size is bounded by the machine's pushes, not assumed separately.
+The machine runs as well on the first component of an `x # w` pair for any
+encodings of the two components (`MapFirst.nonempty_computable`).
 
 Extracted from `CSLibExt/Computability/Complexity/Preimage.lean`, lines 1–336,
 in `facebookresearch/atlas-lean` at commit
@@ -285,37 +288,63 @@ private theorem whole_run (x y w : List Bool) {s : ℕ}
   rw [halt_tm]
   exact ht.of_eq (by omega)
 
-/-- Run a bit-list machine on the first component, leaving the second
-component unchanged on a disjoint stack. -/
-private noncomputable def computable {f : List Bool → List Bool}
-    (h : TM2ComputableInPolyTime
-      (fun x : List Bool => x) (fun x : List Bool => x) f) :
-    TM2ComputableInPolyTime Verifier.pairEncode Verifier.pairEncode
-      (fun p => (f p.1, p.2)) where
+-- Run a machine for `f` on the first component of an `x # w` pair, for any encodings of the
+-- first component and of the kept second component.
+private noncomputable def computableAny {α β γ : Type} {ea : α → List Bool}
+    {eb : β → List Bool} (ec : γ → List Bool) {f : α → β}
+    (h : TM2ComputableInPolyTime ea eb f) :
+    TM2ComputableInPolyTime (fun p : α × γ => Verifier.pairEncode (ea p.1, ec p.2))
+      (fun p : β × γ => Verifier.pairEncode (eb p.1, ec p.2)) (fun p => (f p.1, p.2)) where
   tm := tm h.inputAlphabet h.outputAlphabet
   inputAlphabet := Equiv.refl _
   outputAlphabet := Equiv.refl _
   time := Polynomial.C 2 * Polynomial.X + h.time +
     Polynomial.C 4 * midPoly h + Polynomial.C 5
   outputsFun p := by
-    obtain ⟨x, w⟩ := p
-    obtain ⟨⟨s, hs⟩, ht⟩ := h.outputsFun x
-    refine ⟨⟨2 * x.length + s + 4 * (f x).length + 5, ?_⟩, ?_⟩
+    obtain ⟨a, c⟩ := p
+    obtain ⟨⟨s, hs⟩, ht⟩ := h.outputsFun a
+    refine ⟨⟨2 * (ea a).length + s + 4 * (eb (f a)).length + 5, ?_⟩, ?_⟩
     · change Run (prog h.tm h.inputAlphabet h.outputAlphabet) _
         (initList (tm h.inputAlphabet h.outputAlphabet)
-          ((Verifier.pairEncode (x, w)).map id))
+          ((Verifier.pairEncode (ea a, ec c)).map id))
         (haltList (tm h.inputAlphabet h.outputAlphabet)
-          ((Verifier.pairEncode (f x, w)).map id))
+          ((Verifier.pairEncode (eb (f a), ec c)).map id))
       erw [List.map_id, List.map_id]
-      exact whole_run h.inputAlphabet h.outputAlphabet x (f x) w hs
-    · change s ≤ h.time.eval x.length at ht
-      have hx : x.length ≤ (Verifier.pairEncode (x, w)).length := by
+      exact whole_run h.inputAlphabet h.outputAlphabet (ea a) (eb (f a)) (ec c) hs
+    · change s ≤ h.time.eval (ea a).length at ht
+      have hx : (ea a).length ≤ (Verifier.pairEncode (ea a, ec c)).length := by
         simp [Verifier.pairEncode]
       have htime := eval_mono h.time hx
-      have hout := (output_length_le h x).trans (eval_mono (midPoly h) hx)
+      have hout := (output_length_le h a).trans (eval_mono (midPoly h) hx)
       simp only [Polynomial.eval_add, Polynomial.eval_mul,
         Polynomial.eval_C, Polynomial.eval_X]
       omega
+
+/-- Run a bit-list machine on the first component, leaving the second
+component unchanged on a disjoint stack. -/
+private noncomputable def computable {f : List Bool → List Bool}
+    (h : TM2ComputableInPolyTime
+      (fun x : List Bool => x) (fun x : List Bool => x) f) :
+    TM2ComputableInPolyTime Verifier.pairEncode Verifier.pairEncode
+      (fun p => (f p.1, p.2)) :=
+  computableAny (fun w : List Bool => w) h
+
+/-- **Running a machine on the first component of a pair.** Let $e_\alpha$, $e_\beta$ and
+$e_\gamma$ encode the types $\alpha$, $\beta$ and $\gamma$ as bit strings, and let a multi-stack
+Turing machine compute $f : \alpha \to \beta$ in polynomial time with respect to $e_\alpha$ and
+$e_\beta$. Write $x \mathbin{\#} w$ for the word over the pair alphabet made of the bits of $x$,
+a separator and the bits of $w$. Then the map $(a, c) \mapsto (f(a), c)$ is computable in
+polynomial time from $e_\alpha(a) \mathbin{\#} e_\gamma(c)$ to
+$e_\beta(f(a)) \mathbin{\#} e_\gamma(c)$: the machine runs on the first component and keeps the
+second on a disjoint stack.
+
+Source: derived here. -/
+theorem nonempty_computable {α β γ : Type} {ea : α → List Bool} {eb : β → List Bool}
+    (ec : γ → List Bool) {f : α → β} (h : TM2ComputableInPolyTime ea eb f) :
+    Nonempty (TM2ComputableInPolyTime
+      (fun p : α × γ => Verifier.pairEncode (ea p.1, ec p.2))
+      (fun p : β × γ => Verifier.pairEncode (eb p.1, ec p.2)) (fun p => (f p.1, p.2))) :=
+  ⟨computableAny ec h⟩
 
 end MapFirst
 
