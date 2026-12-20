@@ -10,6 +10,8 @@ The product formula compares the sum of the principal arguments of the two facto
 - [Discontinuity of the principal logarithm on the cut](principal-logarithm-on-the-cut.md)
 - [Logarithm of a product](exists-log-mul-eq-add-log-add-int-mul-tw-2.md)
 - [Branch of the complex logarithm](branch-of-the-complex-logarithm.md)
+- [Equality of complex exponential values](equality-of-complex-exponential-values.md)
+- [Exponential of the principal logarithm](exponential-of-the-principal-logarithm.md)
 - [Branch values and the principal logarithm](branch-values-and-the-principal-logarithm.md)
 - [When the principal logarithm inverts the exponential](principal-logarithm-of-an-exponential.md)
 - [Derivative of a logarithm branch](derivative-of-a-logarithm-branch.md)
