@@ -34,17 +34,6 @@ public theorem_wanted commaSequence_terminates_of_base_le_633
     (b v : ℕ) (hb1 : 3 ≤ b) (hb2 : b ≤ 633) (hv : 0 < v) :
     IsCommaTerminating b v
 
-/-- For each base `b ≥ 2` there are `L(b) > 0` and a threshold `K` such that, for `1 ≤ d < b`,
-`0 < u ≤ b²` and `k ≥ K`, the comma map `(d, u, k) → (d', u', k')` depends on `k` only through
-`k mod L(b)`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
-Proposition 8 (`jis-2025-25.5.5-prop-8`). -/
-public theorem_wanted commaIntervalStep_eventually_periodic (b : ℕ) (hb : 2 ≤ b) :
-    ∃ L, 0 < L ∧ ∃ K, ∀ d u u' k k₂, 1 ≤ d → d < b → 0 < u → u ≤ b ^ 2 → K ≤ k → K ≤ k₂ →
-      k % L = k₂ % L → (commaIntervalStep b d u k u' ↔ commaIntervalStep b d u k₂ u')
-
 /-- For `b ≥ 2`, all base-`b` comma sequences with positive initial values terminate if and only if
 `G_b'` has no cycle.
 
