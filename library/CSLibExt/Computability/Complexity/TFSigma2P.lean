@@ -11,7 +11,7 @@ module
 public import CSLibExt.Computability.Complexity.SearchProblems
 
 /-!
-# Total search at the second level of the polynomial hierarchy
+# Polynomially balanced total search at the second level of the polynomial hierarchy
 
 Definition of `TFSigma2P` on bitstring search relations.
 -/
@@ -20,29 +20,33 @@ public section
 
 namespace Cslib.SearchProblemsWanted
 
-open Cslib.Complexity
+open Cslib.Complexity MetaMathlibExt.BitstringEncoding
 
-/-- **The total search class TFΣ₂P.** A relation $R$ on pairs of bitstrings belongs to
-$\mathrm{TF}\Sigma_2\mathrm{P}$ if there are a polynomial $p$ with natural coefficients and a
-polynomial-time Boolean test $V$ on triples of bitstrings satisfying both conditions:
+/-- **The total search class TFΣ₂P.** A bitstring relation $R$ belongs to
+$\mathrm{TF}\Sigma_2\mathrm{P}$ under the polynomial balance convention if:
 
-* For each $x$, some $y$ of length at most $p(|x|)$ satisfies $R(x,y)$.
-* For all $x,y$, without a length restriction on $y$, $R(x,y)$ holds exactly when $V(x,y,z)$
-  accepts every string $z$ of length exactly $p(|x|)$. At length zero this tests the empty string.
-
-Time is measured on the canonical encoding of the triple $(x,(y,z))$.
+* Each input $x$ has at least one answer $y$ with $R(x,y)$.
+* There is one polynomial $p$ with natural coefficients such that every answer $y$ to every
+  input $x$ satisfies $|y|\le p(|x|)$, including when $x$ is empty.
+* The language of canonically encoded pairs $(x,y)$ satisfying $R(x,y)$ belongs to
+  $\mathrm{coNP}$. Malformed encodings are rejected.
 
 Source: [O. Korten, *The Hardest Explicit Construction* (arXiv:2106.00875v3, §2,
-Definition 1, p. 7)][korten2021hardest]. -/
+Definition 1, p. 7)][korten2021hardest] for the related short-witness formulation. The
+convention here bounds every answer, not just one per input. -/
 def TFSigma2P : Set SearchRel :=
-  {R | ∃ p : Polynomial ℕ, ∃ V : List Bool × List Bool × List Bool → Bool,
-    IsPolyTime V ∧ (∀ x : List Bool, ∃ y : List Bool, y.length ≤ p.eval x.length ∧ R x y = true) ∧
-      ∀ x y, R x y = true ↔ ∀ z : List Bool, z.length = p.eval x.length → V (x, y, z) = true}
+  {R | (∀ x, ∃ y, R x y = true) ∧
+    (∃ p : Polynomial ℕ, ∀ x y : List Bool, R x y = true → y.length ≤ p.eval x.length) ∧
+    (fun s => match bitDecode (α := List Bool × List Bool) s with
+      | some (x, y) => R x y
+      | none => false) ∈ coNP}
 
 theorem mem_tfSigma2P_iff (R : SearchRel) :
-    R ∈ TFSigma2P ↔ ∃ p : Polynomial ℕ, ∃ V : List Bool × List Bool × List Bool → Bool,
-      IsPolyTime V ∧ (∀ x : List Bool, ∃ y : List Bool, y.length ≤ p.eval x.length ∧ R x y = true) ∧
-        ∀ x y, R x y = true ↔ ∀ z : List Bool, z.length = p.eval x.length → V (x, y, z) = true :=
+    R ∈ TFSigma2P ↔ (∀ x, ∃ y, R x y = true) ∧
+      (∃ p : Polynomial ℕ, ∀ x y : List Bool, R x y = true → y.length ≤ p.eval x.length) ∧
+      (fun s => match bitDecode (α := List Bool × List Bool) s with
+        | some (x, y) => R x y
+        | none => false) ∈ coNP :=
   Iff.rfl
 
 end Cslib.SearchProblemsWanted

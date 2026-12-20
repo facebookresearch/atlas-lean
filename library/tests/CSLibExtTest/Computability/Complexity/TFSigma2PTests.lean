@@ -8,33 +8,28 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.TFSigma2P
 
-/-! Boundary tests for the totality and verifier clauses of `TFSigma2P`. -/
+/-! Boundary tests for balance, totality and verification in `TFSigma2P`. -/
 
-open Cslib.SearchProblemsWanted Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
+open Cslib.SearchProblemsWanted Cslib.Complexity MetaMathlibExt.BitstringEncoding
 
--- Allow arbitrarily long answers as long as there is a short one, even with bound zero.
-example : (fun _ _ => true : SearchRel) ∈ TFSigma2P := by
-  rw [mem_tfSigma2P_iff]
-  refine ⟨0, fun _ => true, polyEncoded (polyConst [true]) (fun _ => rfl), ?_, ?_⟩
-  · exact fun _ => ⟨[], Nat.zero_le _, rfl⟩
-  · exact fun _ _ => ⟨fun _ _ _ => rfl, fun _ => rfl⟩
-
--- Even the empty input must have a solution.
-example : (fun x _ => !x.isEmpty : SearchRel) ∉ TFSigma2P := by
+-- Even though the empty answer always works, there are longer answers than any fixed bound.
+example : (fun _ _ => true : SearchRel) ∉ TFSigma2P := by
   intro hmem
-  obtain ⟨_, _, _, h, _⟩ := (mem_tfSigma2P_iff _).mp hmem
-  obtain ⟨_, _, hnil⟩ := h []
+  obtain ⟨p, h⟩ := ((mem_tfSigma2P_iff _).mp hmem).2.1
+  have hlong := h [] (List.replicate (p.eval 0 + 1) false) rfl
+  simp at hlong
+
+-- The empty input cannot be omitted, even when all the other inputs have short answers.
+example : (fun x y => !x.isEmpty && y.isEmpty : SearchRel) ∉ TFSigma2P := by
+  intro hmem
+  obtain ⟨_, hnil⟩ := ((mem_tfSigma2P_iff _).mp hmem).1 []
   contradiction
 
--- The test applies to all candidates, and the challenge length depends on x alone.
+-- The coNP language tests all pairs and rejects a malformed code.
 example (R : SearchRel) (h : R ∈ TFSigma2P) :
-    ∃ p : Polynomial ℕ, ∃ V : List Bool × List Bool × List Bool → Bool,
-      ∀ x y, R x y = false ↔ ∃ z : List Bool, z.length = p.eval x.length ∧ V (x, y, z) = false := by
-  obtain ⟨p, V, _, _, hv⟩ := (mem_tfSigma2P_iff R).mp h
-  refine ⟨p, V, fun x y => ?_⟩
-  simpa using not_congr (hv x y)
+    ∃ L ∈ coNP, L [] = false ∧ ∀ x y, L (bitEncode (x, y)) = R x y := by
+  refine ⟨_, ((mem_tfSigma2P_iff R).mp h).2.2, rfl, ?_⟩
+  intro x y
+  simp

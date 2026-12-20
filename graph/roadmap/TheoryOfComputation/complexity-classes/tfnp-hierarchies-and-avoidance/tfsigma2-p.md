@@ -1,15 +1,14 @@
 # The total search class TFΣ₂P
 
-A relation $R$ on pairs of bitstrings belongs to
-$\mathrm{TF}\Sigma_2\mathrm{P}$ if there are a polynomial $p$ with natural coefficients and a
-polynomial-time Boolean test $V$ on triples of bitstrings satisfying both conditions:
+A bitstring relation $R$ belongs to
+$\mathrm{TF}\Sigma_2\mathrm{P}$ under the polynomial balance convention if:
 
-* For each $x$, some $y$ of length at most $p(|x|)$ satisfies $R(x,y)$.
-* For all $x,y$, without a length restriction on $y$, $R(x,y)$ holds exactly when $V(x,y,z)$
-  accepts every string $z$ of length exactly $p(|x|)$. At length zero this tests the empty string.
-
-Time is measured on the canonical encoding of the triple $(x,(y,z))$.
+* Each input $x$ has at least one answer $y$ with $R(x,y)$.
+* There is one polynomial $p$ with natural coefficients such that every answer $y$ to every
+  input $x$ satisfies $|y|\le p(|x|)$, including when $x$ is empty.
+* The language of canonically encoded pairs $(x,y)$ satisfying $R(x,y)$ belongs to
+  $\mathrm{coNP}$. Malformed encodings are rejected.
 
 ## Sources
 
-- [O. Korten, *The Hardest Explicit Construction* (arXiv:2106.00875v3, §2, Definition 1, p. 7)](<https://arxiv.org/abs/2106.00875v3>).
+- [O. Korten, *The Hardest Explicit Construction* (arXiv:2106.00875v3, §2, Definition 1, p. 7)](<https://arxiv.org/abs/2106.00875v3>) for the related short-witness formulation. The convention here bounds every answer, not just one per input.
