@@ -10,12 +10,12 @@ Each monotone model has a dual description as a cover of the $1$-inputs versus $
 
 - [The class TFNP](../../../complexity-classes/total-search-problems/tfnp.md)
 - [The class FP](../../../complexity-classes/total-search-problems/fp.md)
-- [Rectangle-DAGs (dag-like communication protocols)](../../../communication-complexity/randomized-and-dag-like-lifting/rectangle-dag.md)
-- [Deterministic communication complexity](../../../communication-complexity/rectangles-rank-and-deterministic-protocols/deterministic-communication-protocols/comm-complexity.md)
+- [Rectangle-DAGs (dag-like communication protocols)](../../../computational-complexity/models-and-lower-bounds/communication-complexity/randomized-and-dag-like-lifting/rectangle-dag.md)
+- [Deterministic communication complexity](../../../computational-complexity/models-and-lower-bounds/communication-complexity/rectangles-rank-and-deterministic-protocols/deterministic-communication-protocols/comm-complexity.md)
 
 ## Proof depends on
 
-- [Monotone circuits are rectangle-DAGs for monotone Karchmer–Wigderson games](../../../communication-complexity/randomized-and-dag-like-lifting/monotone-circuit-rectangle-dag.md)
+- [Monotone circuits are rectangle-DAGs for monotone Karchmer–Wigderson games](../../../computational-complexity/models-and-lower-bounds/communication-complexity/randomized-and-dag-like-lifting/monotone-circuit-rectangle-dag.md)
 
 ## Sources
 

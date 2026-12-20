@@ -9,11 +9,11 @@ Alice and Bob walk down the refutation tree from the root. At a node querying $a
 ## Depends on
 
 - [The stabbing planes proof system](stabbing-planes-system.md)
-- [Public-coin randomized protocol](../../../../TheoryOfComputation/communication-complexity/randomized-and-distributional-communication/randomized-communication-protocols/public-coin-protocol.md)
+- [Public-coin randomized protocol](../../../../TheoryOfComputation/computational-complexity/models-and-lower-bounds/communication-complexity/randomized-and-distributional-communication/randomized-communication-protocols/public-coin-protocol.md)
 
 ## Proof depends on
 
-- [Göös–Pitassi–Watson: query-to-communication lifting for BPP](../../../../TheoryOfComputation/communication-complexity/randomized-and-dag-like-lifting/gpw-bpp-lifting.md)
+- [Göös–Pitassi–Watson: query-to-communication lifting for BPP](../../../../TheoryOfComputation/computational-complexity/models-and-lower-bounds/communication-complexity/randomized-and-dag-like-lifting/gpw-bpp-lifting.md)
 
 ## Sources
 

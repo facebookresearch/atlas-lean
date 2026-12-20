@@ -6,7 +6,7 @@ There is an absolute constant $C>0$ such that for every integer $n\ge 0$ and eve
 
 Proof prerequisites:
 
-- [Hypercontractivity Theorem (Bonami–Beckner)](../../../../Probability/concentration-inequalities/bonami-beckner-hypercontractivity/hypercontractivity-theorem.md)
+- [Hypercontractivity Theorem (Bonami–Beckner)](../../../../../../Probability/concentration-inequalities/bonami-beckner-hypercontractivity/hypercontractivity-theorem.md)
 
 ## Sources
 

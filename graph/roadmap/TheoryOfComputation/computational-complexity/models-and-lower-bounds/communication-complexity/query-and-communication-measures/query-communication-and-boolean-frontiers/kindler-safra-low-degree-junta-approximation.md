@@ -22,17 +22,17 @@ Split the statement along the structure of Part III of Kindler's thesis:
 
 ## Depends on
 
-- [Fourier–Walsh coefficient under the uniform measure](../../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
+- [Fourier–Walsh coefficient under the uniform measure](../../../../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
 
 ## Proof depends on
 
-- [Fourier–Walsh coefficient under the uniform measure](../../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
+- [Fourier–Walsh coefficient under the uniform measure](../../../../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
 - [Bourgain's Fourier tail bound for low-influence Boolean functions](bourgain-fourier-tail-bound.md)
-- [Hypercontractivity Theorem (Bonami–Beckner)](../../../../Probability/concentration-inequalities/bonami-beckner-hypercontractivity/hypercontractivity-theorem.md)
+- [Hypercontractivity Theorem (Bonami–Beckner)](../../../../../../Probability/concentration-inequalities/bonami-beckner-hypercontractivity/hypercontractivity-theorem.md)
 
 ## Background
 
-- [Majority Is Stablest](../../../../Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/majority-is-stablest.md): Invariance-principle counterpart for low-influence functions in hardness of approximation.
+- [Majority Is Stablest](../../../../../../Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/majority-is-stablest.md): Invariance-principle counterpart for low-influence functions in hardness of approximation.
 
 ## Sources
 
