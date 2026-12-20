@@ -6,14 +6,14 @@ The function has a deterministic finite-stack implementation with each stack alp
 
 ## Depends on
 
-- [Common superstrings](../string-algorithms/shortest-common-superstring/shortest-superstring-greedy/is-superstring.md)
-- [Minimum length in symbols](../string-algorithms/shortest-common-superstring/shortest-superstring-greedy/opt-length.md)
+- [Is Superstring](../../string-algorithms/shortest-common-superstring/shortest-superstring-greedy/is-superstring.md)
+- [Opt Length](../../string-algorithms/shortest-common-superstring/shortest-superstring-greedy/opt-length.md)
 - [Bit encoding of superstring instances and output words](superstring-bit-encoding.md)
-- [Finite-alphabet TM2 with binary input and output](../../TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
+- [Finite-alphabet TM2 with binary input and output](../../../TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
 
 ## Proof depends on
 
-- [Equivalence of contiguous containment and a match at some offset](../string-algorithms/string-matching-problem/exists-match-at-iff-is-infix.md)
+- [A pattern occurs in a text iff it matches at some offset](../../string-algorithms/string-matching-problem/exists-match-at-iff-is-infix.md)
 - A factor-two construction with an unrestricted optimum comparison, and a bit-length implementation of all string operations on nested encodings.
 
 ## Expansion
