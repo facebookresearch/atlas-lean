@@ -8,6 +8,8 @@ Let $R(x,y)$ be a relation on bitstrings. It belongs to [the total search class 
 
 The source's claims beyond the statement above.
 
+For the reduction target itself, see [Avoid belongs to TFΣ₂P](../total-avoid-mem-tf-sigma2-p.md). Korten (§2, Observation 1, p. 8) states membership using the short-witness convention. The linked statement uses one extra output bit, polynomial balance and a fixed answer on invalid inputs.
+
 Korten (§2, p. 8) relates the guarantee of a missing output to the dual weak pigeonhole principle. The contrasting PEPP problem omits the all-zero input from an $n$-bit domain while retaining the entire $n$-bit output space.
 
 ## Sources
