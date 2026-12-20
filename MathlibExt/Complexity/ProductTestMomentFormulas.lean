@@ -30,8 +30,7 @@ otherwise) and whose element at the all-`o` index `z` is the constant function `
 `E h = ∑ x, w x * h x` and `c h v = E (h * F v)` for the coefficient of `h` at `v`. Then for all
 real functions `f` and `g` on `A^n`: `E f = c f z`; `E (f ^ 2)` is the sum over all `v` of
 `(c f v) ^ 2`; `E ((f - E f) ^ 2)` is the same sum over `v ≠ z`; `E (f * g)` is the sum over all
-`v` of `c f v * c g v`; and `E ((f - E f) * (g - E g))` is the same sum over `v ≠ z`. Product
-Fourier bases whose all-`o` element is constant are one instance of such a basis.
+`v` of `c f v * c g v`; and `E ((f - E f) * (g - E g))` is the same sum over `v ≠ z`.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 8.16, p. 211. -/
