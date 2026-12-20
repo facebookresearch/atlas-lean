@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/tree-percolation/tree-mean.md"}], "id": "af_fbc56c5b6ac1af26ba5c9396", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.treeMean"}}]}

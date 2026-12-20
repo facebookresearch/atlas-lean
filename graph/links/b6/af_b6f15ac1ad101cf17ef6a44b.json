@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/planar-first-passage/walk-cost-reverse.md"}], "id": "af_b6f15ac1ad101cf17ef6a44b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.PlanarFirstPassage.walkCost_reverse"}}]}

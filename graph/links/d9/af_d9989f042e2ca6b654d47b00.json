@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/double-rounding-through-an-extended-precision.md"}], "id": "af_d9989f042e2ca6b654d47b00", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloatingPoint.innocuous_double_rounding"}}]}

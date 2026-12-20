@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-divergence-on.md"}], "id": "af_ce9c724634b587d19435aec2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.CylinderSobolev.IsWeakDivergenceOn"}}]}

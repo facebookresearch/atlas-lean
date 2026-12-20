@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/func-mem-herbrand-universe-iff.md"}], "id": "af_77df8c64bd4e20fe8e7b7d28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.SafeNormalProgram.func_mem_herbrandUniverse_iff"}}]}

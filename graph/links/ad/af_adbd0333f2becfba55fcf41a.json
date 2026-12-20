@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/spectral-sequences/spectral-sequences-of-filtered-complexes/graded-complex.md"}], "id": "af_adbd0333f2becfba55fcf41a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.FilteredComplexesWanted.gradedComplex"}}]}

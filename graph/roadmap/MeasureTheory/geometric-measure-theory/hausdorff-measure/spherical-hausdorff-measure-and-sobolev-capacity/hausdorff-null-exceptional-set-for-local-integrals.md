@@ -19,12 +19,16 @@ has $\mathcal S^s(E)=0$, where $B(x,r)$ is the open Euclidean ball and $\mathcal
 
 ## Proof depends on
 
+
 - [Lebesgue differentiation theorem for doubling measures](../../../differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md): at Lebesgue points of $|f|$, the scaled integral tends to zero because $n-s>0$.
 - [Countable subadditivity of a measure](../../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md): combines null sets for countably many positive thresholds, and then the truncations of $f$ to balls of increasing radius.
+- [Volume bound for disjoint balls with large local integrals](volume-bound-for-disjoint-balls.md)
+- [Integral decay over disjoint balls with shrinking radius bounds](integral-decay-over-disjoint-balls.md)
+- [Spherical content bound for a fivefold ball cover](spherical-content-bound-for-fivefold-cover.md)
 
 ## Expansion
 
-Attach the countable fivefold ball selection, the ball-volume and absolute-continuity estimates for the disjoint selected balls, and countable subadditivity for the spherical measure of Definition 4.15, as used in Lemma 4.16 (pp. 102–103).
+Attach the bounded-radius fivefold ball selection theorem: select a countable pairwise disjoint subfamily whose fivefold dilates cover the original centers. Discharge the integral-decay lemma’s explicit hypothesis for the globally integrable function in step (3) of Lemma 4.16: integrals of its absolute value over measurable sets are uniformly small when their Lebesgue measure is sufficiently small. Establish countable subadditivity on arbitrary subsets for the radius-weighted spherical Hausdorff measure of Definition 4.15, as used to combine the positive-threshold sets and then the exceptional sets for truncations to balls of increasing radius.
 
 ## Sources
 

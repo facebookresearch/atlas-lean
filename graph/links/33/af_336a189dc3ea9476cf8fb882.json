@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/mixing-times-of-markov-chains/tv-dist-pow-succ-le.md"}], "id": "af_336a189dc3ea9476cf8fb882", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.PoincareMixing.tvDist_pow_succ_le"}}]}

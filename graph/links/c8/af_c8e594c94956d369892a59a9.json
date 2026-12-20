@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/singly-linked-list/represents-length-le-capacity.md"}], "id": "af_c8e594c94956d369892a59a9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SinglyLinkedList.represents_length_le_capacity"}}]}

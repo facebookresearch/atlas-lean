@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/trace-mul-eq-one-iff.md"}], "id": "af_9818acf7f7078ce7c3f02f79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.PosSemidef.trace_mul_eq_one_iff"}}]}

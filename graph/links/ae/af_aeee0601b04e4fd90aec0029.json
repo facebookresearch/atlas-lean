@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/metrized-line-operation-models/dual-line.md"}], "id": "af_aeee0601b04e4fd90aec0029", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels.DualLine"}}]}

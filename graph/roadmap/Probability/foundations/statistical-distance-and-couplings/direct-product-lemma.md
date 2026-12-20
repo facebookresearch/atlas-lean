@@ -12,7 +12,7 @@ The upper bound is the hybrid bound for products. For the lower bound, let $S = 
 
 ## Depends on
 
-- [Total variation distance between finite measures](../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 

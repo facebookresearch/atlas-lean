@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/well-posedness-of-the-turing-reaction-diffusion/species-emb.md"}], "id": "af_7c4e570a97d4dd9839f6cc1d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.TuringModel.speciesEmb"}}]}

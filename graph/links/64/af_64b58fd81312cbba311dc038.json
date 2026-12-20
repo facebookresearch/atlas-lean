@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/is-least-rank-pos-semidef-two-cliques.md"}], "id": "af_64b58fd81312cbba311dc038", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isLeast_rank_posSemidef_two_cliques"}}]}
