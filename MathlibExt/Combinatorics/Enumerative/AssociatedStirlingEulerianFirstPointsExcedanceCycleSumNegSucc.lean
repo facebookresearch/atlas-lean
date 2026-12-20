@@ -316,7 +316,12 @@ private theorem firstPointsPolynomial_succ {R : Type*} [CommRing R]
       simp only [firstPointsPolynomial, derivative_sum, Finset.mul_sum,
         Finset.sum_add_distrib]
 
-private theorem firstPoints_all_iff (s : ℕ) (e : Equiv.Perm (Fin s)) :
+/-- **Distinct cycles for all points force the identity.** For a permutation $e$ of
+$\{0, \dots, s-1\}$, the points below $s$ lie in pairwise distinct cycles of $e$ if and only
+if $e$ is the identity.
+
+Source: derived here. -/
+public theorem firstPoints_all_iff (s : ℕ) (e : Equiv.Perm (Fin s)) :
     FirstPointsInDistinctCycles s s e ↔ e = 1 := by
   constructor
   · intro h

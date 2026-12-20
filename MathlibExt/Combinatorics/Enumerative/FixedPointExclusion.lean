@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc
-import all MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc
 import MathlibExt.Combinatorics.Enumerative.TranspositionCycleCount
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.Ring
