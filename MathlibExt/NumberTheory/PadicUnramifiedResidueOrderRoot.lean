@@ -38,7 +38,7 @@ noncomputable section
 variable (p : ℕ) [hp : Fact p.Prime]
 variable {Ω : Type} [Field Ω] [Algebra ℚ_[p] Ω] [Algebra ℤ_[p] Ω] [IsScalarTower ℤ_[p] ℚ_[p] Ω]
 omit hp in
-private lemma liftGen (B : Type) [CommRing B] [IsDomain B] [IsLocalRing B]
+private lemma liftGen (B : Type) [CommRing B] [IsLocalRing B]
     [IsAdicComplete (maximalIdeal B) B] [Finite (ResidueField B)] [CharP (ResidueField B) p]
     (m : ℕ) (hm : m = Nat.card (ResidueField B) - 1) (hm0 : m ≠ 0) (hp0 : ¬ p ∣ m) :
     ∃ b : B, IsPrimitiveRoot b m ∧ ∀ x : ResidueField B, x ≠ 0 → ∃ i, (residue B b) ^ i = x := by
