@@ -3,16 +3,16 @@
 No algorithm decides whether the controller wins the quantitative realizability game defined by a functional weighted
 automaton with sum, average or ratio measure.
 
-**Theorem.** Let $V \in \{\mathrm{Sum}, \mathrm{Avg}, \mathrm{Ratio}\}$. The quantitative language realizability problem for
-functional $V$-automata, in the sense of
-[functional weighted automata and quantitative language realizability](functional-weighted-automata-and-quantitative.md),
-is undecidable.
+**Theorem.** Let $V \in \{\mathrm{Sum}, \mathrm{Avg}, \mathrm{Ratio}\}$. The problem of
+[Quantitative language realizability](quantitative-language-realizability.md) for functional $V$-automata
+([Functional weighted automaton](functional-weighted-automaton.md)) over finite alphabets is undecidable.
 
 For deterministic $V$-automata the problem is decidable. The discounted-sum case is left open by the source.
 
 ## Depends on
 
-- [Functional weighted automata and quantitative language realizability](functional-weighted-automata-and-quantitative.md)
+- [Functional weighted automaton](functional-weighted-automaton.md)
+- [Quantitative language realizability](quantitative-language-realizability.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
