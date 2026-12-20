@@ -16,6 +16,9 @@ Let $F\in\mathbb C[X]$ have degree $n\ge2$ and leading coefficient $a_n$ with $1
 
 - [The Graeffe transform from even and odd coefficients](graeffe-transform.md)
 - [The roots and leading coefficient after Graeffe iteration](roots-after-squaring.md)
+- [The even coefficient polynomial for Graeffe iteration](graeffe-even-coefficient-polynomial.md) — reindex the coefficients of the even powers.
+- [The odd coefficient polynomial for Graeffe iteration](graeffe-odd-coefficient-polynomial.md) — reindex the coefficients of the odd powers.
+- [Reconstruction from the even and odd coefficient polynomials](graeffe-parity-reconstruction.md) — recover the input by substituting the square of the indeterminate.
 
 ## Counting after iteration
 
