@@ -13,13 +13,13 @@ public import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic
 
 /-!
-# Balancing heterogeneous block-parity errors
+# Block-parity laws and a balance criterion for two block products
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, block parity extractor in Proposition 6.5, p. 170; §6.1.2, Definition 6.7, p. 171. Vadhan
-divides independent bits into comparable lengths under a common bias bound. The collision
-objective and partition rule here use the actual individual biases; this is not an exact
-variation-distance formula.
+divides independent bits into comparable lengths under a common bias bound. The balance
+criterion here is about the algebraic product of two block factors; no declaration in this file
+identifies that product with a collision probability.
 -/
 
 @[expose] public section
@@ -60,28 +60,25 @@ theorem factor (ps : List ℝ) : 2*((parity ps).1^2+(parity ps).2^2)=
     | cons p tail ih => simp only [parity,List.map_cons,List.prod_cons]; rw [← ih]; ring
   rw [← diff]; nlinarith [congrArg (fun z : ℝ ↦ z^2) (sum ps)]
 
-/-- **Four times the output collision probability.** Supply the nonnegative squared bias
-of each input bit, and put the indices in two disjoint exhaustive blocks. Their parity
-outputs are independent. The product of the two factors therefore gives the scaled collision
-probability of the output pair. This is a collision criterion, not its variation distance.
+/-- **Product of two block factors.** For a real weight `w i` on each index and two finite
+sets of indices `A` and `B`, the value is $(1+\prod_{i\in A} w_i)(1+\prod_{i\in B} w_i)$.
+No condition is imposed on the weights or on the two sets.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, block parity extractor in Proposition 6.5, p. 170; §6.1.2, Definition 6.7, p. 171.
-Definition 6.7 uses collision probability. Here the independent block factors are taken from the
-preceding parity calculation. -/
+Definition 6.7 uses collision probability. -/
 noncomputable def score (w : I → ℝ) (A B : Finset I) := (1+∏ i ∈ A,w i)*(1+∏ i ∈ B,w i)
 
-/-- **Balance criterion and exact transfer test.** For nonnegative squared biases and
-two partitions of the same finite input set, the first has no greater collision score iff
-its absolute difference of block products is no larger. Thus this imbalance characterizes
-all minimizers, including ties at zero bias. If a group with bias product $c$ is moved from
-the first to the second block, the change is $(1-c)(a-b)$, where $a,b$ are the products
-on the two retained blocks. No division by a bias or logarithm is needed.
+/-- **Balance criterion and exact transfer formula.** Let every weight be nonnegative, and
+let `A`, `B` be disjoint and `C`, `D` be disjoint finite sets with `A ∪ B = C ∪ D`. Then
+`score w A B ≤ score w C D` iff $|\prod_A w - \prod_B w| \le |\prod_C w - \prod_D w|$.
+Moreover, for every `T ⊆ A`, moving `T` from `A` to `B` changes the score by
+$(1-\prod_T w)(\prod_{A \setminus T} w - \prod_B w)$, that is,
+`score w (A \ T) (T ∪ B) - score w A B` equals this product.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, block parity extractor in Proposition 6.5, p. 170; §6.1.2, Definition 6.7, p. 171. Vadhan
-uses a fixed block-length choice. This exact partition optimization and transfer criterion use
-nonidentical independent bit biases. -/
+uses a fixed block-length choice. -/
 theorem balance (w : I → ℝ) (nonneg : ∀ i, 0 ≤ w i) (A B C D : Finset I)
     (ab : Disjoint A B) (cd : Disjoint C D) (same : A ∪ B = C ∪ D) :
     (score w A B ≤ score w C D ↔ |(∏ i ∈ A,w i)-(∏ i ∈ B,w i)| ≤
