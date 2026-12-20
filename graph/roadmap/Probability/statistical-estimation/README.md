@@ -30,3 +30,4 @@ Point estimation theory and confidence sets: bias, risk and mean squared error, 
 - [Four list-count histograms identify the baseline law jointly with two binary items](two-item-list-histogram-inverse.md)
 - [Fieller's confidence set for a ratio of Gaussian means](fieller-ratio/README.md)
 - [Explicit shape and exact level of Fieller's set](fieller-ratio-intervals/README.md)
+- [Decision-theoretic risk](decision-theoretic-risk/README.md)
