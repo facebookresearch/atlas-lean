@@ -17,7 +17,7 @@ Analytic combinatorics uses generating functions to count discrete structures an
 
 - [Combinatorial class](combinatorial-class.md)
 
-- [Dominant Taylor Singularity](is-dominant-singularity.md)
+- [Dominant singularities of a Taylor series](rational-and-meromorphic-asymptotics/poles-and-periodicity/dominant-singularity.md)
 
 - [Entire Hayman Admissibility](is-entire-hayman-admissible.md)
 
