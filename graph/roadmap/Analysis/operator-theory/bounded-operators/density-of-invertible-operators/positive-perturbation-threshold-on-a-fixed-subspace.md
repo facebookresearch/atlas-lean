@@ -1,10 +1,12 @@
 # The least positive perturbation on a fixed subspace that destroys invertibility
 
-Let $A$ be self-adjoint on a separable complex Hilbert space $H$, and let $\lambda\in\mathbb R$ belong to its resolvent set. Fix a nonzero closed subspace $M$, its inclusion $J:M\to H$ and its orthogonal projection $P=JJ^*$. The admissible perturbations are bounded positive operators $V$ on $H$ supported on $M$, meaning $V=PVP$. Form the compression on $M$,
+Let $A$ be self-adjoint on a separable complex Hilbert space $H$, and let $\lambda\in\mathbb R$ belong to its resolvent set. Fix a nonzero closed subspace $M$, its inclusion $J:M\to H$ and its orthogonal projection $P=JJ^*$. The admissible perturbations are bounded positive operators $V$ on $H$ supported on $M$, meaning $V=PVP$; the perturbed operator $A+V$ has domain $D(A)$, and the cost of $V$ is its operator norm on $H$. Form the compression on $M$,
 
 $$
  R=(A-\lambda I)^{-1},\qquad K=J^*RJ,\qquad \kappa=\max\{0,-\min\sigma(K)\}.
 $$
+
+Here $K$ is a bounded self-adjoint operator on $M$, so $\sigma(K)$ is a nonempty compact subset of $\mathbb R$ and has a least element.
 
 If $\kappa=0$, then $\lambda$ stays in the resolvent set of $A+V$ for **every** admissible $V$. If $\kappa>0$, the least operator norm for which $\lambda\in\sigma(A+V)$ is $t_*=1/\kappa$. It is attained by $V=t_*P$.
 
@@ -12,19 +14,30 @@ When $\kappa>0$, the infimum of the costs to make $\lambda$ an **eigenvalue** is
 
 ## Depends on
 
-- [Closed subspaces as ranges of orthogonal projections](../../../hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md): $J$ is an isometry, $J^*J=I_M$, and $J^*$ sends a vector to its orthogonal projection viewed in $M$. Thus a supported $V$ equals $J(J^*VJ)J^*$, with $\|J^*VJ\|=\|V\|$.
-- [The inverse of an injective self-adjoint operator is self-adjoint](../../symmetric-and-closed-unbounded-operators/inverse-of-an-injective-self-adjoint-operator.md): $A-\lambda I$ is self-adjoint and has an everywhere-defined bounded inverse from $H$ into $D(A)$. This real resolvent is self-adjoint, so $K$ is bounded and self-adjoint as an operator on the nonzero space $M$. Its spectrum is a nonempty compact subset of $\mathbb R$.
-- [Bounded linear operator between normed spaces, and its operator norm](../bounded-linear-operator.md): the cost is the operator norm on all of $H$. Positivity means $V=V^*$ and $\langle x,Vx\rangle\ge0$ for all $x$, with inner products linear in the second entry. The perturbed operator is self-adjoint on $D(A)$: a bounded $V$ can be subtracted from the adjoint pairing, so $D((A+V)^*)=D(A^*)$ and $(A+V)^*=A^*+V^*$ there.
+- [Closed subspaces as ranges of orthogonal projections](../../../hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md)
+- [The inverse of an injective self-adjoint operator is self-adjoint](../../symmetric-and-closed-unbounded-operators/inverse-of-an-injective-self-adjoint-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../bounded-linear-operator.md)
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Positive operator on a real or complex inner product space](../positive-operator-hilbert.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../hilbert-adjoint-operator.md)
 
 ## Proof depends on
 
-- [Positive elements are the squares of positive elements](../../../operator-algebras/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md): write $J^*VJ=C^2$ with $C\ge0$ on $M$, so $\|C\|^2=\|V\|$. Put $X=JC:M\to H$, $Y=CJ^*R:H\to M$. Then $XY=VR$ and $YX=CKC$. On $D(A)$ the exact factorization is $A+V-\lambda I=(I_H+XY)(A-\lambda I)$. If $I_H+XY$ is invertible the shifted sum has bounded inverse $R(I_H+XY)^{-1}$. Conversely if the sum has bounded inverse $S$, then $(A-\lambda I)S=I_H-VS$ is a bounded two-sided inverse of $I_H+XY$, by the same factorization. Finally $I_H+XY$ and $I_M+YX$ are invertible together: if the latter is invertible, multiply out $I_H-X(I_M+YX)^{-1}Y$ to obtain the former’s inverse, and interchange $X,Y$ for the converse. Nontrivial kernels also correspond: $Y$ sends a nonzero vector in the first kernel to a nonzero vector in the second, and $X$ sends one back; neither can kill such a vector since $XYh=-h$ or $YXy=-y$. The bijection $A-\lambda I:D(A)\to H$ likewise transfers the kernel test for the shifted sum.
-- [Positivity iff spectrum nonnegative](../../spectral-theory/spectrum-of-self-adjoint-operators/positive-iff-spectrum-nonneg.md): $K\ge-\kappa I_M$ by shifting the spectrum. Consequently $I_M+CKC\ge (1-\kappa\|V\|)I_M$. When the right side is a strictly positive multiple of the identity, $I_M+CKC$ is bounded below in norm by Cauchy–Schwarz, has closed range, and has dense range because it is self-adjoint with zero kernel. Hence it is invertible. This covers all costs when $\kappa=0$, and all costs below $t_*$ when $\kappa>0$. At $V=t_*P$, the test operator is $I_M+t_*K$, which is not invertible since $-\kappa\in\sigma(K)$. This proves both the lower bound and spectral attainment.
-- [Spectrum bounds over nonzero vectors](../../spectral-theory/spectrum-of-self-adjoint-operators/self-adjoint-spectrum-subset-icc-nonzero.md): suppose $\kappa>0$, $\|V\|=t_*$ and $\lambda$ is an eigenvalue of $A+V$. Take a nonzero $y\in\ker(I_M+CKC)$ by the kernel correspondence. Then $Cy\ne0$ and $0=\|y\|^2+\langle Cy,KCy\rangle\ge\|y\|^2-\kappa\|Cy\|^2\ge0$. Equality gives $\|(K+\kappa I_M)^{1/2}Cy\|^2=0$, so $Cy$ is an eigenvector at $-\kappa$. For the converse and approximation, the infimum of the unit Rayleigh quotients of $K$ is $-\kappa$: all are at least that number by positivity of $K+\kappa I_M$, and a strictly larger common lower bound would shift the whole spectrum above its own minimum.
-- [Orthogonal projection onto the line of a unit vector](../../../hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md): given a unit $v\in M$ with $a=\langle v,Kv\rangle<0$, take $V=(-1/a)\langle Jv,\cdot\rangle Jv$. This is positive, supported on $M$, and has norm $-1/a$. The vector $RJv\in D(A)$ is nonzero and solves $(A+V-\lambda I)RJv=Jv+(-1/a)\langle Jv,RJv\rangle Jv=0$. If the lower edge is an eigenvalue, take $a=-\kappa$; otherwise use unit vectors whose quotients approach $-\kappa$. Their costs approach $t_*$ from above. Together with the critical kernel test this proves the eigenvalue-attainment criterion and the rank-one infimum.
-- [Spectrum of a multiplication operator on L²](../../integral-and-multiplication/multiplication-operators-on-l/spectrum-lp-mul-clm.md): for a proper-support example take $H=L^2(0,1)\oplus L^2(0,1)$ with Lebesgue measure and $A(f,g)=(f/(x-2),g)$. The real number $\lambda=0$ is in the resolvent set, with $R(f,g)=((x-2)f,g)$. Let $M$ be the diagonal subspace, identified isometrically with $L^2(0,1)$ by $f\mapsto(f,f)/\sqrt2$. Averaging the two diagonal entries of $R$ shows that $K$ is multiplication by $(x-1)/2$. Its essential range, hence spectrum, is $[-1/2,0]$; in particular the spectral cost is exactly $2$.
-- [Eigenvalues of a multiplication operator on $L^2$](../../integral-and-multiplication/multiplication-operators-on-l/has-eigenvalue-lp-mul-clm-iff.md): the multiplier equals $-1/2$ only at $x=0$, a null level set. Hence $K$ has no eigenvector at its lower edge. At cost $2$ the operator $A+2P$ has zero in its spectrum but no zero eigenvector, and no other admissible perturbation of that cost can produce one either. In contrast, the rank-one costs for producing zero eigenvectors have infimum $2$.
+- [Positive elements are the squares of positive elements](../../../operator-algebras/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md)
+- [Positivity iff spectrum nonnegative](../../spectral-theory/spectrum-of-self-adjoint-operators/positive-iff-spectrum-nonneg.md)
+- [Spectrum bounds over nonzero vectors](../../spectral-theory/spectrum-of-self-adjoint-operators/self-adjoint-spectrum-subset-icc-nonzero.md)
+- [Orthogonal projection onto the line of a unit vector](../../../hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md)
+- [Spectrum of a multiplication operator on L²](../../integral-and-multiplication/multiplication-operators-on-l/spectrum-lp-mul-clm.md)
+- [Eigenvalues of a multiplication operator on $L^2$](../../integral-and-multiplication/multiplication-operators-on-l/has-eigenvalue-lp-mul-clm-iff.md)
+
+## Expansion
+
+A good expansion links these prerequisites, which have no page yet:
+
+- The resolvent factorization $A+V-\lambda I=(I+VR)(A-\lambda I)$ on $D(A)$ for bounded $V$, and the resulting test: $\lambda\in\rho(A+V)$ if and only if $I+VR$ is invertible, with matching kernels.
+- For bounded $X:M\to H$ and $Y:H\to M$, $I_H+XY$ and $I_M+YX$ are invertible together and have nonzero kernels together.
+- A bounded self-adjoint operator $S$ with $\langle y,Sy\rangle\ge\delta\|y\|^2$ for some $\delta>0$ is invertible.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=171), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §6.1, Theorem 6.4 and proof, printed p. 159, for self-adjointness under relatively bounded symmetric perturbations of relative bound less than one and the resolvent factorization used there. Computing the resolvent of a self-adjoint rank-one perturbation is posed as an exercise in Problem 6.4, printed p. 160; the scalar denominator condition behind the rank-one test is the part used here. The supported positive threshold, its spectral and eigenvalue attainment criteria, and the separating example are deductions here.
+- The main result is derived here.
