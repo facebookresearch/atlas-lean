@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/paths-avoiding-closed-walks/straight-walk/sw-lshape.md"}], "id": "af_3fb3ab59a3680a212c47c631", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.sw_lshape"}}]}

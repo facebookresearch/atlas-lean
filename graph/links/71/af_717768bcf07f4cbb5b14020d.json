@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/k-d-tree/median-shape.md"}], "id": "af_717768bcf07f4cbb5b14020d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KdTree.Planar.MedianShape"}}]}

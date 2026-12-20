@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/uniform-convergence/uniform-convergence-criteria/tendsto-uniformly-on-of-abs-sub-le.md"}], "id": "af_41c1ece4be0c1d8b3c752e03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.tendstoUniformlyOn_of_abs_sub_le"}}]}

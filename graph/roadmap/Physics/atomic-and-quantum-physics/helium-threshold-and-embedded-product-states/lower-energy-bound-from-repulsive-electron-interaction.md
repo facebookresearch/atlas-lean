@@ -18,8 +18,8 @@ This is a lower bound for the whole two-electron Hamiltonian. It does not identi
 
 ## Proof depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../Analysis/operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): a one-electron lower spectral edge bounds its quadratic expectation on every domain vector.
-- [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): apply the one-electron bound in one coordinate at a time and integrate in the other. The remaining repulsion term is nonnegative. This gives twice the one-electron lower bound, not twice the essential-spectrum threshold as a cluster argument.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../Analysis/operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): a one-electron lower spectral edge bounds its quadratic expectation on every domain vector.
+- [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md): apply the one-electron bound in one coordinate at a time and integrate in the other. The remaining repulsion term is nonnegative. This gives twice the one-electron lower bound, not twice the essential-spectrum threshold as a cluster argument.
 
 ## Expansion
 

@@ -14,7 +14,7 @@ Here a utility is *admissible* when it satisfies Assumption 1 of Johari's chapte
 
 ## Informally uses
 
-- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../Analysis/convex-analysis-and-variations/karush-kuhn-tucker-inequality.md): Johari's proof of Theorem 1.1 uses Lagrangian optimality conditions.
+- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/karush-kuhn-tucker-inequality.md): Johari's proof of Theorem 1.1 uses Lagrangian optimality conditions.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-for-matrix-semigroups/generated-semigroup-eq-srange.md"}], "id": "af_91dcd6c15e7f4c3403c54f64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.generatedSemigroup_eq_srange"}}]}

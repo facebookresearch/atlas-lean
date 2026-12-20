@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/expected-duration/integral-sup-path-duration-ge.md"}], "id": "af_a3bffb318a38460cfdc68911", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ExpectedDuration.integral_sup_pathDuration_ge"}}]}

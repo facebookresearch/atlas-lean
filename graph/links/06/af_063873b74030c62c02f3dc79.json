@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/valid-utility-games/monotone-utility-games.md"}], "id": "af_063873b74030c62c02f3dc79", "object": [{"location": {"declaration": "Cslib.GameTheory.UtilityGame.IsMonotone"}}]}

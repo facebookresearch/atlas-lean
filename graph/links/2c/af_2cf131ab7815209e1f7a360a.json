@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/cauchy-interlacing-theorem/cauchy-interlacing.md"}], "id": "af_2cf131ab7815209e1f7a360a", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CauchyInterlacing.cauchy_interlacing"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/role-based-access-control/low-equiv-update-of-read-write.md"}], "id": "af_cb59caefa2f63d0283eb20a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.AccessControl.SatisfiesLatticeAccessControl.lowEquiv_update_of_read_write"}}]}

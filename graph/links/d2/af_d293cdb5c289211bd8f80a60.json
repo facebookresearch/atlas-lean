@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/binary-counter/reset-time-le.md"}], "id": "af_d293cdb5c289211bd8f80a60", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinaryCounter.reset_time_le"}}]}

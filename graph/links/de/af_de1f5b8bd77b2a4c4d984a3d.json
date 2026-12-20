@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/competitive-paging/capacity-one.md"}], "id": "af_de1f5b8bd77b2a4c4d984a3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.PagingSourceEndpoint.capacity_one"}}]}

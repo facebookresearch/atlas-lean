@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/lamport-signature/public-key.md"}], "id": "af_e91c01460fa785892799c27a", "object": [{"location": {"declaration": "Cslib.Crypto.Signatures.Lamport.publicKey"}}]}

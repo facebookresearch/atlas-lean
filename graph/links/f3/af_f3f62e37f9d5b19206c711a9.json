@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/mono.md"}], "id": "af_f3f62e37f9d5b19206c711a9", "object": [{"location": {"declaration": "Cslib.Turing.Universal.HaltsWithin.mono"}}]}
