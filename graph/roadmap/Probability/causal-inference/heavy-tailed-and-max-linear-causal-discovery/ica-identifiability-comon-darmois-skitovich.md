@@ -14,15 +14,15 @@ Equivalently, any unmixing matrix $\tilde{W} = \tilde{A}^{-1}$ rendering the com
 
 ## Depends on
 
-- [Independence of sigma-fields](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of sigma-fields](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 - [Darmois–Skitovich theorem for independent linear forms](darmois-skitovich-theorem.md)
 
 ## Proof depends on
 
-- [Independence of sigma-fields](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of sigma-fields](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 - [Darmois–Skitovich theorem for independent linear forms](darmois-skitovich-theorem.md)
 
 ## Sources
 
-- P. Comon, *Independent component analysis, a new concept?*, Signal Processing 36 (1994), 287–314, [DOI:10.1016/0165-1684(94)90029-9](https://doi.org/10.1016/0165-1684(94)90029-9), Section 3, Theorem 11.
+- P. Comon, *Independent component analysis, a new concept?*, Signal Processing 36 (1994), 287–314, [DOI:10.1016/0165-1684(94)90029-9](https://doi.org/10.1016/0165-1684(94)90029-9), Section 2, p. 294: Theorem 11, for an orthogonal matrix $C$ and a vector with independent components of which at most one is Gaussian and none has a density reduced to a point mass (pairwise independence of the components of $Cx$, their mutual independence, and $C$ being a diagonal matrix times a permutation are equivalent), and Corollary 13 (identifiability), the corresponding statement for the noiseless model, for vectors with finite second moments satisfying the requirements of Theorem 11.
 - J. Eriksson and V. Koivunen, *Identifiability, separability, and uniqueness of linear ICA models*, IEEE Signal Processing Letters 11 (2004), 601–604, [DOI:10.1109/LSP.2004.830118](https://doi.org/10.1109/LSP.2004.830118), Theorem 1.

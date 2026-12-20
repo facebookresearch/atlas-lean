@@ -16,18 +16,18 @@ $$(L_{n, \varepsilon}^{\mathrm{rw}} f)(X_i) = \frac{1}{\varepsilon^2}\left(f(X_i
 
 $$(L_{n, \varepsilon}^{\mathrm{sym}} f)(X_i) = \frac{1}{\varepsilon^2}\left(f(X_i) - \sum_{j=1}^n \frac{W_{ij}}{\sqrt{d_i d_j}} f(X_j)\right).$$
 
-Up to the positive scaling factors, these coincide with the [weighted Laplacian](../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md), the [random-walk Laplacian](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/random-walk.md), and the [normalized Laplacian](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized.md). All three are positive semidefinite (in the $\ell^2$, $D$-weighted $\ell^2$, and $\ell^2$ inner products respectively); $L_{n, \varepsilon}^{\mathrm{un}}$ and $L_{n, \varepsilon}^{\mathrm{rw}}$ annihilate $\mathbf{1}$, while $L_{n, \varepsilon}^{\mathrm{sym}}$ annihilates $D^{1/2}\mathbf{1}$.
+Up to the positive scaling factors, these coincide with the [weighted Laplacian](../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/laplacian.md), the [random-walk Laplacian](../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/random-walk.md), and the [normalized Laplacian](../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/normalized.md). All three are positive semidefinite (in the $\ell^2$, $D$-weighted $\ell^2$, and $\ell^2$ inner products respectively); $L_{n, \varepsilon}^{\mathrm{un}}$ and $L_{n, \varepsilon}^{\mathrm{rw}}$ annihilate $\mathbf{1}$, while $L_{n, \varepsilon}^{\mathrm{sym}}$ annihilates $D^{1/2}\mathbf{1}$.
 
 ## Depends on
 
 - [Geometric epsilon-neighborhood and Gaussian kernel graphs on a submanifold](geometric-epsilon-and-gaussian-kernel-graphs.md)
-- [Weighted Laplacian of a multigraph](../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
-- [Random Walk](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/random-walk.md)
-- [Normalized](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized.md)
+- [Weighted Laplacian of a multigraph](../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
+- [Random Walk](../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/random-walk.md)
+- [Normalized](../../../../GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/normalized.md)
 
 ## Proof depends on
 
-- [The Laplacian of nonnegative weights is positive semidefinite](../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
+- [The Laplacian of nonnegative weights is positive semidefinite](../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
 
 ## Sources
 
