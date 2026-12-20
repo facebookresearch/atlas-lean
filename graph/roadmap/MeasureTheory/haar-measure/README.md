@@ -25,3 +25,5 @@ Invariant measures on locally compact groups, unimodularity, and fundamental dom
 - [Multiplicative convolution of measures](multiplicative-convolution-of-measures/README.md)
 - [The distributive Haar character](the-distributive-haar-character/README.md)
 - [Real-line integral under scalar dilation](real-line-integral-under-scalar-dilation.md)
+- [Almost everywhere stabilizers of sets](almost-everywhere-stabilizers-of-sets/README.md)
+- [Følner families along a filter](f-lner-families-along-a-filter/README.md)
