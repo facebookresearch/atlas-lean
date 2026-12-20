@@ -36,15 +36,17 @@ private lemma centroid {X : Type*} [Fintype X] (w v : X → ℝ) (nn : ∀ x, 0 
 /-- **A midpoint threshold attains the best two-level quantizer for a finite real source.**
 Give each source letter a nonnegative weight and a real value. Among all binary encoders
 and pairs of reconstruction levels, the minimum weighted squared error is attained by two
-ordered levels: send the lower one up to their midpoint and the upper one above it. Ties,
+ordered levels $a\le b$, mapping values at or below the midpoint of the two levels to the lower
+level and values above it to the upper level. Ties,
 repeated source values, unused labels and zero masses are allowed. This is global
 attainment, not a claim that any initialization of Lloyd's iteration finds the minimum.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §24.1.3, (24.5), p. 480, formulates scalar quantization and explains the
-interval form of nearest-level cells. The finite weighted two-level existence proof over all
-encoders and real reports, including degenerate cells, is given here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
+author edition of August 16, 2024, §24.1.3, (24.5), p. 480, and Theorem 24.1(2), p. 481: an
+optimal scalar quantizer exists and is a centroidal Voronoi tessellation, so with two levels on
+the line its cells are the two sides of the midpoint. The book states Theorem 24.1 without proof
+and credits it to S. P. Lloyd, *Least squares quantization in PCM*, IEEE Trans. Inform. Theory
+28 (1982) (not read; unverified). -/
 public theorem ordered_two_center_quantization {X : Type*} [Fintype X]
     (w v : X → ℝ) (hn : ∀ x, 0 ≤ w x) :
     let risk := fun (f : X → ℝ) => ∑ x, w x*(v x-f x)^2
