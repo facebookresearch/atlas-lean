@@ -16,8 +16,8 @@ $$
 
 ## Depends on
 
-- [Natural join queries, their hypergraphs and fractional edge covers](natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
-- [Full natural join](full-join.md)
+- [Natural join queries, their hypergraphs and fractional edge covers](../../../join-processing/natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
+- [Full natural join](../../../join-processing/full-join.md)
 
 ## Proof depends on
 

@@ -13,14 +13,14 @@ and worst-case optimal join algorithms.
 
 - [AGM output-size bound for join queries](agm-output-size-bound-for-join-queries.md)
 - [Natural join queries, their hypergraphs and fractional edge covers](natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
-- [Join plans and join-project plans](join-plans-and-join-project-plans.md)
+- [Join plans and join-project plans](../tractable-conjunctive-queries/join-processing-proof-ingredients/agm-tightness-and-join-plans/join-plans-and-join-project-plans.md)
 
 ## Proof depends on
 
-- [Tightness of the AGM bound for an optimal fractional edge cover](agm-tightness-for-an-optimal-cover.md)
-- [AGM lower bound in terms of the total number of input tuples](agm-lower-bound-by-total-input-size.md)
-- [Quadratic pairwise joins for a triangle with odd input sizes](triangle-quadratic-pairwise-joins.md)
-- [A join-project plan from a fractional cover bound](join-project-plan-evaluation-time.md)
+- [Tightness of the AGM bound for an optimal fractional edge cover](../tractable-conjunctive-queries/join-processing-proof-ingredients/agm-tightness-and-join-plans/agm-tightness-for-an-optimal-cover.md)
+- [AGM lower bound in terms of the total number of input tuples](../tractable-conjunctive-queries/join-processing-proof-ingredients/agm-tightness-and-join-plans/agm-lower-bound-by-total-input-size.md)
+- [Quadratic pairwise joins for a triangle with odd input sizes](../tractable-conjunctive-queries/join-processing-proof-ingredients/agm-tightness-and-join-plans/triangle-quadratic-pairwise-joins.md)
+- [A join-project plan from a fractional cover bound](../tractable-conjunctive-queries/join-processing-proof-ingredients/agm-tightness-and-join-plans/join-project-plan-evaluation-time.md)
 
 ## Sources
 

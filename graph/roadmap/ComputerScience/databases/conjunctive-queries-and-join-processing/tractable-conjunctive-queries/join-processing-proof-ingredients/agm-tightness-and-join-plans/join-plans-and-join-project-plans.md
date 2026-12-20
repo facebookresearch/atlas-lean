@@ -12,12 +12,12 @@ A plan is a plan **for** $Q$ if its root has value $Q(D)$ on every database $D$ 
 
 ## Depends on
 
-- [Natural join queries, their hypergraphs and fractional edge covers](natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
-- [Relational algebra queries](../relational-algebra/expr.md)
-- [Natural join](../relational-algebra/join.md)
-- [Projection of a relation](../relational-algebra/project.md)
-- [Value of a query](../relational-algebra/eval-2.md)
-- [Full natural join](full-join.md)
+- [Natural join queries, their hypergraphs and fractional edge covers](../../../join-processing/natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
+- [Relational algebra queries](../../../../relational-algebra/expr.md)
+- [Natural join](../../../../relational-algebra/join.md)
+- [Projection of a relation](../../../../relational-algebra/project.md)
+- [Value of a query](../../../../relational-algebra/eval-2.md)
+- [Full natural join](../../../join-processing/full-join.md)
 
 ## Sources
 

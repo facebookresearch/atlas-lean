@@ -17,15 +17,15 @@ $|R(D)| = L$ whenever $x_R > 0$. A factor with exponent zero is taken to be $1$.
 
 ## Depends on
 
-- [Natural join queries, their hypergraphs and fractional edge covers](natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
-- [Full natural join](full-join.md)
+- [Natural join queries, their hypergraphs and fractional edge covers](../../../join-processing/natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
+- [Full natural join](../../../join-processing/full-join.md)
 
 ## Proof depends on
 
-- [Fractional edge cover number equals fractional independence number](../tractable-conjunctive-queries/join-processing-proof-ingredients/fractional-edge-cover-number-equals-fractional-independence-number.md)
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/strong-linear-programming-duality.md)
-- [Rational witnesses for linear inequalities](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/rational-witnesses-for-linear-programs/exists-rat-nonneg-mul-vec-le.md)
-- [Complementary slackness](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/complementary-slackness-for-the-inequality-form/objectives-eq-iff-complementary-slacknes.md)
+- [Fractional edge cover number equals fractional independence number](../fractional-edge-cover-number-equals-fractional-independence-number.md)
+- [Strong linear programming duality](../../../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/strong-linear-programming-duality.md)
+- [Exists rat nonneg mul Vec le](../../../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/rational-witnesses-for-linear-programs/exists-rat-nonneg-mul-vec-le.md)
+- [Objectives eq iff complementary Slackness](../../../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/complementary-slackness-for-the-inequality-form/objectives-eq-iff-complementary-slacknes.md)
 
 ## Sources
 

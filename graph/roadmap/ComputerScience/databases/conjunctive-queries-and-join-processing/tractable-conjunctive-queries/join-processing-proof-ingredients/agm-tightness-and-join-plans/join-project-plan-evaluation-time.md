@@ -24,12 +24,12 @@ counts those inputs.
 
 ## Depends on
 
-- [Natural join queries, their hypergraphs and fractional edge covers](natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
+- [Natural join queries, their hypergraphs and fractional edge covers](../../../join-processing/natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
 - [Join plans and join-project plans](join-plans-and-join-project-plans.md)
 
 ## Proof depends on
 
-- [AGM output-size bound for join queries](agm-output-size-bound-for-join-queries.md)
+- [AGM output-size bound for join queries](../../../join-processing/agm-output-size-bound-for-join-queries.md)
 
 ## Sources
 

@@ -14,17 +14,17 @@ $$
 |R \bowtie S| = |R \bowtie T| = |S \bowtie T| = \frac{(N+1)^2}{4}+\frac{N-1}{2}.
 $$
 
-The full join has $(3N-1)/2$ tuples. For comparison, the [AGM bound](agm-output-size-bound-for-join-queries.md)
+The full join has $(3N-1)/2$ tuples. For comparison, the [AGM output-size bound for join queries](../../../join-processing/agm-output-size-bound-for-join-queries.md)
 for the triangle is $N^{3/2}$ on arbitrary inputs of $N$ tuples each.
 
 ## Depends on
 
-- [Natural join queries, their hypergraphs and fractional edge covers](natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
-- [Natural join](../relational-algebra/join.md)
+- [Natural join queries, their hypergraphs and fractional edge covers](../../../join-processing/natural-join-queries-their-hypergraphs-and-fractional-edge-c.md)
+- [Natural join](../../../../relational-algebra/join.md)
 
 ## Proof depends on
 
-- [AGM output-size bound for join queries](agm-output-size-bound-for-join-queries.md)
+- [AGM output-size bound for join queries](../../../join-processing/agm-output-size-bound-for-join-queries.md)
 
 ## Sources
 
