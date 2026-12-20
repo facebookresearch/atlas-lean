@@ -12,7 +12,7 @@ The sequence of length zero gives the initial graph. An edge is *realizable* if 
 
 - [Flow-insensitive pointer assignment problems](flow-insensitive-pointer-assignments.md)
 - [Points-to graphs and exact memory states](exact-points-to-graphs.md)
-- [Transition systems for operational semantics](../operational-semantics-of-imp/transition-systems-for-operational-semantics.md)
+- [Transition systems for operational semantics](../../the-imp-language/operational-semantics-of-imp/transition-systems-for-operational-semantics.md)
 
 ## Sources
 

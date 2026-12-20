@@ -18,25 +18,27 @@ It does not require every abstract edge to be realizable.
 
 ## Depends on
 
-- [Transition systems for operational semantics](../operational-semantics-of-imp/transition-systems-for-operational-semantics.md)
+- [Transition systems for operational semantics](../../the-imp-language/operational-semantics-of-imp/transition-systems-for-operational-semantics.md)
 - [Flow-insensitive pointer assignment problems](flow-insensitive-pointer-assignments.md)
 - [Points-to graphs and exact memory states](exact-points-to-graphs.md)
 - [Realizability in points-to graphs](points-to-realizability.md)
-- [Andersen's inclusion constraints](inclusion-and-unification-based-pointer-analysis/andersen-s-inclusion-constraints.md)
+- [Andersen's inclusion constraints](../inclusion-and-unification-based-pointer-analysis/andersen-s-inclusion-constraints.md)
 
 ## Background
 
-- [Monotone frameworks and the work-list algorithm](monotone-frameworks-and-the-worklist-algorithm.md)
+- [Monotone frameworks and the work-list algorithm](../monotone-frameworks-and-the-worklist-algorithm.md)
 
 ## Expansion
 
 - Give the site-labelled step relation and the abstraction above as separate definitions with a settling source.
-- State the invariant with a source proving it for defined traces with fresh allocation.
+- The invariant is derived here, not taken from a source. A good expansion proves it in Lean by induction on the length of the trace, with one case for each of the five assignment forms, including a store whose locations alias and repeated allocation at one site.
 
 ## Sources
 
+The sources below supply the definitions and conventions only. The invariant is derived here; no cited source proves it.
+
 - S. Blackshear, B.-Y. E. Chang, S. Sankaranarayanan and M. Sridharan, [*The Flow-Insensitive Precision of Andersen's Analysis in Practice*](https://plv.colorado.edu/bec/papers/sas11-ptaprecision.pdf), SAS 2011, author copy, §2, PDF pp. 3–4 (exact graphs, the initial graph and traces in Definition 1, the four rules and the translation of an allocation), §3.1, PDF pp. 5–6 (simultaneous premises), and §§3.1–3.2, PDF p. 8 (calling contexts and allocation sites).
-- S. Blackshear, B.-Y. E. Chang, S. Sankaranarayanan and M. Sridharan, [*The Flow-Insensitive Precision of Andersen's Analysis in Practice*](https://plv.colorado.edu/bec/papers/CU-CS-1083-11-ptaprecision.pdf), University of Colorado Boulder technical report CU-CS-1083-11, 2011, Appendix A.1, Definitions 3–4, p. 23 (PDF p. 25). This companion report details the intended steps, including missing edges and fresh cells, but does not settle the soundness target.
-- A. A. Mathiasen and A. Pavlogiannis, [*The Fine-Grained and Parallel Complexity of Andersen's Pointer Analysis*](https://arxiv.org/pdf/2006.01491v3), arXiv:2006.01491v3, §2.1, Table 1 and p. 1:5 (the four constraints and their least solution, not the concrete heap semantics). Published in *Proceedings of the ACM on Programming Languages* 5, POPL, 2021, [doi:10.1145/3434315](https://doi.org/10.1145/3434315) (not read; unverified).
+- S. Blackshear, B.-Y. E. Chang, S. Sankaranarayanan and M. Sridharan, [*The Flow-Insensitive Precision of Andersen's Analysis in Practice*](https://plv.colorado.edu/bec/papers/CU-CS-1083-11-ptaprecision.pdf), University of Colorado Boulder technical report CU-CS-1083-11, 2011, Appendix A.1, Definitions 3–4, p. 23 (PDF p. 25) (the concrete steps, including missing edges and fresh cells).
+- A. A. Mathiasen and A. Pavlogiannis, [*The Fine-Grained and Parallel Complexity of Andersen's Pointer Analysis*](https://arxiv.org/pdf/2006.01491v3), arXiv:2006.01491v3, §2.1, Table 1 and p. 1:5 (the four constraints and their least solution). Published in *Proceedings of the ACM on Programming Languages* 5, POPL, 2021, [doi:10.1145/3434315](https://doi.org/10.1145/3434315) (not read; unverified).
 - Background on the analysis: A. Møller and M. I. Schwartzbach, [*Static Program Analysis*](https://cs.au.dk/~amoeller/spa/), Aarhus University lecture notes, 2022 (not read; unverified).
 - Original attribution: L. O. Andersen, *Program Analysis and Specialization for the C Programming Language*, PhD thesis, University of Copenhagen, 1994 (not read; unverified).
