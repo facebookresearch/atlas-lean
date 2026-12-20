@@ -114,8 +114,8 @@ private def fromCylinder : C(MappingCylinder (attach f), MappingTelescope f) :=
 
 /-- **Cutting the telescope at its first seam gives a single mapping cylinder.** The
 whole telescope is homeomorphic to the mapping cylinder of the first bonding map followed
-by the inclusion of its target as the initial stage of the tail. The cylinder coordinate
-parametrizes the first strip, and its target is the entire tail with its telescope topology.
+by the inclusion of its target as the initial stage of the tail; the cylinder's target is the
+entire tail telescope.
 
 Source: This homeomorphism is derived here from the telescope construction of A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -252,11 +252,10 @@ private theorem cancel (h : ∀ n, (g n).Homotopy (f n)) :
 
 /-- **Homotopic bonding maps give homotopy equivalent telescopes.** Suppose each map
 $f_n:X_n\to X_{n+1}$ is homotopic to $g_n$. The two telescopes are homotopy equivalent.
-On each included stage the forward and backward maps are the identities in stage coordinates.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, proof of Proposition A.11, assertion (1), p. 528, for the
-homotopy equivalence; the stagewise formulas are given here. -/
+homotopy equivalence. -/
 def changeEquiv (h : ∀ n, (g n).Homotopy (f n)) :
     HomotopyEquiv (MappingTelescope f) (MappingTelescope g) where
   toFun := comparison f h
@@ -534,8 +533,7 @@ private theorem onRay_continuous : Continuous (onRay U) := by
     rw [clip, projIcc_of_mem (hx := hs)]; exact h
 
 /-- **The identity telescope is a product with a ray.** The telescope of the constant
-sequence of identity maps on $X$ is homeomorphic to $[0,\infty)\times X$. On its $n$th
-strip the ray coordinate is $n+t$ and the space coordinate stays $x$.
+sequence of identity maps on $U$ is homeomorphic to $[0,\infty)\times U$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, proof of Proposition A.11, p. 528, for the identity telescope. -/
