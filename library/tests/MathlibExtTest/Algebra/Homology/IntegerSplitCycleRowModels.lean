@@ -12,6 +12,7 @@ public import MathlibExt.Algebra.Homology.SplitCycleRowModelFunctor
 public import MathlibExt.Algebra.Homology.SplitCycleRowAdditiveCoefficientTransport
 public import MathlibExt.Algebra.Homology.SplitCycleRowKProjective
 public import MathlibExt.Algebra.Homology.SplitCycleRowWeakEquivalences
+public import MathlibExt.Algebra.Homology.CanonicalSplitCycleRows
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
@@ -415,5 +416,101 @@ def tensorModTwo_doubleMap_homotopyZero :
     Homotopy ((tensorModTwo.mapHomologicalComplex (ComplexShape.up ℤ)).map doubleMap) 0 :=
   (row.mapCoefficient tensorModTwo).homotopyOfModelMapEq (row.mapCoefficient tensorModTwo)
     (by rw [tensorModTwo_modelMap_doubleMap, modelMap_zero])
+
+/-- The actual zero-differential integer model used by the original row has native canonical rows.
+
+Source: derived here. -/
+abbrev canonicalIntegerModel : CochainComplex (ModuleCat ℤ) ℤ :=
+  (zeroDifferentialFunctor (ComplexShape.up ℤ)).obj row.H
+
+/-- Native homology of the actual integer model is projective through its zero-data chart.
+
+Source: derived here. -/
+lemma canonicalIntegerModel_homology_projective (i : ℤ) :
+    Projective (canonicalIntegerModel.homology i) :=
+  Projective.of_iso (zeroDifferentialHomologyIso canonicalIntegerModel i
+    (fun _ _ => rfl)).symm (by change Projective B; infer_instance)
+
+/-- The actual native boundary kernel of the zero-differential integer model is zero.
+
+Source: derived here. -/
+lemma canonicalIntegerModel_boundaries_isZero (i : ℤ) :
+    IsZero (kernel (canonicalIntegerModel.homologyπ i)) := by
+  letI : IsIso (canonicalIntegerModel.homologyπ i) :=
+    HomologicalComplex.ZeroDifferential.isIso_projection
+      (fun j k => (rfl : canonicalIntegerModel.d j k = 0)) i
+  apply (IsZero.iff_id_eq_zero _).mpr
+  apply (cancel_mono (kernel.ι (canonicalIntegerModel.homologyπ i))).1
+  rw [Category.id_comp, zero_comp]
+  apply (cancel_mono (canonicalIntegerModel.homologyπ i)).1
+  rw [kernel.condition, zero_comp]
+
+/-- The existing native canonical constructor applies with actual integer homology and boundaries.
+
+Source: derived here. -/
+def canonicalIntegerRows : SplitCycleRows canonicalIntegerModel successor :=
+  canonicalIntegerModel.canonicalSplitCycleRows successor (fun _ _ => Iff.rfl)
+    canonicalIntegerModel_homology_projective
+    (fun i => (canonicalIntegerModel_boundaries_isZero i).projective)
+
+/-- The actual canonical integer rows construct their positive native homotopy model.
+
+Source: derived here. -/
+example : QuasiIso canonicalIntegerRows.homologyProjection :=
+  canonicalIntegerRows.quasiIso_homologyProjection
+
+/-- The positive inverse constructor retains the original identity on the unbounded integer row.
+
+Source: derived here. -/
+example : (row.homotopyEquivOfQuasiIso row (𝟙 complex)).hom = 𝟙 complex :=
+  row.homotopyEquivOfQuasiIso_hom row (𝟙 complex)
+
+/-- The actual returned inverse of the identity acts as the identity on native homology.
+
+Source: derived here. -/
+example (i : ℤ) :
+    homologyMap (row.homotopyEquivOfQuasiIso row (𝟙 complex)).inv i =
+      𝟙 (complex.homology i) := by
+  let E := row.homotopyEquivOfQuasiIso row (𝟙 complex)
+  have h := (E.toHomologyIso i).hom_inv_id
+  change homologyMap E.hom i ≫ homologyMap E.inv i = 𝟙 (complex.homology i) at h
+  rw [row.homotopyEquivOfQuasiIso_hom, homologyMap_id, Category.id_comp] at h
+  exact h
+
+/-- A genuine constant diagram on the parallel-pair category uses the original integer complex.
+
+Source: derived here. -/
+def constantIntegerDiagram : WalkingParallelPair ⥤ CochainComplex (ModuleCat ℤ) ℤ :=
+  (Functor.const WalkingParallelPair).obj complex
+
+/-- The constant-diagram comparison evaluates to the original native homology projection.
+
+Source: derived here. -/
+example (j : WalkingParallelPair) :
+    (quotientModelNatIso constantIntegerDiagram (fun _ => successor) (fun _ => row)).hom.app j =
+      (HomotopyCategory.quotient (ModuleCat ℤ) (ComplexShape.up ℤ)).map
+        row.homologyProjection :=
+  quotientModelNatIso_hom_app constantIntegerDiagram (fun _ => successor) (fun _ => row) j
+
+/-- The inverse constant-diagram comparison evaluates to the original native homology section.
+
+Source: derived here. -/
+example (j : WalkingParallelPair) :
+    (quotientModelNatIso constantIntegerDiagram (fun _ => successor) (fun _ => row)).inv.app j =
+      (HomotopyCategory.quotient (ModuleCat ℤ) (ComplexShape.up ℤ)).map row.homologySection :=
+  quotientModelNatIso_inv_app constantIntegerDiagram (fun _ => successor) (fun _ => row) j
+
+/-- Both actual parallel arrows satisfy the constructed constant-diagram comparison square.
+
+Source: derived here. -/
+example (f : WalkingParallelPair.zero ⟶ WalkingParallelPair.one) :
+    (constantIntegerDiagram ⋙ HomotopyCategory.quotient (ModuleCat ℤ) (ComplexShape.up ℤ)).map f ≫
+      (quotientModelNatIso constantIntegerDiagram (fun _ => successor) (fun _ => row)).hom.app
+        WalkingParallelPair.one =
+      (quotientModelNatIso constantIntegerDiagram (fun _ => successor) (fun _ => row)).hom.app
+        WalkingParallelPair.zero ≫
+        (modelFunctor constantIntegerDiagram (fun _ => successor) (fun _ => row) ⋙
+          HomotopyCategory.quotient (ModuleCat ℤ) (ComplexShape.up ℤ)).map f :=
+  (quotientModelNatIso constantIntegerDiagram (fun _ => successor) (fun _ => row)).hom.naturality f
 
 end IntegerSplitCycleRowModels

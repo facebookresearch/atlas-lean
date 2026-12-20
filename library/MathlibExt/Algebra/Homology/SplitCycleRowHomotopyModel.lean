@@ -94,10 +94,14 @@ def homologyProjection : K ⟶ ((zeroDifferentialFunctor c).obj R.H) where
   comm' := by
     intro i j hij
     obtain rfl := (R.rel_iff i j).mp hij
-    dsimp only
-    rw [zeroDifferentialFunctor_obj_d, comp_zero, R.differential_eq]
-    simp only [Category.assoc, (R.splitting₂ (e i)).f_r_assoc,
-      R.bp, comp_zero]
+    have hz : R.z (e i) ≫ (R.splitting₂ (e i)).r = 𝟙 (R.Z (e i)) :=
+      (R.splitting₂ (e i)).f_r
+    change ((R.splitting₂ i).r ≫ R.p i) ≫ (0 : R.H i ⟶ R.H (e i)) =
+      K.d i (e i) ≫ ((R.splitting₂ (e i)).r ≫ R.p (e i))
+    rw [comp_zero, R.differential_eq]
+    simp only [Category.assoc]
+    rw [← Category.assoc (R.z (e i)) (R.splitting₂ (e i)).r (R.p (e i)),
+      hz, Category.id_comp, R.bp, comp_zero]
 
 /-- The homology section followed by the cycles inclusion defines a chain map from the canonical
 zero-differential complex.
@@ -108,11 +112,14 @@ def homologySection : ((zeroDifferentialFunctor c).obj R.H) ⟶ K where
   comm' := by
     intro i j hij
     obtain rfl := (R.rel_iff i j).mp hij
-    dsimp only
-    rw [zeroDifferentialFunctor_obj_d, zero_comp, R.differential_eq]
-    simp only [Category.assoc]
-    rw [← Category.assoc (R.z i) (R.d i) (R.b (e i) ≫ R.z (e i)),
-      R.zd, zero_comp, comp_zero]
+    let s : R.H i ⟶ R.Z i := (R.splitting₁ i).s
+    have hz : R.z i ≫ K.d i (e i) = 0 := by
+      rw [R.differential_eq,
+        ← Category.assoc (R.z i) (R.d i) (R.b (e i) ≫ R.z (e i)),
+        R.zd, zero_comp]
+    change (s ≫ R.z i) ≫ K.d i (e i) =
+      (0 : R.H i ⟶ R.H (e i)) ≫ ((R.splitting₁ (e i)).s ≫ R.z (e i))
+    rw [zero_comp, Category.assoc, hz, comp_zero]
 
 /-- The homology section followed by its projection is the identity of the zero-differential
 complex.

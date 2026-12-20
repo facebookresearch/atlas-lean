@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.SplitCycleRowHomotopyModel
+public import MathlibExt.Algebra.Homology.ZeroDifferentialHomology
 public import Mathlib.CategoryTheory.Iso
 
 /-!
@@ -40,26 +41,16 @@ lemma isIso_of_quasiIso_of_zeroDifferentials (f : K ⟶ L) [QuasiIso f]
     (hK : HomologicalComplex.ZeroDifferential K)
     (hL : HomologicalComplex.ZeroDifferential L) : IsIso f := by
   haveI (i : ι) : IsIso (f.f i) := by
-    letI := HomologicalComplex.ZeroDifferential.isIso_cycles hK i
-    letI := HomologicalComplex.ZeroDifferential.isIso_cycles hL i
-    letI := HomologicalComplex.ZeroDifferential.isIso_projection hK i
-    letI := HomologicalComplex.ZeroDifferential.isIso_projection hL i
-    letI : IsIso (homologyMap f i) :=
-      (quasiIsoAt_iff_isIso_homologyMap f i).mp (inferInstance : QuasiIsoAt f i)
-    have hf : f.f i = inv (K.iCycles i) ≫ K.homologyπ i ≫ homologyMap f i ≫
-        inv (L.homologyπ i) ≫ L.iCycles i := by
-      calc
-        f.f i = inv (K.iCycles i) ≫ (K.iCycles i ≫ f.f i) := by simp
-        _ = inv (K.iCycles i) ≫ (cyclesMap f i ≫ L.iCycles i) := by
-          rw [cyclesMap_i]
-        _ = inv (K.iCycles i) ≫
-            ((cyclesMap f i ≫ L.homologyπ i) ≫ inv (L.homologyπ i) ≫ L.iCycles i) := by
-          simp [Category.assoc]
-        _ = inv (K.iCycles i) ≫
-            ((K.homologyπ i ≫ homologyMap f i) ≫ inv (L.homologyπ i) ≫ L.iCycles i) := by
-          rw [← homologyπ_naturality]
-        _ = inv (K.iCycles i) ≫ K.homologyπ i ≫ homologyMap f i ≫
-            inv (L.homologyπ i) ≫ L.iCycles i := by simp only [Category.assoc]
+    let EK := zeroDifferentialHomologyIso K i hK
+    let EL := zeroDifferentialHomologyIso L i hL
+    letI : IsIso (homologyMap f i) := inferInstance
+    have hn : homologyMap f i ≫ EL.hom = EK.hom ≫ f.f i :=
+      zeroDifferentialHomologyIso_naturality f i hK hL
+    have hf : f.f i = EK.inv ≫ homologyMap f i ≫ EL.hom := by
+      apply (cancel_epi EK.hom).1
+      rw [← Category.assoc EK.hom EK.inv (homologyMap f i ≫ EL.hom),
+        EK.hom_inv_id, Category.id_comp]
+      exact hn.symm
     rw [hf]
     infer_instance
   exact HomologicalComplex.Hom.isIso_of_components f
