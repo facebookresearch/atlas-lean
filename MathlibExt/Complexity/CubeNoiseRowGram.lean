@@ -19,10 +19,13 @@ open Finset
 open scoped BigOperators
 
 /-- **Cube-noise row overlaps factor coordinatewise, even at unequal real rates.**
-Use row densities relative to uniform measure. The inner product of the row based at $x$
-at rate $r$ and the row based at $z$ at rate $s$ is the row at rate $rs$ evaluated on $z$.
-At one rate this gives the squared distance by subtracting twice the overlap from
-$2(1+r^2)^n$. Distinct inputs give distinct rows whenever $r$ is nonzero.
+On the sign cube $\{-1,1\}^n$ define $K_t(a,b)=\prod_{i<n}(1+t\,a_ib_i)$ for real $t$, and let
+$Y$ be uniform. For all real $r,s$ and points $x,z$: $T_rf(x)=\mathbb E[K_r(x,Y)f(Y)]$ for every
+real-valued $f$, where $T_r$ is the noise operator `boolNoiseOp` at rate $r$;
+$\mathbb E[K_r(x,Y)K_s(z,Y)]=K_{rs}(x,z)$; $\mathbb E[K_r(x,Y)^2]=(1+r^2)^n$;
+$\mathbb E[(K_r(x,Y)-K_r(z,Y))^2]=2\big((1+r^2)^n-K_{r^2}(x,z)\big)$; and if $r\ne0$, then
+$K_r(x,\cdot)=K_r(z,\cdot)$ exactly when $x=z$. The rate is any real number, so $K_t$ can be
+negative (for $n=1$ and $t=2$, opposite signs give $-1$).
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 2.47, p. 55, describes the action of noise on the Walsh
