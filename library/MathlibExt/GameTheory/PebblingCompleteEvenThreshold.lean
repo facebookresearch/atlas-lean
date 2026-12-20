@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.PebblingCompleteOddThreshold
+public import Mathlib.Order.Bounds.Defs
+public import MathlibExt.GameTheory.ImpartialPebblingGame
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
@@ -51,6 +52,141 @@ private lemma exists_source (ha : n < ∑ i, a i) : ∃ i, 2 ≤ a i := by
   have hle : (∑ i, a i) ≤ ∑ _i : Fin n, 1 := Finset.sum_le_sum fun i _ => by have := h i; omega
   simp at hle
   omega
+
+-- With a vacant vertex, playing there tests what a forced reply can leave behind.
+private lemma small_losing_with_zero (h : Losing a) (ha : (∑ i, a i) ≤ n + 1)
+    (ho : Odd (∑ i, a i)) {z i : Fin n} (hz : a z = 0) (hi : 2 ≤ a i) :
+    a i = 5 ∧ ∀ v, v ≠ i → a v = 0 := by
+  induction hsum : ∑ i, a i using Nat.strong_induction_on generalizing a z i with
+  | ind m ih =>
+    have respond (p q : Fin n) (hpq : p ≠ q) (hp : 2 ≤ a p) :
+        ∃ s t, s ≠ t ∧ 2 ≤ pebblingStep 1 a p q s ∧
+          let c := pebblingStep 1 (pebblingStep 1 a p q) s t
+          (∀ v, c v ≤ 1) ∨ (∀ v, c v = 0 ∨ c v = 5) := by
+      obtain ⟨s, t, hst, hs, hc⟩ := reply h hpq hp
+      refine ⟨s, t, hst, hs, ?_⟩
+      let c := pebblingStep 1 (pebblingStep 1 a p q) s t
+      have htotal := sum_pebblingStep_add_one 1 a hpq hp
+      have hsum' : (∑ v, c v) + 1 = ∑ v, pebblingStep 1 a p q v :=
+        sum_pebblingStep_add_one 1 _ hst hs
+      by_cases hsmall : ∀ v, c v ≤ 1
+      · exact .inl hsmall
+      push Not at hsmall
+      obtain ⟨u, hu⟩ := hsmall
+      obtain ⟨w, hw⟩ : ∃ w, c w = 0 := by
+        by_contra! hpos
+        have hle : (∑ _v : Fin n, 1) ≤ ∑ v, c v :=
+          Finset.sum_le_sum fun v _ => Nat.pos_of_ne_zero (hpos v)
+        simp at hle
+        omega
+      rw [Nat.odd_iff] at ho
+      obtain ⟨hu', hrest⟩ := ih (∑ v, c v) (by omega) (a := c) hc (by omega)
+        (by rw [Nat.odd_iff]; omega) hw hu rfl
+      right
+      intro v
+      by_cases hv : v = u
+      · exact Or.inr (hv.symm ▸ hu')
+      · exact Or.inl (hrest v hv)
+    let b := pebblingStep 1 a i z
+    obtain ⟨s, t, hst, hs, hc⟩ := respond i z (by grind) hi
+    change 2 ≤ b s at hs
+    have hbz : b z = 1 := by simp [b, pebblingStep_apply, hz]
+    have hsz : s ≠ z := by grind
+    have hc' : ∀ v, pebblingStep 1 b s t v ≤ 1 := by
+      refine hc.resolve_right fun he => ?_
+      have hez : pebblingStep 1 b s t z = 0 ∨ pebblingStep 1 b s t z = 5 := he z
+      rw [pebblingStep_apply, hbz, ite_eq_right hsz.symm] at hez
+      split at hez <;> omega
+    have hbs : b s ≤ 3 := by
+      have := hc' s
+      simp [pebblingStep_apply, hst] at this
+      omega
+    have hother (v) (hv : v ≠ s) : b v ≤ 1 := by
+      have := hc' v
+      rw [pebblingStep_apply, ite_eq_right hv] at this
+      split at this <;> omega
+    -- A singleton would allow the same move to leave two sources, both too small
+    -- for a reply to produce a five.
+    have hne (j) : a j ≠ 1 := by
+      intro hj
+      have hij : i ≠ j := by grind
+      let d := pebblingStep 1 a i j
+      have hsj : s ≠ j := by
+        intro heq
+        subst s
+        simp [b, pebblingStep_apply, hsz, hij.symm, hj] at hs
+      have hds : d s = b s := by simp [d, b, pebblingStep_apply, hsj, hsz]
+      have hdj : d j = 2 := by simp [d, pebblingStep_apply, hj]
+      obtain ⟨u, v, -, -, he⟩ := respond i j hij hi
+      obtain ⟨w, hw, hw₂, hw₃⟩ : ∃ w, w ≠ u ∧ 2 ≤ d w ∧ d w ≤ 3 := by
+        by_cases hsu : s = u
+        · exact ⟨j, by grind, hdj.ge, by omega⟩
+        · exact ⟨s, hsu, by omega, by omega⟩
+      have hw' : pebblingStep 1 d u v w ≤ 1 ∨
+          pebblingStep 1 d u v w = 0 ∨ pebblingStep 1 d u v w = 5 :=
+        he.imp (fun h => h w) (fun h => h w)
+      rw [pebblingStep_apply, ite_eq_right hw] at hw'
+      split at hw' <;> omega
+    have hrest (v) (hvi : v ≠ i) (hvs : v ≠ s) : a v = 0 := by
+      have := hother v hvs
+      simp only [b, pebblingStep_apply, hvi] at this
+      grind
+    rw [Nat.odd_iff] at ho
+    by_cases hsi : s = i
+    · subst s
+      rw [Fintype.sum_eq_single i fun v hv => hrest v hv hv] at ho
+      simp only [b, pebblingStep_apply] at hs hbs
+      exact ⟨by grind, fun v hv => hrest v hv hv⟩
+    -- The two possible sources would have to hold two and three. Moving onto
+    -- the three leaves only a four, so the reply leaves a two.
+    have his := hother i (Ne.symm hsi)
+    simp only [b, pebblingStep_apply] at hs hbs his
+    rw [Fintype.sum_eq_add i s (Ne.symm hsi) (fun v hv => hrest v hv.1 hv.2)] at ho
+    obtain ⟨p, q, hp, hq, hzero⟩ : ∃ p q, a p = 2 ∧ a q = 3 ∧
+        ∀ v, v ≠ p → v ≠ q → a v = 0 := by
+      by_cases hep : a i = 2
+      · exact ⟨i, s, hep, by grind, hrest⟩
+      · exact ⟨s, i, by grind, by grind, fun v hvs hvi => hrest v hvi hvs⟩
+    obtain ⟨u, v, huv, hu, he⟩ := respond p q (by grind) hp.ge
+    have huq : u = q := by
+      simp only [pebblingStep_apply] at hu
+      grind
+    subst u
+    have htwo : pebblingStep 1 (pebblingStep 1 a p q) q v q = 2 := by
+      simp [pebblingStep_apply, huv, hq]
+    rcases he with he | he <;> have := he q <;> omega
+
+/-- **The first total above the number of vertices for even complete graphs.** For even
+$n \ge 6$, in normal-play $(2:1)$-pebbling on $K_n$, a position with $n+1$ pebbles is losing
+for the player to move if and only if one vertex holds two pebbles and every other vertex
+holds one. -/
+public theorem pebbling_complete_isP_iff_of_sum_eq_succ (hn : 6 ≤ n) (heven : Even n)
+    (a : Fin n → ℕ) (ha : ∑ i, a i = n + 1) :
+    IsP (pebblingGame (⊤ : SimpleGraph (Fin n)) 1) a ↔
+      ∃ i, a i = 2 ∧ ∀ k, k ≠ i → a k = 1 := by
+  constructor
+  · intro h
+    obtain ⟨i, hi⟩ := exists_source (a := a) (by omega)
+    have hpos (v) : 1 ≤ a v := by
+      by_contra! hv
+      obtain ⟨hp, hrest⟩ := small_losing_with_zero h ha.le
+        (by rw [ha]; exact heven.add_odd (by decide)) (show a v = 0 by omega) hi
+      rw [Fintype.sum_eq_single i hrest, hp] at ha
+      omega
+    let b (v : Fin n) := 1 + if v = i then 1 else 0
+    have hle (v) (_ : v ∈ Finset.univ) : b v ≤ a v := by unfold b; split <;> grind
+    have hsum : (∑ v, b v) = ∑ v, a v := by simp [b, Finset.sum_add_distrib, ha]
+    have heq (v) := (Finset.sum_eq_sum_iff_of_le hle).mp hsum v (Finset.mem_univ _)
+    exact ⟨i, by simp [← heq i, b], fun v hv => by simp [← heq v, b, hv]⟩
+  · rintro ⟨i, hi, hones⟩
+    refine losing_iff.mpr fun s t hst hs hb => ?_
+    have hsi : s = i := by grind
+    subst s
+    apply losing_iff.mp hb t i hst.symm (by simp [pebblingStep_apply, hones t hst.symm])
+    apply pebblingGame_isP_of_forall_le
+    intro v
+    simp only [pebblingStep_apply]
+    grind
 
 private lemma parity_step {i j : Fin n} (hi : 2 ≤ a i) (v : Fin n) :
     pebblingStep 1 a i j v % 2 = if v = j then 1 - a v % 2 else a v % 2 := by
@@ -255,8 +391,6 @@ private lemma losing_concentrated (hn : 6 ≤ n) (heven : Even n) {m : ℕ} (hm 
   rw [parity_step (a := b) hi, ite_eq_right hvj] at hv
   by_cases hvp : v = p <;> simp [b, hvp, Nat.even_iff.mp hm'] at hv
 
-@[expose] public section
-
 /-- **All-N threshold of $(2:1)$-pebbling on $K_n$ for even $n$.** For every even $n \ge 6$, the
 least number $m$ such that every $(2:1)$-pebbling game on the complete graph $K_n$ with $m$
 pebbles in total is an N-game, written $m^{(2:1)}(K_n)$, exists and equals $n + 7$.
@@ -299,7 +433,5 @@ public theorem isLeast_pebblingAllNTotals_complete_even (n : ℕ) (hn : 6 ≤ n)
       (losing_six hn heven (p := 0) (by simp [a]) ?_)
     intro v hv
     cases v using Fin.cases <;> simp_all [a]
-
-end
 
 end MetaMathlibExt
