@@ -38,9 +38,10 @@ of $(H-q)(H-q-1)$, where $H$ is its block count and $q$ the floor of its mean.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.31(a), p. 239, relates several ways of sampling bits,
-including levels along a path. The cyclic-offset construction for prescribed rational marginals
-and its simultaneous exact variance optimality for every contiguous block of bits are proved
-here. -/
+including levels along a path. The cyclic-offset construction and its exact marginals are
+ordered systematic sampling with unequal probabilities, which Y. Tillé, *Sampling Algorithms*,
+Springer, 2006, §7.1, p. 124, attributes to Madow (1949). The block-count and variance clauses
+are proved here, without a claim that they are new. -/
 theorem cyclic_offset_block_variance (N : ℕ) (hN : 0 < N) (C : ℕ → ℕ) (mono : Monotone C)
     (step : ∀ i, C (i + 1) - C i ≤ N) :
     let X := fun i z => (C (i+1)+z)/N-(C i+z)/N
