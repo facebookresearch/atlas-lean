@@ -24,7 +24,9 @@ private def push (q : Fin 7) (b : Bool) : Fin 7 :=
 /-- **A found flag and a two-letter suffix buffer.**
 The suffix codes 0 through 6 encode the empty suffix, the one-bit suffixes 0 and 1, then
 00, 01, 10 and 11. A true flag remembers a completed 11. A new one immediately following
-a one sets the flag. Initially the buffer is empty and the flag is false.
+a one sets the flag. Initially the buffer is empty and the flag is false. The accepting states
+are exactly those whose flag is true. Input letters are Booleans, with true read as 1 and false
+as 0.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §§3.5.1–3.5.2, pp. 7–9, and §3.10, pp. 19–20,
@@ -67,7 +69,9 @@ private theorem residual (w : List Bool) (q : Fin 3) : w.foldl next q = 2 ↔
   | cons b w ih => rw [List.foldl_cons,ih]; fin_cases q <;> cases b <;> simp [next,factor]
 
 /-- **The ten reachable memory states have precisely three continuation classes.**
-Exactly six false-flag suffixes and four true-flag suffixes are reachable. Two memory states
+Exactly six false-flag suffixes and four true-flag suffixes are reachable: the reachable states
+are exactly the false-flag states whose suffix is not 11 and the true-flag states whose suffix
+has two letters. Two memory states
 agree on all future acceptance tests exactly when they agree both on current acceptance and
 on acceptance after one more one. These two tests distinguish all three reachable classes.
 
