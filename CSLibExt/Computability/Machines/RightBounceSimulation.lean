@@ -11,12 +11,15 @@ module
 public import Mathlib.Data.Nat.Basic
 public import Mathlib.Logic.Function.Basic
 public import Mathlib.Data.List.Chain
+public import CSLibExt.Foundations.Relation.RunSteps
 import Mathlib.Tactic
 
 /-! # A two-phase tape simulation with no stationary physical transitions -/
 
 @[expose] public section
 namespace RightBounce
+
+open Cslib.StepFunction
 
 /-- **Simulated instruction directions.**
 On a semi-infinite tape a left move from cell zero fails. The stationary option writes the
@@ -49,8 +52,9 @@ def step {Q A : Type*} (δ : Q → A → Option (Q × A × Dir)) (x : Q × Nat �
 /-- **The moving-only physical transition.**
 The extra control bit marks an outstanding return to the left. A stationary source
 instruction writes and moves right in normal phase, then the return phase leaves the
-neighbor untouched and moves left. Original left and right instructions take one step.
-The return phase at zero has no successor; it is never entered there by the simulation.
+neighbor untouched and moves left. In normal phase, a legal left or right instruction takes
+one step; a missing instruction, or a left move at cell zero, has no successor. The return
+phase at zero has no successor; it is never entered there by the simulation.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.4, p. 7,
@@ -71,32 +75,12 @@ private def normal {Q A : Type*} (x : Q × Nat × (Nat → A)) := ((x.1,false),x
 private def cost {Q A : Type*} (δ : Q → A → Option (Q × A × Dir)) (x : Q × Nat × (Nat → A)) :=
   match δ x.1 (x.2.2 x.2.1) with | some (_,_,.stay) => 2 | _ => 1
 
-/-- **Run a partial transition for exactly the given number of steps.**
-Zero steps retain the starting state. Positive fuel requires a successor for every tick;
-if one is missing, there is no output configuration for that fuel.
-
-Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
-2018, Lecture 6, §6.4, p. 7,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This finite-run
-convention is used here to compare the two transition tables. -/
-def run {X : Type*} (f : X → Option X) : Nat → X → Option X
-  | 0,x => some x
-  | t+1,x => (f x).bind (run f t)
-
 private theorem block {Q A : Type*} (δ : Q → A → Option (Q × A × Dir)) (x y : Q × Nat × (Nat → A))
-    (h : step δ x = some y) : run (physical δ) (cost δ x) (normal x) = some (normal y) := by
+    (h : step δ x = some y) : runSteps (physical δ) (cost δ x) (normal x) = some (normal y) := by
   obtain ⟨q,i,t⟩ := x; cases e : δ q (t i) with
   | none => simp [step,e] at h
   | some p => obtain ⟨q',a,d⟩ := p; cases d <;> cases i <;> simp [step,e] at h <;>
-              subst y <;> simp [physical,run,normal,cost,e]
-
-private theorem cat {X : Type*} (f : X → Option X) (n m : Nat) (x y : X)
-    (h : run f n x = some y) : run f (n+m) x = run f m y := by
-  induction n generalizing x with
-  | zero => cases h; simp
-  | succ n ih => cases e : f x with
-    | none => simp [run,e] at h
-    | some z => rw [Nat.succ_add,run,e]; exact ih z (by simpa [run,e] using h)
+              subst y <;> simp [physical,runSteps,normal,cost,e]
 
 /-- **Exact finite-run simulation with unchanged output tape and head.**
 Take a list of pre-transition configurations, a last configuration, and a partial source
@@ -112,7 +96,7 @@ the bounce; the exact clock and tape agreement are proved here. -/
 theorem simulate {Q A : Type*} (δ : Q → A → Option (Q × A × Dir))
     (xs : List (Q × Nat × (Nat → A))) (last : Q × Nat × (Nat → A))
     (legal : List.IsChain (fun x y => step δ x = some y) (xs ++ [last])) :
-    run (physical δ) (xs.length + (xs.filter (fun x =>
+    runSteps (physical δ) (xs.length + (xs.filter (fun x =>
       match δ x.1 (x.2.2 x.2.1) with | some (_,_,.stay) => true | _ => false)).length)
       (((xs.headD last).1,false),(xs.headD last).2) = some ((last.1,false),last.2) := by
   induction xs with
@@ -132,7 +116,7 @@ theorem simulate {Q A : Type*} (δ : Q → A → Option (Q × A × Dir))
       cases e : δ x.1 (x.2.2 x.2.1) with
       | none => simp [choose,cost,e]; omega
       | some p => obtain ⟨q,a,d⟩ := p; cases d <;> simp [choose,cost,e] <;> omega
-    change run _ ((x::xs).length + ((x::xs).filter choose).length) (normal x) = _
-    rw [eq,cat _ _ _ _ _ hb]; exact ih
+    change runSteps _ ((x::xs).length + ((x::xs).filter choose).length) (normal x) = _
+    rw [eq, runSteps_add, hb]; exact ih
 
 end RightBounce
