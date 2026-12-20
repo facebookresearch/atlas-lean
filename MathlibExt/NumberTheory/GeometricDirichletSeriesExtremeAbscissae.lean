@@ -33,12 +33,12 @@ private lemma decay (t : ℝ) : Summable (fun n : ℕ ↦ (n : ℝ)^t * (1/2 : �
 
 /-- **Geometric coefficients realize both infinite abscissae of absolute convergence.**
 With coefficients $2^n$ the terms grow without bound in norm for every complex argument,
-so the ordered series diverges; with coefficients $2^{-n}$ the series converges absolutely
-everywhere.
+and the abscissa of absolute convergence is $+\infty$; with coefficients $2^{-n}$ the series
+converges absolutely at every complex argument, and the abscissa of absolute convergence is
+$-\infty$.
 
-Source: Pete L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 16, §4,
-Examples 1 and 2, pp. 202–203,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf>. -/
+Source: Pete L. Clark, *Number Theory: A Contemporary Introduction* (2018 version), Chapter 16,
+§4, Examples 1 and 2, pp. 202–203 (not read; unverified). -/
 public theorem geometric_dirichlet_series_extreme_abscissae :
     let f (n : ℕ) := (2 : ℂ)^n
     let g (n : ℕ) := (1/2 : ℂ)^n
