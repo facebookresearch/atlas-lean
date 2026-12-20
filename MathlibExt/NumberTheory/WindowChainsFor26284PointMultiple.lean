@@ -47,7 +47,7 @@ Example 4.10, p. 7, <https://math.mit.edu/classes/18.783/2019/LectureNotes4.pdf>
 The sliding schedule is $26284P=2^2(2^3(2^4(2^4\cdot3P+3P)+5P)+3P)$ and the fixed one is
 $2^3(2^3(2^3(2^3\cdot6P+3P)+2P)+5P)+4P$; no optimality claim is made. -/
 public theorem window_chains_for_26284_point_multiple {K : Type*} [Field K] [DecidableEq K]
-    (E : WeierstrassCurve.Affine K) [E.IsElliptic] (P : E.Point) :
+    (E : WeierstrassCurve.Affine K) (P : E.Point) :
     let slide : List (ℕ × ℕ) := [(0,0),(1,0),(2,1),(2,2),(4,4),(5,5),(6,6),(7,2),(8,8),
       (9,9),(10,10),(11,11),(12,3),(13,13),(14,14),(15,15),(16,2),(17,17),(18,18)]
     let fixed : List (ℕ × ℕ) := [(0,0),(1,0),(2,0),(3,0),(4,0),(5,5),(6,6),(7,7),(8,2),
