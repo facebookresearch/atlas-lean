@@ -1,24 +1,6 @@
 # When a Wheatstone bridge balances
 
-A null reading determines a resistance ratio without requiring the magnitude of the supply voltage. The supply must still be on: zero excitation gives a null for every choice of arms.
-
-Take an open-detector DC bridge with positive ohmic arms $A,B$ (left, top to bottom) and $C,D$ (right, top to bottom), with output measured left minus right. Let the common top-to-bottom excitation be $E\ne0$. The detector reads zero if and only if
-
-$$
-BC=AD,\qquad\text{equivalently}\qquad \frac{A}{B}=\frac{C}{D}.
-$$
-
-Indeed, the bridge output is $E$ times the difference of $B/(A+B)$ and $D/(C+D)$. Divide by the nonzero excitation and clear the positive denominators. The equality becomes $B(C+D)=D(A+B)$; canceling $BD$ leaves $BC=AD$. Every step is reversible.
-
-If $B$ is unknown and the other three arms are known, a null therefore identifies $B=AD/C$. Equal arms are sufficient but not necessary: arms $2,4$ on the left and $3,6$ on the right, in the same resistance units, balance at a common midpoint potential of $2E/3$.
-
-## Depends on
-
-- [Wheatstone bridge and its oriented output voltage](wheatstone-bridge-output.md)
-
-## Proof depends on
-
-- [Wheatstone bridge and its oriented output voltage](wheatstone-bridge-output.md)
+Consider a DC bridge with four nodes, ground $0$, top rail $1$, left midpoint $2$ and right midpoint $3$, and five branches, each oriented from a tail node to a head node: arm $0$ from $1$ to $2$ with resistance $A$, arm $1$ from $2$ to $0$ with resistance $B$, arm $2$ from $1$ to $3$ with resistance $C$, arm $3$ from $3$ to $0$ with resistance $D$, and branch $4$, an ideal voltage source, from $1$ to $0$; there is no detector branch. Let $A, B, C, D > 0$ and $E \ne 0$ be real numbers. Suppose real node potentials $v_0, \dots, v_3$, branch voltages $v^b_0, \dots, v^b_4$ and branch currents $i_0, \dots, i_4$ satisfy: $v_0 = 0$; $v^b_e$ is the potential of the tail of branch $e$ minus that of its head; at every node, the currents of the branches with that node as tail sum to the currents of the branches with it as head; $v^b_e = R_e i_e$ for the arms $e = 0, 1, 2, 3$, where $(R_0, R_1, R_2, R_3) = (A, B, C, D)$; and $v^b_4 = E$. Then $v_2 - v_3 = 0$ if and only if $BC = AD$; moreover, $BC = AD$ if and only if $A/B = C/D$; and $v_2 - v_3 = 0$ implies $B = AD/C$.
 
 ## Sources
 
