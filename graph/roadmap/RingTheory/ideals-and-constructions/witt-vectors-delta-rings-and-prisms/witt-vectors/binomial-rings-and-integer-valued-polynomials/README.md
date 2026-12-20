@@ -23,6 +23,8 @@ A classical binomial ring is a commutative ring $A$ with identity whose additive
 - [Binomial polynomials form an integral basis in one variable](binomial-polynomial-basis.md)
 - [The free binomial ring on a set is its integer-valued polynomial ring](free-binomial-ring-on-a-set.md)
 - [Integer identities transfer to commutative binomial rings](the-binomial-transfer-principle.md)
+- [Binomial terms give integer-valued rational polynomials](binomial-term-polynomial-interpretation.md) — Interpret nested binomial operations by composition of rational polynomials.
+- [Integer tuples detect equality of integer-valued polynomials](integer-tuples-detect-polynomial-equality.md) — Equality on all integer tuples implies equality as rational polynomials.
 
 ## The big Witt construction
 

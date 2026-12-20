@@ -1,6 +1,15 @@
 # Integer identities transfer to commutative binomial rings
 
-Consider two finite expressions in finitely many variables, built using $0,1$, addition, negation, multiplication and the unary operations $x\mapsto\binom{x}{n}$ for nonnegative integers $n$. If the expressions agree for every integer substitution, then they agree for every substitution in every commutative binomial ring with identity.
+Let $k$ be a nonnegative integer, and let $s$ and $t$ be finite terms in the variables $X_1,\ldots,X_k$. Terms are built from the variables and the constants $0$ and $1$ using binary addition and multiplication, unary negation, and the unary operations $u\mapsto\binom{u}{n}$, with a fixed nonnegative integer $n$ at each occurrence. These operations may be nested.
+
+Let $R$ be a commutative ring with identity whose additive group is torsion-free. Identify $R$ with its image in $\mathbb Q\otimes_{\mathbb Z}R$, and suppose $R$ is closed under the operations
+
+$$
+\binom{r}{n}=\frac{1}{n!}\prod_{j=0}^{n-1}(r-j\cdot 1_R)
+\qquad(r\in R,\ n\geq 0).
+$$
+
+The empty product gives $\binom{r}{0}=1_R$. Use the same falling-factorial formula over $\mathbb Z$, including for negative integer inputs. If $s(\mathbf z)=t(\mathbf z)$ for every tuple $\mathbf z\in\mathbb Z^k$, then $s(\mathbf a)=t(\mathbf a)$ for every tuple $\mathbf a\in R^k$. When $k=0$, each assertion concerns evaluation at the single empty tuple.
 
 ## Depends on
 
@@ -10,16 +19,19 @@ Consider two finite expressions in finitely many variables, built using $0,1$, a
 
 ## Proof depends on
 
-- [Integer-valued rational polynomials in a set of variables](integer-valued-polynomials-on-integer-tuples.md)
+- [Binomial terms give integer-valued rational polynomials](binomial-term-polynomial-interpretation.md)
+- [Integer tuples detect equality of integer-valued polynomials](integer-tuples-detect-polynomial-equality.md)
 - [The free binomial ring on a set is its integer-valued polynomial ring](free-binomial-ring-on-a-set.md)
+- [Unital homomorphisms preserve binomial coefficients](homomorphisms-preserve-binomial-operations.md)
 
-## Expansion
+## Proof
 
-The proof uses detection of the zero rational polynomial by all integer substitutions and the identification of the free binomial ring with integer-valued polynomials (Xantcha, §3, Theorems 4–5, p. 10).
+Interpret $s$ and $t$ as integer-valued rational polynomials $P_s$ and $P_t$ in $X_1,\ldots,X_k$. Their agreement on every integer tuple gives $P_s=P_t$ as polynomials. The ring of these integer-valued polynomials is the free binomial ring on $X_1,\ldots,X_k$, so for any $\mathbf a=(a_1,\ldots,a_k)\in R^k$ there is a unital evaluation homomorphism sending $X_i$ to $a_i$ for each $i$. It preserves the binomial operations, so it sends $P_s$ and $P_t$ to $s(\mathbf a)$ and $t(\mathbf a)$, respectively. Their equality follows.
+
+## Remarks
+
+The citation is to the arXiv preprint version.
 
 ## Sources
 
-- G. Horel, [*Binomial rings and homotopy theory*](https://geoffroy.horel.org/binomial.pdf), *J. Reine Angew. Math.* **813** (2024), 283–305, DOI `10.1515/crelle-2024-0039`, §1, pp. 3–4 of the author’s copy: the left adjoint applied to a polynomial ring is its ring of numerical polynomials. An identity on all integer tuples is equality in that free ring and is preserved by each evaluation homomorphism.
-
-- Q. R. Xantcha, [*Binomial Rings: Axiomatisation, Transfer and Classification*](https://arxiv.org/pdf/1104.1931v4), arXiv:1104.1931v4, §3, the term algebra on p. 9 and Theorem 5 with proof on p. 10.
-- Q. Xantcha, [*Polynomiality*](https://www2.math.su.se/reports/2009/2/2009-2.pdf), Stockholm University licentiate thesis, Research Reports in Mathematics 2009:2, Chapter 1, §5, Theorem 4 and the characterization after its proof, p. 17; §9, Theorem 8 and proof, p. 19. The thesis calls these rings numerical rings.
+- Q. R. Xantcha, [*Binomial Rings: Axiomatisation, Transfer and Classification*](https://arxiv.org/pdf/1104.1931v4), arXiv:1104.1931v4 (2017), §1, Definition 1 (p. 4); §3, term algebra and Definition 3 (p. 9), Theorems 4–5 and the proof of Theorem 5 (p. 10).
