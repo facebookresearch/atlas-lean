@@ -44,7 +44,7 @@ open scoped NNReal
 private def star : Digraph (Fin 4) where
   Adj u v := u = 0 ∧ 0 < v
 
-private instance : DecidableRel star.Adj := fun u v =>
+private instance instDecidableRelStarAdj : DecidableRel star.Adj := fun u v =>
   inferInstanceAs (Decidable (u = 0 ∧ 0 < v))
 
 private theorem star_reach {u v : Fin 4} :
