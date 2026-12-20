@@ -144,27 +144,6 @@ theorem_wanted fixationTime_mean_incomplete (h : ℝ) (hh : h ∈ Ioo (0 : ℝ) 
         (log (2 * α) + eulerMascheroniConstant + (2 - 3 * h) * log h +
           (3 * h - 1) * log (1 - h)) / (α * h * (1 - h))) =o[atTop] fun α => 1 / α
 
-/-- **Variance of the length of an incompletely dominant sweep.** There are `c' > 0` and
-`c'' > 0` such that for every `h ∈ (0, 1)`, every sample space `Ω` and every family of
-filtrations `ℱ_α`, probability measures `μ_α` and processes `X_α` such that, for every `α > 0`,
-`X_α` solves the martingale problem for `conditionedSweepDrift α h` with `X_α 0 = 0` almost
-surely, the fixation times `T*_α = fixationTime X_α` satisfy
-
-`V[T*_α] ~ (c' / h² + c'' / (1 - h)²) / α²` as `α → ∞`.
-
-Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
-alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
-Theorem 3, item 1. -/
-theorem_wanted fixationTime_variance_incomplete :
-    ∃ c' c'' : ℝ, 0 < c' ∧ 0 < c'' ∧ ∀ h ∈ Ioo (0 : ℝ) 1,
-      ∀ (Ω : Type) [mΩ : MeasurableSpace Ω] (ℱ : ℝ → Filtration ℝ≥0 mΩ) (μ : ℝ → Measure Ω),
-        (∀ α, IsProbabilityMeasure (μ α)) → ∀ X : ℝ → ℝ≥0 → Ω → ℝ,
-        (∀ α, 0 < α →
-          IsWrightFisherDriftSolution (conditionedSweepDrift α h) (ℱ α) (μ α) (X α)) →
-        (∀ α, 0 < α → ∀ᵐ ω ∂μ α, X α 0 ω = 0) →
-        (fun α => variance (fun ω => (fixationTime (X α) ω : ℝ)) (μ α)) ~[atTop]
-          fun α => (c' / h ^ 2 + c'' / (1 - h) ^ 2) / α ^ 2
-
 /-- **Length of a dominant sweep.** Let `h = 1`. For every sample space `Ω` and every family of
 filtrations `ℱ_α`, probability measures `μ_α` and processes `X_α` such that, for every `α > 0`,
 `X_α` solves the martingale problem for `conditionedSweepDrift α 1` with `X_α 0 = 0` almost
