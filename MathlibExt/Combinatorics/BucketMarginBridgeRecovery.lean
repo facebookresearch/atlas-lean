@@ -58,13 +58,16 @@ theorem bridge (a b : K → V) (w : K → ℝ) (T : Finset V) (k : K)
     · simp [h,mt (only j ne).mpr h]
   · simp
 
-/-- **Signed edge steps.** A walk can follow a key in either direction. A forward step
-adds one to that key's coefficient; a reverse step subtracts one. The accumulated coefficient
-vector describes a perturbation of the unknown input weights.
+/-- **Signed edge steps.** `Route a b o i z` says that some walk from the bucket $o$ to the bucket
+$i$ has coefficient vector $z$, built inductively: the empty walk stays at $o$ with the zero
+vector; a forward step along a key $e$ with $a(e)=i$ moves to $b(e)$ and adds one to the
+coefficient of $e$; a reverse step along $e$ with $b(e)=i$ moves to $a(e)$ and subtracts one from
+the coefficient of $e$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, static dictionary example, pp. 66–67; §3.6, Problem 3.6, pp. 75–76. The source computes
-sketches from signed contributions. This walk certificate for a null perturbation is local. -/
+sketches from signed contributions. For a closed route, this walk certificate gives a null
+perturbation of the weights; it is derived here. -/
 inductive Route [DecidableEq K] (a b : K → V) (o : V) : V → (K → ℝ) → Prop
   | start : Route a b o o (fun _ ↦ 0)
   | forward {i z} (e : K) : Route a b o i z → a e=i →
@@ -72,11 +75,11 @@ inductive Route [DecidableEq K] (a b : K → V) (o : V) : V → (K → ℝ) → 
   | reverse {i z} (e : K) : Route a b o i z → b e=i →
       Route a b o (a e) (fun j ↦ z j-if j=e then 1 else 0)
 
-/-- **Cycle obstruction to individual recovery.** For a finite bucket graph, a closed
-signed route has zero margin at every vertex. If its net use of a key is nonzero, adding its
-coefficient vector to any underlying weight table changes that key but gives exactly the
-same observations. In particular, following the key once and returning along other edges
-certifies failure of unique recovery. No nonnegativity assumption is imposed on weights.
+/-- **Cycle obstruction to individual recovery.** Let finitely many keys have tail buckets $a$ and
+head buckets $b$, let $z$ be the coefficient vector of a closed signed route from a bucket $o$
+back to $o$, and let $k$ be a key with $z_k\ne0$. Then for every real weight table $w$ (signs
+allowed) there is a real weight table $w'$ with the same signed margin as $w$ at every bucket and
+$w'_k\ne w_k$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, static dictionary example, pp. 66–67; §3.6, Problem 3.6, pp. 75–76. The source's
@@ -107,6 +110,7 @@ theorem obstruct [DecidableEq K] (a b : K → V) (o : V) (z : K → ℝ) (k : K)
     | start => simp [margin]
     | forward e _ src ih => rw [add,unit,src,ih]; ring
     | reverse e _ src ih => simp_rw [sub_eq_add_neg]; rw [add,negunit,src,ih]; ring
+  -- The witness is `w + z`: a closed route has zero margin at every bucket.
   refine ⟨fun e ↦ w e+z e,funext (fun v ↦ by rw [add,flow walk,sub_self,add_zero]),?_⟩
   simpa using used
 

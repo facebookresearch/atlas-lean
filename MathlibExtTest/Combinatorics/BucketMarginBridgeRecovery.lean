@@ -22,4 +22,13 @@ namespace BucketMarginBridgeRecoveryTest
 private def z (i : Bool) : ℝ := if i then 3 else -3
 example : ∀ i : Bool, margin (fun _ ↦ false) (fun _ ↦ true) z i = 0 := by
   intro i; cases i <;> norm_num [margin,z,Fintype.sum_bool]
+-- The same parallel keys: forward on `false`, back on `true`. The closed route uses key `false`
+-- once, so the weight of that key is not determined by the margins.
+private def tl (_ : Bool) : Bool := false
+private def hd (_ : Bool) : Bool := true
+example (w : Bool → ℝ) :
+    ∃ w' : Bool → ℝ, margin tl hd w' = margin tl hd w ∧ w' false ≠ w false := by
+  have r : Route tl hd false false _ :=
+    Route.reverse true (Route.forward false Route.start rfl) rfl
+  exact obstruct tl hd false _ false r (by norm_num) w
 end BucketMarginBridgeRecoveryTest
