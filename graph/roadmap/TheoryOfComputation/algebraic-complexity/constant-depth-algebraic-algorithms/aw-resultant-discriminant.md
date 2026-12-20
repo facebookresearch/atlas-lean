@@ -12,7 +12,7 @@ For monic $f$ of degree $n$, $\operatorname{Res}(f,g) = \prod_i g(\alpha_i)$ ove
 
 ## Depends on
 
-- [Arithmetic AC0: constant-depth arithmetic circuits with division and piecewise computation](constant-depth-arithmetic-formula.md)
+- [Arithmetic AC0: constant-depth arithmetic circuits with division and piecewise computation](symbolic-arithmetic-ac0.md)
 
 ## Proof depends on
 
