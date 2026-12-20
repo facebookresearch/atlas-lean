@@ -22,14 +22,14 @@ In particular, when $f$ is real-valued ($f(n) \in [-1, 1]$), no nonzero $t_0$ ca
 
 ## Depends on
 
-- [1-bounded function](../../arithmetic-functions/multiplicative-functions/multiplicative-functions-in-short-intervals/is-one-bounded.md)
+- [1-bounded function](../../arithmetic-functions/multiplicative-functions/mean-values-and-correlations/multiplicative-functions-in-short-intervals/is-one-bounded.md)
 - [Multiplicative arithmetic functions](../../arithmetic-functions/multiplicative-functions/completely-multiplicative-functions/is-multiplicative.md)
 - [Pretentious distance between $1$-bounded multiplicative functions](pretentious-distance-multiplicative.md)
 
 ## Proof depends on
 
 - [Pretentious distance between $1$-bounded multiplicative functions](pretentious-distance-multiplicative.md)
-- [Wintner's mean-value theorem](../../arithmetic-functions/multiplicative-functions/wintner-s-mean-value-theorem/wintner-mean-value.md)
+- [Wintner's mean-value theorem](../../arithmetic-functions/multiplicative-functions/mean-values-and-correlations/wintner-s-mean-value-theorem/wintner-mean-value.md)
 - [Quantitative Halász–Granville–Soundararajan upper bound for multiplicative sums](halasz-quantitative-upper-bound.md)
 
 ## Expansion

@@ -14,3 +14,7 @@ Sylvester's coin theorem, Frobenius numbers, pseudo-Frobenius sets and numerical
 - [Telescopic numerical semigroups](telescopic-numerical-semigroups/README.md)
 - [Large multiples of a set gcd lie in its generated additive submonoid](large-multiples-of-a-set-gcd-are-generated.md)
 - [Two-generated numerical semigroups are symmetric](numerical-semigroup-two-generated-symmet.md)
+- [Numerical semigroups, gaps and the Frobenius number](basic/README.md)
+- [Maximal Frobenius numbers of k-element sets (Erdős Problem 433)](erdos-problem433/README.md)
+- [Most non-representable integers for k-element sets (Erdős Problem 434)](erdos-problem434/README.md)
+- [Pseudo-Frobenius numbers and almost symmetric semigroups](pseudo-frobenius/README.md)

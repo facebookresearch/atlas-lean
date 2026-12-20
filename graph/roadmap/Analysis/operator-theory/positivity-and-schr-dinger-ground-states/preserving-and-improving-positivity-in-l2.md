@@ -5,7 +5,7 @@ In complex $L^2(\mathbb R^n)$ with Lebesgue measure, $f\ge0$ means that $f$ is r
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Sources
 
