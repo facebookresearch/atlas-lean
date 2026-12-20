@@ -4,7 +4,7 @@ For a weight $f$ of a part size and its multiplicity with values in a commutativ
 
 ## Idea
 
-Only the sizes that occur contribute factors. Taking all weights equal to one turns the coefficient into the ordinary number of partitions.
+Only the sizes that occur contribute factors. When all weights are one, each partition contributes one to the sum in the coefficient semiring. For example, $2$ has two partitions, so the degree-two coefficient is $2$ over $\mathbb N$ but $0$ over $\mathbb F_2$.
 
 ## Statements
 
