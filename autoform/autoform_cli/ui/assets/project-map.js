@@ -3,8 +3,8 @@
  * One continuous map of the whole project. Regions hold the mathematical parts inside them, and parts hold their
  * results; zooming in opens a part in place, so its boundary and its neighbours stay on screen. Data arrives one level
  * at a time from map/data/: index.json (regions), parts/<shard>.json (a part's children, and its results when
- * it holds them), search.json (titles and Lean names, loaded on first search) and relations.json (every result's uses,
- * loaded when a result's local graph first opens).
+ * it holds them), search.json (titles and Lean names, loaded on first search, and with "moved" where old addresses
+ * went) and relations.json (every result's uses, loaded when a result's local graph first opens).
  *
  * Geometry comes from window.AutoformMapLayout (project-map-layout.js, shipped ahead of this file): world units are
  * stage pixels at the opening pose, a part's children are packed when its file loads, prerequisites come first, and
@@ -1284,6 +1284,17 @@
     });
   }
   function goToPart(id, options) {
+    // An address the map no longer knows, as an old link names one, goes where it went (livePart), unless the reader
+    // has gone somewhere else while search loads: a navigation, like any other, gives way to a newer one.
+    if (!knownPart(id) && !/#results$/.test(id)) {
+      var asked = navigation();
+      return loadSearch().then(function () {
+        if (asked !== navEpoch) return;
+        var live = livePart(id);
+        if (!live) throw new Error("Unknown part " + id);
+        return goToPart(live, options);
+      });
+    }
     // The book showing the opened part again, as when its stage turns, keeps it opened, while its file loads too. Its
     // own results opened are on its page (tell), so the book showing that page keeps them opened.
     if (state.opened && state.opened === id + "#results") id = state.opened;
@@ -1397,7 +1408,14 @@
     return loadSearch().then(function () {
       if (epoch !== navEpoch) return;
       var hit = model.search.byId.get(resultId);
-      if (!hit) throw new Error("Unknown result " + resultId);
+      if (!hit) {
+        // An address the map no longer knows goes where it went: to a result, or else to the nearest part it was in.
+        var to = movedId(resultId, true);
+        if (to && model.search.byId.has(to)) return arriveById(to, options);
+        var near = livePart(to || resultId);
+        if (near) return goToPart(near, options);
+        throw new Error("Unknown result " + resultId);
+      }
       return arrive(resultId, partChainFromSearch(hit[2]), options);
     });
   }
@@ -2773,6 +2791,10 @@
     for (var at = id; at; at = at.slice(0, Math.max(0, at.lastIndexOf("/")))) if (knownPart(at)) return at;
     return null;
   }
+  // Where an old address went, from search.json's "moved" (AutoformMapLayout.movedId).
+  function movedId(id, result) { return L.movedId(model.search && model.search.data.moved, id, result); }
+  // The part an old address names: where it went, or the nearest part the map knows (AutoformMapLayout.livePart).
+  function livePart(id) { return L.livePart(model.search && model.search.data.moved, id, knownPart); }
   // Embedded, a part the reader picks, opens or goes up to on the map opens its page in the book, as a picked result
   // does.
   function tell(id) {

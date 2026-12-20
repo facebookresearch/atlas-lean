@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/etale-cohomology/small-etale-torsion-coefficients/tate-twist.md"}], "id": "af_9f00851f4c84e5f7631dec77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SmallEtaleTorsionCoefficients.tateTwist"}}]}

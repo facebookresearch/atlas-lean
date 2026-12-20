@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/hilbert-s-inequality/hilbert-kernel.md"}], "id": "af_e2ca9f5b75eb83889da90465", "object": [{"location": {"declaration": "MathlibExt.Analysis.Series.HilbertInequality.hilbertKernel"}}]}

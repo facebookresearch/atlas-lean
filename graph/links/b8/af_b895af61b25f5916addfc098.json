@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/containments-between-time-and-space-classes/space-used.md"}], "id": "af_b895af61b25f5916addfc098", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Turing.MultiTapeTM.spaceUsed"}}]}

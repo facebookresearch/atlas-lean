@@ -4,7 +4,7 @@ Let $\mathsf{N_C}$ and $\mathsf{N_R}$ be countably infinite sets of *concept nam
 
 ## Remarks
 
-The source states: "In DL, knowledge is represented by means of concepts and roles that are defined inductively starting from a countably infinite set $\mathsf{N_C}$ of *concept names* and a countably-infinite set $\mathsf{N_R}$ of *role names*, and using a set of concept and role constructors [45]." (p. 4). It continues: "An $\mathcal{ALC}$ *TBox* is a finite set of $\mathcal{ALC}$ *concept inclusions* (CIs) of the form $C \sqsubseteq D$ and $\mathcal{ALC}$ *concept equivalences* (CEs) $C \equiv D$. (A CE $C \equiv D$ will be regarded as an abbreviation for the two CIs $C \sqsubseteq D$ and $D \sqsubseteq C$.)" (p. 4), and "The fragment of $\mathcal{ALC}$ obtained by disallowing the constructors $\bot$, $\neg$, $\sqcup$ and $\forall$ is known as $\mathcal{EL}$. Thus, $\mathcal{EL}$ concepts are constructed using $\top$, $\sqcap$ and $\exists$ only [46]." (p. 5).
+In the source (p. 4), description logics build concepts and roles inductively, from a countably infinite set $\mathsf{N_C}$ of *concept names* and a countably infinite set $\mathsf{N_R}$ of *role names*, by means of concept and role constructors [45]. An $\mathcal{ALC}$ *TBox* is there a finite set of $\mathcal{ALC}$ *concept inclusions* (CIs) $C \sqsubseteq D$ and $\mathcal{ALC}$ *concept equivalences* (CEs) $C \equiv D$, each CE $C \equiv D$ standing for the pair of CIs $C \sqsubseteq D$ and $D \sqsubseteq C$ (p. 4). Dropping the constructors $\bot$, $\neg$, $\sqcup$ and $\forall$ from $\mathcal{ALC}$ gives the fragment $\mathcal{EL}$, whose concepts use only $\top$, $\sqcap$ and $\exists$ [46] (p. 5).
 
 ## Depends on
 

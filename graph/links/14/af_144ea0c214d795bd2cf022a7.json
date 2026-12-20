@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/automata-on-infinite-trees/to-labels-eq-true.md"}], "id": "af_144ea0c214d795bd2cf022a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.S2S.toLabels_eq_true"}}]}

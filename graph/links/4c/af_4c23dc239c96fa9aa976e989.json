@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/online-list-labeling/rank-policy.md"}], "id": "af_4c23dc239c96fa9aa976e989", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OnlineListLabeling.RankPolicy"}}]}

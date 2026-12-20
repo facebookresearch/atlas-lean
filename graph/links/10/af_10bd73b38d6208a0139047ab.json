@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/set-of-eq-zero-ne-singleton.md"}], "id": "af_10bd73b38d6208a0139047ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.setOf_eq_zero_ne_singleton"}}]}

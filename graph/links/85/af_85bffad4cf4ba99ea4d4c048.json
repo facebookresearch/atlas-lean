@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/topological-data-analysis/persistent-homology-of-simplicial-filtrations/dissimilarity-rips.md"}], "id": "af_85bffad4cf4ba99ea4d4c048", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.TDA.dissimilarityRips"}}]}

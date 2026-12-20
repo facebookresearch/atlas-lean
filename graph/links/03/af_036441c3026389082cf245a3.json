@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/search-with-cost-singleton.md"}], "id": "af_036441c3026389082cf245a3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.searchWithCost_singleton"}}]}

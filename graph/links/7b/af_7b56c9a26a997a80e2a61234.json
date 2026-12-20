@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/measured-line-point-heights/is-admissible.md"}], "id": "af_7b56c9a26a997a80e2a61234", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MeasuredLinePointHeights.IsAdmissible"}}]}

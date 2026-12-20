@@ -1,0 +1,26 @@
+# Bernoulli, binomial and hypergeometric laws
+
+Bernoulli and two-point laws, Bernoulli trials and random subsets, the binomial law with its moments and weighted sums monotone in p, the Poisson binomial law, and the hypergeometric law of draws.
+
+- [Bernoulli and two-point distributions](bernoulli-and-two-point-distributions/README.md)
+- [Variance of the binomial distribution](binomial-distribution/README.md)
+- [Hypergeometric distribution](hypergeometric-distribution/README.md)
+- [Independent Bernoulli trials with both outcomes](independent-bernoulli-trials-with-both-outcomes/README.md)
+- [Poisson binomial distribution](poisson-binomial-distribution/README.md)
+- [Binomial formula for the hypergeometric function when $k \le n$](hypergeometric-real-of-le.md)
+- [Mixed moment](sum-mul-sub-mul-hypergeometric-real.md)
+- [Summing over the number of marked items](sum-hypergeometric-real-marked.md)
+- [Intersecting a Bernoulli random subset with a fixed set](map-inter-set-bernoulli.md)
+- [The number of kept points of a Bernoulli random subset is binomial](map-ncard-set-bernoulli.md)
+- [Probability that a Bernoulli random subset keeps at least `q` points of a fixed set](set-bernoulli-real-le-ncard-inter.md)
+- [Probability that a Bernoulli random subset keeps fewer than `q` points of a fixed set](set-bernoulli-real-ncard-inter-lt.md)
+- [A random set with a Bernoulli law keeps at least `q` points of a fixed set with binomial-tail probability](measure-real-le-ncard-inter.md)
+- [Generating function of the binomial weights](sum-binomial-mul-pow.md)
+- [Abel summation of a binomial weighted sum](sum-binomial-mul-eq-add-sum-binom-tail.md)
+- [Derivative of a binomial weighted sum in the success probability](has-deriv-at-sum-binomial-mul.md)
+- [Binomial expectations of nondecreasing functions are nondecreasing in `p`](monotone-on-sum-binomial-mul.md)
+- [Strict increase of binomial expectations in `p`](strict-mono-on-sum-binomial-mul.md)
+- [The derivative of a binomial expectation is positive on `(0, 1)`](sum-sub-mul-binomial-pos.md)
+- [The extended hypergeometric law and its confidence intervals](extended-hypergeometric/README.md)
+- [Sharp quarter bound for a fair binomial split](integral-min-sub-of-has-law-fair-binomia.md)
+- [Variance of a zero–one random variable](variance-of-a-zero-one-random-variable/README.md)

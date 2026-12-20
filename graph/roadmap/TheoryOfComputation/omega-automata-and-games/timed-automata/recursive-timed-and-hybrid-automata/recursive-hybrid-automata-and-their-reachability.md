@@ -42,7 +42,7 @@ reached within total time $T \in \mathbb{N}$. An instance is finite: the automat
 
 ## Depends on
 
-- [Hybrid automata and their executions](../../../../Analysis/control-theory/hybrid-systems/hybrid-automata-and-their-executions.md)
+- [Hybrid automata and their executions](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/hybrid-systems/hybrid-automata-and-their-executions.md)
 - [Arenas, strategies and memory structures](../../muller-rabin-and-streett-games/arenas-strategies-and-memory-structures.md)
 
 ## Proof depends on

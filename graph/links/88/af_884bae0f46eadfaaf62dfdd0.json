@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/rationally-represented-point-maps/eval-eval-bc.md"}], "id": "af_884bae0f46eadfaaf62dfdd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.evalEvalBC"}}]}

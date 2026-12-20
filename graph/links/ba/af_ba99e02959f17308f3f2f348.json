@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/quantitative-temporal-logics/value-of-ltl.md"}], "id": "af_ba99e02959f17308f3f2f348", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Discounted.Formula.value_ofLTL"}}]}

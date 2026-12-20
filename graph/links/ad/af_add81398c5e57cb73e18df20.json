@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/computability-of-channel-capacity/joint-from-apply.md"}], "id": "af_add81398c5e57cb73e18df20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.FiniteStateChannel.jointFrom_apply"}}]}

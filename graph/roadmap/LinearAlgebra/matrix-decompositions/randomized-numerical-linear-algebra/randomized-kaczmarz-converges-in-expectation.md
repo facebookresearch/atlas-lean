@@ -1,6 +1,6 @@
 # Randomized Kaczmarz method converges in expectation
 
-Let $A$ be a real $m \times n$ matrix with $m \ge n$ and linearly independent columns, with rows $a_1^{\mathsf T}, \dots, a_m^{\mathsf T}$ and Frobenius norm $\|A\|_F = (\sum_i \|a_i\|_2^2)^{1/2}$, let $\sigma_{\min} > 0$ be its smallest [singular value](../singular-values/singular-values.md), and define the scaled condition number $\kappa(A) = \|A\|_F / \sigma_{\min}$. Let $x \in \mathbb{R}^n$ and $b = Ax$, so that the system $Ay = b$ is consistent with unique solution $x$. Fix $x_0 \in \mathbb{R}^n$ and let $i_0, i_1, \dots$ be independent random indices with
+Let $A$ be a real $m \times n$ matrix with $m \ge n$ and linearly independent columns, with rows $a_1^{\mathsf T}, \dots, a_m^{\mathsf T}$ and Frobenius norm $\|A\|_F = (\sum_i \|a_i\|_2^2)^{1/2}$, let $\sigma_{\min} > 0$ be its smallest [singular value](../singular-values-svd-and-polar-decomposition/singular-values/singular-values.md), and define the scaled condition number $\kappa(A) = \|A\|_F / \sigma_{\min}$. Let $x \in \mathbb{R}^n$ and $b = Ax$, so that the system $Ay = b$ is consistent with unique solution $x$. Fix $x_0 \in \mathbb{R}^n$ and let $i_0, i_1, \dots$ be independent random indices with
 
 $$\Pr(i_k = i) = \frac{\|a_i\|_2^2}{\|A\|_F^2}, \qquad i = 1, \dots, m .$$
 
@@ -18,20 +18,20 @@ Proof: since $x$ solves every equation, $x_{k+1} - x$ is orthogonal to $x_{k+1} 
 
 ## Depends on
 
-- [Singular values of a linear map](../singular-values/singular-values.md)
-- [Pseudoinverse of a linear map](../pseudoinverse/moore-penrose-pseudoinverse.md)
+- [Singular values of a linear map](../singular-values-svd-and-polar-decomposition/singular-values/singular-values.md)
+- [Pseudoinverse of a linear map](../generalized-inverses-and-least-squares/pseudoinverse/moore-penrose-pseudoinverse.md)
 
 ## Proof depends on
 
-- [Real singular value decomposition](../singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
+- [Real singular value decomposition](../singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
 
 ## Related topics
 
-- [Projection methods for linear systems](../../../Analysis/numerical-analysis/stationary-iterative-methods/projection-methods-for-linear-systems/README.md): deterministic one-dimensional projection methods.
+- [Projection methods for linear systems](../../../Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/projection-methods-for-linear-systems/README.md): deterministic one-dimensional projection methods.
 - [Randomized range finder](../randomized-range-finder/README.md)
-- [Conjugate gradient method](../conjugate-gradient-method/README.md): the comparison the source makes for overdetermined systems, through the normal equations.
+- [Conjugate gradient method](../iterative-methods-for-linear-systems/conjugate-gradient-method/README.md): the comparison the source makes for overdetermined systems, through the normal equations.
 
 ## Sources
 
-- T. Strohmer and R. Vershynin, A randomized Kaczmarz algorithm with exponential convergence, *J. Fourier Anal. Appl.* 15 (2009), 262–278, <https://doi.org/10.1007/s00041-008-9030-4>; preprint arXiv:math/0702226v1 (2007), Section 1 (the condition numbers $k(A)$ and $\kappa(A) = \|A\|_F\|A^{-1}\|_2$ with the left inverse, and (3)), Section 2, Algorithm 1, Theorem 2, (5), and its proof (6)–(9), and Section 3.2 (the upper estimate is attained). <https://arxiv.org/abs/math/0702226>
+- T. Strohmer and R. Vershynin, A randomized Kaczmarz algorithm with exponential convergence, *J. Fourier Anal. Appl.* 15 (2009), 262–278, DOI 10.1007/s00041-008-9030-4; preprint arXiv:math/0702226v1 (2007), Section 1 (the condition numbers $k(A)$ and $\kappa(A) = \|A\|_F\|A^{-1}\|_2$ with the left inverse, and (3)), Section 2, Algorithm 1, Theorem 2, (5), and its proof (6)–(9), and Section 3.2 (the upper estimate is attained).
 - R. Barrett et al., *Templates for the Solution of Linear Systems: Building Blocks for Iterative Methods*, second edition, SIAM, 1994, Section 5.6, Row Projection Methods. <https://www.netlib.org/templates/templates.pdf>

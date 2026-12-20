@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/homothety-classes-of-period-pairs/lattice-scale.md"}], "id": "af_a3855deeb73fcad3f0606ebb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.lattice_scale"}}]}

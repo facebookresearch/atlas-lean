@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fractional-cascading/lower-bound-sorted-merge.md"}], "id": "af_5f9aa8d61a57624b4d9c8607", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FractionalCascading.lowerBound_sortedMerge"}}]}
