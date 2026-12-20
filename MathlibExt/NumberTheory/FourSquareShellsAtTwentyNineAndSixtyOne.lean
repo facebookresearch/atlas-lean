@@ -547,6 +547,7 @@ four squares, respectively, precisely 16 are omitted at each prime: those suppor
 the first or last coordinate pair, from $(5,2)$ or $(6,5)$ by signs and interchange.
 
 Source: The underlying problem is posed as an exercise in Peter Stevenhagen, *Number Rings*,
+online version of 23 September 2026,
 [§5, exercise 12, p. 63](https://websites.math.leidenuniv.nl/algebra/ant.pdf#page=63). -/
 public theorem shortest_shells_of_the_four_square_lattices_at_twenty_nine_and_sixty_one :
     (∀ b:Bool,(params b).card=p b-1 ∧ Nat.card (shell b)=total b) ∧
