@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/preference-and-group-relative-optimization/clipped-surrogate.md"}], "id": "af_09a4735a159c8ec8ee898d1b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PPO.clippedSurrogate"}}]}

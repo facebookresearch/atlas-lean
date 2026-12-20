@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/adaptive-minrun-transcription/minrun-exponent-loop.md"}], "id": "af_2985017456465b4befc6ddb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.minrunExponentLoop"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/kolmogorov-sinai-entropy/sum-neg-mul-log-prod.md"}], "id": "af_7c5c0ed687264195c3a556d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.BernoulliEntropy.sum_negMulLog_prod"}}]}

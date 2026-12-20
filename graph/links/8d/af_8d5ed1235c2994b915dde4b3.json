@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/modes-of-operation-counter-mode-and-cbc/ctr-decrypt-ctr-encrypt.md"}], "id": "af_8d5ed1235c2994b915dde4b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.ctrDecrypt_ctrEncrypt"}}]}

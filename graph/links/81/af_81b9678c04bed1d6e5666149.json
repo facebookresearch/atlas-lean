@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/string-rewriting-systems/to-mpcp.md"}], "id": "af_81b9678c04bed1d6e5666149", "object": [{"location": {"declaration": "Cslib.Decidability.Rewriting.toMPCP"}}]}

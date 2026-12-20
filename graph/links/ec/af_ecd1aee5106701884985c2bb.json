@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/competitive-paging/legal-lower-bound.md"}], "id": "af_ecd1aee5106701884985c2bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.PagingSourceEndpoint.legal_lower_bound"}}]}

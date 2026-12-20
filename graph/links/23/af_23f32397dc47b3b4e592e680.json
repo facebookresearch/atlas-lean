@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plasticity/deviatoric-return-map-in-the-frobenius-metric/eq-projection-iff-energy-le.md"}], "id": "af_23f32397dc47b3b4e592e680", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Plasticity.eq_projection_iff_energy_le"}}]}

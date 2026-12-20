@@ -19,7 +19,7 @@ Statement prerequisites:
 Proof prerequisites:
 
 - [Tensor products with a central simple algebra are simple](tensor-products-with-central-simple-algebras-are-simple.md)
-- [Every field has an algebraic closure](../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [Every field has an algebraic closure](../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 
 ## Sources
 

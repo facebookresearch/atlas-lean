@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/canonical-base-change/base-change-compact-hom-apply.md"}], "id": "af_87b9ab393bf00aa34e975e70", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.IsModel.baseChangeCompactHom_apply"}}]}

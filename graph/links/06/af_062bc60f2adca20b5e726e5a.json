@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/unification-and-admissibility/satisfies-box-h-iff-of-total.md"}], "id": "af_062bc60f2adca20b5e726e5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Hybrid.Model.satisfies_boxH_iff_of_total"}}]}

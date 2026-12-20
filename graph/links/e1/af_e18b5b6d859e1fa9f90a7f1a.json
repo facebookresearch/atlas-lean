@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/yao-s-xor-lemma/xor-circuit-eval.md"}], "id": "af_e18b5b6d859e1fa9f90a7f1a", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.YaoXOR.xorCircuitEval"}}]}

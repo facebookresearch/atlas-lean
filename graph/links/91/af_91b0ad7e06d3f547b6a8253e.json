@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/b-tree/exists-valid-root.md"}], "id": "af_91b0ad7e06d3f547b6a8253e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BTree.IsBTree.exists_validRoot"}}]}

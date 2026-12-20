@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/riordan-arrays-transforms/riordan-arrays/degenerate-harmonic-numbers-and-riordan-arrays/degenerate-harmonic-rank-succ.md"}], "id": "af_668be8b6713d965b3e855b69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.degenerateHarmonicRank_succ"}}]}

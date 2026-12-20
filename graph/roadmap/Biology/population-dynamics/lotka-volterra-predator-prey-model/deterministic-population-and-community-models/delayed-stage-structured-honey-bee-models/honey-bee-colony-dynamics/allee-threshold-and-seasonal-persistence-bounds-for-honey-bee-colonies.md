@@ -1,10 +1,10 @@
 # Allee threshold and seasonal persistence bounds for honey bee colony growth
 
-**Model.** Let $u(t) \ge 0$ be the (rescaled) adult honey bee population of a colony. Brood survival requires enough adult bees to tend it, so recruitment is sigmoidal in $u$, while adults die at rate $\bar d_h > 0$:
+**Model.** Let $u(t) \ge 0$ for $t \ge 0$ be the (rescaled) adult honey bee population of a colony, with a right derivative at $t = 0$. Brood survival requires enough adult bees to tend it, so recruitment is sigmoidal in $u$, while adults die at rate $\bar d_h > 0$:
 
 $$u' = \frac{\bar r(t)\,u^2}{\hat K + u^2} - \bar d_h u, \qquad \bar r(t) = r_0\Big(1 + \epsilon\cos\frac{2\pi(t-\psi)}{\gamma}\Big),$$
 
-with queen egg-laying rate $r_0 > 0$, seasonal intensity $\epsilon \in (0,1)$, season length $\gamma$, phase $\psi$ and half-saturation constant $\hat K > 0$. For a rate $r \ge 2\bar d_h\sqrt{\hat K}$ write
+with queen egg-laying rate $r_0 > 0$, seasonal intensity $\epsilon \in (0,1)$, season length $\gamma > 0$ in days, phase $\psi \in \mathbb R$ and half-saturation constant $\hat K > 0$. For a rate $r \ge 2\bar d_h\sqrt{\hat K}$ write
 
 $$u_\pm(r) = \frac{r \pm \sqrt{r^2 - 4\bar d_h^2 \hat K}}{2\bar d_h}$$
 
@@ -18,13 +18,9 @@ for the roots of $\bar d_h u^2 - r u + \bar d_h \hat K = 0$.
 
 $$u_-(r_m) < \liminf_{t\to\infty} u(t) \le \limsup_{t\to\infty} u(t) < u_+(r_M).$$
 
-3. A positive $\gamma$-periodic solution $u^*$ is stable if $\int_0^\gamma \big[\bar r(z) f'(u^*(z)) - \bar d_h\big]dz < 0$ and unstable if this Floquet exponent is positive, where $f(u) = u^2/(\hat K + u^2)$ and $f'(u) = 2\hat K u/(\hat K + u^2)^2$. With a parasite (mite) population $v$ coupled through $-\frac{\omega u}{1+u}v$ in the bee equation and $v' = \frac{\omega u}{1+u}v - \bar d_m v$, the mite-free periodic solution $(u^*, 0)$ is stable if in addition $\int_0^\gamma \big[\frac{\omega u^*}{1+u^*} - \bar d_m\big]dt < 0$.
+3. Stability is Lyapunov stability among nonnegative solutions started at time $0$: a solution $u^*$ is stable when, for every $\eta > 0$, there is $\delta > 0$ such that every nonnegative solution $u$ on $[0,\infty)$ with $|u(0) - u^*(0)| < \delta$ satisfies $|u(t) - u^*(t)| < \eta$ for all $t \ge 0$; nearby solutions start at the same phase of the forcing, and stability up to time shifts is not claimed. A positive $\gamma$-periodic solution $u^*$ is stable if $B = \int_0^\gamma \big[\bar r(z) f'(u^*(z)) - \bar d_h\big]dz < 0$ and is not stable if $B > 0$, where $f(u) = u^2/(\hat K + u^2)$ and $f'(u) = 2\hat K u/(\hat K + u^2)^2$. With a parasite (mite) population $v$ coupled through $-\frac{\omega u}{1+u}v$ in the bee equation and $v' = \frac{\omega u}{1+u}v - \bar d_m v$, for all real $\omega$ and $\bar d_m$, the mite-free periodic solution $(u^*, 0)$ is a solution of the coupled system with the same period, and it is stable among nonnegative bee and mite solutions started at time $0$ if $B < 0$ and $\int_0^\gamma \big[\frac{\omega u^*}{1+u^*} - \bar d_m\big]dt < 0$.
 
-In terms of the seasonal intensity: if $r_0 < 2\bar d_h\sqrt{\hat K}$, the critical intensity $\epsilon_c = 2\bar d_h\sqrt{\hat K}/r_0 - 1 > 0$ marks the peak-rate threshold, since $\epsilon \le \epsilon_c$ is equivalent to $r_M \le 2\bar d_h\sqrt{\hat K}$, so for $\epsilon \le \epsilon_c$ the colony collapses from every initial population by item 1. If $r_0 > 2\bar d_h\sqrt{\hat K}$, the trough condition $r_m \ge 2\bar d_h\sqrt{\hat K}$ of item 2 is $\epsilon \le 1 - 2\bar d_h\sqrt{\hat K}/r_0$, and under it the colony persists from large initial populations. Outside these ranges, $r_m < 2\bar d_h\sqrt{\hat K} < r_M$, and neither item 1 nor item 2 applies; persistence then depends on season length and phase.
-
-## Proof sketch
-
-The per-capita growth $g(u) = \bar r u/(\hat K + u^2) - \bar d_h$ attains its maximum $\bar r/(2\sqrt{\hat K}) - \bar d_h$ at $u = \sqrt{\hat K}$, which gives the extinction threshold. Under seasonality the right-hand side is squeezed between the autonomous vector fields with rates $r_m$ and $r_M$, so comparison with their equilibria yields items 1–2. Item 3 is the linearisation of a scalar periodic equation along $u^*$; for the coupled system the mite-free cycle is triangular, so its Floquet exponents are the bee exponent and the mean mite growth rate along $u^*$.
+In terms of the seasonal intensity: if $r_0 < 2\bar d_h\sqrt{\hat K}$, the critical intensity $\epsilon_c = 2\bar d_h\sqrt{\hat K}/r_0 - 1 > 0$ marks the peak-rate threshold, since $\epsilon \le \epsilon_c$ is equivalent to $r_M \le 2\bar d_h\sqrt{\hat K}$, so for $\epsilon \le \epsilon_c$ the colony collapses from every initial population by item 1. If $r_0 > 2\bar d_h\sqrt{\hat K}$, the trough condition $r_m \ge 2\bar d_h\sqrt{\hat K}$ of item 2 is $\epsilon \le 1 - 2\bar d_h\sqrt{\hat K}/r_0$, and under it the colony persists from large initial populations.
 
 ## Sources
 

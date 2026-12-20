@@ -1,6 +1,6 @@
 # Strong conditional full support
 
-Let $(S_t)_{t \in [0, T]}$ be a continuous adapted $\mathbb R^d_{++}$-valued process on a filtered probability space satisfying the standing assumptions of the page on [conditional full support](conditional-full-support.md), and put $S_t := S_T$ for $t > T$. For a $[0, T]$-valued [stopping time](../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $\tau$, let $\mu_\tau(\cdot, \omega)$ be a [regular conditional distribution](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md), given $\mathcal F_\tau$, of the $C^+[0, T]$-valued path $(S_{\tau + s})_{s \in [0, T]}$.
+Let $(S_t)_{t \in [0, T]}$ be a continuous adapted $\mathbb R^d_{++}$-valued process on a filtered probability space satisfying the standing assumptions of the page on [conditional full support](conditional-full-support.md), and put $S_t := S_T$ for $t > T$. For a $[0, T]$-valued [stopping time](../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $\tau$, let $\mu_\tau(\cdot, \omega)$ be a [regular conditional distribution](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md), given $\mathcal F_\tau$, of the $C^+[0, T]$-valued path $(S_{\tau + s})_{s \in [0, T]}$.
 
 $S$ has *strong conditional full support* (SCFS) if for every $[0, T]$-valued stopping time $\tau$ such a regular conditional distribution exists and, for almost every $\omega \in \{\tau < T\}$, every path $f \in C^+_{S_\tau(\omega)}[0, T - \tau(\omega)]$ and every $\eta > 0$,
 
@@ -12,7 +12,7 @@ In words, conditional full support holds at stopping times as well as at determi
 
 - [Conditional full support and consistent price systems](conditional-full-support.md)
 - [Filtrations and stopping times](../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
-- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/normed-groups-and-fields/direct-limit/smul-comm-class-normed-limit.md"}], "id": "af_b5a018fbb6c82c9a3c63177c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectLimit.smulCommClassNormedLimit"}}]}

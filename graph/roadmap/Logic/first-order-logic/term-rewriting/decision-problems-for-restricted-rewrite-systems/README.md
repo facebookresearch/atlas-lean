@@ -3,7 +3,7 @@
 Termination, innermost termination and local confluence for syntactically restricted and logically constrained term rewriting systems, and where these problems become undecidable.
 
 - [Logically constrained term rewriting system](logically-constrained-term-rewriting-system.md)
-- [Local confluence of terminating LCTRSs is undecidable](local-confluence-of-terminating-lctrss-is.md)
+- [Local confluence of terminating LCTRSs](local-confluence-of-terminating-lctrss/README.md)
 - [Innermost termination of right-flat rewrite systems is undecidable](innermost-termination-of-right-flat-rewrite.md)
 - [Shallow term rewriting system](shallow-term-rewriting-system.md)
 - [Flat term rewriting system](flat-term-rewriting-system.md)

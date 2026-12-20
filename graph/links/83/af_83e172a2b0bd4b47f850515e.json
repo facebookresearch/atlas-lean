@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/arrow-pratt-measures-of-risk-aversion/absolute-risk-aversion.md"}], "id": "af_83e172a2b0bd4b47f850515e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Risk.absoluteRiskAversion"}}]}
