@@ -22,7 +22,7 @@ In the language of program checking, $L$ has a function-restricted interactive p
 
 ## Proof depends on
 
-- [IP = PSPACE (Shamir)](../../randomized-and-quantum-complexity/ip-eq-pspace.md)
+- [IP = PSPACE (Shamir)](../../randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/ip-eq-pspace.md)
 
 ## Sources
 

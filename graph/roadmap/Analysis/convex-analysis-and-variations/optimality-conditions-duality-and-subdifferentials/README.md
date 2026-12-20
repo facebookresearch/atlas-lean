@@ -2,6 +2,7 @@
 
 First-order conditions for convexity and optimality, Karush–Kuhn–Tucker conditions, Lagrange duality with its bounds, Fenchel conjugates and the Fenchel–Moreau theorem, subdifferential calculus and subgradients at minimizers, Sion's minimax theorem, and stability of constrained convex optimization.
 
+- [Sion’s minimax theorem](sion-s-minimax-theorem/README.md)
 - [Bounds for Lagrange duality](bounds-for-lagrange-duality/README.md)
 - [Convexity, constrained optimization and stability](convexity-constrained-optimization-and-stability/README.md)
 - [Fenchel–Moreau theorem](fenchel-moreau-theorem/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/symbolic-protocol-analysis-and-intruder-models/deduction/mono.md"}], "id": "af_51c43c2f739f4066736dfd9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.DolevYao.Deducible.mono"}}]}

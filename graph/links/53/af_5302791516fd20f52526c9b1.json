@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/eq-extinction-prob-of-has-deriv-within-a.md"}], "id": "af_5302791516fd20f52526c9b1", "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.eq_extinctionProb_of_hasDerivWithinAt"}}]}

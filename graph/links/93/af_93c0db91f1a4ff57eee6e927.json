@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/map-extend-homology/map-homological-complex-extend-iso-homol.md"}], "id": "af_93c0db91f1a4ff57eee6e927", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.mapHomologicalComplexExtendIso_homology"}}]}

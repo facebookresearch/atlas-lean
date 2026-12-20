@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/minimax-control-of-metapopulation-epidemics/mean-generator.md"}], "id": "af_590e2dfd6c402a27b59174cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MetapopulationMinimax.meanGenerator"}}]}

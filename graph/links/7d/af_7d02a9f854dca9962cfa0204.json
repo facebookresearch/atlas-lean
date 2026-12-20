@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/sparse-rna-secondary-structure-alignment/region-alignments.md"}], "id": "af_7d02a9f854dca9962cfa0204", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.SparseRNAAlignment.regionAlignments"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/not-yet-classified/liquidity-pool/abs-y-le-volume.md"}], "id": "af_d094fd2984db15c6aecad6b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LiquidityPool.abs_y_le_volume"}}]}

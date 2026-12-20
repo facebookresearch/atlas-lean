@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/preorder.md"}], "id": "af_758e9f98f584213e2512dde3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MetricTSP.Forest.preorder"}}]}

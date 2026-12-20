@@ -306,6 +306,49 @@ public theorem exists_pair_units_avoiding_prime_squareWeights (n : ℕ)
     rw [hS]
     exact not_hasWeightedZeroSumSubseq_one_pair (hc p hpmem)
 
+/-- **Scaling lifts square-weighted zero sums.** Let $p > 0$, $j$, $q \ne 0$ and $k$ be natural
+numbers and let $N = p^{2j} q$. Write $S(m)$ for the set of nonzero squares of
+$\mathbb{Z}/m\mathbb{Z}$. If the reduction modulo $q$ of a sequence $t_1, \dots, t_k$ in
+$\mathbb{Z}/N\mathbb{Z}$ has an $S(q)$-weighted zero sum, then $t_1, \dots, t_k$ has an
+$S(N)$-weighted zero sum. -/
+private theorem squareWeightedZeroSum_of_reduction_scale {p j q N k : ℕ} [NeZero q]
+    (hp0 : 0 < p) (hN : N = p ^ (2 * j) * q) (T : Fin k → ZMod N)
+    (hT : HasWeightedZeroSum (squareSet q) (fun i => (ZMod.cast (T i) : ZMod q))) :
+    HasWeightedZeroSum (squareSet N) T := by
+  let d := p ^ (2 * j)
+  have hd : 0 < d := pow_pos hp0 _
+  have : NeZero N := ⟨hN ▸ (Nat.mul_pos hd (Nat.pos_of_ne_zero (NeZero.ne q))).ne'⟩
+  have hqN : q ∣ N := hN.symm ▸ dvd_mul_left q d
+  let f : ZMod N →+* ZMod q := ZMod.castHom hqN (ZMod q)
+  -- The same scaling criterion proves the sum is zero and each weight is nonzero.
+  have scale_zero (z : ZMod N) : (d : ZMod N) * z = 0 ↔ f z = 0 := by
+    have hz : ((d * z.val : ℕ) : ZMod N) = (d : ZMod N) * z := by
+      rw [Nat.cast_mul, ZMod.natCast_zmod_val]
+    rw [← hz, ZMod.natCast_eq_zero_iff]
+    change N ∣ d * z.val ↔ (ZMod.cast z : ZMod q) = 0
+    rw [ZMod.cast_eq_val, ZMod.natCast_eq_zero_iff]
+    rw [congrArg (fun modulus : ℕ => modulus ∣ d * z.val) hN]
+    exact ⟨Nat.dvd_of_mul_dvd_mul_left hd, Nat.mul_dvd_mul_left d⟩
+  obtain ⟨b, hb, hsum⟩ := hT
+  choose hb0 u hu using hb
+  -- Lift square roots, not units: the modulus `q` need not be prime.
+  let a (i : Fin k) : ZMod N := ((u i).val : ZMod N) ^ 2
+  have ha (i : Fin k) : f (a i) = b i := by
+    rw [show a i = ((u i).val : ZMod N) ^ 2 from rfl, map_pow, map_natCast,
+      ZMod.natCast_zmod_val, hu i]
+  refine ⟨fun i => (d : ZMod N) * a i, ?_, ?_⟩
+  · intro i
+    refine ⟨fun hz => hb0 i ((ha i).symm.trans ((scale_zero (a i)).mp hz)),
+      (p : ZMod N) ^ j * ((u i).val : ZMod N), ?_⟩
+    rw [mul_pow, ← pow_mul]
+    simp only [d, a, Nat.cast_pow, Nat.mul_comm 2 j]
+  · change ∑ i : Fin k, (d : ZMod N) * a i * T i = 0
+    simp only [mul_assoc, ← Finset.mul_sum]
+    apply (scale_zero _).mpr
+    simp only [map_sum, map_mul, ha]
+    change (∑ i, b i * (ZMod.cast (T i) : ZMod q)) = 0
+    exact hsum
+
 /-- **Lifting weighted zero sums from p² to an even power of p.** Let $p \ge 2$, $r \ne 0$
 and $k$ be natural numbers with $r$ even, and let $t_1, \dots, t_k$ be elements of
 $\mathbb{Z}/p^r\mathbb{Z}$, with reductions $\bar t_1, \dots, \bar t_k$ modulo $p^2$. Write
@@ -331,43 +374,14 @@ public theorem squareWeightedZeroSum_of_reduction_square (p r k : ℕ)
     obtain ⟨t, ht⟩ := hrEven
     exact ⟨t - 1, by omega⟩
   subst r
-  have hp0 : 0 < p := by omega
-  have hm : 1 < p ^ 2 := one_lt_pow₀ (by omega : 1 < p) (by decide)
-  have : Fact (1 < p ^ 2) := ⟨hm⟩
-  have : NeZero (p ^ 2) := ⟨by omega⟩
-  have : NeZero (p ^ (2 * j + 2)) := ⟨(pow_pos hp0 _).ne'⟩
-  let d := p ^ (2 * j)
-  have hd : 0 < d := pow_pos hp0 _
-  have hmod : p ^ (2 * j + 2) = d * p ^ 2 := pow_add p _ _
+  have : Fact (1 < p ^ 2) := ⟨one_lt_pow₀ (by omega : 1 < p) (by decide)⟩
+  have : NeZero (p ^ 2) := ⟨pow_ne_zero 2 (by omega)⟩
   obtain ⟨a, ha, hsum⟩ := hT
-  choose u hu heq using ha
-  let z := ∑ i : Fin k, (u i).val ^ 2 * (T i).val
-  have hz : (z : ZMod (p ^ 2)) = 0 := by
-    rw [← hsum]
-    simp only [z, Nat.cast_sum, Nat.cast_mul, Nat.cast_pow, ZMod.natCast_zmod_val,
-      ZMod.cast_eq_val, heq]
-  -- Scaling by d transports the divisibility of the sum to modulus d * p².
-  have hdz : ((d * z : ℕ) : ZMod (p ^ (2 * j + 2))) = 0 := by
-    apply (ZMod.natCast_eq_zero_iff _ _).mpr
-    rw [hmod]
-    exact Nat.mul_dvd_mul_left d ((ZMod.natCast_eq_zero_iff z _).mp hz)
-  refine ⟨fun i => (d : ZMod (p ^ (2 * j + 2))) * ((u i).val : ZMod _) ^ 2, ?_, ?_⟩
-  · intro i
-    refine ⟨?_, ⟨(p : ZMod (p ^ (2 * j + 2))) ^ j * ((u i).val : ZMod _), ?_⟩⟩
-    · intro he
-      have he' : ((d * (u i).val ^ 2 : ℕ) : ZMod (p ^ (2 * j + 2))) = 0 := by
-        push_cast
-        exact he
-      have hbig := (ZMod.natCast_eq_zero_iff _ (p ^ (2 * j + 2))).mp he'
-      rw [hmod] at hbig
-      have hsmall := (ZMod.natCast_eq_zero_iff ((u i).val ^ 2) (p ^ 2)).mpr
-        (Nat.dvd_of_mul_dvd_mul_left hd hbig)
-      exact ((hu i).pow 2).ne_zero
-        (by simpa only [Nat.cast_pow, ZMod.natCast_zmod_val] using hsmall)
-    · rw [mul_pow, ← pow_mul]
-      simp [d, Nat.mul_comm]
-  · simpa only [z, Nat.cast_mul, Nat.cast_sum, Nat.cast_pow, ZMod.natCast_zmod_val,
-      Finset.mul_sum, ← mul_assoc] using hdz
+  refine squareWeightedZeroSum_of_reduction_scale (q := p ^ 2) (by omega) (pow_add p _ _) T
+    ⟨a, fun i => ?_, hsum⟩
+  -- A unit square modulo `p ^ 2` is a nonzero square there.
+  obtain ⟨u, hu, hau⟩ := ha i
+  exact ⟨hau ▸ (hu.pow 2).ne_zero, u, hau⟩
 
 open scoped Pointwise in
 /-- **Scaled unit squares modulo a prime power.** Let $p$ be a prime and $r, k$ natural numbers
@@ -520,44 +534,8 @@ public theorem squareWeightedZeroSum_of_reduction_oddPower (p r k : ℕ)
     obtain ⟨j, hj⟩ := hr
     exact ⟨j, by omega⟩
   subst r
-  have hp0 : 0 < p := by omega
-  have : NeZero p := ⟨hp0.ne'⟩
-  let d := p ^ (2 * j)
-  let N := p ^ (2 * j + 1)
-  have : NeZero N := ⟨(pow_pos hp0 _).ne'⟩
-  have hd : 0 < d := pow_pos hp0 _
-  have hN : N = d * p := pow_succ p _
-  have hpN : p ∣ N := hN.symm ▸ dvd_mul_left p d
-  let f : ZMod N →+* ZMod p := ZMod.castHom hpN (ZMod p)
-  -- The same scaling criterion proves the sum is zero and each weight is nonzero.
-  have scale_zero (z : ZMod N) : (d : ZMod N) * z = 0 ↔ f z = 0 := by
-    have hz : ((d * z.val : ℕ) : ZMod N) = (d : ZMod N) * z := by
-      rw [Nat.cast_mul, ZMod.natCast_zmod_val]
-    rw [← hz, ZMod.natCast_eq_zero_iff]
-    change N ∣ d * z.val ↔ (ZMod.cast z : ZMod p) = 0
-    rw [ZMod.cast_eq_val, ZMod.natCast_eq_zero_iff]
-    rw [congrArg (fun modulus : ℕ => modulus ∣ d * z.val) hN]
-    exact ⟨Nat.dvd_of_mul_dvd_mul_left hd, Nat.mul_dvd_mul_left d⟩
-  obtain ⟨b, hb, hsum⟩ := hT
-  choose hb0 u hu using hb
-  -- Lift square roots, not units: the modulus `p` need not be prime.
-  let a (i : Fin k) : ZMod N := ((u i).val : ZMod N) ^ 2
-  have ha (i : Fin k) : f (a i) = b i := by
-    rw [show a i = ((u i).val : ZMod N) ^ 2 from rfl, map_pow, map_natCast,
-      ZMod.natCast_zmod_val, hu i]
-  refine ⟨fun i => (d : ZMod N) * a i, ?_, ?_⟩
-  · intro i
-    apply mem_squareSet_iff.mpr
-    refine ⟨fun hz => hb0 i ((ha i).symm.trans ((scale_zero (a i)).mp hz)),
-      (p : ZMod N) ^ j * ((u i).val : ZMod N), ?_⟩
-    rw [mul_pow, ← pow_mul]
-    simp only [d, a, Nat.cast_pow, Nat.mul_comm 2 j]
-  · change ∑ i : Fin k, (d : ZMod N) * a i * T i = 0
-    simp only [mul_assoc, ← Finset.mul_sum]
-    apply (scale_zero _).mpr
-    simp only [map_sum, map_mul, ha]
-    change (∑ i, b i * (ZMod.cast (T i) : ZMod p)) = 0
-    exact hsum
+  have : NeZero p := ⟨by omega⟩
+  exact squareWeightedZeroSum_of_reduction_scale (by omega) (pow_succ p _) T hT
 
 /-- **Consecutive weighted zero sums as closed intervals.** Let $A \subseteq \mathbb{Z}_n$ and
 let $S = (x_0, \ldots, x_{k-1})$ be a sequence in $\mathbb{Z}_n$. Then $S$ has an $A$-weighted

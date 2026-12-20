@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/decode-nat-prefix.md"}], "id": "af_50c522eca42057c471a5213d", "object": [{"location": {"declaration": "Cslib.CookLevin.decodeNatPrefix"}}]}

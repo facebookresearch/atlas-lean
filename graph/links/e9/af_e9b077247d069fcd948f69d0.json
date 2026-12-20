@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-06/is-poly-time-reduce-ss.md"}], "id": "af_e9b077247d069fcd948f69d0", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.isPolyTime_reduceSS"}}]}

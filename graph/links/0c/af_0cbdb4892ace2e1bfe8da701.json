@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/flux-coupling-analysis/reversible-reactions.md"}], "id": "af_0cbdb4892ace2e1bfe8da701", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ReversibilityClassesWanted.reversibleReactions"}}]}

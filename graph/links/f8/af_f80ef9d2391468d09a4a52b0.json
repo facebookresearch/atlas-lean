@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/pro-etale-cohomology-functoriality/pushforward.md"}], "id": "af_f80ef9d2391468d09a4a52b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ProEtaleCohomologyFunctoriality.pushforward"}}]}

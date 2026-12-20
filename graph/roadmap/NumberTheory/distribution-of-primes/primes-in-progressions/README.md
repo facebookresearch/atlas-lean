@@ -15,3 +15,5 @@ Dirichlet density, PNT for progressions, Siegel–Walfisz, Bombieri–Vinogradov
 - [Window bounds for weighted Chebyshev sums of cyclic families of characters](chebyshev-window-bounds-for-cyclic-character-families.md)
 - [Brun Titchmarsh Short Interval](brun-titchmarsh-short-interval.md)
 - [Uniform joint residue discrepancy](joint-residue-discrepancy.md)
+
+- [Dirichlet’s theorem on primes in progressions](dirichlet-s-theorem-on-primes-in-progressions/README.md)

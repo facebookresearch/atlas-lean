@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/filtered-vector-spaces/exists-le-and-fil-eq-top-and-fil-eq-bot.md"}], "id": "af_0daa0f59cffe0c18a27181ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DecreasingFiltration.exists_le_and_fil_eq_top_and_fil_eq_bot"}}]}
