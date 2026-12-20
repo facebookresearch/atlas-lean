@@ -12,14 +12,6 @@ $$
 
 The tuple entries need not be distinct, and $a_\bot$ need not be a least element of $L$.
 
-## Depends on
-
-- [Modular lattice](../modularity-of-a-lattice/modular-lattice.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Christian Herrmann, "On the equational theory of finite modular lattices", Order 42 (2025), 755–784, https://doi.org/10.1007/s11083-025-09707-y; arXiv:2406.04237v5, §3.4, equations (1)–(3), p. 10.
