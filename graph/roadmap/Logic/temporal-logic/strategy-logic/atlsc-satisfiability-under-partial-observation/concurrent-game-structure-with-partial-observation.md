@@ -13,7 +13,7 @@ where:
 - $\mathcal{M} = \{m_1, \dots, m_r\}$ is a finite nonempty set of moves;
 - $\mathrm{Mov} : Q \times \mathrm{Agt} \to 2^{\mathcal{M}} \setminus \{\varnothing\}$ assigns to each state $q \in Q$ and agent $a \in \mathrm{Agt}$ a nonempty set of available moves;
 - $\mathrm{Edge} : Q \times \mathcal{M}^{\mathrm{Agt}} \to Q$ is a transition table mapping each state $q \in Q$ and move vector $\mathbf{m} \in \mathcal{M}^{\mathrm{Agt}}$ to a state $q' = \mathrm{Edge}(q, \mathbf{m})$ satisfying $(q, q') \in R$;
-- for each $a \in \mathrm{Agt}$, $\sim_a$ is an [equivalence relation](../../../../Order/ordered-sets/equivalence-relation.md) on $Q$, called the *observation relation* of agent $a$.
+- for each $a \in \mathrm{Agt}$, $\sim_a$ is an [equivalence relation](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md) on $Q$, called the *observation relation* of agent $a$.
 
 Under the standing convention of Laroussinie, Markey and Sangnier, every move is available to every agent at every state, that is, $\mathrm{Mov}(q, a) = \mathcal{M}$ for all $q \in Q$ and $a \in \mathrm{Agt}$. For a move vector $\mathbf{m} \in \mathcal{M}^{\mathrm{Agt}}$ and $a \in \mathrm{Agt}$, write $\mathbf{m}[a]$ for the move of agent $a$ in $\mathbf{m}$.
 
@@ -29,11 +29,13 @@ Given a coalition strategy $f_A$ and a finite path $\pi \in \mathrm{Path}$, an i
 
 The source's claims beyond the statement above. Laroussinie, Markey and Sangnier define CGSOs as finite-state structures with finite move sets and assume without loss of generality (with respect to the existence of specific strategies) that $\mathrm{Mov}(q, a) = \mathcal{M}$ for all $q \in Q$ and $a \in \mathrm{Agt}$ (Section 2.1, Definition 1 and the paragraph below it, p. 44). Notice that when $Q \neq \varnothing$ and $\mathcal{M} \neq \varnothing$, the requirement $(q, \mathrm{Edge}(q, \mathbf{m})) \in R$ forces $R$ to be total on $Q$; when $Q = \varnothing$, no path or state exists at which a formula can be evaluated, and in a TBGSO with $Q \neq \varnothing$ the existence of $\mathrm{Own} : Q \to \mathrm{Agt}$ forces $\mathrm{Agt} \neq \varnothing$. On p. 45 the source prints $\mathrm{last}(\rho) = \rho(|\rho|)$ and writes $|\pi| \le i < |\rho| - 1$ for the positions controlled by $f_A$ along a finite or infinite extension of $\pi$; with $0$-based indexing ($0 \le i < |\rho|$), the last element of a finite path $\rho$ is $\rho(|\rho| - 1)$, and the first transition after $\pi$ leaves position $|\pi| - 1$ (matching the `Out` convention on [ATL with strategy contexts](../atl-with-strategy-contexts.md)).
 
+The full-observation counterparts of these notions in the parent folder are [Game](../game.md), [Is Turn Based](../is-turn-based.md), [Strategy](../strategy.md), [Update](../update.md), [Revoke](../revoke.md) and [Is Outcome](../is-outcome.md). The notions above are stated separately because they differ from those: the sets of states and moves are finite, every move is available to every agent at every state, each agent has an observation relation, and strategies may be required to be compatible with it.
+
 ## Depends on
 
 - [ATL with strategy contexts](../atl-with-strategy-contexts.md)
 - [Kripke model](../../../modal-logic/kripke-semantics/kripke-model.md)
-- [Equivalence relation](../../../../Order/ordered-sets/equivalence-relation.md)
+- [Equivalence relation](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
 
 ## Proof depends on
 

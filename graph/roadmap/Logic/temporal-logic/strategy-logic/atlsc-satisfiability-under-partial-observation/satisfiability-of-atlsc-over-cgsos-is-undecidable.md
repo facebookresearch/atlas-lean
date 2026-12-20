@@ -4,7 +4,7 @@ For each of the four logics $\mathrm{ATL}^*_{sc}$, $\mathrm{ATL}_{sc}$, $\mathrm
 
 ## Remarks
 
-The source's claims beyond the statement above. Laroussinie, Markey and Sangnier state undecidability for all four logics as Theorem 16 (Section 5, p. 55), asserting it also when restricted to turn-based structures; the gap in their printed turn-based reduction is recorded on the folder overview. The concurrent-structure statement is settled by their reduction from finite $\mathrm{S5}^3$ satisfiability (pp. 55–56), which adapts the full-observation undecidability results of Troquard and Walther (Section 4.2, Theorem 2 (iii) and Corollary 1, pp. 10–12, for the revocation-free fragment with $n \ge 3$ agents) and Laroussinie and Markey (Section 5.1, Corollary 17, p. 26). The sources fix no coding of formulas; the page adds the coding.
+The source's claims beyond the statement above. Laroussinie, Markey and Sangnier state undecidability for all four logics as Theorem 16 (Section 5, p. 55), asserting it also when restricted to turn-based structures. The concurrent-structure statement is settled by their reduction from finite $\mathrm{S5}^3$ satisfiability (pp. 55–56), which adapts the full-observation undecidability results of Troquard and Walther (Section 4.2, Theorem 2 (iii) and Corollary 1, pp. 10–12, for the revocation-free fragment with $n \ge 3$ agents) and Laroussinie and Markey (Section 5.1, Corollary 17, p. 26). The source's problem fixes one observation relation for all agents (Section 5, p. 55), while the [partial-observation satisfiability problem](atlsc-under-partial-observation.md) allows one per agent; the reduction covers both versions, since [From a finite S5ⁿ model to a concurrent game structure with partial observation](s5n-model-to-cgso-satisfaction.md) builds a CGSO with uniform observation and [From a concurrent game structure with partial observation to a finite S5ⁿ model](cgso-satisfaction-to-s5n-model.md) applies to every CGSO. The sources fix no coding of formulas; the page adds the coding.
 
 ## Depends on
 
@@ -16,7 +16,7 @@ The source's claims beyond the statement above. Laroussinie, Markey and Sangnier
 
 - [Satisfiability of the product modal logic S5ⁿ over finite models is undecidable for n ≥ 3](finite-satisfiability-of-s5n-is-undecidable.md)
 - [Equivalence of finite S5ⁿ satisfiability and partial-observation ATLsc satisfiability](s5n-satisfiability-reduces-to-atlsc-cgso.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
