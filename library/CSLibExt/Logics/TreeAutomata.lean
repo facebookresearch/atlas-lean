@@ -10,6 +10,7 @@ module
 public import Cslib.Foundations.Data.OmegaSequence.Defs
 public import Cslib.Foundations.Data.OmegaSequence.InfOcc
 public import CSLibExt.Logics.S2S
+public import Mathlib.Computability.DFA
 public import Mathlib.Data.Set.Basic
 
 /-!
@@ -56,6 +57,17 @@ open Cslib.Logic.S2S
 /-- Infinite (binary) tree over `A`: a map from `S2S.Node` (`{0,1}*`) to `A`.
 `T^ω_A` is the type itself (all such maps). -/
 abbrev Tree (A : Type*) := Node → A
+
+/-- An infinite binary tree with labels in `A` is regular if some deterministic finite automaton
+on bits has an output map from states to `A` such that, for each node `w`, its label is the
+output of the state reached by reading `w` from the start state. At the root, the word is empty
+and the label is the output of the start state. The accepting set plays no role.
+
+Source: [W. Thomas, *Languages, Automata, and Logic*
+(Bericht 9607, Definition 6.17)][thomas1996languages] (not read; unverified). -/
+def Tree.IsRegular {A : Type*} (t : Tree A) : Prop :=
+  ∃ (Q : Type) (_ : Finite Q) (B : DFA Bool Q) (output : Q → A),
+    ∀ w : Node, t w = output (B.eval w)
 
 /-- States occurring infinitely often along a path: `In(ρ|π)` via `infOcc`
 of `n ↦ ρ (π.take n)`. -/
