@@ -17,10 +17,11 @@ import Mathlib.Tactic.NormNum
 # Tests for the self-correction of Reed–Muller codes
 
 Over $\mathbb F_3$ with one variable, order $d = 1$ and the nodes $S = \{1, 2\}$, the Lagrange
-weights at $0$ are $2$ and $-1$, so the decoder returns $2 w(x + v) - w(x + 2v)$. The codeword
+weights at $0$ are $2$ and $-1$, and the decoder returns $2 w(x + v) - w(x + 2v)$. The codeword
 $p(y) = y + 1$ corrupted at $y = 0$ is decoded correctly at $x = 1$ along the direction $v = 0$
-and wrongly along $v = 1$; at most $2 \cdot 1$ directions err, and the decoder succeeds with
-probability at least $1 - 2/3$. The restriction of $X_0 + 1$ to a line is evaluated directly.
+and wrongly along $v = 1$; at most $2$ directions err, and the decoder succeeds with probability
+at least $1 - 2/3$. The restriction of $X_0 + 1$ to the line through $1$ with direction $2$ takes
+the value $1$ at $t = 1$ and has degree at most $1$.
 -/
 
 @[expose] public section
@@ -44,8 +45,8 @@ private theorem word_mem : word ∈ Cslib.CodingTheory.ReedMuller.code (ZMod 3) 
     (MvPolynomial.totalDegree_add _ _).trans (max_le (by simp) (by simp)),
     fun y => by simp [word]⟩
 
-/-- The restriction of $X_0 + 1$ to the line through $1$ with direction $2$ takes the value
-$(1 + 2) + 1 = 1$ at $t = 1$, and has degree at most $1$. -/
+/-- The restriction of $X_0 + 1$ to the line through $1$ with direction $2$ takes the value $1$ at
+$t = 1$, and has degree at most $1$. -/
 example : (lineRestriction (MvPolynomial.X 0 + MvPolynomial.C 1 : MvPolynomial (Fin 1) (ZMod 3))
       ![1] ![2]).eval 1 = 1 ∧
     (lineRestriction (MvPolynomial.X 0 + MvPolynomial.C 1 : MvPolynomial (Fin 1) (ZMod 3))

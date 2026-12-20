@@ -18,9 +18,7 @@ public import Mathlib.Probability.Distributions.Uniform
 To read a codeword $p \in \mathrm{RM}_q(m, d)$ at a point $x$ from a received word $w$, the
 interpolation decoder picks a direction $v$, queries $w$ at the points $x + \nu v$ for the nodes
 $\nu$ of a set $S$ of $d + 1$ nonzero field elements, and returns $h(0)$ for the interpolant $h$ of
-degree at most $d$ of these values. The restriction of $p$ to a line has degree at most $d$, so the
-decoder is exact on uncorrupted lines; each query point is a bijective image of the direction,
-which bounds the number of bad directions by $(d + 1)$ times the number of corrupted points.
+degree at most $d$ of these values.
 
 ## Main definitions
 
@@ -81,7 +79,7 @@ theorem eval_lineRestriction (P : MvPolynomial σ F) (x v : σ → F) (t : F) :
 over a field $F$ and points $x, v \in F^\sigma$, the restriction $t \mapsto P(x + t v)$ is a
 univariate polynomial of degree at most the total degree of $P$.
 
-Source: derived here, from Mathlib's `MvPolynomial.aeval_natDegree_le`. -/
+Source: derived here, as a corollary of Mathlib's `MvPolynomial.aeval_natDegree_le`. -/
 theorem natDegree_lineRestriction_le (P : MvPolynomial σ F) (x v : σ → F) :
     (lineRestriction P x v).natDegree ≤ P.totalDegree := by
   simpa [lineRestriction] using MvPolynomial.aeval_natDegree_le (n := 1) P le_rfl _ fun i =>
@@ -92,9 +90,8 @@ theorem natDegree_lineRestriction_le (P : MvPolynomial σ F) (x v : σ → F) :
 variable [DecidableEq F]
 
 /-- **Line interpolant.** For a set $S$ of nodes in a field $F$ with decidable equality, a received
-word
-$w : F^\sigma \to F$, a point $x$ and a direction $v$, the Lagrange interpolant of degree less than
-$|S|$ of the values $w(x + \nu v)$ at the nodes $\nu \in S$.
+word $w : F^\sigma \to F$, a point $x$ and a direction $v$, the Lagrange interpolant of degree less
+than $|S|$ of the values $w(x + \nu v)$ at the nodes $\nu \in S$.
 
 Source: derived here. -/
 noncomputable def lineInterpolant (S : Finset F) (w : (σ → F) → F) (x v : σ → F) : F[X] :=
@@ -112,19 +109,17 @@ noncomputable def interpolationDecode (S : Finset F) (w : (σ → F) → F) (x v
   (lineInterpolant S w x v).eval 0
 
 /-- **Lagrange weight at zero.** For a set $S$ of nodes in a field $F$ with decidable equality and a
-node $\nu$, the value
-$\lambda_\nu = \prod_{\mu \in S \setminus \{\nu\}} (0 - \mu)/(\nu - \mu)$ at $0$ of the Lagrange
-basis polynomial of $\nu$.
+node $\nu$, the value $\lambda_\nu = \prod_{\mu \in S \setminus \{\nu\}} (0 - \mu)/(\nu - \mu)$ at
+$0$ of the Lagrange basis polynomial of $\nu$.
 
 Source: derived here. -/
 noncomputable def lagrangeWeight (S : Finset F) (ν : F) : F :=
   (Lagrange.basis S (fun t => t) ν).eval 0
 
 /-- **The decoder is a weighted sum of the queries.** For a set $S$ of nodes in a field $F$ with
-decidable equality, a
-received word $w : F^\sigma \to F$, a point $x$ and a direction $v$, the interpolation decoder
-returns $\sum_{\nu \in S} \lambda_\nu\, w(x + \nu v)$, where $\lambda_\nu$ is the Lagrange weight at
-$0$ of the node $\nu$.
+decidable equality, a received word $w : F^\sigma \to F$, a point $x$ and a direction $v$, the
+interpolation decoder returns $\sum_{\nu \in S} \lambda_\nu\, w(x + \nu v)$, where $\lambda_\nu$ is
+the Lagrange weight at $0$ of the node $\nu$.
 
 Source: derived here. -/
 theorem interpolationDecode_eq_sum (S : Finset F) (w : (σ → F) → F) (x v : σ → F) :
@@ -134,12 +129,12 @@ theorem interpolationDecode_eq_sum (S : Finset F) (w : (σ → F) → F) (x v : 
   exact Finset.sum_congr rfl fun ν _ => mul_comm _ _
 
 /-- **Characterization of the line interpolant.** For a set $S$ of $d + 1$ nodes in a field $F$ with
-decidable equality, a received word
-$w : F^\sigma \to F$, a point $x$ and a direction $v$, the line interpolant has degree at most $d$
-and takes the value $w(x + \nu v)$ at every node $\nu \in S$; every polynomial $g$ of degree at most
-$d$ with these values is the line interpolant.
+decidable equality, a received word $w : F^\sigma \to F$, a point $x$ and a direction $v$, the line
+interpolant has degree at most $d$ and takes the value $w(x + \nu v)$ at every node $\nu \in S$;
+every polynomial $g$ of degree at most $d$ with these values is the line interpolant.
 
-Source: derived here. -/
+Source: derived here, from Mathlib's `Lagrange.degree_interpolate_le`,
+`Lagrange.eval_interpolate_at_node` and `Lagrange.eq_interpolate_of_eval_eq`. -/
 theorem lineInterpolant_spec {S : Finset F} {d : ℕ} (hS : S.card = d + 1) (w : (σ → F) → F)
     (x v : σ → F) :
     (lineInterpolant S w x v).degree ≤ d ∧
