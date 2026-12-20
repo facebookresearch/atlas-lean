@@ -182,7 +182,7 @@ private theorem prefix_projected_unit :
   exact ⟨originalClass_coordinate, originalClass_ne_zero⟩
 
 private abbrev F₂ : C ⥤ C := MonoidalCategory.tensorLeft (ModuleCat.of ℤ (ZMod 2))
-private instance : F₂.Additive := by infer_instance
+private instance instF₂Additive : F₂.Additive := by infer_instance
 
 private def mappedRowIso (M : C) :
     mapBicomplex F₂ (unitRow M) ≅ unitRow (F₂.obj M) :=

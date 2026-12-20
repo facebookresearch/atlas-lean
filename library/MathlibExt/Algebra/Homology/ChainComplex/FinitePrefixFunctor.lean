@@ -31,9 +31,6 @@ universe u v
 
 variable (D : Type u) [Category.{v} D] [Abelian D]
 
-private abbrev nativePrefixFunctor (N : ℕ) : ChainComplex D ℕ ⥤ ChainComplex D ℕ :=
-  (ComplexShape.embeddingDownNatInitialSegment N).stupidTruncFunctor D
-
 /-- Finite prefixes act on chain maps through the canonical native truncation comparison.
 
 \(P_N(f)=e_Q\operatorname{trunc}_N(f)e_R^{-1}\).
@@ -42,10 +39,12 @@ Source: derived here. -/
 def rowPrefixFunctor (N : ℕ) : ChainComplex D ℕ ⥤ ChainComplex D ℕ where
   obj Q := rowPrefix Q N
   map {Q R} f := (rowPrefixNativeIso Q N).hom ≫
-    (nativePrefixFunctor D N).map f ≫ (rowPrefixNativeIso R N).inv
+    ((ComplexShape.embeddingDownNatInitialSegment N).stupidTruncFunctor D).map f ≫
+      (rowPrefixNativeIso R N).inv
   map_id Q := by
     change (rowPrefixNativeIso Q N).hom ≫
-      (nativePrefixFunctor D N).map (𝟙 Q) ≫ (rowPrefixNativeIso Q N).inv =
+      ((ComplexShape.embeddingDownNatInitialSegment N).stupidTruncFunctor D).map (𝟙 Q) ≫
+      (rowPrefixNativeIso Q N).inv =
         𝟙 (rowPrefix Q N)
     rw [Functor.map_id, Category.id_comp, Iso.hom_inv_id]
   map_comp f g := by
@@ -70,9 +69,11 @@ def rowPrefixFunctorNativeIso (N : ℕ) :
     rowPrefixFunctor D N ≅
       (ComplexShape.embeddingDownNatInitialSegment N).stupidTruncFunctor D :=
   NatIso.ofComponents (fun Q => rowPrefixNativeIso Q N) (fun {Q R} f => by
-    change ((rowPrefixNativeIso Q N).hom ≫ (nativePrefixFunctor D N).map f ≫
+    change ((rowPrefixNativeIso Q N).hom ≫
+      ((ComplexShape.embeddingDownNatInitialSegment N).stupidTruncFunctor D).map f ≫
         (rowPrefixNativeIso R N).inv) ≫ (rowPrefixNativeIso R N).hom =
-      (rowPrefixNativeIso Q N).hom ≫ (nativePrefixFunctor D N).map f
+      (rowPrefixNativeIso Q N).hom ≫
+      ((ComplexShape.embeddingDownNatInitialSegment N).stupidTruncFunctor D).map f
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id])
 
 /-- The original prefix inclusion commutes with arbitrary chain maps.
@@ -87,12 +88,14 @@ theorem rowPrefixFunctor_map_iota (N : ℕ) {Q R : ChainComplex D ℕ} (f : Q �
     (rowPrefixNativeIso_hom_iota Q N).symm
   have hR : rowPrefixι R N = (rowPrefixNativeIso R N).hom ≫ R.ιStupidTrunc e :=
     (rowPrefixNativeIso_hom_iota R N).symm
-  have hn : (nativePrefixFunctor D N).map f ≫ R.ιStupidTrunc e =
+  have hn : ((ComplexShape.embeddingDownNatInitialSegment N).stupidTruncFunctor D).map f ≫
+      R.ιStupidTrunc e =
       Q.ιStupidTrunc e ≫ f := by
     change HomologicalComplex.stupidTruncMap f e ≫ R.ιStupidTrunc e =
       Q.ιStupidTrunc e ≫ f
     exact HomologicalComplex.ιStupidTrunc_naturality (φ := f) (e := e)
-  change ((rowPrefixNativeIso Q N).hom ≫ (nativePrefixFunctor D N).map f ≫
+  change ((rowPrefixNativeIso Q N).hom ≫
+      ((ComplexShape.embeddingDownNatInitialSegment N).stupidTruncFunctor D).map f ≫
       (rowPrefixNativeIso R N).inv) ≫ rowPrefixι R N = rowPrefixι Q N ≫ f
   rw [hQ, hR]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
