@@ -25,7 +25,7 @@ precisely for endpoint-valued scores on the positive-mass atoms with $m=B/e$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 10.49, p. 320, gives the entropy functional of a nonnegative
-score. For natural logarithms, the sharp range bound with a prescribed mean, its exact deficit,
+score. For natural logarithms, the range bound with a prescribed mean, its exact deficit,
 and the maximum B/e over all means on [0,B] are proved here. -/
 theorem bounded_score_entropy_ceiling {I : Type*} [Fintype I] (p x : I → ℝ) (B : ℝ)
     (hp : ∀ i, 0 ≤ p i) (mass : ∑ i, p i = 1) (hb : 0 < B)
