@@ -18,15 +18,16 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open MeasureTheory ProbabilityTheory Complex
 
-/-- **Two incommensurate characteristic-function samples identify a Gaussian law.**
-At a nonzero frequency $u$, equal samples force equal variances and give exactly the
-ambiguity $u(a-b)\in 2\pi\mathbb Z$ for the means. Sampling additionally at an irrational
-multiple of the first frequency removes all nonzero periods. Variance zero is allowed.
+/-- **Characteristic-function samples at 1 and at an irrational frequency identify a Gaussian
+law.** Let $a,b$ be real means and $v,w$ nonnegative variances. At a nonzero frequency $u$,
+the characteristic functions of the two Gaussian laws agree exactly when $v=w$ and
+$u(a-b)\in 2\pi\mathbb Z$. Equal samples at frequency $1$ and at an irrational frequency $t$
+hold exactly when $a=b$ and $v=w$. Variance zero is allowed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Notation 11.1, p. 328, introduces the standard Gaussian and equation
 (11.6), p. 336, gives its real moment-generating function. The complex characteristic-function
-identification from two incommensurate frequencies, and the single-frequency period ambiguity,
+identification from the frequencies $1$ and $t$, and the single-frequency period ambiguity,
 are proved here for arbitrary means and nonnegative variances. -/
 theorem gaussian_two_frequency_identification (a b : ℝ) (v w : NNReal) (t : ℝ) (ht : Irrational t) :
     let F := fun m (s : NNReal) u => charFun (gaussianReal m s) u
