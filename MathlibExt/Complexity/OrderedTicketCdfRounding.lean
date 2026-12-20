@@ -28,10 +28,11 @@ draft, §15.1, polynomial-time computable distributions, equations (4)–(5), p.
 cumulative probabilities in the source. -/
 def cut (g x : Nat) := (x+g/2)/g
 
-/-- **Issue the difference of consecutive rounded ticket cuts to an ordered outcome.**
-The input table gives cumulative mass after each prefix. For nondecreasing tables these
-differences telescope, whereas separately rounding the individual masses need not conserve
-the overall ticket count.
+/-- **Issue the truncated difference of consecutive rounded ticket cuts to an ordered outcome.**
+The input table $F$ gives cumulative mass after each prefix, and outcome $i$ receives
+$\mathrm{cut}_g(F(i+1))-\mathrm{cut}_g(F(i))$, a truncated subtraction in $\mathbb N$ that is
+zero when the cut decreases. The theorem below shows that for nondecreasing tables these
+differences telescope.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §15.1, polynomial-time computable distributions, equations (4)–(5), p. 271,
