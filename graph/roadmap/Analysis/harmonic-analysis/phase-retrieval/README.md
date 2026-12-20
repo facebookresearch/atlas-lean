@@ -16,6 +16,7 @@ Finite-dimensional phase retrieval injectivity ($2n - 1$ real complement propert
 - [Thakur's sampling theorem for real bandlimited phase retrieval](bandlimited-real-phase-retrieval-thakur.md)
 - [Holomorphic phase retrieval in Bargmann–Fock space](holomorphic-phase-retrieval-on-bargmann-fock-space.md)
 - [Holomorphic phase retrieval via arithmetic progressions](holomorphic-phase-retrieval-via-arithmetic-progressions.md)
+- [Two far-field intensity coefficients recover a compactly supported Schrödinger datum on the line](two-far-field-coefficients-determine-the-fourier-phase.md)
 - [Stable Gabor phase retrieval in Gaussian shift-invariant spaces](shift-invariant-space-gabor-phase-retrieval.md)
 - [Banach-lattice characterization of phase retrieval via disjoint supports](banach-lattice-phase-retrieval-and-disjoint-support.md)
 - [Infinite-dimensional stable phase retrieval in function spaces](infinite-dimensional-stable-phase-retrieval-in-function-spaces.md)
