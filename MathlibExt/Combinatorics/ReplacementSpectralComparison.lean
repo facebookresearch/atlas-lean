@@ -18,9 +18,12 @@ public import Mathlib.Data.ZMod.Basic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.9(1)–(2), p. 125. Vadhan asks for existence of a positive spectral expansion
-function and a conversion to degree three, suggesting comparison with zigzag. The finite mixture
-coefficients, sufficient constants and port construction proved here are not credited to the
-exercise.
+function and a conversion to degree three, suggesting comparison with zigzag. The mixture
+coefficients $D^2/(D+1)^3$ and $1-D^2/(D+1)^3$ of the cube are those of O. Reingold, S. Vadhan
+and A. Wigderson, *Entropy waves, the zig-zag graph product, and new constant-degree
+expanders*, Ann. of Math. 155 (2002), §6.2, Theorem 6.4 and its proof, p. 183 (not read;
+unverified). The sufficient constants of the gap bound and of the degree-three
+specialization, and the reflection cloud, are not credited to the exercise.
 -/
 
 public section
@@ -83,8 +86,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 of the cube into the zig-zag part and a regular remainder is from the proof of Theorem 6.4 in
 O. Reingold, S. Vadhan and A. Wigderson, *Entropy waves, the zig-zag graph product, and new
 constant-degree expanders*, Ann. of Math. 155 (2002), §6.2, p. 183 (not read; unverified).
-The unnormalized counting form, with exactly $D^2$ cloud-cross-cloud labels per start, is
-derived here. -/
+It is stated here in counts, that is, multiplied through by $(D+1)^3$. -/
 theorem cube_remainder : let d : ℝ := Fintype.card L; let R := (replacement G H).adjMatrix
     let Z := (G.zigzag H).adjMatrix; let Q := R ^ 3 - Z
     (∀ i j, 0 ≤ Q i j) ∧ Qᵀ = Q ∧
