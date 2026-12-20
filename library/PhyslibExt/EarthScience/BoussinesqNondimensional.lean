@@ -32,6 +32,9 @@ not an existence or stability theorem. No critical Rayleigh number is asserted.
 
 ## iii. References
 
+- [J. K. Hunter, *Notes on Partial Differential Equations*][hunter2014pde]
+- [J. Lebl, *Basic Analysis II: Introduction to Real Analysis, Volume II*][lebl2026basic2]
+- [D. H. Rothman, *Nonlinear Dynamics: Chaos, Lectures 17–18*][rothman2022lec1718]
 - [D. Slinn, *Hydrodynamic Stability, Lecture 11*][slinn2020lecture11]
 -/
 
@@ -40,13 +43,19 @@ not an existence or stability theorem. No critical Rayleigh number is asserted.
 namespace EarthScience.Boussinesq
 
 /-- A real-valued scalar field $f : \mathbb{R}^4 \to \mathbb{R}$ on one time coordinate
-(index $0$) and three spatial coordinates (indices $1, 2, 3$). -/
+(index $0$) and three spatial coordinates (indices $1, 2, 3$).
+
+Source: derived here. -/
 abbrev ScalarField := (Fin 4 → ℝ) → ℝ
 
 /-- For a coordinate $i \in \{0, 1, 2, 3\}$, a scalar field $f : \mathbb{R}^4 \to \mathbb{R}$,
 and a point $z \in \mathbb{R}^4$, the partial derivative $\partial_i f(z)$ defined as the
 derivative of $a \mapsto f(z[i \mapsto a])$ at $z_i$, taking the value $0$ where that
-derivative does not exist. -/
+derivative does not exist.
+
+Source: [J. Lebl, *Basic Analysis II: Introduction to Real Analysis, Volume II*
+(§8.3.2, Definition 8.3.8, p. 39)][lebl2026basic2] (extended to all of $\mathbb{R}^4$ with
+value $0$ where the derivative does not exist). -/
 noncomputable def partialAt (i : Fin 4) (f : ScalarField) (z : Fin 4 → ℝ) : ℝ :=
   deriv (fun a ↦ f (Function.update z i a)) (z i)
 
@@ -63,19 +72,27 @@ noncomputable def scaledPoint (H κ : ℝ) (z : Fin 4 → ℝ) : Fin 4 → ℝ :
 spacetime point $z \in \mathbb{R}^4$, the restored dimensional field
 $z \mapsto c + A\,f(\tilde{z})$, where
 $\tilde{z} = (\kappa z_0 / H^2, z_1 / H, z_2 / H, z_3 / H)$ (with division by $0$ evaluating
-to $0$ when $H = 0$). -/
+to $0$ when $H = 0$).
+
+Source: derived here. -/
 noncomputable def restore (H κ offset amplitude : ℝ) (f : ScalarField) : ScalarField :=
   fun z ↦ offset + amplitude * f (scaledPoint H κ z)
 
 /-- For a scalar field $f : \mathbb{R}^4 \to \mathbb{R}$ and a spacetime point
 $z \in \mathbb{R}^4$, the spatial Laplacian $\sum_{j=1}^{3} \partial_j (\partial_j f)(z)$,
-omitting the time coordinate $0$. -/
+omitting the time coordinate $0$.
+
+Source: [J. K. Hunter, *Notes on Partial Differential Equations*
+(Chapter 2, p. 19)][hunter2014pde] (restricted to the three spatial coordinates $1, 2, 3$). -/
 noncomputable def laplacian (f : ScalarField) (z : Fin 4 → ℝ) : ℝ :=
   ∑ j : Fin 3, partialAt j.succ (partialAt j.succ f) z
 
 /-- For a three-component velocity field $u = (u_1, u_2, u_3)$, a scalar field
 $f : \mathbb{R}^4 \to \mathbb{R}$, and a spacetime point $z \in \mathbb{R}^4$, the material
-derivative $\partial_0 f(z) + \sum_{j=1}^{3} u_j(z)\,\partial_j f(z)$. -/
+derivative $\partial_0 f(z) + \sum_{j=1}^{3} u_j(z)\,\partial_j f(z)$.
+
+Source: [D. H. Rothman, *Nonlinear Dynamics: Chaos, Lectures 17–18*
+(§1.3.1, p. 6)][rothman2022lec1718]. -/
 noncomputable def material (u : Fin 3 → ScalarField) (f : ScalarField) (z : Fin 4 → ℝ) : ℝ :=
   partialAt 0 f z + ∑ j : Fin 3, u j z * partialAt j.succ f z
 
@@ -87,7 +104,11 @@ incompressibility $\sum_{j=1}^{3} \partial_j u_j(z) = 0$; for each spatial index
 $j \in \{1, 2, 3\}$, the momentum balance
 $c_{\mathrm{in}}\,(\partial_0 u_j + u \cdot \nabla u_j)(z) = -c_p\,\partial_j p(z) +
 \nu\,\nabla^2 u_j(z) + c_b\,(T(z) - T_{\mathrm{ref}})\,\delta_{j, 3}$; and the heat equation
-$(\partial_0 T + u \cdot \nabla T)(z) = \kappa\,\nabla^2 T(z)$. -/
+$(\partial_0 T + u \cdot \nabla T)(z) = \kappa\,\nabla^2 T(z)$.
+
+Source: [D. H. Rothman, *Nonlinear Dynamics: Chaos, Lectures 17–18*
+(§1.6.1, p. 16)][rothman2022lec1718] (parameterised by six real coefficients to cover both
+the dimensional and nondimensional forms). -/
 def EquationsAt (inertia pressure viscosity buoyancy diffusivity reference : ℝ)
     (u : Fin 3 → ScalarField) (p T : ScalarField) (z : Fin 4 → ℝ) : Prop :=
   (∑ j : Fin 3, partialAt j.succ (u j) z) = 0 ∧
