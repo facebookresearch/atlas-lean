@@ -23,14 +23,14 @@ Both optimizations allow randomized policies depending on the entire history.
 - [General-sum stochastic game](general-sum-stochastic-game.md)
 - [History of a fixed-sum stochastic game](../history.md)
 - [Policy in a fixed-sum stochastic game](../policy.md)
-- [One-stage update in a stochastic game](../../../../../GameTheory/not-yet-classified/part-02/stochastic-value-iteration/update.md)
-- [Matrix Game Value](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-value.md)
-- [Maximin strategy of a zero-sum matrix game](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/optimal-strategies-of-a-zero-sum-matrix-game-for/is-maximin-strategy.md)
+- [One-stage update in a stochastic game](../../../../../../GameTheory/not-yet-classified/part-02/stochastic-value-iteration/update.md)
+- [Matrix Game Value](../../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-value.md)
+- [Maximin strategy of a zero-sum matrix game](../../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/optimal-strategies-of-a-zero-sum-matrix-game-for/is-maximin-strategy.md)
 
 ## Proof depends on
 
-- [Von Neumann's minimax theorem](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-minimax.md)
-- [Saddle point of a matrix game](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-exists-is-saddle-point-on.md)
+- [Von Neumann's minimax theorem](../../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-minimax.md)
+- [Saddle point of a matrix game](../../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-exists-is-saddle-point-on.md)
 - [A deterministic adversary attains the guaranteed value in a fixed-sum stochastic game](../exists-deterministic-minimizer.md)
 
 ## Sources
