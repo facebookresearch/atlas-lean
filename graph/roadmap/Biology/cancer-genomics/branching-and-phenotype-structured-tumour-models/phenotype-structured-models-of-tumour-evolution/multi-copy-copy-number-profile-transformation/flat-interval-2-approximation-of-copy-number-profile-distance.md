@@ -16,7 +16,15 @@ Positions in one flat interval need the same net change, so they can always be m
 
 ## Depends on
 
-- [Strong NP-hardness of the copy-number profile transformation problem](strong-np-hardness-of-copy-number-profile-transformation.md)
+- [Copy-number profiles](../part-02/profile.md)
+- [Events](../part-02/event.md)
+- [Applying an event](../part-02/apply.md)
+- [Cost functions](../part-02/cost-function.md)
+- [Unit-cost functions](../part-02/is-unit-cost.md)
+- [The unconstrained cost function](../part-02/any.md)
+- [Transformation distance](../part-02/distance.md)
+- [Profiles without null positions](../part-02/no-null-position.md)
+- [Difference vector](../part-02/difference.md)
 
 ## Sources
 
