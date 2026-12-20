@@ -23,15 +23,13 @@ import Mathlib.Order.Interval.Finset.Nat
 /-!
 # CODE GENERATION WITH UNFIXED VARIABLE LOCATIONS belongs to NP
 
-The number of variables is in binary. Rather than listing a location for every variable,
-the certificate gives locations for each instruction and its target. After choosing one row
-per instruction, pairwise checks make those locations a partial injection. Reserving second
-bytes leaves a simple capacity test: the number of instructions, variables and reserved bytes
-plus a slack must equal the memory size. A permutation of the available bytes then extends the
-partial injection to all variables.
+The instance encodes the number of variables in binary. The certificate records the instruction
+count, a list of reserved second bytes and its length, a slack value, and a table of rows.
+Each row gives an instruction index, the locations of the instruction and its target, and a
+distance witness.
 
-The verifier uses loops over frames and binary addition on the raw fields, including
-noncanonical encodings. It checks a short span by adding the distance to the smaller address.
+The verifier checks row coverage, pairwise consistency, memory capacity and instruction spans.
+It uses loops over frames and binary addition on the raw fields, including noncanonical encodings.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocations
@@ -76,7 +74,7 @@ private def valid (i : Input) (w : Cert) : Prop :=
 
 The first frame of the context holds the instance; its tail holds the certificate. A loop
 can pass a smaller context, e.g. just the target list and the current row for `compareRows`.
-The projections below decode only natural-number fields, so they work on noncanonical inputs.
+The projections below decode only natural-number fields and support noncanonical encodings.
 -/
 
 private def rowValues (r : Bits) : ℕ × ℕ × ℕ × ℕ :=
@@ -413,6 +411,8 @@ private theorem sound {i : Input} {w : Cert} (h : valid i w) :
       obtain ⟨r, hmem, he⟩ := ih (by omega)
       obtain ⟨s, hs, hs'⟩ := (hr r hmem).1.resolve_left (by omega)
       exact ⟨s, hs, by omega⟩
+  -- Choose one row per instruction. The pairwise checks make the locations of the
+  -- instructions and their targets a partial injection.
   choose a ha hk using fun k : Instr i => covers k.val (hn ▸ k.isLt)
   have ok (k : Instr i) := hr _ (ha k)
   let p (k : Instr i) := (a k).2.1
@@ -427,6 +427,8 @@ private theorem sound {i : Input} {w : Cert} (h : valid i w) :
     exact ⟨hpair.1, hpair.2.1.trans hkey,
       hpair.2.2.trans (key_injective i).eq_iff⟩
   have hmono : StrictMono p := fun k j hkj => (pair k j).1 hkj
+  -- The instruction, variable and reserved byte counts plus slack equal the memory size.
+  -- Removing the reserved second bytes leaves enough slots for every instruction and variable.
   let slots := Finset.Icc 1 i.2.2.2 \ w.2.2.2.1.toFinset
   have card : Fintype.card (Item i) ≤ Fintype.card ↥slots := by
     have bound := Finset.le_card_sdiff w.2.2.2.1.toFinset (Finset.Icc 1 i.2.2.2)
@@ -450,6 +452,7 @@ private theorem sound {i : Input} {w : Cert} (h : valid i w) :
     · exact (pair k j).2.1
     · exact eq_comm.trans ((pair j k).2.1.trans eq_comm)
     · exact (pair k j).2.2
+  -- A permutation of the available slots extends the partial injection to all variables.
   obtain ⟨g, hloc⟩ := extendLocations card u v he
   let f : Item i → ℕ := fun x => (g x).val
   have hf (k : Instr i) : f (.inl k) = p k := congrArg Subtype.val (hloc (.inl k))
