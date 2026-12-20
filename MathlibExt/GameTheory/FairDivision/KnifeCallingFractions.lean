@@ -82,10 +82,11 @@ theorem guarantee (n : ℕ) (f : ℕ → ℝ) (hf : ∀ i, f i ∈ Set.Icc (0 : 
         (mul_le_mul_of_nonneg_left (bound k le_rfl) (hf k).1)
 
 /-- **Uniqueness of proportional calling fractions.** In the normalized stopping model with
-$n$ calls, a schedule guarantees $1/(n+1)$ precisely when its $i$th fraction is $1/(n+1-i)$
-for every $0≤i<n$. Fractions after the final call have no effect. The $n$ successive pieces
-and the leftover sum to one, so at a proportional guarantee all are equal, not merely bounded
-below. The one-person case has no calls.
+$n$ calls and fractions $0≤f_i≤1$, a schedule guarantees $1/(n+1)$ (every attainable share
+is at least $1/(n+1)$) precisely when its $i$th fraction is $1/(n+1-i)$ for every $0≤i<n$.
+Fractions after the final call have no effect. When each earlier allocation is exactly at
+the calling threshold, the successive pieces and the remainder are then all $1/(n+1)$; an
+earlier cut can leave more. The one-person case has no calls.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Lemma 11.1.4, p. 194, proves sufficiency of the
