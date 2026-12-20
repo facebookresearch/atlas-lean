@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.MeasureTheory.Measure.Complex
 public import Mathlib.MeasureTheory.VectorMeasure.Variation.Basic
+import Mathlib.Analysis.RCLike.Lemmas
 import Mathlib.Logic.Encodable.Lattice
 
 /-!
@@ -129,3 +131,18 @@ theorem variation_eq_iSup_tsum_partition (v : VectorMeasure X V) {E : Set X}
     exact v.tsum_eNorm_le_variation_iUnion A hm hd
 
 end MeasureTheory.VectorMeasure
+
+namespace MeasureTheory.ComplexMeasure
+
+/-- **Absolute summability of complex masses.** Let $\nu$ be a complex measure on a measurable
+space $X$. If $(E_n)_{n \in \mathbb N}$ is a sequence of pairwise disjoint measurable subsets
+of $X$, then $\sum_n |\nu(E_n)|$ converges in $\mathbb R$.
+
+Source: [Shigeru Yamagami, *Notes on Tensor Product Measures* (2016, §1, Proposition 1.6(ii)–(iii),
+p. 4)][yamagami2016tensor] (not read; unverified). -/
+theorem summable_norm_of_disjoint {X : Type*} [MeasurableSpace X] (ν : ComplexMeasure X)
+    (E : ℕ → Set X) (hm : ∀ n, MeasurableSet (E n)) (hd : Pairwise (Disjoint on E)) :
+    Summable (fun n ↦ ‖ν (E n)‖) :=
+  (ν.m_iUnion hm hd).summable.norm
+
+end MeasureTheory.ComplexMeasure

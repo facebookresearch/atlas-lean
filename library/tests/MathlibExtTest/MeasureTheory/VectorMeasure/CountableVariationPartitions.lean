@@ -31,6 +31,10 @@ example : Summable (fun n ↦ ‖mass (atoms n)‖) :=
   mass.summable_norm_of_disjoint_of_variation_ne_top atoms (fun n ↦ .singleton n)
     disjoint_atoms (by unfold mass; finiteness)
 
+-- No finite-variation hypothesis is needed for a complex measure.
+example (ν : ComplexMeasure ℕ) : Summable (fun n ↦ ‖ν {n}‖) :=
+  ν.summable_norm_of_disjoint atoms (fun n ↦ .singleton n) disjoint_atoms
+
 -- On the empty set even the supremum over all countable partitions is zero.
 example : (⨆ (A : ℕ → Set ℕ) (_ : ∀ n, MeasurableSet (A n))
     (_ : Pairwise (Disjoint on A)) (_ : ⋃ n, A n = ∅), ∑' n, ‖mass (A n)‖ₑ) = 0 := by
