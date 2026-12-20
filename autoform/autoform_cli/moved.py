@@ -184,7 +184,7 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
     ledger = Ledger()
     moved: set[tuple[str, str]] = set()
     page_moved: dict[str, str] = {}
-    folder_moved: set[str] = set()
+    folder_moved: dict[str, str] = {}
     # Each article moved into each address, by kind: two such moves would make its history branch.
     arrived: set[tuple[str, str, str]] = set()
     claims: dict[str, dict[str, list[tuple[str, str]]]] = {"card": defaultdict(list), "statement": defaultdict(list)}
@@ -209,7 +209,7 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
             if kind == "page":
                 page_moved[row[kind]] = row["article_id"]
             else:
-                folder_moved.add(row[kind])
+                folder_moved[row[kind]] = row["article_id"]
             arrived.add((kind, row["article_id"], row["to"]))
             ledger.rows.append((kind, row[kind], row["to"]))
         elif set(row) == {"statement", "page", "replaced_by"}:
@@ -240,7 +240,8 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
                 break
             seen.add(at)
         page_conflict = page in page_moved and (at is None or page_moved[page] != at)
-        need(not page_conflict and page not in folder_moved and page not in folders,
+        folder_conflict = page in folder_moved and (at is None or folder_moved[page] != at)
+        need(not page_conflict and not folder_conflict and page not in folders,
              f"{LEDGER}: {page} is the last address of the retired "
              f"statement {statement}, and moved or was a retired card's too; an address has one owner")
     for kind, at_address in claims.items():

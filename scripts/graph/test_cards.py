@@ -3384,6 +3384,39 @@ class StatementRetirement(Vault):
         self.assertEqual((status, errors), (0, ""))
         self.assertEqual(made["replacements"], {af(24): {"kind": "page", "node": f"{g}/moved"}})
 
+    def test_a_folder_replacement_moves_out_of_the_retired_statement_address_only_after_the_retirement(self) -> None:
+        # Statement 20 was retired in place at g/node, replaced by folder 50 (e.g. an expansion into a subfolder);
+        # later folder 50 moves out of g/node to g/moved-folder. Moving out as 50 after the retirement is accepted
+        # (and the site hook redirects both page and folder routes for g/node to g/moved-folder); moving before the
+        # retirement or moving a different folder out of g/node is refused.
+        g = self.g
+        self.folder(f"{g}/moved-folder/README.md", "Moved", ["child.md"], {"id": af(50)})
+        self.leaf(f"{g}/moved-folder/child.md", 52, facts=None)
+        self.write()
+        retire = {"statement": af(20), "page": f"{g}/node", "replaced_by": af(50)}
+        move = {"folder": f"{g}/node", "to": f"{g}/moved-folder", "article_id": af(50)}
+        status, errors, made = self.check(retire, move)
+        self.assertEqual((status, errors), (0, ""))
+        self.assertEqual(made["replacements"], {af(50): {"kind": "folder", "node": f"{g}/moved-folder"}})
+        # Site hook replay redirects both the retired statement route and the old folder route to g/moved-folder.
+        hook = load_hook()
+        pages = hook.Pages(hook.read_index(site_index(hook)))
+        replacements = {article: (info["kind"], info["node"]) for article, info in made["replacements"].items()}
+        read = hook.read_ledger([(cards.MOVES, "".join(json.dumps(row) + "\n" for row in (retire, move)))])
+        routes = hook.history(read, pages, replacements)
+        self.assertEqual(routes[("page", f"{g}/node")], f"{g}/moved-folder")
+        self.assertEqual(routes[("folder", f"{g}/node")], f"{g}/moved-folder")
+        # Reversing order is refused by order_problems.
+        status, errors, _ = self.check(move, retire)
+        self.assertEqual(status, 1)
+        self.assertIn(f"{cards.MOVES}:1: it builds on line 2, below it; a file's rows come in the order they happened",
+                      errors)
+        # Moving a different folder out of g/node stays refused.
+        self.folder(f"{g}/other-folder/README.md", "Other", [], {"id": af(51)})
+        self.write()
+        self.assertRefused(retire, {"folder": f"{g}/node", "to": f"{g}/other-folder", "article_id": af(51)},
+                           error=f"{g}/node is the last address of the retired statement {af(20)} and moved")
+
     def test_a_final_replacement_moves_out_only_after_the_retirement_that_freed_the_address(self) -> None:
         # 20 is retired at g/node for 21, 21 at g/node-a for 24; 24 lives at g/node, then moves to g/moved.
         g = self.g

@@ -847,7 +847,9 @@ def check(files: Files, base: BaseLedger | None = None, live: Container[str] = f
             at = (statements if at in statements else retired)[at][0]
         page_move = chains["page"].get(address)
         page_conflict = page_move is not None and (at is None or page_move[1] != at)
-        if page_conflict or address in chains["folder"] or address in folders:
+        folder_move = chains["folder"].get(address)
+        folder_conflict = folder_move is not None and (at is None or folder_move[1] != at)
+        if page_conflict or folder_conflict or address in folders:
             errors.append(f"{MOVES}: {address} is the last address of the retired statement {statement} and moved or "
                           "was a retired card's too; an address has one owner")
         for kind, old, article in holders.get(address, []):
