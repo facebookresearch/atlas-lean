@@ -4,4 +4,6 @@ The statement that there are a real $\varepsilon > 0$ and a natural number $n_0$
 
 ## Sources
 
-- AIM workshop Graph Ramsey theory, problem list, Problem 7, https://www.overleaf.com/read/mnvcscjjysvg.
+- [AIM workshop, *Graph Ramsey theory* (problem list, Problem 7) (not read; unverified)][aimGraphRamsey].
+
+[aimGraphRamsey]: https://www.overleaf.com/read/mnvcscjjysvg
