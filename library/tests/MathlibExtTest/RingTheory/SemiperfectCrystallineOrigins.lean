@@ -14,7 +14,7 @@ import MathlibExt.RingTheory.WittVector.Frobenius
 The full original Witt kernel, literal p-completion and literal p-localization
 are retained. Finite evaluation is checked against the original hull and
 Witt coefficients on every p-nilpotent target, including zero algebras.
-The universal-envelope constructor remains separate Wanted work.
+The universal-envelope constructor is tested in `MathlibExtTest.RingTheory.UniversalWittPDEnvelope`.
 -/
 
 open MathlibExt.RingTheory.SemiperfectWittPDEnvelopes

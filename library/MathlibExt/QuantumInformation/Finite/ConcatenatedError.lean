@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -61,6 +62,41 @@ public theorem concatenatedError_le_of_depth {c ε : ℝ} (hc : 0 < c) {p : ℕ 
   rw [mul_comm ε c, ← Real.log_le_log_iff (pow_pos hp₀ _) hε₀, Real.log_pow]
   push_cast
   exact (div_le_iff_of_neg hlog).1 hpow
+
+open Asymptotics Filter Topology in
+/-- Fix $c > 0$ and an initial error $p$ with $0 < cp < 1$. As the target $\varepsilon$ tends to
+zero from above, the ceiling of $\log_2(\log(c\varepsilon)/\log(cp))$ truncated below at zero is
+$O(\log\log(1/\varepsilon))$.
+
+Source: derived here. -/
+public theorem concatenatedError_depth_isBigO {c p : ℝ} (hc : 0 < c) (hp₀ : 0 < c * p)
+    (hp₁ : c * p < 1) :
+    (fun ε : ℝ ↦ (⌈Real.logb 2 (Real.log (c * ε) / Real.log (c * p))⌉₊ : ℝ))
+      =O[𝓝[>] 0] (fun ε : ℝ ↦ Real.log (Real.log (1 / ε))) := by
+  let L := fun ε : ℝ ↦ Real.log (1 / ε)
+  have hL : Tendsto L (𝓝[>] 0) atTop := by
+    simpa only [L, one_div, Function.comp_def] using
+      Real.tendsto_log_atTop.comp tendsto_inv_nhdsGT_zero
+  -- Scaling the target shifts the inner logarithm by a constant.
+  let E := fun ε : ℝ ↦ -Real.log (c * ε)
+  have hE : E ~[𝓝[>] 0] L := by
+    have hconst : (fun _ : ℝ ↦ Real.log c) =o[𝓝[>] 0] L :=
+      (isLittleO_const_id_atTop (Real.log c)).comp_tendsto hL
+    refine (IsEquivalent.refl.sub_isLittleO hconst).congr_left ?_
+    filter_upwards [self_mem_nhdsWithin] with ε hε
+    change Real.log (1 / ε) - Real.log c = -Real.log (c * ε)
+    rw [one_div, Real.log_inv, Real.log_mul hc.ne' (ne_of_gt hε)]
+    ring
+  let a := -Real.log (c * p)
+  have ha : 0 < a := neg_pos.mpr (Real.log_neg hp₀ hp₁)
+  have htop := hE.symm.tendsto_atTop hL
+  have hdepth := (Real.tendsto_logb_atTop (by norm_num : (1 : ℝ) < 2)).comp
+    (htop.atTop_div_const ha)
+  have hlog : (fun x : ℝ ↦ Real.logb 2 (x / a)) =O[atTop] Real.log := by
+    simpa only [div_eq_mul_inv] using Real.isBigO_logb_mul_const_log_atTop (b := 2) a⁻¹
+  simpa only [Function.comp_def, E, a, neg_div_neg_eq, L] using
+    (isEquivalent_nat_ceil.comp_tendsto hdepth).isBigO.trans
+      ((hlog.comp_tendsto htop).trans (hE.log hL).isBigO)
 
 /-- If $0 < c$, every level has nonnegative error, the next error is at most `c` times the square of
 the last, and $p(0) = 0$, then $p(k) = 0$ for every $k$. -/

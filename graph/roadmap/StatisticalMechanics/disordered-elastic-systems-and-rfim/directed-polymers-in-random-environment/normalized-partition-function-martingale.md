@@ -29,7 +29,7 @@ $$
 
 - [Directed polymer partition function and Gibbs measure](directed-polymer-partition-function.md): multiplicative step-by-step increment identity for $W_n(\beta)$
 - [Martingale almost-sure convergence theorem](../../../Probability/martingales/martingale-convergence-theorems/exists-ae-tendsto-of-pos-part-bdd-2.md): almost-sure convergence of nonnegative $L^1$-bounded martingales
-- [Kolmogorov's zero–one law for independent σ-algebras](../../../Probability/foundations/kolmogorov-s-zero-one-law/measure-zero-or-one-of-measurable-set-li.md): Kolmogorov zero–one law applied to the tail event $\{W_\infty(\beta) > 0\}$
+- [Kolmogorov's zero–one law for independent σ-algebras](../../../Probability/foundations/independence-and-zero-one-laws/kolmogorov-s-zero-one-law/measure-zero-or-one-of-measurable-set-li.md): Kolmogorov zero–one law applied to the tail event $\{W_\infty(\beta) > 0\}$
 
 ## Sources
 

@@ -287,6 +287,90 @@ theorem SatisfiesPoly.of_dvd {P Q : Polynomial ℝ} {a : ℕ → ℝ}
   simp only [L, Polynomial.lsum_apply, LinearMap.mulRight_apply, Polynomial.sum_monomial_index,
     zero_mul, mul_assoc, ← Nat.sub_sub, ← Finset.mul_sum, h (n - j) hshift, mul_zero]
 
+section MaximalSchreierFamily
+
+open Finset
+
+/-- **Maximal Schreier sets with an offset.** For natural numbers $p$, $q$, $t$ and $n$, the sets
+$F \subseteq \{1, \dots, n\}$ with $n \in F$ and $q \min F = p (|F| + t)$. For $q > 0$, the family
+with $t = 0$ has $|M^{p/q}_n|$ elements (`card_maximalSchreierFamily_zero`). -/
+def maximalSchreierFamily (p q t n : ℕ) : Finset (Finset ℕ) :=
+  (Icc 1 n).powerset.filter fun F =>
+    n ∈ F ∧ ∃ a ∈ F, F ⊆ Icc a n ∧ q * a = p * (F.card + t)
+
+/-- A finite set $F$ of natural numbers lies in `maximalSchreierFamily p q t n` exactly when
+$n \in F$ and some $a \in F$ with $a > 0$ satisfies $F \subseteq \{a, \dots, n\}$ and
+$q a = p (|F| + t)$. -/
+theorem mem_maximalSchreierFamily {p q t n : ℕ} {F : Finset ℕ} :
+    F ∈ maximalSchreierFamily p q t n ↔
+      n ∈ F ∧ ∃ a ∈ F, 0 < a ∧ F ⊆ Icc a n ∧ q * a = p * (F.card + t) := by
+  simp only [maximalSchreierFamily, mem_filter, mem_powerset, subset_iff, mem_Icc]
+  grind
+
+/-- For natural numbers $p$, $q$ and $n$ with $q > 0$, the family `maximalSchreierFamily p q 0 n`
+has $|M^{p/q}_n|$ elements, the number of maximal $(p, q)$-Schreier sets with maximum $n$. -/
+theorem card_maximalSchreierFamily_zero {p q : ℕ} (hq : 0 < q) (n : ℕ) :
+    (maximalSchreierFamily p q 0 n).card = maximalSchreierCount p q n := by
+  unfold maximalSchreierCount
+  congr 1
+  ext F
+  simp only [mem_maximalSchreierFamily, mem_filter, mem_powerset, subset_iff, mem_Icc, Nat.add_zero]
+  constructor
+  · rintro ⟨hn, a, ha, hpos, hb, he⟩
+    exact ⟨fun x hx => ⟨hpos.trans_le (hb hx).1, (hb hx).2⟩, hn,
+      fun x hx => he ▸ Nat.mul_le_mul_left q (hb hx).1, a, ha, he⟩
+  · rintro ⟨hb, hn, hmin, a, ha, he⟩
+    refine ⟨hn, a, ha, (hb ha).1, fun x hx => ⟨?_, (hb hx).2⟩, he⟩
+    exact (Nat.le_of_mul_le_mul_left (he.symm ▸ hmin x hx) hq)
+
+-- Translating by `p` matches the two families.
+/-- For natural numbers $p$, $q$ and $m$ with $p > 0$, the families
+`maximalSchreierFamily p q 0 m` and `maximalSchreierFamily p q q (m + p)` have the same number of
+elements. -/
+theorem card_maximalSchreierFamily_zero_eq_card_add {p q : ℕ} (hp : 0 < p) (m : ℕ) :
+    (maximalSchreierFamily p q 0 m).card = (maximalSchreierFamily p q q (m + p)).card := by
+  let lift (F : Finset ℕ) := F.image (· + p)
+  have hinj : Function.Injective (fun x : ℕ => x + p) := fun _ _ h => Nat.add_right_cancel h
+  have hcard (F : Finset ℕ) : (lift F).card = F.card := card_image_of_injective _ hinj
+  have hlift (F : Finset ℕ) :
+      lift F ∈ maximalSchreierFamily p q q (m + p) ↔ F ∈ maximalSchreierFamily p q 0 m := by
+    simp only [mem_maximalSchreierFamily, hcard, lift, mem_image, Nat.add_zero]
+    constructor
+    · rintro ⟨⟨_, hm, heqm⟩, _, ⟨a, ha, rfl⟩, -, hsub, he⟩
+      rw [Nat.mul_add, Nat.mul_add, Nat.mul_comm q p] at he
+      have he' : q * a = p * F.card := Nat.add_right_cancel he
+      have hpos := Nat.mul_pos hp (card_pos.mpr ⟨a, ha⟩)
+      refine ⟨hinj heqm ▸ hm, a, ha, ?_, ?_, he'⟩
+      · exact Nat.pos_of_mul_pos_left (he'.symm ▸ hpos)
+      · intro x hx
+        have := mem_Icc.mp (hsub (mem_image_of_mem (fun x : ℕ => x + p) hx))
+        exact mem_Icc.mpr ⟨by omega, by omega⟩
+    · rintro ⟨hm, a, ha, hpos, hsub, he⟩
+      refine ⟨⟨m, hm, rfl⟩, a + p, ⟨a, ha, rfl⟩, by omega, ?_, ?_⟩
+      · intro y hy
+        obtain ⟨x, hx, rfl⟩ := mem_image.mp hy
+        have := mem_Icc.mp (hsub hx)
+        exact mem_Icc.mpr ⟨by omega, by omega⟩
+      · rw [Nat.mul_add, Nat.mul_add, he, Nat.mul_comm q p]
+  apply card_nbij lift (fun F hF => (hlift F).mpr hF)
+  · intro F _ G _ h
+    exact Finset.image_injective hinj h
+  · intro G hG
+    obtain ⟨-, a, ha, -, hsub, he⟩ := mem_maximalSchreierFamily.mp hG
+    have hnonneg : q * p < q * a := by
+      have hpos := Nat.mul_pos hp (card_pos.mpr ⟨a, ha⟩)
+      rw [he, Nat.mul_add, Nat.mul_comm q p]
+      omega
+    have hpa : p < a := Nat.lt_of_mul_lt_mul_left hnonneg
+    let F := G.image (· - p)
+    have hFG : lift F = G := by
+      ext y
+      simp only [lift, F, mem_image, subset_iff, mem_Icc] at *
+      grind
+    exact ⟨F, (hlift F).mp (hFG ▸ hG), hFG⟩
+
+end MaximalSchreierFamily
+
 end
 
 end MetaMathlibExt

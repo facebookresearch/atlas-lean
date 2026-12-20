@@ -27,7 +27,7 @@ For an invariant event $E$, the lower distortion estimate gives $\mu(B\cap E)\ge
 - [Convergent matrix in digit order](../../../NumberTheory/continued-fractions-expansions/part-01/gauss-kuzmin-masses-of-continued-fraction-string/convergent-matrix.md)
 - [Fundamental interval of a finite string](../../../NumberTheory/continued-fractions-expansions/part-01/gauss-kuzmin-masses-of-continued-fraction-string/cf-cylinder.md)
 - [The one-sided left shift](../../ergodic-theory/mixing/shift.md)
-- [Ergodicity via the invariant σ-algebra](../../not-yet-classified/ergodic-structure/ergodic-iff-invariants-trivial.md)
+- [Ergodicity via the invariant σ-algebra](../../ergodic-theory/ergodic-structure/ergodic-iff-invariants-trivial.md)
 - [The Gauss law on finite strings](../../../NumberTheory/continued-fractions-expansions/part-01/gauss-kuzmin-masses-of-continued-fraction-string/gauss-kuzmin-mass.md)
 
 ## Proof depends on

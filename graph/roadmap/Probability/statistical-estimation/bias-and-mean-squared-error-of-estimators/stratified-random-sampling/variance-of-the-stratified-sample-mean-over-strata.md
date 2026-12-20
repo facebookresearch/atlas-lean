@@ -14,11 +14,11 @@ $$\operatorname{Var}(\bar y_{st}) = \sum_{h=1}^H \Big(\frac{N_h}{N}\Big)^2 \oper
 ## Proof depends on
 
 - [Functions of a finite-valued random variable are square integrable](../../../hypothesis-testing/score-wald-and-likelihood-ratio-tests/pearson-s-chi-square-goodness-of-fit-test/mem-lp-comp-of-discrete.md): each term $\frac{N_h}{N}\bar y_{S_h}$ is a function of $S_h$, a random element of the finite set of subsets of $U_h$, so it is square integrable.
-- [Variance sum eq sum Variance add](../../../moments/centering-and-variance-of-finite-sums/variance-sum-eq-sum-variance-add.md): $\operatorname{Var}(\bar y_{st})$ is the sum of the variances of the $H$ terms and of their covariances for $h \ne k$.
-- [Measurable functions of independent random variables are independent](../../../foundations/independent-events-and-random-variables/i-indep-fun-comp.md): the terms are measurable functions of the independent random subsets $S_1, \dots, S_H$, so they are independent.
-- [Two members of an independent family of random variables are independent](../../../foundations/independent-events-and-random-variables/i-indep-fun-indep-fun.md): the terms of strata $h \ne k$ are independent.
-- [Covariance correlation eq zero of indep Fun](../../../moments/covariance-of-random-variables/covariance-correlation-eq-zero-of-indep.md): so their covariance is $0$.
-- [Variance of an affine image](../../item-response-models/scales-of-measurement/variance-const-mul-add-const.md): with $b = 0$, the variance of the term of stratum $h$ is $(N_h/N)^2 \operatorname{Var}(\bar y_{S_h})$.
+- [Variance sum eq sum Variance add](../../../moments/variances-and-covariances/centering-and-variance-of-finite-sums/variance-sum-eq-sum-variance-add.md): $\operatorname{Var}(\bar y_{st})$ is the sum of the variances of the $H$ terms and of their covariances for $h \ne k$.
+- [Measurable functions of independent random variables are independent](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-comp.md): the terms are measurable functions of the independent random subsets $S_1, \dots, S_H$, so they are independent.
+- [Two members of an independent family of random variables are independent](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-indep-fun.md): the terms of strata $h \ne k$ are independent.
+- [Covariance correlation eq zero of indep Fun](../../../moments/variances-and-covariances/covariance-of-random-variables/covariance-correlation-eq-zero-of-indep.md): so their covariance is $0$.
+- [Variance of an affine image](../../item-response-and-measurement-models/item-response-models/scales-of-measurement/variance-const-mul-add-const.md): with $b = 0$, the variance of the term of stratum $h$ is $(N_h/N)^2 \operatorname{Var}(\bar y_{S_h})$.
 
 ## Sources
 

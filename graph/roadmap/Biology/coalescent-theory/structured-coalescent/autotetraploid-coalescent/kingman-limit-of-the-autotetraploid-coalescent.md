@@ -15,7 +15,7 @@ generations, the limit is Kingman's $n$-coalescent, in which each of the $\binom
 
 ## Proof depends on
 
-- [Möhle's lemma on Markov chains with two time scales](../../../../Probability/markov-chains/finite-markov-chains/mohle-s-separation-of-timescales-lemma-for-finit.md)
+- [Möhle's lemma on Markov chains with two time scales](../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/mohle-s-separation-of-timescales-lemma-for-finit.md)
 
 ## Expansion
 
