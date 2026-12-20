@@ -13,7 +13,13 @@ import Mathlib.Tactic
 
 /-! # Stopping-policy loss on finite walks
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.48 and row evolution, pp. 35–36. Vadhan studies ordinary random walks and hitting times. The finite optimal-stopping reward and on-policy slack decomposition here are derived separately. -/
+Sources: T. S. Ferguson, *Optimal Stopping and Applications*, Chapter 2 (Finite horizon problems),
+opening section, equation (1) and the paragraph after it (not read; unverified), for the
+finite-horizon backward-induction value and the optimality of stopping when stopping is at least as
+good as continuing. Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, p. 36, for the random-walk transition matrix. The exact
+on-policy slack decomposition is derived here. -/
 
 open MathlibExt.Probability.WalkStoppingPolicySlack Finset
 namespace WalkStoppingPolicySlackTest

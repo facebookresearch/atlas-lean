@@ -15,10 +15,13 @@ import Mathlib.Tactic
 /-!
 # Stopping-policy loss on finite walks
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and row evolution, pp. 35–36. Vadhan studies ordinary random walks and
-hitting times. The finite optimal-stopping reward and on-policy slack decomposition here are
-derived separately.
+Sources: T. S. Ferguson, *Optimal Stopping and Applications*, Chapter 2 (Finite horizon problems),
+opening section, equation (1) and the paragraph after it (not read; unverified), for the
+finite-horizon backward-induction value and the optimality of stopping when stopping is at least as
+good as continuing. Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, p. 36, for the random-walk transition matrix. The exact
+on-policy slack decomposition is derived here.
 -/
 
 @[expose] public section
@@ -30,9 +33,10 @@ variable {I : Type*} [Fintype I]
 reward. With $n+1$ steps left, choose the larger of the immediate reward and the next-state
 average of the $n$-step value. Stage numbers count down, so payoffs may depend on the time.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and row evolution, pp. 35–36. Vadhan uses finite walk transition rows.
-This backward choice between stopping and continuation is derived for a reward objective. -/
+Source: T. S. Ferguson, *Optimal Stopping and Applications*, Chapter 2 (Finite horizon problems),
+opening section, equation (1) and the paragraph after it (not read; unverified), defines this
+backward-induction value for finite-horizon stopping problems; here the conditional expectation
+of the next-stage value is replaced by its $P$-weighted sum over the next state. -/
 noncomputable def value (P : I → I → ℝ) (g : ℕ → I → ℝ) : ℕ → I → ℝ
   | 0,i => g 0 i
   | n+1,i => max (g (n+1) i) (∑ j,P i j*value P g n j)
@@ -59,10 +63,10 @@ is zero. There is one deterministic stopping rule attaining it for every horizon
 ties and whenever continuation is worse. Stochastic unit rows are needed for the probability
 reading, but nonnegativity alone suffices for the recursion and optimality identities.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Definition 2.48 and row evolution, pp. 35–36. Vadhan analyzes random walks and hitting
-times. The finite-horizon optimal stopping certificate and its exact slack formula are derived
-here. -/
+Source: T. S. Ferguson, *Optimal Stopping and Applications*, Chapter 2 (Finite horizon problems),
+opening section, equation (1) and the paragraph after it (not read; unverified), for the optimality
+of the backward-induction value and of stopping when stopping is at least as good as continuing. The
+exact slack formula for an arbitrary policy is derived here. -/
 theorem certify (P : I → I → ℝ) (hp : ∀ i j, 0 ≤ P i j) (g : ℕ → I → ℝ) :
     (∀ s n i, value P g n i-(assess P g s n i).1=(assess P g s n i).2 ∧ 0 ≤ (assess P g s n i).2) ∧
       ∃ s, ∀ n i, (assess P g s n i).1=value P g n i ∧ (assess P g s n i).2=0 := by
