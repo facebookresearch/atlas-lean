@@ -17,6 +17,7 @@ import Mathlib.Tactic
 # A gap in two-width window distances
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011), pp. 1–336,
 §5.1, Definition 5.2, p. 133. Vadhan defines relative Hamming distance. The joint two-width
 integer discrepancy spectrum is studied here.
 -/
@@ -33,6 +34,7 @@ is $f(i+h)-f(i)$. Count each start with unequal endpoint values once; the finite
 includes starts before the leftmost member of $S$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011), pp. 1–336,
 §5.1, Definition 5.2, p. 133. Vadhan defines relative distance using symbol discrepancies. The
 staggered window-total disagreements counted here are local. -/
 def marks (S : Finset ℤ) (f : ℤ → ℤ) (h : ℤ) : Finset ℤ :=
@@ -73,6 +75,7 @@ impossible, regardless of amplitudes, the common divisor of the widths, or the g
 In the original increment records the four-read case moves mass between adjacent sites.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011), pp. 1–336,
 §5.1, Definition 5.2, p. 133. Vadhan defines relative Hamming distance. The missing distance for
 unequal window widths and its equality case are established here. -/
 theorem separation (S : Finset ℤ) (f : ℤ → ℤ) (supp : ∀ i, i ∈ S ↔ f i ≠ 0)
