@@ -1009,9 +1009,9 @@ The minima are $-20,-270,-5340,-100770$, attained only at $10,10,2196,19000$. In
 period, the discrepancy vanishes at $2,6,22,22$ indices and is positive at
 $18,118,1275,16112$ indices, respectively.
 
-Source: Jeffrey C. Lagarias, [Euler’s constant: Euler’s work and modern developments](https://arxiv.org/pdf/1303.1856#page=36),
-§3.3, (3.3.3)–(3.3.4), p. 36, for the finite density product. The discrepancy extrema
-and their equality cases are derived here. -/
+Source: Jeffrey C. Lagarias, [Euler’s constant: Euler’s work and modern developments](https://arxiv.org/pdf/1303.1856v6#page=36),
+arXiv:1303.1856v6 (25 October 2013), §3.3, (3.3.3)–(3.3.4), p. 36, for the finite density
+product. The discrepancy extrema and their equality cases are derived here. -/
 public theorem exact_discrepancy_extrema_for_four_primorial_reduced_residue_systems :
     let w : Fin 4 → ℕ := ![30, 210, 2310, 30030]
     let count (w t : ℕ) : ℕ := ((range t).filter (fun j ↦ Nat.gcd (j + 1) w = 1)).card
