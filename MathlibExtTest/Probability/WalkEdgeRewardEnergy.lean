@@ -11,9 +11,13 @@ module
 import MathlibExt.Probability.WalkEdgeRewardEnergy
 import Mathlib.Tactic
 
-/-! # Variance of path-dependent walk rewards
+/-! # A second-moment identity for backward edge-reward recursions on finite walks
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, finite walk transition rows, pp. 35–36; §3.5.4, Lemma 3.27, p. 68. Vadhan describes transition rows and uses variance to control sampling. The finite-horizon edge-reward innovation and zero-risk certificate are derived here. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §2.4.2, finite walk transition rows, pp. 35–36; §3.5.4, Lemma 3.27,
+p. 68. Vadhan describes transition rows and uses variance to control sampling. The recursion
+identity and the zero-energy criterion are derived here. -/
 
 open MathlibExt.Probability.WalkEdgeRewardEnergy Finset
 namespace WalkEdgeRewardEnergyTest
