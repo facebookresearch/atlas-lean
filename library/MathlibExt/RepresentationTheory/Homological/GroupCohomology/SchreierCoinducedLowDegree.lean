@@ -160,7 +160,7 @@ def schreierCoinducedCocycleOne (A : Rep k G) (T : H.RightTransversal)
   let b : H := T.schreierFactor (T.schreierRep (T.2.equiv x).2 g₁) g₂
   have hf' : (f : H → A) (a * b) =
       A.ρ (a : G) ((f : H → A) b) + (f : H → A) a := by
-    simpa only [Rep.res_obj_ρ, MonoidHom.comp_apply] using hf
+    simpa only [a, b, Rep.res_obj_ρ, MonoidHom.comp_apply] using hf
   change A.ρ h₀ ((f : H → A) (a * b)) =
     A.ρ (h₀ * (a : G)) ((f : H → A) b) + A.ρ h₀ ((f : H → A) a)
   simpa only [map_add, map_mul, mul_apply_eq_comp] using congrArg (A.ρ h₀) hf'
@@ -282,7 +282,7 @@ def schreierCoinducedCocycleTwo (A : Rep k G) (T : H.RightTransversal)
   let c : H := T.schreierFactor (T.schreierRep (T.schreierRep (T.2.equiv x).2 g₁) g₂) g₃
   have hf' : (f : H × H → A) (a * b, c) + (f : H × H → A) (a, b) =
       A.ρ (a : G) ((f : H × H → A) (b, c)) + (f : H × H → A) (a, b * c) := by
-    simpa only [Rep.res_obj_ρ, MonoidHom.comp_apply] using hf
+    simpa only [a, b, c, Rep.res_obj_ρ, MonoidHom.comp_apply] using hf
   change A.ρ h₀ ((f : H × H → A) (a * b, c)) + A.ρ h₀ ((f : H × H → A) (a, b)) =
     A.ρ (h₀ * (a : G)) ((f : H × H → A) (b, c)) +
       A.ρ h₀ ((f : H × H → A) (a, b * c))
@@ -510,7 +510,6 @@ private theorem identity_transversal_step (T : H.RightTransversal) (h : H) :
     ((((T.2.equiv (1 : G)).1⁻¹ * h * ((T.2.equiv (1 : G)).1⁻¹)⁻¹ : H) : G)) *
       ((T.2.equiv (1 : G)).2 : G)
   rw [identity_transversal_value]
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   group
 
 omit [H.FiniteIndex] [DecidableRel (QuotientGroup.rightRel H)] in
@@ -626,7 +625,16 @@ theorem coindIso_schreierCocycleTwo (A : Rep k G) (T : H.RightTransversal)
         T.schreierFactor (T.schreierRep (T.2.equiv (1 : G)).2 h₁) h₂)) - f (h₁, h₂)
   have h₁s := identity_transversal_step T h₁
   have h₂s := identity_transversal_step T h₂
-  rw [congrArg Prod.fst h₁s, congrArg Prod.snd h₁s, congrArg Prod.fst h₂s]
+  have hfactor₁ :
+      T.schreierFactor (T.2.equiv (1 : G)).2 h₁ = a * h₁ * a⁻¹ := by
+    simpa only [a, Prod.fst] using congrArg Prod.fst h₁s
+  have hrep₁ :
+      T.schreierRep (T.2.equiv (1 : G)).2 h₁ = (T.2.equiv (1 : G)).2 := by
+    simpa only [Prod.snd] using congrArg Prod.snd h₁s
+  have hfactor₂ :
+      T.schreierFactor (T.2.equiv (1 : G)).2 h₂ = a * h₂ * a⁻¹ := by
+    simpa only [a, Prod.fst] using congrArg Prod.fst h₂s
+  rw [hfactor₁, hrep₁, hfactor₂]
   have haInv : a⁻¹ = (T.2.equiv (1 : G)).1 := by
     dsimp only [a]
     exact inv_inv _
