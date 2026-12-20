@@ -6,6 +6,7 @@
 
 - [Generator of an operator family at a vector](has-generator-at.md)
 - [Domain of the generator](generator-domain.md)
+- [Recovering a generator from quadratic survival loss](recovering-a-generator-from-quadratic-survival-loss.md)
 - [The generator of an exponential semigroup](has-generator-at-exp.md)
 
 ## Is C0 Semigroup
