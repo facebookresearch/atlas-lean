@@ -297,7 +297,7 @@ basis describes the whole sublattice, not just a sublattice with the stated
 Gram matrix.
 
 Source: Pete L. Clark, [*Geometry of Numbers with Applications to Number Theory*](http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf#page=57),
-proof of Theorem 10.6, p. 57. The source exhibits the critical form; the
+proof of Theorem 10.6, p. 57 (not read; unverified). The source exhibits the critical form; the
 index-two classification and the counts of shortest vectors are deductions. -/
 public theorem index_two_sublattices_of_the_critical_four_lattice :
     let V := Fin 4 → ℤ
