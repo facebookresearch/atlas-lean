@@ -17,8 +17,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definitions 2.48 and 2.50, pp. 35–37. Vadhan defines ordinary finite walks and analyzes
-regular transition matrices. The irregular dart kernel excluding the reverse edge and its
-stationary uniform law are derived here.
+regular transition matrices. The irregular dart kernel excluding the reverse edge, its reversal
+symmetry and its unit row and column sums are derived here.
 -/
 
 @[expose] public section
@@ -46,21 +46,20 @@ denominators here count permissible continuations. -/
 noncomputable def step (tail : D → V) (rev : Equiv.Perm D) (i j : D) : ℝ :=
   if j ∈ next tail rev i then ((next tail rev i).card : ℝ)⁻¹ else 0
 
-/-- **Uniform stationary flow with reversal of darts.** For finite darts paired by an
-involutive permutation, assume each head has at least two incident outgoing darts. Rows
-and columns then have mass one. Reversing a transition and reversing both darts preserves
-its weight even when the vertex degrees are unequal. Hence uniform mass on darts is
-stationary, and its tail projection is proportional to outgoing degree, not generally
-uniform over vertices. The last identity counts this projection before normalization.
+/-- **Reversal symmetry and unit row and column sums.** Let `rev` be an involutive
+permutation of a finite set of darts, and assume that for every dart, at least two darts have
+the same tail as it. Then the weight of a transition from `i` to `j` equals the weight from
+`rev j` to `rev i`, and every row and every column of the transition table sums to one. The
+vertex degrees may be unequal.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definitions 2.48 and 2.50, pp. 35–37. Vadhan discusses regular graph matrices. The
-reversal symmetry and stationary law of this irregular nonbacktracking walk are derived here. -/
+reversal symmetry and the unit row and column sums of this irregular nonbacktracking walk are
+derived here. -/
 theorem flow (tail : D → V) (rev : Equiv.Perm D) (inv : Function.Involutive rev)
     (degree : ∀ i, 2 ≤ #{j | tail j=tail i}) :
     (∀ i j, step tail rev i j = step tail rev (rev j) (rev i)) ∧
-      (∀ i, ∑ j,step tail rev i j=1) ∧ (∀ j, ∑ i,step tail rev i j=1) ∧
-      ∀ v, (∑ i, if tail i=v then (1:ℝ) else 0) = #{i | tail i=v} := by
+      (∀ i, ∑ j,step tail rev i j=1) ∧ (∀ j, ∑ i,step tail rev i j=1) := by
   classical
   have size i : (next tail rev i).card = (univ.filter (fun j ↦ tail j=tail (rev i))).card-1 := by
     unfold next; rw [card_erase_of_mem (by simp)]
@@ -75,8 +74,7 @@ theorem flow (tail : D → V) (rev : Equiv.Perm D) (inv : Function.Involutive re
     have pos : 0 < (next tail rev i).card := by rw [size]; have := degree (rev i); omega
     simp only [step,← sum_filter,sum_const,nsmul_eq_mul,filter_mem_eq_of_subset (subset_univ _)]
     exact mul_inv_cancel₀ (by exact_mod_cast pos.ne')
-  refine ⟨sym,row,?_,?_⟩
-  · intro j; simp_rw [sym _ j]; rw [Equiv.sum_comp rev, row]
-  · intro v; simp
+  refine ⟨sym,row,?_⟩
+  intro j; simp_rw [sym _ j]; rw [Equiv.sum_comp rev, row]
 
 end MathlibExt.Probability.DartWalkReversalLaw

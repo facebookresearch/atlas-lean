@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Stationary flow for a nonbacktracking dart walk
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definitions 2.48 and 2.50, pp. 35–37. Vadhan defines ordinary finite walks and analyzes regular transition matrices. The irregular dart kernel excluding the reverse edge and its stationary uniform law are derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definitions 2.48 and 2.50, pp. 35–37. Vadhan defines ordinary finite walks and analyzes regular transition matrices. The irregular dart kernel excluding the reverse edge, its reversal symmetry and its unit row and column sums are derived here. -/
 
 open MathlibExt.Probability.DartWalkReversalLaw Finset
 namespace DartWalkReversalLawTest
