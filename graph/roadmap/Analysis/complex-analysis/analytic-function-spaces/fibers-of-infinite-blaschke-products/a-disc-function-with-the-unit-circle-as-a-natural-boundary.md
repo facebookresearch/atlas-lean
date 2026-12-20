@@ -5,7 +5,7 @@ There exists a holomorphic function $f$ on the open unit disc $D$ that does not 
 ## Depends on
 
 - [Open unit disc](../../geometric-function-theory/riemann-mapping-theorem/unit-disk.md): the initial domain is $D=\{z:|z|<1\}$.
-- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md) and [Holomorphic function](../../cauchy-theory/cauchy-riemann-equations/holomorphic-function.md): an extension must agree on $D$ and be holomorphic on a connected open set strictly containing it.
+- [Is Plane Domain](../../geometric-function-theory/univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md) and [Holomorphic function](../../cauchy-theory/cauchy-riemann-equations/holomorphic-function.md): an extension must agree on $D$ and be holomorphic on a connected open set strictly containing it.
 
 ## Proof depends on
 
