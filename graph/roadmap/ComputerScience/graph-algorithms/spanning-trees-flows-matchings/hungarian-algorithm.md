@@ -13,7 +13,7 @@ A sound expansion specifies the following prerequisites and links their statemen
 ## Background
 
 - [Kőnig's theorem for finite bipartite graphs](../../../GraphTheory/matchings-and-flows/k-nig-s-theorem/konig-matching-cover.md): the unweighted case of the min–max relation.
-- [Linear functionals on doubly stochastic matrices are bounded below at a permutation](../../../LinearAlgebra/positive-definite-matrices/von-neumann-s-trace-inequality/exists-perm-sum-le-of-mem-doubly-stochas.md): the assignment LP attains its minimum at a permutation.
+- [Linear functionals on doubly stochastic matrices are bounded below at a permutation](../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/von-neumann-s-trace-inequality/exists-perm-sum-le-of-mem-doubly-stochas.md): the assignment LP attains its minimum at a permutation.
 - [Bellman-Ford succeeds exactly when no negative cycle is reachable](../shortest-paths/bellman-ford-algorithm/bellman-ford-returns-distances-iff.md): Bellman–Ford for integer weights.
 - [Correctness of Johnson's algorithm](../shortest-paths/johnson-s-algorithm/johnson-distance-spec.md): reweighting by vertex potentials for integer weights.
 

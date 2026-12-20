@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/multi-target-rna-sequence-design/root-value-design.md"}], "id": "af_9d813d678a9810464c3a3d42", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.MultiTargetDesign.rootValue_design"}}]}

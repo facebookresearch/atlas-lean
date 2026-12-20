@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/oeis-a113213/cubic-prime-gap-bound.md"}], "id": "af_39ec75825e1b57355d6c767e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA113213Wanted.cubicPrimeGapBound"}}]}

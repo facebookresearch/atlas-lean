@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/cuckoo-hashing/lookup-sound.md"}], "id": "af_ece519223e02c5d3c3a6a132", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CuckooHashing.lookup_sound"}}]}

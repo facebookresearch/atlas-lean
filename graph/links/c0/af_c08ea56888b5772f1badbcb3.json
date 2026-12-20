@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/frobenius-density/deg-one-count.md"}], "id": "af_c08ea56888b5772f1badbcb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FrobeniusDensity.degOneCount"}}]}

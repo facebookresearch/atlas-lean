@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/to-trivially-graded-hom-to-alg-hom.md"}], "id": "af_9f4ade6076351a118f96806d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgHom.toTriviallyGradedHom_toAlgHom"}}]}

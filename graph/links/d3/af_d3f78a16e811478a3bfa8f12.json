@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/brauer-evaluation/point-pullback.md"}], "id": "af_d3f78a16e811478a3bfa8f12", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.BrauerEvaluation.pointPullback"}}]}

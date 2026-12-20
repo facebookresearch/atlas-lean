@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/block-sums-and-reindexing-of-finite-matrix-proje/block-diagonal-conj-transpose.md"}], "id": "af_dfeaa073ffe566a0fca4b487", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.blockDiagonal_conjTranspose"}}]}

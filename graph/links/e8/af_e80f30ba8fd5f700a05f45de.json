@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/exponential-families/likelihood.md"}], "id": "af_e80f30ba8fd5f700a05f45de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.ExponentialFamily.likelihood"}}]}

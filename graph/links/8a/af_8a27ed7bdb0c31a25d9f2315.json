@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-tensor-locality/smul-presheaf-comm.md"}], "id": "af_8a27ed7bdb0c31a25d9f2315", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.smulPresheaf_comm'"}}]}

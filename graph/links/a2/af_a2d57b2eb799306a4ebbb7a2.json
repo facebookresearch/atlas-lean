@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/orthogonal-and-unitary-groups/is-compact-unitary-2.md"}], "id": "af_a2d57b2eb799306a4ebbb7a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.isCompact_unitary"}}]}

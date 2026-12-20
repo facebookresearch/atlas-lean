@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/is-satisfiable.md"}], "id": "af_4b38181a8fcafce6a28c2d19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.FinitelyUndecidable.isSatisfiable"}}]}

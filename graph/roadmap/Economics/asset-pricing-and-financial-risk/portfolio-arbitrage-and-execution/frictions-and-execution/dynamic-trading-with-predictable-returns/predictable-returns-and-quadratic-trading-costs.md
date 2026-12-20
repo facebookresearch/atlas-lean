@@ -8,7 +8,7 @@ where $f_t \in \mathbb R^K$ is a vector of return-predicting factors known to th
 
 $$f_{t+1} - f_t = -\Phi f_t + \varepsilon_{t+1},$$
 
-with a $K \times K$ matrix $\Phi$ of mean-reversion coefficients and shocks $\varepsilon_{t+1}$ of conditional variance $\operatorname{var}_t(\varepsilon_{t+1}) = \Omega$. Here $E_t$ and $\operatorname{var}_t$ are the [conditional expectation](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md) and conditional variance given the information at time $t$.
+with a $K \times K$ matrix $\Phi$ of mean-reversion coefficients and shocks $\varepsilon_{t+1}$ of conditional variance $\operatorname{var}_t(\varepsilon_{t+1}) = \Omega$. Here $E_t$ and $\operatorname{var}_t$ are the [conditional expectation](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md) and conditional variance given the information at time $t$.
 
 Trading $\Delta x_t = x_t - x_{t-1}$ shares costs
 
@@ -24,7 +24,7 @@ The source also assumes unspecified "standard conditions" on $\Phi$ that make $f
 
 ## Depends on
 
-- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 

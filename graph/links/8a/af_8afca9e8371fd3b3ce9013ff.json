@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/two-state-intron-gain-and-loss-model/gain-loss-matrix.md"}], "id": "af_8afca9e8371fd3b3ce9013ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.IntronGainLoss.gainLossMatrix"}}]}

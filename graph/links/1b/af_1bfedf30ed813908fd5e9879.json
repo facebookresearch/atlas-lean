@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrences-modulo-m/uniform-distribution-of-recurrences-modulo-m/residue-count.md"}], "id": "af_1bfedf30ed813908fd5e9879", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.residueCount"}}]}

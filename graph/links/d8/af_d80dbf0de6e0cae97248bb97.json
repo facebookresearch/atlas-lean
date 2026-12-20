@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/left-fence-anchor/lfa-left-fence-on-own-orbit.md"}], "id": "af_d80dbf0de6e0cae97248bb97", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.lfa_leftFence_on_own_orbit"}}]}
