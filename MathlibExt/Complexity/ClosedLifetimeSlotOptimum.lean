@@ -33,11 +33,9 @@ exists exactly when every live set has size at most $k$. The construction remove
 last-starting interval and reuses a color not seen at its start. Values outside the set
 are unconstrained. No reordering of gates or recomputation of discarded values is allowed.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §6.1, Definition 6.1 and evaluation of acyclic gates, p. 102,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The book defines an acyclic circuit and
-evaluates its gates. The storage criterion is proved here in a fixed-schedule interval model
-rather than a pebble game. -/
+Source: J. Kleinberg and É. Tardos, *Algorithm Design*, Addison-Wesley, 2006, §4.1, interval
+partitioning (not read; unverified). This is the interval-partitioning theorem (the number of
+resources needed equals the depth) for closed integer intervals. -/
 theorem allocate {I : Type*} (S : Finset I) (lo hi : I → Nat) (k : Nat)
     (valid : ∀ i ∈ S, lo i ≤ hi i) :
     (∃ c : I → Nat, (∀ i ∈ S, c i<k) ∧ ∀ t, Set.InjOn c (live S lo hi t : Set I)) ↔
