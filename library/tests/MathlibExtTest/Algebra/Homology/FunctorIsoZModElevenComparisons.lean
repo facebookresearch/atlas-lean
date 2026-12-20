@@ -97,7 +97,7 @@ def coefficientTwoIso : (𝟭 C) ≅ (𝟭 C) :=
     exact (f.hom.map_smul (2 : R) x).symm)
 
 /-- The regular module row has zero arrows between its three terms. -/
-def moduleRow : ShortComplex C := ShortComplex.mk (0 : M ⟶ M) 0 (by simp)
+def moduleRow : ShortComplex C := ShortComplex.mk (0 : M ⟶ M) (0 : M ⟶ M) (by simp)
 
 /-- The public functor-isomorphism API acts on this concrete module row. -/
 def moduleComparison : (moduleRow.map (𝟭 C)) ≅ (moduleRow.map (𝟭 C)) :=
@@ -146,7 +146,7 @@ def termFiveIso : K ≅ K :=
   (single C (.up ℤ) 0).mapIso (scalarIso 5 9 (by decide) (by decide) M)
 
 /-- The original short complex has independent degree-zero cochain terms and zero arrows. -/
-def row : ShortComplex (CochainComplex C ℤ) := ShortComplex.mk (0 : K ⟶ K) 0 (by simp)
+def row : ShortComplex (CochainComplex C ℤ) := ShortComplex.mk (0 : K ⟶ K) (0 : K ⟶ K) (by simp)
 
 /-- The actual three different scalar isomorphisms form a nonidentity row isomorphism. -/
 def rowIso : row ≅ row :=

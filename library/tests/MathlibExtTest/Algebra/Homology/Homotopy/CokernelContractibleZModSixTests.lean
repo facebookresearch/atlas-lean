@@ -174,9 +174,15 @@ theorem descended_component_unit :
     ModuleCat.hom_id, LinearMap.id_apply, unitClassZero, unitClassOne] using h
 
 theorem quotient_differential_unit : (Q.d 1 0).hom unitClassOne = unitClassZero := by
-  have h := ConcreteCategory.congr_hom ((cokernel.π scalarTwo).comm 1 0) rawUnit
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, original_differential_one_zero,
-    ModuleCat.hom_id, LinearMap.id_apply, unitClassZero, unitClassOne] using h
+  have hcomm : (cokernel.π scalarTwo).f 1 ≫ Q.d 1 0 =
+      (cokernel.π scalarTwo).f 0 := by
+    have h := (cokernel.π scalarTwo).comm 1 0
+    change (cokernel.π scalarTwo).f 1 ≫ Q.d 1 0 =
+      K.d 1 0 ≫ (cokernel.π scalarTwo).f 0 at h
+    rw [original_differential_one_zero, Category.id_comp] at h
+    exact h
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, unitClassZero, unitClassOne] using
+    ConcreteCategory.congr_hom hcomm rawUnit
 
 /-- This is the equation of the constructed homotopy, evaluated on the original unit class. -/
 theorem native_homotopy_comm_unit :
@@ -250,6 +256,7 @@ private def singleZeroChart : A.X 0 ≅ M :=
 private lemma inclusion_zero :
     inclusion.f 0 = singleZeroChart.hom := by
   rw [inclusion, HomologicalComplex.mkHomFromSingle_f, Category.comp_id]
+  rfl
 
 private lemma inclusion_mono_component (n : ℕ) : Mono (inclusion.f n) := by
   by_cases hn : n = 0
@@ -318,7 +325,7 @@ private def x₂ : M ⟶ S.X₂.X 1 := q02.f 1
 private def x₃ : M ⟶ S.X₃.X 1 := q12.f 1
 
 private lemma x₃_cycle : x₃ ≫ S.X₃.d 1 0 = 0 := by
-  rw [x₃, q12.comm 1 0, differential_one_zero, id_comp, q12_zero_component]
+  rw [x₃, q12.comm 1 0, differential_one_zero, Category.id_comp, q12_zero_component]
 
 private lemma lift_middle : x₂ ≫ S.g.f 1 = x₃ := by
   exact congrArg (fun f : K ⟶ S.X₃ => f.f 1) q02_g
@@ -331,7 +338,7 @@ private lemma lift_boundary : x₁ ≫ S.f.f 0 = x₂ ≫ S.X₂.d 1 0 := by
       rw [x₁, Category.assoc]
     _ = singleZeroChart.inv ≫ inclusion.f 0 ≫ q02.f 0 := by rw [hf]
     _ = q02.f 0 := by rw [inclusion_zero, Iso.inv_hom_id_assoc]
-    _ = K.d 1 0 ≫ q02.f 0 := by rw [differential_one_zero, id_comp]
+    _ = K.d 1 0 ≫ q02.f 0 := by rw [differential_one_zero, Category.id_comp]
     _ = x₂ ≫ S.X₂.d 1 0 := by rw [x₂, q02.comm 1 0]
 
 private lemma x₁_cycle : x₁ ≫ S.X₁.d 0 0 = 0 := by
@@ -347,10 +354,17 @@ private abbrev connecting :=
   HomologicalComplex.HomologySequence.cokernelCompδ monoPair 1 0 (by decide)
 
 private lemma connecting_unit : inputClass ≫ connecting = outputClass := by
-  simpa only [inputClass, outputClass, connecting,
-    HomologicalComplex.HomologySequence.cokernelCompδ] using
-    (shortExact.δ_eq 1 0 (by decide) x₃ x₃_cycle x₂ lift_middle
-      x₁ lift_boundary 0 (by simp))
+  have hδ : S.X₃.liftCycles x₃ 0 (by simp) x₃_cycle ≫ S.X₃.homologyπ 1 ≫
+      shortExact.δ 1 0 (by decide) =
+      S.X₁.liftCycles x₁ 0 (by simp) x₁_cycle ≫ S.X₁.homologyπ 0 :=
+    shortExact.δ_eq 1 0 (by decide) x₃ x₃_cycle x₂ lift_middle
+      x₁ lift_boundary 0 (by simp)
+  change (S.X₃.liftCycles x₃ 0 (by simp) x₃_cycle ≫ S.X₃.homologyπ 1) ≫
+      shortExact.δ 1 0 (by decide) =
+      S.X₁.liftCycles x₁ 0 (by simp) x₁_cycle ≫ S.X₁.homologyπ 0
+  exact Eq.trans (α := M ⟶ S.X₁.homology 0)
+    (Category.assoc (S.X₃.liftCycles x₃ 0 (by simp) x₃_cycle)
+      (S.X₃.homologyπ 1) (shortExact.δ 1 0 (by decide))) hδ
 
 private def outputDetector : S.X₁.homology 0 ⟶ M :=
   homologyMap decode01 0 ≫
@@ -373,6 +387,7 @@ private lemma output_detector : outputClass ≫ outputDetector = 𝟙 M := by
         HomologicalComplex.homologyπ_singleObjHomologySelfIso_hom,
         HomologicalComplex.singleObjCyclesSelfIso_hom,
         HomologicalComplex.cyclesMap_i_assoc, HomologicalComplex.liftCycles_i_assoc]
+      rfl
     _ = singleZeroChart.inv ≫ singleZeroChart.hom := by
       simp only [x₁, Category.assoc]
       rw [hd_post]
