@@ -32,7 +32,9 @@ variable {L R V : Type*}
 /-- **Graph of a biadjacency relation.** The two parts have disjoint vertex labels. The
 only edges are the specified left-right pairs; neither part contains internal edges.
 
-Source: Derbisz, [*A polynomial kernel for vertex deletion into bipartite permutation graphs*, §2.1, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2), fixed bipartition. -/
+Source: Derbisz, [*A polynomial kernel for vertex deletion into bipartite permutation graphs*,
+arXiv:2111.14005v2 (2024), §2.1, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2), fixed
+bipartition. -/
 @[expose] public def graph (r : L → R → Prop) : SimpleGraph (L ⊕ R) where
   Adj
     | .inl x, .inr y => r x y
@@ -45,21 +47,24 @@ Source: Derbisz, [*A polynomial kernel for vertex deletion into bipartite permut
 orders on the two parts. If two edges cross in those orders, both other corners of the
 rectangle must also be edges. Isolated vertices impose no edge conditions.
 
-Source: Spinrad, Brandstädt and Stewart (not read; unverified); Derbisz, [§2.1, Theorem 2, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2). -/
+Source: Spinrad, Brandstädt and Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
+[§2.1, Theorem 2, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2). -/
 @[expose] public def Strong (r : L → R → Prop) (l : L → ℕ) (q : R → ℕ) :=
     Injective l ∧ Injective q ∧ ∀ a b x y, l a < l b → q x < q y → r a y → r b x → r a x ∧ r b y
 
 /-- **Inversion of two endpoint orders.** Distinct segments cross when their left-to-right
 order on one boundary line is reversed on the other.
 
-Source: Derbisz, [§1, p. 1](https://arxiv.org/pdf/2111.14005v2#page=1), permutation-segment model. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§1, p. 1](https://arxiv.org/pdf/2111.14005v2#page=1),
+permutation-segment model. -/
 @[expose] public def Inverted {A : Type*} [LT A] (s t : V → A) (x y : V) :=
     s x < s y ∧ t y < t x ∨ s y < s x ∧ t x < t y
 
 /-- **A permutation diagram with distinct endpoints on each line.** The intersection
 rule is imposed on every pair of vertices, including pairs belonging to the same part.
 
-Source: Derbisz, [§1, p. 1](https://arxiv.org/pdf/2111.14005v2#page=1), the permutation graph of two endpoint orders. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§1, p. 1](https://arxiv.org/pdf/2111.14005v2#page=1),
+the permutation graph of two endpoint orders. -/
 @[expose] public def Diagram {A : Type*} [LT A] (G : SimpleGraph V) (s t : V → A) :=
     Injective s ∧ Injective t ∧ ∀ x y, G.Adj x y ↔ Inverted s t x y
 
@@ -75,7 +80,8 @@ private lemma concord {s t : L ⊕ R → ℕ} {r : L → R → Prop} (h : Diagra
 order to the two parts. Segments of the same part do not cross, so their order on the other
 line agrees. Two crossed edges in the restricted orders force the other two intersections.
 
-Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, [Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
+Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
+[Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
 public theorem strong_of_diagram {r : L → R → Prop} {s t : L ⊕ R → ℕ} (h : Diagram
     (graph r) s t) : Strong r (s ∘ Sum.inl) (s ∘ Sum.inr) := by
   refine ⟨h.1.comp Sum.inl_injective, h.1.comp Sum.inr_injective, ?_⟩
@@ -104,7 +110,9 @@ private lemma row_live {r : L → R → Prop} [DecidableRel r] {q : R → ℕ} {
 /-- **Extreme neighbor ranks in a row.** A nonempty row returns its minimum and maximum
 right ranks. The empty row is separate, not an artificial interval covering a vertex.
 
-Source: Derbisz, [§2.1, pp. 2–3, and Fig. 2](https://arxiv.org/pdf/2111.14005v2#page=3); see also the leftmost and rightmost neighbors on p. 7. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§2.1, pp. 2–3, and Fig.
+2](https://arxiv.org/pdf/2111.14005v2#page=3); see also the leftmost and rightmost neighbors on p.
+7. -/
 @[expose] public def bounds (r : L → R → Prop) [DecidableRel r] (q : R → ℕ) (a : L) : Option
     (ℕ × ℕ) := let F := (univ.filter (r a)).image q
 if h : F.Nonempty then some (F.min' h, F.max' h) else none
@@ -136,7 +144,8 @@ private lemma none_iff {r : L → R → Prop} [DecidableRel r] {q : R → ℕ} {
 nonisolated right vertex, lying between the first and last neighbors is equivalent to
 adjacency. This active-vertex condition matters for arbitrary placements of isolated columns.
 
-Source: Derbisz, [§2.1, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2), adjacency property of strong orders; isolates handled separately. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§2.1, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2),
+adjacency property of strong orders; isolates handled separately. -/
 public theorem between_iff {r : L → R → Prop} [DecidableRel r] {l : L → ℕ} {q : R → ℕ} (s :
     Strong r l q) {a : L} {y : R} (live : ∃ b, r b y) {i j : ℕ} (h : bounds r q a =
       some (i, j)) : r a y ↔ i ≤ q y ∧ q y ≤ j := by
@@ -152,7 +161,9 @@ public theorem between_iff {r : L → R → Prop} [DecidableRel r] {l : L → �
 strong order never moves either extreme neighbor to the left. Ties and identical rows
 are allowed; no strict monotonicity of the extremes is asserted.
 
-Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, [§2.1, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2), adjacency and enclosure of neighborhoods. -/
+Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
+[§2.1, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2), adjacency and enclosure of
+neighborhoods. -/
 public theorem bounds_mono {r : L → R → Prop} [DecidableRel r] {l : L → ℕ} {q : R → ℕ} (s :
     Strong r l q) {a b : L} (ab : l a < l b) {i j k m : ℕ} (ha : bounds r q a =
       some (i, j)) (hb : bounds r q b = some (k, m)) : i ≤ k ∧ j ≤ m := by
@@ -217,7 +228,8 @@ groups on both lines, with ties broken by their side ranks. An active column of 
 slot `3v+3`. A row with extreme neighbor ranks `i,j` uses slot `3i+2` on the first line and
 `3j+4` on the second. The left rank breaks ties among rows.
 
-Source: Derbisz, [§2.1, Theorem 2 and Fig. 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=3); integral realization derived here. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§2.1, Theorem 2 and Fig. 2, pp.
+2–3](https://arxiv.org/pdf/2111.14005v2#page=3); integral realization derived here. -/
 @[expose] public def key (r : L → R → Prop) [DecidableRel r] (l : L → ℕ) (q : R → ℕ) (second :
     Bool) : L ⊕ R → ℕ × ℕ
   | .inl a =>
@@ -232,7 +244,9 @@ selected line. The result is below the number of vertices. Injective side ranks 
 keys and hence dense coordinates; unchecked ranks can coincide and leave gaps. A strong
 ordering also ensures that the two constructed lines realize the graph.
 
-Source: Derbisz, [§1 and §2.1, pp. 1–3](https://arxiv.org/pdf/2111.14005v2#page=2), endpoint order representation; finite coordinate construction. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§1 and §2.1, pp.
+1–3](https://arxiv.org/pdf/2111.14005v2#page=2), endpoint order representation; finite coordinate
+construction. -/
 @[expose] public def endpoint (r : L → R → Prop) [DecidableRel r] (l : L → ℕ) (q : R → ℕ)
     (second : Bool) (x : L ⊕ R) := (univ.filter (fun y => (key r l q second y).1 <
       (key r l q second x).1 ∨ (key r l q second y).1 = (key r l q second x).1 ∧
@@ -294,7 +308,9 @@ private lemma cross_iff {r : L → R → Prop} [DecidableRel r] {l : L → ℕ} 
 injective on the full vertex set, and their inversions are precisely the edges. No
 connectedness or nonempty-part hypotheses are needed.
 
-Source: Spinrad, Brandstädt and Stewart (not read; unverified); Derbisz, [§2.1, Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2), connected case; the construction includes isolates and disconnected graphs. -/
+Source: Spinrad, Brandstädt and Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
+[§2.1, Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2), connected case; the
+construction includes isolates and disconnected graphs. -/
 public theorem diagram_of_strong {r : L → R → Prop} [DecidableRel r] {l : L → ℕ} {q : R → ℕ} (s :
     Strong r l q) : Diagram (graph r) (endpoint r l q false) (endpoint r l q true) := by
   refine ⟨number_inj (key_inj s false), number_inj (key_inj s true), ?_⟩
@@ -310,7 +326,8 @@ public theorem diagram_of_strong {r : L → R → Prop} [DecidableRel r] {l : L 
 if the supplied side ranks are sparse. The bound does not require the ordering to pass
 the rectangle test.
 
-Source: Derbisz, [§1, p. 1](https://arxiv.org/pdf/2111.14005v2#page=1); compression of the two endpoint orders. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§1, p. 1](https://arxiv.org/pdf/2111.14005v2#page=1);
+compression of the two endpoint orders. -/
 public theorem endpoint_lt (r : L → R → Prop) [DecidableRel r] (l : L → ℕ) (q : R → ℕ) (b :
     Bool) (x : L ⊕ R) : endpoint r l q b x < Fintype.card L + Fintype.card R := by
   change number _ x < _
@@ -320,7 +337,8 @@ public theorem endpoint_lt (r : L → R → Prop) [DecidableRel r] (l : L → �
 horizontal position `(1−h)u+hv`; both endpoints are included. Intersection below is ordinary
 nonempty intersection of these sets of points, not an assumed order-crossing axiom.
 
-Source: Derbisz, [§1, p. 1](https://arxiv.org/pdf/2111.14005v2#page=1), segments between parallel lines. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§1, p. 1](https://arxiv.org/pdf/2111.14005v2#page=1),
+segments between parallel lines. -/
 @[expose] public def segment (u v : ℝ) : Set (ℝ × ℝ) := {p | 0 ≤ p.2 ∧ p.2 ≤ 1 ∧ p.1 =
     (1 - p.2) * u + p.2 * v}
 
@@ -342,7 +360,8 @@ private lemma cross_points {a b c d : ℝ} (ac : a < c) (db : d < b) :
 distinct endpoints on each boundary line, they meet iff the order of their bottom endpoints
 is opposite to the order of their top endpoints.
 
-Source: Derbisz, [§1, p. 1](https://arxiv.org/pdf/2111.14005v2#page=1), permutation diagram interpretation. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§1, p. 1](https://arxiv.org/pdf/2111.14005v2#page=1),
+permutation diagram interpretation. -/
 public theorem meet_iff {a b c d : ℝ} (ac : a ≠ c) (bd : b ≠ d) :
     (segment a b ∩ segment c d).Nonempty ↔ a < c ∧ d < b ∨ c < a ∧ b < d := by
   constructor
@@ -361,7 +380,8 @@ public theorem meet_iff {a b c d : ℝ} (ac : a ≠ c) (bd : b ≠ d) :
 of two parallel lines to each vertex, with no shared endpoints on either line. Distinct
 vertices are adjacent iff their straight segments intersect.
 
-Source: Derbisz, [definition, §1, p. 1](https://arxiv.org/pdf/2111.14005v2#page=1). -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [definition, §1, p.
+1](https://arxiv.org/pdf/2111.14005v2#page=1). -/
 @[expose] public def IsPermutation (G : SimpleGraph V) : Prop := ∃ s t :
     V → ℝ, Injective s ∧ Injective t ∧ ∀ x y, x ≠ y → (G.Adj x y ↔
       (segment (s x) (t x) ∩ segment (s y) (t y)).Nonempty)
@@ -370,7 +390,8 @@ Source: Derbisz, [definition, §1, p. 1](https://arxiv.org/pdf/2111.14005v2#page
 strictly to the left. Equal coordinates stay equal, and on distinct coordinates the result
 is an order-preserving rank in the finite inventory.
 
-Source: Derbisz, [§1–2, pp. 1–2](https://arxiv.org/pdf/2111.14005v2#page=1), boundary orders; finite-rank normalization. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§1–2, pp.
+1–2](https://arxiv.org/pdf/2111.14005v2#page=1), boundary orders; finite-rank normalization. -/
 @[expose] public def rank {A : Type*} [LinearOrder A] [Fintype V] (f : V → A) (x : V) :=
     (univ.filter (fun y => f y < f x)).card
 
@@ -397,7 +418,8 @@ private lemma rank_inj {A : Type*} [LinearOrder A] [Fintype V] {f : V → A} (h 
 turns a real diagram into an integral one. Conversely the two finite ranks can be used as
 literal real coordinates, so the crossing rule is not a surrogate representation.
 
-Source: Derbisz, [§1, p. 1](https://arxiv.org/pdf/2111.14005v2#page=1), the segment definition. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§1, p. 1](https://arxiv.org/pdf/2111.14005v2#page=1),
+the segment definition. -/
 public theorem permutation_iff_diagram [Finite V] (G : SimpleGraph V) : IsPermutation G ↔ ∃ s t :
     V → ℕ, Diagram G s t := by
   classical
@@ -419,7 +441,9 @@ with specified left and right parts, a representation by segments between two pa
 lines exists iff the two parts admit a strong ordering. Isolated vertices, empty parts and
 disconnected graphs are included.
 
-Source: J. P. Spinrad, A. Brandstädt and L. Stewart, *Bipartite permutation graphs* (not read; unverified); Derbisz, [Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2), connected statement. -/
+Source: J. P. Spinrad, A. Brandstädt and L. Stewart, *Bipartite permutation graphs* (not read;
+unverified); Derbisz, arXiv:2111.14005v2 (2024), [Theorem 2, pp.
+2–3](https://arxiv.org/pdf/2111.14005v2#page=2), connected statement. -/
 public theorem permutation_iff_strong [Finite L] [Finite R] (r : L → R → Prop) : IsPermutation
     (graph r) ↔ ∃ l : L → ℕ, ∃ q : R → ℕ, Strong r l q := by
   classical
@@ -432,7 +456,8 @@ public theorem permutation_iff_strong [Finite L] [Finite R] (r : L → R → Pro
 /-- **Consecutive subset in a vertex order.** Every label strictly between two members
 also belongs. Gaps in the numerical ranks do not count as missing vertices.
 
-Source: Derbisz, [§2.1, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2), consecutive neighborhoods. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§2.1, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2),
+consecutive neighborhoods. -/
 @[expose] public def Consecutive (q : R → ℕ) (p : R → Prop) :=
     ∀ x y z, q x < q y → q y < q z → p x → p z → p y
 
@@ -440,7 +465,8 @@ Source: Derbisz, [§2.1, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2), conse
 consecutive in the right order; when one neighborhood contains another, their difference
 is consecutive as well. These tests are on the full right part, including isolates.
 
-Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, [§2.1, Theorem 2(3), pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
+Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
+[§2.1, Theorem 2(3), pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
 @[expose] public def OneSided (r : L → R → Prop) (q : R → ℕ) := Injective q ∧
     (∀ a, Consecutive q (r a)) ∧ ∀ a b, (∀ y, r a y → r b y) → Consecutive q (fun y => r b y ∧
       ¬r a y)
@@ -508,7 +534,8 @@ by their first and last neighbor positions, using a supplied injective row rank 
 ties. Empty rows are harmless. Enclosure prevents the last boundary from decreasing when
 the first increases strictly.
 
-Source: Derbisz, [§2.1, Theorem 2(2)–(3), pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2), constructive one-sided characterization. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§2.1, Theorem 2(2)–(3), pp.
+2–3](https://arxiv.org/pdf/2111.14005v2#page=2), constructive one-sided characterization. -/
 @[expose] public def rowOrder (r : L → R → Prop) [DecidableRel r] (q : R → ℕ) (tie : L → ℕ) (a :
     L) :=
   let b (x : L) := (bounds r q x).getD (0, 0)
@@ -521,7 +548,8 @@ On the left, use an injective tie rank to separate rows with the same interval b
 no other compatibility assumption on the left order is needed.
 Rows with equal neighborhoods are still distinct vertices.
 
-Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, [Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
+Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
+[Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
 public theorem strong_of_oneSided {r : L → R → Prop} [DecidableRel r] {q : R → ℕ} (h :
     OneSided r q) {tie : L → ℕ} (ti : Injective tie) : Strong r (rowOrder r q tie) q := by
   let b (x : L) := (bounds r q x).getD (0, 0)
@@ -551,7 +579,8 @@ omit [Fintype L] [Fintype R] in
 the right vertices with the adjacency and enclosure properties. Isolated columns can be
 moved to the front; thus the statement applies even without connectedness.
 
-Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, [Theorem 2(1)–(3), pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
+Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
+[Theorem 2(1)–(3), pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
 public theorem permutation_iff_oneSided [Finite L] [Finite R] (r : L → R → Prop) :
     IsPermutation (graph r) ↔ ∃ q : R → ℕ, OneSided r q := by
   classical
@@ -567,7 +596,8 @@ public theorem permutation_iff_oneSided [Finite L] [Finite R] (r : L → R → P
 /-- **Check a proposed pair of side orders.** Test both injections and the edge rectangle
 condition, including both forced edges. Checking one corner alone would be insufficient.
 
-Source: Derbisz, [§2.1, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2), definition of strong ordering. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§2.1, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2),
+definition of strong ordering. -/
 @[expose] public def checkStrong [DecidableEq L] [DecidableEq R] (r :
     L → R → Prop) [DecidableRel r] (l : L → ℕ) (q : R → ℕ) : Bool := decide ((∀ a b, l a = l b →
       a = b) ∧ (∀ x y, q x = q y → x = y) ∧ ∀ a b x y, l a < l b → q x < q y → r a y → r b x →
@@ -576,7 +606,8 @@ Source: Derbisz, [§2.1, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2), defin
 /-- **Validity of a strong-order certificate.** The Boolean comparison on the actual
 labels is true iff the supplied ranks form a strong ordering.
 
-Source: Derbisz, [§2.1, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2); executable test. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§2.1, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2);
+executable test. -/
 public theorem checkStrong_iff [DecidableEq L] [DecidableEq R] (r :
     L → R → Prop) [DecidableRel r] (l : L → ℕ) (q : R → ℕ) : checkStrong r l q = true ↔
       Strong r l q := by
@@ -586,7 +617,8 @@ public theorem checkStrong_iff [DecidableEq L] [DecidableEq R] (r :
 right-hand labels; an empty or singleton set passes automatically. This helper does not test
 rank injectivity: a constant rank has no strict triples, so every subset passes.
 
-Source: Derbisz, [§2.1, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2), adjacency and enclosure properties. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§2.1, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2),
+adjacency and enclosure properties. -/
 @[expose] public def checkRange (q : R → ℕ) (p : R → Prop) [DecidablePred p] : Bool := decide
     (∀ x y z, q x < q y → q y < q z → p x → p z → p y)
 
@@ -594,7 +626,9 @@ Source: Derbisz, [§2.1, p. 2](https://arxiv.org/pdf/2111.14005v2#page=2), adjac
 position below the number of right vertices to every right label. Only injective assignments
 satisfying adjacency and enclosure survive. This is exhaustive, not a linear-time recognizer.
 
-Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, [Theorem 2(3), pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=3); finite recognition specification. -/
+Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
+[Theorem 2(3), pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=3); finite recognition
+specification. -/
 @[expose] public def certificates [DecidableEq R] (r : L → R → Prop) [DecidableRel r] : Finset
     (R → Fin (Fintype.card R)) := univ.filter (fun q => (∀ x y, q x = q y → x = y) ∧
       (∀ a, checkRange (fun i => (q i).val) (r a) = true) ∧ ∀ a b, (∀ u, r a u → r b u) →
@@ -603,7 +637,8 @@ Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, [Theore
 /-- **Meaning of each returned order.** Each returned right-rank assignment is a full
 one-sided certificate and can be passed to the row-order and segment constructions.
 
-Source: Derbisz, [Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2); finite certificate semantics. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [Theorem 2, pp.
+2–3](https://arxiv.org/pdf/2111.14005v2#page=2); finite certificate semantics. -/
 public theorem mem_certificates [DecidableEq R] (r : L → R → Prop) [DecidableRel r] (q :
     R → Fin (Fintype.card R)) : q ∈ certificates r ↔ OneSided r (fun y => (q y).val) := by
   unfold certificates
@@ -621,7 +656,8 @@ private lemma small_rank [Fintype V] (q : V → ℕ) (x : V) : rank q x < Fintyp
 the input graph has a real segment representation. The negative direction exhausts the
 finite rankings: compressing any genuine right order preserves every between-comparison.
 
-Source: Derbisz, [Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2); exhaustive implementation. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [Theorem 2, pp.
+2–3](https://arxiv.org/pdf/2111.14005v2#page=2); exhaustive implementation. -/
 public theorem certificates_nonempty_iff [DecidableEq R] (r : L → R → Prop) [DecidableRel r] :
     (certificates r).Nonempty ↔ IsPermutation (graph r) := by
   rw [permutation_iff_oneSided]; constructor
@@ -640,7 +676,8 @@ The relabeling must preserve and reflect adjacency: it takes the specified left-
 relation to exactly the edges of the target graph. A bijection of the vertex sets alone
 does not give this equivalence.
 
-Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, [§2.1, Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
+Source: Spinrad–Brandstädt–Stewart (not read; unverified); Derbisz, arXiv:2111.14005v2 (2024),
+[§2.1, Theorem 2, pp. 2–3](https://arxiv.org/pdf/2111.14005v2#page=2). -/
 public theorem labeled_iff_strong [Finite L] [Finite R] {r : L → R → Prop} {G : SimpleGraph V}
     (e : graph r ≃g G) : IsPermutation G ↔ ∃ l q, Strong r l q := by
   classical
@@ -658,7 +695,8 @@ public theorem labeled_iff_strong [Finite L] [Finite R] {r : L → R → Prop} {
 induced graph embedding. Thus any induced obstruction excludes a representation of the
 larger graph; a mere edge-preserving homomorphism would not suffice.
 
-Source: Derbisz, [§2.1, p. 3 and Fig. 1](https://arxiv.org/pdf/2111.14005v2#page=3), forbidden induced subgraphs. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [§2.1, p. 3 and Fig.
+1](https://arxiv.org/pdf/2111.14005v2#page=3), forbidden induced subgraphs. -/
 public theorem induced {W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (e : G ↪g H) (h :
     IsPermutation H) : IsPermutation G := by
   obtain ⟨s, t, si, ti, meet⟩ := h
@@ -669,7 +707,8 @@ public theorem induced {W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (e : 
 inversion graph of a permutation after labeling its vertices by the first endpoint order.
 Both lines use every position once, including in the empty case.
 
-Source: Derbisz, [definition in §1, p. 1](https://arxiv.org/pdf/2111.14005v2#page=1), equivalent finite diagram. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [definition in §1, p.
+1](https://arxiv.org/pdf/2111.14005v2#page=1), equivalent finite diagram. -/
 public theorem permutation_iff_inversion [Fintype V] (G : SimpleGraph V) : IsPermutation G ↔ ∃
     (e : V ≃ Fin (Fintype.card V)) (p : Equiv.Perm (Fin (Fintype.card V))), ∀ x y, G.Adj x y ↔
       Inverted (fun i => e i) (fun i => p (e i)) x y := by
@@ -696,7 +735,8 @@ label to itself and its successor cannot have a permutation diagram. In particul
 cyclic permutation of length at least three gives an even hole of length at least six.
 The leftmost right vertex would need two distinct immediate successors in its order.
 
-Source: Derbisz, [Fig. 1, p. 3](https://arxiv.org/pdf/2111.14005v2#page=3), induced even cycles of length at least six. -/
+Source: Derbisz, arXiv:2111.14005v2 (2024), [Fig. 1, p.
+3](https://arxiv.org/pdf/2111.14005v2#page=3), induced even cycles of length at least six. -/
 public theorem cycle_obstruction [Finite V] [Nonempty V] (p : Equiv.Perm V) (two : ∀ x, p
     (p x) ≠ x) : ¬IsPermutation (graph (fun x y : V => y = x ∨ y = p x)) := by
   classical
