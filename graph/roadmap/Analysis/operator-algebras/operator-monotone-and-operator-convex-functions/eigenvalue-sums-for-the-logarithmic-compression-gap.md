@@ -29,6 +29,19 @@ Here the singular values $s_i(V)$ are the square roots of the eigenvalues of $V^
 - [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md): the Neumann series of the resolvent of $B$.
 - [Spectral theorem for compact normal operators](../../operator-theory/spectral-theory/compact-normal-hilbert-basis.md): eigenvalue sums of a positive compact operator as maxima over orthonormal families.
 
+## Expansion
+
+A good expansion links:
+
+- the resolvent integral for the logarithm: for $mI\le T\le MI$, $\log T$ is the operator-norm limit as $R\to\infty$ of $\int_0^R\big[(1+t)^{-1}I-(T+tI)^{-1}\big]dt$ (no page yet);
+- the compressed resolvent formula: with $R_t=(B+tI)^{-1}$ and $C$ the compression of $A$ to $S^\perp$, $J^*(A+tI)^{-1}J-R_t=R_tV^*(C+tI-VR_tV^*)^{-1}VR_t$ for $t\ge0$ (no page yet);
+- the kernel of $D$ as the intersection of the kernels of $VB^j$, $j\ge0$ (no page yet);
+- Ky Fan's maximum principle for a positive compact operator: the sum of its $k$ largest eigenvalues is the maximum of $\sum_{j\le k}\langle x_j,Zx_j\rangle$ over orthonormal $k$-tuples (no page yet for compact operators);
+- [Ky Fan maximum principle (upper bound)](../../../LinearAlgebra/eigenvalues-and-canonical-forms/ky-fan-s-trace-maximum-principle/trace-le-sum-eigenvalues.md) (the real symmetric matrix case);
+- [Schur complement of an invertible block](../../../LinearAlgebra/matrix-decompositions/block-elimination-by-schur-complements/schur.md);
+- [Compact operators as a closed star ideal](../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md);
+- [Spectral theorem for compact normal operators](../../operator-theory/spectral-theory/compact-normal-hilbert-basis.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=114), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.1, Theorem 3.1, (3.19)–(3.21), printed pp. 102–103, for the bounded spectral calculus and its norm continuity in the multiplier. The main result is derived here.
