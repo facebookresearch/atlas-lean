@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/multiplication-and-tensor-valued-first-order-lin/first-order-mul-linearization-at-ideal-m.md"}], "id": "af_34b1e9a8113515c9af4c890f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.firstOrderMul_linearizationAtIdeal_mk"}}]}

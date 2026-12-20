@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/haar-measure/finite-double-coset-cutoffs/has-compact-support-double-coset-cutoff.md"}], "id": "af_113884b05ec358266d347d43", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.hasCompactSupport_doubleCosetCutoff"}}]}

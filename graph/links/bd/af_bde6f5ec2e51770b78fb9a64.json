@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-archimedean-metric-of-a-complex-weierstrass/norm-sq.md"}], "id": "af_bde6f5ec2e51770b78fb9a64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.UniformizationDatum.normSq"}}]}

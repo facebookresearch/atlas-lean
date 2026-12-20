@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/garbage-collection/reachable-addr-2.md"}], "id": "af_4d4d29aec485e8f928fa62f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.HeapGraph.IsRoot.reachableAddr"}}]}

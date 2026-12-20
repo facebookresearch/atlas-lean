@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/normal-cones-gysin-maps-and-segre-classes/affine-excess-geometry/bundle-space.md"}], "id": "af_41ea143963214c630b379236", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AffineExcessGeometry.bundleSpace"}}]}

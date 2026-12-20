@@ -21,17 +21,21 @@ $8$. The rank-two Laurent phenomenon for all $b, c > 0$ is part of [Seed mutatio
 phenomenon](../seed-mutation-and-the-laurent-phenomenon/README.md).
 
 - [Rank-two exchange recurrence](rank-two-seq.md)
+- [Positivity and tame type](positivity-and-tame-type/README.md)
 - [Exchange relation of the rank-two recurrence](rank-two-seq-mul-add-two.md)
+- [The greedy basis of a rank-two cluster algebra](the-greedy-basis-of-a-rank-two-cluster-algebra/README.md)
 - [Positivity of the rank-two recurrence](rank-two-seq-pos.md)
 - [Exchange matrix of $\mathcal{A}(b, c)$](rank-two-matrix.md)
 - [The exchange matrix of $\mathcal{A}(b, c)$ is skew-symmetrizable](is-skew-symmetrizable-rank-two-matrix.md)
 - [Seed mutation in rank two is the rank-two recurrence](mutate-seq-rank-two-matrix.md)
+- [Explicit Laurent expansions in affine rank two](affine-laurent-expansions/README.md)
 - [Cluster variables of type $A_2$](rank-two-seq-one-one-laurent.md)
 - [Five-periodicity in type $A_2$](rank-two-seq-one-one-periodic.md)
 - [Cluster variables of type $B_2$](rank-two-seq-one-two-laurent.md)
 - [Six-periodicity in type $B_2$](rank-two-seq-one-two-periodic.md)
 - [Cluster variables of type $G_2$](rank-two-seq-one-three-laurent.md)
 - [Eight-periodicity in type $G_2$](rank-two-seq-one-three-periodic.md)
+- [Cluster monomials are the canonical positive basis in finite rank two](cluster-monomials-as-a-positive-basis-in-finite-rank-two.md)
 
 ## Related topics
 

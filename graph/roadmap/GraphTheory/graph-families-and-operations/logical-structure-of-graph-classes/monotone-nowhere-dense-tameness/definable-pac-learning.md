@@ -14,7 +14,7 @@ For a fixed formula, shattering $n$ tuples in a member is exactly an independenc
 ## Proof depends on
 
 - [The Adler–Adler equivalence for monotone graph classes](equivalence-for-monotone-classes.md)
-- [Optimal sample complexity of realizable PAC learning](../../../../ComputerScience/machine-learning/pac-learning/optimal-sample-complexity-of-realizable-pac-learning.md)
+- [Optimal sample complexity of realizable PAC learning](../../../../ComputerScience/machine-learning/pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/optimal-sample-complexity-of-realizable-pac-learning.md)
 - [Shattering lower bound for PAC learning](../../../../ComputerScience/machine-learning/generalization-bounds-and-concentration/shattering-lower-bound-for-pac-learning.md)
 
 ## Sources

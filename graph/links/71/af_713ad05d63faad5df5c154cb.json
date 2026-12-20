@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/witt-vector-affine-grassmannians/relative-witt-loop-tests/tensor.md"}], "id": "af_713ad05d63faad5df5c154cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativeWittLoopTests.tensor"}}]}

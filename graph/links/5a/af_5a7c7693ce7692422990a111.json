@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/safety-of-sorting-routines-and-merge-memory/merge-at-safety/merge-at-traced.md"}], "id": "af_5a7c7693ce7692422990a111", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mergeAtTraced?"}}]}

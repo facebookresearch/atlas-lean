@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/parallel-prefix-sums/blelloch-work-eq.md"}], "id": "af_595bfd45709d245492dbc12e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.PrefixSum.blellochWork_eq"}}]}

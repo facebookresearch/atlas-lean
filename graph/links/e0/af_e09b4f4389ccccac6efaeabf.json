@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/gagliardo-nirenberg-inequality/dilation-forces-the-sobolev-exponent.md"}], "id": "af_e09b4f4389ccccac6efaeabf", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "MeasureTheory.eLpNorm_le_eLpNorm_fderiv_of_eq", "relation": "variant"}]}}}

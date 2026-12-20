@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/mem-matches-letters.md"}], "id": "af_cbdf66003f2acfe8d0939f32", "object": [{"location": {"declaration": "Cslib.Language.KleeneConverse.mem_matches'_letters"}}]}

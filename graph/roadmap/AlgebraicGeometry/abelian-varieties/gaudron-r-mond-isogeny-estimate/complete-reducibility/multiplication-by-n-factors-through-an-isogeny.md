@@ -36,9 +36,9 @@ $\beta$ multiply to $n^{2g}$, where $g = \dim A$.
   for $\beta$ being a homomorphism, as $\beta(0) = 0$
 - [The kernel of an isogeny is killed by its degree](kernel-of-an-isogeny-is-killed-by-its-degree.md),
   for the inclusion in 2
-- [Multiplication by n is finite, flat and surjective](../../isogenies-over-a-field/multiplication-by-n-is-finite-flat-and-surjective.md),
+- [Multiplication by n is finite, flat and surjective](../../rigidity-line-bundles-and-duality/isogenies-over-a-field/multiplication-by-n-is-finite-flat-and-surjective.md),
   for $n_A$ as a homomorphism and an isogeny
-- [Characterizations of isogenies of abelian varieties](../../isogenies-over-a-field/characterizations-of-isogenies.md),
+- [Characterizations of isogenies of abelian varieties](../../rigidity-line-bundles-and-duality/isogenies-over-a-field/characterizations-of-isogenies.md),
   for Milne's definition of an isogeny, a surjective homomorphism with finite kernel, as a finite,
   flat and surjective one
 

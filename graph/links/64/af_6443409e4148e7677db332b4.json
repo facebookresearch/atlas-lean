@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/cayley-transform/spectrum-cayley-transform.md"}], "id": "af_6443409e4148e7677db332b4", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CayleyTransform.ContinuousLinearMap.spectrum_cayleyTransform"}}]}

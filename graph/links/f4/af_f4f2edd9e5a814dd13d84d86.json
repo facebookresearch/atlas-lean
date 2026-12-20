@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/quantity-calculus-and-dimensionless-groups/pressure.md"}], "id": "af_f4f2edd9e5a814dd13d84d86", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["Units.QuantityDimensions.stressDim"]}}, "object": [{"location": {"declaration": "Chemistry.QuantityCalculus.pressure"}}]}

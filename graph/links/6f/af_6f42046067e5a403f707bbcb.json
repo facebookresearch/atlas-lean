@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/gtr-identifiability-and-estimation/log-det-estimation-of-the-gtr-rate-matrix/base-freq.md"}], "id": "af_6f42046067e5a403f707bbcb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.GTRLogDetRecovery.baseFreq"}}]}

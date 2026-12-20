@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/the-commutative-monoid-of-finite-projection-clas/mk-surjective.md"}], "id": "af_7faf44c3534f772cbf5e59fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.ProjectionV.mk_surjective"}}]}

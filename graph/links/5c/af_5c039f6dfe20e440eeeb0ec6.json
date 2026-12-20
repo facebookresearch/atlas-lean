@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/nimble/nimber-eq-odd-xor.md"}], "id": "af_5c039f6dfe20e440eeeb0ec6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Nimble.nimber_eq_oddXor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/witt-vectors-delta-rings-and-prisms/bounded-prisms/residue-mk.md"}], "id": "af_bffb8d70306baebe707d131b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.BoundedPrisms.Hom.residue_mk"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/gale-diagrams/exists-sum-eq-one-of-mem-affine-span.md"}], "id": "af_72c49086b89762466a27963e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.exists_sum_eq_one_of_mem_affineSpan"}}]}

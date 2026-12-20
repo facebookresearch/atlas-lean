@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/student-s-t-and-snedecor-s-f-distributions/student-tmeasure.md"}], "id": "af_c5179eca77b8548f9bff0fc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.studentTMeasure"}}]}

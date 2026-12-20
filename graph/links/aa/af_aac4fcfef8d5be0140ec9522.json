@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/biproducts-and-split-decompositions/split-projector/mapped-projector-kernel-map-2.md"}], "id": "af_aac4fcfef8d5be0140ec9522", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.mappedProjectorKernelMap_ι"}}]}

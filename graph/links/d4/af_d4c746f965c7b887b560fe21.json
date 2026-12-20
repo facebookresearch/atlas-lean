@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/not-mem-single-parity-check-iff-odd.md"}], "id": "af_d4c746f965c7b887b560fe21", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.notMem_singleParityCheck_iff_odd"}}]}

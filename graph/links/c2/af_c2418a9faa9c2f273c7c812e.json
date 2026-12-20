@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/continuous-character-fourier-integrals/integrable-haar-fourier-kernel.md"}], "id": "af_c2418a9faa9c2f273c7c812e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PontryaginDual.integrable_haarFourierKernel"}}]}

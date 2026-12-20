@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/realized-quadratic-variation-uniform-convergence/abs-sub-lt-of-grid.md"}], "id": "af_9ed992c9452e0b22dc9bc629", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.abs_sub_lt_of_grid"}}]}
