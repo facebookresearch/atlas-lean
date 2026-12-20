@@ -115,13 +115,14 @@ $\det(A+B)+\det(A+C)+\det(B+C)\le\det(A+B+C)+\det A+\det B+\det C$.
 The determinants are real, so the comparison uses their real parts. No invertibility or
 commutativity of the summands is required.
 
-Source: W. Berndt and S. Sra, *Hlawka–Popoviciu inequalities on positive definite tensors*,
-Linear Algebra and its Applications 486 (2015), 317–327 (https://doi.org/10.1016/j.laa.2015.08.028),
-read in arXiv:1411.0065v2, Corollary 2.3, (2.5), p. 3 (https://arxiv.org/pdf/1411.0065v2#page=3).
-The determinant is the sign-character case of their immanant inequality. Remark 2.5 credits
-M. Lin with an independent proof of the determinant case; Lin's paper was not read. Corollary
-2.3 is worded for positive definite matrices; singular summands and the empty matrix convention
-are proved here directly. -/
+Source: M. Lin, *A determinantal inequality for positive definite matrices*, Electron. J.
+Linear Algebra 27 (2014), 821–826, Theorem 1.1, states this inequality, rearranged, for positive
+semidefinite matrices. See also W. Berndt and S. Sra, *Hlawka–Popoviciu inequalities on positive
+definite tensors*, Linear Algebra and its Applications 486 (2015), 317–327
+(https://doi.org/10.1016/j.laa.2015.08.028), read in arXiv:1411.0065v2, Corollary 2.3, (2.5),
+p. 3 (https://arxiv.org/pdf/1411.0065v2#page=3), for positive definite matrices: the determinant
+is the sign-character case of their immanant inequality, and their Remark 2.5 points to Lin's
+result. -/
 theorem PosSemidef.det_hlawka {n : ℕ} {A B C : Matrix (Fin n) (Fin n) ℂ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) (hC : C.PosSemidef) :
     (A + B).det.re + (A + C).det.re + (B + C).det.re ≤
