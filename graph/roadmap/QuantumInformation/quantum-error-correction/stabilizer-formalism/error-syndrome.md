@@ -12,7 +12,7 @@ $M_j |\psi\rangle = |\psi\rangle$ for all $j$) one has $M_j E |\psi\rangle = (-1
 
 ## Remarks
 
-The source's claims beyond the statement above. “The eigenvalue of $M_i$ will be $(-1)^{f_{M_i}(E)}$, so this process will give us the error syndrome.” — D. Gottesman, *Stabilizer Codes and Quantum Error Correction*, arXiv:quant-ph/9705052v1, §3.2, p. 20, paragraph after (3.9).
+The source's claims beyond the statement above. D. Gottesman, *Stabilizer Codes and Quantum Error Correction*, arXiv:quant-ph/9705052v1, §3.2, p. 20, paragraph after (3.9): measuring $M_i$ yields the eigenvalue $(-1)^{f_{M_i}(E)}$, so the procedure produces the error syndrome.
 
 ## Sources
 
