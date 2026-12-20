@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/real-time-scheduling/before.md"}], "id": "af_7cf3d7316f735eacd99c695e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.RealTime.Semaphore.Section.Before"}}]}

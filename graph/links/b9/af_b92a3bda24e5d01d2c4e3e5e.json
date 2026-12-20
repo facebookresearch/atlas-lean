@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/conserved-moieties-from-atom-transitions/atom-mapping-network.md"}], "id": "af_b92a3bda24e5d01d2c4e3e5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MoietyVectorsWanted.AtomMappingNetwork"}}]}

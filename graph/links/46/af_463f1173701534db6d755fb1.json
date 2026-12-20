@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/rough-paths-and-path-signatures/signature-of-a-path/tensor-mul-signature-reverse.md"}], "id": "af_463f1173701534db6d755fb1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PathSignature.tensorMul_signature_reverse"}}]}

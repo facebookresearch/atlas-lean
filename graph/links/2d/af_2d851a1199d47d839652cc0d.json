@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/bayesian-rare-variant-detection/variance-prior.md"}], "id": "af_2d851a1199d47d839652cc0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.RareVariantGlobalBayesFactorWanted.variancePrior"}}]}

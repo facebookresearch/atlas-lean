@@ -12,16 +12,16 @@ The boundary is traversed as $z(t)=p+r e^{it}$ for $0\le t\le2\pi$.
 
 - [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md)
-- [Closed Disc](../../../../not-yet-classified/amr22-problem7040/closed-disc.md)
+- [Closed Disc](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem7040/closed-disc.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Open unit disc](../../riemann-mapping-theorem/unit-disk.md)
 - [Topological space](../../../../../Topology/topological-spaces/topological-space.md): the source and target of the local inverse lie in the ordinary complex plane.
 
 ## Proof depends on
 
-- [Residue of $f/g$ at a simple zero of $g$](../../../cauchy-theory/residues/residue-of-a-quotient-at-a-simple-zero.md): evaluates the numerator divided by the denominator derivative at the unique preimage.
+- [Residue of $f/g$ at a simple zero of $g$](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/residues/residue-of-a-quotient-at-a-simple-zero.md): evaluates the numerator divided by the denominator derivative at the unique preimage.
 - [An injective holomorphic map has nonvanishing derivative](../deriv-ne-zero-of-inj-on.md): at the unique preimage $a$, $f'(a)\ne 0$, so $f-w$ has a simple zero there.
-- [Circle integrals of functions with simple poles](../../../cauchy-theory/residue-theorem/circle-integral-eq-sum-residue-of-simple.md): the local principal-part coefficient at $a$ is $a$; the contour integral recovers it, including when it vanishes.
+- [Circle integrals of functions with simple poles](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/circle-integral-eq-sum-residue-of-simple.md): the local principal-part coefficient at $a$ is $a$; the contour integral recovers it, including when it vanishes.
 
 ## Expansion
 

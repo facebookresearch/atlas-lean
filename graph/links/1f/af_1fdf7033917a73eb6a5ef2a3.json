@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/nonarchimedean-geometry/bruhat-tits-trees-and-p-adic-uniformization/lattice-base-change/vec-map.md"}], "id": "af_1fdf7033917a73eb6a5ef2a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LT.LatticeTree.vecMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/ge.md"}], "id": "af_6421e24e4059e805eab228ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.ContextPairHMM.Param.Ge"}}]}

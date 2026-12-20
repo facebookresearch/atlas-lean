@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrences-modulo-m/uniform-distribution-of-recurrences-modulo-m/not-is-regular-mod-two-iff.md"}], "id": "af_4b01a38305beb5f06d06d95c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.not_isRegularMod_two_iff"}}]}

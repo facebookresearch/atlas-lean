@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plates-and-shells/energy-dual-lamina-rotation-and-finite-laminate/is-reflected-stack.md"}], "id": "af_f74b4fe80f2980b01f55799b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.LaminateModels.IsReflectedStack"}}]}

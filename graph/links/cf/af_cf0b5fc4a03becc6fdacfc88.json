@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/bot-eq-gs-matching-symm.md"}], "id": "af_cf0b5fc4a03becc6fdacfc88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matching.GaleShapley.bot_eq_gsMatching_symm"}}]}

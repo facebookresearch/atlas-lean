@@ -16,7 +16,7 @@ The product convention includes polynomial terms: the multiplier is zero for $\a
 
 ## Depends on
 
-- [Delta domains](../transfer-theorems/delta-domain.md)
+- [Delta domains](../transfer-theorems/transfer-in-delta-domains/delta-domain.md)
 - [Algebraic and logarithmic model functions](../transfer-theorems/algebraic-logarithmic-models.md)
 - [Recurrence of the gamma function](../../../../../Analysis/special-functions/gamma-function/gamma-function-recurrence.md)
 
@@ -24,7 +24,7 @@ The product convention includes polynomial terms: the multiplier is zero for $\a
 
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Cauchy's estimate for the coefficients of the Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
 
 ## Sources

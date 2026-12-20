@@ -10,7 +10,7 @@ The point load is a distribution: on a smooth test function $\phi$ its right-han
 
 - [Is Simply Supported Solution](../prismatic-members/is-simply-supported-solution.md): use the two pin conditions only; the constant distributed-load equation and global classical regularity there are not the point-load model.
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Test function on an open set](../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the load acts by evaluation on smooth compactly supported test functions.
+- [Test function on an open set](../../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the load acts by evaluation on smooth compactly supported test functions.
 
 ## Sources
 

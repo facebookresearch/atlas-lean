@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/covariance-propagation-and-lipschitz-error-bound/identifiable-normal-injective.md"}], "id": "af_89cb1cb71926eabe3f64e86b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Statistics.UncertaintyPropagation.identifiable_normal_injective"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/random-coding-bound-and-gallager-s-exponent/sum-gallager-inner-rpow-pos.md"}], "id": "af_7ef7f7a567088cb9e4ae2403", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.GallagerExponent.sum_gallagerInner_rpow_pos"}}]}

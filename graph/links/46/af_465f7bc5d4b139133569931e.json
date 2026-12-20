@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/reed-solomon-burst-correction/read-blocks.md"}], "id": "af_465f7bc5d4b139133569931e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.readBlocks"}}]}

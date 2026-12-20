@@ -1,0 +1,28 @@
+# Bochner integration and integrability
+
+The Bochner integral built from simple functions by extension through L¹, integrable and locally integrable functions and integrability tests, set integrals, averages and mean values, almost-everywhere equality from equal integrals, semicontinuous approximation, and comparison with box integrals.
+
+- [Bochner integrability](bochner-integrability/README.md)
+- [The Bochner integral via L¹](the-bochner-integral-via-l/README.md)
+- [Continuous linear maps commute with integration](continuous-linear-maps-commute-with-integration/README.md)
+- [Almost-everywhere congruence for set integrals](almost-everywhere-congruence-for-set-integrals/README.md)
+- [Equality of box and Bochner integrals for continuous functions](equality-of-box-and-bochner-integrals-for-contin/README.md)
+- [Additivity on sets of finite measure](additivity-on-sets-of-finite-measure/README.md)
+- [Scaling a measure in a set-function extension](scaling-a-measure-in-a-set-function-extension/README.md)
+- [Dominated convergence for extended set functions](dominated-convergence-for-extended-set-functions/README.md)
+- [Extending a finitely additive operator to functions](extending-a-finitely-additive-operator-to-functi/README.md)
+- [A uniform bound for continuous-function-valued integrands](a-uniform-bound-for-continuous-function-valued-i/README.md)
+- [Integral averages](integral-averages/README.md)
+- [Integrability by global norm comparison](integrability-by-global-norm-comparison/README.md)
+- [Integrability from exponential tail decay](integrability-from-exponential-tail-decay/README.md)
+- [Concentration against peak functions](concentration-against-peak-functions/README.md)
+- [A bound for the nonnegative integral of a bounded continuous function](a-bound-for-the-nonnegative-integral-of-a-bounde/README.md)
+- [Integrability of compactly supported continuous maps](integrability-of-compactly-supported-continuous/README.md)
+- [Integration against a sum of measures](integration-against-a-sum-of-measures/README.md)
+- [Nonnegative integration against counting measure](nonnegative-integration-against-counting-measure/README.md)
+- [Local integrability along a set](local-integrability-along-a-set/README.md)
+- [Integrability on a set](integrability-on-a-set/README.md)
+- [First mean value theorem for set integrals](first-mean-value-theorem-for-set-integrals/README.md)
+- [Nonintegrability of the reciprocal on a ray](nonintegrability-of-the-reciprocal-on-a-ray/README.md)
+- [Equal set integrals determine an integrable function](equal-set-integrals-determine-an-integrable-func/README.md)
+- [Vitali–Carathéodory theorem](vitali-carath-odory-theorem/README.md)

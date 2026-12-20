@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/scalar-gaussian-channel/awgn-capacity.md"}], "id": "af_7e32a9ddbaeb946826d5edf3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.AWGNCapacityValue.awgnCapacity"}}]}

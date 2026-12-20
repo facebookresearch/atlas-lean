@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/common-knowledge-and-the-agreement-theorem/agreement.md"}], "id": "af_86e9b832a5edef9fd6e02cf9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.InteractiveEpistemology.agreement"}}]}

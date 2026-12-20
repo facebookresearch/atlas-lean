@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/peierls-and-klein-inequalities/klein-entropy.md"}], "id": "af_7a8f459fa65486802746aac8", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.PeierlsKlein.klein_entropy"}}]}

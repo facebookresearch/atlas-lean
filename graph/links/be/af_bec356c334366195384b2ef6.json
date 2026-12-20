@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-motive-presheaf-sources/infinity-map.md"}], "id": "af_bec356c334366195384b2ef6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeMotivePresheafSources.RestrictedYonedaSource.infinityMap"}}]}

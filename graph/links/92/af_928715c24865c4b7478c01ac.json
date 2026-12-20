@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/duality-and-weak-topologies/locally-convex-spaces/completion-add-comm-group.md"}], "id": "af_928715c24865c4b7478c01ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.Projective.completionAddCommGroup"}}]}

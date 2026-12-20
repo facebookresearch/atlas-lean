@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/provability-logic-gl/valid-axiom-lob.md"}], "id": "af_1aae608ad26f254bbbc297b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.KripkeModel.valid_axiomLob"}}]}

@@ -1,7 +1,7 @@
 # Reflecting the frequency negates σ in the Wright–Fisher generator
 
 For a real number $\sigma$, every real function $f$ and every real $y$, the
-[backward generator](../wright-fisher-diffusion/generator.md) $L_\sigma$ of the Wright–Fisher
+[backward generator](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator.md) $L_\sigma$ of the Wright–Fisher
 diffusion satisfies
 
 $$(L_{-\sigma} f)(1 - y) = (L_\sigma g)(y), \qquad g(z) = f(1 - z).$$

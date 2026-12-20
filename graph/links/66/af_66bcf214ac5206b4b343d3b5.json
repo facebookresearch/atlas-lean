@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/collisions-and-coupon-collection/coupon-first-repeat-last-missing/iid-joint.md"}], "id": "af_66bcf214ac5206b4b343d3b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CouponFirstRepeatLastMissing.iid_joint"}}]}

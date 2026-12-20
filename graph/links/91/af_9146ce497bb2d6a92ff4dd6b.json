@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/generic-attacks-on-hash-functions/birthday-collision-finder.md"}], "id": "af_9146ce497bb2d6a92ff4dd6b", "object": [{"location": {"declaration": "Cslib.Crypto.BirthdayCollisionFinder.birthdayCollisionFinder"}}]}

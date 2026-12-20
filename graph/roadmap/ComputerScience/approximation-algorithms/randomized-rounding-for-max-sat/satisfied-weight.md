@@ -6,5 +6,5 @@ maximizes it over $a$.
 
 ## Background
 
-- [MAXIMUM SATISFIABILITY is NP-complete](../../../TheoryOfComputation/np-completeness/satisfiability/maximum-satisfiability/max-sat-np-complete.md):
+- [MAXIMUM SATISFIABILITY is NP-complete](../../../TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/maximum-satisfiability/max-sat-np-complete.md):
   the decision version of this maximization.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/injectivity-of-the-plucker-map/plucker-map-injective.md"}], "id": "af_bd665512419ff8d0fda228ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "exteriorPower.pluckerMap_injective"}}]}

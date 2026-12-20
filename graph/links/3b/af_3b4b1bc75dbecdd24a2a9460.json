@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/condition-numbers-of-sign-matrices/is-admissible-exponent.md"}], "id": "af_3b4b1bc75dbecdd24a2a9460", "object": [{"location": {"declaration": "Matrix.SignConditionNumber.IsAdmissibleExponent"}}]}

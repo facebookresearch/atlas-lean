@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/merkle-damg-rd-construction/hash-collision-game-le.md"}], "id": "af_689cf0dbd6e526d023d44f25", "object": [{"location": {"declaration": "Cslib.Crypto.MerkleDamgard.hashCollisionGame_le"}}]}

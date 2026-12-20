@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/population-contests/is-unbeatable.md"}], "id": "af_81324d7ca9050339ee0f6673", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PopulationContest.IsUnbeatable"}}]}

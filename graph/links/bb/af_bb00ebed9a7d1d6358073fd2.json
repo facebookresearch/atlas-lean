@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/finite-population-survey-sampling/integral-horvitz-thompson-total.md"}], "id": "af_bb00ebed9a7d1d6358073fd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Sampling.integral_horvitzThompsonTotal"}}]}

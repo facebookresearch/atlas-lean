@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/dirichlet-convolutions-of-digit-sums/series-bounded.md"}], "id": "af_0b85ea54d81d927e9ed8984e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.digitSum_reciprocal_fluctuation_sum_le.series_bounded"}}]}

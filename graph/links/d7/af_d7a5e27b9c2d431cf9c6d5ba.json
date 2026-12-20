@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/eilenberg-moore-categories/lift-comonad-to-algebra-app-f.md"}], "id": "af_d7a5e27b9c2d431cf9c6d5ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MixedDistributiveLaw.liftComonadToAlgebra_ε_app_f"}}]}

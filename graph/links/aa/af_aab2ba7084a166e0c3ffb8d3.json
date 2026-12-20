@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/bicliques-and-the-biclique-number/contains-biclique.md"}], "id": "af_aab2ba7084a166e0c3ffb8d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.ContainsBiclique"}}]}

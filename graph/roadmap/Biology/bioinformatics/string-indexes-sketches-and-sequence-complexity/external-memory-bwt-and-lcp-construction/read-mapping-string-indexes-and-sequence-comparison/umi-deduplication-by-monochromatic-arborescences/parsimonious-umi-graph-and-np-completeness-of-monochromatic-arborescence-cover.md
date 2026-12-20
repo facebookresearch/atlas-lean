@@ -13,7 +13,7 @@ Treat the elements of $T_i$ as the *colours* of $v_i$. An **arborescence** in $G
 
 ## Proof depends on
 
-- [DOMINATING SET ON BIPARTITE GRAPHS is NP-complete](../../../../../../TheoryOfComputation/np-completeness/graph-covering-and-domination/dominating-set-on-restricted-graph-classes/dominating-set-bipartite-np-complete.md)
+- [DOMINATING SET ON BIPARTITE GRAPHS is NP-complete](../../../../../../TheoryOfComputation/np-completeness/graph-covering-and-domination/domination-identifying-codes-and-metric-dimension/dominating-set-on-restricted-graph-classes/dominating-set-bipartite-np-complete.md)
 
 ## Expansion
 

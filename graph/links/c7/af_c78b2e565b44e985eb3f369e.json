@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/step-confluent.md"}], "id": "af_c78b2e565b44e985eb3f369e", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.step_confluent"}}]}

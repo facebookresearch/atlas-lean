@@ -27,7 +27,7 @@ Consider the [interbank lending game and the systemic event](interbank-lending-g
 ## Proof depends on
 
 - [Lévy's characterisation of Brownian motion](../../../../Probability/stochastic-calculus/it-s-formula/is-brownian-real-of-martingale-sq-sub.md): $\bar X / \sigma_N$ is a continuous martingale with quadratic variation $t$, hence a standard Brownian motion (parts 1–2).
-- [The running maximum has the law of $|B_t|$](../../../../Probability/stochastic-calculus/strong-markov-property-and-reflection-principle/map-i-sup-eq-map-abs.md): applied to $-B$ (part 2).
+- [The running maximum has the law of $|B_t|$](../../../../Probability/stochastic-calculus/markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/map-i-sup-eq-map-abs.md): applied to $-B$ (part 2).
 
 ## Sources
 

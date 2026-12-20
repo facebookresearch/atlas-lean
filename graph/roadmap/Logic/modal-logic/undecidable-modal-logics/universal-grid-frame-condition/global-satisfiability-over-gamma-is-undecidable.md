@@ -23,7 +23,7 @@ The source's claims beyond the statement above. Theorem 5 of Michaliszyn, Otop a
 
 - [A domino system tiles ℕ × ℕ exactly when τ and its domino formula are globally satisfiable over Γ](quadrant-tilings-and-global-models-over-gamma.md)
 - [Quadrant tiling is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

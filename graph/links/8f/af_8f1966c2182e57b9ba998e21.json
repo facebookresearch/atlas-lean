@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/functorial-enveloping-algebra-maps-and-the-scala/augmentation-naturality.md"}], "id": "af_8f1966c2182e57b9ba998e21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniversalEnvelopingAlgebra.augmentation_naturality"}}]}

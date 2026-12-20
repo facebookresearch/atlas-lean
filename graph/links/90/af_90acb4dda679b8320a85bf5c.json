@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/bayes-classifier/is-posterior-argmax-iff-is-argmin-estima.md"}], "id": "af_90acb4dda679b8320a85bf5c", "object": [{"location": {"declaration": "Cslib.MachineLearning.BayesClassifier.isPosteriorArgmax_iff_isArgminEstimator"}}]}
