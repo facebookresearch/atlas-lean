@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/hopfield/is-exact-potential-energy-with-threshold.md"}], "id": "af_6745d756c6d4c186fa5e1ac2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Hopfield.isExactPotential_energyWithThreshold"}}]}

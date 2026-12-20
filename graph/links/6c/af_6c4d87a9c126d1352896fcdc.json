@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/standard-examples/smooth-structure-on-grassmannians/fst-equiv-apply.md"}], "id": "af_6c4d87a9c126d1352896fcdc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RealGrassmannian.fstEquiv_apply"}}]}

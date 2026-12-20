@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/discrete-logarithm-and-diffie-hellman-problems/floyd-run.md"}], "id": "af_5a45811abd0b863723ad5632", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PollardRho.floydRun"}}]}

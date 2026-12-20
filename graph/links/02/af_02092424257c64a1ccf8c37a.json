@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/filtrations-and-hilbert-samuel-functions/hilbert-function/associated-graded-piece-finite.md"}], "id": "af_02092424257c64a1ccf8c37a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.associatedGradedPiece_finite"}}]}

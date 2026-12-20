@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/balance-of-signed-graphs/even-count-p-bypass-iff.md"}], "id": "af_466cf403dabd018b28a09ea7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.Walk.even_countP_bypass_iff"}}]}

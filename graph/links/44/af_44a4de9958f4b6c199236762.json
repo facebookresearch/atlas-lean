@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/directed-acyclic-graphs/consistent-subgraphs-of-directed-acyclic-graphs/is-consistent.md"}], "id": "af_44a4de9958f4b6c199236762", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.IsConsistent"}}]}

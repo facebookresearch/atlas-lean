@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/is-canonical-dual-feasible-iff.md"}], "id": "af_296f5ca510d655cb8cb255a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.isCanonicalDualFeasible_iff"}}]}

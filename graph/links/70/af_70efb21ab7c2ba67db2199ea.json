@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/zuker-s-minimum-free-energy-algorithm/exists-unique-closing-pair.md"}], "id": "af_70efb21ab7c2ba67db2199ea", "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.Zuker.existsUnique_closing_pair"}}]}

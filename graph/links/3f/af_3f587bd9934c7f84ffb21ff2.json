@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/tendsto-linear-limit.md"}], "id": "af_3f587bd9934c7f84ffb21ff2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.tendsto_linearLimit"}}]}

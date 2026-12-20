@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/proposer-optimal-stable-matching/exists-proposal-matching.md"}], "id": "af_8d5709001f89ff711b63d6c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RuralHospitals.exists_proposalMatching"}}]}

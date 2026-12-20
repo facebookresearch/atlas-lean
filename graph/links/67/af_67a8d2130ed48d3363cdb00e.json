@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/the-commutative-monoid-of-finite-projection-clas/murray-von-neumann-setoid.md"}], "id": "af_67a8d2130ed48d3363cdb00e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.MatrixProjection.murrayVonNeumannSetoid"}}]}

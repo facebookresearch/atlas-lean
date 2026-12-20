@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/polygonal-torus/regular-polygonal-torus-nonempty-iff.md"}], "id": "af_5217d159f8e69392cbbb66f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.regularPolygonalTorus_nonempty_iff"}}]}

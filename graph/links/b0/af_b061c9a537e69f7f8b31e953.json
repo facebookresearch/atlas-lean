@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/gauss-bonnet/orbit-enum-injective.md"}], "id": "af_b061c9a537e69f7f8b31e953", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.orbitEnum_injective"}}]}

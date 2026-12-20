@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/continuous-map-operators/constant-endomorphism-map-is-homogeneous.md"}], "id": "af_4da32f4e49b5e06764fec729", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModuleGrading.constantEndomorphismMap_isHomogeneous"}}]}

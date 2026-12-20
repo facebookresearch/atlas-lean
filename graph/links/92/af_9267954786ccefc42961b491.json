@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/item-response-and-measurement-models/reliability-sum-spearman-brown.md"}], "id": "af_9267954786ccefc42961b491", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Measurement.reliability_sum_spearmanBrown"}}]}

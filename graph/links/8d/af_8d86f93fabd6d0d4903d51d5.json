@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/slice-reversal-transcription/reverse-slice-loop.md"}], "id": "af_8d86f93fabd6d0d4903d51d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.reverseSliceLoop?"}}]}

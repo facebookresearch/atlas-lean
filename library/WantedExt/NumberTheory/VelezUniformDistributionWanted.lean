@@ -42,25 +42,6 @@ public theorem recurrenceRestrictedPeriodMod_const (c : ℤ) (m : ℕ) :
   · exact lt_irrefl 0 h0.1
   · exact (Set.eq_empty_iff_forall_notMem.mp h0) 1 hmem
 
-/-- **Theorem 1.3.** Let `p` be prime and `w(a, b)` uniformly distributed modulo `pᵉ` (`e ≥ 1`,
-`p ∤ b`) with `λ_w(pᵉ) = pᵉ E`. For `g > 0` coprime to `p`, `d = gcd(g, E)`, `r = E/d`, and any
-`s ≥ 0`, each residue modulo `pᵉ` appears exactly `r` times among `w_{s + n g}`, `0 ≤ n < pᵉ r`.
-Further, if `p ≥ 3` then `a ≢ 0 (mod p)` and `E = ord_p(a/2)`, while `E = 1` if `p = 2`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Theorem 1.3 (`integers-2025-A1-thm-1-3`). -/
-public theorem_wanted uniformlyDistributed_subsequence_residueCount
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p e : ℕ}
-        [Fact p.Prime] (he : 1 ≤ e)
-    (hb : ¬ (p : ℤ) ∣ b) (hud : IsUniformlyDistributedMod w (p ^ e)) {g : ℕ} (hg : 0 < g)
-    (hgp : Nat.Coprime g p) (s : ℕ) :
-    let E := recurrencePeriodMod w (p ^ e) / p ^ e
-    let r := E / Nat.gcd g E
-    (∀ x : ℤ, residueCount (fun n => w (s + n * g)) (p ^ e) (p ^ e * r) x = r) ∧
-      (3 ≤ p → ¬ (p : ℤ) ∣ a ∧ E = orderOf ((a : ZMod p) * (2 : ZMod p)⁻¹)) ∧
-      (p = 2 → E = 1)
-
 /-- **Theorem 1.1** (Vélez). Let `p` be prime and `w(a, b)` uniformly distributed modulo `pᵉ`
 (`e ≥ 1`, `p ∤ b`) with `λ_w(pᵉ) = pᵉ E`. For every `s ≥ 0`, each residue modulo `pᵉ` appears
 exactly once among `w_{s + n E}`, `0 ≤ n < pᵉ`. Moreover, if `p ≥ 3` then `a ≢ 0 (mod p)` and

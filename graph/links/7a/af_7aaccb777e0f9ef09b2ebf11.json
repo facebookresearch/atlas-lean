@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/simple-and-semisimple-modules/commute-end-base-change.md"}], "id": "af_7aaccb777e0f9ef09b2ebf11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsSimpleModule.commute_end_baseChange"}}]}

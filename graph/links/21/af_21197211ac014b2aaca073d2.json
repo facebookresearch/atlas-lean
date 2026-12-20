@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/geometric-distribution/has-sum-geometric-trials-pmf.md"}], "id": "af_21197211ac014b2aaca073d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hasSum_geometricTrialsPMF"}}]}
