@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/security-of-diffie-hellman-key-exchange/is-uniform-kdf-of-card-fiber.md"}], "id": "af_4516c396e4b6c5538cb1117d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.DHSecurity.isUniformKDF_of_card_fiber"}}]}

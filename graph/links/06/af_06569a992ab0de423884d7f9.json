@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/decomposition-and-inertia-groups/exists-monoid-hom-inertia-residue-field.md"}], "id": "af_06569a992ab0de423884d7f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.exists_monoidHom_inertia_residueFieldUnits_ker_iff_of_uniformizer"}}]}

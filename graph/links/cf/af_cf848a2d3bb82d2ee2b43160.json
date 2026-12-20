@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/available-trials-eq-empty-of-active-eq-u.md"}], "id": "af_cf848a2d3bb82d2ee2b43160", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GraphInfluenceModels.availableTrials_eq_empty_of_active_eq_univ"}}]}

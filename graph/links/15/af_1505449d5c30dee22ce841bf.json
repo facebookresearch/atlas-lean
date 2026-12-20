@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/vassilevska-williams2012-upper.md"}], "id": "af_1505449d5c30dee22ce841bf", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted.vassilevskaWilliams2012Upper"}}]}

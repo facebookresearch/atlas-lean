@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/checked-replay-of-the-interleaved-powersort-poli/formed-spans.md"}], "id": "af_8725c6171bb58ac07bc333b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.PolicyEvent.formedSpans"}}]}

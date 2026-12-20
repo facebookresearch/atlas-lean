@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/talagrand-s-concentration-inequality/section-at.md"}], "id": "af_103cd594d8cb2eb7757491e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ConvexDistance.sectionAt"}}]}

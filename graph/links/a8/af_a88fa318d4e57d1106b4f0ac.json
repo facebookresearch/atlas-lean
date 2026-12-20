@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/input-output-automata/m-tr-proj-left.md"}], "id": "af_a88fa318d4e57d1106b4f0ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IOAutomaton.mTr_proj_left"}}]}

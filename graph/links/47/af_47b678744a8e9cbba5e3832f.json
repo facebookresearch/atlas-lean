@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-total-influence-nonneg.md"}], "id": "af_47b678744a8e9cbba5e3832f", "object": [{"location": {"declaration": "BooleanCube.boolTotalInfluence_nonneg"}}]}

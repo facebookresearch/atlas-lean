@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjoint-strings-and-cohesion/ordinary-cohesive-adjoint-strings/codisc-adj.md"}], "id": "af_64cb05203e6e60bad56a86f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CohesiveStructure.ΓCodiscAdj"}}]}

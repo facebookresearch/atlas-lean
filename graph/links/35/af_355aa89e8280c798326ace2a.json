@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/parity-frame/parity-row-insert-linear-compress-partit.md"}], "id": "af_355aa89e8280c798326ace2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.parityRowInsertLinear_compress_partition"}}]}

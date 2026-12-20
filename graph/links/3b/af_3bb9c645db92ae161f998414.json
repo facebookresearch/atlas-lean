@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/kolmogorov-complexity/upper-semicomputability-of-kolmogorov-complexity/not-computable-pred-incompressible.md"}], "id": "af_3bb9c645db92ae161f998414", "object": [{"location": {"declaration": "Cslib.Kolmogorov.not_computablePred_incompressible"}}]}

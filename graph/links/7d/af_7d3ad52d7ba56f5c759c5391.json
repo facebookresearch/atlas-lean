@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/finite-fourier-polynomials-on-the-two-dimensiona/has-deriv-at-physical-lift.md"}], "id": "af_7d3ad52d7ba56f5c759c5391", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TorusFourier.hasDerivAt_physicalLift"}}]}

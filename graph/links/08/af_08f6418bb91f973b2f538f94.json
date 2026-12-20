@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/construction-of-brownian-motion/canonical-brownian-sle/canonical-brownian-loewner-maps.md"}], "id": "af_08f6418bb91f973b2f538f94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.canonicalBrownianLoewnerMaps"}}]}

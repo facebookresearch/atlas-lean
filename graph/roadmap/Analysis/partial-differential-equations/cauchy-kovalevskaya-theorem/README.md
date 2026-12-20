@@ -7,3 +7,8 @@
 - [Cauchy–Kovalevskaya theorem](cauchy-kovalevskaya.md)
 - [Characteristic lifts of classical Cauchy data](characteristic-lifts-of-classical-cauchy-data/README.md)
 - [Two spatial labels for transport with a multiplicative source](two-labels-for-transport-with-a-multiplicative-source.md)
+
+## Principal parts
+
+- [Change of type across the Tricomi line](change-of-type-across-the-tricomi-line.md)
+- [Inertia of the principal part of a second-order plane equation](inertia-of-the-principal-part-of-a-plane-equation.md)

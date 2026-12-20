@@ -16,7 +16,7 @@ The proof has two independent parts: [CODE GENERATION FOR PARALLEL ASSIGNMENTS w
 - [CODE GENERATION FOR PARALLEL ASSIGNMENTS with at most two operands belongs to NP](code-generation-parallel-assignments-two-2-2.md)
 - [SAT reduces to CODE GENERATION FOR PARALLEL ASSIGNMENTS with at most two operands](sat-dec-poly-many-one-red-code-generatio.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
