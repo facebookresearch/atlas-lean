@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/compactness-in-p/is-compact-iff-is-complete-and-bounded-a.md"}], "id": "af_fb3fac54a833a003bd955fc1", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.Compactness.isCompact_iff_isComplete_and_bounded_and_uniformTailVanishing"}}]}

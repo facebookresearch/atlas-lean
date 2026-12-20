@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/exists-implements-iff.md"}], "id": "af_475f45cf1d27a6e663194e54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GrimTriggerMonitoring.exists_implements_iff"}}]}

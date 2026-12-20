@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/cellular-automata/shift.md"}], "id": "af_89609cecfe2768ad4bdf6948", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Computability.CellularAutomaton.shift"}}]}

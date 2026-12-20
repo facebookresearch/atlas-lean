@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/grouped-edge-reachability/well-formed.md"}], "id": "af_0346226dd8d1b7c2de7f8ee2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Complexity.NPComplete.AtomTransferPathway.WellFormed"}}]}

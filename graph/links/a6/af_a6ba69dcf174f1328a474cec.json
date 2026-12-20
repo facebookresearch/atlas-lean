@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/potential-game-characterizations/the-potential-function-method-bounds-the-price-of-stability.md"}], "id": "af_a6ba69dcf174f1328a474cec", "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.isPureNash_and_priceOfStability_le_of_potential_bounds"}}]}

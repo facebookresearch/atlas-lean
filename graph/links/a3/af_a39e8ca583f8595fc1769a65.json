@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/matrix-concentration-inequalities/expect.md"}], "id": "af_a39e8ca583f8595fc1769a65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MatrixLaplaceTransform.expect"}}]}

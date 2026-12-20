@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/waiting-time-eq-coe-iff.md"}], "id": "af_f241b5ecc21a42de3608f0bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.DriverAccumulationWrightFisher.waitingTime_eq_coe_iff"}}]}

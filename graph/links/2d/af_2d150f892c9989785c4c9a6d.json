@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/ha-s-cycle-lemma/exists-cycle-bound-vertex.md"}], "id": "af_2d150f892c9989785c4c9a6d", "object": [{"location": {"declaration": "SimpleGraph.IsVertexConnected.exists_cycle_bound_vertex"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/regular-subgraphs/small-min-degree-subgraph-holds.md"}], "id": "af_2c41ab418411b3cf13994945", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.SmallMinDegreeSubgraphErdosProblem814Wanted.smallMinDegreeSubgraph_holds"}}]}

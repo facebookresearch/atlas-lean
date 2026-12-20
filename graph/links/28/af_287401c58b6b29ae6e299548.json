@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/first-price-utility-eq.md"}], "id": "af_287401c58b6b29ae6e299548", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.QuasilinearMechanism.firstPrice_utility_eq"}}]}

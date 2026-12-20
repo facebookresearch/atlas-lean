@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-ultrametric-iff-is-dated-tree-metric.md"}], "id": "af_f0df13592394259e5470b840", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.Splits.isUltrametric_iff_isDatedTreeMetric"}}]}

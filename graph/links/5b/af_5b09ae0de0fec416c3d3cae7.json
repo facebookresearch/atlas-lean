@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/the-weak-rank-principle/not-factorizable-of-lt-rank.md"}], "id": "af_5b09ae0de0fec416c3d3cae7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.WeakRank.not_factorizable_of_lt_rank"}}]}

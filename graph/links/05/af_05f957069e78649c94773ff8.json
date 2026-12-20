@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/fixed-point-theory/browder-g-hde-kirk-fixed-point-theorem/browder-goehde-kirk-fixed-point.md"}], "id": "af_05f957069e78649c94773ff8", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.BrowderKirkWanted.browderGoehdeKirk_fixedPoint"}}]}

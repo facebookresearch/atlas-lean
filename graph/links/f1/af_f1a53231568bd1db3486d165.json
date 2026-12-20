@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/non-additivity-of-chain-linked-volume-measures/chained-component-value.md"}], "id": "af_f1a53231568bd1db3486d165", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.ChainedIndex.chainedComponentValue"}}]}

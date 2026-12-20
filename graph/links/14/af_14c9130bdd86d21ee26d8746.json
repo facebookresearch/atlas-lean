@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/set-partitions/block-sizes-and-pullbacks-of-set-partitions/pair-merge-matrix-self-of-lt-two.md"}], "id": "af_14c9130bdd86d21ee26d8746", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finpartition.pairMergeMatrix_self_of_lt_two"}}]}

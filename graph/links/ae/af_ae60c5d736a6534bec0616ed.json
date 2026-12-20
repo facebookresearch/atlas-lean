@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/exact-p-values-of-position-weight-matrix-scores/nat-table-to-int-table.md"}], "id": "af_ae60c5d736a6534bec0616ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.natTableToIntTable"}}]}

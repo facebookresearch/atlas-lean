@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/single-index-variance-decomposition/single-index-return.md"}], "id": "af_5d4b373b2f6831597c231a3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.SingleIndexVariance.singleIndexReturn"}}]}

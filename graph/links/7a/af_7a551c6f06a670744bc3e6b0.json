@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/null-space/radical-inner-self-eq-zero-iff.md"}], "id": "af_7a551c6f06a670744bc3e6b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.radicalInner_self_eq_zero_iff"}}]}

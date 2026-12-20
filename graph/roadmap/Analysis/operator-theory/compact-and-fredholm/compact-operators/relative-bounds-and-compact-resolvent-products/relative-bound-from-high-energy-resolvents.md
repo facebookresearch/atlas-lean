@@ -10,12 +10,12 @@ If $A$ is bounded below, the negative real ray also gives $a_*=\lim_{t\to+\infty
 
 - [Relative operator bound](relative-operator-bound.md)
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 
-- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../../spectral-theory/separable-unbounded-spectral-multiplication.md): the norm estimates on the imaginary rays use $|s/(s\mp it)|\le1$ and $|1/(s\mp it)|\le 1/t$ for real spectral values $s$.
-- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md): estimate the resolvent-applied vector in the two terms of the relative bound.
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../../spectral-theory/spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md): the norm estimates on the imaginary rays use $|s/(s\mp it)|\le1$ and $|1/(s\mp it)|\le 1/t$ for real spectral values $s$.
+- [The operator norm is submultiplicative](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md): estimate the resolvent-applied vector in the two terms of the relative bound.
 - [Domain and resolvent tests for relative boundedness](domain-and-resolvent-tests-for-relative-boundedness.md): the estimate of the relative bound by each resolvent-product norm is the lower inequality; it follows directly by applying the bounded composite to $(A-zI)u$.
 
 ## Sources

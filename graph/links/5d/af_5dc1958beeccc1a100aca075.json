@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/wang-tiles/translational-tiling-problems/cyclic-product.md"}], "id": "af_5dc1958beeccc1a100aca075", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TranslationalTilingsWanted.CyclicProduct"}}]}

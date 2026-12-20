@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/recursive-least-squares/rls-information-mul-vec-rls-fst.md"}], "id": "af_7801041a3603856a87422a2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.RecursiveLeastSquares.rlsInformation_mulVec_rls_fst"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-lower-bounds-by-failure-frequency/infinitely-often.md"}], "id": "af_e7f66ec38cd86dfccd9465bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.BooleanFunctions.AlmostEverywhereCircuitHard.infinitelyOften"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/propagation-of-measurement-uncertainty/has-fderiv-at-log-power-law.md"}], "id": "af_c9cf8ef53a4b2bfecfd9a502", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Uncertainty.hasFDerivAt_log_powerLaw"}}]}

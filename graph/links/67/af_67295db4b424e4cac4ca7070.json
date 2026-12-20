@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-matching-problem/head-occurrences-eq-none-iff.md"}], "id": "af_67295db4b424e4cac4ca7070", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.head?_occurrences_eq_none_iff"}}]}
