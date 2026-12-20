@@ -38,8 +38,6 @@ def cost (d : I → A → A → ℕ) (x y : I → A) (T : Finset I) := ∑ i ∈
 symmetric, zero on the diagonal and satisfies the ultrametric triangle inequality. Two
 parents have a common observation within separate closed integer budgets exactly when the
 blocks can be partitioned so that each parent pays the full parental distance on its share.
-Any feasible observation can therefore be replaced by one that uses only parental blocks.
-A bound on the sum of both budgets alone need not suffice: large block costs are indivisible.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Proposition 5.5 concerns ordinary
