@@ -16,4 +16,5 @@
 - [Factorization implies majorization](majorization-of-factorization.md)
 - [Douglas' lemma: majorization gives a norm-bounded factor](exists-factorization-of-majorization.md)
 - [Douglas' lemma: majorization iff factorization](majorization-iff-exists-factorization.md)
+- [Least positive extension of a prescribed operator column](least-positive-extension-of-a-prescribed-operator-column.md)
 - [Douglas' lemma: range inclusion iff majorization](range-le-iff-majorization.md)
