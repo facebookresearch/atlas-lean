@@ -5,6 +5,7 @@ Given a finite promise template, can one tell whether a particular relaxation wi
 ## From equations to minions
 
 - [The basic integer program for a homomorphism](basic-integer-program.md)
+- [Feasibility of the basic integer program](basic-integer-program-feasibility.md)
 - [Relaxation algorithms and the templates they solve](relaxation-solvability.md)
 - [The affine integer minion](affine-integer-minion.md)
 - [The basic linear programming minion](basic-linear-minion.md)
