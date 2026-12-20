@@ -3,8 +3,9 @@
 No algorithm decides whether every infinite word has value at least a given threshold under a nondeterministic mean-payoff
 automaton; quantitative inclusion and equivalence are undecidable for the same reason.
 
-Let $A$, $A_1$, $A_2$ range over [mean-payoff automata](mean-payoff-automata-and-their-quantitative-deci.md), with
-$\mathrm{LimInfAvg}$ or $\mathrm{LimSupAvg}$ values, and $\nu$ over rational thresholds.
+Let $A$, $A_1$, $A_2$ range over mean-payoff automata as in
+[Language](quantitative-language-of-a-mean-payoff-automaton.md), with $\mathrm{LimInfAvg}$ or $\mathrm{LimSupAvg}$
+values, and $\nu$ over rational thresholds.
 
 **Theorem.** For nondeterministic mean-payoff automata the quantitative universality problem (is $L_A(w) \ge \nu$ for all
 $w \in \Sigma^\omega$?), the quantitative language-inclusion problem (is $L_{A_1}(w) \le L_{A_2}(w)$ for all $w$?) and the
@@ -17,7 +18,11 @@ closure of deterministic mean-payoff automata under $\max$, $\min$, sum and comp
 
 ## Depends on
 
-- [Mean-payoff automata and their quantitative decision problems](mean-payoff-automata-and-their-quantitative-deci.md)
+- [Automaton](weighted-automaton-with-rational-weights.md)
+- [Eval](mean-payoff-value-of-a-real-sequence.md)
+- [Language](quantitative-language-of-a-mean-payoff-automaton.md)
+- [Threshold Nonempty At Least](quantitative-nonemptiness-at-a-threshold.md)
+- [Universal At](quantitative-universality-at-a-threshold.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
