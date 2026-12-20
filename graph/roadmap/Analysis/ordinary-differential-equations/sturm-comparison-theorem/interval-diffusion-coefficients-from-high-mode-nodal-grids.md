@@ -42,6 +42,20 @@ In particular $d_n=o(n^{-2})$ forces $\widetilde p=cp$, $\widetilde q=cq+dr$ wit
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
 - [Dirichlet eigenvalues of the Laplacian on the unit interval](../green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-laplacian-eigenvalue.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page for the Liouville transformation of the regular Sturm–Liouville equation to the normal form $-w''+Qw=\Lambda w$ on $[0,1]$ through the optical coordinate $Y$ (Teschl, §9.1, (9.1)–(9.2), for the differential expression and weighted space);
+- a page showing that a nonzero Dirichlet eigenfunction has only simple, finitely many zeros, using [uniqueness for linear ODEs](../linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md);
+- a page for the cell identity comparing $\Lambda$ with $(\pi/\ell)^2$ on each nodal gap, by integrating against a [Dirichlet sine eigenfunction](../green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md), and the bound $|\Lambda-\pi^2n^2|\le M$;
+- a page for the expansion of the transformed gap lengths and the first displayed limit, using [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md);
+- a page for the transformed knots and the physical knots: the second displayed limit and the uniform convergence of the interpolants to $X$;
+- a page for the comparison of two operators: the limit of $d_n$ and the sharper limit when $X=\widetilde X$;
+- a page showing that $d_n=o(n^{-2})$ forces $\widetilde p=cp$, $\widetilde q=cq+dr$, and that this change keeps the grids;
+- Sturm's oscillation theorem for the regular Dirichlet problem (an eigenfunction with exactly $k-1$ interior zeros for each $k\ge1$), with the example showing that $O(n^{-2})$ does not force the affine relation;
+- a page showing that the eigenvalues along the observed rows fix both constants.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=229), §9.1, (9.1)–(9.2), printed p. 217, for the differential expression and weighted space. The main result is derived here.
