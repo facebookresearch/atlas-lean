@@ -29,3 +29,4 @@ Analytic behaviour of complex polynomials: location of zeros (Eneström–Kakeya
 - [An annulus bound for the roots of a complex polynomial](annulus-root-count-bound.md)
 - [Angular distribution of polynomial roots by sparsity (Erdős Problem 990)](erdos-problem990/README.md)
 - [The zero set of a component factor is the closure of its sheets](the-zero-set-of-a-component-factor-is-the-closure-of-its-sheets.md)
+- [A holomorphic quadratic for the two inverse values of a plane map](a-holomorphic-quadratic-for-the-two-inverse-values-of-a-plane-map.md)
