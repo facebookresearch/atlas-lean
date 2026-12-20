@@ -15,8 +15,9 @@ import Mathlib.Tactic
 /-!
 # A factorial embedding of value groups
 
-Two terms of an annihilating polynomial share a nonzero valuation. Their exponent gap
-is positive and at most the field degree, so it divides the factorial of that degree.
+Two terms of the minimal polynomial of a nonzero element share a nonzero valuation.
+Their exponent gap is positive and at most the field degree, so it divides the factorial of
+that degree.
 Raising each upper value to this single universal power therefore puts it in the lower
 value group without collapsing it or changing the order.
 -/
@@ -36,12 +37,13 @@ private lemma gap_mem {G : Type*} [CommGroup G] (H : Subgroup G) {x a b : G} (ha
   rw [hk,pow_mul,eq]; exact H.pow_mem (H.mul_mem (H.inv_mem ha) hb) k
 
 /-- **The factorial power embeds a finite extension's value group into the lower value group.**
-The groups here are the images on field units, not the entire codomain of the valuation.
-The embedding is a multiplicative homomorphism which strictly preserves order.
+Let $L/K$ be a finite extension of degree $n$ and $v$ a valuation on $L$. Then
+$g \mapsto g^{n!}$ is a strictly increasing group homomorphism from $v(L^\times)$ to
+$v(K^\times)$, where $v(K^\times)$ is the image of $K^\times$ under the restriction of $v$
+to $K$. The groups here are the images on field units, not the entire codomain of the valuation.
 
 Source: Pete L. Clark, *Algebraic Number Theory II: Valuations, Local Fields and Adeles*,
-Lemma 1.59 and its proof, pp. 47–48,
-<https://web.archive.org/web/20211114060904id_/http://alpha.math.uga.edu/~pete/8410FULL.pdf>. -/
+Lemma 1.59 and its proof, pp. 47–48 (not read; unverified). -/
 public theorem factorial_power_embeds_extension_value_group (K L Γ : Type*)
     [Field K] [Field L] [Algebra K L] [FiniteDimensional K L] [LinearOrderedCommGroupWithZero Γ]
     (v : Valuation L Γ) :
