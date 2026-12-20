@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/minimizer-pos-eq.md"}], "id": "af_64467b901b56820a412c22f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.ModMinimizer.minimizerPos_eq"}}]}

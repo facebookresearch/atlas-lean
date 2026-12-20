@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/knot-theory/knots-links-and-ambient-isotopy/hopf-link.md"}], "id": "af_1d9854e54cb7b11d5e062584", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.LinkingWanted.KnotTheory.hopfLink"}}]}

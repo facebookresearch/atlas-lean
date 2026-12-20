@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/synchronization-and-collective-motion/fluctuation.md"}], "id": "af_acab4f982e8a9a4cf218114e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Dynamics.CuckerSmaleFlockingModel.fluctuation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ranked-gene-trees-on-dated-species-trees/path-sum-append-epoch.md"}], "id": "af_b3a9b80e47d4dfaae4367c86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.RankedGeneTree.pathSum_append_epoch"}}]}

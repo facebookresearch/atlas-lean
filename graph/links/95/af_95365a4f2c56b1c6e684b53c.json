@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/linear-factor-pricing/factor-price-relation.md"}], "id": "af_95365a4f2c56b1c6e684b53c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.FactorPricing.factor_price_relation"}}]}

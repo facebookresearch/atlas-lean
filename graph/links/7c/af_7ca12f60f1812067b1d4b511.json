@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/finite-scenario-linear-recourse/joint-cost-eq.md"}], "id": "af_7ca12f60f1812067b1d4b511", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.TwoStageLinearProgram.jointCost_eq"}}]}

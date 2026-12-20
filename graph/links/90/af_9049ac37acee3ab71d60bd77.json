@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/stackelberg-commitment/is-exaggeration.md"}], "id": "af_9049ac37acee3ab71d60bd77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BinaryPersuasion.Policy.IsExaggeration"}}]}

@@ -4,7 +4,7 @@ Let $F=P/Q$ be a ratio of coprime polynomials in $d\ge2$ variables with $Q$ squa
 
 $$\chi_w(r)=-\sigma(2\pi i)^{1-d}\int_{N_w}(z')^{-r'}\Psi_{r_d}(z')\,d\log z',$$
 
-where $\Psi_{r_d}(z')$ is the [residue](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/residue.md) of $F(z',t)t^{-r_d-1}$ at $t=g(z')$. Under the change of variables $z_j=w_je^{i\theta_j}$, $j<d$, which sends a neighbourhood $N'$ of $0$ in $\mathbb R^{d-1}$ onto $N_w$,
+where $\Psi_{r_d}(z')$ is the [residue](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/residue.md) of $F(z',t)t^{-r_d-1}$ at $t=g(z')$. Under the change of variables $z_j=w_je^{i\theta_j}$, $j<d$, which sends a neighbourhood $N'$ of $0$ in $\mathbb R^{d-1}$ onto $N_w$,
 
 $$\chi_w(r)=\frac{\sigma}{(2\pi)^{d-1}}\,w^{-r}\int_{N'}A(\theta)\,e^{-|r_d|\,\sigma\phi_{w,u}(\theta)}\,d\theta,\qquad A(\theta)=-\frac{P(z',g(z'))}{g(z')\,\partial_dQ(z',g(z'))}\bigg|_{z'=w'e^{i\theta}},$$
 
@@ -16,7 +16,7 @@ where $\phi_{w,u}$ is the normalized [implicit angular phase](implicit-angular-p
 - [Contributing smooth minimal points](contributing-smooth-minimal-points.md)
 - [Nondegeneracy of a smooth critical point](nondegeneracy-of-a-smooth-critical-point.md)
 - [Implicit angular phase](implicit-angular-phase.md)
-- [Residue of a function at a point](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/residue.md)
+- [Residue of a function at a point](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/residue.md)
 - [Residue localisation at a strictly minimal pole](strictly-minimal-torus-surgery.md)
 
 ## Proof depends on

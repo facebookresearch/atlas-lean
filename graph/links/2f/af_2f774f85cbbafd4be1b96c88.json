@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/hadamard-soft-scores/soft-score-parseval.md"}], "id": "af_2f774f85cbbafd4be1b96c88", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Hadamard.softScore_parseval"}}]}

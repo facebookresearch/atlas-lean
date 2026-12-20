@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/finite-group-representations/cuspidal-representations-of-gl-over-a-prime-fiel/is-cuspidal-of-type.md"}], "id": "af_dec533c63e1a997a2a695ded", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CuspidalType.IsCuspidalOfType"}}]}

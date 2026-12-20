@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/kramers-wannier/ray-count-parity-flips-across-lattice-edges/rpc-vertical-flip-iff.md"}], "id": "af_3a6f8ca7dabfcb0a3fef11c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Walls.rpc_verticalFlip_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/functorial-factorization-and-model-generation/cardinal-regular.md"}], "id": "af_998d0259ea782a9151eba5d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.HasCompatibleCofibrantGeneration.cardinal_regular"}}]}

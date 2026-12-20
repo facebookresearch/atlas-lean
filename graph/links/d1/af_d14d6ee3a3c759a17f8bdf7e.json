@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-split-ret-even.md"}], "id": "af_d14d6ee3a3c759a17f8bdf7e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftSplit_ret_even"}}]}

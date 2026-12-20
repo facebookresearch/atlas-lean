@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/raw-domain-erasure-for-merge-hi/erase-merge-hi-traced.md"}], "id": "af_7e17a5490df10ae4f87c7120", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.erase_mergeHiTraced"}}]}

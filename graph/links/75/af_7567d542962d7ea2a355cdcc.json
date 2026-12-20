@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/digits/to-bytes-be-of-bytes-be.md"}], "id": "af_7567d542962d7ea2a355cdcc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.toBytesBE_ofBytesBE"}}]}
