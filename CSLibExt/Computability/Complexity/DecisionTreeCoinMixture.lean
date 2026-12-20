@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import CSLibExt.Complexity.BooleanFunctions.OSSS
 import Mathlib.Tactic
 
 /-! # Offline mixtures for finite randomized query trees -/
@@ -17,14 +18,7 @@ import Mathlib.Tactic
 @[expose] public section
 namespace CoinTree
 
-/-- **A deterministic input-query tree with Boolean outputs.**
-Every internal node reads one input bit and selects a child. Leaves consume no queries.
-
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §11.2, discussion before Definition 11.13, p. 215,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This supplies the deterministic trees
-used by the mixture model. -/
-inductive Det (I : Type*) where | leaf (b : Bool) | ask (i : I) (lo hi : Det I)
+open StatMech.OSSS (DecisionTree)
 
 /-- **A query tree with internal, input-independent coin choices.**
 An additional node chooses its first child with probability $p$; the stored rational lies
@@ -39,15 +33,18 @@ inductive Random (I : Type*) where
   | coin (p : ℚ) (nonneg : 0 ≤ p) (bounded : p ≤ 1) (lo hi : Random I)
 
 /-- **Read the realized answer and probe count through a payoff.**
-Only the branch selected by the input contributes to that input's cost.
+For a deterministic `DecisionTree`, a node `node i t f` reads input bit `i`, adds one to the
+count and continues in `t` if the bit is `true` and in `f` otherwise; at a leaf the payoff is
+applied to the leaf's answer and the current count. Only the branch selected by the input
+contributes to that input's cost.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §11.2, discussion before Definition 11.13, p. 215,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This scores one deterministic query
 tree as in the expected-cost definition. -/
-def observe {I : Type*} (x : I → Bool) (pay : Bool → Nat → ℚ) : Det I → Nat → ℚ
+def observe {I : Type*} (x : I → Bool) (pay : Bool → Nat → ℚ) : DecisionTree I → Nat → ℚ
   | .leaf b,k => pay b k
-  | .ask i a b,k => if x i then observe x pay b (k+1) else observe x pay a (k+1)
+  | .node i t f,k => if x i then observe x pay t (k+1) else observe x pay f (k+1)
 
 /-- **Expected payoff of the internal-coin execution.**
 The payoff can examine both the final bit and the accumulated query count. A random branch
@@ -65,18 +62,20 @@ def value {I : Type*} (x : I → Bool) (pay : Bool → Nat → ℚ) : Random I �
 private def scale {A : Type*} (p : ℚ) (l : List (ℚ × A)) := l.map fun (w,a) => (p*w,a)
 
 /-- **Pre-sample a complete deterministic query tree.**
-At a coin node concatenate the two scaled mixtures. At a query node use the Cartesian
-product of the two child mixtures, so that both branches have already been selected before
-any input is known. Identical trees may appear several times and their weights add.
+The output is a weighted list of `DecisionTree`s. At a coin node concatenate the two scaled
+mixtures. At a query node `ask i lo hi` use the Cartesian product of the two child mixtures,
+emitting `node i r l` with weight `u * v` for each `(u, l)` compiled from `lo` and `(v, r)`
+compiled from `hi` (the `true` child comes first), so that both branches have already been
+selected before any input is known. Identical trees may appear several times and their weights add.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §11.2, discussion before Definition 11.13, p. 215,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This is the explicit finite
 construction for the distribution-on-trees model. -/
-@[no_expose] def compile {I : Type*} : Random I → List (ℚ × Det I)
+@[no_expose] def compile {I : Type*} : Random I → List (ℚ × DecisionTree I)
   | .leaf b => [(1,.leaf b)]
   | .coin p _ _ a b => scale p (compile a) ++ scale (1-p) (compile b)
-  | .ask i a b => (compile a).flatMap fun (u,l) => (compile b).map fun (v,r) => (u*v,.ask i l r)
+  | .ask i a b => (compile a).flatMap fun (u,l) => (compile b).map fun (v,r) => (u*v,.node i r l)
 
 /-- **Sum a payoff against a finite weighted list.**
 Repeated outcomes contribute their separate weights.
@@ -144,9 +143,9 @@ theorem mixture {I : Type*} (t : Random I) :
     · intro w d h; simp only [compile,List.mem_flatMap,List.mem_map] at h
       obtain ⟨⟨u,l⟩,hl,⟨v,r⟩,hr,e⟩ := h; cases e; exact mul_nonneg (ia.1 _ _ hl) (ib.1 _ _ hr)
     constructor
-    · have v := cross (compile a) (compile b) (Det.ask i) (fun _ => 1)
+    · have v := cross (compile a) (compile b) (fun l r => DecisionTree.node i r l) (fun _ => 1)
       simp_rw [constant] at v; simpa [compile,ia.2.1,ib.2.1] using v
-    · intro x pay k; rw [compile,cross]; cases e : x i <;>
+    · intro x pay k; rw [compile,cross (g := fun l r => DecisionTree.node i r l)]; cases e : x i <;>
         simp [observe,value,e,constant,ia.2.1,ib.2.1,ia.2.2,ib.2.2]
 
 end CoinTree
