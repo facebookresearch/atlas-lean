@@ -57,8 +57,8 @@ for a Poisson–Dirichlet random partition $\Pi$ with parameter $\theta$, writte
 $\Pi_n$ to $[n]$ with $K_n$ blocks; by his Theorem 1.5 the Chinese restaurant process (8) gives such a partition, and
 his proof of (44) uses that construction. Durrett states the asymptotics of the mean and the variance and the
 central limit theorem as his Theorem 1.10, which he credits to Watterson (1975), for fixed $\theta$, where $K_n$ is
-how many allelic types occur among $n$ genes sampled under the infinite alleles model. He notes that the
-asymptotic standard deviation of $K_n/\log n$ is of order $1/\sqrt{\log n}$ (p. 18). His proof starts from (1.8),
+how many allelic types occur among $n$ genes sampled under the infinite alleles model. On p. 18 he notes that the
+standard deviation of $K_n/\log n$ goes to $0$ at the rate $1/\sqrt{\log n}$. His proof starts from (1.8),
 $K_n = \eta_1 + \dots + \eta_n$, where $\eta_i$ is the indicator that the $i$th addition to Hoppe's urn brings a new
 color, and, labeling the balls by order of arrival, he matches the urn with the Chinese restaurant process, where the
 $n$th arrival begins a table of its own with probability $\theta/(\theta + n - 1)$ (Section 1.3.2, p. 21).
