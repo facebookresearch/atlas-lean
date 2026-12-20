@@ -13,3 +13,4 @@ Once the image of one point is fixed, the linear part determines the rest of the
 ## In Mathlib
 
 - [Affine bijections continuous in both directions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/ContinuousAffineEquiv.lean#L41 "ContinuousAffineEquiv")
+- [Inclusion of a nonempty affine subspace as a continuous affine map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/AffineSubspace.lean#L31 "AffineSubspace.subtypeA")

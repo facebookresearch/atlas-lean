@@ -9,7 +9,3 @@ Choosing a reference point identifies each point space homeomorphically with its
 ## Statements
 
 - [Testing an affine map through its linear part (`AffineMap.continuous_linear_iff`)](testing-an-affine-map-through-its-linear-part.md)
-
-## In Mathlib
-
-- [Inclusion of a nonempty affine subspace as a continuous affine map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/AffineSubspace.lean#L31 "AffineSubspace.subtypeA")

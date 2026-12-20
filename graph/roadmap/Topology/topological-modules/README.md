@@ -20,7 +20,6 @@ Modules and vector spaces over topological rings with continuous operations: con
 - [Local convexity for uniform convergence of operators](local-convexity-for-uniform-convergence-of-opera/README.md)
 - [Continuity of an affine map and its linear part](continuity-of-an-affine-map-and-its-linear-part/README.md)
 - [Topological complements and continuous projections](topological-complements-and-continuous-projectio/README.md)
-- [Three tests at zero for continuous scalar multiplication](three-tests-at-zero-for-continuous-scalar-multip/README.md)
 - [Continuous scalar multiplication by nonnegative scalars](continuous-scalar-multiplication-by-nonnegative/README.md)
 - [Von Neumann bounded sets](von-neumann-bounded-sets/README.md)
 - [Weak topologies from bilinear pairings](weak-topologies-from-bilinear-pairings/README.md)
