@@ -13,6 +13,10 @@ theory is the motivating example.
 - [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md)
 - [Late samples of a planar wave determine both circular means about the receiver](circular-means-from-late-planar-wave-samples.md)
 
+## Finite Cauchy data
+
+- [Finite Cauchy data for a probability on an interval](finite-cauchy-data-for-a-probability-on-an-interval.md)
+
 ## Related topics
 
 - [Hausdorff moment problem](../hausdorff-moment-problem/README.md)
