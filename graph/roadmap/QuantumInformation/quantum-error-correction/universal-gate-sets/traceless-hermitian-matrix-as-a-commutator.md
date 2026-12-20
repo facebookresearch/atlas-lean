@@ -5,16 +5,9 @@ $F$ and $G$ with
 
 $$[F, G] = i H \qquad\text{and}\qquad \| F \|, \| G \| \le d^{1/4} \Big( \frac{d - 1}{2} \Big)^{1/2} \sqrt{\| H \|} .$$
 
-Proof: if $H = 0$ take $F = G = 0$. Otherwise, in a basis Fourier-conjugate to an eigenbasis of $H$ the diagonal entries of $H$ are $\operatorname{tr}(H)/d = 0$.
-Take $G = \operatorname{diag}(-(d-1)/2, -(d-1)/2 + 1, \dots, (d-1)/2)$ and $F_{jk} = i H_{jk} / (G_{kk} - G_{jj})$ for
-$j \ne k$, $F_{jj} = 0$. Then $F$ and $G$ are Hermitian and traceless (zero and centred diagonals) with $[F, G] = iH$, $|F_{jk}| \le |H_{jk}|$, so
-$\| F \|^2 \le \operatorname{tr}(F^2) \le \operatorname{tr}(H^2) \le d \| H \|^2$, and $\| G \| = (d - 1)/2$; since $F \ne 0$,
-rescaling $F \mapsto \lambda F$, $G \mapsto G / \lambda$ with $\lambda = \sqrt{\| G \| / \| F \|}$ makes both norms equal to
-$\sqrt{\| F \| \| G \|}$ and keeps both traces zero.
+## Remarks
 
-## Proof depends on
-
-- [Spectral theorem for normal matrices](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): an eigenbasis of $H$
+The source's claims beyond the statement above. C. M. Dawson and M. A. Nielsen, *The Solovay–Kitaev algorithm*, arXiv:quant-ph/0505030, §5.2, proof of Lemma 2, p. 12, eqs. (26)–(28) and the two paragraphs after (28) (not read; unverified): conjugating by the Fourier matrix a unitary that diagonalizes $H$ gives a basis in which every diagonal entry of $H$ is $\operatorname{tr}(H)/d = 0$; in that basis, the diagonal matrix $G$ with entries $-(d-1)/2, -(d-1)/2 + 1, \dots, (d-1)/2$ and the matrix $F$ with $F_{jk} = i H_{jk} / (G_{kk} - G_{jj})$ for $j \ne k$ and $F_{jj} = 0$ are Hermitian, satisfy $[F, G] = iH$ and $|F_{jk}| \le |H_{jk}|$ for all $j, k$, and $\| G \| = (d - 1)/2$.
 
 ## Sources
 
