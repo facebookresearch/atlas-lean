@@ -156,13 +156,21 @@ private lemma indices {K : Type*} [Field K] [NumberField K] (e : Module.Basis (F
     rw [Module.Basis.toMatrix_apply,v,eq]; simp only [← zsmul_eq_mul,map_sum,map_smul,
       Module.Basis.repr_self]; simp [Finsupp.single_apply]
 
-/-- **Two power orders in the splitting field of the cube root of five have unequal indices.**
-Let $t^3=5$, let $\omega$ be a primitive cube root of unity, $\pi=2-t$, $\theta=(\omega-1)/\pi$ and
-$\eta=(1+2\omega)/\pi$. The orders $\mathbb Z[\theta]$ and $\mathbb Z[\eta]$ have indices $16$ and
-$4232$ in the ring of integers of $\mathbb Q(t,\omega)$.
+/-- **Two power orders in the splitting field of $X^3-5$ have unequal indices.**
+Let $K$ be a number field and $t,\omega,\theta$ algebraic integers of $K$ with $t^3=5$,
+$\omega^2+\omega+1=0$ and $(2-t)\theta=\omega-1$. Assume that $1,t,t^2,\theta,t\theta,t^2\theta$ is
+a $\mathbb Z$-basis of the ring of integers $\mathcal O_K$ (for $k=\mathbb Q(t)$, the source's
+Theorems 3 and 4 give $\mathcal O_k=\mathbb Z[t]$ and
+$\mathcal O_K=\mathcal O_k\oplus\mathcal O_k\theta$).
+Then some algebraic integer $\eta$ of $K$ satisfies $(2-t)\eta=1+2\omega$; $\theta$ and $\eta$ each
+generate $K$ over $\mathbb Q$, with minimal polynomials $T^6+12T^5+54T^4+72T^3+48T^2+18T+3$ and
+$T^6+36T^4+12T^2+3$ over $\mathbb Q$; and the orders $\mathbb Z[\theta]$ and $\mathbb Z[\eta]$ have
+additive indices $16$ and $4232$ in $\mathcal O_K$.
 
 Source: K. Conrad, [*The splitting field of X³−5 over ℚ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Qw5.pdf),
-p. 5 and Theorems 3 and 4, pp. 4 and 7. The exact additive indices are derived here. -/
+p. 5 and Theorems 3 and 4, pp. 4 and 7. The source prints the two sextics and the
+discriminants of $\mathbb Z[\theta]$, $\mathbb Z[\eta]$ and $K$; it does not state the indices.
+The exact additive indices are derived here. -/
 public theorem two_power_order_indices_in_the_splitting_field_of_x_cubed_minus_five
     {K : Type*} [Field K] [NumberField K] (x w y : 𝓞 K) (A : x ^ 3 = 5)
     (W : w ^ 2 + w + 1 = 0) (Y : (2 - x) * y = w - 1)
