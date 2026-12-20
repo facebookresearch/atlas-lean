@@ -26,8 +26,8 @@ namespace MathlibExt.InformationTheory.QuotaErasureConfusion
 open Finset
 variable {I A B : Type*} [Fintype I] [DecidableEq A] [DecidableEq B] [Fintype B]
 
-/-- **Disagreements in a block.** Count the coordinates assigned to a given block where
-two parents differ. Blocks may be empty; each position has exactly one block label.
+/-- **Disagreements in a block.** The finite set of coordinates in the given block at which
+the two words differ. Blocks may be empty; each position has exactly one block label.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Vadhan counts normalized mismatches
