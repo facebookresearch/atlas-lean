@@ -106,12 +106,15 @@ private lemma normFormula {K : Type*} [Field K] [NumberField K] (rank : finrank 
   simp only [Algebra.leftMulMatrix_eq_repr_mul,first,second,map_add,map_smul,
     Finsupp.add_apply,Finsupp.smul_apply,Basis.repr_self_apply]; norm_num; ring
 
-/-- **The primes above two and three in the square-root-ten field give the nontrivial class.**
-For $s^2=10$ they are $(2,s)$, $(3,2+s)$ and $(3,4+s)$. Multiplication by $(1+s)/3$ sends
-$(3,2+s)$ to $(3,4+s)$, and every class is the identity or their common class.
+/-- **Three prime ideals of norm two or three in the square-root-ten field represent its
+nontrivial class.**
+For $s^2=10$, the ideals $(2,s)$, $(3,2+s)$ and $(3,4+s)$ are prime, of absolute norms $2$, $3$
+and $3$, and the last two are distinct. Multiplication by $(1+s)/3$ sends $(3,2+s)$ to
+$(3,4+s)$. All three have the same class, which has order two; every class is the identity or
+that class, and the class group has two elements.
 
 Source: William Stein, *Algebraic Number Theory, a Computational Approach*, November 14, 2012,
-Example 7.1.4, pp. 78–79, <https://wstein.org/books/ant/ant.pdf#page=78>. The generator identities are derived here. -/
+Example 7.1.4, pp. 78–79, <https://wstein.org/books/ant/ant.pdf#page=78>. -/
 public theorem square_root_ten_prime_classes_at_two_and_three {K : Type*} [Field K] [NumberField K]
     (rank : finrank ℚ K = 2) (s : 𝓞 K) (sq : s ^ 2 = 10) :
     let P := span ({2,s}:Set (𝓞 K)); let Q := span ({3,2+s}:Set (𝓞 K))
