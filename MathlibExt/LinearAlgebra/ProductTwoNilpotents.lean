@@ -766,8 +766,8 @@ rank-one nilpotent on a two-dimensional space. The factors are not required to c
 Source: C. Hattingh, *A note on Products of Nilpotent Matrices*, preprint,
 [arXiv:1608.04666v3, §3.2, Theorem 4, p. 7](https://arxiv.org/pdf/1608.04666v3#page=7),
 for the matrix statement over an arbitrary field. Hattingh attributes the all-field result to
-Sourour and Laffey independently. The nonzero nilpotents in the two-dimensional exception
-have rank one. -/
+Sourour and Laffey independently. Hattingh states the exception as a nonzero nilpotent
+$2\times2$ matrix; here it is stated as a nilpotent of rank one on a two-dimensional space. -/
 public theorem exists_mul_nilpotents_iff [Nontrivial V] (T : End K V) :
     (∃ L R : End K V, IsNilpotent L ∧ IsNilpotent R ∧ L * R = T) ↔
       ¬ IsUnit T ∧ ¬ (finrank K V = 2 ∧ finrank K (range T) = 1 ∧ IsNilpotent T) := by
