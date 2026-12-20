@@ -11,8 +11,7 @@ module
 public import MathlibExt.Probability.Geometry.ThinShell
 public import Mathlib.MeasureTheory.Measure.Tilted
 import MathlibExt.MeasureTheory.Integral.PrekopaLeindler
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Tactic
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Moment comparisons from midpoint log-concavity

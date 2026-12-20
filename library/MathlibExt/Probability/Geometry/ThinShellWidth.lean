@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.Probability.Geometry.ThinShell
 import MathlibExt.Probability.Geometry.ThinShellFlow
-import Mathlib.Tactic
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # The Lee–Vempala thin-shell estimate

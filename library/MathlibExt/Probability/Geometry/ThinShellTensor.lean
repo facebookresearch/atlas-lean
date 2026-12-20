@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Probability.Geometry.ThinShellMoments
 import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Tactic
 
 /-!
 # Tensor estimates for localization
