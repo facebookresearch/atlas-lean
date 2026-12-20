@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/voting-rules/rank-above.md"}], "id": "af_906a4518be9080b7bbec2250", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.rankAbove"}}]}

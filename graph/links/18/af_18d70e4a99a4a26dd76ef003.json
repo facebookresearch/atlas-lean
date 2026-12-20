@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/triangle-density-and-flag-algebras/mem-ordered-triangles.md"}], "id": "af_18d70e4a99a4a26dd76ef003", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.GoodmanTriangleBound.mem_orderedTriangles"}}]}

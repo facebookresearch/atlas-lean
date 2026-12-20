@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/bridges-and-bridgeless-graphs/vertex-set-eq-singleton.md"}], "id": "af_f66606941fb3a8ba976723f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Graph.IsBlob.vertexSet_eq_singleton"}}]}

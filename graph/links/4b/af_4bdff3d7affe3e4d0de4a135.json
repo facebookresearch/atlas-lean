@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/tail-bounds-for-heterogeneous-bernoulli-products/integral-coord-var.md"}], "id": "af_4bdff3d7affe3e4d0de4a135", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BernoulliProductTail.integral_coordVar"}}]}

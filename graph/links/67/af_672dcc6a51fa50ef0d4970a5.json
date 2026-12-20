@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/restricted-n-color-compositions/cco-allowed-z-nat-cast.md"}], "id": "af_672dcc6a51fa50ef0d4970a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.NColorCompositionsWanted.ccoAllowedZ_natCast"}}]}

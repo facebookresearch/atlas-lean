@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/linear-simplex-face-chain/diam-face-barycenters-chain-le.md"}], "id": "af_87935b6d9ebdbd772356f583", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.diam_faceBarycenters_chain_le"}}]}

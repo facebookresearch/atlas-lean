@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/jukes-cantor-model/jc-rate-nonneg.md"}], "id": "af_022aaa6ec47ae375df583097", "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.JukesCantor.jcRate_nonneg"}}]}

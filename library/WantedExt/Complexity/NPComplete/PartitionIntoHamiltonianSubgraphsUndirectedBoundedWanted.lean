@@ -22,7 +22,6 @@ doi:10.1007/978-1-4684-2001-2_9 (undirected HAMILTONIAN CIRCUIT is NP-complete).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.PartitionIntoHamiltonianSubgraphsUndirectedBoundedDefs
 
@@ -59,9 +58,8 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module asks for membership in `Cslib.Complexity.NP`. The reduction from SAT is proved in
+`CSLibExt.Complexity.NPComplete.PartitionIntoHamiltonianSubgraphsUndirectedBounded`.
 -/
 
 /-- **PARTITION INTO HAMILTONIAN SUBGRAPHS belongs to NP for undirected graphs with a bound `K` on
@@ -69,15 +67,5 @@ the number of parts.** A yes-instance has a polynomially bounded certificate che
 polynomial time. -/
 public theorem_wanted partitionIntoHamiltonianSubgraphsUndirectedBounded_mem_NP :
     partitionIntoHamiltonianSubgraphsUndirectedBoundedDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to PARTITION INTO HAMILTONIAN SUBGRAPHS for undirected graphs with a bound `K`
-on the number of parts.** The reduction is polynomial-time and preserves the decision on every bit
-string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT13], comment, and [GT37]; Karp
-(1972). -/
-public theorem_wanted satDec_polyManyOneRed_partitionIntoHamiltonianSubgraphsUndirectedBounded :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec partitionIntoHamiltonianSubgraphsUndirectedBoundedDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoHamiltonianSubgraphsUndirectedBounded

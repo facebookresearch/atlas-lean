@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/quaternion-signed-discriminant/det-trd-standard.md"}], "id": "af_1877d2fb592fa549ce754712", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionAlgebra.det_trd_standard"}}]}

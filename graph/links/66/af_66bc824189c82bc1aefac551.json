@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/card-shuffling-and-cutoff/walk-dist-to-uniform.md"}], "id": "af_66bc824189c82bc1aefac551", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SymmetricGroupRandomWalkShared.walkDistToUniform"}}]}

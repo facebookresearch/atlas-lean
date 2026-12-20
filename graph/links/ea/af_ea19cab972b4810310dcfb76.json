@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/has-colimits.md"}], "id": "af_ea19cab972b4810310dcfb76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.EnrichedColimit.hasColimits"}}]}

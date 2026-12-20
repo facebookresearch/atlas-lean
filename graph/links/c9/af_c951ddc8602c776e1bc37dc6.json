@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/diagonal-embeddings-into-ultrapowers/diagonal-embedding-apply.md"}], "id": "af_c951ddc8602c776e1bc37dc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Ultraproduct.diagonalEmbedding_apply"}}]}

@@ -10,3 +10,6 @@ Preorders, partial and linear orders and their unbundled relation classes, upper
 - [Every nonempty set of natural numbers has a least element](well-ordering-naturals.md)
 - [Least upper bound of a subset](supremum.md)
 - [The least-upper-bound property](has-least-upper-bound-property.md)
+
+- [Comparison from decidable weak inequalities](comparison-from-decidable-weak-inequalities/README.md)
+- [Monotonicity of the maximum](monotonicity-of-the-maximum/README.md)

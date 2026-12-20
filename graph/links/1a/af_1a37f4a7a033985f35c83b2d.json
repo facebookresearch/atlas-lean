@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/indian-buffet-process/prod-poisson-measure-history-count.md"}], "id": "af_1a37f4a7a033985f35c83b2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.IndianBuffet.prod_poissonMeasure_historyCount"}}]}

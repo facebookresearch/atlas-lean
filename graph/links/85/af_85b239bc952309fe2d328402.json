@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/simulated-annealing/hajek-iff.md"}], "id": "af_85b239bc952309fe2d328402", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.SimulatedAnnealing.hajek_iff"}}]}

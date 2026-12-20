@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/formal-dirichlet-series-and-euler-products/prime-fibre.md"}], "id": "af_5e148a889cfa9d8c9616fe4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.primeFibre"}}]}
