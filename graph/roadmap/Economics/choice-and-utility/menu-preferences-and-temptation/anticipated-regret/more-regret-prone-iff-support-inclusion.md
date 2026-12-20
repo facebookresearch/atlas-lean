@@ -37,4 +37,4 @@ The source's proof (Appendix C.4):
 
 ## Sources
 
-- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Section 3.3 (dominance of menus, Definition 3, Theorem 5) and Appendix C.4.
+- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Section 3.3 (dominance of menus, Definition 3, Theorem 5) and Appendix C.4. (not read; unverified)

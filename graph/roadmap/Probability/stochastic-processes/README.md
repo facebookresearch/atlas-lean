@@ -9,3 +9,5 @@ General processes indexed by time: filtrations, adapted, progressively measurabl
 - [Singular SPDEs, mild and variational foundations, and regularity structures](singular-spdes/README.md)
 - [Critical stochastic Burgers, critical 2D SHE, and anomalous superdiffusivity](critical-stochastic-burgers-and-2d-she/README.md)
 - [Stochastic resetting, Brownian search capstone, and active particles](stochastic-resetting-and-active-particles/README.md)
+- [Filtrations](filtrations/README.md)
+- [Opposite enhanced checks minimize every random-phase waiting tail](two-phase-inspection-spacing.md)

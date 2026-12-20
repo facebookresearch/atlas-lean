@@ -37,4 +37,4 @@ Proof (Appendix C.3).
 
 ## Sources
 
-- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Appendix C.3, Lemma 16 and its proof (p. 297), using Lemma 6.3 (p. 289).
+- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Appendix C.3, Lemma 16 and its proof (p. 297), using Lemma 6.3 (p. 289). (not read; unverified)

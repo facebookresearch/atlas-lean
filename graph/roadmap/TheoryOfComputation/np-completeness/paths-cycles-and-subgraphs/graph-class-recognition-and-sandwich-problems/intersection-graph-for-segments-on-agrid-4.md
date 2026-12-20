@@ -16,7 +16,7 @@ The proof has two independent parts: [INTERSECTION GRAPH FOR SEGMENTS ON A GRID 
 - [INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP](part-03/intersection-graph-for-segments-on-agrid-4-2.md)
 - [SAT reduces to INTERSECTION GRAPH FOR SEGMENTS ON A GRID](part-03/sat-dec-poly-many-one-red-intersection-g-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
