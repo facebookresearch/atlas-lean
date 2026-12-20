@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/automata-over-data-and-structures/distributed-automata/pointed-graph.md"}], "id": "af_82383ab52f2f7cb9fa4e99ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.DistributedAutomataWanted.PointedGraph"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/dec-bits-t.md"}], "id": "af_16d1aba220a0df728b264cff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Lean.MechanismDesign.GeneralizedWelfare.Encoding.decBitsT"}}]}

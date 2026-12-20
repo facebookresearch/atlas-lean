@@ -36,7 +36,7 @@ Cryptographic schemes and their correctness and security reductions: the game-ba
 - [Natural proofs barrier](../../TheoryOfComputation/hierarchy-theorems-and-barriers/natural-proofs-barrier/README.md):
   Razborov and Rudich's link from cryptography back to circuit lower bounds: pseudorandom function
   families in P/poly rule out natural proofs of lower bounds against P/poly.
-- [Graph isomorphism and Arthur–Merlin proofs](../../TheoryOfComputation/randomized-and-quantum-complexity/graph-isomorphism-and-arthur-merlin-proofs/README.md):
+- [Graph isomorphism and Arthur–Merlin proofs](../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/graph-isomorphism-and-arthur-merlin-proofs/README.md):
   the complexity of the problem behind the graph-isomorphism zero-knowledge proof.
 
 - [Entropy and randomness extraction](randomness-extraction/README.md)
@@ -106,7 +106,7 @@ Agreement thus has probability $(1+C_S)/2$. Orthogonality gives a useful indepen
 
 **How much data buys evidence?** Suppose the observed parity signs are independent across trials, with mean zero under the null and known mean $c>0$ under the alternative. Accept the alternative if the sample mean exceeds $c/2$. For $d$ trials its variance is at most $1/d$, so Chebyshev bounds each error probability by $4/(dc^2)$. With $d\ge32/c^2$ the acceptance gap is at least $3/4$. This costs $d$ observed input/output pairs and one parity comparison per pair. The calculation would not justify counting correlated or reused pairs as fresh trials.
 
-For a complete lookup table, the [signed mask-correlation matrix](symmetric-key/block-cipher-constructions/signed-mask-correlation-matrix.md) is the object to measure. The [butterfly algorithm](symmetric-key/block-cipher-constructions/component-walsh-butterflies.md) computes one column: its [correctness statement](symmetric-key/block-cipher-constructions/component-walsh-butterflies-correct.md) specifies the value at each index, and its [cost statement](symmetric-key/block-cipher-constructions/component-walsh-butterflies-cost.md) counts additions and subtractions. Apply [Parseval on the Boolean cube](../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-parseval.md) to the component sign as a separate check.
+For a complete lookup table, the [signed mask-correlation matrix](symmetric-key/block-cipher-constructions/signed-mask-correlation-matrix.md) is the object to measure. The [butterfly algorithm](symmetric-key/block-cipher-constructions/component-walsh-butterflies.md) computes one column: its [correctness statement](symmetric-key/block-cipher-constructions/component-walsh-butterflies-correct.md) specifies the value at each index, and its [cost statement](symmetric-key/block-cipher-constructions/component-walsh-butterflies-cost.md) counts additions and subtractions. Apply [Parseval on the Boolean cube](../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-parseval.md) to the component sign as a separate check.
 
 **Worked exercise: a bad inference from a good permutation.** Take the identity on $n$ bits. Every nonzero row is concentrated at $b=a$, with count $2^n$. For $v\ne0$, the Walsh coefficient at $u=v$ is $2^n$, all others zero. The output is uniform on a uniform input, yet *both* the difference and the matching parity are predicted perfectly. Balanced output alone tested the wrong observable.
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/has-sum-transition-prob.md"}], "id": "af_251240a6808985d3785f9f3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LinearBirthDeath.hasSum_transitionProb"}}]}

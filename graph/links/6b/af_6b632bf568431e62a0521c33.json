@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/unit-demand-item-pricing/value-law-compl-icc.md"}], "id": "af_6b632bf568431e62a0521c33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.UnitDemandPricing.RegularValues.valueLaw_compl_Icc"}}]}

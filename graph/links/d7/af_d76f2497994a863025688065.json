@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search-applications-on-the-word-ram/dfs-topological-sort.md"}], "id": "af_d76f2497994a863025688065", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.isTopologicalOrder_decreasingFinishAll_iff_isAcyclic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/ring-equiv-tensor/restrict-scalars-tensor-iso-of-ring-equi.md"}], "id": "af_837e7ecb9d593e3081c13b0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.restrictScalarsTensorIsoOfRingEquiv_hom_eq_μ"}}]}

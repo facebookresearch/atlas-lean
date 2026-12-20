@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/model.md"}], "id": "af_8b7574c2e799c8f6fefb90e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quantum.VariationalQuantumEigensolver.Model"}}]}

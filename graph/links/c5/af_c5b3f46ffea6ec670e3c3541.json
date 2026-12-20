@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/sum-mean-dynamic.md"}], "id": "af_c5b3f46ffea6ec670e3c3541", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EvolutionaryDynamicsModel.sum_meanDynamic"}}]}

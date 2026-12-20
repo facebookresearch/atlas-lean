@@ -23,15 +23,15 @@ Couple a chain $X_n$ started from $\mu$ and a stationary copy $Y_n$ started from
 
 - [Small sets and minorization conditions](small-sets-and-minorization-condition.md)
 - [Geometric Foster–Lyapunov drift condition](foster-lyapunov-geometric-drift-condition.md)
-- [Markovian couplings bound total-variation mixing](../../../mixing-time-bounds/coupling-and-total-variation-mixing/markovian-coupling-bound.md)
-- [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Markovian couplings bound total-variation mixing](../../../mixing-times-and-card-shuffling/mixing-time-bounds/coupling-and-total-variation-mixing/markovian-coupling-bound.md)
+- [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
 - [Small sets and minorization conditions](small-sets-and-minorization-condition.md)
 - [Geometric Foster–Lyapunov drift condition](foster-lyapunov-geometric-drift-condition.md)
-- [Markovian couplings bound total-variation mixing](../../../mixing-time-bounds/coupling-and-total-variation-mixing/markovian-coupling-bound.md)
-- [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Markovian couplings bound total-variation mixing](../../../mixing-times-and-card-shuffling/mixing-time-bounds/coupling-and-total-variation-mixing/markovian-coupling-bound.md)
+- [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 - [Drift recursion bound for expectations along the chain](../../drift-and-hitting-bounds-for-iterated-random-map/lintegral-run-le-geom.md)
 
 ## Sources

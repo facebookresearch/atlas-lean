@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/annihilator-quotient/annihilator-quotient-projective.md"}], "id": "af_8a464e1691792ffa9d41303d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.annihilatorQuotient_projective"}}]}

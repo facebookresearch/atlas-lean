@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/order-statistic-tree/ordered-delete.md"}], "id": "af_95528f4fec0b2e5755f3ddff", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OrderStatisticTree.ordered_delete"}}]}

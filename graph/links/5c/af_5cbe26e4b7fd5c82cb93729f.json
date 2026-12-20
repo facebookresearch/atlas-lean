@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/classifying-bars-and-universal-bundles/tuple-coordinates-and-nerve-comparison-of-the-cl/gen-last-fst.md"}], "id": "af_5cbe26e4b7fd5c82cb93729f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.genLastFst"}}]}

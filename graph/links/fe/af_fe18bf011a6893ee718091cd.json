@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-mixed-supported-in-of-refl-trans-gen.md"}], "id": "af_fe18bf011a6893ee718091cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.isMixedSupportedIn_of_reflTransGen_of_isMixedNash"}}]}

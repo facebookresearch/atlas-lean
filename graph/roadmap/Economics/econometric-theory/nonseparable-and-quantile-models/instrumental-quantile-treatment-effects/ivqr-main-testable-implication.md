@@ -16,7 +16,7 @@ Under rank invariance the argument is direct: with $U_0 = U_1 = U$, strict monot
 
 ## Proof depends on
 
-- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md): under rank similarity the source's proof (Appendix A) conditions on $V$ given $Z = z$, uses that $D = \delta(z, X, V)$ is fixed given $(X, Z, V)$ and that, by A4(b), $U_{\delta(z, v)}$ then has the law of $U_0$, and integrates back over $V$; A2 gives the value $\tau$.
+- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/tower-property/tower-property.md): under rank similarity the source's proof (Appendix A) conditions on $V$ given $Z = z$, uses that $D = \delta(z, X, V)$ is fixed given $(X, Z, V)$ and that, by A4(b), $U_{\delta(z, v)}$ then has the law of $U_0$, and integrates back over $V$; A2 gives the value $\tau$.
 
 The event identity $\{q(D, X, U_D) \le q(D, X, \tau)\} = \{U_D \le \tau\}$ follows from strict monotonicity in A1, and the statement with $<$ follows in the same way because the uniform law has no atoms.
 

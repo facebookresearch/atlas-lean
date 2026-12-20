@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/perm-vertices-graft-at.md"}], "id": "af_79a9c2c4c2ee4b62ea7ec925", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.perm_vertices_graftAt"}}]}

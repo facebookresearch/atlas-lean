@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/ordinary-integrals-of-progressive-processes/continuous-time-integral.md"}], "id": "af_eef7eb6abcec7d26d555f81f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.continuous_timeIntegral"}}]}

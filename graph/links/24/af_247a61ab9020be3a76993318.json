@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrences-modulo-m/uniform-distribution-of-recurrences-modulo-m/is-uniformly-distributed-mod.md"}], "id": "af_247a61ab9020be3a76993318", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsUniformlyDistributedMod"}}]}

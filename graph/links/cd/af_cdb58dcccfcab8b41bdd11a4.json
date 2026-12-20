@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/klarner-s-theorem-on-iterated-affine-maps/affine-iterate-has-repetition.md"}], "id": "af_cdb58dcccfcab8b41bdd11a4", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.AffineMapIterateRepetitionErdosProblem481Wanted.affineIterateHasRepetition"}}]}

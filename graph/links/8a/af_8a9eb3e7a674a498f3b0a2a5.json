@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/oeis-a379240/derivative-gcd-defect-feature.md"}], "id": "af_8a9eb3e7a674a498f3b0a2a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA379240Wanted.derivativeGcdDefectFeature"}}]}

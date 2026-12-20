@@ -8,7 +8,7 @@ are computationally indistinguishable by distinguishers that also receive $x$ an
 
 ## Depends on
 
-- [Zero-knowledge interactive proofs](../../zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
+- [Zero-knowledge interactive proofs](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
 - [Computational indistinguishability of distribution ensembles](../../../security-games/computational-indistinguishability-of-ensembles/computational-indistinguishability-of-ensembles.md)
 
 ## Sources

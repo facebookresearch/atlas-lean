@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/circle/boundary-collapse.md"}], "id": "af_b5c6e73db3bfee1d5223d5ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SSet.S1.boundaryCollapse"}}]}

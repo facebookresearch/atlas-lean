@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/catalytic-space-and-tree-evaluation/space-efficient-circuit-and-tree-evaluation/is-legal-move.md"}], "id": "af_7892791be5c6e1816582f740", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.HopcroftPaulValiantWanted.IsLegalMove"}}]}
