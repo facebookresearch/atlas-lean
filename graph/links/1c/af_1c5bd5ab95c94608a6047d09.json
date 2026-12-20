@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/allelic-imbalance-overdispersion/path-trans.md"}], "id": "af_1c5bd5ab95c94608a6047d09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.TreeHMMSpectral.TreeHMM.pathTrans"}}]}

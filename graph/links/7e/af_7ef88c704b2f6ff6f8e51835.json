@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/lipschitz-with-step-path.md"}], "id": "af_7ef88c704b2f6ff6f8e51835", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.lipschitzWith_stepPath"}}]}

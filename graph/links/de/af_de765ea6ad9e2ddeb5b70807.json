@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/lp-based-approximation/covers-threshold-set.md"}], "id": "af_de765ea6ad9e2ddeb5b70807", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Approximation.SetCoverDeterministicRounding.covers_thresholdSet"}}]}

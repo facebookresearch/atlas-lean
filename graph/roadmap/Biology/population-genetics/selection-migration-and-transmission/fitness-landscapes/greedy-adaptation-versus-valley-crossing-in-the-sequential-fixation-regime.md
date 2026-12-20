@@ -23,7 +23,7 @@ where $p_v = -\delta_i + \sqrt{\delta_i^2 + 4 \mu_v s_v}$ is the probability tha
 
 ## Proof depends on
 
-- [Dirichlet equation for absorption probabilities](../../../../Probability/markov-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md)
+- [Dirichlet equation for absorption probabilities](../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md)
 
 ## Expansion
 

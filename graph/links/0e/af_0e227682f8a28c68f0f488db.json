@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/reduced-stiffness-exists-unique-of-pos.md"}], "id": "af_0e227682f8a28c68f0f488db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.reduced_stiffness_existsUnique_of_pos"}}]}

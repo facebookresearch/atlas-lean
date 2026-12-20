@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/categoricity-and-stability/saturated-models/comp-elementary-embedding.md"}], "id": "af_21e163e5109c71e662c8f079", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.CompleteType.IsRealizedAlong.comp_elementaryEmbedding"}}]}

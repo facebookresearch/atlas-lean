@@ -5,7 +5,7 @@ A finite structure $\mathbb{A}$ is a **core** if every endomorphism $e:\mathbb{A
 ## Depends on
 
 - [Finite relational templates and the homomorphism problem CSP(A)](finite-templates-and-csp-of-a.md)
-- [Core of a graph](../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-homomorphisms-cores-and-covers/has-core.md)
+- [Core of a graph](../../../../../GraphTheory/algebraic-graph-theory/graph-homomorphisms-and-homomorphism-counts/graph-homomorphisms-cores-and-covers/has-core.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/search-schemes-for-approximate-pattern-matching/uncovered-distributions.md"}], "id": "af_cb2c0aec8b555e5474f0c6a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.SearchSchemes.uncoveredDistributions"}}]}

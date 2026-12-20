@@ -16,7 +16,7 @@ whose generator is $\mathcal{L}_{\mathrm{avg}}f = 3(am - z)f' + 3zm f''$. For $0
 
 ## Depends on
 
-- [Dirichlet distribution](../../../../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
+- [Dirichlet distribution](../../../../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
 ## Proof sketch
 

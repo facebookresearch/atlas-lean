@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/tombstones-and-anti-clustering/valid.md"}], "id": "af_26b6f37bb04b4dd41c5f8d09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinearProbingTombstones.Valid"}}]}

@@ -21,3 +21,5 @@ Harmonic, hyperharmonic and multiple harmonic sums, binomial-harmonic identities
 - [Prime powers in denominators of higher harmonic numbers](higher-harmonic-den-powers/README.md)
 - [Harmonic numbers on the reals](real/README.md)
 - [Kürschák–Obláth obstruction for weighted reciprocals](two-dvd-weighted-harmonic-block-den.md)
+
+- [Non-integrality of harmonic numbers](non-integrality-of-harmonic-numbers/README.md)

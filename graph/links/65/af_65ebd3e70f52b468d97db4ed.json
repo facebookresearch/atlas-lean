@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/reduced-ordered-binary-decision-diagrams-canonic/eq-leaf-false-iff.md"}], "id": "af_65ebd3e70f52b468d97db4ed", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.eq_leaf_false_iff"}}]}

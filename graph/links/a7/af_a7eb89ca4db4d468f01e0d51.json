@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/ppad-and-the-end-of-the-line-problem/exists-solution.md"}], "id": "af_a7eb89ca4db4d468f01e0d51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Computability.EndOfTheLine.exists_solution"}}]}

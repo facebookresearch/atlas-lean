@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/pair-sequence-exact/is-zero-relative-diag.md"}], "id": "af_99bbc62b897fdb7f82c3a12a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopPair.HomologyTheoryData.IsExact.isZero_relative_diag"}}]}

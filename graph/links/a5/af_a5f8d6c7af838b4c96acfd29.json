@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-product-maps/hom-tensor-hom-map-injective.md"}], "id": "af_a5f8d6c7af838b4c96acfd29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.homTensorHomMap_injective"}}]}

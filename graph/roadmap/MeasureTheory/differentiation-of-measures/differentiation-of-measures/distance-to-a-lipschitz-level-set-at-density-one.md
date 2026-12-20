@@ -25,7 +25,7 @@ Write $D(r)$ for the displayed supremum. Kinnunen uses $d(r)=D(r)+r^2$ and asser
 
 ## Proof depends on
 
-- [Lebesgue measure under an invertible affine map](../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): translation and dilation give $|B(y,cr)|/|B(x,2r)|=(c/2)^n$ for positive $c,r$.
+- [Lebesgue measure under an invertible affine map](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): translation and dilation give $|B(y,cr)|/|B(x,2r)|=(c/2)^n$ for positive $c,r$.
 - [The Euclidean unit ball has positive volume](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-unit-ellipsoid-pos.md) and [The Euclidean unit ball has finite volume](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-unit-ellipsoid-lt-top.md): the linked bounds are for the closed ball. The open unit ball lies between the closed balls of radii $1/2$ and $1$, so its volume too is finite and positive by scaling.
 - [Monotonicity of a measure](../../measures/measures-and-countable-additivity/measures/measure-mono.md) and [Finite additivity of a measure](../../measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md): if $y\in B(x,r)$ has distance greater than $cr$ from $A$, with $0<c<1$, the triangle inequality puts $B(y,cr)$ inside $B(x,2r)\setminus A$. This forces the complementary volume fraction in $B(x,2r)$ to be at least $(c/2)^n$, contrary to density one if this happens for arbitrarily small $r$.
 

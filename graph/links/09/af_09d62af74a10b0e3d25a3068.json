@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/probabilistic-program-runtime/not-is-fully-probabilistic-choice.md"}], "id": "af_09d62af74a10b0e3d25a3068", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.ProbabilisticProgram.not_isFullyProbabilistic_choice"}}]}
