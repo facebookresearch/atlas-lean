@@ -506,7 +506,8 @@ Source: the higher congruences and the unique square-modulus lift in this range 
 here. Gauss's result modulo $n$ is from J. B. Cosgrave and K. Dilcher, *Extensions of the
 Gauss–Wilson theorem*, Integers 8 (2008), #A39, Theorem 1 (Gauss), (3), p. 2 (not read;
 unverified), and from Pete L. Clark, *Number Theory: A Contemporary Introduction* (2018),
-[Appendix B, §6, Theorems B.26–B.30, pp. 275–276](http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=276). -/
+[Appendix B, §6, Theorems B.26–B.30, pp. 275–276](http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=276)
+(not read; unverified). -/
 public theorem lifts_of_the_reduced_residue_product_at_seven_times_a_prime :
     (∀ q : ℕ, q.Prime → 7 < q → q ≤ 1200 → ∃! i : I, primeAt i = q) ∧
     (∀ i : I, 7 < primeAt i ∧ primeAt i ≤ 1200 ∧ (primeAt i).Prime) ∧
