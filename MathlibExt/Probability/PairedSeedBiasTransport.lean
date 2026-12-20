@@ -27,10 +27,8 @@ namespace MathlibExt.Probability.PairedSeedBiasTransport
 open Finset Equiv
 variable {n : ℕ}
 
-/-- **Residual numerator of one hidden-bit pair.** On a common integer grid of height $H$,
-let the first seed have bit-one probability $a/H$ and its partner have bit-one probability
-$1-b/H$. Hiding the seed choice makes their deviation from a fair bit $|a-b|/(2H)$. The
-integer cost counts the grid thresholds crossed in either direction.
+/-- **Residual numerator of one hidden-bit pair.** For natural numbers $a,b$, the cost is
+$|a-b|$, written with natural-number truncated subtraction as $(a-b)+(b-a)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.2.1, Definition 6.16, p. 178; §6.1.1, Lemma 6.3(7), p. 169. The source defines strong
@@ -38,16 +36,15 @@ extraction with the whole seed visible. This pairing cost describes a partially 
 -/
 def cost (a b : ℕ) := (a-b)+(b-a)
 
-/-- **Conditional bias of the paired law.** For a positive integer grid height and numerators
-in the grid (the two upper bounds give the probability interpretation), the deviation of the equal
-mixture from probability one half equals the integer
-transport cost divided by twice the grid height. Averaging this deviation over uniform pair
-labels gives their joint statistical distance from the same labels with a fresh fair bit.
+/-- **Conditional bias of the paired law.** For natural numbers $a,b$ and a positive integer
+$H$, $\left|\tfrac12\left(a/H+(1-b/H)\right)-\tfrac12\right| = |a-b|/(2H)$. When
+$a,b\le H$, the numbers $a/H$ and $1-b/H$ are probabilities, and the left side is the deviation
+from one half of their equal mixture.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.2.1, Definition 6.16, p. 178; §6.1.1, Lemma 6.3(7), p. 169. Definition 6.16 uses full seed
 disclosure. The binary calculation after hiding one of two seeds is derived here. -/
-theorem bias (a b H : ℕ) (hH : 0 < H) (_ha : a ≤ H) (_hb : b ≤ H) :
+theorem bias (a b H : ℕ) (hH : 0 < H) :
     |((a:ℝ)/H + (1-(b:ℝ)/H))/2-1/2| = cost a b / (2*H:ℝ) := by
   have pos : (0:ℝ) < H := by exact_mod_cast hH
   have e : ((a:ℝ)/H+(1-(b:ℝ)/H))/2-1/2 = ((a:ℝ)-b)/(2*H) := by field_simp; ring
@@ -73,8 +70,8 @@ private lemma indicators (a b H : ℕ) (ha : a ≤ H) (hb : b ≤ H) :
 /-- **Sorted pairing is optimal.** For two equally long finite lists of seed numerators on a
 bounded integer grid, sorted in increasing order in each class, pair equal ranks. This
 minimizes total residual cost over all permutations of the second list. The optimum is the
-sum, over thresholds, of the absolute differences of their counts above threshold. This
-holds with ties and zero multiplicities; it does not require seed outputs to be independent.
+sum, over thresholds, of the absolute differences of their counts above threshold. Ties are
+allowed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.2.1, Definition 6.16, p. 178; §6.1.1, Lemma 6.3(7), p. 169. Vadhan compares a strong extractor
