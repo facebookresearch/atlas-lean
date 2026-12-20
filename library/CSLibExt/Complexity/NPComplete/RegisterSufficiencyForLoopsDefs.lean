@@ -14,19 +14,21 @@ public import MathlibExt.Computability.Complexity
 /-!
 # REGISTER SUFFICIENCY FOR LOOPS: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.RegisterSufficiencyForLoopsWanted` use, moved here unchanged so
-that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.RegisterSufficiencyForLoopsWanted` states the problem and the
-encoding conventions that these definitions follow.
+An instance specifies a positive loop period `N`, a list of (start, duration) pairs with
+positive durations, and a positive register count `K`. A variable with start `s` and
+duration `l` occupies the residues of the half-open interval `[s, s + l)` modulo `N`.
+The variables are list positions, so repeated pairs still need separate registers.
+The decision problem rejects undecodable bit strings and malformed instances. The two
+parts of NP-completeness are proved in `RegisterSufficiencyForLoopsMemNP` and
+`RegisterSufficiencyForLoopsHardness`.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
 Theory of NP-Completeness*, W. H. Freeman (1979), problem [PO3] REGISTER
-SUFFICIENCY FOR LOOPS;
+SUFFICIENCY FOR LOOPS (not read; unverified);
 M. R. Garey, D. S. Johnson, G. L. Miller, and C. H. Papadimitriou, "The
 complexity of coloring circular arcs and chords", SIAM Journal on Algebraic and
-Discrete Methods 1 (1980), 216-227, doi:10.1137/0601025.
+Discrete Methods 1 (1980), 216-227, doi:10.1137/0601025 (not read; unverified).
 -/
 
 @[expose] public section
