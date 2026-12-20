@@ -34,6 +34,7 @@ variable {C : Type uC} {D : Type uD} [Category.{vC} C] [Category.{vD} D]
   [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wD} D]
   (F : C ⥤ D) [F.Additive]
 
+set_option quotPrecheck false in
 local notation "RF" =>
   (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived
     DerivedCategory.Qh (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
@@ -55,7 +56,7 @@ theorem _root_.CochainComplex.exists_termwiseInjective_kInjective_model
 is computed from the termwise image through the canonical derived unit. -/
 def totalRightDerivedObjIsoOfKInjectiveModel
     (K I : CochainComplex C ℤ) (q : K ⟶ I) (hq : QuasiIso q) [I.IsKInjective] :
-    RF.obj (DerivedCategory.Q.obj K) ≅
+    (RF).obj (DerivedCategory.Q.obj K) ≅
       DerivedCategory.Q.obj ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) := by
   letI := hq
   let H := F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
@@ -70,8 +71,8 @@ def totalRightDerivedObjIsoOfKInjectiveModel
       DerivedCategory.Q.obj ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) ≅ H.obj hI :=
     (DerivedCategory.quotientCompQhIso D).symm.app _ ≪≫
       DerivedCategory.Qh.mapIso ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).symm.app I)
-  exact RF.mapIso (asIso (DerivedCategory.Q.map q)) ≪≫
-    (RF.mapIso ((DerivedCategory.quotientCompQhIso C).app I)).symm ≪≫
+  exact (RF).mapIso (asIso (DerivedCategory.Q.map q)) ≪≫
+    ((RF).mapIso ((DerivedCategory.quotientCompQhIso C).app I)).symm ≪≫
       (asIso (α.app hI)).symm ≪≫ sourceIso.symm
 
 end CategoryTheory.Functor
