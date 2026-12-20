@@ -43,7 +43,7 @@ Decomposing the Pontryagin maximum principle into verifiable building blocks req
 
 ## Background
 
-- [Primer-vector conditions for minimum-fuel bounded-thrust transfer](../../../../Analysis/control-theory/optimal-robust-and-adaptive-control/minimum-fuel-space-trajectories/primer-vector-conditions-for-minimum-fuel-bounded-thrust-transfer.md): specialization to variable-mass minimum-fuel spacecraft transfers in smooth gravity fields
+- [Primer equation on thrust and coast arcs of a normal extremal](../../../../Analysis/control-theory/optimal-robust-and-adaptive-control/minimum-fuel-space-trajectories/normal-extremal-primer-equation.md): specialization to variable-mass minimum-fuel spacecraft transfers in smooth gravity fields
 
 ## Sources
 

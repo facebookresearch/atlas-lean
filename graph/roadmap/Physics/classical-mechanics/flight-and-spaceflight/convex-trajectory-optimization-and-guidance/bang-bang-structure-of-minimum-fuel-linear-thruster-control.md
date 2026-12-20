@@ -33,7 +33,7 @@ $$
 
 ## Background
 
-- [Primer-vector conditions for minimum-fuel bounded-thrust transfer](../../../../Analysis/control-theory/optimal-robust-and-adaptive-control/minimum-fuel-space-trajectories/primer-vector-conditions-for-minimum-fuel-bounded-thrust-transfer.md): nonlinear variable-mass primer-vector counterpart in general smooth gravity fields
+- [Primer equation on thrust and coast arcs of a normal extremal](../../../../Analysis/control-theory/optimal-robust-and-adaptive-control/minimum-fuel-space-trajectories/normal-extremal-primer-equation.md): nonlinear variable-mass primer-vector counterpart in general smooth gravity fields
 
 ## Sources
 
