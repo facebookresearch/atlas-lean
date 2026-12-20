@@ -19,7 +19,9 @@ open Finset
 open scoped BigOperators symmDiff
 
 /-- **Opposite parity fibers separate the two Walsh coefficients that alias on a hyperplane.**
-For nonempty $B$, the two normalized correlations at $S$ conditioned on $\chi_B=\pm1$ are
+For real-valued $f$ on the uniform sign cube, write $c(S)=\mathbb E[f\chi_S]$. For every
+nonempty $B$, each event $\chi_B=\pm1$ has probability $1/2$, and for every $S$ the expectation
+of $f\chi_S$ times the indicator of $\chi_B=\pm1$, divided by the probability of that event, is
 $c(S)\pm c(S\mathbin\triangle B)$. Taking half their sum and difference recovers both
 coefficients. If a supported $S$ and a missing $U$ are given, the nonempty choice
 $B=S\mathbin\triangle U$ leaves $c(S)$ unchanged on both fibers.
