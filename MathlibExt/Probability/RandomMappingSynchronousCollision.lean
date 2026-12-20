@@ -49,7 +49,7 @@ is the harmonic number. The falling factorial supplies the Gaussian factor on th
 scale; domination controls the whole tail as well as each finite span window.
 
 Source: A. Frieze and M. Karoński, *Introduction to Random Graphs*,
-[§21.2, printed p. 482](https://www.math.cmu.edu/~af1p/Book.pdf#page=492), for the uniform
+[§21.2, printed p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494), for the uniform
 mapping and the cycle-with-in-trees model only. The phase law and limits are derived here.
 The private two-trail encoding adapts `MathlibExt/Probability/RandomMappingTwoOrbits.lean`
 (#49694). The synchronous phase condition and its enumeration are separate.
@@ -65,13 +65,14 @@ private abbrev V (n : ℕ) := Fin n
 labels they already contain every later value.
 
 Source: forward exploration derived here for Frieze–Karoński,
-[§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+[§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
 private def orbit {n} (f : Fin n → Fin n) (x : Fin n) := (range n).image (fun j ↦ f^[j] x)
 
 /-- **Every iterate is visible in the finite orbit.** After a repetition the same
 map is followed, so the exposed trajectory acquires no new labels.
 
-Source: derived here for the [§21.2 mapping model](https://www.math.cmu.edu/~af1p/Book.pdf#page=492)
+Source: derived here for the
+[§21.2 mapping model, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494)
 of Frieze–Karoński. -/
 private lemma mem_orbit {n} (f : Fin n → Fin n) (x v : Fin n) :
     v ∈ orbit f x ↔ ∃ j : ℕ, f^[j] x = v := by
@@ -105,7 +106,7 @@ private lemma mem_orbit {n} (f : Fin n → Fin n) (x v : Fin n) :
 including the two starting labels, rather than all vertices in their basins.
 
 Source: derived here for Frieze–Karoński
-[§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+[§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
 @[expose] public def span {n} (f : Fin n → Fin n) (x y : Fin n) :=
   ((range n).image (fun j ↦ f^[j] x) ∪ (range n).image (fun j ↦ f^[j] y)).card
 
@@ -478,7 +479,7 @@ private lemma onto {n} {x y : V n} (ne : x ≠ y) (hn : 2 ≤ n) : Surjective (r
 /-- **Uniform mapping probability.** Every one of the $n^n$ functions on the labeled
 set has the same weight; both explorations use that one function throughout.
 
-Source: Frieze–Karoński [§21.2, p. 482](https://www.math.cmu.edu/~af1p/Book.pdf#page=492)
+Source: Frieze–Karoński [§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494)
 for the uniform mapping model. -/
 @[expose] public def probability {n : ℕ} (P : (Fin n → Fin n) → Prop) :=
     (Nat.card {f : Fin n → Fin n // P f} : ℝ) / (n : ℝ) ^ n
@@ -492,14 +493,14 @@ private lemma expect {n} (P : (V n → V n) → Prop) [DecidablePred P] :
 /-- **Same-time collision.** Both labels are iterated by the same map for the same number of steps.
 
 Source: defined here for the uniform endofunction of Frieze–Karoński
-[§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+[§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
 @[expose] public def collide {V : Type*} (f : V → V) (x y : V) := ∃ t : ℕ, f^[t] x = f^[t] y
 
 /-- **Eventual cycle period.** After $n$ steps a map on $n$ labels is on a cycle;
 we take the actual minimal return time there, not the length of the entire orbit.
 
 Source: the cycle-with-in-trees description of Frieze–Karoński
-[§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+[§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
 @[expose] public def period {n} (f : Fin n → Fin n) (x : Fin n) := minimalPeriod f (f^[n] x)
 
 private lemma periodic_after {n} (f : Fin n → Fin n) (x : Fin n) : f^[n] x ∈ periodicPts f := by
@@ -612,7 +613,7 @@ private def valid {a b} (c : Option (Fin (a + 1))) (d : Slots a b) (r : ℕ) := 
   | some _, .inr _ =>
     False
 
-private instance {a b} (c : Option (Fin (a + 1))) (d : Slots a b) (r) :
+private instance instDecidableValid {a b} (c : Option (Fin (a + 1))) (d : Slots a b) (r) :
     Decidable (valid c d r) := by
   cases c <;> cases d <;> unfold valid <;> infer_instance
 
@@ -1558,7 +1559,7 @@ with union size $k$ and first-seed cycle period $r$ is $(n-2)_{k-2}\,c(k,r)/n^k$
 where the factorial is falling and $c(k,r)$ is the phase-compatible closing count.
 
 Source: derived here for the uniform mapping of Frieze–Karoński
-[§21.2](https://www.math.cmu.edu/~af1p/Book.pdf#page=492). -/
+[§21.2, p. 484](https://www.math.cmu.edu/~af1p/Book.pdf#page=494). -/
 public theorem joint_atom {n k r : ℕ} {x y : Fin n} (ne : x ≠ y) (hk : 2 ≤ k) (kn : k ≤
     n) (rp : 0 < r) (rk : r ≤ k) :
     probability (fun f ↦ span f x y = k ∧ collide f x y ∧ period f x = r) =
