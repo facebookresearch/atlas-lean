@@ -10,11 +10,13 @@ A **free trade equilibrium** is a family of output levels $Q_c : \mathcal S \to 
 
 Condition 1 is written, as in the source, with an infinitesimal $ds$: the unit cost of intermediate good $s + ds$ in country $c$ is $[p(s) + w_c \, ds]/(1 - \lambda_c \, ds)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 No page: the statement is self-contained.
 
-## Proof depends on
+Proof prerequisites:
 
 No page: a definition has no proof.
 
