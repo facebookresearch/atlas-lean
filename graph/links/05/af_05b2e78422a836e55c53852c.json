@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/seminorm-non-unital-completion-hom/source-non-unital-completion-hom-clm.md"}], "id": "af_05b2e78422a836e55c53852c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarSeminorm.sourceNonUnitalCompletionHomCLM"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/mem-variables-iff.md"}], "id": "af_8249fe9679d35ced014fec80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.NormalRule.mem_variables_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/dynamic-programming-principles/dynamic-programming-over-well-founded-dependenci/depends-on.md"}], "id": "af_30e7b11912178307968355a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicProgramming.DependsOn"}}]}

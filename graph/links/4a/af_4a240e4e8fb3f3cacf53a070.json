@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/standard-scoring-rules/is-strictly-proper-neg-brier-loss.md"}], "id": "af_4a240e4e8fb3f3cacf53a070", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ProperScoring.isStrictlyProper_neg_brierLoss"}}]}

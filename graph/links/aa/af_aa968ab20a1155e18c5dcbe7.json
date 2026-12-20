@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/max-cut-weight-le-two-mul-of-check.md"}], "id": "af_aa968ab20a1155e18c5dcbe7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MaxCut.maxCutWeight_le_two_mul_of_check"}}]}

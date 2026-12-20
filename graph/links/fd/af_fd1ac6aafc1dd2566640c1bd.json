@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/width-pos.md"}], "id": "af_fd1ac6aafc1dd2566640c1bd", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.width_pos"}}]}

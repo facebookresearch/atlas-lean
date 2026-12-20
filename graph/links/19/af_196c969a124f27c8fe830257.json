@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/denotational-semantics-of-the-simply-typed-lambd/comp.md"}], "id": "af_196c969a124f27c8fe830257", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.TmCtx.comp"}}]}

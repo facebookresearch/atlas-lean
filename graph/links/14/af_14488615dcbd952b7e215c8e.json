@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/davis-putnam-algorithm/pos-clauses.md"}], "id": "af_14488615dcbd952b7e215c8e", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.posClauses"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/a-search-algorithm/a-star-distance-eq-none-iff.md"}], "id": "af_7fe3748f5f6faf3170fc4e3c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AStar.aStar_distance_eq_none_iff"}}]}

@@ -475,7 +475,8 @@ export default function SiteSearch({ preset = 'all', autoFocus = false }) {
       ),
       lean: leanFirst.length > 0 && (
         <Group key="lean" id={`${id}-lean`} title="In Lean" lead="Declarations in Atlas-Lean and Mathlib."
-          total={totals.lean > leanFirst.length ? totals.lean.toLocaleString('en-GB') : 0} more={{ to: site.page('/build', q), label: 'More in Use ATLAS' }}>
+          total={totals.lean > leanFirst.length ? totals.lean.toLocaleString('en-GB') : 0}
+          more={sections.build ? { to: site.page('/build', q), label: 'More in Use ATLAS' } : { to: `${site.page('/search', q)}${q ? '&' : '?'}in=lean`, label: 'More in Lean' }}>
           {leanFirst.map((r) => <Item key={r.doc} record={r} site={site} />)}
         </Group>
       ),

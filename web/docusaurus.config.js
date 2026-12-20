@@ -7,12 +7,36 @@
  */
 // @ts-check
 // One source, two builds (README.md): ATLAS_BUILD=public or internal, DEFAULT_BUILD otherwise (public in the exported
-// tree). ATLAS_SECTIONS_OFF lists the sections a build leaves out (by default `research` in the public build): their
+// tree). ATLAS_SECTIONS_OFF lists the sections a build leaves out (by default all of them in the public build): their
 // pages, navbar entries, links and search tabs.
 const DEFAULT_BUILD = 'public';
 const BUILD = process.env.ATLAS_BUILD || DEFAULT_BUILD;
-const SECTIONS_OFF = (process.env.ATLAS_SECTIONS_OFF ?? (BUILD === 'public' ? 'research' : '')).split(',').filter(Boolean);
-const sections = { research: !SECTIONS_OFF.includes('research') };
+const PUBLIC = BUILD === 'public';
+const REPO = 'https://github.com/facebookresearch/atlas-lean';
+const MATHLIB_DOCS = 'https://leanprover-community.github.io/mathlib4_docs/';
+
+// The sections a build can leave out: their pages (in src/pages/), and where a link to one goes in a build without it
+// (`elsewhere`; a link with nowhere to go disappears, src/sections.js). The wiki, the Graph page and the search page
+// are in every build.
+const SECTIONS = {
+  research: { pages: ['open-problems.js'] },
+  contribute: { pages: ['contribute.js', 'contribute/**'], elsewhere: `${REPO}/blob/main/CONTRIBUTING.md` },
+  about: { pages: ['about.js'] },
+  build: { pages: ['build.js', 'library.js'] },
+};
+const SECTIONS_OFF = (process.env.ATLAS_SECTIONS_OFF ?? (PUBLIC ? Object.keys(SECTIONS).join(',') : '')).split(',').filter(Boolean);
+const sections = Object.fromEntries(Object.keys(SECTIONS).map((name) => [name, !SECTIONS_OFF.includes(name)]));
+const elsewhere = Object.fromEntries(Object.entries(SECTIONS).flatMap(([name, s]) => (s.elsewhere ? [[name, s.elsewhere]] : [])));
+
+// Redirect pages for the old public site's entry points (plugins/redirects; src/redirects.js maps the rest from the
+// 404 page): the old folder, where it leads now (a page here, or a URL), its name, and whether the #hash goes along.
+const OLD_ENTRIES = [
+  ['roadmap', 'wiki', 'the wiki'],
+  ['dependencies/map', 'explorer', 'the Graph of all Maths', true],
+  ['coverage', 'explorer', 'the Graph of all Maths', true],
+  sections.build ? ['mathlib', 'build', 'Use ATLAS'] : ['mathlib', MATHLIB_DOCS, 'the Mathlib documentation'],
+  ['sources', REPO, 'the atlas-lean repository'],
+];
 
 // The map data's pin (plugins/map-pin). The internal build keeps its own copy of the data, under static/graph-map/;
 // the public build reads the data atlas-lean's site publishes at dependencies/map/data/, with the pin and the files
@@ -24,7 +48,6 @@ const MAP_PIN = BUILD === 'public' ? 'static/dependencies/map/pin.json' : 'src/c
 // public site moves.
 const EXPLORER = new URL(process.env.ATLAS_EXPLORER_URL || 'https://facebookresearch.github.io/atlas-lean/');
 if (!EXPLORER.pathname.endsWith('/')) EXPLORER.pathname += '/';
-const REPO = 'https://github.com/facebookresearch/atlas-lean';
 
 // A navbar panel entry: its title and a one-line description (hidden in the phone menu).
 function navPage(target, title, description) {
@@ -54,10 +77,11 @@ const config = {
     repo: REPO,
     build: BUILD,
     sections,
+    elsewhere,
+    // The home page: the picture, with the name and the motto, then the bands that tell the story (`story`), or the
+    // picture alone (`cover`, src/pages/index.js).
+    home: PUBLIC ? 'cover' : 'story',
   },
-
-  // Redirect pages for the old public site's entry points (src/redirects.js maps the rest from the 404 page).
-  staticDirectories: BUILD === 'public' ? ['static', 'static-public'] : ['static'],
 
   presets: [
     [
@@ -72,7 +96,7 @@ const config = {
             '**/_*/**',
             '**/*.test.{js,jsx,ts,tsx}',
             '**/__tests__/**',
-            ...(sections.research ? [] : ['open-problems.js']),
+            ...SECTIONS_OFF.flatMap((name) => SECTIONS[name]?.pages || []),
           ],
         },
         theme: { customCss: require.resolve('./src/css/custom.css') },
@@ -88,19 +112,13 @@ const config = {
     [require.resolve('./plugins/map-pin'), { pin: require('path').resolve(__dirname, MAP_PIN) }],
     // The data only a section reads stays out of a build without it.
     [require.resolve('./plugins/omit'), { paths: sections.research ? [] : ['search/goals.json.gz', 'search-preview'] }],
+    ...(PUBLIC ? [[require.resolve('./plugins/redirects'), { entries: OLD_ENTRIES }]] : []),
   ],
 
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
       colorMode: { defaultMode: 'light', respectPrefersColorScheme: true },
-      ...(BUILD === 'internal' && {
-        announcementBar: {
-          id: 'prototype',
-          content: 'Prototype on a local branch. Some content is sample data.',
-          isCloseable: false,
-        },
-      }),
       navbar: {
         logo: {
           alt: 'ATLAS home',
@@ -109,10 +127,13 @@ const config = {
           width: 24,
           height: 26,
         },
-        // Explore and Research open a panel of their pages, each with a one-line description
-        // (src/css/custom.css, "Navbar panels"); on phones the menu lists them under the section.
-        // Learn and Contribute are links.
-        items: [
+        // The public build has two tabs, Wiki and Graph. Otherwise Explore and Research open a panel of their pages,
+        // each with a one-line description (src/css/custom.css, "Navbar panels"); on phones the menu lists them under
+        // the section. Learn and Contribute are links.
+        items: PUBLIC ? [
+          { to: '/wiki', label: 'Wiki', position: 'left', activeBaseRegex: '/(wiki|search)(/|$)' },
+          { to: '/explorer', label: 'Graph', position: 'left' },
+        ] : [
           { to: '/wiki', label: 'Learn', position: 'left', activeBaseRegex: '/(wiki|search)(/|$)' },
           {
             type: 'dropdown',
@@ -122,7 +143,7 @@ const config = {
             position: 'left',
             items: [
               navPage('/explorer', 'The Graph of all Maths', 'All of maths, connected.'),
-              navPage('/build', 'Use ATLAS', 'See what’s in Lean, and build on it.'),
+              ...(sections.build ? [navPage('/build', 'Use ATLAS', 'See what’s in Lean, and build on it.')] : []),
             ],
           },
           ...(sections.research
@@ -140,17 +161,18 @@ const config = {
                 },
               ]
             : []),
-          { to: '/contribute', label: 'Contribute', position: 'left' },
+          ...(sections.contribute ? [{ to: '/contribute', label: 'Contribute', position: 'left' }] : []),
           { href: REPO, label: 'GitHub', position: 'right' },
         ],
       },
-      footer: {
+      // The public build has no footer (nor the Graph page's button that opens it).
+      ...(!PUBLIC && { footer: {
         style: 'dark',
         links: [
           {
             title: 'ATLAS',
             items: [
-              { label: 'About', to: '/about' },
+              ...(sections.about ? [{ label: 'About', to: '/about' }] : []),
               // The AI4Math research pods interest form (Google Form, public).
               { label: 'Contact', href: 'https://docs.google.com/forms/d/e/1FAIpQLSfbLEjieJ5ulfzKAVHYhKo_iMm80G9Eq7iQowiFd0Nq3-Xcww/viewform' },
               { label: 'Search', to: '/search' },
@@ -169,12 +191,11 @@ const config = {
             items: [
               { label: 'Privacy', href: 'https://opensource.fb.com/legal/privacy/' },
               { label: 'Terms', href: 'https://opensource.fb.com/legal/terms/' },
-              ...(BUILD === 'public' ? [{ label: 'Notices', to: '/notices' }] : []),
             ],
           },
         ],
         copyright: `Copyright © ${new Date().getFullYear()} Meta Platforms, Inc.`,
-      },
+      } }),
     }),
 };
 

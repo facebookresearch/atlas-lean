@@ -25,7 +25,7 @@ Let $\mathcal L=(\mathbb Z/2)\wr\mathbb Z$ be the lamplighter group. For the [do
 
 ## Remarks
 
-The source's claims beyond the statement above. “We note that this already proves Corollary D: indeed, it is undecidable, given a Wang tileset, whether it tiles arbitrarily large squares” (Remark 5.2), as recorded by the [Wang-tower construction](wang-towers-are-encoded-by-lamplighter-sofic-shifts.md). “There exists a strongly aperiodic tileset consisting of 1488 tetrahedra” (Theorem 4.8). “There exists on $\mathcal L$ … an SFT with entropy $\eta$ for every $\Pi^0_1$ nonnegative real number $\eta$” (Corollary E(4)).
+The source's claims beyond the statement above. Remark 5.2 observes that Corollary D follows already, as no algorithm decides whether a Wang tileset can tile squares of every size, as recorded by the [Wang-tower construction](wang-towers-are-encoded-by-lamplighter-sofic-shifts.md). Theorem 4.8 gives a strongly aperiodic set of 1488 tetrahedral tiles. Corollary E(4): each nonnegative real $\eta$ that is $\Pi^0_1$ is the entropy of some SFT on $\mathcal L$.
 
 ## Sources
 

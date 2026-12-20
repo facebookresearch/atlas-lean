@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/polynomial-universal-hashing/poly-hash-eq-pow-add-sum.md"}], "id": "af_70db5c489f8d88c2b0e89a79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PolynomialHashing.polyHash_eq_pow_add_sum"}}]}

@@ -8,7 +8,7 @@ For a unilateral change of $s_i$, $u_i$ changes by $V(s') - V(s' - s_i') - V(s) 
 
 ## Depends on
 
-- [Valid and basic utility games](valid-and-basic-utility-games.md)
+- [Basic utility games](basic-utility-games.md)
 - [Exact potential](../../potential-games/is-exact-potential.md)
 
 ## Proof depends on

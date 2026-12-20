@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/hermite-dickson-permutation-criterion.md"}], "id": "af_e858f327d3864e1b0c044fd0", "object": [{"location": {"declaration": "MathlibExt.FieldTheory.HermiteDickson.hermite_dickson_permutation_criterion"}}]}

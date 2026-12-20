@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/tate-curve/tate-power-series.md"}], "id": "af_567b6fd969858741c5aacda1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TateCurve.tatePowerSeries"}}]}

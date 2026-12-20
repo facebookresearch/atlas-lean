@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/tangent-jacobian.md"}], "id": "af_cb025fa721a7c82e057c8b61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CoordinationReplicator.tangentJacobian"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/embedding-imp-in-the-imperative-language-with-ar/execution-iff.md"}], "id": "af_fbbbb16c8d485202b68de0fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Languages.MiniImp.IMPBridge.execution_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/nyquist-shannon-sampling-theorem/sampling-theorem-for-square-integrable-band-limited-functions.md"}], "id": "af_2ddc9f0291bc50b22c76fa30", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.NyquistShannonL2.nyquistShannon_sampling_l2"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/structured-motif-extraction/suffix-support-bound-for-repeated-structured-motifs.md"}], "id": "af_bfcc94fa46821657e9d5d3d1", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.StructuredMotifSupport.weightedSupport_div_le_suffix"}}]}

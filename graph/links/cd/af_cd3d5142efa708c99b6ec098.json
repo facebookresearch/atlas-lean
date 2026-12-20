@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/two-locus-coalescent/ibd-segment-age-likelihood.md"}], "id": "af_cd3d5142efa708c99b6ec098", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.RecentEffectiveSizeIBD.ibdSegmentAgeLikelihood"}}]}

@@ -1,0 +1,15 @@
+# Rectangular Subgame Payoffs
+
+- [A behavioral profile specifies a distribution at every decision](behavior.md)
+- [The behavioral payoff averages continuation payoffs](gain.md)
+- [A unilateral deviation holds the other player's distributions fixed](deviates.md)
+- [Subgame perfection rules out profitable deviations in every subtree](is-spe.md)
+- [The payoff set includes every behavioral SPE](payoffs.md)
+- [The mover maximizes, while the other coordinate can interpolate between tied maximizers](brackets.md)
+- [The node merge gives exactly the behavioral SPE payoff set](mem-payoffs-node.md)
+- [A binary merge retains deterministic choices and fills the segment at a tie](binary-merge.md)
+- [Merging rectangular continuation sets gives a union of rectangles](merge-boxes.md)
+- [Leaf count](leaves.md)
+- [Leaf coordinates](grid.md)
+- [Elementary grid intervals](intervals.md)
+- [All equilibrium payoffs fit exactly in a quadratic-size union of grid rectangles](equilibrium-payoff-rectangles.md)

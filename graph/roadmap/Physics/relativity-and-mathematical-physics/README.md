@@ -15,3 +15,7 @@ Spacetime geometry, relativistic fields and the mathematical structures used to 
 - [Positive mass theorems and black-hole stability](positive-mass-and-black-hole-stability/README.md)
 - [Lagrangian field theory on jet bundles](lagrangian-field-theory-on-jet-bundles/README.md)
 - [Principal-bundle connections and Yang–Mills theory](principal-bundles-and-yang-mills/README.md)
+- [Newton–Cartan spacetime](newton-cartan-spacetime/README.md)
+- [Relativistic fields and black-hole mechanics](relativistic-fields-and-black-hole-mechanics/README.md)
+- [Canonical gravity and discrete spacetime](canonical-gravity-and-discrete-spacetime/README.md)
+- [Penrose abstract index and tensor diagrams](penrose-abstract-index-and-tensor-diagrams/README.md)

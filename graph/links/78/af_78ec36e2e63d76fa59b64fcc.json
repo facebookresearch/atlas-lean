@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/general-topology/invariance-of-domain/invariance-of-domain-manifold.md"}], "id": "af_78ec36e2e63d76fa59b64fcc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Manifold.InvarianceOfDomainWanted.invarianceOfDomain_manifold"}}]}

@@ -18,7 +18,7 @@ with $p\in\{1,2,3\}$ the number of components and $n$ the validation sample size
 
 The source's claims beyond the statement above.
 
-- "In all of our primary analyses involving two training populations (see below), values of $R^2_{LD}$ and $P_T$ were optimized based only on PRS in a single training population, to ensure that PRS using two training populations did not gain any relative advantage from the optimization of these parameters." (Márquez-Luna et al. 2017, Materials and Methods, "Polygenic risk score using a single training population")
+- In every primary analysis that uses two training populations (described later in the source), $R^2_{LD}$ and $P_T$ were tuned on the PRS of one training population alone, so that a PRS built from two training populations could draw no relative benefit from how these parameters were optimized (Márquez-Luna et al. 2017, Materials and Methods, "Polygenic risk score using a single training population").
 
 ## Sources
 

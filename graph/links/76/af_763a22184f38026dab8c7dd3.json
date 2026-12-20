@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/kogge-stone-adder/gp-range-add.md"}], "id": "af_763a22184f38026dab8c7dd3", "object": [{"location": {"declaration": "Cslib.Circuits.CarryLookahead.gpRange_add"}}]}

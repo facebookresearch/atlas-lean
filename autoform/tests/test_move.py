@@ -17,9 +17,9 @@ from autoform_cli import annotation_writer as writer
 from autoform_cli import move
 from autoform_cli.__main__ import main
 from autoform_cli.annotations import read_links
-from autoform_cli.claims import CLAIM_REF_PREFIX, author_claim_key
+from autoform_cli.article_identity import _proposed_id
+from autoform_cli.claims import CLAIM_REF_PREFIX, ClaimBoard, author_claim_key
 from autoform_cli.graph import GraphValidationError, load_graph
-from autoform_cli.links_set import parse_arguments, set_facts
 from autoform_cli.move import MoveError, apply_move, plan_move
 from autoform_cli.readback import load_readbacks
 from tests.facts_fixture import write_annotated
@@ -88,12 +88,25 @@ def _undone(plan: move.MovePlan) -> list[str]:
 
 
 def _migrated(blueprint: Path, *articles: str) -> None:
-    """Give *blueprint* the writer's template and an annotation for each of *articles*."""
+    """Give *blueprint* the writer's template and an annotation for each of *articles*: its frontmatter's facts, an
+    article ID and ``origin: cited``, which leave the page."""
     (blueprint / "links/roadmap").mkdir(parents=True, exist_ok=True)
     (blueprint / "links/roadmap/_defaults.json").write_bytes(writer.dumps(writer.PROJECT_TEMPLATE))
+    nodes = {node.path: node for node in load_graph(blueprint).nodes.values()}
     for article in articles:
-        named, edits = parse_arguments([str(blueprint / article), "origin=cited"], [])
-        set_facts(blueprint, named, edits)
+        page = blueprint / article
+        node = nodes[page.resolve()]
+        content = page.read_bytes()
+        facts = {**writer.frontmatter_facts(node.id, content.decode("utf-8")), "origin": "cited"}
+        # The ID migrate would give an article that has none.
+        facts.setdefault("article_id", _proposed_id(node.id, node.source_sha256))
+        for path, data in writer.encode(blueprint, page, facts).items():
+            if data is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+        page.write_bytes(writer.strip_facts(content))
 
 
 def _mode(path: Path) -> int:
@@ -1440,8 +1453,8 @@ def _board(tmp_path: Path) -> Path:
 
 
 def _claim(tmp_path: Path, board: Path, target: str, worker: str) -> None:
-    scratch = str(tmp_path / f"{worker}-scratch.git")
-    assert main(["claim", "acquire", target, "--repo", str(board), "--worker-id", worker, "--scratch", scratch]) == 0
+    scratch = tmp_path / f"{worker}-scratch.git"
+    assert ClaimBoard(str(board), worker, scratch).acquire(author_claim_key(target), target=target)
 
 
 @pytest.mark.parametrize(

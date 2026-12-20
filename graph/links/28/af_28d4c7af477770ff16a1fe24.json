@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/ker-comp-sub-comp-eq-sup-inf.md"}], "id": "af_28d4c7af477770ff16a1fe24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.ker_comp_sub_comp_eq_sup_inf"}}]}
