@@ -51,8 +51,7 @@ def direction (x z : F × F) : Option F :=
   if x.2=z.2 then none else some ((z.1-x.1)/(x.2-z.2))
 
 /-- **Exact collision criterion.** Two distinct plane points over a field collide under the
-chosen projection exactly when its direction is their exceptional one. In particular the
-uniform direction on a finite field of size $q$ gives probability $1/(q+1)$, not $1/q$.
+chosen projection exactly when its direction is their exceptional one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Construction 3.23 and Proposition 3.24, p. 65; Problem 6.3(3), p. 204. The source's
@@ -81,7 +80,7 @@ noncomputable def load {E : Type*} [Fintype E] (x z : E → F × F) (w : E → �
 /-- **Total collision load and every observed value.** For distinct endpoints on each of
 finitely many weighted pairs over a finite field, summing the loads over all directions gives
 the original total weight. The measured collision cost in each individual draw equals the
-corresponding bucket load; therefore repeated pair tests cannot be modeled as independent.
+corresponding bucket load.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Construction 3.23 and Proposition 3.24, p. 65; Problem 6.3(3), p. 204. The source relates
@@ -94,15 +93,15 @@ theorem profile [Fintype F] {E : Type*} [Fintype E] (x z : E → F × F) (w : E 
   · intro t; apply sum_congr rfl; intro e _; simp only [collision _ _ (hne e)]; simp [eq_comm]
   · unfold load; rw [sum_comm]; simp
 
-/-- **Variance of weighted planar hash collisions.** Choose one direction uniformly over a
-finite field and use it for every tested pair of distinct plane points. The collision cost
-has mean total weight divided by $q+1$. Its variance is the average squared direction load
-minus the square of that mean; it vanishes precisely when the loads are constant.
+/-- **Mean-square deviation of the direction loads.** Over a finite field with $q$ elements,
+take finitely many weighted pairs of plane points, each with distinct endpoints. Let $N=q+1$,
+let $m$ be the total weight divided by $N$, and let $L_t$ be the load of direction $t$. Then
+$\frac1N\sum_t (L_t-m)^2 = \frac1N\sum_t L_t^2 - m^2$, and this quantity is zero exactly when
+every load equals $m$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Construction 3.23 and Proposition 3.24, p. 65; Problem 6.3(3), p. 204. The book's affine
-hash guarantee does not imply this variance formula. The shared-direction calculation is proved
-here. -/
+§3.5.2, Construction 3.23 and Proposition 3.24, p. 65; Problem 6.3(3), p. 204. This identity
+for the direction loads is proved here. -/
 theorem variance [Fintype F] {E : Type*} [Fintype E] (x z : E → F × F) (w : E → ℝ)
     (hne : ∀ e, x e ≠ z e) :
     let N : ℝ := Fintype.card F + 1; let m := (∑ e, w e)/N; let L := load x z w
