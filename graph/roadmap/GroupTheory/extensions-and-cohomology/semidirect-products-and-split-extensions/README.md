@@ -13,7 +13,6 @@ Semidirect products and their recognition inside a group, isomorphism criteria f
 - [A cyclic group of order pⁿ with n ≥ 2 is not a semidirect product of proper subgroups](a-cyclic-group-of-order-p-to-the-n-is-not-a-semidirect-product-of-proper-subgroups.md)
 - [The quaternion group is not a semidirect product of proper subgroups](the-quaternion-group-is-not-a-semidirect-product-of-proper-subgroups.md)
 - [Z-group: a group whose Sylow subgroups are all cyclic](z-group.md)
-- [A finite group is a Z-group exactly when it is a semidirect product of two cyclic subgroups of coprime orders](a-finite-group-is-a-z-group-iff-a-semidirect-product-of-coprime-cyclic-subgroups.md)
 - [A group of squarefree order is a semidirect product of two cyclic groups](a-group-of-squarefree-order-is-a-semidirect-product-of-two-cyclic-groups.md)
 - [Group extension](group-extension.md)
 - [Splitting of a group extension](splitting-of-a-group-extension.md)

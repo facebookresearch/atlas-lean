@@ -18,10 +18,7 @@ The set difference always removes zero. It also removes $x$ if $x^2=0$, since th
 - [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
 - [Degree of a vertex](../../../../GraphTheory/random-graphs/random-walks-on-infinite-graphs/vertex-degree.md)
-
-## Expansion
-
-Identify the neighbors using the product and inequality conditions, then count them. A nonzero annihilator of the nonzero $x$ is itself a zero divisor.
+- [The neighbor set of a zero divisor from its annihilator](neighbor-set-from-an-annihilator.md)
 
 ## Sources
 

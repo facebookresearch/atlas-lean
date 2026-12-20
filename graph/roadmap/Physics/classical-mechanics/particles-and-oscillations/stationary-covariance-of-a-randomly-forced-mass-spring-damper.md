@@ -31,11 +31,11 @@ Solving the Lyapunov equation alone does not show that a stationary process exis
 
 ## Depends on
 
-- [Stationary law of a linear stochastic system](../../../Probability/stochastic-calculus/multidimensional-ornstein-uhlenbeck-process/stationary-law-of-a-linear-stochastic-system-and-the-lyapunov-equation.md): the stationary law of the two-component state.
+- [Stationary law of a linear stochastic system](../../../Probability/stochastic-calculus/multidimensional-ornstein-uhlenbeck-process/stationary-law-of-a-linear-stochastic-differential-equation-and-the-lyapunov-equation.md): the stationary law of the two-component state.
 
 ## Proof depends on
 
-- [Stationary law and Lyapunov equation](../../../Probability/stochastic-calculus/multidimensional-ornstein-uhlenbeck-process/stationary-law-of-a-linear-stochastic-system-and-the-lyapunov-equation.md): existence and uniqueness for Hurwitz drift, before solving for the three covariance entries.
+- [Stationary law and Lyapunov equation](../../../Probability/stochastic-calculus/multidimensional-ornstein-uhlenbeck-process/stationary-law-of-a-linear-stochastic-differential-equation-and-the-lyapunov-equation.md): existence and uniqueness for Hurwitz drift, before solving for the three covariance entries.
 
 ## Background
 

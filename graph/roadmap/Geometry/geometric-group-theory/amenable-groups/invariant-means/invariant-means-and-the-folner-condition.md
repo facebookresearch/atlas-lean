@@ -25,9 +25,16 @@ The prerequisites to separate are described under Expansion.
 
 ## Expansion
 
-Separate the passage from Følner sets to a left-invariant finitely additive probability measure on all subsets of $G$, which is Mathlib's [`IsFoelner.amenable`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Group/FoelnerFilter.lean#L196 "IsFoelner.amenable") for $G$ acting on itself with counting measure; the bridge from such a measure to a left-invariant mean by integrating bounded functions; the converse, from a mean to Følner sets, by weak-* approximation by finitely supported probability densities and the Namioka trick; and the comparison of the boundary formulation with the symmetric-difference formulation.
+- Prove that if a group $G$ acting on a measure space $(X, \mu)$ by measure-preserving transformations admits a nontrivial Følner filter, then there exists a $G$-invariant set function $m \colon \mathcal{P}(X) \to [0, \infty]$ with $m(X) = 1$ that is finitely additive on disjoint pairs whose second set is measurable (Mathlib, `IsFoelner.amenable`).
+- Prove that specializing this set function to $X = G$ with the discrete $\sigma$-algebra and counting measure gives a left-invariant finitely additive probability measure on all subsets of $G$ (not covered in *Amenability*, 2017, Theorem A, p. 1).
+- Prove that integrating bounded real-valued functions on $G$ against a left-invariant finitely additive probability measure on $\mathcal{P}(G)$ produces a left-invariant mean on $\ell^\infty(G)$ (not covered in *Amenability*, 2017, Theorem A, p. 1).
+- Prove that if $G$ admits a left-invariant mean on $\ell^\infty(G)$, then $G$ admits a left-translation Følner sequence (stated without proof in *Amenability*, 2017, Theorem A, p. 1).
+- Prove that for a finite generating set $S$ with word-metric balls $B_r$ and every $g \in B_r$, $|Fg \mathbin{\triangle} F| \le 2|\partial_r^S F|$ (not covered in Löh, 2019, Outlook 2.1.14, p. 73).
+- Prove that for a finite generating set $S$ with word-metric balls $B_r$, $|\partial_r^S F| \le \sum_{g \in B_r} |Fg \mathbin{\triangle} F|$ (not covered in Löh, 2019, Outlook 2.1.14, p. 73).
+- Prove that $F \mapsto F^{-1}$ converts a right-translation Følner sequence in $G$ to a left-translation Følner sequence in $G$ (not covered in Löh, 2019, Outlook 2.1.14, p. 73).
 
 ## Sources
 
 - Clara Löh, *Group Cohomology*, lecture notes, Universität Regensburg, summer semester 2019 (version of July 30, 2019), [author-hosted notes](https://loeh.app.uni-regensburg.de/teaching/grouphom_ss19/lecture_notes.pdf), Outlook 2.1.14, p. 73, for the boundary formulation (referring to the literature for its equivalence with amenability).
 - *Amenability (Rigidity via Ergodic Methods)*, lecture handout dated August 2017, [Utah-hosted notes](https://www.math.utah.edu/agtrtg/rigidity/amenability.pdf), Theorem A(1) and (4), p. 1, for the equivalence of left-translation Følner sequences and left-invariant means in countable discrete groups.
+- Mathlib (`fc4f59e5`), [`IsFoelner.amenable`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Group/FoelnerFilter.lean#L196 "IsFoelner.amenable").

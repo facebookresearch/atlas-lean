@@ -18,9 +18,18 @@ Further prerequisites to separate are described under Expansion.
 
 ## Expansion
 
-Separate the definition of a spanning tree of an action (Löh, Definition 3.2.2), its existence by Zorn's lemma for every action on a connected graph (Löh, Theorem 3.2.4), and the reconstruction of a Cayley tree from the essential edges leaving a spanning tree (Löh, Section 3.2.2), including the check that the resulting generating set satisfies $st\ne e$.
+- Define a *spanning tree of an action* of $G$ on a connected simple graph $X$ as a subgraph $T' \subseteq X$ that is a tree and contains exactly one vertex from each $G$-orbit of vertices of $X$ (Löh, 2022, Section 3.2.1, Definition 3.2.2, p. 65).
+- Prove that the union of any nonempty chain of subtrees of a connected graph $X$ each meeting every $G$-orbit in at most one vertex is a subtree of $X$ meeting every $G$-orbit in at most one vertex (stated without proof in Löh, 2022, Section 3.2.1, Theorem 3.2.4, p. 66).
+- Prove that if every chain in a family $\mathcal{S}$ of subsets has an upper bound in $\mathcal{S}$, then $\mathcal{S}$ contains a maximal element (Mathlib, `zorn_subset`).
+- Prove that a maximal subtree $T'$ of a connected graph $X$ meeting every $G$-orbit in at most one vertex meets every $G$-orbit in exactly one vertex (Löh, 2022, Section 3.2.1, Theorem 3.2.4, p. 66).
+- Prove that for a free action of $G$ on a tree $T$ with spanning tree $T'$, the set $\widetilde{S} = \{g_e \in G \mid e \text{ is an essential edge joining } T' \text{ to } g_e \cdot T'\}$ contains neither the identity nor any element of order $2$ (Löh, 2022, Section 3.2.2, p. 68).
+- Prove that $\widetilde{S}$ is closed under inversion and that distinct essential edges yield distinct elements $g_e \in \widetilde{S}$ (Löh, 2022, Section 3.2.2, p. 68).
+- Prove that every subset $S \subseteq \widetilde{S}$ satisfying $S \cap S^{-1} = \emptyset$ and $S \cup S^{-1} = \widetilde{S}$ generates $G$ (Löh, 2022, Section 3.2.2, pp. 68–69).
+- Prove that every cycle in $\operatorname{Cay}(G, S)$ lifts through translates $g_j \cdot T'$ to a cycle in $T$ (Löh, 2022, Section 3.2.2, p. 69).
+- Prove that no element of a free generating set $S$ of a free group $F$ has order $2$ (Löh, 2022, Section 3.2, Theorem 3.2.1, part I, p. 65).
 
 ## Sources
 
 - Clara Löh, *Geometric Group Theory*, lecture notes, Universität Regensburg, summer semester 2022 (version of July 29, 2022), [author-hosted notes](https://loeh.app.uni-regensburg.de/teaching/ggt_ss22/lecture_notes.pdf), Theorem 3.2.1, Definition 3.2.2 and Theorem 3.2.4.
 - Trees as in Mathlib's [`SimpleGraph.IsTree`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/SimpleGraph/Acyclic.lean#L56 "SimpleGraph.IsTree"): a simple graph that is connected, which includes being non-empty, and has no cycles; this matches Löh, Definitions 2.1.1, 2.1.6 and 2.1.8.
+- Mathlib (`fc4f59e5`), [`zorn_subset`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Zorn.lean#L148 "zorn_subset").

@@ -10,10 +10,12 @@ Let $n\ge1$. On complex $L^2(\mathbb R^n)$, give the negative Laplacian $H_0=-\s
 ## Proof depends on
 
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
+- [Self-adjointness of a real maximal multiplication operator](self-adjointness-of-a-real-maximal-multiplication-operator.md)
+- [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 
 ## Expansion
 
-Attach self-adjointness of the maximal multiplication operator for a real measurable symbol (Teschl, §2.2, (2.22)–(2.27) and the conclusion of the example, pp. 68–69).
+- Prove that if $U$ is unitary with $UA=\tilde AU$ and $U\mathfrak D(A)=\mathfrak D(\tilde A)$, and $A$ is [self-adjoint](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md), then $\tilde A$ is self-adjoint (stated without proof in Teschl, 2014, §3.1, (3.34) and the sentence after it, p. 105).
 
 ## Sources
 

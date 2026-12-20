@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.GraphonCounting
+public import MathlibExt.Probability.CorrelationInequalities.ContinuousFKG
+public import Mathlib.Data.Fin.Tuple.Take
 import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.WeakRegularity
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Pi
@@ -57,17 +59,21 @@ namespace MathlibExt.Combinatorics.SimpleGraph.GraphLimitsWanted
 open MeasureTheory Set Filter Topology
 open MathlibExt.Combinatorics.SimpleGraph.GraphLimits
 open MathlibExt.Combinatorics.FinitelyForcibleOptimumOWR4212Problem011Wanted (IsGraphon)
+open StatMech.Probability (unitMeasure)
 
 section Bits
 
 variable {V : Type*}
 
-/-- The label of `v` formed by its first `j` bits. -/
-private def pre (β : V → ℕ → Bool) (j : ℕ) (v : V) : Fin j → Bool := fun l => β v l
+/-- **Bit prefix of a vertex.** For a bit labelling `β : V → ℕ → Bool` of the vertices, the bit
+string of length `j` formed by the first `j` bits of `v`:
+$\mathrm{bitPrefix}(\beta, j, v)_l = \beta(v)_l$ for $l < j$. -/
+@[expose]
+def bitPrefix (β : V → ℕ → Bool) (j : ℕ) (v : V) : Fin j → Bool := fun l => β v l
 
 private lemma pre_eq_pre_iff (β : V → ℕ → Bool) (j : ℕ) (x y : V) :
-    pre β j x = pre β j y ↔ ∀ l < j, β x l = β y l := by
-  simp only [pre, funext_iff, Fin.forall_iff]
+    bitPrefix β j x = bitPrefix β j y ↔ ∀ l < j, β x l = β y l := by
+  simp only [bitPrefix, funext_iff, Fin.forall_iff]
 
 variable [DecidableEq V]
 
@@ -82,8 +88,8 @@ private lemma addBits_of_lt {β : V → ℕ → Bool} {j : ℕ} {S T : Finset V}
   simp [addBits, h1, h2]
 
 private lemma pre_addBits_eq_iff (β : V → ℕ → Bool) (j : ℕ) (S T : Finset V) (x y : V) :
-    pre (addBits β j S T) (j + 2) x = pre (addBits β j S T) (j + 2) y ↔
-      pre β j x = pre β j y ∧ (x ∈ S ↔ y ∈ S) ∧ (x ∈ T ↔ y ∈ T) := by
+    bitPrefix (addBits β j S T) (j + 2) x = bitPrefix (addBits β j S T) (j + 2) y ↔
+      bitPrefix β j x = bitPrefix β j y ∧ (x ∈ S ↔ y ∈ S) ∧ (x ∈ T ↔ y ∈ T) := by
   rw [pre_eq_pre_iff, pre_eq_pre_iff]
   constructor
   · intro h
@@ -113,8 +119,10 @@ private def labelSetoid (lab : V → L) : Setoid V where
 private instance labelSetoid.decidableRel (lab : V → L) : DecidableRel (labelSetoid lab).r :=
   fun x y => inferInstanceAs (Decidable (lab x = lab y))
 
-/-- The partition of `V` into the fibres of a labelling. -/
-private def labelPartition (lab : V → L) : Finpartition (Finset.univ : Finset V) :=
+/-- **Partition into the fibres of a labelling.** For a labelling `lab : V → L` of a finite type,
+the partition of `V` whose parts are the nonempty fibres $\{v \in V : \mathrm{lab}(v) = s\}$:
+`Finpartition.ofSetoid` of the relation $\mathrm{lab}(x) = \mathrm{lab}(y)$. -/
+def labelPartition (lab : V → L) : Finpartition (Finset.univ : Finset V) :=
   Finpartition.ofSetoid (labelSetoid lab)
 
 private lemma part_labelPartition (lab : V → L) (x : V) :
@@ -151,11 +159,11 @@ private lemma partitionEnergy_congr {P Q : Finpartition (Finset.univ : Finset V)
   simp only [partitionEnergy, partitionAverage_congr h w]
 
 private lemma part_refineBy_labelPartition (β : V → ℕ → Bool) (j : ℕ) (S T : Finset V)
-    (x : V) : (refineBy (labelPartition (pre β j)) S T).part x =
-      (labelPartition (pre (addBits β j S T) (j + 2))).part x := by
+    (x : V) : (refineBy (labelPartition (bitPrefix β j)) S T).part x =
+      (labelPartition (bitPrefix (addBits β j S T) (j + 2))).part x := by
   ext y
   rw [part_labelPartition, Finset.mem_filter, refineBy, Finpartition.mem_part_ofSetoid_iff_rel]
-  change (labelPartition (pre β j)).part x = (labelPartition (pre β j)).part y ∧
+  change (labelPartition (bitPrefix β j)).part x = (labelPartition (bitPrefix β j)).part y ∧
       (x ∈ S ↔ y ∈ S) ∧ (x ∈ T ↔ y ∈ T) ↔ _
   rw [part_labelPartition, part_labelPartition, filter_label_eq_iff, eq_comm,
     pre_addBits_eq_iff]
@@ -167,8 +175,8 @@ private lemma part_refineBy_labelPartition (β : V → ℕ → Bool) (j : ℕ) (
     exact ⟨h1, h2.symm, h3.symm⟩
 
 private lemma partitionAverage_addBits_empty (β : V → ℕ → Bool) (j : ℕ) (w : Sym2 V → ℝ) :
-    partitionAverage (labelPartition (pre (addBits β j ∅ ∅) (j + 2))) w =
-      partitionAverage (labelPartition (pre β j)) w := by
+    partitionAverage (labelPartition (bitPrefix (addBits β j ∅ ∅) (j + 2))) w =
+      partitionAverage (labelPartition (bitPrefix β j)) w := by
   refine partitionAverage_congr (fun x => ?_) w
   rw [part_labelPartition, part_labelPartition]
   ext y
@@ -221,14 +229,14 @@ is within `ε ‖w‖₂` of `w` in the cut norm; the first `j` bits are unchang
 private lemma exists_extend_good (hV : 0 < Fintype.card V) (w : Sym2 V → ℝ) {ε : ℝ}
     (hε : 0 < ε) {m : ℕ} (hm : 1 ≤ ((m : ℝ) + 1) * ε ^ 2) (β₀ : V → ℕ → Bool) (j : ℕ) :
     ∃ β : V → ℕ → Bool, (∀ v, ∀ i < j, β v i = β₀ v i) ∧
-      cutNorm (w - partitionAverage (labelPartition (pre β (j + 2 * m))) w) ≤
+      cutNorm (w - partitionAverage (labelPartition (bitPrefix β (j + 2 * m))) w) ≤
         ε * kernelL2Norm w := by
   set A2 := ∑ x, ∑ y, w s(x, y) ^ 2 with hA2
   have hA2nn : 0 ≤ A2 := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
   have claim : ∀ t ≤ m, ∃ β : V → ℕ → Bool, (∀ v, ∀ i < j, β v i = β₀ v i) ∧
-      (cutNorm (w - partitionAverage (labelPartition (pre β (j + 2 * t))) w) ≤
+      (cutNorm (w - partitionAverage (labelPartition (bitPrefix β (j + 2 * t))) w) ≤
           ε * kernelL2Norm w ∨
-        (t : ℝ) * (ε ^ 2 * A2) ≤ partitionEnergy (labelPartition (pre β (j + 2 * t))) w) := by
+        (t : ℝ) * (ε ^ 2 * A2) ≤ partitionEnergy (labelPartition (bitPrefix β (j + 2 * t))) w) := by
     intro t
     induction t with
     | zero =>
@@ -240,7 +248,7 @@ private lemma exists_extend_good (hV : 0 < Fintype.card V) (w : Sym2 V → ℝ) 
       intro ht
       obtain ⟨β, hβ, hprev⟩ := ih (by omega)
       have hj : j + 2 * (t + 1) = j + 2 * t + 2 := by ring
-      by_cases hgood : cutNorm (w - partitionAverage (labelPartition (pre β (j + 2 * t))) w) ≤
+      by_cases hgood : cutNorm (w - partitionAverage (labelPartition (bitPrefix β (j + 2 * t))) w) ≤
           ε * kernelL2Norm w
       · refine ⟨addBits β (j + 2 * t) ∅ ∅, fun v i hi => ?_, Or.inl ?_⟩
         · rw [addBits_of_lt (by omega)]
@@ -260,7 +268,7 @@ private lemma exists_extend_good (hV : 0 < Fintype.card V) (w : Sym2 V → ℝ) 
   by_contra hgood
   have hE := h.resolve_left hgood
   obtain ⟨S, T, hST⟩ := exists_sets_energy_gain hV _ w hε (not_le.1 hgood)
-  have hle := partitionEnergy_le (refineBy (labelPartition (pre β (j + 2 * m))) S T) w
+  have hle := partitionEnergy_le (refineBy (labelPartition (bitPrefix β (j + 2 * m))) S T) w
   have h1 : A2 ≤ ((m : ℝ) + 1) * ε ^ 2 * A2 := by nlinarith
   nlinarith
 
@@ -274,15 +282,20 @@ private lemma kernelL2Norm_le_one (hV : 0 < Fintype.card V) {w : Sym2 V → ℝ}
           nlinarith [this.1, this.2]
     _ = (Fintype.card V : ℝ) ^ 2 := by simp [sq]
 
-/-- The bit budget of the nested partitions: the partition by the first `bitLevel (k + 1)` bits
-is weakly `1 / (k + 1)`-regular. -/
-private def bitLevel : ℕ → ℕ
+/-- **Bit budget of the nested partitions**: $\mathrm{bitLevel}(0) = 0$ and
+$\mathrm{bitLevel}(k + 1) = \mathrm{bitLevel}(k) + 2(k + 1)^2$. In
+`exists_cutNorm_sub_partitionAverage_bitPrefix_le`, the partition by the first
+`bitLevel (k + 1)` bits is weakly `1 / (k + 1)`-regular. -/
+@[expose]
+def bitLevel : ℕ → ℕ
   | 0 => 0
   | k + 1 => bitLevel k + 2 * (k + 1) ^ 2
 
 private lemma bitLevel_succ (k : ℕ) : bitLevel (k + 1) = bitLevel k + 2 * (k + 1) ^ 2 := rfl
 
-private lemma bitLevel_strictMono : StrictMono bitLevel :=
+/-- **The bit budget is strictly increasing**: $k < k'$ implies
+$\mathrm{bitLevel}(k) < \mathrm{bitLevel}(k')$. -/
+lemma bitLevel_strictMono : StrictMono bitLevel :=
   strictMono_nat_of_lt_succ fun k => by
     rw [bitLevel_succ]
     have : 0 < 2 * (k + 1) ^ 2 := by positivity
@@ -293,18 +306,19 @@ private lemma le_bitLevel (k : ℕ) : k ≤ bitLevel k := by
   | zero => exact le_rfl
   | succ k ih => rw [bitLevel_succ]; nlinarith
 
-/-- **Nested weak regularity.** Every weighted graph with weights in `[0, 1]` on a nonempty finite
-vertex set has a bit labelling such that, for every `k`, the partition by the first
-`bitLevel (k + 1)` bits is weakly `1 / (k + 1)`-regular. -/
-private lemma exists_bits (hV : 0 < Fintype.card V) (w : Sym2 V → ℝ)
+/-- **Nested weak regularity.** Every weighted graph `w` with weights in `[0, 1]` on a nonempty
+finite vertex set has a bit labelling `β` such that, for every `k`, the partition $P_k$ by the
+first `bitLevel (k + 1)` bits is weakly `1 / (k + 1)`-regular:
+$\|w - \bar w_{P_k}\|_\square \le 1 / (k + 1)$. -/
+lemma exists_cutNorm_sub_partitionAverage_bitPrefix_le (hV : 0 < Fintype.card V) (w : Sym2 V → ℝ)
     (hw : ∀ z, w z ∈ Icc (0 : ℝ) 1) :
     ∃ β : V → ℕ → Bool, ∀ k : ℕ,
-      cutNorm (w - partitionAverage (labelPartition (pre β (bitLevel (k + 1)))) w) ≤
+      cutNorm (w - partitionAverage (labelPartition (bitPrefix β (bitLevel (k + 1)))) w) ≤
         1 / (k + 1) := by
   have hL2 := kernelL2Norm_le_one hV hw
   have step : ∀ (k : ℕ) (β₀ : V → ℕ → Bool), ∃ β : V → ℕ → Bool,
       (∀ v, ∀ i < bitLevel k, β v i = β₀ v i) ∧
-      cutNorm (w - partitionAverage (labelPartition (pre β (bitLevel (k + 1)))) w) ≤
+      cutNorm (w - partitionAverage (labelPartition (bitPrefix β (bitLevel (k + 1)))) w) ≤
         1 / (k + 1) := by
     intro k β₀
     have hε : (0 : ℝ) < 1 / (k + 1) := by positivity
@@ -331,10 +345,10 @@ private lemma exists_bits (hV : 0 < Fintype.card V) (w : Sym2 V → ℝ)
         (lt_of_lt_of_le hi (bitLevel_strictMono.monotone hk))]
       exact ih v i hi
   refine ⟨fun v i => seq (i + 1) v i, fun k => ?_⟩
-  have hpre : pre (fun v i => seq (i + 1) v i) (bitLevel (k + 1)) =
-      pre (seq (k + 1)) (bitLevel (k + 1)) := by
+  have hpre : bitPrefix (fun v i => seq (i + 1) v i) (bitLevel (k + 1)) =
+      bitPrefix (seq (k + 1)) (bitLevel (k + 1)) := by
     funext v l
-    simp only [pre]
+    simp only [bitPrefix]
     rcases le_total ((l : ℕ) + 1) (k + 1) with h | h
     · exact (hagree _ _ h v l (lt_of_lt_of_le (Nat.lt_succ_self _) (le_bitLevel _))).symm
     · exact hagree _ _ h v l l.2
@@ -348,11 +362,17 @@ section Masses
 
 variable {V L : Type*} [Fintype V] [DecidableEq L]
 
-/-- The number of vertices with label `s`. -/
-private def cnt (lab : V → L) (s : L) : ℝ := ∑ v, if lab v = s then (1 : ℝ) else 0
+/-- **Number of vertices with a label**, as a real number:
+$\mathrm{labelCount}(\mathrm{lab}, s) = \sum_{v \in V} [\mathrm{lab}(v) = s]$. -/
+@[expose]
+def labelCount (lab : V → L) (s : L) : ℝ := ∑ v, if lab v = s then (1 : ℝ) else 0
 
-/-- The total weight between the vertices labelled `s` and those labelled `s'`. -/
-private def esum (lab : V → L) (w : Sym2 V → ℝ) (s s' : L) : ℝ :=
+/-- **Total weight between two label classes.** For a labelling `lab` and a weighted graph
+`w : Sym2 V → ℝ`, the sum of the weights over the ordered pairs of vertices labelled `s` and `s'`:
+$\mathrm{labelWeight}(\mathrm{lab}, w, s, s') =
+\sum_{x, y \in V,\ \mathrm{lab}(x) = s,\ \mathrm{lab}(y) = s'} w(\{x, y\})$. -/
+@[expose]
+def labelWeight (lab : V → L) (w : Sym2 V → ℝ) (s s' : L) : ℝ :=
   ∑ p : V × V, if (lab p.1, lab p.2) = (s, s') then w s(p.1, p.2) else 0
 
 private lemma sum_filter_sum_ite {X Y Z : Type*} [Fintype X] [Fintype Y] [DecidableEq Y]
@@ -365,102 +385,134 @@ private lemma sum_filter_sum_ite {X Y Z : Type*} [Fintype X] [Fintype Y] [Decida
   simp
 
 private lemma cnt_comp {L' : Type*} [Fintype L] [DecidableEq L'] (lab : V → L) (g : L → L')
-    (s : L') : cnt (g ∘ lab) s = ∑ t ∈ Finset.univ.filter (fun t => g t = s), cnt lab t := by
-  simp only [cnt]
+    (s : L') : labelCount (g ∘ lab) s = ∑ t ∈ Finset.univ.filter (fun t => g t = s),
+        labelCount lab t := by
+  simp only [labelCount]
   rw [sum_filter_sum_ite]
   rfl
 
-private lemma esum_comp {L' : Type*} [Fintype L] [DecidableEq L'] (lab : V → L) (g : L → L')
+/-- **Class weights of a coarser labelling.** For `g : L → L'`, the weight between the classes of
+`s` and `s'` for `g ∘ lab` is the sum of the weights between the classes of `t` and `t'` for
+`lab` over the pairs with $(g(t), g(t')) = (s, s')$. -/
+lemma labelWeight_comp {L' : Type*} [Fintype L] [DecidableEq L'] (lab : V → L) (g : L → L')
     (w : Sym2 V → ℝ) (s s' : L') :
-    esum (g ∘ lab) w s s' = ∑ q ∈ Finset.univ.filter (fun q : L × L => (g q.1, g q.2) = (s, s')),
-      esum lab w q.1 q.2 := by
-  simp only [esum]
+    labelWeight (g ∘ lab) w s s' =
+        ∑ q ∈ Finset.univ.filter (fun q : L × L => (g q.1, g q.2) = (s, s')),
+      labelWeight lab w q.1 q.2 := by
+  simp only [labelWeight]
   have h := sum_filter_sum_ite (fun p : V × V => (lab p.1, lab p.2))
     (fun q : L × L => (g q.1, g q.2)) (s, s') (fun p => w s(p.1, p.2))
   rw [h]
   rfl
 
-private lemma cnt_eq_card (lab : V → L) (s : L) :
-    cnt lab s = ((Finset.univ.filter (fun v => lab v = s)).card : ℝ) := by
-  rw [cnt, Finset.sum_boole]
+/-- **The label count is a cardinality**:
+$\mathrm{labelCount}(\mathrm{lab}, s) = \#\{v \in V : \mathrm{lab}(v) = s\}$. -/
+lemma labelCount_eq_card (lab : V → L) (s : L) :
+    labelCount lab s = ((Finset.univ.filter (fun v => lab v = s)).card : ℝ) := by
+  rw [labelCount, Finset.sum_boole]
 
 private lemma esum_eq_sum_filter (lab : V → L) (w : Sym2 V → ℝ) (s s' : L) :
-    esum lab w s s' = ∑ a ∈ Finset.univ.filter (fun v => lab v = s),
+    labelWeight lab w s s' = ∑ a ∈ Finset.univ.filter (fun v => lab v = s),
       ∑ b ∈ Finset.univ.filter (fun v => lab v = s'), w s(a, b) := by
-  rw [esum, Fintype.sum_prod_type, Finset.sum_filter]
+  rw [labelWeight, Fintype.sum_prod_type, Finset.sum_filter]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [Finset.sum_filter]
   by_cases h : lab a = s <;> simp [h]
 
-private lemma partitionAverage_labelPartition [DecidableEq V] (lab : V → L) (w : Sym2 V → ℝ)
+/-- **Partition average over the label classes.** The average of `w` over the parts of `x` and
+`y` in `labelPartition lab` is the weight between their classes divided by the product of the
+class sizes: $\bar w(\{x, y\}) = \mathrm{labelWeight}(\mathrm{lab}, w, \mathrm{lab}(x),
+\mathrm{lab}(y)) / (\mathrm{labelCount}(\mathrm{lab}, \mathrm{lab}(x)) \cdot
+\mathrm{labelCount}(\mathrm{lab}, \mathrm{lab}(y)))$. -/
+lemma partitionAverage_labelPartition [DecidableEq V] (lab : V → L) (w : Sym2 V → ℝ)
     (x y : V) : partitionAverage (labelPartition lab) w s(x, y) =
-      esum lab w (lab x) (lab y) / (cnt lab (lab x) * cnt lab (lab y)) := by
+      labelWeight lab w (lab x) (lab y) / (labelCount lab (lab x) * labelCount lab (lab y)) := by
   rw [partitionAverage_apply, part_labelPartition, part_labelPartition, esum_eq_sum_filter,
-    cnt_eq_card, cnt_eq_card]
+    labelCount_eq_card, labelCount_eq_card]
 
-private lemma esum_comm (lab : V → L) (w : Sym2 V → ℝ) (s s' : L) :
-    esum lab w s s' = esum lab w s' s := by
-  rw [esum, esum, ← (Equiv.prodComm V V).sum_comp]
+/-- **Symmetry of the class weights**:
+$\mathrm{labelWeight}(\mathrm{lab}, w, s, s') = \mathrm{labelWeight}(\mathrm{lab}, w, s', s)$. -/
+lemma labelWeight_comm (lab : V → L) (w : Sym2 V → ℝ) (s s' : L) :
+    labelWeight lab w s s' = labelWeight lab w s' s := by
+  rw [labelWeight, labelWeight, ← (Equiv.prodComm V V).sum_comp]
   refine Finset.sum_congr rfl fun p _ => ?_
   simp only [Equiv.prodComm_apply, Prod.fst_swap, Prod.snd_swap, Prod.mk.injEq]
   exact if_congr and_comm (congrArg w Sym2.eq_swap) rfl
 
-private lemma cnt_nonneg (lab : V → L) (s : L) : 0 ≤ cnt lab s :=
+/-- **Label counts are nonnegative**: $0 \le \mathrm{labelCount}(\mathrm{lab}, s)$. -/
+lemma labelCount_nonneg (lab : V → L) (s : L) : 0 ≤ labelCount lab s :=
   Finset.sum_nonneg fun _ _ => by split_ifs <;> norm_num
 
-private lemma cnt_le_card (lab : V → L) (s : L) : cnt lab s ≤ Fintype.card V := by
-  calc cnt lab s ≤ ∑ _v : V, (1 : ℝ) :=
+/-- **Label counts are at most the number of vertices**:
+$\mathrm{labelCount}(\mathrm{lab}, s) \le |V|$. -/
+lemma labelCount_le_card (lab : V → L) (s : L) : labelCount lab s ≤ Fintype.card V := by
+  calc labelCount lab s ≤ ∑ _v : V, (1 : ℝ) :=
         Finset.sum_le_sum fun _ _ => by split_ifs <;> norm_num
     _ = Fintype.card V := by simp
 
-private lemma esum_nonneg (lab : V → L) {w : Sym2 V → ℝ} (hw : ∀ z, 0 ≤ w z) (s s' : L) :
-    0 ≤ esum lab w s s' :=
+/-- **Nonnegative weights give nonnegative class weights**: if $w \ge 0$, then
+$0 \le \mathrm{labelWeight}(\mathrm{lab}, w, s, s')$. -/
+lemma labelWeight_nonneg (lab : V → L) {w : Sym2 V → ℝ} (hw : ∀ z, 0 ≤ w z) (s s' : L) :
+    0 ≤ labelWeight lab w s s' :=
   Finset.sum_nonneg fun _ _ => by split_ifs <;> simp [hw]
 
-private lemma esum_le (lab : V → L) {w : Sym2 V → ℝ} (hw : ∀ z, w z ≤ 1) (s s' : L) :
-    esum lab w s s' ≤ cnt lab s * cnt lab s' := by
-  rw [cnt, cnt, Finset.sum_mul_sum, esum, Fintype.sum_prod_type]
+/-- **Class weights are at most the number of pairs**: if $w \le 1$, then
+$\mathrm{labelWeight}(\mathrm{lab}, w, s, s') \le
+\mathrm{labelCount}(\mathrm{lab}, s) \cdot \mathrm{labelCount}(\mathrm{lab}, s')$. -/
+lemma labelWeight_le (lab : V → L) {w : Sym2 V → ℝ} (hw : ∀ z, w z ≤ 1) (s s' : L) :
+    labelWeight lab w s s' ≤ labelCount lab s * labelCount lab s' := by
+  rw [labelCount, labelCount, Finset.sum_mul_sum, labelWeight, Fintype.sum_prod_type]
   refine Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun b _ => ?_
   by_cases ha : lab a = s <;> by_cases hb : lab b = s' <;> simp [ha, hb, hw]
 
-/-- Restriction of a bit string to its first `i` bits. -/
-private def res {i j : ℕ} (h : i ≤ j) (t : Fin j → Bool) : Fin i → Bool :=
-  fun l => t (Fin.castLE h l)
+omit [Fintype V] in
+/-- **Truncating prefixes.** For `i ≤ j`, keeping the first `i` bits of the prefix of length `j`
+gives the prefix of length `i`:
+$\mathrm{take}_i \circ \mathrm{bitPrefix}(\beta, j) = \mathrm{bitPrefix}(\beta, i)$. -/
+lemma take_comp_bitPrefix (β : V → ℕ → Bool) {i j : ℕ} (h : i ≤ j) :
+    Fin.take _ h ∘ bitPrefix β j = bitPrefix β i := rfl
 
 omit [Fintype V] in
-private lemma res_comp_pre (β : V → ℕ → Bool) {i j : ℕ} (h : i ≤ j) :
-    res h ∘ pre β j = pre β i := rfl
-
-omit [Fintype V] in
-private lemma pre_succ (β : V → ℕ → Bool) (j : ℕ) (v : V) :
-    pre β (j + 1) v = Fin.snoc (pre β j v) (β v j) := by
+/-- **Appending a bit to a prefix.** The prefix of length `j + 1` of `v` is its prefix of length
+`j` followed by the bit `β v j`:
+$\mathrm{bitPrefix}(\beta, j + 1, v) = \mathrm{bitPrefix}(\beta, j, v)\,\beta(v)_j$. -/
+lemma bitPrefix_succ (β : V → ℕ → Bool) (j : ℕ) (v : V) :
+    bitPrefix β (j + 1) v = Fin.snoc (bitPrefix β j v) (β v j) := by
   funext l
   induction l using Fin.lastCases with
-  | last => simp [pre]
-  | cast l => simp [pre]
+  | last => simp [bitPrefix]
+  | cast l => simp [bitPrefix]
 
-private lemma cnt_pre_succ (β : V → ℕ → Bool) (j : ℕ) (s : Fin j → Bool) :
-    cnt (pre β j) s = cnt (pre β (j + 1)) (Fin.snoc s false) +
-      cnt (pre β (j + 1)) (Fin.snoc s true) := by
-  simp only [cnt, ← Finset.sum_add_distrib, pre_succ]
+/-- **Counts split along the next bit.** The number of vertices whose first `j` bits are `s` is
+the number whose first `j + 1` bits are `s` followed by `false`, plus the number whose first
+`j + 1` bits are `s` followed by `true`: $c_j(s) = c_{j+1}(s0) + c_{j+1}(s1)$, where
+$c_j = \mathrm{labelCount}(\mathrm{bitPrefix}(\beta, j), \cdot)$. -/
+lemma labelCount_bitPrefix_succ (β : V → ℕ → Bool) (j : ℕ) (s : Fin j → Bool) :
+    labelCount (bitPrefix β j) s = labelCount (bitPrefix β (j + 1)) (Fin.snoc s false) +
+      labelCount (bitPrefix β (j + 1)) (Fin.snoc s true) := by
+  simp only [labelCount, ← Finset.sum_add_distrib, bitPrefix_succ]
   refine Finset.sum_congr rfl fun v _ => ?_
-  have key : ∀ b : Bool, (Fin.snoc (pre β j v) (β v j) = (Fin.snoc s b : Fin (j + 1) → Bool)) ↔
-      pre β j v = s ∧ β v j = b := fun b => Fin.snoc_injective2.eq_iff
+  have key : ∀ b : Bool,
+      (Fin.snoc (bitPrefix β j v) (β v j) = (Fin.snoc s b : Fin (j + 1) → Bool)) ↔
+      bitPrefix β j v = s ∧ β v j = b := fun b => Fin.snoc_injective2.eq_iff
   simp only [key]
-  by_cases h : pre β j v = s <;> cases β v j <;> simp [h]
+  by_cases h : bitPrefix β j v = s <;> cases β v j <;> simp [h]
 
-private lemma cnt_pre_zero (β : V → ℕ → Bool) (s : Fin 0 → Bool) :
-    cnt (pre β 0) s = Fintype.card V := by
-  simp only [cnt, show ∀ v, pre β 0 v = s from fun v => Subsingleton.elim _ _, ↓reduceIte,
-    Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
+/-- **Every vertex has the empty prefix**:
+$\mathrm{labelCount}(\mathrm{bitPrefix}(\beta, 0), s) = |V|$. -/
+lemma labelCount_bitPrefix_zero (β : V → ℕ → Bool) (s : Fin 0 → Bool) :
+    labelCount (bitPrefix β 0) s = Fintype.card V := by
+  simp only [labelCount, show ∀ v, bitPrefix β 0 v = s from fun v => Subsingleton.elim _ _,
+    ↓reduceIte, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
 
 /-- Sums over maps into the vertices, grouped by the labels of the images. -/
 private lemma sum_comp_eq_sum_prod_cnt {α : Type*} [Fintype α] [DecidableEq α] [Fintype L]
     (lab : V → L) (g : (α → L) → ℝ) :
-    ∑ φ : α → V, g (lab ∘ φ) = ∑ σ : α → L, (∏ i, cnt lab (σ i)) * g σ := by
-  have h1 : ∀ σ : α → L, ∏ i, cnt lab (σ i) = ∑ φ : α → V, if lab ∘ φ = σ then (1 : ℝ) else 0 := by
+    ∑ φ : α → V, g (lab ∘ φ) = ∑ σ : α → L, (∏ i, labelCount lab (σ i)) * g σ := by
+  have h1 : ∀ σ : α → L, ∏ i, labelCount lab (σ i) =
+      ∑ φ : α → V, if lab ∘ φ = σ then (1 : ℝ) else 0 := by
     intro σ
-    simp only [cnt]
+    simp only [labelCount]
     rw [Fintype.prod_sum]
     refine Finset.sum_congr rfl fun φ _ => ?_
     rw [Finset.prod_boole]
@@ -478,7 +530,7 @@ private lemma homDensity_partitionAverage {α : Type*} [Fintype α] [DecidableEq
     (Dt : Sym2 L → ℝ)
     (hD : ∀ x y, partitionAverage (labelPartition lab) w s(x, y) = Dt s(lab x, lab y)) :
     homDensity F (partitionAverage (labelPartition lab) w) =
-      ∑ σ : α → L, (∏ i, (cnt lab (σ i) / Fintype.card V)) * homWeight F Dt σ := by
+      ∑ σ : α → L, (∏ i, (labelCount lab (σ i) / Fintype.card V)) * homWeight F Dt σ := by
   have hw : ∀ φ : α → V, homWeight F (partitionAverage (labelPartition lab) w) φ =
       homWeight F Dt (lab ∘ φ) := by
     intro φ
@@ -499,33 +551,44 @@ section Cells
 
 variable (a : ∀ j, (Fin j → Bool) → ℝ)
 
-/-- Left endpoints of the cells of the bit strings, for the masses `a`. -/
-private noncomputable def leftEnd : ∀ j, (Fin j → Bool) → ℝ
+/-- **Left endpoints of the binary cells.** For masses `a j s` of the bit strings `s` of each
+length `j`, the left endpoint of the cell of `s`: $\ell(\emptyset) = 0$ and, for a string of
+length $j + 1$ with first $j$ bits $t$ and last bit $b$, $\ell(tb) = \ell(t) + [b]\, a_{j+1}(t0)$,
+where $t0$ is $t$ followed by `false`. -/
+@[expose]
+noncomputable def binaryCellLeft : ∀ j, (Fin j → Bool) → ℝ
   | 0, _ => 0
-  | j + 1, s => leftEnd j (Fin.init s) +
+  | j + 1, s => binaryCellLeft j (Fin.init s) +
       if s (Fin.last j) then a (j + 1) (Fin.snoc (Fin.init s) false) else 0
 
-/-- The first `j` bits of `x` in the binary search through the cells of the masses `a`. -/
-private noncomputable def cellOf (x : ℝ) : ∀ j, Fin j → Bool
+/-- **Binary cell of a point.** The first `j` bits of `x` in the binary search through the cells
+of the masses `a`: if $c$ is the string of the first $j$ bits, the next bit is `true` exactly
+when $\ell(c) + a_{j+1}(c0) \le x$. -/
+noncomputable def binaryCell (x : ℝ) : ∀ j, Fin j → Bool
   | 0 => fun l => l.elim0
-  | j + 1 => Fin.snoc (cellOf x j)
-      (decide (leftEnd a j (cellOf x j) + a (j + 1) (Fin.snoc (cellOf x j) false) ≤ x))
+  | j + 1 => Fin.snoc (binaryCell x j)
+      (decide (binaryCellLeft a j (binaryCell x j) +
+        a (j + 1) (Fin.snoc (binaryCell x j) false) ≤ x))
 
-private lemma leftEnd_snoc (j : ℕ) (s : Fin j → Bool) (b : Bool) :
-    leftEnd a (j + 1) (Fin.snoc s b) =
-      leftEnd a j s + if b then a (j + 1) (Fin.snoc s false) else 0 := by
-  simp [leftEnd, Fin.init_snoc]
+/-- **Left endpoint of a child cell**: $\ell(sb) = \ell(s) + [b]\, a_{j+1}(s0)$ for a string $s$
+of length $j$ and a bit $b$. -/
+lemma binaryCellLeft_snoc (j : ℕ) (s : Fin j → Bool) (b : Bool) :
+    binaryCellLeft a (j + 1) (Fin.snoc s b) =
+      binaryCellLeft a j s + if b then a (j + 1) (Fin.snoc s false) else 0 := by
+  simp [binaryCellLeft, Fin.init_snoc]
 
-private lemma cellOf_succ (x : ℝ) (j : ℕ) : cellOf a x (j + 1) = Fin.snoc (cellOf a x j)
-    (decide (leftEnd a j (cellOf a x j) + a (j + 1) (Fin.snoc (cellOf a x j) false) ≤ x)) :=
+private lemma cellOf_succ (x : ℝ) (j : ℕ) :
+    binaryCell a x (j + 1) = Fin.snoc (binaryCell a x j)
+      (decide (binaryCellLeft a j (binaryCell a x j) +
+        a (j + 1) (Fin.snoc (binaryCell a x j) false) ≤ x)) :=
   rfl
 
 variable {a}
 
 private lemma leftEnd_bounds (ha0 : ∀ j s, 0 ≤ a j s) (ha1 : ∀ s, a 0 s = 1)
     (ha2 : ∀ j s, a j s = a (j + 1) (Fin.snoc s false) + a (j + 1) (Fin.snoc s true)) :
-    ∀ j s, 0 ≤ leftEnd a j s ∧ leftEnd a j s + a j s ≤ 1
-  | 0, s => by simp [leftEnd, ha1]
+    ∀ j s, 0 ≤ binaryCellLeft a j s ∧ binaryCellLeft a j s + a j s ≤ 1
+  | 0, s => by simp [binaryCellLeft, ha1]
   | j + 1, s => by
     obtain ⟨s', b, rfl⟩ : ∃ s' b, s = Fin.snoc s' b :=
       ⟨Fin.init s, s (Fin.last j), (Fin.snoc_init_self s).symm⟩
@@ -533,27 +596,31 @@ private lemma leftEnd_bounds (ha0 : ∀ j s, 0 ≤ a j s) (ha1 : ∀ s, a 0 s = 
     have h2 := ha2 j s'
     have h0f := ha0 (j + 1) (Fin.snoc s' false)
     have h0t := ha0 (j + 1) (Fin.snoc s' true)
-    rw [leftEnd_snoc]
+    rw [binaryCellLeft_snoc]
     cases b <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> constructor <;> linarith
 
-private lemma cellOf_eq_iff (ha0 : ∀ j s, 0 ≤ a j s) (ha1 : ∀ s, a 0 s = 1)
+/-- **Binary cells are intervals.** If the masses are nonnegative, the empty string has mass `1`
+and each mass is the sum of the masses of its two children, then for $x \in [0, 1)$ the point
+`x` has cell `s` at level `j` exactly when $\ell(s) \le x < \ell(s) + a_j(s)$. -/
+lemma binaryCell_eq_iff (ha0 : ∀ j s, 0 ≤ a j s) (ha1 : ∀ s, a 0 s = 1)
     (ha2 : ∀ j s, a j s = a (j + 1) (Fin.snoc s false) + a (j + 1) (Fin.snoc s true))
     {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
-    ∀ j s, cellOf a x j = s ↔ leftEnd a j s ≤ x ∧ x < leftEnd a j s + a j s
+    ∀ j s, binaryCell a x j = s ↔ binaryCellLeft a j s ≤ x ∧ x < binaryCellLeft a j s + a j s
   | 0, s => by
-    simp only [leftEnd, ha1, zero_add]
+    simp only [binaryCellLeft, ha1, zero_add]
     exact ⟨fun _ => ⟨hx0, hx1⟩, fun _ => Subsingleton.elim _ _⟩
   | j + 1, s => by
     obtain ⟨s', b, rfl⟩ : ∃ s' b, s = Fin.snoc s' b :=
       ⟨Fin.init s, s (Fin.last j), (Fin.snoc_init_self s).symm⟩
-    have ih := cellOf_eq_iff ha0 ha1 ha2 hx0 hx1 j s'
+    have ih := binaryCell_eq_iff ha0 ha1 ha2 hx0 hx1 j s'
     have h2 := ha2 j s'
     have h0f := ha0 (j + 1) (Fin.snoc s' false)
     have h0t := ha0 (j + 1) (Fin.snoc s' true)
-    rw [cellOf_succ, Fin.snoc_injective2.eq_iff, leftEnd_snoc]
-    have e1 : (cellOf a x j = s' ∧ decide (leftEnd a j (cellOf a x j) +
-        a (j + 1) (Fin.snoc (cellOf a x j) false) ≤ x) = b) ↔
-        (cellOf a x j = s' ∧ decide (leftEnd a j s' + a (j + 1) (Fin.snoc s' false) ≤ x) = b) := by
+    rw [cellOf_succ, Fin.snoc_injective2.eq_iff, binaryCellLeft_snoc]
+    have e1 : (binaryCell a x j = s' ∧ decide (binaryCellLeft a j (binaryCell a x j) +
+        a (j + 1) (Fin.snoc (binaryCell a x j) false) ≤ x) = b) ↔
+        (binaryCell a x j = s' ∧
+            decide (binaryCellLeft a j s' + a (j + 1) (Fin.snoc s' false) ≤ x) = b) := by
       constructor <;> rintro ⟨hc, hd⟩ <;> subst hc <;> exact ⟨rfl, hd⟩
     rw [e1, ih]
     cases b
@@ -571,15 +638,16 @@ private lemma cellOf_eq_iff (ha0 : ∀ j s, 0 ≤ a j s) (ha1 : ∀ s, a 0 s = 1
         exact ⟨⟨by linarith, by linarith⟩, h1⟩
 
 variable (a) in
-private lemma measurable_cellOf : ∀ j, Measurable fun x => cellOf a x j
+private lemma measurable_cellOf : ∀ j, Measurable fun x => binaryCell a x j
   | 0 => measurable_const
   | j + 1 => by
     have ih := measurable_cellOf j
     have hθ : Measurable fun x =>
-        leftEnd a j (cellOf a x j) + a (j + 1) (Fin.snoc (cellOf a x j) false) :=
-      (measurable_of_countable (fun s => leftEnd a j s + a (j + 1) (Fin.snoc s false))).comp ih
-    have hb : Measurable fun x => decide
-        (leftEnd a j (cellOf a x j) + a (j + 1) (Fin.snoc (cellOf a x j) false) ≤ x) := by
+        binaryCellLeft a j (binaryCell a x j) + a (j + 1) (Fin.snoc (binaryCell a x j) false) :=
+      (measurable_of_countable
+        (fun s => binaryCellLeft a j s + a (j + 1) (Fin.snoc s false))).comp ih
+    have hb : Measurable fun x => decide (binaryCellLeft a j (binaryCell a x j) +
+        a (j + 1) (Fin.snoc (binaryCell a x j) false) ≤ x) := by
       apply measurable_to_bool
       have := measurableSet_le hθ measurable_id
       simpa [Set.preimage] using this
@@ -591,40 +659,38 @@ private lemma measurable_cellOf : ∀ j, Measurable fun x => cellOf a x j
       simp only [Fin.snoc_castSucc]
       exact (measurable_pi_apply l).comp ih
 
-private lemma cellOf_res (x : ℝ) {i j : ℕ} (h : i ≤ j) : res h (cellOf a x j) = cellOf a x i := by
+private lemma cellOf_res (x : ℝ) {i j : ℕ} (h : i ≤ j) :
+    Fin.take _ h (binaryCell a x j) = binaryCell a x i := by
   induction j, h using Nat.le_induction with
   | base => rfl
   | succ j hij ih =>
     rw [← ih]
     funext l
-    simp only [res, cellOf_succ]
+    simp only [Fin.take, cellOf_succ]
     have : (Fin.castLE (by omega) l : Fin (j + 1)) = Fin.castSucc (Fin.castLE hij l) :=
       Fin.ext rfl
     rw [this, Fin.snoc_castSucc]
 
-/-- The uniform probability measure on `[0, 1]`. -/
-private noncomputable abbrev unitI : Measure ℝ := volume.restrict (Icc 0 1)
-
-private instance unitI.isProbabilityMeasure : IsProbabilityMeasure unitI :=
-  ⟨by simp [unitI]⟩
-
-private lemma unitI_cellOf (ha0 : ∀ j s, 0 ≤ a j s) (ha1 : ∀ s, a 0 s = 1)
+/-- **The binary cells have the masses as lengths.** Under the hypotheses of `binaryCell_eq_iff`,
+the uniform measure on $[0, 1]$ of the set of points with cell `s` at level `j` is $a_j(s)$. -/
+lemma unitMeasure_real_binaryCell (ha0 : ∀ j s, 0 ≤ a j s) (ha1 : ∀ s, a 0 s = 1)
     (ha2 : ∀ j s, a j s = a (j + 1) (Fin.snoc s false) + a (j + 1) (Fin.snoc s true))
-    (j : ℕ) (s : Fin j → Bool) : unitI.real {x | cellOf a x j = s} = a j s := by
-  have hmeas : MeasurableSet {x | cellOf a x j = s} :=
+    (j : ℕ) (s : Fin j → Bool) : unitMeasure.real {x | binaryCell a x j = s} = a j s := by
+  have hmeas : MeasurableSet {x | binaryCell a x j = s} :=
     measurable_cellOf a j (measurableSet_singleton s)
-  have hset : {x | cellOf a x j = s} ∩ Ico 0 1 = Ico (leftEnd a j s) (leftEnd a j s + a j s) := by
+  have hset : {x | binaryCell a x j = s} ∩ Ico 0 1 =
+      Ico (binaryCellLeft a j s) (binaryCellLeft a j s + a j s) := by
     ext x
     simp only [mem_inter_iff, Set.mem_ofPred_eq, mem_Ico]
     have hb := leftEnd_bounds ha0 ha1 ha2 j s
     constructor
     · rintro ⟨h, h0, h1⟩
-      exact (cellOf_eq_iff ha0 ha1 ha2 h0 h1 j s).1 h
+      exact (binaryCell_eq_iff ha0 ha1 ha2 h0 h1 j s).1 h
     · rintro ⟨h1, h2⟩
       have h0 : 0 ≤ x := le_trans hb.1 h1
       have h1' : x < 1 := lt_of_lt_of_le h2 hb.2
-      exact ⟨(cellOf_eq_iff ha0 ha1 ha2 h0 h1' j s).2 ⟨h1, h2⟩, h0, h1'⟩
-  rw [measureReal_def, unitI, ← Measure.restrict_congr_set Ico_ae_eq_Icc,
+      exact ⟨(binaryCell_eq_iff ha0 ha1 ha2 h0 h1' j s).2 ⟨h1, h2⟩, h0, h1'⟩
+  rw [measureReal_def, unitMeasure, ← Measure.restrict_congr_set Ico_ae_eq_Icc,
     Measure.restrict_apply hmeas, hset, Real.volume_Ico, add_sub_cancel_left,
     ENNReal.toReal_ofReal (ha0 j s)]
 
@@ -633,8 +699,11 @@ end Cells
 
 section Martingale
 
-/-- Integrals of functions of a map into a finite type are finite sums. -/
-private lemma integral_comp_fintype {Ω β : Type*} [MeasurableSpace Ω] [MeasurableSpace β]
+/-- **Integrals of functions of a map into a finite type.** Let `β` be a finite type whose
+singletons are measurable (`MeasurableSingletonClass β`), let `f : Ω → β` be measurable and let `ν`
+be a finite measure. Then for every `G : β → ℝ`,
+$\int G(f(p))\, d\nu(p) = \sum_{b \in \beta} \nu(f^{-1}\{b\})\, G(b)$. -/
+lemma integral_comp_fintype {Ω β : Type*} [MeasurableSpace Ω] [MeasurableSpace β]
     [Fintype β] [MeasurableSingletonClass β] {ν : Measure Ω} [IsFiniteMeasure ν] {f : Ω → β}
     (hf : Measurable f) (G : β → ℝ) :
     ∫ p, G (f p) ∂ν = ∑ b, ν.real (f ⁻¹' {b}) * G b := by
@@ -646,31 +715,42 @@ private lemma integral_comp_fintype {Ω β : Type*} [MeasurableSpace Ω] [Measur
 
 variable (a : ∀ j, (Fin j → Bool) → ℝ) (e : ∀ j, (Fin j → Bool) → (Fin j → Bool) → ℝ)
 
-/-- The averaged weight between two cells of level `j`. -/
-private noncomputable def stepD (j : ℕ) (s s' : Fin j → Bool) : ℝ := e j s s' / (a j s * a j s')
+/-- **Averaged weight between two cells**: for masses `a` and edge masses `e`,
+$\mathrm{binaryStepWeight}(a, e, j, s, s') = e_j(s, s') / (a_j(s)\, a_j(s'))$. When either cell
+has mass zero, that is $a_j(s) = 0$ or $a_j(s') = 0$, the denominator vanishes and the step weight
+is $0$ (division by zero is zero). -/
+@[expose]
+noncomputable def binaryStepWeight (j : ℕ) (s s' : Fin j → Bool) : ℝ :=
+  e j s s' / (a j s * a j s')
 
-/-- The pair of level-`j` cells of a point of the plane. -/
-private noncomputable def cellPair (j : ℕ) (p : ℝ × ℝ) : (Fin j → Bool) × (Fin j → Bool) :=
-  (cellOf a p.1 j, cellOf a p.2 j)
+/-- **Cells of a point of the plane**: the pair $(c_j(p_1), c_j(p_2))$ of the level-`j` binary
+cells of the coordinates of `p`. -/
+@[expose]
+noncomputable def binaryCellPair (j : ℕ) (p : ℝ × ℝ) : (Fin j → Bool) × (Fin j → Bool) :=
+  (binaryCell a p.1 j, binaryCell a p.2 j)
 
-/-- The step kernel of level `j`. -/
-private noncomputable def stepK (j : ℕ) (p : ℝ × ℝ) : ℝ :=
-  stepD a e j (cellPair a j p).1 (cellPair a j p).2
+/-- **Step kernel of level `j`**: the averaged weight between the level-`j` binary cells of the
+coordinates, $K_j(x, y) = e_j(c_j(x), c_j(y)) / (a_j(c_j(x))\, a_j(c_j(y)))$, which is $0$ when
+$c_j(x)$ or $c_j(y)$ has mass zero. -/
+@[expose]
+noncomputable def binaryStepKernel (j : ℕ) (p : ℝ × ℝ) : ℝ :=
+  binaryStepWeight a e j (binaryCellPair a j p).1 (binaryCellPair a j p).2
 
-private lemma measurable_cellPair (j : ℕ) : Measurable (cellPair a j) :=
+private lemma measurable_cellPair (j : ℕ) : Measurable (binaryCellPair a j) :=
   ((measurable_cellOf a j).comp measurable_fst).prodMk ((measurable_cellOf a j).comp measurable_snd)
 
 private lemma cellPair_res {i j : ℕ} (h : i ≤ j) (p : ℝ × ℝ) :
-    cellPair a i p = (res h (cellPair a j p).1, res h (cellPair a j p).2) := by
-  simp [cellPair, cellOf_res]
+    binaryCellPair a i p =
+        (Fin.take _ h (binaryCellPair a j p).1, Fin.take _ h (binaryCellPair a j p).2) := by
+  simp [binaryCellPair, cellOf_res]
 
 /-- The filtration generated by the cells of the successive levels. -/
 private noncomputable def cellFiltration :
     Filtration ℕ (inferInstance : MeasurableSpace (ℝ × ℝ)) where
-  seq j := MeasurableSpace.comap (cellPair a j) inferInstance
+  seq j := MeasurableSpace.comap (binaryCellPair a j) inferInstance
   mono' i j hij := by
-    have : cellPair a i = (fun q : (Fin j → Bool) × (Fin j → Bool) =>
-        (res hij q.1, res hij q.2)) ∘ cellPair a j := by
+    have : binaryCellPair a i = (fun q : (Fin j → Bool) × (Fin j → Bool) =>
+        (Fin.take _ hij q.1, Fin.take _ hij q.2)) ∘ binaryCellPair a j := by
       funext p
       exact cellPair_res a hij p
     simp only
@@ -678,15 +758,19 @@ private noncomputable def cellFiltration :
     exact MeasurableSpace.comap_mono (measurable_of_countable _).comap_le
   le' j := (measurable_cellPair a j).comap_le
 
-private lemma measurable_stepK (j : ℕ) : Measurable (stepK a e j) :=
-  (measurable_of_countable (fun q : (Fin j → Bool) × (Fin j → Bool) => stepD a e j q.1 q.2)).comp
+/-- **The step kernels are measurable**: $K_j : \mathbb{R}^2 \to \mathbb{R}$ is measurable. -/
+lemma measurable_binaryStepKernel (j : ℕ) : Measurable (binaryStepKernel a e j) :=
+  (measurable_of_countable
+      (fun q : (Fin j → Bool) × (Fin j → Bool) => binaryStepWeight a e j q.1 q.2)).comp
     (measurable_cellPair a j)
 
 private lemma stronglyMeasurable_stepK (j : ℕ) :
-    StronglyMeasurable[cellFiltration a j] (stepK a e j) := by
-  have h1 : Measurable[cellFiltration a j] (cellPair a j) := comap_measurable (cellPair a j)
+    StronglyMeasurable[cellFiltration a j] (binaryStepKernel a e j) := by
+  have h1 : Measurable[cellFiltration a j] (binaryCellPair a j) :=
+    comap_measurable (binaryCellPair a j)
   exact ((measurable_of_countable
-    (fun q : (Fin j → Bool) × (Fin j → Bool) => stepD a e j q.1 q.2)).comp h1).stronglyMeasurable
+    (fun q : (Fin j → Bool) × (Fin j → Bool) => binaryStepWeight a e j q.1 q.2)).comp
+      h1).stronglyMeasurable
 
 private lemma div_mem_unitInterval {x y : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ y) : x / y ∈ Icc (0 : ℝ) 1 := by
   have hy : 0 ≤ y := le_trans h0 h1
@@ -698,32 +782,36 @@ private lemma div_mem_unitInterval {x y : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ y) : x
 
 variable {a e}
 
-private lemma stepK_mem (hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s * a j s') (j : ℕ)
-    (p : ℝ × ℝ) : stepK a e j p ∈ Icc (0 : ℝ) 1 :=
+/-- **Step kernels take values in `[0, 1]`** when $0 \le e_j(s, s') \le a_j(s)\, a_j(s')$ for
+all $j$, $s$, $s'$. -/
+lemma binaryStepKernel_mem (hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s * a j s') (j : ℕ)
+    (p : ℝ × ℝ) : binaryStepKernel a e j p ∈ Icc (0 : ℝ) 1 :=
   div_mem_unitInterval (hle _ _ _).1 (hle _ _ _).2
 
 private lemma norm_stepK_le (hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s * a j s') (j : ℕ)
-    (p : ℝ × ℝ) : ‖stepK a e j p‖ ≤ 1 := by
-  have := stepK_mem hle j p
+    (p : ℝ × ℝ) : ‖binaryStepKernel a e j p‖ ≤ 1 := by
+  have := binaryStepKernel_mem hle j p
   rw [Real.norm_eq_abs, abs_le]
   constructor <;> linarith [this.1, this.2]
 
 private lemma integrable_stepK (hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s * a j s')
-    (j : ℕ) : Integrable (stepK a e j) (unitI.prod unitI) :=
-  Integrable.of_bound (measurable_stepK a e j).aestronglyMeasurable 1
+    (j : ℕ) : Integrable (binaryStepKernel a e j) (unitMeasure.prod unitMeasure) :=
+  Integrable.of_bound (measurable_binaryStepKernel a e j).aestronglyMeasurable 1
     (ae_of_all _ (norm_stepK_le hle j))
 
-private lemma measureReal_cellPair (hcell : ∀ j s, unitI.real {x | cellOf a x j = s} = a j s)
+private lemma measureReal_cellPair
+    (hcell : ∀ j s, unitMeasure.real {x | binaryCell a x j = s} = a j s)
     (j : ℕ) (q : (Fin j → Bool) × (Fin j → Bool)) :
-    (unitI.prod unitI).real (cellPair a j ⁻¹' {q}) = a j q.1 * a j q.2 := by
-  have : cellPair a j ⁻¹' {q} = {x | cellOf a x j = q.1} ×ˢ {y | cellOf a y j = q.2} := by
+    (unitMeasure.prod unitMeasure).real (binaryCellPair a j ⁻¹' {q}) = a j q.1 * a j q.2 := by
+  have : binaryCellPair a j ⁻¹' {q} =
+      {x | binaryCell a x j = q.1} ×ˢ {y | binaryCell a y j = q.2} := by
     ext p
-    simp [cellPair, Prod.ext_iff]
+    simp [binaryCellPair, Prod.ext_iff]
   rw [this, measureReal_prod_prod, hcell, hcell]
 
 private lemma mul_stepD (hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s * a j s') (j : ℕ)
-    (s s' : Fin j → Bool) : a j s * a j s' * stepD a e j s s' = e j s s' := by
-  rw [stepD]
+    (s s' : Fin j → Bool) : a j s * a j s' * binaryStepWeight a e j s s' = e j s s' := by
+  rw [binaryStepWeight]
   by_cases h : a j s * a j s' = 0
   · have := hle j s s'
     rw [h, zero_mul]
@@ -732,19 +820,20 @@ private lemma mul_stepD (hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s
     exact div_mul_cancel₀ _ h
 
 open scoped Classical in
-private lemma setIntegral_stepK (hcell : ∀ j s, unitI.real {x | cellOf a x j = s} = a j s)
+private lemma setIntegral_stepK (hcell : ∀ j s, unitMeasure.real {x | binaryCell a x j = s} = a j s)
     (hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s * a j s') {i j : ℕ} (hij : i ≤ j)
     (B : Set ((Fin i → Bool) × (Fin i → Bool))) :
-    ∫ p in cellPair a i ⁻¹' B, stepK a e j p ∂(unitI.prod unitI) =
+    ∫ p in binaryCellPair a i ⁻¹' B, binaryStepKernel a e j p ∂(unitMeasure.prod unitMeasure) =
       ∑ q : (Fin j → Bool) × (Fin j → Bool),
-        if (res hij q.1, res hij q.2) ∈ B then e j q.1 q.2 else 0 := by
+        if (Fin.take _ hij q.1, Fin.take _ hij q.2) ∈ B then e j q.1 q.2 else 0 := by
   have hB : MeasurableSet B := (Set.to_countable B).measurableSet
   rw [← integral_indicator (measurable_cellPair a i hB)]
-  have hfun : (cellPair a i ⁻¹' B).indicator (stepK a e j) = fun p =>
+  have hfun : (binaryCellPair a i ⁻¹' B).indicator (binaryStepKernel a e j) = fun p =>
       (fun q : (Fin j → Bool) × (Fin j → Bool) =>
-        if (res hij q.1, res hij q.2) ∈ B then stepD a e j q.1 q.2 else 0) (cellPair a j p) := by
+        if (Fin.take _ hij q.1, Fin.take _ hij q.2) ∈ B then binaryStepWeight a e j q.1 q.2 else 0)
+            (binaryCellPair a j p) := by
     funext p
-    simp only [Set.indicator, Set.mem_preimage, cellPair_res a hij p, stepK]
+    simp only [Set.indicator, Set.mem_preimage, cellPair_res a hij p, binaryStepKernel]
   rw [hfun, integral_comp_fintype (measurable_cellPair a j)]
   refine Finset.sum_congr rfl fun q _ => ?_
   rw [measureReal_cellPair hcell]
@@ -753,25 +842,27 @@ private lemma setIntegral_stepK (hcell : ∀ j s, unitI.real {x | cellOf a x j =
   · simp
 
 open scoped Classical in
-private lemma setIntegral_stepK_self (hcell : ∀ j s, unitI.real {x | cellOf a x j = s} = a j s)
+private lemma setIntegral_stepK_self
+    (hcell : ∀ j s, unitMeasure.real {x | binaryCell a x j = s} = a j s)
     (hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s * a j s') {i : ℕ}
     (B : Set ((Fin i → Bool) × (Fin i → Bool))) :
-    ∫ p in cellPair a i ⁻¹' B, stepK a e i p ∂(unitI.prod unitI) =
+    ∫ p in binaryCellPair a i ⁻¹' B, binaryStepKernel a e i p ∂(unitMeasure.prod unitMeasure) =
       ∑ r : (Fin i → Bool) × (Fin i → Bool), if r ∈ B then e i r.1 r.2 else 0 :=
-  -- `res le_rfl` is definitionally the identity
+  -- `Fin.take _ le_rfl` is definitionally the identity
   setIntegral_stepK hcell hle le_rfl B
 
 /-- **The step kernels form a martingale** for the filtration generated by the cells: the average
 of the level-`j` kernel over a level-`i` cell is the level-`i` kernel, because the edge masses are
 additive under refinement. -/
-private lemma martingale_stepK (hcell : ∀ j s, unitI.real {x | cellOf a x j = s} = a j s)
+private lemma martingale_stepK (hcell : ∀ j s, unitMeasure.real {x | binaryCell a x j = s} = a j s)
     (hres : ∀ i j (h : i ≤ j) (r : (Fin i → Bool) × (Fin i → Bool)), e i r.1 r.2 =
       ∑ q ∈ Finset.univ.filter (fun q : (Fin j → Bool) × (Fin j → Bool) =>
-        (res h q.1, res h q.2) = r), e j q.1 q.2)
+        (Fin.take _ h q.1, Fin.take _ h q.2) = r), e j q.1 q.2)
     (hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s * a j s') :
-    Martingale (fun j => stepK a e j) (cellFiltration a) (unitI.prod unitI) := by
+    Martingale (fun j => binaryStepKernel a e j) (cellFiltration a)
+        (unitMeasure.prod unitMeasure) := by
   refine ⟨fun j => stronglyMeasurable_stepK a e j, fun i j hij => ?_⟩
-  have : IsFiniteMeasure ((unitI.prod unitI).trim ((cellFiltration a).le i)) :=
+  have : IsFiniteMeasure ((unitMeasure.prod unitMeasure).trim ((cellFiltration a).le i)) :=
     isFiniteMeasure_trim _
   refine (ae_eq_condExp_of_forall_setIntegral_eq ((cellFiltration a).le i)
     (integrable_stepK hle j) (fun s _ _ => (integrable_stepK hle i).integrableOn)
@@ -779,7 +870,7 @@ private lemma martingale_stepK (hcell : ∀ j s, unitI.real {x | cellOf a x j = 
   obtain ⟨B, -, rfl⟩ := hs
   rw [setIntegral_stepK hcell hle hij B, setIntegral_stepK_self hcell hle B]
   conv_rhs => rw [← Finset.sum_fiberwise Finset.univ
-    (fun q : (Fin j → Bool) × (Fin j → Bool) => (res hij q.1, res hij q.2))]
+    (fun q : (Fin j → Bool) × (Fin j → Bool) => (Fin.take _ hij q.1, Fin.take _ hij q.2))]
   refine Finset.sum_congr rfl fun r _ => ?_
   by_cases hr : r ∈ B
   · rw [ite_eq_left hr, hres i j hij r]
@@ -789,81 +880,99 @@ private lemma martingale_stepK (hcell : ∀ j s, unitI.real {x | cellOf a x j = 
     refine (Finset.sum_eq_zero fun q hq => ?_).symm
     rw [(Finset.mem_filter.1 hq).2, ite_eq_right hr]
 
-private lemma ae_tendsto_stepK (hcell : ∀ j s, unitI.real {x | cellOf a x j = s} = a j s)
+private lemma ae_tendsto_stepK (hcell : ∀ j s, unitMeasure.real {x | binaryCell a x j = s} = a j s)
     (hres : ∀ i j (h : i ≤ j) (r : (Fin i → Bool) × (Fin i → Bool)), e i r.1 r.2 =
       ∑ q ∈ Finset.univ.filter (fun q : (Fin j → Bool) × (Fin j → Bool) =>
-        (res h q.1, res h q.2) = r), e j q.1 q.2)
+        (Fin.take _ h q.1, Fin.take _ h q.2) = r), e j q.1 q.2)
     (hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s * a j s') :
-    ∀ᵐ p ∂(unitI.prod unitI), ∃ c, Tendsto (fun j => stepK a e j p) atTop (𝓝 c) := by
+    ∀ᵐ p ∂(unitMeasure.prod unitMeasure), ∃ c,
+        Tendsto (fun j => binaryStepKernel a e j p) atTop (𝓝 c) := by
   refine (martingale_stepK hcell hres hle).submartingale.exists_ae_tendsto_of_bdd
     (lt_of_le_of_lt (iSup_le fun j => ?_) ENNReal.one_lt_top)
-  have := eLpNorm_le_of_ae_bound (μ := unitI.prod unitI) (p := 1)
-    (measurable_stepK a e j).aestronglyMeasurable (ae_of_all _ (norm_stepK_le hle j))
+  have := eLpNorm_le_of_ae_bound (μ := unitMeasure.prod unitMeasure) (p := 1)
+    (measurable_binaryStepKernel a e j).aestronglyMeasurable (ae_of_all _ (norm_stepK_le hle j))
   simpa using this
 
 variable (a e) in
-/-- The limit kernel: the upper limit of the step kernels, clamped to `[0, 1]`. -/
-private noncomputable def limK (p : ℝ × ℝ) : ℝ :=
-  max 0 (min 1 (limsup (fun j => stepK a e j p) atTop))
+/-- **Limit kernel**: the upper limit of the step kernels, clamped to `[0, 1]`:
+$K(p) = \max(0, \min(1, \limsup_{j \to \infty} K_j(p)))$. -/
+noncomputable def binaryLimitKernel (p : ℝ × ℝ) : ℝ :=
+  max 0 (min 1 (limsup (fun j => binaryStepKernel a e j p) atTop))
 
 variable (a e) in
-private lemma measurable_limK : Measurable (limK a e) :=
-  measurable_const.max (measurable_const.min (Measurable.limsup fun j => measurable_stepK a e j))
+/-- **The limit kernel is measurable**: $K : \mathbb{R}^2 \to \mathbb{R}$ is measurable. -/
+lemma measurable_binaryLimitKernel : Measurable (binaryLimitKernel a e) :=
+  measurable_const.max
+      (measurable_const.min (Measurable.limsup fun j => measurable_binaryStepKernel a e j))
 
 variable (a e) in
-private lemma limK_mem (p : ℝ × ℝ) : limK a e p ∈ Icc (0 : ℝ) 1 :=
+/-- **The limit kernel takes values in `[0, 1]`**: $0 \le K(p) \le 1$. -/
+lemma binaryLimitKernel_mem (p : ℝ × ℝ) : binaryLimitKernel a e p ∈ Icc (0 : ℝ) 1 :=
   ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩
 
 private lemma stepK_swap (hsymm : ∀ j s s', e j s s' = e j s' s) (j : ℕ) (x y : ℝ) :
-    stepK a e j (x, y) = stepK a e j (y, x) := by
-  simp only [stepK, cellPair, stepD, hsymm j (cellOf a x j), mul_comm (a j (cellOf a x j))]
+    binaryStepKernel a e j (x, y) = binaryStepKernel a e j (y, x) := by
+  simp only [binaryStepKernel, binaryCellPair, binaryStepWeight, hsymm j (binaryCell a x j),
+      mul_comm (a j (binaryCell a x j))]
 
-private lemma limK_swap (hsymm : ∀ j s s', e j s s' = e j s' s) (x y : ℝ) :
-    limK a e (x, y) = limK a e (y, x) := by
-  simp only [limK, stepK_swap hsymm _ x y]
+/-- **The limit kernel is symmetric** when the edge masses are: if $e_j(s, s') = e_j(s', s)$ for
+all $j$, $s$, $s'$, then $K(x, y) = K(y, x)$. -/
+lemma binaryLimitKernel_swap (hsymm : ∀ j s s', e j s s' = e j s' s) (x y : ℝ) :
+    binaryLimitKernel a e (x, y) = binaryLimitKernel a e (y, x) := by
+  simp only [binaryLimitKernel, stepK_swap hsymm _ x y]
 
-private lemma ae_tendsto_limK (hcell : ∀ j s, unitI.real {x | cellOf a x j = s} = a j s)
+private lemma ae_tendsto_limK (hcell : ∀ j s, unitMeasure.real {x | binaryCell a x j = s} = a j s)
     (hres : ∀ i j (h : i ≤ j) (r : (Fin i → Bool) × (Fin i → Bool)), e i r.1 r.2 =
       ∑ q ∈ Finset.univ.filter (fun q : (Fin j → Bool) × (Fin j → Bool) =>
-        (res h q.1, res h q.2) = r), e j q.1 q.2)
+        (Fin.take _ h q.1, Fin.take _ h q.2) = r), e j q.1 q.2)
     (hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s * a j s') :
-    ∀ᵐ p ∂(unitI.prod unitI), Tendsto (fun j => stepK a e j p) atTop (𝓝 (limK a e p)) := by
+    ∀ᵐ p ∂(unitMeasure.prod unitMeasure),
+        Tendsto (fun j => binaryStepKernel a e j p) atTop (𝓝 (binaryLimitKernel a e p)) := by
   filter_upwards [ae_tendsto_stepK hcell hres hle] with p ⟨c, hc⟩
   have hc01 : c ∈ Icc (0 : ℝ) 1 :=
-    isClosed_Icc.mem_of_tendsto hc (Eventually.of_forall fun j => stepK_mem hle j p)
-  have : limK a e p = c := by
-    rw [limK, hc.limsup_eq, min_eq_right hc01.2, max_eq_right hc01.1]
+    isClosed_Icc.mem_of_tendsto hc (Eventually.of_forall fun j => binaryStepKernel_mem hle j p)
+  have : binaryLimitKernel a e p = c := by
+    rw [binaryLimitKernel, hc.limsup_eq, min_eq_right hc01.2, max_eq_right hc01.1]
   rw [this]
   exact hc
 
-private lemma tendsto_integral_abs_sub
-    (hcell : ∀ j s, unitI.real {x | cellOf a x j = s} = a j s)
+/-- **`L¹` convergence of the step kernels.** If the level-`j` cells have the masses as lengths,
+each edge mass is the sum of the edge masses of the pairs of finer cells it contains, and
+$0 \le e_j(s, s') \le a_j(s)\, a_j(s')$, then $\int_{[0, 1]^2} |K_j - K| \to 0$ as
+$j \to \infty$. -/
+lemma tendsto_integral_abs_binaryStepKernel_sub
+    (hcell : ∀ j s, unitMeasure.real {x | binaryCell a x j = s} = a j s)
     (hres : ∀ i j (h : i ≤ j) (r : (Fin i → Bool) × (Fin i → Bool)), e i r.1 r.2 =
       ∑ q ∈ Finset.univ.filter (fun q : (Fin j → Bool) × (Fin j → Bool) =>
-        (res h q.1, res h q.2) = r), e j q.1 q.2)
+        (Fin.take _ h q.1, Fin.take _ h q.2) = r), e j q.1 q.2)
     (hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s * a j s') :
-    Tendsto (fun j => ∫ p, |stepK a e j p - limK a e p| ∂(unitI.prod unitI)) atTop (𝓝 0) := by
-  have := tendsto_integral_of_dominated_convergence (μ := unitI.prod unitI) (fun _ => (1 : ℝ))
-    (F := fun j p => |stepK a e j p - limK a e p|) (f := fun _ => 0)
+    Tendsto (fun j => ∫ p, |binaryStepKernel a e j p - binaryLimitKernel a e p|
+      ∂(unitMeasure.prod unitMeasure)) atTop (𝓝 0) := by
+  -- The step kernels form a bounded martingale for the filtration generated by the cells, so they
+  -- converge almost everywhere, to the limit kernel; dominated convergence then gives `L¹`.
+  have := tendsto_integral_of_dominated_convergence (μ := unitMeasure.prod unitMeasure)
+    (fun _ => (1 : ℝ))
+    (F := fun j p => |binaryStepKernel a e j p - binaryLimitKernel a e p|) (f := fun _ => 0)
     (fun j => (continuous_abs.measurable.comp
-      ((measurable_stepK a e j).sub (measurable_limK a e))).aestronglyMeasurable)
+      ((measurable_binaryStepKernel a e j).sub
+          (measurable_binaryLimitKernel a e))).aestronglyMeasurable)
     (integrable_const 1)
     (fun j => ae_of_all _ fun p => by
-      have h1 := stepK_mem hle j p
-      have h2 := limK_mem a e p
+      have h1 := binaryStepKernel_mem hle j p
+      have h2 := binaryLimitKernel_mem a e p
       rw [Real.norm_eq_abs, abs_abs, abs_le]
       constructor <;> linarith [h1.1, h1.2, h2.1, h2.2])
     (by
       filter_upwards [ae_tendsto_limK hcell hres hle] with p hp
-      simpa using (hp.sub_const (limK a e p)).abs)
+      simpa using (hp.sub_const (binaryLimitKernel a e p)).abs)
   simpa using this
 
 /-- The cut norm of a bounded measurable kernel is at most its `L¹` norm on the unit square. -/
 private lemma graphonCutNorm_le_integral {f : ℝ → ℝ → ℝ} (hf : Measurable (Function.uncurry f))
     (hb : ∀ x y, |f x y| ≤ 1) :
-    graphonCutNorm f ≤ ∫ p, |f p.1 p.2| ∂(unitI.prod unitI) := by
-  have hμ : unitI.prod unitI = volume.restrict (Icc (0 : ℝ) 1 ×ˢ Icc 0 1) := by
-    rw [unitI, Measure.prod_restrict, ← Measure.volume_eq_prod]
+    graphonCutNorm f ≤ ∫ p, |f p.1 p.2| ∂(unitMeasure.prod unitMeasure) := by
+  have hμ : unitMeasure.prod unitMeasure = volume.restrict (Icc (0 : ℝ) 1 ×ˢ Icc 0 1) := by
+    rw [unitMeasure, Measure.prod_restrict, ← Measure.volume_eq_prod]
   have : Nonempty CutPair :=
     ⟨⟨(∅, ∅), MeasurableSet.empty, MeasurableSet.empty, empty_subset _, empty_subset _⟩⟩
   have hint : Integrable (fun p : ℝ × ℝ => f p.1 p.2)
@@ -877,36 +986,41 @@ private lemma graphonCutNorm_le_integral {f : ℝ → ℝ → ℝ} (hf : Measura
     _ ≤ ∫ z in Icc (0 : ℝ) 1 ×ˢ Icc 0 1, |f z.1 z.2| :=
         setIntegral_mono_set hint.abs (ae_of_all _ fun _ => abs_nonneg _)
           (Eventually.of_forall fun z hz => prod_mono q.2.2.2.1 q.2.2.2.2 hz)
-    _ = ∫ p, |f p.1 p.2| ∂(unitI.prod unitI) := by rw [hμ]
+    _ = ∫ p, |f p.1 p.2| ∂(unitMeasure.prod unitMeasure) := by rw [hμ]
 
 /-- **The densities of the step kernels converge** to those of the limit kernel, by the counting
 lemma for graphons and the `L¹` convergence of the martingale. -/
 private lemma tendsto_graphonHomDensity_stepK
-    (hcell : ∀ j s, unitI.real {x | cellOf a x j = s} = a j s)
+    (hcell : ∀ j s, unitMeasure.real {x | binaryCell a x j = s} = a j s)
     (hres : ∀ i j (h : i ≤ j) (r : (Fin i → Bool) × (Fin i → Bool)), e i r.1 r.2 =
       ∑ q ∈ Finset.univ.filter (fun q : (Fin j → Bool) × (Fin j → Bool) =>
-        (res h q.1, res h q.2) = r), e j q.1 q.2)
+        (Fin.take _ h q.1, Fin.take _ h q.2) = r), e j q.1 q.2)
     (hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s * a j s')
     (hsymm : ∀ j s s', e j s s' = e j s' s) {k : ℕ} (F : SimpleGraph (Fin k))
     [DecidableRel F.Adj] :
-    Tendsto (fun j => graphonHomDensity F (fun x y => stepK a e j (x, y))) atTop
-      (𝓝 (graphonHomDensity F (fun x y => limK a e (x, y)))) := by
-  have hW : IsGraphon (fun x y => limK a e (x, y)) :=
-    ⟨measurable_limK a e, fun x y => limK_swap hsymm x y, fun x y => limK_mem a e (x, y)⟩
-  have hV : ∀ j, IsGraphon (fun x y => stepK a e j (x, y)) := fun j =>
-    ⟨measurable_stepK a e j, fun x y => stepK_swap hsymm j x y, fun x y => stepK_mem hle j (x, y)⟩
+    Tendsto (fun j => graphonHomDensity F (fun x y => binaryStepKernel a e j (x, y))) atTop
+      (𝓝 (graphonHomDensity F (fun x y => binaryLimitKernel a e (x, y)))) := by
+  have hW : IsGraphon (fun x y => binaryLimitKernel a e (x, y)) :=
+    ⟨measurable_binaryLimitKernel a e, fun x y => binaryLimitKernel_swap hsymm x y,
+        fun x y => binaryLimitKernel_mem a e (x, y)⟩
+  have hV : ∀ j, IsGraphon (fun x y => binaryStepKernel a e j (x, y)) := fun j =>
+    ⟨measurable_binaryStepKernel a e j, fun x y => stepK_swap hsymm j x y,
+        fun x y => binaryStepKernel_mem hle j (x, y)⟩
   have hlim : Tendsto (fun j => (F.edgeFinset.card : ℝ) *
-      ∫ p, |stepK a e j p - limK a e p| ∂(unitI.prod unitI)) atTop (𝓝 0) := by
-    simpa using (tendsto_integral_abs_sub hcell hres hle).const_mul (F.edgeFinset.card : ℝ)
+      ∫ p, |binaryStepKernel a e j p - binaryLimitKernel a e p| ∂(unitMeasure.prod unitMeasure))
+      atTop (𝓝 0) := by
+    simpa using
+      (tendsto_integral_abs_binaryStepKernel_sub hcell hres hle).const_mul (F.edgeFinset.card : ℝ)
   rw [tendsto_iff_norm_sub_tendsto_zero]
   refine squeeze_zero (fun j => norm_nonneg _) (fun j => ?_) hlim
   rw [Real.norm_eq_abs]
   refine (abs_graphonHomDensity_sub_le F (hV j) hW).trans ?_
   gcongr
-  refine graphonCutNorm_le_integral ((measurable_stepK a e j).sub (measurable_limK a e))
+  refine graphonCutNorm_le_integral
+      ((measurable_binaryStepKernel a e j).sub (measurable_binaryLimitKernel a e))
     fun x y => ?_
-  have h1 := stepK_mem hle j (x, y)
-  have h2 := limK_mem a e (x, y)
+  have h1 := binaryStepKernel_mem hle j (x, y)
+  have h2 := binaryLimitKernel_mem a e (x, y)
   rw [abs_le]
   constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
 
@@ -937,30 +1051,32 @@ private lemma prod_edgeFinset_eq_prod_prod {k : ℕ} (F : SimpleGraph (Fin k)) [
 
 /-- **Densities of a step kernel.** The density of `F` in the level-`j` step kernel is the
 polynomial in the masses and averaged weights of the cells. -/
-private lemma graphonHomDensity_stepK (hcell : ∀ j s, unitI.real {x | cellOf a x j = s} = a j s)
+private lemma graphonHomDensity_stepK
+    (hcell : ∀ j s, unitMeasure.real {x | binaryCell a x j = s} = a j s)
     {k : ℕ} (F : SimpleGraph (Fin k)) [DecidableRel F.Adj] (j : ℕ)
-    (Dt : Sym2 (Fin j → Bool) → ℝ) (hDt : ∀ s s', Dt s(s, s') = stepD a e j s s') :
-    graphonHomDensity F (fun x y => stepK a e j (x, y)) =
+    (Dt : Sym2 (Fin j → Bool) → ℝ) (hDt : ∀ s s', Dt s(s, s') = binaryStepWeight a e j s s') :
+    graphonHomDensity F (fun x y => binaryStepKernel a e j (x, y)) =
       ∑ σ : Fin k → (Fin j → Bool), (∏ i, a j (σ i)) * homWeight F Dt σ := by
   rw [graphonHomDensity, volume_pi, Measure.restrict_pi_pi]
-  have hcv : Measurable fun x : Fin k → ℝ => fun i => cellOf a (x i) j :=
+  have hcv : Measurable fun x : Fin k → ℝ => fun i => binaryCell a (x i) j :=
     measurable_pi_iff.2 fun i => (measurable_cellOf a j).comp (measurable_pi_apply i)
   have hfun : (fun x : Fin k → ℝ => ∏ i : Fin k, ∏ i' : Fin k,
-      if i < i' ∧ F.Adj i i' then stepK a e j (x i, x i') else 1) =
-        fun x => homWeight F Dt (fun i => cellOf a (x i) j) := by
+      if i < i' ∧ F.Adj i i' then binaryStepKernel a e j (x i, x i') else 1) =
+        fun x => homWeight F Dt (fun i => binaryCell a (x i) j) := by
     funext x
     rw [homWeight, prod_edgeFinset_eq_prod_prod]
-    simp only [Sym2.map_mk, hDt, stepK, cellPair]
+    simp only [Sym2.map_mk, hDt, binaryStepKernel, binaryCellPair]
   rw [hfun, integral_comp_fintype hcv]
   refine Finset.sum_congr rfl fun σ _ => ?_
   congr 1
-  have hpre : (fun x : Fin k → ℝ => fun i => cellOf a (x i) j) ⁻¹' {σ} =
-      Set.univ.pi fun i => {x | cellOf a x j = σ i} := by
+  have hpre : (fun x : Fin k → ℝ => fun i => binaryCell a (x i) j) ⁻¹' {σ} =
+      Set.univ.pi fun i => {x | binaryCell a x j = σ i} := by
     ext x
     simp [funext_iff]
   rw [hpre, measureReal_def, Measure.pi_pi, ENNReal.toReal_prod]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [← measureReal_def, hcell]
+  rw [← measureReal_def]
+  exact hcell j (σ i)
 
 end Martingale
 
@@ -1020,7 +1136,9 @@ private lemma tendsto_sum_prod_homWeight {L : Type*} [Fintype L] {k : ℕ}
 end Polynomial
 
 
-private lemma partitionAverage_mem {V : Type*} [Fintype V] [DecidableEq V]
+/-- **Partition averages of weights in `[0, 1]`.** If $w$ takes values in $[0, 1]$, then so does
+its average over any partition `P` of the vertices: $0 \le \bar w_P(z) \le 1$. -/
+lemma partitionAverage_mem {V : Type*} [Fintype V] [DecidableEq V]
     (P : Finpartition (Finset.univ : Finset V)) {w : Sym2 V → ℝ}
     (hw : ∀ z, w z ∈ Icc (0 : ℝ) 1) (z : Sym2 V) :
     0 ≤ partitionAverage P w z ∧ partitionAverage P w z ≤ 1 := by
@@ -1053,18 +1171,20 @@ public theorem exists_graphon_limit {N : ℕ → ℕ} (G : ∀ n, SimpleGraph (F
   have hw01 : ∀ n z, adjWeight (G n) z ∈ Icc (0 : ℝ) 1 := fun n z =>
     adjWeight_mem_unitInterval (G n) z
   have hcard : ∀ n, 0 < Fintype.card (Fin (N n)) := fun n => by simpa using hN n
-  choose β hβ using fun n => exists_bits (hcard n) (adjWeight (G n)) (hw01 n)
+  choose β hβ using fun n => exists_cutNorm_sub_partitionAverage_bitPrefix_le (hcard n)
+      (adjWeight (G n)) (hw01 n)
   -- masses and edge masses of the cells
-  set A : ℕ → ∀ j, (Fin j → Bool) → ℝ := fun n j s => cnt (pre (β n) j) s / N n with hA_def
+  set A : ℕ → ∀ j, (Fin j → Bool) → ℝ := fun n j s => labelCount (bitPrefix (β n) j) s / N n
+    with hA_def
   set E : ℕ → ∀ j, (Fin j → Bool) → (Fin j → Bool) → ℝ := fun n j s s' =>
-    esum (pre (β n) j) (adjWeight (G n)) s s' / (N n : ℝ) ^ 2 with hE_def
+    labelWeight (bitPrefix (β n) j) (adjWeight (G n)) s s' / (N n : ℝ) ^ 2 with hE_def
   have hNpos : ∀ n, (0 : ℝ) < N n := fun n => Nat.cast_pos.2 (hN n)
   have hA01 : ∀ n j s, A n j s ∈ Icc (0 : ℝ) 1 := fun n j s => by
-    refine ⟨div_nonneg (cnt_nonneg _ _) (hNpos n).le, (div_le_one (hNpos n)).2 ?_⟩
-    simpa using cnt_le_card (pre (β n) j) s
+    refine ⟨div_nonneg (labelCount_nonneg _ _) (hNpos n).le, (div_le_one (hNpos n)).2 ?_⟩
+    simpa using labelCount_le_card (bitPrefix (β n) j) s
   have hEle : ∀ n j s s', 0 ≤ E n j s s' ∧ E n j s s' ≤ A n j s * A n j s' := fun n j s s' => by
-    refine ⟨div_nonneg (esum_nonneg _ (fun z => (hw01 n z).1) _ _) (by positivity), ?_⟩
-    have h := esum_le (pre (β n) j) (fun z => (hw01 n z).2) s s'
+    refine ⟨div_nonneg (labelWeight_nonneg _ (fun z => (hw01 n z).1) _ _) (by positivity), ?_⟩
+    have h := labelWeight_le (bitPrefix (β n) j) (fun z => (hw01 n z).2) s s'
     simp only [hA_def, hE_def]
     rw [div_mul_div_comm, ← sq]
     exact div_le_div_of_nonneg_right h (by positivity)
@@ -1094,7 +1214,7 @@ public theorem exists_graphon_limit {N : ℕ → ℕ} (G : ∀ n, SimpleGraph (F
   have ha1 : ∀ s, a 0 s = 1 := fun s => by
     refine tendsto_nhds_unique (hAa 0 s) ?_
     have : ∀ n, A (ψ n) 0 s = 1 := fun n => by
-      simp only [hA_def, cnt_pre_zero, Fintype.card_fin]
+      simp only [hA_def, labelCount_bitPrefix_zero, Fintype.card_fin]
       exact div_self (hNpos _).ne'
     simp only [this]
     exact tendsto_const_nhds
@@ -1103,7 +1223,7 @@ public theorem exists_graphon_limit {N : ℕ → ℕ} (G : ∀ n, SimpleGraph (F
     refine tendsto_nhds_unique (hAa j s) ?_
     have : ∀ n, A (ψ n) j s = A (ψ n) (j + 1) (Fin.snoc s false) +
         A (ψ n) (j + 1) (Fin.snoc s true) := fun n => by
-      simp only [hA_def, cnt_pre_succ (β (ψ n)) j s, add_div]
+      simp only [hA_def, labelCount_bitPrefix_succ (β (ψ n)) j s, add_div]
     simp only [this]
     exact (hAa _ _).add (hAa _ _)
   have hle : ∀ j s s', 0 ≤ e j s s' ∧ e j s s' ≤ a j s * a j s' := fun j s s' =>
@@ -1113,46 +1233,48 @@ public theorem exists_graphon_limit {N : ℕ → ℕ} (G : ∀ n, SimpleGraph (F
   have hsymm : ∀ j s s', e j s s' = e j s' s := fun j s s' => by
     refine tendsto_nhds_unique (hEe j s s') ?_
     have : ∀ n, E (ψ n) j s s' = E (ψ n) j s' s := fun n => by
-      simp only [hE_def, esum_comm]
+      simp only [hE_def, labelWeight_comm]
     simp only [this]
     exact hEe j s' s
   have hres : ∀ i j (h : i ≤ j) (r : (Fin i → Bool) × (Fin i → Bool)), e i r.1 r.2 =
       ∑ q ∈ Finset.univ.filter (fun q : (Fin j → Bool) × (Fin j → Bool) =>
-        (res h q.1, res h q.2) = r), e j q.1 q.2 := by
+        (Fin.take _ h q.1, Fin.take _ h q.2) = r), e j q.1 q.2 := by
     intro i j h r
     refine tendsto_nhds_unique (hEe i r.1 r.2) ?_
     have : ∀ n, E (ψ n) i r.1 r.2 = ∑ q ∈ Finset.univ.filter
-        (fun q : (Fin j → Bool) × (Fin j → Bool) => (res h q.1, res h q.2) = r),
+        (fun q : (Fin j → Bool) × (Fin j → Bool) => (Fin.take _ h q.1, Fin.take _ h q.2) = r),
           E (ψ n) j q.1 q.2 := fun n => by
       simp only [hE_def]
-      rw [← Finset.sum_div, ← res_comp_pre (β (ψ n)) h, esum_comp, Prod.mk.eta]
+      rw [← Finset.sum_div, ← take_comp_bitPrefix (β (ψ n)) h, labelWeight_comp, Prod.mk.eta]
     simp only [this]
     exact tendsto_finsetSum _ fun q _ => hEe j q.1 q.2
-  have hcell := unitI_cellOf ha0 ha1 ha2
+  have hcell := unitMeasure_real_binaryCell ha0 ha1 ha2
   -- the limit graphon
-  refine ⟨fun x y => limK a e (x, y),
-    ⟨measurable_limK a e, fun x y => limK_swap hsymm x y, fun x y => limK_mem a e (x, y)⟩,
+  refine ⟨fun x y => binaryLimitKernel a e (x, y),
+    ⟨measurable_binaryLimitKernel a e, fun x y => binaryLimitKernel_swap hsymm x y,
+        fun x y => binaryLimitKernel_mem a e (x, y)⟩,
     fun k F _ => ?_⟩
   obtain ⟨τ, hτ⟩ := hG k F
-  suffices hτW : τ = graphonHomDensity F (fun x y => limK a e (x, y)) by
+  suffices hτW : τ = graphonHomDensity F (fun x y => binaryLimitKernel a e (x, y)) by
     rw [← hτW]
     exact hτ
   -- at level `k₀`, the limit density is within `|E(F)| / (k₀ + 1)` of the step kernel's density
   have hlevel : ∀ k₀ : ℕ, |τ - graphonHomDensity F
-      (fun x y => stepK a e (bitLevel (k₀ + 1)) (x, y))| ≤
+      (fun x y => binaryStepKernel a e (bitLevel (k₀ + 1)) (x, y))| ≤
         F.edgeFinset.card * (1 / ((k₀ : ℝ) + 1)) := by
     intro k₀
     set j := bitLevel (k₀ + 1) with hj
     let DtA : ℕ → Sym2 (Fin j → Bool) → ℝ := fun n => Sym2.lift
       ⟨fun s s' => E n j s s' / (A n j s * A n j s'), fun s s' => by
-        simp only [hE_def, esum_comm (pre (β n) j) _ s s', mul_comm (A n j s)]⟩
+        simp only [hE_def, labelWeight_comm (bitPrefix (β n) j) _ s s', mul_comm (A n j s)]⟩
     let Dt : Sym2 (Fin j → Bool) → ℝ := Sym2.lift
-      ⟨stepD a e j, fun s s' => by simp only [stepD, hsymm j s s', mul_comm (a j s)]⟩
-    have hΦ : ∀ n, homDensity F (partitionAverage (labelPartition (pre (β n) j))
+      ⟨binaryStepWeight a e j,
+          fun s s' => by simp only [binaryStepWeight, hsymm j s s', mul_comm (a j s)]⟩
+    have hΦ : ∀ n, homDensity F (partitionAverage (labelPartition (bitPrefix (β n) j))
         (adjWeight (G n))) = ∑ σ : Fin k → (Fin j → Bool),
           (∏ i, A n j (σ i)) * homWeight F (DtA n) σ := by
       intro n
-      rw [homDensity_partitionAverage F (pre (β n) j) (adjWeight (G n)) (DtA n)]
+      rw [homDensity_partitionAverage F (bitPrefix (β n) j) (adjWeight (G n)) (DtA n)]
       · simp only [Fintype.card_fin, hA_def]
       · intro x y
         rw [partitionAverage_labelPartition]
@@ -1164,30 +1286,30 @@ public theorem exists_graphon_limit {N : ℕ → ℕ} (G : ∀ n, SimpleGraph (F
           F.edgeFinset.card * (1 / ((k₀ : ℝ) + 1)) := by
       intro n
       have hcount := abs_homDensity_sub_homDensity_le F (adjWeight (G n))
-        (partitionAverage (labelPartition (pre (β n) j)) (adjWeight (G n)))
+        (partitionAverage (labelPartition (bitPrefix (β n) j)) (adjWeight (G n)))
         (adjWeight_mem_unitInterval _) (partitionAverage_mem _ (hw01 n))
       rw [hΦ n] at hcount
       exact hcount.trans (mul_le_mul_of_nonneg_left (hβ n k₀) (Nat.cast_nonneg _))
     have hlimΦ : Tendsto (fun n => ∑ σ : Fin k → (Fin j → Bool),
         (∏ i, A (ψ n) j (σ i)) * homWeight F (DtA (ψ n)) σ) atTop
-          (𝓝 (graphonHomDensity F (fun x y => stepK a e j (x, y)))) := by
+          (𝓝 (graphonHomDensity F (fun x y => binaryStepKernel a e j (x, y)))) := by
       rw [graphonHomDensity_stepK hcell F j Dt (fun s s' => by simp [Dt])]
       exact tendsto_sum_prod_homWeight F (fun s => hAa j s) (fun s s' => hEe j s s')
         (fun n s => hA01 _ j s) (fun n s s' => hEle _ j s s') (fun n => DtA (ψ n))
-        (fun n s s' => by simp [DtA]) Dt (fun s s' => by simp [Dt, stepD])
+        (fun n s s' => by simp [DtA]) Dt (fun s s' => by simp [Dt, binaryStepWeight])
     have hτψ : Tendsto (fun n => homDensity F (adjWeight (G (ψ n)))) atTop (𝓝 τ) :=
       hτ.comp hψ.tendsto_atTop
     exact le_of_tendsto' ((hτψ.sub hlimΦ).abs) fun n => hn (ψ n)
   -- let the level tend to infinity
   have hconv : Tendsto (fun k₀ : ℕ => graphonHomDensity F
-      (fun x y => stepK a e (bitLevel (k₀ + 1)) (x, y))) atTop
-        (𝓝 (graphonHomDensity F (fun x y => limK a e (x, y)))) :=
+      (fun x y => binaryStepKernel a e (bitLevel (k₀ + 1)) (x, y))) atTop
+        (𝓝 (graphonHomDensity F (fun x y => binaryLimitKernel a e (x, y)))) :=
     (tendsto_graphonHomDensity_stepK hcell hres hle hsymm F).comp
       (bitLevel_strictMono.tendsto_atTop.comp (tendsto_add_atTop_nat 1))
   have hbound : Tendsto (fun k₀ : ℕ => (F.edgeFinset.card : ℝ) * (1 / ((k₀ : ℝ) + 1))) atTop
       (𝓝 0) := by
     simpa using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul (F.edgeFinset.card : ℝ)
-  have h0 : |τ - graphonHomDensity F (fun x y => limK a e (x, y))| ≤ 0 :=
+  have h0 : |τ - graphonHomDensity F (fun x y => binaryLimitKernel a e (x, y))| ≤ 0 :=
     le_of_tendsto_of_tendsto' ((tendsto_const_nhds.sub hconv).abs) hbound hlevel
   exact sub_eq_zero.1 (abs_nonpos_iff.1 h0)
 

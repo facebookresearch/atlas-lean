@@ -11,3 +11,4 @@
 - [The splitting field of the resolvent as a fixed field](the-resolvent-fixed-field.md)
 - [Determining a quartic Galois group from its cubic resolvent](quartic-group-from-resolvent-degree.md)
 - [The kernel of the action on the three pairings of four letters](four-letter-pairing-action-kernel.md)
+- [Transitive subgroups of the symmetric group on three letters](transitive-subgroups-of-s3.md)

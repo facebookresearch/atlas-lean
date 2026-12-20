@@ -1,7 +1,11 @@
 # Cache-oblivious algorithms
 
 - [The ideal-cache model](the-ideal-cache-model.md)
-- [Cache complexity and cache-oblivious algorithms](cache-complexity-and-cache-oblivious-algorithms.md)
+- [Cache-aware and cache-oblivious algorithms](cache-algorithm.md)
+- [Data-word accesses of a RAM step](ram-step-accesses.md)
+- [Completed RAM access trace](ram-trace.md)
+- [Work and cache complexity](execution-costs.md)
+- [The tall-cache assumption](tall-cache.md)
 - [k-mergers](k-mergers.md)
 - [A k-merger fits in quadratic space](a-k-merger-fits-in-quadratic-space.md)
 - [Circular queues cost one miss per line](circular-queues-cost-one-miss-per-line.md)

@@ -4,7 +4,7 @@ Let $f_0$ be the unique normalized newform of weight $2$ and level $37$ with
 $f_0(-1/(37\tau)) = -37 \tau^2 f_0(\tau)$ (sign $\varepsilon(f_0) = 1$); it is the newform attached to the
 elliptic curve $E_0 \colon y^2 + y = x^3 + x^2 - 23x - 50$ of conductor $37$. Let
 $\chi_0 = \left(\frac{-139}{\cdot}\right)$ and let $f_1 = f_0 \otimes \chi_0$ be the
-[twist](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-of-newform.md) of $f_0$ by $\chi_0$, a
+[twist](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-characterization.md) of $f_0$ by $\chi_0$, a
 normalized newform of weight $2$ and level $37 \cdot 139^2 = 714877$, with sign
 $\varepsilon(f_1) = \chi_0(-37) \varepsilon(f_0) = -1$. Then
 
@@ -45,7 +45,7 @@ analytic rank-one case of the same circle of results.
 ## Depends on
 
 - [Kronecker symbol](../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md), for $\chi_0$
-- [Twists of weight-two newforms by quadratic characters](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-of-newform.md), for $f_1$ and its sign
+- [Twists of weight-two newforms by quadratic characters](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-characterization.md), for [$f_1$](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-level.md) and [its sign](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-sign.md)
 
 ## Proof depends on
 

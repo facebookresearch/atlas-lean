@@ -5,10 +5,6 @@ $I_1, \dots, I_n$ be intervals of $\mathbb{N}$ (sets of consecutive natural numb
 or unbounded). Then $J \cap (I_1 \times \cdots \times I_n)$ is M-convex. The empty set counts as
 M-convex.
 
-## Depends on
-
-- [M-convex sets](is-mconvex.md)
-
 ## Sources
 
 - P. Brändén and J. Huh, *Lorentzian polynomials*, arXiv:1902.03719v8, proof of Lemma 2.8

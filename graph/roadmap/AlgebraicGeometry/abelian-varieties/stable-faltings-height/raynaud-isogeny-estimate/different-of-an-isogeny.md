@@ -39,15 +39,14 @@ of the kernel.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- the Lie algebra of a smooth group scheme over $\mathcal{O}$, a free module of rank its relative
-  dimension, and $\omega_{\mathcal{A}} = \det(\operatorname{Lie} \mathcal{A})^\vee$;
-- the computation of $\omega_{\mathcal{M}/\mathcal{O}}$ for the locally complete intersection
-  $\mathcal{M} \subset \mathcal{A}^0$ (item 2, *Hauteurs et isogénies*, p. 202);
-- the trace formalism for a finite flat morphism of smooth schemes and its isomorphism
-  $\omega_{X/S} \otimes \omega_{Y/S}^{-1} \cong \mathcal{H}om_{\mathcal{O}_Y}(\mathcal{O}_X,
-  \mathcal{O}_Y)$ (p. 203, which recalls it from the appendix of Mazur and Roberts), for item 3.
+- Define the Lie algebra $\operatorname{Lie} G$ of a [group scheme](../../flatness-and-etaleness-criteria-steps/group-schemes-over-a-base.md) $G$ over $\operatorname{Spec} \mathcal{O}$ (used without definition in Raynaud, *Hauteurs et isogénies*, §1.3, p. 202).
+- Define the sheaf $\omega_{X/S}$ of relative differential forms of maximal degree of a [smooth](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md) morphism $X \to S$ (used without definition in Raynaud, *Hauteurs et isogénies*, §1.3, p. 202).
+- Define finite morphisms of schemes (used without definition in Raynaud, *Hauteurs et isogénies*, §1.3, p. 203).
+- Define the different of a finite, generically étale $\mathcal{O}$-algebra, for $\mathcal{O}$ as in [Extension of an isogeny to Néron models](extension-of-an-isogeny-to-neron-models.md) (used without definition in Raynaud, *Hauteurs et isogénies*, §1.3, p. 204).
+- Prove that for $\mathcal{O}$ as in [Extension of an isogeny to Néron models](extension-of-an-isogeny-to-neron-models.md) and a [smooth](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md) [group scheme](../../flatness-and-etaleness-criteria-steps/group-schemes-over-a-base.md) $G$ over $\operatorname{Spec} \mathcal{O}$ with unit section $\varepsilon$, $\varepsilon^* \omega_{G/\mathcal{O}} \cong \det(\operatorname{Lie} G)^\vee$ (stated without proof in Raynaud, *Hauteurs et isogénies*, §1.3, p. 202).
+- Define the trace $\operatorname{Tr} \colon u_* \omega_{X/S} \to \omega_{Y/S}$ of a finite [flat](../../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md) morphism $u \colon X \to Y$ of [smooth](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md) $S$-schemes of the same relative dimension $n$ (used without definition in Raynaud, *Hauteurs et isogénies*, §1.3, p. 203, citing B. Mazur and L. Roberts, *Local Euler characteristics*, Invent. Math. 9 (1970), appendix).
+- Prove that for a finite [flat](../../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md) morphism $u \colon X \to Y$ of [smooth](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md) $S$-schemes of the same relative dimension $n$, its trace satisfies $\operatorname{Tr}(f\, u^* \eta) = \operatorname{Tr}_{X/Y}(f)\, \eta$ for local sections $f$ of $\mathcal{O}_X$ and $\eta$ of $\omega_{Y/S}$, where $\operatorname{Tr}_{X/Y}$ is the [algebra trace](../../../../RingTheory/algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/algebra-trace.md) of the finite locally free $\mathcal{O}_Y$-algebra $u_* \mathcal{O}_X$ (used without proof in Raynaud, *Hauteurs et isogénies*, §1.3, p. 203, citing B. Mazur and L. Roberts, *Local Euler characteristics*, Invent. Math. 9 (1970), appendix).
+- Prove that for a finite [flat](../../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md) morphism $u \colon X \to Y$ of [smooth](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md) $S$-schemes of the same relative dimension $n$, the map $u_* \omega_{X/S} \to \mathcal{H}om_{\mathcal{O}_Y}(u_* \mathcal{O}_X, \omega_{Y/S})$, $\omega \mapsto (f \mapsto \operatorname{Tr}(f \omega))$, is an isomorphism (used without proof in Raynaud, *Hauteurs et isogénies*, §1.3, p. 203, citing B. Mazur and L. Roberts, *Local Euler characteristics*, Invent. Math. 9 (1970), appendix).
 
 ## Depends on
 
@@ -55,6 +54,14 @@ This node is still to be broken down. A good expansion states and links:
   $u^0$, $\mathcal{M}$ and the finite part $\widehat{\mathcal{M}}$
 - [Néron model of an abelian variety](../../neron-model.md)
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties
+- [Smooth morphisms of schemes](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
+- [Group schemes over a base](../../flatness-and-etaleness-criteria-steps/group-schemes-over-a-base.md)
+- [Flat morphisms of schemes](../../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md)
+- [Trace of an element of a commutative algebra](../../../../RingTheory/algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/algebra-trace.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

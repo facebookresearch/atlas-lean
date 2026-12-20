@@ -4,6 +4,10 @@ The Fourier transform represents the negative Laplacian on Euclidean space by mu
 
 - [Fourier multiplier on its maximal $L^2$ domain](fourier-multiplier-on-its-maximal-domain.md)
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
+- [Maximal multiplication operator on $L^2$](maximal-multiplication-operator.md)
+- [Dense domain of a maximal multiplication operator](dense-domain-of-a-maximal-multiplication-operator.md)
+- [Adjoint of a maximal multiplication operator](adjoint-of-a-maximal-multiplication-operator.md)
+- [Self-adjointness of a real maximal multiplication operator](self-adjointness-of-a-real-maximal-multiplication-operator.md)
 - [Relative operator bound from unit-cell square masses](relative-operator-bound-from-unit-cell-square-masses.md)
 - [Self-adjointness of the free Laplacian](self-adjointness-of-the-free-laplacian.md)
 - [Smooth compactly supported functions are a core for the free Laplacian](test-functions-are-a-core-for-the-free-laplacian.md)
@@ -16,3 +20,4 @@ The Fourier transform represents the negative Laplacian on Euclidean space by mu
 - [Radial Green kernel of the free resolvent](radial-green-kernel-of-the-free-resolvent.md)
 - [Hankel kernel for functions of the free Laplacian](hankel-kernel-for-functions-of-the-free-laplacian.md)
 - [Large-time position probability from initial momentum](large-time-position-probability-from-initial-momentum.md)
+- [Bounded invertibility of the shifted free Laplacian](free-laplacian-resolvent-bounded-invertibility.md)

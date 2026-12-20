@@ -1,6 +1,6 @@
 # Normalized equal-row Hermite remainder
 
-Let $n\ge 1$ be an integer. Use the probabilists’ Hermite polynomials in $\mathbb Z[x]$, given by $\mathrm{He}_0=1$, $\mathrm{He}_1=x$, and $\mathrm{He}_{k+1}=x\mathrm{He}_k-k\mathrm{He}_{k-1}$ for integers $k\ge 1$. For the partition $(n,n)$ of $2n$, the increasing Hermite degree indices are $n,n+1$. With primes denoting formal derivatives, the Wronskian is
+Let $n\ge 1$ be an integer. Use the probabilists’ Hermite polynomials in $\mathbb Z[x]$, given by $\mathrm{He}_0=1$, $\mathrm{He}_1=x$, and $\mathrm{He}_{k+1}=x\mathrm{He}_k-k\mathrm{He}_{k-1}$ for integers $k\ge 1$. For the [partition](../../../../../Combinatorics/tilings-board-placements/tilings-of-the-symmetric-group-by-transpositions/partition-shape.md) $(n,n)$ of $2n$, the increasing Hermite degree indices are $n,n+1$. With primes denoting formal derivatives, the Wronskian is
 
 $$
 \operatorname{Wr}(\mathrm{He}_n,\mathrm{He}_{n+1})(x)=\begin{vmatrix}\mathrm{He}_n(x)&\mathrm{He}_{n+1}(x)\\\mathrm{He}'_n(x)&\mathrm{He}'_{n+1}(x)\end{vmatrix}.
@@ -11,16 +11,6 @@ The normalized Hermite Wronskian is $\mathrm{He}_{(n,n)}(x)=\operatorname{Wr}(\m
 $$
 R_{(n,n)}(x)=\operatorname{Wr}(\mathrm{He}_n,\mathrm{He}_{n+1})(x)=\mathrm{He}_n(x)\mathrm{He}'_{n+1}(x)-\mathrm{He}'_n(x)\mathrm{He}_{n+1}(x).
 $$
-
-## Depends on
-
-- [Polynomials in one variable over a semiring](../../polynomial-ring.md)
-- [Integer partition as a list of row lengths](../../../../../Combinatorics/tilings-board-placements/tilings-of-the-symmetric-group-by-transpositions/partition-shape.md)
-- [Wronskian of a finite family of polynomials](../polynomial-wronskian.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

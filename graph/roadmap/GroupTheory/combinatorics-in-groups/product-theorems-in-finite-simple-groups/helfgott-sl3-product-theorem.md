@@ -24,6 +24,10 @@ None.
 
 ## Expansion
 
+- Prove that $|A|\le|\mathrm{SL}_3(\mathbb F_p)|^{1-\delta}$ implies $|A|<p^{8-\delta}$ (Helfgott, 2011, proof of the Main Theorem, §10.1, p. 845).
+- Prove that, for every $\eta>0$, a generating set $A\subseteq\mathrm{SL}_3(\mathbb F_p)$ with $|A|\le p^{4-\eta}$ or $p^{4+\eta}\le|A|\le p^{8-\eta}$ satisfies $|A\cdot A\cdot A|\ge c|A|^{1+\varepsilon}$ with $c,\varepsilon>0$ depending only on $\eta$ (Helfgott, 2011, Proposition 6.3, p. 816).
+- Prove that, for every $\eta>0$, a generating set $A\subseteq\mathrm{SL}_3(\mathbb F_p)$ with $p^{3.2+\eta}\le|A|\le p^{8-\eta}$ satisfies $|A\cdot A\cdot A|\ge c|A|^{1+\varepsilon}$ with $c,\varepsilon>0$ depending only on $\eta$ (Helfgott, 2011, Proposition 9.6, p. 844).
+
 Decompose Helfgott's $\mathrm{SL}_3(\mathbb{F}_p)$ theorem into: (1) escape from proper subvarieties and construction of regular semisimple elements in $A^k$, (2) upper and lower bounds on intersections $|A^k \cap T|$ with maximal tori $T$ and on the number of conjugacy classes meeting $A^k$ (the $\mathrm{SL}_3$ precursor to Larsen–Pink dimensional estimates), (3) growth in proper parabolic and Borel subgroups using sum-product estimates in $(\mathbb{F}_p)^n$ and the $\mathrm{SL}_2(\mathbb{F}_p)$ product theorem, and (4) pivot/orbit arguments assembling polynomial tripling growth for all scales $|A| < |\mathrm{SL}_3(\mathbb{F}_p)|^{1 - \delta}$.
 
 ## Sources

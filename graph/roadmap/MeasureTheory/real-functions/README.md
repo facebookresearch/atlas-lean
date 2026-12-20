@@ -8,3 +8,4 @@ Absolutely continuous, Lipschitz and bounded-variation functions of a real varia
 - [Jordan decomposition of continuous functions of bounded variation](functions-of-bounded-variation/README.md)
 - [The indicator of an interval agrees almost everywhere with no continuous function](almost-everywhere-continuous-functions/README.md)
 - [Slope sums of absolutely continuous functions with Lᵖ derivative](interval-slope-energy/README.md)
+- [Borel's growth lemma](borel-s-growth-lemma/README.md)

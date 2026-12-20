@@ -5,7 +5,7 @@ This node is still to be broken down. It covers Sen's theorem relating the Sen o
 ## Depends on
 
 - [Sen's operator of a C-representation](sen-operator.md), for $\Theta$
-- [Cyclotomic character and Tate twists](../../../../cyclotomic-character-and-tate-twists.md), for $\chi$ and the cyclotomic tower
+- [Cyclotomic character and Tate twists](../../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for $\chi$ and the cyclotomic tower
 
 ## Proof depends on
 
@@ -17,7 +17,7 @@ This node is still to be broken down. It covers Sen's theorem relating the Sen o
 - [Herbrand's theorem](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/herbrand-s-theorem.md), for Herbrand's theorem, used in §4.4.2
 - [The Ax–Sen–Tate theorem for a closed subgroup, for a complete field of characteristic `0` and residue characteristic `p`, with no norm hypothesis](../../../galois-invariants-of-the-p-adic-complex-numbers/forall-mem-map-eq-iff-mem-closure-fixed-2.md), for the fixed field of $G_\infty$ in $C$ being the completion $\hat L$ of its fixed field $L$ in $\bar K$ (Fontaine–Ouyang, Proposition 4.9)
 - [The Ax–Sen lemma in characteristic `0`](../../../galois-invariants-of-the-p-adic-complex-numbers/exists-sub-lt-rpow-neg-mul.md), for Proposition 4.3, which gives the matrices $M_n$ of (4.24) and the element $y$ in the proof of Lemma 4.48
-- [Cyclotomic character and Tate twists](../../../../cyclotomic-character-and-tate-twists.md), for $\chi$ having infinite image, used at the end of the proof
+- [Cyclotomic character and Tate twists](../../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for $\chi$ having infinite image, used at the end of the proof
 - the $p$-adic Lie group facts and §4.4.2, listed under Expansion
 
 ## Expansion

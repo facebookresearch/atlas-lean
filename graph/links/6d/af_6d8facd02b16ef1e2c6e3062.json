@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/sets-functions-relations/axiom-of-choice/choice-equivalences-proof/choice-iff-choice-functions.md"}], "id": "af_6d8facd02b16ef1e2c6e3062", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/sets-functions-relations/axiom-of-choice/choice-equivalences-proof/choice-iff-choice-functions.md"}], "id": "af_6d8facd02b16ef1e2c6e3062", "object": [{"location": {"declaration": "Cslib.Logic.FOL.zfTheory_provable_choice_iff_choiceFunctions"}}]}

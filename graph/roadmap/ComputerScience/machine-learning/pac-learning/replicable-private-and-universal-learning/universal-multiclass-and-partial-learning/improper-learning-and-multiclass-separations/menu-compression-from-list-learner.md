@@ -21,11 +21,14 @@ such that for every $\mathcal{H}$-realizable sample $S = ((x_1, y_1), \dots, (x_
 
 ## Expansion
 
-A complete expansion isolates the two ingredients of Lemma 39 in Brukhim, Carmon, Dinur, Moran, and Yehudayoff (2022):
-
-1. **Weak list-covering step from Proposition 32.** Apply the finite-DS list learner on $d_{\mathrm{DS}} + t$ examples (which covers at least a $(t + 1) / (d_{\mathrm{DS}} + t + 1)$ fraction of any empirical distribution on $S$ using menus of size $\binom{d_{\mathrm{DS}} + t}{t}$) to find one subsample of size $d_{\mathrm{DS}} + t$ covering that fraction of the currently uncovered examples.
-2. **Greedy set-cover iteration.** Repeat for $\ell = \lfloor \frac{d_{\mathrm{DS}} + t + 1}{t + 1} \log(2 n) \rfloor$ rounds, concatenating the $\ell$ subsamples into $S'$ of size $r_1 = \ell (d_{\mathrm{DS}} + t)$ and outputting the union of the $\ell$ menus (of cardinality at most $\ell \binom{d_{\mathrm{DS}} + t}{t} \le \binom{d_{\mathrm{DS}} + t + 1}{t + 1} \log(2n)$).
+- Define, with $\log$ to base $2$, $\ell=\lfloor\frac{d_{\mathrm{DS}}+t+1}{t+1}\log(2n)\rfloor$, $\alpha=\frac{t+1}{d_{\mathrm{DS}}+t+1}$, and the reconstruction $\rho_1$ that splits a sample $S'$ of size $r_1=(d_{\mathrm{DS}}+t)\ell$ into $\ell$ contiguous blocks $S_1',\dots,S_\ell'$ of size $d_{\mathrm{DS}}+t$ and outputs the menu $\mu(x)=\bigcup_{j=1}^\ell\mu_j(x)$, where $\mu_j=L_{\mathcal H,t}(S_j')$ is the $\binom{d_{\mathrm{DS}}+t}{t}$-menu of the finite-DS list learner on $S_j'$ (Brukhim et al., 2022, arXiv:2203.01550v1, Section 4.4, proof of Lemma 39).
+- Prove that the menu $\mu$ has list size at most $\binom{d_{\mathrm{DS}}+t+1}{t+1}\log(2n)$ (stated without proof in Brukhim et al., 2022, arXiv:2203.01550v1, Section 4.4, proof of Lemma 39).
+- Prove that for a sample $S'_1$ of $d_{\mathrm{DS}}+t$ independent draws from the uniform distribution on the $n$ examples of an $\mathcal H$-realizable $S$, the expected number of examples $(x_i,y_i)$ of $S$ with $y_i\in\mu_1(x_i)$, where $\mu_1=L_{\mathcal H,t}(S'_1)$, is at least $\alpha n$ (Brukhim et al., 2022, arXiv:2203.01550v1, Section 4.4, proof of Lemma 39).
+- Prove that some subsample $S'_1$ of $d_{\mathrm{DS}}+t$ examples of $S$ has $y_i\in\mu_1(x_i)$ for at least $\alpha n$ examples $(x_i,y_i)$ of $S$ (Brukhim et al., 2022, arXiv:2203.01550v1, Section 4.4, proof of Lemma 39).
+- Prove that for every nonempty set $R$ of examples of $S$ some subsample $S'_j$ of $d_{\mathrm{DS}}+t$ examples of $R$ has $\mu_j=L_{\mathcal H,t}(S'_j)$ with $y_i\in\mu_j(x_i)$ for at least $\alpha|R|$ examples of $R$ (Brukhim et al., 2022, arXiv:2203.01550v1, Section 4.4, proof of Lemma 39).
+- Prove that $(1-\alpha)^\ell n<1$ (stated without proof in Brukhim et al., 2022, arXiv:2203.01550v1, Section 4.4, proof of Lemma 39).
 
 ## Sources
 
 - N. Brukhim, D. Carmon, I. Dinur, S. Moran, and A. Yehudayoff, *A characterization of multiclass learnability*, Proceedings of the 63rd IEEE Annual Symposium on Foundations of Computer Science (FOCS 2022), 943–955, Proposition 32 and Lemma 39. <https://doi.org/10.1109/FOCS54457.2022.00093>
+- arXiv:2203.01550v1 (2022), read; published as N. Brukhim, D. Carmon, I. Dinur, S. Moran and A. Yehudayoff, *Proceedings of the 63rd IEEE Annual Symposium on Foundations of Computer Science* (FOCS 2022), 943–955.
