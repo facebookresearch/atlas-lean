@@ -101,7 +101,8 @@ determinant and minimum identify the fourth powers of the Hermite invariants as 
 respectively.
 
 Source: Pete L. Clark, *Geometry of Numbers with Applications to Number Theory*, §9.4,
-worked dimension-four comparison, p. 46, <https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf#page=46>. The complete shells and coordinate identifications are derived from the two printed forms. -/
+worked dimension-four comparison, p. 46 (not read; unverified). The complete shells and
+coordinate identifications are derived from the two printed forms. -/
 public theorem quaternary_hermite_minimal_shells :
     (∀ b v, v ≠ 0 → 1 ≤ clarkFourForm b v) ∧
     Nat.card {v // clarkFourForm false v=1} = 20 ∧ Nat.card {v // clarkFourForm true v=1} = 24 ∧
