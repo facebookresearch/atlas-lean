@@ -51,8 +51,10 @@ private lemma regular {k : Type*} [Field k] (two : (2 : k) ≠ 0) {X Y U Z a b :
 
 /-- **The smooth projective model of the negative quartic has no real or rational point.**
 The curve $y^2=-x^4-1$ has a smooth projective model in $\mathbb P^3$ with coordinates $[X:Y:U:Z]$,
-given by two quadrics whose chart $Z=1$ is $U=X^2$, $Y^2=-X^4-1$. It has no real, hence no rational,
-point. Its two points at infinity have $X=0$ and $(Y/U)^2=-1$.
+given by the two quadrics $X^2=UZ$ and $Y^2+U^2+Z^2=0$. It has no real, hence no rational, point.
+Over every field with $2 \ne 0$, its chart $Z=1$ is $U=X^2$, $Y^2=-X^4-1$, the gradients of the
+two quadrics are linearly independent at every nonzero solution, and its nonzero solutions with
+$Z=0$ are exactly those with $X=0$, $U\ne0$ and $(Y/U)^2=-1$.
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 1,
 slide 7, <https://math.mit.edu/classes/18.783/2019/Lecture1.pdf#page=7>.
