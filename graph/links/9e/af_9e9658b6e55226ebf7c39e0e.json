@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/spectral-norms-sparsity-and-spectra-of-formulas/sparse-sign-spectrum-gap.md"}], "id": "af_9e9658b6e55226ebf7c39e0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.sparse_sign_spectrum_gap"}}]}

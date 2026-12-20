@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md"}], "id": "af_6ed160da52b42a69f552303d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.planarConvexHull"}}]}

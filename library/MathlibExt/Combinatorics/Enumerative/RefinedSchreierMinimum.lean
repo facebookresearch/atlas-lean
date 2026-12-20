@@ -255,29 +255,7 @@ private theorem fixed_counts (n l k : ℕ) (hk : 2 ≤ k) :
     · exact And.left
   rw [← hr]
   change refinedSchreierCardCount n l (k + 1) = partitionMinPartExactCount n (l + 1) k
-  by_cases hn : l + 1 ≤ n
-  · exact (partitionMinPartExactCount_eq_refined n l k hn hk).symm
-  · have hmul : l ≤ l * k := Nat.le_mul_of_pos_right l (by omega)
-    have hA : refinedSchreierCardCount n l (k + 1) = 0 := by
-      unfold refinedSchreierCardCount
-      apply Finset.card_eq_zero.mpr
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro A hA
-      obtain ⟨-, ⟨-, -, -, -, hstrong, a, ha, b, -, hab, hbn, _⟩, hcard⟩ :=
-        Finset.mem_filter.mp hA
-      have h := hstrong a ha
-      rw [hcard, Nat.mul_succ] at h
-      omega
-    have hP : partitionMinPartExactCount n (l + 1) k = 0 := by
-      change (fixedParts n l k).card = 0
-      apply Finset.card_eq_zero.mpr
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro P hP
-      obtain ⟨hge, hcard⟩ := mem_fixedParts.mp hP
-      obtain ⟨a, b, r, h⟩ := exists_topPair (hcard.symm ▸ hk)
-      have ha : a ∈ P.parts := by simp [h.1]
-      exact hn ((hge a ha).trans (Nat.Partition.le_of_mem_parts ha))
-    rw [hA, hP]
+  exact (partitionMinPartExactCount_eq_refined n l k hk).symm
 
 private theorem threshold_counts (n l k t : ℕ) (hk : 2 ≤ k) :
     (refinedAtLeast n l k t).card = (partsAtLeast n l k t).card := by
@@ -359,9 +337,8 @@ private theorem partitions_exact (n l k t : ℕ) :
     (Finset.card_filter_add_card_filter_not (s := partsAtLeast n l k t) p)
 
 -- The parameter range in the source includes `l + 1 ≤ n`; the count identity also holds below it.
-set_option linter.unusedVariables false in
 /-- **Refined Schreier sets with a given minimum and partitions with a given top gap.** Let
-$n$, $\ell$, $k$ and $q$ be natural numbers with $n \ge \ell + 1$, $k \ge 2$ and $q \ge 1$.
+$n$, $\ell$, $k$ and $q$ be natural numbers with $k \ge 2$ and $q \ge 1$.
 Let $F_{n,\ell}$ be the family of finite sets $A$ of natural numbers such that $A$ has largest
 element $n + 1$ and at least three elements, $A$ is sparse (the differences of consecutive
 elements, in increasing order, are non-decreasing) and $\ell$-strong Schreier
@@ -372,10 +349,12 @@ number $|E_{n,\ell+1,k,q-1}|$ of partitions of $n$ into exactly $k$ parts, all a
 $\ell + 1$, whose largest part exceeds the second largest part (counted with multiplicity) by
 exactly $q - 1$.
 
+The source also assumes $n \ge \ell + 1$; the identity holds without it, as derived here.
+
 Source: Kevin Beanland and Hùng Việt Chu, "On Schreier-Type
 Sets, Partitions, and Compositions", Lemma 11. -/
 theorem refinedSchreierCardMinCount_eq (n l k q : ℕ)
-    (hn : l + 1 ≤ n) (hk : 2 ≤ k) (hq : 1 ≤ q) :
+    (hk : 2 ≤ k) (hq : 1 ≤ q) :
     refinedSchreierCardMinCount n l (k + 1) (l * k + q) =
       partitionMinPartGapCount n (l + 1) k (q - 1) := by
   have h := refined_exact n l k (q - 1)

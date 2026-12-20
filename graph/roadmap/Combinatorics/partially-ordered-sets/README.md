@@ -25,3 +25,13 @@ Finite posets as combinatorial objects: Dilworth's and Mirsky's theorems, Erdős
 - [Stanley's formula for the Möbius number of the odd partition poset](odd-partition-poset-mobius-number.md)
 
 - [Subtree collapse in rooted tree orders](subtree-collapse-in-rooted-tree-orders/README.md)
+
+- [Weighted Erdős–Szekeres theorem for monotone subsequence sums (Erdős Problem 1026)](erdos-problem1026/README.md)
+
+- [Gowers–Long conjecture on two-increasing sequences of triples](increasing-triple-sequences/README.md)
+
+- [Möbius numbers of the partition lattice](partition-lattice-mobius/README.md)
+
+- [Decreasing subsequences of permutations covered by increasing classes](permutation-subsequence/README.md)
+
+- [Zeta polynomials and multichains](zeta-polynomial/README.md)

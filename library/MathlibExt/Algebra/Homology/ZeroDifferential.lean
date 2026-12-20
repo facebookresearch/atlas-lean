@@ -56,17 +56,6 @@ functor. This name retains the reconstruction object API without a second constr
 abbrev ofGraded (X : GradedObject I V) : HomologicalComplex V c :=
   (zeroDifferentialFunctor (C := V) c).obj X
 
-/-- The canonical graded-object construction has zero differentials. -/
-@[deprecated HomologicalComplex.zeroDifferentialFunctor_obj_d (since := "2026-12-03")]
-theorem ofGraded_zero (X : GradedObject I V) : ZeroDifferential (ofGraded (c := c) X) :=
-  zeroDifferentialFunctor_obj_d X
-
-/-- The raw reconstruction is the existing componentwise zero-differential functor. -/
-@[deprecated HomologicalComplex.zeroDifferentialFunctor (since := "2026-12-03")]
-abbrev ofGradedFunctor (V : Type u) [Category.{v} V] [HasZeroMorphisms V]
-    (c : ComplexShape I) : GradedObject I V ⥤ HomologicalComplex V c :=
-  zeroDifferentialFunctor (C := V) c
-
 /-- Lift the existing zero-differential functor into the full subcategory using
 its canonical differential equation. -/
 def fromGraded (V : Type u) [Category.{v} V] [HasZeroMorphisms V]

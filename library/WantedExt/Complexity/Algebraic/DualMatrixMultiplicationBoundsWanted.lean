@@ -21,8 +21,7 @@ actual field-input arithmetic circuits, not a supplied complexity function. The
 zero-aspect value two and output-cost lower bound are proved upstream.
 
 The stronger strict statements imply the catalogue's corresponding weak table
-rows; the Coppersmith exponent equality implies the weak `0.172` row. None of
-these consequences is claimed without the requested premise. The retained WXXZ
+rows. None of these consequences is claimed without the requested premise. The retained WXXZ
 introduction also allows divisions; its transfer to the selected division-free
 model is not proved. Exact tensor-rank and floor/ceiling transfers remain gaps.
 -/
@@ -36,15 +35,6 @@ namespace Cslib.Complexity.Algebraic.DualMatrixMultiplicationBoundsWanted
 open Cslib.Complexity.Algebraic
 
 universe u
-
-/-- **Coppersmith's rectangular exponent.** For every field $F$, the rectangular matrix
-multiplication exponent of the arithmetic-circuit model at aspect $0.172$ equals $2$: an
-$n \times \lceil n^{0.172} \rceil$ matrix times an $\lceil n^{0.172} \rceil \times n$ matrix costs
-$n^{2 + o(1)}$ arithmetic operations.
-
-Source: C15b/LGU2018 Section 1.1, Coppersmith's 1982 exponent equality. -/
-theorem_wanted coppersmith1982Exponent :
-    ∀ (F : Type u) [Field F], rectangularCircuitExponent F ((172 : ℝ) / 1000) = 2
 
 /-- **Coppersmith's 1997 bound on the dual exponent.** For every field $F$, the dual matrix
 multiplication exponent $\alpha(F)$ of the arithmetic-circuit model satisfies

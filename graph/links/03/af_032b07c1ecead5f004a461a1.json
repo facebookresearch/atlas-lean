@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/list-decoding-bounds/generic-reed-solomon-list-decoding-capacity/generic-matrix-2.md"}], "id": "af_032b07c1ecead5f004a461a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.GMMDS.genericMatrix"}}]}

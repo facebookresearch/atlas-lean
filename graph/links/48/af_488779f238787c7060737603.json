@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-functors-and-functor-categories/restriction/restriction-full-map.md"}], "id": "af_488779f238787c7060737603", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.restriction_fullMap"}}]}

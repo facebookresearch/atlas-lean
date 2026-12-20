@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/splitting-prism-degeneracy-descent/prism-degree-epi.md"}], "id": "af_21d28d42145ec6da39e49374", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Splitting.prismDegree_epi"}}]}

@@ -8,12 +8,12 @@ $$|G| \le 1 + k \sum_{j=0}^{D-1} (k - 1)^j.$$
 
 ## Depends on
 
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 - [Diameter and uniform eccentricity of a finite Cayley graph](cayley-graph-distance-and-word-length.md)
 
 ## Proof depends on
 
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 - [Diameter and uniform eccentricity of a finite Cayley graph](cayley-graph-distance-and-word-length.md)
 
 ## Remarks

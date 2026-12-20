@@ -71,9 +71,6 @@ theorem dyadicInterval_eq_preimage (k m : ℤ) :
     dyadicInterval k m = dyadicIndex k ⁻¹' {m} := by
   ext x; simp [mem_dyadicInterval_iff]
 
-theorem measurable_dyadicIndex (k : ℤ) : Measurable (dyadicIndex k) :=
-  Int.measurable_floor.comp (measurable_id.mul_const _)
-
 theorem measurableSet_dyadicInterval (k m : ℤ) : MeasurableSet (dyadicInterval k m) :=
   measurableSet_Ico
 
@@ -129,7 +126,8 @@ theorem measurable_dyadicAverage (k : ℤ) (f : ℝ → E) : Measurable (dyadicA
   have : dyadicAverage k f =
       (fun m : ℤ => ⨍⁻ y in dyadicInterval k m, ‖f y‖ₑ ∂volume) ∘ dyadicIndex k := rfl
   rw [this]
-  exact (measurable_of_countable _).comp (measurable_dyadicIndex k)
+  exact (measurable_of_countable _).comp
+    (Int.measurable_floor.comp (measurable_id.mul_const _))
 
 theorem measurable_dyadicMaximalFunction (f : ℝ → E) :
     Measurable (dyadicMaximalFunction f) :=
@@ -201,7 +199,8 @@ theorem mul_volume_window_le (f : ℝ → E) (c : ℝ≥0∞) (a b : ℤ) :
     rw [hj j (Finset.mem_Ico.1 hjm).2.le]
     exact hx' j hjm
   have hmeas : ∀ k, MeasurableSet (S k) := fun k => by
-    rw [hS k]; exact measurable_dyadicIndex k (MeasurableSet.of_discrete)
+    rw [hS k]
+    exact Int.measurable_floor.comp (measurable_id.mul_const _) MeasurableSet.of_discrete
   rw [hU, measure_biUnion_finset hd (fun k _ => hmeas k),
     lintegral_biUnion_finset hd (fun k _ => hmeas k), Finset.mul_sum]
   refine Finset.sum_le_sum fun k _ => ?_

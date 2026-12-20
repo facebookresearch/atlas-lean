@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/limits-of-diagrams/actual-cocone-colimit-transport/transported-leg.md"}], "id": "af_fae4298cd2a1fb785c96a423", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.ActualCoconeColimitTransport.transported_leg"}}]}

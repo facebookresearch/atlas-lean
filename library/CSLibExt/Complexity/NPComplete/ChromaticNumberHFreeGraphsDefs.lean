@@ -16,14 +16,29 @@ public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 /-!
 # CHROMATIC NUMBER OF H-FREE GRAPHS: definitions
 
-Instance well-formedness and the bitstring decision problem for CHROMATIC NUMBER OF `H`-FREE
-GRAPHS, restricting GRAPH COLORING (`CSLibExt.Complexity.NPComplete.GraphColoringDefs`) to graphs
-with no induced subgraph isomorphic to a fixed simple graph `H` on `Fin h` and a positive bound
-`K` on the number of colors.
+Fix a finite simple graph `H` on `Fin h`.
+INSTANCE: a finite simple undirected graph `G = (V, E)` with no induced subgraph isomorphic to `H`,
+and a positive integer `K`.
+QUESTION: is `G` properly `K`-colorable?
+
+This restricts GRAPH COLORING (`GraphColoringDefs`) to `H`-free graphs, reusing its instance type
+`GraphColoring.GraphColoringInstance`, graph `GraphColoring.Graph`, well-formedness
+`GraphColoring.WellFormed`, and question `GraphColoring.GraphColoringFeasible`. `WellFormed` adds
+`0 < K` and `¬ H.IsIndContained (GraphColoring.Graph i)`.
 
 Encoding: the instance is decoded from a bitstring with the repository's canonical
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
 instances, are no-instances.
+
+## References
+
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+  Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT4] GRAPH K-COLORABILITY (CHROMATIC
+  NUMBER) (not read; unverified).
+- D. Král', J. Kratochvíl, Zs. Tuza and G. J. Woeginger, "Complexity of coloring graphs without
+  forbidden induced subgraphs", Graph-Theoretic Concepts in Computer Science (WG 2001), Lecture
+  Notes in Computer Science 2204 (2001), 254-262, doi:10.1007/3-540-45477-2_23
+  (not read; unverified).
 -/
 
 @[expose] public section

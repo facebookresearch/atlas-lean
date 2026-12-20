@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bimodule/to-left-mod-smul.md"}], "id": "af_03059dc6d541ffee2884f52d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bimod.toLeftMod_smul"}}]}

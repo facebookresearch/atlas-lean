@@ -160,12 +160,14 @@ theorem precomp_unit_bijective (X Z : C) (hZ : W (η.app Z)) :
 variable (P : C → Prop) (himage : ∀ X, P (F.obj X))
 variable (hfixed : ∀ Z, P Z → W (η.app Z))
 
-include η hpreserve hunit hmap himage hfixed in
+include η hpreserve hmap himage hfixed in
 /-- The actual image/test class identifies all original maps inverted after the functor. -/
 theorem map_isIso_iff_homtests {X Y : C} (f : X ⟶ Y) :
     IsIso (W.Q.map (F.map f)) ↔
       ∀ Z, P Z → Function.Bijective
         (fun g : W.Q.obj Y ⟶ W.Q.obj Z => W.Q.map f ≫ g) := by
+  -- Every image `F.obj X` lies in the test class, which is fixed, so its unit is in `W`.
+  have hunit : ∀ X, W (η.app (F.obj X)) := fun X => hfixed _ (himage X)
   let P' : W.Localization → Prop := fun Z => P Z.as.obj
   have hI : ∀ X, P' ((localizedFunctor W F hpreserve).obj X) := by
     rintro ⟨⟨X⟩⟩

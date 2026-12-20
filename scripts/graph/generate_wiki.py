@@ -8,10 +8,11 @@ module contains `sorry`; `theorem_wanted` entries are stated results waiting
 for a proof, and `def_wanted` entries stay unstated, because Autoform counts a
 stated definition as defined.
 
-scripts/taxonomy.json is the wiki's editorial structure: its regions, the
-subjects inside them, each subject's fields and subfields, and where each Lean
-module or directory sits among them, under what title. Lean paths do not decide
-where an article appears.
+The taxonomy is the wiki's editorial structure: its core, graph/taxonomy.json,
+holds its regions, the subjects inside them and each subject's fields and
+subfields, and a file a module, graph/taxonomy/<module>.json, says where that Lean
+module or directory sits among them, under what title (read as one by
+read_taxonomy). Lean paths do not decide where an article appears.
 
 The wiki's pages are committed: sync_wiki.py seeded them once from generate()
 and adds pages for new declarations, and nothing here writes a file.
@@ -47,8 +48,10 @@ from autoform_cli.markdown import article_parts, link_targets, outside_fences  #
 from autoform_cli.status import DEFINITION_DECLARATIONS  # noqa: E402
 
 if __package__:
+    from . import fragments
     from . import graph_folder
 else:
+    import fragments
     import graph_folder
 
 # The wiki's folder, graph/ or blueprint/, whichever this checkout has (graph_folder).
@@ -64,7 +67,13 @@ RESERVED_HEADINGS = {"contents", "depends on", "mathematical overview", "proof d
 # The words around internal ids in a citation that names no work: "concept `jis_sem_…`; source statements `jis_…`".
 ID_WORDS = {"and", "block", "clause", "concept", "from", "frozen", "lines", "required", "source", "sources", "statement", "statements"}
 
-TAXONOMY = ROOT / "scripts" / "taxonomy.json"
+# The taxonomy's core, beside the folder of its placements (fragments.py), as the working tree has them: a run that
+# reads another tree's wiki (sync_wiki.relocated) keeps the working tree's taxonomy.
+TAXONOMY = VAULT / "taxonomy.json"
+# The placements, a file a module, graph/taxonomy/<module>.json (fragments.py).
+PLACEMENTS = VAULT / "taxonomy"
+# The bibliography: an entry a file, graph/references/<key>.bib (fragments.py).
+REFERENCES = VAULT / "references"
 TAXONOMY_SCHEMA = "atlas-wiki-taxonomy/v1"
 # Where a module the taxonomy does not place yet appears, so it is visible until someone places it.
 UNPLACED = {
@@ -155,8 +164,8 @@ def source_folder(library: str) -> str:
 
 
 def module_file(module: str | tuple[str, ...]) -> Path:
-    """The file of *module*, given as a path without `.lean` (as scripts/taxonomy.json keys it) or as its name's
-    components, relative to the repository root."""
+    """The file of *module*, given as a path without `.lean` (as the taxonomy keys it, graph/taxonomy/<module>.json) or
+    as its name's components, relative to the repository root."""
     parts = tuple(module.split("/")) if isinstance(module, str) else tuple(module)
     return Path(source_folder(parts[0]), *parts[1:]).with_suffix(".lean")
 
@@ -1006,8 +1015,14 @@ def topic_title(name: str) -> str:
     return humanize(name.removesuffix("Wanted"))
 
 
+def read_taxonomy() -> dict:
+    """The taxonomy beside TAXONOMY as one dict, the core's keys with `placements`, by module (fragments.read_taxonomy,
+    in either layout: scripts/taxonomy.json before the cutover); {} when there is none."""
+    return fragments.read_taxonomy(fragments.Worktree(TAXONOMY.parent.parent), TAXONOMY.parent.name)
+
+
 def load_taxonomy() -> dict:
-    taxonomy = json.loads(TAXONOMY.read_text(encoding="utf-8"))
+    taxonomy = read_taxonomy()
     if taxonomy.get("schema") != TAXONOMY_SCHEMA:
         raise SystemExit(f"{TAXONOMY.relative_to(ROOT)}: expected schema {TAXONOMY_SCHEMA}")
     return taxonomy
@@ -1039,7 +1054,7 @@ def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[
     `not-yet-classified/` field, whose topics the wiki makes for modules no placement covers, by their titles; and,
     with the taxonomy's *subjects*, on a name one of the field's subfields has, or a topic named as its field, whose
     pages go on the field's own page."""
-    where = TAXONOMY.relative_to(ROOT) if TAXONOMY.is_relative_to(ROOT) else TAXONOMY
+    where = PLACEMENTS.relative_to(ROOT) if PLACEMENTS.is_relative_to(ROOT) else PLACEMENTS
     found: dict[tuple[str, str], str] = {}
     for key, spot in sorted(placements.items()):
         if not isinstance(spot, dict) or "folder" not in spot:
@@ -1062,12 +1077,18 @@ def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[
     for subject, entry in ((subjects or {}).items()):
         for path, spec in taxonomy_folders(entry.get("fields", []) if isinstance(entry, dict) else []):
             fields[f"{subject}/{path}"] = (spec["title"], {sub["slug"] for sub in spec.get("subfields", [])})
+    # Each field's topics, in order, and each title's slug, worked out once: a folder is checked only against the
+    # topics of its own field.
+    in_field: dict[str, list[tuple[str, str]]] = defaultdict(list)
+    for other in sorted(topics) if found else []:
+        in_field[other[0]].append(other)
+    slug = functools.cache(slugify)
     for (to, title), folder in sorted(found.items()):
-        for other in sorted(topics):
-            if other[0] != to or other == (to, title):
+        for other in in_field.get(to, []):
+            if other == (to, title):
                 continue
-            theirs = found.get(other) or slugify(other[1])
-            if folder == theirs or re.fullmatch(re.escape(slugify(other[1])) + r"-\d+", folder):
+            theirs = found.get(other) or slug(other[1])
+            if folder == theirs or re.fullmatch(re.escape(slug(other[1])) + r"-\d+", folder):
                 raise SystemExit(f"{where}: topic {title!r} in {to} names the folder {folder!r}, which topic "
                                  f"{other[1]!r} of the field has or would be numbered to")
         if to in fields and (folder in fields[to][1] or same_title(title, fields[to][0])):
@@ -1111,26 +1132,25 @@ def names_a_work(citation: str) -> bool:
 
 
 _BIB_KEY = r"[A-Za-z][A-Za-z0-9_-]*"
-_BIB_ENTRY = re.compile(rf"(?m)^\s*@[A-Za-z]+\s*\{{\s*({_BIB_KEY})\s*,")
-_BIB_URL = re.compile(r'(?mi)^[ \t]*url[ \t]*=[ \t]*(?:\{([^}\n]*)\}|"([^"\n]*)")[ \t]*,?[ \t]*$')
 _CITATION = re.compile(rf"(?<![\\!])\[([^\[\]]+)\][ \t]*\[({_BIB_KEY})\]")
 
 
 @functools.cache
-def bibliography_urls(path: Path) -> dict[str, str]:
-    """Read keys and one-line URL fields from the repository bibliography, leaving BibTeX metadata alone."""
-    text = path.read_text(encoding="utf-8")
-    entries = list(_BIB_ENTRY.finditer(text))
+def bibliography_urls(folder: Path = REFERENCES) -> dict[str, str]:
+    """Read each key's URL field from the repository bibliography, an entry a file in *folder*
+    (fragments.read_references, in either layout: docs/references.bib before the cutover), each entry read as
+    fragments.bib_entry reads one, leaving BibTeX metadata alone."""
     urls = {}
-    for i, entry in enumerate(entries):
-        key = entry[1]
-        if key in urls:
-            raise ValueError(f"Duplicate bibliography key: {key}")
-        end = entries[i + 1].start() if i + 1 < len(entries) else len(text)
-        fields = _BIB_URL.findall(text[entry.end():end])
-        if len(fields) != 1:
-            raise ValueError(f"Bibliography key {key} needs one URL field on its own line")
-        url = fields[0][0] or fields[0][1]
+    for key, text in fragments.read_references(fragments.Worktree(folder.parent.parent), folder.parent.name).items():
+        try:
+            entry = fragments.bib_entry(text)
+        except ValueError as error:
+            raise ValueError(f"Bibliography key {key} needs one entry, @type{{{key}, ...}}: {error}") from None
+        if entry.key != key:
+            raise ValueError(f"Bibliography key {key} needs one entry, @type{{{key}, ...}}")
+        url = entry.fields.get("url")
+        if url is None:
+            raise ValueError(f"Bibliography key {key} needs one URL field")
         if not re.fullmatch(r"https?://[^\s<>\\]+", url):
             raise ValueError(f"Bibliography key {key} needs an HTTP(S) URL")
         urls[key] = url
@@ -1141,7 +1161,7 @@ def resolve_citation(citation: str) -> str:
     """Link known bibliography keys and leave other Markdown references as written."""
     def link(match: re.Match) -> str:
         label, key = match.groups()
-        url = bibliography_urls(ROOT / "docs" / "references.bib").get(key)
+        url = bibliography_urls(REFERENCES).get(key)
         return match[0] if url is None else f"[{label}](<{url}>)"
 
     if not _CITATION.search(citation):
@@ -1795,7 +1815,7 @@ def subject_tree(subject: str, targets: list[Target], taxonomy: dict) -> Contain
 
     fields = [node for spec in [*entry["fields"], UNPLACED] if (node := level(spec, spec["slug"]))]
     if at:
-        raise SystemExit(f"{TAXONOMY.relative_to(ROOT)}: {subject} places topics in unknown fields {sorted(at)}")
+        raise SystemExit(f"{PLACEMENTS.relative_to(ROOT)}: {subject} places topics in unknown fields {sorted(at)}")
     return Container(entry["title"], subject, fields, prose=entry["description"])
 
 
@@ -2157,10 +2177,8 @@ def generate(titles: dict | None = None, dependency_file: Path | None = None, re
     dependency edges from ``dependency_file`` (default sources/v2/lean-dependencies.json) when it exists.
     Every article's Target is added to ``rendered`` when given, and each documented declaration the Lean index
     lacks, as `path:line name`, to ``unindexed``; ``index`` is the project's, when already built."""
-    # The archived v1 release is not part of the wiki, and it declares many v2
-    # names again. Autoform selects neither declaration of a name declared twice,
-    # so indexing it would leave those articles unlinked. autoform/'s Lean files are AutoformBot's test fixtures.
-    index = index or index_project(ROOT, exclude_roots=("v1", "autoform"))
+    # autoform/'s Lean files are AutoformBot's test fixtures, not part of the wiki.
+    index = index or index_project(ROOT, exclude_roots=("autoform",))
     files: dict[Path, str] = {}
     # A page keeps the article id it had at its path, which is all the renderers take from the page before.
     ids_at = {path: entry["article_id"] for path, entry in committed_pages().items() if "article_id" in entry}
@@ -2177,8 +2195,8 @@ def generate(titles: dict | None = None, dependency_file: Path | None = None, re
     subjects = sorted(v2_by_subject)
     unplaced = sorted({"/".join(t.module) for ts in v2_by_subject.values() for t in ts if not placement(t.module, taxonomy["placements"])})
     if unplaced:
-        print(f"note: {len(unplaced)} modules have no place in {TAXONOMY.relative_to(ROOT)} yet, so their subjects list them "
-              f"as not yet classified: {', '.join(unplaced[:5])}{', ...' if len(unplaced) > 5 else ''}", file=sys.stderr)
+        print(f"note: {len(unplaced)} modules have no place in {PLACEMENTS.relative_to(ROOT)} yet, so their subjects "
+              f"list them as not yet classified: {', '.join(unplaced[:5])}{', ...' if len(unplaced) > 5 else ''}", file=sys.stderr)
     unsubjected = sorted(path for _, summary in v2_loaded.values() for path in summary["unsubjected"])
     if unsubjected:
         print(f"note: {len(unsubjected)} modules are in folders with no subject in {TAXONOMY.relative_to(ROOT)} or "

@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.ProfileVectorsDeBruijn
 public import Domains.Biology.ComputationalBiology.ProfileVectorsDeBruijnCardClosedProfilesIsThetaPrime
+public import Domains.Biology.ComputationalBiology.ProfileVectorsDeBruijnCardProfilesUnivIsThetaPrime
 
 /-!
 # Quasipolynomial counts of ℓ-gram profile vectors
@@ -33,8 +34,8 @@ The statements assume that `S` is nonempty and that `D(S)` is strongly connected
   the order `Θ'(n ^ (|S| - |V(S)|))` for all words, for words with a prescribed first node
   `z ∈ V(S)`, with a prescribed last node `z' ∈ V(S)`, and with prescribed equal first and last
   nodes `z ∈ V(S)`.
-* `card_profiles_univ_isThetaPrime`: for the set of all `ℓ`-grams over `q ≥ 1` letters the order
-  is `n ^ (q ^ ℓ - q ^ (ℓ - 1))`, for all words and for closed words.
+* `card_profiles_univ_isThetaPrime` is proved in
+  `Domains.Biology.ComputationalBiology.ProfileVectorsDeBruijnCardProfilesUnivIsThetaPrime`.
 
 The symbol `Θ'` is `IsThetaPrime`: `f = O(g)`, and `f(n) ≥ c g(n)` for some `c > 0` and all large
 `n` with `λ ∣ n - ℓ + 1` for some positive integer `λ`.
@@ -123,22 +124,5 @@ public theorem_wanted card_profilesFromTo_self_isThetaPrime {α : Type*} [Decida
     (hz : z ∈ nodes S) :
     IsThetaPrime (k + 1) (fun n => ((profilesFromTo S (n - k) z z).ncard : ℝ))
       (fun n => (n : ℝ) ^ (S.card - (nodes S).card))
-
-/-- **Order of growth for unrestricted ℓ-grams** (Kiah, Puleo and Milenkovic, Theorem 3.3 and
-Corollary 3.4 for `S = ⟦q⟧ ^ ℓ`). Let `q ≥ 1` and `k` be natural numbers and let `S` be the set of
-all `(k + 1)`-grams over `Fin q`. Then the numbers `|p𝓠(n;q,ℓ)|` and `|p𝓠̄(n;q,ℓ)|` of profile
-vectors of all words and of closed words of length `n` are both
-`Θ'(n ^ (q ^ ℓ - q ^ (ℓ - 1)))` for `ℓ = k + 1`.
-
-Source: H. M. Kiah, G. J. Puleo and O. Milenkovic, "Codes for DNA Sequence Profiles",
-arXiv:1502.00517 (2015), Theorem 3.3 and Corollary 3.4. -/
-public theorem_wanted card_profiles_univ_isThetaPrime (q k : ℕ) (hq : 0 < q) :
-    IsThetaPrime (k + 1)
-        (fun n => ((profiles (Finset.univ : Finset (Fin (k + 1) → Fin q)) (n - k)).ncard : ℝ))
-        (fun n => (n : ℝ) ^ (q ^ (k + 1) - q ^ k)) ∧
-      IsThetaPrime (k + 1)
-        (fun n =>
-          ((closedProfiles (Finset.univ : Finset (Fin (k + 1) → Fin q)) (n - k)).ncard : ℝ))
-        (fun n => (n : ℝ) ^ (q ^ (k + 1) - q ^ k))
 
 end WantedExt.Biology.ComputationalBiology.ProfileVectorsDeBruijnWanted

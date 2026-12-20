@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/manipulating-an-election/copeland-trial-score-eq-copeland-score.md"}], "id": "af_6e23f6173b9028a25ca1dbee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.copelandTrialScore_eq_copelandScore"}}]}

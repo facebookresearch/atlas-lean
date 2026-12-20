@@ -16,7 +16,7 @@ $$
 
 So, unlike the classical inverse problem, the Bayesian inverse problem is well posed: small changes
 in the data give small changes in the posterior, and hence, by the
-[control of expectations](../../convergence-of-measures/hellinger-distance/norm-integral-sub-integral-le-hellinger.md), in posterior means.
+[control of expectations](../../convergence-of-measures/distances-between-probability-measures/hellinger-distance/norm-integral-sub-integral-le-hellinger.md), in posterior means.
 
 This is Theorem 4.5 of Dashti and Stuart with $X' = X$ finite-dimensional and Assumptions 4.2 at the
 fixed radius $r$. For Gaussian noise and a continuous forward map with $|G(u)| \le M(\|u\|)$ one can

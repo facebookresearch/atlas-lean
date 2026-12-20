@@ -26,7 +26,8 @@ Size here counts operation gates, including literals; inputs, fan-out and output
 free. The gate bounds below describe these translations, not optimal costs.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Equivalence for positive input arity of
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Equivalence for positive input arity of
 the conditional-and-literals basis and the constant-free binary NAND basis is proved here.
 -/
 
@@ -38,7 +39,8 @@ namespace Cslib.Circuits.IfCirc
 the two bits $0$ and $1$.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The gate vocabulary of a conditional and
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The gate vocabulary of a conditional and
 literal bits is defined here. -/
 inductive Op where
   /-- **Conditional.** The symbol for $\mathrm{IF}(c,y,z)$. -/
@@ -49,7 +51,8 @@ inductive Op where
 /-- **IF-CIRC signature.** The conditional has arity $3$ and the two literals have arity $0$.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The ternary conditional and nullary
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The ternary conditional and nullary
 literal signature is defined here. -/
 abbrev signature : Signature where
   Op := Op
@@ -61,7 +64,8 @@ abbrev signature : Signature where
 when $c=1$ and $z$ when $c=0$.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The Boolean interpretation of the
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+The Boolean interpretation of the
 conditional and literal gates is defined here. -/
 def interpretation : Interpretation signature Bool
   | .select, x => bif x 0 then x 1 else x 2
@@ -201,7 +205,8 @@ input bits to $m$ output bits is computed by an IF-CIRC circuit if and only if i
 a circuit over binary NAND alone.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Equivalence of the two bases on positive
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (not read; unverified).
+Equivalence of the two bases on positive
 input arities, with the displayed input and output conventions, is proved here. -/
 theorem computes_iff_nand (hn : 0 < n) (f : (Fin n → Bool) → Fin m → Bool) :
     (∃ c : Circuit signature n m, c.Computes interpretation f) ↔

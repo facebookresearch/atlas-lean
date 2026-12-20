@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-02/conduction-ports/robin-energy-has-deriv-at.md"}], "id": "af_b804aded258c7da1c32b440a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConductionPorts.robinEnergy_hasDerivAt"}}]}

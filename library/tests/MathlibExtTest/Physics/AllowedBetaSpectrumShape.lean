@@ -15,7 +15,9 @@ import Mathlib.Tactic.NormNum
 # Allowed beta spectrum checks
 
 For endpoint `3`, these checks extract continuity, support, normalization, both endpoint
-behaviors and Kurie linearity. They also check affine extrapolation and the unique zero.
+behaviors and Kurie linearity. They also check affine extrapolation and the unique zero, and
+extract the normalization and the Kurie identity from
+`WantedExt.Physics.allowedBetaSpectrum_shape`.
 -/
 
 open MeasureTheory Filter Topology Set
@@ -89,5 +91,12 @@ example : (3 : ℝ) - 3 = 0 ∧ (3 : ℝ) - 2 ≠ 0 := by
   have h := MathlibExt.Physics.allowedBetaSpectrum_shape_endpoints (W₀ := 3) (by norm_num)
   exact ⟨(h.2.2.2.2.2.2 3).2 rfl,
     fun hz => (by norm_num : (2 : ℝ) ≠ 3) ((h.2.2.2.2.2.2 2).1 hz)⟩
+
+example : (∀ W, 0 ≤ normalized W) ∧ ∫ W, normalized W = 1 := by
+  have h := WantedExt.Physics.allowedBetaSpectrum_shape (W₀ := 3) (by norm_num)
+  exact ⟨h.1.2.2.2.2.2.1, h.1.2.2.2.2.2.2⟩
+
+example : ∀ W ∈ Ioo (1 : ℝ) 3, kurie W = 3 - W :=
+  (WantedExt.Physics.allowedBetaSpectrum_shape (W₀ := 3) (by norm_num)).2.2.2
 
 end MathlibExtTest.Physics.AllowedBetaSpectrumShape

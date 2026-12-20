@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/list-ranking-by-pointer-jumping/rounds-acc.md"}], "id": "af_d8888d96b01f24a84272163c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ListPrefix.rounds_acc"}}]}

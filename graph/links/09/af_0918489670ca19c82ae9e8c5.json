@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/monotonicity-of-price-in-yield/strict-anti-on-cash-flow-price.md"}], "id": "af_0918489670ca19c82ae9e8c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.strictAntiOn_cashFlowPrice"}}]}

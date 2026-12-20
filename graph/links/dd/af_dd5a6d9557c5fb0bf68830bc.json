@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/supersingular-inertia/is-elliptic-map.md"}], "id": "af_dd5a6d9557c5fb0bf68830bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.IsGoodPrimeFor.isElliptic_map"}}]}

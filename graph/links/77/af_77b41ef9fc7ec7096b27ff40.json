@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/mul-trunc-error.md"}], "id": "af_77b41ef9fc7ec7096b27ff40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.FixedPointRingEncoding.mul_trunc_error"}}]}

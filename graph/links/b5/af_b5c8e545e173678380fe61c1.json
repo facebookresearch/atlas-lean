@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/le-on-ball-of-le-on-sphere.md"}], "id": "af_b5c8e545e173678380fe61c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.IsContinuousSubharmonicOn.le_on_ball_of_le_on_sphere"}}]}

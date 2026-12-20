@@ -64,12 +64,14 @@ private theorem depth_witness {V : Type*} [Finite V] (G : Digraph V) (r x : V)
     simp only [List.getLast?_eq_some_getLast (List.cons_ne_nil r l), hx]
   exact Nat.sInf_mem hs
 
-private theorem depth_root {V : Type*} (G : Digraph V) (r : V) :
+/-- The root has depth zero in any digraph. -/
+theorem depth_root {V : Type*} (G : Digraph V) (r : V) :
     leafDepth G r r = 0 := by
   apply Nat.eq_zero_of_le_zero
   exact Nat.sInf_le ⟨[r], ⟨by simp, by simp⟩, rfl, rfl, rfl⟩
 
-private theorem depth_pos {V : Type*} [Finite V] (G : Digraph V) (r x : V)
+/-- Each nonroot vertex in a finite rooted tree has depth at least one. -/
+theorem depth_pos {V : Type*} [Finite V] (G : Digraph V) (r x : V)
     (h : G.IsRootedTree r) (hx : x ≠ r) : 1 ≤ leafDepth G r x := by
   obtain ⟨p, _, hp, hx', hl⟩ := depth_witness G r x h
   by_contra hz
@@ -107,7 +109,8 @@ private theorem maximal_internal {V : Type*} [Finite V] (G : Digraph V)
   obtain ⟨v, hv, hm⟩ := S.exists_max_image σ hs
   exact ⟨v, hv, fun w hw hws => (not_lt_of_ge (hm w hws)) (hσ hw)⟩
 
-private theorem singleton_tree {V : Type*} [Fintype V] (G : Digraph V)
+/-- In a finite rooted tree with one leaf and no unary vertices, every vertex is the root. -/
+theorem singleton_tree {V : Type*} [Fintype V] (G : Digraph V)
     [DecidableRel G.Adj] (r : V) (h : G.IsRootedTree r)
     (hb : ∀ v, (Finset.univ.filter (G.Adj v)).card ≠ 1) (hc : G.leaves.card = 1) :
     ∀ v, v = r := by
@@ -262,7 +265,8 @@ private theorem star_value_many (n : ℕ) (hn : 2 ≤ n) (f : ℝ≥0 → ℝ) :
   rw [shape_value _ _ (star_rooted n) f
     (fun x hx => ⟨rfl, (star_leaves_ne n hn' hn1 x).mp hx⟩), star_card n hn']
 
-private theorem root_not_leaf {V : Type*} [Fintype V] (G : Digraph V)
+/-- The root of a finite rooted tree with at least two leaves is not a leaf. -/
+theorem root_not_leaf {V : Type*} [Fintype V] (G : Digraph V)
     [DecidableRel G.Adj] (r : V) (h : G.IsRootedTree r) (hc : 2 ≤ G.leaves.card) :
     r ∉ G.leaves := by
   classical

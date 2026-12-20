@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/lai-robbins-asymptotic-lower-bound.md"}], "id": "af_ed32278e986f2314a63b4218", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bandit.IsConsistent.le_liminf_div_log"}}]}

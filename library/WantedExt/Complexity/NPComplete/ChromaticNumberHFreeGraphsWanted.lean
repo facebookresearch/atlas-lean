@@ -25,7 +25,10 @@ public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Sum
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.ChromaticNumberHFreeGraphsDefs
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 
@@ -39,14 +42,13 @@ INSTANCE: a graph `G = (V, E)` (finite, simple, undirected) with no induced subg
 isomorphic to `H`, and a positive integer `K`.
 QUESTION: is `G` properly `K`-colorable?
 
-This is GRAPH COLORING (`CSLibExt.Complexity.NPComplete.GraphColoringDefs`) restricted to
+This is GRAPH COLORING (`WantedExt.Complexity.NPComplete.GraphColoringWanted`) restricted to
 `H`-free graphs. Král', Kratochvíl, Tuza and Woeginger show that for a fixed graph `H` it is
 polynomial-time solvable if `H` is an induced subgraph of `P₄` or of `P₁ + P₃`, and
 NP-complete otherwise; the theorem below states the NP-complete side, for every such `H`. The
 instance type, the graph, the parent well-formedness condition and the question are those of
 the parent module (`GraphColoring.GraphColoringInstance`, `GraphColoring.Graph`,
-`GraphColoring.WellFormed`, `GraphColoring.GraphColoringFeasible`); `WellFormed` (defined in
-`CSLibExt.Complexity.NPComplete.ChromaticNumberHFreeGraphsDefs`) adds `0 < K`
+`GraphColoring.WellFormed`, `GraphColoring.GraphColoringFeasible`); `WellFormed` adds `0 < K`
 and the `H`-freeness of the graph. `H` is any graph on
 `Fin h`; induced subgraphs are Mathlib's `SimpleGraph.IsIndContained` (an embedding that
 preserves adjacency and non-adjacency), `Pₘ` is `SimpleGraph.pathGraph m`, and `P₁ + P₃` is the

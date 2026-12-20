@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/jacobians-and-compactified-jacobians/pointed-picard-families/picard-zero-model.md"}], "id": "af_2dfd97a59a5bceea21290433", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PointedPicardFamilies.PicardZeroModel"}}]}
