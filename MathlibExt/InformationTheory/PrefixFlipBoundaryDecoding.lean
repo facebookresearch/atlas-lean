@@ -26,30 +26,30 @@ namespace MathlibExt.InformationTheory.PrefixFlipBoundaryDecoding
 open Finset
 open scoped symmDiff
 
-/-- **Positions at which the mismatch pattern changes.** Extend the input word on the
-right by false. A true mismatch means that the observation bit differs from the transmitted
-bit. A flip of the prefix ending at position $k$ changes only boundary $k$, even though it
-may change every earlier mismatch bit.
+/-- **Positions at which the mismatch pattern changes.** For a length $n$ and a word
+$x : \mathbb{N} \to \mathrm{Bool}$, the set of positions $i < n$ with $x(i) \ne x(i+1)$. The caller
+supplies the terminal bit $x(n)$: nothing is appended to the word. Read $x$ as a mismatch pattern
+(true where the observation differs from the transmitted bit); flipping the prefix ending at $k$
+changes only whether $k$ is in this set.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. The source counts symbol mismatches.
 These derivative coordinates correspond instead to whole-prefix operations. -/
 def boundary (n : ℕ) (x : ℕ → Bool) := (range n).filter (fun i ↦ x i ≠ x (i+1))
 
-/-- **Mismatch word of a flip set.** A coordinate changes iff an odd number of chosen
-prefixes contain it. A prefix is indexed by its last included coordinate, so start-to-start
-alignment is never shifted. Two flips ending at the same place cancel.
+/-- **Mismatch word of a flip set.** For a finite set $S$ of prefix endpoints, bit $i$ is true
+exactly when an odd number of elements $k \in S$ satisfy $i \le k$. A prefix is indexed by its last
+coordinate, and $S$ holds the endpoints remaining after cancellation: two flips at the same
+endpoint cancel, so neither is kept in $S$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. Vadhan describes received words under
 substitutions. This parity-of-prefixes rule models a different error geometry. -/
 def pattern (S : Finset ℕ) (i : ℕ) := decide ((S.filter (fun k ↦ i ≤ k)).card%2=1)
 
-/-- **The boundary transform both recovers and realizes effective endpoints.** For a
-word vanishing at length $n$, its adjacent changes generate exactly that mismatch pattern
-through position $n$. Conversely every set of endpoints below $n$ is recovered from its
-word. Thus the least number of whole-prefix complements equals the boundary count: each
-distinct effective endpoint must occur, and flipping each just once realizes the word.
+/-- **The boundary transform and `pattern` are mutually inverse.** For every $n$: every finite
+set $S \subseteq \{0, \dots, n-1\}$ satisfies `boundary n (pattern S) = S`; and every word $x$ with
+$x(n)$ false satisfies `pattern (boundary n x) i = x i` for all $i \le n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. The source measures ordinary Hamming
