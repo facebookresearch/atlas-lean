@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/generalization-bounds-and-concentration/rademacher-complexity/dudley-comparison.md"}], "id": "af_41df08a1e28d75ace627fe66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Rademacher.dudley_comparison"}}]}

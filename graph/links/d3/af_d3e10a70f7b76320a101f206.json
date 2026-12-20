@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/schur-test/summable-schur-inf-weighted.md"}], "id": "af_d3e10a70f7b76320a101f206", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.SchurTestInfinite.summable_schurInf_weighted"}}]}

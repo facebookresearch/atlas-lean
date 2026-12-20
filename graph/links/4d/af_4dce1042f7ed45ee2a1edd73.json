@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/fontaine-s-map-and-de-rham-period-rings/zeta-pow-zero.md"}], "id": "af_4dce1042f7ed45ee2a1edd73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplexInt.zetaPow_zero"}}]}

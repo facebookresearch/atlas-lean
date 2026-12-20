@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/conjunctive-queries/extend.md"}], "id": "af_4703a66a1c71e40d14203f15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.ConjunctiveQueries.WithConstants.extend"}}]}

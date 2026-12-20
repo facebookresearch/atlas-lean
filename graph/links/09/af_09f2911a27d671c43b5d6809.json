@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/neutral-freeze-and-merge-jumps/run-active-card.md"}], "id": "af_09f2911a27d671c43b5d6809", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.EwensFreezeMerge.run_active_card"}}]}

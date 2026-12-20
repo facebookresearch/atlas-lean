@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/muller-rabin-and-streett-games/wins-with-pull.md"}], "id": "af_72731027d02720a056613150", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.Arena.Iso.winsWith_pull"}}]}

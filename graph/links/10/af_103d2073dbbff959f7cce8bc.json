@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar-cosimplicial/cobar-coface-app-of-val-last.md"}], "id": "af_103d2073dbbff959f7cce8bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.cobarCofaceApp_of_val_last"}}]}

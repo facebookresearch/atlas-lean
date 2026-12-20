@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/emptiness-and-equivalence-problems-for-programs/not-tm2-co-recognizable-eq.md"}], "id": "af_5753879c7da050d1cb87f68e", "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2CoRecognizable_eq"}}]}

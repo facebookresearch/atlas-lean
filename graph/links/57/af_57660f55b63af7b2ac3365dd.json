@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/unary-negation-fragment/realize-lfp-iff.md"}], "id": "af_57660f55b63af7b2ac3365dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UnaryNegation.Formula.realize_lfp_iff"}}]}

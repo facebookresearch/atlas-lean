@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/achromatic-number/achromatic-number-dec.md"}], "id": "af_ec1835276ef252abe10237e7", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.AchromaticNumber.achromaticNumberDec"}}]}

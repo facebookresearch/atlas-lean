@@ -1,0 +1,25 @@
+# Distances between probability measures
+
+Total variation distance with its bounded test functions, couplings on finite spaces, mixtures and discrete l1 form, the Hellinger, Lévy–Prokhorov and Cramér distances, the Bray-Curtis dissimilarity, and kernel mean embeddings with maximum mean discrepancy.
+
+- [Hellinger distance](hellinger-distance/README.md)
+- [Total variation distance](total-variation-distance/README.md)
+- [Kernel mean embeddings and maximum mean discrepancy](kernel-mean-embeddings-and-maximum-mean-discrepa/README.md)
+- [Total variation and couplings on finite spaces](total-variation-and-couplings-on-finite-spaces/README.md)
+- [Mixture Mass](mixture-mass.md)
+- [Product Mass](product-mass.md)
+- [Shared Mass](shared-mass.md)
+- [Total variation from a mixture to its first component](total-variation-dist-mixture-left.md)
+- [Bray-Curtis dissimilarity](bray-curtis-dissimilarity/README.md)
+- [A Hahn set gives a test function attaining twice the total variation](integral-sub-integral-eq-two-mul-total-v.md)
+- [Expectations of bounded test functions differ by at most twice the total variation](integral-sub-integral-le-two-mul-total-v.md)
+- [Twice the total variation is the largest difference of bounded expectations](is-greatest-integral-sub-integral.md)
+- [Point masses miss the total variation between two uniform laws on the real line](tsum-singleton-sub-eq-zero-and-two-mul-t.md)
+- [Total variation norm of discrete laws is the l1 distance of their masses](tv-dist-to-measure-eq-tsum-abs-sub.md)
+- [Distinguishing advantage of a noisy one-bit tag](asymmetric-one-bit-seed-tag/README.md)
+- [Distinguishing a single concealed exceptional draw](concealed-single-draw-variation-floor/README.md)
+- [Total variation distance to a product law with a prescribed marginal](external-marginal-product-variation/README.md)
+- [Kakutani's dichotomy for infinite product measures](kakutani-product/README.md)
+- [Maximal couplings realize statistical distance](maximal-discrete-coupling.md)
+- [A lottery of two-level orbit reporters preserves every shifted testing distance at once](realize.md)
+- [Coupling inequality for functions of one sample](sample-coupling-inequality.md)

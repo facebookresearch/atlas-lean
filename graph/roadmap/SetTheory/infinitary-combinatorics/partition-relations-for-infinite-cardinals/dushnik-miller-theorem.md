@@ -12,7 +12,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md), for a maximal subset all of whose pairs have the first colour when $\kappa$ is regular
+- [Zorn's lemma](../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md), for a maximal subset all of whose pairs have the first colour when $\kappa$ is regular
 - [Regular cardinals are unbounded below an uncountable limit cardinal](../../large-cardinals/inaccessible-cardinals/regular-cardinals-are-unbounded-below-an.md), for a strictly increasing sequence of regular cardinals with supremum $\kappa$ when $\kappa$ is singular
 
 ## Sources

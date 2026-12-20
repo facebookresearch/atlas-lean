@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/qmisogeny/pt-family.md"}], "id": "af_d2cfb4892bfacabb4539c98e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CerednikDrinfeld.QM.FakeEllipticCurve.IsogenyPair.PtFamily"}}]}

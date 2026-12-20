@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/pair-states.md"}], "id": "af_29aa5593367b6ad0fc736701", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.pairStates"}}]}

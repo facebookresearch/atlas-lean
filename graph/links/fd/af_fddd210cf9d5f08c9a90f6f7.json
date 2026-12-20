@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/birthday-bound/one-sub-exp-le-collision-prob.md"}], "id": "af_fddd210cf9d5f08c9a90f6f7", "object": [{"location": {"declaration": "Cslib.Crypto.Birthday.one_sub_exp_le_collisionProb"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/odd-independent-sets/is-odd-independent-singleton.md"}], "id": "af_b806487addefb3792389ab96", "object": [{"location": {"declaration": "SimpleGraph.isOddIndependent_singleton"}}]}

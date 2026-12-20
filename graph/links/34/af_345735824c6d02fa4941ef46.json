@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/cpa-advantage-le.md"}], "id": "af_345735824c6d02fa4941ef46", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.cpaAdvantage_le"}}]}

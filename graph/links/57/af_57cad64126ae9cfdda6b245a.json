@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/modules/modules-over-product-rings/prod-embedding-snd-map-apply.md"}], "id": "af_57cad64126ae9cfdda6b245a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.prodEmbeddingSnd_map_apply"}}]}

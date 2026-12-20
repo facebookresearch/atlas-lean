@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/power-opposite/monad-pow-op-obj.md"}], "id": "af_c7e811f08aead3f2c12dd73f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.monadPow_op_obj"}}]}

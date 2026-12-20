@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/associated-graded-module-pieces-and-first-order/linearized-layer.md"}], "id": "af_d6c2ba233c8964016a3c2092", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.linearizedLayer"}}]}

@@ -15,6 +15,7 @@ import CSLibExt.Computability.Complexity.Karp.PartitionComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CSLibExt.Computability.Complexity.Karp.FlowShop.Hardness
 
 /-!
 # SAT reduces to two-machine multiprocessor-task open shop with release dates
@@ -26,6 +27,8 @@ PARTITION and a job forced to occupy the middle unit of the first machine's sche
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesReleaseMakespan
+
+open MetaMathlibExt.Complexity.NPComplete.FlowShop (map_range_getD sum_range_getD placeSublist)
 
 open MultipurposeFlowShopPrecedenceMakespan (completionTime)
 open MultipurposeFlowShopThreeJobs (MultipurposeFlowShopThreeJobsInstance Job Stage
@@ -118,22 +121,6 @@ private theorem capacity {idx : Finset ℕ} {t a : ℕ → ℕ} {lo hi : ℕ}
     exact Finset.mem_Ico.mpr ⟨(hlo j hj).trans h₁, h₂.trans_le (hhi j hj)⟩
   simpa [Finset.card_biUnion hd, slots] using Finset.card_le_card hsub
 
-private theorem map_range_getD (as : List ℕ) :
-    (List.range as.length).map (fun j => as.getD j 0) = as := by
-  induction as with
-  | nil => rfl
-  | cons a as ih =>
-    simp only [List.length_cons, List.range_succ_eq_map, List.map_cons, List.getD_cons_zero,
-      List.map_map, Function.comp_def, List.getD_cons_succ, ih]
-
-private theorem sum_range_getD (as : List ℕ) :
-    (Finset.range as.length).sum (fun j => as.getD j 0) = as.sum := by
-  induction as with
-  | nil => simp
-  | cons a as ih =>
-    simp only [List.length_cons, Finset.sum_range_succ', List.getD_cons_succ,
-      List.getD_cons_zero, List.sum_cons, ih, Nat.add_comm]
-
 private theorem backward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b)
     (h : MultiprocessorTaskOpenShopTwoMachinesReleaseMakespanFeasible (shop as b)) :
     ∃ s : List ℕ, s.Sublist as ∧ s.sum = b := by
@@ -209,58 +196,6 @@ private theorem backward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b)
   refine ⟨picked.map a, hsub, ?_⟩
   rw [← List.sum_toFinset a hnodup, hset]
   omega
-
-private theorem placeSublist {s as : List ℕ} (hs : s.Sublist as) {l r b d : ℕ}
-    (hr : b ≤ r) (hl : l + s.sum ≤ b) (hrest : r + (as.sum - s.sum) ≤ d) :
-    ∃ t : List ℕ, t.length = as.length ∧
-      (∀ j < as.length, (l ≤ t.getD j 0 ∧ t.getD j 0 + as.getD j 0 ≤ b) ∨
-        (r ≤ t.getD j 0 ∧ t.getD j 0 + as.getD j 0 ≤ d)) ∧
-      ∀ j < as.length, ∀ k < as.length, j < k →
-        t.getD j 0 + as.getD j 0 ≤ t.getD k 0 ∨
-          t.getD k 0 + as.getD k 0 ≤ t.getD j 0 := by
-  induction hs generalizing l r with
-  | slnil => exact ⟨[], rfl, by simp, by simp⟩
-  | @cons s as a hs ih =>
-    have hsmall := hs.sum_le_sum (fun _ _ => Nat.zero_le _)
-    simp only [List.sum_cons] at hrest
-    obtain ⟨t, ht, hwin, hpair⟩ :=
-      ih (l := l) (r := r + a) (by omega) hl (by omega)
-    refine ⟨r :: t, by simp [ht], ?_, ?_⟩
-    · rintro (_ | j) hj
-      · exact Or.inr ⟨le_rfl, by simpa using (show r + a ≤ d by omega)⟩
-      · simp only [List.getD_cons_succ]
-        rcases hwin j (by simpa using hj) with h | h
-        · exact Or.inl h
-        · exact Or.inr ⟨by omega, h.2⟩
-    · rintro (_ | j) hj (_ | k) hk hjk
-      · omega
-      · simp only [List.getD_cons_zero, List.getD_cons_succ]
-        rcases hwin k (by simpa using hk) with h | h
-        · exact Or.inr (h.2.trans hr)
-        · exact Or.inl h.1
-      · omega
-      · simpa only [List.getD_cons_succ] using
-          hpair j (by simpa using hj) k (by simpa using hk) (by omega)
-  | @cons_cons s as a hs ih =>
-    simp only [List.sum_cons] at hl hrest
-    obtain ⟨t, ht, hwin, hpair⟩ :=
-      ih (l := l + a) (r := r) hr (by omega) (by omega)
-    refine ⟨l :: t, by simp [ht], ?_, ?_⟩
-    · rintro (_ | j) hj
-      · exact Or.inl ⟨le_rfl, by simpa using (show l + a ≤ b by omega)⟩
-      · simp only [List.getD_cons_succ]
-        rcases hwin j (by simpa using hj) with h | h
-        · exact Or.inl ⟨by omega, h.2⟩
-        · exact Or.inr h
-    · rintro (_ | j) hj (_ | k) hk hjk
-      · omega
-      · simp only [List.getD_cons_zero, List.getD_cons_succ]
-        rcases hwin k (by simpa using hk) with h | h
-        · exact Or.inl h.1
-        · exact Or.inl (by omega)
-      · omega
-      · simpa only [List.getD_cons_succ] using
-          hpair j (by simpa using hj) k (by simpa using hk) (by omega)
 
 private theorem forward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b)
     (h : ∃ s : List ℕ, s.Sublist as ∧ s.sum = b) :
