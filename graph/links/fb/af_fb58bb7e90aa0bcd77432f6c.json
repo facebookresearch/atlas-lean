@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/c0-direct-sum/truncate-eq-sum-single.md"}], "id": "af_fb58bb7e90aa0bcd77432f6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarC0Sum.truncate_eq_sum_single"}}]}

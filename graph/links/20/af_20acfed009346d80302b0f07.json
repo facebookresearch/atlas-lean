@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/commute-iff-exists-eq-smul-one-add-smul.md"}], "id": "af_20acfed009346d80302b0f07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionAlgebra.commute_iff_exists_eq_smul_one_add_smul"}}]}

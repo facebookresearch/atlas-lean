@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/winding-ear-induction/wei-winding-saturating-witness.md"}], "id": "af_b04a697cd8e05615ee573553", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wei_WindingSaturatingWitness"}}]}

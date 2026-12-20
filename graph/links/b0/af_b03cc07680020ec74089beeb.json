@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/craig-interpolation-for-first-order-logic.md"}], "id": "af_b03cc07680020ec74089beeb", "object": [{"location": {"declaration": "Cslib.Logic.FOLCraigWanted.fol_craig_interpolation"}}]}

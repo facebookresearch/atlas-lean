@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/answer-set-programming/answer-set-programs-with-function-symbols/atoms.md"}], "id": "af_738c9a2fec43514e8b4ee52b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.DisjunctiveRule.atoms"}}]}

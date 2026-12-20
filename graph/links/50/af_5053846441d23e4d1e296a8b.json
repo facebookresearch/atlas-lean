@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/unsteady-aerodynamics-and-flutter/typical-section-static-divergence-and-circulator/growing-mode-norm.md"}], "id": "af_5053846441d23e4d1e296a8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.AeroelasticModels.growingMode_norm"}}]}

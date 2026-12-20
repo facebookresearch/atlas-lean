@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/matroid-greedy-algorithm/matroid-greedy-scan.md"}], "id": "af_1a31e431bd9efa2571bb93a0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.matroidGreedyScan"}}]}

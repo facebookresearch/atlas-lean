@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/descent-labelings-and-stable-sorting-fibers/descent-number-lt-label-alphabet.md"}], "id": "af_f3bfbad4660f0e90f3658119", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.descentNumber_lt_labelAlphabet"}}]}

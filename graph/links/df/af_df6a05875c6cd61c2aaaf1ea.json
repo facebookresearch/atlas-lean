@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/correlated-sampling/first-hit.md"}], "id": "af_df6a05875c6cd61c2aaaf1ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CorrelatedSampling.firstHit"}}]}

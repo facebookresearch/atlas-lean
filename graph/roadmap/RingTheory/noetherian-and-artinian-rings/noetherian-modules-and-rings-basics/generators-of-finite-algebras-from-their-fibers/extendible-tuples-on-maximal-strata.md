@@ -15,7 +15,7 @@ For every integer $0\le j\le n+d$, there are $a_1,\ldots,a_j\in A$ and a partiti
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Submodule](../../../../Algebra/modules/submodule.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../commutative-rings/maximal-ideal-field.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md)
 - [Tensoring a module with a quotient of its base ring](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md)
 - [Subspace topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 

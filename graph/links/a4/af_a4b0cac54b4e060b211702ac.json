@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/process-material-balances/species-balances-of-variable-volume-reactors/stock-deriv-eq.md"}], "id": "af_a4b0cac54b4e060b211702ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.ReactiveBalance.stock_deriv_eq"}}]}

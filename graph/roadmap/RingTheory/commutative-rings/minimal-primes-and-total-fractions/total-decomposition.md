@@ -13,15 +13,15 @@ $$
 
 ## Depends on
 
-- [Prime ideal of a commutative ring](../prime-ideals-and-radicals/prime-ideal.md)
+- [Prime ideal of a commutative ring](../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../ideal.md)
+- [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
 - [Total Quotient](../../../Algebra/not-yet-classified/perfect-torsion-determinants/total-quotient.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 
 ## Proof depends on
 
-- [Prime avoidance](../prime-ideals-and-radicals/prime-avoidance.md)
+- [Prime avoidance](../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-avoidance.md)
 - [Every element of a minimal prime ideal is a zero divisor](../../local-rings/krull-dimension/minimal-prime-consists-of-zero-divisors.md)
 - [Detecting minimal primes of an extended ideal by contraction](localization.md)
 - [Product decompositions and idempotents](../../ideals-and-constructions/products-of-rings-and-fields/ring-product-iff-nontrivial-idempotent.md)

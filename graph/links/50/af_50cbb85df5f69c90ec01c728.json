@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-models/injective.md"}], "id": "af_50cbb85df5f69c90ec01c728", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.InjectiveCartanEilenbergResolutionInt.injective"}}]}

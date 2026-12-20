@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-linear-array-ret-of-vector.md"}], "id": "af_dd0f8b5564daab44013b5ae1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fftLinearArray_ret_of_vector"}}]}

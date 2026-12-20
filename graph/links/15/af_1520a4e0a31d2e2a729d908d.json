@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/order-sortedness-and-occurrence-level-stability/false-trans.md"}], "id": "af_1520a4e0a31d2e2a729d908d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.BoolStrictWeakOrder.false_trans"}}]}

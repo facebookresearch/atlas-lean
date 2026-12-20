@@ -15,7 +15,7 @@ Convergence is entrywise, equivalently in any matrix norm in this finite-dimensi
 ## Related topics
 
 - [Perron–Frobenius theorem for irreducible nonnegative matrices](perron-frobenius-2.md)
-- [Power convergence for primitive stochastic matrices](../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)
+- [Power convergence for primitive stochastic matrices](../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)
 
 ## Sources
 

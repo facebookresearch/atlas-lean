@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/halts-on-iff-dom-eval.md"}], "id": "af_918226ff0078ad6e1e919d9a", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.haltsOn_iff_dom_eval"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/return-paths.md"}], "id": "af_0ac9e2f87b2fa6a097156df8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MarkovChainRecurrence.returnPaths"}}]}

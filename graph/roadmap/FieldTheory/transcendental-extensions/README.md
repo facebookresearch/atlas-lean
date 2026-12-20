@@ -3,7 +3,6 @@
 This field covers algebraic independence, transcendence bases and degree, separably generated extensions, rational function fields and Lüroth’s theorem, and differential fields and elementary integration. Algebraic extensions are under field extensions and algebraic closure; the arithmetic of global function fields is under number theory.
 
 ## Algebraic independence and rational function fields
-
 - [Transcendence bases and transcendence degree](transcendence-bases-and-transcendence-degree/README.md)
 - [Rational functions over a commutative ring](rational-functions-over-a-commutative-ring/README.md)
 - [Reconstruction from a reduced polynomial fraction](reconstruction-from-a-reduced-polynomial-fractio/README.md)
@@ -28,3 +27,5 @@ This field covers algebraic independence, transcendence bases and degree, separa
 
 - [Primitive elements of differential fields](primitive-elements-of-differential-fields/README.md)
 - [Logarithmic derivatives and algebraic extensions](differential-fields-and-logarithmic-derivatives/README.md)
+
+- [Trdeg Quotient Bound](exists-not-mem-under-forall-trdeg-quotie.md)

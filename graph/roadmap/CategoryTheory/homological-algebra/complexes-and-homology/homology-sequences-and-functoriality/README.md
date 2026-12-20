@@ -15,3 +15,8 @@ Homology of a complex in each degree, cycles and images for every shape, the lon
 - [The canonical cycles, term and outgoing-image complex sequence](the-canonical-cycles-term-and-outgoing-image-com/README.md)
 - [The homology extension between adjacent connecting maps](the-homology-extension-between-adjacent-connecti/README.md)
 - [Functors preserving homology](functors-preserving-homology/README.md)
+- [Homology of a short complex of abelian groups](homology-of-a-short-complex-of-abelian-groups/README.md)
+- [Testing short-complex exactness in abelian groups](testing-short-complex-exactness-in-abelian-group/README.md)
+- [Exact module complexes by range and kernel](exact-module-complexes-by-range-and-kernel/README.md)
+- [Lifting an element to the cycles object](lifting-an-element-to-the-cycles-object/README.md)
+- [Quasi-isomorphisms of complexes](quasi-isomorphisms-of-complexes/README.md)
