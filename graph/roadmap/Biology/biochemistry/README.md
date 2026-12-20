@@ -14,6 +14,7 @@ Molecular biochemistry connects amino-acid chemistry, binding, folding and membr
 - [Amino acid reactions](amino-acid-reactions/README.md): reactions of single enzymes that act on amino acids.
 - [Nitrogen balance](nitrogen-balance/README.md): nitrogen intake against losses, the intake that gives zero balance, and the nitrogen-to-protein factor.
 - [Spatial biochemistry](spatial-biochemistry/README.md): narrow escape and surface capture, diffusion across a semi-permeable barrier and reaction-controlled droplet exchange.
+- [Fatty acid oxidation](fatty-acid-oxidation/README.md): β-oxidation of odd-chain saturated fatty acids and the conversion of propionyl-CoA to succinyl-CoA.
 - [Biomaterials and transport](biomaterials-and-transport/README.md): polymer networks and swelling, diffusion and release models, responsive materials, and tissue adhesion.
 - [Degradation and detoxification](degradation-and-detoxification/README.md): reactions of single enzymes that break down or remove compounds.
 - [Purine synthesis](purine-synthesis/README.md): enzyme steps of making IMP de novo and by salvage of hypoxanthine.
