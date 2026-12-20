@@ -6,6 +6,7 @@
 - [Ballwise Sobolev comparison for the one-phase energy](ballwise-sobolev-comparison-for-the-one-phase-energy.md)
 - [A one-phase minimizer with a singular cone in dimension seven](a-one-phase-minimizer-with-a-singular-cone-in-dimension-seven.md)
 - [Nonuniqueness of bounded measurable scalar conductivities in three dimensions, as a statement](scalar-conductivity-nonuniqueness-for-full-boundary-data.md)
+- [Two shared modes determine an interval diffusion](two-shared-modes-determine-an-interval-diffusion.md)
 - [Strict interior hot-spots bound on smooth simply connected planar domains](strict-hot-spots-on-simply-connected-planar-domains.md)
 - [Axial separation in elliptic and parabolic cylindrical coordinates](axial-separation-in-elliptic-and-parabolic-cylinders.md)
 - [The first Dirichlet level of multiplicity three on the square](first-triple-dirichlet-level-on-the-square.md)
