@@ -24,8 +24,8 @@ orthogonal complement. Iteration keeps all pairwise products, not only the vecto
 
 ## References
 
-* Pete L. Clark, *Quadratic Forms over Global Fields*, §1.2, Theorem 2, p. 2,
-  <https://web.archive.org/web/20210107203231id_/http://math.uga.edu/~pete/qforms-global.pdf>.
+* Pete L. Clark, *Quadratic Forms over Global Fields*, §1.2, Theorem 2, p. 2
+  (not read; unverified).
 -/
 
 namespace MathlibExt.NumberTheory
@@ -193,9 +193,8 @@ is a matrix whose columns have the prescribed Gram matrix. Such a rational matri
 if and only if one exists over the reals and over each p-adic field. The source and target
 need not have equal dimension; nondegeneracy of the source ensures injectivity.
 
-Source: Pete L. Clark, *Quadratic Forms over Global Fields*, §1.2, Theorem 2, p. 2,
-<https://web.archive.org/web/20210107203231id_/http://math.uga.edu/~pete/qforms-global.pdf>.
-This is the rational specialization in orthogonal bases. -/
+Source: Pete L. Clark, *Quadratic Forms over Global Fields*, §1.2, Theorem 2, p. 2
+(not read; unverified). This is the rational specialization in orthogonal bases. -/
 public theorem rational_quadratic_embedding_local_global {n m : ℕ} (d : Fin n → ℚ) (w : Fin m → ℚ)
     (hd : ∀ i, d i ≠ 0) (hw : ∀ i, w i ≠ 0) :
     let embeds (F : Type) [Field F] [CharZero F] := ∃ f : (Fin n → F) →ₗ[F] (Fin m → F),
