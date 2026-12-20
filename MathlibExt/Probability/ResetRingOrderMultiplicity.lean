@@ -20,7 +20,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies probability transport on regular
-walks. Counting hidden cyclic orders with two restart-inflow limits is local.
+walks. Counting insertion histories of hidden cyclic orders with two restart-inflow limits
+is local.
 -/
 
 @[expose] public section
@@ -31,9 +32,8 @@ open Finset
 /-- **Predecessor in a circular directory constructed by insertion.**
 Start with label zero. At insertion $i$, put the new label $i+1$ immediately before
 the chosen existing label $h_i≤i$. Swap their two predecessor entries. Positions
-beyond the constructed directory are left fixed. A labeled circle has one such insertion
-history: removing its largest label determines the smaller circle and the removed label's
-successor. The starting point in a listing of the circle is not a further choice.
+beyond the constructed directory are left fixed. The choices $h_0,\dots,h_{n-1}$ form the
+insertion history; results below count insertion histories.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan uses regular walks on labeled vertices.
@@ -114,7 +114,7 @@ private theorem missed (n k j : ℕ) (h : ℕ → ℕ) (ok : ∀ i < n, h i ≤ 
           · exact q i lo (by omega)
         · intro q i lo hi; exact q i lo (by omega)
 
-/-- **Count restart rings that simultaneously limit restarting into two named light sites.**
+/-- **Count insertion histories whose ring limits restarting into two named light sites.**
 Site masses $w_i$ are nonnegative, sum to one on labels zero through $n$, and are strictly
 increasing with the label. A tick advances in a hidden circular order with chance $p$ in
 $(0,1)$; otherwise it draws from a common restart law $r$. Choose two different light
@@ -122,13 +122,14 @@ sites $x<y≤k$ and leave at least two heavier sites. In addition to stationarit
 the actual restart inflow at both named sites $j$ to be strictly below $w_j-pw_k$.
 For a set $Z$ of names, let $M(Z)$ multiply the numbers of eligible insertion slots:
 step $i$ can choose any label $j≤i$ with $pw_{i+1}≤w_j$, except that stages $i≥k$ cannot
-choose names in $Z$. The number of compatible circles with both strict inflow bounds is
-$M(∅)-M(\{x\})-M(\{y\})+M(\{x,y\})$. This counts orders, not independent single-site
-fits; different orders may use different restart laws. The same law is used on all departures.
+choose names in $Z$. The number of insertion histories whose ring admits such a law with
+both strict inflow bounds is $M(∅)-M(\{x\})-M(\{y\})+M(\{x,y\})$. This counts insertion
+histories, not independent single-site fits; different histories may use different restart
+laws. The same law is used on all departures.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies probability transport in regular
-walks. The simultaneous restart-inflow count over hidden circular orders is proved here. -/
+walks. The simultaneous restart-inflow count over insertion histories is proved here. -/
 theorem multiplicity (n k x y : ℕ) (xy : x < y) (yk : y ≤ k) (room : k + 2 ≤ n) (w : ℕ → ℝ)
     (inc : StrictMono w) (non : ∀ i, 0 ≤ w i) (norm : (∑ j ∈ range (n + 1), w j) = 1)
     (p : ℝ) (hp : p ∈ Set.Ioo 0 1) :

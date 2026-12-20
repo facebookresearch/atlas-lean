@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Two simultaneous restart-inflow limits on a hidden ring
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies probability transport on regular walks. Counting hidden cyclic orders with two restart-inflow limits is local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies probability transport on regular walks. Counting insertion histories of hidden cyclic orders with two restart-inflow limits is local. -/
 
 namespace ResetRingOrderMultiplicityTest
 open MathlibExt.Probability.ResetRingOrderMultiplicity
