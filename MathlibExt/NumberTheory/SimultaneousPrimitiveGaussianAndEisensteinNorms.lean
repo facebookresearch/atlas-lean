@@ -17,11 +17,19 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace ElkiesTwoNorms
 open Finset
+/-- The two binary quadratic forms: `form false x y = x² + y²` and
+`form true x y = x² + xy + y²`. -/
 public def form (hex : Bool) (x y : ℤ) := x^2 + (if hex then x*y else 0) + y^2
+/-- The pairs `(x, y) ∈ ℤ²` with `form hex x y = n` and `gcd(|x|, |y|) = 1`: the ordered, signed
+primitive representations of `n` by the form that `hex` selects. -/
 public def solutions (hex : Bool) (n : ℕ) :=
   {v : ℤ × ℤ // form hex v.1 v.2 = n ∧ v.1.natAbs.Coprime v.2.natAbs}
+/-- `count hex n` is the number of pairs `(x, y) ∈ ℤ²` with `form hex x y = n` and
+`gcd(|x|, |y|) = 1`. -/
 public noncomputable def count (hex : Bool) (n : ℕ) := Nat.card (solutions hex n)
-public def split (n : ℕ) := ∀ p ∈ n.primeFactors, p % 12 = 1
+/-- `split n` says that every prime factor of `n` is `1` modulo `12` (true for `n = 0` and
+`n = 1`, which have no prime factors). -/
+@[expose] public def split (n : ℕ) := ∀ p ∈ n.primeFactors, p % 12 = 1
 private abbrev G := Fin 21609
 private abbrev N := Fin 4097
 private def px (g : G) : ℤ := (g.val / 147 : ℕ) - (73 : ℤ)
@@ -3643,6 +3651,8 @@ private noncomputable def equiv (b : Bool) (n : N) : Fin (num b n) ≃ solutions
     rw [C.2]; exact Prod.ext co.1 co.2
 private lemma count_eq (b : Bool) (n : N) : count b n.val = num b n :=
   (Nat.card_congr (equiv b n).symm).trans (Nat.card_fin _)
+/-- The sixteen integers `481, 793, 949, 1261, 1417, 2041, 2257, 2353, 2509, 2701, 2977, 3133,
+3589, 3601, 4033, 4069`. -/
 public def maxima : Finset ℕ := {481,793,949,1261,1417,2041,2257,2353,2509,2701,2977,3133,
   3589,3601,4033,4069}
 private def mult (n : N) := (num false n,num true n)
@@ -3660,9 +3670,10 @@ open ElkiesTwoNorms Finset
 set_option maxRecDepth 12000 in
 -- Count the three disjoint multiplicity classes across the entire finite interval.
 /-- **Simultaneous primitive Gaussian and Eisenstein norms through 4096.**
-For $1\le n\le4096$ let $G(n)$ and $H(n)$ count ordered primitive integer representations by
-$x^2+y^2$ and $x^2+xy+y^2$. Both are positive exactly when every prime divisor of $n$ is
-$1\pmod{12}$. In that case their values are $4\cdot2^{\omega(n)}$ and $6\cdot2^{\omega(n)}$.
+For $1\le n\le4096$ let $G(n)=$ `count false n` and $H(n)=$ `count true n` count ordered
+primitive integer representations by $x^2+y^2$ and $x^2+xy+y^2$. Both are positive exactly when
+every prime divisor of $n$ is $1\pmod{12}$. In that case their values are $4\cdot2^{\omega(n)}$
+and $6\cdot2^{\omega(n)}$.
 There are 155 common values: the multiplicities are $(4,6)$ once, $(8,12)$ at 138 integers,
 and $(16,24)$ at sixteen integers. Their product reaches 384 at exactly those sixteen.
 The quadratic-form zeta identities are posed as an exercise in Elkies; the bounded primitive
