@@ -20,6 +20,18 @@ The two separate one-sided improper integrals exist for the first transform prec
 - [Residue theorem for a simple closed curve](two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
+## Expansion
+
+A good expansion links:
+
+- the residues $e^{ka}/2$ at $ia$ and $e^{-ka}/2$ at $-ia$ of $z\,e^{-ikz}/(z^2+a^2)$, used with the [residue theorem for a simple closed curve](two-pi-i-inv-mul-curve-integral-eq-finsu-2.md);
+- Jordan's inequality $\sin\theta\ge 2\theta/\pi$ on $[0,\pi/2]$, and the vanishing of the half-circle integrals as $R\to\infty$;
+- the symmetric improper transform $\widehat h(k)=H(k)$ at every real $k$;
+- convergence of the one-sided integrals of $h(x)e^{-imx}$ for $m\ne0$, by integration by parts;
+- divergence of the one-sided integrals of $h$ at frequency $0$;
+- the reduction of the modulated transforms to $\widehat h$ at $k\mp\beta$;
+- a sequence converging in $L^2$ has a subsequence converging almost everywhere (part of the Riesz–Fischer theorem).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=206), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026). The three transforms are posed as an exercise in the Problems to §§5.1–5.2, Problem 3(b,e,f), printed p. 196. For symmetric versus independent cutoffs of improper integrals see Appendix 5.1.B, pp. 183–184. The main result is derived here.
