@@ -7,4 +7,4 @@ If no such $L$ exists, the number is $+\infty$. If no probability distribution o
 ## Sources
 
 - `library/CSLibExt/MachineLearning/PACLearning/GlobalStability.lean`, `listReplicabilityNumber`, `IsListReplicable` and the implementation notes: the range including zero and infinity and the vacuous case.
-- Z. Chase, S. Moran and A. Yehudayoff, [*Replicability and Stability in Learning*](https://arxiv.org/pdf/2304.03757v2), arXiv:2304.03757v2 (2023), §2.3, the paragraph before Definition 5 and Definition 5, p. 5: minimisation over list sizes for a countable domain and labels $\pm1$. [FOCS 2023 edition, *Stability and Replicability in Learning*](https://doi.org/10.1109/FOCS57990.2023.00148) (not read; unverified).
+- Z. Chase, S. Moran and A. Yehudayoff, [*Replicability and Stability in Learning*](https://arxiv.org/pdf/2304.03757v2), arXiv:2304.03757v2 (2023), §2.3, the paragraph before Definition 5 and Definition 5, p. 5 (not read; unverified): minimisation over list sizes for a countable domain and labels $\pm1$. [FOCS 2023 edition, *Stability and Replicability in Learning*](https://doi.org/10.1109/FOCS57990.2023.00148) (not read; unverified).

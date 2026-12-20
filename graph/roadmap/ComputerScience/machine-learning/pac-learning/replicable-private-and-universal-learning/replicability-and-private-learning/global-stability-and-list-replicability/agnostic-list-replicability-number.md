@@ -14,4 +14,4 @@ The hypotheses may repeat and need not belong to $H$. For $L=0$ the event is emp
 ## Sources
 
 - `library/CSLibExt/MachineLearning/PACLearning/GlobalStability.lean`, `agnosticListReplicabilityNumber` and `IsAgnosticListReplicable`: the minimum and its list condition with excess error for every distribution.
-- Z. Chase, S. Moran and A. Yehudayoff, [*Replicability and Stability in Learning*](https://arxiv.org/pdf/2304.03757v2), arXiv:2304.03757v2 (2023), §2.3, Definitions 4 and 5, and §3.4, pp. 5 and 9: the realizable list notions and the question of agnostic stability, not this definition. [FOCS 2023 edition, *Stability and Replicability in Learning*](https://doi.org/10.1109/FOCS57990.2023.00148) (not read; unverified).
+- Z. Chase, S. Moran and A. Yehudayoff, [*Replicability and Stability in Learning*](https://arxiv.org/pdf/2304.03757v2), arXiv:2304.03757v2 (2023), §2.3, Definitions 4 and 5, and §3.4, pp. 5 and 9 (not read; unverified): the realizable list notions and the question of agnostic stability, not this definition. [FOCS 2023 edition, *Stability and Replicability in Learning*](https://doi.org/10.1109/FOCS57990.2023.00148) (not read; unverified).
