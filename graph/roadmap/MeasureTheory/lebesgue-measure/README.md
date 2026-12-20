@@ -15,3 +15,4 @@ Lebesgue measure on the real line and Euclidean space: the characterisations of 
 - [Finite covers of compact null sets by small balls and cubes](compact-null-cover/README.md)
 - [Optimal covers of rectangles by equal open cubes](open-cube-cover-count/README.md)
 - [Area of an open disk in the complex plane](area-of-an-open-disk-in-the-complex-plane.md)
+- [Unit ball volume from a radial exponential integral](unit-ball-volume-from-a-radial-exponential-integ/README.md)
