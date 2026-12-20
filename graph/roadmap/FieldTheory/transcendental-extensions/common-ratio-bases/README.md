@@ -2,4 +2,7 @@
 
 Let a finite field be algebraically closed inside an infinite-dimensional extension. If two finite-dimensional subspaces of dimensions $s,t\ge 2$ have a product span of dimension $s+t-1$, both have bases in geometric progression. The two progressions may start at different elements, but they have the same ratio.
 
+- [Product with a cyclic submodule on the right](product-with-a-cyclic-submodule.md)
+- [A progression basis from growth by one](a-progression-basis-from-growth-by-one.md)
+- [The ratio of a progression factor](the-ratio-of-a-progression-factor.md)
 - [Common-ratio bases for subspaces with minimal product span over a finite field of constants](minimal-product-span.md)
