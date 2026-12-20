@@ -23,11 +23,13 @@ unique fitted table is the full-data projection plus a multiple of the projected
 indicator. Its prediction error at $z$ is the full-data residual divided by
 $1-|B|/2^n$, including for an empty band.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 3.41(a), p. 90, asks about estimating low-degree Fourier
-coefficients from one sample batch. The exact least-squares fit on a cube with one input
-deleted, its deleted-site residual and the uniqueness condition for a proper Walsh band are
-proved here, not asserted in that exercise. -/
+Source: T. Hastie, R. Tibshirani and J. Friedman, *The Elements of Statistical Learning*, 2nd ed.,
+Exercise 7.3(a), equation (7.64), p. 258: for a least-squares projection, the residual at a
+deleted point is the full-data residual divided by `1 - S_ii`. Here the projection is onto the
+Walsh band `B`, and the divisor is `1 - |B|/2^n`. For context: R. O'Donnell,
+[*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition,
+Exercise 3.41(a), p. 90, asks about estimating low-degree Fourier coefficients from one sample
+batch; it does not state this result. -/
 theorem walsh_deleted_site_regression {n : ℕ} (f : BoolCube n → ℝ) (z : BoolCube n)
     (B : Finset (Finset (Fin n))) (proper : B ≠ univ) :
     let band := fun h : BoolCube n → ℝ => ∀ S,S∉B → boolFourierCoeff n h S=0
