@@ -12,7 +12,7 @@ Restriction here means that the two orders give the same comparisons on $K$.
 
 - [Field](../field.md)
 - [Subfield](../subfield.md)
-- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 - [Finite set](../../../SetTheory/finite-sets/finite-set.md)
 - [Finite sums of squares](sum-of-squares.md)
 - [When a field admits an order](field-orderability.md)

@@ -218,9 +218,6 @@ def allTables : List Table := (List.finRange 256).map tableOfIndex
 theorem mem_allTables (t : Table) : t ∈ allTables :=
   List.mem_map.mpr ⟨indexOfTable t, List.mem_finRange _, tableOfIndex_indexOfTable t⟩
 
-theorem nodup_allTables : allTables.Nodup :=
-  (List.nodup_finRange 256).map tableIndexEquiv.symm.injective
-
 theorem length_allTables : allTables.length = 256 := by
   simp [allTables]
 
@@ -231,7 +228,7 @@ theorem mem_allRules (f : Rule (Fin 3)) : f ∈ allRules :=
   List.mem_map.mpr ⟨ruleTableEquiv f, mem_allTables _, ruleTableEquiv.symm_apply_apply f⟩
 
 theorem nodup_allRules : allRules.Nodup :=
-  nodup_allTables.map ruleTableEquiv.symm.injective
+  ((List.nodup_finRange 256).map tableIndexEquiv.symm.injective).map ruleTableEquiv.symm.injective
 
 theorem length_allRules : allRules.length = 256 := by
   simp [allRules, length_allTables]

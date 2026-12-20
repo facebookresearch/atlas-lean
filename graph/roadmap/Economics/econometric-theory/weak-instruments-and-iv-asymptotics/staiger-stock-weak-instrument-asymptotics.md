@@ -32,7 +32,7 @@ In particular, $\hat{\beta}_{\mathrm{2SLS}}$ is **not consistent** for $\beta_0$
 
 - [Linear instrumental-variables model and two-stage least squares estimator](linear-iv-model-and-2sls-estimator.md)
 - [Continuous mapping theorem, integral form](../../../Probability/convergence-of-measures/continuous-mapping-theorem/continuous-mapping.md)
-- [Slutsky's theorem (ratio form)](../../../Probability/statistical-estimation/asymptotic-normality-of-maximum-likelihood/div-of-tendsto-in-measure-const.md)
+- [Slutsky's theorem (ratio form)](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/div-of-tendsto-in-measure-const.md)
 
 ## Expansion
 

@@ -14,19 +14,18 @@ Call an element **positive** if it is nonzero and its Laurent coefficients in ev
 
 ## Depends on
 
+
 - [Initial cluster of the ambient field](../../seed-mutation-and-the-laurent-phenomenon/initial-cluster.md) gives the rational function field; the [Rank-two exchange recurrence](../rank-two-seq.md) uses a shifted index for the forward part of the two-sided recurrence (1.1).
 - [Laurent polynomials in the initial cluster](../../seed-mutation-and-the-laurent-phenomenon/laurent-subalgebra.md) describes integral Laurent coefficients; the [Laurent phenomenon in rank two](../../seed-mutation-and-the-laurent-phenomenon/rank-two-seq-mem-laurent-subalgebra.md) applies with any cluster as the starting pair, as in (1.2).
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md) gives the basis convention with scalars in $\mathbb Z$: every algebra element must have a unique finite integral linear combination of members of $B(b,c)$ as its expansion.
+- [Positive elements in a rank-two cluster algebra](positive-rank-two-element.md)
+- [Indecomposable positive elements in rank two](indecomposable-positive-element.md)
 
 ## Proof depends on
 
 - For $bc\le4$, the result of Sherman and Zelevinsky recalled on p. 2 of v1 identifies the indecomposable positive elements as an integral basis, including in affine type.
 - For all $b,c$, the earlier greedy-basis theorem recalled on p. 2 of v1 supplies an integral basis consisting of indecomposable positive elements, so one additional indecomposable positive element already makes the full set dependent.
 - In wild type, Theorem 1.3 gives an element with a negative greedy-basis coefficient whose positivity in every cluster follows from Proposition 1.4 and Lemma 1.5; in a decomposition into positive indecomposables not every summand can therefore be greedy (v1, pp. 2–4).
-
-## Expansion
-
-Express positivity as a condition on the coefficients in every adjacent cluster and index the proposed basis by all additive indecomposables satisfying it.
 
 ## Related results
 

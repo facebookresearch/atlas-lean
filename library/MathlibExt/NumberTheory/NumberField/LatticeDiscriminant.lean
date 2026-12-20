@@ -51,12 +51,6 @@ def latticeDiscriminant [_hAKL : IsScalarTower A K L]
     (M : Submodule A L) : Submodule A K :=
   Submodule.span A (latticeDiscriminantSet A K M)
 
-theorem discr_mem_latticeDiscriminant [_hAKL : IsScalarTower A K L]
-    {M : Submodule A L}
-    {b : Fin (Module.finrank K L) → L} (hb : ∀ i, b i ∈ M) :
-    Algebra.discr K b ∈ latticeDiscriminant A K M :=
-  Submodule.subset_span ⟨b, hb, rfl⟩
-
 theorem latticeDiscriminant_mono [_hAKL : IsScalarTower A K L]
     {M N : Submodule A L} (h : M ≤ N) :
     latticeDiscriminant A K M ≤ latticeDiscriminant A K N := by
@@ -163,8 +157,7 @@ theorem latticeDiscriminant_ne_bot_of_basis [_hAKL : IsScalarTower A K L]
     latticeDiscriminant A K M ≠ ⊥ := by
   have hmem : Algebra.discr K (bK : Fin _ → L) ∈
       latticeDiscriminant A K M :=
-    discr_mem_latticeDiscriminant (A := A) (K := K)
-      (fun i => hKM (Set.mem_range_self i))
+    Submodule.subset_span ⟨bK, fun i => hKM (Set.mem_range_self i), rfl⟩
   intro hbot
   rw [hbot] at hmem
   simp only [Submodule.mem_bot] at hmem
@@ -209,8 +202,7 @@ theorem latticeDiscriminant_eq_span_singleton [_hAKL : IsScalarTower A K L]
   · apply Submodule.span_le.mpr
     intro d hd
     rw [Set.mem_singleton_iff.mp hd]
-    exact discr_mem_latticeDiscriminant (A := A) (K := K)
-      fun i => hM_ge (Set.mem_range_self i)
+    exact Submodule.subset_span ⟨_, fun i => hM_ge (Set.mem_range_self i), rfl⟩
 
 /-- **Equal discriminants force equal lattices.** Let $A$ be a commutative ring and $L/K$ a finite
 extension of fields, with $A$-algebra structures on $K$ and $L$ forming a scalar tower

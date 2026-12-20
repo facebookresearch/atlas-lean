@@ -11,7 +11,7 @@ The Dirac factor acts only in the first coordinate. The right side integrates ov
 - [Tensor product of distributions](../../oscillatory-integrals-and-kernels/tensor-product-of-distributions.md)
 - [Convergence of test functions](../../spaces-of-test-functions/convergence-of-test-functions.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on

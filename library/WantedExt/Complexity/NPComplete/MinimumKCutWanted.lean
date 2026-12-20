@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# MINIMUM k-CUT is NP-complete
+# MINIMUM k-CUT belongs to NP
 
 Source:
 O. Goldschmidt and D. S. Hochbaum, "A polynomial algorithm for the k-cut problem for fixed k",
@@ -16,7 +16,6 @@ Mathematics of Operations Research 19 (1994), 24-37, doi:10.1287/moor.19.1.24.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MinimumKCutDefs
 
@@ -25,7 +24,7 @@ public import CSLibExt.Complexity.NPComplete.MinimumKCutDefs
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumKCut
 
 /-!
-# MINIMUM k-CUT is NP-complete
+# MINIMUM k-CUT belongs to NP
 
 INSTANCE: a graph `G = (V, E)` with edge weights `w : E → ℕ`, an integer `k` with
 `2 ≤ k ≤ |V|` (part of the input), and a bound `B`. QUESTION: is there a partition of `V` into
@@ -48,22 +47,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states membership in `Cslib.Complexity.NP`. The SAT reduction
+`satDec_polyManyOneRed_minimumKCut` is proved in
+`CSLibExt.Complexity.NPComplete.MinimumKCutHardness`.
 -/
 
 /-- **MINIMUM k-CUT belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem_wanted minimumKCut_mem_NP :
     minimumKCutDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MINIMUM k-CUT.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: Goldschmidt and Hochbaum (1994). -/
-public theorem_wanted satDec_polyManyOneRed_minimumKCut :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumKCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumKCut

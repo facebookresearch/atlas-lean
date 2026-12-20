@@ -1,6 +1,8 @@
 # Cauchy integral theorem and formula
 
 - [Holomorphic dependence of interval and chain integrals](holomorphic-parameter-integrals/README.md)
+- [Cauchy–Goursat on a filled triangle](cauchy-goursat-on-a-filled-triangle.md)
+- [Uniform derivative estimates from an enlarged compact set](uniform-derivative-estimates-from-an-enlarged-compact-set.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](differentiable-on-has-f-power-series-on-ball.md)
 - [A monomial attains the Cauchy coefficient estimate](a-monomial-attains-the-cauchy-coefficient-estimate.md)
 - [Cauchy's integral formula for a circle](cauchy-integral-formula-for-a-circle.md)

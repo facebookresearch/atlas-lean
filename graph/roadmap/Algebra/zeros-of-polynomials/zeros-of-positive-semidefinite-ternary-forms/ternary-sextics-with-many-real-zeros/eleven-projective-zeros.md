@@ -10,7 +10,7 @@ The eleven points are counted without multiplicity. Nonzero vectors that differ 
 
 ## Depends on
 
-- [Projective vanishing set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/vanishing-set.md) defines the zero set on projective points; homogeneity makes vanishing independent of the representative.
+- [Projective vanishing set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/degrees-intersections-and-resultants/b-zout-s-theorem/vanishing-set.md) defines the zero set on projective points; homogeneity makes vanishing independent of the representative.
 - [Finite sums of squares](../../../rings-and-fields/sums-of-squares-and-orderable-fields/sum-of-squares.md) is used in the real polynomial ring, with cubic forms as the polynomials being squared.
 
 ## Proof depends on
