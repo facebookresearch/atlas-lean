@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/domination-in-rook-graphs/rook-domination-polynomial.md"}], "id": "af_5cd64f92671beb3ee3ab423b", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.RookDominationPolynomial.rookDominationPolynomial"}}]}

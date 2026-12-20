@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-specification/asynchronous-extensions-of-hyperltl/complement-pred.md"}], "id": "af_e03824d71fb648204b8717b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.HMuWanted.Body.complementPred"}}]}

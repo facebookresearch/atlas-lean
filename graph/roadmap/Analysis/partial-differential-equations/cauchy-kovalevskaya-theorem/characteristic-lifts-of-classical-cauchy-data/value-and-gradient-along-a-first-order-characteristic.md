@@ -14,7 +14,7 @@ with all partial derivatives of $F$ evaluated at $(x(t),v(t),p(t))$. If $F$ is i
 ## Proof depends on
 
 - [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): apply the chain rule to $u\circ x$ and $(\partial_j u)\circ x$ along the characteristic curve, and to $x\mapsto F(x,u(x),\nabla u(x))$. The latter derivative is zero because the composite vanishes on the open set.
-- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): differentiate $F(x,u(x),\nabla u(x))=0$ in direction $e_j$. The Hessian term is $\sum_k F_{p_k}\partial_j\partial_k u$; symmetry makes it $\dot p_j$, leaving $-F_{x_j}-F_vp_j$.
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): differentiate $F(x,u(x),\nabla u(x))=0$ in direction $e_j$. The Hessian term is $\sum_k F_{p_k}\partial_j\partial_k u$; symmetry makes it $\dot p_j$, leaving $-F_{x_j}-F_vp_j$.
 
 ## Related topics
 

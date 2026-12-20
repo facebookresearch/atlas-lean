@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/domain-theoretic-models/denote-parallel-or-eq.md"}], "id": "af_8be604bf26fc1cc805bbed30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.PlotkinPCF.Tm.denote_parallelOr_eq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/gotoh-affine-gap-alignment/is-alignment-of-cons-match.md"}], "id": "af_6c2270d92148b76019834c62", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.isAlignment_of_cons_match"}}]}

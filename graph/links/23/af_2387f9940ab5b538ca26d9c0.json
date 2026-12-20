@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/effective-exposure-eq-two-mul-sum.md"}], "id": "af_2387f9940ab5b538ca26d9c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.PedigreeSiteRate.effectiveExposure_eq_two_mul_sum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/face-chomp-involution/mex-eq-maximum-nim-mex.md"}], "id": "af_37de616b174348dc66e71a9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FaceChompInvolution.mex_eq_maximumNimMex"}}]}

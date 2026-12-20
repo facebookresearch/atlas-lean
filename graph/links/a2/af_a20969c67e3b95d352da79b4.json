@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/non-identifiability-of-causal-effects-under-late/b.md"}], "id": "af_a20969c67e3b95d352da79b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.LatentConfounding.b₁"}}]}

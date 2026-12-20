@@ -4,7 +4,7 @@ For every real $\sigma > 0$ and every real $x$, the [stationary weights](asg-sta
 
 $$\sum_{k \ge 0} \pi^\sigma_k\, (1 - x)^k = 1 - u_\sigma(x),$$
 
-where $u_\sigma$ is [Kimura's fixation probability](../wright-fisher-diffusion/kimura-fixation.md). In the sampling reading, the loss probability of the favoured allele at frequency $x$ is the probability that all lines of the stationary ancestral selection graph carry the unfavoured allele.
+where $u_\sigma$ is [Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md). In the sampling reading, the loss probability of the favoured allele at frequency $x$ is the probability that all lines of the stationary ancestral selection graph carry the unfavoured allele.
 
 ## Sources
 

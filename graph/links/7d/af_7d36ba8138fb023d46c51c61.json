@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/yoneda-lemma-and-representable-functors/yoneda-embeddings-for-locally-small-categories/ulift-yoneda-map-id.md"}], "id": "af_7d36ba8138fb023d46c51c61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.uliftYonedaMap_id"}}]}

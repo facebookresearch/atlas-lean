@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/regularity-problem-for-context-free-languages/univ-iff-is-regular.md"}], "id": "af_ff0d1715995c95ef9ae96a0f", "object": [{"location": {"declaration": "Cslib.Decidability.Regularity.univ_iff_isRegular"}}]}

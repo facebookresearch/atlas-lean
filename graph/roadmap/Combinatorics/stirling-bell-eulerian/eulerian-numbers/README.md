@@ -10,3 +10,5 @@ Counting permutations by descents or excedances: Eulerian numbers and polynomial
 - [Hankel determinants of Eulerian polynomials](hankel-determinants-of-eulerian-polynomials/README.md)
 - [Refined Eulerian polynomials](refined-eulerian-polynomials/README.md)
 - [Worpitzky identity for multiset permutations](worpitzky-identity-multiset.md)
+- [Rotation averages of descent binomials](eulerian-cyclic-average/README.md)
+- [Coefficients of descent binomial polynomials](eulerian-polynomial-coefficients/README.md)
