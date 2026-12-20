@@ -1,4 +1,5 @@
 # Schwarz–Pick lemma
+- [Second derivatives of normalized Herglotz integrals](second-derivative-disk-for-two-point-schur-data.md)
 
 - [Schwarz–Pick lemma](schwarz-pick.md)
 - [Boundary slopes of a disc map with fixed first jet](boundary-slopes-of-a-disc-map-with-fixed-first-jet.md)
