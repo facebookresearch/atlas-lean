@@ -23,6 +23,24 @@ For pinned foundational definitions in Mathlib, see [`ProjectiveSpectrum.basicOp
 - [Explicit structure of $\overline{\mathcal{M}}_{0,3}$, $\overline{\mathcal{M}}_{0,4}$, and $\overline{\mathcal{M}}_{0,5}$](genus-zero-base-cases-mbar-0-3-0-4-0-5.md)
 - [Keel's iterative blowup construction and Chow ring of $\overline{\mathcal{M}}_{0,n}$](keel-blowup-construction-of-mbar-0-n.md)
 - [Structure and generic $\mathbb{Z}/2$ stabilizer of $\overline{\mathcal{M}}_{1,1}$](genus-one-moduli-stack-mbar-1-1.md)
-- [Harer–Zagier orbifold Euler characteristic of $\mathcal{M}_{g,n}$](orbifold-euler-characteristic-of-m-gn.md)
+- [Virtual Euler characteristic of the open moduli stack](virtual-euler-characteristic-of-open-moduli.md)
+- [Harer's one-face cell sum for $\mathcal M_{g,1}$](one-face-orbicell-sum.md)
+- [The Harer–Zagier polynomial as a Gaussian matrix moment](harer-zagier-gaussian-moment.md)
+- [Forgetting a mark multiplies the orbifold Euler characteristic](forgetful-orbifold-euler-recurrence.md)
+- [Harer–Zagier formula for smooth marked curves](harer-zagier-euler-formula.md)
 - [Compatibility of forgetful and boundary clutching morphisms](stabilization-and-gluing-compatibility-for-forgetful-maps.md)
 - [Extended Torelli morphism $\overline{\mathcal{M}}_g \to \overline{\mathcal{A}}_g$ and Hodge bundle identification](torelli-morphism-and-hodge-bundle-pullback.md)
+
+## Reading the Euler characteristic calculation
+
+The [Gaussian moment](harer-zagier-gaussian-moment.md) counts all rooted
+one-face maps, but the [orbicell sum](one-face-orbicell-sum.md) uses only
+maps with every vertex of valence at least three. The missing counting step
+is to determine the multiplicities of pruning leaves and suppressing
+vertices of valence two, including the choices of root on edges that disappear.
+
+The [forgetful fibration](forgetful-orbifold-euler-recurrence.md) then passes
+from one mark to more marks, or back to no marks in genus at least two.
+
+For $\mathcal M_{1,1}$, see the [Harer–Zagier formula](harer-zagier-euler-formula.md)
+and the [stabilizers of one-pointed genus-one curves](genus-one-moduli-stack-mbar-1-1.md).
