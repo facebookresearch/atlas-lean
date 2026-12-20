@@ -6,7 +6,7 @@ The Laurent phenomenon allows negative exponents. For a skew-symmetric exchange 
 - [Seed patterns with a coefficient tuple](seed-patterns-with-coefficients.md)
 - [Laurent positivity along two mutation directions](two-mutation-directions.md)
 - [Four summands in neighboring clusters](four-neighboring-expansions.md)
-- [Nonnegative Laurent coefficients in every cluster](positivity-in-every-cluster.md)
+- [Nonnegative Laurent coefficients in every cluster](nonnegative-laurent-coefficients.md)
 
 ## Sources
 
