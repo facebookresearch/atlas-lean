@@ -113,15 +113,13 @@ example : 0 < skinDepth 1 1 1 1 ∧
 /-- The opposite root at `sigma = 1` is not the forward root. -/
 example : (-propagationConstant 1 1 1 1).re ≤ 0 ∧
     (-propagationConstant 1 1 1 1).im < 0 :=
-  neg_propagationConstant_not_forward 1 1 1 1 (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)
+  neg_propagationConstant_not_forward 1 1 1 1 (by norm_num) (by norm_num) (by norm_num)
 
 /-- The opposite-sign equation at `sigma = 1` differs from the stated
 equation. -/
 example : (-(1 ^ 2 * 1 * 1 : ℝ) : ℂ) - Complex.I * ((1 * 1 * 1 : ℝ) : ℂ) ≠
     (-(1 ^ 2 * 1 * 1 : ℝ) : ℂ) + Complex.I * ((1 * 1 * 1 : ℝ) : ℂ) := by
-  exact_mod_cast opposite_sign_equation_ne 1 1 1 1 (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)
+  exact_mod_cast opposite_sign_equation_ne 1 1 1 1 (by norm_num) (by norm_num) (by norm_num)
 
 /-- Modulus of the travelling phasor at `sigma = 1`, depth `z = 2`. -/
 example : ‖Complex.exp (-propagationConstant 1 1 1 1 * (2 : ℂ))‖ =
