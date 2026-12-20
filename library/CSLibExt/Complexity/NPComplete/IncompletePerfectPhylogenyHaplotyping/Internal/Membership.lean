@@ -400,8 +400,6 @@ private theorem countCheck_natCodes {r : List Bool} {as : List ℕ}
     have := hc s; omega
 
 -- Raw verifier checks on bitstrings.
-private def natLtRaw (N a : List Bool) : Bool := decide (decodeNat a < decodeNat N)
-
 private def siteOkRaw (_ x p : List Bool) : Bool :=
   let b₀ := (firstFrame p).headD false
   let b₁ := (afterFrame p).headD false
@@ -439,7 +437,7 @@ private def checkRaw (x w : List Bool) : Bool :=
   !gBits.isEmpty &&
   FrameCount.countCheck false (natCodes iBits) [true, true] &&
   frameCountEq mBits iBits &&
-  allF natLtRaw mBits iBits &&
+  allF (fun N a => decide (decodeNat a < decodeNat N)) mBits iBits &&
   all2 rowOkRaw mBits gBits hBits &&
   allF pairOk1Raw (delimit hBits ++ iBits) iBits
 
@@ -552,10 +550,11 @@ private theorem checkRaw_eq_true_iff {x w : List Bool}
       decide I.Nodup := countCheck_natCodes hI
   have h3 : frameCountEq (firstFrame x) (firstFrame w) = decide (I.length = m) := by
     rw [frameCountEq_decode hI, em]
-  have h4 : allF natLtRaw (firstFrame x) (firstFrame w) = I.all (fun k => decide (k < m)) := by
+  have h4 : allF (fun N a => decide (decodeNat a < decodeNat N)) (firstFrame x) (firstFrame w) =
+      I.all (fun k => decide (k < m)) := by
     rw [allF_decode hI]
     intro b a hb
-    rw [natLtRaw, Option.some.inj hb, em]
+    rw [Option.some.inj hb, em]
   have h5 : all2 rowOkRaw (firstFrame x) (afterFrame x) (afterFrame w) =
       (decide (G.length = H.length) && (G.zip H).all (fun q => rowOk m q.1 q.2)) := by
     rw [all2_decode hG hH]
@@ -601,16 +600,6 @@ private theorem verify_of_decode {x w : List Bool}
     verify (x, w) = true ↔ check i T = true := by
   simp only [verify, hx, hw, Option.isSome_some, Bool.true_and]
   exact checkRaw_eq_true_iff hx hw
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := IncompletePerfectPhylogenyHaplotypingInstance) x = none)
-    (w : List Bool) : verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hw]
 
 -- Polynomial-time proof for `verify`.
 private theorem polyBoolEqConst (a : Bool) {f : List Bool → Bool} (hf : IsPolyTime f) :
@@ -671,16 +660,12 @@ private theorem polyRowOkRaw :
     (polyAll2 polySiteOkRaw (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [])
       (hA.comp hF) (hA.comp hA))
 
-private theorem polyCountCheck {f : List Bool → List Bool} (hf : IsPolyTime f) :
-    IsPolyTime fun s => FrameCount.countCheck false (f s) [true, true] :=
-  (polyPair hf (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
-    (FrameCount.isPolyTime_countCheck false)
-
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame
-  have hNatLt : IsPolyTime fun s => natLtRaw (firstFrame s) (afterFrame s) := polyNatLt hA hF
+  have hNatLt : IsPolyTime fun s => decide (decodeNat (afterFrame s) < decodeNat (firstFrame s)) :=
+    polyNatLt hA hF
   have hPairOk2 : IsPolyTime fun s => pairOk2Raw (firstFrame s) (afterFrame s) :=
     polyNotB (combine Bool.and
       (combine Bool.and
@@ -697,9 +682,11 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hH := hW.comp hA
   have hnc : IsPolyTime natCodes := polyBlocks _ _ _
   have h1 := polyNotB (hG.comp polyIsEmpty)
-  have h2 := polyCountCheck (hI.comp hnc)
+  have h2 := (polyPair (hI.comp hnc)
+    (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
+      (FrameCount.isPolyTime_countCheck false)
   have h3 := polyFrameCountEq hM hI
-  have h4 := polyAllF hNatLt hM hI
+  have h4 := polyAllF (P := fun N a => decide (decodeNat a < decodeNat N)) hNatLt hM hI
   have h5 := polyAll2 polyRowOkRaw hM hG hH
   have h6 := polyAllF hPairOk1 (polyPack hH hI) hI
   exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
@@ -728,7 +715,7 @@ public theorem incompletePerfectPhylogenyHaplotyping_mem_NP :
   refine ⟨Polynomial.C 30 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
   cases hx : bitDecode (α := IncompletePerfectPhylogenyHaplotypingInstance) x with
   | none =>
-    simp [incompletePerfectPhylogenyHaplotypingDec, hx, verify_of_decode_none_left hx]
+    simp [incompletePerfectPhylogenyHaplotypingDec, hx, verify]
   | some i =>
     simp only [incompletePerfectPhylogenyHaplotypingDec, hx, decide_eq_true_eq]
     constructor
@@ -739,7 +726,7 @@ public theorem incompletePerfectPhylogenyHaplotyping_mem_NP :
       · exact (verify_of_decode hx (bitDecode_bitEncode _)).mpr hchk
     · rintro ⟨w, -, hv⟩
       cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
+      | none => simp [verify, hw] at hv
       | some T =>
         exact check_sound ((verify_of_decode hx hw).mp hv)
 

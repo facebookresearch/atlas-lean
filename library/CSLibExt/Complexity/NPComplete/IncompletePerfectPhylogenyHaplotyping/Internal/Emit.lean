@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.IncompletePerfectPhylogenyHaplotyping.Internal.Reduction
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestBinarySucc
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -72,22 +73,18 @@ private theorem incBits_length_le (l : List Bool) : (incBits l).length ≤ l.len
     · simp [scan, incStep, scan_incStep_false]
     · simp only [scan, incStep, List.cons_append, List.nil_append, List.length_cons]; omega
 
+private theorem incBits_eq_incBits : ∀ l : List Bool,
+    incBits l = Cslib.Complexity.ClosestBinarySucc.incBits l
+  | [] => rfl
+  | false :: l => by
+    simp [incBits, scan, incStep, scan_incStep_false, Cslib.Complexity.ClosestBinarySucc.incBits]
+  | true :: l => by
+    have ih := incBits_eq_incBits l
+    simp only [incBits] at ih
+    simp [incBits, scan, incStep, Cslib.Complexity.ClosestBinarySucc.incBits, ih]
+
 private theorem incBits_encodeNat (n : ℕ) : incBits (encodeNat n) = encodeNat (n + 1) := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    by_cases hn : n = 0
-    · subst n; rfl
-    · rw [TM2Recursive.encodeNat_eq_cons hn,
-        TM2Recursive.encodeNat_eq_cons (by omega : n + 1 ≠ 0)]
-      rcases Nat.mod_two_eq_zero_or_one n with h | h
-      · have hd : (n + 1) / 2 = n / 2 := by omega
-        have hm : (n + 1) % 2 = 1 := by omega
-        simp [h, hd, hm, incBits, scan, incStep, scan_incStep_false]
-      · have hd : (n + 1) / 2 = n / 2 + 1 := by omega
-        have hm : (n + 1) % 2 = 0 := by omega
-        have hrec := ih (n / 2) (by omega)
-        simp only [h, hd, hm, incBits, scan, incStep] at hrec ⊢
-        exact congrArg (false :: ·) hrec
+  rw [incBits_eq_incBits, Cslib.Complexity.ClosestBinarySucc.incBits_encodeNat]
 
 private def incK (k : ℕ) (l : List Bool) : List Bool := incBits^[k] l
 
