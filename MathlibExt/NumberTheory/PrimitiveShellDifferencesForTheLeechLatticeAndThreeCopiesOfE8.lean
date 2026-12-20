@@ -14,6 +14,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib
 
 /-! # Primitive shell differences for the Leech lattice and three copies of E8 -/
@@ -23,6 +24,13 @@ open Finset
 set_option maxRecDepth 32768
 private def sigma (n k : ℕ) : ℤ :=
   ∑ j ∈ range n, if (j + 1) ∣ n then ((j + 1 : ℕ) : ℤ) ^ k else 0
+
+private theorem sigma_eq (n k : ℕ) : sigma n k = (ArithmeticFunction.sigma k n : ℤ) := by
+  rw [ArithmeticFunction.sigma_apply, Nat.divisors, Finset.sum_filter,
+    Finset.sum_Ico_eq_sum_range]
+  simp only [sigma, Nat.add_sub_cancel, Nat.cast_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Nat.add_comm 1 j]; split_ifs <;> simp
 
 private def e4 (n : ℕ) : ℤ :=
   if n = 0 then 1 else 240 * sigma n 3
@@ -526,26 +534,8 @@ private theorem counts (f : ℤ → Bool) :
   ext n; simp only [mem_filter, mem_range]; apply and_congr_right; intro h
   rw [del n (by omega)]
 
-/-- **Primitive shell differences for the Leech lattice and three copies of E8**
-
-For squared norms $2n$ with $1\le n\le128$, take the shell size of three copies of $E_8$
-minus that of the Leech lattice. The difference for primitive vectors always has the same
-strict sign as the ordinary difference. Three copies of $E_8$ have the larger shell at 67
-indices, the Leech lattice at 61. At squared norm four the sizes are 179280 and 196560.
-
-The ratio of the primitive difference to the ordinary difference lies between
-$658767/659008$ and $15447/15424$. The lower equality occurs only at 64, the upper equality
-at 16, 48, 80, and 112. Primitive means not divisible in the lattice by an integer greater
-than one. Thus one removes contributions from smaller norms indexed by square divisors.
-The ordinary counts are the coefficients of $E_4^3$ and $(7E_4^3+5E_6^2)/12$.
-
-Source: Henry Cohn, [A conceptual breakthrough in sphere packing](https://arxiv.org/pdf/1611.01685#page=18),
-§6, (6.1) on p. 18 and the two lattice identities after (6.2) on p. 19. The sign comparison
-and sharp ratio bounds are derived here from those identities. -/
-public theorem primitive_shell_differences_for_the_leech_lattice_and_three_copies_of_e8 :
-    let sigma (n k : ℕ) : ℤ := ∑ j ∈ range n, if (j + 1) ∣ n then ((j + 1 : ℕ) : ℤ) ^ k else 0
-    let e4 (n : ℕ) : ℤ := if n = 0 then 1 else 240 * sigma n 3
-    let e6 (n : ℕ) : ℤ := if n = 0 then 1 else -504 * sigma n 5
+private theorem main_gen (e4 e6 : ℕ → ℤ) (h4 : ∀ n, e4 n = MetaMathlibExt.e4 n)
+    (h6 : ∀ n, e6 n = MetaMathlibExt.e6 n) :
     let mulC (a b : ℕ → ℤ) (n : ℕ) : ℤ := ∑ i ∈ range (n + 1), a i * b (n - i)
     let triple (n : ℕ) : ℤ := mulC e4 (mulC e4 e4) n
     let leech (n : ℕ) : ℤ := (7 * triple n + 5 * mulC e6 e6 n) / 12
@@ -567,7 +557,9 @@ public theorem primitive_shell_differences_for_the_leech_lattice_and_three_copie
                             ((p n : ℚ) / (delta n : ℚ) = 658767 / 659008 ↔ n = 64) ∧
                               ((p n : ℚ) / (delta n : ℚ) = 15447 / 15424 ↔
                                 n ∈ ({ 16, 48, 80, 112 } : Finset ℕ))) := by
-  intro sigma e4 e6 mulC triple leech delta older
+  obtain rfl : e4 = MetaMathlibExt.e4 := funext h4
+  obtain rfl : e6 = MetaMathlibExt.e6 := funext h6
+  intro mulC triple leech delta older
   refine
     ⟨(tri 2 (by decide)).trans (by decide +kernel),
       (lee 2 (by decide)).trans (by decide +kernel), ?_⟩
@@ -589,5 +581,49 @@ public theorem primitive_shell_differences_for_the_leech_lattice_and_three_copie
     exact
       (by unfold extrem; decide +kernel : ∀ v : Fin 129, 0 < v.val → extrem v.val)
         ⟨n, by omega⟩ hn
+
+/-- **Primitive shell differences for the Leech lattice and three copies of E8**
+
+For squared norms $2n$ with $1\le n\le128$, take the shell size of three copies of $E_8$
+minus that of the Leech lattice. The difference for primitive vectors always has the same
+strict sign as the ordinary difference. Three copies of $E_8$ have the larger shell at 67
+indices, the Leech lattice at 61. At squared norm four the sizes are 179280 and 196560.
+
+The ratio of the primitive difference to the ordinary difference lies between
+$658767/659008$ and $15447/15424$. The lower equality occurs only at 64, the upper equality
+at 16, 48, 80, and 112. Primitive means not divisible in the lattice by an integer greater
+than one. Thus one removes contributions from smaller norms indexed by square divisors.
+The ordinary counts are the coefficients of $E_4^3$ and $(7E_4^3+5E_6^2)/12$.
+
+Source: Henry Cohn, [A conceptual breakthrough in sphere packing](https://arxiv.org/pdf/1611.01685#page=18),
+§6, (6.1) on p. 18 and the two lattice identities after (6.2) on p. 19. The sign comparison
+and sharp ratio bounds are derived here from those identities. -/
+public theorem primitive_shell_differences_for_the_leech_lattice_and_three_copies_of_e8 :
+    let e4 (n : ℕ) : ℤ := if n = 0 then 1 else 240 * (ArithmeticFunction.sigma 3 n : ℤ)
+    let e6 (n : ℕ) : ℤ := if n = 0 then 1 else -504 * (ArithmeticFunction.sigma 5 n : ℤ)
+    let mulC (a b : ℕ → ℤ) (n : ℕ) : ℤ := ∑ i ∈ range (n + 1), a i * b (n - i)
+    let triple (n : ℕ) : ℤ := mulC e4 (mulC e4 e4) n
+    let leech (n : ℕ) : ℤ := (7 * triple n + 5 * mulC e6 e6 n) / 12
+    let delta (n : ℕ) : ℤ := triple n - leech n
+    let older (p : ℕ → ℤ) (n : ℕ) : ℤ :=
+      ∑ j ∈ range n.sqrt, if (j + 2) ^ 2 ∣ n then p (n / (j + 2) ^ 2) else 0
+    triple 2 = 179280 ∧
+      leech 2 = 196560 ∧
+        ∀ p : ℕ → ℤ,
+          (∀ n : ℕ, 0 < n → n ≤ 128 → p n + older p n = delta n) →
+            (((range 129).filter (fun n ↦ 0 < n ∧ 0 < delta n)).card = 67 ∧
+              ((range 129).filter (fun n ↦ 0 < n ∧ delta n < 0)).card = 61 ∧
+                ∀ n : ℕ,
+                  0 < n →
+                    n ≤ 128 →
+                      0 < p n * delta n ∧
+                        (658767 / 659008 : ℚ) ≤ (p n : ℚ) / (delta n : ℚ) ∧
+                          (p n : ℚ) / (delta n : ℚ) ≤ (15447 / 15424 : ℚ) ∧
+                            ((p n : ℚ) / (delta n : ℚ) = 658767 / 659008 ↔ n = 64) ∧
+                              ((p n : ℚ) / (delta n : ℚ) = 15447 / 15424 ↔
+                                n ∈ ({ 16, 48, 80, 112 } : Finset ℕ))) := by
+  intro e4 e6
+  exact main_gen e4 e6 (fun n => by simp only [e4, MetaMathlibExt.e4, sigma_eq])
+    (fun n => by simp only [e6, MetaMathlibExt.e6, sigma_eq])
 
 end MetaMathlibExt
