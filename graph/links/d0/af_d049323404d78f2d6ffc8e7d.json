@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/hoare-style-program-logics-and-verification-conditions/verification-condition-generation/erase.md"}], "id": "af_d049323404d78f2d6ffc8e7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.SyntacticVCG.erase"}}]}

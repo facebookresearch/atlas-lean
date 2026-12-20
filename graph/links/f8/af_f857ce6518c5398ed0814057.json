@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/consumer-theory/symmetry-and-negative-semidefiniteness-of-the-sl/compensated-jacobian-is-symm.md"}], "id": "af_f857ce6518c5398ed0814057", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.CompensatedDemand.compensatedJacobian_isSymm"}}]}

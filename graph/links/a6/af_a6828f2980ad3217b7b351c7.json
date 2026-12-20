@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/clausen-functions/abs-two-mul-sin-nat-mul.md"}], "id": "af_a6828f2980ad3217b7b351c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.abs_two_mul_sin_nat_mul"}}]}

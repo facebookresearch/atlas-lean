@@ -28,7 +28,7 @@ This node is still to be broken down. A good expansion states and links:
   $\pi$ of $\mathcal{O}_{V, Z}$, $g \pi^{-nm}$ is a unit $u$ and $T \mapsto \pi^m T$ identifies $L$ with
   $K[T]/(T^n - u)$, which is étale over $\mathcal{O}_{V, Z}$ because $n$ and $u$ are units there; a
   related result over an open set is
-  [Local universal property of a normalized Kummer cover](../../not-yet-classified/exists-unique-lift-from-normalization-ku.md):
+  [Local universal property of a normalized Kummer cover](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/exists-unique-lift-from-normalization-ku.md):
   on an affine open where $n$ is invertible and $g h^{-n}$ is a unit $u$, for some
   $h \in K^\times$, a morphism into that open with an $n$-th root of $u$ lifts uniquely to the
   normalization of $V$ in $L$, with $h^{-1} T$ pulling back to that root;
@@ -43,7 +43,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Geometrically reduced variety over a field](../../schemes-and-morphisms/varieties-over-a-field/is-variety.md),
+- [Geometrically reduced variety over a field](../../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md),
   for varieties over a field
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/edist-eq-canonical-dist.md"}], "id": "af_409472ee02784d17d6e24bbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GenericChaining.edist_eq_canonicalDist"}}]}

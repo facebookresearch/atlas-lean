@@ -24,8 +24,8 @@ $$H^k(X, \mathbb{C}) = \bigoplus_{r \ge \max(0, k-n)} L^r P^{k-2r}(X, \mathbb{C}
 - [Lefschetz operators and the $\mathfrak{sl}_2$-action on differential forms](kahler-lefschetz-operators-and-sl2-action.md)
 - [Equality of Laplacians on Kähler manifolds](equality-of-kahler-laplacians.md)
 - [Hodge decomposition on compact Kähler manifolds](hodge-decomposition-on-compact-kahler-manifolds.md)
-- [Hard Lefschetz for the exterior algebra](../../../LinearAlgebra/multilinear-algebra/lefschetz-decomposition-of-exterior-algebras/bij-on-pow-lefschetz-op.md)
-- [The Lefschetz decomposition of `⋀ᵏ W`](../../../LinearAlgebra/multilinear-algebra/lefschetz-decomposition-of-exterior-algebras/i-sup-map-pow-lefschetz-op.md)
+- [Hard Lefschetz for the exterior algebra](../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/lefschetz-operators-and-mixed-weight-filtrations/lefschetz-decomposition-of-exterior-algebras/bij-on-pow-lefschetz-op.md)
+- [The Lefschetz decomposition of `⋀ᵏ W`](../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/lefschetz-operators-and-mixed-weight-filtrations/lefschetz-decomposition-of-exterior-algebras/i-sup-map-pow-lefschetz-op.md)
 - [Hard Lefschetz](../../../RepresentationTheory/lie-and-topological-representations/representations-of-the-lie-algebra-sl/bij-on-pow.md)
 
 ## Proof depends on
@@ -33,8 +33,8 @@ $$H^k(X, \mathbb{C}) = \bigoplus_{r \ge \max(0, k-n)} L^r P^{k-2r}(X, \mathbb{C}
 - [Equality of Laplacians on Kähler manifolds](equality-of-kahler-laplacians.md)
 - [Hodge decomposition on compact Kähler manifolds](hodge-decomposition-on-compact-kahler-manifolds.md)
 - [Lefschetz operators and the $\mathfrak{sl}_2$-action on differential forms](kahler-lefschetz-operators-and-sl2-action.md)
-- [Hard Lefschetz for the exterior algebra](../../../LinearAlgebra/multilinear-algebra/lefschetz-decomposition-of-exterior-algebras/bij-on-pow-lefschetz-op.md)
-- [The Lefschetz decomposition of `⋀ᵏ W`](../../../LinearAlgebra/multilinear-algebra/lefschetz-decomposition-of-exterior-algebras/i-sup-map-pow-lefschetz-op.md)
+- [Hard Lefschetz for the exterior algebra](../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/lefschetz-operators-and-mixed-weight-filtrations/lefschetz-decomposition-of-exterior-algebras/bij-on-pow-lefschetz-op.md)
+- [The Lefschetz decomposition of `⋀ᵏ W`](../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/lefschetz-operators-and-mixed-weight-filtrations/lefschetz-decomposition-of-exterior-algebras/i-sup-map-pow-lefschetz-op.md)
 - [Hard Lefschetz](../../../RepresentationTheory/lie-and-topological-representations/representations-of-the-lie-algebra-sl/bij-on-pow.md)
 
 ## Sources

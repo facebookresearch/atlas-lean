@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/sharp-threshold/kst-sharp-threshold-crossing-event.md"}], "id": "af_645343d9141f3d3d3c0565b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kst_sharpThreshold_crossingEvent"}}]}

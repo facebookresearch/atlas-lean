@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/aberrant-splicing-detection/raw-intron-jaccard.md"}], "id": "af_be71e3aed6dce93d68968035", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.IntronJaccardWanted.rawIntronJaccard"}}]}

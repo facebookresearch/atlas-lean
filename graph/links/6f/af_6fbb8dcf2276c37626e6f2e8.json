@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/modular-total-search/syntactic-class-union-subset-and-class.md"}], "id": "af_6fbb8dcf2276c37626e6f2e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.ModularTotalSearch.syntacticClass_union_subset_andClass"}}]}

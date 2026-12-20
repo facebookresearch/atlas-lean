@@ -18,7 +18,7 @@ Since $\mathrm{VC} \le \mathrm{LD}$, it suffices to bound $\mathrm{LD}$ above an
 
 ## Proof depends on
 
-- [Novikoff's perceptron mistake bound](../../../../online-learning-and-boosting/perceptron/mistakes-mul-sq-le.md)
+- [Novikoff's perceptron mistake bound](../../../../online-learning-and-boosting/online-classification-mistake-bounds-littlestone-dimension/perceptron/mistakes-mul-sq-le.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/level-annuities/annuity-immediate-eq-of-ne-zero.md"}], "id": "af_9ebe0b933c412d6bd4541081", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.annuityImmediate_eq_of_ne_zero"}}]}

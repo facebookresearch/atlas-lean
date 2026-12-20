@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/local-score.md"}], "id": "af_46ce14b6ff6d52c90f493449", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.localScore"}}]}

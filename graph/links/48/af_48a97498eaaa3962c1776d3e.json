@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/abelian-groups/divisible-elements-and-divisible-subgroups/pairing-eq-zero-of-mem-divisible.md"}], "id": "af_48a97498eaaa3962c1776d3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidHom.pairing_eq_zero_of_mem_divisible"}}]}
