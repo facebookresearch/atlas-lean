@@ -9,6 +9,8 @@ Let $F\in\mathbb C[X]$ have degree $n\ge2$ and leading coefficient $a_n$ with $1
 - [Moving the coefficient test to the unit disk](unit-disk-test.md)
 - [A successful Pellet test counts roots with multiplicity](pellet-count.md)
 - [A separated root cluster passes the unaccelerated test](unaccelerated-separation.md)
+- [The inner root factor is close to its leading monomial](inner-root-factor-coefficient-bound.md) — bounds the coefficient mass contributed by the roots in the smaller disk.
+- [The outer root factor is close to its constant term](outer-root-factor-coefficient-bound.md) — bounds the nonconstant coefficient mass using reciprocals of the outer roots.
 
 ## Squaring the roots
 
