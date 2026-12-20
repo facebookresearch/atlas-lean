@@ -11,7 +11,7 @@ Two forms of self-composition turn a property of pairs of executions into a prop
 
 **Proof.**
 1. This is Clarkson and Schneider's Theorem 2.
-2. This follows from the [two-run product theorem](two-run-product-of-imp-commands.md): terminating runs of $c^{(0)} ; c^{(1)}$ from paired states correspond exactly to pairs of terminating runs of $c$.
+2. This follows from [Two-run product of IMP commands](two-run-product-of-imp-commands.md): terminating runs of $c^{(0)} ; c^{(1)}$ from paired states correspond exactly to pairs of terminating runs of $c$.
 
 Part 2 covers only properties of pairs of terminating runs.
 
@@ -21,10 +21,10 @@ The source's claims beyond the statement above. Clarkson and Schneider attribute
 
 ## Depends on
 
-- [Hyperproperties, hypersafety and $k$-safety](../../../../Logic/temporal-logic/temporal-specification/hyperproperties-hypersafety-and-k-safety.md)
-- [Commands of IMP](../../programming-language-semantics/operational-semantics-of-imp/cmd.md)
-- [IMP program states](../../programming-language-semantics/operational-semantics-of-imp/state.md)
-- [Big-step semantics of IMP](../../programming-language-semantics/operational-semantics-of-imp/big-step.md)
+- [Hyperproperties, hypersafety and k-safety](../../../../Logic/temporal-logic/temporal-specification/hyperproperties-hypersafety-and-k-safety.md)
+- [Commands of IMP](../../../programming-language-semantics/the-imp-language/operational-semantics-of-imp/cmd.md)
+- [IMP program states](../../../programming-language-semantics/the-imp-language/operational-semantics-of-imp/state.md)
+- [Big-step semantics of IMP](../../../programming-language-semantics/the-imp-language/operational-semantics-of-imp/big-step.md)
 - [Validity of a Hoare triple](valid.md)
 - [Pair States](pair-states.md)
 - [Two Run Product](two-run-product.md)
