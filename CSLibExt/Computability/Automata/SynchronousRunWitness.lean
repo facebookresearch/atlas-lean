@@ -19,7 +19,9 @@ namespace RunWitness
 /-- **Deterministic verifier with a proposed successor on each input letter.**
 A pair consists of an ordinary input symbol and a proposed next NFA state. The verifier
 starts at the named state $q$, follows a proposal only when the NFA allows that transition,
-and enters a permanent rejecting state on failure. Valid transitions must be decidable.
+and enters a permanent rejecting state on failure. It accepts exactly when it ends in a state
+$t$ (not the rejecting state) with $t$ an accepting state of the NFA. Valid transitions must be
+decidable.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 §4.2, p. 3, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
@@ -65,8 +67,10 @@ private theorem paths {A Q : Type*} (M : NFA A Q) [∀ q a, DecidablePred (· �
 
 /-- **Accepted words are precisely projections of verified paired words.**
 For a nondeterministic machine with singleton start $q$ and decidable transitions, its word
-$w$ is accepted exactly when a verifying paired word projects to $w$. The second projection
-has the same length: there is one witness per symbol and no additional end certificate.
+$w$ is accepted exactly when some paired word accepted by the verifier (a valid trajectory
+ending in an accepting state) projects to $w$. Its second projection then has the same length
+as $w$, which follows from the projection condition: there is one witness per symbol and no
+additional end certificate.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 §4.2, p. 3, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This
