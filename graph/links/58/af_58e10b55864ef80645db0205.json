@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/sheaves-of-modules/locally-finitely-presented.md"}], "id": "af_58e10b55864ef80645db0205", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LocalFinitePresentation.LocallyFinitelyPresented"}}]}

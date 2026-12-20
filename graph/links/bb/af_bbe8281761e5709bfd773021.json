@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/eager-reserve-const-pay-eq-lazy.md"}], "id": "af_bbe8281761e5709bfd773021", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.eagerReserve_const_pay_eq_lazy"}}]}

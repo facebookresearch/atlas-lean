@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/tm0-halts-on-iff-derives.md"}], "id": "af_483780efb287e15d2d56c7e9", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.tm0HaltsOn_iff_derives"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/complete-sequences/complete-sequences-of-smooth-numbers/is-smooth-form.md"}], "id": "af_dd520c8d06484bae1b978d77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosSmoothAntichainSumsWanted.IsSmoothForm"}}]}

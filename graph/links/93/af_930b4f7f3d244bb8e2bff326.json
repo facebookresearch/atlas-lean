@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/logic-programs/a-definite-program-has-exactly-one-stable-model.md"}], "id": "af_930b4f7f3d244bb8e2bff326", "object": [{"location": {"declaration": "Cslib.LogicProgramming.DefiniteStableModelWanted.unique_stableModel_eq_leastModel"}}]}

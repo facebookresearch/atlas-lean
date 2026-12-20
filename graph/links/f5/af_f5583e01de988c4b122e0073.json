@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/cycle-cover-subdivision/exists-binary-expansion.md"}], "id": "af_f5583e01de988c4b122e0073", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ComplexityTheory.SplitArc.exists_binary_expansion"}}]}

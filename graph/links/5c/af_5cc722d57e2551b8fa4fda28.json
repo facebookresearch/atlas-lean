@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/basic/mahler-volume-product-constant.md"}], "id": "af_5cc722d57e2551b8fa4fda28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SymmetricMahlerVolumeWanted.mahlerVolumeProductConstant"}}]}

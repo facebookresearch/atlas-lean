@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/conformal-invariance-of-percolation/triangle.md"}], "id": "af_44ff8ee9dec144b654efec52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CardyConformalCrossingWanted.triangle"}}]}

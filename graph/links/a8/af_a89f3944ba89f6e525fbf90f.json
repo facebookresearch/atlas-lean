@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-03/fg-risk-set-eq-risk-set-fg-time.md"}], "id": "af_a89f3944ba89f6e525fbf90f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGray.fgRiskSet_eq_riskSet_fgTime"}}]}

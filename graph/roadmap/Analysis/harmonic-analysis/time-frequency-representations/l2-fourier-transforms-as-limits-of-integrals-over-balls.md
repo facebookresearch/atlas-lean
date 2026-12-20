@@ -22,7 +22,7 @@ $$
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Fourier integral at an inverse continuous character](../continuous-character-fourier-integrals/fourier-integral.md): use the character with angular frequency $\xi$ and its inverse.
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md): convergence here is measured in the $L^2$ norm.
 
 ## Proof depends on

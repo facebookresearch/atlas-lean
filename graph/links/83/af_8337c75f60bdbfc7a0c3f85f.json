@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/is-theta-step-half-iff.md"}], "id": "af_8337c75f60bdbfc7a0c3f85f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ODE.isThetaStep_half_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/finite-metric-weightings/microscopic-weighting-iff.md"}], "id": "af_6a64e0cae2f9bb8bb53ea3f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.MicroscopicWeightingWanted.microscopicWeightingIff"}}]}

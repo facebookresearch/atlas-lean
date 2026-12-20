@@ -6,7 +6,7 @@ For each positive integer $n$, the quotient ring $\mathbb Z/n\mathbb Z$ is a fie
 
 - [Field](../field.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../domain.md)
-- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Prime number](../../../NumberTheory/primes-primality/prime-number.md)
 - [Congruence modulo an element of an additive commutative monoid](../../../GroupTheory/group-basics/congruence-modulo.md)
 

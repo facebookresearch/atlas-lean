@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/measure-real-sibling-pattern.md"}], "id": "af_7bcd142e308393513a4cbac2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.DeNovoTransmissionFDR.measureReal_siblingPattern"}}]}

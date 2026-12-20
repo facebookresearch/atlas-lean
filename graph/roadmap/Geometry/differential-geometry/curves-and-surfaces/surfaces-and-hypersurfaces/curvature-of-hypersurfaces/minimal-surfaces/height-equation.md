@@ -13,7 +13,7 @@ When a surface is the graph of a smooth height $h$, changing $h$ without changin
 ## Depends on
 
 - [Area variation with the boundary held fixed](area-variation.md)
-- [Smooth compactly supported test functions](../../../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Smooth compactly supported test functions](../../../../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
 ## Proof depends on
 

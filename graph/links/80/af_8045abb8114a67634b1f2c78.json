@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-equations/pell-quadratic-equations/negative-pell-equation-and-angle-bisectors/neg-pell-norm-of-solvable.md"}], "id": "af_8045abb8114a67634b1f2c78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.negPell_norm_of_solvable"}}]}

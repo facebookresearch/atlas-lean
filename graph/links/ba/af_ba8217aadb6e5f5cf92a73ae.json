@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/hardness-assumptions/dlog-advantage-le-ddh-advantage.md"}], "id": "af_ba8217aadb6e5f5cf92a73ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.dlogAdvantage_le_ddhAdvantage"}}]}
