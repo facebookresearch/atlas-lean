@@ -28,6 +28,9 @@ How many squares does it take to represent minus one? That minimum, when it exis
 - [A rational function representation of minus one descends to constants](rational-minus-one-descent.md) — recover a representation over the coefficient field with the same number of squares.
 - [The power series ring has the level of its coefficient field](power-series-level-at-zero.md) — take constant coefficients of a sum-of-squares representation.
 - [The power series ring is the Laurent series valuation ring](power-series-valuation-ring.md) — use the least exponent to decide whether a Laurent series or its inverse is a power series.
+- [The leading term of a Laurent series](laurent-leading-term.md) — names the first nonzero coefficient and its exponent.
+- [The leading term of a short sum of squares](short-sum-of-squares-leading-term.md) — at lengths up to the residue-field level, the order is even and the leading coefficient is a sum of the same length.
+- [Power series with constant term one have a unique square root with constant term one](power-series-principal-unit-square-root.md) — lifts the root of the constant term by determining one coefficient at a time.
 
 ## Related results
 
