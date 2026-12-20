@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/oracle-algorithms/mem-of-query-at.md"}], "id": "af_d2b99e26c5dfe7e644f598ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.OracleComp.mem_of_queryAt"}}]}

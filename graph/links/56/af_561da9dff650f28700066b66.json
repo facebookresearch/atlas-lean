@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/binomial-sums/sum-range-mul-pow-mul-choose.md"}], "id": "af_561da9dff650f28700066b66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.sum_range_mul_pow_mul_choose"}}]}

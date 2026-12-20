@@ -1,0 +1,3 @@
+# Measure-preserving maps restricted to a preimage
+
+Let $\alpha$ and $\beta$ be measurable spaces with measures $\mu_\alpha$ on $\alpha$ and $\mu_\beta$ on $\beta$, and let $f : \alpha \to \beta$ be measure-preserving: $f$ is measurable and its image measure equals $\mu_\beta$, that is, $\mu_\alpha(f^{-1}(B)) = \mu_\beta(B)$ for every measurable $B \subseteq \beta$. Let $s \subseteq \beta$ be measurable, and write $\mu_\beta|_s$ for the restriction of $\mu_\beta$ to $s$, which gives each measurable $B \subseteq \beta$ the mass $\mu_\beta(B \cap s)$, and $\mu_\alpha|_{f^{-1}(s)}$ for the restriction of $\mu_\alpha$ to $f^{-1}(s)$. Then $f$ is measure-preserving from $\mu_\alpha|_{f^{-1}(s)}$ to $\mu_\beta|_s$. No finiteness of $\mu_\alpha$ or $\mu_\beta$ is assumed.

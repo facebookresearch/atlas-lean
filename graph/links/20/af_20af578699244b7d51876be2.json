@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/fixed-vectors-of-orthogonal-transformations/det-adjoint.md"}], "id": "af_20af578699244b7d51876be2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.det_adjoint"}}]}

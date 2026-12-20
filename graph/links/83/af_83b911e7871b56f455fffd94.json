@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/schramm-loewner-evolution/schramm-mapped-future-hull.md"}], "id": "af_83b911e7871b56f455fffd94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.SLE.schrammMappedFutureHull"}}]}

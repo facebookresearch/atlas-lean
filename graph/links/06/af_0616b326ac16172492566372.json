@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-exchangers/heat-eq-effectiveness-2.md"}], "id": "af_0616b326ac16172492566372", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.HeatExchangers.IsCounterflowSolution.heat_eq_effectiveness"}}]}

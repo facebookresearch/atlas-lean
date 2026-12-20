@@ -13,3 +13,6 @@ Physics of the solid Earth: isostasy and flexure, the density structure of the i
 - [Rayleigh number of a convecting layer](rayleigh-number-of-a-convecting-layer/README.md)
 - [Rigid plate motion on a sphere](rigid-plate-motion-on-a-sphere/README.md)
 - [Seismic travel times and Snell's law](seismic-travel-times-and-snell-s-law/README.md)
+- [Seismic waves, sources and free oscillations](seismic-waves-sources-and-free-oscillations/README.md)
+- [Rock physics, poroelasticity and homogenization](rock-physics-poroelasticity-and-homogenization/README.md)
+- [Earthquake rupture, friction and tectonics](earthquake-rupture-friction-and-tectonics/README.md)

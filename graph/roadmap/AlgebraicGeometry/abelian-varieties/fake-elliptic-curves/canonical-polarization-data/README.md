@@ -4,7 +4,7 @@
 - [Loc Iso On Base refl](loc-iso-on-base-refl.md)
 - [Loc Iso On Base symm](loc-iso-on-base-symm.md)
 - [Neg Mor](neg-mor.md)
-- [Neg Mor over](neg-mor-over.md)
+- [Commutativity triangle of a morphism in an over-category](neg-mor-over.md)
 - [Add Mor](add-mor.md)
 - [Add Mor over](add-mor-over.md)
 - [Mumford Bundle](mumford-bundle.md)

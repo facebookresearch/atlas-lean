@@ -38,7 +38,7 @@ This node is still to be broken down. A good expansion states and links:
   class of $D(x)$ in $\operatorname{Pic}(W_{\bar k})$ depends on $x$ through a homomorphism to $\operatorname{Pic}^0$ plus a
   constant (Poonen and Stoll refer to the proof of Lang's Theorem 10 for this);
 - the reciprocity itself, Lang, *Abelian Varieties*, Chapter VI, §4, Theorem 10;
-- [Weil reciprocity](../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/evaluation-at-rational-places/weil-reciprocity.md),
+- [Weil reciprocity](../../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/evaluation-at-rational-places/weil-reciprocity.md),
   for the case of curves, with the comparison of the two formulations.
 
 ## Depends on
@@ -47,7 +47,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Theorem of the cube, theorem of the square and the seesaw principle](../../../../AlgebraicGeometry/abelian-varieties/theorem-of-the-cube.md), for the theorem of the square (its item 4), through which $D(\mathfrak{a})$ is principal for $\mathfrak{a} \in Y^0(V_{\bar k})$
+- [Theorem of the cube, theorem of the square and the seesaw principle](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/theorem-of-the-cube.md), for the theorem of the square (its item 4), through which $D(\mathfrak{a})$ is principal for $\mathfrak{a} \in Y^0(V_{\bar k})$
 
 ## Sources
 

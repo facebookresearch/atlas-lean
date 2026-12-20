@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/implicit-runge-kutta-methods/predict-factor-spec.md"}], "id": "af_159b5dc71a13fd30b48a032d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.RungeKutta.predictFactor_spec"}}]}

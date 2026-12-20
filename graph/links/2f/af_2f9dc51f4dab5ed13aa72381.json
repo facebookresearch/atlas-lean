@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/conservation-genetics/estimating-squared-linkage-disequilibrium/genotype-prob.md"}], "id": "af_2f9dc51f4dab5ed13aa72381", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.UnphasedLD.genotypeProb"}}]}

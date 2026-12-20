@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/causal-ar-1-moving-average-representation/ar1-ma.md"}], "id": "af_a729d14119276ce145d377bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TimeSeries.AR1MovingAverage.ar1MA"}}]}

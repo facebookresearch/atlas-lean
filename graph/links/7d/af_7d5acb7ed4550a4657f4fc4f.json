@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/answer-set-programming/answer-set-programs-with-function-symbols/herbrand-universe-2.md"}], "id": "af_7d5acb7ed4550a4657f4fc4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.DisjunctiveProgram.herbrandUniverse"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/jaccard-distance-between-pwm-binding-site-models/distance-attained.md"}], "id": "af_0f8c05dc66278c7fe379b578", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.Alignment.distance_attained"}}]}

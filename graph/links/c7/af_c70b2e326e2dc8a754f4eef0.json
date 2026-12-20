@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/standardized-selection/conditional-mean-shift.md"}], "id": "af_c70b2e326e2dc8a754f4eef0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.conditionalMeanShift"}}]}

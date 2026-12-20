@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/pderiv-aeval/total-degree-pderiv-lt.md"}], "id": "af_c122c4ed5cd51f396684f0d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.totalDegree_pderiv_lt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/local-fields-units-and-extensions/hilbert-symbol/the-hilbert-symbol-and-norms-from-a-quadratic-ex/mul-sq-right.md"}], "id": "af_a445f547fb184cdd5909a1aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "hilbertSymbol.mul_sq_right"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/shuffle/hom-app-comp-map-eq-map-comp-shuffle-cof.md"}], "id": "af_f8fdb98dd8aafe1329e75d7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.LeftExtension.hom_app_comp_map_eq_map_comp_shuffleCofan_inj"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/moment-estimator-two.md"}], "id": "af_95d79eafde1be2e8e07daf5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MetaAnalysis.momentEstimator_two"}}]}
