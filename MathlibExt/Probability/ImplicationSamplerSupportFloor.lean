@@ -27,9 +27,8 @@ open Finset
 
 /-- **The admissible joint masks of a bank of ordered binary reports.**
 A mask lists the reports that fire. A directed audit from $i$ to $j$ prohibits firing
-$i$ without $j$ on the same seed. At fixed firing probabilities in increasing order
-this is the coupling that minimizes disagreement on the audited pair. The relation
-need not be transitive, and the menu includes the all-off and all-on masks.
+$i$ without $j$ on the same seed. The relation need not be transitive, and the menu
+includes the all-off and all-on masks.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Definition 3.29, p. 71. Vadhan uses shared seeds to generate a list of observations. The
