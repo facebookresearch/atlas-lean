@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/suffix-of-snoc.md"}], "id": "af_b89e8bdea162c32ed3863c25", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.suffix_of_snoc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/local-distributed-algorithms/self-stabilization-of-dijkstra-s-k-state-token.md"}], "id": "af_9c51aa0f1561c7df066020dd", "object": [{"location": {"declaration": "Cslib.Distributed.TokenRing.self_stabilizes_piecewiseLegal"}}]}

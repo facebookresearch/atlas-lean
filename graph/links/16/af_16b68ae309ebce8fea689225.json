@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/complementation-lower-bounds/permutation-word.md"}], "id": "af_16b68ae309ebce8fea689225", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.NA.Buchi.Michel.permutationWord"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/bimatrix-games-and-the-lemke-howson-algorithm/first-prob-equiv.md"}], "id": "af_26c5d582e9b61f64a5b257ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.TwoByTwo.firstProbEquiv"}}]}

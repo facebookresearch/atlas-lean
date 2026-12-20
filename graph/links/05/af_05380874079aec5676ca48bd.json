@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/low-dimensional-dynamics/ulam-method-and-doubling-map/transfer-step-doubling-map-uniform.md"}], "id": "af_05380874079aec5676ca48bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.UlamDiscretization.transferStep_doublingMap_uniform"}}]}

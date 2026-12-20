@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/quantity-dimensions-amount-of-substance-and-cons/diffusivity-dim-mul-time.md"}], "id": "af_ca6ace6a1674ab3aca88b32e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.QuantityDimensions.diffusivityDim_mul_time"}}]}

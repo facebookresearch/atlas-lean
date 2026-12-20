@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fields-electromagnetism/electromagnetic-fields-and-waves/ohm-s-law-for-a-uniform-conductor/terminal-current.md"}], "id": "af_1bcf5c9e65aa814ded35750d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.UniformOhmicBar.terminalCurrent"}}]}

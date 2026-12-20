@@ -28,7 +28,7 @@ Andrieux and Gaspard (Section III, Eqs. (68)–(74)) state, in the stationary st
 - [Fluctuation theorem for currents via Schnakenberg cycles](fluctuation-theorem-for-currents-via-schnakenberg-cycles-andrieux-gasp.md)
 - [Q](current-fluctuation-theorem/q.md)
 - [Feynman–Kac formula for the generating function of chord currents](feynman-kac-formula-for-the-generating-function-of-chord-currents.md)
-- [Perron–Frobenius theorem](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
+- [Perron–Frobenius theorem](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md)
 - [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 - [Gärtner–Ellis theorem](../../../Probability/large-deviations/satisfies-ldp-of-tendsto-scaled-cgf.md)
 

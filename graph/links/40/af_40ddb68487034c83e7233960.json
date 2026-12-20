@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/substitution-lemma-for-arithmetic-expressions.md"}], "id": "af_40ddb68487034c83e7233960", "object": [{"location": {"declaration": "Cslib.IMP.AExp.eval_subst"}}]}

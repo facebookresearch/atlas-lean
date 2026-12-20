@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/non-unital-completion/dense-range-coe-non-unital-alg-hom.md"}], "id": "af_fb2ed5a19f89646bcefbd4c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniformSpace.Completion.denseRange_coeNonUnitalAlgHom"}}]}

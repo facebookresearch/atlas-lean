@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/multiple-sequence-alignment/msa-score-eq-sum-induced.md"}], "id": "af_96186286e3e63e4928f0a76e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.msaScore_eq_sum_induced"}}]}

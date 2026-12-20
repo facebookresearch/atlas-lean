@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/coupled-oscillators/edge-coupling-matrix.md"}], "id": "af_57343049f8f151d7b47d69c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Neuroscience.KuramotoPositiveCoupling.edgeCouplingMatrix"}}]}

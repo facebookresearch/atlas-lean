@@ -13,20 +13,20 @@ The first bound is uniform in **both** times, not only a decay statement from th
 ## Depends on
 
 - [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): apply the identity initial matrix at each starting time for the unperturbed linear equation.
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md): use the operator norm induced by the state norm.
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): use the operator norm induced by the state norm.
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): the perturbation estimate is required only in the open ball; for infinite radius it holds throughout the state space.
 
 ## Proof depends on
 
 - [Variation of constants for time-varying linear systems](../linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md): on an interval where $|x|<\delta$, regard $g(r,x(r))$ as the inhomogeneous term. The kernel is $\Phi(t,r)$ for every $0\le r\le t$.
 - [Norm of an integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): bound the norm of that integral by the integral of the norms, and apply the two stated bounds to the integrand.
-- [Gronwall inequality in integral form](../gronwall-inequality/gronwall-inequality-integral-form.md): with $y(t)=e^{\alpha t}|x(t)|$ one obtains $y(t)\le C|x_0|+Cb_0\int_0^t y(r)\,dr$. The resulting bound loses $Cb_0$ from the unperturbed decay rate. In particular, before a first exit one has $|x(t)|\le C|x_0|<\delta$, excluding an exit by continuity.
+- [Gronwall inequality in integral form](../existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md): with $y(t)=e^{\alpha t}|x(t)|$ one obtains $y(t)\le C|x_0|+Cb_0\int_0^t y(r)\,dr$. The resulting bound loses $Cb_0$ from the unperturbed decay rate. In particular, before a first exit one has $|x(t)|\le C|x_0|<\delta$, excluding an exit by continuity.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md): the time interval up to a finite endpoint times the closed state ball is compact in finite dimensions.
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): apply the assumed continuation property on the compact set $[0,T]\times\overline B(0,C|x_0|)$ at a hypothetical finite terminal time $T$. The linked theorem supplies this property in the continuous, locally state-Lipschitz IVP setting; the size bound alone does not supply it.
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): apply the assumed continuation property on the compact set $[0,T]\times\overline B(0,C|x_0|)$ at a hypothetical finite terminal time $T$. The linked theorem supplies this property in the continuous, locally state-Lipschitz IVP setting; the size bound alone does not supply it.
 
 ## Related topics
 
-- [Lyapunov's indirect method (linearized stability), conditional decay form](../lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md): the autonomous linearization criterion begins with a Hurwitz Jacobian. Here one instead assumes a two-time estimate on a possibly time-dependent linear evolution and a prescribed local size bound.
+- [Lyapunov's indirect method (linearized stability), conditional decay form](../stability-and-bifurcation/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md): the autonomous linearization criterion begins with a Hurwitz Jacobian. Here one instead assumes a two-time estimate on a possibly time-dependent linear evolution and a prescribed local size bound.
 - [Spectral separation bound for a normal linear ODE](norm-sub-le-exp-of-is-star-normal.md): this compares two solutions of a single constant normal system, not the decay of a solution of a nonlinear perturbation.
 
 ## Sources

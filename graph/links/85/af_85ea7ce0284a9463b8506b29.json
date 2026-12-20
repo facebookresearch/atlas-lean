@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/conjugate-mirror-filters/norm-sq-eq-sum-add-sum.md"}], "id": "af_85ea7ce0284a9463b8506b29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.TwoChannelFilterBank.norm_sq_eq_sum_add_sum"}}]}

@@ -18,7 +18,7 @@ Local finiteness thus holds for the closed supports on $U$, not merely for the v
 ## Depends on
 
 - [Euclidean space $\mathbb{R}^n$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
-- [Test function on an open set](../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 - [Standard Friedrichs mollifier on Euclidean space](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md)
 - [Compact space](../../../../Topology/topological-spaces/compact-space.md)
 
@@ -32,7 +32,7 @@ Put $P_0=1$ and $P_k=\prod_{j=1}^k(1-g_j)$. Then $\varphi_k=P_{k-1}-P_k$ and $\s
 
 ## Proof depends on
 
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the convolution with a ball indicator, integrate over the fixed three-quarter ball. Difference quotients of each derivative of the translated kernel are bounded there by the supremum of the next derivative. The ball has finite measure, so differentiation passes under the integral at every order.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the convolution with a ball indicator, integrate over the fixed three-quarter ball. Difference quotients of each derivative of the translated kernel are bounded there by the supremum of the next derivative. The ball has finite measure, so differentiation passes under the integral at every order.
 - [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md): finitely many open half-balls cover the compact set. Take the largest of their indices; on their union the corresponding initial product is zero and all later terms vanish on an open neighborhood. For an empty compact set the assertion is vacuous.
 
 ## Sources

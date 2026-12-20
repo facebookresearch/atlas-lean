@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/probabilistic-analysis-tools/fair-law-real-completions-pos.md"}], "id": "af_84b4e5cfa1b5d85f4eccf039", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MaxCut.fairLaw_real_completions_pos"}}]}

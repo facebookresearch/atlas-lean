@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/conditional-random-fields/forward.md"}], "id": "af_6cefaa922370963b35319e85", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.ConditionalRandomField.forward"}}]}

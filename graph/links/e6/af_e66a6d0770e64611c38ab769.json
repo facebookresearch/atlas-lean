@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/baumslag-solitar-presentation-api/exists-unique-hom.md"}], "id": "af_e66a6d0770e64611c38ab769", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.BaumslagSolitar.existsUnique_hom"}}]}
