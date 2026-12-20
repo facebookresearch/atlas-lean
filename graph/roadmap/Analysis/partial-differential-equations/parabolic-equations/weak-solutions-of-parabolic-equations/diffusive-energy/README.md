@@ -3,6 +3,7 @@
 
 - [Endpoint distances from short-time heat content](endpoint-distances-from-short-time-heat-content.md)
 - [The dissipation term is nonpositive](dissipation-nonpos.md)
+- [Bulk and endpoint losses of squared temperature on an interval](bulk-and-endpoint-dissipation-for-interval-heat-flow.md)
 - [Optimal finite-time diffusion under a linear shear](optimal-finite-time-diffusion-under-a-linear-shear.md)
 - [Phase-field gradient flows](phase-field-gradient-flows/README.md)
 - [Recovery of parallel heat intervals from the hub flux](recovery-of-parallel-heat-intervals-from-the-hub-flux.md)
