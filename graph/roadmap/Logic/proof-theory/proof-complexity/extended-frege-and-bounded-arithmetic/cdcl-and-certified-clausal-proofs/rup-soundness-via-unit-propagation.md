@@ -10,14 +10,16 @@ Let $F$ be a finite CNF formula and let $C$ be a propositional clause (a finite 
 
 ## Depends on
 
-- [RUP and RAT clauses](../../../../propositional-logic/proof-certificates/rup-and-rat-clauses.md)
+- [Reverse unit propagation (RUP)](../../../../propositional-logic/proof-certificates/is-rup.md)
+- [Logical equivalence of CNF formulas](../../../../propositional-logic/proof-certificates/logically-equivalent.md)
+- [Satisfiability equivalence of CNF formulas](../../../../propositional-logic/proof-certificates/sat-equivalent.md)
 - [Satisfiability of a CNF formula](../../../../propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnfsat.md)
 - [Soundness of unit-propagation conflicts](../../../../propositional-logic/dpll-algorithm/soundness-of-unit-propagation-conflicts/not-cnf-sat-of-up-conflict.md)
 
 ## Proof depends on
 
 - [Soundness of unit-propagation conflicts](../../../../propositional-logic/dpll-algorithm/soundness-of-unit-propagation-conflicts/not-cnf-sat-of-up-conflict.md)
-- [RUP and RAT clauses](../../../../propositional-logic/proof-certificates/rup-and-rat-clauses.md)
+- [RUP in terms of conflict derivations](../../../../propositional-logic/proof-certificates/is-rup-iff-up-conflict.md)
 
 ## Sources
 
