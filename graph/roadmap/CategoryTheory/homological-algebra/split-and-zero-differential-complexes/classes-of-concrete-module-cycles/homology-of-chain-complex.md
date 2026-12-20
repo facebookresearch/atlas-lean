@@ -6,15 +6,24 @@ $$H_n(C) = Z_n(C)/B_n(C) = \ker \partial_n / \operatorname{im} \partial_{n+1}.$$
 
 The class of a cycle $z$ in $H_n(C)$ is written $[z]$. Chain complexes of abelian groups are the case $R = \mathbb{Z}$, and there $H_n(C)$ is called the $n$-th *homology group* of $C$.
 
-## Expansion
-
-A good expansion of this node links each result it uses: Chain complex of modules over a ring $R$ (of abelian groups when $R = \mathbb{Z}$); For a homomorphism $\varphi\colon M \to N$ of modules over a ring, the image $\varphi(M)$ is a submodule of $N$; Kernel of a homomorphism of modules $\varphi\colon M \to N$ over a ring; Submodule of a module over a ring: an additive subgroup N of the module M with rx ∈ N for all r in the ring and x ∈ N.
-
 ## Depends on
 
-- [Quotient module](../../../../Algebra/modules/quotient-module.md)
 - [Ring, not necessarily with an identity element](../../../../Algebra/rings-and-fields/ring.md)
+- [Chain complexes](../../complexes-and-homology/chain-complex.md)
+- [Submodule](../../../../Algebra/modules/submodule.md)
+- [Kernel of a linear map as a submodule of its source](../../../../Algebra/modules/kernel-linear-map.md)
+- [Range of a linear map](../../../../Algebra/modules/range-linear-map.md)
+- [Quotient module](../../../../Algebra/modules/quotient-module.md)
 
 ## Sources
 
-- Peter J. Hilton and Urs Stammbach, A Course in Homological Algebra, 2nd edition, Graduate Texts in Mathematics, vol. 4, Springer-Verlag, 1997.
+- The mathlib Community, *mathlib4*, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`:
+  `LinearMap.range_le_ker_iff` for the inclusion of boundaries in cycles.
+  For modules over a ring with identity, see `HomologicalComplex.homology`
+  for the reduction to two consecutive differentials and
+  `CategoryTheory.ShortComplex.moduleCatToCycles`,
+  `CategoryTheory.ShortComplex.moduleCatLeftHomologyData` and
+  `CategoryTheory.ShortComplex.moduleCatHomologyIso` for the quotient description.
+- Original reference for mathgraph record `mg_58a859460365c325e8bb1288`:
+  Peter J. Hilton and Urs Stammbach, *A Course in Homological Algebra*, 2nd edition,
+  Graduate Texts in Mathematics, vol. 4, Springer-Verlag, 1997 (not read; unverified).
