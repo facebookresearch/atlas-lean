@@ -16,32 +16,22 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.ReciprocalOverflowAllocation
 
-/-- **Mean service after trying the two overflow links.** Place $x$ of one unit
-of divisible capacity at the first club and $1-x$ at the second. Local demands
-are independent unit-uniform draws. Serve both locally first, then try to send
-unserved demand to any spare capacity at the other club. The link from the first
-club's spare capacity to the second club's visitors works with probability $p$;
-the reverse works with probability $r$, independently of demand. Local service
-contributes $1-[x²+(1-x)²]/2$ in expectation. The mean potential fills in the
-two directions are $x³/3$ and $(1-x)³/3$, respectively.
+/-- **A cubic service polynomial.** For real $p$, $r$ and $x$, `served p r x` is
+$1-\frac{x^2+(1-x)^2}{2}+\frac{p\,x^3+r\,(1-x)^3}{3}$. Here $x$ and $1-x$ play the role of the
+capacities placed at two sites, and $p$ and $r$ weight the two transfer directions. The
+probabilistic model that motivates the formula is not formalized here.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, supplies the independent
-randomization convention. The overflow rule is specified here. -/
+Source: The polynomial is defined here. -/
 def served (p r x : ℝ) := 1 - (x ^ 2 + (1 - x) ^ 2) / 2 + (p * x ^ 3 + r * (1 - x) ^ 3) / 3
 
-/-- **Concentrating the entire overflow budget on one link is uniquely best up to reversal.**
-Fix $0<u<1$. Before demands are drawn, allocate both the unit capacity and a
-budget $1-u²$ of transfer probability between directions. Exactly two choices
-maximize expected fills: allocate the whole link budget in one direction and put
-$1/(1+u)$ of capacity at the supplying end. The loss against perfect pooling is
-$u²/[3(1+u)²]$. If the link orientation is instead assigned adversarially after
-capacity has been placed, equal capacity is uniquely best. Its guarantee depends
-only on the sum of the link chances: even splitting the budget cannot improve it.
+/-- **Concentrating the entire transfer budget on one direction is uniquely best up to
+reversal.** Fix $0<u<1$ and put $B=1-u^2$ and $T=1/(1+u)$, so that $0<B$, $T\in[0,1]$ and
+$T>1/2$. For $p\in[0,B]$ and $x\in[0,1]$, `served p (B - p) x` is at most
+$G=5/6-u^2/(3(1+u)^2)$, with equality exactly at $(p,x)=(B,T)$ and at $(p,x)=(0,1-T)$. The
+smaller of `served p (B - p) x` and `served (B - p) p x` is at most `served 0 B (1 / 2)`, with
+equality exactly when $x=1/2$; this bound depends only on the total budget $B$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.5, p. 83, describes randomized
-choices. The joint design and the comparison with unknown orientation are derived here. -/
+Source: The optimization and the comparison of the two orientations are derived here. -/
 theorem capacity (u : ℝ) (pos : 0 < u) (small : u < 1) :
     let B := 1 - u ^ 2; let T := 1 / (1 + u); let G := 5 / 6 - u ^ 2 / (3 * (1 + u) ^ 2)
     let I := Set.Icc (0 : ℝ) 1
