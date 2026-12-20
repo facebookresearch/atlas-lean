@@ -20,12 +20,12 @@ Distinct triples give inequivalent pairs. A triple with $L(q)^2<q_1q_2q_3$ gives
 
 ## Depends on
 
-- [Characteristic polynomial](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md): the pencil $\det(zI-sA-tB)$ is the characteristic polynomial of $sA+tB$.
+- [Characteristic polynomial](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md): the pencil $\det(zI-sA-tB)$ is the characteristic polynomial of $sA+tB$.
 - [Unitary elements and unitary conjugation](../../../../Algebra/star-structures/unitary-elements-and-unitary-conjugation/README.md): unitary matrices, by which the pairs are conjugated.
 
 ## Proof depends on
 
-- [Spectral theorem for normal matrices](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): diagonalizing a Hermitian member of the pencil.
+- [Spectral theorem for normal matrices](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): diagonalizing a Hermitian member of the pencil.
 - [The Cramér–Wold device for laws](../../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/likelihood-inference-with-a-vector-parameter/map-eq-of-forall-map-inner.md): equal laws of every combination $sX+tY$ give equal joint laws.
 
 ## Expansion
