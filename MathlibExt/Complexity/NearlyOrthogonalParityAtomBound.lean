@@ -24,8 +24,9 @@ attains $1/m$ precisely when its parity vector is orthogonal to the parity vecto
 other positive-mass input. The probability law need not be uniform on its support.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 6.28(a), p. 167, asks for orthogonality and a support-size
-lower bound using parity tests on a k-wise independent multiset. The point-mass bound for an
+May 2021 arXiv edition, Exercise 6.28(a), p. 167, asks for orthonormality of the normalized
+parity vectors and a lower bound on the number of samples, counting repetitions, for a k-wise
+independent multiset. The point-mass bound for an
 arbitrary finite probability law with pairwise parity correlations bounded by ε, and the exact
 equality criterion at ε=0, are proved here. -/
 theorem nearly_orthogonal_parity_atom_bound {n : ℕ} (p : BoolCube n → ℝ) (hp : ∀ x, 0 ≤ p x)
