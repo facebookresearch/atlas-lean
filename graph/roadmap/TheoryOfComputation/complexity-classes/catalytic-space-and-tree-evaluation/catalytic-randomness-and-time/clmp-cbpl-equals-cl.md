@@ -8,7 +8,8 @@ The proof is a compress-or-compress-or-random argument. First, runtime compressi
 
 ## Depends on
 
-- [Polynomial-time catalytic logspace CLP and zero-error polynomial-time catalytic logspace CZPLP](polynomial-time-catalytic-logspace-classes.md)
+- [Deterministic catalytic space (CSPACE)](cspace.md)
+- [Catalytic logspace (CL)](cl.md)
 
 ## Proof depends on
 
