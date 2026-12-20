@@ -110,7 +110,7 @@ private noncomputable def frameEquiv : group F ≃ T := Equiv.ofBijective (image
 /-- **Sharp transitivity on ordered distinct triples.**
 Over any field the map sending a projective permutation to the images of a fixed frame
 is a bijection onto all frames. Its inverse selects a unique permutation, not a unique
-matrix representative. In particular a uniform seed frame describes a uniform projectivity.
+matrix representative.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.5, Proposition 3.33, p. 72, counts interpolating polynomials. Here invertible
@@ -245,11 +245,12 @@ public theorem triple_law (p : T) (t : Fin 3 → L) :
 
 open scoped Classical in
 /-- **Exact mass of an ordered quadruple.**
-At three distinct inputs with three distinct specified targets in a prime-power field of
-order $q$, add a fourth input and target, either finite or infinite. The quadruple has
-probability $1/((q+1)q(q-1))$ exactly when its normalized cross-ratios agree and zero
-otherwise. The fourth input may repeat; for four distinct inputs the test determines one
-of the $q-2$ points outside the target frame.
+In a finite field with $n$ elements, fix three distinct inputs with three distinct specified
+targets, and add a fourth input and target, either finite or infinite. The number of
+projective permutations meeting all four prescriptions is one when the normalized
+cross-ratios of the fourth input (against the input frame) and of the fourth target (against
+the target frame) agree, and zero otherwise; so the quadruple has probability
+$1/((n+1)n(n-1))$ or zero. The fourth input may repeat an input.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.5, Proposition 3.33, p. 72, supplies fixed-coordinate independence for polynomial functions.

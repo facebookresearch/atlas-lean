@@ -28,7 +28,7 @@ namespace MathlibExtTest.ProjectivePermutationFingerprints
 
 open scoped Classical in
 /-- **A pole, infinity and two fourth targets over five elements.**
-Prescribe $(∞,0,1)↦(0,∞,1)$. The interpolating projectivity is inversion. Of 120
+Prescribe $(∞,0,1)↦(0,∞,1)$. Of 120
 projectivities, one also sends $2$ to $3$, and none sends it to $4$, although both targets
 are distinct from the first three. The two quadruple masses are $1/120$ and zero.
 
@@ -72,8 +72,7 @@ public theorem five :
   exact ⟨ht, c3, (hc 4 (by decide)).trans (ite_eq_right h4), by rw [ht, c3]; norm_num⟩
 
 /-- **Every permutation of the four-point projective line over three elements is projective.**
-There are 24 projective transformations and 24 permutations; inclusion is injective. In
-this small field there is only one unused fourth target after a distinct triple is fixed.
+There are 24 projective transformations and 24 permutations; inclusion is injective.
 
 Source: S. P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
