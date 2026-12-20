@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/diag-le-succ-min.md"}], "id": "af_ee6a3c1c657491c26948a353", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsMinkowskiReduced.diag_le_succMin"}}]}

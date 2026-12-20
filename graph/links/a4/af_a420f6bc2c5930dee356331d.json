@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/first-order-complementary-filter-responses/first-order-high-pass.md"}], "id": "af_a420f6bc2c5930dee356331d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ControlTheory.firstOrderHighPass"}}]}

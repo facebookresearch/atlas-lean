@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/wavelet-scattering-transform/is-admissible.md"}], "id": "af_9c0fd1be28f09ffac59a6ae7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.Scattering1D.IsAdmissible"}}]}

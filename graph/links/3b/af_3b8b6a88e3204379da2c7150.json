@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/triple-comonad/preserves-limits-of-size-comonad.md"}], "id": "af_3b8b6a88e3204379da2c7150", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.Triple.preservesLimitsOfSize_comonad"}}]}

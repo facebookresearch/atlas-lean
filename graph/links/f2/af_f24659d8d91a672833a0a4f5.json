@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/pointwise-comparison/group-cocone-comparison-iso.md"}], "id": "af_f24659d8d91a672833a0a4f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.PointwiseComparison.groupCoconeComparisonIso"}}]}

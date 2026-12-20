@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arithmetic-geometry/neron-models-under-base-change/is-mon-hom-base-change-map.md"}], "id": "af_16f715b9ee6705543534cb08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NeronModels.NeronModel.isMonHom_baseChangeMap"}}]}

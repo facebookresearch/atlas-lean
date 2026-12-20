@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/median-of-medians/median-of-medians-eq-pure-none-of-length.md"}], "id": "af_3352cd6d4dc65b774869a162", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.medianOfMedians_eq_pure_none_of_length_le_rank"}}]}

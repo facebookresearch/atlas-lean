@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-by-evaluation-and-binders/normalization-by-evaluation/cons-reflect-rename-identity.md"}], "id": "af_00a1bcc1127241523f24a2b2", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.SemEnv.cons_reflect_rename_identity"}}]}

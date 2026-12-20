@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/hyperbolic-groups/is-dehn-presentation-iff.md"}], "id": "af_90b0938e869dec3369a1ee3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isDehnPresentation_iff"}}]}

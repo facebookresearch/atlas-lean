@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/endocrine-feedback/mathematical-homeostasis/circadian-pacemaker-models/order-parameter-spec.md"}], "id": "af_ee1384448dba3c90fbb99b31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TwoPopulationSCNWanted.OrderParameterSpec"}}]}

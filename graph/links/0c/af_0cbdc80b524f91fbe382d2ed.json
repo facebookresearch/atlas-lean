@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/gaussian-selection/conditional-mean-shift-standardized-uppe.md"}], "id": "af_0cbdc80b524f91fbe382d2ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.conditionalMeanShift_standardizedUpperEvent_gaussian"}}]}

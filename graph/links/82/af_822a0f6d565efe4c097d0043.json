@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/closure-properties-of-context-free-languages/inf-is-regular.md"}], "id": "af_822a0f6d565efe4c097d0043", "object": [{"location": {"declaration": "Cslib.Language.IsContextFree.inf_isRegular"}}]}

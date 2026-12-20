@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/padic-eichler-intersection.md"}], "id": "af_229a8ae0aaec460b454830de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.padic_eichler_intersection"}}]}

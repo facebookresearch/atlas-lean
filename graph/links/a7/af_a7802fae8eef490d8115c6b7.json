@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/nerve-single-obj/inversion-iso-simplex.md"}], "id": "af_a7802fae8eef490d8115c6b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.nerve.inversionIso_simplex"}}]}

@@ -21,7 +21,7 @@ In the confounded layout $t=d$. In piece order A–D the coefficient vectors $(a
 
 ## Crossing restores the within-day comparison
 
-In the crossed layout the same two vectors predict $(10,12,13,15)$ and $(10,14,11,15)$ respectively. Subtract A from B or C from D: for **any** additive mean vector both within-day differences equal $b$. Averaging them supplies the [row-space certificate](../../../statistical-estimation/identifiability-and-gauge-freedom/estimable-linear-functions.md):
+In the crossed layout the same two vectors predict $(10,12,13,15)$ and $(10,14,11,15)$ respectively. Subtract A from B or C from D: for **any** additive mean vector both within-day differences equal $b$. Averaging them supplies the [row-space certificate](../../../statistical-estimation/identifiability-from-partial-observations/identifiability-and-gauge-freedom/estimable-linear-functions.md):
 
 $$
 w=(-1,1,-1,1)^{\mathsf T}/2,\qquad X^{\mathsf T}w=(0,1,0)^{\mathsf T}.

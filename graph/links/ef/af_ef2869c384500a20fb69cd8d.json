@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/nucleolus-and-ntu-games/mem-core-to-ntugame-iff.md"}], "id": "af_ef2869c384500a20fb69cd8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.CoopGame.mem_core_toNTUGame_iff"}}]}

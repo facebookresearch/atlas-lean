@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/hasse-bound/manin-degree-data-of-is-char-two-nf.md"}], "id": "af_e9ff10c3b7031d0bed87854a", "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EllipticCurve.ManinTwistCharTwo.manin_degree_data_of_isCharTwoNF"}}]}

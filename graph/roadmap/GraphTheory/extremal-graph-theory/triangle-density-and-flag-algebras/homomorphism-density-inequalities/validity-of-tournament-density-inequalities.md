@@ -2,7 +2,7 @@
 
 No algorithm decides, given finite digraphs $D_1, \dots, D_k$ and rational coefficients $c_1, \dots, c_k$, whether $\sum_i c_i\, t(D_i, T) \ge 0$ holds for every tournament $T$.
 
-A [tournament](../../../directed-graphs/tournaments-and-score-sequences/is-tournament.md) is an orientation of a complete graph. For a finite digraph $F$ and a finite tournament $T$, a *homomorphism* from $F$ to $T$ is a map $f \colon V(F) \to V(T)$ such that $(f(u), f(v))$ is an arc of $T$ for every arc $(u, v)$ of $F$, and the *homomorphism density* is
+A [tournament](../../../directed-graphs/tournaments/tournaments-and-score-sequences/is-tournament.md) is an orientation of a complete graph. For a finite digraph $F$ and a finite tournament $T$, a *homomorphism* from $F$ to $T$ is a map $f \colon V(F) \to V(T)$ such that $(f(u), f(v))$ is an arc of $T$ for every arc $(u, v)$ of $F$, and the *homomorphism density* is
 
 $$
 t(F, T) = \frac{\hom(F, T)}{|V(T)|^{|V(F)|}} ,
@@ -19,7 +19,7 @@ The source states the theorem with real coefficients $c_1, \dots, c_k$. A machin
 
 ## Depends on
 
-- [Tournament](../../../directed-graphs/tournaments-and-score-sequences/is-tournament.md)
+- [Tournament](../../../directed-graphs/tournaments/tournaments-and-score-sequences/is-tournament.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
