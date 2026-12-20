@@ -8,6 +8,8 @@ Choose a finite nonempty set $O$ of monomials closed under divisors in a polynom
 - [Border relations with tails in the order ideal](prebasis.md)
 - [When a border prebasis is a basis for an ideal](border-basis.md)
 - [A vector space complement test for a border basis](complement-test.md)
+- [Border relations make the order ideal span the quotient](border-relations-span-quotient.md) — prebasis containment gives spanning before any independence test.
+- [The kernel of the quotient map on the monomial span](monomial-span-quotient-kernel.md) — identifies the obstruction to independence without assuming a prebasis.
 - [A fixed quotient basis determines a unique border basis](unique-border-basis.md)
 - [A border basis generates its ideal](border-basis-generates.md)
 
