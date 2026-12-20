@@ -16,6 +16,16 @@ Here self-similarity means that for a real exponent $\beta$, $u(x,t)=s^\beta u(s
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): the one-variable chain rule.
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrating a derivative over an interval.
 
+## Expansion
+
+A good expansion links:
+
+- a page showing that a self-similar solution with a nonzero finite initial trace at some $x>0$ has exponent $\beta=0$ and is a function $F(x/\sqrt t)$ of the similarity variable alone;
+- a page for the backward profile equation $F''(\xi)=\tfrac\xi2F'(\xi)$ on $\mathbb R$ and its solutions $F(\xi)=a+c\int_0^\xi e^{v^2/4}\,dv$;
+- a page showing that such a profile has a finite limit as $\xi\to+\infty$ only when $c=0$;
+- [Sim Var invariant](../fick-diffusion/sim-var-invariant.md), for the invariance of the similarity variable under parabolic scaling;
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md), for functions with zero derivative.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=135), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026). Chapter 3, Problem 16, printed p. 125, for the equation, the sign initial datum and the self-similar setting, which the book poses as an exercise; §3.1.2, (3.1.2) and Proposition 3.1.1, pp. 99–100, for the parabolic rescaling. The main result is derived here.
