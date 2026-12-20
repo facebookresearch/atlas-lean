@@ -11,3 +11,4 @@
 - [Apply comm](apply-comm.md)
 - [Pairing Hom](pairing-hom.md)
 - [Is Admissible Pairing](is-admissible-pairing-2.md)
+- [Pairing-friendly curves and cryptographic pairings](pairing-friendly-curves-and-pairings/README.md)
