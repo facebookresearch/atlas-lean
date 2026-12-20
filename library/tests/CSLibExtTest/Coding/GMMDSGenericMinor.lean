@@ -19,5 +19,5 @@ example (F : Type*) [Field F] :
     let G : Matrix (Fin 2) (Fin 2) (MvPolynomial (Fin 2 × Fin 2) F) :=
       Matrix.of fun i j ↦ if j ∈ diagonalZeros i then 0 else MvPolynomial.X (i, j)
     G.det ≠ 0 := by
-  exact det_generic_submatrix_ne_zero F (by decide) le_rfl diagonalZeros
+  exact det_generic_submatrix_ne_zero F diagonalZeros
     (by unfold IsAdmissible; decide) (Function.Embedding.refl _)

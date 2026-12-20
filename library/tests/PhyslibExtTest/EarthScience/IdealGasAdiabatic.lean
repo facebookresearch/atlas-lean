@@ -55,12 +55,12 @@ example : (150 : ℝ) * (1000 / 500) ^ ((1 : ℝ) / 1) = 300 := by
     (EarthScience.potentialTemperature_const_of_poisson
       (T1 := 300) (T2 := 150) (p1 := 1000) (p2 := 500) (p_ref := 1000)
       (R := 1) (cp := 1) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+      (by norm_num) (by norm_num))
 
 /-- Public shape of the potential-temperature theorem. -/
 example {T1 T2 p1 p2 p_ref R cp : ℝ}
     (hp1 : 0 < p1) (hp2 : 0 < p2) (href : 0 < p_ref)
-    (hR : 0 < R) (hcp : 0 < cp) (hT1 : 0 < T1)
+    (hcp : 0 < cp)
     (hpoisson : T2 = T1 * (p2 / p1) ^ (R / cp)) :
     T2 * (p_ref / p2) ^ (R / cp) = T1 * (p_ref / p1) ^ (R / cp) :=
-  EarthScience.potentialTemperature_const_of_poisson hp1 hp2 href hR hcp hT1 hpoisson
+  EarthScience.potentialTemperature_const_of_poisson hp1 hp2 href hcp hpoisson
