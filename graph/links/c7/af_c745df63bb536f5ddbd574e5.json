@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/is-split-compl-of-subset-tuples-in.md"}], "id": "af_c745df63bb536f5ddbd574e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.DistinctTuples.isSplit_compl_of_subset_tuplesIn"}}]}

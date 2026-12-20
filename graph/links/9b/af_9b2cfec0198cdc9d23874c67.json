@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplex-parameter-minimum/domain-coordinates-graph.md"}], "id": "af_9b2cfec0198cdc9d23874c67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategory.ParameterComparison.domainCoordinates_graph"}}]}

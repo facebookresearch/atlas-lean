@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/p-systems-with-array-insertion/height-at-most.md"}], "id": "af_5e69d1fba4cb279d19bf62ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.ArrayInsertionPSystem.HeightAtMost"}}]}

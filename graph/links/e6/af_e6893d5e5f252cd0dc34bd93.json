@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/coalescing-brownian-paths/is-block.md"}], "id": "af_e6893d5e5f252cd0dc34bd93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.CoalescingBrownian.IsBlock"}}]}

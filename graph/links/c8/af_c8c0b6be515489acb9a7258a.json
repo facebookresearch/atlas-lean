@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/compositional-and-microbiome-data/sum-precision-weight.md"}], "id": "af_c8c0b6be515489acb9a7258a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.SamplingFraction.sum_precisionWeight"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/goldwasser-micali-encryption/decrypt-bit-encrypt-bit.md"}], "id": "af_dad85f8ec71fa02a816bc517", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.GoldwasserMicali.decryptBit_encryptBit"}}]}

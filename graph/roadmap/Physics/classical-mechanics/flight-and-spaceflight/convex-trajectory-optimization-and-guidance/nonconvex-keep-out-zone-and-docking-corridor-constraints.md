@@ -30,12 +30,12 @@ Its feasible region on $\mathrm{SO}(3)$ is the complement of an open spherical c
 
 ## Depends on
 
-- [Unit quaternions to SO(3)](../../../../Analysis/not-yet-classified/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
-- [Rot Matrix](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix.md)
+- [Unit quaternions to SO(3)](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
+- [Rot Matrix](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix.md)
 
 ## Proof depends on
 
-- [Unit quaternions to SO(3)](../../../../Analysis/not-yet-classified/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
+- [Unit quaternions to SO(3)](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/unitary-hom-special-orthogonal-group.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/equivalence-transport/functor-eq.md"}], "id": "af_c3264ac1eae800bc3a19d5f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctorReplacementFamilyTransport.functor_eq"}}]}

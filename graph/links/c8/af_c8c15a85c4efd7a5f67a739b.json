@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/wildcard/match-pattern-star-append.md"}], "id": "af_c8c15a85c4efd7a5f67a739b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.Wildcard.matchPattern_star_append"}}]}

@@ -496,7 +496,7 @@ class MergeTasks(Picker):
                                  pr(4, author="other"),
                                  *[pr(n, verdicts=[("akiezun", "APPROVED", ago(hours=1), f"{n:040x}")],
                                       created=ago(hours=hours)) for n, hours in ((5, 1), (6, 9))],
-                                 entries={"MathlibExt/": "lean", "graph/": "graph"}))
+                                 entries={"library/MathlibExt/": "lean", "graph/": "graph"}))
         with mock.patch.object(next_task, "github_token", side_effect=AssertionError("no token is read")):
             code, report, _ = self.pick("--merge")
         self.assertEqual((code, report["merge_tasks"]),

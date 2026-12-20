@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/geometric-majorants-of-rational-multivariate-pow/c-mul.md"}], "id": "af_90a8320d58296622e23f16c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.IsMajorized.C_mul"}}]}

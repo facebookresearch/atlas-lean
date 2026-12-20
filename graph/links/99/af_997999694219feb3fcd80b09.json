@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/red-black-tree/mem-insert.md"}], "id": "af_997999694219feb3fcd80b09", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RedBlackTree.mem_insert"}}]}

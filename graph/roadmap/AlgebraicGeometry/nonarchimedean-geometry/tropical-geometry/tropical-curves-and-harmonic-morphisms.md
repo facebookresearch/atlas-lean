@@ -10,7 +10,7 @@ $$\sum_{\substack{e \in T_v \Gamma \\ d\varphi(e) = e'}} d_e(\varphi) = d_v(\var
 
 ## Depends on
 
-- [Vertex-weighted metric graph (abstract Baker–Payne–Rabinoff skeleton)](../skeletons-and-semistable-models/metric-graph-and-vertex-weighted-skeleton.md)
+- [Vertex-weighted metric graph (abstract Baker–Payne–Rabinoff skeleton)](../formal-models-and-semistable-skeletons/skeletons-and-semistable-models/metric-graph-and-vertex-weighted-skeleton.md)
 - [Weighted balanced polyhedral complex](weighted-balanced-polyhedral-complex.md)
 
 ## Proof depends on

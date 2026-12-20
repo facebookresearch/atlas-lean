@@ -43,16 +43,16 @@ quote from Rankin the convergence of $\sum_n |a_n|^2 n^{-s}$ for $\operatorname{
 ## Depends on
 
 - [Modular forms of type (k, ε) on Γ₀(N)](../../modular-forms-of-type-k-epsilon.md), for cusp forms of type $(k, \varepsilon)$
-- [Cusp form](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the cusp forms of weight $k$ on $\Gamma_1(N)$
-- [Congruence subgroup $\Gamma_0(N)$](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
-- [Congruence subgroup $\Gamma_1(N)$](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
+- [Cusp form](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the cusp forms of weight $k$ on $\Gamma_1(N)$
+- [Congruence subgroup $\Gamma_0(N)$](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
+- [Congruence subgroup $\Gamma_1(N)$](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
 
 ## Proof depends on
 
 - [Absolute convergence of the Eisenstein series of Γ₀(N)](absolute-convergence-of-the-eisenstein-series-of-gamma0.md), for the absolute convergence of $E_N(z, s)$
 - [Unfolding against the Eisenstein series of Γ₀(N)](unfolding-against-the-eisenstein-series-of-gamma0.md), applied to $F = f \overline{g} y^k$
 - [Rankin's integral over the strip](rankin-integral-over-the-strip.md), for the strip integral of $f \overline{g} y^{s+k}$
-- [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-binary-functional-equation.md), for the convergence of the series $\sum_{(m, n) \ne (0, 0)} y^s |m + n z|^{-2s}$ of $Z(z, s)$ on $\operatorname{Re}(s) > 1$, with which $E_N(z, s)$ is compared for its absolute convergence
+- [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/epstein-zeta-binary-functional-equation.md), for the convergence of the series $\sum_{(m, n) \ne (0, 0)} y^s |m + n z|^{-2s}$ of $Z(z, s)$ on $\operatorname{Re}(s) > 1$, with which $E_N(z, s)$ is compared for its absolute convergence
 
 ## Sources
 

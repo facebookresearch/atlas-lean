@@ -1,7 +1,7 @@
 # Reasoning about dependencies
 
 - [A join dependency is acyclic if and only if it is equivalent to a set of multivalued dependencies](acyclic-join-dependencies-are-equivalent-to-sets-of-mvds.md)
-- [Complexity of implication of join dependencies](complexity-of-implication-of-join-dependencies.md)
+- [Complexity of implication of join dependencies](join-dependency-implication/README.md)
 - [Containment of tableau queries under functional and join dependencies via the chase](containment-under-fds-and-jds-via-the-chase.md)
 - [Inference rules for functional and multivalued dependencies are sound and complete](fd-and-mvd-inference-rules-are-sound-and-complete.md)
 - [Finite and unrestricted implication coincide for functional dependencies and for inclusion dependencies](finite-and-unrestricted-implication-coincide-for-pure-dependencies.md)
@@ -18,7 +18,7 @@
 - [Query answering over a linear order with inclusion dependencies is undecidable](owqa-linear-order-ids-undecidable.md)
 - [Query answering over transitive closure with inclusion dependencies is undecidable](tc-query-answering-with-ids-undecidable.md)
 - [Query answering over transitive relations with disjunctive inclusion dependencies is undecidable](owqa-transitive-disjunctive-ids-undecidable.md)
-- [Query answering under piece-wise linear TGDs is undecidable](query-answering-under-piece-wise-linear-tgds.md)
+- [Piece-wise linear TGD undecidability](piece-wise-linear-tgd-undecidability/README.md)
 - [Query answering with transitive relations, transitive closure and linear orders](query-answering-over-transitive-and-ordered-data.md)
 - [Semantic acyclicity under full tgds is undecidable](semantic-acyclicity-under-full-tgds-undecidable.md)
 - [Chase termination](chase-termination/README.md)

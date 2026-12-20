@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/counting-regular-languages/is-strongly-counting-regular-of-is-regul.md"}], "id": "af_be7df20a0b51c2d94bab8811", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.isStronglyCountingRegular_of_isRegular"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/euler-genocchi-poly-bernoulli/higher-order-euler-polynomials/power-series-op-x.md"}], "id": "af_05d46c4ca3d8a41c0e7e67fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.EulerPolynomialFormulasWanted.powerSeriesOp_X"}}]}

@@ -39,7 +39,7 @@ modulus, each with a precise statement and the sources below.
 
 - [Rapid decay of cusp forms](../automorphic-forms-on-reductive-groups/rapid-decay-of-cusp-forms.md), for the rapid decrease of $f$ on Siegel sets
 - [Global Weil representation and theta functions](global-weil-representation-and-theta-functions.md), for the moderate growth of the theta kernel
-- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for the covering by a Siegel set of finite volume, which with the two previous inputs gives the absolute convergence used to exchange the integrations
+- [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md), for the covering by a Siegel set of finite volume, which with the two previous inputs gives the absolute convergence used to exchange the integrations
 
 ## Sources
 

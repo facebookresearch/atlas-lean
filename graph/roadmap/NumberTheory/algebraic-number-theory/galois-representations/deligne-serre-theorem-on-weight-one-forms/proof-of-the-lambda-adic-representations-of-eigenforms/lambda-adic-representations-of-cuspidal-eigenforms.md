@@ -14,7 +14,7 @@ with the conventions of [Semisimple Galois representations with the same Frobeni
 
 This is the cuspidal case of Théorème 6.1 of Deligne–Serre, which for a cusp form they attribute to Deligne, in a
 special case, and to Langlands in general (Remarque 6.2). For a primitive form it is the case $k \ge 2$ of
-[Diamond–Shurman's Theorem 9.6.5](../../../../not-yet-classified/exists-galois-rep-charpoly-frob.md).
+[Diamond–Shurman's Theorem 9.6.5](../../exists-galois-rep-charpoly-frob.md).
 
 ## Depends on
 
@@ -30,7 +30,7 @@ Its proof uses the inputs listed under Expansion.
 This node is still to be broken down. A good expansion states and links:
 
 - the representations of the primitive forms of weight $k = 2$ and of weight $k \ge 3$, which are the cases $k \ge 2$ of
-  [Diamond–Shurman's Theorem 9.6.5](../../../../not-yet-classified/exists-galois-rep-charpoly-frob.md); its case $k = 1$ is
+  [Diamond–Shurman's Theorem 9.6.5](../../exists-galois-rep-charpoly-frob.md); its case $k = 1$ is
   Théorème 4.1, whose planned proof goes through Théorème 6.1 and so through this page;
 - the reduction to a primitive form: by the decomposition of §1.9 of Deligne–Serre, a cusp form that is an
   eigenvector of the $T_p$, $p \nmid N$, has the eigenvalues $a_p$, $p \nmid N$, of a primitive form of type

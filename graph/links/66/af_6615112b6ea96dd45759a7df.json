@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/folkman-graphs/k-four-free-edge-ramsey-for-triangles.md"}], "id": "af_6615112b6ea96dd45759a7df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.FolkmanGraphExistsErdosProblem582Wanted.kFourFreeEdgeRamseyForTriangles"}}]}

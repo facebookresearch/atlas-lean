@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/lobachevsky-function-and-ideal-tetrahedra/lobachevsky-arg-eq-zero-of-im-eq-zero.md"}], "id": "af_6d4772123f3c256760732557", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.lobachevsky_arg_eq_zero_of_im_eq_zero"}}]}

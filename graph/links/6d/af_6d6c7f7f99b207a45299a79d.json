@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/cevians-and-pedal-triangles/pedal-and-orthic-triangles/orthocenter-is-incenter-of-orthic-triangle.md"}], "id": "af_6d6c7f7f99b207a45299a79d", "object": [{"location": {"declaration": "Affine.Triangle.exists_orthic_incenter_eq_orthocenter"}}]}

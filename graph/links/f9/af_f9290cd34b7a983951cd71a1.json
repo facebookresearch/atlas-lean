@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoidal-functors-and-transport/monoidal-functor/tensor-hom-equiv-apply.md"}], "id": "af_f9290cd34b7a983951cd71a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.FullyFaithful.tensorHomEquiv_apply"}}]}
