@@ -40,13 +40,12 @@ def reach {Q : Type*} [Fintype Q] [DecidableEq Q] (edge : Q → Q → Bool) : Na
 /-- **The initially absent state count suffices for agreement with unbounded silent reach.**
 Take a finite epsilon automaton and a Boolean test specifying exactly its silent edges.
 Beginning with any seed set, the bounded iteration at any budget at least the number of
-unseen states gives exactly the native epsilon closure. On an increasing chain of $m+1$
-states seeded at its first state, all $m$ effective passes can be required.
+unseen states gives exactly the native epsilon closure.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 §4.3, pp. 3–4, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
-lecture defines closure by silent paths; the missing-state budget and sharp chain behavior are
-quantified here for simultaneous passes. -/
+lecture defines closure by silent paths; the missing-state budget is quantified here for
+simultaneous passes. -/
 theorem saturation {A Q : Type*} [Fintype Q] [DecidableEq Q] (M : εNFA A Q) (e : Q → Q → Bool)
     (exactEdge : ∀ x y, e x y = true ↔ y ∈ M.step x none) (n : Nat) (s : Finset Q)
     (budget : Fintype.card Q - s.card ≤ n) : (reach e n s : Set Q)=M.εClosure s := by
@@ -79,10 +78,12 @@ theorem saturation {A Q : Type*} [Fintype Q] [DecidableEq Q] (M : εNFA A Q) (e 
         ⟨keep _,Ne.symm fixed⟩)
       rw [reach,ih (layer e s) (by omega),sat]
 
-/-- **A directed chain advances its active initial interval by exactly one per pass.**
+/-- **A directed chain advances its active initial interval by one per pass until the last
+state is reached.**
 On positions zero through $m$, take a silent edge precisely from $i$ to $i+1$. From the
 singleton zero the active states after $k$ passes are exactly the positions at most $k$.
-Hence the final position is absent for every $k<m$ and present at $k=m$.
+Hence the final position is absent for every $k<m$ and present at $k=m$, where $m$ is the
+number of initially absent states (the budget of `saturation`).
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 §4.3, pp. 3–4, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This
