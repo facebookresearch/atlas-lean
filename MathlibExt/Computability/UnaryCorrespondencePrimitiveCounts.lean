@@ -45,14 +45,14 @@ def schedules : Nat → Nat → List (List Bool)
 /-- **Every balanced index word uses the two primitive counts in a common multiple.**
 For positive opposite discrepancies write $a=gA,b=gB$ with $A,B$ coprime. Equality
 of the unary concatenations holds exactly for $tB$ false choices and $tA$ true choices.
-The schedules for each $t$ are duplicate-free and number $\binom{tB+tA}{tB}$. Thus the
-smallest nonempty solution has $A+B$ choices; the empty word is only the auxiliary $t=0$ case.
+The schedules for each $t$ are duplicate-free and number $\binom{tB+tA}{tB}$, and every
+solution with multiple $t$ has length $t(A+B)$; the empty word is the case $t=0$.
 
 Source: J. Erickson, Models of Computation, Fall 2014 lecture, compilation updated 28 December
 2018, Lecture 8, §8.5, Post correspondence problem, p. 5,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The source defines
-unrestricted correspondence. This classification and exact schedule count are for a decidable
-two-tile family, with the primitive ratio explicit. -/
+unrestricted correspondence. This classification and exact schedule count are for a two-tile
+family, with the primitive ratio explicit. -/
 theorem multiplicities (g A B u v : Nat) (hg : 0 < g) (hb : 0 < B) (cop : A.Coprime B) :
     (∀ s, (render (g*A) (g*B) u v s).1=(render (g*A) (g*B) u v s).2 ↔
       ∃ t, s ∈ schedules (t*B) (t*A)) ∧
