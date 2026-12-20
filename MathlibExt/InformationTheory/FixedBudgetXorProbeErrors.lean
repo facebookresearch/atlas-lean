@@ -39,17 +39,21 @@ the same comparison. -/
 def readPair (x : I → Bool) (S : Finset I) (a b : I) :=
   xor (xor (x a) (decide (a ∈ S))) (xor (x b) (decide (b ∈ S)))
 
-/-- **Errors from an exact-size flip layer.** Take any finite law of query pairs and
-a positive corruption size $k$ encoded as $r+1$. Summed over all sets of this size, the
-error mass is twice a binomial coefficient times the mass of pairs with distinct endpoints.
-The coefficient chooses the other $r$ corruptions after deciding which endpoint is flipped.
-This also gives zero for repeated probes, even when the common point was corrupted. A fixed
-corruption set has exactly its separated-pair mass as error. Uniform query marginals are
-not required. For a nonempty layer divide by its cardinality to obtain the average error.
+/-- **Errors from an exact-size flip layer.** Let $x$ be a Boolean word on a finite index set
+$I$, let every seed $h$ of a finite type carry two query positions $a(h)$, $b(h)$ in $I$ and an
+arbitrary real weight $w(h)$, and let $r$ be a natural number. For a set $S$ of flipped
+coordinates, the error weight of $S$ is the total weight of the seeds whose read after flipping
+$S$ differs from the clean parity $x(a(h)) \oplus x(b(h))$. Then for every $S$ the error weight
+equals the total weight of the seeds for which exactly one of $a(h)$, $b(h)$ lies in $S$; and the
+sum of the error weights over all subsets of $I$ of size $r+1$ equals
+$2\binom{|I|-2}{r}$ (with truncated subtraction) times the total weight of the seeds with
+$a(h) \ne b(h)$. When the weights are nonnegative and sum to one, and $S$ is drawn uniformly and
+independently from a nonempty layer, dividing this sum by the size of the layer gives the error
+probability.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.6, pp. 272–273. The source bounds the probability that any query touches an
-error. Parity may recover after two hits; this exact layer sum applies only to the xor response.
+§7.8, Problem 7.6(1), pp. 272–273, as motivation: the exercise asks for local decoding at
+radius $1/(3q)$ from smoothness. The exact layer identity is derived here.
 -/
 theorem errors (x : I → Bool) (a b : H → I) (w : H → ℝ) (r : ℕ) :
     let err := fun S : Finset I ↦ ∑ h,
