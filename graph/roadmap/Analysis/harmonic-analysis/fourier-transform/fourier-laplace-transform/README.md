@@ -1,6 +1,7 @@
 # Fourier–Laplace transform
 
 - [Fourier–Laplace transform](fourier-laplace.md)
+- [Spectral laws with the same heat variance curve](spectral-laws-with-the-same-heat-variance-curve.md)
 - [Fourier–Laplace transform on the real axis](fourier-laplace-of-real.md)
 - [Causal Fourier data for square-integrable slices in the lower half-plane](causal-fourier-data-for-the-lower-hardy-half-plane.md)
 - [Derivative of the Fourier–Laplace transform](has-deriv-at-fourier-laplace.md)
