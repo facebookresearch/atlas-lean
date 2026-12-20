@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/is-instance.md"}], "id": "af_0c6961f18f6448bb325de1df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.HilbertTenth.H10Input.IsInstance"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/compositions-into-odd-parts/circular-part-size.md"}], "id": "af_ef58dd303f673bcfc8997e09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.circularPartSize"}}]}

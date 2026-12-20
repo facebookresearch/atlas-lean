@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/fundamental-theorem-of-asset-pricing-and-state-p/no-funded-arbitrage.md"}], "id": "af_d5b52971d87bebf4166e1335", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.FundedFTAP.NoFundedArbitrage"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/size-subst-lt-of-mem.md"}], "id": "af_dc6d0a1b675c461dabbf47e0", "object": [{"location": {"declaration": "Cslib.Unification.Term.size_subst_lt_of_mem"}}]}

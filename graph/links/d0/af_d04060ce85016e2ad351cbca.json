@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/scalar-coherence/scalar-associator-iso-scalar-left.md"}], "id": "af_d04060ce85016e2ad351cbca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.scalarAssociatorIso_scalar_left"}}]}

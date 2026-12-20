@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/row-linked-descent/rlc-exists-lex-min-seed.md"}], "id": "af_c93951403d8a3b68ef1bc2a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.rlc_exists_lexMin_seed"}}]}

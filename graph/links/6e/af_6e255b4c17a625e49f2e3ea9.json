@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/positive-truncation/is-iso-trunc-le-to-restriction-positive.md"}], "id": "af_6e255b4c17a625e49f2e3ea9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.isIso_truncLE'ToRestriction_positive"}}]}

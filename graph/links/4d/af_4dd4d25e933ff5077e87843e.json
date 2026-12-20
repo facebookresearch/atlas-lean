@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/neighbor-joining-and-balanced-minimum-evolution/q-criterion-le-iff-cherry-length-le.md"}], "id": "af_4dd4d25e933ff5077e87843e", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.NeighborJoiningBME.qCriterion_le_iff_cherryLength_le"}}]}

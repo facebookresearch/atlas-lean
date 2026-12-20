@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/well-structured-transition-systems/strongly-compatible.md"}], "id": "af_69d446f3e7dab06e43313ed5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.WSTS.StronglyCompatible"}}]}

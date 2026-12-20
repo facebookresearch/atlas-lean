@@ -4,7 +4,7 @@
 
 ## Étale algebras over a field and their separable factors
 
-The classification uses the algebra structure, not just the underlying vector space. For the trace-pairing and embedding-count tests, see [Trace form criterion for étale algebras](../tale-algebras-and-the-trace-form/trace-form-nondegenerate-iff-etale.md) and [Counting algebra homomorphisms from an étale algebra](../algebra-homomorphisms-into-an-algebraically-clos/nat-card-alg-hom-eq-finrank-of-is-alg-cl.md).
+The classification uses the algebra structure, not just the underlying vector space. For the trace-pairing and embedding-count tests, see [Trace form criterion for étale algebras](../norms-traces-and-discriminants/tale-algebras-and-the-trace-form/trace-form-nondegenerate-iff-etale.md) and [Counting algebra homomorphisms from an étale algebra](../algebra-homomorphisms-into-an-algebraically-clos/nat-card-alg-hom-eq-finrank-of-is-alg-cl.md).
 
 - [Formal étaleness by unique lifting through square-zero ideals](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Basic.lean#L83 "Algebra.FormallyEtale.iff_comp_bijective")
 - [Étale algebra over a commutative ring](etale-algebra.md)
@@ -30,3 +30,5 @@ The classification uses the algebra structure, not just the underlying vector sp
 - [Nontrivial finite flat formally unramified ℤ-algebras have an integer point](nonempty-ring-hom-int.md)
 - [Formal unramifiedness from the special fibre](of-residue-field-base-change-of-finite.md)
 - [Galois descent for algebras](bijective-tensor-product-lift-of-forall.md)
+
+- [Étale fibres of finite algebras over a polynomial ring in one variable at separable irreducible polynomials](dedekind-fibre/README.md)

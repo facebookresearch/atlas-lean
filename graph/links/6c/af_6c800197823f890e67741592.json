@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded/map-cochain-complex-bounded-map-f.md"}], "id": "af_6c800197823f890e67741592", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.mapCochainComplexBounded_map_f"}}]}

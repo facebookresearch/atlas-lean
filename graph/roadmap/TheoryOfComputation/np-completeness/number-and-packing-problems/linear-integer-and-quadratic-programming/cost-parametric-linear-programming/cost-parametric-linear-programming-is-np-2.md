@@ -15,8 +15,8 @@ The proof has two independent parts: [COST-PARAMETRIC LINEAR PROGRAMMING belongs
 
 - [COST-PARAMETRIC LINEAR PROGRAMMING belongs to NP](cost-parametric-linear-programming-mem-n.md)
 - [3SAT reduces to COST-PARAMETRIC LINEAR PROGRAMMING](sat3-dec-poly-many-one-red-cost-parametr.md)
-- [3SAT is NP-complete](../../../satisfiability/3-satisfiability/sat3-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [3SAT is NP-complete](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

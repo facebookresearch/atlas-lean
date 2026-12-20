@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/further-subsequence-criterion/tendsto-iff-all-subseq-have-further-subs.md"}], "id": "af_81a639ba2e1773750b7d87d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subsequence.tendsto_iff_all_subseq_have_further_subseq"}}]}

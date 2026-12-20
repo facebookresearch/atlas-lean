@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/matrix-powers-tend-to-zero.md"}], "id": "af_f3efbe8448a4c13809e2bc5c", "object": [{"location": {"declaration": "Matrix.tendsto_pow_atTop_nhds_zero_iff_spectralRadius_lt_one"}}]}

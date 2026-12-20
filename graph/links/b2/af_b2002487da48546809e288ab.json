@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/character-sums-of-linear-and-affine-forms-over-z/sum-std-add-char-dot.md"}], "id": "af_b2002487da48546809e288ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_stdAddChar_dot"}}]}

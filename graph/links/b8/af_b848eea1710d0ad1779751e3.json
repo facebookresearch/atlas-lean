@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/bergman-space/inner-bergman-kernel-right.md"}], "id": "af_b848eea1710d0ad1779751e3", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.BergmanSpace.inner_bergmanKernel_right"}}]}
