@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/complex-dynamics/fatou-components-of-rational-maps/chordal-dist.md"}], "id": "af_6f82b3d54ae88afc0a32976f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.NoWanderingDomainsRationalMapsAMR22Problem2062Wanted.chordalDist"}}]}

@@ -25,7 +25,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
-- [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Chebyshev's inequality](../../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 
 ## Sources
 

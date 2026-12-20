@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/negative-feedback-characteristic.md"}], "id": "af_95ea61ee5a9dc2e21c2a0390", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.negativeFeedbackCharacteristic"}}]}

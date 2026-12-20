@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/complex-dynamics/local-connectivity-of-quadratic-julia-sets/julia-set.md"}], "id": "af_a7a4c6dd2a4c5b4ca28cef9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.CremerCriticalPointAccessibleAMR52Problem0030Wanted.juliaSet"}}]}

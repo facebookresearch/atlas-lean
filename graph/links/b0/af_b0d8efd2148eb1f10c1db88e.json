@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/deterministic-transmission-models/fomite-mediated-transmission-with-vaccination/bounds.md"}], "id": "af_b0d8efd2148eb1f10c1db88e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SVEIRFomite.IsSolution.bounds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/decode-sentence-code-sentence.md"}], "id": "af_202d417f0a21fa6a9cc671f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.FiniteAlphabet.decodeSentence_codeSentence"}}]}

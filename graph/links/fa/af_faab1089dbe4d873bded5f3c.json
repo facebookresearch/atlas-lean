@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/query-and-communication-measures/is-certificate-queried.md"}], "id": "af_faab1089dbe4d873bded5f3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryComplexity.isCertificate_queried"}}]}

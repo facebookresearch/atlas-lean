@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/support-and-augmentations-of-mapped-cochain-cone/mapped-augmentation-f.md"}], "id": "af_9a61d37be3622d22d504afbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.mappingCone.mappedAugmentation_f"}}]}

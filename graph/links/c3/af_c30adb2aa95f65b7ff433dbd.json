@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/subtraction-game/mem-game-moves.md"}], "id": "af_c30adb2aa95f65b7ff433dbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SpragueGrundy.SubtractionGame.mem_game_moves"}}]}

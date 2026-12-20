@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/wsks-syntax-and-semantics/formula.md"}], "id": "af_2543e4e5a00d783ea9a1fc89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.WSkS.Formula"}}]}

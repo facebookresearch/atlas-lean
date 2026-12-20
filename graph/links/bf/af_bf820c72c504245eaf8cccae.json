@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/integer-weighted-automata-on-infinite-words/integer-weighted-automata-on-infinite-words.md"}], "id": "af_bf820c72c504245eaf8cccae", "object": [{"location": {"declaration": "Cslib.Automata.IntegerWeightedAutomataWanted.language"}}]}

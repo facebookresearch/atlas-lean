@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/never-best-reply-iter-succ-sum-eq.md"}], "id": "af_942e7ab395ab076d023046f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.neverBestReplyIter_succ_sum_eq"}}]}

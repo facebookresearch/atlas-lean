@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-szero-fold-models/identity-edge-is-equivalence.md"}], "id": "af_4fd643b82824cef0ae2a76fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSZeroFoldModels.identity_edge_isEquivalence"}}]}

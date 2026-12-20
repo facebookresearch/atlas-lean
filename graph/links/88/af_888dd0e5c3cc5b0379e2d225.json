@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/trilinear-tensor-coefficients-tmul.md"}], "id": "af_888dd0e5c3cc5b0379e2d225", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.MatrixMultiplicationExponent.trilinearTensorCoefficients_tmul"}}]}

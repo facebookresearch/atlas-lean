@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/brenier-s-theorem/brenier.md"}], "id": "af_b50a2e7a2c1a053218c9e198", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.BrenierWanted.brenier"}}]}

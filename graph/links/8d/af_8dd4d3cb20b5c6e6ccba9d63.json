@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/star-hull-finite/shf-star-hull-subset-proj-box.md"}], "id": "af_8dd4d3cb20b5c6e6ccba9d63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.shf_starHull_subset_projBox"}}]}
