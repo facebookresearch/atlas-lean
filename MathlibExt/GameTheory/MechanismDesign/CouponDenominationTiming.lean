@@ -26,17 +26,23 @@ authors' 13 December 2016 edition, Definition 4.3.5, p. 83, describes independen
 random choices. The coupon and spending model is specified here. -/
 def lift (s x : ℝ) := min x (1 - s) - min x s
 
-/-- **Advance knowledge of both purchases calls for a smaller low-denomination coupon.**
-Two independent purchase sizes are uniform on the unit interval. Use exactly one
-coupon per purchase. If tomorrow's spending is not yet known and the two faces
-are distinct, the larger coupon is weakly preferred today exactly at purchases
-of at least one half; this threshold does not change with the denomination split.
-If both purchases are known first, assigning the larger coupon to the larger
-purchase is optimal. Write the two mean redemptions as the sum of the two
-fixed-order means and the positive switching gain, or as the integrated tails
-of the smaller and larger purchases, respectively. Their unique maximizing
-smaller faces are $1/3$ and $1-\sqrt{2}/2$. Advance information strictly increases
-the best mean redemption, even after both designs choose their own denominations.
+/-- **Two redemption scores for a coupon split, maximized at $1/3$ and $1-\sqrt{2}/2$.**
+For $0\le s\le1/2$ write $\mathrm{avg}(a)=a-a^2/2$,
+$\mathrm{seq}(s)=\mathrm{avg}(s)+\mathrm{avg}(1-s)+(1/2-s)^2/2+s(1/2-s)$ and
+$\mathrm{full}(s)=s-s^2+s^3/3+(1-s)-(1-s)^3/3$, and let $o=1-\sqrt{2}/2$. If $s<1/2$, then for
+every real $x$ one has $\mathrm{avg}(1-s)-\mathrm{avg}(s)\le\mathrm{lift}(s,x)$ exactly when
+$x\ge1/2$. For $x\le y$, $\min(x,1-s)+\min(y,s)\le\min(x,s)+\min(y,1-s)$. Moreover $o$ lies in
+$[0,1/2]$ and $o<1/3$; on $[0,1/2]$ the function $\mathrm{seq}$ has its unique maximum at $1/3$
+and $\mathrm{full}$ its unique maximum at $o$; and $\mathrm{seq}(1/3)<\mathrm{full}(o)$.
+
+Read probabilistically, take two independent purchase sizes uniform on the unit interval and
+two coupons of faces $s$ and $1-s$, one per purchase. Then $\mathrm{avg}(a)$ is the mean
+redemption of a coupon of face $a$ on one purchase; $\mathrm{seq}(s)$ is the mean total
+redemption when today's coupon is chosen by the threshold rule above before tomorrow's purchase
+is known; and $\mathrm{full}(s)$ is the mean total redemption when both purchases are known and
+the larger coupon goes to the larger purchase. In that reading, advance information strictly
+increases the best mean redemption. The theorem proves the statements above about these
+explicit functions, not this probabilistic model.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.5, p. 83, gives the independent
