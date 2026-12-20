@@ -2,6 +2,7 @@
 
 Chains and directed families, cofinal sets, minimal and maximal elements, Zorn's lemma and the Teichmüller–Tukey lemma, and the extension of a partial order to a linear order.
 
+- [Relation-preserving functions take chains to chains](relation-preserving-functions-take-chains-to-cha/README.md)
 - [Zorn's lemma](zorns-lemma.md)
 - [Order extension theorem](order-extension-theorem/README.md)
 - [Cofinality by coverage with lower rays](cofinality-by-coverage-with-lower-rays/README.md)
