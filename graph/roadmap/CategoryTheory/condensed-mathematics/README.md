@@ -14,3 +14,4 @@ Sheaves on profinite sets and compact Hausdorff spaces for the coherent topology
 - [Light condensed objects](light-condensed-objects/README.md)
 - [Light condensed sets associated to spaces](light-condensed-sets-associated-to-spaces/README.md)
 - [Solidity test for condensed modules](solidity-test-for-condensed-modules/README.md)
+- [Internal homs for light condensed modules](internal-homs-for-light-condensed-modules/README.md)
