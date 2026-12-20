@@ -25,3 +25,4 @@ Working on a separable complex Hilbert space, these pages define the generator o
 - [Stone–von Neumann uniqueness theorem](stone-von-neumann-uniqueness-weyl-ccr.md)
 - [Failure of Stone–von Neumann uniqueness for infinitely many degrees of freedom](failure-of-stone-von-neumann-infinite-dof.md)
 - [Vanishing autocorrelation and weak decay of a unitary orbit](vanishing-autocorrelation-and-weakly-decaying-orbits.md)
+- [Spectral bandwidth of equally timed orthogonal states](spectral-bandwidth-of-equally-timed-orthogonal-states.md)
