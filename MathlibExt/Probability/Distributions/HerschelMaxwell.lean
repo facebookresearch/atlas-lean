@@ -159,9 +159,7 @@ Sources:
   marginals agree, one marginal determines the radial characteristic function, and independence in
   the plane forces centred normal marginals, including variance zero.
   [§4, p. 3, and §5, p. 4](https://arxiv.org/pdf/1701.02228v1#page=3) gives the
-  characteristic-function equation and discusses positivity and its direct solution. Here the plane
-  of a fixed orthonormal pair determines the full law; the continuous exponential equation gives
-  the scaled-Gaussian measure without assuming moments and includes the point mass. -/
+  characteristic-function equation and discusses positivity and its direct solution. -/
 public theorem indepFun_projections_iff_scaled_stdGaussian (μ : Measure E) [IsProbabilityMeasure μ]
     (hμ : ∀ g : E ≃ₗᵢ[ℝ] E, μ.map g = μ) (u v : E) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
     (ho : ⟪u, v⟫ = 0) :
