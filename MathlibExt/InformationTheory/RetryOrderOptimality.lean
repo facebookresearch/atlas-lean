@@ -27,7 +27,12 @@ the continuation. Repeated attempt types and ties are allowed.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise IV.30, pp. 468–469, considers packet retransmission after a detected
-error. The finite menu ordering result is proved here instead of optimizing a single error rate.
+error. Ordering by increasing ratio of cost to success probability is the classical least-cost
+testing order (L. Mitten, *An analytic solution to the least cost testing sequence problem*,
+Journal of Industrial Engineering 11(1), 1960 (not read; unverified); R. Butterworth, *Some
+Reliability Fault-Testing Models*, Operations Research 20(2), 1972 (not read; unverified)), as
+recalled in B. Harris, V. Nagarajan and R. Tan, *Sequential Testing with Subadditive Costs*,
+arXiv:2501.18010, Section 1.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem retry_order_optimality {A : Type*} (p c : A → ℝ) (hp : ∀ a, p a ≤ 1) :
     let E := fun xs : List A => xs.foldr (fun a z => c a + (1-p a)*z) 0
