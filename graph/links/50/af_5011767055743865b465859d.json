@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/generic-group-lower-bounds/collision-card-le.md"}], "id": "af_5011767055743865b465859d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.GenericGroup.collision_card_le"}}]}

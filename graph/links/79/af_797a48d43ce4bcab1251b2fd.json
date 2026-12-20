@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/simple-versus-optimal-mechanisms/has-deriv-at-rgap.md"}], "id": "af_797a48d43ce4bcab1251b2fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.hasDerivAt_Rgap"}}]}

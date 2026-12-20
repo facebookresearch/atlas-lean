@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/decision-trees-and-query-complexity/revealment-construction/explore-tree.md"}], "id": "af_988485da2a7901ad21df79be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.RevealmentConstruction.exploreTree"}}]}

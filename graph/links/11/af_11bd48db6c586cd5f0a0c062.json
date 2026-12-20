@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/norm-sub-iterate-le-and-tendsto.md"}], "id": "af_11bd48db6c586cd5f0a0c062", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.norm_sub_iterate_le_and_tendsto"}}]}

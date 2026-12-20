@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/records-width.md"}], "id": "af_d857a1df1d8fa6820961ff56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.BidirectedDeBruijn.records_width"}}]}

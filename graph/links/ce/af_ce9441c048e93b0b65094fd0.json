@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/cyclic-redundancy-checks/run-register-encoded-body-eq-zero.md"}], "id": "af_ce9441c048e93b0b65094fd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Coding.FixedLengthCRCFrames.runRegister_encodedBody_eq_zero"}}]}

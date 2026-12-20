@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/is-leaving-index.md"}], "id": "af_f2575a0f14a056d8ebff0654", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimplexDictionaryWanted.IsLeavingIndex"}}]}

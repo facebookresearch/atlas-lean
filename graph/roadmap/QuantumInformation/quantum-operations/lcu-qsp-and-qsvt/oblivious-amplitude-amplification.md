@@ -22,13 +22,13 @@ Jordan's lemma on the two projections $\Pi$ and $W \Pi W^\dagger$ (or direct cal
 
 ## Depends on
 
-- [Block encoding](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md)
+- [Block encoding](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md)
 - [Amplitude amplification](../../../ComputerScience/quantum-algorithms/amplitude-amplification.md)
 
 ## Proof depends on
 
 - [Amplitude amplification](../../../ComputerScience/quantum-algorithms/amplitude-amplification.md)
-- [Product of block-encodings under a norm bound](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/mul-of-norm-le.md)
+- [Product of block-encodings under a norm bound](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/mul-of-norm-le.md)
 
 ## Sources
 

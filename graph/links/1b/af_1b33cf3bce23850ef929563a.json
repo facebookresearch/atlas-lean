@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/vertex-covers/mem-indep-finsets.md"}], "id": "af_1b33cf3bce23850ef929563a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.mem_indepFinsets"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/tajima-s-d/tajima-e2-pos.md"}], "id": "af_9bcf1fc76b5bb09c1b58d5cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.tajimaE2_pos"}}]}

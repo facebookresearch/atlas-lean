@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/list-decoding-bounds/list-decoding/has-root-mult-of-coeff.md"}], "id": "af_8f8e296b320026a7ce742e87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.GuruswamiSudan.hasRootMult_of_coeff"}}]}

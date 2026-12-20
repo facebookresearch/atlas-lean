@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/frobenius-numbers-of-consecutive-star-numbers/star-succ-eq.md"}], "id": "af_dc20a99f522115c83d0aec57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.StarNumber.star_succ_eq"}}]}

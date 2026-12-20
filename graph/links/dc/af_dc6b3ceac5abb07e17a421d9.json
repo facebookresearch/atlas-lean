@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/mechanical-and-engineering-models/pwm-primitive-bound/pwm-primitive-ramp.md"}], "id": "af_dc6b3ceac5abb07e17a421d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.PWMPrimitiveBound.pwmPrimitive_ramp"}}]}

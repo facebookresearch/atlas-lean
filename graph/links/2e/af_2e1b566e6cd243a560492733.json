@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/real-variable-methods/dyadic-maximal-function/dyadic-interval.md"}], "id": "af_2e1b566e6cd243a560492733", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HarmonicAnalysis.DyadicMaximal.dyadicInterval"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/polygon-geometry/polygons/illumination-of-mirrored-rooms/closed-room.md"}], "id": "af_7eaddab1f6a759f578d7b894", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.MirroredRoomIlluminationAMR38Problem0009Wanted.PolygonalRoom.closedRoom"}}]}

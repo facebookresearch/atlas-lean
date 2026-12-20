@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-multi-tape-turing-machines/decode.md"}], "id": "af_d3b6c266d47624a59cc48831", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.Code.decode"}}]}

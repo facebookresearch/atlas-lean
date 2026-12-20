@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/policy/power-preservation-across-a-top-stack-merge/member-spec.md"}], "id": "af_5721956b8834f321bb8be6a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.PendingRunsCover.member_spec"}}]}

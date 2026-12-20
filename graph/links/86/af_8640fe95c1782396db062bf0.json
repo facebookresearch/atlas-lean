@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/further-subsequence-criterion/unbounded-range-iff-exists-strict-mono-d.md"}], "id": "af_8640fe95c1782396db062bf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subsequence.unbounded_range_iff_exists_strictMono_dist_gt"}}]}

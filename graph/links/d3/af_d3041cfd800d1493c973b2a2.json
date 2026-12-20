@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection-firmly-nonexpansive.md"}], "id": "af_d3041cfd800d1493c973b2a2", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ConvexProjection.convexProjection_firmly_nonexpansive"}}]}

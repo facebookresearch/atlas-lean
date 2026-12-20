@@ -22,7 +22,7 @@ value at $2$ is a positive multiple of the Petersson norm of $f$ (Ogg). Only 1 a
 
 ## Depends on
 
-- [Hecke operator](../hecke-operators/hecke-operator.md), for the eigenform condition
+- [Hecke operator](../hecke-operators-on-q-expansions/hecke-operators/hecke-operator.md), for the eigenform condition
 
 ## Proof depends on
 
