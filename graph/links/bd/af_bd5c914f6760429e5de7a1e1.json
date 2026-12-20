@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/historical/empty-functor.md"}], "id": "af_bd5c914f6760429e5de7a1e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.ReedyR4DegreeStagePreflight.PartialFactorization.emptyFunctor"}}]}

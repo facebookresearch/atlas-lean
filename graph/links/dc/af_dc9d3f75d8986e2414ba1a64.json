@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/uniform.md"}], "id": "af_dc9d3f75d8986e2414ba1a64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyFictitiousPlay.uniform"}}]}

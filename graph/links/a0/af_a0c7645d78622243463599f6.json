@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/assembly-graph-repeat-resolution/is-overlap-labeling.md"}], "id": "af_a0c7645d78622243463599f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Digraph.OverlapReadability.IsOverlapLabeling"}}]}

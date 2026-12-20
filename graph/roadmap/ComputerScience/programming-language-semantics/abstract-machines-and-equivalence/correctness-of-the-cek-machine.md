@@ -4,7 +4,7 @@ For closed terms of the call-by-value lambda calculus (and in particular closed 
 
 ## Depends on
 
-- [Typed de Bruijn variables of the simply typed lambda calculus](../../type-systems-and-lambda-calculi/simply-typed-lambda-calculus/var.md)
+- [Typed de Bruijn variables of the simply typed lambda calculus](../../type-systems-and-lambda-calculi/simply-typed-lambda-calculus-semantics-typing-normalization/simply-typed-lambda-calculus/var.md)
 
 ## Expansion
 

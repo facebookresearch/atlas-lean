@@ -18,13 +18,12 @@ Both inequalities are strict. In particular the assertion does not include the o
 
 ## Proof depends on
 
+
 - [The subresultant determinant of two univariate polynomials](shifted-determinant.md)
 - [Polynomial remainder sequences up to scalar factors](remainder-sequence.md)
 - [Bihomogeneity of the subresultant in the two inputs](rescaling-the-inputs.md)
-
-## Expansion
-
-The proof requires the single pseudo-division step for subresultants in Lemma 1 and the iterated comparison, including intervening zero orders, in Lemma 2 (Brown–Traub, pp. 509–511). Neither degree bounds on cofactors nor determinant scaling alone supplies this comparison.
+- [A degree drop forces vanishing for the preceding pair of remainders](subresultant-consecutive-pair-vanishing.md)
+- [Comparison of an input subresultant with one from a later remainder pair](subresultant-iterated-comparison.md)
 
 ## Sources
 

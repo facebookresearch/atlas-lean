@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/lamport-clocks/lt.md"}], "id": "af_84359f425100c97168cae546", "object": [{"location": {"declaration": "Cslib.Distributed.LamportClock.HappensBefore.lt"}}]}

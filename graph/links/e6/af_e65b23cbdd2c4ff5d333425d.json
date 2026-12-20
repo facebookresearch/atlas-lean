@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/matroid-greedy-algorithm/card-filter-le-le-matroid-greedy.md"}], "id": "af_e65b23cbdd2c4ff5d333425d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.card_filter_le_le_matroidGreedy"}}]}

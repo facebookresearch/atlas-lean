@@ -573,7 +573,7 @@ private theorem max_entry_bounds {I : ℕ} (hI : 2 ≤ I) (p : Fin I → ℝ)
     rw [le_div_iff₀ hI_pos]
     linarith
 
-private lemma diversitySmin_antitone {M₁ M₂ : ℝ} (hM₁ : 0 < M₁) (h12 : M₁ ≤ M₂) (hM₂ : M₂ ≤ 1) :
+private lemma diversitySmin_antitone {M₁ M₂ : ℝ} (hM₁ : 0 < M₁) (h12 : M₁ ≤ M₂) :
     diversitySmin M₂ ≤ diversitySmin M₁ := by
   have hM₂_pos : 0 < M₂ := hM₁.trans_le h12
   let q₁ : ℕ := ⌊1 / M₁⌋₊
@@ -622,7 +622,6 @@ private lemma diversitySmin_antitone {M₁ M₂ : ℝ} (hM₁ : 0 < M₁) (h12 :
   rw [hv_log_sum] at hgreedy
   rw [diversitySmin_eq_of_mul_add hr₁0 hr₁M hs₁, diversitySmin_eq_of_mul_add hr₂0 hr₂M hs₂]
   simp only [Real.negMulLog_eq_neg]
-  have _ := hM₂
   linarith
 
 private lemma diversitySmax_antitone {I : ℕ} (hI : 2 ≤ I) {M₁ M₂ : ℝ}
@@ -722,13 +721,6 @@ theorem diversitySmin_diversityMmax_le_shannon_le {I : ℕ} (hI : 2 ≤ I) (p : 
     obtain ⟨k, hk⟩ := hM.1
     rw [← hk, ← hp1]
     exact Finset.single_le_sum (fun i _ => hp0 i) (Finset.mem_univ k)
-  have hMmax_le_one : diversityMmax I J ≤ 1 := by
-    dsimp only [diversityMmax]
-    rw [div_le_one hI_pos]
-    have hsq : ((I : ℝ) * J - 1) * ((I : ℝ) - 1) ≤ ((I : ℝ) - 1) ^ 2 := by nlinarith
-    have hrt : Real.sqrt (((I : ℝ) * J - 1) * ((I : ℝ) - 1)) ≤ (I : ℝ) - 1 :=
-      (Real.sqrt_le_sqrt hsq).trans_eq (Real.sqrt_sq (by linarith))
-    linarith
   have hMmin_ge_inv : 1 / (I : ℝ) ≤ diversityMmin J := by
     dsimp only [diversityMmin]
     have hK_le_I : (⌈J⁻¹⌉ : ℝ) ≤ (I : ℝ) := by
@@ -748,7 +740,7 @@ theorem diversitySmin_diversityMmax_le_shannon_le {I : ℕ} (hI : 2 ≤ I) (p : 
         div_le_div_of_nonneg_right (by linarith [Real.sqrt_nonneg (((⌈J⁻¹⌉ : ℝ) * J - 1) /
           ((⌈J⁻¹⌉ : ℝ) - 1))]) hK_pos.le
   constructor
-  · exact (diversitySmin_antitone hM_pos hprop1.2 hMmax_le_one).trans hprop2.1
+  · exact (diversitySmin_antitone hM_pos hprop1.2).trans hprop2.1
   · exact hprop2.2.trans (diversitySmax_antitone hI hMmin_ge_inv hprop1.1 hM_le_one)
 
 end MathlibExt.Probability.DiversityStatisticsWanted

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/weihrauch-reducibility/mem-prod-decode-interleave.md"}], "id": "af_f88bb64b07e12b0a9f570126", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Weihrauch.mem_prod_decode_interleave"}}]}

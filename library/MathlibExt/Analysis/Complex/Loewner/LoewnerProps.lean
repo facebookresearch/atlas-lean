@@ -337,11 +337,6 @@ theorem subset_of_monotoneHull {K : ℝ → Set ℂ} (h : MonotoneHullFamily K)
     {s t : ℝ} (hst : s ≤ t) : K s ⊆ K t :=
   h.2 hst
 
-theorem complement_antitone_of_monotoneHull {K : ℝ → Set ℂ}
-    (h : MonotoneHullFamily K) :
-    Antitone (fun t => upperHalfPlaneSet \ K t) :=
-  fun _ _ hst => Set.sdiff_subset_sdiff_right (h.2 hst)
-
 theorem isCompactHull_of_monotoneHull {K : ℝ → Set ℂ} (h : MonotoneHullFamily K)
     (t : ℝ) : IsCompactHull (K t) :=
   h.1 t

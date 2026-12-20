@@ -623,13 +623,6 @@ private lemma hasProd_Dser : HasProd (fun k : ℕ => (1 : ℤ⟦X⟧) + X ^ (2 *
   rw [← hsplit.unique hasProd_Dser_all]
   exact hm.hasProd
 
-private lemma hasProd_qEulerProduct (k : ℕ) (hk : k ≠ 0) :
-    HasProd (fun m : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (m + 1))) (qEulerProduct k) := by
-  have hm : Multipliable (fun m : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (m + 1))) := by
-    refine (multipliable_one_sub_X_pow_lin k k hk).congr fun m => ?_
-    ring_nf
-  exact hm.hasProd
-
 /-- **Euler quotient for the distinct odd-part product.** If `D` is the coefficientwise
 product of `1 + X^(2*k+1)` over natural numbers `k` and `fₖ` is the `k`th Euler product,
 then `D * (f₁ * f₄) = f₂^2`. -/

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/finite-root-stacks/root-weight-evaluations/line-functor.md"}], "id": "af_bfa6e198f52f3e7991450a57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RootWeightEvaluations.lineFunctor"}}]}

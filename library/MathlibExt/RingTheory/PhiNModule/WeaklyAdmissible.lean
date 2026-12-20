@@ -85,12 +85,6 @@ private theorem baseChange_injective {f : M₁ →ₗ[K₀] M₂} (hf : Function
   rw [LinearMap.baseChange_eq_lTensor]
   exact Module.Flat.lTensor_preserves_injective_linearMap f hf
 
-/-- Extension of scalars preserves surjectivity. -/
-private theorem baseChange_surjective {g : M₂ →ₗ[K₀] M₃} (hg : Function.Surjective g) :
-    Function.Surjective (g.baseChange K) := by
-  rw [LinearMap.baseChange_eq_lTensor]
-  exact LinearMap.lTensor_surjective K hg
-
 /-- Extension of scalars preserves exactness at the middle of a right exact sequence. -/
 private theorem baseChange_exact {f : M₁ →ₗ[K₀] M₂} {g : M₂ →ₗ[K₀] M₃}
     (hfg : Function.Exact f g) (hg : Function.Surjective g) :
@@ -186,7 +180,7 @@ theorem hodgeNumber_eq_restrict_add_quotient [FiniteDimensional K₀ D] (D' : Su
     (h : M.IsStable D') :
     M.hodgeNumber = (M.restrict D' h).hodgeNumber + (M.quotient D' h).hodgeNumber :=
   M.fil.hodgeNumber_eq_add_of_exact (baseChange_injective D'.injective_subtype)
-    (baseChange_surjective D'.mkQ_surjective)
+    (LinearMap.baseChange_surjective K D'.mkQ_surjective)
     (baseChange_exact (LinearMap.exact_subtype_mkQ D') D'.mkQ_surjective)
 
 /-! ### Weak admissibility -/
@@ -351,7 +345,7 @@ private theorem hodgeNumber_comap_mkQ :
   set D₂ := C.comap D'.mkQ
   have key := (M.restrict D₂ (h.comap_mkQ hC)).fil.hodgeNumber_eq_add_of_exact
     (baseChange_injective (K := K) (Submodule.inclusion_injective (le_comap_mkQ C)))
-    (baseChange_surjective (K := K) (toSub_surjective C))
+    (LinearMap.baseChange_surjective K (toSub_surjective C))
     (baseChange_exact (exact_inclusion_toSub C) (toSub_surjective C))
   have h1 : (M.restrict D₂ (h.comap_mkQ hC)).fil.comap
       ((Submodule.inclusion (le_comap_mkQ C)).baseChange K)
@@ -371,9 +365,9 @@ private theorem hodgeNumber_comap_mkQ :
     exact LinearMap.range_comp_le_range _ _
   have h2 := DecreasingFiltration.comap_map_eq_map_comap M.fil
     (baseChange_injective (K := K) D₂.injective_subtype)
-    (baseChange_surjective (K := K) D'.mkQ_surjective)
+    (LinearMap.baseChange_surjective K D'.mkQ_surjective)
     (baseChange_injective (K := K) C.injective_subtype)
-    (baseChange_surjective (K := K) (toSub_surjective C)) hcomm hker
+    (LinearMap.baseChange_surjective K (toSub_surjective C)) hcomm hker
   simp only [hodgeNumber]
   rw [key, h1]
   exact congrArg (_ + ·) (congrArg DecreasingFiltration.hodgeNumber h2.symm)
@@ -450,7 +444,7 @@ variable [FiniteDimensional K₀ D₁] [FiniteDimensional K₀ D₂] {v : AddVal
 private noncomputable def coimFil (η : M₁.Hom M₂) :
     DecreasingFiltration K (K ⊗[K₀] LinearMap.range η.toLinearMap) :=
   M₁.fil.map (η.toLinearMap.rangeRestrict.baseChange K)
-    (baseChange_surjective η.toLinearMap.surjective_rangeRestrict)
+    (LinearMap.baseChange_surjective K η.toLinearMap.surjective_rangeRestrict)
 
 /-- The quotient filtration on `(Im η)_K` is finer than the filtration induced from `D₂_K`. -/
 private theorem coimFil_le (η : M₁.Hom M₂) (i : ℤ) :
@@ -479,7 +473,7 @@ private theorem chain (hv : ∀ x, v (σ x) = v x) (h₁ : M₁.IsWeaklyAdmissib
   have hH : M₁.hodgeNumber =
       (M₁.restrict _ η.isStable_ker).hodgeNumber + (coimFil η).hodgeNumber :=
     M₁.fil.hodgeNumber_eq_add_of_exact (baseChange_injective (Submodule.injective_subtype _))
-      (baseChange_surjective η.toLinearMap.surjective_rangeRestrict)
+      (LinearMap.baseChange_surjective K η.toLinearMap.surjective_rangeRestrict)
       (baseChange_exact (exact_ker_rangeRestrict η) η.toLinearMap.surjective_rangeRestrict)
   have hle : (coimFil η).hodgeNumber ≤ (M₂.restrict _ η.isStable_range).hodgeNumber :=
     DecreasingFiltration.hodgeNumber_le_of_le (coimFil_le η)
@@ -529,7 +523,7 @@ theorem map_fil_eq_range_inf_fil (hv : ∀ x, v (σ x) = v x) (h₁ : M₁.IsWea
   simp only [coimFil, DecreasingFiltration.map_fil, restrict_fil_fil] at hi
   rw [baseChange_eq_comp, Submodule.map_comp, hi, Submodule.map_comap_eq,
     LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr
-      (baseChange_surjective η.toLinearMap.surjective_rangeRestrict))]
+      (LinearMap.baseChange_surjective K η.toLinearMap.surjective_rangeRestrict))]
 
 end IsWeaklyAdmissible
 

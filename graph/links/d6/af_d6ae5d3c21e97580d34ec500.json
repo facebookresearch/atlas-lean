@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/is-pushout-frobenius.md"}], "id": "af_d6ae5d3c21e97580d34ec500", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RingHom.Etale.isPushout_frobenius"}}]}

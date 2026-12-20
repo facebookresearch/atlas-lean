@@ -187,22 +187,6 @@ private theorem flip_spec {b : Bool} {m : ℕ} {l : List ℕ}
 termination_by l.length
 decreasing_by subst_vars; simp
 
-private theorem avoids_iff {n : ℕ} (b : Bool) (e : Fin n → ℕ) :
-    (∀ p ∈ patterns b, ¬ InvSeqContainsPattern e p) ↔
-      (List.ofFn e).Triplewise (Allowed b) := by
-  rw [List.triplewise_iff_getElem]
-  constructor
-  · intro h i j k hij hjk hk
-    have hk' : k < n := by simpa using hk
-    simpa using (allowed_iff b (e ⟨i, by omega⟩) (e ⟨j, by omega⟩) (e ⟨k, hk'⟩)).mpr
-      (fun p hp hs => h p hp ((invSeqContainsPattern_iff_exists_indices e p).mpr
-        ⟨⟨i, by omega⟩, ⟨j, by omega⟩, ⟨k, hk'⟩, hij, hjk, hs⟩))
-  · intro h p hp hc
-    obtain ⟨i, j, k, hij, hjk, hs⟩ := (invSeqContainsPattern_iff_exists_indices e p).mp hc
-    have ht : Allowed b (e i) (e j) (e k) := by
-      simpa using h i.val j.val k.val hij hjk (by simp)
-    exact (allowed_iff ..).mp ht p hp hs
-
 private abbrev Words (b : Bool) (n : ℕ) :=
   {l : List ℕ // l.Triplewise (Allowed b) ∧ Bounded 0 l ∧ l.length = n}
 
@@ -211,11 +195,13 @@ private noncomputable def listEquiv (b : Bool) (n : ℕ) :
       Words b n := by
   have bound (e : Fin n → ℕ) : Bounded 0 (List.ofFn e) ↔ ∀ i, e i ≤ i := by
     simp [Bounded, Fin.forall_iff]
-  refine Equiv.ofBijective (fun e => ⟨List.ofFn e.1, (avoids_iff b e.1).mp e.2.2,
+  have avoid (e : Fin n → ℕ) :=
+    triplewise_ofFn_iff_forall_not_invSeqContainsPattern (allowed_iff b) e
+  refine Equiv.ofBijective (fun e => ⟨List.ofFn e.1, (avoid e.1).mpr e.2.2,
     (bound e.1).mpr e.2.1, List.length_ofFn⟩) ⟨?_, ?_⟩
   · exact fun _ _ h => Subtype.ext (List.ofFn_injective (congrArg Subtype.val h))
   · rintro ⟨l, ht, hb, rfl⟩
-    refine ⟨⟨l.get, (bound l.get).mp ?_, (avoids_iff b l.get).mpr ?_⟩,
+    refine ⟨⟨l.get, (bound l.get).mp ?_, (avoid l.get).mp ?_⟩,
       Subtype.ext (List.ofFn_get l)⟩
     · simpa using hb
     · simpa using ht

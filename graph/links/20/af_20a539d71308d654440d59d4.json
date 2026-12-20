@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/invariant-laws-and-extensions/exists-is-extreme-invariant-forall-integ.md"}], "id": "af_20a539d71308d654440d59d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.exists_isExtremeInvariant_forall_integral_le"}}]}

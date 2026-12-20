@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Tests for optimal flow utility
 
 Apply
-[`Domains.Economics.FlowUtilitySingleCrossing.flowUtility_optimalAction_increasing_singleCrossing`](https://github.com/facebookresearch/atlas-lean/blob/main/Domains/Economics/FlowUtilitySingleCrossing.lean)
+[`Domains.Economics.FlowUtilitySingleCrossing.flowUtility_optimalAction_increasing_singleCrossing`](https://github.com/facebookresearch/atlas-lean/blob/main/library/Domains/Economics/FlowUtilitySingleCrossing.lean)
 to quadratic utilities on nonempty bounded open intervals. Identify the optimizing action and value
 and test positive mixed partials, vanishing type mixed partials, and a vanishing action-decision
 mixed partial.

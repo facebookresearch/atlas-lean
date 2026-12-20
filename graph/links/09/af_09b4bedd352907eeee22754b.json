@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/relative-homological-algebra/comparison-of-relative-resolutions/lift-cycle.md"}], "id": "af_09b4bedd352907eeee22754b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.liftCycle"}}]}

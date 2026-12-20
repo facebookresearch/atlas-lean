@@ -105,14 +105,12 @@ theorem Step.append {u v : List α} (h : Step R u v) (p q : List α) :
   obtain ⟨x, y, hr⟩ := h
   simpa only [List.append_assoc] using Step.mk (R := R) (p ++ x) (y ++ q) hr
 
-theorem reflTransGen_step_append {u v : List α} (h : ReflTransGen (Step R) u v) (p q : List α) :
-    ReflTransGen (Step R) (p ++ u ++ q) (p ++ v ++ q) :=
-  ReflTransGen.lift (fun w => p ++ w ++ q) (fun _ _ (hs : Step R _ _) => hs.append p q) _ _ h
-
 theorem join_step_append {u v : List α} (h : Join (ReflTransGen (Step R)) u v) (p q : List α) :
     Join (ReflTransGen (Step R)) (p ++ u ++ q) (p ++ v ++ q) := by
   obtain ⟨w, hu, hv⟩ := h
-  exact ⟨p ++ w ++ q, reflTransGen_step_append hu p q, reflTransGen_step_append hv p q⟩
+  exact ⟨p ++ w ++ q,
+    ReflTransGen.lift (fun s => p ++ s ++ q) (fun _ _ (hs : Step R _ _) => hs.append p q) _ _ hu,
+    ReflTransGen.lift (fun s => p ++ s ++ q) (fun _ _ (hs : Step R _ _) => hs.append p q) _ _ hv⟩
 
 theorem eqvGen_step_append {u v : List α} (h : EqvGen (Step R) u v) (p q : List α) :
     EqvGen (Step R) (p ++ u ++ q) (p ++ v ++ q) := by

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/tfnp-hierarchies-and-avoidance/continuous-local-search-and-gradient-descent/bit-length.md"}], "id": "af_c810b32814934dd6e2268a01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.WellBehavedArithmeticCircuitsWanted.bitLength"}}]}

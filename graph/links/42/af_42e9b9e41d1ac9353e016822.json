@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/grounded-kron-bridge/from-blocks-port-block-coupling-block.md"}], "id": "af_42e9b9e41d1ac9353e016822", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.GroundedKronBridge.fromBlocks_portBlock_couplingBlock"}}]}
