@@ -30,7 +30,6 @@ namespace Cslib.Crypto.WitnessEncryption
 
 open Cslib.Crypto.Framework Cslib.Crypto.PublicKey.SemanticSecurity
 open Cslib.Circuits MetaMathlibExt.ComplexityTheory
-open MetaMathlibExt.BitstringEncoding
 open Cslib.Probability.PMF (uniformOfFintype)
 
 /-- Encryption and decryption algorithms for bit messages, with a polynomial bound on
@@ -70,45 +69,48 @@ noncomputable def fixedStatementScheme (S : Algorithms) (k : ℕ) (x : List Bool
   enc := encrypt S k
   dec w ct := some (S.dec (ct, w))
 
-/-- The absolute difference of acceptance probabilities for encryptions of `0` and `1`.
-A common uniform tape is long enough for every ciphertext; the adversary receives only
-the prefix of length `q(k + |x| + |ct|)`, its polynomial random-bit budget on that input. -/
+/-- The absolute difference of acceptance probabilities for encryptions of `0` and `1` under
+the statement `x`. The adversary receives the unary parameter, the ciphertext and a random tape,
+but not the statement. A common uniform tape is long enough for every ciphertext; the adversary
+receives only its prefix of length `q(k + |ct|)`, its polynomial random-bit budget on that
+input. -/
 noncomputable def distinguishingAdvantage (S : Algorithms) (k : ℕ) (x : List Bool)
-    (q : Polynomial ℕ) (A : List Bool × List Bool × List Bool × List Bool → Bool) : ℝ :=
+    (q : Polynomial ℕ) (A : List Bool × List Bool × List Bool → Bool) : ℝ :=
   indAdvantage (fixedStatementScheme S k x)
-    (uniformOfFintype (Fin (q.eval (k + x.length + ciphertextLengthBound S k x)) → Bool))
-    (fun pk ct r => A (List.replicate k true, pk, ct,
-      (List.ofFn r).take (q.eval (k + pk.length + ct.length)))) false true
+    (uniformOfFintype (Fin (q.eval (k + ciphertextLengthBound S k x)) → Bool))
+    (fun _ ct r => A (List.replicate k true, ct,
+      (List.ofFn r).take (q.eval (k + ct.length)))) false true
 
 /-- The prerequisite's stronger, unbounded `IndSecure` condition bounds each efficient
 experiment as well. It is not used as the definition of computational soundness. -/
 theorem distinguishingAdvantage_le_of_indSecure (S : Algorithms) (k : ℕ) (x : List Bool)
-    (q : Polynomial ℕ) (A : List Bool × List Bool × List Bool × List Bool → Bool) (ε : ℝ)
+    (q : Polynomial ℕ) (A : List Bool × List Bool × List Bool → Bool) (ε : ℝ)
     (h : IndSecure (fixedStatementScheme S k x) (fun _ => 1)
-      (uniformOfFintype (Fin (q.eval (k + x.length + ciphertextLengthBound S k x)) → Bool)) ε) :
+      (uniformOfFintype (Fin (q.eval (k + ciphertextLengthBound S k x)) → Bool)) ε) :
     distinguishingAdvantage S k x q A ≤ ε :=
-  h (fun pk ct r => A (List.replicate k true, pk, ct,
-    (List.ofFn r).take (q.eval (k + pk.length + ct.length)))) false true rfl
+  h (fun _ ct r => A (List.replicate k true, ct,
+    (List.ofFn r).take (q.eval (k + ct.length)))) false true rfl
 
 /-- Fixed-statement soundness: one negligible bound for each PPT adversary works for
-every statement outside the language, with a strict inequality at every parameter. -/
+every statement outside the language, with a strict inequality at every parameter. The
+adversary receives the unary parameter, the ciphertext and its random tape, not the statement. -/
 def Sound (L : DecisionProblem) (S : Algorithms) : Prop :=
-  ∀ (q : Polynomial ℕ) (A : List Bool × List Bool × List Bool × List Bool → Bool), IsPolyTime A →
+  ∀ (q : Polynomial ℕ) (A : List Bool × List Bool × List Bool → Bool), IsPolyTime A →
     ∃ ν : ℕ → ℝ,
       Asymptotics.SuperpolynomialDecay Filter.atTop (fun n : ℕ => (n : ℝ)) ν ∧
       ∀ (k : ℕ) (x : List Bool), L x = false → distinguishingAdvantage S k x q A < ν k
 
-/-- A circuit's acceptance game on the canonical encoding of the public statement and
-ciphertext, followed by uniform random inputs. Missing input bits are padded by zeros. -/
+/-- A circuit's acceptance game on the ciphertext alone, followed by uniform random inputs.
+The statement is not an input. Missing ciphertext bits are padded by zeros. -/
 noncomputable def circuitGame (S : Algorithms) (k : ℕ) (x : List Bool) (m : Bool)
     (n r : ℕ) (D : Circuit booleanSignature (n + r) 1) : PMF Bool :=
   (encrypt S k x m).bind fun ct => (uniformOfFintype (Fin r → Bool)).map fun coins =>
     D.eval booleanInterpretation
-      (Fin.addCases (fun i : Fin n => (bitEncode (x, ct)).getD i.val false) coins) 0
+      (Fin.addCases (fun i : Fin n => ct.getD i.val false) coins) 0
 
 /-- Subexponential soundness against bounded-fan-in Boolean circuits: some `c > 0`
 allows size `2^(λ^c)` and bounds distinguishing advantage by `2^(-λ^c)` uniformly
-over statements outside the language. -/
+over statements outside the language. The circuit sees only the ciphertext. -/
 def SubexponentiallySecure (L : DecisionProblem) (S : Algorithms) : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ (k : ℕ) (x : List Bool), L x = false →
     ∀ (n r : ℕ) (D : Circuit booleanSignature (n + r) 1), D.FanInAtMost 2 →
@@ -121,24 +123,26 @@ polynomial-time encryption and decryption algorithms with perfect correctness fo
 the witness relation `R` and fixed-statement soundness. For every PPT adversary there
 is one negligible `ν` such that, for every `x ∉ L` and every security parameter `λ`,
 the absolute difference between its acceptance probabilities on encryptions of the
-bits `0` and `1` is strictly below `ν λ`. The adversary does not choose `x`.
+bits `0` and `1` under `x` is strictly below `ν λ`. The adversary does not choose `x`.
 
-The relation is polynomial-time, polynomially balanced, and recognizes precisely `L`. The statement
-is the public key and any accepting witness is a decryption key. The PPT distinguisher receives the
-unary security parameter, the public statement and the ciphertext, with a polynomial random-bit
-budget. The second set consists of the schemes in the first set for which some `c > 0` works for
-every `λ` and every `x ∉ L`: each Boolean circuit of fan-in at most two with `n` data inputs, `r`
-independent uniform random bits and `n + r + D.size ≤ 2^(λ^c)` has distinguishing advantage at most
-`2^(-λ^c)`. Its data inputs are the first `n` bits of the encoding of `(x, ct)`, padded on the right
-with zeros if needed.
+The relation is polynomial-time, polynomially balanced, and recognizes precisely `L`. The
+statement is the public key and any accepting witness is a decryption key. The PPT distinguisher
+receives the unary security parameter and the ciphertext, with a polynomial random-bit budget in
+their total length; it does not receive the statement. The second set consists of the
+schemes in the first set for which some `c > 0` works for every `λ` and every `x ∉ L`: each
+Boolean circuit of fan-in at most two with `n` data inputs, `r` independent uniform random bits
+and `n + r + D.size ≤ 2^(λ^c)` has distinguishing advantage at most `2^(-λ^c)`. Its data inputs
+are the first `n` bits of the ciphertext, padded on the right with zeros if needed.
 
-Sources: S. Garg, C. Gentry, A. Sahai and B. Waters, "Witness Encryption and its
-Applications", IACR ePrint 2013/258, Definition 3.1, for correctness and fixed-statement
-soundness; here decryption returns a bit and the PPT adversary also receives the unary
-parameter and the statement. Y. Huang, R. Ilango and H. Ren, "NP-Hardness of Approximating
-Meta-Complexity: A Cryptographic Approach", ECCC TR23-046, revision 1, Definition 2.1,
-for subexponential circuit security; the padded pair input, size accounting and exact
-bounds at every parameter are conventions of this formalization. -/
+Source: [S. Garg, C. Gentry, A. Sahai and B. Waters, *Witness Encryption and its Applications*
+(Definition 3.1)][garg2013witness] (not read; unverified), for correctness and fixed-statement
+soundness, with a distinguisher that receives only the ciphertext (not read; unverified). Here
+decryption returns a bit; the uniform polynomial-time adversary with its random-bit budget and
+correctness on every ciphertext in the support of encryption are this definition's conventions.
+[Y. Huang, R. Ilango and H. Ren, *NP-Hardness of Approximating Meta-Complexity: A Cryptographic
+Approach* (Definition 2.1)][huang2023nphardness] (not read; unverified), for subexponential
+circuit security; the padded ciphertext input, the size accounting and the exact bounds at every
+parameter are conventions of this definition. -/
 def_wanted witnessEncryption (L : DecisionProblem) (R : List Bool × List Bool → Bool)
     (hNP : L ∈ NP) (hR : IsPolyTime R) (p : Polynomial ℕ)
     (hbalanced : ∀ x w : List Bool, R (x, w) = true → w.length ≤ p.eval x.length)
