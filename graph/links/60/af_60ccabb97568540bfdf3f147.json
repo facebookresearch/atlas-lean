@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/decision-problems-in-semigroups/to-group-of-monoid-word.md"}], "id": "af_60ccabb97568540bfdf3f147", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.InverseSemigroupPresentation.toGroupOf_monoidWord"}}]}

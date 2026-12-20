@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/dginduction-diagram-foundations/dg-restriction-identity.md"}], "id": "af_15c9d97776bc2d3304a5179e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.DGRestrictionIdentity.dg_restriction_identity"}}]}

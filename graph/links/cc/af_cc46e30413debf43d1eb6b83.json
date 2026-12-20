@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bounded-generators/bounded-construction-2.md"}], "id": "af_cc46e30413debf43d1eb6b83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FunctorInjective.boundedConstruction"}}]}

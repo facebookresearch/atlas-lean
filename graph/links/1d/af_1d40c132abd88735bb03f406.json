@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/comparing-genome-segmentations/m-step-of-uni-reads.md"}], "id": "af_1d40c132abd88735bb03f406", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCMultiReadAllocation.mStep_of_uniReads"}}]}

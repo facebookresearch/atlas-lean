@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-01/bounded-distance-bsc/hamming74-bsc-error-le.md"}], "id": "af_75289ccb9ffba0c2b656325d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BoundedDistanceBSC.hamming74_bsc_error_le"}}]}

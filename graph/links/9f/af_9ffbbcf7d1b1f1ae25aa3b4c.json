@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/accelerated-zeckendorf-game/not-infinite-play.md"}], "id": "af_9ffbbcf7d1b1f1ae25aa3b4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.AccelZeckMove.not_infinite_play"}}]}

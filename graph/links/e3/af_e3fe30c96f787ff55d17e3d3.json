@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/markov-chain-sampling-of-rna-plane-trees/accepted-mass.md"}], "id": "af_e3fe30c96f787ff55d17e3d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.RnaGibbsRelaxationWanted.acceptedMass"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/analysis-of-linear-probing/probes-empty.md"}], "id": "af_ac47d212bd3fb524a2a70f2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinearProbing.probes_empty"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/minkowski-space-and-causal-cones/lorentz-form-self.md"}], "id": "af_b8b79dbafc8af2f8a14000f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.lorentzForm_self"}}]}

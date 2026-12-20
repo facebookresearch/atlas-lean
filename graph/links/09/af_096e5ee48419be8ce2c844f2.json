@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/real-arithmetic-machines/structured-programs-for-the-unit-cost-real-ram/for-loop-2.md"}], "id": "af_096e5ee48419be8ce2c844f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Computability.RealExpRAM.Prog.Spec.forLoop"}}]}

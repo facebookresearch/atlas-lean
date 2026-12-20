@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/is-submonoid-basis.md"}], "id": "af_2281e1ffa9af396777c71a06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeMonoid.IsSubmonoidBasis"}}]}

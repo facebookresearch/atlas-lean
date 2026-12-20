@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/finite-automata/extends.md"}], "id": "af_5e14d80aac0304cfbe75772e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ReductionOfIncompletelySpecifiedAutomata.Extends"}}]}

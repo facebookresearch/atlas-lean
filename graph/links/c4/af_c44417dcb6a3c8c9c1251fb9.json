@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/irreducibility-and-connectivity/is-mconnected.md"}], "id": "af_c44417dcb6a3c8c9c1251fb9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ConcavePerronFrobenius.IsMConnected"}}]}

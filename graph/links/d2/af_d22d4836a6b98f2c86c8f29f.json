@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/suspension/cone-to-suspension-mapping-cone-height.md"}], "id": "af_d22d4836a6b98f2c86c8f29f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.coneToSuspension_mappingConeHeight"}}]}

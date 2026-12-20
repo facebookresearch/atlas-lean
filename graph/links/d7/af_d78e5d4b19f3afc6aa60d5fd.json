@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/indented-path-integral.md"}], "id": "af_d78e5d4b19f3afc6aa60d5fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RectilinearRectangle.indentedPathIntegral"}}]}

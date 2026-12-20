@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/mul-self-eq-trace-smul-sub-det-smul.md"}], "id": "af_0816f71ab2a1cf554f999dbf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.mul_self_eq_trace_smul_sub_det_smul"}}]}

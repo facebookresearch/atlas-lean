@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/depth-of-sorting-networks/append.md"}], "id": "af_cf482a3e25856328714a26d9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.Bitonic.DepthLE.append"}}]}

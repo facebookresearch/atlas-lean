@@ -18,14 +18,14 @@ whose antisymmetric part is Brownian Lévy area. Fix $\alpha \in (1/3, 1/2)$ (eq
 
 ## Depends on
 
-- [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Lévy area](../../../../Analysis/rough-paths-and-path-signatures/signature-of-a-path/levy-area.md)
 - [Lyons's extension theorem: existence and uniqueness](../../../../Analysis/rough-paths-and-path-signatures/rough-paths-and-the-extension-theorem/exists-unique-extension.md)
 - [Fisk–Stratonovich integral of continuous semimartingales](../ito-stratonovich-capstone/stratonovich-integral-for-continuous-semimartingales.md)
 
 ## Proof depends on
 
-- [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Lévy area](../../../../Analysis/rough-paths-and-path-signatures/signature-of-a-path/levy-area.md)
 - [Lyons's extension theorem: existence and uniqueness](../../../../Analysis/rough-paths-and-path-signatures/rough-paths-and-the-extension-theorem/exists-unique-extension.md)
 - [Strong solutions of SDEs with Lipschitz coefficients](../../sde-lipschitz-exists-unique.md)

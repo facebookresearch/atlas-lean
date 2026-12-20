@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/lossless-decomposition-pair-iff.md"}], "id": "af_58e03be3235f89eb7885bae5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.TableauChase.losslessDecomposition_pair_iff"}}]}

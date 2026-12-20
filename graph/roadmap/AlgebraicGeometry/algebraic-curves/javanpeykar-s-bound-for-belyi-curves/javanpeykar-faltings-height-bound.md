@@ -34,7 +34,7 @@ $J$ is isomorphic to $J(C)$ with its group law, and $h_F(J) = h_F(J(C)) = h_{\ma
   $\deg_B(X)$ is the degree of one; the statement takes this as its hypothesis
 - [Bost's lower bound for the Faltings height](../../abelian-varieties/stable-faltings-height/bost-lower-bound.md),
   for the lower bound (Javanpeykar's Lemma 2.4.4), applied to the Jacobian, of dimension $g$ by
-  [the Jacobian has dimension equal to the genus](../jacobians-of-curves/smooth-of-relative-dimension-genus.md)
+  [the Jacobian has dimension equal to the genus](../jacobians-and-compactified-jacobians/jacobians-of-curves/smooth-of-relative-dimension-genus.md)
 - [Arakelov invariants bounded by the height of a non-Weierstrass point](arakelov-invariants/arakelov-invariants-and-a-non-weierstrass-point.md),
   for $h_{\mathrm{Fal}}(X) \le \frac12 g(g+1) h(b) + \log \lVert \mathrm{Wr} \rVert_{\mathrm{Ar}}(b)$
 - [A non-Weierstrass point of bounded height on a Belyi curve](weierstrass-points-and-wronskians/non-weierstrass-point-of-bounded-height.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/vertex-covers/rank-adj-matrix.md"}], "id": "af_893d8397abf52bc07de2cf52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsAcyclic.rank_adjMatrix"}}]}

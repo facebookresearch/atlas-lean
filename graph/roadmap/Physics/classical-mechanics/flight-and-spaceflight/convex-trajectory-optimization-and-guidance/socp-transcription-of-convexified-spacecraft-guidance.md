@@ -25,15 +25,15 @@ Because every constraint is affine or membership in a finite product of Lorentz 
 
 ## Depends on
 
-- [Weak duality and strong duality for conic programs](../../../../Analysis/convex-analysis-and-variations/lagrange-duality/conic-duality.md)
-- [Strong duality under Slater's condition](../../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-eq-primal-value-of-slater.md)
+- [Weak duality and strong duality for conic programs](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/conic-duality.md)
+- [Strong duality under Slater's condition](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/dual-value-eq-primal-value-of-slater.md)
 - [Log-mass change of variables for variable-mass powered descent dynamics](log-mass-change-of-variables-for-powered-descent.md)
 - [Convex relaxation of lower-bounded thrust and pointing constraints](relaxed-convex-powered-descent-control-problem.md)
 
 ## Proof depends on
 
-- [Weak duality and strong duality for conic programs](../../../../Analysis/convex-analysis-and-variations/lagrange-duality/conic-duality.md)
-- [Strong duality under Slater's condition](../../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-eq-primal-value-of-slater.md)
+- [Weak duality and strong duality for conic programs](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/conic-duality.md)
+- [Strong duality under Slater's condition](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/dual-value-eq-primal-value-of-slater.md)
 
 ## Sources
 

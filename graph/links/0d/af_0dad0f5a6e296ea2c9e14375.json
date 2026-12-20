@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/linear-endpoint-typing-for-the-calculus/finite-endpoint-ownership-maps/disjoint-rekey.md"}], "id": "af_0dad0f5a6e296ea2c9e14375", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.Context.disjoint_rekey"}}]}

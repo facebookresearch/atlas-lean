@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/retardation-of-sorbing-solutes/concentration-eq-stored-mass-div.md"}], "id": "af_16df08c9efb15cff6e841d5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.concentration_eq_storedMass_div"}}]}

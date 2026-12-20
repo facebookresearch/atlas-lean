@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/causal-bayesian-networks/joint-intervene-eq-zero.md"}], "id": "af_e212c28d08cd785f928f733c", "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.BayesNet.joint_intervene_eq_zero"}}]}

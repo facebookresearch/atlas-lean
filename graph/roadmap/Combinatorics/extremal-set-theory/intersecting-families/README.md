@@ -16,3 +16,7 @@ Erdős–Ko–Rado and its variants, Chvátal's conjecture, forbidden and single
 - [Union-free families](union-free-families/README.md)
 - [Exists strict Mono eq sum choose](exists-strict-mono-eq-sum-choose.md)
 - [Macaulay's theorem for monomials](macaulay-multiset-shadow-minimal.md)
+- [Macaulay's bound for monomial shadows](card-le-macaulay-pow-card-of-forall-sub.md)
+- [Regular Intersecting](card-le-sq-of-sized-of-regular.md)
+- [Largest union-free families (Erdős Problem 1023)](erdos-problem1023/README.md)
+- [Macaulay's upper function and binomial cascades](macaulay-pow/README.md)
