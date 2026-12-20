@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/build-heap.md"}], "id": "af_d0f0e29f3d5e53274e914533", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.buildHeap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/collinear-block-detection/is-best-score.md"}], "id": "af_89bd91fcc4a0a63e84340883", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CollinearChaining.IsBestScore"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/exactness-transport/mul-exact-of-iso-ladder.md"}], "id": "af_13b0caa3c15e7d42f236c9c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.mulExact_of_iso_ladder"}}]}

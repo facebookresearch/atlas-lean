@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtnative-nonconnective-models/nonconnective-tower.md"}], "id": "af_b8101b550de71267324fee01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTNativeNonconnectiveModels.nonconnectiveTower"}}]}

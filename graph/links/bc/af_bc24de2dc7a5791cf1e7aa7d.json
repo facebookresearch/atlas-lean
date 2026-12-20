@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/restriction-quantification-and-satisfying-paths/of-proposition-sat-path.md"}], "id": "af_bc24de2dc7a5791cf1e7aa7d", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.ofProposition_satPath"}}]}

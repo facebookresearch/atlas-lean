@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/near/corrected-projection-value.md"}], "id": "af_6bb17d2ca36a24a6cda1bf19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.correctedProjectionValue"}}]}

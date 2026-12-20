@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/numerical-semigroups/basic/is-numerical-semigroup-closure.md"}], "id": "af_c115828b0ac2e30e30f48e0f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FrobeniusNumber.isNumericalSemigroup_closure"}}]}

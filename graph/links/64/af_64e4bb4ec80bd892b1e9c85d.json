@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/local-distributed-algorithms/luby-remaining.md"}], "id": "af_64e4bb4ec80bd892b1e9c85d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.LubyMIS.lubyRemaining"}}]}

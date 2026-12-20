@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/ergodic-theorem-for-complex-balanced-reaction-ne/is-regenerative.md"}], "id": "af_2ab263d7048a7ba250ee8601", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNErgodicity.IsRegenerative"}}]}

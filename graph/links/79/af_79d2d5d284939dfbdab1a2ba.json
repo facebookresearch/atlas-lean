@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/property-testing-linearity-and-dictator-tests/the-blr-linearity-test-over-zmod-2/lin-fun.md"}], "id": "af_79d2d5d284939dfbdab1a2ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complexity.LinearityTest.linFun"}}]}

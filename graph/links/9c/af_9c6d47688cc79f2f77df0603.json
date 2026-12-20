@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/hypergeometric-functions/mellin-gaussian-laplace-eq-parabolic-cyl.md"}], "id": "af_9c6d47688cc79f2f77df0603", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.mellin_gaussian_laplace_eq_parabolicCylinderU"}}]}

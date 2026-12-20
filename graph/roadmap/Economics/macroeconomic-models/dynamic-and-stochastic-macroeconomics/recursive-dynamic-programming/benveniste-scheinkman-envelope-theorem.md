@@ -22,7 +22,7 @@ Let $X \subseteq \mathbb{R}^\ell$ be convex, let $v : X \to \mathbb{R}$ be conca
 ## Proof depends on
 
 - [Concavity and monotonicity of the Bellman value function](concavity-and-monotonicity-of-the-value-function.md)
-- [Convexity via the tangent-plane inequality](../../../../Analysis/convex-analysis-and-variations/convex-on-iff-forall-le-add-fderiv-withi.md)
+- [Convexity via the tangent-plane inequality](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/convex-on-iff-forall-le-add-fderiv-withi.md)
 
 ## Sources
 

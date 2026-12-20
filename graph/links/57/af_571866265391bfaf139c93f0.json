@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/consumer-theory/compensating-variation/indirect-utility.md"}], "id": "af_571866265391bfaf139c93f0", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["Economics.Consumer.indirectUtility"]}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Consumer.indirectUtility"}}]}

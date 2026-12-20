@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/exposed-and-extreme-faces/straszewicz-s-theorem/dir-deriv-zero.md"}], "id": "af_b4bfe0e952fc6ecf72c56d1c", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.Straszewicz.dirDeriv_zero"}}]}

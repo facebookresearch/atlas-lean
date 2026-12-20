@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/primes-in-short-intervals/nagura-prime-gap.md"}], "id": "af_5b023203084b57d6650c67ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.NaguraPrimeGapWanted.nagura_prime_gap"}}]}
