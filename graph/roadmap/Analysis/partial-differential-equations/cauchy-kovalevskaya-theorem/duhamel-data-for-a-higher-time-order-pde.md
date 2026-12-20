@@ -18,9 +18,16 @@ Then $u(t,x)=\int_0^t U(t,s,x)\,ds$ satisfies $Pu=f$ and $\partial_t^j u(0,x)=0$
 
 ## Proof depends on
 
-- [Derivative of an interval integral at the upper endpoint](../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): one differentiation of the moving upper endpoint contributes the integrand at $s=t$. Up to order $m-1$ these contributions vanish by the prescribed data, leaving only integrals, which are zero at $t=0$. At order $m$ the endpoint term is $f(t,x)$.
-- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): the other term differentiates the integrand in $t$ at fixed $s$. The same passage works for the finitely many spatial derivatives locally, using smoothness and a compact integration interval. The coefficients of $L_j$ depend on $t,x$, not $s$, so the remaining integral is the integral of $P_{t,x}U=0$.
+- [Derivative of an interval integral at the upper endpoint](../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
+- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+
+## Expansion
+
+A good expansion links:
+
+- a page defining a linear differential operator in the spatial variables with smooth coefficients, $\sum_{|\alpha|\le N}a_\alpha(t,x)\partial_x^\alpha$;
+- a page on differentiating $\int_0^t g(t,s)\,ds$ when both the upper endpoint and the integrand depend on $t$, with the endpoint term $g(t,t)$ (Ivrii, §2.5.2, (2.5.10), p. 63).
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=72), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.5.2, Proposition 2.5.1, (2.5.5)–(2.5.11), pp. 61–62, gives the wave construction and its two differentiations. Remark 2.5.2(a)–(b), pp. 62–63, explicitly extends this construction to linear equations whose highest time derivative appears alone. The displayed diagonal data spell out that extension in the smooth case.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=71), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.5.2, (2.5.5)–(2.5.8), pp. 61–62, for the construction the page uses: a homogeneous solution launched at each time $s$ with data at $t=s$ carrying the source, superposed by integrating in $s$. Remark 2.5.2(b), p. 63, for the class of linear equations of order $m$ in time in which the highest time derivative appears only as $\partial_t^m$. The main result is derived here.
