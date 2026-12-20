@@ -89,8 +89,11 @@ couplings of complete trajectories.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 and transition rows, pp. 35–36; §6.1.1, Definition 6.2, p. 169. The
-source describes finite walks and statistical distance. The simultaneous diagonal construction
-and multistep optimality certificate are derived here. -/
+source describes finite walks and statistical distance. For each state `i`, the table `C i`
+with diagonal `min (P i j) (Q i j)` is the optimal coupling of the rows `P i ·` and `Q i ·`
+constructed in D. A. Levin and Y. Peres, *Markov Chains and Mixing Times*, 2nd ed.,
+Proposition 4.7, Remark 4.8 and its proof, pp. 50–52. The bound over lists of local couplings
+is derived here. -/
 theorem optimal (P Q : I → I → ℝ) (p : ∀ i j, 0 ≤ P i j) (q : ∀ i j, 0 ≤ Q i j)
     (unitP : ∀ i, ∑ j, P i j = 1) (unitQ : ∀ i, ∑ j, Q i j = 1) :
     ∃ C, Fits P Q C ∧ (∀ i j,C i j j=min (P i j) (Q i j)) ∧
