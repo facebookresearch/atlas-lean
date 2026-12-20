@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/exists-refutation.md"}], "id": "af_340c5e26ed498f2f21aa5d09", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Nullstellensatz.exists_refutation"}}]}

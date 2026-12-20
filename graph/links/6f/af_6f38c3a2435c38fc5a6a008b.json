@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/hartogs-extension-theorem/is-closed-codim-two-locus.md"}], "id": "af_6f38c3a2435c38fc5a6a008b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SeveralComplexVariables.isClosed_codimTwoLocus"}}]}

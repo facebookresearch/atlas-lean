@@ -43,8 +43,8 @@ The source makes these points in its Section 3 for a binary covariate with $p \e
 
 ## Proof depends on
 
-- [Taking out what is known](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/cond-exp-mul-of-strongly-measurable-left.md): $E[h(X)V \mid X] = h(X)E[V \mid X]$.
-- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md): $E\{E[V \mid X]\} = E[V]$.
+- [Taking out what is known](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/cond-exp-mul-of-strongly-measurable-left.md): $E[h(X)V \mid X] = h(X)E[V \mid X]$.
+- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md): $E\{E[V \mid X]\} = E[V]$.
 
 ## Sources
 

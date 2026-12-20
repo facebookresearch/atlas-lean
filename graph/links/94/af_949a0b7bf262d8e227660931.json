@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/cake-cutting-and-the-robertson-webb-model/cut-and-choose-union.md"}], "id": "af_949a0b7bf262d8e227660931", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.RobertsonWebb.cutAndChoose_union"}}]}

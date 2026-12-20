@@ -13,7 +13,7 @@ Missing: the labelled SET and marked SET identities, the compact-uniform power m
 ## Depends on
 
 - [Standard normal CDF](../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
-- [Delta domains](../../singularity-analysis/transfer-theorems/delta-domain.md)
+- [Delta domains](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/delta-domain.md)
 
 ## Proof depends on
 
@@ -22,7 +22,7 @@ Missing: the labelled SET and marked SET identities, the compact-uniform power m
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [Probability generating function at a fixed size](../../symbolic-methods-and-marked-parameters/marked-generating-functions/size-conditioned-pgf.md)
 - [Exponential generating function of a marked class](../../symbolic-methods-and-marked-parameters/marked-generating-functions/exponential-marked-series.md)
-- [Local contour bounds for Delta transfer](../../singularity-analysis/transfer-theorems/local-transfer-contour-bound.md)
+- [Local contour bounds for Delta transfer](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/local-transfer-contour-bound.md)
 - [Stirling expansion in a complex sector](../../singularity-analysis/transfer-theorems/sectorial-stirling-expansion.md)
 - [Recurrence of the gamma function](../../../../../Analysis/special-functions/gamma-function/gamma-function-recurrence.md)
 

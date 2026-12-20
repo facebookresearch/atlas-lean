@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/explicit-mertens-type-prime-sum-estimates/exists-le-prime-sum.md"}], "id": "af_9e44f59078c8e4bb9a341744", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.UpperDensityOfMeanSquare.exists_le_primeSum"}}]}

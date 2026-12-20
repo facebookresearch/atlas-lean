@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/asymptotic-security/negligible-adv-invert-game.md"}], "id": "af_59addad0ba789ef86905057b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.IsOneWayFunction.negligibleAdv_invertGame"}}]}

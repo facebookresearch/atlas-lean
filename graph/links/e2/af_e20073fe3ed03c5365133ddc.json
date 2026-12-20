@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution/nil-mem-of-vars-eq-empty.md"}], "id": "af_e20073fe3ed03c5365133ddc", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.nil_mem_of_vars_eq_empty"}}]}

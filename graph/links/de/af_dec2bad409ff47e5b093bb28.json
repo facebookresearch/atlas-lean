@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/calculus-in-normed-spaces/exists-cont-diff-eventually-eq.md"}], "id": "af_dec2bad409ff47e5b093bb28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContDiffOn.exists_contDiff_eventuallyEq"}}]}

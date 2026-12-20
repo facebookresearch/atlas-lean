@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/coherent-loops-in-bicategories/canonical-loop-word-normalization-using-both-pre/signed-cap.md"}], "id": "af_ae91b338e50cc0e2b61d8425", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Bicategory.CoherentLoop.signedCap"}}]}

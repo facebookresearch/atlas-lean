@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/abs-game-cost-le.md"}], "id": "af_def6299d30d2e084f3845905", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CyclicRecommendation.abs_gameCost_le"}}]}

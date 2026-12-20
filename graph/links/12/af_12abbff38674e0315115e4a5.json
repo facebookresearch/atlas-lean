@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/linear-homotopy/linear-pre-homotopy-cochain-delta.md"}], "id": "af_12abbff38674e0315115e4a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.HomComplex.linearPreHomotopyCochain_delta"}}]}

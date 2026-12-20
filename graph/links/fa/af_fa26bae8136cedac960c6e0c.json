@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/blum-shub-smale-machine-execution/run-from.md"}], "id": "af_fa26bae8136cedac960c6e0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BSS.Machine.runFrom"}}]}

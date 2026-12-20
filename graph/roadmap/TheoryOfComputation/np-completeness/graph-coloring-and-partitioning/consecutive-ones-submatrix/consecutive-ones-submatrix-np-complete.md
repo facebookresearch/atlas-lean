@@ -16,7 +16,7 @@ The proof has two independent parts: [CONSECUTIVE ONES SUBMATRIX belongs to NP](
 - [CONSECUTIVE ONES SUBMATRIX belongs to NP](consecutive-ones-submatrix-mem-np.md)
 - [SAT reduces to CONSECUTIVE ONES SUBMATRIX](sat-dec-poly-many-one-red-consecutive-on.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

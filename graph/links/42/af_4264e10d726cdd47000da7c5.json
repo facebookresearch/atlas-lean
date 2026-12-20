@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/algebraic-perfect-matching-tests/is-isolating-edmonds-weight-iff.md"}], "id": "af_4264e10d726cdd47000da7c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.isIsolatingEdmondsWeight_iff"}}]}

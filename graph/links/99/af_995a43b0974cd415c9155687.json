@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/unordered-rooted-tree-alignment/score.md"}], "id": "af_995a43b0974cd415c9155687", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UnorderedTreeAlignment.score"}}]}

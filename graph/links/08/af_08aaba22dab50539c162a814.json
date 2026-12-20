@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/solid-angles/measure-of-cones/solid-angle-eq-gaussian-ratio.md"}], "id": "af_08aaba22dab50539c162a814", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.solidAngle_eq_gaussian_ratio"}}]}

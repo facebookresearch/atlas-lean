@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/isomorphism-words-and-functor-transport/square.md"}], "id": "af_86e0e7192c1f404668aa0683", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MapEqualityTransport.square"}}]}

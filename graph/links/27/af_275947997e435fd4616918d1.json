@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/integer-parts-of-roots/ceil-sqrt-pos.md"}], "id": "af_275947997e435fd4616918d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Data.Nat.ceilSqrt_pos"}}]}

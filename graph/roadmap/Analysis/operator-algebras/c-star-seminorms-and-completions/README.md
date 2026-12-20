@@ -2,6 +2,8 @@
 
 C⋆-seminorms and their suprema and pullbacks, separation quotients, completions of seminormed star algebras and extension of maps to them, faithful representations of these completions, and inductive limits of C⋆-algebras.
 
+- [Injective star algebra homomorphisms are isometries](injective-star-algebra-homomorphisms-are-isometr/README.md)
+- [Unital complex C⋆-algebras](unital-complex-c-algebras/README.md)
 - [Faithful nondegenerate representation of a C*-seminorm completion](exists-non-unital-completion-hilbert-nor.md)
 - [Extending star homomorphisms to completions](hom/README.md)
 - [Completions of nonunital normed and C⋆-algebras](non-unital-completion/README.md)
