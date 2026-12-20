@@ -12,16 +12,26 @@ This space has dimension $\min(m,k+1)$. In particular all moments up to degree $
 
 ## Depends on
 
-- [Radon transform on the plane](radon.md): fix a unit tangent $v$ perpendicular to the normal $u$. The line parameterization $x=pu+qv$ uses arclength $dq$. Each full measured profile is therefore $R_u f(p)=\int_{\mathbb R}f(pu+qv)\,dq$.
-- [Two-dimensional Fourier transform](fourier2.md): for the final uniqueness step use the planar transform with phase $e^{-2\pi i\xi\cdot x}$. Rescaling frequencies or multiplying by a nonzero convention constant does not affect injectivity.
+- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md), with $U=\mathbb R^2$
+- [Radon transform on the plane](radon.md)
 
 ## Proof depends on
 
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): the orthogonal change $(p,q)\mapsto pu+qv$ has absolute Jacobian one. Applying Fubini on the compact support gives $\int p^k R_u f(p)\,dp=\int (u\cdot x)^kf(x)\,dx$. Thus every member of the span is determined. To compute its dimension, rotate coordinates so no measured linear form has zero coefficient of $x_1$ (only finitely many rotations are excluded). Rescale the forms to $x_1+t_jx_2$ with distinct real slopes $t_j$. In the monomial basis the coefficient rows of their powers are $(\binom{k}{l}t_j^l)_{0\le l\le k}$. For $h=\min(m,k+1)$, choose $h$ rows and the first $h$ columns. Apart from nonzero column factors this is evaluation on polynomials of degree less than $h$ at $h$ distinct points. That square matrix is invertible because a polynomial of degree less than $h$ with $h$ roots vanishes. This proves both rank bounds, including $k=0$.
-- [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md): write $\mathcal P_k$ for the homogeneous binary forms of degree $k$, and $D=\partial_{v_1}\cdots\partial_{v_m}$ with each $v_j\perp u_j$ a unit tangent. Its kernel on $\mathcal P_k$ contains every displayed power because the directional derivatives commute. If $k<m$ the span already fills $\mathcal P_k$. If $k\ge m$, $D:\mathcal P_k\to\mathcal P_{k-m}$ is onto: each first directional derivative $\mathcal P_l\to\mathcal P_{l-1}$ for $l\ge1$ is onto by integrating each monomial along the first coordinate in rotated coordinates with that tangent as first axis. This primitive is homogeneous of degree $l$. Composition preserves surjectivity; rank–nullity gives kernel dimension $(k+1)-(k-m+1)=m$. So a test outside the measured span has $DP\ne0$.
-- [Smooth partitions of unity subordinate to a finite open cover](../../../distributions/test-function-partition-of-unity.md): fix the prescribed ball and a test outside the span. The nonzero real polynomial $DP$ cannot vanish throughout the ball (restrict to horizontal intervals in a small rectangle, then apply one-variable polynomial uniqueness to the coefficients). Hence a smaller open ball inside it has $DP$ strictly of one sign. Choose a smooth nonnegative bump $\varphi$ supported compactly in that smaller ball with positive integral. Set $g=D\varphi$. For each measured line $g$ is the tangential derivative of a compactly supported smooth function, so integration along the line gives zero, at **every** offset. Repeated integration by parts, with no boundary terms, gives $\int Pg=(-1)^m\int(DP)\varphi\ne0$. Also $\int g=0$, since $m\ge1$. To obtain probability densities take a nonnegative smooth cutoff supported in the prescribed ball, equal to one on $\operatorname{supp}\varphi$ (a one-set smooth partition on that compact set), and normalize its integral to one, calling it $h$. It has a positive lower bound on $\operatorname{supp}g\subseteq\operatorname{supp}\varphi$. Thus $h\pm\epsilon g$ are smooth nonnegative densities for sufficiently small $\epsilon>0$. They have the same projections but their $P$ moments differ by $2\epsilon\int Pg$. This proves necessity even when the full profiles, not just their order-$k$ moments, may be used.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): now suppose two inputs have equal projections in infinitely many unoriented directions, and let $g$ be their difference. For each $k$, use any $k+1$ distinct measured directions: by the finite rank calculation all homogeneous moments of $g$ of that degree vanish. Thus all polynomial tests vanish. For fixed $\xi\in\mathbb R^2$ the Taylor partial sums of $e^{-2\pi i\xi\cdot x}$ are polynomials in $x$ and are bounded in modulus on $\operatorname{supp}g$ by $\exp(2\pi|\xi|\sup_{x\in\operatorname{supp}g}|x|)$ when the support is nonempty. Integrating termwise by dominated convergence gives $\widehat g(\xi)=0$. No density or regular spacing of the angles was used.
-- [Plancherel inner-product identity on $L^2$](../../time-frequency-representations/plancherel-inner-product-identity.md): the compactly supported smooth difference lies in $L^1\cap L^2$; Plancherel implies from its vanishing transform that it is zero in $L^2$. Continuity upgrades equality almost everywhere to equality everywhere. Conversely, for a finite nonempty angle set any degree $k\ge m$ has tests outside the measured span, so the indistinguishable densities prove nonuniqueness.
+- [Two-dimensional Fourier transform](fourier2.md)
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
+- [Smooth partitions of unity subordinate to a finite open cover](../../../distributions/test-function-partition-of-unity.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Plancherel inner-product identity on $L^2$](../../time-frequency-representations/plancherel-inner-product-identity.md)
+
+## Expansion
+
+A good expansion links:
+
+- A page for the invertibility of a square Vandermonde matrix at distinct real nodes.
+- A page stating that a directional derivative maps the real homogeneous binary forms of degree $l\ge1$ onto those of degree $l-1$.
+- A page stating that a real polynomial on $\mathbb R^2$ vanishing on a nonempty open set is zero.
+- A page for integration by parts in a fixed direction against a compactly supported smooth function on $\mathbb R^2$.
 
 ## Related topics
 
@@ -29,4 +39,6 @@ This space has dimension $\min(m,k+1)$. In particular all moments up to degree $
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=199), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §5.2.A, Definition 5.2.A.1 (MFT), printed p. 189, for the negative-exponent multidimensional Fourier convention, with the frequency rescaled and the fixed normalization omitted here. The exact space of determined tests, the constructions in arbitrary balls and the infinite-direction uniqueness argument are deductions here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=199), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §5.2.A, Definition 5.2.A.1 (MFT), printed p. 189, for the negative-exponent multidimensional Fourier convention of the linked two-dimensional Fourier transform, with the frequency rescaled and the fixed normalization omitted here.
+
+The main result is derived here.
