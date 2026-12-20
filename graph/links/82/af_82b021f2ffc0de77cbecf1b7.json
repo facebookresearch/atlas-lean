@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/scoped-pure-system-f/ty-rename.md"}], "id": "af_82b021f2ffc0de77cbecf1b7", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Tm.tyRename"}}]}

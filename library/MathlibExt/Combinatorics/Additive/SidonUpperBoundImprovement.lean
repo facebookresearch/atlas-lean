@@ -167,6 +167,18 @@ private lemma le_windowDeviation {A : Finset ℕ} {N M : ℕ} {a d : ℝ} {S : F
     _ ≤ ∑ x ∈ S, ((window A M x).card - a) ^ 2 := sum_le_sum hd
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg hS fun _ _ _ ↦ sq_nonneg _
 
+/-- If `lo + m ≤ N + M` and the squared deviation of the window count from `a` is at least
+`d ^ 2` at every natural shift `x` with `lo ≤ x < lo + m`, then `windowDeviation A N M a`, the
+sum over all shifts in `[0, N + M)`, is at least `m * d ^ 2`. -/
+private lemma le_windowDeviation_Ico {A : Finset ℕ} {N M lo m : ℕ} {a d : ℝ}
+    (hhi : lo + m ≤ N + M)
+    (hd : ∀ x, lo ≤ x → x < lo + m → d ^ 2 ≤ ((window A M x).card - a) ^ 2) :
+    (m : ℝ) * d ^ 2 ≤ windowDeviation A N M a := by
+  have h := le_windowDeviation (A := A) (S := Ico lo (lo + m))
+    (fun x hx ↦ mem_range.mpr ((mem_Ico.mp hx).2.trans_le hhi))
+    (fun x hx ↦ hd x (mem_Ico.mp hx).1 (mem_Ico.mp hx).2)
+  rwa [Nat.card_Ico, Nat.add_sub_cancel_left] at h
+
 /-- Rounding the window length down to a multiple of its scaling factor costs at most
 one unit per shift in the bound on the sum of squared deviations. -/
 private lemma scaled_windowDeviation_le {N : ℕ} {A : Finset ℕ} {q : ℝ}
@@ -250,74 +262,49 @@ private lemma card_le_of_large_interval {N : ℕ} {A : Finset ℕ} {q : ℝ}
     ext a
     have hax : x < a + 100 * m := by omega
     simp [window, initial, hax]
-  have hgap : (m : ℝ) * (q ^ 2 / 200) < (m : ℝ) * (q / 10) ^ 2 :=
-    mul_lt_mul_of_pos_left (by nlinarith only [sq_pos_of_pos (show 0 < q by linarith)]) hm'
+  have hgap : windowDeviation A N (100 * m) q < (m : ℝ) * (q / 10) ^ 2 := hLong.trans_lt
+    (mul_lt_mul_of_pos_left (by nlinarith only [sq_pos_of_pos (show 0 < q by linarith)]) hm')
   -- At either end of this initial segment, a deviation from the reference value
   -- persists on an interval of length m by monotonicity of the prefix counts.
   have hlow : (9 / 10 : ℝ) * q < (initial m).card := by
     by_contra! h
-    have hV : (m : ℝ) * (q / 10) ^ 2 ≤ windowDeviation A N (100 * m) q := by
-      suffices ((range m).card : ℝ) * (q / 10) ^ 2 ≤ windowDeviation A N (100 * m) q by
-        simpa only [card_range] using this
-      apply le_windowDeviation
-      · intro x hx
-        exact mem_range.mpr (by have := mem_range.mp hx; omega)
-      · intro x hx
-        have hx' := mem_range.mp hx
-        have hcard : ((initial x).card : ℝ) ≤ (initial m).card := by
-          exact_mod_cast card_le_card (hpmono hx'.le)
-        rw [hprefix x (by omega)]
-        rw [← neg_sq (((initial x).card : ℝ) - q)]
-        exact sq_le_sq' (by linarith only [hq, h, hcard]) (by linarith only [h, hcard])
-    exact hgap.not_ge (hV.trans hLong)
+    refine hgap.not_ge (le_windowDeviation_Ico (lo := 0) (by omega) fun x _ hx ↦ ?_)
+    have hcard : ((initial x).card : ℝ) ≤ (initial m).card := by
+      exact_mod_cast card_le_card (hpmono (by omega))
+    rw [hprefix x (by omega)]
+    rw [← neg_sq (((initial x).card : ℝ) - q)]
+    exact sq_le_sq' (by linarith only [hq, h, hcard]) (by linarith only [h, hcard])
   have hhigh : ((initial (99 * m)).card : ℝ) < (11 / 10 : ℝ) * q := by
     by_contra! h
-    have hV : (m : ℝ) * (q / 10) ^ 2 ≤ windowDeviation A N (100 * m) q := by
-      have hcard : (Ico (99 * m) (100 * m)).card = m := by rw [Nat.card_Ico]; omega
-      suffices ((Ico (99 * m) (100 * m)).card : ℝ) * (q / 10) ^ 2 ≤
-          windowDeviation A N (100 * m) q by simpa only [hcard] using this
-      apply le_windowDeviation
-      · intro x hx
-        exact mem_range.mpr (by have := (mem_Ico.mp hx).2; omega)
-      · intro x hx
-        obtain ⟨hx₁, hx₂⟩ := mem_Ico.mp hx
-        have hcard' : ((initial (99 * m)).card : ℝ) ≤ (initial x).card := by
-          exact_mod_cast card_le_card (hpmono hx₁)
-        rw [hprefix x hx₂]
-        exact sq_le_sq' (by linarith only [h, hcard']) (by linarith only [hq, h, hcard'])
-    exact hgap.not_ge (hV.trans hLong)
+    refine hgap.not_ge (le_windowDeviation_Ico (lo := 99 * m) (by omega) fun x hx₁ hx₂ ↦ ?_)
+    have hcard' : ((initial (99 * m)).card : ℝ) ≤ (initial x).card := by
+      exact_mod_cast card_le_card (hpmono hx₁)
+    rw [hprefix x (by omega)]
+    exact sq_le_sq' (by linarith only [h, hcard']) (by linarith only [hq, h, hcard'])
   -- The short windows here fit between the two cutoffs, where there are few elements.
   have hV : (m : ℝ) * (q / 2) ^ 2 ≤ windowDeviation A N (97 * m) (97 * q / 100) := by
-    have hcard : (Ico (98 * m) (99 * m)).card = m := by rw [Nat.card_Ico]; omega
-    suffices ((Ico (98 * m) (99 * m)).card : ℝ) * (q / 2) ^ 2 ≤
-        windowDeviation A N (97 * m) (97 * q / 100) by simpa only [hcard] using this
-    apply le_windowDeviation
-    · intro x hx
-      have hx' := (mem_Ico.mp hx).2
-      have hmN : (100 * m : ℝ) ≤ N := by
-        have hfloor := Nat.floor_le (a := q ^ 3 / 100) (by positivity)
-        have hpows : q ^ 3 ≤ q ^ 4 := by
-          rw [pow_succ]
-          exact le_mul_of_one_le_right (by positivity) (by linarith)
-        change (m : ℝ) ≤ q ^ 3 / 100 at hfloor
-        linarith only [hNq, hfloor, hpows]
-      have hmN' : 100 * m ≤ N := by exact_mod_cast hmN
-      exact mem_range.mpr (by omega)
-    · intro x hx
-      obtain ⟨hx₁, hx₂⟩ := mem_Ico.mp hx
-      have hsub : window A (97 * m) x ⊆ initial (99 * m) \ initial m := by
-        intro a ha
-        simp only [window, mem_filter] at ha
-        simp only [initial, mem_sdiff, mem_filter]
-        exact ⟨⟨ha.1, by omega⟩, by omega⟩
-      have hcard' : ((window A (97 * m) x).card : ℝ) + (initial m).card ≤
-          (initial (99 * m)).card := by
-        have hle := Nat.add_le_add_right (card_le_card hsub) (initial m).card
-        rw [card_sdiff_add_card_eq_card (hpmono (by omega))] at hle
-        exact_mod_cast hle
-      rw [← neg_sq (((window A (97 * m) x).card : ℝ) - 97 * q / 100)]
-      exact sq_le_sq' (by linarith only [hq, hcard', hhigh, hlow])
-        (by linarith only [hq, hcard', hhigh, hlow])
+    have hmN : (100 * m : ℝ) ≤ N := by
+      have hfloor := Nat.floor_le (a := q ^ 3 / 100) (by positivity)
+      have hpows : q ^ 3 ≤ q ^ 4 := by
+        rw [pow_succ]
+        exact le_mul_of_one_le_right (by positivity) (by linarith)
+      change (m : ℝ) ≤ q ^ 3 / 100 at hfloor
+      linarith only [hNq, hfloor, hpows]
+    have hmN' : 100 * m ≤ N := by exact_mod_cast hmN
+    refine le_windowDeviation_Ico (lo := 98 * m) (by omega) fun x hx₁ hx₂ ↦ ?_
+    have hsub : window A (97 * m) x ⊆ initial (99 * m) \ initial m := by
+      intro a ha
+      simp only [window, mem_filter] at ha
+      simp only [initial, mem_sdiff, mem_filter]
+      exact ⟨⟨ha.1, by omega⟩, by omega⟩
+    have hcard' : ((window A (97 * m) x).card : ℝ) + (initial m).card ≤
+        (initial (99 * m)).card := by
+      have hle := Nat.add_le_add_right (card_le_card hsub) (initial m).card
+      rw [card_sdiff_add_card_eq_card (hpmono (by omega))] at hle
+      exact_mod_cast hle
+    rw [← neg_sq (((window A (97 * m) x).card : ℝ) - 97 * q / 100)]
+    exact sq_le_sq' (by linarith only [hq, hcard', hhigh, hlow])
+      (by linarith only [hq, hcard', hhigh, hlow])
   have hgapShort : (m : ℝ) * (q ^ 2 / 10) < (m : ℝ) * (q / 2) ^ 2 :=
     mul_lt_mul_of_pos_left (by nlinarith only [sq_pos_of_pos (show 0 < q by linarith)]) hm'
   exact hgapShort.not_ge (hV.trans hShort)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/star-silver-dollar/rank-lt.md"}], "id": "af_2ae0610a26a77a7177c1ce55", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StarSilverDollar.Position.rank_lt"}}]}

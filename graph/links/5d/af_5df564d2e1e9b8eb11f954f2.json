@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/quiver-paths-and-coverings/rose-completion/of-subcover.md"}], "id": "af_5df564d2e1e9b8eb11f954f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Quiver.RoseCompletion.of_subcover"}}]}

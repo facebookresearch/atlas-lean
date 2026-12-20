@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/networks-gene-sets-and-microbial-communities/super-delta-pairwise-and-oracle-statistics/delta.md"}], "id": "af_308d9d4e6cf4adb2ae5fbcec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.SuperDeltaTStat.delta"}}]}

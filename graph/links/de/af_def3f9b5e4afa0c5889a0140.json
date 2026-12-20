@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/random-identification-noise.md"}], "id": "af_def3f9b5e4afa0c5889a0140", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.random_identification_noise"}}]}

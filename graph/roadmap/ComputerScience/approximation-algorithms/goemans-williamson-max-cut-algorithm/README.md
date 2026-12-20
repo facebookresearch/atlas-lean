@@ -74,11 +74,11 @@ MAX DICUT (§7).
   Lovász theta function is the first semidefinite relaxation of a combinatorial problem; the
   MAX CUT relaxation is built the same way, from vectors attached to vertices (Goemans,
   *Math. Programming* 79 (1997), §3 and §5).
-- [Ellipsoid method](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/README.md): the
+- [Ellipsoid method](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/README.md): the
   Grötschel–Lovász–Schrijver route to solving semidefinite programs, and hence (P) for integral
   weights, to any accuracy $\varepsilon > 0$ in time polynomial in the input size and
   $\log(1/\varepsilon)$.
-- [Lagrange duality](../../../Analysis/convex-analysis-and-variations/lagrange-duality/README.md): the
+- [Lagrange duality](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/README.md): the
   dual of (P) is the eigenvalue bound of Delorme and Poljak (survey §5).
 - [Maximum cut](../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/maximum-cut/README.md):
   NP-completeness of the problem being approximated.

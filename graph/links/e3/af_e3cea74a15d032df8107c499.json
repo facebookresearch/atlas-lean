@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/bayes-classifier/avg-risk-zero-one-loss-deterministic.md"}], "id": "af_e3cea74a15d032df8107c499", "object": [{"location": {"declaration": "Cslib.MachineLearning.BayesClassifier.avgRisk_zeroOneLoss_deterministic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/min-uncovered-pairs.md"}], "id": "af_0a8e8d821e4b54eb485d9a05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.minUncoveredPairs"}}]}

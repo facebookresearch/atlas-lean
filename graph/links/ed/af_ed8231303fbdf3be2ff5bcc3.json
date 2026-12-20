@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/codon-model-tests-for-positive-selection/lrt-statistic-m7-m8-nonneg.md"}], "id": "af_ed8231303fbdf3be2ff5bcc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.SiteModelLRT.lrtStatistic_m7_m8_nonneg"}}]}

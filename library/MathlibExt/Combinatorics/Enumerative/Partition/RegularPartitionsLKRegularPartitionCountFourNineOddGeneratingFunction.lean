@@ -205,20 +205,6 @@ private lemma formal_polynomial
   apply map_injective (Int.castRingHom ℂ) Int.cast_injective
   simpa only [map_sub, map_mul, map_pow, map_ofNat, map_X, map_zero, E, F] using hF
 
-private lemma hasProd_euler (k : ℕ) (hk : k ≠ 0) :
-    HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (i + 1))) (𝔣 k) := by
-  have hcont : Continuous (expand k hk : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-    rw [continuous_iff_continuousAt]
-    intro F
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro n
-    by_cases hd : k ∣ n
-    · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto F
-    · simp [coeff_expand, hd]
-  rw [qEulerProduct_eq_expand k hk]
-  simpa only [Function.comp_def, map_sub, map_one, map_pow, expand_X, ← pow_mul] using
-    (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) hcont
-
 private lemma hasProd_euler_multiples (k : ℕ) (hk : k ≠ 0) :
     HasProd (fun i : ℕ => if k ∣ i + 1 then (1 : ℤ⟦X⟧) - X ^ (i + 1) else 1)
       (𝔣 k) := by
@@ -239,7 +225,7 @@ private lemma hasProd_euler_multiples (k : ℕ) (hk : k ≠ 0) :
       rw [← Nat.add_right_cancel_iff (n := 1), hshift,
         Nat.sub_add_cancel (Nat.pos_of_ne_zero hj0), hj]
     simp [hnd]
-  · simpa [Function.comp_def, hshift] using hasProd_euler k hk
+  · simpa [Function.comp_def, hshift] using hasProd_qEulerProduct k hk
 
 private lemma regularPartitionCount_generatingFunction :
     (mk fun n => (regularPartitionCount 4 9 n : ℤ)) * 𝔣 1 * 𝔣 36 = 𝔣 4 * 𝔣 9 := by
@@ -248,7 +234,7 @@ private lemma regularPartitionCount_generatingFunction :
   change HasProd (fun i : ℕ => if ¬ 4 ∣ i + 1 ∧ ¬ 9 ∣ i + 1 then
     ∑' j : ℕ, X ^ ((i + 1) * j) else 1)
     (mk fun n => (regularPartitionCount 4 9 n : ℤ)) at hG
-  refine ((hG.mul (hasProd_euler 1 one_ne_zero)).mul
+  refine ((hG.mul (hasProd_qEulerProduct 1 one_ne_zero)).mul
     (hasProd_euler_multiples 36 (by decide))).unique
     (((hasProd_euler_multiples 4 (by decide)).mul
       (hasProd_euler_multiples 9 (by decide))).congr_fun ?_)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/open-addressing/first-k-probes-bound.md"}], "id": "af_2daa5044d7f05ddccb9b785a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OpenAddressing.first_k_probes_bound"}}]}

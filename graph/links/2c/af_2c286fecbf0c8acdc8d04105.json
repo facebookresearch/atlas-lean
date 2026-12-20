@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/compositional-and-microbiome-data/beta-step-add-mul-vec.md"}], "id": "af_2c286fecbf0c8acdc8d04105", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.PreliminaryLogLinearBias.betaStep_add_mulVec"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/coefficient-bar-map-add.md"}], "id": "af_d48ca54cf0f58f83be92bef1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CategoryHomology.coefficientBarMap_add"}}]}

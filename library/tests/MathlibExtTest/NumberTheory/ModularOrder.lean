@@ -18,11 +18,16 @@ open MathlibExt.NumberTheory.GaussPrimitiveRoots (mulOrdMod mulOrdMod_eq_orderOf
 
 -- Modulo 0, the residue of 1 is the multiplicative identity.
 example : mulOrdMod 0 1 = 1 := by
-  rw [mulOrdMod_eq_orderOf_natCast (by decide : (1 : ℕ).Coprime 0), Nat.cast_one, orderOf_one]
+  rw [mulOrdMod_eq_orderOf_natCast, Nat.cast_one, orderOf_one]
 
 -- Modulo 1, the residue of 0 is also the multiplicative identity.
 example : mulOrdMod 1 0 = 1 := by
-  rw [mulOrdMod_eq_orderOf_natCast (by decide : (0 : ℕ).Coprime 1), Nat.cast_zero,
+  rw [mulOrdMod_eq_orderOf_natCast, Nat.cast_zero,
     Subsingleton.elim (0 : ZMod 1) 1, orderOf_one]
+
+-- The nonunit residue of 2 modulo 4 has order zero.
+example : orderOf ((2 : ℕ) : ZMod 4) = 0 := by
+  rw [← mulOrdMod_eq_orderOf_natCast, mulOrdMod,
+    dite_eq_right (by decide : ¬ (2 : ℕ).Coprime 4)]
 
 end MathlibExtTest.NumberTheory.ModularOrder

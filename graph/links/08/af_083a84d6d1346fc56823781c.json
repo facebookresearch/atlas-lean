@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/pumping-lemma-for-context-free-languages/iterate.md"}], "id": "af_083a84d6d1346fc56823781c", "object": [{"location": {"declaration": "Cslib.Language.YieldsContext.iterate"}}]}

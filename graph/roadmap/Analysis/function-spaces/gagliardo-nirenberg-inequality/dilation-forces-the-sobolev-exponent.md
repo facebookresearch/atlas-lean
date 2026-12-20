@@ -10,7 +10,7 @@ Then $1/q=1/p-1/n$, or equivalently $q=np/(n-p)$. Both norms use Lebesgue measur
 
 ## Depends on
 
-- [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 - [Gradient](../../real-functions/multivariable-calculus/gradient/README.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
@@ -29,7 +29,7 @@ The assumed bound, applied to every $u_\lambda$, therefore yields $\|u\|_q\le C\
 
 - [Standard Friedrichs mollifier on Euclidean space](../sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md): one choice of a nonzero smooth compactly supported test.
 - [The chain rule for gradients](../../real-functions/multivariable-calculus/gradient/gradient-comp.md): the derivative of the dilation is the scalar $\lambda$ times the identity.
-- [Change of variables on an injective differentiable image](../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): Lebesgue volume acquires the factor $\lambda^{-n}$ under the substitution $y=\lambda x$.
+- [Change of variables on an injective differentiable image](../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): Lebesgue volume acquires the factor $\lambda^{-n}$ under the substitution $y=\lambda x$.
 
 ## Sources
 

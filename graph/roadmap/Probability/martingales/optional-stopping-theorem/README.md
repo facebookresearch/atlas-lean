@@ -39,4 +39,4 @@ and each indicator is $\mathcal{G}_k$-measurable, so each term has integral zero
 
 ## Related topics
 
-- [Optimal stopping and the Snell envelope](../optimal-stopping-and-the-snell-envelope/snell-stopping-time-optimal.md): choosing the stopping time to maximise the expected gain; the optimality proof applies bounded optional stopping to the Snell envelope.
+- [Optimal stopping and the Snell envelope](../optimal-stopping/optimal-stopping-and-the-snell-envelope/snell-stopping-time-optimal.md): choosing the stopping time to maximise the expected gain; the optimality proof applies bounded optional stopping to the Snell envelope.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/lattice-basis-reduction/lagrange-short.md"}], "id": "af_579518808443c8e46be42315", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algorithms.LagrangeReduced.lagrange_short"}}]}

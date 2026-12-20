@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/contiguous-column-coherent-biclustering/suffix-trie.md"}], "id": "af_1107b4b14980db18b2218cdb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.CCC.suffixTrie"}}]}

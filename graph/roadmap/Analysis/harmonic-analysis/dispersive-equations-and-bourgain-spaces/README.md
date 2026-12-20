@@ -16,3 +16,4 @@ Dispersive decay, Keel–Tao Strichartz estimates, periodic Strichartz bounds, B
 - [Invariant Gibbs measure for the periodic nonlinear Schrödinger equation](invariant-gibbs-measure-periodic-nls.md)
 - [Positive-energy localization of wave operators](positive-energy-localization-of-wave-operators/README.md)
 - [Square-integrable potentials and wave operators](square-integrable-potentials-and-wave-operators/README.md)
+- [One-sided free Schrödinger kernels](one-sided-free-schr-dinger-kernels/README.md)
