@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcategory-trace-models/trace-internal-block.md"}], "id": "af_3a27966d62f29d203ceff809", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCategoryTraceModels.traceInternalBlock"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcyclic-hodge-models/hodge-spectral-sequence.md"}], "id": "af_4e0753a43da7fa2ddd834a11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCyclicHodgeModels.hodgeSpectralSequence"}}]}

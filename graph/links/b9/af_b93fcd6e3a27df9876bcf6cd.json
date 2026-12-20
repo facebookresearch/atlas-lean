@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md"}], "id": "af_b93fcd6e3a27df9876bcf6cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.StableModelExistence.IsStableModel"}}]}

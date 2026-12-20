@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/solow-growth-model/solow-limit-fixed.md"}], "id": "af_c6d01591b70fb765d3c5f7cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowSteadyState.solow_limit_fixed"}}]}

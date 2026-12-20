@@ -18,3 +18,4 @@ Statistical methods for genotyping quality control, haplotype phasing and imputa
 - [Annotation-informed polygenic risk prediction](annotation-informed-polygenic-risk-prediction/README.md)
 - [Mendelian randomization](mendelian-randomization/README.md)
 - [Semiparametric and rank-based methods](semiparametric-and-rank-based-methods/README.md)
+- [Estimating the non-crossover rate](non-crossover-rate/README.md)

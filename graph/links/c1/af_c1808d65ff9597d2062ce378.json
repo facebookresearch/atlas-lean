@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/count-splitting-for-latent-variable-inference/pseudobulk-differential-expression/three-stage-law.md"}], "id": "af_c1808d65ff9597d2062ce378", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.PseudobulkGammaPoisson.threeStageLaw"}}]}

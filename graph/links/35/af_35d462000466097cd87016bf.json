@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/projections-and-k-theory/finite-matrix-star-projections/zero-matrix.md"}], "id": "af_35d462000466097cd87016bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarKTheory.MatrixProjection.zero_matrix"}}]}

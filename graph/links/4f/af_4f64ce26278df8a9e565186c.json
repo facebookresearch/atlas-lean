@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-regular-contraction/mu-last-coherence.md"}], "id": "af_4f64ce26278df8a9e565186c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.BarRegularContraction.mu_last_coherence"}}]}

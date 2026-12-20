@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/de-bruijn-graph-genome-assembly/longer.md"}], "id": "af_6c648b72744090407757253f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.VariableOrderDeBruijn.longer"}}]}

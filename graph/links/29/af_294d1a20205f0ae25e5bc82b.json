@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/lp-brunn-minkowski/ambient.md"}], "id": "af_294d1a20205f0ae25e5bc82b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.LPBrunnMinkowskiConjectureWanted.Ambient"}}]}

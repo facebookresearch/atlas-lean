@@ -2,7 +2,7 @@
 
 A ribbon fusion category is a braided fusion category equipped with a ribbon twist automorphism $\theta_X : X \xrightarrow{\sim} X$ compatible with the braiding and duals, equivalently a braided spherical fusion category.
 
-Let $\mathcal{B}$ be a braided [fusion category over $\mathbb{C}$](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md) with braiding $c_{X,Y} : X \otimes Y \xrightarrow{\sim} Y \otimes X$. A **ribbon structure** (or **topological twist**) on $\mathcal{B}$ is a natural automorphism $\theta : \mathrm{Id}_{\mathcal{B}} \xrightarrow{\sim} \mathrm{Id}_{\mathcal{B}}$ satisfying the **balancing axiom** and **dual compatibility** for all objects $X, Y \in \mathcal{B}$:
+Let $\mathcal{B}$ be a braided [fusion category over $\mathbb{C}$](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md) with braiding $c_{X,Y} : X \otimes Y \xrightarrow{\sim} Y \otimes X$. A **ribbon structure** (or **topological twist**) on $\mathcal{B}$ is a natural automorphism $\theta : \mathrm{Id}_{\mathcal{B}} \xrightarrow{\sim} \mathrm{Id}_{\mathcal{B}}$ satisfying the **balancing axiom** and **dual compatibility** for all objects $X, Y \in \mathcal{B}$:
 
 $$
 \theta_{X \otimes Y} = c_{Y,X} \circ c_{X,Y} \circ (\theta_X \otimes \theta_Y), \qquad \theta_{X^*} = (\theta_X)^*, \qquad \theta_{\mathbf{1}} = \mathrm{id}_{\mathbf{1}}.
@@ -20,13 +20,13 @@ and every ribbon twist $\theta_a$ of a ribbon fusion category over $\mathbb{C}$ 
 
 ## Depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Braiding R-symbols and the skeletal hexagon equations](braiding-r-symbols-and-hexagon-equations.md)
 - [Pivotal and spherical fusion categories](pivotal-and-spherical-fusion-categories.md)
 
 ## Proof depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Braiding R-symbols and the skeletal hexagon equations](braiding-r-symbols-and-hexagon-equations.md)
 - [Pivotal and spherical fusion categories](pivotal-and-spherical-fusion-categories.md)
 

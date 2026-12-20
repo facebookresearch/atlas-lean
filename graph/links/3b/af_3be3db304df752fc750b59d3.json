@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/matrix/right-matrix-star-alg-hom-surjective.md"}], "id": "af_3be3db304df752fc750b59d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.rightMatrixStarAlgHom_surjective"}}]}

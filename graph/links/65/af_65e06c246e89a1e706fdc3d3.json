@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/dynamic-programming-principles/dynamic-programming-over-well-founded-dependenci/problem.md"}], "id": "af_65e06c246e89a1e706fdc3d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicProgramming.Problem"}}]}

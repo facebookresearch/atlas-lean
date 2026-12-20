@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/has-law-cond-binomial.md"}], "id": "af_e8a7c1198f82d801c42182f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hasLaw_cond_binomial"}}]}

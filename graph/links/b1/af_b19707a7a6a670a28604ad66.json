@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/unclonable-quantum-cryptography/verify-prob-double-accept-prob-eq-measur.md"}], "id": "af_b19707a7a6a670a28604ad66", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Wiesner.verifyProb_doubleAcceptProb_eq_measure"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/functor-homology/whiskered-normalization-inclusion.md"}], "id": "af_e01df1af2a4b1f0fd05d41f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.DoldKan.whiskeredNormalizationInclusion"}}]}

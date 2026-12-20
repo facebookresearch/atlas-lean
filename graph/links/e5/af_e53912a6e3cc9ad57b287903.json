@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/mean-field-games/is-mean-field-equilibrium.md"}], "id": "af_e53912a6e3cc9ad57b287903", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MeanFieldEquilibrium.IsMeanFieldEquilibrium"}}]}

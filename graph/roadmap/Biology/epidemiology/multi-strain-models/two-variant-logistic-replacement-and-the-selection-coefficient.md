@@ -4,7 +4,7 @@ Let an epidemic carry two variants of a pathogen. Suppose the number infected wi
 
 $$f_G(t) = \frac{N_G\, e^{r(1+s)t}}{N_G\, e^{r(1+s)t} + N_D\, e^{rt}} = \frac{1}{1 + (N_D/N_G)\,e^{-\rho t}}, \qquad \rho := r s,$$
 
-the [logistic curve](../../population-dynamics/logistic-growth-equation/logistic.md) with carrying capacity $1$, rate $\rho$ and initial value $N_G/(N_G + N_D)$. If sequenced specimens are sampled in proportion to the prevalence of each variant, genotypes $y_1, \dots, y_n$ observed at times $t_1, \dots, t_n$ have log-likelihood
+the [logistic curve](../../population-dynamics/logistic-and-delayed-growth/logistic-growth-equation/logistic.md) with carrying capacity $1$, rate $\rho$ and initial value $N_G/(N_G + N_D)$. If sequenced specimens are sampled in proportion to the prevalence of each variant, genotypes $y_1, \dots, y_n$ observed at times $t_1, \dots, t_n$ have log-likelihood
 
 $$\ell(\rho, f_G(t_0)) = \sum_{i=1}^{n}\Bigl[\mathbf 1\{y_i = G\}\log f_G(t_i) + \bigl(1 - \mathbf 1\{y_i = G\}\bigr)\log\bigl(1 - f_G(t_i)\bigr)\Bigr],$$
 
@@ -16,12 +16,12 @@ Dividing numerator and denominator by $N_G e^{r(1+s)t}$ gives the stated logisti
 
 Statement prerequisites:
 
-- [Explicit solution of the logistic equation](../../population-dynamics/logistic-growth-equation/logistic.md)
+- [Explicit solution of the logistic equation](../../population-dynamics/logistic-and-delayed-growth/logistic-growth-equation/logistic.md)
 - [Exponential generation interval](../reproduction-numbers/euler-lotka-equation-and-the-reproduction-number/reproduction-number-exp-measure.md)
 
 Proof prerequisites:
 
-- [Log-odds grow linearly](../../population-dynamics/logistic-growth-equation/logit-logistic.md)
+- [Log-odds grow linearly](../../population-dynamics/logistic-and-delayed-growth/logistic-growth-equation/logit-logistic.md)
 
 ## Sources
 

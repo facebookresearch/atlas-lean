@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/harmonic-numbers/harmonic-numbers-and-the-euler-mascheroni-consta/euler-mascheroni-constant-mem-ioo-decima.md"}], "id": "af_c6d01c3c99113c1b37494d79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.eulerMascheroniConstant_mem_Ioo_decimal"}}]}

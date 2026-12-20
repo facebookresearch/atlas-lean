@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/algebraic-perfect-matching-tests/edmonds-matrix.md"}], "id": "af_dd861fb695605b132cede094", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.edmondsMatrix"}}]}
