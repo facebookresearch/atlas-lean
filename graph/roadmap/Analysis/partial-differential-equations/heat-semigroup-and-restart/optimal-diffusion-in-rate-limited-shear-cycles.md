@@ -29,6 +29,23 @@ For $r>0$ all optimal strains have excursion $r$. On the time circle they make o
 - [Quantile function of a real measure](../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
 - [The quantile function as a generalized inverse of the cdf](../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile-le-iff.md)
 
+## Expansion
+
+A good expansion links:
+
+- Necessity of the occupation-measure conditions: $\mu\ge\frac2S\mathbf1_{[a,b]}(z)\,dz$, $b-a\le ST/2$ and support equal to $[a,b]$ for a nonconstant cycle.
+- Sufficiency: every such measure is the occupation measure of a closed shear cycle, built from a quantile function and a descent at speed $S$.
+- Examples, for $R>0$, of attainable measures whose excess has an atom or a singular continuous part.
+- Existence and uniqueness of weak solutions in $C([0,\tau];L^2)$, with the explicit Fourier evolution of each mode.
+- The period multiplier $\exp\{-\kappa T[(\eta-km)^2+k^2(1+v)]\}$, and its $N$th power for $N$ repetitions.
+- The $L^2$ norm $\exp\{-N\kappa T(1+v)\}$ of the $N$-period operator on data with zero circle mean, not attained by any nonzero input.
+- The deficit identity bounding $v$ by $\frac{w^2}4-\frac{w^3}{3ST}$ for a measure on an interval of length $w$, with its equality case.
+- The description of the optimal strains: one ascent and one descent at speed $S$, with equal dwell times at the two extremes.
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
+- [Quantile function of a real measure](../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
+- [The quantile function as a generalized inverse of the cdf](../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile-le-iff.md)
+- [Plancherel inner-product identity on $L^2$](../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=172), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.5.5, (4.5.18)–(4.5.22), printed p. 162, for the setting: the complex Fourier series conventions on the circle.
