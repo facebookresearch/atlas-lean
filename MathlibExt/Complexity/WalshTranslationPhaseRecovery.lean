@@ -22,7 +22,7 @@ open scoped BigOperators
 Assume every Walsh coefficient of $f$ is nonzero. A real table $g$ is a translate of $f$
 exactly when their coefficient magnitudes match and the products at $S,\{i\},S\cup\{i\}$
 agree whenever $i\notin S$, with their constant coefficients also equal. The translating
-point is unique, since its bits are fixed by the singleton coefficient ratios.
+point is unique.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Fact 3.25, p. 78, states the multiplier of a Walsh coefficient under
