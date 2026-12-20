@@ -15,9 +15,11 @@ import Mathlib.Tactic
 /-!
 # Uniform XOR observations under a hidden sample count
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.6, Problem 3.5(2), p. 75. Vadhan’s exercise asks for a lower bound on binary pairwise
-independent families. The cube-density classification for a hidden number of draws is local.
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §3.6, Problem 3.5(2), p. 75. Vadhan’s exercise asks for a lower
+bound on binary pairwise independent families. The cube-density classification for a hidden
+number of draws is local.
 -/
 
 @[expose] public section
@@ -30,9 +32,11 @@ Subtract $d$ times the sum of the selected Walsh signs from the constant density
 Densities are measured relative to the uniform cube law. Only nonempty parity tests
 will be selected in the classification, so their contributions do not change the mean.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.6, Problem 3.5(2), p. 75. Vadhan hints at orthogonal sign vectors in a binary independence
-exercise. The candidate densities for the hidden sample count are defined here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §3.6, Problem 3.5(2), p. 75. Vadhan hints at orthogonal sign
+vectors in a binary independence exercise. The candidate densities for the hidden sample count
+are defined here. -/
 noncomputable def candidate {n : ℕ} (d : ℝ) (T : Finset (Finset (Fin n))) (x : BoolCube n) :=
   1-d*∑ S∈T,cubeChi n S x
 
@@ -60,10 +64,11 @@ Thus any such subset works, not just linear spaces of parities. A candidate unde
 budget vanishes at a point exactly if the budget is saturated and every selected sign
 is positive there. No regularity or independence of the input coordinates is assumed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.6, Problem 3.5(2), p. 75. Vadhan asks for lower bounds on binary pairwise independent families
-and hints at orthogonal signs. The uniform-output fiber of the hidden sample count is proved
-here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §3.6, Problem 3.5(2), p. 75. Vadhan asks for lower bounds on
+binary pairwise independent families and hints at orthogonal signs. The uniform-output fiber of
+the hidden sample count is proved here. -/
 theorem uniformFiber (n : ℕ) (d : ℝ) (pd : 0 < d) (f : BoolCube n → ℝ) :
     ((∀ x,0≤f x) ∧ boolFourierCoeff n f ∅=1 ∧
       (∀ x,d*f x+boolConv f f x=d+1) ↔
