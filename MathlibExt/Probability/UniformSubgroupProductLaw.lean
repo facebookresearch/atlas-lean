@@ -43,9 +43,10 @@ other group element has none. No normality or commutativity is needed. Indeed, r
 a fixed representation, each other one moves an intersection element from the right factor
 into the left while preserving their product.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2 and Lemma 6.3, p. 169. The book gives general statistical-distance tools.
-This exact ordered product fiber is a group counting derivation. -/
+Source: T. W. Judson, *Abstract Algebra: Theory and Applications*, §14.2, Lemma 14.18 and its
+proof, <https://openmathbooks.org/aatar/section-sylow-applications.html>. The lemma gives
+$|HK|=|H||K|/|H\cap K|$ for finite subgroups, and its proof matches the representations of an
+element of $HK$ with the elements of $H\cap K$, which is the bijection used here. -/
 theorem fiber (H K : Subgroup G) (g : G) :
     ways H K g = if ∃ a : H, ∃ b : K, (a:G)*b=g then Nat.card (H ⊓ K : Subgroup G) else 0 := by
   classical
