@@ -25,3 +25,7 @@ Termination of the oblivious, semi-oblivious and restricted chase for existentia
 - [Prime-exponent coding of three-counter configurations](three-counter-configuration-code.md)
 - [Existential rules for the three-counter simulation](three-counter-chase-rules.md)
 - [The successor chain from a single End fact](end-seed-chase-chain.md)
+- [The first universal level of the analytical hierarchy](analytical-hierarchy-pi11.md) — defines lightface Π¹₁ and completeness under computable many-one reductions.
+- [Well-foundedness of computable ω-trees is Π¹₁-complete](computable-omega-tree-well-foundedness.md) — provides the hardness source for non-recurrence on the empty word.
+- [Non-recurrence of computable marked b-trees is Π¹₁-complete](computable-marked-b-tree-nonrecurrence.md) — classifies the absence of a branch with infinitely many marked prefixes.
+- [Non-recurrence of a Turing machine on the empty word is Π¹₁-complete](empty-word-machine-nonrecurrence.md) — links universal restricted chase termination to computable trees.
