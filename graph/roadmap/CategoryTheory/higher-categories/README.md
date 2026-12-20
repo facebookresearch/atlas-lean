@@ -1,0 +1,28 @@
+# Bicategories and higher categories
+
+Bicategories and 2-categories: lax, oplax and pseudofunctors, their transformations and modifications, coherence, adjunctions, mates and Kan extensions inside a bicategory, spans and the bicategorical Yoneda embedding. Quasi-categories and other simplicial models are in algebraic topology.
+
+- [Bicategories, 2-categories and an entry to ∞-categories: a graduate reading guide](curriculum/README.md)
+- [Higher-category development route](development-route/README.md)
+- [Identity normalization and unit coherence](identity-normalization-and-unit-coherence/README.md)
+- [Pasting and interchange in bicategories](pasting-and-interchange/README.md)
+- [Pseudofunctors, lax functors and their coherence](pseudofunctors-and-their-coherence/README.md)
+- [Coherent loops in bicategories](coherent-loops-in-bicategories/README.md)
+- [Constructions and examples of bicategories](constructions-of-bicategories/README.md)
+- [Transformations, modifications and functor bicategories](strong-transformations-and-modifications/README.md)
+- [Free bicategories, strictification and coherence](free-bicategories-strictification-and-coherence/README.md)
+- [Adjunctions, monads and Kan extensions in bicategories](adjunctions-monads-and-kan-extensions-in-bicategories/README.md)
+- [Isomorphism composition over equal category carriers](isomorphism-composition-over-equal-category-carr/README.md)
+- [Isomorphism projections over equal category carriers](isomorphism-projections-over-equal-category-carr/README.md)
+- [Categorical pullbacks of functors](categorical-pullbacks-of-functors/README.md)
+- [Locally discrete bicategories](locally-discrete-bicategories/README.md)
+- [Strict pseudofunctors](strict-pseudofunctors/README.md)
+- [Composition of equality-induced 1-cells](composition-of-equality-induced-1-cells/README.md)
+- [Inducing a bicategory along an object map](inducing-a-bicategory-along-an-object-map/README.md)
+- [Naturality of the unit comparison of a category-valued pseudofunctor](naturality-of-the-unit-comparison-of-a-category/README.md)
+- [Oplax functors of bicategories](oplax-functors-of-bicategories/README.md)
+- [Prelax functors between bicategories](prelax-functors-between-bicategories/README.md)
+- [Products of bicategories](products-of-bicategories/README.md)
+- [Reversing the 1-cells of a bicategory](reversing-the-1-cells-of-a-bicategory/README.md)
+- [Squares of functors with a comparison transformation](squares-of-functors-with-a-comparison-transforma/README.md)
+- [Strictly unitary pseudofunctors](strictly-unitary-pseudofunctors/README.md)

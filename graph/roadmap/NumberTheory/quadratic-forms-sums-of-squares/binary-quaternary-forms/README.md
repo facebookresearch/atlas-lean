@@ -1,0 +1,27 @@
+# Binary and higher quadratic forms
+
+Reduction theory, discriminants and class numbers of binary forms, quaternary forms, 15 and 290 theorems.
+
+- [15 and 290 theorems](15-and-290-theorems/README.md)
+- [Arithmetic progressions represented by binary forms](arithmetic-progressions-represented-by-binary-fo/README.md)
+- [Binary quadratic forms](binary-quadratic-forms/README.md)
+- [Bounds for reduced binary quadratic forms](bounds-for-reduced-binary-quadratic-forms/README.md)
+- [Composition of binary quadratic forms](composition-of-binary-quadratic-forms/README.md)
+- [Form class group proof](form-class-group-proof/README.md)
+- [Form classes and proper ideal classes](form-classes-and-proper-ideal-classes/README.md)
+- [Class number formulas and lower bounds for binary forms](class-number-bounds/README.md)
+- [Representation numbers of quaternary quadratic forms](representation-numbers-of-quaternary-quadratic-f/README.md)
+- [Representations by x² + y² − z²](representations-by-x-y-z/README.md)
+- [Primitive Reduced Forms](primitive-reduced-forms.md)
+- [Mem primitive Reduced Forms](mem-primitive-reduced-forms.md)
+- [Card primitive Reduced Forms](card-primitive-reduced-forms.md)
+- [Mk eq inv iff](mk-eq-inv-iff.md)
+- [Two Torsion](two-torsion.md)
+- [Ambiguous Reduced Forms](ambiguous-reduced-forms.md)
+- [The classes of order dividing $2$ are the ambiguous reduced forms](nat-card-pos-def-subgroup-two-torsion.md)
+- [The number of classes of order dividing $2$](nat-card-two-torsion.md)
+- [Genus theory bound on the prime divisors of a fundamental discriminant](genus-two-power-dvd-class-number.md)
+- [Reduced forms and class groups at explicit discriminants](forms-of-explicit-discriminants/README.md)
+- [Legendre composition for coprime leading coefficients](legendre-bilinear-composition.md)
+- [Primitive representations at a fixed discriminant](primitive-discriminant-congruence/README.md)
+- [Primes represented by x² − 2y² and x² − 3y²](real-quadratic-prime-norms/README.md)

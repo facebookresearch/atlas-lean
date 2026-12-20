@@ -1,0 +1,26 @@
+# Expectation, variance and moments
+
+Means, variances and covariances, among them the variance of a sum and Chebyshev's inequality, central moments, conditional variance, covariance forms and operators, and moment- and cumulant-generating functions; the definition of the expected value and the change of variables formula are in Foundations of probability. Characteristic functions and probability-generating functions have their own field, as do the other concentration inequalities.
+
+- [Finite probability: moments, least squares and model-conditional intervals](finite-probability-moments-least-squares-and-mod/README.md)
+- [Law of total expectation for a finite partition](law-of-total-expectation-for-a-finite-partition/README.md)
+- [Means and variances under affine change of scale](means-and-variances-under-affine-change-of-scale/README.md)
+- [Moments and moment-generating functions](moments-and-moment-generating-functions/README.md)
+- [Proportionality of log amounts](proportionality-of-log-amounts/README.md)
+- [Variances, covariances and covariance matrices](variances-and-covariances/README.md)
+- [Conditional means of a real distribution on half-lines](conditional-means-of-a-real-distribution-on-half/README.md)
+- [Truncated curtate expectation as a tail sum](integral-min-nat-floor-eq-sum.md)
+- [Differences of means under a common affine map](sub-means-affine.md)
+- [Ratios of means under a common scaling](div-means-const-mul.md)
+- [A ratio of means equal to one under an affine map](div-means-affine-eq-one.md)
+- [Ratios of differences of means under an affine map](div-sub-means-affine.md)
+- [Means and variances under affine change of scale](affine-transformations-of-means-and-variances.md)
+- [Sensitivity and uncertainty propagation: covariance of a linear map](sensitivity-and-uncertainty-propagation-covarian/README.md)
+- [Variance and skewness of log(1 + X)](variance-and-skewness-of-log-1-x/README.md)
+- [Finite conditioning cells: tower property and total variance](finite-conditioning-cells-tower-property-and-tot/README.md)
+- [EXP3 loss estimator](exp3-loss-estimator/README.md)
+- [Functional ANOVA decomposition](functional-anova-decomposition.md)
+- [Pick-freeze identity for Sobol' indices](pick-freeze-identity-for-sobol-indices.md)
+- [Expected longest path duration in a network of jobs](expected-duration/README.md)
+- [Moment generating function bounds for bounded nonnegative variables](bounded-mgf/README.md)
+- [Bregman Mean Minimizer](integral-bregman-mean-le.md)

@@ -1,0 +1,27 @@
+# Algebraic identities and operations
+
+Polynomial and product identities, sum-of-squares identities, functional equations on rings, and elementary operations on functions and sets.
+
+- [Associative operations on self-maps](associative-operations-on-self-maps/README.md)
+- [Binet formulas for linear recurrences](binet-formulas-for-linear-recurrences/README.md)
+- [Degen's eight-square identity](degen-s-eight-square-identity/README.md)
+- [Finite differences and Newton series](finite-differences-and-newton-series/README.md)
+- [First-order affine recurrences](first-order-affine-recurrences/README.md)
+- [Line sums of recurrent double sequences](line-sums-of-recurrent-double-sequences/README.md)
+- [Pointed maps of degree n between commutative groups](pointed-maps-of-degree-n-between-commutative-gro/README.md)
+- [Candido's identity](candido-identity.md)
+- [Indicator function of a set](indicator-one.md)
+- [L-additive functions on a ring](is-ladditive.md)
+- [Products regrouped by the values of a function](prod-comp-eq-prod-pow.md)
+- [Undecidable properties of finite algebras](undecidable-properties-of-finite-algebras/README.md)
+- [Boolean indicators of sets](boolean-indicators-of-sets/README.md)
+- [Commutativity from the interchange law](commutativity-from-the-interchange-law/README.md)
+- [Even functions](even-functions/README.md)
+- [Functions with a period](functions-with-a-period/README.md)
+- [Maps intertwining two translations](maps-intertwining-two-translations/README.md)
+- [Multiplicative indicators](multiplicative-indicators/README.md)
+- [Multiplicative support](multiplicative-support/README.md)
+- [Symmetric binary operations](symmetric-binary-operations/README.md)
+- [The exclusive-or laws](the-exclusive-or-laws/README.md)
+- [Translation of a function](translation-of-a-function/README.md)
+- [Vector addition notation](vector-addition-notation/README.md)

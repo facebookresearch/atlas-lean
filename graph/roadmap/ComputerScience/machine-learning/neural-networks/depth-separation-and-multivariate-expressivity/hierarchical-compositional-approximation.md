@@ -1,0 +1,38 @@
+# Compositional approximation without the curse of dimensionality
+
+Deep networks whose architecture matches a binary-tree composition of smooth bivariate functions on $[-1,1]^n$ achieve uniform error $\varepsilon$ with $O((n-1)\varepsilon^{-2/m})$ units, avoiding the shallow $O(\varepsilon^{-n/m})$ rate.
+
+Let $n = 2^k$ ($k \ge 1$) and let $m \ge 1$ be an integer. A function $f : [-1, 1]^n \to \mathbb{R}$ is a **binary-tree compositional function** of local smoothness $m$ if it is formed by a balanced binary tree of $n - 1$ internal nodes, where each node computes a bivariate function $h_v : [-1, 1]^2 \to [-1, 1]$ in the class $W^2_m$ of Poggio et al.: for $q$ variables, $W^q_m$ consists of the functions with **continuous** partial derivatives of all orders up to $m$ such that $\|h\|_\infty + \sum_{1 \le |k|_1 \le m} \|D^k h\|_\infty \le 1$.
+
+Let $\sigma : \mathbb{R} \to \mathbb{R}$ be an infinitely differentiable non-polynomial activation function. Then for every $\varepsilon \in (0, 1)$, there exists a deep compositional network matching the binary-tree topology with total number of hidden units
+
+$$
+N = O\bigl((n - 1)\, \varepsilon^{-2/m}\bigr)
+$$
+
+(with implied constant depending on $m$ and the tree Lipschitz factors) that approximates $f$ to uniform error at most $\varepsilon$ on $[-1, 1]^n$. By contrast, under continuous parameter selection, approximating the class $W^n_m$ on $[-1, 1]^n$ by a shallow network requires $\Theta(\varepsilon^{-n/m})$ units by nonlinear $n$-width lower bounds.
+
+## Depends on
+
+
+- [Universal approximation theorem](../../../../Analysis/approximation-theory/universal-approximation.md)
+- [Smoothness unit ball on a cube](cube-smoothness-unit-ball.md)
+- [Shallow ridge-network class with a fixed number of units](shallow-ridge-network-class.md)
+- [Equal-width binary-tree networks](equal-width-binary-tree-networks.md)
+
+## Proof depends on
+
+
+- [Universal approximation theorem](../../../../Analysis/approximation-theory/universal-approximation.md)
+- [Yarotsky's deep ReLU approximation of Sobolev functions](../universal-approximation-and-barron-theory/yarotsky-sobolev-relu-approximation.md)
+- [Hidden-unit count of an equal-width binary-tree network](equal-width-binary-tree-unit-count.md)
+
+## Expansion
+
+1. **Bivariate smooth-network approximation.** Prove the Mhaskar rate: for each $h\in W_m^2$ and $0<\delta<1$, a single-hidden-layer network with the fixed smooth nonpolynomial activation achieves uniform error at most $\delta$ on $[-1,1]^2$ using $O(\delta^{-2/m})$ units.
+2. **Lipschitz error propagation.** Bound the uniform error at the root in terms of the common local error tolerance $\delta$ and the Lipschitz constants of the constituent maps. Justify that the inputs at which local error bounds are applied lie in their domains of validity.
+3. **Accuracy and total unit count.** Choose $\delta$ proportional to $\varepsilon$ using the propagation factor for the fixed tree. Use the resulting per-node width bound to choose a common width $M$, then apply the exact count $N=(n-1)M$ to obtain the claimed total complexity.
+
+## Sources
+
+- T. Poggio, H. Mhaskar, L. Rosasco, B. Miranda, and Q. Liao, *Why and when can deep-but not shallow-networks avoid the curse of dimensionality: a review*, International Journal of Automation and Computing 14(5) (2017), 503–519, Theorems 1 and 2. <https://doi.org/10.1007/s11633-017-1054-2>

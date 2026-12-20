@@ -1,0 +1,28 @@
+# Finite sums and products
+
+Sums and products over finite sets, multisets, lists and finitely supported families in commutative monoids: reindexing, splitting and interchange of sums, sums over intervals and antidiagonals, averages, sums in rings and groups with zero, inequalities for finite sums in ordered structures and congruences of sums; infinite sums are under Topology.
+
+- [Finite geometric sums](finite-geometric-sums/README.md)
+- [Separable multiple sums](separable-multiple-sums/README.md)
+- [An average over good and bad points](sub-mul-le-average-of-le-of-le.md)
+- [Shifted sums over a period of a periodic sequence](sum-range-add.md)
+- [Equality case of the bound on a squared finite sum](sq-sum-eq-card-mul-sum-sq-iff.md)
+- [Sum of the products over an antidiagonal](sum-antidiagonal-nat-cast-mul.md)
+- [Sums and products over finite sets](sums-and-products-over-finite-sets/README.md)
+- [Finite sums and products in rings](finite-sums-and-products-in-rings/README.md)
+- [Inequalities for finite sums and products in ordered groups](inequalities-for-finite-sums-and-products-in-ord/README.md)
+- [A finite sum with an infinite term](a-finite-sum-with-an-infinite-term/README.md)
+- [A sharp bound for the sum of distinct integers](a-sharp-bound-for-the-sum-of-distinct-integers/README.md)
+- [Averages over finite sets](averages-over-finite-sets/README.md)
+- [Cauchy–Schwarz for finite sums](cauchy-schwarz-for-finite-sums/README.md)
+- [Centering a function on a finite type](centering-a-function-on-a-finite-type/README.md)
+- [Evaluating a finite product of functions](evaluating-a-finite-product-of-functions/README.md)
+- [Even sums and the count of odd summands](even-sums-and-the-count-of-odd-summands/README.md)
+- [Finite density as a sum over fibers](finite-density-as-a-sum-over-fibers/README.md)
+- [Mapping a list product through a homomorphism](mapping-a-list-product-through-a-homomorphism/README.md)
+- [Multiplicative indicators restrict a product](multiplicative-indicators-restrict-a-product/README.md)
+- [Nonnegativity of a finite product](nonnegativity-of-a-finite-product/README.md)
+- [Products indexed by a finitely supported function](products-indexed-by-a-finitely-supported-functio/README.md)
+- [Products of commuting entries of a multiset](products-of-commuting-entries-of-a-multiset/README.md)
+- [Products over a finite family of fibers](products-over-a-finite-family-of-fibers/README.md)
+- [Splitting a product at an interval endpoint](splitting-a-product-at-an-interval-endpoint/README.md)

@@ -1,0 +1,28 @@
+# Special categories and examples
+
+Particular categories and kinds of categories: the categories of types, of categories and of quivers, groupoids, preorders, discrete, thin, finite and single-object categories, concrete categories with their forgetful functors, and categories of objects with a monoid action. Categories of algebraic or topological objects are with the corresponding algebra and topology fields.
+
+- [Curriculum guide](curriculum/README.md)
+- [Groupoids and connected categories](groupoids-and-connected-categories/README.md)
+- [Monoid actions and one-object categories](monoid-actions-and-one-object-categories/README.md)
+- [The category of sets and its relatives](the-category-of-sets/README.md)
+- [Free groupoids: covering graphs and path lifting](free-groupoids-covering-graphs-and-path-lifting/README.md)
+- [Free groupoids: words and normal forms](free-groupoids-words-and-normal-forms/README.md)
+- [A preorder as a category](a-preorder-as-a-category/README.md)
+- [Concrete category structures](concrete-category-structures/README.md)
+- [Discrete categories](discrete-categories/README.md)
+- [Functor categories as exponentials in Cat](functor-categories-as-exponentials-in-cat/README.md)
+- [A discrete singleton is terminal in Cat](a-discrete-singleton-is-terminal-in-cat/README.md)
+- [Categories with finite object and arrow types](categories-with-finite-object-and-arrow-types/README.md)
+- [Codiscrete categories](codiscrete-categories/README.md)
+- [Countable categories](countable-categories/README.md)
+- [Every cone in the discrete singleton category is limiting](every-cone-in-the-discrete-singleton-category-is/README.md)
+- [Functors from an empty category](functors-from-an-empty-category/README.md)
+- [Injective concrete morphisms are monomorphisms](injective-concrete-morphisms-are-monomorphisms/README.md)
+- [Reflection of isomorphisms by intermediate forgetful functors](reflection-of-isomorphisms-by-intermediate-forge/README.md)
+- [Reflexive quivers and loop-preserving maps](reflexive-quivers-and-loop-preserving-maps/README.md)
+- [Representing the underlying sets of a concrete presheaf](representing-the-underlying-sets-of-a-concrete-p/README.md)
+- [Small colimits of small categories](small-colimits-of-small-categories/README.md)
+- [The category of quivers](the-category-of-quivers/README.md)
+- [The functor to a discrete singleton](the-functor-to-a-discrete-singleton/README.md)
+- [The limit cone of a diagram of small categories](the-limit-cone-of-a-diagram-of-small-categories/README.md)

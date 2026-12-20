@@ -1,0 +1,31 @@
+# Type systems and lambda calculi
+
+Typed lambda calculi and type inference: the simply typed lambda calculus (syntax, substitution, normalization, logical relations, normalization by evaluation, elaboration, its models), lambda calculus with references and type safety, and Hindley-Milner let-polymorphism with Algorithm W.
+
+- [Normalization by evaluation and syntax with binders](normalization-by-evaluation-and-binders/README.md)
+- [Calculus of constructions](calculus-of-constructions/README.md)
+- [Callcc and type safety](callcc-and-type-safety/README.md)
+- [The simply typed lambda calculus: semantics, typing, normalization and logic](simply-typed-lambda-calculus-semantics-typing-normalization/README.md)
+- [Hindley–Milner type inference](hindley-milner-type-inference/README.md)
+- [Iso-recursive types](iso-recursive-types/README.md)
+- [Syntax and consistency of gradual types](syntax-and-consistency-of-gradual-types/README.md)
+- [System F](system-f/README.md)
+- [System Fω](system-f-omega/README.md)
+- [Effect-handling lambda calculus](effect-handling-lambda-calculus/README.md)
+- [Exceptions and type safety](exceptions-and-type-safety/README.md)
+- [Featherweight Java type soundness](featherweight-java-type-soundness/README.md)
+- [Lambda calculus with references](lambda-calculus-with-references/README.md)
+- [Linear lambda calculus typing](linear-lambda-calculus-typing/README.md)
+
+- [Gödel's System T](system-t/README.md)
+- [Type soundness](type-soundness/README.md)
+- [Normalization and logical relations](normalization-and-logical-relations/README.md)
+- [Untyped lambda calculus](untyped-lambda-calculus/README.md)
+- [Advanced type systems](advanced-type-systems/README.md)
+- [Confluence of full reduction in System F](confluence-of-full-reduction-in-system-f.md)
+- [Uniqueness of normal forms in System F](system-f-unique-normal-forms.md)
+- [Partial Combinatory Algebras and Kleene's Models](partial-combinatory-algebras/README.md)
+- [From labeled implicational derivations to typed terms](labeled-derivation-to-term.md)
+- [From typed terms to labeled implicational derivations](term-to-labeled-derivation.md)
+- [The labeled implicational translations are mutually inverse](labeled-translations-are-inverse.md)
+- [Implication-detour contraction corresponds to beta contraction](implication-detours-and-beta.md)

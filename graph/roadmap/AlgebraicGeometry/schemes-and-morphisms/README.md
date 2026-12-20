@@ -1,0 +1,25 @@
+# Schemes and morphisms
+
+The scheme-theoretic foundations of algebraic geometry: points, immersions, smooth morphisms, varieties over a field, consequences of Zariski's main theorem, properties that persist under base change, projective space over a ring, the Segre embedding and Chow's lemma, algebraic cycles and Weil divisors, the correspondence between affine group schemes and commutative Hopf algebras, the smoothness of geometrically reduced group schemes over a field, effective epimorphisms and the cotangent complex of a morphism of schemes, with subfields for sheaves of modules on schemes, derived categories of coherent sheaves, determinants of perfect complexes and Deligne pairings, and Frobenius and perfection in characteristic p.
+
+- [Immersions, proper and quasi-finite morphisms](immersions-proper-and-quasi-finite-morphisms/README.md)
+- [Flat morphisms and descent](flat-morphisms-and-descent/README.md)
+- [Étale, smooth and unramified morphisms](etale-smooth-and-unramified-morphisms/README.md)
+- [Geometric properties of schemes over a field](schemes-and-varieties-over-a-field/geometric-properties-of-schemes-over-a-field/README.md)
+- [Affine group schemes, Hopf algebras and group schemes over a field](group-schemes-and-hopf-algebras/README.md)
+- [Covers, gluing, limits and fibre products](covers-gluing-and-limits/README.md)
+- [Schemes, affine schemes, stalks and residue fields](schemes-affine-schemes-and-stalks/README.md)
+- [Projective spectrum of a graded ring](projective-schemes-and-adic-thickenings/projective-spectrum-of-a-graded-ring/README.md)
+- [Projective varieties and ample line systems](projective-varieties-and-ample-line-systems/README.md)
+- [Quotients by finite locally free equivalence relations](quotients-by-finite-locally-free-relations/README.md)
+- [Ideal sheaves, closed subschemes and divisors](ideal-sheaves-closed-subschemes-and-divisors/README.md)
+- [Varieties over a field](schemes-and-varieties-over-a-field/varieties-over-a-field/README.md)
+- [Projective schemes and adic thickenings](projective-schemes-and-adic-thickenings/README.md)
+- [Properties of morphisms of schemes](properties-of-morphisms/README.md)
+- [Sheaves of modules on schemes](sheaves-of-modules-on-schemes/README.md)
+- [Compact normalized weight families of closed-chart field valuations](compactness-normalized-etale-chart-valuations.md)
+- [Projectivity of complex projective space](projective-schemes-and-adic-thickenings/is-projective-projective-space.md)
+- [Schemes and varieties over a field](schemes-and-varieties-over-a-field/README.md)
+- [Derived categories of coherent sheaves](derived-categories-of-coherent-sheaves/README.md)
+- [Determinants of perfect complexes and Deligne pairings](determinants-and-deligne-pairings/README.md)
+- [Frobenius and perfection in characteristic p](frobenius-and-perfection/README.md)

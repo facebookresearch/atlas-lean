@@ -1,0 +1,26 @@
+# Quadratic forms and sums of squares
+
+Representations by quadratic forms: sums of two, three and four squares, binary forms and class numbers, universality theorems, Waring's problem.
+
+- [Sums of squares and representation numbers](sums-of-squares/README.md)
+- [Binary and higher quadratic forms](binary-quaternary-forms/README.md)
+- [Waring's problem and figurate numbers](waring-figurate/README.md)
+- [Hasse–Minkowski](hasse-minkowski/README.md)
+- [Oppenheim conjecture](oppenheim-conjecture/README.md)
+- [Pencils of quadrics](pencils-of-quadrics/README.md)
+- [Quadratic packing polynomials](quadratic-packing-polynomials/README.md)
+- [Legendre's theorem on $a x^2 + b y^2 + c z^2 = 0$](exists-ternary-eq-zero-iff.md)
+- [Hermitian lattices and their mass formulas](hermitian-lattices/README.md)
+- [Local-global facts about the rationals](local-global-facts-about-the-rationals/README.md)
+- [Universal mixed sums of squares, polygonal numbers and powers](universal-mixed-sums/README.md)
+- [Aubry–Davenport–Cassels descent over the integers](aubry-davenport-cassels.md)
+- [Points on a smooth plane conic](card-smooth-projective-conic.md)
+- [Legendre's coefficient-reducing step](exists-smaller-norm-coefficient.md)
+- [Rational norm equations obstructed by an inert prime](inert-prime/README.md)
+- [Integral points need not satisfy the local–global principle](integral-local-global-counterexample.md)
+- [Strict descent and reconstruction for a diagonal conic](legendre-conic-descent-lift.md)
+- [Uniform quadratic fibers in characteristic two](quadratic-fibers-of-regular-radical.md)
+- [The anisotropic binary norm form](quadratic-norm-fibers.md)
+- [Representation counts of split quadratic forms over finite fields](split-quadratic-fibers/README.md)
+- [Index-two neighbours of a quaternary lattice](two-neighbor-exceptional-shells/README.md)
+- [The unary ADC criterion](unary-adc-iff-squarefree.md)

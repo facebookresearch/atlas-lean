@@ -1,0 +1,25 @@
+# Algebraic and numerical algorithms
+
+Algorithms on numbers, polynomials and matrices: integer and polynomial multiplication (Karatsuba, FFT and convolution), matrix multiplication (iterative, recursive, Strassen), Horner evaluation, floating-point rounding, modular exponentiation and linear congruences, Miller-Rabin primality testing, and bit-level polynomial and bitvector arithmetic.
+
+- [Bitvectors and Boolean lists](bitvectors-and-boolean-lists/README.md)
+- [Communication lower bounds](communication-lower-bounds/README.md)
+- [Binary polynomial arithmetic on bitvectors](binary-polynomial-arithmetic-on-bitvectors/README.md)
+- [Fast Fourier transform](fast-fourier-transform/README.md)
+- [Overlap-add block convolution with a finite FFT size](overlap-add-block-convolution-with-a-finite-fft/README.md)
+- [Fixed-width binary encodings](fixed-width-binary-encodings/README.md)
+- [Floating-point arithmetic and rounding](floating-point-arithmetic-and-rounding/README.md)
+- [Horner's method](horner-s-method/README.md)
+- [Karatsuba algorithm](karatsuba-algorithm/README.md)
+- [Matrix multiplication algorithms](matrix-multiplication-algorithms/README.md)
+- [Primality testing and modular arithmetic](primality-and-modular-arithmetic/README.md)
+- [Strassen algorithm](strassen-algorithm/README.md)
+- [Lattice basis reduction](lattice-basis-reduction/README.md)
+- [Babai's Nearest-Plane Algorithm and the LLL Potential](nearest-plane-and-lll-potential/README.md)
+- [Exact Rational Linear Algebra](exact-rational-linear-algebra/README.md)
+- [Exact Sampling from Coin Flips](exact-sampling-from-coin-flips/README.md)
+- [Linear Programs as Symmetric Zero-Sum Games](linear-programs-as-symmetric-zero-sum-games/README.md)
+- [Reductions for 3SUM](three-sum-reductions/README.md)
+- [Simplex Dictionaries and Pivot Rules](simplex-dictionaries-and-pivot-rules/README.md)
+- [Orbit-finite linear programming](orbit-finite-linear-programming/README.md)
+- [Smoothed Analysis of the Simplex Method](smoothed-analysis-of-the-simplex-method/README.md)

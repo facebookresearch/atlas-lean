@@ -1,0 +1,9 @@
+# Ordered sets
+
+Partial, strict and total orders, dense linear orders, monotone maps and sequences, and representations of finite posets.
+
+- [Incidence algebras and the Möbius function](incidence-algebras-and-the-m-bius-function/README.md)
+- [Order constructions on types](order-constructions-on-types/README.md)
+- [Monotone functions, maxima and minima](monotone-functions-maxima-and-minima/README.md)
+- [Preorders, partial orders and bounds](preorders-partial-orders-and-bounds/README.md)
+- [Chains, directed sets and maximality](chains-directed-sets-and-maximality/README.md)

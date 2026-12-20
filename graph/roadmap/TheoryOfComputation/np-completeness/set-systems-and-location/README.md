@@ -1,0 +1,30 @@
+# Set systems, assignment and location
+
+3-dimensional matching, exact cover, set cover, set packing, set splitting, maximum coverage, minimum test set, generalized and quadratic assignment, facility location, k-center and k-median.
+
+- [Covering, packing and exact cover of set systems](covering-packing-and-exact-cover-of-set-systems/README.md)
+- [Social choice, games and stable matching](social-choice-games-and-stable-matching/README.md)
+- [Consecutive ones and block minimization](consecutive-ones-and-block-minimization/README.md)
+- [Euclidean line cover](euclidean-line-cover/README.md)
+- [Decision trees and testing](decision-trees-and-testing/README.md)
+- [Facility location](facility-location/README.md)
+- [Fault detection with test points](fault-detection-with-test-points/README.md)
+- [Generalized 0-1 assignment](generalized-0-1-assignment/README.md)
+- [Generalized assignment problem](generalized-assignment-problem/README.md)
+- [Grouped-edge reachability](grouped-edge-reachability/README.md)
+- [Intersection patterns](intersection-patterns/README.md)
+- [Minimum test set](minimum-test-set/README.md)
+- [Nonmetric k-center](nonmetric-k-center/README.md)
+- [Nonmetric k-median](nonmetric-k-median/README.md)
+- [Planar support of a hypergraph](planar-support-of-a-hypergraph/README.md)
+- [Quadratic assignment problem](quadratic-assignment-problem/README.md)
+- [Side-chain positioning](side-chain-positioning/README.md)
+- [Terrain guarding](terrain-guarding/README.md)
+- [Clustering](clustering/README.md)
+- [Covering points by lines](covering-points-by-lines/README.md)
+- [k-supplier](k-supplier/README.md)
+- [Min-features](min-features/README.md)
+- [Min-max multicenter](min-max-multicenter/README.md)
+- [Min-sum multicenter](min-sum-multicenter/README.md)
+
+- [2-dimensional consecutive sets](2-dimensional-consecutive-sets/README.md)

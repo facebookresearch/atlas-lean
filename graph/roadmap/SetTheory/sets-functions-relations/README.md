@@ -1,0 +1,28 @@
+# Sets, functions and relations
+
+Sets and their operations, images and preimages, products, disjoint unions, quotients, functions, bijections, partial maps, relations and countability. Finite subsets and cardinal numbers have separate fields.
+
+- [Functions, composition and inverses](functions-composition-and-inverses/README.md)
+- [Binary relations as sets of pairs](binary-relations-as-sets-of-pairs/README.md)
+- [Axiom of choice and its equivalents](axiom-of-choice/README.md)
+- [Quotient set: the set of equivalence classes](quotient-set.md)
+- [Power set of a subset of a fixed set](power-set.md)
+- [Partition of a set into nonempty pairwise disjoint blocks](set-partition.md)
+- [Operation of finite arity on a set](finitary-operation.md)
+- [Sets and their Boolean algebra](sets-and-their-boolean-algebra/README.md)
+- [Countable types](countable-types/README.md)
+- [Counting natural numbers below a bound](counting-natural-numbers-below-a-bound/README.md)
+- [Pairwise relations](pairwise-relations/README.md)
+- [Antidiagonals for scalar multiplication](antidiagonals-for-scalar-multiplication/README.md)
+- [Equivalences between sorts](equivalences-between-sorts/README.md)
+- [Functions of several variables](functions-of-several-variables/README.md)
+- [Finite exhaustions of sets](finite-exhaustions-of-sets/README.md)
+- [Denumerable types](denumerable-types/README.md)
+- [Set-like objects](set-like-objects/README.md)
+- [Partial bijections](partial-bijections/README.md)
+- [Total spaces of indexed families](total-spaces-of-indexed-families/README.md)
+- [Dependent sums of subsets](dependent-sums-of-subsets/README.md)
+- [Increasing enumeration of a natural-number predicate](increasing-enumeration-of-a-natural-number-predi/README.md)
+- [Pairing two natural numbers](pairing-two-natural-numbers/README.md)
+- [Partial functions](partial-functions/README.md)
+- [Polynomial pairing and tuple encodings of natural numbers](tuple-shell-rank/README.md)

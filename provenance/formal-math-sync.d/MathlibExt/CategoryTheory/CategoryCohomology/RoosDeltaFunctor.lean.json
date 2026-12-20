@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/CategoryCohomology/RoosDeltaFunctor.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "352a65ea8ccb9967889c3d9d4a83b78faa6d4519274cad46472d3d997e08b7c1", "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved. The Roos delta-functor retains its original extension-by-zero construction and transported boundary/homology comparison through the canonical ofExtendedNonnegativeCochains family. The direct Nat constructor is not substituted; all original maps and hypotheses are preserved.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "0864a61b6c9c444c3235b75cb51b2e8efc4e3195eee408053b6503cf82a264ab"}
-  ]
-}

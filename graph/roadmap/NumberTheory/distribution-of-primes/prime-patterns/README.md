@@ -1,0 +1,28 @@
+# Prime patterns and conjectures
+
+Twin primes and Brun's constant, Hardy–Littlewood tuples, Goldbach/Lemoine-type statements, primes represented by polynomials (Friedlander–Iwaniec).
+
+- [Admissible sets with no prime translate](admissible-sets-with-no-prime-translate/README.md)
+- [Arithmetic progressions of primes](arithmetic-progressions-of-primes/README.md)
+- [Brun's theorem](brun-s-theorem/README.md)
+- [Hardy–Littlewood prime tuples conjecture](hardy-littlewood-prime-tuples-conjecture/README.md)
+- [Permutations with prime adjacent sums](permutations-with-prime-adjacent-sums/README.md)
+- [Prime values of polynomials](prime-values-of-polynomials/README.md)
+- [Primes of the form n − 2x²](primes-of-the-form-n-2x/README.md)
+- [Ulam's three-prime closure process](ulam-s-three-prime-closure-process/README.md)
+- [Clement's criterion for twin primes](clement-twin-prime-criterion.md)
+- [Friedlander–Iwaniec theorem](friedlander-iwaniec.md)
+- [Lemoine's conjecture up to $10^{13}$](lemoine-of-le-ten-pow-thirteen.md)
+- [Primes n − k² for all coprime k (Erdős Problem 1141)](erdos-problem1141/README.md)
+- [Products of reciprocal prime sums equal to one (Erdős Problem 307)](erdos-problem307/README.md)
+- [Runs of consecutive primes with sum divisible by d (Erdős Problem 427)](erdos-problem427/README.md)
+- [A prime-value obstruction to factorization](not-factor-of-many-prime-or-unit-values.md)
+- [Infinitely many cuban primes (conjecture)](oeis-a002407/README.md)
+- [Primes symmetric about powers of two (conjecture)](oeis-a113213/README.md)
+- [Twin prime powers that are not primes (conjecture)](oeis-a113609/README.md)
+- [Odd semiprimes 2ⁿ + 1 (conjecture)](oeis-a114137/README.md)
+- [Every odd gap above powers of two to the next semiprime (conjecture)](oeis-a114137-every-odd-gap/README.md)
+- [Primes of the form nᵏ + mᵏ + 1 (conjecture)](oeis-a159829/README.md)
+- [Primes between consecutive squares with a quadratic residue condition (conjecture)](oeis-a185150/README.md)
+- [Prime divisors of polynomial values](polynomial-prime-divisors/README.md)
+- [Testing an entire quadratic run for primality by small prime moduli](quadratic-prime-run-iff-small-prime-root.md)
