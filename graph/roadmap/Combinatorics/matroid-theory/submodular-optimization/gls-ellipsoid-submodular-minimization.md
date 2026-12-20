@@ -14,13 +14,13 @@ By Lovász's convexity characterization, $\hat{f}$ is convex on $[0, 1]^E$ with 
 ## Depends on
 
 - [Lovász's convexity characterization of submodularity](lovasz-extension-convexity-theorem.md)
-- [The ellipsoid method finds a point](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid-run-finds-point.md)
+- [The ellipsoid method finds a point](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid-run-finds-point.md)
 
 ## Proof depends on
 
 - [Lovász's convexity characterization of submodularity](lovasz-extension-convexity-theorem.md)
 - [Edmonds' polymatroid greedy theorem](../matroid-polytopes-and-polymatroids/edmonds-polymatroid-greedy-theorem.md)
-- [The ellipsoid method finds a point](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid-run-finds-point.md)
+- [The ellipsoid method finds a point](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid-run-finds-point.md)
 
 ## Sources
 
