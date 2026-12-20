@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Homology.Opposite
 public import Mathlib.Algebra.Homology.HomologicalBicomplex
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.CategoryTheory.Preadditive.Opposite
+public import Mathlib.CategoryTheory.Whiskering
 
 /-!
 # Functorial good truncation of the original horizontal rows
@@ -37,10 +38,16 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 private instance cochainGoodTruncGE_additive (n : ℤ) :
     ((ComplexShape.embeddingUpIntGE n).truncGEFunctor C).Additive where
-  map_add {X Y} f g := by
+  map_add {X Y} {f g} := by
     apply (cancel_epi (X.πTruncGE (ComplexShape.embeddingUpIntGE n))).1
-    simp only [HomologicalComplex.πTruncGE_naturality, Preadditive.add_comp,
-      Preadditive.comp_add]
+    change X.πTruncGE (ComplexShape.embeddingUpIntGE n) ≫
+        HomologicalComplex.truncGEMap (f + g) (ComplexShape.embeddingUpIntGE n) =
+      X.πTruncGE (ComplexShape.embeddingUpIntGE n) ≫
+        (HomologicalComplex.truncGEMap f (ComplexShape.embeddingUpIntGE n) +
+          HomologicalComplex.truncGEMap g (ComplexShape.embeddingUpIntGE n))
+    rw [HomologicalComplex.πTruncGE_naturality, Preadditive.comp_add,
+      HomologicalComplex.πTruncGE_naturality, HomologicalComplex.πTruncGE_naturality,
+      Preadditive.add_comp]
 
 /-- The existing good cochain truncation, transported to the original opposite chain rows. -/
 def rowGoodTruncGEFunctor (n : ℤ) : ChainComplex Cᵒᵖ ℤ ⥤ ChainComplex Cᵒᵖ ℤ :=
@@ -50,6 +57,18 @@ def rowGoodTruncGEFunctor (n : ℤ) : ChainComplex Cᵒᵖ ℤ ⥤ ChainComplex 
 
 /-- Rowwise good truncation preserves addition of chain maps. -/
 instance rowGoodTruncGEFunctor_additive (n : ℤ) : (rowGoodTruncGEFunctor (C := C) n).Additive := by
+  letI : (HomologicalComplex.unopFunctor C (ComplexShape.down ℤ)).Additive :=
+    { map_add := by
+        intro X Y f g
+        apply HomologicalComplex.hom_ext
+        intro i
+        rfl }
+  letI : (HomologicalComplex.opFunctor C (ComplexShape.up ℤ)).Additive :=
+    { map_add := by
+        intro X Y f g
+        apply HomologicalComplex.hom_ext
+        intro i
+        rfl }
   dsimp only [rowGoodTruncGEFunctor]
   infer_instance
 
@@ -59,15 +78,16 @@ def rowGoodTruncGEInclusion (n : ℤ) : rowGoodTruncGEFunctor (C := C) n ⟶ �
   let O := HomologicalComplex.opFunctor C (ComplexShape.up ℤ)
   let π := (ComplexShape.embeddingUpIntGE n).πTruncGENatTrans C
   let e : (U ⋙ (𝟭 (CochainComplex C ℤ)).op) ⋙ O ≅ 𝟭 (ChainComplex Cᵒᵖ ℤ) := Iso.refl _
-  exact whiskerRight (whiskerLeft U π.op) O ≫ e.hom
+  exact Functor.whiskerRight (Functor.whiskerLeft U π.op) O ≫ e.hom
 
 variable (B : HomologicalComplex₂ Cᵒᵖ (ComplexShape.down ℤ) (ComplexShape.down ℤ))
 
 /-- Truncate the horizontal rows and flip back before totalization. -/
 def rowGoodTruncGEBicomplex (n : ℤ) :
     HomologicalComplex₂ Cᵒᵖ (ComplexShape.down ℤ) (ComplexShape.down ℤ) :=
-  (((rowGoodTruncGEFunctor (C := C) n).mapHomologicalComplex (ComplexShape.down ℤ)).obj
-    B.flip).flip
+  HomologicalComplex₂.flip
+    (((rowGoodTruncGEFunctor (C := C) n).mapHomologicalComplex (ComplexShape.down ℤ)).obj
+      B.flip)
 
 /-- The bare truncated bicomplex maps naturally to the original bicomplex. -/
 def rowGoodTruncGEBicomplexInclusion (n : ℤ) : rowGoodTruncGEBicomplex B n ⟶ B := by
@@ -81,8 +101,10 @@ def rowGoodTruncGEBicomplexInclusion (n : ℤ) : rowGoodTruncGEBicomplex B n ⟶
 /-- Good horizontal truncation supplies its own original-degree lower support. -/
 lemma rowGoodTruncGEBicomplex_zero_below (n p r : ℤ) (hp : p < n) :
     IsZero (((rowGoodTruncGEBicomplex B n).X p).X r) := by
-  change IsZero (Opposite.op ((((B.flip).X r).unop.truncGE n).X p))
-  exact ((((B.flip).X r).unop.truncGE n).isZero_of_isStrictlyGE n p hp).op
+  let R : CochainComplex C ℤ := (B.flip.X r).unop
+  change IsZero (Opposite.op ((CochainComplex.truncGE R n).X p))
+  exact (CochainComplex.isZero_of_isStrictlyGE
+    (CochainComplex.truncGE R n) n p hp).op
 
 /-- The original negative-resolution support is preserved by functorial row truncation. -/
 lemma rowGoodTruncGEBicomplex_zero_negative
@@ -100,13 +122,10 @@ lemma rowGoodTruncGEBicomplex_zero_negative
 lemma rowGoodTruncGEBicomplex_zero_below_of_bound
     (a : ℤ) (hB : ∀ p r : ℤ, p < a → IsZero ((B.X p).X r))
     (n p r : ℤ) (hp : p < a) : IsZero (((rowGoodTruncGEBicomplex B n).X p).X r) := by
-  let R := (B.flip.X r).unop
-  letI : R.IsStrictlyGE a := by
-    rw [CochainComplex.isStrictlyGE_iff]
-    intro j hj
-    exact (hB j r hj).unop
-  have h : IsZero ((R.truncGE n).X p) :=
-    (R.truncGE n).isZero_of_isStrictlyGE a p hp
+  let R : CochainComplex C ℤ := (B.flip.X r).unop
+  have hR : IsZero (R.X p) := (hB p r hp).unop
+  have h : IsZero ((CochainComplex.truncGE R n).X p) :=
+    IsZero.of_epi ((CochainComplex.πTruncGE R n).f p) hR
   exact h.op
 
 end HomologicalComplex₂
