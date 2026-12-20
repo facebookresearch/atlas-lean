@@ -500,10 +500,9 @@ theorem randomOrderFailure_joint [Fintype V] {p s b : ℕ} (A : PassAlgorithm (U
   change ((l.permutations.map (fun es ↦ (mass es : ℝ))).sum * D⁻¹) / _ = _
   rw [← div_eq_mul_inv, div_div]; simp [D, mass, Function.comp_def, mul_comm]
 
-/-- **A fixed edge order can cost a factorial factor in failure probability.**
+/-- **Failure on one valid edge order is at most $m!$ times the random-order failure.**
 For a fixed valid order of a graph with $m$ edges the coin failure probability is at most
-$m!$ times the failure probability in uniform random order. The factorial cannot in general
-be dropped: correctness on average does not imply the same bound for every order.
+$m!$ times the failure probability in uniform random order.
 
 Source: Bernstein, [§1, pp. 1–2](https://arxiv.org/pdf/2005.00417v1#page=2), for the input
 model. The factorial loss from singling out one term in the average is derived here. -/
