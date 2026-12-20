@@ -65,11 +65,12 @@ theorem reserve (N : L → Finset R) (b : ℕ) :
       have k := card_le_card (inter_subset_left (s₁ := D) (s₂ := A.biUnion N)); omega
     · simp [not_nonempty_iff_eq_empty.mp ne]
 
-/-- **Exact weighted obstruction.** Charge a nonnegative integer cost to each failed site.
-An assignment survives all failures of total cost at most $b$ precisely when, for every
-nonempty finite request family, any deletion from its own neighborhood that would leave fewer
-sites than requests costs more than $b$. It suffices to test deletions of exactly the deficit
-plus one when the undeleted neighborhood is large enough. A pre-existing Hall failure has
+/-- **Exact weighted obstruction.** Charge a nonnegative integer cost $w(j)$ to each site $j$.
+The following are equivalent: for every finite failure set $D$ of total cost at most $b$ there
+exists a one-to-one assignment of neighbors to requests avoiding $D$ (the assignment may depend
+on $D$); and for every nonempty finite request set $A$ with neighborhood $U$, every subset of $U$
+of size $|U|-|A|+1$ when $|U|\ge|A|$, and of size zero otherwise, has total cost greater than
+$b$. In particular a request set that already fails Hall's condition gives an obstruction of
 cost zero. Failure costs need not be positive or distinct.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
