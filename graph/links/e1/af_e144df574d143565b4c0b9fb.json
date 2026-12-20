@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/semi-major-axis-of-circular-speed.md"}], "id": "af_e144df574d143565b4c0b9fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OrbitalPorts.semiMajorAxis_of_circularSpeed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/monotone-likelihood-ratio/power-and-sample-size-of-the-z-test/has-law-z-stat.md"}], "id": "af_3d891983a8629e0cd86a96d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Experiment.hasLaw_zStat"}}]}

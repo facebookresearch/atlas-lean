@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-informatics-and-molecular-design/autonomous-experiment-planning/route-score-nonneg.md"}], "id": "af_4defc4ef15514a061d827597", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Cheminformatics.SyntheticRouteScore.routeScore_nonneg"}}]}

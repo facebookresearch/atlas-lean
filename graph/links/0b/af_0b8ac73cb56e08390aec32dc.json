@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/segment-down-counterexample/sdc-fjord-raycount.md"}], "id": "af_0b8ac73cb56e08390aec32dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.sdc_fjord_raycount"}}]}

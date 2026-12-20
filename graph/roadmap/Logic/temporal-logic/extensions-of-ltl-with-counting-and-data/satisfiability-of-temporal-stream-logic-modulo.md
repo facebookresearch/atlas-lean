@@ -16,8 +16,8 @@ Here the formula is the input, and the cells and symbols are those occurring in 
 ## Proof depends on
 
 
-- [Totality is not recognizable](../../../TheoryOfComputation/computability/totality-problem-for-programs/not-tm2-recognizable-total.md)
-- [Totality is not co-recognizable](../../../TheoryOfComputation/computability/totality-problem-for-programs/not-tm2-co-recognizable-total.md)
+- [Totality is not recognizable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/totality-problem-for-programs/not-tm2-recognizable-total.md)
+- [Totality is not co-recognizable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/totality-problem-for-programs/not-tm2-co-recognizable-total.md)
 - [A TSL formula forces equality on encoded numerals](tsl-uninterpreted-numerals.md)
 - [Universal GOTO halting reduces to TSL satisfiability over uninterpreted symbols](goto-totality-to-tsl-sat.md)
 - [Satisfiable In iff not valid In not](satisfiable-in-iff-not-valid-in-not.md)

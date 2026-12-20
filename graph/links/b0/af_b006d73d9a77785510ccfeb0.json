@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/moisture-content-on-wet-and-dry-bases/wet-basis-eq-one-of-zero-solids.md"}], "id": "af_b006d73d9a77785510ccfeb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.Drying.wetBasis_eq_one_of_zero_solids"}}]}

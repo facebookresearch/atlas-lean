@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/perfect-hat-strategy/three-player-sharp.md"}], "id": "af_ba415b0d5bfe54f05935cf73", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "HatGuess.three_player_sharp"}}]}

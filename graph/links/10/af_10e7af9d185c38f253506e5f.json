@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/fibration-to-constant/fibration-to-constant.md"}], "id": "af_10e7af9d185c38f253506e5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.KanComplex.fibration_to_constant"}}]}

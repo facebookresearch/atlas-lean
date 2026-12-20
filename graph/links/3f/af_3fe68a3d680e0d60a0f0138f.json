@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/lorentzian-polynomials/zero-mem-l.md"}], "id": "af_3fe68a3d680e0d60a0f0138f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.LorentzianToolboxWanted.zero_mem_L"}}]}

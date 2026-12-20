@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/hypercube-path-decomposition/has-path-edge-partition-iff-vertex-seque.md"}], "id": "af_c74042983e4132c3358f2684", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.hasPathEdgePartition_iff_vertexSequences"}}]}

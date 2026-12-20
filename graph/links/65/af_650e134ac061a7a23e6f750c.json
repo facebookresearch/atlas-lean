@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/golden-rule-of-capital-accumulation/golden-consumption.md"}], "id": "af_650e134ac061a7a23e6f750c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowGoldenRule.goldenConsumption"}}]}

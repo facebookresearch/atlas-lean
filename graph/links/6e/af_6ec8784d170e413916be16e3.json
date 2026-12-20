@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-row-splitting/signed-row-homology-complex-iso-int.md"}], "id": "af_6ec8784d170e413916be16e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.signedRowHomologyComplexIsoInt"}}]}

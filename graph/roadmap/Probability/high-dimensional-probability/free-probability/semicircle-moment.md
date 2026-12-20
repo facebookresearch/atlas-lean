@@ -6,5 +6,5 @@ $C_{n/2}$ for even $n$ and $0$ for odd $n$.
 
 ## Background
 
-- [The moments of the semicircle law count noncrossing pair partitions](../wigner-s-semicircle-law/integral-pow-semicircle-real-eq-card-non.md):
+- [The moments of the semicircle law count noncrossing pair partitions](../random-matrices/wigner-s-semicircle-law/integral-pow-semicircle-real-eq-card-non.md):
   the description of these moments used for the cumulants.

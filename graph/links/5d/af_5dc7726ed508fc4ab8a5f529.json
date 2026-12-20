@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/poisson-reporting-of-epidemic-incidence/reporting-law.md"}], "id": "af_5dc7726ed508fc4ab8a5f529", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.IncidenceObservation.Law.reportingLaw"}}]}

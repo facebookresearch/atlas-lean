@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/oeis-a114137/unit-gaps-infinite.md"}], "id": "af_76470d44957f1a36cf2a56d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA114137Wanted.unitGapsInfinite"}}]}

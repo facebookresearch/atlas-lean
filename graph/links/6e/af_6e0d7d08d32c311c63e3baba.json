@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-attitude-dynamics-and-control/separatrix-curve.md"}], "id": "af_6e0d7d08d32c311c63e3baba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.Poinsot.separatrixCurve"}}]}

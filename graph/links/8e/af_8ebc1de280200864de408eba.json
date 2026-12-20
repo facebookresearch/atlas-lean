@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/codon-model-tests-for-positive-selection/exists-m1a-site-lik-eq-m0.md"}], "id": "af_8ebc1de280200864de408eba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.SiteModelLRT.exists_m1a_siteLik_eq_m0"}}]}

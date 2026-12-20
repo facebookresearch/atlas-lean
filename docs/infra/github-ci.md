@@ -30,9 +30,16 @@ and every merge group (the maintainers' pushes bypass them):
 | --- | --- | --- | --- |
 | repository integrity | `ci.yml` | `scripts/check.sh preflight`: the repository's layout, the scripts' tests, Lean copyright headers, every Lean file's imports against the import policy; AutoformBot's lint and tests when `autoform/` changes | minutes, no Lean |
 | build | `ci.yml` | compiles every library, so every proof; no `sorry` or `native_decide`; only the three standard axioms; all modules load together | hours from scratch, much less from the cache |
-| check the graph | `ci.yml` | `autoform check`: pages and links agree with the Lean; the card move ledger | minutes, no Lean build |
+| check the graph | `ci.yml` | `autoform check`: pages and links agree with the Lean; the card move ledger; [the data files](../graph/rules.md#the-data-files), the change since the base and [each merge since it](../graph/rules.md#merges) | minutes, no Lean build |
 | source-diagnostics | `source-diagnostics.yml` | reports definitions that share a short name across files and the statements marked as wanted; fails only on its own errors | minutes |
 | guard | `bump-guard.yml` | the toolchain pins ([Version bumps](version-bumps.md)) and the CLA | minutes; runs again on every label change of an open PR |
+
+`check the graph` compares a merge group with the group's base commit, a push
+to `main` with the commit `main` moved from, and a manual run with its first
+parent. A run that gives no such base, as a push that creates the branch, fails
+the check rather than check the data files alone. To check each merge since
+the base, the job fetches the history in between, without the files' contents,
+and then the few files the check reads.
 
 Every merge group also requires `Public references`, the leak check: a failed
 or cancelled run of it there drops the group.
@@ -65,7 +72,8 @@ A fork's first run may need a maintainer's approval.
 
 - No Lean build runs on PRs. Every job has a timeout. New pushes
   cancel running pull-request checks; on `main` they replace only waiting runs.
-  Keep script tests fast; run slow suites only when their code changes.
+  Keep script tests fast; run slow suites only when their code or the graph
+  data they read changes.
 - Required workflows run on every PR and merge group, with no
   branch or path filters. Use `pull_request`, never `pull_request_target`,
   for PRs, and one job per required check

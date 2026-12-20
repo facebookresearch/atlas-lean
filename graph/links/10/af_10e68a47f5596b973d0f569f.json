@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/mem-language-compl.md"}], "id": "af_10e68a47f5596b973d0f569f", "object": [{"location": {"declaration": "Cslib.Automata.EncodedDFA.mem_language_compl"}}]}

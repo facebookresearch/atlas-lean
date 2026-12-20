@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/nonunital-commutator-lie-algebras/to-lie-hom-apply.md"}], "id": "af_e177dbf55cd61098e1f9a7bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalAlgHom.toLieHom_apply"}}]}
