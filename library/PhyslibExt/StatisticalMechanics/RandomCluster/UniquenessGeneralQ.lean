@@ -1228,12 +1228,6 @@ noncomputable def fkgq_wiredDelta (N : ℕ) (e : Sym2 (boxVerts d N))
     |fkgq_unitWiredMarg d q n dir t
       - wiredEdgeDensity d q (edgeIncl d N e) (fsc_logistic t)|
 
-lemma fkgq_freeDelta_nonneg (N : ℕ) (e : Sym2 (boxVerts d N)) (q t : ℝ) (n : ℕ) :
-    0 ≤ fkgq_freeDelta N e q t n := Finset.sum_nonneg fun _ _ => abs_nonneg _
-
-lemma fkgq_wiredDelta_nonneg (N : ℕ) (e : Sym2 (boxVerts d N)) (q t : ℝ) (n : ℕ) :
-    0 ≤ fkgq_wiredDelta N e q t n := Finset.sum_nonneg fun _ _ => abs_nonneg _
-
 lemma fkgq_freeDelta_tendsto_zero (hd : 1 ≤ d) (N : ℕ) (e : Sym2 (boxVerts d N))
     (he : e ∈ (boxGraph d N).edgeFinset) (q : ℝ) (hq : 1 ≤ q) (t : ℝ) :
     Tendsto (fun n => fkgq_freeDelta N e q t n) atTop (nhds 0) := by
@@ -1410,14 +1404,14 @@ lemma fkgq_genuineFreeCollapse (hd : 1 ≤ d) (N : ℕ)
   obtain ⟨hL0, hL1⟩ := fkgq_freeDensity_mem_Icc N e q hq t
   let In := ocs_bulkSet d
   let δ := fkgq_freeDelta N e q t
-  apply fkgq_freeBulkCollapse_n1 q t (zero_lt_one.trans_le hq)
-    (fun n hn => ecz_box_edge_pos d hd hn) L hL0 hL1 In
+  refine fkgq_freeBulkCollapse_n1 q t (zero_lt_one.trans_le hq)
+    (fun n hn => ecz_box_edge_pos d hd hn) L hL0 hL1 In ?_ δ ?_ ?_ ?_ ?_
   · intro n x hx
     change x ∈ ocs_bulkSet d n at hx
     rw [ocs_bulkSet, Finset.mem_image] at hx
     obtain ⟨eb, heb, rfl⟩ := hx
     exact ocs_innerEdgeLE_mem_edgeFinset d _ eb heb
-  · exact fun n => fkgq_freeDelta_nonneg N e q t n
+  · exact fun _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
   · exact fkgq_freeDelta_tendsto_zero hd N e he q hq t
   · intro n x hx
     change x ∈ ocs_bulkSet d n at hx
@@ -1463,7 +1457,8 @@ lemma fkgq_genuineFreeCollapse (hd : 1 ≤ d) (N : ℕ)
           rw [boxGraph, SimpleGraph.comap_adj, huv] at heb
           simp at heb
     rw [abs_le]
-    constructor <;> linarith [fkgq_freeDelta_nonneg N e q t n]
+    have hnn : 0 ≤ δ n := Finset.sum_nonneg fun _ _ => abs_nonneg _
+    constructor <;> linarith
   · have hcard : ∀ n, (In n).card =
         (boxGraph d (n - Nat.sqrt n)).edgeFinset.card := fun n =>
       Finset.card_image_of_injective _
@@ -1482,14 +1477,14 @@ lemma fkgq_genuineWiredCollapse (hd : 1 ≤ d) (N : ℕ)
   obtain ⟨hL0, hL1⟩ := fkgq_wiredDensity_mem_Icc N e q hq t
   let In := ocs_wiredBulkSet d
   let δ := fkgq_wiredDelta N e q t
-  apply fkgq_wiredBulkCollapse_n1 q t (zero_lt_one.trans_le hq)
-    (fun n hn => ecz_box_edge_pos d hd hn) L hL0 hL1 In
+  refine fkgq_wiredBulkCollapse_n1 q t (zero_lt_one.trans_le hq)
+    (fun n hn => ecz_box_edge_pos d hd hn) L hL0 hL1 In ?_ δ ?_ ?_ ?_ ?_
   · intro n x hx
     change x ∈ ocs_wiredBulkSet d n at hx
     rw [ocs_wiredBulkSet, Finset.mem_image] at hx
     obtain ⟨eb, heb, rfl⟩ := hx
     exact ocs_innerEdgeLE_mem_edgeFinset d _ eb heb
-  · exact fun n => fkgq_wiredDelta_nonneg N e q t n
+  · exact fun _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
   · exact fkgq_wiredDelta_tendsto_zero hd N e he q hq t
   · intro n x hx
     change x ∈ ocs_wiredBulkSet d n at hx
@@ -1541,7 +1536,8 @@ lemma fkgq_genuineWiredCollapse (hd : 1 ≤ d) (N : ℕ)
           rw [boxGraph, SimpleGraph.comap_adj, huv] at heb
           simp at heb
     rw [abs_le]
-    constructor <;> linarith [fkgq_wiredDelta_nonneg N e q t n]
+    have hnn : 0 ≤ δ n := Finset.sum_nonneg fun _ _ => abs_nonneg _
+    constructor <;> linarith
   · have hcard : ∀ n, (In n).card =
         (boxGraph d (n - Nat.sqrt n - 1)).edgeFinset.card := fun n =>
       Finset.card_image_of_injective _ (dfi_innerEdgeLE_injective d _)
