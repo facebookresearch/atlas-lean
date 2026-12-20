@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/poisson-random-field-model/split-population.md"}], "id": "af_660ee02c81e7b58bc98507cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Diffusion.MultiPopulation.splitPopulation"}}]}

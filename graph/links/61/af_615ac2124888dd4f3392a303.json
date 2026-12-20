@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/congr-step.md"}], "id": "af_615ac2124888dd4f3392a303", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CongruenceClosureWanted.congrStep"}}]}

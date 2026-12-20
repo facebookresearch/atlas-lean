@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/logics-with-henkin-quantifiers/a-sentence-is-valid-if-it-is-true-in-eve.md"}], "id": "af_b8da706808f81d04a72edb83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Henkin.Sentence.Valid"}}]}

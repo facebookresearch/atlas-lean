@@ -8,7 +8,7 @@ Theory of computation asks three related questions: **What can be computed at al
 
 **Computational complexity** asks how much [time, space, or other resources](complexity-classes/time-and-space-complexity-classes/README.md) a solution needs. SAT is decidable by trying every assignment; the [Cook–Levin theorem](np-completeness/cook-levin/README.md) shows that a polynomial-time algorithm for SAT would give one for every problem in NP. The [NP-completeness catalog](np-completeness/README.md) follows those reductions across many kinds of problems.
 
-The boundaries are about the question, not the machine. A Turing-machine simulation can show that two models compute the same things; measuring the simulation's overhead turns it into a complexity result. Reductions serve both areas: they can transfer [undecidability](undecidable-problems/README.md), or transfer hardness under a resource bound. [Descriptive complexity](descriptive-complexity/README.md) makes another connection: it characterizes complexity classes by what logical languages can express.
+The boundaries are about the question, not the machine. A Turing-machine simulation can show that two models compute the same things; measuring the simulation's overhead turns it into a complexity result. Reductions serve both areas: they can transfer [undecidability](undecidable-problems/README.md), or transfer hardness under a resource bound. [Descriptive complexity](computational-complexity/descriptive-complexity/README.md) makes another connection: it characterizes complexity classes by what logical languages can express.
 
 - [Turing machines](turing-machines/README.md)
 - [Equivalence of models of computation](equivalence-of-models/README.md)
@@ -27,7 +27,6 @@ The boundaries are about the question, not the machine. A Turing-machine simulat
 - [Communication complexity](communication-complexity/README.md)
 - [Boolean circuit complexity](circuit-complexity/README.md)
 - [Algebraic complexity](algebraic-complexity/README.md)
-- [Descriptive complexity](descriptive-complexity/README.md)
 - [Kolmogorov complexity](kolmogorov-complexity/README.md)
 - [NP-completeness](np-completeness/README.md)
 - [Probabilistically checkable proofs and inapproximability](pcp-and-inapproximability/README.md)

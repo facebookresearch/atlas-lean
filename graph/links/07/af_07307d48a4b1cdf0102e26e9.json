@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/hash-constructions-and-idealized-models/absorb-append.md"}], "id": "af_07307d48a4b1cdf0102e26e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Sponge.absorb_append"}}]}

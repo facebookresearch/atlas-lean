@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/nyquist-shannon-sampling-theorem/sampling-kernel-sin.md"}], "id": "af_69fc51229f8d3ad6a59ad6f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.samplingKernelSin"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/rellich-kondrachov-theorem/mem-rellich-ball-of-support.md"}], "id": "af_8cb8cd8b9e99f961c85388c1", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.RellichKondrachov.memRellichBall_of_support"}}]}

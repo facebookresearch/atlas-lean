@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/kernel/kernel-slot-words-eq-span.md"}], "id": "af_a06d0c86317d9e3f18ff0f81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "exteriorPower.kernelSlotWords_eq_span"}}]}

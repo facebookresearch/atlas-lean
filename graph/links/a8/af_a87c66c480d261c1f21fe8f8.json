@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/dependence-on-initial-data/continuous-on-linear-solution-operator.md"}], "id": "af_a87c66c480d261c1f21fe8f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ODE.continuousOn_linearSolutionOperator"}}]}

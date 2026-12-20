@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/present-value-of-dated-cash-flows/present-value-linear.md"}], "id": "af_3254f869a334babf3c50d6ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.presentValue_linear"}}]}

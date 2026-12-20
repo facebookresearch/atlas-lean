@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/indian-buffet-process/measure-real-history-count-eq-lof-prob.md"}], "id": "af_5b778545c9c4b07f3a8910be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.IndianBuffet.measureReal_historyCount_eq_lofProb"}}]}

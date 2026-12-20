@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/neighbor-joining/to-unrooted-binary-tree-iso.md"}], "id": "af_ef9b7baaf3ea6f312d202032", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.TreeBridge.toUnrootedBinaryTree_iso"}}]}

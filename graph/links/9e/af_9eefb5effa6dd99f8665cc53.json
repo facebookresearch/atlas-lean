@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/modules/bijective-of-surjective-of-smul-eq.md"}], "id": "af_9eefb5effa6dd99f8665cc53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RingHom.bijective_of_surjective_of_smul_eq"}}]}

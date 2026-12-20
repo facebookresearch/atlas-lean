@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-complex-homology/exact-at-iff-is-zero-homology-sc.md"}], "id": "af_b5b8577d3bd82f94e483673c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.exactAt_iff_isZero_homology_sc'"}}]}

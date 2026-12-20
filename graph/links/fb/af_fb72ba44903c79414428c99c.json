@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/diagonal-properties/is-unit-of-matrix-diagonal.md"}], "id": "af_fb72ba44903c79414428c99c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.isUnit_ofMatrix_diagonal"}}]}

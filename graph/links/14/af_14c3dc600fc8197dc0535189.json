@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/splitting-iteration-matrix-eq.md"}], "id": "af_14c3dc600fc8197dc0535189", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.splitting_iterationMatrix_eq"}}]}

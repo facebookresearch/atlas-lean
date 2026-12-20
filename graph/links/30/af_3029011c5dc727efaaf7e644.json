@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/2-3-tree/flatten-aux-eq.md"}], "id": "af_3029011c5dc727efaaf7e644", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TwoThreeTree.flattenAux_eq"}}]}

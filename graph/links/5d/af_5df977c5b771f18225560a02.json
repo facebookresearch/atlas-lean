@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtverdier-quotients/right.md"}], "id": "af_5df977c5b771f18225560a02", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTVerdierQuotients.StableExactSequence.right"}}]}
