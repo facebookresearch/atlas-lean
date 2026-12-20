@@ -26,9 +26,9 @@ information from a source history to the target sample, given the target history
 ## Main results
 
 * `WantedExt.Biology.TransferEntropyDelayWanted.transferEntropySPO_maximal_at_interactionDelay`:
-  the single-delay conditional independence assumption implies maximality at the interaction
-  delay for jointly stationary processes with sufficient delay states. A unique positive-lag
-  maximizer therefore equals the interaction delay.
+  for measurable processes with finite delay dimensions `dx, dy : ℕ` and `0 < δ`, the
+  single-delay conditional independence assumption `hsingleDelay` implies maximality at `δ`.
+  A unique positive-lag maximizer therefore equals `δ`.
 
 ## References
 
@@ -313,7 +313,7 @@ private theorem conditional_zero_swap {Z S A B : Type*}
     (κ ×ₖ η) (by rw [hfst]; exact hf), Kernel.fst_prod, Kernel.snd_prod]
   exact InformationTheory.klDiv_eq_zero_iff.mpr (by rw [hfst]; exact hf)
 
-/-- For jointly stationary processes with sufficient delay states and a single positive
+/-- For measurable processes with finite delay dimensions `dx, dy : ℕ` and a single positive
 interaction delay `δ`, self-prediction-optimal transfer entropy is largest at `δ` among positive
 integer source lags. Thus `δ` is a maximizer, and a unique maximizer recovers `δ`.
 
@@ -335,19 +335,17 @@ the corresponding conditional independence instead of the causal graph.
 Sources: M. Wibral et al., "Measuring information-transfer delays", PLoS ONE 8(2) (2013), e55809,
 Theorem 1 and Methods, Eqs. (6)–(12), https://doi.org/10.1371/journal.pone.0055809;
 T. Schreiber, "Measuring information transfer", Physical Review Letters 85 (2000), 461–464,
-https://doi.org/10.1103/PhysRevLett.85.461. -/
+https://doi.org/10.1103/PhysRevLett.85.461.
+The theorem proved here derives the delay maximality directly from the single-delay conditional
+independence `hsingleDelay` and `0 < δ`, without requiring `0 < dx`, `0 < dy`, joint stationarity,
+or own-future state sufficiency. -/
 public theorem transferEntropySPO_maximal_at_interactionDelay
     {Ω α β : Type*} [MeasurableSpace Ω]
     [MeasurableSpace α] [StandardBorelSpace α]
     [MeasurableSpace β] [StandardBorelSpace β]
     (μ : ProbabilityMeasure Ω) (X : ℤ → Ω → α) (Y : ℤ → Ω → β)
     (hX : ∀ t, Measurable (X t)) (hY : ∀ t, Measurable (Y t))
-    (dx dy δ : ℕ) (hdx : 0 < dx) (hdy : 0 < dy) (hδ : 0 < δ)
-    (hstationary : ∀ (n : ℕ) (s : Fin n → ℤ) (r : ℤ),
-      μ.map (fun ω (i : Fin n) ↦ (X (s i + r) ω, Y (s i + r) ω)) =
-        μ.map (fun ω (i : Fin n) ↦ (X (s i) ω, Y (s i) ω)))
-    (hXstate : OwnFutureSufficient μ X dx)
-    (hYstate : OwnFutureSufficient μ Y dy)
+    (dx dy δ : ℕ) (hδ : 0 < δ)
     (hsingleDelay : ∀ (t : ℤ) (n : ℕ) (s : Fin n → ℤ), (∀ i, s i < t) →
       InformationTheory.conditionalMutualInformation (μ.map (fun ω ↦
         ((delayState X dx (t - (δ : ℤ)) ω, delayState Y dy (t - 1) ω),
@@ -362,11 +360,6 @@ public theorem transferEntropySPO_maximal_at_interactionDelay
         ∀ u : ℕ, 0 < u → IsMaxOn (transferEntropySPO μ X Y dx dy t)
           {v : ℕ | 0 < v} u → u = δ)
     := by
-  have _ := hdx
-  have _ := hdy
-  have _ := hstationary
-  have _ := hXstate
-  have _ := hYstate
   classical
   let := μ.nonempty
   let := (μ.nonempty.map (X 0))
