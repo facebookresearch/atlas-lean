@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/payoff-computations-for-perfect-information-tree/induced-game-payoff-leaf.md"}], "id": "af_2d1ee107dc57da991f1bf1ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PerfectInfoGame.inducedGame_payoff_leaf"}}]}

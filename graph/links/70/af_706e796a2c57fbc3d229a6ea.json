@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/compact/left-regular-bijective.md"}], "id": "af_706e796a2c57fbc3d229a6ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.AdjointableOperator.leftRegular_bijective"}}]}

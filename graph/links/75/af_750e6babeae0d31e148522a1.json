@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/computation-tree-logic/forall-globally.md"}], "id": "af_750e6babeae0d31e148522a1", "object": [{"location": {"declaration": "Cslib.CTL.Formula.forallGlobally"}}]}

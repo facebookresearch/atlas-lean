@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/clifford-group/symmetric-binary-matrix-plus-a-diagonal-is-a-gram-matrix.md"}], "id": "af_8568a022e6b725c4695c43e0", "object": [{"location": {"declaration": "Matrix.exists_diagonal_add_eq_mul_transpose"}}]}

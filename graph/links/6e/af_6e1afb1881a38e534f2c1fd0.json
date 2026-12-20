@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/null-space/mem-radical-space-iff-self-inner-eq-zero.md"}], "id": "af_6e1afb1881a38e534f2c1fd0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.mem_radicalSpace_iff_self_inner_eq_zero"}}]}

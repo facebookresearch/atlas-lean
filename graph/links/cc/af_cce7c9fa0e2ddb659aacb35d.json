@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/not-yet-classified/basic/stable.md"}], "id": "af_cce7c9fa0e2ddb659aacb35d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.MajorityDynamics.Stable"}}]}

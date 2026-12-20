@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/logics-with-henkin-quantifiers/realize.md"}], "id": "af_fe90c03b9bb23895476f4188", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Henkin.Prefix.Realize"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/private-information-retrieval/query-law-3.md"}], "id": "af_b67f5cf3f5b0e28de79b4783", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PrivateInformationRetrieval.UniformScheme.queryLaw"}}]}

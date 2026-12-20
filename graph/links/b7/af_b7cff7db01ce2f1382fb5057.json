@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/umlaufsatz-rotation/uc-rot-set-mem-iff.md"}], "id": "af_b7cff7db01ce2f1382fb5057", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.uc_rotSet_mem_iff"}}]}

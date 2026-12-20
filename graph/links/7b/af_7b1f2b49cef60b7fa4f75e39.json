@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/support/support-ideal-eq-comap-of-equiv-inner-pr.md"}], "id": "af_7b1f2b49cef60b7fa4f75e39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.supportIdeal_eq_comap_of_equiv_innerPreserving_surjective"}}]}

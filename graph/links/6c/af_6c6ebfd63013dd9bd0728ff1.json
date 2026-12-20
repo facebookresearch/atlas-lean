@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/energy-balance-of-rlc-networks/source-absorbed-power.md"}], "id": "af_6c6ebfd63013dd9bd0728ff1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.NetworkStorageBalance.sourceAbsorbedPower"}}]}

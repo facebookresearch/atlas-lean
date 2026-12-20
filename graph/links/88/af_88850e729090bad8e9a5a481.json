@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/global-progress-for-session-typing-with-prioriti/subst-endpoint.md"}], "id": "af_88850e729090bad8e9a5a481", "object": [{"location": {"declaration": "Cslib.SessionTypes.Endpoint.RankedType.subst_endpoint"}}]}

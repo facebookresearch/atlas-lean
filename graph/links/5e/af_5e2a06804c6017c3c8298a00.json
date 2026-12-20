@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/subset-sum/exact-subset-sum-optimal.md"}], "id": "af_5e2a06804c6017c3c8298a00", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ExactSubsetSum.exactSubsetSum_optimal"}}]}

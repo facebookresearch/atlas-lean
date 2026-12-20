@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-fourier-coeff-const-mul.md"}], "id": "af_d517a928c2f564ddd0ee6249", "object": [{"location": {"declaration": "BooleanCube.boolFourierCoeff_const_mul"}}]}

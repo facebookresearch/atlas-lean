@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/foundations-and-constructions/one-instrument-constructions/compass-only-point-constructions/finite.md"}], "id": "af_9c69a67e255a63fec012b398", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.CompassConstruction.Step.finite"}}]}

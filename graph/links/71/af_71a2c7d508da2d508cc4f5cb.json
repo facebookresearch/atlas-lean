@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/green-hackenbush-tree-value/fill.md"}], "id": "af_71a2c7d508da2d508cc4f5cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GreenHackenbush.Forest.Context.fill"}}]}

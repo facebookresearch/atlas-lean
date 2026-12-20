@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/normalization-by-evaluation-and-binders/normalization-by-evaluation/is-canonical.md"}], "id": "af_3553f308dc6ae4ffb2b023b4", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Stlc.IsCanonical"}}]}

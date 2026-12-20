@@ -26,13 +26,13 @@ Applying this to $h = \mathbf{1}_{f = a}$ for a measurable classifier $f : \math
 ## Depends on
 
 - [Certified radius for randomized smoothing](../randomized-smoothing-the-certified-radius/smoothed-prob-lt-of-norm-lt-quantile.md)
-- [Gaussian Neyman–Pearson shift bound](../../../../Probability/distributions/continuous/translates-and-affine-images-of-the-standard-gau/std-gaussian-shift-lower.md)
+- [Gaussian Neyman–Pearson shift bound](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/translates-and-affine-images-of-the-standard-gau/std-gaussian-shift-lower.md)
 - [Neyman–Pearson lemma](../../../../Probability/hypothesis-testing/neyman-pearson-dominated-two-simple.md)
 
 ## Proof depends on
 
 - [Certified radius for randomized smoothing](../randomized-smoothing-the-certified-radius/smoothed-prob-lt-of-norm-lt-quantile.md)
-- [Gaussian Neyman–Pearson shift bound](../../../../Probability/distributions/continuous/translates-and-affine-images-of-the-standard-gau/std-gaussian-shift-lower.md)
+- [Gaussian Neyman–Pearson shift bound](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/translates-and-affine-images-of-the-standard-gau/std-gaussian-shift-lower.md)
 - [Neyman–Pearson lemma](../../../../Probability/hypothesis-testing/neyman-pearson-dominated-two-simple.md)
 
 ## Sources

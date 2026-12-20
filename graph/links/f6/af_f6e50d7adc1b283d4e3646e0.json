@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/semantic-security-and-indistinguishability/ind-exp.md"}], "id": "af_f6e50d7adc1b283d4e3646e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.SemanticSecurity.indExp"}}]}

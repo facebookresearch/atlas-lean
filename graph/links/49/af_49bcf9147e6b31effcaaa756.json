@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/compactly-generated-prod-eq.md"}], "id": "af_49bcf9147e6b31effcaaa756", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.CWComplex.compactlyGenerated_prod_eq"}}]}

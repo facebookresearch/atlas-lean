@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/coherence-of-the-native-module-universe-lift/ulift-functor-comp-iso-zero-right.md"}], "id": "af_8e19caa53eed6c68b03cb459", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.uliftFunctorCompIso_zero_right"}}]}

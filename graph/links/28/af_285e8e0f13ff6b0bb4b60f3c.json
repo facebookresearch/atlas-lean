@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/dynamic-table/table-delete-well-formed.md"}], "id": "af_285e8e0f13ff6b0bb4b60f3c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicTable.tableDelete_wellFormed"}}]}

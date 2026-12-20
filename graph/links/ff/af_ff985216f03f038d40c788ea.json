@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/empirical-risk-minimization/is-erm-erm-idx.md"}], "id": "af_ff985216f03f038d40c788ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.isERM_ermIdx"}}]}

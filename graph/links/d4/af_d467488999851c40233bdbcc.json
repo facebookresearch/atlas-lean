@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/jinvariant-determines-homothety/is-homothetic-of-j-invariant-eq.md"}], "id": "af_d467488999851c40233bdbcc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.isHomothetic_of_jInvariant_eq"}}]}
