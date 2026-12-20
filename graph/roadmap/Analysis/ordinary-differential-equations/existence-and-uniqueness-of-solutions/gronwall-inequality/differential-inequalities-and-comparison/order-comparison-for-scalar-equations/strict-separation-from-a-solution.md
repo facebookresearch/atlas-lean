@@ -4,7 +4,8 @@ Let $u$ solve $u^{\prime}=f(t,u)$ on $[t_0,T)$, and let $b$ be a strict upper so
 
 ## Depends on
 
-- [Strict upper and lower solutions of a scalar ODE](strict-lower-and-upper-solutions.md)
+- [Strict upper solution of a scalar ODE](strict-upper-solution.md)
+- [Strict lower solution of a scalar ODE](strict-lower-solution.md)
 - [Fréchet derivative at a point](../../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
