@@ -23,3 +23,4 @@ Bernoulli and two-point laws, Bernoulli trials and random subsets, the binomial 
 - [The derivative of a binomial expectation is positive on `(0, 1)`](sum-sub-mul-binomial-pos.md)
 - [The extended hypergeometric law and its confidence intervals](extended-hypergeometric/README.md)
 - [Sharp quarter bound for a fair binomial split](integral-min-sub-of-has-law-fair-binomia.md)
+- [Moments of zero–one random variables](moments-of-zero-one-random-variables/README.md)
