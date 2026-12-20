@@ -26,7 +26,7 @@ Write $\leadsto$ for elaboration, $\le$ for subtyping with a coercion, and $\Ome
 
     The substitution is simultaneous. For an empty list the witness condition is vacuous and the substitution changes nothing.
 
-In both matching (`U-match`) and type refinement (`S-where-typ`), the notation for substitution in a semantic signature includes taking its $\beta\eta$ normal form afterwards.
+Every use of substitution, as in matching (`U-match`), type refinement (`S-where-typ`), `M-app` and `U-funct`, includes taking the $\beta\eta$ normal form afterwards.
 
 ## Depends on
 
@@ -39,7 +39,8 @@ In both matching (`U-match`) and type refinement (`S-where-typ`), the notation f
 
 - [Validity of target judgments for ML modules](ml-module-target-validity.md)
 - [Weakening of target judgments for ML modules](ml-module-target-weakening.md)
-- [Kinding under parallel type substitution for ML modules](ml-module-target-type-substitution.md) for the instantiated signature in `U-match` and the refined signature in `S-where-typ`.
+- [Kinding under parallel type substitution for ML modules](ml-module-target-type-substitution.md) for the substituted types in `U-match`, `S-where-typ`, `M-app` and `U-funct`.
+- [Kinding is preserved by βη-reduction for ML modules](ml-module-target-reduction-kinding.md) for the normal forms taken after each of these substitutions.
 
 ## Sources
 
