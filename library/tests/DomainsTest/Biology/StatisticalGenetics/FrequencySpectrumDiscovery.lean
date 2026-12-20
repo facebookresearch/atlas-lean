@@ -49,7 +49,7 @@ private theorem multiplicities_supported : ∀ x ∉ frequencies, multiplicities
 example : expectSpectrum frequencies multiplicities 2
     (fun c => (spectrumCount frequencies multiplicities c 1 : ℝ)) = 9 / 8 := by
   have he := (expectedSpectrum_discoveryCurve frequencies multiplicities
-    frequencies_valid multiplicities_supported).1 2 1 (by decide) (by decide)
+    frequencies_valid).1 2 1 (by decide) (by decide)
   have hv : (∑ x ∈ frequencies, (multiplicities x : ℝ) * binomPmf 2 x 1) = 9 / 8 := by
     norm_num [frequencies, multiplicities, binomPmf]
   exact he.trans hv
@@ -57,7 +57,7 @@ example : expectSpectrum frequencies multiplicities 2
 example : expectSpectrum frequencies multiplicities 2
     (fun c => (spectrumCount frequencies multiplicities c 2 : ℝ)) = 11 / 16 := by
   have he := (expectedSpectrum_discoveryCurve frequencies multiplicities
-    frequencies_valid multiplicities_supported).1 2 2 (by decide) (by decide)
+    frequencies_valid).1 2 2 (by decide) (by decide)
   have hv : (∑ x ∈ frequencies, (multiplicities x : ℝ) * binomPmf 2 x 2) = 11 / 16 := by
     norm_num [frequencies, multiplicities, binomPmf]
   exact he.trans hv
@@ -65,7 +65,7 @@ example : expectSpectrum frequencies multiplicities 2
 example : expectSpectrum frequencies multiplicities 2
     (fun c => (distinctCount frequencies multiplicities c : ℝ)) = 29 / 16 := by
   have he := (expectedSpectrum_discoveryCurve frequencies multiplicities
-    frequencies_valid multiplicities_supported).2.1 2
+    frequencies_valid).2.1 2
   have hd : discovery frequencies multiplicities 2 = 29 / 16 := by
     norm_num [discovery, frequencies, multiplicities]
   exact he.trans hd
@@ -74,7 +74,7 @@ example : discovery frequencies multiplicities 2 - discovery frequencies multipl
     9 / 16 ∧ expectSpectrum frequencies multiplicities 2
       (fun c => (spectrumCount frequencies multiplicities c 1 : ℝ)) / 2 = 9 / 16 := by
   have he := (expectedSpectrum_discoveryCurve frequencies multiplicities
-    frequencies_valid multiplicities_supported).2.2.1 1
+    frequencies_valid).2.2.1 1
   have hv : (∑ x ∈ frequencies, (multiplicities x : ℝ) * x * (1 - x) ^ 1) = 9 / 16 := by
     norm_num [frequencies, multiplicities]
   have hd : discovery frequencies multiplicities 2 - discovery frequencies multiplicities 1 =
@@ -87,12 +87,12 @@ example : discovery frequencies multiplicities 2 ≤ discovery frequencies multi
     discovery frequencies multiplicities 6 - discovery frequencies multiplicities 5 ≤
       discovery frequencies multiplicities 3 - discovery frequencies multiplicities 2 := by
   have he := (expectedSpectrum_discoveryCurve frequencies multiplicities
-    frequencies_valid multiplicities_supported).2.2.2.1
+    frequencies_valid).2.2.2.1
   exact ⟨he.1 (by decide), he.2 (by decide)⟩
 
 example : Filter.Tendsto (discovery frequencies multiplicities) Filter.atTop (nhds 3) := by
   have he := (expectedSpectrum_discoveryCurve frequencies multiplicities
-    frequencies_valid multiplicities_supported).2.2.2.2.1
+    frequencies_valid).2.2.2.2.1
   have hc : (∑ x ∈ frequencies, (multiplicities x : ℝ)) = 3 := by
     norm_num [frequencies, multiplicities]
   simpa only [hc] using he
@@ -102,7 +102,7 @@ example : expectSpectrum frequencies multiplicities 3
       3 * (histMoment frequencies multiplicities 1 -
         2 * histMoment frequencies multiplicities 2 + histMoment frequencies multiplicities 3) := by
   have he := (expectedSpectrum_discoveryCurve frequencies multiplicities
-    frequencies_valid multiplicities_supported).2.2.2.2.2.1 3 1 (by decide) (by decide)
+    frequencies_valid).2.2.2.2.2.1 3 1 (by decide) (by decide)
   have hv : (3 : ℝ) * ∑ t ∈ range 3, ((2 : ℕ).choose t : ℝ) * (-1) ^ t *
       histMoment frequencies multiplicities (1 + t) =
       3 * (histMoment frequencies multiplicities 1 -
@@ -115,7 +115,7 @@ example : discovery frequencies multiplicities 3 =
     3 * histMoment frequencies multiplicities 1 -
       3 * histMoment frequencies multiplicities 2 + histMoment frequencies multiplicities 3 := by
   have he := (expectedSpectrum_discoveryCurve frequencies multiplicities
-    frequencies_valid multiplicities_supported).2.2.2.2.2.2.1 3
+    frequencies_valid).2.2.2.2.2.2.1 3
   have hv : (∑ j ∈ Icc 1 3, (-1 : ℝ) ^ (j + 1) * ((3 : ℕ).choose j : ℝ) *
       histMoment frequencies multiplicities j) =
       3 * histMoment frequencies multiplicities 1 -
@@ -131,7 +131,7 @@ example (Y : Finset ℝ) (g : ℝ → ℕ) (hY : ∀ x ∈ Y, 0 < x ∧ x ≤ 1)
       expectSpectrum frequencies multiplicities 2
         (fun c => (spectrumCount frequencies multiplicities c 1 : ℝ)) := by
   apply (expectedSpectrum_discoveryCurve frequencies multiplicities
-    frequencies_valid multiplicities_supported).2.2.2.2.2.2.2.1 Y frequencies g multiplicities
+    frequencies_valid).2.2.2.2.2.2.2.1 Y frequencies g multiplicities
     hY hg frequencies_valid multiplicities_supported 2
   · intro j hj
     have hj' : j = 1 ∨ j = 2 := by have := mem_Icc.mp hj; omega
@@ -151,7 +151,7 @@ example (k : ℕ) : ∃ (Y Z : Finset ℝ) (g q : ℝ → ℕ),
         expectSpectrum Z q k (fun c => (spectrumCount Z q c i : ℝ))) ∧
     ∃ N : ℕ, k < N ∧ discovery Y g N ≠ discovery Z q N := by
   have he := expectedSpectrum_discoveryCurve frequencies multiplicities
-    frequencies_valid multiplicities_supported
+    frequencies_valid
   obtain ⟨Y, Z, g, q, hY, hg, hZ, hq, hm, hd⟩ := he.2.2.2.2.2.2.2.2 k
   exact ⟨Y, Z, g, q, hY, hg, hZ, hq,
     he.2.2.2.2.2.2.2.1 Y Z g q hY hg hZ hq k hm, hd⟩

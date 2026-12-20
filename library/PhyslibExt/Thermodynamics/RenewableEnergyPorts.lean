@@ -225,12 +225,11 @@ lemma receiverLoss_gt_at_large {U K Ta α G : ℝ} (hU : 0 ≤ U) (hK : 0 < K)
   linarith
 
 /-- Stagnation temperature existence and uniqueness: for `Ta, G > 0`,
-`α ∈ (0, 1]`, `U ≥ 0`, `K > 0`, there is a unique `Tstag > Ta` with
-`loss(Tstag) = α * G`. -/
+`α > 0` (no `α ≤ 1` bound is needed), `U ≥ 0`, `K > 0`, there is a unique
+`Tstag > Ta` with `loss(Tstag) = α * G`. -/
 lemma receiver_stagnationTemperature {Ta G α U K : ℝ} (hTa : 0 < Ta)
-    (hG : 0 < G) (hα0 : 0 < α) (hα1 : α ≤ 1) (hU : 0 ≤ U) (hK : 0 < K) :
+    (hG : 0 < G) (hα0 : 0 < α) (hU : 0 ≤ U) (hK : 0 < K) :
     ∃! Tstag : ℝ, Ta < Tstag ∧ receiverLoss U K Ta Tstag = α * G := by
-  have _ := hα1
   have hαG : 0 < α * G := mul_pos hα0 hG
   have hpos : 0 < α * G / K := div_pos hαG hK
   have hle : Ta ≤ Ta + 2 * (Real.sqrt (Real.sqrt (α * G / K))) := by
@@ -279,13 +278,12 @@ noncomputable def receiverObjective (α G U K Ta T : ℝ) : ℝ :=
 
 /-- The receiver objective vanishes at both endpoints `T = Ta`
 and at any stagnation temperature `Tstag` with
-`loss(Tstag) = α * G` (for `G ≠ 0`, `Tstag ≠ 0`). -/
-lemma receiver_objective_endpoints {Ta G α U K Tstag : ℝ} (hG : G ≠ 0)
-    (hTa : Ta ≠ 0) (hT : Tstag ≠ 0) (hstag : receiverLoss U K Ta Tstag = α * G) :
+`loss(Tstag) = α * G` (for `G ≠ 0`, `Tstag ≠ 0`; `_hG` and `_hT` are retained
+with leading underscores so the quotients by `G` and `Tstag` are nondegenerate). -/
+lemma receiver_objective_endpoints {Ta G α U K Tstag : ℝ} (_hG : G ≠ 0)
+    (hTa : Ta ≠ 0) (_hT : Tstag ≠ 0) (hstag : receiverLoss U K Ta Tstag = α * G) :
     receiverObjective α G U K Ta Ta = 0 ∧
       receiverObjective α G U K Ta Tstag = 0 := by
-  have _ := hG
-  have _ := hT
   have hTa1 : Ta / Ta = 1 := div_self hTa
   constructor
   · unfold receiverObjective Chemistry.Thermodynamics.carnotEfficiency

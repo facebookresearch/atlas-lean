@@ -437,22 +437,23 @@ whenever any member does, the pool scores `-∞` exactly when all members assign
 zero probability, and over `n ≥ 1` occasions the pool's extended average score is
 at least the mean of its members' extended average scores.
 
-For the binned log score and the equal-weight pool used in the forecasting challenge, see M. A.
+Note `0 < B` follows automatically from `∑ b, q b = 1`, and the ensemble inequalities need only
+nonnegativity of `ps` and `fs` without requiring unit bin sums. For the binned log score and
+the equal-weight pool used in the forecasting challenge, see M. A.
 Johansson et al., ‘An open challenge to advance probabilistic forecasting for dengue epidemics’,
 PNAS 116 (2019), Materials and Methods and Results, https://doi.org/10.1073/pnas.1909865116. Strict
 propriety, the KL shortfall identities, and the pointwise and averaged linear-pool bounds, including
 the zero-probability cases, are derived here. -/
 public theorem binnedLogScore_propriety_ensembleAdvantage
-    {B : ℕ} (hB : 0 < B)
+    {B : ℕ}
     {J : ℕ} (hJ : 0 < J)
     {n : ℕ} (hn : 0 < n)
     (q : Fin B → ℝ) (hq : ∀ b, 0 ≤ q b) (hq1 : ∑ b, q b = 1)
     (p : Fin B → ℝ) (hp0 : ∀ b, 0 ≤ p b)
     (hpq : ∀ b, 0 < q b → 0 < p b) (hp1 : ∑ b, p b = 1)
     (pAll : Fin B → ℝ) (hpAll0 : ∀ b, 0 ≤ pAll b) (hpAll1 : ∑ b, pAll b = 1)
-    (ps : Fin J → Fin B → ℝ) (hps : ∀ j b, 0 ≤ ps j b) (hps1 : ∀ j, ∑ b, ps j b = 1)
+    (ps : Fin J → Fin B → ℝ) (hps : ∀ j b, 0 ≤ ps j b)
     (fs : Fin n → Fin J → Fin B → ℝ) (hfs : ∀ i j b, 0 ≤ fs i j b)
-    (hfs1 : ∀ i j, ∑ b, fs i j b = 1)
     (o : Fin B) (os : Fin n → Fin B) :
     (expectedScore q q - expectedScore q p = klDivergence q p)
       ∧ (expectedScore q p = expectedScore q q ↔ p = q)
@@ -466,9 +467,6 @@ public theorem binnedLogScore_propriety_ensembleAdvantage
       ∧ ((∑ j, avgScoreE (fun i => fs i j) os) / ((J : ℝ) : EReal)
           ≤ avgScoreE (fun i => linearPool (fs i)) os)
     := by
-  have _ := hB
-  have _ := hps1
-  have _ := hfs1
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact expectedScore_sub_expectedScore hq hpq
   · exact expectedScore_eq_iff hq hp0 hpq hq1 hp1

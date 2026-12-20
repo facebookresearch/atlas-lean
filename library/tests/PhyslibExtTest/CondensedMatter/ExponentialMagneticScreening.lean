@@ -248,7 +248,7 @@ private theorem screening_instance :
     (μ₀ := 1) (n := 1) (m := 1) (q := 1) (B₀ := 2) (lambda := 1)
     (b := bfun) (B := Bfun) (J := Jfun)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) hLam
-    hcont hsmooth hbound hsurf hB hJsmooth hAmp hLon
+    hcont hsmooth hbound hsurf hB hAmp hLon
   simpa using h
 
 private theorem screening_instance2 :
@@ -413,7 +413,7 @@ private theorem screening_instance2 :
     (μ₀ := 1) (n := 1) (m := 4) (q := 1) (B₀ := 2) (lambda := 2)
     (b := bfun2) (B := Bfun2) (J := Jfun2)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) hLam
-    hcont hsmooth hbound hsurf hB hJsmooth hAmp hLon
+    hcont hsmooth hbound hsurf hB hAmp hLon
   simpa using h
 
 example : bfun 0 = 2 * Real.exp (-(0:ℝ) / 1) ∧ bfun 1 = 2 * Real.exp (-(1:ℝ) / 1) :=

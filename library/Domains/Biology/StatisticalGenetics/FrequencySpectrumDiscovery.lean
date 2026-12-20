@@ -440,14 +440,16 @@ alleles, each site independently Binomial (`siteSampleProb`), and let `Fᵢ`
    a cohort of `k` alleles, and for every `k` there are two such histograms whose
    discovery curves differ at some `N > k`.
 
+Values of `h` outside `X` do not enter any sum over `X`, so no separate `∀ x ∉ X, h x = 0`
+hypothesis is needed.
+
 Source: Zou et al. (2016), https://doi.org/10.1038/ncomms13293. Zou et al. describe the expected
 spectrum and the expected number of distinct variants. Their variant-frequency histogram uses
 fractions of variants; the formulas here use numbers of sites at positive frequencies. The increment
 and singleton identities, monotonicity, concavity, limit and moment results are not attributed to
 the paper. -/
 public theorem expectedSpectrum_discoveryCurve (X : Finset ℝ) (h : ℝ → ℕ)
-    (hX : ∀ x ∈ X, 0 < x ∧ x ≤ 1)
-    (hsupp : ∀ x ∉ X, h x = 0) :
+    (hX : ∀ x ∈ X, 0 < x ∧ x ≤ 1) :
     -- 1. Expected spectrum.
     (∀ (k i : ℕ), 1 ≤ i → i ≤ k →
       expectSpectrum X h k (fun c => (spectrumCount X h c i : ℝ)) =
@@ -488,7 +490,6 @@ public theorem expectedSpectrum_discoveryCurve (X : Finset ℝ) (h : ℝ → ℕ
       (∀ j ∈ Finset.Icc 1 k, histMoment X₁ h₁ j = histMoment X₂ h₂ j) ∧
       ∃ N : ℕ, k < N ∧ discovery X₁ h₁ N ≠ discovery X₂ h₂ N
     := by
-  have _ := hsupp
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro k i _ hi
     exact spectrum_formula X h k i hi
