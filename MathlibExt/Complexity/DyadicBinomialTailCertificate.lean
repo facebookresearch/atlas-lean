@@ -32,7 +32,7 @@ def partialSum (N k : Nat) : ℚ := ∑ i ∈ Finset.range N, (i.choose k:ℚ)/(
 /-- **The unaccounted part is an explicit prefix of a Pascal row.**
 Sum the first $k+1$ entries of row $N$ of Pascal's triangle, then divide by $2^N$.
 With the convention that out-of-range entries vanish this applies unchanged at $N=0$
-and $k>N$. For fixed $k$ its numerator grows at most polynomially in the cutoff.
+and $k>N$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 7 exercises, Exercise 1, p. 132,
@@ -41,16 +41,17 @@ for the normalized dyadic weights. -/
 def rest (N k : Nat) : ℚ := (∑ j ∈ Finset.range (k+1), (N.choose j:ℚ))/(2:ℚ)^N
 
 /-- **Every finite binomial-basis moment has an exact dyadic truncation certificate.**
-The normalized sum through $N-1$ plus the displayed residual is one, for any natural $N,k$.
-For any finite rational linear combination the same residuals combine with the coefficients,
-without requiring positive coefficients. This describes the finite identity, not a numerical
-error estimate for arbitrary nonintegral powers.
+For natural numbers $N$ and $k$ let $S_k=\sum_{0\le i<N}\binom{i}{k}/2^{i+1}$ and
+$R_k=2^{-N}\sum_{j=0}^{k}\binom{N}{j}$. Then $S_k+R_k=1$. Moreover, for every finite list of
+pairs $(j,v)$ of a natural index $j$ and a rational coefficient $v$ (repetitions allowed, any
+signs), $\sum v\,S_j+\sum v\,R_j=\sum v$, all three sums taken over the list; the right-hand side
+is the sum of the coefficients (zero for the empty list).
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 7 exercises, Exercise 1, p. 132,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The exercise asks for convergence of
-polynomially weighted dyadic sums. These finite equalities give a discrete refinement for
-binomial-basis weights. -/
+$\sum_{i\ge1} i^c/2^i$ for every $c>0$, including nonintegral powers. It is motivation only for
+this different, finite and normalized identity, which is derived here. -/
 theorem certificate (N k : Nat) (c : List (Nat × ℚ)) :
     partialSum N k+rest N k=1 ∧
     (c.map (fun (j,v) => v*partialSum N j)).sum+(c.map (fun (j,v) => v*rest N j)).sum=
