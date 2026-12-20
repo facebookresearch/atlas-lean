@@ -8,7 +8,9 @@ A constant rule is trivially impartial and has anonymous ballots, so the content
 
 ## Depends on
 
-- [Nomination rules and their axioms](nomination-rule.md)
+- [Nomination rules](nomination-rule.md)
+- [Impartiality of a nomination rule](impartiality.md)
+- [Anonymous ballots for a nomination rule](anonymous-ballots.md)
 
 ## Proof depends on
 
