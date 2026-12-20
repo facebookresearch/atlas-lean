@@ -9,19 +9,21 @@ If $n\ge 3$, some $\alpha\in E^\times$ is both primitive and 1-normal over $\mat
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../../finite-field-existence.md), for the base field and its finite extension.
-- [Field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md), §4 for the $q$-power Frobenius generating the Galois group over $\mathbb F_q$.
+- [The relative Frobenius automorphism](../../../structure-of-finite-fields/frobenius-is-an-automorphism.md) and [its powers as the Galois group](../../../structure-of-finite-fields/galois-group-is-generated-by-frobenius.md), as in the [field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md), §4.
 - [Order of an element of a group](../../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md), applied in $E^\times$.
-- [Finite-dimensional vector space](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md), for the $\mathbb F_q$-space spanned by the conjugates.
+- [Span of a set of vectors](../../../../../LinearAlgebra/bases-and-dimension/span.md) and [finite-dimensional vector spaces](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md), over $\mathbb F_q$.
 
 ## Proof depends on
 
-- Reis–Thomson, Proposition 2.3 (v1, p. 4), relates the dimension of the orbit span to the degree of the Frobenius annihilator. Proposition 3.2 (§3) supplies a character-sum estimate for the simultaneous conditions.
-- Sections 4 and 5 of Reis–Thomson distinguish whether the characteristic divides $n$; they combine estimates and finite checks to cover the existence cases.
-- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../../../../GroupTheory/group-basics/lagrange-theorem.md) and [The integer powers of a group element that equal the identity are the multiples of its order](../../../../../GroupTheory/orders-and-spectra/element-order-divides-exponent.md), for the order obstruction in Lemma 4.5 and Corollary 4.6 (v1, p. 11): if a nonzero element spans a Frobenius-stable line, $\alpha^{q-1}$ is in $\mathbb F_q^\times$.
+- [Orders on Frobenius-stable lines](orders-on-frobenius-lines.md), for the obstruction when $n=2$.
+- [Frobenius annihilators and conjugate spans](frobenius-annihilator.md), for the dimension test.
+- [A joint sieve for a prescribed Frobenius annihilator](primitive-hyperplane-sieve.md), for a generator with annihilator $(X^n-1)/(X-1)$ outside the table on that page.
+- [Quotient rings](../../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md), [powers equal to the identity](../../../../../GroupTheory/orders-and-spectra/element-order-divides-exponent.md) and [the tower law for dimensions](../../../../../LinearAlgebra/bases-and-dimension/tower-law.md), for the order and rank tests in the remaining cases.
+- [Subfields of a finite field](../../../structure-of-finite-fields/subfields-correspond-to-divisors.md) and [isomorphism of finite fields of equal size over a common base](../../../nonempty-alg-equiv-of-card-eq.md), for transferring witnesses.
 
 ## Expansion
 
-Use the two cases of Theorem 1.3 as assembled in Reis–Thomson, §6 (v1, p. 21), keeping the multiplicative order and the orbit span conditions on the same element.
+The sieve separates the squarefree and repeated-factor cases according to whether the characteristic divides $n$. For each of the 19 pairs in its table the remaining check needs a single element with both the specified order and the specified rank, not separate witnesses for the two conditions.
 
 ## Related results
 
@@ -31,4 +33,8 @@ Use the two cases of Theorem 1.3 as assembled in Reis–Thomson, §6 (v1, p. 21)
 
 ## Sources
 
-- L. Reis and D. Thomson, [*Existence of primitive 1-normal elements in finite fields*](https://doi.org/10.1016/j.ffa.2018.02.002), *Finite Fields and Their Applications* **51** (2018), 238–269. Locators refer to the authors’ [arXiv:1710.06131v1](https://arxiv.org/pdf/1710.06131v1): Definition 1.1, p. 2, uses the notion of $k$-normality introduced by S. Huczynska, G. L. Mullen, D. Panario and D. Thomson, as recalled there. Theorem 1.3, p. 3, states both conclusions and is restated on p. 21; Corollary 4.6, p. 11, gives the quadratic case.
+- L. Reis and D. Thomson, [*Existence of primitive 1-normal elements in finite fields*](https://doi.org/10.1016/j.ffa.2018.02.002), *Finite Fields and Their Applications* **51** (2018), 238–269 (not read; unverified).
+- Locators in [arXiv:1710.06131v1](https://arxiv.org/pdf/1710.06131v1) of the same work: for the notion of $k$-normality attributed there to S. Huczynska, G. L. Mullen, D. Panario and D. Thomson, Definition 1.1, p. 2 (not read; unverified); for the two conclusions, Theorem 1.3, p. 3 and §6, p. 21 (not read; unverified).
+- In that version: orbit dimension, Proposition 2.3, p. 4 (not read; unverified); character estimate, Proposition 3.2, §3 (not read; unverified); characteristic cases and finite checks, §§4–5 (not read; unverified); order obstruction and quadratic case, Lemma 4.5 and Corollary 4.6, p. 11 (not read; unverified).
+
+The sieve and finite checks linked above are derived here, not attributed to those locators.
