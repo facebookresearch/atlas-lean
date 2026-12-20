@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GraphTheory.DegreeThreeCriticalCycles
+-- Unfold the two public predicates here to test their precise boundary cases and quantifiers.
+import all MathlibExt.GraphTheory.DegreeThreeCriticalCycles
 
 /-! # Boundary cases for degree three criticality -/
 
