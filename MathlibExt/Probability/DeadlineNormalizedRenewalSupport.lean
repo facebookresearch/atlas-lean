@@ -30,12 +30,15 @@ open Finset Filter
 open scoped Topology
 
 /-- **Fit to a recorded gap histogram with its pass rate omitted.**
-Index $k$ stands for a gap of $k+1$ ticks. Primitive gaps have a probability row on
-indices below $M$, and each renewal is independently retained with probability $p$.
-Only the histogram conditioned on a recorded gap of at most $M$ ticks is supplied.
-The renewal equation sums over the length of a missed first gap. Its first-term
-factor is positive but unknown: it is $p$ divided by the probability of reporting
-by the deadline. Outside the finite range the primitive row is not used.
+`fits M h p` holds when $0<p\le1$ and there are a row $g$, nonnegative below $M$ with
+$\sum_{i<M}g_i=1$, and a factor $a>0$ such that $h_k=a\,g_k+(1-p)\sum_{i<k}g_i\,h_{k-1-i}$ for
+every $k<M$. Outside the finite range the row $g$ is not used.
+
+Read probabilistically, index $k$ stands for a gap of $k+1$ ticks, primitive gaps follow the
+probability row $g$, each renewal is independently retained with probability $p$, and $h$ is
+the histogram conditioned on a recorded gap of at most $M$ ticks. The equation then sums
+over the length of a missed first gap, and $a$ is $p$ divided by the probability of
+reporting by the deadline. The definition states the equation, not this model.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 *Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
@@ -51,12 +54,16 @@ termination_by k
 decreasing_by exact i.isLt
 
 /-- **A deadline-conditioned histogram can conceal misses exactly on an additively closed support.**
-Let $h$ be a nonnegative unit histogram of recorded positive gaps through deadline
-$M$, with no pass rate. Some genuine retention probability strictly below one fits
-exactly when the sum of any two supported gap lengths is supported whenever it is
-within the deadline. In that case every retention probability in an open interval
-immediately below one fits the very same normalized data, with possibly different
-primitive gap laws. No assumption is made that the first or the last bin is positive.
+Let $h$ be nonnegative below $M$, with total mass one there. Some $p<1$ satisfies
+`fits M h p` exactly when the support of $h$ is additively closed in gap lengths: if $h_i>0$,
+$h_j>0$ and $i+j+1<M$, then $h_{i+j+1}>0$ (the gap lengths $i+1$ and $j+1$ add up to
+$i+j+2$). In that case `fits M h p` holds for every $p$ in an open interval immediately below
+one, with possibly different rows $g$. No assumption is made that the first or the last bin
+is positive.
+
+Read probabilistically, $h$ is a recorded gap histogram through deadline $M$ with no pass
+rate, and the theorem says when some retention probability strictly below one is consistent
+with it. The theorem proves the statement about `fits`, not this model.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 *Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
