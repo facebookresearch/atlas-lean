@@ -27,6 +27,18 @@ No interval, symmetry or boundary regularity is required. For example, the large
 - [Gram–Schmidt diagonal identity](../../../LinearAlgebra/matrix-decompositions/inner-gram-schmidt-eq-norm-sq.md): the monic orthogonal polynomials and their norms.
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): integrability of the zero-extended input, and norm bounds for pairings with monomials.
 
+## Expansion
+
+A good expansion links:
+
+- a page defining the monic orthogonal polynomials of a bounded set of positive measure and their norms $h_j(S)$, with their existence and uniqueness (no page yet);
+- the characterisation of singular values of a compact operator as approximation numbers, $s_n(T)=\min\{\|T-G\|:\operatorname{rank}G\le n-1\}$, and the resulting bound $|s_n(T)-s_n(T')|\le\|T-T'\|$ (no page yet);
+- the norm of the $k$-th compound of a square matrix as the product of its $k$ largest singular values (no page yet);
+- [Compound mul](../../../LinearAlgebra/not-yet-classified/compound/compound-mul.md) (the Cauchy–Binet identity for compounds);
+- [Det le prod diag](../../../LinearAlgebra/positive-definite-matrices/hadamard-s-inequality-and-determinant-bounds-for/det-le-prod-diag.md) (Hadamard's inequality);
+- [Operators determined by square-integrable kernels](../../operator-theory/integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md);
+- [Gram–Schmidt diagonal identity](../../../LinearAlgebra/matrix-decompositions/inner-gram-schmidt-eq-norm-sq.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=199), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §7.1, (7.3), printed p. 187, for the angular-frequency Fourier convention, and Theorem 7.5 and Lemma 7.6, printed p. 190, for the unitary extension and its agreement with the integral on $L^1\cap L^2$. Theorem 6.7, (6.7), printed p. 161, gives the compact singular expansion. The main result is derived here.
