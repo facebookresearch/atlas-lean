@@ -2,6 +2,7 @@
 
 Ideals of commutative rings and the operations on them: generation, sums, products, colons and quotients, prime and maximal ideals, radicals, nilpotent elements, coprimality and the Chinese remainder theorem, the Jacobson radical and Jacobson rings, and the prime and maximal spectra with the Zariski topology. Localization is under ideals, localization and ring constructions; fractional ideals are under Dedekind domains.
 
+- [Congruences, comaximal ideals and the Chinese remainder theorem](congruences-and-the-chinese-remainder-theorem/README.md)
 - [Minimal primes and total rings of fractions](minimal-primes-and-total-fractions/README.md)
 - [Ideals and ideal operations](ideals-and-ideal-operations/README.md)
 - [Finitely many local witnesses generate the unit ideal](exists-finite-span-range-eq-top-of-foral.md)
