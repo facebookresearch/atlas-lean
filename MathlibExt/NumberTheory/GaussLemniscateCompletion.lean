@@ -158,9 +158,7 @@ $E$ the curve $v^2=u^3+4u$. Then $E$, with its point at infinity, has $|A|+4$ po
 square and $|A|$ points otherwise. On $x\ne0$ the map
 $(x,y)\mapsto\bigl(\tfrac{2(1+y)}{1-y},\tfrac{4(1+y)}{x(1-y)}\bigr)$ is a bijection onto the points
 of $E$ with $u\ne0,-2$ and $v\ne0$, with inverse
-$(u,v)\mapsto\bigl(\tfrac{2u}{v},\tfrac{u-2}{u+2}\bigr)$. The two points of $A$ with $x=0$
-correspond to the point at infinity and $(0,0)$, and the remaining points of $E$ are $(2i,0)$ and
-$(-2,4i)$ for $i^2=-1$.
+$(u,v)\mapsto\bigl(\tfrac{2u}{v},\tfrac{u-2}{u+2}\bigr)$.
 
 Source: J. S. Milne, [*Elliptic Curves*](https://www.jmilne.org/math/Books/EC2.pdf), second
 edition, IV §9, p. 158, “Gauss 1814”. The chart equivalence and the coordinate
@@ -175,6 +173,11 @@ public theorem gauss_lemniscate_smooth_completion_point_correction (k : Type*) [
         (∀ a, (e a).val = (2 * (1 + a.val.val.2) / (1-a.val.val.2),
           2 * (2 * (1 + a.val.val.2) / (1-a.val.val.2)) / a.val.val.1)) ∧
         (∀ v, (e.symm v).val.val = (2 * v.val.1 / v.val.2,(v.val.1-2) / (v.val.1 + 2))) := by
+  -- The chart covers only `x ≠ 0`. The count compares the complements separately: `A` has
+  -- exactly two points with `x = 0` (`ends`), while the points of `E` missed by the chart are the
+  -- point at infinity, `(0,0)`, and, when `i ^ 2 = -1` has solutions, `(2i,0)` and `(-2,4i)`
+  -- (`bad_bij`). The two from each side cancel, leaving the correction of four or zero; no map is
+  -- defined on the two points with `x = 0`.
   intro E A; classical
   have equation (u v : k) : E.Equation u v ↔ v ^ 2 = u ^ 3 + 4 * u := by simp [E,equation_iff]
   let b : V k ≃ {v : k × k // E.Equation v.1 v.2 ∧ v.1 ≠ 0 ∧ v.2 ≠ 0 ∧ v.1≠ -2} := {
