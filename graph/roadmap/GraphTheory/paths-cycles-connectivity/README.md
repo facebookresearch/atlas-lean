@@ -20,3 +20,4 @@ Walks, paths and cycles in graphs, Eulerian and Hamiltonian cycles, and vertex a
 - [Edge connectivity under deletion](edge-connectivity-under-deletion/README.md)
 - [Extended girth of a simple graph](extended-girth-of-a-simple-graph/README.md)
 - [Ends of a simple graph](ends-of-a-simple-graph/README.md)
+- [Enumerating graph walks of a prescribed length](enumerating-graph-walks-of-a-prescribed-length/README.md)
