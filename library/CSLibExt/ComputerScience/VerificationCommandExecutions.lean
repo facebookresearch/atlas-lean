@@ -8,8 +8,30 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.ModelTheory.Semantics
+
+/-!
+# Executions of verification commands
+
+Loop-free verification commands over a first-order language interpreted on the integers, their
+outcomes from an initial integer store (success in a final store, a failed assertion, or an
+infeasible path), and the outcome relation constructed by recursion on the command, together
+with safety (no execution fails) and correctness (safety and a postcondition on every successful
+final store).
+
+## Main definitions
+
+* `Store`, `Command`, `Outcome`: integer stores, the commands and their outcomes.
+* `ExecutionSemantics`: the equations that an outcome relation and its safety and postcondition
+  predicates must satisfy.
+* `executionSemantics`: the outcome relation, with those equations.
+
+## Implementation notes
+
+The outcome relation is `executionSemantics.exec`, defined by structural recursion on the
+command. Each of the six command equations, and the equations of safety and of the
+postcondition predicate, therefore holds by definition.
+-/
 
 @[expose] public section
 
@@ -80,6 +102,24 @@ structure ExecutionSemantics (L : FirstOrder.Language) (Var : Type*)
   correct_iff (C : Command L Var) (s : Store Var) (Q : Store Var → Prop) :
     correct C s Q ↔ safe C s ∧ ∀ t : Store Var, exec C s (.ok t) → Q t
 
+namespace executionSemantics
+
+variable {L : FirstOrder.Language} {Var : Type*} [DecidableEq Var] [L.Structure ℤ]
+
+-- The outcomes of a command from an initial store, by recursion on the command.
+@[nolint docBlame]
+def exec : Command L Var → Store Var → Outcome Var → Prop
+  | .assign x e, s, o => o = .ok (Function.update s x (e.realize s))
+  | .havoc x, s, o => ∃ n : ℤ, o = .ok (Function.update s x n)
+  | .assert B, s, o => (B.Realize s ∧ o = .ok s) ∨ (¬ B.Realize s ∧ o = .fail)
+  | .assume B, s, o => (B.Realize s ∧ o = .ok s) ∨ (¬ B.Realize s ∧ o = .magic)
+  | .seq C D, s, o =>
+      (∃ m : Store Var, exec C s (.ok m) ∧ exec D m o) ∨
+        (exec C s .fail ∧ o = .fail) ∨ (exec C s .magic ∧ o = .magic)
+  | .choice C D, s, o => exec C s o ∨ exec D s o
+
+end executionSemantics
+
 /-- **Executions of verification commands.** Construct the outcome relation for the
 loop-free commands `Command L Var`, with the assignment, arbitrary-integer havoc,
 assertion, assumption, sequencing, and nondeterministic-choice equations of
@@ -97,7 +137,19 @@ Alexander J. Summers, *Formally Validating a Practical Verification Condition Ge
 CAV 2021, §§3.1–3.3, https://gauravpartha.ch/papers/boogie_certificates_cav21.pdf, and the
 extended version https://arxiv.org/abs/2105.14381v1, Appendix A.3, Fig. 10.
 The variable sort is specialized to integers. -/
-def_wanted executionSemantics (L : FirstOrder.Language) (Var : Type*)
-    [DecidableEq Var] [L.Structure ℤ] : ExecutionSemantics L Var
+def executionSemantics (L : FirstOrder.Language) (Var : Type*)
+    [DecidableEq Var] [L.Structure ℤ] : ExecutionSemantics L Var where
+  exec := executionSemantics.exec
+  safe C s := ¬ executionSemantics.exec C s .fail
+  correct C s Q :=
+    ¬ executionSemantics.exec C s .fail ∧ ∀ t : Store Var, executionSemantics.exec C s (.ok t) → Q t
+  assign_iff _ _ _ _ := Iff.rfl
+  havoc_iff _ _ _ := Iff.rfl
+  assert_iff _ _ _ := Iff.rfl
+  assume_iff _ _ _ := Iff.rfl
+  seq_iff _ _ _ _ := Iff.rfl
+  choice_iff _ _ _ _ := Iff.rfl
+  safe_iff _ _ := Iff.rfl
+  correct_iff _ _ _ := Iff.rfl
 
 end Cslib.ProgramLogic.VerificationCommands
