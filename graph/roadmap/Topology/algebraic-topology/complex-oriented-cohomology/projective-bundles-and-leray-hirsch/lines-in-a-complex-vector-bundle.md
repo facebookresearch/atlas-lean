@@ -12,9 +12,9 @@ Use the quotient topology from the nonzero vectors of $V$ modulo complex scalar 
 
 ## Depends on
 
-- [CW complexes](../homotopy-theory/cw-complex.md)
-- [Classifying complex vector bundles](complex-vector-bundle-classification.md)
-- [Topological fibre bundle](../homotopy-theory/fibre-bundles-and-local-trivializations/topological-fibre-bundle.md)
+- [CW complexes](../../homotopy-theory/cw-complex.md)
+- [Classifying complex vector bundles](../complex-vector-bundle-classification.md)
+- [Topological fibre bundle](../../homotopy-theory/fibre-bundles-and-local-trivializations/topological-fibre-bundle.md)
 
 ## Proof depends on
 

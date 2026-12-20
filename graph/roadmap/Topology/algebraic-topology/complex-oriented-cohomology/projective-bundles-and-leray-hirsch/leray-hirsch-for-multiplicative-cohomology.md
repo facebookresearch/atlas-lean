@@ -15,23 +15,23 @@ is an isomorphism of graded $E^*(X)$-modules, with the action on $E^*(Y)$ throug
 
 ## Depends on
 
-- [CW complexes](../homotopy-theory/cw-complex.md)
-- [Homotopy ring spectra](../stable-homotopy-theory/homotopy-ring-spectra.md)
-- [The reduced cohomology theory of a spectrum](../stable-homotopy-theory/spectrum-cohomology.md)
-- [Topological fibre bundle](../homotopy-theory/fibre-bundles-and-local-trivializations/topological-fibre-bundle.md)
+- [CW complexes](../../homotopy-theory/cw-complex.md)
+- [Homotopy ring spectra](../../stable-homotopy-theory/homotopy-ring-spectra.md)
+- [The reduced cohomology theory of a spectrum](../../stable-homotopy-theory/spectrum-cohomology.md)
+- [Topological fibre bundle](../../homotopy-theory/fibre-bundles-and-local-trivializations/topological-fibre-bundle.md)
 - [The relative Leray–Hirsch map](relative-leray-hirsch-map.md)
 
 ## Proof depends on
 
-- [Fiber bundle projections are Serre fibrations](../../not-yet-classified/serre-lifting/is-serre-fibration-proj.md)
+- [Fiber bundle projections are Serre fibrations](../../../not-yet-classified/serre-lifting/is-serre-fibration-proj.md)
 - [Bundle pairs over successive skeleta](bundle-pairs-over-successive-skeleta.md)
-- [Reduced generalized cohomology theories](../stable-homotopy-theory/generalized-cohomology.md)
-- [Five lemma for groups](../../../Algebra/not-yet-classified/exactness-transport/original-grp-cat-five-lemma.md)
-- [Finite CW complexes are compact](../../not-yet-classified/is-compact-of-finite.md)
-- [Homeomorphisms from a compact space to a Hausdorff space](../../compactness/maps-from-compact-to-hausdorff/homeomorphism-criterion.md)
-- [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md)
-- [Homotopy extension for the adjunction pair](../../not-yet-classified/attaching-space-extension/has-homotopy-extension-property-range-of.md)
-- [Smash product of based spaces](../stable-homotopy-theory/smash-product-of-based-spaces.md)
+- [Reduced generalized cohomology theories](../../stable-homotopy-theory/generalized-cohomology.md)
+- [Five lemma for groups](../../../../Algebra/not-yet-classified/exactness-transport/original-grp-cat-five-lemma.md)
+- [Finite CW complexes are compact](../../../not-yet-classified/is-compact-of-finite.md)
+- [Homeomorphisms from a compact space to a Hausdorff space](../../../compactness/maps-from-compact-to-hausdorff/homeomorphism-criterion.md)
+- [A CW subcomplex is a cofibration](../../homotopy-theory/cw-pair-cofibration.md)
+- [Homotopy extension for the adjunction pair](../../../not-yet-classified/attaching-space-extension/has-homotopy-extension-property-range-of.md)
+- [Smash product of based spaces](../../stable-homotopy-theory/smash-product-of-based-spaces.md)
 
 ## Expansion
 

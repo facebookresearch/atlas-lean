@@ -12,23 +12,23 @@ is injective. For $r=1$ the flag projection is the identity under the canonical 
 
 ## Depends on
 
-- [Classifying complex vector bundles](complex-vector-bundle-classification.md)
-- [CW complexes](../homotopy-theory/cw-complex.md)
+- [Classifying complex vector bundles](../complex-vector-bundle-classification.md)
+- [CW complexes](../../homotopy-theory/cw-complex.md)
 - [The projective bundle of lines and its tautological line](lines-in-a-complex-vector-bundle.md)
-- [Homotopy ring spectra](../stable-homotopy-theory/homotopy-ring-spectra.md)
-- [Complex orientation](complex-orientation.md)
+- [Homotopy ring spectra](../../stable-homotopy-theory/homotopy-ring-spectra.md)
+- [Complex orientation](../complex-orientation.md)
 
 ## Proof depends on
 
 - [Splitting off the tautological line](splitting-off-the-tautological-line.md)
 - [Projective bundle formula in complex oriented cohomology](projective-freeness-in-complex-oriented-cohomology.md)
 - [Bundle pairs over successive skeleta](bundle-pairs-over-successive-skeleta.md)
-- [Finite CW complexes are compact](../../not-yet-classified/is-compact-of-finite.md)
-- [Homeomorphisms from a compact space to a Hausdorff space](../../compactness/maps-from-compact-to-hausdorff/homeomorphism-criterion.md)
-- [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md)
-- [Homotopy extension for the adjunction pair](../../not-yet-classified/attaching-space-extension/has-homotopy-extension-property-range-of.md)
-- [Cellular approximation](../homotopy-theory/cellular-approximation-theorem.md)
-- [The mapping cylinder retracts onto its target](../homotopy-theory/mapping-cylinder-deformation-retracts-onto-target.md)
+- [Finite CW complexes are compact](../../../not-yet-classified/is-compact-of-finite.md)
+- [Homeomorphisms from a compact space to a Hausdorff space](../../../compactness/maps-from-compact-to-hausdorff/homeomorphism-criterion.md)
+- [A CW subcomplex is a cofibration](../../homotopy-theory/cw-pair-cofibration.md)
+- [Homotopy extension for the adjunction pair](../../../not-yet-classified/attaching-space-extension/has-homotopy-extension-property-range-of.md)
+- [Cellular approximation](../../homotopy-theory/cellular-approximation-theorem.md)
+- [The mapping cylinder retracts onto its target](../../homotopy-theory/mapping-cylinder-deformation-retracts-onto-target.md)
 
 ## Expansion
 

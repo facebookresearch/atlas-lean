@@ -16,16 +16,16 @@ is an isomorphism. Under this identification $p^*$ is the inclusion of the summa
 ## Depends on
 
 - [The projective bundle of lines and its tautological line](lines-in-a-complex-vector-bundle.md)
-- [Complex orientation](complex-orientation.md)
-- [Classifying complex vector bundles](complex-vector-bundle-classification.md)
-- [CW complexes](../homotopy-theory/cw-complex.md)
-- [Homotopy ring spectra](../stable-homotopy-theory/homotopy-ring-spectra.md)
+- [Complex orientation](../complex-orientation.md)
+- [Classifying complex vector bundles](../complex-vector-bundle-classification.md)
+- [CW complexes](../../homotopy-theory/cw-complex.md)
+- [Homotopy ring spectra](../../stable-homotopy-theory/homotopy-ring-spectra.md)
 
 ## Proof depends on
 
 - [Tautological powers on projective fibres](tautological-powers-on-projective-fibres.md)
 - [Leray–Hirsch for multiplicative cohomology](leray-hirsch-for-multiplicative-cohomology.md)
-- [Finite projective space in a complex oriented theory](complex-oriented-projective-space.md)
+- [Finite projective space in a complex oriented theory](../complex-oriented-projective-space.md)
 
 ## Sources
 

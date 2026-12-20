@@ -13,11 +13,11 @@ Here $E^*(X,A)$ denotes reduced cohomology of the cofiber of $A\hookrightarrow X
 
 ## Depends on
 
-- [CW complexes](../homotopy-theory/cw-complex.md)
-- [Topological fibre bundle](../homotopy-theory/fibre-bundles-and-local-trivializations/topological-fibre-bundle.md)
-- [Reduced generalized cohomology theories](../stable-homotopy-theory/generalized-cohomology.md)
-- [The reduced cohomology theory of a spectrum](../stable-homotopy-theory/spectrum-cohomology.md)
-- [Homotopy ring spectra](../stable-homotopy-theory/homotopy-ring-spectra.md)
+- [CW complexes](../../homotopy-theory/cw-complex.md)
+- [Topological fibre bundle](../../homotopy-theory/fibre-bundles-and-local-trivializations/topological-fibre-bundle.md)
+- [Reduced generalized cohomology theories](../../stable-homotopy-theory/generalized-cohomology.md)
+- [The reduced cohomology theory of a spectrum](../../stable-homotopy-theory/spectrum-cohomology.md)
+- [Homotopy ring spectra](../../stable-homotopy-theory/homotopy-ring-spectra.md)
 
 ## Proof depends on
 

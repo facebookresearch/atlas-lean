@@ -15,15 +15,15 @@ is a graded basis over $E^*(\mathrm{pt})$ of $E^*(\mathbb{CP}^{r-1})$. For $r=1$
 ## Depends on
 
 - [The projective bundle of lines and its tautological line](lines-in-a-complex-vector-bundle.md)
-- [Complex orientation](complex-orientation.md)
-- [Homotopy ring spectra](../stable-homotopy-theory/homotopy-ring-spectra.md)
-- [Classifying complex vector bundles](complex-vector-bundle-classification.md)
+- [Complex orientation](../complex-orientation.md)
+- [Homotopy ring spectra](../../stable-homotopy-theory/homotopy-ring-spectra.md)
+- [Classifying complex vector bundles](../complex-vector-bundle-classification.md)
 
 ## Proof depends on
 
 - [Splitting off the tautological line](splitting-off-the-tautological-line.md)
-- [Finite projective space in a complex oriented theory](complex-oriented-projective-space.md)
-- [Finite CW complexes are compact](../../not-yet-classified/is-compact-of-finite.md)
+- [Finite projective space in a complex oriented theory](../complex-oriented-projective-space.md)
+- [Finite CW complexes are compact](../../../not-yet-classified/is-compact-of-finite.md)
 - [Bundle pairs over successive skeleta](bundle-pairs-over-successive-skeleta.md)
 
 ## Sources
