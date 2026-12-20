@@ -16,6 +16,7 @@ import Mathlib.Tactic
 # Certifying reversal across return penalties
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §4.2, Theorem 4.17, p. 93. Vadhan analyzes ordered samples along walks. The two-penalty
 certification for a memory-dependent walk is local.
 -/
@@ -32,6 +33,7 @@ positive symmetric masses on the ordered pairs such that every three-state trace
 the same mass in reverse. The common scale of all pair masses is immaterial.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §4.2, Theorem 4.17, p. 93. Vadhan studies sequences of graph-walk samples. This memory-dependent
 test for reversal is defined here. -/
 def neutral {I : Type*} [DecidableEq I] (w : I → I → ℝ) (d : I → ℝ) (t : ℝ) : Prop :=
@@ -87,6 +89,7 @@ every penalty from zero up to but not including one. The base walk can have uneq
 row totals; the pair law need not stay fixed while the penalty changes.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+*Foundations and Trends in Theoretical Computer Science*, Vol. 7, Nos. 1–3 (2011),
 §4.2, Theorem 4.17, p. 93. Vadhan analyzes ordered samples on graph walks. The finite
 certification of all return penalties is established here. -/
 theorem sweep {I : Type*} [Fintype I] [Nonempty I] [DecidableEq I] (w : I → I → ℝ)
