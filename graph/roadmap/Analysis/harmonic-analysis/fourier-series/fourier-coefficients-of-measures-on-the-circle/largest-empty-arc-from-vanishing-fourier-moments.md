@@ -24,6 +24,17 @@ Equality holds exactly when $\nu=\frac1N\sum_{j=0}^{N-1}\delta_{a+2\pi j/(N\tau)
 - [Fourier inversion on a finite abelian group](../../discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md)
 - [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
 
+## Expansion
+
+A good expansion links:
+
+- The critical-arc lemma: a positive circle measure with $\int z^k\,d\mu=0$ for $1\le k<N$ and a mass-zero open arc of length $2\pi/N$ is uniform on the regular $N$-gon at that arc's endpoints, via a nonnegative trigonometric polynomial of degree $N-1$ vanishing at the vertices (no page yet).
+- The translation of pairwise orthogonality of $v,e^{-i\tau H}v,\ldots,e^{-i(N-1)\tau H}v$ into vanishing moments of the image of $\nu$ under $\lambda\mapsto e^{-i\tau\lambda}$ on the circle (no page yet).
+- [Fourier inversion on a finite abelian group](../../discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md)
+- [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
+- [Fourier coefficients of a measure on the circle](fourier-coeff-measure.md)
+- [The unitary exponential of a self-adjoint operator](../../../operator-theory/spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=162), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §5.2, (5.11)–(5.12), printed p. 150, for the conventions of the time evolution $e^{-itH}$ and of the spectral measures of vectors used in the statement. The main result is derived here.
