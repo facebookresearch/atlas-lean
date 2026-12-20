@@ -80,12 +80,15 @@ private lemma bij (k : ℕ) : Function.Bijective (red k) := by
       add_zero,ZMod.natCast_zmod_val]
 
 /-- **Four square roots of sixty-one lift uniquely along three times powers of five.**
-The reduction maps on the root sets are bijections. A linear congruence modulo five uniquely
-selects the next base-five digit; modulo $75$ the square roots of $61$ are $19$, $31$, $44$ and
-$56$, and Conrad's root is $31$.
+For $n=3\cdot5^k$ with $k\ge1$, the square roots of $61$ modulo $n$ form a four-element set, and
+reduction from $5n$ to $n$ is a bijection between the two root sets. For a root modulo $n$ with
+standard representative $0\le r<n$, the integer $r+nt$ with $0\le t<5$ is a root modulo $5n$
+exactly when $(r^2-61)/n+2rt\equiv0\pmod5$, and exactly one such $t$ exists. The square roots of
+$61$ are $1,4,11,14$ modulo $15$; $19,31,44,56$ modulo $75$; $44,169,206,331$ modulo $375$; and
+$44,581,1294,1831$ modulo $1875$.
 
 Source: K. Conrad, [*The Chinese remainder theorem*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/crt.pdf),
-Example 4.10 and Remark 4.11, p. 7. The branch bijections, digit rule and complete lists are
+Example 4.10 and Remark 4.11, p. 7. The branch bijections, lift rule and complete lists are
 derived here beyond the root constructed in the source. -/
 public theorem four_compatible_square_roots_of_sixty_one_modulo_three_times_powers_of_five :
     let m (k : ℕ) := 3*5^(k+1); let R (n : ℕ) := {z : ZMod n // z^2=61}
