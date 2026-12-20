@@ -10,7 +10,7 @@
 
 - [Expected origin flux of eventual neutral fixers](neutral-substitution-expected-eventual-fixer-ori.md)
 - [Long-run expected calendar-time rate of neutral substitution](long-run-neutral-substitution-rate-law-of-large.md)
-- [Selected origination flux and its weak-selection scaling function](substitution-rate-with-selection.md)
+- [Selected origination flux and its weak-selection limit](selected-origination-flux/README.md)
 - [Reversibility of the Moran origination–fixation rate model](fixation-flux-weak-mutation-chain-is-reversible.md)
 
 - [Origination–fixation dynamics](origination-fixation-dynamics/README.md)
