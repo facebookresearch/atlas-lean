@@ -32,8 +32,9 @@ def shatters {I U : Type*} (C : I → U → Bool) (S : Finset U) :=
 
 /-- **Ordered witnesses for shattering.**
 A shattered $k$-point set exists exactly when one can name $k$ distinct points such that
-for each $k$-bit string a single row agrees at all named points. A Boolean circuit can be
-used as the incidence function; the equivalence does not require enumerating its full table.
+for each $k$-bit string a single row agrees at all named points. The incidence function `C` is
+arbitrary; it may, for instance, be the function a Boolean circuit computes on (row, point)
+inputs.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 5 exercises, Exercise 11(a), p. 100,
