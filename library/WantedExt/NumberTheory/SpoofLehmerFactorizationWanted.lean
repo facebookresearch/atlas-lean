@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.SpoofLehmerFactorizationLehmerEquationSolu
 public import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerLowerLeLeUpper
 public import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerExponentsEqOne
 public import MathlibExt.NumberTheory.SpoofLehmerFactorizationLehmerEquationSolutionsCount
+public import MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerBaseNotModEqOneBase
 
 /-!
 # Spoof Lehmer factorizations (wanted statements)
@@ -30,7 +31,9 @@ Statements from Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, IN
 (2026), Article A33. The statement `spoofLehmer_lower_le_le_upper` is in
 `MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerLowerLeLeUpper`. The statement
 `lehmerEquation_solutions_count` is in
-`MathlibExt.NumberTheory.SpoofLehmerFactorizationLehmerEquationSolutionsCount`. A spoof
+`MathlibExt.NumberTheory.SpoofLehmerFactorizationLehmerEquationSolutionsCount`. The statement
+`spoofLehmer_base_not_modEq_one_base` is in
+`MathlibExt.NumberTheory.SpoofLehmerFactorizationSpoofLehmerBaseNotModEqOneBase`. A spoof
 factorization `x_1^{a_1} ⋯ x_r^{a_r}` is a multiset of pairs
 `(x_i, a_i)` of positive integers; `x_1 ⋯ x_r` denotes the factorization with all exponents `1`,
 encoded as `Multiset.map (fun a => (a, 1)) x`.
@@ -39,19 +42,6 @@ encoded as `Multiset.map (fun a => (a, 1)) x`.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Bases of a nontrivial spoof Lehmer factorization are not $1$ modulo one another.** Let
-$x_1, \dots, x_r$ be natural numbers and let $F = x_1 \cdots x_r$ be the spoof factorization with
-these bases, all with exponent $1$. If $F$ is a nontrivial spoof $k$-Lehmer factorization for some
-integer $k$, then $x_i \not\equiv 1 \pmod{x_j}$ for all $i$ and $j$, including $i = j$.
-
-Source: Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, INTEGERS 26 (2026),
-Article A33, Corollary 1 (`integers-2026-A33-cor-1`). -/
-public theorem_wanted spoofLehmer_base_not_modEq_one_base (x : Multiset ℕ) (k : ℤ)
-    (hL : IsSpoofLehmer k (spoofOfBases x))
-    (hnt : ¬ IsTrivialSpoof (spoofOfBases x)) :
-    ∀ a ∈ x, ∀ b ∈ x, ¬ a ≡ 1 [MOD b]
-
 
 /-- **Spoof Lehmer factorizations with at most six factors.** Let $F$ be a finite multiset of pairs
 (base, exponent) of natural numbers with at most $6$ elements. Then $F$ is a nontrivial odd spoof
