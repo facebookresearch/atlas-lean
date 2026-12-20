@@ -14,9 +14,8 @@ import Mathlib.Tactic
 /-!
 # Endpoint disagreement ranges with pinned interior marginals
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies observations in temporal order. The coupling criterion
-for a biased sequence of pair readings is local.
+The survey model, its checks and the coupling criterion for a biased sequence of pair readings
+are defined and proved here.
 -/
 
 @[expose] public section
@@ -33,9 +32,7 @@ seven masses are determined by $z$, the three marginals, and the three pair read
 Requiring them to be nonnegative permits a distribution for the new bit conditional
 on the first and previous bits, without imposing a Markov or independence assumption.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies the order of samples on a walk. The biased binary
-survey and its endpoint coupling constraints are defined here. -/
+The biased binary survey and its endpoint constraints are defined here. -/
 def fit (a : ℝ) : List (ℝ × ℝ) → ℝ → ℝ → Prop
   | [], p, x => p=a ∧ x=0
   | (q,d)::s, r, y => r=q ∧ ∃ p x, fit a s p x ∧
@@ -69,9 +66,7 @@ private theorem triple {a p r x d y : ℝ} (ax : localOK a p x) (pd : localOK p 
 The list is in reverse chronological order. At a nonempty list use the latest reported
 marginal, and at an empty list use the initial one-probability.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan treats sequences of states as walk observations. The marginal
-convention here is local. -/
+This marginal convention is defined here. -/
 def last (a : ℝ) : List (ℝ × ℝ) → ℝ
   | [] => a
   | (p,_)::_ => p
@@ -80,9 +75,7 @@ For each consecutive pair check the new marginal belongs to the unit interval an
 that the stated disagreement lies between the two-variable Fréchet bounds. These
 checks do not impose independent transitions.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies ordered visits in a walk. These adjacent marginal
-checks are defined here. -/
+These adjacent marginal checks are defined here. -/
 def sound (a : ℝ) : List (ℝ × ℝ) → Prop
   | [] => True
   | (p,d)::s => sound a s ∧ p∈Set.Icc 0 1 ∧
@@ -91,9 +84,7 @@ def sound (a : ℝ) : List (ℝ × ℝ) → Prop
 Starting from zero disagreement, extend both bounds through every edge in time order.
 The first component of each pair is its site marginal and is not used in this calculation.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan considers sequential observations. The interval recursion here
-is a local convention. -/
+This interval recursion is defined here. -/
 def corridor : List (ℝ × ℝ) → ℝ × ℝ
   | [] => (0,0)
   | (_,d)::s => let ⟨l,h⟩ := corridor s; (max 0 (max (l-d) (d-h)),min 1 (min (h+d) (2-l-d)))
@@ -190,9 +181,7 @@ that intersection, and no other endpoint disagreement, has a coupling respecting
 given site biases in each survey separately. The two couplings need not use the same
 randomness. Internal marginals enter the local checks but not the corridor update.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies samples observed in order along walks. The endpoint
-range with prescribed interior biases is proved here. -/
+The endpoint range with prescribed interior biases is proved here. -/
 theorem range {a : ℝ} (pa : a ∈ Set.Ioo 0 (1 / 2)) (s t : List (ℝ × ℝ))
     (validS : sound a s) (validT : sound a t)
     (edges : s.map Prod.snd = t.map Prod.snd) (ends : last a s = last a t) (y : ℝ) :

@@ -13,7 +13,8 @@ import Mathlib.Tactic
 
 /-! # Endpoint disagreement ranges with pinned interior marginals
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.2, Theorem 4.17, p. 93. Vadhan studies observations in temporal order. The coupling criterion for a biased sequence of pair readings is local. -/
+The survey model, its checks and the coupling criterion for a biased sequence of pair readings
+are defined and proved here. -/
 
 namespace BiasedEndpointParityCorridorTest
 open MathlibExt.Probability.BiasedEndpointParityCorridor
