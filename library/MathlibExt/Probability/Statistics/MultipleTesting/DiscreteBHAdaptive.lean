@@ -126,10 +126,6 @@ theorem maxSubsetSum_eq_sum {x : Fin m → ℝ} (hx : ∀ i, 0 ≤ x i) {r : ℕ
   le_antisymm (maxSubsetSum_le_sum hx r)
     (sum_le_maxSubsetSum x (by simpa using hr))
 
-/-- The zero vector has `maxSubsetSum` zero. -/
-theorem maxSubsetSum_zero (r : ℕ) : maxSubsetSum (fun _ : Fin m => (0 : ℝ)) r = 0 :=
-  le_antisymm (maxSubsetSum_le fun _ _ => by simp) (maxSubsetSum_nonneg _ r)
-
 /-! ### Monotonicity of the step-up index -/
 
 /-- Pointwise larger critical values give a larger step-up index. -/
@@ -220,7 +216,9 @@ theorem adbhSUCritical_spec (hF0 : ∀ i, F i 0 = 0) (hα : 0 ≤ α) (k : ℕ) 
       t ≤ dbhSULastCritical α F A ∧ (1 / m : ℝ) * maxSubsetSum
         (fun i => F i t / (1 - F i (dbhSULastCritical α F A))) (m - k + 1) ≤ α * k / m))) with h | h
   · rw [adbhSUCritical, h]
-    simp only [hF0, zero_div, maxSubsetSum_zero, mul_zero]
+    have hzero : maxSubsetSum (fun _ : Fin m => (0 : ℝ)) (m - k + 1) = 0 :=
+      le_antisymm (maxSubsetSum_le fun _ _ => by simp) (maxSubsetSum_nonneg _ _)
+    simp only [hF0, zero_div, hzero, mul_zero]
     positivity
   · exact (Finset.mem_filter.mp h).2.2
 
