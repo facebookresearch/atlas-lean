@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/shuffle/shuffle.md"}], "id": "af_cc202f951ce2e18c67e29211", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.FiniteBijection.shuffle"}}]}

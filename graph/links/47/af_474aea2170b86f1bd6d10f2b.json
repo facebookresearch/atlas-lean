@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/finite-horizon-optimal-stopping-on-a-binomial-tree/rule-value.md"}], "id": "af_474aea2170b86f1bd6d10f2b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.BinomialOptimalStopping.ruleValue"}}]}

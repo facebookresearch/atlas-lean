@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/probabilistic-program-runtime/step-empty.md"}], "id": "af_ab7d7cd6b3fc94181e925378", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.ProbabilisticProgram.step_empty"}}]}

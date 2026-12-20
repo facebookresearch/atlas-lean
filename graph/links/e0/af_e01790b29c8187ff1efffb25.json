@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/is-trap.md"}], "id": "af_e01790b29c8187ff1efffb25", "object": [{"location": {"declaration": "Cslib.Games.ParityGame.IsTrap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/ipc-potential-sub-le-mul.md"}], "id": "af_0dca770b6ae73b48da233a4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ImpartialPairwiseComparison.ipcPotential_sub_le_mul"}}]}

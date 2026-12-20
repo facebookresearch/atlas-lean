@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/universal-hash-macs/carter-wegman-macs/nonce-carter-wegman.md"}], "id": "af_4b6c744a5c61506a9c4ee994", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.CarterWegman.nonceCarterWegman"}}]}

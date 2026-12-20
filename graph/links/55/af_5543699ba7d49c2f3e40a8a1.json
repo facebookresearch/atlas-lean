@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/affine-vertex/durations-nonneg-hull-iff.md"}], "id": "af_5543699ba7d49c2f3e40a8a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AffineVertex.durations_nonneg_hull_iff"}}]}

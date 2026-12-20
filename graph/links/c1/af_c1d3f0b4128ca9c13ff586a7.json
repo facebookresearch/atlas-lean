@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/ordinary-word-equations/length-normalize-word-subst-le.md"}], "id": "af_c1d3f0b4128ca9c13ff586a7", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.length_normalizeWordSubst_le"}}]}

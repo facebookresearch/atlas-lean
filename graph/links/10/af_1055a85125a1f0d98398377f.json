@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-rewriting-systems/normalizable-iff-exists-normal-form.md"}], "id": "af_1055a85125a1f0d98398377f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.Rewriting.normalizable_iff_exists_normalForm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/mean-variance-frontier/is-unit-gram-iff.md"}], "id": "af_ef6968034b8345c1889b8a07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.MeanVariancePortfolio.isUnit_gram_iff"}}]}

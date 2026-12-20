@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/original-attach-cells-finite-cocone/occurrence-boundary.md"}], "id": "af_d83fc1aaf2261d6ba4078de7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.AttachCells.occurrence_boundary"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/exists-cycle-through.md"}], "id": "af_34a0b7e4286725e462388c64", "object": [{"location": {"declaration": "SimpleGraph.IsVertexConnected.exists_cycle_through"}}]}

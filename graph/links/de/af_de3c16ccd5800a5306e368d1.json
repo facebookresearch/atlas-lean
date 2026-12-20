@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/basic/predecessor-arrow-lt.md"}], "id": "af_de3c16ccd5800a5306e368d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CellTree.IsGood.predecessor_arrow_lt"}}]}

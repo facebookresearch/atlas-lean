@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/truth-table-synthesis/truth-table-cnf-connectives-le.md"}], "id": "af_ed84d85be09341b0ad1e0869", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.truthTableCNF_connectives_le"}}]}

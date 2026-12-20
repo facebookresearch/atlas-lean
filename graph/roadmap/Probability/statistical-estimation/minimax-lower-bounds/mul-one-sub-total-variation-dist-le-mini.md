@@ -33,7 +33,7 @@ $\mathrm{TV}(P_{\theta_0}, P_{\theta_1})$ by the
 
 ## Background
 
-- [Contiguity and Le Cam's lemmas](../contiguity-and-le-cam-s-lemmas/README.md):
+- [Contiguity and Le Cam's lemmas](../likelihood-fisher-information-and-efficiency/contiguity-and-le-cam-s-lemmas/README.md):
   Le Cam's asymptotic theory of experiments, the other half of his approach to lower bounds.
 - [Fano's inequality](../../../InformationTheory/information-inequalities/fano-s-inequality/fano-inequality.md):
   the information-theoretic route to lower bounds with many hypotheses.
