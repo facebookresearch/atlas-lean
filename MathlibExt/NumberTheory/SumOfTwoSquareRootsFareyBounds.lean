@@ -18,7 +18,9 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace FriendlyRadicals
+/-- **The number** $\sqrt2+\sqrt3$. -/
 public noncomputable def alpha := Real.sqrt 2+Real.sqrt 3
+/-- **Forty-digit decimal numerator**: $N$ with $|\sqrt2+\sqrt3-N/10^{40}|<10^{-40}$. -/
 public def decimalNumerator : ℕ := 31462643699419723423291350657155704455124
 private def scale : ℕ := 10^90
 private def lowTwo : ℕ :=
@@ -49,6 +51,8 @@ private lemma dec : |alpha-(decimalNumerator:ℝ)/10^40|<1/(10:ℝ)^40 := by
   · have v : (initialHi:ℝ)≤(decimalNumerator:ℝ)/10^40+1/10^40 := by
       norm_num [decimalNumerator,initialHi,scale,lowTwo,lowThree]
     linarith [h.2]
+/-- **The first forty continued-fraction quotients** of $\sqrt2+\sqrt3$, starting with its
+integer part $3$. -/
 public def digit : Fin 40 → ℤ := ![3,6,1,5,7,1,1,4,1,38,43,1,3,2,1,1,1,1,2,4,1,4,5,1,5,1,7,22,
     2,5,1,1,2,1,1,31,2,1,1,3]
 private noncomputable def tail : ℕ → ℝ
@@ -124,7 +128,9 @@ private lemma contsEq (n : ℕ) (hn : n ≤ 39) :
     rw [contsAux_recurrence (sEq n (by omega)) h0 h1, contStep (n + 1), contStep n]
     have e : Fin.ofNat 40 (n + 1) = ⟨n + 1, by omega⟩ := Fin.ext (Nat.mod_eq_of_lt (by omega))
     rw [e]; push_cast; ring_nf
+/-- **Indices of the four denominator caps.** -/
 public abbrev I := Fin 4
+/-- **The denominator caps** $10^2,10^4,10^6,10^8$. -/
 public def cap : I → ℕ := ![100,10000,1000000,100000000]
 private def leftN : I → ℤ := ![280,10949,2986173,241985545]
 private def leftD : I → ℤ := ![89,3480,949117,76912019]
@@ -132,6 +138,8 @@ private def rightN : I → ℤ := ![129,30868,425032,167561149]
 private def rightD : I → ℤ := ![41,9811,135091,53257174]
 private def leftQ (i : I) : ℚ := (leftN i:ℚ)/leftD i
 private def rightQ (i : I) : ℚ := (rightN i:ℚ)/rightD i
+/-- **The nearest rational** to $\sqrt2+\sqrt3$ with positive denominator at most `cap i`:
+$129/41$, $10949/3480$, $425032/135091$ and $241985545/76912019$ (proved in the theorem). -/
 public def near (i : I) : ℚ := if i=0 ∨ i=2 then rightQ i else leftQ i
 private lemma separate (i : I) (p : ℤ) (q : ℕ) (hq : 0 < q) (bound : q ≤ cap i) :
     (p:ℚ)/q≤leftQ i ∨ rightQ i≤(p:ℚ)/q := by
