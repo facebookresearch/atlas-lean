@@ -36,7 +36,7 @@ def coefficientMap : ℤ →+* ZMod 9 := Int.castRingHom (ZMod 9)
 The distinct integers nine and zero have the same image. -/
 theorem coefficientMap_not_injective : ¬ Function.Injective coefficientMap := by
   intro h
-  have hz : coefficientMap 9 = coefficientMap 0 := by norm_num [coefficientMap]
+  have hz : coefficientMap 9 = coefficientMap 0 := by decide
   have : (9 : ℤ) = 0 := h hz
   norm_num at this
 
@@ -77,7 +77,7 @@ theorem restricted_scalar_three_kills_three :
     ((ModuleCat.restrictScalars.{0} coefficientMap).map
       (ModuleCat.ofHom (LinearMap.mulLeft (ZMod 9) (3 : ZMod 9)))) (3 : ZMod 9) = 0 := by
   change (3 : ZMod 9) * 3 = 0
-  norm_num
+  decide
 
 /-- The annihilated input is a nonzero residue, so this is a genuine restriction control. -/
 theorem restricted_scalar_three_nonzero_killed :

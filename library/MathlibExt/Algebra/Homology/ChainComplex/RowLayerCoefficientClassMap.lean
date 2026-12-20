@@ -37,7 +37,8 @@ variable (Q : ChainComplex (ChainComplex C ℤ) ℕ) (k : ℕ)
 variable [(rowLayerBicomplex (mapBicomplex F Q) k).HasTotal
   (ComplexShape.down ℤ)]
 
-/-- The actual coefficient class map sends original row cycles to mapped-layer homology.
+/-- The coefficient class map sends the image under `F` of the original row cycles
+to the homology of the mapped layer.
 
 Define `c` to be `rowLayerCycleMap (mapBicomplex F Q) k p`, induced by the
 surviving-summand inclusion `rowLayerInclusion (mapBicomplex F Q) k p`.

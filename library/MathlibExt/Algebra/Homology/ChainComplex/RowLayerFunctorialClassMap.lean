@@ -64,7 +64,8 @@ theorem rowLayerShortComplexCycleMap_iCycles (p : ℤ) :
       (Q.X k).iCycles p ≫ rowLayerInclusion Q k p := by
   simp only [rowLayerShortComplexCycleMap, Category.assoc,
     ShortComplex.cyclesMap_i,
-    HomologicalComplex.cyclesIsoSc'_hom_iCycles_assoc] <;> rfl
+    HomologicalComplex.cyclesIsoSc'_hom_iCycles_assoc]
+  rfl
 
 variable {Q} {R : ChainComplex (ChainComplex C ℤ) ℕ}
 variable [(rowLayerBicomplex R k).HasTotal (ComplexShape.down ℤ)]

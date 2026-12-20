@@ -72,7 +72,7 @@ theorem secondCycleMap_not_epi : ¬ Epi secondCycleMap := by
   have hv := (secondCycleMap_value y).symm.trans ((congrArg pairRow.iCycles hy).trans hz)
   have hn : (0 : A) = 1 := congrArg Prod.fst hv
   norm_num at hn
-  all_goals exact absurd hn (by decide)
+  exact absurd hn (by decide)
 
 /-- Every cycle differs from a second-coordinate representative by an actual boundary.
 

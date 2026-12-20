@@ -62,17 +62,15 @@ noncomputable def rowPrefixProjection (Q : ChainComplex D ℕ) (N : ℕ) :
         have h : ¬N + 1 + 1 ≤ N + 1 := by omega
         simp only [rowLayer, rowPrefix, ChainComplex.of_d, rowPrefixD,
           dif_neg h, Limits.comp_zero, Limits.zero_comp]
-      · simp only [rowLayer, ChainComplex.of_d, dif_neg hq, Limits.comp_zero]
-        simpa only [dif_neg hq] using (Limits.comp_zero :
-          (rowPrefix Q (N + 1)).d (q + 1) q ≫
-            (0 : (rowPrefix Q (N + 1)).X q ⟶ (rowLayer Q (N + 1)).X q) = 0).symm)
+      · dsimp only [rowLayer]
+        simp only [ChainComplex.of_d, dif_neg hq, Limits.comp_zero])
 
 lemma rowPrefixProjection_f_of_eq (Q : ChainComplex D ℕ) (N q : ℕ)
     (h : q = N + 1) :
     (rowPrefixProjection Q N).f q =
       eqToHom (rowPrefixX_of_eq Q (N + 1) q h) ≫
         eqToHom (rowLayerX_of_eq Q (N + 1) q h).symm := by
-  simp only [rowPrefixProjection, dif_pos h] <;> rfl
+  simp only [rowPrefixProjection, dif_pos h]
 
 lemma rowPrefixProjection_f_of_ne (Q : ChainComplex D ℕ) (N q : ℕ)
     (h : q ≠ N + 1) : (rowPrefixProjection Q N).f q = 0 := by
@@ -104,7 +102,12 @@ noncomputable def rowPrefixShortComplexSplitting (Q : ChainComplex D ℕ)
   · apply ShortComplex.Splitting.ofIsIsoOfIsZero
     · change IsIso ((rowPrefixStep Q N).f q)
       rw [rowPrefixStep_f_of_le Q N q h, eqToHom_trans]
-      infer_instance
+      let e : rowPrefixX Q N q = rowPrefixX Q (N + 1) q :=
+        (rowPrefixX_of_le Q N q h).trans
+          (rowPrefixX_of_le Q (N + 1) q (Nat.le_trans h (Nat.le_succ N))).symm
+      change IsIso (eqToHom e)
+      exact ⟨⟨eqToHom e.symm, by simp only [eqToHom_trans, eqToHom_refl],
+        by simp only [eqToHom_trans, eqToHom_refl]⟩⟩
     · have hq : q ≠ N + 1 := by omega
       change IsZero (rowLayerX Q (N + 1) q)
       rw [rowLayerX_of_ne Q (N + 1) q hq]
@@ -116,7 +119,12 @@ noncomputable def rowPrefixShortComplexSplitting (Q : ChainComplex D ℕ)
         exact isZero_zero D
       · change IsIso ((rowPrefixProjection Q N).f q)
         rw [rowPrefixProjection_f_of_eq Q N q hq, eqToHom_trans]
-        infer_instance
+        let e : rowPrefixX Q (N + 1) q = rowLayerX Q (N + 1) q :=
+          (rowPrefixX_of_eq Q (N + 1) q hq).trans
+            (rowLayerX_of_eq Q (N + 1) q hq).symm
+        change IsIso (eqToHom e)
+        exact ⟨⟨eqToHom e.symm, by simp only [eqToHom_trans, eqToHom_refl],
+          by simp only [eqToHom_trans, eqToHom_refl]⟩⟩
     · have h' : ¬q ≤ N + 1 := by omega
       apply ShortComplex.Splitting.ofIsZero
       · change IsZero (rowPrefixX Q N q)
@@ -201,6 +209,6 @@ lemma rowPrefixNativeIso_projection (Q : ChainComplex D ℕ) (N : ℕ) :
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Category.comp_id, eqToHom_trans]
   dsimp only [HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
     CategoryTheory.eqToIso]
-  simp only [Category.assoc, eqToHom_trans, Category.comp_id] <;> rfl
+  simp only [eqToHom_trans, Category.comp_id]
 
 end ChainComplex

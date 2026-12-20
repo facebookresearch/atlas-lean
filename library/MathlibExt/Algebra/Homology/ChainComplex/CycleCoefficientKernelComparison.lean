@@ -96,8 +96,15 @@ variable {K} {L : HomologicalComplex C c}
 
 /-- Chain maps commute with the coefficient cycle comparison.
 
-For \(f:K\to L\), the square is
-\(F(Z(f))\kappa_L=\kappa_K Z(F(f))\). -/
+Let \(C,D\) be abelian, \(F:C\to D\) additive, \(K,L\) complexes of shape \(c\),
+\(i\) a degree, and \(f:K\to L\). Use \(F\) also for its native prolongation.
+For \(M=K,L\), let
+\(\kappa_{F,M,i}:=\mathrm{cycleCoefficientComparison}\ F\ M\ i:FZ_i(M)\to Z_i(FM)\)
+be the outgoing-kernel comparison, characterized by
+\(\kappa_{F,M,i};i_i(FM)=F(i_i(M))\), where \(i_i\) is the cycles inclusion.
+The square is \(F(Z_i(f));\kappa_{F,L,i}=\kappa_{F,K,i};Z_i(Ff)\).
+Both maps have source \(FZ_i(K)\) and target \(Z_i(FL)\).
+No kernel-preservation or homology-preservation hypothesis is used. -/
 @[reassoc]
 theorem cycleCoefficientComparison_naturality (f : K ⟶ L) :
     F.map (HomologicalComplex.cyclesMap f i) ≫ cycleCoefficientComparison F L i =
@@ -107,15 +114,23 @@ theorem cycleCoefficientComparison_naturality (f : K ⟶ L) :
   simp only [Category.assoc, cycleCoefficientComparison_iCycles,
     HomologicalComplex.cyclesMap_i, cycleCoefficientComparison_iCycles_assoc]
   rw [← F.map_comp, HomologicalComplex.cyclesMap_i, F.map_comp]
-  all_goals rfl
+  rfl
 
 variable (G : C ⥤ D) [G.Additive] (K)
 
 /-- Natural transformations of coefficients commute with the native cycle comparison.
 
-For \(\alpha:F\to G\), the square is
-\(\alpha_{Z_i(K)}\kappa_G=\kappa_F Z_i(\alpha_K)\). This uses the
-actual component on cycles, with no exactness assumption on either functor. -/
+Let \(C,D\) be abelian, \(F,G:C\to D\) additive, \(K\) a complex of shape \(c\),
+\(i\) a degree, and \(\alpha:F\to G\) a natural transformation.
+For \(T=F,G\), define
+\(\kappa_{T,K,i}:=\mathrm{cycleCoefficientComparison}\ T\ K\ i:TZ_i(K)\to Z_i(TK)\),
+the native outgoing-kernel comparison.
+Let \(\alpha_K:=(\mathrm{NatTrans.mapHomologicalComplex}\ \alpha\ c).\mathrm{app}\ K\)
+be the induced chain map \(FK\to GK\).
+The square is
+\(\alpha_{Z_i(K)};\kappa_{G,K,i}=\kappa_{F,K,i};Z_i(\alpha_K)\),
+with source \(FZ_i(K)\) and target \(Z_i(GK)\).
+Neither functor is assumed to preserve kernels or homology. -/
 @[reassoc]
 theorem cycleCoefficientComparison_natTrans (α : F ⟶ G) :
     α.app (K.cycles i) ≫ cycleCoefficientComparison G K i =

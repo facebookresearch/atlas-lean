@@ -74,15 +74,25 @@ theorem rowLayerCoefficientClass_homologyChart (p : ℤ) :
 /-- Coefficient cycles reach layer homology exactly when every class has a
 coefficient representative.
 
-Let \(C\) be abelian, \(R\) a ring, \(F:C\to\operatorname{ModuleCat}(R)\) additive,
-and \(Q\in\operatorname{ChainComplex}(\operatorname{ChainComplex}(C,\mathbb Z),\mathbb N)\).
-For row \(k\), degree \(p\), and the actual total of \(L_k(FQ)\), let
-\(S=\operatorname{sc}_{p+k}(\operatorname{Tot}L_k(FQ))\).
-Write \(\kappa:FZ_p(Q_k)\to Z_p(FQ_k)\),
-\(c':Z_p(FQ_k)\to Z(S)\), and \(\pi:Z(S)\to H(S)\) for the constructed maps.
-The coefficient class map is epi exactly when every \(z\in Z(S)\) admits
-\(x\in FZ_p(Q_k)\) with \(\pi(z-(\kappa\gg c')(x))=0\).
-Additional mapped cycles are allowed; no kernel-preservation conclusion is assumed. -/
+Let \(C\) be abelian, \(R\) a ring, and \(F:C\to\operatorname{ModuleCat}(R)\) additive.
+Let \(Q\) be a double chain complex, \(k\in\mathbb N\), \(p\in\mathbb Z\), and assume
+the mapped single layer \(L_k(FQ)\) has its total. Write \(S\) for its short complex
+in degrees \(p+1+k,p+k,p-1+k\).
+The outgoing-kernel comparison is
+\(\kappa:=\mathrm{cycleCoefficientComparison}\ F\ Q_k\ p:FZ_p(Q_k)\to Z_p(FQ_k)\);
+it is characterized by \(\kappa;i_p(FQ_k)=F(i_p(Q_k))\), where \(i_p\) includes cycles.
+The surviving-summand inclusion `rowLayerInclusion (mapBicomplex F Q) k p`
+induces the total cycle map \(c_{\rm tot}:=\mathrm{rowLayerCycleMap}\ (FQ)\ k\ p\)
+and its short-complex version
+\(c':=\mathrm{rowLayerShortComplexCycleMap}\ (FQ)\ k\ p:Z_p(FQ_k)\to Z(S)\).
+Let \(\pi:=S.\mathrm{homology}\pi\) be the native class projection and let
+\(\pi_{\rm tot}\) be the total-cycle class projection.
+The map tested for epimorphy is
+`rowLayerCoefficientClassMap F Q k p` \(=\kappa;c_{\rm tot};\pi_{\rm tot}\).
+Under `rowLayerTotalHomologyChart (mapBicomplex F Q) k p` it is \((\kappa;c');\pi\).
+It is epic exactly when every \(z\in Z(S)\) admits \(x\in FZ_p(Q_k)\) such that
+\(\pi(z-(\kappa;c')(x))=0\).
+Additional mapped cycles are allowed; no kernel-preservation or flatness hypothesis is used. -/
 theorem rowLayerCoefficientClass_epi_iff (p : ℤ) :
     Epi (rowLayerCoefficientClassMap F Q k p) ↔
       ∀ z : (rowLayerTotalShortComplex (mapBicomplex F Q) k p).cycles,

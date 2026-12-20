@@ -48,8 +48,21 @@ noncomputable abbrev coefficientComplexCompositionIso :
 
 /-- Successive coefficient-cycle comparisons equal the comparison for the composite.
 
-The exact equation is \(G(\kappa_F)\kappa_G Z(e)=\kappa_{FG}\),
-where \(e\) is the native prolongation chart. No preservation premise is needed. -/
+Let \(C,D,E\) be abelian, \(F:C\to D\) and \(G:D\to E\) additive, \(K\) a complex
+of shape \(c\), and \(i\) a degree. Write \(FK\) and \(G(FK)\) for the native
+prolongations to complexes. The composite `F ⋙ G` applies \(F\) first and \(G\)
+second, so it is \(G\circ F\) in ordinary notation.
+For an additive coefficient functor \(T\) and a complex \(L\), define
+\(\kappa_{T,L,i}:=\mathrm{cycleCoefficientComparison}\ T\ L\ i:TZ_i(L)\to Z_i(TL)\),
+the native outgoing-kernel comparison.
+Let \(e_K:=\mathrm{coefficientComplexCompositionIso}\ F\ G\ K\) be the native
+identity-component chart \(G(FK)\simeq(G\circ F)K\).
+The equation is
+\[
+G(\kappa_{F,K,i});\kappa_{G,FK,i};Z_i(e_K.\mathrm{hom})
+  =\kappa_{G\circ F,K,i}.
+\]
+Neither kernel preservation nor homology preservation is a hypothesis. -/
 @[reassoc]
 theorem cycleCoefficientComparison_comp :
     G.map (cycleCoefficientComparison F K i) ≫
@@ -86,7 +99,7 @@ theorem cycleCoefficientComparison_comp_iso (e : F ⋙ G ≅ H) :
             ((Functor.mapHomologicalComplexCompIso e c).app K).hom i := by
   apply (cancel_mono (((H.mapHomologicalComplex c).obj K).iCycles i)).1
   simp only [Category.assoc, HomologicalComplex.cyclesMap_i,
-    cycleCoefficientComparison_iCycles_assoc, cycleCoefficientComparison_iCycles]
+    cycleCoefficientComparison_iCycles]
   have hα :
       ((Functor.mapHomologicalComplexCompIso e c).app K).hom.f i =
         e.hom.app (K.X i) := rfl

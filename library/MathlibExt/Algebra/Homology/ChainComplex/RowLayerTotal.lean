@@ -129,7 +129,7 @@ lemma rowLayerProjection_comp_inclusion (p : ℤ) :
   · subst v
     have hu : u = p := by change u + (k : ℤ) = p + k at huv; omega
     subst u
-    simp only [rowLayerInclusion, rowLayerProjection, Category.assoc,
+    simp only [rowLayerInclusion, rowLayerProjection,
       HomologicalComplex₂.ι_totalDesc_assoc, dif_pos rfl, eqToHom_refl,
       Category.id_comp, Category.comp_id, Iso.hom_inv_id_assoc]
   · exact (rowLayerBicomplex_point_isZero Q k u v hv).eq_of_src _ _
@@ -245,10 +245,13 @@ noncomputable def rowLayerCyclesIso (p : ℤ) :
 
 Let \(C\) be abelian and
 \(Q\in\operatorname{ChainComplex}(\operatorname{ChainComplex}(C,\mathbb Z),\mathbb N)\),
-\(k\in\mathbb N\), and \(p\in\mathbb Z\). Form \(L_kQ\) by placing
-\(Q_k\) in row \(k\), extending by zero and flipping, with its actual total.
-The constructed cycle map \(c_{k,p}:Z_p(Q_k)\to Z_{p+k}(\operatorname{Tot}L_kQ)\)
-and homology projection \(\pi\) satisfy \(\operatorname{Epi}(c_{k,p}\gg\pi)\).
+\(k\in\mathbb N\), and \(p\in\mathbb Z\). Form \(L_kQ\) by placing \(Q_k\) in row
+\(k\), extending by zero and flipping, with its actual total.
+The surviving-summand inclusion \(\iota_{k,p}:=\mathrm{rowLayerInclusion}\ Q\ k\ p\)
+induces \(c_{k,p}:=\mathrm{rowLayerCycleMap}\ Q\ k\ p:Z_p(Q_k)\to
+Z_{p+k}(\operatorname{Tot}L_kQ)\), characterized by
+\(c_{k,p};i_{p+k}(\operatorname{Tot}L_kQ)=i_p(Q_k);\iota_{k,p}\).
+For the native homology projection \(\pi\), the composite \(c_{k,p};\pi\) is epic.
 The degree shift is \(p\mapsto p+k\). -/
 theorem rowLayerCycleMap_homologyπ_epi (p : ℤ) :
     Epi (rowLayerCycleMap Q k p ≫
