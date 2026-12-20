@@ -216,7 +216,7 @@ $\operatorname{tr}(M^{i+j})$ for $0\le i,j<n$. Its nonvanishing is equivalent to
 including for a matrix which is not diagonalizable. The identity counts roots with multiplicity.
 
 Source: T. C. Anderson and E. M. O'Dorney, *Galois groups of random integer matrices*,
-[arXiv:2506.06463v2](https://arxiv.org/pdf/2506.06463v2#page=11), proof of Theorem 1.6 after
+[arXiv:2506.06463v2](https://arxiv.org/pdf/2506.06463v2#page=11) (2025), proof of Theorem 1.6 after
 (11), p. 11, use a characteristic discriminant to detect repeated roots. The power-trace
 determinant identity is proved here. -/
 public theorem charpoly_discr_eq_det_trace_powers {K : Type*} [Field K] {n : ℕ}
@@ -228,7 +228,7 @@ public theorem charpoly_discr_eq_det_trace_powers {K : Type*} [Field K] {n : ℕ
 is the polynomial in $t$ obtained by taking the discriminant in $x$ of $\det(xI-A-tS)$.
 
 Source: T. C. Anderson and E. M. O'Dorney, *Galois groups of random integer matrices*,
-[arXiv:2506.06463v2](https://arxiv.org/pdf/2506.06463v2#page=11), proof of Theorem 1.6 after
+[arXiv:2506.06463v2](https://arxiv.org/pdf/2506.06463v2#page=11) (2025), proof of Theorem 1.6 after
 (11), p. 11, use this polynomial for $S=\operatorname{diag}(1,\ldots,n)$ modulo $p\ge n$.
 The general pencil is defined here. -/
 @[expose] public noncomputable def pencilDiscriminant {K : Type*} [Field K] {n : ℕ}
@@ -242,7 +242,7 @@ At every scalar $t$ the value of $D$ is the discriminant of the specialized char
 polynomial.
 
 Source: T. C. Anderson and E. M. O'Dorney, *Galois groups of random integer matrices*,
-[arXiv:2506.06463v2](https://arxiv.org/pdf/2506.06463v2#page=11), proof of Theorem 1.6 after
+[arXiv:2506.06463v2](https://arxiv.org/pdf/2506.06463v2#page=11) (2025), proof of Theorem 1.6 after
 (11), p. 11, identify the leading term for $S=\operatorname{diag}(1,\ldots,n)$ modulo $p\ge n$.
 The coefficient and specialization statements for arbitrary matrix directions are proved here. -/
 public theorem pencilDiscriminant_coeff_bound {K : Type*} [Field K] {n : ℕ}
@@ -269,7 +269,7 @@ $A+tS$ has a repeated eigenvalue over an algebraic closure is finite and has at 
 elements. Neither matrix need be diagonal over the base field.
 
 Source: T. C. Anderson and E. M. O'Dorney, *Galois groups of random integer matrices*,
-[arXiv:2506.06463v2](https://arxiv.org/pdf/2506.06463v2#page=11), proof of Theorem 1.6 after
+[arXiv:2506.06463v2](https://arxiv.org/pdf/2506.06463v2#page=11) (2025), proof of Theorem 1.6 after
 (11), p. 11, bound the roots for $S=\operatorname{diag}(1,\ldots,n)$ in characteristic $p\ge n$.
 The version for every field and every direction with separable characteristic polynomial is
 derived here. -/
