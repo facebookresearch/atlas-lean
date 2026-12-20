@@ -18,16 +18,17 @@ open scoped BigOperators
 
 /-- **Walsh row correlations determine the variance of trace probes sharing column signs.**
 Consider a real symmetric matrix of finite order, given by its diagonal and upper triangle.
-Assign one cube point to each column. Use a nonempty set of Walsh rows, multiplying every
-column by one shared fair random sign. The mean of the averaged quadratic probe is the trace.
+Assign one cube point to each column. Use a nonempty set of Walsh rows. Draw an independent
+fair sign for each column and reuse that column's sign in every selected row. The mean of
+the averaged quadratic probe is the trace.
 Its variance sums $4A_{ij}^2 K_{ij}^2$ over $i<j$, where $K_{ij}$ is the average product of
 row entries in those columns. It is exact precisely when each such product of factors vanishes.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.12(a–b), p. 36, concerns Walsh–Hadamard matrices, and
 Proposition 1.8, p. 25, gives the coefficient formula. The exact joint-probe variance for a
-chosen set of Walsh rows multiplied by common random column signs, and the support criterion for
-exact trace recovery, are proved here. -/
+chosen set of Walsh rows multiplied by independent random column signs, and the support
+criterion for exact trace recovery, are proved here. -/
 theorem signed_walsh_trace_probe_variance {m n : ℕ} (x : Fin m → BoolCube n)
     (R : Finset (Finset (Fin n))) (ne : R.Nonempty) (d : Fin m → ℝ) (a : Fin m × Fin m → ℝ) :
     let E := univ.filter (fun e : Fin m × Fin m => e.1<e.2)
