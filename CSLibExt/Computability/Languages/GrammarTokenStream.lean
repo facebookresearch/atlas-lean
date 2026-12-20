@@ -101,12 +101,11 @@ def parse : Nat → List Bool → Option (List (Fin 3 × Nat))
 
 /-- **A successful parse characterizes the encoded stream.**
 For every budget $k$, binary stream $w$ and token list $v$, decoding gives $v$ exactly
-when $w$ is the concatenation of its spellings and $v$ contains at most $k$ tokens. Thus
-two lists with the same encoded stream are identical, regardless of token boundaries.
+when $w$ is the concatenation of its spellings and $v$ contains at most $k$ tokens.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.6, p. 11, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
-result establishes injectivity at the lexical level, not grammar validity. -/
+decoding result is proved here; it does not address grammar validity. -/
 theorem parse_iff (k : Nat) (w : List Bool) (v : List (Fin 3 × Nat)) :
     parse k w = some v ↔ w = v.flatMap code ∧ v.length ≤ k := by
   have nonempty (p : Fin 3 × Nat) : code p ≠ [] := by simp [code]
