@@ -110,9 +110,20 @@ theorem rowLayerInclusion_shortComplexMap (f : Q.X k ⟶ R.X k) (p : ℤ) :
   rw [rowLayerShortComplexMap_τ₂, ← Category.assoc,
     rowLayerInclusion_comp_projection, Category.id_comp]
 
-/-- The identity row map induces the identity short-complex map.
+/-- The identity row map induces the identity on the total row short complex.
 
-This is \(\operatorname{sc}(1)=1\). -/
+Let \(C\) be abelian, \(k\in\mathbb N\), \(p\in\mathbb Z\), and \(Q\) a natural
+chain of integer-indexed chain complexes whose row-\(k\) layer has its actual total.
+For each such row family \(X\), write
+\(A_X:=\mathrm{rowLayerRowShortComplex}\ X\ k\ p\),
+\(S_X:=\mathrm{rowLayerTotalShortComplex}\ X\ k\ p\), and
+\(e_X:=\mathrm{rowLayerShortComplexIso}\ X\ k\ p:A_X\simeq S_X\),
+the chart obtained from the surviving-summand identifications.
+For a row map \(f:X_k\to Y_k\), \(\operatorname{sc}(f):A_X\to A_Y\) has components
+\(f_{p+1},f_p,f_{p-1}\). Define the transported map on the totals by
+\(s(f):=e_X^{-1}\gg\operatorname{sc}(f)\gg e_Y:S_X\to S_Y\).
+This is \(\mathrm{rowLayerShortComplexMap}\ f\ p\); it satisfies
+\(s(1_{Q_k})=1_{S_Q}\). -/
 @[simp]
 theorem rowLayerShortComplexMap_id (p : ℤ) :
     rowLayerShortComplexMap (k := k) (𝟙 (Q.X k)) p = 𝟙 _ := by
@@ -122,10 +133,21 @@ theorem rowLayerShortComplexMap_id (p : ℤ) :
 variable {T : ChainComplex (ChainComplex C ℤ) ℕ}
 variable [(rowLayerBicomplex T k).HasTotal (ComplexShape.down ℤ)]
 
-/-- The canonical short-complex map respects composition of row maps.
+/-- Transported maps on the total row short complexes respect composition of row maps.
 
-For \(f:Q_k\to R_k\) and \(g:R_k\to T_k\), it satisfies
-\(\operatorname{sc}(fg)=\operatorname{sc}(f)\operatorname{sc}(g)\). -/
+Let \(C\) be abelian, \(k\in\mathbb N\), \(p\in\mathbb Z\), and \(Q,R,T\) natural
+chains of integer-indexed chain complexes with their actual row-\(k\) layer totals.
+For each \(X\in\{Q,R,T\}\), write
+\(A_X:=\mathrm{rowLayerRowShortComplex}\ X\ k\ p\),
+\(S_X:=\mathrm{rowLayerTotalShortComplex}\ X\ k\ p\), and
+\(e_X:=\mathrm{rowLayerShortComplexIso}\ X\ k\ p:A_X\simeq S_X\),
+the chart obtained from the surviving-summand identifications.
+For a row map \(u:X_k\to Y_k\), \(\operatorname{sc}(u):A_X\to A_Y\) has components
+\(u_{p+1},u_p,u_{p-1}\). Define
+\(s(u):=e_X^{-1}\gg\operatorname{sc}(u)\gg e_Y:S_X\to S_Y\),
+the actual \(\mathrm{rowLayerShortComplexMap}\ u\ p\).
+For \(f:Q_k\to R_k\) and \(g:R_k\to T_k\), the law is
+\(s(f\gg g)=s(f)\gg s(g)\). -/
 @[reassoc]
 theorem rowLayerShortComplexMap_comp (f : Q.X k ⟶ R.X k)
     (g : R.X k ⟶ T.X k) (p : ℤ) :

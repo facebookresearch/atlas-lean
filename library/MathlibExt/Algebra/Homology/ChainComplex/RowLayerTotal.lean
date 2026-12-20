@@ -247,6 +247,8 @@ Let \(C\) be abelian and
 \(Q\in\operatorname{ChainComplex}(\operatorname{ChainComplex}(C,\mathbb Z),\mathbb N)\),
 \(k\in\mathbb N\), and \(p\in\mathbb Z\). Form \(L_kQ\) by placing \(Q_k\) in row
 \(k\), extending by zero and flipping, with its actual total.
+For any complex \(K\), write \(Z_j(K):=K.\operatorname{cycles}(j)\) and
+\(i_j(K):=K.\operatorname{iCycles}(j):Z_j(K)\to K_j\) for its degree-\(j\) cycle inclusion.
 The surviving-summand inclusion \(\iota_{k,p}:=\mathrm{rowLayerInclusion}\ Q\ k\ p\)
 induces \(c_{k,p}:=\mathrm{rowLayerCycleMap}\ Q\ k\ p:Z_p(Q_k)\to
 Z_{p+k}(\operatorname{Tot}L_kQ)\), characterized by

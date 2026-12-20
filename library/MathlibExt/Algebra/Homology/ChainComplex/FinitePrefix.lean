@@ -54,7 +54,14 @@ private lemma prefix_transport_comm
 
 variable [HasZeroMorphisms D] [HasZeroObject D]
 
-/-- The terms retained in the prefix ending at degree N. -/
+/-- The finite-prefix object in every natural degree.
+
+Let \(D\) be a category with a zero object, \(Q\) a chain complex indexed by
+\(\mathbb N\), and \(N,q\in\mathbb N\). The value is \(Q.X\ q\) when \(q\le N\)
+and the zero object of \(D\) when \(q>N\):
+\(\operatorname{rowPrefixX}(Q,N,q)=
+  \begin{cases}Q_q,&q\le N,\\0_D,&q>N.\end{cases}\)
+-/
 noncomputable def rowPrefixX (Q : ChainComplex D ℕ) (N q : ℕ) : D :=
   if q ≤ N then Q.X q else 0
 
@@ -110,8 +117,8 @@ noncomputable def rowPrefixι (Q : ChainComplex D ℕ) (N : ℕ) : rowPrefix Q N
             (rowPrefixX_of_le Q N q h₀)
             (rfl : Q.X (q + 1) = Q.X (q + 1))
             (rfl : Q.X q = Q.X q) (Q.d (q + 1) q))
-      · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, ↓reduceDIte]
-        exact Limits.zero_comp)
+      · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, ↓reduceDIte,
+          Limits.zero_comp])
 
 /-- The inclusion obtained by retaining one further row. -/
 noncomputable def rowPrefixStep (Q : ChainComplex D ℕ) (N : ℕ) :
@@ -135,8 +142,8 @@ noncomputable def rowPrefixStep (Q : ChainComplex D ℕ) (N : ℕ) :
           (rowPrefixX_of_le Q N q h₀)
           (rowPrefixX_of_le Q (N + 1) (q + 1) h₁')
           (rowPrefixX_of_le Q (N + 1) q h₀') (Q.d (q + 1) q)
-      · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, ↓reduceDIte]
-        exact Limits.zero_comp)
+      · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, ↓reduceDIte,
+          Limits.zero_comp])
 
 lemma rowPrefixι_f_of_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : q ≤ N) :
     (rowPrefixι Q N).f q = eqToHom (rowPrefixX_of_le Q N q h) := by
