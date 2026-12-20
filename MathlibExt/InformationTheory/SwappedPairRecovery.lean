@@ -166,17 +166,17 @@ private theorem recoverFromSharedOutputs {I J : Type*} [Fintype I] [Fintype J]
     change (∑ y, B y * R y i) = q i
     rw [sum_congr rfl (fun y _ => (balance i y).2), ← mul_sum, Kn, mul_one]
 
-/-- **A single swapped-pair test detects loss of a binary experiment.**
-With equal prior
-probabilities, test `p ⊗ q` against `q ⊗ p` on one ordered pair. Its minimum error is
-half the sum of the smaller of the two masses at each ordered pair. Passing the two
-coordinates independently through the same channel cannot reduce this error. Equality
-holds exactly when a single reverse channel recovers both original laws. Zero entries
-and outputs unused by both laws are allowed.
+/-- **The swapped-pair overlap detects loss of a binary experiment.**
+Let $p,q$ be probability vectors on a finite set and $K$ a channel (a nonnegative matrix whose
+rows sum to one) to another finite set, with output laws $A=pK$ and $B=qK$. Let $e$ be half the
+sum, over ordered pairs $(i,j)$, of the smaller of $p_iq_j$ and $q_ip_j$, and let $f$ be the
+same quantity for $A$ and $B$. Then $e\le f$. Equality holds exactly when a single reverse
+channel $R$ satisfies $AR=p$ and $BR=q$. Zero entries and outputs unused by both laws are
+allowed.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author
 edition of August 16, 2024, Exercise III.30, pp. 337–338, gives the swapped product
-hypotheses and asks for their Stein and Chernoff exponents. The one-pair error comparison
+hypotheses and asks for their Stein and Chernoff exponents. The one-pair overlap comparison
 and its recovery criterion are proved here; neither asymptotic exponent is asserted.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem swapped_pair_recovery {X Y : Type*} [Fintype X] [Fintype Y]
