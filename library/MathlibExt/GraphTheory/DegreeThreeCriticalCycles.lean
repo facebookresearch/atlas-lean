@@ -538,9 +538,10 @@ private lemma critical (e : Fin (Fintype.card (Vertex n)) ≃ Vertex n) :
 there is a degree `3`-critical graph on `Fin n` with no cycle of length `k`.
 
 Source: T. F. Bloom, Erdős Problems, Problem #815, https://www.erdosproblems.com/815
-(not read; unverified). Resolution: L. Narins, A. Pokrovskiy and T. Szabó, Graphs without
-proper subgraphs of minimum degree 3 and short cycles, Combinatorica (2017), 495–519,
-arXiv:1408.5289, Theorem 1.2, https://arxiv.org/abs/1408.5289 (not read; unverified).
+(not read; unverified).
+
+Source: [L. Narins, A. Pokrovskiy and T. Szabó, *Graphs without proper subgraphs of minimum
+degree 3 and short cycles* (Theorem 1.2)][narins2017graphs] (not read; unverified).
 -/
 public theorem degreeThreeCriticalContainsCycles_refuted :
     ¬ degreeThreeCriticalContainsCycles := by
