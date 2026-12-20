@@ -4,7 +4,7 @@ Let $R$ be a ring and $(I_j)_{j\in J}$ a family of two-sided ideals of $R$ index
 
 ## Idea
 
-Injectivity tests when a tuple of residues is zero. Constructing a ring element for every possible tuple is a different, stronger question.
+Injectivity tests when a tuple of residues is zero, and this map is always injective. Surjectivity asks whether every tuple lifts; the Chinese remainder theorem guarantees this for a finite family of pairwise comaximal ideals in a commutative ring.
 
 ## Statements
 
