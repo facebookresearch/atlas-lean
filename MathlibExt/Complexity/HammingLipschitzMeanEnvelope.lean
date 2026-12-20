@@ -19,10 +19,14 @@ open Finset
 open scoped BigOperators
 
 /-- **Hamming-Lipschitz observations determine an exact interval of possible cube means.**
-For compatible real data on a nonempty subset, take at each point the largest lower cone and
-the smallest upper cone from the observed points. Their means are the attainable endpoints,
-and every intermediate mean occurs. Half the interval width is at most the average distance
-to the observed set; constant data attain this worst-case radius.
+Let `A` be a nonempty set of points of the cube and let `f` be real observations on `A` that are
+1-Lipschitz for the Hamming distance: $|f(a)-f(b)|\le d(a,b)$ for $a,b\in A$. Put
+$U(x)=\min_{a\in A}(f(a)+d(x,a))$ and $L(x)=\max_{a\in A}(f(a)-d(x,a))$. Then `U` and `L` are
+1-Lipschitz extensions of `f` to the whole cube (functions agreeing with `f` on `A` and satisfying
+$|h(x)-h(y)|\le d(x,y)$ everywhere), and the set of uniform means of such 1-Lipschitz extensions
+is exactly the closed interval from the mean of `L` to the mean of `U`. Half the length of this
+interval is at most the uniform mean of the Hamming distance to `A`, with equality when `f` is
+zero on `A`; so zero observations on `A` attain the bound.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.53, pp. 65–66, uses the Hamming metric on the discrete cube.
