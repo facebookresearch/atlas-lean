@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/perm-inversion-count.md"}], "id": "af_173def00d17ea235d5d950ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.permInversionCount"}}]}

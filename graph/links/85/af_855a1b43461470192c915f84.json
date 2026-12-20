@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/hirschberg-s-linear-space-alignment/nw-score-singleton-singleton.md"}], "id": "af_855a1b43461470192c915f84", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.nwScore_singleton_singleton"}}]}

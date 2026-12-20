@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/module-objects-in-cartesian-monoidal-categories/linear-hom-fork.md"}], "id": "af_7359e2572b12a0564051aafb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ModuleObjCat.linearHomFork"}}]}

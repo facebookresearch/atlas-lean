@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/zsmul-eq-smul-eval.md"}], "id": "af_6971afffd49ebf630f0ff173", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.zsmul_eq_smulEval"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/formal-dirichlet-series-and-euler-products/induced-factor.md"}], "id": "af_4eb7e759dbb2f62c2bffc159", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.inducedFactor"}}]}

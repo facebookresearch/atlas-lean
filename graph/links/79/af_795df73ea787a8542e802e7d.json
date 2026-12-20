@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-functions/cpa-guess.md"}], "id": "af_795df73ea787a8542e802e7d", "object": [{"location": {"declaration": "Cslib.Crypto.PRF.cpaGuess"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/codiagonal-commutativity/comm-monoid.md"}], "id": "af_e07528677e4af3f9504b7ddf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidHom.CodiagonalCommutativity.commMonoid"}}]}

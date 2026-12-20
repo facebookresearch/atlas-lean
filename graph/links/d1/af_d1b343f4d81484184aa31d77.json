@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/query-and-communication-measures/inner-product.md"}], "id": "af_d1b343f4d81484184aa31d77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Computability.CommunicationComplexity.Discrepancy.innerProduct"}}]}

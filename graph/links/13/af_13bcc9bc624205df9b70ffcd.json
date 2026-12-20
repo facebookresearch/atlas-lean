@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/subset-sum/exact-subset-sum-time-ge-powers-of-two.md"}], "id": "af_13bcc9bc624205df9b70ffcd", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ExactSubsetSum.exactSubsetSum_time_ge_powers_of_two"}}]}

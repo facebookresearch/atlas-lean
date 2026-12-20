@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/part-01/axioms-for-metric-wu-planes-and-origami-planes/is-metric-wu-plane.md"}], "id": "af_fde5246404751927ad32ef4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WuPlane.WuStructure.IsMetricWuPlane"}}]}

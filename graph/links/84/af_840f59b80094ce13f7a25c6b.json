@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/insecurity-of-textbook-rsa/encrypt-attack-msgs-ne.md"}], "id": "af_840f59b80094ce13f7a25c6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.encrypt_attackMsgs_ne"}}]}

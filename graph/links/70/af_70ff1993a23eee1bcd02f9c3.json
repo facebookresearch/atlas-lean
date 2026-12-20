@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/basis-digit-zeckendorf-collection/asc-lex-lt-single-one-iff.md"}], "id": "af_70ff1993a23eee1bcd02f9c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ascLexLT_single_one_iff"}}]}

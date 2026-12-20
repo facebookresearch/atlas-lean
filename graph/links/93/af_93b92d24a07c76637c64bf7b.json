@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lebesgue-measure/lebesgue-measurability/null-measurable-set-iff-exists-is-g.md"}], "id": "af_93b92d24a07c76637c64bf7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.nullMeasurableSet_iff_exists_isGδ"}}]}

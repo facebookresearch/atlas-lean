@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/projecting-and-normalizing-a-pair-of-binary-natu/norm-label.md"}], "id": "af_28350c59cf521090d718a0ac", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.NatPair.normLabel"}}]}

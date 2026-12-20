@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/hardening-duffing-oscillator/duffing-energy-eq-zero-iff.md"}], "id": "af_ee4bb6e096f9814ada8de1c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.DuffingOscillator.duffingEnergy_eq_zero_iff"}}]}

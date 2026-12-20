@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/volterra-operator/volterra-primitive-continuous.md"}], "id": "af_e72bc9db4a361d70245dec6f", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.VolterraOperator.volterraPrimitive_continuous"}}]}

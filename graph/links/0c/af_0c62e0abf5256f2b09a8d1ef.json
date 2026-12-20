@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/toeplitz-operators/is-self-adjoint-toeplitz-operator-iff.md"}], "id": "af_0c62e0abf5256f2b09a8d1ef", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ToeplitzOperator.isSelfAdjoint_toeplitzOperator_iff"}}]}

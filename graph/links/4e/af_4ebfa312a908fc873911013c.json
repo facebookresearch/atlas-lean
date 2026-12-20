@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/overlaps.md"}], "id": "af_4ebfa312a908fc873911013c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Interval.Overlaps"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/mixed-nash-totally-mixed-nash-is-semialg.md"}], "id": "af_7021adbdcca1df906f11aad9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.mixedNash_totallyMixedNash_isSemialgebraic"}}]}

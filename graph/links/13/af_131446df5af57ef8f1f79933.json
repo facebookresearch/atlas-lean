@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/conj-j-invariant-of-lattice-eq-mul.md"}], "id": "af_131446df5af57ef8f1f79933", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.conj_jInvariant_of_lattice_eq_mul"}}]}

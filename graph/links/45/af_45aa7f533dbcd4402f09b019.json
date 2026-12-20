@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/adelic-box/scalar-injective.md"}], "id": "af_45aa7f533dbcd4402f09b019", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicCentre.scalar_injective"}}]}

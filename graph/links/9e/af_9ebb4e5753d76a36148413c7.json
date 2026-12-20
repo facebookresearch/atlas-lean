@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/successive-projection-algorithm/eq-single-of-norm-sum-smul-eq.md"}], "id": "af_9ebb4e5753d76a36148413c7", "object": [{"location": {"declaration": "Cslib.MachineLearning.MatrixFactorization.SuccessiveProjection.eq_single_of_norm_sum_smul_eq"}}]}
