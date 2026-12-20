@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Clock parity hidden by a missing read
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.2, Theorem 4.17, p. 93. Vadhan discusses ordered visits on a graph walk. The overlap and erasure comparison on one deterministic tape is local. -/
+Source: The window observation is defined here and the obstruction is proved here. -/
 
 namespace ErasedClockPhaseObstructionTest
 open MathlibExt.Combinatorics.ErasedClockPhaseObstruction

@@ -15,9 +15,7 @@ import Mathlib.Tactic
 /-!
 # Clock parity hidden by a missing read
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan discusses ordered visits on a graph walk. The overlap and
-erasure comparison on one deterministic tape is local.
+Source: The window observation is defined here and the obstruction is proved here.
 -/
 
 @[expose] public section
@@ -34,9 +32,7 @@ For a bit tape on the nonnegative integers, return the next $k$ bits starting at
 specified tick. The observations are ordered. An arbitrary starting position can be
 chosen, so periodic tapes are included without specifying their period.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies ordered observations on walks. The finite window of a
-deterministic tape is defined here. -/
+Source: Defined here. -/
 def window (x : ℕ → Bool) (k i : ℕ) (j : Fin k) := x (i+j.val)
 
 private theorem parity_form {n : ℕ} (D : (Fin n → Bool) → ℤ)
@@ -88,9 +84,7 @@ every even tick and strictly negative at every odd tick. In particular, no unifo
 started single even cycle has perfect phase recovery together with complete blindness
 under each one-read erasure.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan uses ordered reads along walks. The incompatibility between
-clock overlap and erasure blindness is proved here. -/
+Source: Proved here. -/
 theorem obstruction (k : ℕ) (hk : 3 ≤ k) (x : ℕ → Bool) (D : (Fin k → Bool) → ℤ)
     (erase : ∀ v i, D (Function.update v i (!(v i))) + D v = 0)
     (covered : ∀ v, D v ≠ 0 → ∃ t : ℕ, window x k t = v) :
