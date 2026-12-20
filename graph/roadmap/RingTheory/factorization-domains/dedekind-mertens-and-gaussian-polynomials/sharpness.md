@@ -11,7 +11,7 @@ $I^{r+1}=JI^r$ is exactly $m$.
 
 ## Depends on
 
-- [Sum, intersection and product of two ideals](../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Sum, intersection and product of two ideals](../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
 - [The content ideal of a polynomial](content-ideal.md)
 - [Product content is a reduction of the product of content ideals](reduction-bound.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)

@@ -23,3 +23,4 @@ Variants of SAT and CSP: 3SAT and the SAT-to-3SAT reduction, bounded-occurrence,
 - [Logic problems](logic-problems/README.md)
 - [Training a 3-node neural network](training-a-3-node-neural-network/README.md)
 - [W-only inequivalence of simple functions](w-only-inequivalence-of-simple-functions/README.md)
+- [Baker–Pixley](mem-iff-forall-card-eq-exists-of-near-un.md)

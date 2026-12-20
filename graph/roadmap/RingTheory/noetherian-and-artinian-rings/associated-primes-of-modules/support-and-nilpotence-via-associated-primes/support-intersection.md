@@ -13,11 +13,11 @@ Here the support consists of primes at which $M$ localizes to a nonzero module. 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Support of a module](../../../modules/module-support.md)
-- [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Radical of an ideal](../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
 
 ## Proof depends on
 
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md)
+- [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
 - [The annihilator cuts out the support of a finite module](../../../local-rings/graduate-commutative-algebra/supports-and-annihilators/finite-module.md)
 
 ## Sources

@@ -17,12 +17,12 @@ for all $i, j \in I$. A descent datum is **effective** if it is isomorphic to th
 ## Depends on
 
 - [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md)
-- [Cocycle condition for descent data](../../../RingTheory/modules/descent-coface-maps/cocycle.md)
+- [Cocycle condition for descent data](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/descent-coface-maps/cocycle.md)
 
 ## Proof depends on
 
 - [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md)
-- [Cocycle condition for descent data](../../../RingTheory/modules/descent-coface-maps/cocycle.md)
+- [Cocycle condition for descent data](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/descent-coface-maps/cocycle.md)
 
 ## Sources
 

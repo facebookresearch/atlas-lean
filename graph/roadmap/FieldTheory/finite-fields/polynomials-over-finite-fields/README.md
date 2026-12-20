@@ -10,3 +10,4 @@ Polynomials and polynomial functions over finite fields: permutation polynomials
 - [Pencil No Common Zero](exists-eval-add-ne-zero-of-no-common-roo.md)
 - [Local Permutation Polynomial](exists-local-permutation-polynomial-tota.md)
 - [Permutation Polynomial Roots Of Unity](is-permutation-polynomial-x-pow-mul-comp.md)
+- [Counting monic irreducible polynomials over finite fields](irreducible-alphabet-count/README.md)

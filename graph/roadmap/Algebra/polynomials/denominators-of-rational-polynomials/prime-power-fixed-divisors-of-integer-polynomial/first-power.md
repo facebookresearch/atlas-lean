@@ -9,14 +9,14 @@ It is also the intersection of the $p$ maximal ideals $(p,X-j)$. The calculation
 ## Depends on
 
 - [Integer polynomials with all values divisible by a prime power](prime-power-value-ideal.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on
 
 - [The primary decomposition of the fixed-divisor ideal](primary-decomposition.md)
 - [Contracting a prime-power condition to a single residue class](one-residue-class.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../../RingTheory/commutative-rings/maximal-ideal-field.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md)
 - [Lasker–Noether theorem: primary decomposition in a Noetherian module](../../../../RingTheory/noetherian-and-artinian-rings/lasker-noether-theorem.md)
 
 ## Expansion

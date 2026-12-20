@@ -11,7 +11,7 @@ These containments by themselves give no equality for arbitrary $n$.
 - [Grouping the evaluation ideals according to their radical](grouped-classes.md)
 - [Integer polynomials with all values divisible by a prime power](prime-power-value-ideal.md)
 - [Generators of the fixed-divisor ideal at the first power](first-power.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

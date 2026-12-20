@@ -8,4 +8,4 @@ For $s \ne t$ this says that the net outflow is $1$ at $s$, $-1$ at $t$ and $0$ 
 
 ## Background
 
-- [Feasible flow](../../../matchings-and-flows/max-flow-min-cut-theorem/is-feasible-flow.md): flows subject to capacities, the setting of the max-flow min-cut theorem; unit flows here have no capacities and are compared by energy instead.
+- [Feasible flow](../../../matchings-and-flows/network-flows/max-flow-min-cut-theorem/is-feasible-flow.md): flows subject to capacities, the setting of the max-flow min-cut theorem; unit flows here have no capacities and are compared by energy instead.
