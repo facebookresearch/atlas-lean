@@ -23,3 +23,4 @@ Morley's categoricity theorem and its proof through ω-stability: types and isol
 - [Diagonal embeddings into ultrapowers](diagonal-embeddings-into-ultrapowers/README.md)
 - [Uniform finiteness without Vaughtian pairs](uniform-finiteness-without-vaughtian-pairs/README.md)
 - [The Hanf function for abstract elementary classes](hanf-function-for-abstract-elementary-classes.md)
+- [Omitting types](omitting-types/README.md)
