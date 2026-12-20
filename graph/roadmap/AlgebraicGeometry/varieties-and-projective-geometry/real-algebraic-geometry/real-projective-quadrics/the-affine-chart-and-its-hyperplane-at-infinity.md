@@ -28,7 +28,7 @@ Separate the affine chart, its compactification, the attachment at infinity and 
 ## Proof depends on
 
 - [Rescaling a projective representative](../../multiplicity-of-a-hypersurface-at-a-point/mk-smul-eq.md)
-- [Normalising a nonzero coordinate](../../../../NumberTheory/not-yet-classified/projective-northcott/exists-rep-apply-eq-one-of-ne-zero.md)
+- [Normalising a nonzero coordinate](../../../../NumberTheory/heights-mahler-measure/projective-northcott/exists-rep-apply-eq-one-of-ne-zero.md)
 - [Continuity on a quotient](../../../../Topology/topological-spaces/inducing-maps-embeddings-and-quotient-maps/quotient-map-universal-property.md)
 - [Compact subsets of Hausdorff spaces are closed](../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md)
 
