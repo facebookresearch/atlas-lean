@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Chemistry.ValenceMaskingWanted
+public import Domains.Chemistry.Cheminformatics.ValenceMasking
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Option
@@ -65,7 +65,7 @@ arbitrary real weights, `w` for the neighbour choice and `x u` for the order giv
 the weight of each allowed neighbour is nonnegative and that the weight of each allowed order is
 positive. Division is that of `ℝ`, so a quotient by a zero normalizer is `0`. The corrected mask
 `LabelAllowed`, the printed neighbour mask `NeighborAllowed` and `Step` are those of the module
-`WantedExt.Chemistry.ValenceMaskingWanted`.
+`Domains.Chemistry.Cheminformatics.ValenceMasking`.
 
 ## References
 
