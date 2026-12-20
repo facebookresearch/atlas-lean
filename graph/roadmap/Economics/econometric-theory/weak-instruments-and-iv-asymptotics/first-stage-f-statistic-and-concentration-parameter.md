@@ -2,7 +2,7 @@
 
 Under Staiger–Stock weak-instrument asymptotics with $m$ excluded instruments, the first-stage $F$-statistic converges in distribution to a noncentral $\chi^2_m(\mu^2) / m$ random variable governed by the concentration parameter $\mu^2$.
 
-In the scalar-endogenous [linear IV model](linear-iv-model-and-2sls-estimator.md) with $n > m$ and $Z$ of full column rank $m$, assume the hypotheses of [Staiger–Stock weak-instrument asymptotics](staiger-stock-weak-instrument-asymptotics.md) together with $n^{-1} V^\top V \xrightarrow{p} \sigma_v^2 > 0$ (Staiger–Stock Assumption M), where $\Pi_n = C / \sqrt{n}$ and $\mu^2 = C^\top Q_{ZZ} C / \sigma_v^2$. Define the **first-stage $F$-statistic** testing $\Pi = 0$:
+In the scalar-endogenous [linear IV model](linear-iv-model-and-2sls-estimator.md) with $n > m$ and $Z$ of full column rank $m$, assume the hypotheses of [Local-to-zero limit of two-stage least squares with weak instruments](local-to-zero-limit-of-two-stage-least-squares.md) together with $n^{-1} V^\top V \xrightarrow{p} \sigma_v^2 > 0$ (Staiger–Stock Assumption M), where $\Pi_n = C / \sqrt{n}$ and $\mu^2 = C^\top Q_{ZZ} C / \sigma_v^2$. Define the **first-stage $F$-statistic** testing $\Pi = 0$:
 
 $$
 F_n = \frac{X^\top P_Z X / m}{X^\top (I_n - P_Z) X / (n - m)}.
@@ -26,12 +26,11 @@ where $z_v \sim \mathcal{N}(0, I_m)$ and $\|\lambda\|_2^2 = \mu^2$.
 
 ## Depends on
 
-- [Staiger–Stock weak-instrument local-to-zero asymptotics and 2SLS inconsistency](staiger-stock-weak-instrument-asymptotics.md)
+- [Local-to-zero limit of two-stage least squares with weak instruments](local-to-zero-limit-of-two-stage-least-squares.md)
 - [Linear instrumental-variables model and two-stage least squares estimator](linear-iv-model-and-2sls-estimator.md)
 
 ## Proof depends on
 
-- [Staiger–Stock weak-instrument local-to-zero asymptotics and 2SLS inconsistency](staiger-stock-weak-instrument-asymptotics.md)
 - [Slutsky's theorem (ratio form)](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/div-of-tendsto-in-measure-const.md)
 
 ## Sources
