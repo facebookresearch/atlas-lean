@@ -4,7 +4,7 @@ For topological spaces $\alpha$ and $\beta$ with a zero in $\beta$, a continuous
 
 ## Idea
 
-Outside large compact sets the function is close to $0$. On a locally compact space these functions form the basic non-unital commutative C⋆-algebra, and adding a point at infinity turns them into continuous functions on the one-point compactification.
+Outside large compact sets the function is close to $0$. Complex-valued ones on a locally compact Hausdorff space form the basic commutative C⋆-algebra, unital exactly when the space is compact; on an R1 space, extending by zero at the added point turns them into continuous functions on the one-point compactification.
 
 ## Statements
 
@@ -12,4 +12,4 @@ Outside large compact sets the function is close to $0$. On a locally compact sp
 
 ## In Mathlib
 
-- [Extending by zero gives a continuous function on the one-point compactification](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ContinuousMap/ZeroAtInftyUnitization.lean#L47 "ZeroAtInftyContinuousMap.toOnePoint")
+- [On an R1 space, extending by zero gives a continuous function on the one-point compactification](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ContinuousMap/ZeroAtInftyUnitization.lean#L47 "ZeroAtInftyContinuousMap.toOnePoint")

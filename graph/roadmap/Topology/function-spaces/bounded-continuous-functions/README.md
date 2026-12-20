@@ -4,7 +4,7 @@ For a topological space $\alpha$ and a pseudometric space $\beta$, a bounded con
 
 ## Idea
 
-Boundedness makes the supremum distance between two such functions finite, so they form a metric space in which convergence is uniform convergence.
+Boundedness makes the supremum distance between two such functions finite, so they form a pseudometric space, a metric space when the target is one, in which convergence is uniform convergence.
 
 ## Statements
 

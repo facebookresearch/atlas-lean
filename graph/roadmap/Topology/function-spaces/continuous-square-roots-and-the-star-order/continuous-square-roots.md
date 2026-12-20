@@ -1,6 +1,6 @@
 # Continuous square roots
 
-A semiring $R$ with an order and a topology has a continuous square root when there is a function sending each pair $(a,b)$ with $a\le b$ to some $s\ge 0$ with $b=a+s\cdot s$, continuous on the set of such pairs.
+Let $R$ be a semiring, not necessarily with a unit, carrying a relation $\le$ and a topology. A continuous square root on $R$ is a chosen function $\sqrt{\cdot}:R\times R\to R$ that is continuous on the set of pairs $(a,b)$ with $a\le b$ and such that, for every such pair, $\sqrt{(a,b)}\ge 0$ and $b=a+\sqrt{(a,b)}\cdot\sqrt{(a,b)}$; its values at other pairs are not constrained.
 
 ## Sources
 

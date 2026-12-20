@@ -1,6 +1,6 @@
 # Ideals of continuous functions
 
-For a topological space $X$, a topological semiring $R$ and a subset $s$ of $X$, the ideal of $s$ in the ring $C(X,R)$ consists of the continuous functions that vanish at every point outside $s$.
+For a topological space $X$, a topological semiring $R$ and a subset $s$ of $X$, the ideal of $s$ in the semiring $C(X,R)$ consists of the continuous functions that vanish at every point outside $s$.
 
 ## Idea
 

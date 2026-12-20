@@ -4,7 +4,7 @@ For a compact topological space $\alpha$ and a pseudometric space $\beta$, every
 
 ## Idea
 
-Through this equivalence the continuous functions on a compact space inherit the supremum metric and norm, so results about bounded functions apply to them directly.
+Through this equivalence the continuous functions on a compact space inherit the supremum pseudometric, and the supremum norm when the target is normed, so results about bounded functions apply to them directly.
 
 ## Statements
 
