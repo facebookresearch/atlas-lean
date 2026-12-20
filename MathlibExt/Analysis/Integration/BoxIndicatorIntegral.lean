@@ -28,7 +28,7 @@ variable {n : ℕ}
 local notation "E" => (Fin n → ℝ)
 
 /-- **Tagged box integral of a bounded zero extension.**
-Let $K$ be a Lebesgue-measurable subset of the closure of a nondegenerate box in $\mathbb R^n$.
+Let $K$ be a Borel-measurable subset of the closure of a nondegenerate box in $\mathbb R^n$.
 Suppose $f$ is real-valued and bounded on $K$, and its extension by zero from $K$ is continuous
 at Lebesgue-almost every point of $\mathbb R^n$. The tagged Riemann integral of this extension
 on the box, with tags in the closed cells and weights equal to their volumes, exists and equals

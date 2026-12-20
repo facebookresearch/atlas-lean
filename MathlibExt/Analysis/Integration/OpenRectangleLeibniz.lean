@@ -90,8 +90,11 @@ endpoints and outside the interval. The tagged Riemann integral on $[a,b]$ of th
 exists and equals the Lebesgue interval integral of $u$ even when $u$ has no endpoint limits.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §9.1, Exercise
-9.1.8, p. 70, poses the open-rectangle parameter problem. This slice lemma and the comparison
-with Lebesgue length using zero endpoint values are derived here. -/
+9.1.8, p. 70, poses the open-rectangle parameter problem. *Basic Analysis I*, v6.3, §5.2,
+Lemma 5.2.8, p. 195, and Proposition 5.2.10, p. 197 (not read; unverified), give the Riemann
+integrability of such an extension and the independence of its integral from the endpoint
+values. The tagged-sum form and the identification with the Lebesgue integral are derived
+here. -/
 theorem hasIntegral_open_slice (hab : a < b) {u : ℝ → ℝ} (hu : ContinuousOn u (Ioo a b))
     {M : ℝ} (hb : ∀ x ∈ Ioo a b, |u x| ≤ M) :
     HasIntegral (Box.mk (ι := Fin 1) (fun _ => a) (fun _ => b) (fun _ => hab))
@@ -125,7 +128,9 @@ is the tagged Riemann integral of $p(\cdot,y)$.
 
 Source: Posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
 §9.1, Exercise 9.1.8, p. 70, which refers to [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/),
-§7.5, Exercise 7.5.18, p. 295. The explicit zero endpoint convention for tagged sums is derived
+§7.5, Exercise 7.5.18, p. 295. The same book's §5.2, Lemma 5.2.8, p. 195, and Proposition
+5.2.10, p. 197 (not read; unverified), give the integrability of the zero-extended slices and
+the independence of their integrals from the endpoint values. The tagged-sum form is derived
 here. -/
 theorem tagged_leibniz (hab : a < b) (hf : ContinuousOn f.uncurry (Ioo a b ×ˢ Ioo c d))
     (hp : ContinuousOn p.uncurry (Ioo a b ×ˢ Ioo c d)) {M N : ℝ}
