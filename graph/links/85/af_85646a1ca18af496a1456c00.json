@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/probabilistic-serial-with-quotas/is-sdefficient.md"}], "id": "af_85646a1ca18af496a1456c00", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RandomAssignment.IsSDEfficient"}}]}
