@@ -2222,8 +2222,9 @@ The exceptional classes there are $1,11,13,15$; $29$; and $19$, respectively, al
 At modulus 16 the first failures for $r=1,3,5,7,9,11,13,15$ occur at
 $n=59,61,91,87,170,59,59,59$, respectively.
 
-Source: Andrew Granville, [1992 Monthly article on Zaphod Beeblebrox’s brain and Pascal’s triangle](https://dms.umontreal.ca/~andrew/PDF/beeb.pdf#page=9),
-§1, Fig. 13, p. 325. The multiplicities six at modulus 16 and index 59 appear there;
+Source: A. Granville, [*Zaphod Beeblebrox's Brain and the Fifty-ninth Row of Pascal's
+Triangle*](https://dms.umontreal.ca/~andrew/PDF/beeb.pdf#page=9), Amer. Math. Monthly 99(4)
+(1992), §1, Fig. 13, p. 325. The multiplicities six at modulus 16 and index 59 appear there;
 the bounded census and the least indices at the other moduli are derived here.
 
 Source: Andrew Granville, [Correction to the 1992 article](https://dms.umontreal.ca/~andrew/PDF/beebcorrect.pdf#page=2),
