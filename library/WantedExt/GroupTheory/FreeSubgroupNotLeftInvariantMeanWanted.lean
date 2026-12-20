@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
-import Mathlib.Algebra.Group.Subgroup.Basic
-import Mathlib.GroupTheory.FreeGroup.Basic
-import MathlibExt.GroupTheory.LeftInvariantMean
+public import Batteries.Util.ProofWanted
+public import Mathlib.Algebra.Group.Subgroup.Basic
+public import Mathlib.GroupTheory.FreeGroup.Basic
+public import MathlibExt.GroupTheory.LeftInvariantMean
 
 /-!
 # Left-invariant means and free subgroups of rank two
