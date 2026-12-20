@@ -7,5 +7,5 @@ Planning in dynamic epistemic logic, where states are pointed Kripke models, act
 - [Epistemic planning over automatic S5 models is undecidable with one public action](epistemic-planning-over-automatic-models.md)
 - [Attention models and attention planning tasks](attention-models-and-attention-planning-tasks.md)
 - [Epistemic planning under b-commutativity](epistemic-planning-under-b-commutativity.md)
-- [Epistemic planning under b-commutativity is undecidable for three or more agents](planning-under-b-commutativity-undecidable.md)
+- [Counter machines and b-commutative epistemic planning](b-commutative-planning/README.md)
 - [Plan existence with attention actions is undecidable, already for actions with trivial questions](plan-existence-with-attention-actions.md)
