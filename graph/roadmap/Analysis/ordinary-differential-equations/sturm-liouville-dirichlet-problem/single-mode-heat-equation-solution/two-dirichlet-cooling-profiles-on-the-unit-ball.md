@@ -23,6 +23,18 @@ The cosine datum does not vanish at the wall. In that case the solution is not a
 - [The sine Hilbert basis of $L^2([0, 1])$](../../green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md)
 - [Time derivative of a single heat mode](heat-mode-has-deriv-at-t.md)
 
+## Expansion
+
+A good expansion links:
+
+- The amplitude integrals $b_n=2\int_0^1r\,g(r)\sin(n\pi r)\,dr$ for the two data.
+- Radial modes: $\sin(k|x|)/|x|$ extends smoothly to $\mathbb R^3$ and satisfies $\Delta\varphi=-k^2\varphi$.
+- Termwise differentiation of a series of functions whose termwise derivatives converge locally uniformly.
+- Integration of radial functions over the ball in spherical coordinates: $\int_B|f(|x|)|^2\,dx=4\pi\int_0^1|f(r)|^2r^2\,dr$.
+- Parseval's identity for the sine basis of $L^2(0,1)$.
+- Energy decay: for a solution vanishing on the wall, $\int_Bw(x,t)^2\,dx$ is nonincreasing in $t$, which gives uniqueness.
+- [Differentiation under the integral sign](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/README.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=290), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Chapter 8, Problem 4(c)–(d), printed pp. 279–280, for the setting: the heat problem in the unit ball of $\mathbb R^3$ with the initial temperatures $\cos(\pi r)$ and $1-r$, posed there as an exercise. The main result is derived here.
