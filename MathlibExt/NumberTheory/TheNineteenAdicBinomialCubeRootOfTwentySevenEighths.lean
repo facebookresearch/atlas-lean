@@ -62,7 +62,8 @@ private lemma digits (s : Z) (S : 8 * s ^ 3 = 27) (R : toZMod s = 1) (k t : ℕ)
   have I := U.map (toZModPow k); simp only [map_mul,map_pow,map_add,map_ofNat,map_natCast] at I
   have A := congrArg (toZModPow k) S; simp only [map_mul,map_pow,map_ofNat] at A
   apply sub_eq_zero.mp; apply I.mul_left_inj.mp; rw [zero_mul]; linear_combination A-e
-private lemma realDiverges : ¬Summable (fun n : ℕ ↦ Ring.choose (1/3:ℝ) n*(19/8)^n) := by
+private lemma realDiverges :
+    ¬Summable (fun n : ℕ ↦ Ring.choose (1/3:ℝ) n*(19/8)^n) (SummationFilter.conditional ℕ) := by
   let c (n : ℕ) := Ring.choose (1/3:ℝ) n*(19/8)^n
   have recur (n : ℕ) : (n+1:ℝ)*c (n+1)=(1/3-n)*(19/8)*c n := by
     simp only [c,Ring.choose_eq_smul,smul_eq_mul,descPochhammer_succ_right,smeval_mul,smeval_sub,
@@ -76,19 +77,38 @@ private lemma realDiverges : ¬Summable (fun n : ℕ ↦ Ring.choose (1/3:ℝ) n
       intro E; have j := recur n; rw [E,mul_zero] at j
       have N : (1/3:ℝ)-n≠0 := by cases n <;> push_cast <;> linarith
       exact (mul_ne_zero (mul_ne_zero N (by norm_num)) ih) j.symm
-  apply not_summable_of_ratio_norm_eventually_ge (r:=3/2) (by norm_num)
-    (Eventually.frequently (Eventually.of_forall fun n ↦ norm_ne_zero_iff.mpr (nz n)))
-  filter_upwards [eventually_ge_atTop 4] with n N
-  have E := congrArg abs (recur n); have n4 : (4:ℝ)≤n := by exact_mod_cast N
-  simp only [abs_mul,abs_of_nonneg (by positivity : 0≤(n:ℝ)+1),
-    abs_of_neg (by linarith : 1/3-(n:ℝ)<0),
-    abs_of_nonneg (by norm_num : (0:ℝ)≤19/8)] at E
-  change 3/2*|c n|≤|c (n+1)|; apply le_of_mul_le_mul_left (a:=(n:ℝ)+1) _ (by positivity)
-  rw [E]; nlinarith [abs_nonneg (c n),mul_nonneg (by linarith : 0≤(n:ℝ)-4) (abs_nonneg (c n))]
+  have step (n : ℕ) (N : 4 ≤ n) : 3/2*|c n|≤|c (n+1)| := by
+    have E := congrArg abs (recur n); have n4 : (4:ℝ)≤n := by exact_mod_cast N
+    simp only [abs_mul,abs_of_nonneg (by positivity : 0≤(n:ℝ)+1),
+      abs_of_neg (by linarith : 1/3-(n:ℝ)<0),
+      abs_of_nonneg (by norm_num : (0:ℝ)≤19/8)] at E
+    apply le_of_mul_le_mul_left (a:=(n:ℝ)+1) _ (by positivity)
+    rw [E]; nlinarith [abs_nonneg (c n),mul_nonneg (by linarith : 0≤(n:ℝ)-4) (abs_nonneg (c n))]
+  have grow (n : ℕ) : |c 4|≤|c (n+4)| := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have h := step (n+4) (by omega)
+      rw [show n+1+4=n+4+1 by omega]; nlinarith [abs_nonneg (c (n+4))]
+  rintro ⟨L,hL⟩
+  have T : Tendsto (fun N ↦ ∑ i ∈ range N, c i) atTop (𝓝 L) := by
+    have h := hL; unfold HasSum at h
+    rw [SummationFilter.conditional_filter_eq_map_range,tendsto_map'_iff] at h; exact h
+  have D : Tendsto c atTop (𝓝 0) := by
+    have h := ((tendsto_add_atTop_iff_nat 1).mpr T).sub T
+    simpa only [sub_self,sum_range_succ,add_sub_cancel_left] using h
+  have D4 : Tendsto (fun n ↦ |c (n+4)|) atTop (𝓝 0) := by
+    simpa using ((tendsto_add_atTop_iff_nat 4).mpr D).abs
+  have pos : 0 < |c 4| := abs_pos.mpr (nz 4)
+  linarith [ge_of_tendsto' D4 grow]
 
-/-- **A rational binomial series selects a nonrational nineteen-adic cube root.**
-The root of $27/8$ congruent to one is $3\omega/2$, where $\omega$ is the cube root of
-unity above seven. The same series diverges over the reals.
+/-- **A rational binomial series sums 19-adically to a cube root of 27/8 other than 3/2.**
+The series $\sum_{n\ge0}\binom{1/3}{n}(19/8)^n$ has rational terms. In $\mathbb Q_{19}$ it has a
+sum $s\in\mathbb Z_{19}$, and $s$ is the unique $z\in\mathbb Z_{19}$ with $8z^3=27$ and
+$z\equiv1\pmod{19}$. Let $w$ be the unique $u\in\mathbb Z_{19}$ with $u^3=1$ and
+$u\equiv7\pmod{19}$. Then $s=\tfrac32 w$ and $s\ne\tfrac32$; modulo $19^2$, $s\equiv77$ and
+$w\equiv292$; modulo $19^3$, $s\equiv799$ and $w\equiv2819$. Over $\mathbb R$, the partial sums
+$\sum_{n<N}\binom{1/3}{n}(19/8)^n$ have no limit as $N\to\infty$.
 
 Source: K. Conrad, [*Infinite series in p-adic fields*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/infseriespadic.pdf),
 Corollary 9.4 and Example 9.6, pp. 34–35. The two higher residue certificates are derived here. -/
@@ -99,7 +119,8 @@ public theorem the_nineteen_adic_binomial_cube_root_of_twenty_seven_eighths :
       (∀ z : ℤ_[19], 8*z^3=27 ∧ toZMod z=1 ↔ z=s) ∧ (∀ u : ℤ_[19], u^3=1 ∧ toZMod u=7 ↔ u=w) ∧
       (s:ℚ_[19])=3/2*(w:ℚ_[19]) ∧ (s:ℚ_[19])≠3/2 ∧
       toZModPow 2 s=77 ∧ toZModPow 2 w=292 ∧ toZModPow 3 s=799 ∧ toZModPow 3 w=2819) ∧
-    ¬Summable (fun n : ℕ ↦ ((Ring.choose (1/3:ℚ) n : ℚ):ℝ)*(19/8)^n) := by
+    ¬Summable (fun n : ℕ ↦ ((Ring.choose (1/3:ℚ) n : ℚ):ℝ)*(19/8)^n)
+      (SummationFilter.conditional ℕ) := by
   constructor
   swap
   · have conv (n : ℕ) : ((Ring.choose (1/3:ℚ) n : ℚ):ℝ)=Ring.choose (1/3:ℝ) n := by
