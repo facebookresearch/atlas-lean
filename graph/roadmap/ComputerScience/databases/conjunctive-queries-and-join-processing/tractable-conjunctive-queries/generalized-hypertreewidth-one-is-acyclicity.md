@@ -8,8 +8,15 @@ width $0$.
 
 ## Depends on
 
-- [Generalized hypertree decompositions and generalized hypertreewidth](generalized-hypertree-decompositions-and-width.md)
+- [Hypergraph](../generalized-hypertree-decompositions/hypergraph.md)
+- [Generalized Hypertreewidth](../generalized-hypertree-decompositions/generalized-hypertreewidth-2.md)
+- [GHW](../generalized-hypertree-decompositions/ghw.md)
 - [Characterizations of acyclic database schemas](../join-processing/characterizations-of-acyclic-database-schemas.md)
+
+## Proof depends on
+
+- [Generalized Hypertree Decomposition](../generalized-hypertree-decompositions/generalized-hypertree-decomposition.md)
+- [Width](../generalized-hypertree-decompositions/width.md)
 
 ## Sources
 
