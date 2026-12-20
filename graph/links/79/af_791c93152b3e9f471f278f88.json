@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/noiseless-gaussian-regression/observation-reference.md"}], "id": "af_791c93152b3e9f471f278f88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteKernelLearner.observationReference"}}]}

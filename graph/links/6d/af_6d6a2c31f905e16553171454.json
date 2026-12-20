@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/transport-and-change-of-base/transport-functor/transport-base-id.md"}], "id": "af_6d6a2c31f905e16553171454", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctor.transportBase_id"}}]}

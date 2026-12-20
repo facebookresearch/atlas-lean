@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/reducibility-candidates-for-system-f/lam-mem-arrow.md"}], "id": "af_d4a90eeb3146733ff9459e8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Candidate.lam_mem_arrow"}}]}

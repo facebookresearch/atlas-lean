@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/compact-base-generators/has-small-object-argument.md"}], "id": "af_1b9e6cc86cf20d363f1019d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.FunctorInjective.CompactBaseGeneratorData.hasSmallObjectArgument"}}]}

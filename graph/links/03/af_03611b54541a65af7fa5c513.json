@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/heap-parent-eq-dary-parent-two.md"}], "id": "af_03611b54541a65af7fa5c513", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.heapParent_eq_daryParent_two"}}]}

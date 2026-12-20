@@ -14,7 +14,7 @@ If $\mathcal{X}$ is representable by a scheme $X$, these conditions are equivale
 ## Depends on
 
 - [Two-fiber products of algebraic stacks and lifting morphisms to presentations](two-fiber-products-of-algebraic-stacks.md)
-- [Smooth Atlas](../../not-yet-classified/general-stack-geometry/smooth-atlas.md)
+- [Smooth Atlas](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/smooth-atlas.md)
 
 ## Proof depends on
 

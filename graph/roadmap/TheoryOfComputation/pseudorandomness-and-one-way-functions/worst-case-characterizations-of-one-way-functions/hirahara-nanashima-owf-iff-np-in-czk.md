@@ -16,7 +16,7 @@ Items 2, 3, 4 are successively weaker, and item 1 implies item 2 because a one-w
 ## Depends on
 
 - [One-way functions exist](../impagliazzo-s-five-worlds/owfexists.md)
-- [Zero-knowledge interactive proofs](../../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
+- [Zero-knowledge interactive proofs](../../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
 - [Polynomial time with polynomial advice](../../complexity-classes/time-and-space-complexity-classes/ppoly.md)
 
 ## Proof depends on

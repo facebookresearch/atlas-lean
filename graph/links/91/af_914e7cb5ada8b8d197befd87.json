@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/fixed-support/is-closed-supported-submodule.md"}], "id": "af_914e7cb5ada8b8d197befd87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BoundedContinuousFunction.isClosed_supportedSubmodule"}}]}

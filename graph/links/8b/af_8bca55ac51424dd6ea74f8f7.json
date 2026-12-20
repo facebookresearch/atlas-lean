@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity/maximally-spanning-seeds-and-binary-seeding/seed.md"}], "id": "af_8bca55ac51424dd6ea74f8f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.MaximallySpanningSeeds.Seed"}}]}

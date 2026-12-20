@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-unification/subst-eqs.md"}], "id": "af_542a224d4a261485053965c9", "object": [{"location": {"declaration": "Cslib.Unification.substEqs"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-and-constructions/closure-properties-of-regular-languages/from-to.md"}], "id": "af_f0c1709a0fd180b223c76a74", "object": [{"location": {"declaration": "Cslib.Language.RegularShuffle.fromTo"}}]}

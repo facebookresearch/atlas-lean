@@ -2,7 +2,7 @@
 
 Let $\mu$ be a [probability measure](../../foundations/probability-measures/is-probability-measure.md), $m \ge 1$, $D$ a
 probability measure on a measurable space $A$, and $S_1, \dots, S_m$
-[independent](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+[independent](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 random variables with values in $A$, each of law $D$. Let $f$ be a measurable function on $A$ with values in $[0, 1]$,
 and $\Delta = \mathbb{E}_D[f] - (f(S_1) + \dots + f(S_m))/m$. Then $\Delta$ has a
 [sub-Gaussian moment-generating function](../sub-gaussian-random-variables-and-tail-bounds/has-subgaussian-mgf.md)

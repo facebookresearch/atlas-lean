@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-game-algorithms/ordered-and-universal-trees/size.md"}], "id": "af_960432d3ebe9d6d241f582f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.UniversalTreeWanted.Tree.size"}}]}

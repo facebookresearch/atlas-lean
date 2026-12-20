@@ -19,7 +19,7 @@ the implied constant depending on $\mathcal{G}$ only (the bound concerns $\varep
 - [Finite nets from an instruction set](epsilon-nets-from-an-instruction-set.md)
 - [The Solovay–Kitaev recursion step](solovay-kitaev-recursion-step.md)
 - [Approximate balanced group commutators in $SU(d)$](approximate-balanced-group-commutators-in-sud.md)
-- [Telescoping bound for products of contractions](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/unitary-error-budgets/norm-list-of-fn-prod-sub-le.md)
+- [Telescoping bound for products of contractions](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/unitary-error-budgets/norm-list-of-fn-prod-sub-le.md)
 
 ## Background
 

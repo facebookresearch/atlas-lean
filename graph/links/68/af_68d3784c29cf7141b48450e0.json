@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-separates/osp-exit-darts-same-orbit-of-residues.md"}], "id": "af_68d3784c29cf7141b48450e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.osp_exitDartsSameOrbit_of_residues"}}]}

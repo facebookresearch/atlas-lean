@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/bounded-mgf/mgf-le-exp-of-nonneg-of-le.md"}], "id": "af_24585b20e025c4256895d2ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.mgf_le_exp_of_nonneg_of_le"}}]}

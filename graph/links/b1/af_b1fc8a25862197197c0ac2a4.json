@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/is-regular-local-ring-of-is-discrete-val.md"}], "id": "af_b1fc8a25862197197c0ac2a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PowerSeries.isRegularLocalRing_of_isDiscreteValuationRing"}}]}

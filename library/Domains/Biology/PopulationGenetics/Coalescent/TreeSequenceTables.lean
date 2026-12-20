@@ -401,10 +401,6 @@ inductive IsRecorded : Tables S → Prop
         m.site < T.sites.length + newSites.length ∧ m.node < T.nodes.length) :
       IsRecorded (T.addMutations newSites newMutations hs hm)
 
-theorem time_addGenome_of_lt {T : Tables S} {t : ℝ} {newEdges : List Edge} {h} {u : ℕ}
-    (hu : u < T.nodes.length) : (T.addGenome t newEdges h).time u = T.time u :=
-  List.getD_append _ _ _ _ hu
-
 theorem time_addGenome_self {T : Tables S} {t : ℝ} {newEdges : List Edge} {h} :
     (T.addGenome t newEdges h).time T.nodes.length = t := by
   simp [time, addGenome]
@@ -419,10 +415,13 @@ theorem IsValid.addGenome {T : Tables S} (hT : T.IsValid) {t : ℝ} {newEdges : 
   refine ⟨fun e he => ?_, fun c => ?_⟩
   · rcases List.mem_append.1 he with he | he
     · obtain ⟨hp, hc⟩ := T.edge_node e he
-      rw [time_addGenome_of_lt hc, time_addGenome_of_lt hp]
+      simp only [time, Tables.addGenome]
+      rw [List.getD_append _ _ _ _ hc, List.getD_append _ _ _ _ hp]
       exact hT.1 e he
     · obtain ⟨hc, hp, -⟩ := h e he
-      rw [hc, time_addGenome_self, time_addGenome_of_lt hp]
+      rw [hc, time_addGenome_self]
+      simp only [time, Tables.addGenome]
+      rw [List.getD_append _ _ _ _ hp]
       exact older e he
   · change ((T.edges ++ newEdges).filter fun e => e.child = c).Pairwise _
     rw [List.filter_append, List.pairwise_append]

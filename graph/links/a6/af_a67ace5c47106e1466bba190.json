@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/fibonacci-polynomials/r-fibonacci-and-r-lucas-polynomials/pq-rlucas-second-at-order-succ.md"}], "id": "af_a67ace5c47106e1466bba190", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.pqRLucasSecond_at_order_succ"}}]}

@@ -9,7 +9,7 @@ Given real numbers $x>0$ and $y$, some positive integer $n$ satisfies $nx>y$.
 ## Proof depends on
 
 - [Existence of suprema in the real line](../order-completeness-of-the-real-line/real-supremum-existence.md)
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Sources
 

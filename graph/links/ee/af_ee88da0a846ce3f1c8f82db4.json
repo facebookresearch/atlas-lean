@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/infinite-mixture-models/tendsto-desc-factorial-div-pow.md"}], "id": "af_ee88da0a846ce3f1c8f82db4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.InfiniteMixtureLimit.tendsto_descFactorial_div_pow"}}]}

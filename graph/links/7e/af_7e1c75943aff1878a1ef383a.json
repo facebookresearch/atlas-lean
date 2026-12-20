@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/finite-inflation/finite-inflation-norm-le.md"}], "id": "af_7e1c75943aff1878a1ef383a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.finiteInflation_norm_le"}}]}

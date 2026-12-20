@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/computable-reduction-of-context-free-grammars/yields-no-terminals.md"}], "id": "af_0f07480bb3ac0cc627adf863", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.yields_noTerminals"}}]}
