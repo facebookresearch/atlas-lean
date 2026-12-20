@@ -25,7 +25,8 @@ Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 Aug
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. These two coordinates
 correspond to the simultaneous knapsack thresholds. -/
 def Dom (x y : Nat × Nat) := x.1≤y.1 ∧ y.2≤x.2
-private instance (x y : Nat × Nat) : Decidable (Dom x y) := inferInstanceAs (Decidable (_ ∧ _))
+private instance instDecidableDom (x y : Nat × Nat) : Decidable (Dom x y) :=
+  inferInstanceAs (Decidable (_ ∧ _))
 
 /-- **Remove outcomes made unnecessary by another outcome.**
 If a retained point covers the candidate, drop it. Otherwise keep the candidate and

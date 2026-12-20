@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Complexity.KnapsackFrontierPruning
-public meta import MathlibExt.Complexity.KnapsackFrontierPruning
+public import CSLibExt.Algorithms.Lean.DynamicProgramming.KnapsackFrontierPruning
+public meta import CSLibExt.Algorithms.Lean.DynamicProgramming.KnapsackFrontierPruning
 
 open KnapsackPareto
 #guard prune [(2,3),(3,2),(2,3),(4,7)] == [(2,3),(4,7)]
