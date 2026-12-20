@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/mem-step.md"}], "id": "af_85064831a99f33526e6d203f", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.memStep"}}]}

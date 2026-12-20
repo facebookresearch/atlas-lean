@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/haar-system/exists-hilbert-basis-haar-unit-interval.md"}], "id": "af_d96e076b7816fd9e37626b4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.HaarBasisWanted.exists_hilbertBasis_haar_unitInterval"}}]}

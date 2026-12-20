@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/monadic-adversaries-sampling-as-an-operation/of-coins-5.md"}], "id": "af_83081160a0bd50fd840acb8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.MSigForger.ofCoins"}}]}

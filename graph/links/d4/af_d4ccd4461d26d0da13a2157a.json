@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/energy-balance-of-a-dc-motor/motor-incidence.md"}], "id": "af_d4ccd4461d26d0da13a2157a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCMotorEnergyBridge.motorIncidence"}}]}

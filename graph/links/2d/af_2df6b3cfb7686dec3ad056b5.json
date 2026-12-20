@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/prior-free-and-position-auctions/benchmark-eq-of.md"}], "id": "af_2df6b3cfb7686dec3ad056b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.DigitalGoods.benchmark_eq_of"}}]}

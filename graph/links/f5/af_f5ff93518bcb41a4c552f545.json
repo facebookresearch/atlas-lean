@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/primitive-non-deficient-numbers/one-le-abundancy-index.md"}], "id": "af_f5ff93518bcb41a4c552f545", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.one_le_abundancyIndex"}}]}

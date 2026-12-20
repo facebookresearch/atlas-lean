@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/geometric-measure-theory/hausdorff-measure/hausdorff-measure-sphere.md"}], "id": "af_6200d89ad0e5069c61f424eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.hausdorffMeasure_sphere"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/euler-genocchi-poly-bernoulli/higher-order-euler-polynomials/euler-alpha-rec.md"}], "id": "af_0c871c880648686a791bd2fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.EulerPolynomialFormulasWanted.eulerAlpha_rec"}}]}

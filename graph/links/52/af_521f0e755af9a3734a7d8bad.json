@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/finite-root-stacks/root-stacks/module-forget.md"}], "id": "af_521f0e755af9a3734a7d8bad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RootStacks.RootStackData.moduleForget"}}]}

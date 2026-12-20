@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/not-yet-classified/adelic-level/hecke-gen.md"}], "id": "af_7775242c3a27fd0b790053da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicLevel.heckeGen"}}]}

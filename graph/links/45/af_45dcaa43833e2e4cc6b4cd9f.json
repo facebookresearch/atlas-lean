@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/cyk-algorithm/the-cocke-younger-kasami-recognizer/empty-rule-of-yields-nil.md"}], "id": "af_45dcaa43833e2e4cc6b4cd9f", "object": [{"location": {"declaration": "Cslib.Language.empty_rule_of_yields_nil"}}]}

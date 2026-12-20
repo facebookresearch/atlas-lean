@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/partition-valued-kingman-coalescent/is-rate-matrix-partition-rate.md"}], "id": "af_c635f6be977db31d4fe1d786", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.PartitionCoalescent.isRateMatrix_partitionRate"}}]}

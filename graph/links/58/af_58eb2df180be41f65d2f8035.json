@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/missing-not-at-random-the-full-data-mean-is-not/integral-ite-respondent-mean.md"}], "id": "af_58eb2df180be41f65d2f8035", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.integral_ite_respondentMean"}}]}

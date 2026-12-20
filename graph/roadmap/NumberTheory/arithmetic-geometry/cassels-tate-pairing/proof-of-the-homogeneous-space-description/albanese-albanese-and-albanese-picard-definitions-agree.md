@@ -30,7 +30,7 @@ Proposition 33).
 ## Proof depends on
 
 - [The Albanese–Picard pairing of zero-cycles and divisors](albanese-picard-pairing-of-zero-cycles-and-divisors.md), for $[y, {}^t\mathcal{P}(z)] = \mathcal{P}(y, z)$
-- [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for the Poincaré bundle, through which ${}^t\mathcal{P}$ induces the identity of $A^\vee$ (its item 1)
+- [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), for the Poincaré bundle, through which ${}^t\mathcal{P}$ induces the identity of $A^\vee$ (its item 1)
 - [The Albanese–Picard definition of the Cassels–Tate pairing](albanese-picard-definition-of-the-cassels-tate-pairing.md), for the independence of the choices
 
 ## Sources

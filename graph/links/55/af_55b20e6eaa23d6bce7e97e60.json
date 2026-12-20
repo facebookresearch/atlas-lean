@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homology-projection/homology-zero-complex-d.md"}], "id": "af_55b20e6eaa23d6bce7e97e60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.homologyZeroComplex_d"}}]}

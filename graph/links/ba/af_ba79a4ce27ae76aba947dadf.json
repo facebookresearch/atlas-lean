@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/the-random-oracle-model/map-fst-lazy-rf-query-vec.md"}], "id": "af_ba79a4ce27ae76aba947dadf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.RandomOracle.map_fst_lazyRF_queryVec"}}]}

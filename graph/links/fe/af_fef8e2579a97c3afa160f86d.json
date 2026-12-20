@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/zero-one-knapsack-problem/total-weight.md"}], "id": "af_fef8e2579a97c3afa160f86d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.Knapsack.totalWeight"}}]}

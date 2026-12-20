@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/derives-append-left.md"}], "id": "af_b8ff223655c9cdc631b2e634", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.derives_append_left"}}]}

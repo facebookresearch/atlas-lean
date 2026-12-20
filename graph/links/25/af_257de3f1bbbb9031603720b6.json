@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/diagonal-conjugacy/diagonal-pair-of-weakly-unitary-equivale.md"}], "id": "af_257de3f1bbbb9031603720b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarExtension.diagonalPair_of_weakly_unitary_equivalent"}}]}

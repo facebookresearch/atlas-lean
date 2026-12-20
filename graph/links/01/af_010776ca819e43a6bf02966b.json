@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/low-dimensional-dynamics/planar-competitive-systems/eventually-monotone-of-competitive.md"}], "id": "af_010776ca819e43a6bf02966b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.PlanarCompetitive.eventually_monotone_of_competitive"}}]}

@@ -13,8 +13,8 @@ The brackets denote representation classes, with subtraction in the group of vir
 - [The quadratic torus in finite GL₂ of odd characteristic](quadratic-torus.md)
 - [The one-dimensional representation of a character](../../../GroupTheory/group-rings/torsion-endotrivial-modules/character-rep.md)
 - [Coinduced (induced) representation](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-representation.md)
-- [Borel subgroup of `GL(2)`](../../../NumberTheory/not-yet-classified/induced-section/borel-subgroup.md)
-- [First diagonal character of the Borel subgroup](../../../NumberTheory/not-yet-classified/induced-section/borel-diag-fst.md)
+- [Borel subgroup of `GL(2)`](../../automorphic-representations/induced-section/borel-subgroup.md)
+- [First diagonal character of the Borel subgroup](../../automorphic-representations/induced-section/borel-diag-fst.md)
 
 ## Expansion
 

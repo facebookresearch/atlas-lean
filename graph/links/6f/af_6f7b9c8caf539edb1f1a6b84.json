@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md"}], "id": "af_6f7b9c8caf539edb1f1a6b84", "object": [{"location": {"declaration": "Cslib.Decidability.tm2Recognizable_iff_rePred"}}]}
