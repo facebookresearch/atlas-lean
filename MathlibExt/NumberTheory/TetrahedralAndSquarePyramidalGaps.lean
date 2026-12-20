@@ -13,13 +13,33 @@ public import Mathlib.Algebra.Order.Ring.Int
 public import Mathlib.Data.Int.Basic
 import Mathlib.Tactic
 
+/-!
+# Least gaps between tetrahedral and square pyramidal numbers
+
+Tetrahedral numbers $T_m$ and square pyramidal numbers $S_n$, the signed gaps $T_m-S_n$, and
+a kernel-checked list of the pairs with small gaps for $1\le n\le8192$ and $m\ge1$.
+-/
+
 namespace MetaMathlibExt
 namespace FriendlyPyramids
+/-- **Tetrahedral numbers.** `tetra m` is $m(m+1)(m+2)/6$ in $\mathbb Z$, the $m$-th
+tetrahedral number. -/
 public def tetra (m : ℕ) : ℤ := (m:ℤ)*(m+1)*(m+2)/6
+/-- **Square pyramidal numbers.** `pyramid n` is $n(n+1)(2n+1)/6$ in $\mathbb Z$, the $n$-th
+square pyramidal number. -/
 public def pyramid (n : ℕ) : ℤ := (n:ℤ)*(n+1)*(2*n+1)/6
+/-- **Signed gap.** `gap n m` is $T_m-S_n$, the $m$-th tetrahedral number minus the $n$-th
+square pyramidal number. -/
 public def gap (n m : ℕ) := tetra m-pyramid n
+/-- **The near pairs.** Eleven triples $(n,m,g)$, each a pair with its signed gap $g$; the main
+theorem shows that for $1\le n\le8192$ and $m\ge1$ these are exactly the pairs with
+$|g|\le6$. -/
 public def near : List (ℕ × ℕ × ℤ) := [(1,1,0),(1,2,3),(2,1,-4),(2,2,-1),(2,3,5),
   (3,3,-4),(3,4,6),(4,5,5),(5,6,1),(9,11,1),(13,16,-3)]
+/-- **Closest pair of a range.** For $n\le16$, $17\le n\le128$, $129\le n\le1024$ and
+$n\ge1025$, the triple $(1,1,0)$, $(36,45,9)$, $(163,205,41)$ or $(2406,3031,-335)$: a pair
+$(n',m')$ and its signed gap. The main theorem shows that it is the unique closest pair for the
+range containing $n$, when $1\le n\le8192$. -/
 public def best (n : ℕ) : ℕ × ℕ × ℤ := if n≤16 then (1,1,0) else if n≤128 then (36,45,9)
   else if n≤1024 then (163,205,41) else (2406,3031,-335)
 private lemma inc : StrictMono tetra := by
