@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/unanimous-triangle-tests.md"}], "id": "af_09b25140f6657af2d45ee203", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Complexity.unanimous_triangle_tests"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/domain-theoretic-models/diamond.md"}], "id": "af_214e7aaa3dda8e1c1e0d75b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.PlotkinPCF.Tm.Step.diamond"}}]}

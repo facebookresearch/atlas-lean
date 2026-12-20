@@ -39,7 +39,7 @@ and $\log \| s \|_\sigma = \frac{1}{2} \log \bigl( \frac{i}{2} \int s \wedge \ba
 
 ## Proof depends on
 
-- [Arithmetic degree and arithmetic intersection numbers](../../arakelov-geometry/arithmetic-intersection-numbers.md),
+- [Arithmetic degree and arithmetic intersection numbers](../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md),
   for the class $\hat c_1(\bar\omega^{\otimes n}) = [(\operatorname{div}(t), -\log \| t \|^2)]$ of any
   nonzero rational section $t$, the additivity of $\hat c_1$ and $\widehat{\deg}$ under tensor
   products, and the vanishing of $\widehat{\deg}$ on principal arithmetic divisors

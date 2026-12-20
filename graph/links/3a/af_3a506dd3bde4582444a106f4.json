@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/tightness-in-c-0-1-from-a-modulus-of-continuity/norm-le-of-modulus.md"}], "id": "af_3a506dd3bde4582444a106f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ContinuousTightness.norm_le_of_modulus"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/carrier-lift/down-mul-equiv-to-monoid-hom.md"}], "id": "af_ae2f9cd5c7a2be8c1b87c2cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FundamentalGroup.UniverseLift.downMulEquiv_toMonoidHom"}}]}

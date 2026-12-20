@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/k-dnf-resolution/refutable-iff-not-cnf-sat.md"}], "id": "af_589cf7ee75a8985555e53ec7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.ResK.refutable_iff_not_cnfSat"}}]}

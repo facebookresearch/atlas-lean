@@ -6,8 +6,8 @@ and its radical is $P$.
 
 ## Depends on
 
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Radical of an ideal](../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
 - [Prime two-sided ideal](../../../Algebra/associative-algebras/jacobson-s-commutativity-theorem/is-prime-ideal.md)
 - [Primary ideals and their specified radicals](primary-ideal.md)
 

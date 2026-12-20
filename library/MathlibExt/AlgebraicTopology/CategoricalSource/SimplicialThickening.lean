@@ -216,12 +216,6 @@ lemma toFunctor_obj (F : EnrichedFunctor SSet (SimplicialThickening J) C) (i : J
     (toFunctor F).obj i = F.obj ⟨i⟩ :=
   rfl
 
-lemma eHomEquiv_toFunctor_map (F : EnrichedFunctor SSet (SimplicialThickening J) C) {i j : J}
-    (h : i ⟶ j) :
-    eHomEquiv SSet ((toFunctor F).map h) =
-      pathVertex (i := ⟨i⟩) (j := ⟨j⟩) (leOfHom h) ≫ F.map ⟨i⟩ ⟨j⟩ :=
-  Equiv.apply_symm_apply _ _
-
 section Subsingleton
 
 variable [∀ i j : J, Subsingleton (Path i j)]

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/machine-models-and-simulation-overheads/quadratic-overhead-of-single-tape-simulation/exists-relates-within-steps-tm1-of-step.md"}], "id": "af_a3ae419961845eece4a064d6", "object": [{"location": {"declaration": "Cslib.Turing.TM2Time.exists_relatesWithinSteps_tm1_of_step"}}]}

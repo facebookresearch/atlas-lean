@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-gauss-manin-outputs/kernel-unit.md"}], "id": "af_46fa923c9a7b11b2c3f4aedc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeGaussManinOutputs.kernelUnit"}}]}

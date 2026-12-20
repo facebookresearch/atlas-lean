@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/sieve-methods/gpy-maynard-sieve/two-lt-maynard-m-five.md"}], "id": "af_888af282e5a0f4f4a6f2106e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.NumberTheory.MaynardVariationalBounds.two_lt_maynardM_five"}}]}

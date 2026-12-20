@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/hoeffding-s-inequality/empirical-l1-dist.md"}], "id": "af_ab83644685ca23e4f7c7786a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.EmpiricalL1Deviation.empiricalL1Dist"}}]}

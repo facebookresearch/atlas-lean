@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/shifted-symplectic-structures/derived-orientation-models/trace-system.md"}], "id": "af_ce704b71c5ac262e50c2798a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedOrientationModels.TraceSystem"}}]}

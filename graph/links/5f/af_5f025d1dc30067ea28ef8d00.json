@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/single-use-prefix-bias-option/optimum.md"}], "id": "af_5f025d1dc30067ea28ef8d00", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SingleUsePrefixBiasOption.optimum"}}]}
