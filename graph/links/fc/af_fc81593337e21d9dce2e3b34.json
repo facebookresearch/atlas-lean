@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/sigma-kdouble-distance/family-count.md"}], "id": "af_fc81593337e21d9dce2e3b34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.SigmaKDoubleDistance.familyCount"}}]}

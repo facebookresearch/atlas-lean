@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/hier-imag.md"}], "id": "af_84c9dd9f3739f0903f7133ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.HierImag"}}]}

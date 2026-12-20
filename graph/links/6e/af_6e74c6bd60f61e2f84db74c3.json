@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/infinite-root-stacks-and-the-kummer-flat-topology/finite-root-towers/power-map.md"}], "id": "af_6e74c6bd60f61e2f84db74c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteRootTowers.powerMap"}}]}

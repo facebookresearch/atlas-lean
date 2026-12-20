@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/to-is-markov-chain.md"}], "id": "af_d9553efeb62b64446cb53b89", "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteMarkovChain.IsFiniteMarkovChain.toIsMarkovChain"}}]}

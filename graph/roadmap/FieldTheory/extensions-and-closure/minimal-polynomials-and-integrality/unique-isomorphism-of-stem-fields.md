@@ -15,7 +15,7 @@ Let $f\in F[X]$ be monic and irreducible over a field $F$. Suppose $(E,a)$ and $
 - [A stem field with its chosen root](stem-field-with-chosen-root.md)
 - [The residue class of the variable is a root](residue-class-is-a-root.md)
 - [Powers of the generator form a basis of a simple algebraic extension](power-basis-of-a-simple-algebraic-extension.md)
-- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Remarks
 

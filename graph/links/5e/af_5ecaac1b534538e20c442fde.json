@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/complex-analytic-spaces-and-gaga/complex-analytification/map-mem-iff.md"}], "id": "af_5ecaac1b534538e20c442fde", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ComplexAnalytification.ComplexPoints.map_mem_iff"}}]}

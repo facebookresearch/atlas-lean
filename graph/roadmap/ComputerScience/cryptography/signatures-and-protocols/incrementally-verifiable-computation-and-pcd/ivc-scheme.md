@@ -10,8 +10,8 @@ Let $F:\{0,1\}^{a}\times\{0,1\}^{b}\to\{0,1\}^{a}$ be a polynomial-time step fun
 
 ## Depends on
 
-- [Interactive arguments](../zero-knowledge-and-arguments/interactive-arguments.md)
-- [Knowledge soundness](../zero-knowledge-and-arguments/knowledge-soundness.md)
+- [Interactive arguments](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/interactive-arguments.md)
+- [Knowledge soundness](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/knowledge-soundness.md)
 
 ## Sources
 

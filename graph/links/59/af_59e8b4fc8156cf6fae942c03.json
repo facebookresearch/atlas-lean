@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/decision-trees-and-query-complexity/coding/stopping-time.md"}], "id": "af_59e8b4fc8156cf6fae942c03", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.Coding.stoppingTime"}}]}

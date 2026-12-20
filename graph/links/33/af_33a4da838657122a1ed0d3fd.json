@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/continuous-map-operators/constant-graded-endomorphism-map.md"}], "id": "af_33a4da838657122a1ed0d3fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModuleGrading.constantGradedEndomorphismMap"}}]}

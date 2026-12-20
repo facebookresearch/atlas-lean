@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/kulkarni-nomizu-comm.md"}], "id": "af_0a8f4b4c545ad95b2cce5fa7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicCurvatureTensor.kulkarniNomizu_comm"}}]}

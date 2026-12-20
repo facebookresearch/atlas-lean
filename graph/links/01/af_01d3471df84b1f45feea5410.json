@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/not-atlas-implementable-controlled-r.md"}], "id": "af_01d3471df84b1f45feea5410", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.not_atlasImplementable_controlledR"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/fisher-s-exact-test/has-law-cond-hypergeometric.md"}], "id": "af_3f4a7b69d5052f3d0d64fe52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.ExactTests.hasLaw_cond_hypergeometric"}}]}

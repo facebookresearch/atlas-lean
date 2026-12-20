@@ -15,7 +15,7 @@ Example: $h(p) = 2\,\mathbf 1\{p \ge 1/2\}$ gives $s(p) = 1-p$ and $g(p) = \min\
 
 ## Depends on
 
-- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Expansion
 

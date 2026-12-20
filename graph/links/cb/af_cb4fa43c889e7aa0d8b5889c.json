@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/kaluza-s-theorem-on-reciprocal-power-series/has-positive-log-convex-coefficients.md"}], "id": "af_cb4fa43c889e7aa0d8b5889c", "object": [{"location": {"declaration": "MathlibExt.Algebra.PowerSeries.KaluzaCoefficientBoundsWanted.HasPositiveLogConvexCoefficients"}}]}

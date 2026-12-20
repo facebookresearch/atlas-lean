@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/kolmogorov-complexity/upper-semicomputability-of-kolmogorov-complexity/not-re-pred-le-k.md"}], "id": "af_5fcb5140e75e61ed9c13e541", "object": [{"location": {"declaration": "Cslib.Kolmogorov.not_rePred_le_K"}}]}

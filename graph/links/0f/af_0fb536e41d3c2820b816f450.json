@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fractional-cascading/lower-bound-le-length.md"}], "id": "af_0fb536e41d3c2820b816f450", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FractionalCascading.lowerBound_le_length"}}]}

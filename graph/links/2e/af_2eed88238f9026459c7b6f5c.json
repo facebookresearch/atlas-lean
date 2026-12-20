@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/bit-flip-and-shor-codes/code-projector.md"}], "id": "af_2eed88238f9026459c7b6f5c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.BitFlip.codeProjector"}}]}

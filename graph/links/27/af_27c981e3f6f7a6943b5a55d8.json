@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/backpropagation/differentiable-at-forward.md"}], "id": "af_27c981e3f6f7a6943b5a55d8", "object": [{"location": {"declaration": "Cslib.MachineLearning.Backpropagation.Net.differentiableAt_forward"}}]}

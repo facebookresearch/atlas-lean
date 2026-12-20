@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-matrix/out-degree.md"}], "id": "af_0b8413fbd1d188af6ec6da41", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AdjacencyMatrix.outDegree"}}]}

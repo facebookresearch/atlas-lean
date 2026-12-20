@@ -275,7 +275,7 @@ theorem inhomogeneousMinimum_sq_div_three_le_integral (hY : Y.PosDef) :
     linarith
   have hI0 : 0 ≤ I := by nlinarith [hy 0, sq_nonneg (hY.intLatticeDist 0)]
   have hμ : hY.inhomogeneousMinimum ≤ √(3 * I) :=
-    hY.inhomogeneousMinimum_le fun y ↦
+    ciSup_le fun y ↦
       (Real.le_sqrt (hY.intLatticeDist_nonneg y) (by positivity)).mpr (hy y)
   have hμ2 : hY.inhomogeneousMinimum ^ 2 ≤ 3 * I := by
     calc hY.inhomogeneousMinimum ^ 2 ≤ √(3 * I) ^ 2 :=
