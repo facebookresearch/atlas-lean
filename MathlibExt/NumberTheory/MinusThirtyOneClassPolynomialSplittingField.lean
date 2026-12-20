@@ -17,7 +17,7 @@ import Mathlib.Tactic.ComputeDegree
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
 
-/-! # The rational splitting field of the class cubic for discriminant minus thirty-one -/
+/-! # The splitting field $\mathbb Q(g,\sqrt{-31})$ of the class cubic for discriminant $-31$ -/
 
 namespace MetaMathlibExt
 open Polynomial IntermediateField
@@ -40,10 +40,13 @@ private lemma ir : Irreducible P.toPoly := by
     have J := congrArg (fun z : ℤ ↦ (z:ZMod 2)) H; dsimp only [f] at J; push_cast at J
     exact (show ∀ z : ZMod 2, f z≠0 by decide) a J
 
-/-- **The class cubic for discriminant minus thirty-one splits after adjoining a square root.**
-For a root $g$ of the class polynomial $X^3+39491307X^2-58682638134X+1566028350940383$, its rational
-splitting field is $\mathbb Q(g,\sqrt{-31})$. Its discriminant is $-31(3^{19}11^2 13^3
-17\cdot23\cdot29)^2$.
+/-- **The class cubic for discriminant minus thirty-one splits over $\mathbb Q(g,\sqrt{-31})$ for
+any root $g$.** Let $H=X^3+39491307X^2-58682638134X+1566028350940383$ (Conrad gives its roots as
+the values of $j$ at $\tfrac{1+\sqrt{-31}}2$, $\tfrac{1+\sqrt{-31}}4$, $\tfrac{-1+\sqrt{-31}}4$;
+that identification is not formalized here). It is irreducible over $\mathbb Q$, and its
+discriminant is $-31\cdot(3^{19}\cdot11^2\cdot13^3\cdot17\cdot23\cdot29)^2$. In an algebraically
+closed field $K$ of characteristic zero, for every root $g$ of $H$ in $K$ and every $s\in K$ with
+$s^2=-31$, the subfield generated over $\mathbb Q$ by the roots of $H$ is $\mathbb Q(g,s)$.
 
 Source: K. Conrad, [*History of class field theory*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/cfthistory.pdf),
 Example 2.2, p. 2. The irreducibility certificate modulo two is derived here. -/
