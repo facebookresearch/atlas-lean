@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GraphTheory.OnlineRamsey
+import all MathlibExt.GraphTheory.OnlineRamsey
 
 /-!
 # Online Ramsey numbers
