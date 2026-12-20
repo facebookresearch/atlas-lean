@@ -20,14 +20,19 @@ import Mathlib.Tactic.Ring
 namespace InformationTheory
 open Finset
 
-/-- **Second moment of the level-average signal on a binary broadcast tree.**
-For edge correlation $r\ne0$ and fair root sign, two leaves have spin correlation $r^d$
-where $d$ is their tree distance: common path signs cancel and the remaining edges are
-independent. The recursion below describes exactly this kernel on binary addresses.
-Normalize the mean leaf spin at depth $n$ by $r^n$, giving conditional expectation equal
-to the root. Its second moment (the sum of all ordered leaf-pair correlations with the
-squared normalization) is $a^n+\tfrac12\sum_{j<n}a^j$, where $a=1/(2r^2)$.
-In particular the formula remains valid at the critical point $2r^2=1$.
+-- Motivation: on a binary broadcast tree with edge correlation `r` (so `0 < |r| ≤ 1`) and a fair
+-- root sign, two leaves at tree distance `d` have spin correlation `r ^ d`, which is the kernel `K`
+-- below on leaf addresses; the sum is then the second moment of the mean leaf spin at depth `n`
+-- normalized by `r ^ n`. This interpretation is not part of the theorem, which holds for every
+-- nonzero real `r`.
+/-- **Normalized ordered pair sum of a recursive kernel on Boolean strings.**
+Let $r$ be a nonzero real number and let $K_n(x,y)$ be real numbers, for $n\ge0$ and $x,y$
+Boolean strings of length $n$, such that $K_0=1$ and, for strings of length $n+1$,
+$K_{n+1}(x,y)=K_n(x',y')$ if $x$ and $y$ have the same first entry, where $x',y'$ are $x,y$ with
+the first entry removed, and $K_{n+1}(x,y)=r^{2(n+1)}$ otherwise. Then for every $n$, with
+$a=1/(2r^2)$,
+$$\frac{1}{(2r)^{2n}}\sum_{x}\sum_{y}K_n(x,y)=a^n+\frac12\sum_{j<n}a^j,$$
+the sum running over all ordered pairs of strings of length $n$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise VI.22, p. 670, asks for reconstruction on a regular tree with
