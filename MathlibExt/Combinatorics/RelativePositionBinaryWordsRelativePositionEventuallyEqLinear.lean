@@ -38,7 +38,16 @@ Iterated deletion and equilibrious prefixes then give the eventual intercept `qk
 namespace MetaMathlibExt
 
 open scoped Count in
-private theorem bothLettersInfinite_of_positive_positions (ϱ : Bool → List Bool)
+/-- **Fixed points with positive relative positions contain both letters infinitely often.**
+Let $\varrho$ be a substitution on $\{a, b\}$ whose images of both letters contain $a$, and let
+$w$ be an infinite word that is a fixed point of $\varrho$ (`IsSubstitutionImage ϱ w w`). If the
+relative position $r_w(n)$ is positive for every $n \ge 1$, then both $a$ and $b$ occur
+infinitely often in $w$.
+
+Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
+Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Definition 2
+(relative position). This lemma is proved here. -/
+public theorem bothLettersInfinite_of_positive_positions (ϱ : Bool → List Bool)
     (w : ℕ → Bool) (hw : IsSubstitutionImage ϱ w w) (hϱ : ∀ x, true ∈ ϱ x)
     (hpos : ∀ n, 1 ≤ n → 0 < relativePosition w n) : BothLettersInfinite w := by
   classical

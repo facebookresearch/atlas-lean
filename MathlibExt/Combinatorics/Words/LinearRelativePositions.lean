@@ -12,10 +12,11 @@ public import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
 import MathlibExt.Combinatorics.Words.BalancedPrefixPositions
 import MathlibExt.Combinatorics.Words.BinaryWordDeletion
 import MathlibExt.Combinatorics.Words.PisaRelativePosition
-import all MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionEventuallyEqLinear
+import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionEventuallyEqLinear
 import Mathlib.Data.Stream.Init
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-! # Exactly linear relative positions in binary words
 
