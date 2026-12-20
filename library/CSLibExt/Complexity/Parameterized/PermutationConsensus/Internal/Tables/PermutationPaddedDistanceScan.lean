@@ -26,12 +26,6 @@ open PermutationOrbitMinimum (table)
 def Domain (n k : ℕ) (x y : List Nat) : Prop :=
   ∃ (a : Equiv.Perm (Fin (n + k))) (q : Equiv.Perm (Fin n)), values a = x ∧ values q = y
 
-/- The canonical image sequence uniquely identifies a permutation of its stated degree. -/
-theorem values_injective (n : ℕ) : Injective (@values n) := by
-  intro p q h
-  have h' := List.ofFn_inj.mp h
-  exact Equiv.ext fun i => Fin.ext (congrFun h' i)
-
 /- Specification on the raw lists. The witness is unique on the valid domain. -/
 noncomputable def radius (n k : ℕ) (x y : List Nat) (d : ℕ) : Bool :=
   open scoped Classical in
@@ -45,7 +39,9 @@ theorem radius_values {n : ℕ} (k : ℕ) (a : Equiv.Perm (Fin (n + k)))
   simp only [radius, decide_eq_true_eq]
   constructor
   · rintro ⟨a', q', ha, hq, h⟩
-    rw [values_injective _ ha, values_injective _ hq] at h
+    have ha' : a' = a := Equiv.ext fun i => Fin.ext (congrFun (List.ofFn_inj.mp ha) i)
+    have hq' : q' = q := Equiv.ext fun i => Fin.ext (congrFun (List.ofFn_inj.mp hq) i)
+    subst ha' hq'
     exact h
   · intro h
     exact ⟨a, q, rfl, rfl, h⟩

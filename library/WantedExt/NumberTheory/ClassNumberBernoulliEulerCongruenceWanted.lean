@@ -24,6 +24,7 @@ public import Mathlib.RingTheory.Trace.Defs
 public import MathlibExt.NumberTheory.ArcSlSubstSl
 public import MathlibExt.NumberTheory.SlHurwitzNumbers
 public import MathlibExt.NumberTheory.ClassNumberBernoulliEulerCongruenceEisensteinRealPeriodEqBetaGamma
+public import MathlibExt.NumberTheory.ClassNumberBernoulliEulerCongruenceWeierstrassPEisensteinLattice
 
 namespace MetaMathlibExt
 
@@ -52,38 +53,6 @@ public theorem_wanted classNumber_sqrt_neg_prime_congr_bernoulli_euler (p : ℕ)
       (p : ℤ) ∣ ((NumberField.classNumber K : ℚ) + 2 * bernoulli ((p + 1) / 2)).num) ∧
     (p % 4 = 1 →
       (p : ℤ) ∣ 2 * (NumberField.classNumber K : ℤ) - chapter5EulerEven ((p - 1) / 4))
-
-/-- **The Weierstrass function of the Eisenstein lattice.** Let $\rho = e^{2\pi i/3}$, let
-$\varpi_1 = \int_0^1 (1 - t^3)^{-2/3}\,dt$, and let $\wp$ be the Weierstrass function of the
-lattice $\Lambda = \varpi_1 \mathbb{Z} + \varpi_1 \rho \mathbb{Z}$, with derivative $\wp'$. Then for
-every $u \in \mathbb{C} \setminus \Lambda$:
-(a) $\wp(\rho u) = \rho\,\wp(u)$, $\wp(-u) = \wp(u)$, $\wp'(\rho u) = \wp'(u)$ and
-$\wp'(-u) = -\wp'(u)$;
-(b) $\wp(\bar u) = \overline{\wp(u)}$ and $\wp'(\bar u) = \overline{\wp'(u)}$;
-(c) $\wp'(u)^2 = 4\wp(u)^3 - 27$.
-Moreover, (d) $\wp(\varpi_1/3) = 3$ and $\wp((1 - \rho)\varpi_1/3) = 0$, and
-(e) $\wp'(\varpi_1/3) = -9$ and $\wp'((1 - \rho)\varpi_1/3) = -3\sqrt{3}\,i$.
-
-By (b), $\wp$ and $\wp'$ take real values at real points off $\Lambda$.
-
-Source: Akihiro Goto, *Congruence Relations Connecting Tate-Shafarevich Groups with
-Bernoulli-Hurwitz Numbers by Elliptic Gauss Sums in the Eisenstein Integers Case*, INTEGERS 26
-(2026), Article A112, Lemma 2
-(`integers-2026-A112-lem-2`). -/
-public theorem_wanted weierstrassP_eisenstein_lattice (L : PeriodPair) (ϖ : ℝ)
-    (hϖ : ϖ = ∫ t in (0 : ℝ)..1, (1 - t ^ 3) ^ (-(2 / 3) : ℝ))
-    (hω₁ : L.ω₁ = ϖ) (hω₂ : L.ω₂ = ϖ * Complex.exp (2 * Real.pi * Complex.I / 3)) :
-    let ρ : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
-    (∀ u ∉ L.lattice,
-      L.weierstrassP (ρ * u) = ρ * L.weierstrassP u ∧ L.weierstrassP (-u) = L.weierstrassP u ∧
-      L.derivWeierstrassP (ρ * u) = L.derivWeierstrassP u ∧
-      L.derivWeierstrassP (-u) = -L.derivWeierstrassP u ∧
-      L.weierstrassP (starRingEnd ℂ u) = starRingEnd ℂ (L.weierstrassP u) ∧
-      L.derivWeierstrassP (starRingEnd ℂ u) = starRingEnd ℂ (L.derivWeierstrassP u) ∧
-      L.derivWeierstrassP u ^ 2 = 4 * L.weierstrassP u ^ 3 - 27) ∧
-    L.weierstrassP (ϖ / 3) = 3 ∧ L.weierstrassP ((1 - ρ) * ϖ / 3) = 0 ∧
-    L.derivWeierstrassP (ϖ / 3) = -9 ∧
-    L.derivWeierstrassP ((1 - ρ) * ϖ / 3) = -3 * Real.sqrt 3 * Complex.I
 
 /-- **Addition formula for the Eisenstein function Sl.** Let $\mathrm{Sl}, \mathrm{Cl}$ be formal
 power series in $\mathbb{Q}[[u]]$ with $\mathrm{Sl}' = \mathrm{Cl}^2$,
