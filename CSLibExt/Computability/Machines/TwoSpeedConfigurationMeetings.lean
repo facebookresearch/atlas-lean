@@ -34,8 +34,9 @@ This excludes the trivial comparison at time zero when both probes start togethe
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §4.1, configuration graph discussion before Claim 4.4, p. 77,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This timing expression is used here for
-the double-speed probe. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>, notes that a deterministic computation
+that repeats a configuration loops forever. The passage does not contain this timing expression
+for the double-speed probe. -/
 def first (mu period : Nat) := ((max 1 mu + period-1)/period)*period
 
 /-- **Relative speed controls meetings, whereas the meeting time itself controls reset.**
@@ -48,9 +49,10 @@ at a higher speed alone need not satisfy this second divisibility condition.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §4.1, configuration graph discussion before Claim 4.4, p. 77,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source explains looping by repeated
-configurations. These timing and reset claims are for a supplied lasso, not an unconditional
-detection algorithm for termination. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>, notes that a deterministic computation
+that repeats a configuration loops forever. The passage does not contain these timing and reset
+claims, which are the classical two-pointer cycle-detection analysis for a supplied lasso, not
+an unconditional detection algorithm for termination. -/
 theorem timing (mu period r : Nat) (positive : 0 < period) (speed : 0 < r) :
     (∀ t>0, atTime mu period t=atTime mu period ((r+1)*t) ↔ mu≤t ∧ period ∣ r*t) ∧
     (let t := first mu period
