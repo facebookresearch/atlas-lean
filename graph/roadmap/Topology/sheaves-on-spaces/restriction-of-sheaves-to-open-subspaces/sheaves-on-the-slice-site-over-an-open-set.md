@@ -1,6 +1,6 @@
 # Sheaves on the slice site over an open set
 
-For an open subset $U$ of $X$ and any category $\mathcal A$, sheaves on the slice over $U$ of the site of open sets of $X$ are equivalent to sheaves on the open sets of the subspace $U$.
+For an open subset $U$ of a topological space $X$ and any category $\mathcal A$, sheaves on the slice over $U$ of the site of open sets of $X$ are equivalent to sheaves on the open sets of the subspace $U$.
 
 ## Sources
 

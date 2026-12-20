@@ -1,6 +1,6 @@
 # Stalks are left adjoint to skyscraper sheaves
 
-If $\mathcal C$ also has colimits, the functor taking a $\mathcal C$-valued sheaf on $X$ to its stalk at $p$ is left adjoint to the functor sending an object $A$ to the skyscraper sheaf at $p$ with value $A$.
+Let $\mathcal C$ be a category with a terminal object and all colimits, $X$ a topological space and $p$ a point of $X$. The functor taking a $\mathcal C$-valued sheaf on $X$ to its stalk at $p$ is left adjoint to the functor sending an object $A$ of $\mathcal C$ to the skyscraper sheaf at $p$ with value $A$.
 
 ## Sources
 
