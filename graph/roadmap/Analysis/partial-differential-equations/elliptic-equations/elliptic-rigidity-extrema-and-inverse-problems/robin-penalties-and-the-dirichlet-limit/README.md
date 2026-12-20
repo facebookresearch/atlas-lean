@@ -6,4 +6,6 @@ These pages cover the mixed Dirichlet–Robin energy, eigenvalue comparisons on 
 - [Mixed Laplacian eigenvalues by trial spaces](mixed-laplacian-eigenvalues-by-trial-spaces.md)
 - [Eigenvalue comparison under a larger Robin parameter](eigenvalue-comparison-under-a-larger-robin-parameter.md)
 - [Eigenvalue comparison under a larger Dirichlet part](eigenvalue-comparison-under-a-larger-dirichlet-part.md)
+- [A common subsequence for the first Robin modes](common-subsequence-for-the-first-robin-modes.md)
+- [Dirichlet energy on the span of the limiting modes](dirichlet-energy-on-the-span-of-the-limiting-modes.md)
 - [Limit of each eigenvalue under an increasing boundary penalty](limit-of-each-eigenvalue-under-an-increasing-boundary-penalty.md)
