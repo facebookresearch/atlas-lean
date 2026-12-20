@@ -1,6 +1,6 @@
 # Peaks of mixtures of single-peaked utilities lie between the peaks
 
-In [evidence games](evidence-games-and-truth-leaning-equilibria.md):
+In the setting of [Evidence game](evidence-game.md):
 
 1. if $q = \sum_{i=1}^n \lambda_i q_i$ with $\lambda_i > 0$, $\sum_i \lambda_i = 1$ and $q_i \in \Delta(T)$, then $\min_i v(q_i) \le v(q) \le \max_i v(q_i)$;
 2. with $x_0 = \min_t v(t)$ and $x_1 = \max_t v(t)$, every $v(q)$ lies in $X = [x_0, x_1]$, and replacing a reward outside $X$ by the nearer endpoint raises every $h_t$;
@@ -12,7 +12,7 @@ For 1, $h_q' = \sum_i \lambda_i h_{q_i}'$ is positive below $\min_i v(q_i)$ and 
 
 ## Depends on
 
-- [Evidence games and truth-leaning equilibria](evidence-games-and-truth-leaning-equilibria.md)
+- [Evidence game](evidence-game.md)
 
 ## Proof depends on
 
