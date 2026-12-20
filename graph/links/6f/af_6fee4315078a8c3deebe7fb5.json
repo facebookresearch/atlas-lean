@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/triple-comonad/has-limits-of-shape-coalgebra.md"}], "id": "af_6fee4315078a8c3deebe7fb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.Triple.hasLimitsOfShape_coalgebra"}}]}

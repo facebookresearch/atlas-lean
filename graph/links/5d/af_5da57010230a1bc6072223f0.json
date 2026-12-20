@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/standard-translation-of-modal-logic/finite-global-satisfiable-iff.md"}], "id": "af_5da57010230a1bc6072223f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.ElementaryFrames.finiteGlobalSatisfiable_iff"}}]}

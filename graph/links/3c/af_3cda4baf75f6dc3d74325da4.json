@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/positive-iff-spectrum-nonneg.md"}], "id": "af_3cda4baf75f6dc3d74325da4", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.SelfAdjointPositiveSpectrum.positive_iff_spectrum_nonneg"}}]}

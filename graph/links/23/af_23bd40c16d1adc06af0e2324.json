@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/periodic-and-locally-finite-groups/locally-finite/of-injective.md"}], "id": "af_23bd40c16d1adc06af0e2324", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Group.IsLocallyFinite.of_injective"}}]}

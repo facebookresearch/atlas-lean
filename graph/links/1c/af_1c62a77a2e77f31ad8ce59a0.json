@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/ustcon-mem-rl.md"}], "id": "af_1c62a77a2e77f31ad8ce59a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.ustcon_mem_rl"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/prismatic-members/is-fixed-fixed-solution-twist-angle.md"}], "id": "af_b27e4736744101ec816dd287", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.PrismaticMembers.isFixedFixedSolution_twistAngle"}}]}

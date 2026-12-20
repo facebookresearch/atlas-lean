@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/star-structures/self-adjoint-skew-adjoint-and-normal-elements/mem-skew-adjoint-iff-inner-map-eq-neg.md"}], "id": "af_65852d40586bc92c6200189d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.mem_skewAdjoint_iff_inner_map_eq_neg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/bilinear-systems-and-their-growth-rate/is-positive.md"}], "id": "af_936160a9f2cdbdb9bfe435a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BilinearGrowth.System.IsPositive"}}]}

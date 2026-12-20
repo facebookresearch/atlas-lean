@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/bounded-ambient-acyclic-filtrations/descendant-inl-x-f.md"}], "id": "af_243e5f10a2b2173da2459f68", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.Bounded.TruncationFiltration.Stage.descendant_inlX_f"}}]}

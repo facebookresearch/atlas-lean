@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/verification-of-nash-equilibria/realize-row.md"}], "id": "af_08c69954b5adbbfc0a0fd418", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExplicitBimatrix.realizeRow"}}]}

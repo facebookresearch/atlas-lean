@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/eval-cost-polynomial-none-eq-sum.md"}], "id": "af_8a3ea5c5077af37ae07e297d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.eval_costPolynomial_none_eq_sum"}}]}

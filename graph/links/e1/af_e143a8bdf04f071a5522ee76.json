@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/natural-deduction-for-propositional-logic/cut-2.md"}], "id": "af_e143a8bdf04f071a5522ee76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.DerivableIn.cut"}}]}

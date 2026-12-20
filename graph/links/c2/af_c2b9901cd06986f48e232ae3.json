@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/synchronizer-settling-budgets/invalid-event.md"}], "id": "af_c2b9901cd06986f48e232ae3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electronics.SynchronizerObservationBudget.invalidEvent"}}]}

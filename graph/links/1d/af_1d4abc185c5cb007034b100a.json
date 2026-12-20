@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/segment-down-counterexample/sdc-hseg-right-mem-2.md"}], "id": "af_1d4abc185c5cb007034b100a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.sdc_hsegRight_mem'"}}]}

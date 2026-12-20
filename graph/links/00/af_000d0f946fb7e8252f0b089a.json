@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/double-tree-approximation-for-metric-tsp/prim-tree-is-minimum-spanning-tree.md"}], "id": "af_000d0f946fb7e8252f0b089a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MetricTSP.primTree_isMinimumSpanningTree"}}]}

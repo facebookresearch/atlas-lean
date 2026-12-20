@@ -12,7 +12,7 @@ So the relative error is governed by the expected number of mutations $\tau m$ i
 
 ## Proof depends on
 
-- [Variance of the binomial law](../../../../Probability/distributions/discrete/binomial-distribution/variance-id-map-cast-binomial.md)
+- [Variance of the binomial law](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/binomial-distribution/variance-id-map-cast-binomial.md)
 
 ## Proof sketch
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/lz78-compression/mul-length-le-add-sum-of-cover.md"}], "id": "af_fd2709ac6129b6e32ec9d68a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.DistinctParsing.mul_length_le_add_sum_of_cover"}}]}

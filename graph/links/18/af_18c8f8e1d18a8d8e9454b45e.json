@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/chromosome-partition-to-distinct-spindle-poles/pair-measure.md"}], "id": "af_18c8f8e1d18a8d8e9454b45e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MultipolarPartition.pairMeasure"}}]}

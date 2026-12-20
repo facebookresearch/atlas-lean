@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/avl-tree/balance-left-single.md"}], "id": "af_3e1f9d0c05ab10b9b5f15d7f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AvlTree.balance_left_single"}}]}

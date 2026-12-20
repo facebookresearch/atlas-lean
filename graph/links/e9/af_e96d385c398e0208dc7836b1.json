@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/diameter-spanning-subgraph/walk-length.md"}], "id": "af_e96d385c398e0208dc7836b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DiameterSpanningSubgraph.walkLength"}}]}
