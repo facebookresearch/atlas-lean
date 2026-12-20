@@ -6,7 +6,7 @@ The [integer interval domain](../numerical-abstract-domains/interval-abstract-do
 
 - [Interval abstract domain and Galois insertion](../numerical-abstract-domains/interval-abstract-domain-and-galois-connection.md)
 - [Soundness of interval arithmetic and comparison guards](../numerical-abstract-domains/soundness-of-interval-arithmetic-and-guards.md)
-- [Widening and narrowing operators on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
+- [Widening operator on a partial order](../../static-analysis/widening-and-narrowing/operators.md)
 
 ## Proof depends on
 
