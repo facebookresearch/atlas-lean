@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Optimal label scores under mixture sampling
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §2.3.3, Theorem 2.34, pp. 29–30. Vadhan samples oracle values and uses an enlarged proposal space for DNF counting. The general finite-mixture score allocation and exact risk comparison are local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §2.3.3, Theorem 2.34, pp. 29–30. Vadhan samples oracle values and uses an enlarged proposal space for DNF counting. Karp, Luby and Madras, "Monte Carlo approximation algorithms for enumeration problems", J. Algorithms 10 (1989), §5, p. 435 (not read; unverified), give the calibration condition, the unbiasedness it gives and the score with conditional mean $1/|\mathrm{cov}(s)|$. The risk identity and its equality case are the squared-error Rao–Blackwell decomposition (not read; unverified), with conditioning on the sampled point. -/
 
 open MathlibExt.Probability.MixtureProposalScoreProjection Finset
 namespace MixtureProposalScoreProjectionTest

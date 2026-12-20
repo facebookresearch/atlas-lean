@@ -15,10 +15,14 @@ import Mathlib.Tactic
 /-!
 # Optimal label scores under mixture sampling
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §2.3.3, Theorem 2.34, pp. 29–30.
-Vadhan samples oracle values and uses an enlarged proposal space for DNF counting. The general
-finite-mixture score allocation and exact risk comparison are local.
+Vadhan samples oracle values and uses an enlarged proposal space for DNF counting. Karp, Luby and
+Madras, "Monte Carlo approximation algorithms for enumeration problems", J. Algorithms 10 (1989),
+§5, p. 435 (not read; unverified), give the calibration condition, the unbiasedness it gives and the
+score with conditional mean $1/|\mathrm{cov}(s)|$. The risk identity and its equality case are the
+squared-error Rao–Blackwell decomposition (not read; unverified), with conditioning on the sampled
+point.
 -/
 
 @[expose] public section
@@ -36,27 +40,32 @@ setting. -/
 noncomputable def marginal (q : J → X → ℝ) (x : X) := ∑ j, q j x
 
 /-- **Balanced importance score.** Divide the contribution of a point to the desired total
-by the mixture probability of seeing it. This definition gives zero at a zero-probability
-point; unbiasedness requires its contribution to vanish there.
+by the mixture probability of seeing it. At a point of zero mixture mass it is $0$, by the
+convention $x/0=0$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §2.3.3, Theorem 2.34, pp. 29–30.
-Vadhan's uniform oracle estimator has constant weights. This score for a labelled proposal
-mixture is derived here. -/
+Vadhan's uniform oracle estimator has constant weights. Karp, Luby and Madras, "Monte Carlo
+approximation algorithms for enumeration problems", J. Algorithms 10 (1989), §5, p. 435
+(not read; unverified), use the score with conditional mean $1/|\mathrm{cov}(s)|$, the case of
+this definition for uniform sampling on the enlarged space and the indicator of the target set. -/
 noncomputable def balanced (q : J → X → ℝ) (f : X → ℝ) (x : X) := f x / marginal q x
 
 /-- **Exact excess risk of label-dependent weights.** For nonnegative finite joint proposal
 masses summing to one, suppose a score has the correct weighted contribution at every point.
 The score and the balanced rule are unbiased for the same total. Their mean squared errors
-differ by the weighted squared discrepancy of the two scores. The balanced rule is optimal
-among rules with this pointwise calibration, not all estimators for one known fixed total.
-It is the unique minimizer on the positive-probability cells. No assumption that every
-individual proposal covers the whole target is needed.
+differ by the weighted squared discrepancy of the two scores. So the risk of such a score is at
+least that of the balanced rule, with equality exactly when the score equals the balanced rule on
+every cell of positive mass. Its second moment minus the squared total equals its risk. No
+assumption that every individual proposal covers the whole target is needed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §2.3.3, Theorem 2.34, pp. 29–30.
-The source counts via an enlarged proposal space. This exact conditional projection, risk penalty
-and equality statement are local. -/
+The source counts via an enlarged proposal space. The calibration condition and the unbiasedness it
+gives are those of Karp, Luby and Madras, "Monte Carlo approximation algorithms for enumeration
+problems", J. Algorithms 10 (1989), §5, p. 435 (not read; unverified). The risk identity and its
+equality case are the squared-error Rao–Blackwell decomposition (not read; unverified), with
+conditioning on the sampled point. -/
 theorem project (q : J → X → ℝ) (nn : ∀ j x, 0 ≤ q j x) (unit : ∑ j, ∑ x, q j x = 1)
     (f : X → ℝ) (z : J → X → ℝ) (cal : ∀ x, (∑ j, q j x * z j x) = f x) :
     let b := balanced q f; let m := ∑ x, f x
