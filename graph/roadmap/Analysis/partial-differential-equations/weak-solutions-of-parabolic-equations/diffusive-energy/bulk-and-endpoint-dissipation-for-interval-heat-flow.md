@@ -1,23 +1,16 @@
 # Bulk and endpoint losses of squared temperature on an interval
 
-Let $L,k>0$ and let $u$ be a real classical solution of $u_t=k u_{xx}$ on $(0,L)$, with $u,u_t,u_x,u_{xx}$ continuous up to both endpoints at positive times. Write $E(t)=\int_0^L u(x,t)^2\,dx$. For homogeneous Dirichlet conditions $u(0,t)=u(L,t)=0$ or homogeneous Neumann conditions $u_x(0,t)=u_x(L,t)=0$,
+Let $L,k>0$ and let $u$ be a real classical solution of $u_t=k u_{xx}$ on $(0,L)$, with $u,u_t,u_x,u_{xx}$ continuous up to both endpoints at positive times. Write $E(t)=\int_0^L u(x,t)^2\,dx$.
 
-$$
-E'(t)=-2k\int_0^L u_x(x,t)^2\,dx.
-$$
-
-For the radiating Robin conditions $u_x(0,t)=a_0u(0,t)$ and $u_x(L,t)=-a_Lu(L,t)$, with $a_0,a_L>0$, the exact identity is
-
-$$
-E'(t)=-2k\left(\int_0^L u_x(x,t)^2\,dx+a_0u(0,t)^2+a_Lu(L,t)^2\right).
-$$
-
-Thus the squared temperature is nonincreasing. At a given time the Dirichlet or Robin derivative vanishes only for the zero profile; for Neumann data it vanishes precisely for a spatially constant profile.
+- Under homogeneous Dirichlet conditions $u(0,t)=u(L,t)=0$ or homogeneous Neumann conditions $u_x(0,t)=u_x(L,t)=0$, $E$ is nonincreasing on $t>0$, and it is strictly decreasing unless $u$ is constant.
+- Under the radiating Robin conditions $u_x(0,t)=a_0u(0,t)$ and $u_x(L,t)=-a_Lu(L,t)$, with $a_0,a_L>0$, $E$ is also nonincreasing on $t>0$, and both endpoints contribute to its decrease.
 
 ## Depends on
 
-- [Space-time cylinder](../cylinder.md): the spatial section is the fixed interval $(0,L)$, so its endpoints do not move when differentiating with respect to time.
+- [Space-time cylinder](../../parabolic-equations/weak-solutions-of-parabolic-equations/cylinder.md): the spatial section is the fixed interval $(0,L)$, so its endpoints do not move when differentiating with respect to time.
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): $E$ is the squared Lebesgue $L^2(0,L)$ norm of temperature, not its spatial integral or an assumed thermodynamic energy.
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): $E(t)$ is the integral of $u(\cdot,t)^2$ over $(0,L)$.
+- [Classical time derivative](../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md): $u_t$ in the heat equation is the classical partial derivative in time.
 
 ## Proof depends on
 
