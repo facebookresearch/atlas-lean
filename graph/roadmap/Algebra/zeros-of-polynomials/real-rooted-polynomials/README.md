@@ -1,5 +1,6 @@
 # Real-rooted polynomials
 
+- [Sign-independent multiplier sequences](sign-independent-multiplier-sequences/README.md)
 - [Real-rooted polynomials](is-real-rooted.md)
 - [Second quotients and real-rooted polynomials](second-quotients-and-real-rooted-polynomials/README.md)
 - [Conjugation-invariant polynomials with roots in the closed lower half-plane are real-rooted](is-real-rooted-of-map-star-eq-self-of-ro.md)
