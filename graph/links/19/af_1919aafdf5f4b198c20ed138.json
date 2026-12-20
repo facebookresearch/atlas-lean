@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/fisher-s-decomposition-of-genetic-variance/multi-dom-var-le.md"}], "id": "af_1919aafdf5f4b198c20ed138", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.FisherMultilocus.multiDomVar_le"}}]}

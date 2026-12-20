@@ -14,7 +14,7 @@ Let $f:U\to\mathbb C$ be holomorphic on the open set $U\subseteq\mathbb C$, and 
 ## Proof depends on
 
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md): the local expansion on a disc about the zero.
-- [Every nonempty set of natural numbers has a least element](../../../../../Order/ordered-sets/well-ordering-naturals.md)
+- [Every nonempty set of natural numbers has a least element](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-ordering-naturals.md)
 
 ## Expansion
 

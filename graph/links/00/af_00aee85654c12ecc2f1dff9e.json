@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/sum-marginal-pattern-prob.md"}], "id": "af_00aee85654c12ecc2f1dff9e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent.SitePatterns.sum_marginalPatternProb"}}]}

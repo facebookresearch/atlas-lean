@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/factorial-prime-power-comparison/pow-factorization-factorial-lt-of-mul-ce.md"}], "id": "af_f447ee4261eed8ca6cab550d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.pow_factorization_factorial_lt_of_mul_ceilDiv_le"}}]}

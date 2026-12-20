@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/equivariant-section-weights/regular-on-product.md"}], "id": "af_c5b056b2887fff84d4eab7ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EquivariantSectionWeights.regularOnProduct"}}]}

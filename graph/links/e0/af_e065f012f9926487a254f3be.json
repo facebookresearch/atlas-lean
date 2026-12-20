@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/hybrid-systems/executes-iff-timed-path.md"}], "id": "af_e065f012f9926487a254f3be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.Hybrid.ClosedInvariantAutomaton.executes_iff_timedPath"}}]}

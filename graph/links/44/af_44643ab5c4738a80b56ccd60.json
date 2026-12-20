@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/polygon-geometry/polygons/illumination-of-mirrored-rooms/cyclic-succ.md"}], "id": "af_44643ab5c4738a80b56ccd60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.MirroredRoomIlluminationAMR38Problem0009Wanted.cyclicSucc"}}]}

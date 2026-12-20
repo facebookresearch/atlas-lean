@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/topological-codes/plaquette-inter-cut-card.md"}], "id": "af_055ea59c91ca3afdd2f9736a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PlanarSurfaceCode.plaquette_inter_cut_card"}}]}

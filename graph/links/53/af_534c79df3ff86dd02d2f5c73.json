@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-and-observation-congruence-in/choice-self-weakly-bisimilar.md"}], "id": "af_534c79df3ff86dd02d2f5c73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.choice_self_weaklyBisimilar"}}]}

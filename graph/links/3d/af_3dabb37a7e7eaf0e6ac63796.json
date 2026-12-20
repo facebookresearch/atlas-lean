@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/kleisli-eilenberg-moore/kleisli-to-free-algebra-iso-comp.md"}], "id": "af_3dabb37a7e7eaf0e6ac63796", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.StrongEMBaseChange.kleisliToFreeAlgebraIso_comp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/model-count-preserving-cnf-transformations/is-three-cnf-to3-parsimonious.md"}], "id": "af_c75211dcfcbf34cee833680f", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.isThreeCNF_to3Parsimonious"}}]}

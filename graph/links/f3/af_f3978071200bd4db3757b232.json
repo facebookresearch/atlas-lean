@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/cnf-sat-tseitin-bot-iff.md"}], "id": "af_f3978071200bd4db3757b232", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.cnfSat_tseitinBot_iff"}}]}

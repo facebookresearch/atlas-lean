@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/shapley-value-of-facts/fact-game-is-empty-marginal.md"}], "id": "af_b997ca3f3ef9105a59877113", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.ShapleyValueOfFacts.factGame_isEmpty_marginal"}}]}

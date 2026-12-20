@@ -16,12 +16,12 @@ Any other choice of $\mathbb{Z}$-basis of $E(K)/E(K)_{\mathrm{tors}}$ differs by
 
 - [Canonical Néron–Tate height and bilinear height pairing on an elliptic curve](neron-tate-height-pairing.md), for the Néron–Tate height pairing $\langle \cdot, \cdot \rangle_E$
 - [Mordell–Weil rank of an elliptic curve](../../mordell-weil-rank-of-an-elliptic-curve.md), for the Mordell–Weil rank $r$
-- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/mordell-weil.md), for finite generation of $E(K)$
+- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/mordell-weil.md), for finite generation of $E(K)$
 
 ## Proof depends on
 
 - [Positive definiteness of the Néron–Tate height pairing](positive-definiteness-of-neron-tate-pairing.md), for strict positivity of the Gram determinant
-- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/mordell-weil.md), showing $E(K)/E(K)_{\mathrm{tors}} \cong \mathbb{Z}^r$
+- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/mordell-weil.md), showing $E(K)/E(K)_{\mathrm{tors}} \cong \mathbb{Z}^r$
 
 ## Sources
 

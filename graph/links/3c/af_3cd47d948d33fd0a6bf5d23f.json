@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/random-strong-extractor/random-table.md"}], "id": "af_3cd47d948d33fd0a6bf5d23f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.RandomStrongExtractor.randomTable"}}]}

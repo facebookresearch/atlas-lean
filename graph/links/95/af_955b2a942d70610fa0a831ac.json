@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/shannon-s-channel-coding-theorem/exists-ml-decoder.md"}], "id": "af_955b2a942d70610fa0a831ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.ChannelCodingAchievability.exists_mlDecoder"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/list-operations/lookup-eq-some-of-mem-of-nodup.md"}], "id": "af_60ff8ea16acbc2b451f1cbfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "List.lookup_eq_some_of_mem_of_nodup"}}]}

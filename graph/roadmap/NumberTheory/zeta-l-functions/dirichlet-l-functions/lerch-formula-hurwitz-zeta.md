@@ -12,7 +12,7 @@ For $a > 0$ and $s \neq 1$ with $\operatorname{Re} s > -1$,
 $$\zeta(s, a) = a^{-s} \left( \frac{1}{2} + \frac{a}{s - 1} \right) - \frac{s (s + 1)}{2} \int_0^\infty \frac{\widetilde{B}_2(x) - B_2}{(x + a)^{s + 2}} \, dx,$$
 
 where $\widetilde{B}_2(x) = B_2(x - \lfloor x \rfloor)$ is the periodic Bernoulli function and $B_2 = 1/6$. For
-$\operatorname{Re} s > 1$ this follows from the [Euler–Maclaurin formula](../../../Analysis/asymptotic-analysis/euler-maclaurin-formula.md)
+$\operatorname{Re} s > 1$ this follows from the [Euler–Maclaurin formula](../../../Analysis/asymptotic-analysis/euler-maclaurin-formula-and-bernoulli-kernels/euler-maclaurin-formula.md)
 of order $2$, applied on $[0, N]$ to the real and imaginary parts of $x \mapsto (x + a)^{-s}$, by letting $N \to \infty$;
 the integral converges absolutely and locally uniformly in $(s, a)$ for $\operatorname{Re} s > -1$, together with its derivatives,
 so the right-hand side is smooth in $(s, a)$ and, as the sum of the integrals over the intervals $[n, n + 1]$,
@@ -38,7 +38,7 @@ $f(1) = f(\tfrac{1}{2}) - \log \Gamma(\tfrac{1}{2}) = -\frac{1}{2} \log (2\pi)$.
 
 ## Informally uses
 
-- [Euler–Maclaurin formula](../../../Analysis/asymptotic-analysis/euler-maclaurin-formula.md), of order $2$ on $[0, N]$, for the representation of $\zeta(s, a)$
+- [Euler–Maclaurin formula](../../../Analysis/asymptotic-analysis/euler-maclaurin-formula-and-bernoulli-kernels/euler-maclaurin-formula.md), of order $2$ on $[0, N]$, for the representation of $\zeta(s, a)$
 - [The Gamma function at $r + \tfrac12$ and at $\tfrac12 - r$](../../../Analysis/sequences-and-series/trigonometric-and-harmonic-series/series-from-n-rlund-s-digamma-identity/gamma-add-half-and-gamma-half-sub-nat.md), at $r = 0$, for $\Gamma(\tfrac{1}{2}) = \sqrt{\pi}$
 - [A dominated series of holomorphic functions is holomorphic](../../../Analysis/complex-analysis/cauchy-theory/holomorphic-sum-of-dominated-series.md), for the holomorphy in $s$ of the integral
 - [Identity theorem for holomorphic maps](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md), for the continuation of $\zeta(s, a)$ and the identities extended from $\operatorname{Re} s > 1$

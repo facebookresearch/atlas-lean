@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/goodman-multiplicity/goodman-monochromatic-triangle-cases.md"}], "id": "af_73a0dbfd39f1b0846a761bac", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.goodman_monochromaticTriangle_cases"}}]}

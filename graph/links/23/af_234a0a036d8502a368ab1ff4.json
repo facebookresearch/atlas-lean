@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/competitive-paging/resource-augmented-competitiveness-of-lru.md"}], "id": "af_234a0a036d8502a368ab1ff4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.Paging.lruMisses_le_furthestInFuture_of_le"}}]}
