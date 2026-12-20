@@ -27,14 +27,15 @@ namespace MathlibExt.Combinatorics.BipartiteRectangleSamplingRisk
 open Finset
 variable {I J : Type*} [Fintype I] [Fintype J]
 
-/-- **Weighted edges in a sampled rectangle.** The zero-one selector on each side says
-which vertices were included. Both endpoints must be present for an edge to contribute.
-Real edge weights may have either sign. Real selectors also give a bilinear statistic.
+-- Application: with zero-one selectors `x`, `y` saying which vertices were included on each side,
+-- `edges w x y` is the weighted edge mass of the sampled rectangle.
+/-- **Bilinear weighted edge sum.** For real edge weights $w_{ij}$ ($i\in I$, $j\in J$, both
+finite) and real vectors $x$ on $I$ and $y$ on $J$, `edges w x y` is
+$\sum_i x_i\sum_j w_{ij}y_j$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1.3, Lemma 4.15 on counts between vertex sets, pp. 89–90; §3.5.4, variance expansion, pp.
-68–69. Vadhan measures edge mass between prescribed sets. Here the two selectors are drawn
-independently but vertices on one side need not all be mutually independent. -/
+68–69. Vadhan measures edge mass between prescribed sets. -/
 noncomputable def edges (w : I → J → ℝ) (x : I → ℝ) (y : J → ℝ) := ∑ i,x i*(∑ j,w i j*y j)
 
 private theorem first {X : Type*} [Fintype X] (p : X → ℝ) (u : X → I → ℝ) (m c : I → ℝ)
@@ -59,13 +60,20 @@ private theorem second {X : Type*} [Fintype X] [DecidableEq I] (p : X → ℝ) (
   · apply sum_congr rfl; intro i _; rw [mul_sum]; apply sum_congr rfl; intro k _; ring
   · apply sum_congr rfl; intro i _; ring
 
-/-- **Exact variance of the sampled rectangle.** On each finite side assume the vertex
-selectors have the displayed means and diagonal covariance table; only pairwise lack of
-correlation is needed there. Use the product law between sides. The mean is the edge mass
-at the two mean profiles. The variance splits into row and column terms using expected
-opposite-side degrees and a remaining sum of squared edge weights times the two individual
-variances. For indicator selectors each diagonal variance is the inclusion probability
-times its complement. No regularity, expansion, or equal inclusion rates are needed.
+/-- **Weighted moment identities for a bilinear edge sum.** Let $I,J,X,Y$ be finite, let
+$p:X\to\mathbb{R}$ and $q:Y\to\mathbb{R}$ be arbitrary real weights, and for $x\in X$, $y\in Y$
+let $u_x:I\to\mathbb{R}$, $v_y:J\to\mathbb{R}$; let $w_{ij}$ be real edge weights and
+$a,d:I\to\mathbb{R}$, $b,e:J\to\mathbb{R}$. Assume, for all $i,k\in I$ and $j,l\in J$,
+$\sum_x p(x)u_x(i)=a_i$, $\sum_x p(x)u_x(i)u_x(k)=a_ia_k+[i=k]\,d_i$,
+$\sum_y q(y)v_y(j)=b_j$ and $\sum_y q(y)v_y(j)v_y(l)=b_jb_l+[j=l]\,e_j$.
+Write $E(x,y)=\sum_i u_x(i)\sum_j w_{ij}v_y(j)$, $\mu=\sum_i a_i\sum_j w_{ij}b_j$,
+$R_i=\sum_j w_{ij}b_j$ and $C_j=\sum_i w_{ij}a_i$. Then
+$\sum_y q(y)\sum_x p(x)E(x,y)=\mu$ and
+$$\sum_y q(y)\sum_x p(x)E(x,y)^2-\mu^2
+=\sum_i R_i^2d_i+\sum_j C_j^2e_j+\sum_i\sum_j w_{ij}^2d_ie_j.$$
+When $p$ and $q$ are nonnegative and each sums to one, the hypotheses say that the selectors on
+each side have means $a$, $b$, variances $d$, $e$ and are pairwise uncorrelated, and the two
+identities are the mean and the variance of $E$ under the product law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1.3, Lemma 4.15 on counts between vertex sets, pp. 89–90; §3.5.4, variance expansion, pp.
