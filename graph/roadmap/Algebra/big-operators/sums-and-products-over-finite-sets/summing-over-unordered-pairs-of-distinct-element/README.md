@@ -1,6 +1,6 @@
 # Summing over unordered pairs of distinct elements
 
-Let $S$ be a finite subset of a linearly ordered type and let $p$ assign an element of an additive commutative monoid to each unordered pair. The sum over unordered pairs of distinct elements of $S$ equals the sum of $p(\{i,j\})$ over ordered pairs $(i,j)$ in $S$ with $i<j$.
+Let $A$ be a linearly ordered type, $S$ a finite subset of $A$, and $M$ an additive commutative monoid. Let $p$ be an $M$-valued function on all unordered pairs of elements of $A$, including pairs with repeated entries. Sum $p$ over the unordered pairs drawn from $S$ after excluding those with equal entries. This equals the sum over ordered pairs $(i,j)$ in $S$ with $i<j$, evaluating $p$ on the unordered pair represented by $(i,j)$.
 
 ## Idea
 
