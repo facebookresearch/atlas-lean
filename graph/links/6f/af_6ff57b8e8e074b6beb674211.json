@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/parsing-expression-languages/mem-language-iff.md"}], "id": "af_6ff57b8e8e074b6beb674211", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.PEG.Grammar.mem_language_iff"}}]}

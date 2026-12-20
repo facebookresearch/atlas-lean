@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/computable-with-premise-codes.md"}], "id": "af_eab17c7f66dfde87c47e7e38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.FiniteAlphabet.computable_withPremiseCodes"}}]}

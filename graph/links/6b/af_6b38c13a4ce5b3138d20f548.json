@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/minimax-property-of-the-chebyshev-polynomials/is-least-chebyshev-monic.md"}], "id": "af_6b38c13a4ce5b3138d20f548", "object": [{"location": {"declaration": "MathlibExt.Analysis.Approximation.ChebyshevMinimax.isLeast_chebyshevMonic"}}]}

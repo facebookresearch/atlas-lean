@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/domino-problem-on-groups/has-avoiding-configuration-iff.md"}], "id": "af_e8599b82ce69dc8d9d20fc0d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.GroupDominoProblem.hasAvoidingConfiguration_iff"}}]}

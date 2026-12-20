@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/memory-models-and-coherence/data-value.md"}], "id": "af_4ddf2f8033e3606ca96fa513", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.CacheCoherence.Epoch.DataValue"}}]}

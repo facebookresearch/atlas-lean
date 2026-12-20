@@ -9,6 +9,7 @@
 - [Fatou–Bieberbach domains](is-fatou-bieberbach-domain.md)
 - [Pseudoconvex domains](is-pseudoconvex-domain.md)
 - [Geometrically convex domains are domains of holomorphy](geometrically-convex-domains-are-domains-of-holomorphy.md)
+- [An exhaustion by compact sets fixed by the relative holomorphic hull](an-exhaustion-by-compact-sets-fixed-by-the-relative-holomorphic-hull.md)
 - [Bounded-iterate Fatou set of a self-map of ℂ²](fatou-set.md)
 
 ## Explicit coordinates for the ball

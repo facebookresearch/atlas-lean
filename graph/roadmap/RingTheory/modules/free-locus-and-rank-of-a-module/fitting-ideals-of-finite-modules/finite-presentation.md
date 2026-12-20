@@ -11,7 +11,7 @@ $\operatorname{Fit}_k(M)$ is a finitely generated ideal of $R$.
 - [Linear map](../../../../Algebra/modules/linear-map.md)
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
 - [Finitely generated module](../../finitely-generated-module.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

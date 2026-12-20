@@ -9,3 +9,4 @@
 - [A classical energy estimate for forced Dirichlet heat flow](classical-l2-energy-estimate-for-dirichlet-heat-flow.md)
 - [Decay of Dirichlet heat flow at the first eigenvalue](first-eigenvalue-decay-for-dirichlet-heat-flow.md)
 - [Stationary profile for heat flow with a fixed source](stationary-profile-for-heat-flow-with-a-fixed-source.md)
+- [Constant-source drift in Neumann and periodic interval heat flow](constant-source-drift-in-neumann-and-periodic-heat-flow.md)

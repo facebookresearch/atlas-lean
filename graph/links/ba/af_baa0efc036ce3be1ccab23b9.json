@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/even-pizza/equal-slices-half.md"}], "id": "af_baa0efc036ce3be1ccab23b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EvenPizza.equal_slices_half"}}]}

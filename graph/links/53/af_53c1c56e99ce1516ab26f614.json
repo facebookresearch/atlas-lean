@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/valuation-u-eq-of-is-minimal.md"}], "id": "af_53c1c56e99ce1516ab26f614", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.valuation_u_eq_of_isMinimal"}}]}

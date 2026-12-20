@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/kesten-crossing-decay/kcd-cross-prob-mono-param.md"}], "id": "af_042306b08ea1cc8fe7c791e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kcd_crossProb_mono_param"}}]}

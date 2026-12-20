@@ -29,13 +29,13 @@ with $\operatorname{Ai}'(\xi) < 0$ for all $\xi > 0$.
 ## Depends on
 
 - [Kac's resolvent Feynman–Kac formula for Brownian functionals](feynman-kac-for-brownian-additive-functionals.md)
-- [Law of the hitting time of a level](../../../strong-markov-property-and-reflection-principle/measure-hitting-le.md)
+- [Law of the hitting time of a level](../../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/measure-hitting-le.md)
 
 ## Proof depends on
 
 - [Kac's resolvent Feynman–Kac formula for Brownian functionals](feynman-kac-for-brownian-additive-functionals.md)
 - [Itô's formula](../../../it-s-formula/ito-formula.md)
-- [Law of the hitting time of a level](../../../strong-markov-property-and-reflection-principle/measure-hitting-le.md)
+- [Law of the hitting time of a level](../../../markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/measure-hitting-le.md)
 
 ## Sources
 

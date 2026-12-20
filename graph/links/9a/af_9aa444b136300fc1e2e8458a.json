@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/dpll-algorithm/abstract-dpll-states-and-decision-levels/falsifies.md"}], "id": "af_9aa444b136300fc1e2e8458a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.AbstractDPLL.Trail.Falsifies"}}]}

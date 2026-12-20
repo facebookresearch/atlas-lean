@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/tensor-products-and-base-change-of-algebras/pushouts-of-algebras/mul-coeff.md"}], "id": "af_81bf61d14f31fc485452689f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.Basis.mulCoeff"}}]}

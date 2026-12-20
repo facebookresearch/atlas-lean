@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/subgroups-of-free-groups/rose-separation/finite-model.md"}], "id": "af_bf94922feddb173fe2f4fbe2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FreeGroup.RoseSeparation.finite_model"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/post-process-take-transcript-pmf.md"}], "id": "af_1c8ef0a7e9998df81e285d36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.AboveThreshold.postProcess_take_transcriptPMF"}}]}

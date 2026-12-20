@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/wavelets/wavelet-scattering-transform/tsum-enorm-sq-eq-iff-tendsto.md"}], "id": "af_766270f79a2cb0761b955abd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Wavelet.ScatteringCascade.tsum_enorm_sq_eq_iff_tendsto"}}]}

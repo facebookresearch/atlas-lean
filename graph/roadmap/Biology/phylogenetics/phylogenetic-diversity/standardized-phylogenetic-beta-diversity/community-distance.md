@@ -15,7 +15,7 @@ C. Tsirogiannis and B. Sandel (2016), "The β Net Relatedness Index": $\mathrm{N
 ## Related topics
 
 - [Moments of the phylogenetic mean pairwise distance](../moments-of-the-phylogenetic-mean-pairwise-distance/README.md)
-- [Standardized Value](../../../../Probability/not-yet-classified/part-17/standardized-selection/standardized-value.md)
+- [Standardized Value](../../../../Probability/causal-inference/standardized-selection/standardized-value.md)
 
 ## Sources
 

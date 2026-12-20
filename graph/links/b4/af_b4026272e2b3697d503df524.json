@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/arithmetic-positivity-and-volumes/hermitian-lines.md"}], "id": "af_b4026272e2b3697d503df524", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Gromov.HermitianLines"}}]}

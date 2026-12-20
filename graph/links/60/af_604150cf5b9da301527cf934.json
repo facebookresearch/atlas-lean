@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cotangent/cotangent-hom-equiv-derivation-apply.md"}], "id": "af_604150cf5b9da301527cf934", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.cotangentHomEquivDerivation_apply"}}]}

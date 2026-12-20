@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/heq-transport/eq-to-hom-components-heq.md"}], "id": "af_279349feb0be653031fc33ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.Hom.eqToHom_components_heq"}}]}
