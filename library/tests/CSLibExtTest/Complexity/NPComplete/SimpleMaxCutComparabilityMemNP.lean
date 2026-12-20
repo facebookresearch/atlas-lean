@@ -31,6 +31,17 @@ example : check 3 path 2 inward path [0] = false := by decide
 example : check 3 path 2 inward [(0, 1), (0, 1)] [1] = false := by decide
 example : check 3 path 0 inward [] [] = false := by decide
 
+example : verify (bitEncode (3, path, 2), bitEncode (inward, path, [1])) = true := by
+  rw [verify_eq (bitDecode_bitEncode (3, path, 2)) (bitDecode_bitEncode (inward, path, [1]))]
+  decide
+
+example : verify (bitEncode (3, path, 2), bitEncode (path, path, [1])) = false := by
+  rw [verify_eq (bitDecode_bitEncode (3, path, 2)) (bitDecode_bitEncode (path, path, [1]))]
+  decide
+
+example : verify (bitEncode (3, path, 2), []) = false := by
+  simp [verify, show bitDecode (α := Cert) [] = none from rfl]
+
 -- Isolated vertices do not require additional certificate entries.
 example (m : ℕ) : simpleMaxCutComparabilityDec
     (bitEncode ((m + 3, path, 2) : SimpleMaxCutComparabilityInstance)) = true := by
