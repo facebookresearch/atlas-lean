@@ -27,7 +27,7 @@ public import CSLibExt.Computability.Complexity.Defs
 namespace MetaMathlibExt.Complexity.NPComplete.SymmetricLatinSquareCompletion
 
 /-!
-# SYMMETRIC LATIN SQUARE COMPLETION is NP-complete
+# Reduction from SAT to symmetric Latin square completion
 
 INSTANCE: a symmetric partial Latin square of order `n`, i.e. a partial commutative quasigroup:
 an `n × n` array, some cells filled with symbols from `{1, …, n}`, no symbol repeated in a row or
