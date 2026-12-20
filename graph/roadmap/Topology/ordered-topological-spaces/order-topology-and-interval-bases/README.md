@@ -13,7 +13,7 @@ Using rays rather than just bounded open intervals also gives the right neighbou
 ## In Mathlib
 
 - [Countably many open initial rays separate points of a second-countable linear order with the order topology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/CountableSeparating.lean#L34 "HasCountableSeparatingOn.range_Iio")
-- [In a dense linear order without a greatest point the closure of an open final ray includes its endpoint](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/DenselyOrdered.lean#L44 "closure_Ioi")
+- [In a dense linear order without a greatest point the closure of an open final ray $(a,\infty)$ is the closed ray $[a,\infty)$](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/DenselyOrdered.lean#L44 "closure_Ioi")
 - [Left-open, right-closed intervals are locally closed when closed initial rays are closed sets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/IsLocallyClosed.lean#L47 "isLocallyClosed_Ioc")
 - [In a linear successor order a singleton is open exactly when its point is not a successor limit](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/SuccPred.lean#L50 "SuccOrder.isOpen_singleton_iff")
 - [A linear order with its order topology satisfies the T5 separation axiom](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/T5.lean#L101 "OrderTopology.t5Space")

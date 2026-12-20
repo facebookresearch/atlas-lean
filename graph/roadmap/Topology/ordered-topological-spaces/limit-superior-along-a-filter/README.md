@@ -12,5 +12,5 @@ For an ordinary real sequence, throwing away finitely many early terms does not 
 
 ## In Mathlib
 
-- [An upper bound for the limit superior of a sum in a densely ordered conditionally complete ordered additive group under filter bounds](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Order/LiminfLimsup.lean#L56 "limsup_add_le")
+- [An upper bound for the limit superior of a sum in a densely ordered, conditionally complete, linearly ordered additive commutative group under filter bounds](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Order/LiminfLimsup.lean#L56 "limsup_add_le")
 - [An eventually bounded function into a conditionally complete linear order converges if its limit inferior and limit superior agree in the order topology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/LiminfLimsup.lean#L298 "tendsto_of_liminf_eq_limsup")
