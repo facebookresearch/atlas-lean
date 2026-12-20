@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/waldhausen-categories/cofibration-arrow/of-is-iso.md"}], "id": "af_cddec88f421602da0ee50687", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Waldhausen.IsRelativeCofibration.of_isIso"}}]}

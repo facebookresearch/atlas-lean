@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/solid-and-spherical/solid-angles/wedges/is-cone-at-origin-pointed-cone.md"}], "id": "af_af10f1c7567df44daa4ec36b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.isConeAtOrigin_pointedCone"}}]}

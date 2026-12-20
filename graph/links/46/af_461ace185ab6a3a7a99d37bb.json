@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/correlated-equilibria/chicken-ce-separates-mixed-nash.md"}], "id": "af_461ace185ab6a3a7a99d37bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CorrelatedEquilibrium.chickenCE_separates_mixedNash"}}]}

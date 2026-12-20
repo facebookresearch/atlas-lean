@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/coefficient-norms-in-integral-polynomial-quotien/coeff-sup-norm.md"}], "id": "af_5596ff250fdea145023e0d2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AdjoinRoot.coeffSupNorm"}}]}

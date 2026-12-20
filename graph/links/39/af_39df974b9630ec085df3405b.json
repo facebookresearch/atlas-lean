@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/tseitin-acc.md"}], "id": "af_39df974b9630ec085df3405b", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.tseitinAcc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/matrix-population-models/mat-product.md"}], "id": "af_01cd5e6561b14d6fd756d4b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.StochasticMatrixModel.matProduct"}}]}

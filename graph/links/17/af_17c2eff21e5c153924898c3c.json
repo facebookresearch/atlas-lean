@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/integral-operators-with-continuous-kernels/kernel-linear-map-norm-le.md"}], "id": "af_17c2eff21e5c153924898c3c", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.KernelOperator.kernelLinearMap_norm_le"}}]}

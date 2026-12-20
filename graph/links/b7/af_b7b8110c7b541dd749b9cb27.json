@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-01/subset-sum-dec.md"}], "id": "af_b7b8110c7b541dd749b9cb27", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.subsetSumDec"}}]}

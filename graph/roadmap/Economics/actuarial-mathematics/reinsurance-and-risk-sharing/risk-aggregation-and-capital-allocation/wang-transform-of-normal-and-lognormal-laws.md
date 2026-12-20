@@ -8,13 +8,13 @@ Let $\lambda \in \mathbb R$ and let $F^*$ be the [Wang transform](wang-transform
 ## Depends on
 
 - [Wang transform](wang-transform.md): the transform.
-- [Log-normal distribution](../../../../Probability/distributions/continuous/log-normal-distribution/log-normal-measure.md): the law of $e^Y$ for normal $Y$.
+- [Log-normal distribution](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/log-normal-distribution/log-normal-measure.md): the law of $e^Y$ for normal $Y$.
 
 ## Proof depends on
 
-- [Cdf gaussian Real eq std](../../../../Probability/distributions/continuous/continuity-of-the-gaussian-cdf/cdf-gaussian-real-eq-std.md): the normal distribution function with mean $\mu$ and variance $\sigma^2$ is $x \mapsto \Phi((x - \mu)/\sigma)$.
+- [Cdf gaussian Real eq std](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/continuity-of-the-gaussian-cdf/cdf-gaussian-real-eq-std.md): the normal distribution function with mean $\mu$ and variance $\sigma^2$ is $x \mapsto \Phi((x - \mu)/\sigma)$.
 - [The quantile inverts a strictly increasing distribution function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/cdf-quantile-cdf-of-strict-mono.md): $\Phi$ is strictly increasing, so $\Phi^{-1}(\Phi(z)) = z$ for every real $z$. With $F(x) = \Phi((x - \mu)/\sigma)$ this gives $F^*(x) = \Phi\bigl((x - \mu)/\sigma + \lambda\bigr)$ $= \Phi\bigl((x - (\mu - \lambda\sigma))/\sigma\bigr)$, the normal distribution function with mean $\mu - \lambda\sigma$ and variance $\sigma^2$. For the lognormal case, $F(x) = 0$ for $x \le 0$ and $F(x) = \mathbb P(Y \le \ln x) = \Phi((\ln x - \mu)/\sigma)$ for $x > 0$, since $\exp$ is increasing; the same computation for $x > 0$, and $F^*(x) = 0$ where $F(x) = 0$, give the distribution function of $e^{Y'}$.
-- [Strict Mono cdf gaussian Real](../../../../Probability/distributions/continuous/continuity-of-the-gaussian-cdf/strict-mono-cdf-gaussian-real.md): the standard normal distribution function is strictly increasing.
+- [Strict Mono cdf gaussian Real](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/continuity-of-the-gaussian-cdf/strict-mono-cdf-gaussian-real.md): the standard normal distribution function is strictly increasing.
 
 ## Sources
 

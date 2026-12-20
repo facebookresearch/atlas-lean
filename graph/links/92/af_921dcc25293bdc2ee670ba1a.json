@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata-and-context-free-grammars/exists-pda-accepts.md"}], "id": "af_921dcc25293bdc2ee670ba1a", "object": [{"location": {"declaration": "Cslib.Language.IsContextFree.exists_pda_accepts"}}]}

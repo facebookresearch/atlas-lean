@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/alternating-face-map-complex/hom-ext.md"}], "id": "af_5f52aae28cc62ae5e43ce591", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SemiSimplicialObject.hom_ext"}}]}

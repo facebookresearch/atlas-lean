@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/power-series/radius-of-convergence-from-consecutive-coefficient-ratios.md"}], "id": "af_36b5f52221ca3de8339d6a44", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "FormalMultilinearSeries.ofScalars_radius_eq_inv_of_tendsto_ENNReal", "relation": "stronger"}]}}}

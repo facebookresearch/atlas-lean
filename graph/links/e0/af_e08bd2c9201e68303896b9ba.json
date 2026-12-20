@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/integral-root-enumeration/code.md"}], "id": "af_e08bd2c9201e68303896b9ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "IntegerRootSearch.Code"}}]}

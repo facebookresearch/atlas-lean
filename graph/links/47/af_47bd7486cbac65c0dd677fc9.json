@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/finite-group-representations/maschke-decomposition.md"}], "id": "af_47bd7486cbac65c0dd677fc9", "object": [{"location": {"declaration": "MathlibExt.GroupTheory.MaschkeDecomposition.maschke_decomposition"}}]}

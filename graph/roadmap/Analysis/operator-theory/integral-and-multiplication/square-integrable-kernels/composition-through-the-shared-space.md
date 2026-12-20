@@ -26,8 +26,8 @@ Thus Fubini's theorem applies at almost every $x$, without requiring integrabili
 ## Proof depends on
 
 - [Hölder's inequality for nonnegative functions](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): bound the product of a row and a column with exponents $2,2$.
-- [Tonelli's theorem](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): integrate the squared slice bounds and the absolute values of the integrands.
-- [Fubini's theorem](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): exchange $y$ and $z$ for almost every $x$ in the action of the composite.
+- [Tonelli's theorem](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): integrate the squared slice bounds and the absolute values of the integrands.
+- [Fubini's theorem](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): exchange $y$ and $z$ for almost every $x$ in the action of the composite.
 
 ## Sources
 
