@@ -10,12 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MetricFacilityLocationDefs
 public import CSLibExt.Computability.Complexity.Defs
+import CSLibExt.Complexity.NPComplete.ClosureCertificatesRaw
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.Karp.PartitionMembership
-import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -36,200 +35,9 @@ lists, never up to an unchecked binary bound.
 namespace MetaMathlibExt.Complexity.NPComplete.MetricFacilityLocation
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw polyDecode polyEncode)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw Bits)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
-
-private abbrev Bits := List Bool
-
-/-! ### Interpreting the verifier on arbitrary decodable payloads
-
-`Reads` tracks a field by its decoded value, not by its choice of encoding. `Tests` tracks
-predicates in the same way. Inside a list loop the context is paired with the current element.
--/
-
-section
-
-variable {A B C : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
-
-private def Reads (f : A → B) : Prop :=
-  ∃ r : Bits → Bits, IsPolyTime r ∧ ∀ s a, bitDecode s = some a → bitDecode (r s) = some (f a)
-
-private def Tests (P : A → Prop) : Prop :=
-  ∃ t : Bits → Bool, IsPolyTime t ∧ ∀ s a, bitDecode s = some a → (t s = true ↔ P a)
-
-private theorem Reads.input : Reads (fun a : A => a) :=
-  ⟨id, polyDecode polyEncode, fun _ _ h => h⟩
-
-private theorem Reads.const (b : B) : Reads (fun _ : A => b) :=
-  ⟨_, polyConst (bitEncode b), fun _ _ _ => bitDecode_bitEncode b⟩
-
-private theorem Reads.fst {f : A → B × C} (h : Reads f) : Reads fun a => (f a).1 := by
-  obtain ⟨r, hr, e⟩ := h
-  exact ⟨_, hr.comp polyFirstFrame, fun s a hs => (decode_pair_fields (e s a hs)).1⟩
-
-private theorem Reads.snd {f : A → B × C} (h : Reads f) : Reads fun a => (f a).2 := by
-  obtain ⟨r, hr, e⟩ := h
-  exact ⟨_, hr.comp polyAfterFrame, fun s a hs => (decode_pair_fields (e s a hs)).2⟩
-
-private theorem Reads.up {f : A → B} (h : Reads f) : Reads fun p : A × C => f p.1 := by
-  obtain ⟨r, hr, e⟩ := h
-  exact ⟨_, polyFirstFrame.comp hr, fun s p hs => e _ _ (decode_pair_fields hs).1⟩
-
-private theorem Reads.get {f : A → List B} {j : A → ℕ} (h : Reads f) (k : Reads j) (d : B) :
-    Reads fun a => (f a).getD (j a) d := by
-  obtain ⟨r, hr, e⟩ := h
-  obtain ⟨u, hu, g⟩ := k
-  refine ⟨_, polyIte (polyFrameLt hu hr) (polyFrameAt hu hr) (polyConst (bitEncode d)), ?_⟩
-  intro s a hs
-  have hj : decodeNat (u s) = j a := Option.some.inj (g s a hs)
-  simp only [frameLt_decode (e s a hs), ← hj, decide_eq_true_eq]
-  split
-  · next hl => rw [List.getD_eq_getElem _ _ hl]; exact frameAt_decode (e s a hs) hl
-  · next hl => rw [List.getD_eq_default _ _ (le_of_not_gt hl), bitDecode_bitEncode]
-
-private theorem Reads.sum {f : A → List ℕ} (h : Reads f) : Reads fun a => (f a).sum := by
-  obtain ⟨r, hr, e⟩ := h
-  refine ⟨_, (hr.comp Partition.MembershipMachine.isPolyTime_reduceToSubsetSum).comp
-    polyFirstFrame, ?_⟩
-  intro s a hs
-  simp only [Function.comp_apply, Partition.reduceToSubsetSum, e s a hs,
-    Cslib.Complexity.Karp.encodeSS, firstFrame_delimit]
-  exact bitDecode_bitEncode _
-
-variable {f g : A → ℕ} {P Q : A → Prop}
-
-private theorem Reads.add (h : Reads f) (k : Reads g) : Reads fun a => f a + g a := by
-  obtain ⟨r, hr, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  refine ⟨_, polyEncodeAdd hr hu, fun s a hs => ?_⟩
-  rw [show decodeNat (r s) = f a from Option.some.inj (e s a hs),
-    show decodeNat (u s) = g a from Option.some.inj (d s a hs)]
-  exact bitDecode_bitEncode _
-
-private theorem Reads.mul (h : Reads f) (k : Reads g) : Reads fun a => f a * g a := by
-  obtain ⟨r, hr, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  refine ⟨_, polyEncodeMul hr hu, fun s a hs => ?_⟩
-  rw [show decodeNat (r s) = f a from Option.some.inj (e s a hs),
-    show decodeNat (u s) = g a from Option.some.inj (d s a hs)]
-  exact bitDecode_bitEncode _
-
-private theorem Reads.eq (h : Reads f) (k : Reads g) : Tests fun a => f a = g a := by
-  obtain ⟨r, hr, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  refine ⟨_, polyNatEq hr hu, fun s a hs => ?_⟩
-  rw [decide_eq_true_eq, show decodeNat (r s) = f a from Option.some.inj (e s a hs),
-    show decodeNat (u s) = g a from Option.some.inj (d s a hs)]
-
-private theorem Reads.lt (h : Reads f) (k : Reads g) : Tests fun a => f a < g a := by
-  obtain ⟨r, hr, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  refine ⟨_, polyNatLt hr hu, fun s a hs => ?_⟩
-  rw [decide_eq_true_eq, show decodeNat (r s) = f a from Option.some.inj (e s a hs),
-    show decodeNat (u s) = g a from Option.some.inj (d s a hs)]
-
-private theorem Reads.len {l : A → List B} (h : Reads l) (k : Reads f) :
-    Tests fun a => (l a).length = f a := by
-  obtain ⟨r, hr, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  refine ⟨_, polyFrameCountEq hu hr, fun s a hs => ?_⟩
-  rw [frameCountEq_decode (e s a hs), decide_eq_true_eq,
-    show decodeNat (u s) = f a from Option.some.inj (d s a hs)]
-
-private theorem Reads.inBounds {l : A → List B} (h : Reads l) (k : Reads f) :
-    Tests fun a => f a < (l a).length := by
-  obtain ⟨r, hr, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  refine ⟨_, polyFrameLt hu hr, fun s a hs => ?_⟩
-  rw [frameLt_decode (e s a hs), decide_eq_true_eq,
-    show decodeNat (u s) = f a from Option.some.inj (d s a hs)]
-
-private theorem Tests.congr (h : Tests P) (e : ∀ a, P a ↔ Q a) : Tests Q :=
-  (funext fun a => propext (e a)) ▸ h
-
-private theorem Tests.and (h : Tests P) (k : Tests Q) : Tests fun a => P a ∧ Q a := by
-  obtain ⟨r, hr, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  exact ⟨_, combine Bool.and hr hu, fun s a hs => by simp [e s a hs, d s a hs]⟩
-
-private theorem Tests.neg (h : Tests P) : Tests fun a => ¬ P a := by
-  obtain ⟨r, hr, e⟩ := h
-  exact ⟨_, polyNotB hr, fun s a hs => by simp [← e s a hs]⟩
-
-private theorem Tests.imp (h : Tests P) (k : Tests Q) : Tests fun a => P a → Q a :=
-  (h.and k.neg).neg.congr fun _ => by simp
-
-private theorem Reads.le (h : Reads f) (k : Reads g) : Tests fun a => f a ≤ g a :=
-  (k.lt h).neg.congr fun _ => not_lt
-
-private theorem Tests.choose [∀ a, Decidable (P a)] (h : Tests P) (k : Reads f) :
-    Reads fun a => if P a then f a else 0 := by
-  obtain ⟨t, ht, e⟩ := h
-  obtain ⟨r, hr, d⟩ := k
-  refine ⟨_, polyIte ht hr (polyConst (bitEncode (0 : ℕ))), fun s a hs => ?_⟩
-  simp only [e s a hs]
-  split
-  · exact d s a hs
-  · exact bitDecode_bitEncode _
-
-private theorem Reads.all {l : A → List B} {R : A → B → Prop} (h : Reads l)
-    (k : Tests fun p : A × B => R p.1 p.2) : Tests fun a => ∀ b ∈ l a, R a b := by
-  classical
-  obtain ⟨r, hr, e⟩ := h
-  obtain ⟨t, ht, d⟩ := k
-  refine ⟨_, polyAllF (P := fun c b => t (delimit c ++ b))
-    ((polyPack polyFirstFrame polyAfterFrame).comp ht) (polyDecode polyEncode) hr, ?_⟩
-  intro s a hs
-  rw [allF_decode (Q := fun b => decide (R a b)) (e s a hs) ?_]
-  · simp
-  intro w b hb
-  rw [Bool.eq_iff_iff, decide_eq_true_eq]
-  exact d _ (a, b) (by simp [bitDecode_prod_eq, hs, hb])
-
-private theorem Reads.any {l : A → List B} {R : A → B → Prop} (h : Reads l)
-    (k : Tests fun p : A × B => R p.1 p.2) : Tests fun a => ∃ b ∈ l a, R a b :=
-  (h.all (R := fun a b => ¬ R a b) k.neg).neg.congr fun _ => by simp
-
-private theorem Reads.mapEq {l : A → List B} {v : A → List ℕ} {F : A → B → ℕ}
-    (h : Reads l) (k : Reads v) (m : Reads fun p : A × B => F p.1 p.2) :
-    Tests fun a => v a = (l a).map (F a) := by
-  obtain ⟨r, hr, e⟩ := h
-  obtain ⟨u, hu, d⟩ := k
-  obtain ⟨w, hw, z⟩ := m
-  refine ⟨_, polyAll2 (P := fun c b y => decide (decodeNat y = decodeNat (w (delimit c ++ b))))
-    (polyNatEq (polyAfterFrame.comp polyAfterFrame)
-      ((polyPack polyFirstFrame (polyAfterFrame.comp polyFirstFrame)).comp hw))
-    (polyDecode polyEncode) hr hu, ?_⟩
-  intro s a hs
-  rw [all2_decode (Q := fun b y => decide (y = F a b)) (e s a hs) (d s a hs) ?_]
-  · dsimp only
-    generalize l a = xs, v a = ys
-    induction xs generalizing ys with
-    | nil => cases ys <;> simp
-    | cons b xs ih =>
-      cases ys with
-      | nil => simp
-      | cons y ys =>
-        specialize ih ys
-        simp only [List.length_cons, Nat.succ.injEq, List.zip_cons_cons, List.all_cons,
-          List.map_cons, List.cons.injEq, Bool.and_eq_true, decide_eq_true_eq] at ih ⊢
-        exact ⟨fun h => ⟨h.2.1, ih.mp ⟨h.1, h.2.2⟩⟩, fun h =>
-          ⟨(ih.mpr h.2).1, h.1, (ih.mpr h.2).2⟩⟩
-  intro x y b n hb hn
-  have he : decodeNat (w (delimit s ++ x)) = F a b :=
-    Option.some.inj (z _ (a, b) (by simp [bitDecode_prod_eq, hs, hb]))
-  rw [he, show decodeNat y = n from Option.some.inj hn]
-
-end
-
-/-! ### Bounded index sets and metric checks -/
-
-private abbrev Inst := MetricFacilityLocationInstance
-private abbrev Sites := List (ℕ × ℕ)
-private abbrev Cert := List ℕ × List ℕ × List ℕ × List ℕ
-private abbrev Input := Inst × Cert
 
 -- An explicit index list avoids iterating up to the value of a malformed binary dimension.
 private theorem range_iff (r : List ℕ) (n : ℕ) :
@@ -250,22 +58,11 @@ private theorem range_iff (r : List ℕ) (n : ℕ) :
     · cases n <;> simp [List.getD]
     · rw [List.getD_eq_getElem _ _ (by simpa using hv), List.getElem_range]
 
-private theorem testsRange : Tests fun x : Input => x.2.1 = List.range x.1.1 := by
-  have r := (Reads.input (A := Input)).snd.fst
-  have n := (Reads.input (A := Input)).fst.fst
-  have step : Tests fun x : Input => ∀ v ∈ x.2.1, v + 1 < x.1.1 →
-      x.2.1.getD (v + 1) 0 = v + 1 := by
-    apply r.all
-    have next := (Reads.input (A := Input × ℕ)).snd.add (.const 1)
-    exact (next.lt n.up).imp ((r.up.get next 0).eq next)
-  exact ((r.len n).and (((r.get (.const 0) 0).eq (.const 0)).and step)).congr
-    fun _ => range_iff _ _
-
-private def Unique (s : Sites) (r : List ℕ) (n : ℕ) : Prop :=
+private def Unique (s : List (ℕ × ℕ)) (r : List ℕ) (n : ℕ) : Prop :=
   ¬ n < s.length ∧ ∀ u ∈ r, ∀ v ∈ r, u < s.length → v < s.length →
     (s.getD u (0, 0)).1 = (s.getD v (0, 0)).1 → u = v
 
-private theorem unique_iff (s : Sites) (n : ℕ) (hb : ∀ p ∈ s, p.1 < n) :
+private theorem unique_iff (s : List (ℕ × ℕ)) (n : ℕ) (hb : ∀ p ∈ s, p.1 < n) :
     Unique s (List.range n) n ↔ (s.map Prod.fst).Nodup := by
   constructor
   · rintro ⟨hl, hi⟩
@@ -290,116 +87,39 @@ private theorem unique_iff (s : Sites) (n : ℕ) (hb : ∀ p ∈ s, p.1 < n) :
     simpa only [List.getD_eq_getElem _ _ hu, List.getD_eq_getElem _ _ hv,
       List.getElem_map] using he
 
-private theorem testsUnique : Tests fun x : Input => Unique x.1.2.2.1 x.2.1 x.1.1 := by
-  have i := (Reads.input (A := Input)).fst
-  have r := (Reads.input (A := Input)).snd.fst
-  have s := i.snd.snd.fst
-  unfold Unique
-  refine (s.inBounds i.fst).neg.and ?_
-  apply r.all
-  apply r.up.all
-  have p := Reads.input (A := (Input × ℕ) × ℕ)
-  have u := p.fst.snd
-  have v := p.snd
-  have t := p.fst.fst.fst.snd.snd.fst
-  exact (t.inBounds u).imp ((t.inBounds v).imp
-    (((t.get u (0, 0)).fst.eq (t.get v (0, 0)).fst).imp (u.eq v)))
-
-private def Geometry (i : Inst) (r : List ℕ) : Prop :=
+private def Geometry (i : MetricFacilityLocationInstance) (r : List ℕ) : Prop :=
   (∀ u ∈ r, ∀ v ∈ r, cost i u v = 0 ↔ u = v) ∧
   (∀ u ∈ r, ∀ v ∈ r, cost i u v = cost i v u) ∧
   (∀ u ∈ r, ∀ v ∈ r, ∀ w ∈ r, cost i u w ≤ cost i u v + cost i v w)
 
-private theorem Reads.costAt {A : Type} [BitstringEncoding A] {i : A → Inst} {u v : A → ℕ}
-    (h : Reads i) (a : Reads u) (b : Reads v) : Reads fun x => cost (i x) (u x) (v x) :=
-  (h.snd.fst.get a []).get b 0
-
-private theorem testsGeometry : Tests fun x : Input => Geometry x.1 x.2.1 := by
-  have r := (Reads.input (A := Input)).snd.fst
-  have p := Reads.input (A := (Input × ℕ) × ℕ)
-  have i := p.fst.fst.fst
-  have u := p.fst.snd
-  have v := p.snd
-  have c := i.costAt u v
-  unfold Geometry
-  refine Tests.and ?_ (Tests.and ?_ ?_)
-  · apply r.all
-    apply r.up.all
-    have h := c.eq (.const 0)
-    have k := u.eq v
-    exact ((h.imp k).and (k.imp h)).congr fun _ => iff_iff_implies_and_implies.symm
-  · apply r.all
-    apply r.up.all
-    exact c.eq (i.costAt v u)
-  · apply r.all
-    apply r.up.all
-    apply r.up.up.all
-    have w := (Reads.input (A := ((Input × ℕ) × ℕ) × ℕ)).snd
-    exact (i.up.costAt u.up w).le (c.up.add (i.up.costAt v.up w))
-
-private def Shape (i : Inst) (r : List ℕ) : Prop :=
+private def Shape (i : MetricFacilityLocationInstance) (r : List ℕ) : Prop :=
   i.2.1.length = i.1 ∧ (∀ row ∈ i.2.1, row.length = i.1) ∧ Geometry i r ∧
     (∀ p ∈ i.2.2.1, p.1 < i.1) ∧ Unique i.2.2.1 r i.1 ∧
     i.2.2.2.1.length = i.1 ∧ 0 < i.2.2.2.2
 
-private theorem shape_iff (i : Inst) : Shape i (List.range i.1) ↔ WellFormed i := by
+private theorem shape_iff (i : MetricFacilityLocationInstance) :
+    Shape i (List.range i.1) ↔ WellFormed i := by
   simp only [Shape, Geometry, List.mem_range, WellFormed]
   have h := unique_iff i.2.2.1 i.1
   tauto
-
-private theorem testsShape : Tests fun x : Input => Shape x.1 x.2.1 := by
-  have i := (Reads.input (A := Input)).fst
-  have m := i.snd.fst
-  have s := i.snd.snd.fst
-  have t := i.snd.snd.snd
-  unfold Shape
-  refine (m.len i.fst).and (Tests.and ?_ (testsGeometry.and (Tests.and ?_
-    (testsUnique.and ((t.fst.len i.fst).and ((Reads.const 0).lt t.snd))))))
-  · apply m.all
-    exact Reads.input.snd.len i.fst.up
-  · apply s.all
-    exact Reads.input.snd.fst.lt i.fst.up
 
 /-! ### Accounting for exactly the facilities used -/
 
 private def fee (a : List ℕ) (p : ℕ × ℕ) : ℕ := if p.1 ∈ a then p.2 else 0
 
-private def service (i : Inst) (a : List ℕ) (v : ℕ) : ℕ :=
+private def service (i : MetricFacilityLocationInstance) (a : List ℕ) (v : ℕ) : ℕ :=
   i.2.2.2.1.getD v 0 * cost i (a.getD v 0) v
 
-private def Valid (i : Inst) (c : Cert) : Prop :=
+private def Valid (i : MetricFacilityLocationInstance)
+    (c : List ℕ × List ℕ × List ℕ × List ℕ) : Prop :=
   c.1 = List.range i.1 ∧ Shape i c.1 ∧ c.2.1.length = i.1 ∧
     (∀ u ∈ c.2.1, ∃ p ∈ i.2.2.1, p.1 = u) ∧
     c.2.2.1 = i.2.2.1.map (fee c.2.1) ∧ c.2.2.2 = c.1.map (service i c.2.1) ∧
     c.2.2.1.sum + c.2.2.2.sum ≤ i.2.2.2.2
 
-private theorem testsValid : Tests fun x : Input => Valid x.1 x.2 := by
-  have i := (Reads.input (A := Input)).fst
-  have c := (Reads.input (A := Input)).snd
-  have s := i.snd.snd.fst
-  have a := c.snd.fst
-  have b := c.snd.snd.fst
-  have d := c.snd.snd.snd
-  unfold Valid
-  refine testsRange.and (testsShape.and ((a.len i.fst).and (Tests.and ?_
-    (Tests.and ?_ (Tests.and ?_ ((b.sum.add d.sum).le i.snd.snd.snd.snd))))))
-  · apply a.all
-    apply s.up.any
-    have p := Reads.input (A := (Input × ℕ) × (ℕ × ℕ))
-    exact p.snd.fst.eq p.fst.snd
-  · apply s.mapEq b (F := fun x => fee x.2.2.1)
-    have used : Tests fun x : Input × (ℕ × ℕ) => x.2.1 ∈ x.1.2.2.1 := by
-      have p := Reads.input (A := (Input × (ℕ × ℕ)) × ℕ)
-      exact (a.up.any (R := fun x v => x.2.1 = v) (p.fst.snd.fst.eq p.snd)).congr
-        fun _ => by simp
-    exact used.choose Reads.input.snd.snd
-  · apply c.fst.mapEq d (F := fun x => service x.1 x.2.2.1)
-    have v := (Reads.input (A := Input × ℕ)).snd
-    exact (i.snd.snd.snd.fst.up.get v 0).mul (i.up.costAt (a.up.get v 0) v)
+private def usedSites (s : List (ℕ × ℕ)) (a : List ℕ) := s.filter fun p => decide (p.1 ∈ a)
 
-private def usedSites (s : Sites) (a : List ℕ) := s.filter fun p => decide (p.1 ∈ a)
-
-private theorem fees_eq (s : Sites) (a : List ℕ) :
+private theorem fees_eq (s : List (ℕ × ℕ)) (a : List ℕ) :
     (s.map (fee a)).sum = ((usedSites s a).map Prod.snd).sum := by
   induction s with
   | nil => rfl
@@ -408,7 +128,7 @@ private theorem fees_eq (s : Sites) (a : List ℕ) :
     by_cases h : p.1 ∈ a <;> simp [fee, h, ← ih]
 
 -- Since locations do not repeat, every used candidate is the very pair in the feasible sublist.
-private theorem fees_le {s t : Sites} {a : List ℕ} (hd : (s.map Prod.fst).Nodup)
+private theorem fees_le {s t : List (ℕ × ℕ)} {a : List ℕ} (hd : (s.map Prod.fst).Nodup)
     (ht : t.Sublist s) (ha : a ⊆ t.map Prod.fst) :
     (s.map (fee a)).sum ≤ (t.map Prod.snd).sum := by
   rw [fees_eq]
@@ -422,7 +142,8 @@ private theorem fees_le {s t : Sites} {a : List ℕ} (hd : (s.map Prod.fst).Nodu
   rw [← (hl.map Prod.snd).sum_eq]
   exact (hsub.map Prod.snd).sum_le_sum fun _ _ => Nat.zero_le _
 
-private theorem sound {i : Inst} {c : Cert} (h : Valid i c) :
+private theorem sound {i : MetricFacilityLocationInstance}
+    {c : List ℕ × List ℕ × List ℕ × List ℕ} (h : Valid i c) :
     WellFormed i ∧ MetricFacilityLocationFeasible i := by
   obtain ⟨r, a, b, d⟩ := c
   simp only [Valid] at h
@@ -437,7 +158,8 @@ private theorem sound {i : Inst} {c : Cert} (h : Valid i c) :
   · rw [fees_eq] at hk
     exact hk
 
-private theorem complete {i : Inst} (hw : WellFormed i) (hf : MetricFacilityLocationFeasible i) :
+private theorem complete {i : MetricFacilityLocationInstance}
+    (hw : WellFormed i) (hf : MetricFacilityLocationFeasible i) :
     ∃ c, Valid i c := by
   obtain ⟨t, ht, a, hl, ha, hk⟩ := hf
   have hs : a ⊆ t.map Prod.fst := by
@@ -455,7 +177,8 @@ private theorem complete {i : Inst} (hw : WellFormed i) (hf : MetricFacilityLoca
 
 -- A successful check bounds each individual charge by the budget. Only the size of the
 -- budget, not its value, enters the bound on the two charge lists.
-private theorem short {x : Bits} {i : Inst} (hx : bitDecode x = some i) {c : Cert}
+private theorem short {x : Bits} {i : MetricFacilityLocationInstance} (hx : bitDecode x = some i)
+    {c : List ℕ × List ℕ × List ℕ × List ℕ}
     (h : Valid i c) : (bitEncode c).length ≤ 21 * (x.length + 1) ^ 2 := by
   obtain ⟨r, a, b, d⟩ := c
   simp only [Valid] at h
@@ -492,45 +215,346 @@ private theorem short {x : Bits} {i : Inst} (hx : bitDecode x = some i) {c : Cer
   ring_nf at h₁ h₂ h₃ h₄ ⊢
   omega
 
-private theorem verifier : ∃ V : Bits × Bits → Bool, IsPolyTime V ∧
-    ∀ x w, V (x, w) = true ↔ ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ Valid i c := by
-  obtain ⟨t, ht, et⟩ := testsValid
+open ClosureCertificatesRaw (natMemRaw natMemRaw_eq polyNatMemRaw fstEqRaw anyF_fstEqRaw_eq
+  polyFstEqRaw)
+
+/-! ### Reading the index list and checking the metric on raw frames -/
+
+-- The same argument reads a demand, a matrix row, or the location part of a candidate.
+-- For an invalid index `frameAt` gives an empty payload, not necessarily a valid pair.
+private theorem inspectFrame {α β : Type} [BitstringEncoding α] {raw : Bits} {xs : List α}
+    (hx : bitDecode raw = some xs) (d : α) (read : Bits → β) (value : α → β)
+    (h0 : read [] = value d) (ok : ∀ b a, bitDecode b = some a → read b = value a) (j : Bits) :
+    read (frameAt j raw) = value (xs.getD (decodeNat j) d) := by
+  by_cases h : decodeNat j < xs.length
+  · rw [List.getD_eq_getElem _ _ h]
+    exact ok _ _ (frameAt_decode hx h)
+  · rw [List.getD_eq_default _ _ (le_of_not_gt h)]
+    change (undelimitBlocks raw).bind (List.mapM bitDecode) = some xs at hx
+    obtain ⟨bs, he, hm⟩ := Option.bind_eq_some_iff.mp hx
+    have hl := length_eq_of_mapM_eq_some _ hm
+    simpa only [frameAt, he, List.getD_eq_default _ _ (show bs.length ≤ decodeNat j by omega)]
+      using h0
+
+private theorem inspectCost {m : Bits} {i : MetricFacilityLocationInstance}
+    (hm : bitDecode m = some i.2.1) (u v : Bits) :
+    decodeNat (frameAt v (frameAt u m)) = cost i (decodeNat u) (decodeNat v) :=
+  inspectFrame hm [] (fun row => decodeNat (frameAt v row))
+    (fun row => row.getD (decodeNat v) 0) rfl (fun _ _ h =>
+      inspectFrame h 0 decodeNat id rfl (fun _ _ e => Option.some.inj e) v) u
+
+-- All three loops use the supplied index frames; only their decoded values matter.
+private theorem onIndices {r : Bits} {vs : List ℕ} (hr : bitDecode r = some vs)
+    {test : Bits → Bits → Bool} {ctx : Bits} (P : ℕ → Prop)
+    (h : ∀ u, test ctx u = true ↔ P (decodeNat u)) :
+    allF test ctx r = true ↔ ∀ v ∈ vs, P v := by
+  classical
+  rw [allF_decode hr (Q := fun v => decide (P v))]
+  · simp
+  intro u v hv
+  rw [Bool.eq_iff_iff, decide_eq_true_eq, h, show decodeNat u = v from Option.some.inj hv]
+
+private def nextIndex (q v : Bits) : Bool :=
+  let j := encodeNat (decodeNat v + 1)
+  !(decide (decodeNat j < decodeNat (firstFrame q))) ||
+    decide (decodeNat (frameAt j (afterFrame q)) = decodeNat j)
+
+private def indexCheck (n r : Bits) : Bool :=
+  frameCountEq n r && decide (decodeNat (frameAt [] r) = 0) &&
+    allF nextIndex (delimit n ++ r) r
+
+private theorem indexCheck_iff {r : Bits} {vs : List ℕ} (hr : bitDecode r = some vs)
+    (n : Bits) : indexCheck n r = true ↔ vs = List.range (decodeNat n) := by
+  have index := inspectFrame hr 0 decodeNat id rfl (fun _ _ h => Option.some.inj h)
+  rw [indexCheck, Bool.and_eq_true, Bool.and_eq_true, frameCountEq_decode hr,
+    decide_eq_true_eq, decide_eq_true_eq, index, and_assoc, ← range_iff]
+  refine and_congr_right fun _ => and_congr_right fun _ => onIndices hr _ ?_
+  intro v
+  simp [nextIndex, index, imp_iff_not_or]
+
+-- Check the path from u to w via v; the context holds u, v and the matrix.
+private def viaCheck (q w : Bits) : Bool :=
+  let u := firstFrame q
+  let v := firstFrame (afterFrame q)
+  let m := afterFrame (afterFrame q)
+  !(decide (decodeNat (encodeNat (decodeNat (frameAt v (frameAt u m)) +
+    decodeNat (frameAt w (frameAt v m)))) < decodeNat (frameAt w (frameAt u m))))
+
+-- The outer context consists of the index list, the matrix and the candidate list.
+private def pairCheck (q v : Bits) : Bool :=
+  let u := firstFrame q
+  let r := firstFrame (afterFrame q)
+  let m := firstFrame (afterFrame (afterFrame q))
+  let s := afterFrame (afterFrame (afterFrame q))
+  let same := decide (decodeNat u = decodeNat v)
+  let dist := frameAt v (frameAt u m)
+  (decide (decodeNat dist = 0) == same) &&
+    decide (decodeNat dist = decodeNat (frameAt u (frameAt v m))) &&
+    allF viaCheck (delimit u ++ (delimit v ++ m)) r &&
+    (!(frameLt u s && frameLt v s && decide (decodeNat (firstFrame (frameAt u s)) =
+      decodeNat (firstFrame (frameAt v s)))) || same)
+
+private def siteCheck (q u : Bits) : Bool := allF pairCheck (delimit u ++ q) (firstFrame q)
+
+private theorem sites_iff {i : MetricFacilityLocationInstance} {vs : List ℕ} {r m s : Bits}
+    (hr : bitDecode r = some vs) (hm : bitDecode m = some i.2.1)
+    (hs : bitDecode s = some i.2.2.1) (hn : ¬ i.1 < i.2.2.1.length) :
+    allF siteCheck (delimit r ++ (delimit m ++ s)) r = true ↔
+      Geometry i vs ∧ Unique i.2.2.1 vs i.1 := by
+  have loc (j : Bits) : decodeNat (firstFrame (frameAt j s)) =
+      (i.2.2.1.getD (decodeNat j) (0, 0)).1 :=
+    inspectFrame hs (0, 0) (fun b => decodeNat (firstFrame b)) Prod.fst rfl
+      (fun _ _ h => Option.some.inj (decode_pair_fields h).1) j
+  let P := fun u v : ℕ => ((cost i u v = 0 ↔ u = v) ∧ cost i u v = cost i v u) ∧
+    (∀ w ∈ vs, cost i u w ≤ cost i u v + cost i v w)
+  let D := fun u v : ℕ => u < i.2.2.1.length → v < i.2.2.1.length →
+    (i.2.2.1.getD u (0, 0)).1 = (i.2.2.1.getD v (0, 0)).1 → u = v
+  refine Iff.trans (onIndices hr (fun u => ∀ v ∈ vs, P u v ∧ D u v) ?_) ?_
+  · intro u
+    rw [siteCheck, firstFrame_delimit]
+    apply onIndices hr
+    intro v
+    simp only [pairCheck, firstFrame_delimit, afterFrame_delimit, Bool.and_eq_true,
+      inspectCost (i := i) hm, frameLt_decode hs, loc, P, D]
+    refine and_congr (and_congr ?_ ?_) ?_
+    · rw [beq_iff_eq, Bool.eq_iff_iff]
+      simp
+    · apply onIndices hr
+      intro w
+      simp [viaCheck, inspectCost (i := i) hm]
+    · simp [imp_iff_not_or, or_assoc]
+  · simp only [P, D, forall_and, Geometry, Unique, hn, not_false_eq_true, true_and, and_assoc]
+
+/-! ### Checking the two columns of charges -/
+
+-- Align the supplied bill with its source frames, comparing the decoded cost of each entry.
+private theorem bill_iff {α : Type} [BitstringEncoding α] {src dst ctx : Bits}
+    {xs : List α} {ys : List ℕ} {test : Bits → Bits → Bits → Bool}
+    (hx : bitDecode src = some xs) (hy : bitDecode dst = some ys) (f : α → ℕ)
+    (ok : ∀ b a, bitDecode b = some a → ∀ y, test ctx b y = decide (decodeNat y = f a)) :
+    all2 test ctx src dst = true ↔ ys = xs.map f := by
+  rw [all2_decode hx hy (Q := fun a y => decide (y = f a))]
+  · clear hx hy
+    induction xs generalizing ys with
+    | nil => cases ys <;> simp
+    | cons b xs ih =>
+      cases ys with
+      | nil => simp
+      | cons y ys =>
+        specialize @ih ys
+        simp only [List.length_cons, Nat.succ.injEq, List.zip_cons_cons, List.all_cons,
+          List.map_cons, List.cons.injEq, Bool.and_eq_true, decide_eq_true_eq] at ih ⊢
+        exact ⟨fun h => ⟨h.2.1, ih.mp ⟨h.1, h.2.2⟩⟩, fun h =>
+          ⟨(ih.mpr h.2).1, h.1, (ih.mpr h.2).2⟩⟩
+  intro x y b n hb hn
+  rw [ok x b hb, show decodeNat y = n from Option.some.inj hn]
+
+private def buildingCharge (a p y : Bits) : Bool :=
+  decide (decodeNat y = decodeNat (if natMemRaw a (firstFrame p) then afterFrame p else []))
+
+private def demandCharge (q v y : Bits) : Bool :=
+  let a := firstFrame q
+  let d := firstFrame (afterFrame q)
+  let m := afterFrame (afterFrame q)
+  decide (decodeNat y = decodeNat (encodeNat (decodeNat (frameAt v d) *
+    decodeNat (frameAt v (frameAt (frameAt v a) m)))))
+
+private def checkBill (n m s d k r a b t : Bits) : Bool :=
+  indexCheck n r && frameCountEq n m &&
+    allF (fun n row => frameCountEq n row) n m &&
+    allF (fun n p => decide (decodeNat (firstFrame p) < decodeNat n)) n s &&
+    !frameLt n s && allF siteCheck (delimit r ++ (delimit m ++ s)) r &&
+    frameCountEq n d && decide (0 < decodeNat k) && frameCountEq n a &&
+    allF (fun s u => anyF fstEqRaw u s) s a && all2 buildingCharge a s b &&
+    all2 demandCharge (delimit a ++ (delimit d ++ m)) r t &&
+    !(decide (decodeNat k < decodeNat (encodeNat
+      (decodeNat (firstFrame (Partition.reduceToSubsetSum b)) +
+       decodeNat (firstFrame (Partition.reduceToSubsetSum t))))))
+
+private theorem checkBill_iff {n m s d k r a b t : Bits} {i : MetricFacilityLocationInstance}
+    {vs as bs ts : List ℕ} (hn : decodeNat n = i.1) (hm : bitDecode m = some i.2.1)
+    (hs : bitDecode s = some i.2.2.1) (hd : bitDecode d = some i.2.2.2.1)
+    (hk : decodeNat k = i.2.2.2.2) (hr : bitDecode r = some vs) (ha : bitDecode a = some as)
+    (hb : bitDecode b = some bs) (ht : bitDecode t = some ts) :
+    checkBill n m s d k r a b t = true ↔ Valid i (vs, as, bs, ts) := by
+  have rows : allF (fun n row => frameCountEq n row) n m = true ↔
+      ∀ row ∈ i.2.1, row.length = i.1 := by
+    rw [allF_decode hm (Q := fun row => decide (row.length = i.1))]
+    · simp
+    intro w row hw
+    rw [frameCountEq_decode hw, hn]
+  have candidates : allF (fun n p => decide (decodeNat (firstFrame p) < decodeNat n)) n s =
+      true ↔ ∀ p ∈ i.2.2.1, p.1 < i.1 := by
+    rw [allF_decode hs (Q := fun p => decide (p.1 < i.1))]
+    · simp
+    intro w p hw
+    rw [hn, show decodeNat (firstFrame w) = p.1 from Option.some.inj (decode_pair_fields hw).1]
+  have assigned : allF (fun s u => anyF fstEqRaw u s) s a = true ↔
+      ∀ u ∈ as, ∃ p ∈ i.2.2.1, p.1 = u := by
+    apply onIndices ha
+    intro u
+    simp [anyF_fstEqRaw_eq u hs]
+  have fees : all2 buildingCharge a s b = true ↔ bs = i.2.2.1.map (fee as) := by
+    apply bill_iff hs hb
+    intro w p hw y
+    have e : decodeNat (firstFrame w) = p.1 := Option.some.inj (decode_pair_fields hw).1
+    have f : decodeNat (afterFrame w) = p.2 := Option.some.inj (decode_pair_fields hw).2
+    by_cases h : p.1 ∈ as <;>
+      simp [buildingCharge, natMemRaw_eq ha, e, f, h, fee, show decodeNat [] = 0 from rfl]
+  have charges : all2 demandCharge (delimit a ++ (delimit d ++ m)) r t = true ↔
+      ts = vs.map (service i as) := by
+    apply bill_iff hr ht
+    intro w v hw y
+    simp [demandCharge, inspectCost (i := i) hm,
+      inspectFrame hd 0 decodeNat id rfl (fun _ _ h => Option.some.inj h),
+      inspectFrame ha 0 decodeNat id rfl (fun _ _ h => Option.some.inj h),
+      show decodeNat w = v from Option.some.inj hw, service]
+  have total (w : Bits) (l : List ℕ) (h : bitDecode w = some l) :
+      decodeNat (firstFrame (Partition.reduceToSubsetSum w)) = l.sum := by
+    simp [Partition.reduceToSubsetSum, h, Cslib.Complexity.Karp.encodeSS]
+  simp only [checkBill, Bool.and_eq_true, indexCheck_iff hr, frameCountEq_decode hm,
+    frameCountEq_decode hd, frameCountEq_decode ha, frameLt_decode hs, rows, candidates,
+    assigned, fees, charges, total b bs hb, total t ts ht, hn, hk, Valid, Shape,
+    Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq, decode_encodeNat,
+    not_lt]
+  by_cases h : i.2.2.1.length ≤ i.1
+  · rw [sites_iff (i := i) hr hm hs (not_lt.mpr h)]
+    simp only [h, and_true, and_assoc]
+    tauto
+  · simp [Unique, h]
+
+/-! ### Running time of the frame checks -/
+
+private theorem polySiteCheck : IsPolyTime fun z => siteCheck (firstFrame z) (afterFrame z) := by
+  have u := polyFirstFrame.comp polyFirstFrame
+  have v := polyAfterFrame
+  have q := polyFirstFrame.comp polyAfterFrame
+  have r := q.comp polyFirstFrame
+  have rest := q.comp polyAfterFrame
+  have m := rest.comp polyFirstFrame
+  have s := rest.comp polyAfterFrame
+  have equal := polyNatEq u v
+  have dist := polyFrameAt v (polyFrameAt u m)
+  have ht : IsPolyTime fun z => viaCheck (firstFrame z) (afterFrame z) := by
+    have j := q.comp polyFirstFrame
+    have row := polyFrameAt u rest
+    exact polyNotB (polyNatLt (polyEncodeAdd (polyFrameAt j row)
+      (polyFrameAt v (polyFrameAt j rest))) (polyFrameAt v row))
+  have hp : IsPolyTime fun z => pairCheck (firstFrame z) (afterFrame z) := by
+    have diag := combine (fun a b => a == b) (polyNatEq dist (polyConst [])) equal
+    have sym := polyNatEq dist (polyFrameAt u (polyFrameAt v m))
+    have tri := polyAllF (P := viaCheck) ht (polyPack u (polyPack v m)) r
+    have both := combine Bool.and (polyFrameLt u s) (polyFrameLt v s)
+    have sameLoc := polyNatEq ((polyFrameAt u s).comp polyFirstFrame)
+      ((polyFrameAt v s).comp polyFirstFrame)
+    exact combine Bool.and (combine Bool.and (combine Bool.and diag sym) tri)
+      (combine Bool.or (polyNotB (combine Bool.and both sameLoc)) equal)
+  exact polyAllF (P := pairCheck) hp (polyPack v polyFirstFrame) u
+
+private theorem polyCheckBill {n m s d k r a b t : Bits → Bits} (hn : IsPolyTime n)
+    (hm : IsPolyTime m) (hs : IsPolyTime s) (hd : IsPolyTime d) (hk : IsPolyTime k)
+    (hr : IsPolyTime r) (ha : IsPolyTime a) (hb : IsPolyTime b) (ht : IsPolyTime t) :
+    IsPolyTime fun z => checkBill (n z) (m z) (s z) (d z) (k z) (r z) (a z) (b z) (t z) := by
+  have p := polyFirstFrame.comp polyFirstFrame
+  have q := polyFirstFrame.comp polyAfterFrame
+  have u := polyAfterFrame.comp polyFirstFrame
+  have v := polyAfterFrame.comp polyAfterFrame
+  have zero := polyConst []
+  have step : IsPolyTime fun z => nextIndex (firstFrame z) (afterFrame z) := by
+    have j := polyEncodeAdd polyAfterFrame (polyConst (encodeNat 1))
+    exact combine Bool.or (polyNotB (polyNatLt j p)) (polyNatEq (polyFrameAt j q) j)
+  have indices := combine Bool.and (combine Bool.and (polyFrameCountEq hn hr)
+    (polyNatEq (polyFrameAt zero hr) zero)) (polyAllF (P := nextIndex) step (polyPack hn hr) hr)
+  have rows := polyAllF (P := fun n row => frameCountEq n row)
+    (polyFrameCountEq polyFirstFrame polyAfterFrame) hn hm
+  have locs := polyAllF (P := fun n w => decide (decodeNat (firstFrame w) < decodeNat n))
+    (polyNatLt u polyFirstFrame) hn hs
+  have pairs := polyAllF (P := siteCheck) polySiteCheck (polyPack hr (polyPack hm hs)) hr
+  have assigned := polyAllF (P := fun s u => anyF fstEqRaw u s)
+    (polyAnyF (P := fstEqRaw) (polyFstEqRaw polyFirstFrame polyAfterFrame)
+      polyAfterFrame polyFirstFrame) hs ha
+  have fees := polyAll2 (P := buildingCharge) (polyNatEq v
+    (polyIte (polyNatMemRaw polyFirstFrame (u.comp polyFirstFrame)) (u.comp polyAfterFrame) zero))
+    ha hs hb
+  have travel := polyFrameAt u (polyFrameAt (polyFrameAt u p) (q.comp polyAfterFrame))
+  have charges := polyAll2 (P := demandCharge)
+    (polyNatEq v (polyEncodeMul (polyFrameAt u (q.comp polyFirstFrame)) travel))
+    (polyPack ha (polyPack hd hm)) hr ht
+  have sum := Partition.MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyFirstFrame
+  have budget := polyNotB (polyNatLt hk (polyEncodeAdd (hb.comp sum) (ht.comp sum)))
+  have matrix := combine Bool.and (combine Bool.and indices (polyFrameCountEq hn hm)) rows
+  have sites := combine Bool.and (combine Bool.and (combine Bool.and matrix locs)
+    (polyNotB (polyFrameLt hn hs))) pairs
+  have instanceOk := combine Bool.and (combine Bool.and sites (polyFrameCountEq hn hd))
+    (polyNatLt zero hk)
+  have assignment :=
+    combine Bool.and (combine Bool.and instanceOk (polyFrameCountEq hn ha)) assigned
+  exact combine Bool.and (combine Bool.and (combine Bool.and assignment fees) charges) budget
+
+private def rawVerifier (x w : Bits) : Bool :=
+  let m := afterFrame x
+  let s := afterFrame m
+  let d := afterFrame s
+  let a := afterFrame w
+  let b := afterFrame a
+  (bitDecode (α := MetricFacilityLocationInstance) x).isSome &&
+    (bitDecode (α := List ℕ × List ℕ × List ℕ × List ℕ) w).isSome &&
+    checkBill (firstFrame x) (firstFrame m) (firstFrame s) (firstFrame d) (afterFrame d)
+      (firstFrame w) (firstFrame a) (firstFrame b) (afterFrame b)
+
+private theorem rawVerifier_spec :
+    IsPolyTime (fun q : Bits × Bits => rawVerifier q.1 q.2) ∧
+      ∀ x w, rawVerifier x w = true ↔
+        ∃ i c, bitDecode x = some i ∧ bitDecode w = some c ∧ Valid i c := by
   have l := polyDecodable_list polyDecodable_nat
-  have hi : PolyDecodable Inst := polyDecodable_prod polyDecodable_nat
+  have hi : PolyDecodable MetricFacilityLocationInstance := polyDecodable_prod polyDecodable_nat
     (polyDecodable_prod (polyDecodable_list l)
       (polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_nat
         polyDecodable_nat)) (polyDecodable_prod l polyDecodable_nat)))
-  have hc : PolyDecodable Cert := polyDecodable_prod l (polyDecodable_prod l
-    (polyDecodable_prod l l))
-  let V := fun q : Bits × Bits => (bitDecode (α := Inst) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && t (delimit q.1 ++ q.2)
-  refine ⟨V, ?_, ?_⟩
+  have hc := polyDecodable_prod l (polyDecodable_prod l (polyDecodable_prod l l))
+  constructor
   · have hu : IsPolyTime unframeBits := polyBlocks _ _ _
     have x := polyFirstFrame.comp hu
     have w := polyAfterFrame.comp hu
-    apply polyFromRaw (combine Bool.and (combine Bool.and (hi _ x) (hc _ w))
-      ((polyPack x w).comp ht))
+    have m := x.comp polyAfterFrame
+    have s := m.comp polyAfterFrame
+    have d := s.comp polyAfterFrame
+    have a := w.comp polyAfterFrame
+    have b := a.comp polyAfterFrame
+    have bill := polyCheckBill (x.comp polyFirstFrame) (m.comp polyFirstFrame)
+      (s.comp polyFirstFrame) (d.comp polyFirstFrame) (d.comp polyAfterFrame)
+      (w.comp polyFirstFrame) (a.comp polyFirstFrame) (b.comp polyFirstFrame)
+      (b.comp polyAfterFrame)
+    apply polyFromRaw (combine Bool.and (combine Bool.and (hi _ x) (hc _ w)) bill)
     intro q
     rw [show bitEncode q = delimit (bitEncode q.1) ++ bitEncode q.2 from rfl]
-    simp [Function.comp_apply, unframeBits_encode, V]
+    simp [Function.comp_apply, unframeBits_encode, rawVerifier]
   · intro x w
-    cases hx : bitDecode (α := Inst) x with
-    | none => simp [V, hx]
+    cases hx : bitDecode (α := MetricFacilityLocationInstance) x with
+    | none => simp [rawVerifier, hx]
     | some i =>
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [V, hw]
+      cases hw : bitDecode (α := List ℕ × List ℕ × List ℕ × List ℕ) w with
+      | none => simp [rawVerifier, hw]
       | some c =>
-        have e := et (delimit x ++ w) (i, c) (by rw [bitDecode_prod_eq]; simp [hx, hw])
-        simpa [V, hx, hw] using e
+        obtain ⟨hn, hm⟩ := decode_pair_fields hx
+        obtain ⟨hm, hs⟩ := decode_pair_fields hm
+        obtain ⟨hs, hd⟩ := decode_pair_fields hs
+        obtain ⟨hd, hk⟩ := decode_pair_fields hd
+        obtain ⟨hr, ha⟩ := decode_pair_fields hw
+        obtain ⟨ha, hb⟩ := decode_pair_fields ha
+        obtain ⟨hb, ht⟩ := decode_pair_fields hb
+        simpa [rawVerifier, hx, hw] using checkBill_iff (i := i) (n := firstFrame x)
+          (k := afterFrame (afterFrame (afterFrame (afterFrame x))))
+          (Option.some.inj hn) hm hs hd (Option.some.inj hk) hr ha hb ht
 
 /-- **METRIC FACILITY LOCATION belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem metricFacilityLocation_mem_NP :
     metricFacilityLocationDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨V, hv, he⟩ := verifier
-  refine ⟨Polynomial.C 21 * (Polynomial.X + 1) ^ 2, V, hv, fun x => ?_⟩
-  cases hx : bitDecode (α := Inst) x with
+  obtain ⟨hv, he⟩ := rawVerifier_spec
+  refine ⟨Polynomial.C 21 * (Polynomial.X + 1) ^ 2, fun q => rawVerifier q.1 q.2, hv, fun x => ?_⟩
+  cases hx : bitDecode (α := MetricFacilityLocationInstance) x with
   | none => simp [metricFacilityLocationDec, hx, he]
   | some i =>
     simp only [metricFacilityLocationDec, hx, decide_eq_true_eq, he]
