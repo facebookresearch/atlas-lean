@@ -13,6 +13,7 @@ Which branch does an orbit visit next, and can its sequence of visits recover it
 - [Intervals of finite tent-map itineraries](intervals-of-finite-tent-map-itineraries.md)
 - [Invariance and escape for the real tent map](invariance-and-escape-for-the-real-tent-map.md)
 - [Lebesgue measure of the tent-map survivor](length-of-the-tent-map-survivor.md)
+- [Cantor's intersection theorem for sequences](cantor-intersection-theorem-for-sequences.md)
 - [Cantor structure of the tent-map survivor](cantor-structure-of-the-tent-map-survivor.md)
 - [Binary itinerary of a tent-map survivor](binary-itinerary-of-a-tent-map-survivor.md)
 - [Distance between one-sided binary itineraries](distance-between-one-sided-binary-itineraries.md)

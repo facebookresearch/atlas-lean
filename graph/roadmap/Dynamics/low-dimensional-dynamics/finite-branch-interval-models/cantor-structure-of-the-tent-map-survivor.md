@@ -14,10 +14,7 @@ For $a>2$ the survivor set of $T_a$ is a Cantor set in the real line: it is none
 - [Intervals of finite tent-map itineraries](intervals-of-finite-tent-map-itineraries.md)
 - [Lebesgue measure of the tent-map survivor](length-of-the-tent-map-survivor.md)
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md)
-
-## Expansion
-
-Attach the nested compact-set intersection principle used after (11.18) on p. 299.
+- [Cantor's intersection theorem for sequences](cantor-intersection-theorem-for-sequences.md)
 
 ## Sources
 
