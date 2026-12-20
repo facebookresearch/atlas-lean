@@ -27,7 +27,7 @@ $$
 
 ## Depends on
 
-- [Bag relations and bag relational algebra](bag-relations-and-bag-relational-algebra.md)
+- [Bag relations and bag relational algebra](../bag-relations-and-bag-relational-algebra.md)
 
 ## Proof depends on
 

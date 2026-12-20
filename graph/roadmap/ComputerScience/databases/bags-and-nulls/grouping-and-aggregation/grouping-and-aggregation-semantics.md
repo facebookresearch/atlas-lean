@@ -1,8 +1,8 @@
 # Grouping and aggregation semantics
 
-This node collects grouping and aggregation over finite bags, the
-[combination of partial aggregates](combining-partial-aggregates-over-a-partition.md) and the rewrite
-that performs aggregation before a join.
+This node covers grouping and aggregation over finite bags and the rewrite that performs aggregation
+before a join. For partial aggregates, see
+[Combining partial aggregates over a partition](combining-partial-aggregates-over-a-partition.md).
 
 ## Expansion
 
@@ -18,7 +18,7 @@ that performs aggregation before a join.
 
 ## Depends on
 
-- [Bag relations and bag relational algebra](bag-relations-and-bag-relational-algebra.md)
+- [Bag relations and bag relational algebra](../bag-relations-and-bag-relational-algebra.md)
 - [Grouping a finite bag by attributes](grouping-a-finite-bag-by-attributes.md)
 
 ## Sources
