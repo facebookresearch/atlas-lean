@@ -13,8 +13,8 @@ This is one commutator, not a sum of commutators. The condition of belonging to 
 ## Depends on
 
 - [Field](../../../rings-and-fields/field.md) specifies the coefficient arithmetic; the size condition counts elements of $K$, not its characteristic.
-- In the terminology of [Hyperplane arrangement](../../../../Combinatorics/partially-ordered-sets/m-bius-algebras-and-flag-vectors/is-hyperplane-arrangement.md), take the ambient affine space to be all of $M_n(K)$ and take a hyperplane through zero, so that it is a vector subspace rather than a nontrivial translate.
-- The [Matrix multiplication tensor](../../../../TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/matrix-multiplication-tensor.md) describes the coefficients of the products $AB$ and $BA$; their difference is the ring commutator (`Ring.lie_def`), and the trace is the sum of the diagonal entries (`Matrix.trace`).
+- [Submodule](../../../modules/submodule.md) gives the $K$-linear subspace $H$ of $M_n(K)$, and [Quotient module](../../../modules/quotient-module.md) gives the quotient $M_n(K)/H$ in the codimension condition.
+- [Ring with identity](../../../rings-and-fields/ring-with-identity.md) gives the ring structure of $M_n(K)$ under the matrix product; $AB-BA$ is the ring commutator (`Ring.lie_def`), and the trace is the sum of the diagonal entries (`Matrix.trace`).
 
 ## Proof depends on
 
