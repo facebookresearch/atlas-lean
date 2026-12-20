@@ -42,10 +42,11 @@ namespace Domains.Chemistry.ProcessBalances.OpenElementalBalance
 
 open Matrix
 
-/-- **Open elemental balance.** Let $A$ be a real matrix whose rows are balance coordinates,
-for instance the composition matrix, with $A_{bs}$ the amount of element (or charge) $b$ in one
-formula unit of species $s$, or a single row $\ell^{\mathsf T}$. Let $N$ be a stoichiometric
-matrix each of whose columns is a reaction balanced for $A$, so that $AN = 0$. Let $I$ be an
+/-- **Open elemental balance.** Let the balance coordinates, the species and the reactions be
+indexed by finite sets. Let $A$ be a real matrix whose rows are balance coordinates, for instance
+the composition matrix, with $A_{bs}$ the amount of element (or charge) $b$ in one formula unit of
+species $s$, or a single row $\ell^{\mathsf T}$. Let $N$ be a stoichiometric matrix each of whose
+columns is a reaction balanced for $A$, so that $AN = 0$. Let $I$ be an
 interval of times, and let the species amounts $n(t)$ of an open reactor have, at every
 $t \in I$, the derivative within $I$
 
