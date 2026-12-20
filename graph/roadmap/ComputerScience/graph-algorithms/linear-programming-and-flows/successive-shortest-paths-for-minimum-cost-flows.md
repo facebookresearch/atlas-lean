@@ -11,15 +11,15 @@ In the degenerate case where $N_0$ has no $s$–$t$ path, $F^* = 0$ and all thre
 
 ## Depends on
 
-- [Negative-cycle optimality criterion for minimum-cost flows](../../../GraphTheory/matchings-and-flows/t-joins-dijoins-and-network-flows/negative-cycle-optimality-for-min-cost-flow.md): the residual network, and the criterion for the zero flow in item 2 (flows of value $0$ are the flows with zero supplies).
-- [Max-flow min-cut theorem](../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md): the maximum flow value $F^*$ exists.
+- [Negative-cycle optimality criterion for minimum-cost flows](../../../GraphTheory/matchings-and-flows/network-flows/t-joins-dijoins-and-network-flows/negative-cycle-optimality-for-min-cost-flow.md): the residual network, and the criterion for the zero flow in item 2 (flows of value $0$ are the flows with zero supplies).
+- [Max-flow min-cut theorem](../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/max-flow-min-cut.md): the maximum flow value $F^*$ exists.
 
 ## Proof depends on
 
-- [Negative-cycle optimality criterion for minimum-cost flows](../../../GraphTheory/matchings-and-flows/t-joins-dijoins-and-network-flows/negative-cycle-optimality-for-min-cost-flow.md): an $s$–$t$ flow is extreme exactly when its residual network has no negative-cost directed cycle.
+- [Negative-cycle optimality criterion for minimum-cost flows](../../../GraphTheory/matchings-and-flows/network-flows/t-joins-dijoins-and-network-flows/negative-cycle-optimality-for-min-cost-flow.md): an $s$–$t$ flow is extreme exactly when its residual network has no negative-cost directed cycle.
 - [Reduced-cost optimality certificate for minimum-cost flow](../spanning-trees-flows-matchings/potential-certificate-for-minimum-cost-flow.md): prices make a flow extreme once every residual reduced cost $c(a) + \pi(x) - \pi(y)$ is nonnegative, and an extreme flow has such prices. In item 1 (and so in items 2 to 4) take as prices the least cost $d(x)$ of an $s$–$x$ path of $N_f$ at each vertex $x$ reachable from $s$ in $N_f$, and feasible prices of $N_f$ plus a large enough constant at every other vertex. No arc of $N_f$ leaves the reachable set, every arc of $P$ has reduced cost $0$, and the only new residual arcs after the augmentation are reverses of arcs of $P$, also of reduced cost $0$; so these prices are feasible for the augmented flow, which is therefore extreme.
-- [Ford–Fulkerson terminates on integral capacities](../../../GraphTheory/matchings-and-flows/t-joins-dijoins-and-network-flows/ford-fulkerson-integral-termination.md): the sequence of item 2 is a Ford–Fulkerson run, so its flows are integral and it stops after at most $F^*$ augmentations at a maximum flow.
-- [Max-flow min-cut theorem](../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md): a flow whose residual network has no $s$–$t$ path has value equal to the capacity of an $s$–$t$ cut, hence value $F^*$, so in items 3 and 4 every flow of value less than $F^*$ has an $s$–$t$ path to augment along.
+- [Ford–Fulkerson terminates on integral capacities](../../../GraphTheory/matchings-and-flows/network-flows/t-joins-dijoins-and-network-flows/ford-fulkerson-integral-termination.md): the sequence of item 2 is a Ford–Fulkerson run, so its flows are integral and it stops after at most $F^*$ augmentations at a maximum flow.
+- [Max-flow min-cut theorem](../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/max-flow-min-cut.md): a flow whose residual network has no $s$–$t$ path has value equal to the capacity of an $s$–$t$ cut, hence value $F^*$, so in items 3 and 4 every flow of value less than $F^*$ has an $s$–$t$ path to augment along.
 
 ## Remarks
 
