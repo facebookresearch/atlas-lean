@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/multivariable-calculus/integration-in-several-variables/poincar-lemma-for-differential-forms/extend-by-zero.md"}], "id": "af_5a3d1461ad43e2cb355cfe7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DifferentialForm.extendByZero"}}]}

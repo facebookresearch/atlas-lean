@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/computation-tree-logic/exists-globally-eq-gfp.md"}], "id": "af_b968f15c7288977b1a222421", "object": [{"location": {"declaration": "Cslib.CTL.Satisfies.existsGlobally_eq_gfp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/bilateral-z-transform/z-transform-shift.md"}], "id": "af_7e9816f58e1c4bc0c84991ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.ZTransform.zTransform_shift"}}]}

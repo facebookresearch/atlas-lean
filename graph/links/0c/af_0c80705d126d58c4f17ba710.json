@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/exists-forall-le-perturbation.md"}], "id": "af_0c80705d126d58c4f17ba710", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PerturbedBestResponse.exists_forall_le_perturbation"}}]}

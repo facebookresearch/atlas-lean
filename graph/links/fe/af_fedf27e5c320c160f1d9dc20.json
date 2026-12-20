@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/pattern-counts-under-markov-sources/is-order-markov-chain.md"}], "id": "af_fedf27e5c320c160f1d9dc20", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PatternCount.IsOrderMarkovChain"}}]}

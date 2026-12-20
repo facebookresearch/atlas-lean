@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-rev-match/owr-rev-match-of-winding.md"}], "id": "af_cb4f201f2667f428bf6b617e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.owr_revMatch_of_winding"}}]}

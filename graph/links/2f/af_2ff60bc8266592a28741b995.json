@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/perfect-hashing/bucket-size-le-secondary-size.md"}], "id": "af_2ff60bc8266592a28741b995", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PerfectHashing.bucketSize_le_secondarySize"}}]}

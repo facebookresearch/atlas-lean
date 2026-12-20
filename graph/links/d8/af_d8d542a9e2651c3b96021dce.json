@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/dirichlet-l-functions/jacobi-character/is-quadratic-jacobi-character.md"}], "id": "af_d8d542a9e2651c3b96021dce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirichletCharacter.isQuadratic_jacobiCharacter"}}]}

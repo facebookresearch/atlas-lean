@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/radical/radical-inner-mk-q-mk-q.md"}], "id": "af_0920f24b12d5c1bbc4677034", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.radicalInner_mkQ_mkQ"}}]}

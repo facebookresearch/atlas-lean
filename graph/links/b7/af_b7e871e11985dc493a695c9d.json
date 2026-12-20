@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/irreducible-of-cycle-on-other-roots.md"}], "id": "af_b7e871e11985dc493a695c9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.irreducible_of_cycle_on_other_roots"}}]}

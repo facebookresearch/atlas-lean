@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/method-of-types/exp-le-pow-mul-card-type-class.md"}], "id": "af_21eee8bcefa6ee5cdc040c2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.MethodOfTypes.exp_le_pow_mul_card_typeClass"}}]}

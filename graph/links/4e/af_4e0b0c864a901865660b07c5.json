@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/method-of-types/count-log-count-le-of-ker-le.md"}], "id": "af_4e0b0c864a901865660b07c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.countLogCount_le_of_ker_le"}}]}

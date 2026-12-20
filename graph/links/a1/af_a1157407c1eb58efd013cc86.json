@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/g-eq.md"}], "id": "af_a1157407c1eb58efd013cc86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Ramanujan.ReciprocalPi1103.Legendre14.G_eq"}}]}

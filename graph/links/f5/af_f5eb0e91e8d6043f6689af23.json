@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/acyclic-sets-in-planar-oriented-graphs/is-oriented.md"}], "id": "af_f5eb0e91e8d6043f6689af23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.PlanarOrientedAcyclicThreeFifthsWanted.IsOriented"}}]}

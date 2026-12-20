@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/right-projection-residual-norm-le.md"}], "id": "af_c35007ba8834682bf6590345", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveContinuousLinearMap.rightProjection_residual_norm_le"}}]}

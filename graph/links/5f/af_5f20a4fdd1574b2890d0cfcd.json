@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/young-s-convolution-inequality-on-finite-groups/fin-group-conv.md"}], "id": "af_5f20a4fdd1574b2890d0cfcd", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.finGroupConv"}}]}
