@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/waring-figurate/lucas-polytopic-numbers/lucas-bracket-closed-form.md"}], "id": "af_67172f916c122853b33b3b9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lucasBracket_closed_form"}}]}

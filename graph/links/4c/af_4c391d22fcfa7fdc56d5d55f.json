@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/calculus-of-communicating-systems/choice-self.md"}], "id": "af_4c391d22fcfa7fdc56d5d55f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.Recursive.Process.choice_self"}}]}

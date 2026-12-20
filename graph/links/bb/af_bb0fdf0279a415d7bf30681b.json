@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/far-dart-contour/fdc-right-run-not-mem.md"}], "id": "af_bb0fdf0279a415d7bf30681b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.fdc_rightRun_not_mem"}}]}

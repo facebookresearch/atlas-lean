@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/gtr-identifiability-and-estimation/identifiability-of-the-gtr-model/is-gtrparam.md"}], "id": "af_8fe9e2d0524dcd3c5ac9d86b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.GTRIdentifiability.IsGTRParam"}}]}

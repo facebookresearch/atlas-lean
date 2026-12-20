@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/analytical-chemistry/mass-spectrometry-and-isotope-patterns/coeff-nominal-pattern.md"}], "id": "af_d154c0c1430a8bf576aa6545", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Spectrometry.coeff_nominalPattern"}}]}

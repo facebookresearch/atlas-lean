@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/symmetric-functions-q-analogues/gaussian-binomial-root-of-unity/gauss-binom-eq-zero-of-is-primitive-root.md"}], "id": "af_a4eb66e5803375dd365e0231", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.gaussBinom_eq_zero_of_isPrimitiveRoot"}}]}

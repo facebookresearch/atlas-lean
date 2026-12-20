@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/ducci-sequences/ducci-max-length-eq-of-first-return.md"}], "id": "af_7da45432522d5173045193f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.DucciWanted.ducciMaxLength_eq_of_first_return"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/imp-clauses.md"}], "id": "af_e638655e56de32ac98f6481e", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Tseitin.impClauses"}}]}

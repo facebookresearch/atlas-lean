@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/heights-mahler-measure/absolute-height-and-mahler-measure/abs-log-height-eq-log-leading-coeff-add.md"}], "id": "af_7a6fb920a49d41ab501abec9", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.Height.AbsoluteWanted.absLogHeight₁_eq_log_leadingCoeff_add_sum_log_roots_of_isIntegral"}}]}

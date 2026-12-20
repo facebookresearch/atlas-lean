@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/tree-regularized-log-determinant-objectives/sq-dist.md"}], "id": "af_34f3fef42d336fb93f47df91", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.TreeLogDet.sqDist"}}]}

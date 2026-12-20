@@ -28,7 +28,7 @@ Positivity in part 1 holds because, for nonzero $c \in \mathbb R^q$, $c^{\mathsf
 ## Proof depends on
 
 - [Linear predictive (all-pole source–filter) model of speech](linear-predictive-model-of-speech.md)
-- [Rouché's theorem on a disc](../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
+- [Rouché's theorem on a disc](../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
 - [Bounded-input bounded-output stability of discrete-time convolution with a summable kernel](../signals-and-linear-time-invariant-systems/bounded-input-bounded-output-stability-of-discrete-time-convolution.md)
 
 ## Expansion

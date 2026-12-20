@@ -28,7 +28,7 @@ on a dense subset of $G(\mathcal{X})$, using the source's Lemma 1 (under Assumpt
 
 ## Proof depends on
 
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): the operator form $L_{y; x \mid z} = L_{x \mid x^*} \Delta_{y; x^*} L_{x^* \mid z}$ of the first equation.
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): the operator form $L_{y; x \mid z} = L_{x \mid x^*} \Delta_{y; x^*} L_{x^* \mid z}$ of the first equation.
 
 ## Sources
 
