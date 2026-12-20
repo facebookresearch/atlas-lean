@@ -17,3 +17,4 @@ Walks, paths and cycles in graphs, Eulerian and Hamiltonian cycles, and vertex a
 - [Bondy–Chvátal degree-sum closure](bondy-chvatal/README.md)
 - [Path decompositions of hypercube edges](hypercube-path-decomposition/README.md)
 - [Walecki's Hamiltonian decompositions of complete graphs](walecki/README.md)
+- [Contiguous subwalks of a graph walk](contiguous-subwalks-of-a-graph-walk/README.md)
