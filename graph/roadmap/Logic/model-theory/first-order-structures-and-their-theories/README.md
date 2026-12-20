@@ -16,7 +16,7 @@ Languages and their interpretations, definable sets and types, maps and construc
 - [Generic polynomials with prescribed monomials](generic-polynomials-with-prescribed-monomials/README.md)
 - [Field axioms in a specified characteristic](field-axioms-in-a-specified-characteristic/README.md)
 - [Axioms for algebraically closed fields](axioms-for-algebraically-closed-fields/README.md)
-- [Presburger arithmetic with zero, one and addition](presburger-arithmetic-with-zero-one-and-addition/README.md)
+- [The Presburger language of zero, one and addition](the-presburger-language-of-zero-one-and-addition/README.md)
 - [The language of graphs](the-language-of-graphs/README.md)
 - [Dense linear orders without endpoints](dense-linear-orders-without-endpoints/README.md)
 - [Semilinear sets are the Presburger-definable sets](semilinear-sets-are-the-presburger-definable-set/README.md)

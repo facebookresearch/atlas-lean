@@ -1,4 +1,4 @@
-# Presburger arithmetic with zero, one and addition
+# The Presburger language of zero, one and addition
 
 The Presburger language has two constant symbols, zero and one, and one binary function symbol, addition. It has no other function symbols and no relation symbols.
 
