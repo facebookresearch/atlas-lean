@@ -9,12 +9,12 @@ Show that the homogeneous hard-margin SVM program has exactly one minimizer for 
 ## Depends on
 
 - [Is Completely Separable](../implicit-regularization-of-sgd-in-linear-models/max-margin-implicit-bias-and-capstone/is-completely-separable.md)
-- [Hard-margin SVM programs](hard-margin-svm-programs.md)
-- [Separability with a margin and a radius bound](separability-with-margin-and-radius.md)
+- [Hard-margin SVM programs](hard-margin-and-soft-margin-svm-programs/hard-margin-svm-programs.md)
+- [Separability with a margin and a radius bound](hard-margin-and-soft-margin-svm-programs/separability-with-margin-and-radius.md)
 - [Soft-margin support vector machine objective](svm-objective.md)
-- [Support vector certificate for homogeneous hard-margin SVM](hard-margin-svm-certificate.md)
-- [Margin bound for homogeneous hard-margin SVM](hard-margin-svm-error-bound.md)
-- [Slack and hinge formulations of affine soft-margin SVM](soft-margin-svm-slacks.md)
+- [Support vector certificate for homogeneous hard-margin SVM](hard-margin-and-soft-margin-svm-programs/hard-margin-svm-certificate.md)
+- [Margin bound for homogeneous hard-margin SVM](hard-margin-and-soft-margin-svm-programs/hard-margin-svm-error-bound.md)
+- [Slack and hinge formulations of affine soft-margin SVM](hard-margin-and-soft-margin-svm-programs/soft-margin-svm-slacks.md)
 - [Oracle inequality for Soft-SVM](../regularized-loss-minimization-and-sgd/soft-svm-oracle-inequality.md)
 
 ## Related topics

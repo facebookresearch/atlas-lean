@@ -26,7 +26,7 @@ None.
 
 ## Background
 
-- [Soft-margin support vector machine objective](svm-objective.md): the same hinge terms and penalty, with a sum rather than a mean.
+- [Soft-margin support vector machine objective](../svm-objective.md): the same hinge terms and penalty, with a sum rather than a mean.
 
 ## Sources
 

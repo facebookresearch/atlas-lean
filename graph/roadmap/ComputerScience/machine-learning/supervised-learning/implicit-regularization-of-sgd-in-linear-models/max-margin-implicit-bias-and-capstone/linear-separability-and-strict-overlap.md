@@ -30,7 +30,7 @@ None.
 
 ## Background
 
-- [Hard-margin SVM programs](../../logistic-regression-and-support-vector-machines/hard-margin-svm-programs.md)
+- [Hard-margin SVM programs](../../logistic-regression-and-support-vector-machines/hard-margin-and-soft-margin-svm-programs/hard-margin-svm-programs.md)
 
 ## Sources
 

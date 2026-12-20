@@ -14,18 +14,18 @@ A zero score counts as an error. The page does not assume that a solution exists
 
 ## Depends on
 
-- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Independence of σ-fields, random variables and events](../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Independence of σ-fields, random variables and events](../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 - [Separability with a margin and a radius bound](separability-with-margin-and-radius.md)
 - [Hard-margin SVM programs](hard-margin-svm-programs.md)
-- [The 0-1 loss as an abstract loss](../../pac-learning/risk-of-the-0-1-loss/zero-one-loss.md)
+- [The 0-1 loss as an abstract loss](../../../pac-learning/risk-of-the-0-1-loss/zero-one-loss.md)
 
 ## Proof depends on
 
-- [The ramp cost](../../generalization-bounds-and-concentration/rademacher-complexity/ramp.md)
-- [The ramp dominates the zero-one loss](../../generalization-bounds-and-concentration/rademacher-complexity/indicator-le-ramp.md)
-- [The ramp $\rho_\theta$ is $1/\theta$-Lipschitz](../../generalization-bounds-and-concentration/rademacher-complexity/lipschitz-with-ramp.md)
-- [Generalization bound for norm-bounded linear predictors with Lipschitz loss](../../generalization-bounds-and-concentration/generalization-bound-for-norm-bounded-linear-predictors-with.md)
+- [The ramp cost](../../../generalization-bounds-and-concentration/rademacher-complexity/ramp.md)
+- [The ramp dominates the zero-one loss](../../../generalization-bounds-and-concentration/rademacher-complexity/indicator-le-ramp.md)
+- [The ramp $\rho_\theta$ is $1/\theta$-Lipschitz](../../../generalization-bounds-and-concentration/rademacher-complexity/lipschitz-with-ramp.md)
+- [Generalization bound for norm-bounded linear predictors with Lipschitz loss](../../../generalization-bounds-and-concentration/generalization-bound-for-norm-bounded-linear-predictors-with.md)
 
 ## Sources
 

@@ -16,16 +16,16 @@ The support vectors are the examples with $\langle w,z_i\rangle=1$. The certific
 ## Depends on
 
 - [Hard-margin SVM programs](hard-margin-svm-programs.md)
-- [Signed Vec](../implicit-regularization-of-sgd-in-linear-models/max-margin-implicit-bias-and-capstone/signed-vec.md)
-- [Is Completely Separable](../implicit-regularization-of-sgd-in-linear-models/max-margin-implicit-bias-and-capstone/is-completely-separable.md)
+- [Signed Vec](../../implicit-regularization-of-sgd-in-linear-models/max-margin-implicit-bias-and-capstone/signed-vec.md)
+- [Is Completely Separable](../../implicit-regularization-of-sgd-in-linear-models/max-margin-implicit-bias-and-capstone/is-completely-separable.md)
 
 ## Proof depends on
 
-- [Slater's theorem, multiplier form](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/exists-multiplier-of-slater.md)
-- [Lagrangian lower bound](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/lagrangian-le-of-feasible.md)
-- [Derivative of the Lagrangian](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/has-fderiv-at-lagrangian.md)
-- [Fermat's theorem in normed spaces](../../../../Analysis/calculus-in-normed-spaces/fermat-rule/is-local-extr-has-fderiv-at-eq-zero.md)
-- [Sufficiency of the KKT conditions for convex problems](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/kkt-sufficient.md)
+- [Slater's theorem, multiplier form](../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/exists-multiplier-of-slater.md)
+- [Lagrangian lower bound](../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/lagrangian-le-of-feasible.md)
+- [Derivative of the Lagrangian](../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/has-fderiv-at-lagrangian.md)
+- [Fermat's theorem in normed spaces](../../../../../Analysis/calculus-in-normed-spaces/fermat-rule/is-local-extr-has-fderiv-at-eq-zero.md)
+- [Sufficiency of the KKT conditions for convex problems](../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/kkt-sufficient.md)
 
 ## Sources
 
