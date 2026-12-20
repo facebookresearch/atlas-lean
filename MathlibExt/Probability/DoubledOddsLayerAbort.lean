@@ -16,7 +16,8 @@ import Mathlib.Tactic
 /-!
 # Minimax conditional abort cost for exact odds doubling
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan studies independently repeated trials. The layer-wise minimax
 cost for exact odds conversion is local.
 -/
@@ -53,7 +54,8 @@ mass; the one-output mass must be $2zQ$. The remaining nonnegative polynomial gi
 abort mass. Its coefficient in *every* heads-count layer is bounded by $u$ times
 that layer's binomial capacity. Fractional tickets within a layer are permitted.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent repetitions. The exact odds-transfer
 experiment with a conditional abort cap is defined here. -/
 def fits (n : ℕ) (u : ℚ) : Prop := ∃ Q R : ℚ[X], (∀ i,0≤Q.coeff i) ∧
@@ -81,7 +83,8 @@ $u≥2/(3^n+1)$. The guarantee is conditional on the observed count, not average
 a chosen input bias. The positive output weights must work for all input biases at once;
 the same allocation reaches the stated threshold without knowing which layer is tested.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan uses independent tosses to reduce error. The exact minimax
 abort cost under an odds transfer is established here. -/
 theorem minimax (n : ℕ) (u : ℚ) : fits n u ↔ 2 / ((3 : ℚ) ^ n + 1) ≤ u := by

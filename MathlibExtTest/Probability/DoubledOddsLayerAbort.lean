@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Minimax conditional abort cost for exact odds doubling
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.3, Theorem 2.21, p. 22. Vadhan studies independently repeated trials. The layer-wise minimax cost for exact odds conversion is local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
+§2.2.3, Theorem 2.21, p. 22. Vadhan studies independently repeated trials. The layer-wise minimax
+cost for exact odds conversion is local. -/
 
 namespace DoubledOddsLayerAbortTest
 open MathlibExt.Probability.DoubledOddsLayerAbort
