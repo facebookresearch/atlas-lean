@@ -71,7 +71,7 @@ private theorem privacyLossMoment_eq_renyiMoment {Ω : Type*} [MeasurableSpace �
             ENNReal.rpow_one]
       _ = μ.rnDeriv ν y ^ α := by congr 1; ring
 
-private theorem renyiDiv_le_iff_moment {Ω : Type*} [MeasurableSpace Ω]
+theorem renyiDiv_le_iff_moment {Ω : Type*} [MeasurableSpace Ω]
     (μ ν : Measure Ω) {α : ℝ} (hα : 1 < α) (b : ℝ) :
     renyiDiv μ ν α ≤ (b : EReal) ↔
       renyiMoment μ ν α ≤ ENNReal.ofReal (Real.exp ((α - 1) * b)) := by
