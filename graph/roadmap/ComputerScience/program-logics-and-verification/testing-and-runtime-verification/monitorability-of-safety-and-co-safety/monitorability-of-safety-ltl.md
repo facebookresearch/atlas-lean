@@ -14,10 +14,10 @@ The quantifiers over finite words include the empty word.
 
 ## Depends on
 
-- [Formulas of linear temporal logic](../../../Logic/temporal-logic/linear-temporal-logic/formula.md)
-- [Satisfaction of LTL formulas on ω-words](../../../Logic/temporal-logic/linear-temporal-logic/satisfies.md)
-- [Language of an LTL formula](../../../Logic/temporal-logic/linear-temporal-logic/language.md)
-- [Three-valued semantics of LTL on finite prefixes](three-valued-semantics-of-ltl-on-finite-prefixes.md)
+- [Formulas of linear temporal logic](../../../../Logic/temporal-logic/linear-temporal-logic/formula.md)
+- [Satisfaction of LTL formulas on ω-words](../../../../Logic/temporal-logic/linear-temporal-logic/satisfies.md)
+- [Language of an LTL formula](../../../../Logic/temporal-logic/linear-temporal-logic/language.md)
+- [Three-valued semantics of LTL on finite prefixes](../three-valued-semantics-of-ltl-on-finite-prefixes.md)
 - [Good and bad prefixes of infinite words](good-and-bad-prefixes.md)
 - [Safety and co-safety languages](safety-and-co-safety-languages.md)
 
