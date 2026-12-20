@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/shapley-shubik-voting-power/cert-selected.md"}], "id": "af_f6b7201022efe9c44644d13d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CoalitionalGames.certSelected"}}]}

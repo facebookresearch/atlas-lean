@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/graded-minimal-resolutions-and-betti-numbers/grading.md"}], "id": "af_4d52212fb95287ab634568bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MinimalGradedResolution.Grading"}}]}

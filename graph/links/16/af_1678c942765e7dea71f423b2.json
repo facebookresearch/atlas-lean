@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/real-time-scheduling/fresh.md"}], "id": "af_1678c942765e7dea71f423b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.RealTime.Semaphore.Program.fresh"}}]}

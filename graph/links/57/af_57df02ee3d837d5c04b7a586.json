@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-glasses/finite-sk-heat-bath-data/skheat-bath-data.md"}], "id": "af_57df02ee3d837d5c04b7a586", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SherringtonKirkpatrick.SKHeatBathData"}}]}

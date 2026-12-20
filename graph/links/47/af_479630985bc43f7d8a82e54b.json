@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/dense-cnf-encoding-of-sat/loop-run.md"}], "id": "af_479630985bc43f7d8a82e54b", "object": [{"location": {"declaration": "Cslib.Complexity.DenseSAT.Verifier.loop_run"}}]}

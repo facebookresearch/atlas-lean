@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/oeis-a096535/all-values-recur-holds.md"}], "id": "af_d89ac8753fd1ec761546b119", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA096535Wanted.allValuesRecur_holds"}}]}

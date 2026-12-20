@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/facial-surjectivity/fsv-boundary-dart-set-eq-orbit.md"}], "id": "af_d49241bca7018563cb049b99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.fsv_boundaryDartSet_eq_orbit"}}]}

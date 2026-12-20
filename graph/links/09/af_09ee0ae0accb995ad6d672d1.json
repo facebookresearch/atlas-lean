@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/order/is-eichler-order.md"}], "id": "af_09ee0ae0accb995ad6d672d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuaternionAlgebra.IsEichlerOrder"}}]}

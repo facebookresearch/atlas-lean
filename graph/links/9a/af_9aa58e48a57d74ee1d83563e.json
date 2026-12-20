@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/encrypted-inference/psi-shift-period.md"}], "id": "af_9aa58e48a57d74ee1d83563e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.PermutedHadamardProduct.psiShift_period"}}]}

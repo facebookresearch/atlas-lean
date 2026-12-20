@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/arithmetic-of-sequences/oeis-conjectures/list-median-odd-example.md"}], "id": "af_c478dc22b95de660d9d7b0e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisConjecturesWanted.listMedian_odd_example"}}]}

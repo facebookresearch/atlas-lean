@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/is-answer-set.md"}], "id": "af_c53e132b1542357aea54dc6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.SafeNormalProgram.IsAnswerSet"}}]}

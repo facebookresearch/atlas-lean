@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/progression-of-fourier-threshold.md"}], "id": "af_5a6fda5ef74e2770c06a806c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.progression_of_fourier_threshold"}}]}

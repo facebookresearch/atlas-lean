@@ -32,9 +32,13 @@ specialization of `Real.log_le_sub_one_of_pos`; the exponential bound is
 proved by monotonicity of `t ↦ 1 - t + t ^ 2 - exp (-t)` on `[0, ∞)`,
 using `Real.add_one_le_exp`.
 
+For nonnegative `t`, `log (1 + t)` is at most `t - t ^ 2 / 2 + t ^ 3 / 3`
+(`Real.log_one_add_le_cubic`): the difference has derivative `t ^ 3 / (1 + t) ≥ 0`.
+
 For $x>1$, we also show $\log x < (x-x^{-1})/2$ using `Real.self_lt_sinh_iff`, and on
 $[\ell, \infty)$ with $\ell > 0$ the logarithm is Lipschitz with constant $1/\ell$
-(`Real.abs_log_sub_log_le`).
+(`Real.abs_log_sub_log_le`). For $A \ge 1$ and $L > 0$, the function $x \mapsto xL - A \log x$
+is strictly increasing on $[A/L, \infty)$ (`Real.mul_sub_mul_log_lt_mul_sub_mul_log`).
 
 ## References
 
@@ -135,6 +139,31 @@ theorem log_one_sub_bounds (x : ℝ) (hx0 : 0 < x) (hx : x < 1 / 2) :
   have h1x : (0 : ℝ) < 1 - x := by linarith
   exact ⟨neg_add_sq_le_log_one_sub x hx0 hx, log_one_sub_le_neg x h1x⟩
 
+/-- **Cubic upper bound for $\log(1 + t)$.** For every real number $t \ge 0$,
+$\log(1 + t) \le t - t^2/2 + t^3/3$. -/
+theorem log_one_add_le_cubic {t : ℝ} (ht : 0 ≤ t) :
+    Real.log (1 + t) ≤ t - t ^ 2 / 2 + t ^ 3 / 3 := by
+  let f : ℝ → ℝ := fun x => x - x ^ 2 / 2 + x ^ 3 / 3 - Real.log (1 + x)
+  have hD (x : ℝ) (hx : x ∈ Ici (0 : ℝ)) : HasDerivAt f (x ^ 3 / (1 + x)) x := by
+    have hx' : 0 < (1 : ℝ) + x := add_pos_of_pos_of_nonneg one_pos hx
+    have hlog := ((hasDerivAt_id x).const_add (1 : ℝ)).log (by simpa using hx'.ne')
+    have hpoly := ((hasDerivAt_id x).sub ((hasDerivAt_pow 2 x).div_const 2)).add
+      ((hasDerivAt_pow 3 x).div_const 3)
+    convert hpoly.sub hlog using 1
+    · rfl
+    · simp only [id_eq, Nat.reduceSub, Nat.cast_ofNat, pow_one]
+      field_simp [hx'.ne']
+      ring
+  have hmono : MonotoneOn f (Ici 0) :=
+    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
+      (fun x hx => (hD x hx).continuousAt.continuousWithinAt)
+      (fun x hx => (hD x (interior_subset hx)).hasDerivWithinAt)
+      (fun x hx => by have hx0 : (0 : ℝ) ≤ x := interior_subset hx; positivity)
+  have h := hmono (by norm_num : (0 : ℝ) ∈ Ici 0) ht ht
+  dsimp [f] at h
+  norm_num at h
+  linarith
+
 /-- **Quadratic upper bound for $e^{-x}$.** For every real number $x \ge 0$,
 $e^{-x} \le 1 - x + x^2$. -/
 theorem exp_neg_le_one_sub_add_sq (x : ℝ) (hx : 0 ≤ x) :
@@ -220,5 +249,49 @@ theorem abs_log_sub_log_le {a b ℓ : ℝ} (hℓ : 0 < ℓ) (ha : ℓ ≤ a) (hb
   constructor
   · have := key a b ha hb; linarith
   · have := key b a hb ha; rw [abs_sub_comm] at this; linarith
+
+/-- **Monotonicity of `x ↦ x L - A log x`.** For real numbers `A ≥ 1` and `L > 0`, the function
+`x ↦ x * L - A * log x` is strictly increasing on `[A / L, ∞)`: if `A / L ≤ x < x'` and `0 < x`,
+then `x * L - A * log x < x' * L - A * log x'`.
+
+Source: derived here, from `log y < y - 1` for `y = x' / x`. -/
+theorem mul_sub_mul_log_lt_mul_sub_mul_log (A L x x' : ℝ) (hA1 : 1 ≤ A) (hL : 0 < L)
+    (hdiv : A / L ≤ x) (hlt : x < x') (hxpos : 0 < x) :
+    x * L - A * log x < x' * L - A * log x' := by
+  have hApos : (0 : ℝ) < A := lt_of_lt_of_le zero_lt_one hA1
+  have hx'pos : (0 : ℝ) < x' := lt_trans hxpos hlt
+  have hstrict : log (x' / x) < (x' - x) / x := by
+    have hgt : (1 : ℝ) < x' / x := by
+      rw [lt_div_iff₀ hxpos]
+      simpa using hlt
+    have hne : x' / x ≠ 1 := ne_of_gt hgt
+    have hle := log_lt_sub_one_of_pos (div_pos hx'pos hxpos) hne
+    have heq : (x' - x) / x = x' / x - 1 := by
+      rw [sub_div, div_self hxpos.ne']
+    rw [heq]
+    exact hle
+  have hAmul : A * log (x' / x) < A * ((x' - x) / x) :=
+    mul_lt_mul_of_pos_left hstrict hApos
+  have hAx : A / x ≤ L := by
+    have h2 : A ≤ x * L := by
+      have hdiv' := hdiv
+      rwa [div_le_iff₀ hL] at hdiv'
+    rwa [div_le_iff₀ hxpos, mul_comm L x]
+  have hfin : A * ((x' - x) / x) ≤ (x' - x) * L := by
+    have hnn : (0 : ℝ) ≤ x' - x := sub_nonneg.mpr hlt.le
+    calc A * ((x' - x) / x) = (x' - x) * (A / x) := by ring
+      _ ≤ (x' - x) * L := mul_le_mul_of_nonneg_left hAx hnn
+  have hchain : A * log (x' / x) < (x' - x) * L :=
+    lt_of_lt_of_le hAmul hfin
+  have hlogeq : log (x' / x) = log x' - log x :=
+    log_div hx'pos.ne' hxpos.ne'
+  have hpos : (0 : ℝ) < (x' - x) * L - A * (log x' - log x) := by
+    rw [← hlogeq]
+    exact sub_pos.mpr hchain
+  have hdecomp : (x' - x) * L - A * (log x' - log x) =
+      (x' * L - A * log x') - (x * L - A * log x) := by
+    ring
+  rw [hdecomp] at hpos
+  exact sub_pos.mp hpos
 
 end Real

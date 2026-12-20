@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/treap/lookup-insert-eq.md"}], "id": "af_073dd0fbf190dd05baa9e27d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Treap.Tree.lookup_insert_eq"}}]}

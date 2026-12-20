@@ -18,7 +18,7 @@ Thus uniqueness is among $w$ in the chosen neighborhood $W$ for each $z\in V$; i
 ## Proof depends on
 
 - [Cont Diff On of differentiable On of is Open](../holomorphic-functions-of-several-variables-are-a/cont-diff-on-of-differentiable-on-of-is.md): holomorphy gives continuous differentiability locally, also after restriction to real scalars. An invertible complex-linear block remains invertible as a real-linear map.
-- [Implicit function theorem](../../../real-functions/multivariable-calculus/implicit-function-theorem.md): apply the real implicit function theorem to obtain the unique local graph. Shrink the product if necessary so the $w$ block is invertible along the graph. At every point of $V$ the real derivative of $g$ is $-(D_wF)^{-1}D_zF$ evaluated at the graph point. This map is complex-linear, so the same derivative makes $g$ holomorphic on $V$.
+- [Implicit function theorem](../../../real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): apply the real implicit function theorem to obtain the unique local graph. Shrink the product if necessary so the $w$ block is invertible along the graph. At every point of $V$ the real derivative of $g$ is $-(D_wF)^{-1}D_zF$ evaluated at the graph point. This map is complex-linear, so the same derivative makes $g$ holomorphic on $V$.
 
 ## Related topics
 

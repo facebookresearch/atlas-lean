@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-processes/count-eq-zero-of-infinite.md"}], "id": "af_363ec2442f77e0ebb6ba2e64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.PoissonProcess.count_eq_zero_of_infinite"}}]}

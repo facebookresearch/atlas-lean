@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/exists-sq-card-div-sum-le-card-filter-me.md"}], "id": "af_1ba2b964e282930547b35958", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Finset.exists_sq_card_div_sum_le_card_filter_mem"}}]}

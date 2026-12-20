@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-compositions/arndt-compositions/arndt-composition-count-add-two.md"}], "id": "af_1c05d12cbc3b4f116b7660c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.arndtCompositionCount_add_two"}}]}

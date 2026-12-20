@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/add-coeff-sub-coeff-mem-pow-of-forall-co.md"}], "id": "af_e1bd26b944913fb15b13704e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WittVector.add_coeff_sub_coeff_mem_pow_of_forall_coeff_mem_pow"}}]}

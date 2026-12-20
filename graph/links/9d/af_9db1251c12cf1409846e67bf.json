@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/preorder-complete.md"}], "id": "af_9db1251c12cf1409846e67bf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.preorder_complete"}}]}

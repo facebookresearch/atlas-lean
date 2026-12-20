@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/exists-output-prob-bit-oracle-eq-one.md"}], "id": "af_783bee8d49b93716ac8a54f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.exists_outputProb_bitOracle_eq_one"}}]}
