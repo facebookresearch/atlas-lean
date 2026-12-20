@@ -14,7 +14,7 @@ public import Mathlib.NumberTheory.Rayleigh
 
 For an irrational `1 < α < 2` and `α⁻¹ + β⁻¹ = 1`, the main result
 `beatty_floor_inv_sub_eq_floor_sub_two` is Polanco's identity
-`⌊α⁻¹ ⌊nβ⌋⌋ - ⌊α⁻¹ (⌊nα⌋ + 1)⌋ = ⌊(β - 2) n⌋` for positive integers `n`. The two floors on the
+`⌊α⁻¹ ⌊nβ⌋⌋ - ⌊α⁻¹ (⌊nα⌋ + 1)⌋ = ⌊(β - 2) n⌋` for every integer `n`. The two floors on the
 left are `⌊nβ⌋ - n` and `n`, which only needs `1 < α`.
 -/
 
@@ -54,13 +54,9 @@ private theorem floor_inv_mul_beattySeq {α β : ℝ} (hc : α.HolderConjugate �
 
 end beatty_floor_inv_sub_eq_floor_sub_two
 
--- The identity holds for every `α > 1` and every integer `n`: the irrationality of `α`, the bound
--- `α < 2` and the positivity of `n` are kept only to match the source statement.
-set_option linter.unusedVariables false in
-/-- **Polanco's floor identity for $\lfloor (\beta - 2) n \rfloor$.** Let $\alpha$ be an
-irrational real number with $1 < \alpha < 2$, let $\beta$ be a real number with
-$\alpha^{-1} + \beta^{-1} = 1$, and write $a_n = \lfloor n\alpha \rfloor$ and
-$b_n = \lfloor n\beta \rfloor$. Then for every positive integer $n$,
+/-- **Polanco's floor identity for $\lfloor (\beta - 2) n \rfloor$.** Let $\alpha > 1$ be a
+real number, let $\beta$ be a real number with $\alpha^{-1} + \beta^{-1} = 1$, and write
+$a_n = \lfloor n\alpha \rfloor$ and $b_n = \lfloor n\beta \rfloor$. Then for every integer $n$,
 $$
 \lfloor \alpha^{-1} b_n \rfloor - \lfloor \alpha^{-1} (a_n + 1) \rfloor
 = \lfloor (\beta - 2) n \rfloor.
@@ -71,9 +67,11 @@ $\alpha^{-1} + \beta^{-1} = 1$" mean exactly that $(a_n)_{n \ge 1}$ and $(b_n)_{
 complementary Beatty sequences.
 
 Source: Geremias Polanco, *Decomposition of Beatty and Complementary Sequences*,
-INTEGERS 25 (2025), Article A104, Theorem 5, identity (8) (`integers-2025-A104-thm-5`). -/
-public theorem beatty_floor_inv_sub_eq_floor_sub_two {α β : ℝ} (hirr : Irrational α)
-    (hα1 : 1 < α) (hα2 : α < 2) (hαβ : α⁻¹ + β⁻¹ = 1) {n : ℤ} (hn : 0 < n) :
+INTEGERS 25 (2025), Article A104, Theorem 5, identity (8) (`integers-2025-A104-thm-5`).
+The source states the identity for irrational $\alpha$ with $1 < \alpha < 2$ and positive $n$;
+the general case is derived here. -/
+public theorem beatty_floor_inv_sub_eq_floor_sub_two {α β : ℝ}
+    (hα1 : 1 < α) (hαβ : α⁻¹ + β⁻¹ = 1) {n : ℤ} :
     ⌊α⁻¹ * (beattySeq β n : ℝ)⌋ - ⌊α⁻¹ * ((beattySeq α n + 1 : ℤ) : ℝ)⌋ =
       beattySeq (β - 2) n := by
   have hc := Real.holderConjugate_iff.mpr ⟨hα1, hαβ⟩
