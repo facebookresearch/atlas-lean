@@ -28,9 +28,9 @@ open Ideal
 Let $\alpha\ne0$ in an algebraically closed field of characteristic zero, and let $C$ be the nodal
 cubic $y^2=x^3+\alpha x^2$. On the chart $(x,v)\mapsto(x,xv)$ the total transform $x^2v^2-x^3-\alpha
 x^2$ equals $x^2(v^2-\alpha-x)$, and the proper transform is the graph $x=v^2-\alpha$. Its
-derivative with respect to $x$ is a unit. Its intersection with the exceptional axis is cut out
-there by $v^2-\alpha$; for nonzero $\alpha$ in characteristic zero it consists over an algebraically
-closed field of the two distinct tangent slopes.
+derivative with respect to $x$ is $-1$. Its intersection with the exceptional axis $x=0$ is cut
+out there by $v^2-\alpha$, and $v^2-\alpha$ has exactly two roots: the two distinct square roots
+$\pm s$ of $\alpha$.
 
 Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), II, Example 7.2, pp. 78–79. The ideal-saturation calculation makes the chart description explicit. -/
 public theorem nodal_cubic_blowup_chart_strict_transform {K : Type*} [Field K] [CharZero K]
