@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/pairing-heap/part-01/delta-phi-link.md"}], "id": "af_a47f5c9480df5b70e8ed8060", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.PairingHeap.List2.deltaPhi_link"}}]}

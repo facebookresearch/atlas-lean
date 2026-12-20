@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/revenue-le-dual-of-checks.md"}], "id": "af_54c4849363238fa6f87e461a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteSynthesisLP.Revenue.revenue_le_dual_of_checks"}}]}

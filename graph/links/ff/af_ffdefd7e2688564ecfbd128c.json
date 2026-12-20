@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-szero-fold-models/zero-fold-vertex.md"}], "id": "af_ffdefd7e2688564ecfbd128c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeSZeroFoldModels.zeroFoldVertex"}}]}

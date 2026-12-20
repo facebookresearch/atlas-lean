@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/congr-closure-aux.md"}], "id": "af_d25b78be027235f9e1ed2ea8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CongruenceClosureWanted.congrClosureAux"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/backward-induction-and-subgame-perfection/profile.md"}], "id": "af_4176966bf01ff86a54acd160", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PerfectInfoGame.Profile"}}]}

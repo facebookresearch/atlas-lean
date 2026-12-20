@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-hochschild-comparison/to-hochschild-mk.md"}], "id": "af_cb5e14de6bf4f5e6696377fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.cyclicCohomology.toHochschild_mk"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/idempotent-range/mem-base-set-range-trivialization.md"}], "id": "af_62ab74d27ebf6a3b0dd5c9b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.mem_baseSet_rangeTrivialization"}}]}

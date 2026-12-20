@@ -8,8 +8,8 @@ Cancel antiparallel flow, then repeatedly follow positive-flow arcs from $s$; co
 
 ## Depends on
 
-- [Feasible flow](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/is-feasible-flow.md)
-- [Flow value](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/flow-value.md)
+- [Feasible flow](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/is-feasible-flow.md)
+- [Flow value](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/flow-value.md)
 
 ## Sources
 

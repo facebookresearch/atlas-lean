@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/parking-functions/lucky-cars-in-parking-functions/le-next-free-spot.md"}], "id": "af_cd60bb45be892a9cdc4c5961", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted.le_nextFreeSpot"}}]}

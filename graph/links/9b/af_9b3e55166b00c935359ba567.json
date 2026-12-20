@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prismatic-sites-and-comparisons/prismatic-cosimplicial-algebras/cup-tensor.md"}], "id": "af_9b3e55166b00c935359ba567", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PrismaticCosimplicialAlgebras.cupTensor"}}]}

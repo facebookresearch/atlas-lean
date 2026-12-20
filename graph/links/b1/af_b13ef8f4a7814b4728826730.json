@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/spin-models/ising-model-on-a-finite-graph/three-point-inclusion-exclusion-for-split-curren/hnw-none-conn.md"}], "id": "af_b13ef8f4a7814b4728826730", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Ising.hnw_noneConn"}}]}

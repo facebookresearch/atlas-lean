@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/reaction-vector.md"}], "id": "af_caeae861d379633a560536a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.StochasticCRNLLN.reactionVector"}}]}

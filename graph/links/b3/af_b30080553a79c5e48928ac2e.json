@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/maximum-likelihood-rearrangement-distance/walk-count.md"}], "id": "af_b30080553a79c5e48928ac2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.RearrangementWalkLikelihood.walkCount"}}]}

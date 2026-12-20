@@ -19,3 +19,4 @@
 - [Number of labeled lattice sequences of a given shape](card-labeled-lattice-sequences.md)
 - [Signed count of labeled lattice sequences](sum-sign-labeled-lattice-sequences.md)
 - [Generalized hockey stick theorem as a signed sum over compositions](sum-choose-succ-mul-add.md)
+- [Sum Choose Div Identity](sum-icc-choose-div-eq-choose-div.md)

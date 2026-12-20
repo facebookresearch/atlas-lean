@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-01/enc-w-cons.md"}], "id": "af_226501951e1a4f0cd8e11ee2", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.HamVerify.encW_cons"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/kernel-ridge-regression-and-gblup/transpose-mul-add-inv-mul-transpose.md"}], "id": "af_5b67ab0aa5daa87f8d86373c", "object": [{"location": {"declaration": "Cslib.MachineLearning.GBLUP.transpose_mul_add_inv_mul_transpose"}}]}

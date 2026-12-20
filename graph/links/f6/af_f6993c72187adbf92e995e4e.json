@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/real-trees-coded-by-functions/is-delta-hyperbolic-zero.md"}], "id": "af_f6993c72187adbf92e995e4e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.TreeCoding.isDeltaHyperbolic_zero"}}]}

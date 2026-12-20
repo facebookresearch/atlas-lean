@@ -1,6 +1,6 @@
 # The until probability operator
 
-Let $M$ be a countable [discrete-time Markov chain](../../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md) on $S$ with finitely many positive-probability successors $R(s)=\{t:P(s,t)>0\}$ at each $s$. For sets $A,B\subseteq S$, write $\chi_C$ for the $0$–$1$ indicator of a set $C$. Define $F_{A,B}:[0,1]^S\to[0,1]^S$ on the pointwise order by
+Let $M$ be a countable [discrete-time Markov chain](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md) on $S$ with finitely many positive-probability successors $R(s)=\{t:P(s,t)>0\}$ at each $s$. For sets $A,B\subseteq S$, write $\chi_C$ for the $0$–$1$ indicator of a set $C$. Define $F_{A,B}:[0,1]^S\to[0,1]^S$ on the pointwise order by
 
 $$(F_{A,B}f)(s)=\chi_B(s)+\chi_{A\setminus B}(s)\sum_{t\in R(s)}P(s,t)f(t).$$
 
@@ -8,7 +8,7 @@ The operator is monotone. It gives $1$ on $B$ (including $A\cap B$), $0$ off $A\
 
 ## Depends on
 
-- [Discrete-time Markov chains](../../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md)
+- [Discrete-time Markov chains](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md)
 
 ## Sources
 
