@@ -28,9 +28,11 @@ namespace MathlibExt.Probability.LastWriterHashResidency
 open Finset
 variable {B : Type*} [Fintype B] [DecidableEq B]
 
-/-- **Survival after later writes.** The target and each later distinct key independently
-choose an address from the same bucket law. A direct-mapped cell retains only its latest
-write. Conditional on the target address $b$, all later keys must avoid $b$.
+/-- **Survival after later writes.** For arbitrary real weights $p_b$ on a finite set $B$ and
+$k\ge0$, this is $S_p(k)=\sum_{b\in B}p_b(1-p_b)^k$. When $p$ is a bucket law, it is the
+chance that a target key survives $k$ later writes in a direct-mapped table that keeps only the
+latest write per cell, with independent addresses drawn from $p$: given the target address
+$b$, all later keys must avoid $b$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, pp. 66–67. Vadhan's static
@@ -38,10 +40,11 @@ dictionary rules out collisions. This lossy overwrite model instead asks whether
 written key is still retrievable. -/
 noncomputable def survive (p : B → ℝ) (k : ℕ) := ∑ b,p b*(1-p b)^k
 
-/-- **Exact hit law, including repeated bucket choices.** Under a finite normalized
-address law, summing over one target address and the addresses of $k$ later writes gives
-the stated survival expression. Fully independent addresses, not just pairwise independence,
-are used. The sum identity needs only normalization; nonnegativity is required for probabilities.
+/-- **Exact hit law, including repeated bucket choices.** For real weights $p$ on a finite set
+$B$ with $\sum_b p_b=1$ and $k\ge0$, summing $p_b\prod_{i<k}p_{v_i}$ over all targets $b\in B$
+and all length-$k$ tuples $v$ of buckets avoiding $b$ (repeats allowed) gives
+$S_p(k)=\sum_{b}p_b(1-p_b)^k$. The identity needs only normalization; reading it as the
+probability that the target survives, with fully independent addresses, also needs $p\ge0$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, pp. 66–67. The source bounds
