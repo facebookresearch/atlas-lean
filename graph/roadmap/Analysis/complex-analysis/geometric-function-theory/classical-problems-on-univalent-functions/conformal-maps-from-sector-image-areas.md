@@ -32,6 +32,22 @@ This measures error in the radial Taylor coefficients, **not** in the raw area s
 
 - [Hayman–Lingham 6.78: the answer $2\pi$, attained only by the identity, as a statement](minimal-spherical-area-of-univalent-imag-2.md): this problem concerns spherical area of a whole image, not ordinary planar area resolved by labeled sectors and radii.
 
+## Expansion
+
+A good expansion links:
+
+- The area formula $A_j(r)=\int_0^r\int_{E_j}|f'(\rho e^{i\theta})|^2\,d\theta\,\rho\,d\rho$, from change of variables for an injective continuously differentiable map of a plane domain.
+- The expansion $A_j(r)=\sum_{a,b\ge0}c_a\overline{c_b}\,M_j(a-b)\,r^{a+b+2}/(a+b+2)$ and the resulting formula for the scaled radial data $d_{j,k}$.
+- Records on a set of radii with an accumulation point in $[0,1)$ determine all $d_{j,k}$.
+- The triangular structure $d_{j,k}=2\operatorname{Re}(c_kM_j(k))+R_{j,k}(c_1,\dots,c_{k-1})$.
+- Sufficiency of the spanning test, and the polynomial witnesses of degree $k+1$ when it fails at $k$.
+- The $2d-2$ radii statement for normalized univalent polynomials of degree at most $d$.
+- The two-arc criterion, the exact amplification constant and its growth along subsequences.
+- [Complex differentiability implies the Cauchy–Riemann equations](../../cauchy-theory/cauchy-riemann-equations/cauchy-riemann-equations-at-a-point.md)
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+- [Lagrange interpolant](../../../approximation-theory/lagrange-interpolation/eval-interpolant.md)
+- [Smallest singular value of a matrix](../../../../Probability/high-dimensional-probability/singularity-of-random-bernoulli-matrices/min.md)
+
 ## Sources
 
 - The main result is derived here. The definitions it uses are those of the pages under Depends on.
