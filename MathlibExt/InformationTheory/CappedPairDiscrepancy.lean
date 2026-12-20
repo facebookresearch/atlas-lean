@@ -188,8 +188,9 @@ event attains the positive discrepancy. The same distance is half the normalized
 entrywise deviation.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.6, Problem 3.4, p. 74, uses statistical difference as an alternative pairwise criterion. These
-event and absolute-deviation formulas in scaled coordinates are supplied here. -/
+§6.1, Definition 6.2 and Lemma 6.3(7), p. 169 (statistical difference as the largest event
+discrepancy and as half the $\ell^1$ distance), the definition that footnote 3 of Problem 3.4
+(p. 74) refers to. Stated here for a balanced pair table in coordinates scaled by $n^2$. -/
 theorem event [Nonempty I] (w : I → I → ℝ) (hw : Balanced w) :
     let n := (Fintype.card I : ℝ)
     let val (S : Finset (I × I)) := ∑ k ∈ S, (w k.1 k.2 - 1)
