@@ -11,6 +11,9 @@ public import CSLibExt.Complexity.NPComplete.MinimumKCutDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
+import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
+import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
@@ -26,40 +29,26 @@ import CSLibExt.Computability.Complexity.SSVerifierSum
 /-!
 # MINIMUM k-CUT belongs to NP
 
-This module proves `minimumKCut_mem_NP`. The numbers `n` and `k` of an instance `(n, E, k, B)` are
-written in binary, so a certificate cannot list a part for every vertex. It lists parts only for
-the endpoints of the edges; the other vertices are isolated and fill the parts that no endpoint
-takes. A certificate `(C, T, R, s₁, s₂)` has five components.
+This module proves `minimumKCut_mem_NP`. A certificate for an instance `(n, E, k, B)` is a tuple
+`(C, T, R, s₁, s₂)`, and the check accepts it when all of the following hold.
 
-* `C` is a certificate of GRAPH COLORING for the instance `(n, E', n)`, where `E'` lists the
-  edges of `E` without their weights. As in `MaximumWeightConnectedSubgraphMemNP`, the sparse
-  verifier `GraphColoring.Verification.gcCheck` checks the edge list: every graph on `n` vertices
-  is `n`-colorable, and both problems ask the same of the edge list.
-* `T` is a list of entries `(v, c, z)`: the vertex `v < n` lies in the part `c < k`. Equal
-  vertices get equal parts. The entries with `z = 0` mark at most one vertex in each part, so the
-  vertices of `T` take at least as many parts as there are marked vertices.
-* `R` gives, for each edge `(u, v, w)` of `E` in order, a record `(a, b, w')`: `T` puts `u` in the
-  part `a` and `v` in the part `b`, and `w' = w` unless `a = b`.
-* `k + ∑ z + s₁ = n`, summed over the entries of `T`: the vertices without an entry are enough to
-  fill the parts that the vertices of `T` do not take.
-* `∑ w' + s₂ = B`, summed over the records of `R`: the cut weight is at most `B`.
+* `2 ≤ k ≤ n`.
+* `C` passes the GRAPH COLORING check `GraphColoring.Verification.gcCheck` for the instance
+  `(n, E', n)`, where `E'` lists the edges of `E` without their weights (as in
+  `MaximumWeightConnectedSubgraphMemNP`).
+* `T` is a list of entries `(v, c, z)` with `v < n` and `c < k`. Entries with equal vertices have
+  equal parts, and entries with `z = 0` and equal parts have equal vertices.
+* `R` has one record `(a, b, w')` for each edge `(u, v, w)` of `E`, in order: `T` has entries
+  `(u, a, _)` and `(v, b, _)`, and `w' = w` unless `a = b`.
+* `k + ∑ z + s₁ = n`, summed over the entries of `T`, and `∑ w' + s₂ = B`, summed over the
+  records of `R`.
 
-The proof follows the shape of `ConjunctiveBooleanQueryMemNP`: a check on decoded values, a raw
-check that reads it, soundness, completeness and a bound on the certificate.
-`check_sound` and `check_complete` relate the check to the problem on decoded instances. A
-passing certificate gives a partition that keeps the parts of `T`, puts the vertices without an
-entry into the parts that `T` leaves empty, one vertex for each such part, and every other vertex
-into the part `0`. A feasible instance passes with the endpoints of its edges, the parts of a
-feasible partition, `z = 0` exactly at the smallest endpoint of each part, and the GRAPH COLORING
-certificate of `GraphColoring.Verification.complete`.
-
-`checkRaw` reads the check on raw bit strings with the loops over frames of
-`Cslib.Complexity.PolynomialEncoding.FrameLoop`; it also tests that the instance and the
-certificate decode. Each of the two sums is one call of the SUBSET-SUM verifier
-`Cslib.Complexity.Karp.SSVerify.ssCheck` that selects every number, on a list whose numbers are
-read off the raw entries by a finite-state scan of each frame
-(`Cslib.Complexity.PolynomialEncoding.FrameMap.frameMap`). A yes-instance `x` has a certificate
-of at most `100 (|x| + 1)²` bits.
+`checkRaw` makes these tests on raw bit strings with the loops over frames of
+`Cslib.Complexity.PolynomialEncoding.FrameLoop`, and also tests that the instance and the
+certificate decode; each of the two sums is one call of the SUBSET-SUM verifier
+`Cslib.Complexity.Karp.SSVerify.ssCheck` that selects every number. Every yes-instance `x` has a
+certificate of at most `100 (|x| + 1)²` bits that passes. The layout of the proof follows
+`ConjunctiveBooleanQueryMemNP`.
 
 Source: derived here.
 -/
@@ -72,15 +61,7 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode length_normalizeNat_le)
-
-/-! ### Helpers adapted from other modules -/
-
--- Copy of `ConjunctiveBooleanQueryMemNP`'s private `size_decodeNat_le`, names shortened by `open`.
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← normalizeNat_eq_encode_decode]
-  exact length_normalizeNat_le p
+open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
 
 /-! ### The check on decoded instances -/
 
@@ -515,36 +496,24 @@ private theorem scan_thirdStep (p q r : List Bool) :
 
 /-! ### The edge list through GRAPH COLORING, and the sums through SUBSET-SUM -/
 
--- The raw instance `(n, E', n)` of GRAPH COLORING for the raw number `N` of vertices and the raw
--- list `E` of weighted edges: the instance that `MaximumWeightConnectedSubgraphMemNP` and
--- `MaximumLeafSpanningTreeMemNP` build from their edge lists, here with the weights dropped.
-private def gcInst (N E : List Bool) : List Bool :=
-  delimit N ++ (delimit (frameMap edgeStep (fun _ => []) 0 E) ++ N)
-
-private theorem gcInst_decode {N Er : List Bool} {n : ℕ} {E : List (ℕ × ℕ × ℕ)}
-    (hN : bitDecode N = some n) (hE : bitDecode Er = some E) :
-    bitDecode (α := GraphColoring.GraphColoringInstance) (gcInst N Er) =
-      some (n, E.map fun e => (e.1, e.2.1), n) := by
-  change (undelimitBlocks _).bind (List.mapM (bitDecode (α := ℕ × ℕ × ℕ))) = some E at hE
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.1 hE
-  have hE' : bitDecode (α := List (ℕ × ℕ)) (frameMap edgeStep (fun _ => []) 0 Er) =
+-- The raw list `E` of weighted edges with the weights dropped by `edgeStep` decodes to the edges of
+-- `E` without their weights. On it, `MaximumLeafSpanningTree.gcInst` builds the raw GRAPH COLORING
+-- instance `(n, E', n)`.
+private theorem frameMap_edgeStep_decode {Er : List Bool} {E : List (ℕ × ℕ × ℕ)}
+    (hE : bitDecode Er = some E) :
+    bitDecode (α := List (ℕ × ℕ)) (frameMap edgeStep (fun _ => []) 0 Er) =
       some (E.map fun e => (e.1, e.2.1)) := by
-    have hmap : (bs.map fun p => delimit (scan edgeStep (fun _ => []) 0 p)) =
-        (bs.map (scan edgeStep (fun _ => []) 0)).map delimit := by simp
-    rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb, frameMap_frames, hmap]
-    change (undelimitBlocks (((bs.map (scan edgeStep (fun _ => []) 0)).map delimit).flatten)).bind
-      (List.mapM (bitDecode (α := ℕ × ℕ))) = _
-    rw [undelimitBlocks_flatten_delimit, Option.bind_some]
-    refine List.mapM_eq_some_iff_forall₂.2 ?_
-    rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-    refine (List.mapM_eq_some_iff_forall₂.1 hm).imp fun b e hbe => ?_
-    obtain ⟨pu, r, rfl, hpu, hr⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hbe
-    obtain ⟨pv, pw, rfl, hpv, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr
-    rw [scan_edgeStep, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-      undelimit_delimit]
-    simp [hpu, hpv]
-  simp only [gcInst, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-    undelimit_delimit, Option.bind_some, hN, hE', Option.map_some]
+  obtain ⟨bs, rfl, hf⟩ := (KAnonymity.bitDecode_list_iff Er E).1 hE
+  refine (KAnonymity.bitDecode_list_iff _ _).2 ⟨bs.map (scan edgeStep (fun _ => []) 0), ?_, ?_⟩
+  · rw [frameMap_frames, List.map_map]
+    rfl
+  rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
+  refine hf.imp fun b e hbe => ?_
+  obtain ⟨pu, r, rfl, hpu, hr⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hbe
+  obtain ⟨pv, pw, rfl, hpv, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr
+  rw [scan_edgeStep, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
+    undelimit_delimit]
+  simp [hpu, hpv]
 
 -- `a + ∑ c + s = t`, summed over the raw triples `(_, _, c)` of `L`: the SUBSET-SUM verifier on
 -- the instance `I` with the target `t` and the numbers `a`, the third entries of the triples and
@@ -558,11 +527,9 @@ private theorem sumRaw_eq (t a s : List Bool) {L : List Bool} {ls : List (ℕ ×
     (hL : bitDecode L = some ls) :
     sumRaw t a L s =
       decide (decodeNat a + (ls.map fun e => e.2.2).sum + decodeNat s = decodeNat t) := by
-  change (undelimitBlocks L).bind (List.mapM bitDecode) = some ls at hL
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.1 hL
-  have hf := List.mapM_eq_some_iff_forall₂.1 hm
+  obtain ⟨bs, hbs, hf⟩ := (KAnonymity.bitDecode_list_iff L ls).1 hL
   have hthird : bs.map (scan thirdStep thirdFinish 0) = ls.map fun e => encodeNat e.2.2 := by
-    clear hm hb hL
+    clear hbs hL
     induction hf with
     | nil => rfl
     | @cons b e bs ls hbe _ ih =>
@@ -576,7 +543,7 @@ private theorem sumRaw_eq (t a s : List Bool) {L : List Bool} {ls : List (ℕ ×
         [normalizeNat s]).map delimit).flatten := by
     have hmap : (bs.map fun b => delimit (scan thirdStep thirdFinish 0 b)) =
         (bs.map (scan thirdStep thirdFinish 0)).map delimit := by simp
-    rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb, frameMap_frames, hmap, hthird]
+    rw [hbs, frameMap_frames, hmap, hthird]
     simp
   have hlen := hf.length_eq
   rw [sumRaw, hinst, frameMarks_frames]
@@ -625,8 +592,8 @@ private def edgeRaw (T e r : List Bool) : Bool :=
 -- both decode, and `check` passes, read on the raw fields.
 private def checkRaw (x w : List Bool) : Bool :=
   (bitDecode (α := MinimumKCutInstance) x).isSome && (bitDecode (α := Certificate) w).isSome &&
-    GraphColoring.Verification.gcCheck (gcInst (firstFrame x) (firstFrame (afterFrame x)))
-      (firstFrame w) &&
+    GraphColoring.Verification.gcCheck (MaximumLeafSpanningTree.gcInst (firstFrame x)
+      (frameMap edgeStep (fun _ => []) 0 (firstFrame (afterFrame x)))) (firstFrame w) &&
     decide (decodeNat [true] < decodeNat (firstFrame (afterFrame (afterFrame x)))) &&
     !decide (decodeNat (firstFrame x) < decodeNat (firstFrame (afterFrame (afterFrame x)))) &&
     allF entryRaw (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame (afterFrame x))) ++
@@ -657,9 +624,10 @@ private theorem checkRaw_eq {x w : List Bool} {i : MinimumKCutInstance} {c : Cer
     obtain ⟨h₁, h₂⟩ := decode_pair_fields h
     obtain ⟨h₃, h₄⟩ := decode_pair_fields h₂
     exact ⟨Option.some.inj h₁, Option.some.inj h₃, Option.some.inj h₄⟩
-  have hgc : GraphColoring.Verification.gcCheck (gcInst (firstFrame x) (firstFrame (afterFrame x)))
-      (firstFrame w) = GraphColoring.Verification.ok n n (E.map fun e => (e.1, e.2.1)) C := by
-    simp only [GraphColoring.Verification.gcCheck, gcInst_decode hN hE, hC]
+  have hgc : GraphColoring.Verification.gcCheck (MaximumLeafSpanningTree.gcInst (firstFrame x)
+      (frameMap edgeStep (fun _ => []) 0 (firstFrame (afterFrame x)))) (firstFrame w) =
+        GraphColoring.Verification.ok n n (E.map fun e => (e.1, e.2.1)) C :=
+    MaximumLeafSpanningTree.gcCheck_eq hN (frameMap_edgeStep_decode hE) hC
   have hzero : ∀ (b : List Bool) (z : ℕ), decodeNat b = z → b.isEmpty = decide (z = 0) :=
     fun b z hz => by rw [← hz, Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_iff,
       decodeNat_eq_zero_iff]
@@ -726,10 +694,12 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hR := ((hW.comp hA).comp hA).comp hF
   have hs₁ := (((hW.comp hA).comp hA).comp hA).comp hF
   have hs₂ := (((hW.comp hA).comp hA).comp hA).comp hA
-  have hgc : IsPolyTime fun s =>
-      GraphColoring.Verification.gcCheck (gcInst (firstFrame (X s)) (firstFrame (afterFrame (X s))))
-        (firstFrame (W s)) :=
-    (polyPair (polyPack hN (polyPack (hE.comp (polyFrameMap edgeStep (fun _ => []) 0)) hN))
+  have hgc : IsPolyTime fun s => GraphColoring.Verification.gcCheck
+      (MaximumLeafSpanningTree.gcInst (firstFrame (X s))
+        (frameMap edgeStep (fun _ => []) 0 (firstFrame (afterFrame (X s)))))
+      (firstFrame (W s)) := by
+    simp only [MaximumLeafSpanningTree.gcInst, List.append_assoc]
+    exact (polyPair (polyPack hN (polyPack (hE.comp (polyFrameMap edgeStep (fun _ => []) 0)) hN))
       hC).comp GraphColoring.Verification.isPolyTime_gcCheck
   have hPairs : IsPolyTime fun s => entriesRaw (firstFrame s) (afterFrame s) :=
     combine Bool.and
@@ -794,11 +764,11 @@ private theorem length_certificate_le {x : List Bool} {i : MinimumKCutInstance}
     simp [hX]
   -- Every number of the certificate but those of `C` has at most `X + 1` bits.
   have hn : n.size ≤ X + 1 := by
-    have := size_decodeNat_le pn
+    have := MinimumEquivalentDigraph.size_decodeNat_le pn
     rw [Option.some.inj hpn] at this
     omega
   have hB : B.size ≤ X + 1 := by
-    have := size_decodeNat_le pB
+    have := MinimumEquivalentDigraph.size_decodeNat_le pB
     rw [Option.some.inj hpB] at this
     omega
   have hEX : E.length ≤ X := by
@@ -809,7 +779,7 @@ private theorem length_certificate_le {x : List Bool} {i : MinimumKCutInstance}
       obtain ⟨u, v, w⟩ := t
       obtain ⟨pu, r, rfl, -, hr⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hb
       obtain ⟨pv, pw, rfl, -, hpw⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr
-      have := size_decodeNat_le pw
+      have := MinimumEquivalentDigraph.size_decodeNat_le pw
       rw [Option.some.inj hpw] at this
       change w.size ≤ _
       simp only [List.length_append, length_delimit]
@@ -817,43 +787,27 @@ private theorem length_certificate_le {x : List Bool} {i : MinimumKCutInstance}
     have := List.le_sum_of_mem (List.mem_map_of_mem (f := fun e : ℕ × ℕ × ℕ => e.2.2.size) he)
     omega
   have hlt : ∀ a < n, a.size ≤ X + 1 := fun a ha => (Nat.size_le_size ha.le).trans hn
-  have hTs : (T.map fun e => 4 * e.1.size + 4 * e.2.1.size + 2 * e.2.2.size + 5).sum ≤
-      T.length * (10 * X + 15) := by
-    refine (List.sum_le_length_nsmul _ (10 * X + 15) fun a ha => ?_).trans (by simp)
-    obtain ⟨t, ht, rfl⟩ := List.mem_map.1 ha
+  -- A triple of numbers of at most `X + 1` bits each has an encoding of at most `5 X + 7` bits.
+  have htriple : ∀ t : ℕ × ℕ × ℕ, t.1.size ≤ X + 1 → t.2.1.size ≤ X + 1 → t.2.2.size ≤ X + 1 →
+      (bitEncode t).length ≤ 5 * X + 7 := fun t h₁ h₂ h₃ => by
+    change (delimit (bitEncode t.1) ++ (delimit (bitEncode t.2.1) ++ bitEncode t.2.2)).length ≤ _
+    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+    omega
+  have hTl := MinimumEquivalentDigraph.length_encode_list_le T (5 * X + 7) fun t ht => by
     obtain ⟨h₁, h₂, h₃⟩ := hTb t ht
-    have := hlt _ h₁
-    have := hlt _ h₂
     have : t.2.2.size ≤ 1 := (Nat.size_le_size h₃).trans (by decide)
-    omega
-  have hRs : (R.map fun e => 4 * e.1.size + 4 * e.2.1.size + 2 * e.2.2.size + 5).sum ≤
-      R.length * (10 * X + 15) := by
-    refine (List.sum_le_length_nsmul _ (10 * X + 15) fun a ha => ?_).trans (by simp)
-    obtain ⟨r, hr, rfl⟩ := List.mem_map.1 ha
+    exact htriple t (hlt _ h₁) (hlt _ h₂) (by omega)
+  have hRl := MinimumEquivalentDigraph.length_encode_list_le R (5 * X + 7) fun r hr => by
     obtain ⟨h₁, h₂, e, he, h₃⟩ := hRb r hr
-    have := hlt _ h₁
-    have := hlt _ h₂
     have := (Nat.size_le_size h₃).trans (hw e he)
-    omega
+    exact htriple r (hlt _ h₁) (hlt _ h₂) (by omega)
   have hCl := GraphColoring.Verification.witness_length_le C (2 * E.length) hCb
   rw [hClen] at hCl
   have hs₁' : s₁.size ≤ X + 1 := (Nat.size_le_size hs₁).trans hn
   have hs₂' : s₂.size ≤ X + 1 := (Nat.size_le_size hs₂).trans hB
-  -- The length of the encoding of a list of triples of numbers; adapted from
-  -- `GraphColoring.Verification.encoded_pairs_length`, its form for pairs.
-  have htriples : ∀ L : List (ℕ × ℕ × ℕ), (bitEncode L).length =
-      (L.map fun e => 4 * e.1.size + 4 * e.2.1.size + 2 * e.2.2.size + 5).sum := fun L => by
-    induction L with
-    | nil => rfl
-    | cons e L ih =>
-      change (delimit (delimit (bitEncode e.1) ++ (delimit (bitEncode e.2.1) ++
-        bitEncode e.2.2)) ++ bitEncode L).length = _
-      simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode, ih,
-        List.map_cons, List.sum_cons]
-      omega
   change (delimit (bitEncode C) ++ (delimit (bitEncode T) ++ (delimit (bitEncode R) ++
     (delimit (bitEncode s₁) ++ bitEncode s₂)))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode, htriples]
+  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
   have h₁ : E.length * (6 * (2 * E.length) + 3) ≤ X * (12 * X + 3) :=
     Nat.mul_le_mul hEX (by omega)
   have h₂ : T.length * (10 * X + 15) ≤ (2 * X) * (10 * X + 15) :=
