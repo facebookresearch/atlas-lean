@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.CategoryTheory.DGMoritaCospanModels
+public import MathlibExt.CategoryTheory.DGCoproductFunctor
 public import MathlibExt.CategoryTheory.DGModuleDiagramModels
 public import MathlibExt.CategoryTheory.DGModuleConeShiftModelsShiftedModuleMap
 
@@ -159,10 +159,6 @@ def_wanted dg_module_diagram_projective_replacement (k : Type u) [Field k]
 
 /-- Construct the actual coherent source DG frames used by Morita mapping-space tests. -/
 def_wanted dg_category_frame_system (k : Type u) [Field k] : DGFrameSystem k
-
-/-- The combined DG functor is fixed on both actual coproduct inclusions. -/
-def_wanted dg_category_coproduct_functor (k : Type u) [Field k] (A B X : DGCat k)
-    (P : DGCoproductModel A B) (f : A ⟶ X) (g : B ⟶ X) : CoproductFunctorModel P f g
 
 /-- The full [[u]] trace of the actual coproduct splits on its native inclusion maps. -/
 def_wanted dg_negative_coproduct (k : Type u) [Field k] (A B : DGCat k)
