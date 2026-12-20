@@ -18,10 +18,10 @@ respect session boundaries.
 ## Depends on
 
 - [UC emulation](uc-emulation.md)
-- [External writes in UC](uc-external-writes.md)
-- [Protocol sessions in UC](uc-protocol-sessions.md)
-- [Subroutine exposure in UC](uc-subroutine-exposure.md)
-- [Caller compliance for universal composition](uc-caller-compliance.md)
+- [External writes in UC](uc-writes-sessions-and-compliance/uc-external-writes.md)
+- [Protocol sessions in UC](uc-writes-sessions-and-compliance/uc-protocol-sessions.md)
+- [Subroutine exposure in UC](uc-writes-sessions-and-compliance/uc-subroutine-exposure.md)
+- [Caller compliance for universal composition](uc-writes-sessions-and-compliance/uc-caller-compliance.md)
 
 ## Expansion
 
