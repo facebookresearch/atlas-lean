@@ -13,6 +13,12 @@ Proofs or statements that specific problems lie in P or L: graph reachability (P
 - [Perfect matchings in dense uniform hypergraphs](perfect-matchings-in-dense-uniform-hypergraphs/README.md)
 - [Undirected s-t connectivity](undirected-s-t-connectivity/README.md)
 
-- [Strongly polynomial linear programming](strongly-polynomial-linear-programming.md)
+## Strongly polynomial linear programming
+
+- [Exact primal–dual optimization for rational linear programs](exact-primal-dual-lp-optimization.md)
+- [Strongly polynomial computation on rational LP data](strongly-polynomial-computation-on-rational-lp-data.md)
+- [Is there a strongly polynomial algorithm for general rational linear programming?](general-strongly-polynomial-lp-question.md)
+
+The general question places no sparsity bound on the constraint matrix. Dadush, Koh, Natura, Olver and Végh give a strongly polynomial algorithm for the restricted case of at most two nonzero entries per row or at most two per column ([STOC 2024, abstract and Theorem 1.1](https://doi.org/10.1145/3618260.3649764); [arXiv:2610.26073v1, §1](https://arxiv.org/abs/2610.26073v1)).
 
 - [Rational LP optimization on a strongly polynomial scalar/address RAM](strongly-polynomial-optimization-on-a-scalar-address-ram.md)
