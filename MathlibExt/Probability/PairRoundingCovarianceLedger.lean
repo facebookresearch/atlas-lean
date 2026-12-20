@@ -17,8 +17,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Proposition 3.28, p. 68.
-Vadhan controls averages with pairwise independent observations. This finite tree instead produces
-negative dependence and an exact per-pair correction.
+Vadhan controls averages with pairwise independent observations. This finite tree instead gives
+nonpositive covariance between distinct terminal coordinates, with an exact per-pair correction.
 -/
 
 @[expose] public section
@@ -26,8 +26,10 @@ namespace MathlibExt.Probability.PairRoundingCovarianceLedger
 variable {I : Type*} [DecidableEq I]
 
 /-- **Tree of balanced pair transfers.** An internal node chooses two distinct coordinates
-and moves mass in one of two opposite directions. Its left probability is $p$, with both
-outcomes' signed transfers having mean zero. The tree can depend on all previous branches.
+$i \ne j$ and makes a single random transfer between them: the amount $a$ with probability $p$
+(left branch) and the amount $b$ with probability $1-p$ (right branch), where $0 \le p \le 1$
+and $pa + (1-p)b = 0$. Neither amount need be zero. A leaf stops. The subtrees can depend on
+all previous branches.
 The definition tracks real values: staying in the unit interval and ending at integral values
 are additional conditions for a particular rounding algorithm, not required for the identities.
 
@@ -40,9 +42,9 @@ inductive Plan (I : Type*) where
   | move (i j : I) (distinct : i ≠ j) (p a b : ℝ) (prob : 0 ≤ p ∧ p ≤ 1)
       (center : p*a+(1-p)*b=0) (left right : Plan I)
 
-/-- **Direction of a transfer.** Give the first coordinate coefficient one, the other
-coefficient minus one, and all remaining coordinates zero. Summing a realized transfer
-therefore gives zero on finite coordinate spaces when the endpoints are distinct.
+/-- **Direction of a transfer.** For coordinates $i$, $j$, $k$, the value is the indicator of
+$k = i$ minus the indicator of $k = j$. There is no distinctness hypothesis: when $i = j$ the
+value is zero for every $k$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Proposition 3.28, p. 68.
@@ -76,12 +78,12 @@ noncomputable def debit (u v : I) : Plan I → ℝ
   | .move i j _ p a b _ _ l r => (if (u=i ∧ v=j) ∨ (u=j ∧ v=i) then p*a^2+(1-p)*b^2 else 0) +
       p*debit u v l+(1-p)*debit u v r
 
-/-- **Exact terminal covariance ledger.** In any finite tree of opposite centered
-transfers, each coordinate's expected terminal value equals its starting value. For two
-distinct coordinates, the initial product minus the expected terminal product is exactly
-the nonnegative pair charge. Thus every pair has nonpositive covariance, even if later
-pairs and their step sizes depend on earlier choices. For binary terminal values the product
-is the indicator that both coordinates are selected. This does not assert full independence.
+/-- **Exact terminal covariance ledger.** Let $T$ be a finite tree of centred pair
+transfers, $x$ a starting real vector, and $u \ne v$ two distinct coordinates. Then the
+expected terminal value of coordinate $u$ equals $x_u$ (by symmetry, the same holds for $v$);
+$x_u x_v$ minus the expected terminal product of coordinates $u$ and $v$ equals the pair charge
+`debit u v T`; and this charge is nonnegative. Hence the terminal covariance of $u$ and $v$ is
+nonpositive, even if later pairs and their step sizes depend on earlier choices.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Proposition 3.28, p. 68.

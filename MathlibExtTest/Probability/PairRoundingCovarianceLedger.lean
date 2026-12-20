@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Pairwise covariance accounting for dependent rounding
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Proposition 3.28, p. 68. Vadhan controls averages with pairwise independent observations. This finite tree instead produces negative dependence and an exact per-pair correction. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Proposition 3.28, p. 68. Vadhan controls averages with pairwise independent observations. This finite tree instead gives nonpositive covariance between distinct terminal coordinates, with an exact per-pair correction. -/
 
 open MathlibExt.Probability.PairRoundingCovarianceLedger
 namespace PairRoundingCovarianceLedgerTest
