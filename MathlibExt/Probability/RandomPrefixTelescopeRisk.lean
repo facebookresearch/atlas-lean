@@ -15,10 +15,12 @@ import Mathlib.Tactic
 /-!
 # Second moments for unbiased prefix truncation
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. Vadhan
-studies oracle averages and variance bounds. The random-prefix estimator, dependent inclusion
-indicators and exact second moment are derived here.
+Sources: D. G. Horvitz and D. J. Thompson, "A generalization of sampling without replacement
+from a finite universe", J. Amer. Statist. Assoc. 47 (1952), 663–685 (not read; unverified),
+for the inverse-inclusion-probability estimator, its unbiasedness and its double-sum variance;
+`score` is this estimator for the nested samples `{i | i < L s}`. Background on averaging and
+variance: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68.
 -/
 
 @[expose] public section
@@ -26,36 +28,41 @@ namespace MathlibExt.Probability.RandomPrefixTelescopeRisk
 open Finset
 variable {S : Type*} [Fintype S] {n : ℕ}
 
-/-- **Tail inclusion probability.** For finitely many stopping scenarios, add the masses
-of those whose prefix includes increment $i$. Lengths beyond the last increment are harmless.
+/-- **Tail inclusion probability.** For finitely many stopping scenarios with real weights
+`p`, the sum of the weights `p s` of the scenarios whose prefix length `L s` exceeds the index
+$i$. Lengths beyond the last increment are allowed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. Vadhan
-averages oracle observations. These nested inclusion events for a random truncation are defined
-here. -/
+Sources: D. G. Horvitz and D. J. Thompson, "A generalization of sampling without replacement
+from a finite universe", J. Amer. Statist. Assoc. 47 (1952), 663–685 (not read; unverified),
+for inclusion probabilities. Background:
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. -/
 noncomputable def survive (p : S → ℝ) (L : S → ℕ) (i : Fin n) :=
   ∑ s, if i.val < L s then p s else 0
 
 /-- **Stopped sum.** Return the signed increments reached before stopping, each divided by
-its own survival mass. Positive survival is needed for unbiasedness at all indices.
+its own survival mass `survive p L i`.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. The
-source gives an empirical mean. Reweighting a random prefix of deterministic increments is local.
--/
+Sources: D. G. Horvitz and D. J. Thompson, "A generalization of sampling without replacement
+from a finite universe", J. Amer. Statist. Assoc. 47 (1952), 663–685 (not read; unverified);
+`score` is the Horvitz–Thompson estimator for the nested samples `{i | i < L s}`. Background:
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. -/
 noncomputable def score (p : S → ℝ) (L : S → ℕ) (d : Fin n → ℝ) (s : S) :=
   ∑ i, if i.val < L s then d i/survive p L i else 0
 
-/-- **Exact risk of a shared stopping prefix.** For a finite stopping law and strictly
-positive survival at every increment, the reweighted score has mean equal to the full sum.
-Its squared error is a double sum over pairs of increments. The coefficient for an ordered
-pair is the reciprocal survival of the earlier index minus one; the indicators are nested,
-not independent. Negative increments may cancel part of the risk.
+/-- **Exact risk of a shared stopping prefix.** For finitely many stopping scenarios with
+real weights `p` summing to one (in particular, a probability law on `S`), and with
+`0 < survive p L i` for every `i`, the weighted mean of the reweighted score equals the full
+sum of the increments. Its weighted squared deviation from that sum is a double sum over pairs
+of increments, whose coefficient for an ordered pair is the reciprocal survival of the earlier
+index minus one.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. Vadhan
-uses variance for averaging random samples. This formula for one shared stopping prefix is
-derived here. -/
+Sources: D. G. Horvitz and D. J. Thompson, "A generalization of sampling without replacement
+from a finite universe", J. Amer. Statist. Assoc. 47 (1952), 663–685 (not read; unverified);
+this is the Horvitz–Thompson mean and variance for the nested samples `{i | i < L s}`. Background:
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. -/
 theorem moment (p : S → ℝ) (L : S → ℕ) (unit : ∑ s, p s = 1) (d : Fin n → ℝ)
     (pos : ∀ i : Fin n, 0 < survive p L i) :
     (∑ s, p s*score p L d s) = ∑ i,d i ∧

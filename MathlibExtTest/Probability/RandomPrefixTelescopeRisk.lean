@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Second moments for unbiased prefix truncation
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. Vadhan studies oracle averages and variance bounds. The random-prefix estimator, dependent inclusion indicators and exact second moment are derived here. -/
+Sources: D. G. Horvitz and D. J. Thompson, "A generalization of sampling without replacement from a finite universe", J. Amer. Statist. Assoc. 47 (1952), 663–685 (not read; unverified), for the inverse-inclusion-probability estimator, its unbiasedness and its double-sum variance. Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, Lemma 3.27, p. 68. -/
 
 open MathlibExt.Probability.RandomPrefixTelescopeRisk Finset
 namespace RandomPrefixTelescopeRiskTest
