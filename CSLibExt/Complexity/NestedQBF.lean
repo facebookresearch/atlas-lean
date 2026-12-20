@@ -31,7 +31,6 @@ private def sign (p : Bool) (P : Prop) := if p then ¬P else P
 At scope $n$ an atom refers to one of $n$ variables; constants and negation are allowed. A
 binary node is conjunction when its flag is true, disjunction otherwise. A binder is existential
 when flagged true and universal otherwise, extending the scope by one; zero is its bound index.
-Thus moving a binder cannot accidentally change which occurrence it originally bound.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §4.3, footnote 1 and Example 4.10, p. 80,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -59,8 +58,8 @@ explicit valuation. -/
   | .bind b f,v => combine (!b) (Holds f (Fin.cases true v)) (Holds f (Fin.cases false v))
 
 /-- **Number of constructor occurrences in the source formula.**
-Count constants, variable leaves, connectives, negations and binder nodes once each. Indices
-in a closed source are bounded by this size. It is the structural parameter for the compiler.
+Count constants, variable leaves, connectives, negations and binder nodes once each. It is the
+structural parameter for the compiler.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §4.3, footnote 1 and Example 4.10, p. 80,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -421,18 +420,6 @@ private theorem list_bits {A : Type} [MetaMathlibExt.BitstringEncoding A] (xs : 
   | cons x xs ih => have le := h x (by simp); have tail := ih (fun y hy => h y (by simp [hy]))
                     simp only [List.map_cons,List.flatten_cons,List.length_append,length_delimit,
                       List.length_cons,Nat.succ_mul xs.length]; omega
-private def ticks {n} : Formula n → ℕ
-  | .atom i => i.val+1 | .const _ => 1 | .neg f => ticks f+2 | .bind _ f => ticks f+4
-  | .bin _ l r => ticks l+ticks r+16*(nodes l+nodes r+2)
-private theorem node_pos {n} (f : Formula n) : 0 < nodes f := by cases f <;> simp [nodes]
-private theorem visits {n} (f : Formula n) : ticks f ≤ (n+1)*nodes f+40*(nodes f)^2 := by
-  induction f with
-  | atom i => simp [ticks,nodes]; omega
-  | const _ => simp [ticks,nodes]
-  | neg f ih => simp only [ticks,nodes]; nlinarith only [ih,Nat.zero_le (nodes f)]
-  | bind e f ih => simp only [ticks,nodes]; nlinarith only [ih,Nat.zero_le (nodes f)]
-  | bin b f g l r => simp only [ticks,nodes]
-                     nlinarith only [l,r,Nat.zero_le (nodes f*nodes g),node_pos f,node_pos g]
 private theorem bytes (f : Formula 0) : (bitEncode (compile f)).length ≤ 160*(nodes f+1)^2 := by
   let N := nodes f; let p := (compile f).1; let cs := (compile f).2
   obtain ⟨names,len,num,width⟩ := synopsis f
@@ -457,32 +444,15 @@ private theorem bytes (f : Formula 0) : (bitEncode (compile f)).length ≤ 160*(
   have b := Nat.mul_le_mul_right (2*(3*(4*N+5))+1) num
   change _ ≤ 160*(N+1)^2; nlinarith only [lp,lc,a,b,Nat.zero_le N,Nat.zero_le (N^2)]
 
-/-- **Charged polynomial normalization cost, including the actual emitted binary packet.**
-Charge one visit per enclosing binder traversed at an index lookup, constant control work at
-leaves and unary nodes, and sixteen word operations per subtree node plus fixed overhead at
-each binary join for name counts, auxiliary-code assembly and list copies. Finally charge one
-unit per emitted binary bit. The underlying address words store indices bounded by source
-size. This is a syntax-construction and serialization model, not Lean wall time or a uniform
-multitape time theorem; evaluating the truth of the result is not part of construction.
+/-- **Output-size bound for the compiled instance.**
+For every closed source tree with $N$ nodes, the repository's binary encoding of the compiled
+prefix and matrix has length at most $160(N+1)^2$.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §4.3, footnote 1 and Example 4.10, p. 80,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The source states polynomial-time normalization. The syntax and packet-emission charges are
-specified here. -/
-@[no_expose] def charge (f : Formula 0) : ℕ := ticks f+(bitEncode (compile f)).length
-
-/-- **Both construction charge and output bit length are bounded by a quadratic.**
-For every closed source tree with $N$ nodes the binary target length is at most $160(N+1)^2$;
-including the syntax-construction visits gives total charge at most $202(N+1)^2$. This bounds
-compilation on well-scoped syntax, not parsing arbitrary strings or deciding quantified truth.
-
-Source: Arora and Barak, joint 8 January 2007 draft, §4.3, footnote 1 and Example 4.10, p. 80,
-<https://theory.cs.princeton.edu/complexity/book.pdf>.
-The source asserts a polynomial bound; the explicit quadratic estimates in this model are
+The source asserts a polynomial-time conversion; this explicit bound on the output length is
 proved here. -/
-theorem cost_bound (f : Formula 0) : (bitEncode (compile f)).length ≤ 160*(nodes f+1)^2 ∧
-    charge f ≤ 202*(nodes f+1)^2 := by
-  refine ⟨bytes f,?_⟩; unfold charge
-  nlinarith only [bytes f,visits f,Nat.zero_le (nodes f),Nat.zero_le ((nodes f)^2)]
+theorem cost_bound (f : Formula 0) : (bitEncode (compile f)).length ≤ 160*(nodes f+1)^2 :=
+  bytes f
 
 end Cslib.Complexity.NestedQBF

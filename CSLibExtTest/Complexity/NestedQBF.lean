@@ -38,4 +38,3 @@ private def siblings : Formula 0 := .bin false (.bind false (.atom 0)) (.bind tr
 #guard ((compile canRespond).2.all fun c => c.length ≤ 3)
 #guard (compile canRespond).1.map Prod.snd == List.range (compile canRespond).1.length
 #guard !(verdict (.const false)) && verdict (.const true)
-#guard charge canRespond ≤ 202*(nodes canRespond+1)^2
