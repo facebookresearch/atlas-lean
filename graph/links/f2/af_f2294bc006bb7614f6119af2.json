@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/deadlock-potential/num-processes.md"}], "id": "af_f2294bc006bb7614f6119af2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DeadlockPotential.numProcesses"}}]}

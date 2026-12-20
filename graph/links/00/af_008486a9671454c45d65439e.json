@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/p-adic-numbers/roots-of-p-adic-polynomials/card-hensel-lift-digits.md"}], "id": "af_008486a9671454c45d65439e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Polynomial.card_hensel_lift_digits"}}]}

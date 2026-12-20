@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/search-problems-and-uninformed-search/initial-graph.md"}], "id": "af_b8f82838fc3609f65f28b35f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.DeterministicSearch.BestFirst.Frontier.initial_graph"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/shannon-capacity-of-a-graph/cos-two-pi-mul-div-five.md"}], "id": "af_a2d07b7bb9bd9a046f8725d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.LovaszTheta.cos_two_pi_mul_div_five"}}]}

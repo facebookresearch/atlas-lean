@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/interval-gluing/eval-at.md"}], "id": "af_6d8721bda5a327df81ac0f72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.IntervalGluing.evalAt"}}]}

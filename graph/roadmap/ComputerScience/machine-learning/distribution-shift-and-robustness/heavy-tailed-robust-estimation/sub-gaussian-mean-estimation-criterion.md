@@ -14,12 +14,12 @@ In high dimension the trace term and the logarithmic confidence term appear addi
 
 ## Depends on
 
-- [Covariance matrix of a random vector](../../../../Probability/moments/covariance-matrices/cov-matrix.md)
+- [Covariance matrix of a random vector](../../../../Probability/moments/variances-and-covariances/covariance-matrices/cov-matrix.md)
 
 ## Proof depends on
 
-- [Covariance matrix of a random vector](../../../../Probability/moments/covariance-matrices/cov-matrix.md)
-- [The covariance matrix is positive semidefinite](../../../../Probability/moments/covariance-matrices/pos-semidef-covariance-matrix.md)
+- [Covariance matrix of a random vector](../../../../Probability/moments/variances-and-covariances/covariance-matrices/cov-matrix.md)
+- [The covariance matrix is positive semidefinite](../../../../Probability/moments/variances-and-covariances/covariance-matrices/pos-semidef-covariance-matrix.md)
 
 ## Sources
 

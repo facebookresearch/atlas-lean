@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/de-bruijn-graph-genome-assembly/qgram/segment.md"}], "id": "af_7ac82b0cae96eeacdac7ef52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Biology.ComputationalBiology.QGram.segment"}}]}

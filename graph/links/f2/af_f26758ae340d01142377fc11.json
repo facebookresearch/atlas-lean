@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/laws-of-random-variables-and-identical-distribut/eos-finite-string-mass-conservation/terminated-mass.md"}], "id": "af_f26758ae340d01142377fc11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FinitePrefix.terminatedMass"}}]}

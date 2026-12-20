@@ -8,7 +8,7 @@ the total weight of the edges that $T(A)$ and $T(B)$ share. It describes similar
 
 ## Relation to standardized scores
 
-Its standardization against sample richness is its [standardized value](../../../../Probability/not-yet-classified/part-17/standardized-selection/standardized-value.md) under the null model in which $A$ and $B$ are independent and uniformly distributed on the subsets of $S$ of sizes $a = |A|$ and $b = |B|$, when the null variance is positive: the common length index $\mathrm{CLI}(T,A,B)$.
+Its standardization against sample richness is its [standardized value](../../../../Probability/causal-inference/standardized-selection/standardized-value.md) under the null model in which $A$ and $B$ are independent and uniformly distributed on the subsets of $S$ of sizes $a = |A|$ and $b = |B|$, when the null variance is positive: the common length index $\mathrm{CLI}(T,A,B)$.
 
 ## Expansion
 

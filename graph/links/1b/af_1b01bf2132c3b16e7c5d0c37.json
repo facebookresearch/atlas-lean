@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/truthful-scheduling-and-budgets/truthful-scheduling-on-unrelated-machines/load.md"}], "id": "af_1b01bf2132c3b16e7c5d0c37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.TruthfulScheduling.load"}}]}

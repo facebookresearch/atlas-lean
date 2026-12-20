@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/fano-vanishing-filtrations/vanishing-subspace.md"}], "id": "af_de73fe0e6787085eff2c4037", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FanoVanishingFiltrations.vanishingSubspace"}}]}

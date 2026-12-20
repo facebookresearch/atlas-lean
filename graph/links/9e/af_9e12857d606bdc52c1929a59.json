@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/explicit-number-fields/cubic-minus-thirty-one-splitting/prime-decomposition-profile.md"}], "id": "af_9e12857d606bdc52c1929a59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.primeDecompositionProfile"}}]}

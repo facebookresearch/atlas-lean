@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-runaway-and-combustion-acoustics/crit-ratio-deriv-has-deriv-at-at-root.md"}], "id": "af_5469e292977876d8951ee605", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionAcoustics.critRatio_deriv_hasDerivAt_at_root"}}]}

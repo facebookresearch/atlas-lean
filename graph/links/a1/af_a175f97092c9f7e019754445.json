@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bounded-string-constraints-finite-search-specifi/get-val-map.md"}], "id": "af_a175f97092c9f7e019754445", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.getVal_map"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/optimistic-optimization/well-shaped-cells.md"}], "id": "af_49208a4ba2318b3a6efd79ea", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticOptimization.HierarchicalPartition.WellShaped"}}]}

@@ -18,7 +18,7 @@ The upper index $m$ bounds the degree; its coefficient need not be nonzero.
 - [Standard Graded Presentation](../../../RingTheory/syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/finite-degree-one-presentations-of-graded-algebr/standard-graded-presentation.md), for a finite collection of degree-one algebra generators.
 - [Krull dimension of a commutative semiring](../../../RingTheory/local-rings/krull-dimension/krull-dimension.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Hilbert Series](../../../RingTheory/not-yet-classified/multigraded-hilbert-series/hilbert-series.md), for the convention that each coefficient counts the dimension of a homogeneous piece; here the grading is by a single nonnegative integer.
+- [Hilbert Series](../../../RingTheory/syzygies-and-resolutions/multigraded-hilbert-series/hilbert-series.md), for the convention that each coefficient counts the dimension of a homogeneous piece; here the grading is by a single nonnegative integer.
 - [Formal power series](../../../RingTheory/formal-power-series/README.md)
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Weak composition](../../../Combinatorics/integer-partitions/young-diagrams-statistics/compositions-conjugate-partitions-and-dominance/weak-composition.md), with the further bound of $r-1$ on each part.

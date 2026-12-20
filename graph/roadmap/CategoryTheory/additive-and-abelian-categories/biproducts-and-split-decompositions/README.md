@@ -10,3 +10,8 @@ Binary and finite biproducts and addition of morphisms, their preservation by ad
 - [Additive functors preserve split complementary kernels and cokernels](split-functor/README.md)
 - [Kernels of split complementary projectors](split-kernel/README.md)
 - [Kernels and complements of idempotents in preadditive categories](split-projector/README.md)
+- [Binary biproduct data](binary-biproduct-data/README.md)
+- [Finite biproducts](finite-biproducts/README.md)
+- [Hom-orthogonal families](hom-orthogonal-families/README.md)
+- [Preservation of biproducts](preservation-of-biproducts/README.md)
+- [The matrix category of a preadditive category](the-matrix-category-of-a-preadditive-category/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/complete-combustion-and-the-adiabatic-flame-temp/exists-unique-adiabatic-temperature.md"}], "id": "af_d2c2a68622cfa9fa9c4dd074", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionPorts.existsUnique_adiabaticTemperature"}}]}

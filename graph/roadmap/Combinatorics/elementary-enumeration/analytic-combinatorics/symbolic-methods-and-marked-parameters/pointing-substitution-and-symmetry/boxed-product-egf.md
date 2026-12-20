@@ -16,7 +16,7 @@ where $H'$ is the formal derivative and the integral is the formal primitive ove
 ## Proof depends on
 
 - [Counts in a labelled product](../labelled-symbolic-method/labelled-product-count.md)
-- [Counting $t$-subsets with a prescribed inside and outside](../../../../../Probability/hypothesis-testing/permutation-tests/card-powerset-card-filter-subset-disjoin.md)
+- [Counting $t$-subsets with a prescribed inside and outside](../../../../../Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/card-powerset-card-filter-subset-disjoin.md)
 
 ## Sources
 

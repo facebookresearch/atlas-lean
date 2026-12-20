@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/diagonal-operators/diagonal-clm-single.md"}], "id": "af_4ccf11ff329f2ffcff518a10", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.LpDiagonalOperator.diagonalCLM_single"}}]}

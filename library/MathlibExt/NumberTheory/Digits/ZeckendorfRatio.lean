@@ -9,8 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLStarBarDecomposition
-public import MathlibExt.NumberTheory.Digits.ZeckendorfSubcollection
+public import MathlibExt.NumberTheory.Digits.ZeckendorfReversal
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsPrefixEqOfLStarNear
 
@@ -69,94 +68,6 @@ public theorem IsLStarFundamentalSequence.pos {L : List ℕ} {Q : ℕ → ℝ}
     (h : IsLStarFundamentalSequence L Q) (n : ℕ) : 0 < Q n :=
   (h.mem_Ioo n).1
 
-/-- **Reversal of the first $n$ entries.** For $n \in \mathbb N$ and a coefficient function
-$\varepsilon : \mathbb N \to \mathbb N$, $\mathrm{rev}_n(\varepsilon)$ is the finitely supported
-coefficient function whose entry at index $j$ is $\varepsilon(n - 1 - j)$ for $j < n$ and $0$
-for $j \ge n$ (indices start at $0$). In the paper's one-based indexing this is
-$\mathrm{rev}_n(\varepsilon) = (\varepsilon_n, \dots, \varepsilon_1)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 5. -/
-public noncomputable def zeckendorfRev (n : ℕ) (ε : ℕ → ℕ) : ℕ →₀ ℕ :=
-  ∑ j ∈ Finset.range n, Finsupp.single j (ε (n - 1 - j))
-
-/-- **Reversal of the first three entries.** For every coefficient function
-$\varepsilon : \mathbb N \to \mathbb N$, $\mathrm{rev}_3(\varepsilon)$ is the finitely supported
-coefficient function with entries $\varepsilon(2)$, $\varepsilon(1)$, $\varepsilon(0)$ at
-indices $0$, $1$, $2$ and $0$ at every other index. In the paper's one-based indexing,
-$\mathrm{rev}_3(\varepsilon) = (\varepsilon_3, \varepsilon_2, \varepsilon_1)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 5. -/
-public theorem zeckendorfRev_three (ε : ℕ → ℕ) :
-    zeckendorfRev 3 ε =
-      Finsupp.single 0 (ε 2) + Finsupp.single 1 (ε 1) + Finsupp.single 2 (ε 0) := by
-  simp [zeckendorfRev, Finset.sum_range_succ]
-
-/-- **The coefficient function $\bar\mu$.** Let $E$ be a set of finitely supported coefficient
-functions $\mathbb{N} \to \mathbb{N}$ and $\mu$ a finitely supported coefficient function. If
-$\mu$ has an immediate predecessor $\check\mu$ in $E$ (the largest element of $E$ that is
-$<_a \mu$ in the ascending lexicographic order) and $\check\mu$ has an immediate successor in
-$E$ (the smallest element of $E$ that is $>_a \check\mu$), then $\bar\mu$ is that immediate
-successor; otherwise $\bar\mu = 0$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 20. -/
-public noncomputable def zeckendorfBar (E : Set (ℕ →₀ ℕ)) (μ : ℕ →₀ ℕ) : ℕ →₀ ℕ := by
-  classical
-  exact if h : ∃ μb μc, IsImmediatePredecessor E μ μc ∧ IsImmediateSuccessor E μc μb then
-    h.choose else 0
-
-/-- **The bar of a coefficient function is a successor of its predecessor.** Let $E$ be a set of
-finitely supported coefficient functions $\mathbb{N} \to \mathbb{N}$ and $\mu$ a finitely supported
-coefficient function. Call $\nu$ an immediate predecessor of $\mu$ in $E$ if it is a largest
-element of $E$ that is $<_a \mu$ in the ascending lexicographic order, and call $\xi$ an immediate
-successor of $\nu$ in $E$ if it is a smallest element of $E$ that is $>_a \nu$. Let $\bar\mu$ be an
-immediate successor in $E$ of an immediate predecessor of $\mu$ in $E$ if such a pair exists, and
-$\bar\mu = 0$ otherwise. If some immediate predecessor of $\mu$ in $E$ has an immediate successor
-in $E$, then $\bar\mu$ is the immediate successor in $E$ of some immediate predecessor of $\mu$ in
-$E$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 20. -/
-public theorem zeckendorfBar_spec {E : Set (ℕ →₀ ℕ)} {μ : ℕ →₀ ℕ}
-    (h : ∃ μb μc, IsImmediatePredecessor E μ μc ∧ IsImmediateSuccessor E μc μb) :
-    ∃ μc, IsImmediatePredecessor E μ μc ∧ IsImmediateSuccessor E μc (zeckendorfBar E μ) := by
-  rw [zeckendorfBar, dite_eq_left h]
-  exact h.choose_spec
-
-/-- **The map $\overline{\mathrm{rev}}$.** Fix a list $L$, and let $E$ be its periodic Zeckendorf
-collection, $\bar\beta^1$ the maximal $L^*$-block starting at index $0$, $<_d$ the descending
-lexicographic order, $\mathrm{rev}_n$ the reversal of the first $n$ entries, and $\bar\mu$ the
-bar of a finitely supported $\mu$ relative to $E$. For a coefficient function
-$\varepsilon : \mathbb N \to \mathbb N$, if $\varepsilon <_d \bar\beta^1$ fails then
-$\overline{\mathrm{rev}}(\varepsilon) = \bar\beta^1$. If $\varepsilon <_d \bar\beta^1$, then
-for each index $i$ the entry of $\overline{\mathrm{rev}}(\varepsilon)$ at $i$ is the eventual
-value, as $n \to \infty$, of the entry of $\mathrm{rev}_n(\overline{\mathrm{rev}_n(\varepsilon)})$
-at $i$ when that entry is eventually constant, and $0$ when it is not.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 23. -/
-public noncomputable def zeckendorfRevBar (L : List ℕ) (ε : ℕ → ℕ) : ℕ → ℕ := by
-  classical
-  exact if DescLexLT ε (maxLStarBlock L 0) then
-    fun i => if h : ∃ v, ∀ᶠ n in Filter.atTop,
-        zeckendorfRev n (zeckendorfBar (periodicZeckendorfCollection L) (zeckendorfRev n ε)) i = v
-      then h.choose else 0
-  else maxLStarBlock L 0
-
-/-- **$\overline{\mathrm{rev}}$ of a function not below $\bar\beta^1$.** Let $L$ be a list of
-natural numbers, let $\bar\beta^1$ be the maximal $L^*$-block starting at index $0$, let $<_d$ be
-the descending lexicographic order, and let $\overline{\mathrm{rev}}$ be the map determined by
-$L$. For every coefficient function $\varepsilon : \mathbb N \to \mathbb N$ such that
-$\varepsilon <_d \bar\beta^1$ fails, $\overline{\mathrm{rev}}(\varepsilon) = \bar\beta^1$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 23. -/
-public theorem zeckendorfRevBar_of_not_descLexLT (L : List ℕ) {ε : ℕ → ℕ}
-    (h : ¬ DescLexLT ε (maxLStarBlock L 0)) : zeckendorfRevBar L ε = maxLStarBlock L 0 := by
-  rw [zeckendorfRevBar, ite_eq_right h]
-
 /-- **The generic exponent.** Let $Q$ and $\tilde Q$ be real sequences with first terms $\omega$
 and $\tilde\omega$, and put $\gamma = \log_{\tilde\omega} \omega$. The generic exponent $p$ of $Q$
 and $\tilde Q$ is the smallest positive integer $p$ with $\gamma \tilde\omega^{p-1} < \omega^p$,
@@ -193,20 +104,9 @@ namespace ZeckendorfRatio
 
 variable {L L' : List ℕ} {Q Q' : ℕ → ℝ}
 
-private theorem rev_apply (η : ℕ → ℕ) (n i : ℕ) :
-    zeckendorfRev n η i = if i < n then η (n - 1 - i) else 0 := by
-  simp [zeckendorfRev, Finsupp.finsetSum_apply, Finsupp.single_apply, sum_ite_eq', mem_range]
-
 private theorem theta_eq_rev (L : List ℕ) (n : ℕ) :
     periodicTheta L n = zeckendorfRev n (maxLStarBlock L 0) := by
   simp [periodicTheta, zeckendorfRev, maxLStarBlock]
-
-private theorem theta_mem (L : List ℕ) (b : ℕ) :
-    periodicTheta L (b + 1) ∈ periodicZeckendorfCollection L := by
-  refine ⟨[(periodicTheta L (b + 1), 0, b + 1)], ?_, by simp, by simp⟩
-  intro t ht
-  obtain rfl := List.mem_singleton.mp ht
-  exact ⟨Nat.succ_pos b, Nat.succ_pos b, Or.inl ⟨rfl, rfl⟩⟩
 
 -- The maximal word determines every finite block and hence the integer collection.
 private theorem max_ne (hp : IsPeriodicZeckendorfPair L L') :
@@ -233,10 +133,10 @@ private theorem first_lt (hp : IsPeriodicZeckendorfPair L L')
     (hQ : IsLStarFundamentalSequence L Q) (hQ' : IsLStarFundamentalSequence L' Q') :
     Q' 0 < Q 0 := by
   by_contra! hle
-  obtain ⟨hpow, hmax⟩ := lStar_geometric hp.two_le_length hp.head_ne_zero hQ.strictAnti
-    hQ.mem_Ioo hQ.bijOn
-  have hpow' := (lStar_geometric hp.two_le_length' hp.head_ne_zero' hQ'.strictAnti
-    hQ'.mem_Ioo hQ'.bijOn).1
+  obtain ⟨hpow, hmax⟩ := geometric_of_bijOn_lStarCollection hp.two_le_length hp.head_ne_zero
+    hQ.strictAnti hQ.mem_Ioo hQ.bijOn
+  have hpow' := (geometric_of_bijOn_lStarCollection hp.two_le_length' hp.head_ne_zero'
+    hQ'.strictAnti hQ'.mem_Ioo hQ'.bijOn).1
   have hsum : HasSum (fun k => (maxLStarBlock L 0 k : ℝ) * Q k) 1 := by
     have h := hmax 0
     rw [pow_zero] at h
@@ -251,12 +151,12 @@ private theorem first_lt (hp : IsPeriodicZeckendorfPair L L')
   obtain ⟨b, hmb, hb⟩ := ((eventually_gt_atTop m).and
     (hsum.tendsto_sum_nat.eventually_const_lt (show 1 - δ < 1 by linarith))).exists
   obtain ⟨I, hI⟩ := exists_lStarBlockSum_reverse_prefix hp.two_le_length' hp.head_ne_zero'
-    (hp.subset (theta_mem L b)) (b := b) (fun j hj => by
-      rw [theta_eq_rev, rev_apply, ite_eq_right (by omega)])
+    (hp.subset (periodicTheta_mem (Nat.succ_pos b))) (b := b) (fun j hj => by
+      rw [periodicTheta_apply, ite_eq_right (by omega)])
   let η := fun i => if i < b then periodicTheta L (b + 1) (b - i) else 0
   have heq (i : ℕ) (hi : i < b) : η i = maxLStarBlock L 0 i := by
-    simp only [η, ite_eq_left hi, theta_eq_rev, rev_apply, ite_eq_left (by omega : b - i < b + 1),
-      Nat.add_sub_cancel, Nat.sub_sub_self hi.le]
+    simp only [η, ite_eq_left hi, theta_eq_rev, zeckendorfRev_apply,
+      ite_eq_left (by omega : b - i < b + 1), Nat.add_sub_cancel, Nat.sub_sub_self hi.le]
   have hη : η ∈ lStarCollection L' := by
     refine ⟨fun hz => hp.head_ne_zero ?_, I, hI⟩
     simpa [hz, maxLStarBlock] using (heq 0 (by omega)).symm
@@ -269,27 +169,24 @@ private theorem first_lt (hp : IsPeriodicZeckendorfPair L L')
 
 -- Once a differing digit is visible, the maximal integer block bounds the bar from
 -- above: it is already a candidate above the immediate predecessor.
+open subcollectionLT_eval_eq_eval_bar in
 private theorem bar_supported {ε : ℕ → ℕ} (hlt : DescLexLT ε (maxLStarBlock L 0)) :
     ∀ᶠ n in atTop, let μ := zeckendorfBar (periodicZeckendorfCollection L) (zeckendorfRev n ε)
     μ ∈ periodicZeckendorfCollection L ∧ ∀ j, n ≤ j → μ j = 0 := by
   classical
   obtain ⟨d, hd, hbefore⟩ := hlt
   filter_upwards [eventually_gt_atTop d] with n hn
-  let E := periodicZeckendorfCollection L
   let θ := periodicTheta L n
-  have ht : θ ∈ E := by
-    cases n with
-    | zero => omega
-    | succ b => exact theta_mem L b
+  have ht : θ ∈ periodicZeckendorfCollection L := periodicTheta_mem (by omega)
   have hz (j : ℕ) (hj : n ≤ j) : θ j = 0 := by
-    simp only [θ, theta_eq_rev, rev_apply, ite_eq_right (not_lt.mpr hj)]
+    simp only [θ, periodicTheta_apply, ite_eq_right (not_lt.mpr hj)]
   have hrev : AscLexLT (zeckendorfRev n ε) θ := by
     refine ⟨n - 1 - d, ?_, ?_⟩
-    · simp only [θ, theta_eq_rev, rev_apply, ite_eq_left (by omega : n - 1 - d < n),
+    · simp only [θ, theta_eq_rev, zeckendorfRev_apply, ite_eq_left (by omega : n - 1 - d < n),
         Nat.sub_sub_self (by omega : d ≤ n - 1)]
       exact hd
     · intro j hj
-      simp only [θ, theta_eq_rev, rev_apply]
+      simp only [θ, theta_eq_rev, zeckendorfRev_apply]
       split_ifs with h
       · exact hbefore _ (by omega)
       · rfl
@@ -297,14 +194,7 @@ private theorem bar_supported {ε : ℕ → ℕ} (hlt : DescLexLT ε (maxLStarBl
   rw [zeckendorfBar]
   split_ifs with h
   · obtain ⟨ν, hpre, hsuc⟩ := h.choose_spec
-    have hν : AscLexLT ν θ := by
-      obtain ⟨i, hi, h₁⟩ := hpre.2.1
-      obtain ⟨j, hj, h₂⟩ := hrev
-      refine ⟨max i j, ?_, fun k hk => (h₁ k (by omega)).trans (h₂ k (by omega))⟩
-      rcases lt_trichotomy i j with h | rfl | h
-      · rw [max_eq_right h.le, h₁ j h]; exact hj
-      · rw [max_self]; exact hi.trans hj
-      · rw [max_eq_left h.le, ← h₂ i h]; exact hi
+    have hν : AscLexLT ν θ := asc_iff.mpr ((asc_iff.mp hpre.2.1).trans (asc_iff.mp hrev))
     refine ⟨hsuc.1, fun j hj => ?_⟩
     rcases hsuc.2.2 θ ht hν with heq | ⟨k, hk, habove⟩
     · exact heq.symm ▸ hz j hj
@@ -341,13 +231,13 @@ private theorem revBar_le_one (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0)
       refine le_trans (sum_le_sum fun i hi => ?_) hval
       have hib := mem_range.mp hi
       have hi' := hall i hi
-      rw [rev_apply, ite_eq_left (by omega : i < n)] at hi'
+      rw [zeckendorfRev_apply, ite_eq_left (by omega : i < n)] at hi'
       simp only [η, ite_eq_left (by omega : i < n - 1)]
       exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hi') (hQ.pos i).le
     exact (summable_of_sum_range_le (fun i => mul_nonneg (Nat.cast_nonneg _) (hQ.pos i).le)
       hsum).tsum_le_of_sum_range_le hsum
   · rw [zeckendorfRevBar_of_not_descLexLT L hlt, zeckendorfRealEval,
-      (lStar_geometric hL he hQ.strictAnti hQ.mem_Ioo hQ.bijOn).2 0, pow_zero]
+      (geometric_of_bijOn_lStarCollection hL he hQ.strictAnti hQ.mem_Ioo hQ.bijOn).2 0, pow_zero]
 
 -- Unbounded powers of the ratio ensure that the infimum is attained at a positive index.
 private theorem slope (hpos : 0 < Q' 0) (hlt : Q' 0 < Q 0) :

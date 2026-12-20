@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/byzantine-generals-problem/history.md"}], "id": "af_c67e8d849b5a10e8a4b20d31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.Byzantine.SignedMessages.History"}}]}

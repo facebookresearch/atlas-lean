@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/cond-mean-absorption-time-zero-eq.md"}], "id": "af_9d30698015b5a2491fd3a81e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BirthDeathChain.condMeanAbsorptionTime_zero_eq"}}]}

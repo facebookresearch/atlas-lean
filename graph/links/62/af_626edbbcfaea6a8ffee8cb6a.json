@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/four-corner-driver-routings/pure-routings.md"}], "id": "af_626edbbcfaea6a8ffee8cb6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CornerRouting.pure_routings"}}]}

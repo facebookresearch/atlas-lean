@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/diagonal/diagonal-transpose-iso.md"}], "id": "af_1e2d49e01835c18d7a53827f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.diagonalTransposeIso"}}]}

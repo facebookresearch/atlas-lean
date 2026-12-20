@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homology-zero/singular-homology-iso-hom-naturality-coe.md"}], "id": "af_7e2b414663b4b133bc04b94c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.singularHomology₀Iso_hom_naturality_coefficient"}}]}

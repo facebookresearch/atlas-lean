@@ -21,11 +21,8 @@ The second test takes the increment slope exactly at its permitted lower bound.
 namespace MetaMathlibExt
 
 example : (fun i : ℕ => if i = 0 then 1 else 0) ∈ lStarCollection [1, 0] := by
-  have hmem : periodicTheta [1, 0] 2 ∈ periodicZeckendorfCollection [1, 0] := by
-    refine ⟨[(periodicTheta [1, 0] 2, 0, 2)], ?_, by simp, by simp⟩
-    intro t ht
-    obtain rfl := List.mem_singleton.mp ht
-    exact ⟨by decide, by decide, Or.inl ⟨rfl, rfl⟩⟩
+  have hmem : periodicTheta [1, 0] 2 ∈ periodicZeckendorfCollection [1, 0] :=
+    periodicTheta_mem (by decide)
   have hθ : periodicTheta [1, 0] 2 = Finsupp.single 1 1 := by
     simp [periodicTheta, Finset.sum_range_succ]
   rw [hθ] at hmem

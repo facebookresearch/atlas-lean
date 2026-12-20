@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/rsa-attacks-and-reductions/rsa-half-predicate-inversion.md"}], "id": "af_4fb65fdc7508f8b53d6957f4", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.RSA.halfBit_oracle_inverts_rsa_polyTime"}}]}

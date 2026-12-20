@@ -12,8 +12,8 @@ For Hedge, the ratio of $j$'s weight to the $y$-weighted geometric mean of the w
 
 ## Depends on
 
-- [Multiplicative weights (polynomial weights) algorithm](../regret-in-the-experts-setting/polynomial-weights-algorithm.md)
-- [The Hedge loss bound](../hedge-algorithm/alg-loss-le.md)
+- [Multiplicative weights (polynomial weights) algorithm](../prediction-with-expert-advice/regret-in-the-experts-setting/polynomial-weights-algorithm.md)
+- [The Hedge loss bound](../prediction-with-expert-advice/hedge-algorithm/alg-loss-le.md)
 - [External regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
 
 ## Sources
