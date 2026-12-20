@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.Algebra.Homology.HomotopyCofiber.HomotopyChange.Homology
 public import Mathlib.Algebra.Homology.SingleHomology
-public import Mathlib.Algebra.Category.ModuleCat.Limits
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
 public import Lean.Elab.Tactic.Omega
@@ -84,7 +84,7 @@ def entry (n : ℤ) : F.X 0 ⟶ G.X 1 := sourceSelf.hom ≫ integerScale n ≫ t
 /-- The scalar entry is additive.
 Source: derived here. -/
 theorem entry_add (n m : ℤ) : entry (n + m) = entry n + entry m := by
-  simp only [entry, integerScale_add, comp_add, add_comp]
+  simp only [entry, integerScale_add, Preadditive.comp_add, Preadditive.add_comp]
 
 /-- Its zero value is the zero component.
 Source: derived here. -/

@@ -92,15 +92,15 @@ theorem loopDescent_trans (h k : Homotopy (0 : F ⟶ K) 0) :
   · apply ext_from_X φ (c.next j) j hj
     · change _ = inlX φ (c.next j) j hj ≫
         ((loopDescent (φ := φ) h).f j + (loopDescent (φ := φ) k).f j)
-      rw [comp_add, inlX_loopDescent, inlX_loopDescent, inlX_loopDescent]
+      rw [Preadditive.comp_add, inlX_loopDescent, inlX_loopDescent, inlX_loopDescent]
       rfl
     · change _ = inrX φ j ≫
         ((loopDescent (φ := φ) h).f j + (loopDescent (φ := φ) k).f j)
-      rw [comp_add, inrX_loopDescent, inrX_loopDescent, inrX_loopDescent, add_zero]
+      rw [Preadditive.comp_add, inrX_loopDescent, inrX_loopDescent, inrX_loopDescent, add_zero]
   · apply ext_from_X' φ j hj
     change _ = inrX φ j ≫
       ((loopDescent (φ := φ) h).f j + (loopDescent (φ := φ) k).f j)
-    rw [comp_add, inrX_loopDescent, inrX_loopDescent, inrX_loopDescent, add_zero]
+    rw [Preadditive.comp_add, inrX_loopDescent, inrX_loopDescent, inrX_loopDescent, add_zero]
 
 /-- Reversing a zero loop negates its descent.
 Source: derived here. -/
@@ -128,13 +128,13 @@ theorem desc_translate (α : G ⟶ K) (h : Homotopy (φ ≫ α) 0)
   · apply ext_from_X φ (c.next j) j hj
     · change _ = inlX φ (c.next j) j hj ≫
         ((desc φ α h).f j + (loopDescent (φ := φ) k).f j)
-      rw [comp_add, inlX_desc_f, inlX_loopDescent, inlX_desc_f]
+      rw [Preadditive.comp_add, inlX_desc_f, inlX_loopDescent, inlX_desc_f]
       rfl
     · change _ = inrX φ j ≫ ((desc φ α h).f j + (loopDescent (φ := φ) k).f j)
-      rw [comp_add, inrX_desc_f, inrX_loopDescent, inrX_desc_f, add_zero]
+      rw [Preadditive.comp_add, inrX_desc_f, inrX_loopDescent, inrX_desc_f, add_zero]
   · apply ext_from_X' φ j hj
     change _ = inrX φ j ≫ ((desc φ α h).f j + (loopDescent (φ := φ) k).f j)
-    rw [comp_add, inrX_desc_f, inrX_loopDescent, inrX_desc_f, add_zero]
+    rw [Preadditive.comp_add, inrX_desc_f, inrX_loopDescent, inrX_desc_f, add_zero]
 
 /-- The exact difference of two descents is the descent of the difference
 of their nullhomotopies. Source: derived here. -/

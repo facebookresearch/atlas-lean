@@ -36,8 +36,8 @@ variable {ι : Type w} {c : ComplexShape ι} [DecidableRel c.Rel]
 variable {F G : HomologicalComplex C c} {φ ψ χ : F ⟶ G}
 variable [HasHomotopyCofiber φ] [HasHomotopyCofiber ψ] [HasHomotopyCofiber χ]
 
-/-- Concatenation gives the ordered composite of cofiber maps.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. Concatenation gives the
+ordered composite of cofiber maps. Source: derived here. -/
 theorem homotopyChangeMap_trans (h : Homotopy φ ψ) (k : Homotopy ψ χ)
     (hc : ∀ j, ∃ i, c.Rel i j) :
     homotopyChangeMap (h.trans k) hc = homotopyChangeMap h hc ≫ homotopyChangeMap k hc := by
@@ -65,8 +65,8 @@ theorem homotopyChangeMap_trans (h : Homotopy φ ψ) (k : Homotopy ψ χ)
     rw [← Category.assoc, inrX_homotopyChangeMap,
       inrX_homotopyChangeMap, inrX_homotopyChangeMap]
 
-/-- A constant homotopy gives the identity cofiber map.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. A constant homotopy gives the
+identity cofiber map. Source: derived here. -/
 @[simp] theorem homotopyChangeMap_refl (hc : ∀ j, ∃ i, c.Rel i j) :
     homotopyChangeMap (Homotopy.refl φ) hc = 𝟙 (homotopyCofiber φ) := by
   ext j
@@ -90,8 +90,8 @@ Source: derived here. -/
       inrX φ j ≫ 𝟙 ((homotopyCofiber φ).X j)
     exact hinr.trans (Category.comp_id (inrX φ j)).symm
 
-/-- Reversing a homotopy gives the right inverse cofiber map.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. Reversing a homotopy gives the
+right inverse cofiber map. Source: derived here. -/
 @[simp] theorem homotopyChangeMap_symm_comp (h : Homotopy φ ψ)
     (hc : ∀ j, ∃ i, c.Rel i j) :
     homotopyChangeMap h hc ≫ homotopyChangeMap h.symm hc = 𝟙 _ := by
@@ -102,8 +102,8 @@ Source: derived here. -/
     exact add_neg_cancel _
   rw [e, homotopyChangeMap_refl]
 
-/-- Reversing a homotopy also gives the left inverse.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. Reversing a homotopy also
+gives the left inverse. Source: derived here. -/
 @[simp] theorem homotopyChangeMap_comp_symm (h : Homotopy φ ψ)
     (hc : ∀ j, ∃ i, c.Rel i j) :
     homotopyChangeMap h.symm hc ≫ homotopyChangeMap h hc = 𝟙 _ := by
@@ -114,7 +114,10 @@ Source: derived here. -/
     exact neg_add_cancel _
   rw [e, homotopyChangeMap_refl]
 
-/-- The actual chain isomorphism associated to a homotopy.
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. The forward chain isomorphism
+is change by the given homotopy from φ to ψ, and its inverse is change by the reversed
+homotopy. Each map descends the corresponding target inclusion using the postcomposed homotopy
+concatenated with the native inclusion nullhomotopy; both ordered composites are identities.
 Source: derived here. -/
 def homotopyChangeIso (h : Homotopy φ ψ) (hc : ∀ j, ∃ i, c.Rel i j) :
     homotopyCofiber φ ≅ homotopyCofiber ψ where
@@ -123,8 +126,8 @@ def homotopyChangeIso (h : Homotopy φ ψ) (hc : ∀ j, ∃ i, c.Rel i j) :
   hom_inv_id := homotopyChangeMap_symm_comp h hc
   inv_hom_id := homotopyChangeMap_comp_symm h hc
 
-/-- A homotopy loop gives the identity precisely when every component is zero.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. A homotopy loop gives the
+identity precisely when every component is zero. Source: derived here. -/
 theorem homotopyChangeMap_eq_id_iff (h : Homotopy φ φ)
     (hc : ∀ j, ∃ i, c.Rel i j) :
     homotopyChangeMap h hc = 𝟙 _ ↔ ∀ i j, h.hom i j = 0 := by
@@ -140,9 +143,9 @@ theorem homotopyChangeMap_eq_id_iff (h : Homotopy φ φ)
     ext i j
     exact e i j
 
-/-- Equality of homotopies, rather than mere homotopy of their endpoints,
-is the exact condition for equality of the associated isomorphisms.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. Equality of homotopies, rather
+than mere homotopy of their endpoints, is the exact condition for equality of the associated
+isomorphisms. Source: derived here. -/
 theorem homotopyChangeIso_eq_iff (h k : Homotopy φ ψ)
     (hc : ∀ j, ∃ i, c.Rel i j) :
     homotopyChangeIso h hc = homotopyChangeIso k hc ↔ h = k := by
