@@ -207,8 +207,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §2.1, Algorithm 2.7, p. 16, and §2.2, Theorem 2.19, p. 21, use random evaluations for decision.
 The weights in $1,\ldots,2m$ and the isolating lemma applied to perfect matchings are from
 K. Mulmuley, U. V. Vazirani and V. V. Vazirani, *Matching is as easy as matrix
-inversion*, Proc. STOC 1987, §3, Lemma 1, and §4, pp. 347–348 (not read; unverified).
-The count over weight tables is derived here. -/
+inversion*, Proc. STOC 1987, §3, Lemma 1, and §4, pp. 347–348 (not read; unverified). -/
 public theorem random_recovery (E : Finset (ι × ι)) (hE : E.Nonempty)
     (hm : ∃ σ : Perm ι, edges σ ⊆ E) (idx : E ≃ Fin E.card) :
     let w (k : Fin E.card → Fin (2 * E.card)) (e : ι × ι) :=
