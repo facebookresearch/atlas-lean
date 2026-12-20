@@ -8,7 +8,7 @@ For symmetric functions, a node can create a copy of the whole graph structure a
 
 ## Depends on
 
-- [Max-flow min-cut theorem](../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
+- [Max-flow min-cut theorem](../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/callcc-and-type-safety/answer-irrelevant.md"}], "id": "af_9ed03e86f049c91a51976af5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Callcc.HasType.answer_irrelevant"}}]}

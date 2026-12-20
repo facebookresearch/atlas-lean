@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/hardness-assumptions/variable-time-trapdoor-function-scheme.md"}], "id": "af_d2c3378cf7683576f9aa22b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Trapdoor.Family.IsFunctionScheme"}}]}

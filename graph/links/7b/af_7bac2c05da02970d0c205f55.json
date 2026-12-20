@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/eq-shapley-formula-of-additive.md"}], "id": "af_7bac2c05da02970d0c205f55", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.eq_shapleyFormula_of_additive"}}]}

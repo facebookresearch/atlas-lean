@@ -18,7 +18,7 @@ A phase runs cutting of prefixes and suffixes with block compression, computes t
 
 ## Remarks
 
-The source's claims beyond the statement above. Jeż (arXiv:1203.3705v3, Section 3, after Algorithm 7): "The somehow counter-intuitive repetition in line 4 has very simple explanation: one of the guessed partition guarantees that the solution’s size is reduced by a constant factor, the other guarantees the same for the equation."
+The source's claims beyond the statement above. Jeż (arXiv:1203.3705v3, Section 3, after Algorithm 7) explains the seemingly odd repetition in line 4: one of the two guessed partitions shrinks the solution by a constant factor, and the other shrinks the equation likewise.
 
 ## Sources
 

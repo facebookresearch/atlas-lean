@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/local-spectral-high-dimensional-expanders/exists-face-superset-card.md"}], "id": "af_94f1c3ffbc783693f45378d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.CosetComplex.exists_face_superset_card"}}]}

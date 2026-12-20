@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/presentations-and-decision-problems/conjugacy-order-and-power-problems/order-problem-solvable-iff.md"}], "id": "af_e1990bc1ca51b56aa58fb6d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.GroupOrderProblem.orderProblemSolvable_iff"}}]}

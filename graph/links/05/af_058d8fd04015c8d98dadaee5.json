@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-05/horizontal-boundary-coeff-eq-zero-iff.md"}], "id": "af_058d8fd04015c8d98dadaee5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.horizontal_boundaryCoeff_eq_zero_iff"}}]}

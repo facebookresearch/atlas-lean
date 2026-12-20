@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/bgw-secret-sharing-and-protocol-correctness/gate-polys.md"}], "id": "af_ef4d9a8ad8331f18b6bb9605", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Crypto.Protocols.BGW.gatePolys"}}]}

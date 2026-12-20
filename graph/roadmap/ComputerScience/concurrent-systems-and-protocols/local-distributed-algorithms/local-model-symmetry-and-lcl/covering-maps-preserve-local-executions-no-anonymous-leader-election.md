@@ -12,7 +12,7 @@ Induction on rounds: corresponding vertices start in the same state and receive 
 
 ## Proof depends on
 
-- [No deterministic leader election on an anonymous ring](../../leader-election-on-anonymous-rings/no-leader-election.md)
+- [No deterministic leader election on an anonymous ring](../../consensus-agreement-and-leader-election/leader-election-on-anonymous-rings/no-leader-election.md)
 
 ## Sources
 

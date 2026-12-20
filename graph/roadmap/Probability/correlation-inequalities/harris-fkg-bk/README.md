@@ -7,6 +7,10 @@ Increasing events, the Harris and FKG inequalities, Holley's inequality, disjoin
 - [Russo's formula and pivotal coordinates](russo-s-formula-and-pivotal-coordinates/README.md)
 - [Harris inequality](harris-inequality/README.md)
 - [Van den Berg–Kesten inequality](van-den-berg-kesten-inequality/README.md)
+- [The Harris–FKG inequality on the unit cube](continuous-fkg/README.md)
+- [Harris–FKG inequality for blocks and coordinate subsets of the unit cube](continuous-fkgadapter/README.md)
+- [The FKG and Holley inequalities on finite distributive lattices](holley-fkg/README.md)
+- [Russo's formula in covariance form for Bernoulli product measures](russo-formula/README.md)
 
 ## Related topics
 

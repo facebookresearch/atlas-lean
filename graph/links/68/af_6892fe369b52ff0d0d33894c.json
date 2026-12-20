@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/stirling-permutations/lt-of-eq-of-between.md"}], "id": "af_6892fe369b52ff0d0d33894c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsStirlingPermutation.lt_of_eq_of_between"}}]}

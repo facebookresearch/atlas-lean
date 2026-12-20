@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/hadamard-and-complex-hadamard-matrices/exists-orthogonal-row-tails-iff-haagerup.md"}], "id": "af_19b99681df6f4dab0999fdb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_orthogonal_row_tails_iff_haagerup"}}]}

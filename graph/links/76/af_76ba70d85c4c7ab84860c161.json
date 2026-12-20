@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/etale-monoid-coherence/identity-unit.md"}], "id": "af_76ba70d85c4c7ab84860c161", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EtaleMonoidCoherence.identity_unit"}}]}

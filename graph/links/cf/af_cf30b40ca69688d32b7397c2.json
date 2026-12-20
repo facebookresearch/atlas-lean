@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/ideal-class-group/comap-range-residue-units-map.md"}], "id": "af_cf30b40ca69688d32b7397c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.comap_range_residueUnitsMap"}}]}

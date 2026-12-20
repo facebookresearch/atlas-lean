@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/glivenko-cantelli-theorem/emp-cdf-right-continuous.md"}], "id": "af_accdc64a5ed1486b7b90467c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.empCDF_rightContinuous"}}]}

@@ -10,7 +10,7 @@ The $O(r^2 \log(n\Delta) \log n \log^4 \Delta)$ bound (Ghaffari–Harris–Kuhn)
 
 - [The LOCAL model](../../distributed-execution-models/the-local-model.md)
 - [Hypergraph](../../../../Combinatorics/extremal-set-theory/hypergraph-colouring-matching/erd-s-faber-lov-sz-conjecture/hypergraph.md)
-- [Proper edge coloring](../../../../GraphTheory/graph-coloring/part-01/edge-coloring/is-proper-edge-coloring.md)
+- [Proper edge coloring](../../../../GraphTheory/graph-coloring/edge-colorings/edge-coloring/is-proper-edge-coloring.md)
 
 ## Proof depends on
 

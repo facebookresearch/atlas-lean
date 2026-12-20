@@ -24,7 +24,7 @@ If $1 \le u \lt \delta$, the source state $\mathbf{X}_{t-u}$ lies in the relativ
 
 ## Remarks
 
-**The source's version.** Wibral et al., Theorem 1 (p. 3): "For two discrete-time random processes $X, Y$ with a state space representation $\mathbf{X}, \mathbf{Y}$, coupled from $X$ to $Y$ via a non-zero delay $d$, $\mathrm{TE}_{\mathrm{SPO}}(X \to Y, u) = I(Y_t ; \mathbf{X}_{t-u} \mid \mathbf{Y}_{t-1})$ is maximal for $u = d$. This also holds in the presence of additional coupling from $Y$ to $X$."
+**The source's version.** Wibral et al., Theorem 1 (p. 3): when two discrete-time random processes $X, Y$, with state space representations $\mathbf{X}, \mathbf{Y}$, are coupled from $X$ to $Y$ with a non-zero delay $d$, $\mathrm{TE}_{\mathrm{SPO}}(X \to Y, u) = I(Y_t ; \mathbf{X}_{t-u} \mid \mathbf{Y}_{t-1})$ attains its maximum at $u = d$, and this remains true when $Y$ is also coupled back to $X$.
 
 ## Sources
 

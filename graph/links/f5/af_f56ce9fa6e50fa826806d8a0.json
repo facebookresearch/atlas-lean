@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/weyl-s-eigenvalue-inequalities/le-weyl-eigenvalue-add.md"}], "id": "af_f56ce9fa6e50fa826806d8a0", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.WeylEigenvalueSum.le_weyl_eigenvalue_add"}}]}

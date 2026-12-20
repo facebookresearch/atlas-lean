@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/randomized-k-server-by-mirror-descent/normal-cone.md"}], "id": "af_6e8d314adf3466656e9ac823", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.MirrorDescent.normalCone"}}]}

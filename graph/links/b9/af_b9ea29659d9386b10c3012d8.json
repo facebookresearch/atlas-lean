@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/ranking-and-adwords/strategy-of-matcher-append-singleton.md"}], "id": "af_b9ea29659d9386b10c3012d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.AdWords.strategyOfMatcher_append_singleton"}}]}
