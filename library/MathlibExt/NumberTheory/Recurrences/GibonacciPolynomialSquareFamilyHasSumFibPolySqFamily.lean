@@ -34,8 +34,8 @@ open Polynomial
 
 /-- **Series over a family of Fibonacci polynomial squares.** Let $x > 0$ be real, let
 $\alpha = (x + \sqrt{x^2 + 4})/2$, and let $f_n = f_n(x)$ be the Fibonacci polynomials, given by
-$f_0 = 0$, $f_1 = 1$ and $f_{n+2} = x f_{n+1} + f_n$, evaluated at $x$. Let $k$, $r$, $t$ be
-positive integers and $p$ a natural number with $t \le 2p$. Then the series
+$f_0 = 0$, $f_1 = 1$ and $f_{n+2} = x f_{n+1} + f_n$, evaluated at $x$. Let $k$, $t$ be
+positive integers and $p$, $r$ natural numbers with $t \le 2p$. Then the series
 $$\sum_{n=1}^{\infty} \frac{(-1)^{tk} f_r f_{2pk}}{f_{(2pn+t-p)k}^2 - (-1)^{tk} f_{pk}^2}$$
 converges unconditionally, and its sum is $f_{tk+r} / f_{tk} - \alpha^r$.
 
@@ -46,7 +46,7 @@ Source: Thomas Koshy, *Sums Involving a Family of Gibonacci Polynomial Squares:
 Generalizations*, The Fibonacci Quarterly 62 (2024), Article koshy11112023, Theorem 3.1
 (`fq-2024-koshy11112023-thm-3.1`). -/
 public theorem hasSum_fibPoly_sq_family {x : ℝ} (hx : 0 < x) {k p r t : ℕ} (hk : 0 < k)
-    (hr : 0 < r) (ht : 0 < t) (htp : t ≤ 2 * p) :
+    (ht : 0 < t) (htp : t ≤ 2 * p) :
     HasSum (fun n : ℕ =>
         (-1) ^ (t * k) * aeval x (generalizedFibonacciPolynomial 0 1 X 1 r) *
             aeval x (generalizedFibonacciPolynomial 0 1 X 1 (2 * p * k)) /
@@ -84,7 +84,7 @@ public theorem hasSum_fibPoly_sq_family {x : ℝ} (hx : 0 < x) {k p r t : ℕ} (
     obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
     simpa using hpos m
   have htel := hasSum_gibonacciPoly_pow_ratio_telescoping
-    (generalizedFibonacciPolynomial 0 1 X 1) (Or.inl rfl) hx hk hr ht (m := 1) one_pos htp
+    (generalizedFibonacciPolynomial 0 1 X 1) (Or.inl rfl) hx (r := r) (m := 1) hk ht htp
   simp only [pow_one, one_mul] at htel
   refine htel.congr_fun fun n => ?_
   have hXeq : 2 * p * (n + 1) = 2 * p * n + 2 * p := by ring
