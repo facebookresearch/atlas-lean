@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/has-sum-pow-succ-sum-smul-vec-mul-vec.md"}], "id": "af_e50d6e1c718d676a1889f4c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.hasSum_pow_succ_sum_smul_vecMulVec"}}]}

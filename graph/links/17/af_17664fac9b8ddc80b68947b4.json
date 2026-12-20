@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encoded-finite-automata/is-empty-b.md"}], "id": "af_17664fac9b8ddc80b68947b4", "object": [{"location": {"declaration": "Cslib.Automata.EncodedNFA.isEmptyB"}}]}

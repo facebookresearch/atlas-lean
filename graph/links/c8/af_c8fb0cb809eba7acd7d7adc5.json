@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/valid-axiom4-iff.md"}], "id": "af_c8fb0cb809eba7acd7d7adc5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Tense.valid_axiom4_iff"}}]}

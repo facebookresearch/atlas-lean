@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/spectral-norms-sparsity-and-spectra-of-formulas/sparse-parity-fourth-norm.md"}], "id": "af_828e046578385bbee079c2ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.sparse_parity_fourth_norm"}}]}

@@ -19,7 +19,7 @@ $$
 - [Cameron–Martin space and Freidlin–Wentzell action functional](cameron-martin-space-and-freidlin-wentzell-action-functional.md)
 - [Large deviation principle at speed $a_N$](../../large-deviation-principle/satisfies-ldpat-speed.md)
 - [Good rate function](../../large-deviation-principle/is-good-rate-function.md)
-- [Multidimensional Brownian motion](../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 
 ## Proof depends on
 

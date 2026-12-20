@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/optimal-transport/finite-transport/bias-le-earthmover.md"}], "id": "af_f388643598f221253074ea07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteTransport.bias_le_earthmover"}}]}

@@ -24,7 +24,6 @@ open MathlibExt.RingTheory.PoincareDuality
 #check @hodgeRiemannPairing_mul_mul
 #check @primitive
 #check @mem_primitive
-#check @primitive_le
 #check @hodgeRiemannPairing_primitive_mul
 #check @hodgeRiemannPairing_pow_mul_primitive
 #check @hodgeRiemann_iff_primitive

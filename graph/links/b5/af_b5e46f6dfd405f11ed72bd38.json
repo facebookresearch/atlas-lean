@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/mccaskill-partition-function-for-rna-folding/base-pair-query.md"}], "id": "af_b5e46f6dfd405f11ed72bd38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.BasePairQueries.basePairQuery"}}]}

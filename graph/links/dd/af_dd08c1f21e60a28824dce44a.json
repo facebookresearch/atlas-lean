@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/renewal-processes/is-positive-recurrent-iff-integrable.md"}], "id": "af_dd08c1f21e60a28824dce44a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RenewalProcess.isPositiveRecurrent_iff_integrable"}}]}

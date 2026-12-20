@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/soft-threshold-block-optimization/mass.md"}], "id": "af_1d5d0c7111754ca3d7553dd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SoftThresholdBlock.mass"}}]}

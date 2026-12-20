@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/square-law-mos-transistor/current-of-saturation.md"}], "id": "af_3277dee5b39c9e150bb9e066", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electronics.IdealSquareLawMOS.current_of_saturation"}}]}

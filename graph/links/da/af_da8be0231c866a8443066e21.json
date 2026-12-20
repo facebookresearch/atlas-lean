@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/projective-and-global-dimension/mono.md"}], "id": "af_da8be0231c866a8443066e21", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.GlobalDimension.HasGlobalDimensionLE.mono"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/grading/model-grading-generator-pure.md"}], "id": "af_05dd12d9af5ebbf5e42c6333", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.Grading.modelGrading_generator_pure"}}]}

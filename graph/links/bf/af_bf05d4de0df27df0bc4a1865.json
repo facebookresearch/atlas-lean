@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/undecidable-fragments-of-first-order-logic/finite-valid-sentence.md"}], "id": "af_bf05d4de0df27df0bc4a1865", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PolyadicCounting.FiniteValidSentence"}}]}

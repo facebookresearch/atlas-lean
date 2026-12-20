@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/stack-subset-of-derives.md"}], "id": "af_5abdca462c65ee764a6d3935", "object": [{"location": {"declaration": "Cslib.Automata.PDA.stack_subset_of_derives"}}]}

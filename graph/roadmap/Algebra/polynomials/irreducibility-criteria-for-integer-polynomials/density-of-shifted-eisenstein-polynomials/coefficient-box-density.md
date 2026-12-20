@@ -23,7 +23,7 @@ Here $B$ ranges over positive integers. The denominator counts the full coeffici
 
 ## Proof depends on
 
-- In [The ring of p-adic integers](../../../../NumberTheory/p-adic-numbers/p-adic-integers.md), the admissible shifts for one prime form one residue class modulo $p$ whenever there is a shift; Lemmas 6–7 compute the measure of the shifted locus as $(p-1)^2/p^{n+1}$.
+- In [The ring of p-adic integers](../../../../NumberTheory/p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md), the admissible shifts for one prime form one residue class modulo $p$ whenever there is a shift; Lemmas 6–7 compute the measure of the shifted locus as $(p-1)^2/p^{n+1}$.
 - Lemma 8 is the Poonen–Stoll local-to-global principle used by Micheli–Schnyder: the product of the complementary local measures gives the density of satisfying none of the local conditions once their large-prime tail has upper density tending to zero.
 - The discriminant is unchanged by translation and is nonzero and divisible by $p^{n-1}$ for a polynomial admitting a $p$-Eisenstein shift; the proof of Theorem 9 uses this to bound the primes appearing in a coefficient box.
 - Counting reductions of the form $c(X-j)^n$ over the field with $p$ elements, together with the [Prime number theorem](../../../../NumberTheory/distribution-of-primes/prime-number-theorem/prime-number-theorem/prime-number-theorem.md), yields the required tail estimate for $n\ge3$ (pp. 5–6).

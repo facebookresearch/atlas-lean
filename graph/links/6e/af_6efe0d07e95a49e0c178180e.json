@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/step-unique.md"}], "id": "af_6efe0d07e95a49e0c178180e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.MultiHeadAutomaton.IsDeterministic.step_unique"}}]}

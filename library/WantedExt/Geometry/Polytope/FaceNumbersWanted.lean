@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.Polytope.BoundaryComplex
+public import MathlibExt.Geometry.Polytope.EulerPoincare
 public import MathlibExt.Combinatorics.CyclicPolytopeFaceCount
 
 /-!
@@ -28,16 +29,6 @@ open MathlibExt.Combinatorics.UpperBoundSimplicialSpheresWanted.Combinatorics
 open UpperBoundSimplicialSpheresProblem (cyclicPolytopeFaceCount)
 
 namespace MathlibExt.Geometry.Polytope.FaceNumbersWanted
-
-/-- **Euler–Poincaré relation.** For every nonempty finite set `s` of points in `ℝ^n`, the face
-numbers of the polytope `P = conv s`, of dimension `d = dim P`, satisfy
-`f_0 - f_1 + f_2 - ⋯ + (-1)^d f_d = 1`, where `f_d = 1` counts `P` itself. Equivalently
-`f_0 - f_1 + ⋯ + (-1)^{d-1} f_{d-1} = 1 + (-1)^{d-1}`, the form in G. M. Ziegler,
-"Face numbers of 4-polytopes and 3-spheres", Proc. ICM 2002, Section 2 (arXiv:math/0208073);
-for `d = 3` this is Euler's equation `f_0 - f_1 + f_2 = 2`. -/
-theorem_wanted euler_poincare {n : ℕ} (s : Finset (EuclideanSpace ℝ (Fin n)))
-    (hs : s.Nonempty) :
-    ∑ k ∈ Finset.range (dim s + 1), (-1 : ℤ) ^ k * (faceNumber s k : ℤ) = 1
 
 /-- **Steinitz's lemma: the f-vectors of 3-polytopes.** A triple `(f₀, f₁, f₂)` of natural
 numbers is the f-vector of a 3-dimensional polytope in `ℝ^3` if and only if

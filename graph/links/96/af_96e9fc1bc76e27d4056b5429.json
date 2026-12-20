@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/reduced-splitting-trees/homogeneous-scale-of-ne.md"}], "id": "af_96e9fc1bc76e27d4056b5429", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ReducedSplitting.homogeneousScale_of_ne"}}]}
