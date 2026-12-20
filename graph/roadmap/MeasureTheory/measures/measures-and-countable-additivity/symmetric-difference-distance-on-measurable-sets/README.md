@@ -9,3 +9,4 @@ Changing a set on a null set does not change its distance to any other set. Befo
 ## Statements
 
 - [Extended distance measured by disagreement](extended-distance-measured-by-disagreement.md)
+- [Approximation in measure by a generating ring](approximation-in-measure-by-a-generating-ring.md) — a density criterion for this distance under a finite measure.
