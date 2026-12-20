@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/split-tori/comap-mul-by-n-surjective.md"}], "id": "af_458bbd803f52d07f062dee80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidAlgebra.comap_mulByN_surjective"}}]}

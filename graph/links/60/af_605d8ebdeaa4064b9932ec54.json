@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/enriched-natural-transformations-and-yoneda/graded-input-composition/graded-postcomp-unit.md"}], "id": "af_605d8ebdeaa4064b9932ec54", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.gradedPostcomp_unit"}}]}

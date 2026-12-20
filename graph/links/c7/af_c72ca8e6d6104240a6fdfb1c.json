@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/not-yet-classified/competitive-equilibrium/is-competitive-equilibrium.md"}], "id": "af_c72ca8e6d6104240a6fdfb1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEconomy.IsCompetitiveEquilibrium"}}]}

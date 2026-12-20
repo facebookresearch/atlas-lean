@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/neg-binomial-pmf-zero-left.md"}], "id": "af_d452d4cbd5f8221bab440a5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.negBinomialPMF_zero_left"}}]}

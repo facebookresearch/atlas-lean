@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/even-odd/expand-contract-two-add-x-mul-expand-div.md"}], "id": "af_8c871eeb95f95e1a43eee308", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.expand_contract_two_add_X_mul_expand_divX_contract_two"}}]}

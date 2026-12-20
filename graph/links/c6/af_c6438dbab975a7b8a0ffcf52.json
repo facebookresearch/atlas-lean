@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/of-head.md"}], "id": "af_c6438dbab975a7b8a0ffcf52", "object": [{"location": {"declaration": "Cslib.Language.LBABoundary.ofHead"}}]}

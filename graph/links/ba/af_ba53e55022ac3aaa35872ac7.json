@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/meromorphic-torsor-completion/global-to-local.md"}], "id": "af_ba53e55022ac3aaa35872ac7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletion.globalToLocal"}}]}

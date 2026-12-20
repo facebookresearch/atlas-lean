@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/germline-de-novo-mutation-rates/phasing-law.md"}], "id": "af_ce0b9a960307a58e4a38768b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.PhasedDeNovoMutations.phasingLaw"}}]}

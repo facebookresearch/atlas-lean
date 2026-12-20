@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conflict-serializability/history-precedence-edge.md"}], "id": "af_d90dc3792f3fe0fad13d8f3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.HistoryPrecedenceEdge"}}]}

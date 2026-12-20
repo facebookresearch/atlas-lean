@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fields-electromagnetism/electromagnetic-fields-and-waves/ohm-s-law-for-a-uniform-conductor/uniform-axial-field.md"}], "id": "af_04c07ad27496cc7b8246a029", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.UniformOhmicBar.uniformAxialField"}}]}

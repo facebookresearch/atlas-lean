@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/inventory-transport-and-spatial-models/bellman-costs-for-inventory-models/expected-cost.md"}], "id": "af_c8f67eef76ccd488616f00b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.OperationsResearch.Inventory.expectedCost"}}]}

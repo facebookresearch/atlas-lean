@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/dijkstra-s-algorithm/total.md"}], "id": "af_e693f0eb286fb80a8367a1f3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.DijkstraCost.total"}}]}

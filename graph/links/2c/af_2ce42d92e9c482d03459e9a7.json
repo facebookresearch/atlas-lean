@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/logistic-branching-processes/slow-generator.md"}], "id": "af_2ce42d92e9c482d03459e9a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LogisticBranching.slowGenerator"}}]}

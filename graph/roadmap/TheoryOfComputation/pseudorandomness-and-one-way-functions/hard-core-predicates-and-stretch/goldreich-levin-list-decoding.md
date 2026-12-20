@@ -11,8 +11,8 @@ belongs to $L$, simultaneously for all such $x$ (Goldreich 2008, Theorem 7.8).
 Statement prerequisites:
 
 - [Inner product modulo 2](../goldreich-levin-theorem/xor-dot.md)
-- [Local decoding of the Hadamard code](../../../InformationTheory/error-correcting-codes/hadamard-code-local-decoding.md)
-- [List-decodable code](../../../InformationTheory/error-correcting-codes/list-decoding/is-list-decodable.md)
+- [Local decoding of the Hadamard code](../../../InformationTheory/error-correcting-codes/local-testing-and-decoding/hadamard-code-local-decoding.md)
+- [List-decodable code](../../../InformationTheory/error-correcting-codes/list-decoding-bounds/list-decoding/is-list-decodable.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/lex-min-orientation/lmo-vert-step-left-of-min-col.md"}], "id": "af_7e6d2192056aa422164f1f98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.lmo_vertStep_left_of_minCol"}}]}

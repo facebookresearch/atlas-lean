@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/categorical-topology/compact-open-homotopy-pullbacks/homotopy-fiber-path.md"}], "id": "af_b9114f323d68c01fc22cf961", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.homotopyFiberPath"}}]}

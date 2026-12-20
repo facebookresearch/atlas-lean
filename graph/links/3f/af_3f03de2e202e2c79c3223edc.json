@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/context-free-hypergrammars/cfhg.md"}], "id": "af_3f03de2e202e2c79c3223edc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.ContextFreeHypergrammar.CFHG"}}]}

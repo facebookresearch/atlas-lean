@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/poisson-integral-formula-on-a-disc/poisson-kernel-nonneg.md"}], "id": "af_b90eb7ee4028873a5a5ed411", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "poissonKernel_nonneg"}}]}

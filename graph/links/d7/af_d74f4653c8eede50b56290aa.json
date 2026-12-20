@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/markov-chain-sampling-of-rna-plane-trees/pair-proposal.md"}], "id": "af_d74f4653c8eede50b56290aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.RnaGibbsRelaxationWanted.pairProposal"}}]}

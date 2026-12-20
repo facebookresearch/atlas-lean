@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/bernstein-approximation/bernstein-polynomials/eval-eq-sum-bernstein.md"}], "id": "af_3c692c64c76ff6a1b12b5324", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "bernsteinPolynomial.eval_eq_sum_bernstein"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/homotopy-theory/serre-fibrations/is-serre-fibration-of-is-covering-map.md"}], "id": "af_18e00522a6c2e6ea1eb3e871", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousMap.isSerreFibration_of_isCoveringMap"}}]}

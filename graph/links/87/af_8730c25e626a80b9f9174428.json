@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/noisy-linearity/le-noisy-linearity-cubic-of-acceptance.md"}], "id": "af_8730c25e626a80b9f9174428", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.le_noisyLinearity_cubic_of_acceptance"}}]}

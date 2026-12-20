@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/fault-detection-with-test-points/graph.md"}], "id": "af_946fdac35bfb8b63732b155b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.FaultDetectionWithTestPoints.Graph"}}]}

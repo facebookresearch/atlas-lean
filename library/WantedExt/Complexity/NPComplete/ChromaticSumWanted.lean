@@ -24,6 +24,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.PNat.Basic
 public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.ChromaticSumDefs
 
 @[expose] public section
 
@@ -58,33 +59,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+CHROMATIC SUM membership in NP is proved by `chromaticSum_mem_NP` in
+`CSLibExt.Complexity.NPComplete.ChromaticSumMemNP`. This module targets the remaining
+polynomial-time many-one reduction from SAT.
 -/
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`
-(`GraphColoring.WellFormed`), and `0 < K`. -/
-def WellFormed (i : GraphColoringInstance) : Prop :=
-  GraphColoring.WellFormed i ∧ 0 < i.2.2
-
-/-- Some proper coloring of the graph by positive integers has sum at most `K`. -/
-def ChromaticSumFeasible (i : GraphColoringInstance) : Prop :=
-  ∃ c : (Graph i).Coloring ℕ+, ∑ v, (c v : ℕ) ≤ i.2.2
-
-open Classical in
-/-- CHROMATIC SUM as a decision problem over bitstrings. -/
-noncomputable def chromaticSumDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ ChromaticSumFeasible i)
-  | none => false
-
-/-- **CHROMATIC SUM belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted chromaticSum_mem_NP :
-    chromaticSumDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CHROMATIC SUM.** The reduction is polynomial-time and preserves the decision
 on every bit string.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/classical-stationary-splittings/is-unit-det-lower-with-diagonal.md"}], "id": "af_05fb34f6ec9b9b39d61e4940", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.Splitting.isUnit_det_lowerWithDiagonal"}}]}

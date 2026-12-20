@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/two-s-complement-subtraction-and-overflow/ripple-carry-adder-no-borrow.md"}], "id": "af_bf0cee457f8ccdc2f5e1c81d", "object": [{"location": {"declaration": "Cslib.Circuits.rippleCarryAdder_noBorrow"}}]}

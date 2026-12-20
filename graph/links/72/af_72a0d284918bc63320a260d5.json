@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/edge-pullback/pullback-edges-id.md"}], "id": "af_72a0d284918bc63320a260d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimplexCategory.pullbackEdges_id"}}]}

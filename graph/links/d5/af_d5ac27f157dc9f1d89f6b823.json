@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/to-explicit-game-payoff-one.md"}], "id": "af_d5ac27f157dc9f1d89f6b823", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExplicitBimatrix.toExplicitGame_payoff_one"}}]}
