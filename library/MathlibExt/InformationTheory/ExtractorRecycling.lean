@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.FiniteStatisticalDistance
 public import MathlibExt.Probability.FiniteDist
+public import MathlibExt.InformationTheory.ExtractorSamplerTradeoff
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 import MathlibExt.Probability.FiniteTransport
 import Mathlib.Algebra.BigOperators.Field
@@ -33,43 +34,25 @@ namespace InformationTheory.ExtractorRecycling
 
 open Finset Fintype
 open MathlibExt.Probability.FiniteDist (IsDist)
-open MathlibExt.Probability.MarkovMixing (tvDist)
+open MathlibExt.Probability.MarkovMixing (tvDist tvDist_eq_sum_abs_sub_div_two)
 open MathlibExt.Probability.FiniteStatisticalDistance (sharedMass tvDist_sharedMass)
 
 variable {A Z B V : Type*} [Fintype A] [Fintype Z] [Fintype B] [Fintype V]
 
-/-- **Output mass with an independent uniform seed.**
-For finite input, seed and output alphabets $A,Z,B$, a table $E:A\times Z\to B$ and input
-mass function $p$, the mass at $b$ is the sum over $a$ of $p(a)$ times the fraction of seeds
-$z$ with $E(a,z)=b$. This is a probability law on $B$ when $p$ is nonnegative with total mass
-one and $Z$ is nonempty.
-
-Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, Lemma 16.49 and equation (21), p. 314,
-<https://theory.cs.princeton.edu/complexity/book.pdf>.
-For binary strings with an $s$-bit disclosure the text recycles an ordinary extractor at error
-$\varepsilon/2$ and entropy threshold $n-(s+1)-\log_2(1/\varepsilon)$ to obtain joint error at
-most $\varepsilon$. The finite-alphabet real mass table and its zero-denominator convention
-are defined here. -/
-noncomputable def seededMass [DecidableEq B] (E : A → Z → B) (p : A → ℝ) (b : B) : ℝ :=
+-- The seed-counting form of `ExtractorSampler.law`, used inside the proofs below.
+private noncomputable def seededMass [DecidableEq B] (E : A → Z → B) (p : A → ℝ) (b : B) : ℝ :=
   ∑ x, p x * ((univ.filter fun z ↦ E x z = b).card / (card Z : ℝ))
 
-/-- **Ordinary extraction at an atom cap.**
-For finite alphabets and $K>0$, a seeded map $E:A\times Z\to B$ meets the guarantee at $K,\eta$
-if, for every normalized nonnegative input mass with every atom at most $1/K$, the output with
-an independent uniform seed is within total variation $\eta$ of uniform on $B$. Thus $K=2^k$
-corresponds to $k$ bits of min-entropy. The seed is not part of the observed output.
-
-Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, Lemma 16.49 and equation (21), p. 314,
-<https://theory.cs.princeton.edu/complexity/book.pdf>.
-For binary strings with an $s$-bit disclosure the text recycles an ordinary extractor at error
-$\varepsilon/2$ and entropy threshold $n-(s+1)-\log_2(1/\varepsilon)$ to obtain joint error at
-most $\varepsilon$. The all-source atom-cap formulation on general finite alphabets is
-specified here instead of the source's bitstring min-entropy parameter. -/
-def Extracts [DecidableEq B] (E : A → Z → B) (K η : ℝ) : Prop :=
-  ∀ p : A → ℝ, IsDist p → (∀ x, p x ≤ 1 / K) →
-    tvDist (seededMass E p) (fun _ ↦ 1 / (card B : ℝ)) ≤ η
+omit [Fintype B] in
+private theorem law_eq [DecidableEq B] (E : A → Z → B) (p : A → ℝ) :
+    ExtractorSampler.law E p = seededMass E p := by
+  funext b
+  unfold ExtractorSampler.law ExtractorSampler.mean seededMass
+  refine sum_congr rfl fun x _ ↦ ?_
+  congr 2
+  rw [Finset.card_filter, Nat.cast_sum]
+  refine sum_congr rfl fun z _ ↦ ?_
+  by_cases h : E x z = b <;> simp [h]
 
 private theorem sum_counts {X Y : Type*} [Fintype X] [Fintype Y] [DecidableEq Y] (f : X → Y) :
     (∑ v, ((univ.filter fun x ↦ f x = v).card : ℝ)) = card X := by
@@ -88,6 +71,12 @@ private theorem seeded_dist [Nonempty Z] [DecidableEq B] (E : A → Z → B) {p 
   intro x
   refine ⟨fun _ ↦ by positivity, ?_⟩
   rw [← sum_div, sum_counts, div_self (by exact_mod_cast Fintype.card_ne_zero : (card Z : ℝ) ≠ 0)]
+
+private theorem extracts [DecidableEq B] {E : A → Z → B} {K η : ℝ}
+    (hE : ExtractorSampler.Extractor E (1 / K) η) {p : A → ℝ} (hp : IsDist p)
+    (hK : ∀ x, p x ≤ 1 / K) : tvDist (seededMass E p) (fun _ ↦ 1 / (card B : ℝ)) ≤ η := by
+  rw [tvDist_eq_sum_abs_sub_div_two, ← law_eq]
+  exact hE p (fun x ↦ ⟨hp.1 x, hK x⟩) hp.2
 
 /-- **Uniform input conditioned on a revealed fiber.**
 On a finite input alphabet $A$, revealing $f(x)=v$ restricts a uniform draw to the fiber of
@@ -137,12 +126,13 @@ For binary strings with an $s$-bit disclosure the text recycles an ordinary extr
 $\varepsilon/2$ and entropy threshold $n-(s+1)-\log_2(1/\varepsilon)$ to obtain joint error at
 most $\varepsilon$. Equation (21) disintegrates the bitstring law; the finite-alphabet
 identity with zero-weight empty fibers is proved here. -/
-theorem joint_tv_eq [DecidableEq B] [DecidableEq V]
-    (f : A → V) (E : A → Z → B) :
-    tvDist (seededMass (fun x z ↦ (f x, E x z)) (fun _ ↦ 1 / (card A : ℝ)))
-      (seededMass (fun x (w : B) ↦ (f x, w)) (fun _ ↦ 1 / (card A : ℝ))) =
+theorem joint_tv_eq [DecidableEq V] (f : A → V) (E : A → Z → B) :
+    tvDist (ExtractorSampler.law (fun x z ↦ (f x, E x z)) (fun _ ↦ 1 / (card A : ℝ)))
+      (ExtractorSampler.law (fun x (w : B) ↦ (f x, w)) (fun _ ↦ 1 / (card A : ℝ))) =
     ∑ v, ((univ.filter fun x ↦ f x = v).card / (card A : ℝ)) *
-      tvDist (seededMass E (fiberMass f v)) (fun _ ↦ 1 / (card B : ℝ)) := by
+      tvDist (ExtractorSampler.law E (fiberMass f v)) (fun _ ↦ 1 / (card B : ℝ)) := by
+  classical
+  simp only [law_eq]
   let π (v : V) := ((univ.filter fun x ↦ f x = v).card / (card A : ℝ))
   have hact : seededMass (fun x z ↦ (f x, E x z)) (fun _ ↦ 1 / (card A : ℝ)) =
       sharedMass π (fun v ↦ seededMass E (fiberMass f v)) := funext fun ⟨v,b⟩ ↦ fiber_at E f v b
@@ -198,12 +188,16 @@ For binary strings with an $s$-bit disclosure the text recycles an ordinary extr
 $\varepsilon/2$ and entropy threshold $n-(s+1)-\log_2(1/\varepsilon)$ to obtain joint error at
 most $\varepsilon$. The rounded finite-alphabet loss $|V|\max\{\lceil K\rceil-1,0\}/|A|$ is
 proved here, not quoted from the text. -/
-theorem recycling_bound [Nonempty A] [Nonempty Z] [Nonempty B] [DecidableEq B] [DecidableEq V]
-    (f : A → V) (E : A → Z → B) {K η : ℝ} (hK : 0 < K) (hη : 0 ≤ η) (hE : Extracts E K η) :
-    tvDist (seededMass (fun x z ↦ (f x, E x z)) (fun _ ↦ 1 / (card A : ℝ)))
-      (seededMass (fun x (w : B) ↦ (f x, w)) (fun _ ↦ 1 / (card A : ℝ))) ≤
+theorem recycling_bound [Nonempty A] [Nonempty Z] [Nonempty B]
+    (f : A → V) (E : A → Z → B) {K η : ℝ} (hK : 0 < K) (hη : 0 ≤ η)
+    (hE : ExtractorSampler.Extractor E (1 / K) η) :
+    tvDist (ExtractorSampler.law (fun x z ↦ (f x, E x z)) (fun _ ↦ 1 / (card A : ℝ)))
+      (ExtractorSampler.law (fun x (w : B) ↦ (f x, w)) (fun _ ↦ 1 / (card A : ℝ))) ≤
       η + card V * ((⌈K⌉₊ - 1 : ℕ) : ℝ) / card A := by
+  let := Classical.decEq V
+  let := Classical.decEq B
   rw [joint_tv_eq]
+  simp only [law_eq]
   let c (v : V) := (univ.filter fun x ↦ f x = v).card
   let π (v : V) := (c v : ℝ) / card A
   let D (v : V) := tvDist (seededMass E (fiberMass f v)) (fun _ ↦ 1 / (card B : ℝ))
@@ -215,7 +209,7 @@ theorem recycling_bound [Nonempty A] [Nonempty Z] [Nonempty B] [DecidableEq B] [
     by_cases hgood : ⌈K⌉₊ ≤ c v
     · have hk := (Nat.ceil_le).1 hgood
       have hv : 0 < c v := by exact_mod_cast hK.trans_le hk
-      have hD := hE _ (fiber_dist f v hv) (fun x ↦ by
+      have hD := extracts hE (fiber_dist f v hv) (fun x ↦ by
         unfold fiberMass; split
         · exact one_div_le_one_div_of_le hK hk
         · positivity)
@@ -251,9 +245,11 @@ Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approa
 <https://theory.cs.princeton.edu/complexity/book.pdf>. -/
 theorem recycling_bits {n s t m : ℕ} (f : (Fin n → Bool) → (Fin s → Bool))
     (E : (Fin n → Bool) → (Fin t → Bool) → (Fin m → Bool)) {ε : ℝ} (hε : 0 < ε)
-    (hE : Extracts E ((2 : ℝ) ^ ((n : ℝ) - (s + 1 : ℕ) - Real.logb 2 (1 / ε))) (ε / 2)) :
-    tvDist (seededMass (fun x z ↦ (f x, E x z)) (fun _ ↦ 1 / (2 : ℝ) ^ n))
-      (seededMass (fun x (w : Fin m → Bool) ↦ (f x, w)) (fun _ ↦ 1 / (2 : ℝ) ^ n)) ≤ ε := by
+    (hE : ExtractorSampler.Extractor E
+      (1 / (2 : ℝ) ^ ((n : ℝ) - (s + 1 : ℕ) - Real.logb 2 (1 / ε))) (ε / 2)) :
+    tvDist (ExtractorSampler.law (fun x z ↦ (f x, E x z)) (fun _ ↦ 1 / (2 : ℝ) ^ n))
+      (ExtractorSampler.law (fun x (w : Fin m → Bool) ↦ (f x, w)) (fun _ ↦ 1 / (2 : ℝ) ^ n)) ≤
+      ε := by
   let K := (2 : ℝ) ^ ((n : ℝ) - (s + 1 : ℕ) - Real.logb 2 (1 / ε))
   have hK : 0 < K := Real.rpow_pos_of_pos (by norm_num) _
   have heq : K = ε * (2 : ℝ) ^ n / (2 * (2 : ℝ) ^ s) := by
