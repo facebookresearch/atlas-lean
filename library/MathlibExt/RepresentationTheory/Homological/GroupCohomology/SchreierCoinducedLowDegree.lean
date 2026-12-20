@@ -152,18 +152,18 @@ def schreierCoinducedCocycleOne (A : Rep k G) (T : H.RightTransversal)
         (f (T.schreierFactor (T.2.equiv (x * g₁)).2 g₂)) +
       A.ρ ((T.2.equiv x).1 : G) (f (T.schreierFactor (T.2.equiv x).2 g₁))
   rw [transversal_equiv_mul_right, T.schreierFactor_mul]
-  have hf := (mem_cocycles₁_iff _).1 f.2
-    (T.schreierFactor (T.2.equiv x).2 g₁)
-    (T.schreierFactor (T.schreierRep (T.2.equiv x).2 g₁) g₂)
   let h₀ : G := ((T.2.equiv x).1 : G)
   let a : H := T.schreierFactor (T.2.equiv x).2 g₁
   let b : H := T.schreierFactor (T.schreierRep (T.2.equiv x).2 g₁) g₂
-  have hf' : (f : H → A) (a * b) =
-      A.ρ (a : G) ((f : H → A) b) + (f : H → A) a := by
-    simpa only [a, b, Rep.res_obj_ρ, MonoidHom.comp_apply] using hf
+  let f₀ : H → A := f.1
+  have hf := (mem_cocycles₁_iff (f.1 : H → res H.subtype A)).1 f.2 a b
+  rw [Rep.coe_res_obj_ρ'] at hf
+  have hf_read : (f : H → A) = f₀ := rfl
+  have ha_read : H.subtype a = (a : G) := Subgroup.subtype_apply a
   change A.ρ h₀ ((f : H → A) (a * b)) =
     A.ρ (h₀ * (a : G)) ((f : H → A) b) + A.ρ h₀ ((f : H → A) a)
-  simpa only [map_add, map_mul, mul_apply_eq_comp] using congrArg (A.ρ h₀) hf'
+  rw [hf_read, ← ha_read]
+  simpa only [f₀, map_add, map_mul, mul_apply_eq_comp] using congrArg (A.ρ h₀) hf
 
 /-- **Schreier two-cochains with coinduced coefficients**
 
@@ -272,21 +272,21 @@ def schreierCoinducedCocycleTwo (A : Rep k G) (T : H.RightTransversal)
         T.schreierFactor (T.schreierRep (T.2.equiv x).2 g₁) (g₂ * g₃)))
   rw [transversal_equiv_mul_right, T.schreierFactor_mul, T.schreierRep_mul,
     T.schreierFactor_mul]
-  have hf := (mem_cocycles₂_iff _).1 f.2
-    (T.schreierFactor (T.2.equiv x).2 g₁)
-    (T.schreierFactor (T.schreierRep (T.2.equiv x).2 g₁) g₂)
-    (T.schreierFactor (T.schreierRep (T.schreierRep (T.2.equiv x).2 g₁) g₂) g₃)
   let h₀ : G := ((T.2.equiv x).1 : G)
   let a : H := T.schreierFactor (T.2.equiv x).2 g₁
   let b : H := T.schreierFactor (T.schreierRep (T.2.equiv x).2 g₁) g₂
   let c : H := T.schreierFactor (T.schreierRep (T.schreierRep (T.2.equiv x).2 g₁) g₂) g₃
-  have hf' : (f : H × H → A) (a * b, c) + (f : H × H → A) (a, b) =
-      A.ρ (a : G) ((f : H × H → A) (b, c)) + (f : H × H → A) (a, b * c) := by
-    simpa only [a, b, c, Rep.res_obj_ρ, MonoidHom.comp_apply] using hf
-  change A.ρ h₀ ((f : H × H → A) (a * b, c)) + A.ρ h₀ ((f : H × H → A) (a, b)) =
+  let f₀ : H × H → A := f.1
+  have hf := (mem_cocycles₂_iff (f.1 : H × H → res H.subtype A)).1 f.2 a b c
+  rw [Rep.coe_res_obj_ρ'] at hf
+  have hf_read : (f : H × H → A) = f₀ := rfl
+  have ha_read : H.subtype a = (a : G) := Subgroup.subtype_apply a
+  change A.ρ h₀ ((f : H × H → A) (a * b, c)) +
+      A.ρ h₀ ((f : H × H → A) (a, b)) =
     A.ρ (h₀ * (a : G)) ((f : H × H → A) (b, c)) +
       A.ρ h₀ ((f : H × H → A) (a, b * c))
-  simpa only [map_add, map_mul, mul_apply_eq_comp] using congrArg (A.ρ h₀) hf'
+  rw [hf_read, ← ha_read]
+  simpa only [f₀, map_add, map_mul, mul_apply_eq_comp] using congrArg (A.ρ h₀) hf
 
 /-- **A coinduced weighted value depends only on its right coset**
 
@@ -510,7 +510,8 @@ private theorem identity_transversal_step (T : H.RightTransversal) (h : H) :
     ((((T.2.equiv (1 : G)).1⁻¹ * h * ((T.2.equiv (1 : G)).1⁻¹)⁻¹ : H) : G)) *
       ((T.2.equiv (1 : G)).2 : G)
   rw [identity_transversal_value]
-  group
+  simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv, mul_assoc,
+    mul_inv_cancel, mul_one]
 
 omit [H.FiniteIndex] [DecidableRel (QuotientGroup.rightRel H)] in
 /-- **Shapiro recovers the original one-cocycle class**
