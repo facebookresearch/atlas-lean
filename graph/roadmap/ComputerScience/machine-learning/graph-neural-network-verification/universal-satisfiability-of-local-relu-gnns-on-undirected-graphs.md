@@ -31,8 +31,8 @@ The fields are $n$, the layer count $L$, the dimensions from layer $0$ to $L$, $
 
 - [Local modal formulas with two-hop Presburger quantifiers](local-two-hop-presburger-formulas.md)
 - [Local ReLU GNNs express local two-hop formulas](two-hop-formulas-in-local-relu-gnns.md)
-- [Mapping reductions are computed by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
