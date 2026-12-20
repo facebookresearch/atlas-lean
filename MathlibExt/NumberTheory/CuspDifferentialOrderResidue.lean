@@ -33,10 +33,13 @@ private lemma qparam_deriv (h : ℝ) (z : ℂ) :
   simpa using H.deriv
 
 /-- **A cusp coordinate shifts the order of a differential and determines its residue.**
-For the exponential parameter of width $h$, the differential with upstairs coefficient $F(q)$
-has downstairs coefficient $(h/2\pi i)^kF(q)/q^k$. Its order at the cusp is shifted by $-k$.
-For one differential the residue is $h/2\pi i$ times the constant Laurent coefficient (the circle
-mean). At a holomorphic cusp it therefore vanishes exactly when the constant term vanishes.
+Let $h>0$ and $k\in\mathbb N$, and let $F$ be meromorphic at $0$ with finite order $m\in\mathbb Z$
+there. Write $q(z)=e^{2\pi i z/h}$ for the exponential parameter of width $h$, $c=h/(2\pi i)$
+and $g_j(q)=c^jF(q)/q^j$. Then $g_k(q(z))\,q'(z)^k=F(q(z))$ for every $z\in\mathbb C$, and the
+order of $g_k$ at $0$ is $m-k$. For every $r>0$ such that $F$ is complex differentiable on
+$0<|q|\le r$, the residue of $g_1$ at $0$ is $c$ times the mean of $F$ over the circle
+$|q|=r$. If $F$ is analytic at $0$, then $\operatorname{Res}_0(g_1)=hF(0)/(2\pi i)$, and this
+residue is zero if and only if $F(0)=0$.
 
 Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf),
 version 1.31, Lemma 4.11(b), p. 52. The residue statements are derived here from this pullback
