@@ -16,7 +16,7 @@ The proof has two independent parts: [COMMUNICATION COMPLEXITY belongs to NP](co
 - [COMMUNICATION COMPLEXITY belongs to NP](communication-complexity-mem-np.md)
 - [SAT reduces to COMMUNICATION COMPLEXITY](sat-dec-poly-many-one-red-communication.md)
 - [Cook–Levin theorem](../../np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

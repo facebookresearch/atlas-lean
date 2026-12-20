@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/dcl-system-hier-eq.md"}], "id": "af_164aeeba9fdf09f4a4e599e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.dclSystem_hierEq"}}]}

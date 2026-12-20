@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-nat-cast/nat-cast-ne-zero-of-algebra.md"}], "id": "af_4e85451ae8379dd8b667fcc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsUnit.natCast_ne_zero_of_algebra"}}]}

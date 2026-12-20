@@ -20,7 +20,7 @@ and zero outside $(-x_e, x_e)$. As the dimensionless persistence ratio $\gamma /
 
 - [One-dimensional run-and-tumble (telegrapher) process](one-dimensional-run-and-tumble-process.md)
 - [Kac's telegrapher equation and its diffusive scaling limit](kac-telegrapher-equation-and-diffusive-limit.md)
-- [Beta density integrates to one](../../../distributions/continuous/beta-distribution/integral-beta-pdfreal.md)
+- [Beta density integrates to one](../../../distributions/continuous/beta-laws-and-order-statistics/beta-distribution/integral-beta-pdfreal.md)
 
 ## Sources
 

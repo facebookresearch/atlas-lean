@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/dual-games-and-group-proportionality/shapley-formula-dual-game.md"}], "id": "af_0874ba96610474870469e06d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyValue.shapleyFormula_dualGame"}}]}

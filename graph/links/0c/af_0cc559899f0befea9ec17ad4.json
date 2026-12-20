@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/threshold-influence-univ.md"}], "id": "af_0cc559899f0befea9ec17ad4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GraphInfluenceModels.thresholdInfluence_univ"}}]}

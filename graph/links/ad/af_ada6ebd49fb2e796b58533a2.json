@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/strict-mono-herbrand-function.md"}], "id": "af_ada6ebd49fb2e796b58533a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.strictMono_herbrandFunction"}}]}

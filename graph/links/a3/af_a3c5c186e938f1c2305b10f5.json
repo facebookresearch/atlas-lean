@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/geometric-function-theory/univalent-functions/brennan-integrability/upper-bound-four.md"}], "id": "af_a3c5c186e938f1c2305b10f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.BrennanIntegrabilityWanted.upperBoundFour"}}]}

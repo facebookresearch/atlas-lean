@@ -14,7 +14,7 @@ by any union of conjunctive queries.
 ## Depends on
 
 - [Datalog programs and the immediate consequence operator](datalog-programs-and-the-immediate-consequence-operator.md)
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Answers of a conjunctive query](../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 
 ## Proof depends on
 

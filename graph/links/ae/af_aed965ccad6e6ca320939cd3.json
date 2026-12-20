@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/real-advice-stream/unary-machine.md"}], "id": "af_aed965ccad6e6ca320939cd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.RealAdvice.unary_machine"}}]}

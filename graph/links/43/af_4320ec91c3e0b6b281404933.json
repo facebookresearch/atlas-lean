@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/epistasis-in-metabolic-networks/is-two-port-module.md"}], "id": "af_4320ec91c3e0b6b281404933", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.EpistasisPropagationWanted.IsTwoPortModule"}}]}

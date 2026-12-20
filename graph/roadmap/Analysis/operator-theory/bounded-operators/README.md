@@ -2,6 +2,7 @@
 
 General bounded operators: Douglas lemma, direct sums, strong and weak operator convergence, uniform boundedness, Hellinger–Toeplitz, invariant subspaces (Lomonosov), hypercyclicity criteria, Wold decomposition.
 
+- [Weak operator convergence by matrix coefficients](weak-operator-convergence-by-matrix-coefficients/README.md)
 - [Operator norms, open mapping and uniform boundedness](operator-norms-open-mapping-uniform-boundedness/README.md)
 - [Invariant subspaces, orbits and hypercyclicity](invariant-subspaces-and-orbits/README.md)
 - [Density of invertible operators](density-of-invertible-operators/README.md)

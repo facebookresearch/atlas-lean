@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/online-classification-mistake-bounds-littlestone-dimension/perceptron/run-invariant.md"}], "id": "af_3d3130bd1ad116b04b206afc", "object": [{"location": {"declaration": "Cslib.MachineLearning.Perceptron.run_invariant"}}]}

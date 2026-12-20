@@ -9,3 +9,5 @@ Divisor sums, totients, Möbius and multiplicative functions, their mean values 
 - [Arithmetic derivative](arithmetic-derivative/README.md)
 - [The LCM product identity](lcm-product-identity.md)
 - [Restricted-growth labels from the arithmetic derivative (conjecture)](oeis-a379240/README.md)
+
+- [Abel summation with a differentiable weight](abel-summation-with-a-differentiable-weight/README.md)

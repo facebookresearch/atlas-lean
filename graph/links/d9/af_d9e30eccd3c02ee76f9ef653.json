@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-sigma-protocols/sigma-protocol-language-reductions/sigma-protocols-along-language-reductions.md"}], "id": "af_d9e30eccd3c02ee76f9ef653", "object": [{"location": {"declaration": "Cslib.Crypto.Identification.SigmaProtocol.derive_properties"}}]}

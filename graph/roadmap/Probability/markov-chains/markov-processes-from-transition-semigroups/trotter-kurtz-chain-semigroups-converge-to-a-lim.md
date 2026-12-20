@@ -8,7 +8,7 @@ then for every $f\in C(E)$ and every $t_0<\infty$,
 
 $$\sup_{0\le t\le t_0}\bigl\|T_N^{\lfloor a_Nt\rfloor}f-T(t)f\bigr\|_\infty\longrightarrow0.$$
 
-The neutral Wright–Fisher chain is an instance: [$\lfloor tM\rfloor$ generations of the chain with $M$ gene copies converge to the diffusion semigroup](../../../Biology/population-genetics/diffusion-theory/wright-fisher-semigroup-and-moment-duality/tendsto-wf-step-pow-floor.md).
+The neutral Wright–Fisher chain is an instance: [$\lfloor tM\rfloor$ generations of the chain with $M$ gene copies converge to the diffusion semigroup](../../../Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-semigroup-and-moment-duality/tendsto-wf-step-pow-floor.md).
 
 ## Proof depends on
 

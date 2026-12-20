@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parameter-leibniz/parameter-horn-lifting-iff.md"}], "id": "af_274129533f21a7cf7be1d9d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.parameterHorn_lifting_iff"}}]}
