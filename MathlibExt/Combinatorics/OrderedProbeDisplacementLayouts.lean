@@ -37,13 +37,14 @@ layout score is for a nonwrapping ordered run of occupied positions. -/
 noncomputable def cost {n : ℕ} (slot home : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :=
   ∑ i,(slot i-home (σ i))^2
 
-/-- **Ordered homes minimize quadratic displacements without losing feasibility.** Assume
-both home and slot addresses are nondecreasing, and one bijection places every key forward.
-Pairing by rank is then also feasible. The total displacement is invariant under any
-assignment, but its squared counterpart is least under rank pairing. Equality for another
-permutation holds exactly when its home sequence and the slot sequence are similarly ordered:
-a strict increase in one may not be paired with a strict decrease in the other. The address
-scale can be any real grid. This says nothing about the order of online insertions.
+/-- **Ordered homes minimize quadratic displacements without losing feasibility.** Let the
+slot and home addresses $s_i$, $h_i$ ($i<n$) be nondecreasing real sequences, and let $\sigma$ be
+a forward-feasible bijection: $h_{\sigma(i)}\le s_i$ for every $i$. Then rank pairing is also
+feasible, $h_i\le s_i$ for every $i$, and it compares with this $\sigma$ as follows: the total
+displacements agree, $\sum_i(s_i-h_{\sigma(i)})=\sum_i(s_i-h_i)$; the squared cost of rank
+pairing is at most that of $\sigma$; and the two squared costs are equal if and only if $s$ and
+$h\circ\sigma$ are similarly ordered, that is, $h_{\sigma(i)}<h_{\sigma(j)}$ implies
+$s_i\le s_j$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, static dictionary example, pp. 66–67. The source chooses an injective static address map.
