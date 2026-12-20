@@ -13,7 +13,7 @@ while for $m' < m$ there is a score $f$, for example one whose matrix has $r$ eq
 ## Proof depends on
 
 - [Eckart–Young, best-approximation form](../../../../Probability/linear-models-multivariate/principal-component-analysis/is-least-frobenius-sub-sq.md)
-- [Squared Frobenius norm as the sum of squared singular values](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/sum-sq-singular-values-eq-sum-sq-norm-of.md)
+- [Squared Frobenius norm as the sum of squared singular values](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/sum-sq-singular-values-eq-sum-sq-norm-of.md)
 
 ## Proof sketch
 

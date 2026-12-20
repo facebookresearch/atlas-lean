@@ -2,6 +2,7 @@
 
 L^p and Sobolev spaces of functions: embeddings (Morrey, Rellich, radial, trace), Ehrling, Agmon, Ladyzhenskaya, Gagliardo–Nirenberg and weighted Hardy–Sobolev inequalities, sup-norm bounds by H¹ energy, L^p limits and weak convergence in L^p.
 
+- [Fourier Sobolev spaces on $\mathbb R^n$](fourier-sobolev-spaces/README.md)
 - [Gagliardo–Nirenberg inequality](gagliardo-nirenberg-inequality/README.md)
 - [Radial Sobolev embedding](radial-sobolev-embedding/README.md)
 - [Rellich–Kondrachov theorem](rellich-kondrachov-theorem/README.md)
@@ -10,6 +11,7 @@ L^p and Sobolev spaces of functions: embeddings (Morrey, Rellich, radial, trace)
 - [Sup-norm bounds for high-frequency functions](sup-norm-bounds-for-high-frequency-functions/README.md)
 - [Weighted Hardy–Sobolev inequalities on an annulus](weighted-hardy-sobolev-inequalities-on-an-annulu/README.md)
 - [Agmon's inequality on the line](exists-norm-to-lp-top-le-mul-sqrt-norm-t.md)
+- [Lebesgue measure on $[0,1]$ charges nonempty relatively open sets](is-open-pos-measure-volume-icc.md)
 - [Closed subspaces of $L^2([0,1])$ inside $C([0,1])$ are finite-dimensional](finite-dimensional-of-is-closed-of-le-ra.md)
 - [Ehrling's inequality](ehrling-inequality.md)
 - [Nonlinear interpolation of Lipschitz maps on Lebesgue spaces (Scottish Book Problem 87)](nonlinear-interpolation-lp.md)
@@ -29,3 +31,5 @@ L^p and Sobolev spaces of functions: embeddings (Morrey, Rellich, radial, trace)
 
 - [Sobolev spaces and variational foundations](sobolev-spaces-and-variational-foundations/README.md)
 - [Variational and total variation regularization](variational-and-total-variation-regularization/README.md)
+- [Sobolev characterization by difference quotients](sobolev-characterization-by-difference-quotients/README.md)
+- [Hajłasz–Sobolev norm and two-point controls](hajlasz-sobolev-norm-and-two-point-controls/README.md)
