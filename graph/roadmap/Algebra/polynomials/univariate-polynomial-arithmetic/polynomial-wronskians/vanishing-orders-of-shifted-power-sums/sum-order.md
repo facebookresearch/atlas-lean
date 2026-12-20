@@ -17,7 +17,7 @@ Here $\operatorname{ord}_0(P)$ is the greatest $r$ such that $X^r\mid P$. The su
 
 ## Proof depends on
 
-- [Order at zero of a Wronskian of shifted powers](wronskian-order.md)
+- [Order at zero of a Wronskian of shifted powers](upper-bound-for-the-shifted-power-wronskian.md)
 - [Wronskian of a finite family of polynomials](../polynomial-wronskian.md), for the column of derivatives of a linear combination. Replacing a column by that combination scales the determinant by the corresponding coefficient.
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for Lemma 2.4 (v2, pp. 5–6): in each nonzero determinant term the derivative orders total $\binom{\ell}{2}$, and whenever $f^{(i)}\ne0$ one has $\operatorname{ord}_0(f^{(i)})\ge\operatorname{ord}_0(f)-i$.
 - [Extending a linearly independent set within a larger set](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-linear-indep-on-extension.md), to express a nonzero sum using an independent subfamily. For $d$ retained terms with first index $j$, one has $d\le\ell+1-j$.
