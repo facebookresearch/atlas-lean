@@ -6,17 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# `K₄`-free graphs that arrow the triangle (Erdős Problem 582)
-
-Erdős Problem 582 (Erdős and Hajnal): does there exist a graph `G` which contains no `K₄`, and yet
-any `2`-colouring of the edges produces a monochromatic `K₃`?
--/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.SimpleGraph.Clique
+
+import MathlibExt.GraphTheory.CliqueFreeEdgeRamseyErdosProblem924
+
+/-!
+# `K₄`-free graphs that arrow the triangle (Erdős Problem 582)
+
+We specialize the restricted Ramsey theorem to two colours and cliques of size three.
+Colouring unordered pairs by membership in the red edge set turns the resulting monochromatic
+clique into a triangle in the red graph or in its relative complement. This works even for
+arbitrary `R`, since only pairs adjacent in `G` are inspected on the clique.
+-/
 
 @[expose] public section
 
@@ -48,6 +51,25 @@ monochromatic complete subgraphs in every edge coloring, SIAM J. Appl. Math. (19
 erdosproblems.com/582: existence proved by Folkman; the least order N of such a graph satisfies 21 ≤
 N ≤ 786 (Bikov and Nenov 2020; Lange, Radziszowski and Xu 2014), https://www.erdosproblems.com/582.
 -/
-public theorem_wanted kFourFreeEdgeRamseyForTriangles_holds : kFourFreeEdgeRamseyForTriangles
+public theorem kFourFreeEdgeRamseyForTriangles_holds : kFourFreeEdgeRamseyForTriangles := by
+  classical
+  obtain ⟨n, G, hfree, hmono⟩ :=
+    CliqueFreeEdgeRamseyErdosProblem924Wanted.cliqueFreeEdgeRamseyGraph_holds 2 3 le_rfl le_rfl
+  refine ⟨n, G, hfree, ?_⟩
+  suffices ∀ R : SimpleGraph (Fin n), ¬ R.CliqueFree 3 ∨ ¬ (G \ R).CliqueFree 3 from
+    fun R _ => this R
+  intro R
+  let c : Sym2 (Fin n) → Fin 2 := fun e => if e ∈ R.edgeSet then 0 else 1
+  obtain ⟨s, hs, i, hi⟩ := hmono c
+  have red (x) (hx : x ∈ s) (y) (hy : y ∈ s) (hne : x ≠ y) : R.Adj x y ↔ i = 0 := by
+    rw [← hi x hx y hy hne]
+    simp [c, SimpleGraph.mem_edgeSet]
+  by_cases h : i = 0
+  · left
+    exact fun hf => hf s ⟨fun x hx y hy hne => (red x hx y hy hne).mpr h, hs.card_eq⟩
+  · right
+    refine fun hf => hf s ⟨?_, hs.card_eq⟩
+    intro x hx y hy hne
+    exact ⟨hs.isClique hx hy hne, mt (red x hx y hy hne).mp h⟩
 
 end MathlibExt.GraphTheory.FolkmanGraphExistsErdosProblem582Wanted
