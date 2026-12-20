@@ -9,89 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Combinatorics.Enumerative.Composition
-
-/-!
-# Shade in compositions of integers
-
-Statement from Aubrey Blecher, Arnold Knopfmacher and Michael Mays, *Shade in Compositions of
-Integers*, Journal of Integer Sequences 27 (2024), Article 24.5.6.
-
-A composition `x₁ + ⋯ + x_k` is drawn as a bargraph whose `i`-th column holds `x_i` stacked
-unit cells.  With the sun at infinity in the northwest, a cell outside the bargraph (in a column
-of the bargraph or to the right of it, at height `≥ 1`) is shaded when the diagonal ray towards
-the northwest meets the bargraph: the cell in column `c` at height `h` is shaded iff
-`h > x_c` and some earlier column `j < c` has `x_j ≥ h + (c - j)`.  For example the
-composition `4` has `3 + 2 + 1 = 6` shaded cells, and the compositions of `4` have `13` shaded
-cells in total (Section 1 and Figure 5 of the paper).
--/
+public import MathlibExt.Combinatorics.Enumerative.CompositionShade
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Shade of a composition.** Let $x = (x_0, x_1, \ldots, x_{k-1})$ be a finite list of
-natural numbers (the parts of a composition), drawn as a bargraph whose column $c$ has height
-$x_c$, with $x_c = 0$ for $c \ge k$. A cell $(c, h)$ with column $c \ge 0$ and height $h \ge 1$
-is shaded when $h > x_c$ and $x_j \ge h + (c - j)$ for some column $j < c$. The shade of $x$
-is the number of shaded cells.
-
-Every shaded cell satisfies $c < k + s$ and $h \le s$, where $s = x_0 + \cdots + x_{k-1}$,
-so the number of shaded cells is finite.
-
-Source: Aubrey Blecher, Arnold Knopfmacher and Michael Mays, *Shade in Compositions of
-Integers*, Journal of Integer Sequences 27 (2024), Article 24.5.6, Section 1. -/
-def compositionShade (x : List ℕ) : ℕ :=
-  ∑ c ∈ Finset.range (x.length + x.sum), ∑ h ∈ Finset.Icc 1 x.sum,
-    if x.getD c 0 < h ∧ ∃ j < c, h + (c - j) ≤ x.getD j 0 then 1 else 0
-
-/-- **Total shade of compositions.** For a natural number $n$, the total shade $c(n)$ is the
-sum of the shades of all compositions of $n$.
-
-Source: Aubrey Blecher, Arnold Knopfmacher and Michael Mays, *Shade in Compositions of
-Integers*, Journal of Integer Sequences 27 (2024), Article 24.5.6, Section 2. -/
-def totalCompositionShade (n : ℕ) : ℕ :=
-  ∑ x : Composition n, compositionShade x.blocks
-
-/-- **Shade of the composition 4.** The one-part composition $4$ has shade $6$: its
-bargraph has $6$ shaded cells.
-
-Source: Aubrey Blecher, Arnold Knopfmacher and Michael Mays, *Shade in Compositions of
-Integers*, Journal of Integer Sequences 27 (2024), Article 24.5.6, Figure 5. -/
-theorem compositionShade_four : compositionShade [4] = 6 := by decide
-
-/-- **Shade of the composition 1 + 3.** The composition $1 + 3$ has shade $3$: its bargraph
-has $3$ shaded cells.
-
-All three shaded cells lie to the right of the bargraph.
-
-Source: Aubrey Blecher, Arnold Knopfmacher and Michael Mays, *Shade in Compositions of
-Integers*, Journal of Integer Sequences 27 (2024), Article 24.5.6, Figure 5. -/
-theorem compositionShade_one_three : compositionShade [1, 3] = 3 := by decide
-
-/-- **The total shade bounds the shade of each composition.** For every natural number $n$
-and every composition $x$ of $n$, the shade of $x$ is at most the total shade $c(n)$ of the
-compositions of $n$.
-
-For example, since the composition $4$ has shade $6$, this gives $c(4) \ge 6$.
-
-Source: Aubrey Blecher, Arnold Knopfmacher and Michael Mays, *Shade in Compositions of
-Integers*, Journal of Integer Sequences 27 (2024), Article 24.5.6, Section 2. -/
-theorem compositionShade_le_totalCompositionShade {n : ℕ} (x : Composition n) :
-    compositionShade x.blocks ≤ totalCompositionShade n :=
-  Finset.single_le_sum (f := fun y : Composition n => compositionShade y.blocks)
-    (fun _ _ => Nat.zero_le _) (Finset.mem_univ x)
-
-/-- **Total shade of the compositions of zero.** The total shade $c(0)$ of the compositions
-of $0$ is zero: $c(0) = 0$.
-
-The only composition of $0$ is the empty one, whose bargraph has no shaded cells.
-
-Source: Aubrey Blecher, Arnold Knopfmacher and Michael Mays, *Shade in Compositions of
-Integers*, Journal of Integer Sequences 27 (2024), Article 24.5.6, Section 2. -/
-theorem totalCompositionShade_zero : totalCompositionShade 0 = 0 := by
-  simp [totalCompositionShade, compositionShade]
 
 /-- **Generating function for the total shade of compositions.** Let $c(n)$ be the total
 shade of the compositions of $n$, and let $q$ be a real number with $0 < q < 1/4$. For natural
