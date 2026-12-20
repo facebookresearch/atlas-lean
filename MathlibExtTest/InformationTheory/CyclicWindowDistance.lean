@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Distance of cyclic window reads
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definition 5.2, p. 133; Proposition 5.15, p. 140. Vadhan defines symbolwise Hamming distance and proves a distance guarantee for field evaluations. Cyclic window reads and their sharp expansion law are derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definition 5.2, p. 133; Proposition 5.15, p. 140; §5.2.4, Equation (5.5), p. 147, with Construction 5.21, p. 145. Vadhan defines symbolwise Hamming distance, proves a distance guarantee for field evaluations, and uses cyclic window reads of evaluation words. The sharp expansion law for window disagreements is derived here. -/
 
 open MathlibExt.InformationTheory.CyclicWindowDistance Finset
 namespace CyclicWindowDistanceTest
