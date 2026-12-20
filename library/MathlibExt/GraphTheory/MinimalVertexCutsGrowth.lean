@@ -20,15 +20,8 @@ import MathlibExt.Combinatorics.SimpleGraph.Expander
 /-!
 # Growth of the number of minimal vertex cuts
 
-An elementary bound suffices here: a minimal cut is the external neighbourhood of either
-side of any separation it leaves. One of the three parts has size at most a third of the
-order of the graph. Count such parts by weighting the binomial expansion.
-
-For convergence, adjoin two terminals. Count only cuts that leave exactly two components,
-one at each terminal: these cuts compose in parallel. For an arbitrary minimal cut, scan the
-vertices until all surviving components have been met. The last component met can be joined
-to one terminal and all the earlier ones to the other, using only the scan position as data.
-This gives a supermultiplicative count with the same exponential rate.
+Let $c(n)$ be the maximum number of inclusion-minimal vertex cuts of a simple graph on
+$n$ vertices. Then $c(n)^{1/n}$ converges to a real number strictly less than two.
 
 ## References
 
