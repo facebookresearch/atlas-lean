@@ -20,3 +20,6 @@ claims, not consequences of normalization alone.
 - [Laplace limit of the Erlang C integral](erlang-c-integral-laplace-limit.md)
 - [The Erlang C formula for real server counts](erlang-c-for-real-server-numbers.md)
 - [The Halfin–Whitt limit for integer and rounded server numbers](halfin-whitt-limit-for-integer-server-numbers.md)
+- [Geometric excess above the busy-server threshold in the M/M/s queue](mms-geometric-excess-above-server-count.md) — gives the occupancy tail and the number waiting conditional on all servers being busy.
+- [Equilibrium and occupation averages of the M/M/s queue](mms-equilibrium-occupation-averages.md) — identifies the stationary law and the almost-sure averages of all-busy time and number waiting.
+- [Mean wait given the arriving customer’s state in the M/M/s queue](mms-mean-wait-given-arrival-state.md) — counts the service completions needed before a tagged arrival starts service.
