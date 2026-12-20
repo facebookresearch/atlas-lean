@@ -21,6 +21,11 @@ import Mathlib.Tactic
 In lattice coordinates, choose independent integer vectors at successively admissible
 radii. Their determinant has absolute value at least one. After division by their radii
 the vectors and their negatives belong to the body, so the body contains their cross-polytope.
+
+The main theorem keeps the hypothesis that the basis matrix `A` is invertible although its proof
+does not use it: the numerical bound is trivial when `det A = 0`, and invertibility is what makes
+the columns of `A` a basis of a full lattice, so that the minima are those of that lattice and
+`|det A|` is its covolume.
 -/
 
 namespace MetaMathlibExt
@@ -33,10 +38,13 @@ private def realVec {n : ℕ} (z : Z n) : V n := fun i ↦ (z i:ℝ)
 private def candidates {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (K : Set (V n)) (t : ℝ) :=
   {w | ∃ z : Z n, realVec z = w ∧ A *ᵥ w ∈ t • K}
 
-/-- The dilation threshold at which the integer points in lattice coordinates span at least
-`i+1` dimensions. Applying an invertible basis matrix to these coordinates preserves rank. -/
-public noncomputable def convexLatticeSuccessiveMinimum {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
-    (K : Set (Fin n → ℝ)) (i : Fin n) : ℝ := sInf {t : ℝ | 0 < t ∧
+/-- For a real $n\times n$ matrix $A$, an arbitrary set $K\subseteq\mathbb R^n$ and an index
+$i\in\{0,\dots,n-1\}$, the infimum of the set of radii $t>0$ such that the integer vectors
+$z\in\mathbb Z^n$ with $Az\in tK$ span a real subspace of dimension at least $i+1$. The infimum
+need not be attained, and if no radius $t>0$ has this property the value is $0$ (the convention
+for the infimum of the empty set of reals). -/
+@[expose] public noncomputable def convexLatticeSuccessiveMinimum {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ) (K : Set (Fin n → ℝ)) (i : Fin n) : ℝ := sInf {t : ℝ | 0 < t ∧
       i.val + 1 ≤ Module.finrank ℝ (Submodule.span ℝ
         {w : Fin n → ℝ | ∃ z : Fin n → ℤ, (fun j ↦ (z j : ℝ)) = w ∧ A *ᵥ w ∈ t • K})}
 
@@ -80,14 +88,16 @@ private lemma crossMem {n : ℕ} (K : ConvexBody (V n)) (sym : ∀ x ∈ K, -x �
       intro i; split_ifs with h <;> simp [abs_of_nonneg,abs_of_neg,lt_of_not_ge,h]] using H
 
 /-- **Volume times the product of successive minima bounds the lattice cross-polytope volume.**
-For a compact centrally symmetric convex body $\Omega\subset\mathbb R^N$ and a full lattice
-$\Lambda$ with successive minima $\lambda_1,\dots,\lambda_N$ with respect to $\Omega$,
-$\lambda_1\cdots\lambda_N\operatorname{Vol}(\Omega)\ge\frac{2^N}{N!}\operatorname{covol}(\Lambda)$,
-the volume of the cross-polytope of a lattice basis.
+Let $n>0$, let $A$ be an invertible real $n\times n$ matrix, and let $K\subseteq\mathbb R^n$ be a
+convex body (a nonempty compact convex set) that is symmetric about the origin ($-x\in K$ for
+every $x\in K$) and has the origin in its interior. Let $\lambda_1,\dots,\lambda_n$ be the values
+of `convexLatticeSuccessiveMinimum A K` at $0,\dots,n-1$. Then
+$\frac{2^n}{n!}\lvert\det A\rvert\le\operatorname{Vol}(K)\,\lambda_1\cdots\lambda_n$, where
+$\operatorname{Vol}$ is Lebesgue measure; the left side is the volume of the cross-polytope spanned
+by the columns of $A$.
 
 Source: Pete L. Clark, *Geometry of Numbers with Applications to Number Theory*, §6,
-Theorem 6.1, equation (8), pp. 33–34, lower inequality for compact bodies,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf>.
+Theorem 6.1, equation (8), pp. 33–34, lower inequality for compact bodies (not read; unverified).
 The proof is derived here. -/
 public theorem convex_body_volume_mul_successive_minima_ge_cross_polytope_bound
     {n : ℕ} (hn : 0 < n) (A : Matrix (Fin n) (Fin n) ℝ) (_hA : A.det ≠ 0)
