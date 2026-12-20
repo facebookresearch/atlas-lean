@@ -2,7 +2,7 @@
 
 Let $[0,1]_{\mathrm{Ł}}$ be the [standard MV-algebra](../modal-lukasiewicz-and-product-logics/standard-mv-algebra.md), and for $n \geq 1$ let $MV_n$ be its subalgebra with universe $\{0, \frac{1}{n}, \dots, \frac{n}{n}\}$. Let $K_{\mathrm{Ł}}$ be the class of [safe](../modal-many-valued-logics/safe-kripke-model.md) $[0,1]_{\mathrm{Ł}}$-Kripke models and $K_{\omega\mathrm{Ł}}$ the class of safe $MV_n$-Kripke models for $n \geq 1$, and let $4K_{\mathrm{Ł}}$ and $4K_{\omega\mathrm{Ł}}$ be their [transitive members](transitive-safe-kripke-models.md). For [local consequence](../modal-many-valued-logics/local-consequence.md) between finite sets $\Gamma$ of [many-valued modal formulas](../modal-many-valued-logics/modal-formula.md) and formulas $\varphi$:
 
-1. $\Gamma \vdash^l_{K_{\omega\mathrm{Ł}}} \varphi$ if and only if $\Gamma \vdash^l_{K_{\mathrm{Ł}}} \varphi$;
+1. the source states (Corollary 4.7, p. 17) that $\Gamma \vdash^l_{K_{\omega\mathrm{Ł}}} \varphi$ if and only if $\Gamma \vdash^l_{K_{\mathrm{Ł}}} \varphi$; its printed proof (p. 16) has a gap at Lemma 4.4, step 2 under `## Expansion`, which does not hold as printed for models with a world that has no successor;
 2. $\Gamma \vdash^l_{4K_{\mathrm{Ł}}} \varphi$ implies $\Gamma \vdash^l_{4K_{\omega\mathrm{Ł}}} \varphi$, and for some $\Gamma$ and $\varphi$ the converse fails.
 
 The page assumes that $n \geq 1$ in the source's class $\{MV_n : n \in \omega\}$, for which $MV_n$ has the $n + 1$ elements above.
