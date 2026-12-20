@@ -27,10 +27,11 @@ private theorem screen {I : Type*} [Fintype I] (x r : I → ℝ) (S : Finset I) 
   · exact (mul_comm d (x i)).trans_le (mul_le_mul_of_nonneg_left (h i hi) (hx i))
 
 /-- **Joint screening budget from the duality gap.** In a finite real LP, take feasible
-nonnegative activities $x$ and nonnegative dual prices $y$ for $Ax≤b$, $A^Ty≥c$. Select rows
-with unused capacity at least $s$ and columns with reduced cost at least $t$, for nonnegative
-thresholds $s,t$. The selected prices times $s$ plus the selected activities times $t$ cannot
-exceed the single objective gap. One must not spend the entire gap on each group separately
+nonnegative activities $x$ and nonnegative dual prices $y$ for $Ax≤b$, $A^Ty≥c$. Let $s,t$ be
+arbitrary real thresholds, $S$ any set of rows whose slack $b_i-(Ax)_i$ is at least $s$, and $T$
+any set of columns whose reduced cost $(A^Ty)_j-c_j$ is at least $t$. Then $s$ times the sum of
+$y$ over $S$ plus $t$ times the sum of $x$ over $T$ is at most the objective gap
+$b\cdot y-c\cdot x$. One must not spend the entire gap on each group separately
 when inferring which pairs of large activities and prices can coexist.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
