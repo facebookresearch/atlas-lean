@@ -151,7 +151,6 @@ theorem clock_shift (t k : ℕ) (f : ℕ → ℝ) (hf : ∀ j, f j ∈ Set.Icc 0
 /-- **Endpoint payoff of the half-lazy labeled walk.**
 At each step a fair coin chooses between holding and moving with a uniform, independently
 chosen port. The payoff is evaluated at the final vertex. A real port may itself be a loop.
-Over the rationals or reals, a nonempty port type gives a probability law.
 
 Source: Arora and Barak, 8 January 2007 draft, proof of Claim 18.32, p. 374,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. Holding ports correspond to the source's
@@ -179,8 +178,8 @@ theorem endpoint_eq_clock {V L : Type*} [Fintype L] (go : V → L → V) (t : �
 
 /-- **Perturbing the length changes every endpoint event by at most a square-root-scale error.**
 For any start, nonempty finite port type and final payoff in $[0,1]$, the difference between
-$t+k$ and $t$ lazy steps is at most $k/\sqrt{t+1}$. In particular this holds for an indicator,
-so it bounds the statistical distance of endpoint laws and of any deterministic label read there.
+$t+k$ and $t$ lazy steps is at most $k/\sqrt{t+1}$. In particular this applies to the indicator
+of a set of vertices.
 
 Source: Arora and Barak, 8 January 2007 draft, proof of Claim 18.32, pp. 374–375,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This proves the time comparison in that
@@ -200,12 +199,13 @@ theorem endpoint_shift {V L : Type*} [Fintype L] [Nonempty L] (go : V → L → 
     · apply (div_le_one (by exact_mod_cast Fintype.card_pos)).mpr
       exact (sum_le_sum (fun l (_ : l ∈ univ) ↦ (ih (go a l)).2)).trans_eq (by simp)
 
-/-- **Independent walks still hit two plurality labels after shifting their lengths.**
-Suppose each of two labels has probability at least $1/W$ at time $t$, where $W>0$. Run the
-first walk for $t+k$ steps and the second for $t-k$, with $k\le t$. If
-$k/\sqrt{t-k+1}\le 1/(4W)$, then the product of the resulting hit probabilities is at least
-$1/(2W^2)$. For independent walks the product is their joint probability. The labels can be
-chosen as modes of two $W$-symbol distributions, but need not actually maximize them.
+/-- **Lower bound for a product of two endpoint averages at shifted lengths.**
+Take a nonempty finite port type, starts $v$ and $w$, and payoffs $f$ and $g$ with values in
+$[0,1]$. Let $W>0$ be a natural number, and suppose the $t$-step endpoint average of $f$ from
+$v$ and that of $g$ from $w$ are each at least $1/W$. If $k\le t$ and
+$k/\sqrt{t-k+1}\le 1/(4W)$, then the endpoint average of $f$ from $v$ after $t+k$ steps times
+the endpoint average of $g$ from $w$ after $t-k$ steps is at least $1/(2W^2)$. In particular
+$f$ and $g$ may be indicators of sets of vertices.
 
 Source: Arora and Barak, 8 January 2007 draft, Claim 18.32 and Figure 18.6, pp. 374–375,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This gives the conditional endpoint
