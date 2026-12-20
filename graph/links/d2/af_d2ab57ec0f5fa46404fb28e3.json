@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoidal-functors-and-transport/monoidal-functor/inv-eq-hom-equiv-symm.md"}], "id": "af_d2ab57ec0f5fa46404fb28e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.inv_μ_eq_homEquiv_symm"}}]}

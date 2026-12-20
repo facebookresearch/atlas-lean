@@ -20,15 +20,15 @@ Separate the affine chart, its compactification, the attachment at infinity and 
 
 ## Depends on
 
-- [Projective space as lines](../../b-zout-s-theorem/proj-space.md)
+- [Projective space as lines](../../degrees-intersections-and-resultants/b-zout-s-theorem/proj-space.md)
 - [The sphere modulo antipodes](../../../../Topology/continua-infinite-dimensional/topology-of-infinite-dimensional-banach-and-hilb/projective-hilbert-space.md)
 - [Homotopy of continuous maps](../../../../Topology/algebraic-topology/homotopy-theory/homotopy.md)
 - [Singular cohomology with coefficients](../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-coefficients.md)
 
 ## Proof depends on
 
-- [Rescaling a projective representative](../../multiplicity-of-a-hypersurface-at-a-point/mk-smul-eq.md)
-- [Normalising a nonzero coordinate](../../../../NumberTheory/not-yet-classified/projective-northcott/exists-rep-apply-eq-one-of-ne-zero.md)
+- [Rescaling a projective representative](../../tangent-spaces-multiplicities-and-jets/multiplicity-of-a-hypersurface-at-a-point/mk-smul-eq.md)
+- [Normalising a nonzero coordinate](../../../../NumberTheory/heights-mahler-measure/projective-northcott/exists-rep-apply-eq-one-of-ne-zero.md)
 - [Continuity on a quotient](../../../../Topology/topological-spaces/inducing-maps-embeddings-and-quotient-maps/quotient-map-universal-property.md)
 - [Compact subsets of Hausdorff spaces are closed](../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md)
 

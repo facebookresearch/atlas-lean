@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/continuous-character-fourier-integrals/norm-fourier-integral-le-integral-norm.md"}], "id": "af_766f4816dcac2eb01894faa7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PontryaginDual.norm_fourierIntegral_le_integral_norm"}}]}

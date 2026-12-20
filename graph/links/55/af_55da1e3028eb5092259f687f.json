@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/ulam-s-three-prime-closure-process/ulam-step.md"}], "id": "af_55da1e3028eb5092259f687f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.UlamThreePrimeSumClosureErdosProblem471Wanted.ulamStep"}}]}

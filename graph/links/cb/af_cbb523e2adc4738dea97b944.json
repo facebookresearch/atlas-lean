@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/spectral-sequences/spectral-sequences-of-filtered-complexes/graded-projection.md"}], "id": "af_cbb523e2adc4738dea97b944", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.FilteredComplexesWanted.gradedProjection"}}]}

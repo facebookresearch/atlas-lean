@@ -1,0 +1,26 @@
+# Hom complexes, cochain pairings and tensor coefficients
+
+Hom cochain complexes out of chain complexes, their cycles, exact sequences, quasi-isomorphism invariance and universal coefficients, maps of Hom complexes, graded cochain pairings and Leibniz cochains, tensor coefficients on connective chain complexes, and degree-zero homology.
+
+- [Connecting maps for full-product Hom](connecting-maps-for-full-product-hom/README.md)
+- [Hom cochains from a chain complex](hom-cochains-from-a-chain-complex/README.md)
+- [Hom from a zero-differential source](hom-from-a-zero-differential-source/README.md)
+- [Hom sequences of cycles and outgoing images](hom-sequences-of-cycles-and-outgoing-images/README.md)
+- [Homology maps to a complex concentrated in degree zero](homology-maps-to-a-complex-concentrated-in-degre/README.md)
+- [Linear maps on Hom cochains](linear-maps-on-hom-cochains/README.md)
+- [Maps of Hom complexes](maps-of-hom-complexes/README.md)
+- [Tensor coefficients on a connective chain complex](tensor-coefficients-on-a-connective-chain-comple/README.md)
+- [The homology sequence for tensor coefficients](the-homology-sequence-for-tensor-coefficients/README.md)
+- [The native degree-zero chain class as a cokernel](the-native-degree-zero-chain-class-as-a-cokernel/README.md)
+- [The regular coefficient is the tensor unit](the-regular-coefficient-is-the-tensor-unit/README.md)
+- [The right-module action on Hom cochains](the-right-module-action-on-hom-cochains/README.md)
+- [Connecting morphisms and graded cochain pairings](connecting-morphisms-and-graded-cochain-pairings/README.md)
+- [Contravariant Hom cochains of natural-index chain complexes](contravariant-hom-cochains-of-natural-index-chai/README.md)
+- [Addition of degree-one co-Leibniz cochains](dg-total-co-leibniz-combination.md)
+- [Addition of degree-one Leibniz cochains](dg-total-leibniz-combination.md)
+- [Exact Hom cochain sequences in both input directions](exact-hom-cochain-sequences-in-both-input-direct/README.md)
+- [Hom cochains of a single chain object](hom-cochains-of-a-single-chain-object/README.md)
+- [Hom cochains of quasi-isomorphic projective chain complexes](hom-cochains-of-quasi-isomorphic-projective-chai/README.md)
+- [One cycle input in the cochain pairing differential](one-cycle-input-in-the-cochain-pairing-different/README.md)
+- [Tensor products of homogeneous cochains](tensor-products-of-homogeneous-cochains/README.md)
+- [Universal coefficient sequences for full Hom cochain products](universal-coefficient-sequences-for-full-hom-coc/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/encrypted-inference/le-bsgs-baby-steps-sq.md"}], "id": "af_eda4d51047ee624f448b210d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.BabyStepGiantStepLinearMap.le_bsgsBabySteps_sq"}}]}

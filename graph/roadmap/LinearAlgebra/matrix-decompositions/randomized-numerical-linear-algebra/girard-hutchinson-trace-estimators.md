@@ -18,8 +18,8 @@ Proof: the estimator is unbiased (the linked page), and by independence of the $
 
 ## Proof depends on
 
-- [Chebyshev's inequality](../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
-- [Spectral theorem for normal matrices](../../eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
+- [Chebyshev's inequality](../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Spectral theorem for normal matrices](../../eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
 
 ## Related topics
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/sharp-bound-and-hanner-equality/conjecture.md"}], "id": "af_83953b943a57fe8620614812", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SymmetricMahlerVolumeWanted.conjecture"}}]}

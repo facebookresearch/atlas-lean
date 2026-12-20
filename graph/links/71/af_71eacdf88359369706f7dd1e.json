@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/local-spectral-high-dimensional-expanders/face-law-apply.md"}], "id": "af_71eacdf88359369706f7dd1e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.PureWeightedComplexOfRank.faceLaw_apply"}}]}

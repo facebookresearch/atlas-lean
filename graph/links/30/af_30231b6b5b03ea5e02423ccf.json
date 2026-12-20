@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/strict-pref-iff-not-reverse.md"}], "id": "af_30231b6b5b03ea5e02423ccf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Preference.strictPref_iff_not_reverse"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-matrix/has-edge-equiv-matrix-symm.md"}], "id": "af_7cb0e74c423c44887ec8aee5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.AdjacencyMatrix.hasEdge_equivMatrix_symm"}}]}

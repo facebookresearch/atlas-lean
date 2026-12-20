@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/eulerian-circuits/degree.md"}], "id": "af_47328f04d65bf91cdd3c19a5", "object": [{"location": {"declaration": "SimpleGraph.EdgeIndexedMultigraph.degree"}}]}

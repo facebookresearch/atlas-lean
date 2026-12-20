@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/the-closed-straight-line-fragment-is-decidable/foldl-length.md"}], "id": "af_1516ca6e168301895715a26b", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.foldl_length"}}]}

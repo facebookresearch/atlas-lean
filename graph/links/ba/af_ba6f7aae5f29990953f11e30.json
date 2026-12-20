@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/growth-accounting/competitive-share-capital-eq-elasticity.md"}], "id": "af_ba6f7aae5f29990953f11e30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowGrowthAccounting.competitiveShare_capital_eq_elasticity"}}]}

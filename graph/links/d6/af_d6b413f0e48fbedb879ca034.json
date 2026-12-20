@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/walecki/even-cycles-with-matching.md"}], "id": "af_d6b413f0e48fbedb879ca034", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.Walecki.even_cycles_with_matching"}}]}

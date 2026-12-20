@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/prime-field-de-rham/frobenius-forms.md"}], "id": "af_991bcbf479e1f4292f47c1b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PrimeFieldDeRham.frobeniusForms"}}]}

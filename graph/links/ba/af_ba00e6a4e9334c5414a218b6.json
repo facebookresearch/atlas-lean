@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/quadratic-fields/euclidean-quadratic-rings-and-units/units-of-the-golden-ratio-ring/coe-golden-equiv-star.md"}], "id": "af_ba00e6a4e9334c5414a218b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuadraticAlgebra.coe_goldenEquiv_star"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/cross-entropy-loss/cross-entropy-loss-le-iff.md"}], "id": "af_1959ef07f562126e95497bb6", "object": [{"location": {"declaration": "Cslib.MachineLearning.InformationTheory.crossEntropyLoss_le_iff"}}]}

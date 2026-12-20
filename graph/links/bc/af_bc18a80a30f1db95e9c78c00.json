@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/defective-superconcentrator/well-formed.md"}], "id": "af_bc18a80a30f1db95e9c78c00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.DefectiveSuperconcentrator.WellFormed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cofibration-retraction/is-closed.md"}], "id": "af_f935dee1b57b0102a4e69e0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Set.HasHomotopyExtensionProperty.isClosed"}}]}

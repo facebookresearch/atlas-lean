@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/monoidal/sheafify-adj.md"}], "id": "af_56fcfb40bab6b7da13ee49eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SheafOfModules.sheafifyAdj"}}]}

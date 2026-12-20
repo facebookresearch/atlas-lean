@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/count-splitting-for-latent-variable-inference/pseudobulk-differential-expression/subject-law.md"}], "id": "af_3b6f63901451ec49a77be90f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.PseudobulkGammaPoisson.subjectLaw"}}]}
