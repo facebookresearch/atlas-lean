@@ -48,15 +48,10 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances. All numbers use the binary
 encoding.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the NP-hardness half of NP-completeness: a polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`). Membership in
+`Cslib.Complexity.NP` is proved in `CSLibExt.Complexity.NPComplete.ClassConstrainedKnapsackMemNP`.
 -/
-
-/-- **CLASS-CONSTRAINED KNAPSACK belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted classConstrainedKnapsack_mem_NP :
-    classConstrainedKnapsackDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CLASS-CONSTRAINED KNAPSACK.** The reduction is polynomial-time and preserves
 the decision on every bit string.
