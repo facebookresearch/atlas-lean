@@ -18,7 +18,7 @@ Statistical inference, outlier-robust filtrations, and multidimensional persiste
 - [Smoothed density and its bootstrap quantile](smoothed-density-and-bootstrap-quantile.md)
 - [Bootstrap radius for smoothed density diagrams](bootstrap-radius-for-smoothed-density-diagrams.md)
 - [Bootstrap limit for squared distance to a measure](bootstrap-limit-for-squared-distance-to-a-measure.md)
-- [Confidence sets for persistence diagrams via subsampling and bootstrap](support-diagram-confidence-problem.md)
+- [Subsampling confidence sets for support persistence diagrams](support-diagram-confidence-problem.md)
 - [Stability of persistence landscapes](persistence-landscape-stability.md)
 - [Strong law of large numbers and Banach-space CLT for persistence landscapes](persistence-landscape-slln-and-banach-clt.md)
 - [Reeb graph and functional distortion distance](reeb-graph-and-functional-distortion-distance.md)
