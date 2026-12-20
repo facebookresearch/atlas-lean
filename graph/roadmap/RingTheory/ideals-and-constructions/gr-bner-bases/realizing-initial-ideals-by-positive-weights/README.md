@@ -4,7 +4,13 @@ A positive weight vector compares monomials by taking a dot product with their e
 
 - [A positive integral weight for finitely many monomial comparisons](finite-monomial-comparisons.md)
 - [One weight for an initial algebra and finitely many initial ideals](one-weight-for-algebra-and-ideals.md)
-- [The zero and nonzero fibers of a weight homogenization](fibers-of-weighted-homogenization.md)
+- [Weight homogenization of a polynomial](weight-homogenization-of-a-polynomial.md)
+- [Weight homogenization of a polynomial subspace](weight-homogenization-of-a-subspace.md)
+- [Extending the weight order to the homogenizing variable](monomial-order-with-the-homogenizing-variable.md)
+- [The initial space of a homogenized subspace](initial-space-of-a-homogenized-subspace.md)
+- [A basis over the homogenizing parameter](basis-over-the-homogenizing-parameter.md)
+- [Specializing a weight homogenization at a scalar](specialization-of-a-weight-homogenization.md)
+- [The zero and nonzero fibers of a weight homogenization](special-and-general-fibers-of-the-homogenized-ideal.md)
 
 ## Related results
 
