@@ -56,16 +56,20 @@ acyclicity assumption is made. -/
 lemma cycleShortComplex_exact : (cycleShortComplex I i).Exact := by
   let S : ShortComplex C := ShortComplex.mk (I.iCycles i) (I.d i (i + 1))
     (I.iCycles_d i (i + 1))
-  have hS : S.Exact := ShortComplex.exact_of_f_is_kernel (I.cyclesIsKernel (by simp))
+  have hS : S.Exact := ShortComplex.exact_of_f_is_kernel (S := S)
+    (I.cyclesIsKernel (i := i) (j := i + 1) (by simp))
   let φ : cycleShortComplex I i ⟶ S :=
     { τ₁ := 𝟙 _
       τ₂ := 𝟙 _
       τ₃ := I.iCycles (i + 1)
       comm₁₂ := by simp [cycleShortComplex, S]
       comm₂₃ := by simp [cycleShortComplex, S, HomologicalComplex.toCycles_i] }
-  letI : Epi φ.τ₁ := by dsimp [φ]; infer_instance
-  letI : IsIso φ.τ₂ := by dsimp [φ]; infer_instance
-  letI : Mono φ.τ₃ := by dsimp [φ]; infer_instance
+  letI : Epi φ.τ₁ :=
+    inferInstanceAs (Epi (𝟙 (I.cycles i) : I.cycles i ⟶ I.cycles i))
+  letI : IsIso φ.τ₂ :=
+    inferInstanceAs (IsIso (𝟙 (I.X i) : I.X i ⟶ I.X i))
+  letI : Mono φ.τ₃ :=
+    inferInstanceAs (Mono (I.iCycles (i + 1) : I.cycles (i + 1) ⟶ I.X (i + 1)))
   exact (ShortComplex.exact_iff_of_epi_of_isIso_of_mono φ).2 hS
 
 /-- Actual vanishing in the next cohomology degree makes the cycle
@@ -75,14 +79,15 @@ lemma cycleShortComplex_epi_g (h : IsZero (I.homology (i + 1))) :
   let S := I.sc' i (i + 1) (i + 2)
   have hi : (ComplexShape.up ℤ).prev (i + 1) = i := by simp
   have hk : (ComplexShape.up ℤ).next (i + 1) = i + 2 := by simp; omega
-  have hS : S.Exact := (I.exactAt_iff' hi hk).1
+  have hS : S.Exact := (HomologicalComplex.exactAt_iff' (K := I) (i := i)
+    (j := i + 1) (k := i + 2) hi hk).1
     ((I.exactAt_iff_isZero_homology (i + 1)).2 h)
   letI : Epi S.toCycles := hS.epi_toCycles
   let e := I.cyclesIsoSc' i (i + 1) (i + 2) hi hk
   have hg : I.toCycles i (i + 1) = S.toCycles ≫ e.inv := by
     have h' := congrArg (fun f : I.X i ⟶ S.cycles => f ≫ e.inv)
       (I.toCycles_cyclesIsoSc'_hom i (i + 1) (i + 2) hi hk)
-    simpa only [Category.assoc, Iso.hom_inv_id_assoc] using h'
+    simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using h'
   change Epi (I.toCycles i (i + 1))
   rw [hg]
   infer_instance
