@@ -10,3 +10,4 @@
 - [Dynatomic specializations](dynatomic-specializations/README.md)
 - [Reciprocal root pairs](reciprocal-root-pairs/README.md)
 - [Repeated splitting fields in the Hoshi–Miyake quartic family](quartic-splitting-field-repetitions/README.md)
+- [Binomial sections](binomial-sections/README.md)
