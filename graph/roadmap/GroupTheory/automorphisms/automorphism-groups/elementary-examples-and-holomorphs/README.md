@@ -18,6 +18,9 @@ The [cyclic-group calculation](../../inner-automorphisms-and-characteristic-subg
 - [Neighbor cycles classify antipodally labeled icosahedra](icosahedral-neighbor-cycle-bijection.md) — identifies labeling classes with undirected five-cycles on the labels other than six.
 - [Orbits of antipodal icosahedron labelings have size sixty](icosahedral-labeling-orbit-size.md) — counts the labelings equivalent under symmetries of a fixed solid.
 - [Face-label triples are determined by the neighbor cycle](icosahedral-complementary-face-triples.md) — gives the face criterion for triples containing six and for triples avoiding six.
+- [The colored link of a vertex in a triangle division](colored-link-of-a-triangle-division.md) — color an edge by the part containing the triangle it forms with the chosen vertex.
+- [Each pair of vertices lies in two triangles of each part](triangle-division-pair-balance.md) — the four triangles through any given pair split evenly.
+- [The 3-cycle $(123)$ moves an admissible triangle division](three-cycle-moves-triangle-division.md) — the relabeling witnesses nontriviality on the alternating subgroup.
 
 The holomorph puts a group and all its automorphisms into a single semidirect product.
 
