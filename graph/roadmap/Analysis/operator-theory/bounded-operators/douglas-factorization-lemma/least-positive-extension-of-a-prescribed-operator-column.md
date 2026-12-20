@@ -35,6 +35,18 @@ When these conditions hold, the solutions are precisely the whole closed order i
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
 
+## Expansion
+
+A good expansion links:
+
+- the identity $K^*J=B^{1/2}$, which makes $KK^*$ a positive extension of $T$ (no page yet);
+- the factorization $K=A^{1/2}W$, with $W:R\to H$ an isometry, for every bounded positive extension $A$ of $T$, which gives $KK^*\le A$ (no page yet);
+- the description of a self-adjoint $A$ with $aI_H\le A\le bI_H$ as one with $\|A-\frac{a+b}2I_H\|\le\frac{b-a}2$ (no page yet);
+- [Douglas' lemma: majorization gives a norm-bounded factor](exists-factorization-of-majorization.md);
+- [Numerical radius of a self-adjoint operator](../../spectral-theory/numerical-range-and-numerical-radius/numerical-radius-eq-norm-of-is-self-adjo.md);
+- [Positive elements are the squares of positive elements](../../../operator-algebras/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md);
+- [Adjoint preserves the operator norm](norm-adjoint.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=150), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §4.3, (4.30)–(4.33), printed pp. 138–139, for the positive square root as it enters the absolute value $|A|=\sqrt{A^*A}$ of a bounded operator; $B^{1/2}$ follows that convention. The main result is derived here.
