@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/halts-within-machine-iff.md"}], "id": "af_d5cf2d0c42c0d6499ec2dcc9", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.haltsWithin_machine_iff"}}]}

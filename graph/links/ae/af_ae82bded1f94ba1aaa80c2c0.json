@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/basic-compat/lift-add-equiv-int.md"}], "id": "af_ae82bded1f94ba1aaa80c2c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.liftAddEquivInt"}}]}

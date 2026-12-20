@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/priority-compressed-lt-iff.md"}], "id": "af_929adc97291a0fef0a52ea35", "object": [{"location": {"declaration": "Cslib.Games.EncodedParityGame.priorityCompressed_lt_iff"}}]}

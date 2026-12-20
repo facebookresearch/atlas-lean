@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/position-weight-matrices/rc-filter.md"}], "id": "af_f5ae2d00e9e1cf6c3b580221", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Regulatory.ConvolutionPWM.rcFilter"}}]}

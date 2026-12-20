@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/linear-birth-death-process/survival-prob-eq-zero-of-le.md"}], "id": "af_c6a4ef0b88c5be0116ce5820", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.InhomogeneousLinearBirthDeath.survivalProb_eq_zero_of_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/extreme-points-integral-of-is-tdi.md"}], "id": "af_9cd4d8561d090d71782804a1", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.EdmondsGilesWanted.extremePoints_integral_of_isTDI"}}]}

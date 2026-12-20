@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/all-pairs-shortest-paths-by-min-plus-products/faster-apsp-edge-bounded.md"}], "id": "af_840033064dcc4109705eb32b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.fasterAPSP_edgeBounded"}}]}

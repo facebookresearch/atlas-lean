@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/flp-impossibility/flp-impossibility.md"}], "id": "af_5b80f1f4d4af8c6921fbfcf0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.FLP.flp_impossibility"}}]}

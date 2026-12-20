@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/prediction-with-expert-advice/hedge-algorithm/regret-le-two-sqrt.md"}], "id": "af_e48fefbcf6620029df07764a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Hedge.regret_le_two_sqrt"}}]}

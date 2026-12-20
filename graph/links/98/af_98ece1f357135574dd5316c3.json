@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/absorption-of-stochastic-reaction-networks/hit-prob-eq-one-of-drift.md"}], "id": "af_98ece1f357135574dd5316c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.StochasticCRNAbsorption.hitProb_eq_one_of_drift"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/kolmogorov-sinai-entropy/of-real-le-ks-entropy-shift.md"}], "id": "af_93573bcdfc6af8dc58eff0d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.BernoulliEntropy.ofReal_le_ksEntropy_shift"}}]}
