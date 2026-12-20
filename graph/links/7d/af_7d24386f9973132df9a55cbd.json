@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/bootstrap-and-the-mallows-metric/bootstrap/sample-mean-eq-empirical-mean.md"}], "id": "af_7d24386f9973132df9a55cbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Bootstrap.sampleMean_eq_empiricalMean"}}]}

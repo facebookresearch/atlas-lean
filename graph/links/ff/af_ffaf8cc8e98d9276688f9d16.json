@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/is-feasible-biciricc.md"}], "id": "af_ffaf8cc8e98d9276688f9d16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction.IsFeasibleBICIRIcc"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/euler-method/is-reduced-euler-sequence.md"}], "id": "af_8e82cdf8a4abbddb3c925d3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.IndexOneEulerBridge.IsReducedEulerSequence"}}]}

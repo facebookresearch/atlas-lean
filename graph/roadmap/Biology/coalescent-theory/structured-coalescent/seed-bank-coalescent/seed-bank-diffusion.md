@@ -13,7 +13,7 @@ where $(B_t)_{t\ge0}$ is a [standard Brownian motion](../../../../Analysis/compl
 
 ## Depends on
 
-- [Existence of Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Existence of Brownian motion](../../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Standard Brownian motion](../../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-standard-brownian-motion.md)
 - [Wright–Fisher model with a geometric seed bank](wright-fisher-model-with-geometric-seed-bank.md)
 

@@ -1,0 +1,27 @@
+# Epstein zeta functions, Kronecker limit formulas and the eta function
+
+The Epstein zeta function of a binary quadratic form with its continuation, poles and functional equation, Kronecker limit formulas and CM values, and the Dedekind eta function with the modular discriminant.
+
+- [Epstein zeta function of a binary form](epstein-zeta-function-of-a-binary-form/README.md)
+- [Kronecker limit formulas, CM values and the modular discriminant](kronecker-limit-formulas-and-the-discriminant/README.md)
+- [The completed Epstein zeta function of $Q_z$](completed-epstein-zeta.md)
+- [The Epstein zeta function of $Q_z$](epstein-zeta.md)
+- [Completed Epstein Zeta eq](completed-epstein-zeta-eq.md)
+- [Binary Quad Form pos](binary-quad-form-pos.md)
+- [Summable one div binary Quad Form rpow](summable-one-div-binary-quad-form-rpow.md)
+- [Has Sum binary Theta sub one](has-sum-binary-theta-sub-one.md)
+- [The completed function as a Dirichlet series](has-sum-completed-epstein-zeta.md)
+- [Epstein Zeta eq](epstein-zeta-eq.md)
+- [The Epstein series](has-sum-epstein-zeta.md)
+- [Differentiable At pi cpow](differentiable-at-pi-cpow.md)
+- [Differentiable At epstein Zeta](differentiable-at-epstein-zeta.md)
+- [Analytic At epstein Zeta](analytic-at-epstein-zeta.md)
+- [Epstein Zeta zero](epstein-zeta-zero.md)
+- [Tendsto sub one mul epstein Zeta](tendsto-sub-one-mul-epstein-zeta.md)
+- [Analytic At completed Epstein Zeta](analytic-at-completed-epstein-zeta.md)
+- [Tendsto mul completed Epstein Zeta](tendsto-mul-completed-epstein-zeta.md)
+- [Tendsto sub one mul completed Epstein Zeta](tendsto-sub-one-mul-completed-epstein-ze.md)
+- [Completed Epstein Zeta eq mul](completed-epstein-zeta-eq-mul.md)
+- [Symm binary Theta FEPair](symm-binary-theta-fepair.md)
+- [The functional equation](completed-epstein-zeta-one-sub.md)
+- [Functional equation of the Epstein zeta function of a binary form](epstein-zeta-binary-functional-equation.md)

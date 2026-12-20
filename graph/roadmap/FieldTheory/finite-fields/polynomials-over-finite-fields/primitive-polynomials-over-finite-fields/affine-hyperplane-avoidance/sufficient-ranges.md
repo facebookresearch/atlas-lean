@@ -25,7 +25,7 @@ Thus a single nonzero $\alpha$ of order $q^n-1$ avoids every $A_i$. The ranges a
 ## Proof depends on
 
 - Inclusion–exclusion expresses the sum of a nontrivial multiplicative character on the complement in terms of sums on the intersections, to which Lemma 2.3 applies in their prescribed dimensions (Theorem 3.1, v1, pp. 4–5).
-- Summing the primitive-element indicator of Lemma 2.1, which weights characters by their orders using the [Möbius function](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) and [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md), yields the lower bound of Theorem 3.2 for the number of generators in the complement (v1, pp. 3, 5–6).
+- Summing the primitive-element indicator of Lemma 2.1, which weights characters by their orders using the [Möbius function](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) and [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md), yields the lower bound of Theorem 3.2 for the number of generators in the complement (v1, pp. 3, 5–6).
 - In §3.1 the authors use estimates for the number of squarefree divisors of $q^n-1$ to obtain positivity for large $n$ and use explicit inequalities and finite computations for the remaining cases covered by the theorem (v1, pp. 6–7).
 
 ## Expansion

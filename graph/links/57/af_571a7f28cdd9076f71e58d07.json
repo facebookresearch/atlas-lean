@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/identifiability-and-inference/conditional-granger-causality-network-inference/kth-difference.md"}], "id": "af_571a7f28cdd9076f71e58d07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ConditionalGrangerWanted.kthDifference"}}]}

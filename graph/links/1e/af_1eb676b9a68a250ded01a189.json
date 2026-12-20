@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/torsion-functor/local-cohomology-functor-linear.md"}], "id": "af_1eb676b9a68a250ded01a189", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Torsion.localCohomologyFunctor_linear"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/dilogarithm-identities/rogers-dilog-five-term.md"}], "id": "af_d464a84068fbef0c43b7f24d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.rogersDilog_five_term"}}]}

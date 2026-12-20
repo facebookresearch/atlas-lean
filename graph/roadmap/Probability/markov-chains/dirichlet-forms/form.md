@@ -24,10 +24,10 @@ $k = 0$.
 
 - [Detailed balance](../finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/is-detailed-balance.md): the reversibility condition $m(x) Q(x,y) = m(y) Q(y,x)$ under which
   $\mathcal E(f, g) = -\langle f, Q g \rangle_m$ ([the generator form](form-eq-neg-sum-mul-mul-vec.md)).
-- [The Dirichlet form of a reversible matrix](../mixing-times-of-markov-chains/sum-mul-sub-mul-vec-eq.md): Sinclair's identity
+- [The Dirichlet form of a reversible matrix](../mixing-times-and-card-shuffling/mixing-times-of-markov-chains/sum-mul-sub-mul-vec-eq.md): Sinclair's identity
   $\sum \pi g (g - P g) = \tfrac12 \sum \pi(x) P(x,y) (g(x) - g(y))^2$, the kernel case $Q = P - 1$ of
   this form ([bridge](form-sub-one-self-eq-sum-mul-sub-mul-vec.md)).
-- [Laplacian Rayleigh quotient of a spectral expander](../../../GraphTheory/graph-families-and-operations/expander-graphs/laplacian-rayleigh-quotient.md): for a graph with adjacency matrix $A$,
+- [Laplacian Rayleigh quotient of a spectral expander](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/laplacian-rayleigh-quotient.md): for a graph with adjacency matrix $A$,
   degree matrix $D$ and Laplacian $L = D - A$, the generator $Q = A - D = -L$ with $m = 1$ gives
   the quadratic form $f^\top L f$ of the graph Laplacian.
 

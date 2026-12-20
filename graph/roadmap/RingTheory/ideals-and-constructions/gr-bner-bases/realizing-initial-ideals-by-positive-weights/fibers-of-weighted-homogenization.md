@@ -14,16 +14,16 @@ No homogeneity assumption on $I$ is needed.
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md), for flatness over the parameter ring.
+- [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md), for flatness over the parameter ring.
 
 ## Proof depends on
 
 - [Monomial order](../monomial-order.md), for the auxiliary order used to break weight ties and obtain the standard-monomial basis in Proposition 3.10(d).
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md), for freeness from the standard-monomial basis over $K[t]$.
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md), for specializing the homogenized ideal at a scalar.
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md), for specializing the homogenized ideal at a scalar.
 
 Proposition 3.10(d) supplies a free module basis. At zero, precisely the terms of maximal weight survive. At a nonzero $\lambda$, the change $x_i\mapsto\lambda^{-a_i}x_i$ identifies the specialized quotient with $R/I$.
 

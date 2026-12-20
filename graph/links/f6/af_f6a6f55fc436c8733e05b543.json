@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/circulation/vessel-resistance-under-poiseuille-s-law.md"}], "id": "af_f6a6f55fc436c8733e05b543", "object": [{"location": {"declaration": "FluidDynamics.Hydraulics.PoiseuilleScaling.poiseuille_resistance_scaling"}}]}

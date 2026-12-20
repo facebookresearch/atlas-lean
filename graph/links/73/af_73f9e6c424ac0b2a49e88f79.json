@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/perfect-code-block-error/tendsto-block-error-div-sq.md"}], "id": "af_73f9e6c424ac0b2a49e88f79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PerfectCodeBlockError.tendsto_blockError_div_sq"}}]}

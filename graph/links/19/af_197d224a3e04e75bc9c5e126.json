@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/unary-adc-iff-squarefree.md"}], "id": "af_197d224a3e04e75bc9c5e126", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.unary_adc_iff_squarefree"}}]}

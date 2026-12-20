@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/brown-invariance-before-the-unit-axiom/tensor-hom-weak-equivalence.md"}], "id": "af_81d0b0f1e45c7ca5560c62e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.MonoidalPushoutProductAxiom.tensorHom_weakEquivalence"}}]}

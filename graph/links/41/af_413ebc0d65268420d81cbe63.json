@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/chi-boundedness-and-hereditary-graph-classes/perfect-graphs/is-perfect.md"}], "id": "af_413ebc0d65268420d81cbe63", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.PerfectGraphWanted.IsPerfect"}}]}

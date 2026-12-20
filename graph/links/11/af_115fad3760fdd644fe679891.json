@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/moisture-content-on-wet-and-dry-bases/dry-of-wet-unbounded.md"}], "id": "af_115fad3760fdd644fe679891", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.Drying.dryOfWet_unbounded"}}]}

@@ -65,7 +65,7 @@ A good expansion has pages for:
 ## Proof depends on
 
 - [Fundamental class of a finite Galois extension of number fields](../../adeles-class-field-theory/reciprocity-law/fundamental-class.md), for the class formation of the idèle classes and their invariant maps, from which item 2 builds that of the $S$-idèle classes
-- [S-unit theorem](../../discriminants-ramification/s-unit-theorem.md), for the finite generation and the rank of the groups of $S$-units of the finite subextensions of $F_S$, used for their Galois module structure in item 6 (NSW (8.7.2)); the principalisation of item 2 is a separate input
+- [S-unit theorem](../../discriminants-ramification/units-of-number-fields/s-unit-theorem.md), for the finite generation and the rank of the groups of $S$-units of the finite subextensions of $F_S$, used for their Galois module structure in item 6 (NSW (8.7.2)); the principalisation of item 2 is a separate input
 - [Local Tate duality](../galois-cohomology-of-local-fields/local-tate-duality.md), for the local duality in items 4 and 5
 - [Unramified classes under local duality](../galois-cohomology-of-local-fields/unramified-classes-under-local-duality.md), for the exact annihilators behind (8.5.2) in item 4
 - [Tate duality for the real numbers](../galois-cohomology-of-local-fields/tate-duality-for-the-real-numbers.md), for the archimedean places in items 3 and 4

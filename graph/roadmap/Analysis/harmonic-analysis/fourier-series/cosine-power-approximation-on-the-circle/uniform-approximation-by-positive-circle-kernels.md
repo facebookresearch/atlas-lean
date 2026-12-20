@@ -25,4 +25,4 @@ Attach uniform continuity on the compact circle and the near/far integral estima
 
 ## Related topics
 
-- [Fejér's theorem: uniform convergence of Cesàro–Fourier means](../fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md)
+- [Fejér's theorem: uniform convergence of Cesàro–Fourier means](../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md)

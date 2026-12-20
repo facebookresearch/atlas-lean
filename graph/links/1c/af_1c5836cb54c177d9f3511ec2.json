@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/standard-examples/quotient-manifolds/is-manifold-quotient-group.md"}], "id": "af_1c5836cb54c177d9f3511ec2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subgroup.isManifold_quotientGroup"}}]}

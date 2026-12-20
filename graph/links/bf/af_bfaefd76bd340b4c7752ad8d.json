@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/skyline-plot-estimates-of-population-size/measurable-cell.md"}], "id": "af_bfaefd76bd340b4c7752ad8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.Skygrid.measurable_cell"}}]}

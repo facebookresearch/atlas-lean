@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/list-ranking-by-pointer-jumping/tabulate.md"}], "id": "af_b2f49dcaa0273fb8bff0c2d5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.ListPrefix.tabulate"}}]}

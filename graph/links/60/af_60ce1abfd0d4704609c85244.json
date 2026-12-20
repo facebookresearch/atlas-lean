@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/mechanical-and-engineering-models/continuum-balances/discrete-balance-apply.md"}], "id": "af_60ce1abfd0d4704609c85244", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ContinuumBalances.discreteBalance_apply"}}]}
