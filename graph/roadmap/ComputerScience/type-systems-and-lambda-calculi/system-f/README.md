@@ -17,3 +17,4 @@
 - [Curry-style System F](curry-style-system-f/README.md)
 - [Full reduction and subject reduction for pure System F](full-reduction-and-subject-reduction-for-pure-sy/README.md)
 - [Atomic polymorphism](atomic-polymorphism/README.md)
+- [Local-state semantics, interference control, parametricity, and linear continuations](parametricity-local-state-and-interference/README.md)
