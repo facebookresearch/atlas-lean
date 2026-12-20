@@ -29,7 +29,7 @@ variable {B K : Type*} [Fintype B]
 
 /-- **Storage and hit mass.** Give each bucket a finite set of retained keys. Its first
 retained key needs no overflow slot. Further retained keys consume one each. The second
-component adds their query weights; weights summing to one over all keys give a hit probability.
+component adds their query weights.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, static dictionary example, pp. 66–67. Vadhan's static table insists on preserving every
