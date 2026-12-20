@@ -17,12 +17,7 @@ import Mathlib.Data.Fintype.Fin
 /-!
 # All-N threshold of `(2:1)`-pebbling on an even complete graph
 
-Let `n ≥ 6` be even. Only the receiver of a move changes parity. In a P-position with
-odd total above `n`, exactly one pile is even: this holds at `n + 1`, and a move onto an
-odd pile forces the reply to reduce the number of even piles by one. At `n + 3` the even
-pile must be empty, and at `n + 5` it must hold six pebbles. A hypothetical P-position at
-`n + 7` would therefore have `n - 1` odd piles, at least one of them a singleton. Playing
-onto this singleton creates a two, from which no reply can give a six and otherwise ones.
+For even `n ≥ 6`, the least all-N total for `(2:1)`-pebbling on `K_n` is `n + 7`.
 -/
 
 namespace MetaMathlibExt
