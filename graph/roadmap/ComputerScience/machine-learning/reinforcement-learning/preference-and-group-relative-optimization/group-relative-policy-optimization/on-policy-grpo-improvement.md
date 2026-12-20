@@ -25,12 +25,12 @@ $$
 - [Group-relative advantage](group-relative-advantage.md)
 - [Absolute continuity and the Radon–Nikodym density](../../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/absolute-continuity-and-the-radon-nikodym-density.md)
 - [Almost everywhere](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
-- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
 - [GRPO reward improvement per prompt](grpo-improvement-per-prompt.md)
-- [Total variation distance from a measure to itself](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist-self.md)
+- [Total variation distance from a measure to itself](../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist-self.md)
 
 ## Sources
 

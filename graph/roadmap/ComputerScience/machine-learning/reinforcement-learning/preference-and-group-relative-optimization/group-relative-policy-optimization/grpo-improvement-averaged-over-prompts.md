@@ -36,15 +36,15 @@ $$
 - [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 - [Group-relative advantage](group-relative-advantage.md)
 - [Absolute continuity and the Radon–Nikodym density](../../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/absolute-continuity-and-the-radon-nikodym-density.md)
-- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
 - [GRPO reward improvement per prompt](grpo-improvement-per-prompt.md)
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
 - [Popoviciu's inequality for bounded random variables](../../../../../Analysis/inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/popoviciu-inequality-for-random-variables.md)
-- [Total variation distance is nonnegative](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist-nonneg.md)
-- [Total variation distance between probability measures is at most one](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist-le-one.md)
+- [Total variation distance is nonnegative](../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist-nonneg.md)
+- [Total variation distance between probability measures is at most one](../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist-le-one.md)
 - [Gap between the GRPO objective and the reward gain](grpo-objective-gap.md)
 
 ## Sources

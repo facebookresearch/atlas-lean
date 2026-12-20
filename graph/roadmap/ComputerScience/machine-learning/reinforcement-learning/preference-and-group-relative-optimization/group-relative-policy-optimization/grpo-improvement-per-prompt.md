@@ -27,13 +27,13 @@ $$
 - [Group-relative advantage](group-relative-advantage.md)
 - [Absolute continuity and the Radon–Nikodym density](../../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/absolute-continuity-and-the-radon-nikodym-density.md)
 - [Almost everywhere](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
-- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
 - [Gap between the GRPO objective and the reward gain](grpo-objective-gap.md)
 - [Popoviciu's inequality for bounded random variables](../../../../../Analysis/inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/popoviciu-inequality-for-random-variables.md)
-- [Expectations of bounded test functions differ by at most twice the total variation](../../../../../Probability/convergence-of-measures/integral-sub-integral-le-two-mul-total-v.md)
+- [Expectations of bounded test functions differ by at most twice the total variation](../../../../../Probability/convergence-of-measures/distances-between-probability-measures/integral-sub-integral-le-two-mul-total-v.md)
 - [Total variation norm is twice the supremum over events](../../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/tv-dist-eq-two-mul-total-variation-dist.md)
 
 ## Sources
