@@ -14,7 +14,7 @@ finite horizons; infinite-horizon discounted values are a separate matter.
 
 ## Proof depends on
 
-- [Belief MDP equivalence (finite horizon)](belief-mdp-equivalence.md)
+- [Belief MDP equivalence (finite horizon)](belief-mdp-equivalence-finite-horizon.md)
 
 ## Sources
 
