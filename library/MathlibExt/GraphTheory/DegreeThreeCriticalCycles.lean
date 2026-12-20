@@ -18,25 +18,29 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 
 For arbitrarily large `n`, there is a degree `3`-critical graph on `n` vertices
 with no cycle of length `25`.
+
+A degree `3`-critical graph on `n` vertices has `2n - 2` edges (zero when `n = 0`) and
+every proper induced subgraph has minimum degree at most `2`. Here the vertex set `S`
+of a proper induced subgraph is nonempty and not the entire vertex set; some vertex of
+`S` must have at most two neighbors in `S`. A copy of `C_k` is a cycle of length `k`
+(`Walk.IsCycle`).
+
+## References
+
+The theorem docstring records the resolution for length `23` (not read; unverified).
+The witness used in this formalization is `k = 25`.
+
+- T. F. Bloom, Erdős Problems, Problem #815, https://www.erdosproblems.com/815
+  (not read; unverified). The problem is attributed to Erdős and Hajnal (not read; unverified).
+- Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+  record UM-30007047, `EP-815`), CC BY 4.0 (not read; unverified).
+- [L. Narins, A. Pokrovskiy and T. Szabó, *Graphs without proper subgraphs of minimum
+  degree 3 and short cycles* (Theorem 1.2)][narins2017graphs] (not read; unverified).
 -/
 
 namespace MathlibExt.GraphTheory.DegreeThreeCriticalCyclesErdosProblem815Wanted
 
-@[expose] public section
-
-/-!
-Source: T. F. Bloom, Erdős Problems, Problem #815, https://www.erdosproblems.com/815
-(not read; unverified). Problem statement adapted from the UnsolvedMath dataset
-(ulamai/UnsolvedMath v1.8.0, record UM-30007047, `EP-815`), CC BY 4.0.
-
-The problem is attributed to Erdős and Hajnal (not read; unverified). The resolution
-credited below concerns the conjecture of Erdős, Faudree, Gyárfás and Schelp and uses
-length `23` (not read; unverified); here we derive a different witness, length `25`.
-
-Such graphs are called degree `3`-critical. A proper induced subgraph is induced on a nonempty
-vertex set `S ≠ V`; minimum degree at most `2` means some vertex of `S` has at most two neighbors in
-`S`. A copy of `C_k` is a cycle of length `k` (`Walk.IsCycle`).
--/
+public section
 
 open Classical in
 /-- `G` is degree `3`-critical: it has `2n - 2` edges and every nonempty proper vertex subset
@@ -528,14 +532,16 @@ private lemma critical (e : Fin (Fintype.card (Vertex n)) ≃ Vertex n) :
     have hx : e x ∈ s.map e.toEmbedding := he ▸ mem_univ _
     simpa using hx
 
-/-- Erdős Problem 815 is false: for some fixed natural number `k ≥ 3` and arbitrarily large `n`,
-there is a degree `3`-critical graph on `Fin n` with no cycle of length `k`.
-
-Source: T. F. Bloom, Erdős Problems, Problem #815, https://www.erdosproblems.com/815
-(not read; unverified).
-
-Source: [L. Narins, A. Pokrovskiy and T. Szabó, *Graphs without proper subgraphs of minimum
-degree 3 and short cycles* (Theorem 1.2)][narins2017graphs] (not read; unverified).
+/--
+Resolved false: Narins, Pokrovskiy and Szabó constructed arbitrarily large degree `3`-critical
+graphs with no cycle of length `23`; erdosproblems.com/815 lists the problem as disproved (the case
+of even `k` remains open). Source: T. F. Bloom, Erdős Problems, Problem #815,
+https://www.erdosproblems.com/815 (status DISPROVED); resolution: L. Narins, A. Pokrovskiy and T.
+Szabó, Graphs without proper subgraphs of minimum degree 3 and short cycles, Combinatorica (2017),
+495-519, arXiv:1408.5289, Theorem 1.2: there is an infinite sequence of degree 3-critical graphs (n
+vertices, 2n - 2 edges, no proper induced subgraph of minimum degree 3) none of which contains a
+cycle of length 23, disproving the conjecture of Erdős, Faudree, Gyárfás and Schelp,
+https://arxiv.org/abs/1408.5289.
 -/
 public theorem degreeThreeCriticalContainsCycles_refuted :
     ¬ degreeThreeCriticalContainsCycles := by
