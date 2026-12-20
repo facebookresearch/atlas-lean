@@ -6,7 +6,7 @@ In the chosen presentation the *unbased* eliminator is primitive. To construct t
 
 ## Depends on
 
-- [Context, typing, and equality judgments for intensional type theory](intensional-type-theory-judgments-and-rules.md)
+- [Context, typing, and equality judgments for intensional type theory](syntax-and-judgments-of-intensional-type-theory/intensional-type-theory-judgments-and-rules.md)
 - [Identity types and reflexivity](identity-types-and-reflexivity.md)
 - [Dependent functions and application](dependent-functions-and-application.md)
 
