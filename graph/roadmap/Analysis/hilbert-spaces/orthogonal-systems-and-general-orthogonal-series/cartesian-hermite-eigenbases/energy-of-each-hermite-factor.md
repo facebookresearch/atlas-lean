@@ -11,9 +11,17 @@ $$
 - [Scaled Cartesian Hermite products in three dimensions](scaled-cartesian-hermite-products.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-Attach the one-dimensional oscillator factorization and the number-operator eigenvalue for the successively raised states in (8.37)–(8.43), §8.3, p. 213.
+- Prove that, for $A_\pm=\frac1{\sqrt2}\bigl(\sqrt\omega\,s\mp\frac1{\sqrt\omega}\frac{d}{ds}\bigr)$ and every twice differentiable function $f$ on $\mathbb R$, $-f''(s)+\omega^2s^2f(s)=\omega\bigl(2A_+A_-f+f\bigr)(s)$ (stated without proof in Teschl, 2014, §8.3, (8.37)–(8.39), p. 213).
+- Prove that $[A_+A_-,A_\pm]=\pm A_\pm$ on smooth functions on $\mathbb R$ (stated without proof in Teschl, 2014, §8.3, (8.38) and (8.40), p. 213).
+- Prove that if a smooth function $\psi$ satisfies $A_+A_-\psi=n\psi$, then $A_+A_-(A_+\psi)=(n+1)A_+\psi$ (Teschl, 2014, §8.3, p. 213).
+- Prove that $\psi_0(s)=(\omega/\pi)^{1/4}e^{-\omega s^2/2}$ satisfies $A_-\psi_0=0$ (stated without proof in Teschl, 2014, §8.3, (8.41), p. 213).
+- Prove that $\frac1{\sqrt{m!}}A_+^m\psi_0=h_{m,\omega}$ for every integer $m\ge0$ (stated without proof in Teschl, 2014, §8.3, (8.42)–(8.43), p. 213).
 
 ## Sources
 

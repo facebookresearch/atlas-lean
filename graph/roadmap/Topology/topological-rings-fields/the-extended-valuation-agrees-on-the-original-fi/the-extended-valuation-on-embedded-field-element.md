@@ -1,0 +1,7 @@
+# The extended valuation on embedded field elements
+
+Let $v:K\to\Gamma_0$ be a valuation on a field $K$ with its valuation uniformity, where $\Gamma_0$ is a linearly ordered commutative group with zero. Let $H_0\subseteq\Gamma_0$ consist of the values attained by $v$: the nonzero values form a subgroup, and zero is included. On the separated uniform completion $\widehat K$, first extend the restricted map $K\to H_0$ to an $H_0$-valued map. Composing it with the inclusion $H_0\hookrightarrow\Gamma_0$ gives the extended valuation $\widehat v$. For the canonical map $\iota:K\to\widehat K$, one has $\widehat v(\iota(x))=v(x)$ for every $x\in K$. The attained values need not exhaust $\Gamma_0$.
+
+## Sources
+
+Source: Mathlib, [`Valued.extensionValuation_apply_coe`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Valued/ValuedField.lean#L308 "Valued.extensionValuation_apply_coe"). For the restricted extension and its composition with the value-group inclusion, see [`Valued.extension_extends`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Valued/ValuedField.lean#L259 "Valued.extension_extends") and [`Valued.extensionValuation_toFun`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Valued/ValuedField.lean#L301 "Valued.extensionValuation_toFun").

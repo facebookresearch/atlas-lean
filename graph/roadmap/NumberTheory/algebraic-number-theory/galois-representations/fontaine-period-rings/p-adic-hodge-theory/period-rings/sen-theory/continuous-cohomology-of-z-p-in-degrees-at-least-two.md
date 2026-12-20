@@ -5,7 +5,7 @@ This node is still to be broken down. It covers the vanishing in degrees $n \ge 
 ## Depends on
 
 - [Tate's normalized traces](tate-normalized-traces.md), for $\hat K_\infty$, $K_m$ and $\gamma_m$
-- [Cyclotomic character and Tate twists](../../../../cyclotomic-character-and-tate-twists.md), for $\chi$
+- [Cyclotomic character and Tate twists](../../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for $\chi$
 - [Continuous cohomology](../../../../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for continuous cochain cohomology
 
 ## Proof depends on

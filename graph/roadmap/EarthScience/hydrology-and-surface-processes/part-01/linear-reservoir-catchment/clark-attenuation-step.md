@@ -28,7 +28,7 @@ The source's claims beyond the statement above. The manual identifies the succes
 means for unit input as hydrograph ordinates. It describes HEC-HMS truncating the
 series and adjusting the ordinates so the runoff has unit depth (Clark model, paragraph
 following (6)). Its calibration table gives $0$ and $150$ hours as the search limits
-for $R$ (“Constraints on the Search”, Table 29).
+for $R$ (the HEC-HMS page Constraints on the Search, revision 2, Table 29).
 
 ## Depends on
 

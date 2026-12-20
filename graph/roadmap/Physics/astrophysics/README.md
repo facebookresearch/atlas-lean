@@ -10,6 +10,7 @@ For an observing sequence, start with a [parallax distance](stellar-observables/
 - [Compact stars](compact-stars/README.md)
 - [Differential and integral Lane–Emden equations](differential-and-integral-lane-emden-equations/README.md)
 - [Radiation and observation](radiation-and-observation/README.md)
+- [Ideal MHD equilibria and waves](ideal-mhd-equilibria-and-waves/README.md)
 - [Regular Lane–Emden solutions at the center](regular-lane-emden-solutions-at-the-center/README.md)
 - [Galactic dynamics](galactic-dynamics/README.md)
 - [Hydrostatic reduction for degenerate stars](hydrostatic-reduction-for-degenerate-stars/README.md)

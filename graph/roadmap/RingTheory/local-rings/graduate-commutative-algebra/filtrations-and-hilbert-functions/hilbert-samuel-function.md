@@ -16,15 +16,17 @@ and $\varphi_M$.
 The shift $n + 1$ follows the cited source; other texts use $\ell_R(M/I^nM)$, which changes the
 function by a translation and leaves its degree unchanged.
 
-## Expansion
-
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings.
-
 ## Depends on
 
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../../local-rings-and-residue-fields/local-ring.md)
 - [Length of a module](module-length.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Radical of an ideal](../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

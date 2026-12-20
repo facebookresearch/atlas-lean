@@ -14,7 +14,15 @@ A list replicable learner with list size $L$ outputs one of $L$ hypotheses with 
 
 ## Depends on
 
-- [Global stability and list replicability of learning rules](global-stability-and-list-replicability.md)
+- [Global stability parameter](global-stability-parameter.md)
+- [List replicability number](list-replicability-number.md)
+- [Agnostic global stability parameter](agnostic-global-stability-parameter.md)
+- [Agnostic list replicability number](agnostic-list-replicability-number.md)
+
+## Proof depends on
+
+- [Global stability of a learning rule on realizable distributions](globally-stable-learning-rule.md)
+- [List replicability of a learning rule](list-replicable-learning-rule.md)
 
 ## Sources
 

@@ -12,10 +12,7 @@ Let $n\ge3$ and take the standard generators $x,y$ of $Q_{2^n}$, with $x$ of ord
 
 - [The center and central quotient of a generalized quaternion group](center-and-dihedral-quotient.md)
 - [Generalized quaternion group](../is-generalized-quaternion.md)
-
-## Expansion
-
-The normal forms and conjugation action in Theorem 3.2, pp. 2–3, remain to be attached.
+- [Normal forms and conjugation in a generalized quaternion group](normal-forms-and-conjugation.md)
 
 ## Sources
 

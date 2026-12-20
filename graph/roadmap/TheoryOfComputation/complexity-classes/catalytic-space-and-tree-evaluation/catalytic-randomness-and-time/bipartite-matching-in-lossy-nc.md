@@ -10,7 +10,9 @@ The compressor maps a weight assignment that fails to isolate to the shorter des
 
 - [The lossy coding problem LossyCode and the classes LOSSY[C]](lossy-code-problem-and-classes.md)
 - [Isolation lemma](../../../../Combinatorics/probabilistic-combinatorics/isolation-lemma.md)
-- [Polynomial-time catalytic logspace CLP and zero-error polynomial-time catalytic logspace CZPLP](polynomial-time-catalytic-logspace-classes.md)
+- [Catalytic logspace (CL)](cl.md)
+- [Functions in polynomial-time catalytic logspace (FCLP)](fclp.md)
+- [Polynomial-time catalytic logspace (CLP)](clp.md)
 - [The class NC](../../time-and-space-complexity-classes/nc.md)
 
 ## Proof depends on

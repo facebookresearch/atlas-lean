@@ -1,0 +1,47 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import MathlibExt.Combinatorics.Enumerative.AnalyticMeanVariance
+
+/-!
+# Logarithmic derivatives and local probability generating functions
+
+`deriv_log_comp_exp_div` computes the two derivatives, and `analyticMean_analyticVariance_pgf`
+identifies the moments for the function defined by the generating series. Here the same function
+`f` occurs throughout, and only its values near `1` have to agree with the series.
+-/
+
+namespace MetaMathlibExt
+
+open Complex Filter MeasureTheory ProbabilityTheory Topology
+
+/-- **Logarithmic mean and variance coefficients.** Suppose $f : \mathbb{C} \to \mathbb{C}$ is
+holomorphic at $1$ and $f(1) \ne 0$. Set $L(s) = \operatorname{Log}(f(e^s)/f(1))$ using the
+principal logarithm. Then $L(0)=0$, and its first two complex derivatives at zero are
+$m(f)=f'(1)/f(1)$ and $v(f)=(f''(1)+f'(1))/f(1)-m(f)^2$, respectively.
+
+For any measurable $X : \Omega \to \mathbb{N}$ on a probability space $(\Omega,\mu)$, if
+$\sum_{n\ge 0}\mu(X=n)z^n$ converges to $f(z)$ throughout some neighbourhood of $1$, then
+$m(f)=\mathbb{E}_\mu[X]$ and $v(f)=\operatorname{Var}_\mu(X)$.
+
+Source: [P. Flajolet and R. Sedgewick, *Analytic Combinatorics* (§IX.5, Eq. (27) and the
+following paragraph, p. 645; Note IX.21, p. 647)][flajolet2009analytic] (not read; unverified). -/
+theorem_wanted analyticMean_analyticVariance_local_pgf {f : ℂ → ℂ}
+    (hf : AnalyticAt ℂ f 1) (h1 : f 1 ≠ 0) :
+    let L : ℂ → ℂ := fun s => log (f (exp s) / f 1)
+    L 0 = 0 ∧ HasDerivAt L (analyticMean f) 0 ∧ HasDerivAt (deriv L) (analyticVariance f) 0 ∧
+      ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Ω → ℕ),
+        Measurable X →
+        (∀ᶠ z in 𝓝 (1 : ℂ), HasSum (fun n => (μ.real (X ⁻¹' {n}) : ℂ) * z ^ n) (f z)) →
+        analyticMean f = ((∫ ω, (X ω : ℝ) ∂μ) : ℂ) ∧
+          analyticVariance f = (variance (fun ω => (X ω : ℝ)) μ : ℂ)
+
+end MetaMathlibExt

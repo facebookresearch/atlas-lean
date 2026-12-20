@@ -51,13 +51,14 @@ running total of edge products ends at most `K`.
   a well-formed feasible instance passes `certificateOf i perm`, whose encoding has at most
   `100 (|x| + 1)³` bits on an encoding `x` of the instance (`length_certificateOf_le`).
 * `verify`: the check on bit strings, built from `Cslib.Complexity.PolynomialEncoding.FrameLoop`
-  (including the shared frame projections, positivity and empty-payload lemmas, and frame
-  normalizer `normFrames`), the multiplicity check
+  and local frame projections, positivity and empty-payload lemmas and the frame normalizer
+  `normFrames`, the multiplicity check
   `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` on canonical arc codes (adapted from
   the arc-canonicalization scans of `CSLibExt.Complexity.NPComplete.BanksWinnerMemNP` and
   `CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP`, using
-  `Cslib.Complexity.PolynomialEncoding.FrameMap.canonCloseBit`), the binary-addition test
-  `MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling.polyAddEq`, the
+  `canonCloseBit`), the binary-addition test
+  `MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling.polyAddEq` (with its
+  `size_decodeNat_le` and `blocks_of_decode`), the
   list-encoding size helpers adapted from
   `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP` and
   `CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP`, and the SUBSET-SUM verifier
@@ -74,7 +75,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.StorageTimeSequencing
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.Karp (encodeSS)
 open Cslib.Complexity.Karp.SSVerify (pick ssCheck)
-open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling (polyAddEq)
+open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling
+  (polyAddEq size_decodeNat_le blocks_of_decode)
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameMap
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
@@ -651,6 +653,73 @@ private theorem check_complete {i : StorageTimeSequencingInstance} (hw : WellFor
   rw [← hpr]
   exact hEzip r hrE
 
+/-! ### Local frame and decoding helpers -/
+
+-- The first three fields of a framed tuple.
+private def fld₀ (q : List Bool) : List Bool := firstFrame q
+
+private def fld₁ (q : List Bool) : List Bool := firstFrame (afterFrame q)
+
+private def fld₂ (q : List Bool) : List Bool := firstFrame (afterFrame (afterFrame q))
+
+private theorem polyFld₀ : IsPolyTime fld₀ := polyFirstFrame
+
+private theorem polyFld₁ : IsPolyTime fld₁ := polyAfterFrame.comp polyFirstFrame
+
+private theorem polyFld₂ : IsPolyTime fld₂ :=
+  (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
+
+-- Positivity of a binary payload: `true` exactly when the payload is nonempty.
+private def posRaw (_c b : List Bool) : Bool := !b.isEmpty
+
+private theorem notEmpty_eq (p : List Bool) : (!p.isEmpty) = decide (0 < decodeNat p) := by
+  have h := decodeNat_eq_zero_iff p
+  cases p with
+  | nil => simp [h.2 rfl]
+  | cons b p =>
+    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
+    simp only [List.isEmpty_cons, Bool.not_false]
+    exact (decide_eq_true (Nat.pos_of_ne_zero this)).symm
+
+private theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
+  have h := decodeNat_eq_zero_iff p
+  cases p with
+  | nil => simp [h.2 rfl]
+  | cons b p =>
+    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
+    simp [this]
+
+-- Normalizing every frame `delimit p` of a concatenation to `delimit (normalizeNat p)`.
+private def normFrames : List Bool → List Bool :=
+  blocks [] (fun b => [true, b])
+    (fun o => if o = some false then [true, true, false] else [false])
+
+private theorem normFrames_frames (bs : List (List Bool)) :
+    normFrames (bs.map delimit).flatten =
+      (bs.map fun p => delimit (Cslib.Complexity.FramedCNF.normalizeNat p)).flatten := by
+  induction bs with
+  | nil => simp [normFrames]
+  | cons p bs ih =>
+    simp only [List.map_cons, List.flatten_cons]
+    rw [normFrames, blocks_frame, ← normFrames, ih, List.nil_append,
+      Cslib.Complexity.FramedCNF.normalizeNat]
+    congr 1
+    split
+    · simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq, List.flatMap_append]
+    · simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq]
+
+private theorem polyNormFrames : IsPolyTime normFrames := polyBlocks _ _ _
+
+-- The closing bit that turns a binary payload into the canonical code of its value.
+private def canonCloseBit (l : Option Bool) : List Bool := if l = some false then [true] else []
+
+private theorem append_canonCloseBit (p : List Bool) :
+    p ++ canonCloseBit p.getLast? = bitEncode (decodeNat p) := by
+  rw [BinaryNatEncoding.bitEncode_nat,
+    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, canonCloseBit,
+    Cslib.Complexity.FramedCNF.normalizeNat]
+  split_ifs <;> simp
+
 /-! ### Canonical arc codes and raw bit-string transforms -/
 
 -- Finite-state scan that turns a raw triple `(t₁, t₂, w)` (`delimit p₁ ++ (delimit p₂ ++ p₃)`)
@@ -876,7 +945,7 @@ private theorem schedChainRaw_eq {schedW : List Bool} {sched : List SchedEntry}
     (h : bitDecode schedW = some sched) :
     all2 schedChainStepRaw [] (delimit [] ++ schedW) (schedW ++ delimit []) =
       schedChainOk sched := by
-  obtain ⟨bs, rfl, hf⟩ := eq_flatten_delimit_of_decode h
+  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode h
   have h₁ : delimit [] ++ (bs.map delimit).flatten = (([] :: bs).map delimit).flatten := by simp
   have h₂ : (bs.map delimit).flatten ++ delimit [] = ((bs ++ [[]]).map delimit).flatten := by simp
   rw [h₁, h₂, all2_frames]
@@ -912,7 +981,7 @@ private theorem edgeChainRaw_eq (Kw : List Bool) {edgesW : List Bool} {edges : L
     (h : bitDecode edgesW = some edges) :
     all2 edgeChainStepRaw Kw (delimit [] ++ edgesW) (edgesW ++ delimit []) =
       edgesChainOk (decodeNat Kw) edges := by
-  obtain ⟨bs, rfl, hf⟩ := eq_flatten_delimit_of_decode h
+  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode h
   have h₁ : delimit [] ++ (bs.map delimit).flatten = (([] :: bs).map delimit).flatten := by simp
   have h₂ : (bs.map delimit).flatten ++ delimit [] = ((bs ++ [[]]).map delimit).flatten := by simp
   rw [h₁, h₂, all2_frames]
@@ -947,7 +1016,7 @@ private theorem doubleTailRaw_eq : ∀ {b : List Bool} {a : ℕ} {bs : List (Lis
 private theorem mulOkRaw_eq (ww Sw Pw : List Bool) {Tw : List Bool} {T : List ℕ}
     (hT : bitDecode Tw = some T) :
     mulOkRaw ww Sw Pw Tw = mulOk (decodeNat ww) (decodeNat Sw) (decodeNat Pw) T := by
-  obtain ⟨bs, rfl, hf⟩ := eq_flatten_delimit_of_decode hT
+  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode hT
   have hlen : all2 (fun _ _ _ => true) [] (bs.map delimit).flatten
       (frameEachBit (Cslib.Complexity.FramedCNF.normalizeNat ww)) =
       decide (T.length = (encodeNat (decodeNat ww)).length) := by
@@ -1224,7 +1293,7 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (B : �
 private theorem size_mem_nat_list_le {Lw : List Bool} {L : List ℕ} (hL : bitDecode Lw = some L)
     {a : ℕ} (ha : a ∈ L) : a.size ≤ Lw.length + 1 := by
   have hsum := sum_le_of_decode (fun x : ℕ => x.size - 1) (fun p x hp => by
-    have := size_decodeNat_le_length_add_one p
+    have := size_decodeNat_le p
     rw [Option.some.inj hp] at this
     omega) hL
   have hle : a.size - 1 ≤ (L.map fun x : ℕ => x.size - 1).sum :=
@@ -1237,7 +1306,7 @@ private theorem size_weight_le {Ew : List Bool} {E : List (ℕ × ℕ × ℕ)} (
     intro q ⟨a₁, a₂, a₃⟩ hq
     obtain ⟨p₁, r₁, rfl, -, hr₁⟩ := decoded_pair_parts hq
     obtain ⟨p₂, p₃, rfl, -, hp₃⟩ := decoded_pair_parts hr₁
-    have := size_decodeNat_le_length_add_one p₃
+    have := size_decodeNat_le p₃
     rw [Option.some.inj hp₃] at this
     simp only [List.length_append, length_delimit]
     omega
@@ -1284,7 +1353,7 @@ private theorem length_certificateOf_le {x : List Bool} {i : StorageTimeSequenci
   have hnX : L.length ≤ X := (decoded_list_length_le hL).trans hLwX
   have hmX : E.length ≤ X := (decoded_list_length_le hE).trans hEwX
   have hKs : K.size ≤ X + 1 := by
-    have := size_decodeNat_le_length_add_one Kw
+    have := size_decodeNat_le Kw
     rw [Option.some.inj hKdec] at this
     omega
   have hplen : perm.length = L.length := by simpa using hperm.length_eq

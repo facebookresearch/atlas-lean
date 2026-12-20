@@ -13,14 +13,12 @@ Let $k$ be a nonnegative integer, $0<\gamma<1$, and $s\ge k+\gamma+n/2$. Then $H
 
 ## Proof depends on
 
+
 - [Hölder estimate at Sobolev order $n/2+\gamma$](critical-holder-estimate.md)
 - [Fourier formula for weak derivatives in $H^s(\mathbb R^n)$](fourier-formula-for-weak-sobolev-derivatives.md)
 - [Embedding of $H^s(\mathbb R^n)$ into $C_\infty^k(\mathbb R^n)$](embedding-into-classical-functions-vanishing-at-infinity.md)
 - [Weighted $L^2$ realization of $H^s(\mathbb R^n)$](weighted-fourier-realization.md)
-
-## Expansion
-
-Attach the bound from $H^s$ to $H^{n/2+\gamma}$ for each derivative of order $k$ when $s\ge k+n/2+\gamma$, needed to apply Lemma 7.15 in Teschl’s Corollary 7.16 (pp. 196–197; multiplier (7.21), p. 195).
+- [Sobolev norm bound for derivatives at the critical Hölder order](sobolev-derivative-bound-at-holder-order.md)
 
 ## Sources
 

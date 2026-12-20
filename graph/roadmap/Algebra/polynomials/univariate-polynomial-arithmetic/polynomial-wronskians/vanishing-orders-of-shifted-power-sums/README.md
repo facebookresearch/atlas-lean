@@ -2,7 +2,9 @@
 
 In a sum of products of powers of $X$ and of a fixed linear polynomial $uX+v$, several low-degree coefficients can cancel. In characteristic zero, when both $u$ and $v$ are nonzero, a Wronskian bounds how far this cancellation can go without the sum vanishing identically. The estimate for the determinant has stronger hypotheses than the resulting estimate for the sum.
 
-- [Order at zero of a Wronskian of shifted powers](wronskian-order.md)
+- [The ordinary Wronskian criterion for polynomials in characteristic zero](ordinary-wronskian-criterion-in-characteristic-zero.md)
+- [Factoring the Wronskian of shifted powers](factoring-the-shifted-power-wronskian.md)
+- [Order at zero of a Wronskian of shifted powers](upper-bound-for-the-shifted-power-wronskian.md)
 - [How much cancellation can occur in a sum of shifted powers?](sum-order.md)
 
 ## Related results

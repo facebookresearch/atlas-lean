@@ -14,7 +14,7 @@ With high probability $h_D$ appears in at least an $\eta/2$ fraction of the $k$ 
 
 ## Depends on
 
-- [Global stability and list replicability of learning rules](../global-stability-and-list-replicability/global-stability-and-list-replicability.md)
+- [Global stability of a learning rule on realizable distributions](../global-stability-and-list-replicability/globally-stable-learning-rule.md)
 - [Private PAC learners and their sample complexity](private-pac-learner.md)
 
 ## Proof depends on

@@ -20,7 +20,15 @@ gate, so apart from the output decoding the labels reveal nothing about the wire
 
 This page becomes ready once:
 
-- Security of the garbling scheme under a stated row-encryption assumption, and the simulation-based definition of semi-honest security for two-party protocols, with the simulators for both corrupted parties (statement prerequisites; not yet stated)
+- Garbling privacy is justified under the stated row-encryption assumptions. For the PRF variant, match the row encryption, output decoding, and leakage to the hypotheses of the [point-and-permute privacy result](boolean-garbling-constructions/point-and-permute-security.md). For the random-oracle variant, prove that replacing inactive gate rows and inactive output entries with dummy values is indistinguishable from real garbling when the evaluator also has access to the same oracle. The [simulated-table decoding lemma](yao-simulated-tables-decode.md) establishes the simulated output, not indistinguishability.
+- Specify and justify both corrupted-party simulators with ideal oblivious transfers under the existing [simulation-based definition of two-party semi-honest security](two-party-security-against-semi-honest.md). For a corrupt garbler, reconstruct its view from its own input and, where applicable, its prescribed output. The garbler receives no messages outside the transfers in the evaluator-only-output variant; if the evaluator sends back the output as in Figure 3.2, the simulator must include that message. For a corrupt evaluator, assemble the simulated tables and active input labels, including the ideal transfer results selected by its own input bits, into its full view and justify indistinguishability using the matching garbling-privacy result.
+- For both corruptions, use [sequential composition](sequential-composition-for-semi-honest-security.md) to justify replacing the ideal transfers by the stated semi-honest-secure implementation, preserving the input and output conventions of the protocol.
+
+## Proof depends on
+
+- [Yao's simulated tables decode to the prescribed output](yao-simulated-tables-decode.md)
+- [Point-and-permute garbling is correct and simulation private from a PRF](boolean-garbling-constructions/point-and-permute-security.md)
+- [Sequential composition for semi-honest security](sequential-composition-for-semi-honest-security.md)
 
 ## Sources
 

@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/lorentzian-polynomials/m-convex-set-intersect-box.md"}], "id": "af_97a06ca8db7266122a56b4de", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/lorentzian-polynomials/m-convex-set-intersect-box.md"}], "id": "af_97a06ca8db7266122a56b4de", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.LorentzianPolynomialsWanted.LorentzianPolynomials.isMConvex_inter_box"}}]}

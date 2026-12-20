@@ -12,10 +12,12 @@ Let $U'\subseteq\mathbb C^{n-1}$ and $D\subseteq\mathbb C$ be domains and $f:U'\
 
 - [Weierstrass preparation theorem](../../weierstrass-preparation.md): near a chosen zero the slice is a nonvanishing factor times a monic polynomial of degree $k$ with holomorphic coefficients.
 - [Root bound](../../analytic-nullstellensatz/eventually-norm-lt-of-eval-spec-at-eq-ze.md): after translation and shrinking, all roots of this polynomial lie in the chosen vertical neighborhood inside $D$.
+- [Recovering the unique root of a monic complex polynomial](unique-root-of-a-monic-complex-polynomial.md)
 
 ## Expansion
 
-Attach the factorization of a monic complex polynomial into linear factors counted with multiplicity: in Proposition 6.3.1 (p. 177) the unique root makes the polynomial $(w-\alpha)^k$, whose next coefficient is $-k\alpha$.
+
+Link the result that a monic complex polynomial factors into monic linear factors counted with multiplicity. The [Recovering the unique root of a monic complex polynomial](unique-root-of-a-monic-complex-polynomial.md) lemma handles the coefficient comparison once that factorization is supplied.
 
 ## Sources
 
