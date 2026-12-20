@@ -35,7 +35,7 @@ $$h(b) \le 6378033 \, \frac{(\deg \pi)^5}{g}.$$
 - [Number of Weierstrass points on a curve](number-of-weierstrass-points.md)
 - [A fibre with a point outside a small set](../belyi-covers-and-their-models/exists-mem-fiber-not-mem-of-card-le.md),
   with the Weierstrass points as the excluded set
-- [Height bound for points of a Belyi curve above small rational numbers](../effective-constants-and-heights/height-bound-above-small-rationals.md)
+- [Height bound for points of a Belyi curve above small rational numbers](../effective-constants-and-heights/belyi-fibre-height-bound.md)
 - [The inequality for the height bound](../effective-constants-and-heights/three-mul-log-two-mul-sq-mul-sq-le.md)
 
 ## Expansion
