@@ -18,10 +18,10 @@ namespace BooleanCube
 open Finset Set
 
 /-- **Minority self-returns sharpen the bound on cube noise disagreement.**
-Let $A$ be the minority label class of mass $a$ and flip each coordinate with probability
-$d\in[0,1]$. The disagreement probability equals $2a$ minus twice the joint mass of two
-visits to $A$, hence is at most $2a[1-(1-d)^n]\le2a$. At $0<d<1$ the first bound is an
-equality precisely when $A$ contains at most one vertex.
+Let $A$ be any vertex set of mass $a$ (for instance the minority label class) and flip each
+coordinate with probability $d\in[0,1]$. The disagreement probability equals $2a$ minus twice the
+joint mass of two visits to $A$, hence is at most $2a[1-(1-d)^n]$, and at most $2a$. At $0<d<1$ the
+first bound is an equality precisely when $A$ contains at most one vertex.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.39, p. 64, asks for the bound twice the minority mass on
