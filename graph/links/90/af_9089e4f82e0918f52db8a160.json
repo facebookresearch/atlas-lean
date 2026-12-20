@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/thermodynamic-loop-law-in-constraint-based-models/contains-loop.md"}], "id": "af_9089e4f82e0918f52db8a160", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LooplessFluxWanted.ContainsLoop"}}]}

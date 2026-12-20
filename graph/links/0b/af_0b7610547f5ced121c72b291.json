@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/gaussian-graphical-models/sum-dot-product-mul-vec-eq.md"}], "id": "af_0b7610547f5ced121c72b291", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.GaussianGraphicalModel.sum_dotProduct_mulVec_eq"}}]}

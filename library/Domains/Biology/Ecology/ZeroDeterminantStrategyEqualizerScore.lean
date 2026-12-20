@@ -77,7 +77,8 @@ theorem payoffY_eq_vec (R S T P : ℝ) : payoffY R S T P = ![R, T, S, P] := rfl
 and let `p : Fin 4 → ℝ` be any real four-vector satisfying
 `p₂ = (p₁ (T - P) - (1 + p₄)(T - R)) / (R - P)`,
 `p₃ = ((1 - p₁)(P - S) + p₄ (R - S)) / (R - P)`, and `(1 - p₁) + p₄ ≠ 0`. Then for every real
-four-vector `q : Fin 4 → ℝ` and every `v : Fin 4 → ℝ` satisfying `IsStationary (markovMatrix p q) v`,
+four-vector `q : Fin 4 → ℝ` and every `v : Fin 4 → ℝ` satisfying
+`IsStationary (markovMatrix p q) v`,
 `v · S_Y = ((1 - p₁) P + p₄ R) / ((1 - p₁) + p₄)`. In particular, when `p` and `q` are feasible
 memory-one strategies (entries in `[0, 1]`), X unilaterally sets Y's expected score. No
 nondegeneracy assumption `D(p, q, 1) ≠ 0` is needed: every stationary `v` satisfies `v · p̃ = 0`,

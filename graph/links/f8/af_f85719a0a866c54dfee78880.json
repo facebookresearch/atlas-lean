@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/cell-complexes-and-small-object-argument/under-colimits/costar-presentable.md"}], "id": "af_f85719a0a866c54dfee78880", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.UnderColimits.costarPresentable"}}]}

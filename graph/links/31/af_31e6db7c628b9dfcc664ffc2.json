@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pseudorandomness-and-one-way-functions/inaccessible-entropy-and-universal-one-way-hashing/enhanced-target-collision-resistance.md"}], "id": "af_31e6db7c628b9dfcc664ffc2", "object": [{"location": {"declaration": "Cslib.EnhancedTargetCollisionResistanceWanted.EnhancedTargetCollisionResistant"}}]}

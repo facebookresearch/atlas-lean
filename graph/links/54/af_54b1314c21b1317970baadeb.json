@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/distance-of-a-quantum-code/n-k-d-quantum-code.md"}], "id": "af_54b1314c21b1317970baadeb", "object": [{"location": {"declaration": "Cslib.CodingTheory.QuantumCode.IsNKDQuantumCode"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/is-split-smul-dcl.md"}], "id": "af_d7752f6a8e0b1adf08492b1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.DclSystem.isSplit_smul_dcl"}}]}

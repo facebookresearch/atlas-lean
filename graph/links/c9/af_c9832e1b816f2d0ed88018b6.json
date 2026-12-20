@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/neg-binomial-real-inv-eq-gamma.md"}], "id": "af_c9832e1b816f2d0ed88018b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.negBinomialReal_inv_eq_gamma"}}]}

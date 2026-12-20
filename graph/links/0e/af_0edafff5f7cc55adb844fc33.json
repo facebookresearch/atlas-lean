@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/normed-groups-and-fields/direct-limit/of-normed-continuous.md"}], "id": "af_0edafff5f7cc55adb844fc33", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DirectLimit.NonUnitalAlgebra.ofNormed_continuous"}}]}

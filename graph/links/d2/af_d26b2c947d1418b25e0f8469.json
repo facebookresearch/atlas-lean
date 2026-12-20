@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/exact-distance-puncturing/minimum-iff.md"}], "id": "af_d26b2c947d1418b25e0f8469", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Coding.ExactPuncture.minimum_iff"}}]}

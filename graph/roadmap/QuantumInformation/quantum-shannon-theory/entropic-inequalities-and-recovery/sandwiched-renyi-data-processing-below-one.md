@@ -35,7 +35,7 @@ Frank and Lieb's proof of data processing for $\alpha \in [1/2, 1)$ depends on A
 ## Proof depends on
 
 - [Data processing for quantum relative entropy under Kraus channels](../../quantum-states-distances-and-entropy/quantum-relative-entropy/relative-entropy-kraus-data-processing.md)
-- [Stinespring dilation theorem](../../../Analysis/operator-algebras/stinespring-dilation.md)
+- [Stinespring dilation theorem](../../../Analysis/operator-algebras/completely-positive-maps-and-kraus-families/stinespring-dilation.md)
 
 ## Sources
 

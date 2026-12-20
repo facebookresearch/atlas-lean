@@ -16,11 +16,17 @@ Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithm
 
 ## Proof depends on
 
+
 - [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
+- [Recurring two-counter computations reduce to single-globally specifications](recurring-machines-to-single-globally.md)
 
 ## Expansion
 
-Membership in $\Sigma^1_1$ follows from the $\Sigma^1_1$ upper bound for HyperLTL satisfiability (Fortin, Kuijer, Totzke and Zimmermann). For hardness the proof encodes recurring computations of nondeterministic two-counter machines. A counter value $v$ is encoded by a proposition holding exactly at position $v$, and a third counter decreasing at each step forces the initial instruction to recur. Each trace carries two consecutive configurations on disjoint copies of the propositions; the LTL specification $\psi$ checks that the second is a successor of the first and that the third counter decreases or the initial instruction occurs, and the $\forall\exists$ formula requires an initial configuration and, for each trace $\pi$, a trace $\pi'$ whose first configuration equals the second configuration of $\pi$, a condition expressible with one $G$. A good expansion adds a page for the analytical hierarchy, its levels $\Sigma^1_n$ and $\Pi^1_n$ and completeness under many-one reductions, which this statement uses.
+For membership in $\Sigma^1_1$, conjoin the LTL condition $\psi$ to the HyperLTL matrix with each atom of $\psi$ indexed by the universally quantified trace variable. The resulting formula has the same nonempty models as the specification, so the existing unrestricted HyperLTL satisfiability bound applies. If $\psi$ is a safety property, this conjunction preserves temporal safety and the existing co-r.e. bound applies.
+
+For hardness, the [recurring-machine reduction](recurring-machines-to-single-globally.md) uses [two disjoint configuration encodings](counter-configuration-trace-encoding.md), with counter values given by unique marker positions. The [LTL check](ltl-checks-counter-transitions.md) verifies the machine step and requires the countdown to decrease unless the first instruction is $\ell_1$. The [HyperLTL condition](hyperltl-stitches-configuration-pairs.md) requires a starting configuration and matches each second component to a first component using one $G$. The reduction combines with the existing hardness of recurring computations.
+
+The remaining background prerequisite is a definition of the analytical hierarchy at arbitrary levels $\Sigma^1_n$ and $\Pi^1_n$, including hardness and completeness under computable many-one reductions. Section 2.4 gives the first-level quantifier characterizations rather than those general definitions.
 
 ## Sources
 

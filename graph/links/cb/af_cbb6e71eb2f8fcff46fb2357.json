@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/adjacent-reroot-at.md"}], "id": "af_cbb6e71eb2f8fcff46fb2357", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.adjacent_rerootAt"}}]}

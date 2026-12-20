@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/changing-the-target-degree-sign-of-a-cochain-dif/alternating-differential-iso.md"}], "id": "af_f920da6466fe1bb2b23f8888", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.alternatingDifferentialIso"}}]}

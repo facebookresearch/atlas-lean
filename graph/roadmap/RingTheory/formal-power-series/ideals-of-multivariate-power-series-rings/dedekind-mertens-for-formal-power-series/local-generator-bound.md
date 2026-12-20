@@ -10,7 +10,7 @@ Localize the content ideal in the coefficient ring, minimize the number of gener
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [The coefficient content of a formal power series](coefficient-content.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md), applied to an ideal as an $R$-module.
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
 

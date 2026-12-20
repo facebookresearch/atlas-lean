@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/ucb1/is-ucb1-run-ucb1-arm.md"}], "id": "af_9939df511ce25c4455cdac5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.UCB1.isUCB1Run_ucb1Arm"}}]}

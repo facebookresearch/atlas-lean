@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/part-01/finite-entailment-for-positive-horn-logic/is-positive-horn.md"}], "id": "af_8ff1419eb2cc2292f2b6689a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.ModelTheory.PositiveHornFiniteEntailmentOpenGardenProblem37863Wanted.IsPositiveHorn"}}]}

@@ -9,7 +9,7 @@ A paper's folder holds:
   declarations that state them, and what is fully proved, conditional or
   partial;
 - `paper.yaml`: the paper's metadata (title, authors, how to cite it, and its
-  topics, named by the subjects of [`scripts/taxonomy.json`](../scripts/taxonomy.json));
+  topics, named by the subjects of [`graph/taxonomy.json`](../graph/taxonomy.json));
 - the paper itself, as a PDF and an interactive HTML page, where its license
   allows.
 
