@@ -16,3 +16,4 @@ Finitely axiomatized propositional calculi with modus ponens and substitution, a
 - [The Hilbert calculus attached to a Diophantine equation](diophantine-hilbert-calculus.md)
 - [The Diophantine Hilbert calculus is consistent](diophantine-calculus-consistency.md)
 - [The Hilbert calculus attached to a one-variable identity](one-variable-identity-hilbert-calculus.md)
+- [Box-implication signature](box-imp.md)
