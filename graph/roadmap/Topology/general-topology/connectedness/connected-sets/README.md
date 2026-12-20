@@ -1,10 +1,10 @@
-# Connected sets and connected components
+# Connected sets
 
 A subset $s$ of a topological space is connected when it is nonempty and preconnected. It is preconnected when, for any two open sets $u$ and $v$ with $s\subseteq u\cup v$ that each meet $s$, the set $s$ also meets $u\cap v$.
 
 ## Idea
 
-A connected set cannot be split into two disjoint relatively open pieces. Continuous images of connected sets are connected, which is the source of the intermediate value theorem.
+A connected set cannot be split into two disjoint nonempty relatively open pieces. Continuous images of connected sets are connected, which is the source of the intermediate value theorem.
 
 ## Statements
 
