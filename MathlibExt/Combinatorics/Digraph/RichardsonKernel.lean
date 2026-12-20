@@ -399,8 +399,9 @@ public theorem glue [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] {S K B 
 to require a nonempty semi-kernel on every nonempty induced subdigraph or to require an
 actual kernel on every selection. This statement does not assume any cycle parity.
 
-Source: Galeana-Sánchez–Neumann-Lara (not read; unverified); Langlois–Meunier, arXiv:2502.02482v1
-(2025), [Lemma 3.1, p. 8](https://arxiv.org/pdf/2502.02482v1#page=8). -/
+Source: H. Galeana-Sánchez and V. Neumann-Lara, *On kernel-perfect critical digraphs*, Discrete
+Math. 59 (1986), 257–265 (not read; unverified); Langlois–Meunier, arXiv:2502.02482v1 (2025), [Lemma
+3.1, p. 8](https://arxiv.org/pdf/2502.02482v1#page=8). -/
 public theorem kernelPerfect_iff_semi [Finite V] (D : Digraph V) : D.IsKernelPerfect ↔ ∀ S :
     Finset V, S.Nonempty → ∃ K : Finset V, K.Nonempty ∧ SemiKernel D S K := by
   classical
