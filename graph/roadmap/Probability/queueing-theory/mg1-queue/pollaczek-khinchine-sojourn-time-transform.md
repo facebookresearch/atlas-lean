@@ -14,13 +14,13 @@ $$
 
 ## Proof depends on
 
-- [Independent interarrival times](../../point-processes/poisson-processes/i-indep-fun-interarrival.md): the gaps following the tagged arrival are independent of earlier gaps. Together with independence of service times from arrivals, this separates the future gaps from $S$, the work found on arrival plus the customer's own service time.
-- [Exponential interarrival times](../../point-processes/poisson-processes/has-law-interarrival.md): each future gap has rate $\lambda$.
-- [Exponential interarrivals give a Poisson process](../../point-processes/poisson-processes/is-poisson-process-count.md): count arrivals starting just after the tagged arrival.
-- [Poisson arrivals during an independent time](poisson-arrivals-during-an-independent-service-time.md): under first-come, first-served service, precisely the arrivals during $S$ are left behind at the tagged departure, with count generating function $\tilde S(\lambda-\lambda z)$.
-- [Pollaczek–Khinchine formula for the queue length](pollaczek-khinchine-queue-length-transform.md): the departure generating function at $0\le z<1$ gives the formula for $s=\lambda(1-z)\in(0,\lambda]$.
-- [Analyticity of the complex moment generating function](../../characteristic-functions/moment-generating-function-continuity/complex-mgf-analytic-on-a-strip.md): evaluate at $-s$ for $X=B$ and $X=S$. In both cases $|e^{-sX}|\le 1$ for $\operatorname{Re}s>0$.
-- [Identity theorem for analytic functions](../../../Analysis/complex-analysis/cauchy-theory/identity-theorem-for-analytic-functions.md): extend the equality of $(\lambda\tilde B(s)+s-\lambda)\tilde S(s)$ and $(1-\rho)s\tilde B(s)$ from $(0,\lambda]$ to the right half-plane, using the accumulation point $\lambda/2$. The latter product is positive for real $s>0$, so division there is valid.
+- [Independent interarrival times](../../point-processes/poisson-processes/i-indep-fun-interarrival.md): independence of past and future gaps.
+- [Exponential interarrival times](../../point-processes/poisson-processes/has-law-interarrival.md): law of future gaps.
+- [Exponential interarrivals give a Poisson process](../../point-processes/poisson-processes/is-poisson-process-count.md): counting process after the tagged arrival.
+- [Poisson arrivals during an independent time](poisson-arrivals-during-an-independent-service-time.md): generating function for arrivals during the sojourn.
+- [Pollaczek–Khinchine formula for the queue length](pollaczek-khinchine-queue-length-transform.md): queue length at departures.
+- [Analyticity of the complex moment generating function](../../characteristic-functions/moment-generating-function-continuity/complex-mgf-analytic-on-a-strip.md): analyticity of the service and sojourn transforms.
+- [Identity theorem for analytic functions](../../../Analysis/complex-analysis/cauchy-theory/identity-theorem-for-analytic-functions.md): uniqueness of analytic continuation from $(0,\lambda]$.
 
 ## Background
 
