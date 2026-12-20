@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/augmentation-ideal-filtration.md"}], "id": "af_d3ce5d7396ffc8164bf80ec5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgHom.augmentationIdealFiltration"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/bootstrap-and-the-mallows-metric/bootstrap/lindeberg-of-tendsto-sample-mean.md"}], "id": "af_0eb6902358e1df9d18cdb963", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Bootstrap.lindeberg_of_tendsto_sampleMean"}}]}

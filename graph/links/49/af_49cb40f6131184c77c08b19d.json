@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/orbit-finite-splits-2.md"}], "id": "af_49cb40f6131184c77c08b19d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.DclSystem.orbitFinite_splits"}}]}

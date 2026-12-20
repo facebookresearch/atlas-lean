@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/free-enriched-functors-and-enriched-adjunctions/free-evaluation/extend-component.md"}], "id": "af_6d5dd612ac0419f58b85e9af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.Free.extend_component"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/haplotype-assembly-and-phasing/haplotype-assembly-from-sequence-fragments/pair-count.md"}], "id": "af_ba4902cb141155dd0a10a42e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.HaplotypeCompassGraph.pairCount"}}]}

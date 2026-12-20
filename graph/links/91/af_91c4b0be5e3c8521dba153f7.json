@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/products-coproducts-and-cofans/coproduct-union/is-pushout-subtype-union.md"}], "id": "af_91c4b0be5e3c8521dba153f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.Sigma.isPushout_subtypeUnion"}}]}

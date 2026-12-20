@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/superalgebras-and-parity-gradings/tensor-map.md"}], "id": "af_d9701ff926c34d40b3ccd1ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SuperWeilAlgebra.Hom.tensorMap"}}]}

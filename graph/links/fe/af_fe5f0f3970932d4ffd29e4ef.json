@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/circuit-theory/buck-converter-stored-energy-and-averaging/scaled-buck-growth-rate.md"}], "id": "af_fe5f0f3970932d4ffd29e4ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.ScaledBuckAveraging.scaledBuckGrowthRate"}}]}

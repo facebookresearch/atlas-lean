@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/linear-mixed-models-and-blup/ibd-pairs.md"}], "id": "af_e390630fc6fc57ba042a9bd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.Kinship.Pedigree.ibdPairs"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/inertia-and-places-above-a-prime/rat-cast-mem-iff-padic-val-rat-nonneg.md"}], "id": "af_a64ef46d871aae9bc039130c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ValuationSubring.ratCast_mem_iff_padicValRat_nonneg"}}]}

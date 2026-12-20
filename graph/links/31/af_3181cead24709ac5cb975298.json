@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/mean-field-games/lasry-lions-identity.md"}], "id": "af_3181cead24709ac5cb975298", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MeanFieldEquilibrium.lasryLions_identity"}}]}

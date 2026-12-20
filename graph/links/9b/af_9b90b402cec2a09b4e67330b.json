@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/multiplicative-functions/completely-additive-height-functions/canonical-seq-height-apply-prime.md"}], "id": "af_9b90b402cec2a09b4e67330b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.canonicalSeqHeight_apply_prime"}}]}

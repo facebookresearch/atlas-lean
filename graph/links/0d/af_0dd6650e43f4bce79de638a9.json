@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/three-state-tree-broadcast/observation-law-node-apply.md"}], "id": "af_0dd6650e43f4bce79de638a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.ThreeStateBroadcast.observationLaw_node_apply"}}]}

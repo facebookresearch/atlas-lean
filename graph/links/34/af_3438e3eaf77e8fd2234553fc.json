@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/secretary-problem/win-prob-succ-sub.md"}], "id": "af_3438e3eaf77e8fd2234553fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Secretary.winProb_succ_sub"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/foldable-codes-and-binary-tower-commitments/is-unit-diagonal-sub.md"}], "id": "af_5469efbb00649099e01205d2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.FoldableLinearCode.isUnit_diagonal_sub"}}]}

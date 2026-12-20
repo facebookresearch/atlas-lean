@@ -21,7 +21,7 @@ The left limit of the initial velocity at $1$ is $1$, whereas a smooth displacem
 
 - [Fixed-end string problem with prescribed displacement and velocity](fixed-end-string-problem.md)
 - [Odd periodic extension of fixed-end string data](odd-periodic-extension-of-fixed-end-data.md): apply the odd reflection to the interior velocity and set the endpoint samples to zero; the resulting velocity need not be continuous.
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

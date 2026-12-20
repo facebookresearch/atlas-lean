@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/slow-nim/slow-anim-is-p-iff-reduction.md"}], "id": "af_30b1845dbc71b5582cbf4d8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.slowANim_isP_iff_reduction"}}]}

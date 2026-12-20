@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/kingman-limit-of-cannings-models/chain-fdd.md"}], "id": "af_8d6556c94406a13e549eb1fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.CanningsKingman.chainFDD"}}]}

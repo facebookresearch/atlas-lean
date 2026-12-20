@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/iid-maximum/iid-maximum-cdf.md"}], "id": "af_5861daa202ae6eae1cd758df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.IidMaximumWanted.iid_maximum_cdf"}}]}

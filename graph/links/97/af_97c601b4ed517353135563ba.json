@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-sigma-protocols/schnorr-identification-scheme/respond.md"}], "id": "af_97c601b4ed517353135563ba", "object": [{"location": {"declaration": "Cslib.Crypto.Identification.Schnorr.respond"}}]}

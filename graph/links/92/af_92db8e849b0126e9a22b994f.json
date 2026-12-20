@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/doubly-linked-list/list-insert-payload.md"}], "id": "af_92db8e849b0126e9a22b994f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DoublyLinkedList.listInsert_payload"}}]}

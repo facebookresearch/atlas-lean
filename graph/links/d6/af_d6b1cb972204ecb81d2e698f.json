@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/probability-density-functions/kernel-density.md"}], "id": "af_d6b1cb972204ecb81d2e698f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CDIS.kernelDensity"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/breakpoint-refinement-and-conflict-free-synteny-blocks/end-other.md"}], "id": "af_e6318bd6b091221484a4be46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Rearrangement.Synteny.Anchors.end_other"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/combinations-without-specified-separations/restricted-combination-total-eq-card-fil.md"}], "id": "af_9ca0c24a0abf2792040dc8cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.restrictedCombinationTotal_eq_card_filter"}}]}
