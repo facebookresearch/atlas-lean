@@ -281,7 +281,8 @@ Source: M. Marcus and B. N. Moyls, *Transformations on tensor product spaces*, P
 [Corollary, p. 1219](https://msp.org/pjm/1959/9-4/pjm-v9-n4-p17-p.pdf#page=6)
 to Theorem 1, p. 1218. The field in §1, p. 1215 is algebraically closed of characteristic zero;
 the corollary does not require bijectivity. Here the field is specialized to $\mathbb C$ and
-bijectivity is assumed. -/
+bijectivity is assumed. The corollary gives the forward implication; the converse is derived
+here. -/
 theorem preserves_rank_one_iff_mul_or_transpose (hn : 2 ≤ n)
     (T : Matrix (Fin n) (Fin n) ℂ ≃ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ) :
     (∀ X, X.rank = 1 → (T X).rank = 1) ↔
