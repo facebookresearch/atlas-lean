@@ -4,4 +4,4 @@ Let $R\to S\to A$ be a compatible algebra tower with $R,S$ commutative semirings
 
 ## Sources
 
-Source: Mathlib, [`Invertible.algebraTower`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraTower.lean#L49 "Invertible.algebraTower").
+Source: Mathlib, [`IsScalarTower.Invertible.algebraTower`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AlgebraTower.lean#L49 "IsScalarTower.Invertible.algebraTower").
