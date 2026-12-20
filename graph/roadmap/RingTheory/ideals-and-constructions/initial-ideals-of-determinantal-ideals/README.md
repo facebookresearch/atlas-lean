@@ -7,6 +7,7 @@
 - [Generalized binomial edge ideals](generalized-binomial-edge-ideals/README.md)
 - [Square-free monomial ideal in the row grading](is-row-squarefree.md)
 - [Betti vanishing for binomial edge initial ideals](betti-vanishing-for-binomial-edge-initial-ideals/README.md)
+- [Binomial edge ideals of graph joins](binomial-edge-ideals-of-graph-joins/README.md)
 - [Conca's conjecture on initial ideals of 2-minors of linear-form matrices](conca-squarefree-initial-ideal.md)
 - [Initial ideals of 2-minors of row-graded linear matrices are square-free](conca-squarefree-initial-ideal-holds.md)
 - [Diagonal Gröbner bases for symbolic powers of generic determinantal ideals](diagonal-gr-bner-bases-for-symbolic-powers-of-ge/README.md)
