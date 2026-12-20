@@ -28,5 +28,5 @@ $$|e_n| \le |e_0| \exp\Big(L\, \frac{nh}{1 - \theta L h}\Big) + \frac{h}{L}\Big(
 ## Sources
 
 - Source: E. Süli, *Numerical Solution of Ordinary Differential Equations*, University of Oxford,
-  2 March 2022, §2.2, (21). The theorem's source note attributes the bound with
+  2 March 2022, §2.2, (21) (not read; unverified). The theorem's source note attributes the bound with
   $\frac12-\theta$ to these notes; the bound above uses $|\frac12-\theta|$.
