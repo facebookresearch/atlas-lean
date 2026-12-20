@@ -30,6 +30,19 @@ Consequently $K(t)=V(t)=(K(0)+V(0))/2$ whenever $2c|t|\ge d$. This is an exact e
 - [Spherical mean](spherical-mean.md)
 - [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md)
 
+## Expansion
+
+A good expansion links:
+
+- Uniqueness of $C^2$ solutions of the Cauchy problem for $u_{tt}=c^2\Delta u$ on $\mathbb R\times\mathbb R^3$, for positive and negative times (no page yet).
+- Kirchhoff's formula representing $u$ at all real times, negative times included (no page yet).
+- Conservation in time of the mixed energy $\int\big(u_tv_t+c^2\nabla u\cdot\nabla v\big)\,dx$ of two solutions with compactly supported data, applied to $v(s,x)=u(2t-s,x)$ (no page yet).
+- [Kirchhoff’s formula for the three-dimensional wave equation](kirchhoff-formula.md)
+- [Huygens’ principle for the free wave](huygens-principle-for-the-free-wave.md)
+- [Spherical mean](spherical-mean.md)
+- [Wave Energy](../wave-energy.md)
+- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=293), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §9.1.2, (9.1.10), printed p. 283, for the Cauchy problem for the three-dimensional wave equation, and §9.2.1, (9.2.2), printed p. 289, for the energy density of the wave equation in its local energy conservation law. The main result is derived here.
