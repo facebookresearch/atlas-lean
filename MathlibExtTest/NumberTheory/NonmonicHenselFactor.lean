@@ -24,6 +24,5 @@ example {A : Type*} [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
   have cop : IsCoprime (X : (ResidueField A)[X]) (X - 1) := ⟨1, -1, by ring⟩
   obtain ⟨G, H, h, _, _, d, m⟩ :=
     MathlibExt.NumberTheory.hensel_nonmonic_coprime_factor_with_prescribed_degree f X (X - 1)
-      X_ne_zero (by intro h; have e := congrArg (fun q : (ResidueField A)[X] ↦ q.eval 0) h
-                    simp at e) cop (by simp [f, modπ]; ring)
+      X_ne_zero cop (by simp [f, modπ]; ring)
   exact ⟨G, H, h, m monic_X, d.trans natDegree_X⟩

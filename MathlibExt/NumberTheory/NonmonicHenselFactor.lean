@@ -98,15 +98,18 @@ private lemma monoFactor (f : A[X]) {g h : (ResidueField A)[X]} (mg : g.Monic) (
       (modByMonic_eq_zero_iff_dvd (prop n).1).mpr (prop n).2.2]
 
 /-- **Coprime residue factors lift over a complete DVR even when reduction lowers the degree.**
-Only the first factor must retain its residue degree. Neither the input polynomial nor
-its leading coefficient is required to be monic or a unit. The two reductions are exact,
-not merely associate to the prescribed factors.
+Let $A$ be a complete discrete valuation ring with residue field $k$, and let $f\in A[X]$ (neither
+$f$ nor its leading coefficient need be monic or a unit). Suppose the reduction of $f$ modulo the
+maximal ideal is $gh$ with $g,h\in k[X]$ coprime and $g\ne 0$. Then $f=GH$ for some
+$G,H\in A[X]$ whose reductions are exactly $g$ and $h$, with $\deg G=\deg g$; moreover $G$ is
+monic whenever $g$ is.
 
 Source: Andrew V. Sutherland, MIT 18.785 *Number Theory I*, Fall 2021, Lecture 9,
 Lemma 9.19, p. 7, <https://math.mit.edu/classes/18.785/2021fa/LectureNotes9.pdf>.
-The lecture refers out the proof. Finite stages here reuse the nilpotent-kernel lifting theorem. -/
+The lecture refers out the proof. Finite stages here reuse the nilpotent-kernel lifting theorem.
+The monicity clause is derived here. -/
 public theorem hensel_nonmonic_coprime_factor_with_prescribed_degree (f : A[X])
-    (g h : (ResidueField A)[X]) (hg : g ≠ 0) (_hh : h ≠ 0) (cop : IsCoprime g h)
+    (g h : (ResidueField A)[X]) (hg : g ≠ 0) (cop : IsCoprime g h)
     (fac : f.map (residue A) = g * h) :
     ∃ G H : A[X], f = G * H ∧ G.map (residue A) = g ∧ H.map (residue A) = h ∧
       G.natDegree = g.natDegree ∧
