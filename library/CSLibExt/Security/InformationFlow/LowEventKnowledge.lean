@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Security.InformationFlow.LowEquivalence
 public import Mathlib.Data.List.Infix
 public import Mathlib.Logic.Relation
@@ -153,9 +152,31 @@ nonzero guards. Ordinary and declassifying low assignments emit the same event c
 the updated low projection. High-target declassification uses the silent-update convention
 stated in `CommandStep`; it adds no low event. Loop unfolding is silent.
 
-Source: A. Askarov and A. Sabelfeld, "Gradual release: unifying declassification, encryption
-and key release policies", IEEE Symposium on Security and Privacy, 2007, Section 2,
-Figure 1, "Semantics and low events" and "Knowledge". -/
-def_wanted attackerKnowledge (Γ : Nat → Bool) : KnowledgeModel Γ
+Source: [A. Askarov and A. Sabelfeld, *Gradual Release: Unifying Declassification, Encryption
+and Key Release Policies* (§2, Figure 1, “Semantics and low events” and
+“Knowledge”)][askarov2007gradual] (not read; unverified). -/
+def attackerKnowledge (Γ : Nat → Bool) : KnowledgeModel Γ :=
+  let language (c : Command) (low₀ : Memory) : Set (List (LowEvent Γ)) :=
+    {trace | ∃ memory final, LowEquiv Γ false memory low₀ ∧
+      Emits Γ (.running memory c) trace (.terminated final)}
+  let raw (c : Command) (low₀ : Memory) (trace : List (LowEvent Γ)) : Set Memory :=
+    {memory | LowEquiv Γ false memory low₀ ∧
+      ((∃ final residual, Emits Γ (.running memory c) trace (.running final residual)) ∨
+        ∃ final, Emits Γ (.running memory c) trace (.terminated final))}
+  let initial (c : Command) (low₀ : Memory) : Set Memory :=
+    {memory | LowEquiv Γ false memory low₀ ∧
+      ∃ final trace, Emits Γ (.running memory c) trace (.terminated final)}
+  { language
+    prefixLanguage := fun c low₀ => {trace | ∃ complete ∈ language c low₀, trace <+: complete}
+    raw
+    initial
+    terminationInsensitive := fun c low₀ trace => raw c low₀ trace ∩ initial c low₀
+    language_eq := fun _ _ => rfl
+    prefixLanguage_eq := fun _ _ => rfl
+    raw_eq := fun _ _ _ => rfl
+    initial_eq := fun _ _ => rfl
+    terminationInsensitive_eq := fun _ _ _ => rfl
+    empty_eq := fun c _ => Set.inter_eq_self_of_subset_right fun memory h =>
+      ⟨h.1, Or.inl ⟨memory, c, Relation.ReflTransGen.refl⟩⟩ }
 
 end Cslib.Security.InformationFlow.LowEventKnowledge
