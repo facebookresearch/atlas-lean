@@ -7,7 +7,6 @@
 - [Validity descends along extension](valid-of-dvd.md)
 - [Mul Frame](mul-frame.md)
 - [Frame-preserving updates](frame-preserving-updates.md)
-- [Adequacy of Iris weakest preconditions](adequacy-of-iris-weakest-preconditions.md)
 - [Proof outlines and interference freedom](proof-outlines-and-interference-freedom.md)
 - [Soundness of rely-guarantee reasoning](soundness-of-rely-guarantee-reasoning.md)
 - [Rely-guarantee trace model](rely-guarantee-trace-semantics/README.md)
