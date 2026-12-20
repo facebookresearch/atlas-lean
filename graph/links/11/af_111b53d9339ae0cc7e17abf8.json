@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/cyclic-head-fixing/closing-cut-equiv-apply.md"}], "id": "af_111b53d9339ae0cc7e17abf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.closingCutEquiv_apply"}}]}

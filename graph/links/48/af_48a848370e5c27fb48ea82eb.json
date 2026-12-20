@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/k-d-tree/report-build-perm.md"}], "id": "af_48a848370e5c27fb48ea82eb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KdTree.report_build_perm"}}]}

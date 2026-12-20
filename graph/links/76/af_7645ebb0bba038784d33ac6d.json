@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/beta-pdf-mul-binomial-kernel.md"}], "id": "af_7645ebb0bba038784d33ac6d", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bayesian.betaPDF_mul_binomialKernel"}}]}

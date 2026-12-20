@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/excess-degree-law/excess-degree-law.md"}], "id": "af_119b7248d8cad46cab9b5d7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.excessDegreeLaw"}}]}

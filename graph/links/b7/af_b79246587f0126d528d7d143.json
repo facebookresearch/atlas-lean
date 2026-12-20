@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/derived-quiver-stability/central-charge.md"}], "id": "af_b79246587f0126d528d7d143", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.DerivedQuiverStability.centralCharge"}}]}

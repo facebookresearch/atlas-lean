@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/copying-a-bit-block-without-consuming-the-source/split-b-run.md"}], "id": "af_ca1a69a6e4eb32a7d158dd20", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.splitB_run"}}]}

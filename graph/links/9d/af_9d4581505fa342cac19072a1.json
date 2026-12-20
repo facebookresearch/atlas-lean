@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/maximum-principle-for-harmonic-functions/laplacian-norm-sq.md"}], "id": "af_9d4581505fa342cac19072a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.LaplaceMaximumPrinciple.laplacian_norm_sq"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/hqc-encryption/computationally-indistinguishable.md"}], "id": "af_81baadb4659bf1f43ee4f7cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.HQC.ComputationallyIndistinguishable"}}]}

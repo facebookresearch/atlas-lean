@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/basic/grp-obj-map-unop-hom.md"}], "id": "af_8e0b0be874666b60a2ac3d23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommHopfAlgCat.Hom.grpObjMap_unop_hom"}}]}
