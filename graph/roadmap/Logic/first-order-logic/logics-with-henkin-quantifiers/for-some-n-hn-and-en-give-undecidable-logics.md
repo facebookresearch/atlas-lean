@@ -26,7 +26,7 @@ The source's claims beyond the statement above. The source recalls that, for the
 - [The word problem of Tseitin's semigroup is undecidable](word-problem-of-tseitin-s-semigroup-is-undecidable.md)
 - [Holds In iff forall hom](../../../GroupTheory/semigroups-and-monoids/decision-problems-in-semigroups/holds-in-iff-forall-hom.md)
 - [The problem $C \not\models v = w$ for Tseitin's semigroup reduces to satisfiability in $L_\emptyset(\mathsf{H}_{12})$ and $L_\emptyset(\mathsf{E}_{10})$](tseitin-semigroup-reduces-to-h12-and-e10-satisfiability.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

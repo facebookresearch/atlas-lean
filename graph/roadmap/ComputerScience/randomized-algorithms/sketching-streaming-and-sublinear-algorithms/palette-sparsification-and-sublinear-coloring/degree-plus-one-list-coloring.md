@@ -6,7 +6,7 @@ An instance of *$(\deg + 1)$-list-coloring* (D1LC) is a finite simple graph $G =
 
 Statement prerequisites:
 
-- [The LIST COLORING decision problem](../../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/list-coloring/list-coloring-dec.md)
+- [The LIST COLORING decision problem](../../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/list-coloring/list-coloring-dec.md)
 
 ## Sources
 
