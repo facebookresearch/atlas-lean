@@ -45,13 +45,13 @@ def nullHomotopyChangeEquiv (h : Homotopy φ ψ) (α : G ⟶ K) :
   invFun k := (h.symm.compRight α).trans k
   left_inv k := by
     ext i j
-    change -h.hom i j ≫ α.f j + (h.hom i j ≫ α.f j + k.hom i j) = k.hom i j
-    rw [neg_comp]
+    simp only [Homotopy.trans_hom, Homotopy.compRight_hom, Homotopy.symm_hom,
+      Preadditive.neg_comp]
     abel
   right_inv k := by
     ext i j
-    change h.hom i j ≫ α.f j + (-h.hom i j ≫ α.f j + k.hom i j) = k.hom i j
-    rw [neg_comp]
+    simp only [Homotopy.trans_hom, Homotopy.compRight_hom, Homotopy.symm_hom,
+      Preadditive.neg_comp]
     abel
 
 /-- Precomposing a descent with the cofiber change map transports exactly
@@ -64,7 +64,7 @@ theorem homotopyChangeMap_desc (h : Homotopy φ ψ) (hc : ∀ j, ∃ i, c.Rel i 
   · apply ext_from_X φ (c.next j) j hj
     · change inlX φ (c.next j) j hj ≫
         ((homotopyChangeMap h hc).f j ≫ (desc ψ α k).f j) = _
-      rw [← Category.assoc, inlX_homotopyChangeMap, add_comp, Category.assoc,
+      rw [← Category.assoc, inlX_homotopyChangeMap, Preadditive.add_comp, Category.assoc,
         inrX_desc_f, inlX_desc_f, inlX_desc_f]
       rfl
     · change inrX φ j ≫ ((homotopyChangeMap h hc).f j ≫ (desc ψ α k).f j) = _
@@ -98,7 +98,7 @@ theorem desc_postcomp (α : G ⟶ K) (h : Homotopy (φ ≫ α) 0) (u : K ⟶ L) 
 Both endpoint casts have zero homotopy components. Source: derived here. -/
 def addNullHomotopy {α β : G ⟶ K} (h : Homotopy (φ ≫ α) 0)
     (k : Homotopy (φ ≫ β) 0) : Homotopy (φ ≫ (α + β)) 0 :=
-  (Homotopy.ofEq (by simp only [comp_add])).trans
+  (Homotopy.ofEq (by simp only [Preadditive.comp_add])).trans
     ((h.add k).trans (Homotopy.ofEq (by simp only [add_zero])))
 
 /-- Addition of nullhomotopies adds their components, with no extra term.
@@ -106,7 +106,7 @@ Source: derived here. -/
 theorem addNullHomotopy_hom {α β : G ⟶ K} (h : Homotopy (φ ≫ α) 0)
     (k : Homotopy (φ ≫ β) 0) (i j : ι) :
     (addNullHomotopy h k).hom i j = h.hom i j + k.hom i j := by
-  change 0 + (h.hom i j + k.hom i j + 0) = _
+  change 0 + (h.hom i j + k.hom i j + 0) = h.hom i j + k.hom i j
   simp only [add_zero, zero_add]
 
 /-- Native descent is additive in the target map and the chosen nullhomotopy.
@@ -117,13 +117,13 @@ theorem desc_add {α β : G ⟶ K} (h : Homotopy (φ ≫ α) 0) (k : Homotopy (�
   by_cases hj : c.Rel j (c.next j)
   · apply ext_from_X φ (c.next j) j hj
     · change inlX φ (c.next j) j hj ≫ ((desc φ α h).f j + (desc φ β k).f j) = _
-      rw [comp_add, inlX_desc_f, inlX_desc_f, inlX_desc_f, addNullHomotopy_hom]
+      rw [Preadditive.comp_add, inlX_desc_f, inlX_desc_f, inlX_desc_f, addNullHomotopy_hom]
     · change inrX φ j ≫ ((desc φ α h).f j + (desc φ β k).f j) = _
-      rw [comp_add, inrX_desc_f, inrX_desc_f, inrX_desc_f]
+      rw [Preadditive.comp_add, inrX_desc_f, inrX_desc_f, inrX_desc_f]
       rfl
   · apply ext_from_X' φ j hj
     change inrX φ j ≫ ((desc φ α h).f j + (desc φ β k).f j) = _
-    rw [comp_add, inrX_desc_f, inrX_desc_f, inrX_desc_f]
+    rw [Preadditive.comp_add, inrX_desc_f, inrX_desc_f, inrX_desc_f]
     rfl
 
 /-- A descent is zero exactly when its target map and all nullhomotopy

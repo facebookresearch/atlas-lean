@@ -73,23 +73,27 @@ theorem homotopyChangeMap_naturality (h : Homotopy φ ψ) (h' : Homotopy φ' ψ'
           (a.left.f (c.next j) ≫ h'.hom (c.next j) j) ≫ inrX ψ' j +
             a.left.f (c.next j) ≫ inlX ψ' (c.next j) j hj := by
         rw [← Category.assoc, inlX_mapArrowHom, Category.assoc,
-          inlX_homotopyChangeMap, comp_add, ← Category.assoc]
+          inlX_homotopyChangeMap, Preadditive.comp_add, ← Category.assoc]
       have r : inlX φ (c.next j) j hj ≫
           ((homotopyChangeMap h hc).f j ≫ (mapArrowHom ψ ψ' hc b).f j) =
-          (h.hom (c.next j) j ≫ b.right.f j) ≫ inrX ψ' j +
-            b.left.f (c.next j) ≫ inlX ψ' (c.next j) j hj := by
-        rw [← Category.assoc, inlX_homotopyChangeMap, add_comp, Category.assoc,
+          ((h.hom (c.next j) j ≫ b.right.f j) ≫ inrX ψ' j :
+            F.X (c.next j) ⟶ X ψ' j) +
+          (b.left.f (c.next j) ≫ inlX ψ' (c.next j) j hj :
+            F.X (c.next j) ⟶ X ψ' j) := by
+        rw [← Category.assoc, inlX_homotopyChangeMap, Preadditive.add_comp, Category.assoc,
           inrX_mapArrowHom, inlX_mapArrowHom, ← Category.assoc]
       change inlX φ (c.next j) j hj ≫
         ((mapArrowHom φ φ' hc a).f j ≫ (homotopyChangeMap h' hc).f j) = _
       rw [l, r, hh (c.next j) j hj, hl]
     · change inrX φ j ≫
-        ((mapArrowHom φ φ' hc a).f j ≫ (homotopyChangeMap h' hc).f j) = _
+        ((mapArrowHom φ φ' hc a).f j ≫ (homotopyChangeMap h' hc).f j) =
+          inrX φ j ≫ ((homotopyChangeMap h hc).f j ≫ (mapArrowHom ψ ψ' hc b).f j)
       rw [← Category.assoc, inrX_mapArrowHom, Category.assoc, inrX_homotopyChangeMap,
         ← Category.assoc, inrX_homotopyChangeMap, inrX_mapArrowHom, hr]
   · apply ext_from_X' φ j hj
     change inrX φ j ≫
-      ((mapArrowHom φ φ' hc a).f j ≫ (homotopyChangeMap h' hc).f j) = _
+      ((mapArrowHom φ φ' hc a).f j ≫ (homotopyChangeMap h' hc).f j) =
+        inrX φ j ≫ ((homotopyChangeMap h hc).f j ≫ (mapArrowHom ψ ψ' hc b).f j)
     rw [← Category.assoc, inrX_mapArrowHom, Category.assoc, inrX_homotopyChangeMap,
       ← Category.assoc, inrX_homotopyChangeMap, inrX_mapArrowHom, hr]
 
@@ -103,7 +107,8 @@ theorem inr_homotopyChangeMap_naturality (h : Homotopy φ ψ) (h' : Homotopy φ'
       inr φ ≫ homotopyChangeMap h hc ≫ mapArrowHom ψ ψ' hc b := by
   ext j
   change inrX φ j ≫
-    ((mapArrowHom φ φ' hc a).f j ≫ (homotopyChangeMap h' hc).f j) = _
+    ((mapArrowHom φ φ' hc a).f j ≫ (homotopyChangeMap h' hc).f j) =
+      inrX φ j ≫ ((homotopyChangeMap h hc).f j ≫ (mapArrowHom ψ ψ' hc b).f j)
   rw [← Category.assoc, inrX_mapArrowHom, Category.assoc, inrX_homotopyChangeMap,
     ← Category.assoc, inrX_homotopyChangeMap, inrX_mapArrowHom, hr]
 
