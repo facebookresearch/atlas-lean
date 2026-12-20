@@ -92,9 +92,9 @@ Only the stipulated local implications and switching profiles are required: neit
 IIA nor unanimity is a separate hypothesis in this implication.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of 13 December 2016, §13.7, proof of Theorem 13.3.1, p. 226, uses the
-switching profiles and off-candidate conclusion of Lemma 13.7.4 to identify the voters.
-The implication with those local hypotheses isolated is proved here. -/
+authors' version of 13 December 2016, §13.7, proof of Theorem 13.3.1, p. 226, with
+Lemma 13.7.4 and Definition 13.7.2 supplying the hypotheses. Only the clauses of
+Definition 13.7.2 that this step uses are assumed. -/
 theorem common_pivots (F : SocialWelfareFunction A V) (v : A → V)
     (third : ∀ b c : A, ∃ a, a ≠ b ∧ a ≠ c)
     (switches : ∀ b, ∃ p q : Profile A V, (∀ i, i ≠ v b → p i = q i) ∧
