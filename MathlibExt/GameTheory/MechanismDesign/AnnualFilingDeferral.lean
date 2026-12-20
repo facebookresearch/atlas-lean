@@ -29,9 +29,10 @@ randomization. The timing, activation fee and uniform loss model are specified h
 def early (s t : ℝ) := (1 - t) * ((1 + t) / 2 - s + 1 / 2) + t * (max 0 (1 - s)) ^ 2 / 2
 
 /-- **The option to defer the first filing is most valuable at a fee of one.**
-With both losses known, filing both or neither yields the positive part of their
-sum less the fee. Its mean is $1-s+s³/6$ up to a fee of one and the cube of the
-positive part of $2-s$ divided by six thereafter. Against this benchmark, the
+Take as benchmark the function equal to $1-s+s³/6$ up to a fee of one and to the cube
+of the positive part of $2-s$ divided by six thereafter. Read probabilistically, it is
+the mean value of filing both claims or neither once both losses are known; the theorem
+takes the benchmark as given and does not derive this reading. Against this benchmark, the
 best sequential cutoff is $s²/2$ for $s≤1$, then $\min(1,s-1/2)$. The exact
 additional value from deferral is positive precisely for $0<s<2$. It peaks
 uniquely at fee one, with value $1/24$. From fee $3/2$ the sequential plan pays
