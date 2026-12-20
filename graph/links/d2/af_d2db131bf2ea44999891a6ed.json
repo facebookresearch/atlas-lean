@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/pipe-flow-networks/pipe-flow-equations-head-eq-of-flow-eq.md"}], "id": "af_d2db131bf2ea44999891a6ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Hydraulics.PipeNetwork.pipeFlowEquations_head_eq_of_flow_eq"}}]}

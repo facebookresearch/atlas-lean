@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/kimura-two-parameter-model/ctmc-transition-k80-rate-one.md"}], "id": "af_94cb30eb44487dd65b260647", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.SubstitutionModels.ctmcTransition_k80Rate_one"}}]}

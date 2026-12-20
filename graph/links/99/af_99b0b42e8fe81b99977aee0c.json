@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/shortest-common-superstring/string-overlap-and-merge/length-foldl-merge-cons.md"}], "id": "af_99b0b42e8fe81b99977aee0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.StringOverlap.length_foldl_merge_cons"}}]}

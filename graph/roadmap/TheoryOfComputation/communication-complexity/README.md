@@ -2,13 +2,14 @@
 
 Yao's two-party model: deterministic protocols as trees, the rectangle lemma, fooling-set and rank lower bounds, the deterministic complexity of equality, the log-rank conjecture, and randomized protocols with public or private coins (Newman's theorem). Yao's minimax principle for randomized algorithms in general goes to Randomized, interactive and quantum complexity.
 
-- [Deterministic communication protocols](deterministic-communication-protocols/README.md)
-- [Fooling sets and rectangle covers](fooling-sets-and-rectangle-covers/README.md)
-- [Randomized communication protocols](randomized-communication-protocols/README.md)
+- [Rectangles, rank and deterministic protocols](rectangles-rank-and-deterministic-protocols/README.md)
+- [Randomized and distributional communication](randomized-and-distributional-communication/README.md)
 - [Randomized and DAG-like Lifting](randomized-and-dag-like-lifting/README.md)
-- [Equality Lower Bounds and Randomized Separation](equality-lower-bounds-and-randomized-separation/README.md)
 - [Streaming, Sketching, and Sublinear Complexity](streaming-sketching-and-sublinear-complexity/README.md)
 - [Asymmetric Communication and Static Data-Structure Lower Bounds](asymmetric-communication-and-static-data-structures/README.md)
+- [Rank of fooling-set matrices over prime fields](fooling-set-rank/README.md)
+- [Multiparty number-on-forehead communication](multiparty-number-on-forehead-communication/README.md)
+- [One-way messages and information complexity](one-way-messages-and-information-complexity/README.md)
 
 ## Related topics
 

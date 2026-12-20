@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/expected-hitting-time-lt-top-of-drift.md"}], "id": "af_bb31f7876cbeeb0a95113495", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.expectedHittingTime_lt_top_of_drift"}}]}

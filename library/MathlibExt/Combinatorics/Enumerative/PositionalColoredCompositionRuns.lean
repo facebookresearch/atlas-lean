@@ -100,6 +100,19 @@ private theorem ofFn_cons_true {k : ℕ} (f : Fin k → Bool) :
     List.ofFn (Fin.cons true f) = true :: List.ofFn f := by
   simp [List.ofFn_succ]
 
+/-- Through `toComposition b`, the count $c_{2,b}(k + 1)$, with `b` read as `0` or `1`, is the
+sum over all `f : Fin k → Bool` of `weight b` of the runs of the string `b` followed by `f`. -/
+private theorem count_succ_eq_sum_weight (b : Bool) (k : ℕ) :
+    positionalColoredCompositionCount 2 b.toNat (k + 1) =
+      ∑ f : Fin k → Bool, weight b (runs b 0 (List.ofFn f)) := by
+  unfold positionalColoredCompositionCount
+  refine Eq.symm <| Fintype.sum_bijective (toComposition b) (toComposition_bijective b k) _ _ ?_
+  intro f
+  cases b
+  · exact weight_eq_mapIdx (runs false 0 (List.ofFn f)) 1
+  · simpa [toComposition, Nat.succ_mod_two_eq_one_iff] using
+      weight_eq_mapIdx (runs true 0 (List.ofFn f)) 0
+
 end PositionalColoredCompositionRuns
 
 open PositionalColoredCompositionRuns
@@ -116,13 +129,9 @@ public theorem even_succ_eq_sum_runLength_prod (k : ℕ) :
     positionalColoredCompositionCount 2 0 (k + 1) =
       ∑ f : Fin k → Bool,
         ((((List.ofFn f).splitOn false).map List.length).filter (· ≠ 0)).prod := by
-  let e := Equiv.ofBijective _ (toComposition_bijective false k)
-  unfold positionalColoredCompositionCount
-  rw [← Equiv.sum_comp e]
+  refine (count_succ_eq_sum_weight false k).trans ?_
   apply Finset.sum_congr rfl
   intro f _
-  change ((runs false 0 (List.ofFn f)).mapIdx _).prod = _
-  rw [← weight_eq_mapIdx _ 1]
   simpa [List.splitOn_eq_splitOnP] using weight_runs false 0 (List.ofFn f)
 
 /-- **Odd colored compositions and runs in binary strings.** For every $k \ge 1$, the number
@@ -137,30 +146,18 @@ public theorem odd_eq_sum_runLength_prod (k : ℕ) (hk : 1 ≤ k) :
       ∑ f ∈ (Finset.univ : Finset (Fin k → Bool)).filter (fun f => (List.ofFn f).head? = some true),
         ((((List.ofFn f).splitOn false).map List.length).filter (· ≠ 0)).prod := by
   obtain ⟨t, rfl⟩ : ∃ t : ℕ, k = t + 1 := ⟨k - 1, by omega⟩
-  calc
-    positionalColoredCompositionCount 2 1 (t + 1) =
-        ∑ f : Fin t → Bool, weight true (runs true 0 (List.ofFn f)) := by
-      let e := Equiv.ofBijective _ (toComposition_bijective true t)
-      unfold positionalColoredCompositionCount
-      rw [← Equiv.sum_comp e]
-      apply Finset.sum_congr rfl
-      intro f _
-      change ((runs true 0 (List.ofFn f)).mapIdx _).prod = _
-      have shift (i : ℕ) : (i + 1) % 2 = 1 % 2 ↔ (i + 0) % 2 = 0 := by omega
-      simp only [shift]
-      exact (weight_eq_mapIdx _ 0).symm
-    _ = _ := by
-      refine Finset.sum_bij (fun f _ => Fin.cons true f) ?_ ?_ ?_ ?_
-      · intro f _
-        simp
-      · intro f _ g _ h
-        simpa only [Fin.tail_cons] using congrArg Fin.tail h
-      · intro f hf
-        have h : f 0 = true := by simpa [List.ofFn_succ] using hf
-        exact ⟨Fin.tail f, Finset.mem_univ _, by rw [← h, Fin.cons_self_tail]⟩
-      · intro f _
-        rw [ofFn_cons_true, List.splitOn_eq_splitOnP, ← List.splitOnPPrepend_nil_right,
-          List.splitOnPPrepend_cons_eq_ite]
-        simpa using weight_runs true 0 (List.ofFn f)
+  refine (count_succ_eq_sum_weight true t).trans ?_
+  refine Finset.sum_bij (fun f _ => Fin.cons true f) ?_ ?_ ?_ ?_
+  · intro f _
+    simp
+  · intro f _ g _ h
+    simpa only [Fin.tail_cons] using congrArg Fin.tail h
+  · intro f hf
+    have h : f 0 = true := by simpa [List.ofFn_succ] using hf
+    exact ⟨Fin.tail f, Finset.mem_univ _, by rw [← h, Fin.cons_self_tail]⟩
+  · intro f _
+    rw [ofFn_cons_true, List.splitOn_eq_splitOnP, ← List.splitOnPPrepend_nil_right,
+      List.splitOnPPrepend_cons_eq_ite]
+    simpa using weight_runs true 0 (List.ofFn f)
 
 end MetaMathlibExt

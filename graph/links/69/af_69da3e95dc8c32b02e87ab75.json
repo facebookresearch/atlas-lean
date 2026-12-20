@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/properties-of-morphisms/semistable-models/stratum-ideal-mono.md"}], "id": "af_69da3e95dc8c32b02e87ab75", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SemistableModels.stratumIdeal_mono"}}]}

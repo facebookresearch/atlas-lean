@@ -35,7 +35,7 @@ languages of pomset automata that satisfy structural restrictions, finite suppor
 
 ## Depends on
 
-- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
+- [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 
 ## Proof depends on
 

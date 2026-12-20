@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/hardy-space/hardy-eval-single.md"}], "id": "af_b9ae58027f79b8526583c77b", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HardySpace.hardyEval_single"}}]}

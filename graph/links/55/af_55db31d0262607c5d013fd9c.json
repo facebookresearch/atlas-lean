@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/intersection-problem-for-context-free-languages/nt-sym.md"}], "id": "af_55db31d0262607c5d013fd9c", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.ntSym"}}]}

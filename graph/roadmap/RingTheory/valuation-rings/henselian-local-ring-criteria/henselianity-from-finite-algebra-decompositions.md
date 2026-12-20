@@ -12,10 +12,10 @@ Let $R$ be a [commutative](../../../Algebra/rings-and-fields/commutative-ring-wi
 
 ## Proof depends on
 
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Kaplansky's theorem on projective modules over local rings](../../modules/kaplansky-projective-local-free.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
 ## Expansion

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/summable-sequence-equiv-op-smul.md"}], "id": "af_0e3a076c49eaa04b8551ba22", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.summableSequenceEquiv_op_smul"}}]}

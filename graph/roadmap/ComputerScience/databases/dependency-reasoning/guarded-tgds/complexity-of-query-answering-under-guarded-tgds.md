@@ -19,7 +19,7 @@ $w$, let $D$ be a database and $Q$ a Boolean conjunctive query. Deciding $D \cup
 ## Proof depends on
 
 - [Query answering under weakly guarded tuple-generating dependencies is decidable](query-answering-under-weakly-guarded-tgds-is-decidable.md)
-- [GRAPH HOMOMORPHISM is NP-complete](../../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/graph-homomorphism/graph-homomorphism-np-complete.md)
+- [GRAPH HOMOMORPHISM is NP-complete](../../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/colorings-and-partitions-into-cliques-and-subgraphs/graph-homomorphism/graph-homomorphism-np-complete.md)
 
 ## Sources
 

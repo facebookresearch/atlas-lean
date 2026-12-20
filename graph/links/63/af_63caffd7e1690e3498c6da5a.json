@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/edge-equivalence/is-equivalence-nerve-iff.md"}], "id": "af_63caffd7e1690e3498c6da5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Edge.isEquivalence_nerve_iff"}}]}

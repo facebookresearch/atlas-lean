@@ -14,3 +14,7 @@ Models of Zermelo–Fraenkel set theory, sets and classes, transitive sets, von 
 - [Cartesian product of two sets in Zermelo–Fraenkel set theory](cartesian-product.md)
 - [Bi-interpretations and tightness of set theories](bi-interpretation/README.md)
 - [Zermelo and Zermelo–Fraenkel set theory as first-order theories](zermelo/README.md)
+- [Hereditarily finite sets with atoms](hereditarily-finite-sets-with-atoms/README.md)
+- [Pre-sets and the quotient model of ZFC](pre-sets-and-the-quotient-model-of-zfc/README.md)
+- [Classes and the universal class](classes-and-the-universal-class/README.md)
+- [Cardinalities in the model of ZFC](cardinalities-in-the-model-of-zfc/README.md)

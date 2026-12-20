@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/variant-calling-and-interpretation/gene-constraint-scores-pli-and-loeuf/flat-posterior-density.md"}], "id": "af_d0a686c1bda82dbf3a0f993c", "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.GeneConstraint.flatPosterior_density"}}]}
