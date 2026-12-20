@@ -411,7 +411,7 @@ $2,3,5,7,11$, the norm image has even valuation at eleven and even sum of
 valuations at two, three and seven.
 
 Source: Robert B. Ash, [*A Course in Algebraic Number Theory*](https://faculty.math.illinois.edu/~r-ash/Ant/AntChapter4.pdf#page=9),
-§4.3, problems 1–2; see also §3.4, problems 1–5 and §5.3, problem 3.
+§4.3, problems 1–2; see also §3.4, problems 1–5 and §5.3, problem 3 (not read; unverified).
 The exercises pose the ideal factorizations and class number; the full
 valuation lattice, generators and norm image are deductions. -/
 public theorem seven_prime_unit_valuations_in_the_minus_five_field (hK : finrank ℚ K = 2)
