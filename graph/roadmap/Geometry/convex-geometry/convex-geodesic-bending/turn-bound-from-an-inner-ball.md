@@ -26,6 +26,7 @@ The integral measures the given traversal, not a fixed period. The shortest-path
 
 ## Expansion
 
+- Establish that the arclength parametrization of a shortest path is a smooth geodesic without assuming piecewise $C^1$ regularity (Petrunin and Zamora Barrera, Proposition 15.12, p. 128, proof in §18B, pp. 150–151). This gives the smooth curve with normal acceleration needed for the squared-distance identity.
 - For $q(s)=\|c(s)\|^2$ establish $|q'|\le 2$. Use the radial identity with $p=0$, the lower bound on the cosine with the outward normal and $\|c(s)\|\ge\varepsilon$ to control the curvature term.
 - Integrate on $[0,\ell]$ and justify the estimate $2\varepsilon^2\Phi(c)\le 2\ell-q'(\ell)+q'(0)$. Use the projected competitor to bound the length. No optimality of the numerical constant is required.
 

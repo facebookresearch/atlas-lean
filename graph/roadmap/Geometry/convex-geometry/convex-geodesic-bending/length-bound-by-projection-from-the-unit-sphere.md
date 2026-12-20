@@ -20,9 +20,10 @@ Let $K$ be a convex body in $\mathbb R^3$ with smooth boundary and $B(0,\varepsi
 
 ## Expansion
 
-Lift each endpoint along its outward normal ray to the unit sphere. Verify that nearest-point projection onto $K$ takes the lifts back to the endpoints and the entire connecting arc into the boundary. Compare lengths using a shorter great-circle arc, allowing either semicircle for antipodal lifts.
+- At each $x\in\partial K$, obtain a supporting plane for the closed convex set $K$ (Lemma A.18, p. 179). Show that smoothness makes this the tangent plane, so the outward unit normal $N(x)$ satisfies $\langle z-x,N(x)\rangle\le 0$ for every $z\in K$.
+- Lift each endpoint $x$ along its outward normal ray to the unit sphere. Use the support inequality to show that the lift projects back to $x$ under nearest-point projection onto $K$. Verify that the entire connecting arc projects into the boundary. Compare lengths using a shorter great-circle arc, allowing either semicircle for antipodal lifts.
 
 ## Sources
 
-- A. Petrunin and S. Zamora Barrera, [*What is differential geometry? Curves and surfaces*](https://arxiv.org/pdf/2012.11814v7), third printing, arXiv:2012.11814v7 (2025), Exercise 15.28(d), p. 133, and semisolution, p. 202; Lemma 14.3 and the projection argument in Theorem 14.4, pp. 120–121; Observation 2.22, pp. 24–25, for spherical distance.
+- A. Petrunin and S. Zamora Barrera, [*What is differential geometry? Curves and surfaces*](https://arxiv.org/pdf/2012.11814v7), third printing, arXiv:2012.11814v7 (2025), Exercise 15.28(d), p. 133, and semisolution, p. 202; Lemma 14.3 and the projection argument in Theorem 14.4, pp. 120–121; Observation 2.22, pp. 24–25, for spherical distance; Lemma A.18, p. 179, for the supporting plane.
 - F. Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf), M1, 2025–26, PDF dated 23 April 2026, §8.6, Proposition 8.20, p. 351, for the great-circle description of spherical geodesics.

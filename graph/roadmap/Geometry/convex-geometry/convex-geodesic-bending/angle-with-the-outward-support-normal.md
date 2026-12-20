@@ -18,7 +18,8 @@ $$\cos\theta(s)\ge\varepsilon\qquad(0\le s\le\ell).$$
 
 ## Expansion
 
-Justify the use of $\varepsilon N(s)$ in the support inequality when the inner ball is open. Compare the support distance $\langle c(s),N(s)\rangle$ and the radius $\|c(s)\|$ separately.
+- At each $x\in\partial K$, obtain a supporting plane for the closed convex set $K$ (Lemma A.18, p. 179). Show that smoothness makes this the tangent plane, so the outward unit normal $N(x)$ satisfies $\langle z-x,N(x)\rangle\le 0$ for every $z\in K$.
+- Use closedness to pass from $tN(s)\in K$ for $0<t<\varepsilon$ to $\varepsilon N(s)\in K$. Apply the inequality at $x=c(s)$ to this point. Compare the support distance $\langle c(s),N(s)\rangle$ and the radius $\|c(s)\|$ separately.
 
 ## Sources
 
