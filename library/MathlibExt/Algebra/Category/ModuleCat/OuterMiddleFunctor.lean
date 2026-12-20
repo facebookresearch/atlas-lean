@@ -83,17 +83,21 @@ def outerFunctor :
   map := outerMap k A
   map_id X := by
     change (outerCoordinateIso k A X).hom ≫
-      ModuleCat.AlgebraScalarExtension.map k (A ⊗[k] Aᵐᵒᵖ) (𝟙 X) ≫
+      (ModuleCat.algebraScalarExtension k (A ⊗[k] Aᵐᵒᵖ)).map (𝟙 X) ≫
         (outerCoordinateIso k A X).inv = 𝟙 (outerObject k A X)
-    rw [ModuleCat.AlgebraScalarExtension.map_id, Category.id_comp, Iso.hom_inv_id]
+    rw [Functor.map_id, Category.id_comp, Iso.hom_inv_id]
   map_comp f g := by
     simp only [outerMap, Functor.map_comp, Category.assoc, Iso.inv_hom_id_assoc]
 
 /-- The genuine coordinate components give the natural isomorphism to scalar extension. -/
 def outerFunctorCoordinateIso :
     outerFunctor k A ≅ ModuleCat.algebraScalarExtension k (A ⊗[k] Aᵐᵒᵖ) :=
-  NatIso.ofComponents (outerCoordinateIso k A) (fun f => by
-    simp only [outerFunctor, outerMap, Category.assoc, Iso.inv_hom_id, Category.comp_id])
+  NatIso.ofComponents (outerCoordinateIso k A) (fun {X Y} f => by
+    change outerMap k A f ≫ (outerCoordinateIso k A Y).hom =
+      (outerCoordinateIso k A X).hom ≫
+        (ModuleCat.algebraScalarExtension k (A ⊗[k] Aᵐᵒᵖ)).map f
+    dsimp only [outerMap]
+    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id])
 
 /-- The functor map retains the original pure coefficient formula. -/
 @[simp]
@@ -101,9 +105,18 @@ theorem outerFunctor_map_tmul {X Y : ModuleCat.{max u v w} k} (f : X ⟶ Y)
     (a b : A) (x : X) :
     (outerFunctor k A).map f (a ⊗ₜ[k] (x ⊗ₜ[k] b)) =
       a ⊗ₜ[k] (f x ⊗ₜ[k] b) := by
-  change outerMap k A f (a ⊗ₜ[k] (x ⊗ₜ[k] b)) = a ⊗ₜ[k] (f x ⊗ₜ[k] b)
-  exact (outerMap_apply k A f _).trans (by
-    simpa only [AlgHom.id_apply] using coefficientMap_tmul (AlgHom.id k A) f.hom a b x)
+  letI := outerModule k A X
+  letI := outerModule k A Y
+  change (outerMap k A f).hom (a ⊗ₜ[k] (x ⊗ₜ[k] b)) =
+    a ⊗ₜ[k] (f.hom x ⊗ₜ[k] b)
+  have hmap : (outerMap k A f).hom (a ⊗ₜ[k] (x ⊗ₜ[k] b)) =
+      (coefficientMap (AlgHom.id k A) f.hom (a ⊗ₜ[k] (x ⊗ₜ[k] b)) :
+        A ⊗[k] (Y ⊗[k] A)) := outerMap_apply k A f _
+  have hcoeff :
+      (coefficientMap (AlgHom.id k A) f.hom (a ⊗ₜ[k] (x ⊗ₜ[k] b)) :
+        A ⊗[k] (Y ⊗[k] A)) = a ⊗ₜ[k] (f.hom x ⊗ₜ[k] b) := by
+    simpa only [AlgHom.id_apply] using coefficientMap_tmul (AlgHom.id k A) f.hom a b x
+  exact Eq.trans hmap hcoeff
 
 /-- The natural coordinate is the original pure enveloping coordinate. -/
 @[simp]
@@ -112,8 +125,11 @@ theorem outerFunctorCoordinateIso_hom_tmul (X : ModuleCat.{max u v w} k)
     (outerFunctorCoordinateIso k A).hom.app X (a ⊗ₜ[k] (x ⊗ₜ[k] b)) =
       (a ⊗ₜ[k] op b) ⊗ₜ[k] x := by
   letI := outerModule k A X
-  change TensorPower.outerTensorCoordinate k A X (a ⊗ₜ[k] (x ⊗ₜ[k] b)) = _
-  exact TensorPower.outerTensorCoordinate_tmul k A X a b x
+  change (outerCoordinateIso k A X).hom.hom (a ⊗ₜ[k] (x ⊗ₜ[k] b)) =
+    (a ⊗ₜ[k] op b) ⊗ₜ[k] x
+  change (coordinateModuleEquiv k A X (a ⊗ₜ[k] (x ⊗ₜ[k] b)) :
+    (A ⊗[k] Aᵐᵒᵖ) ⊗[k] X) = (a ⊗ₜ[k] op b) ⊗ₜ[k] x
+  exact coordinateModuleEquiv_tmul k A X a b x
 
 /-- Additivity comes from the native scalar-extension maps through the actual natural coordinate. -/
 instance outerFunctor_additive : (outerFunctor.{u, v, w} k A).Additive :=
