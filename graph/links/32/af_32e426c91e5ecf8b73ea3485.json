@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/beta-threshold-bound/btb-poly-bound-of-limsup-lt.md"}], "id": "af_32e426c91e5ecf8b73ea3485", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.BetaThresholdBound.btb_poly_bound_of_limsup_lt"}}]}

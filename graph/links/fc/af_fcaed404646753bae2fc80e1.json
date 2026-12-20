@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/square-api/mk-square-mul-gen-inv.md"}], "id": "af_fcaed404646753bae2fc80e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.GoodLTC.SymmGen.mkSquare_mul_gen_inv"}}]}

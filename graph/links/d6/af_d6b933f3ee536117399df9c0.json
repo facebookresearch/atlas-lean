@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/right-to-left-stable-merge-transcription/merge-hi-decrease-min-gallop.md"}], "id": "af_d6b933f3ee536117399df9c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mergeHiDecreaseMinGallop"}}]}

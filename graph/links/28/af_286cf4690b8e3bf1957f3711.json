@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/heat-exchangers/parallel-hot-temp-sub-parallel-cold-temp.md"}], "id": "af_286cf4690b8e3bf1957f3711", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HeatTransfer.HeatExchangers.parallelHotTemp_sub_parallelColdTemp"}}]}

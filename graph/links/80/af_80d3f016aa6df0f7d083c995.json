@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/backwards-analysis-entropy/one-le.md"}], "id": "af_80d3f016aa6df0f7d083c995", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BackwardsAnalysis.BackwardsEfficient.one_le"}}]}

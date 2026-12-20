@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/closed-combinatorial-surface-meshes/consistently-oriented.md"}], "id": "af_2a102662a99f4aeb4f81a01d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.SurfaceMesh.ConsistentlyOriented"}}]}

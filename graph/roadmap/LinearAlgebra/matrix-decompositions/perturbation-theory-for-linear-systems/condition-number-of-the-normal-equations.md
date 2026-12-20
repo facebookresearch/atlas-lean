@@ -1,28 +1,28 @@
 # Condition number of the normal equations
 
-For a real $m \times n$ matrix $A$ with $m \ge n \ge 1$, let $\sigma_1 \ge \dots \ge \sigma_n \ge 0$ be its [singular values](../singular-values/singular-values.md), the square roots of the eigenvalues of $A^{\mathsf T} A$, and define the $2$-norm condition number of $A$ by $\kappa(A) = \sigma_1/\sigma_n$ when $\sigma_n > 0$, that is, when the columns of $A$ are linearly independent, and $\kappa(A) = \infty$ otherwise; for full column rank this is $\|A\|_2 \|A^+\|_2$ with the pseudoinverse $A^+ = (A^{\mathsf T}A)^{-1}A^{\mathsf T}$, and for $m = n$ it is the [condition number of a square matrix](../condition-numbers-of-sign-matrices/condition-number.md). If $m > n$, then the $n \times n$ matrix $A^{\mathsf T} A$ of the normal equations $A^{\mathsf T} A x = A^{\mathsf T} b$ satisfies
+For a real $m \times n$ matrix $A$ with $m \ge n \ge 1$, let $\sigma_1 \ge \dots \ge \sigma_n \ge 0$ be its [singular values](../singular-values-svd-and-polar-decomposition/singular-values/singular-values.md), the square roots of the eigenvalues of $A^{\mathsf T} A$, and define the $2$-norm condition number of $A$ by $\kappa(A) = \sigma_1/\sigma_n$ when $\sigma_n > 0$, that is, when the columns of $A$ are linearly independent, and $\kappa(A) = \infty$ otherwise; for full column rank this is $\|A\|_2 \|A^+\|_2$ with the pseudoinverse $A^+ = (A^{\mathsf T}A)^{-1}A^{\mathsf T}$, and for $m = n$ it is the [condition number of a square matrix](../condition-numbers-of-sign-matrices/condition-number.md). If $m > n$, then the $n \times n$ matrix $A^{\mathsf T} A$ of the normal equations $A^{\mathsf T} A x = A^{\mathsf T} b$ satisfies
 
 $$\kappa(A^{\mathsf T} A) = \kappa(A)^2 ,$$
 
 with the convention $\infty^2 = \infty$. So solving a least-squares problem through the normal equations can lose about twice as many digits as the conditioning of the problem through $A$ alone warrants, which is why orthogonal factorizations (QR or the SVD) are preferred for ill-conditioned problems.
 
-Proof: by the [singular value decomposition](../singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md) $A = U\Sigma V^{\mathsf T}$, so $A^{\mathsf T}A = V (\Sigma^{\mathsf T}\Sigma) V^{\mathsf T}$ is symmetric positive semidefinite with eigenvalues, and hence singular values, $\sigma_1^2 \ge \dots \ge \sigma_n^2$. Its condition number, as an $n \times n$ matrix, is $\sigma_1^2/\sigma_n^2$ when $\sigma_n > 0$, and $\infty$ when $\sigma_n = 0$.
+Proof: by the [singular value decomposition](../singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md) $A = U\Sigma V^{\mathsf T}$, so $A^{\mathsf T}A = V (\Sigma^{\mathsf T}\Sigma) V^{\mathsf T}$ is symmetric positive semidefinite with eigenvalues, and hence singular values, $\sigma_1^2 \ge \dots \ge \sigma_n^2$. Its condition number, as an $n \times n$ matrix, is $\sigma_1^2/\sigma_n^2$ when $\sigma_n > 0$, and $\infty$ when $\sigma_n = 0$.
 
 The same proof applies verbatim when $m = n$: then $\kappa(A)$ is the condition number of the square matrix $A$, and $\kappa(A^{\mathsf T}A) = \kappa(A)^2$ again. For a square nonsingular $A$ this is Saad's (8.8); for a singular one both sides are $\infty$ under the convention above. The Driscoll–Braun theorem cited below states only $m > n$, where the normal equations are used.
 
 ## Depends on
 
-- [Singular values of a linear map](../singular-values/singular-values.md)
+- [Singular values of a linear map](../singular-values-svd-and-polar-decomposition/singular-values/singular-values.md)
 - [Condition number of a square real matrix](../condition-numbers-of-sign-matrices/condition-number.md)
-- [Pseudoinverse of a linear map](../pseudoinverse/moore-penrose-pseudoinverse.md)
+- [Pseudoinverse of a linear map](../generalized-inverses-and-least-squares/pseudoinverse/moore-penrose-pseudoinverse.md)
 
 ## Proof depends on
 
-- [Real singular value decomposition](../singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
+- [Real singular value decomposition](../singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
 
 ## Related topics
 
-- [Linear least squares](../linear-least-squares/README.md): the QR route that avoids forming $A^{\mathsf T} A$.
+- [Linear least squares](../generalized-inverses-and-least-squares/linear-least-squares/README.md): the QR route that avoids forming $A^{\mathsf T} A$.
 - [Least squares and the normal equations](../../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/rss-le-iff-normal.md)
 
 ## Sources

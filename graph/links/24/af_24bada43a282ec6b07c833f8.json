@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/common-prior-peer-prediction/is-strictly-proper-on-positive-log-rule.md"}], "id": "af_24bada43a282ec6b07c833f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PeerPrediction.isStrictlyProperOnPositive_logRule"}}]}

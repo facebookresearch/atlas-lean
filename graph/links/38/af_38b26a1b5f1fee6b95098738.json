@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/volumes-of-hyperbolic-tetrahedra/upper-half-space-volume/measure-preserving-reflect.md"}], "id": "af_38b26a1b5f1fee6b95098738", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UpperHalfSpace.measurePreserving_reflect"}}]}

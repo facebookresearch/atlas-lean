@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/the-random-oracle-model/eval.md"}], "id": "af_8d770f53ab8c14c1bff13744", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.RandomOracle.eval"}}]}

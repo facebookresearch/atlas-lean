@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/payoff-le-of-eq-max-sqrt.md"}], "id": "af_e0e3c9faf6c268105f865e6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SpecialFunctions.OneStepPayoffMax.payoff_le_of_eq_max_sqrt"}}]}

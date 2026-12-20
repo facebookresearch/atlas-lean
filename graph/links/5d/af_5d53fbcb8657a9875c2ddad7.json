@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/tendsto-law-real-zero-2.md"}], "id": "af_5d53fbcb8657a9875c2ddad7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MultitypeGaltonWatson.tendsto_law_real_zero"}}]}

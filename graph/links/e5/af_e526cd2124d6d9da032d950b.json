@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/stability-of-linear-policy-models/tendsto-policy-iterate.md"}], "id": "af_e526cd2124d6d9da032d950b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.LinearPolicy.tendsto_policyIterate"}}]}

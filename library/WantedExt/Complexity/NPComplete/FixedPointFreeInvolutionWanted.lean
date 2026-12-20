@@ -1,0 +1,71 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# FIXED-POINT-FREE AUTOMORPHISM OF ORDER 2 is NP-complete
+
+Source:
+A. Lubiw, "Some NP-complete problems similar to graph isomorphism", SIAM Journal on Computing
+10 (1981), 11-21, doi:10.1137/0210002 (original not available here; the abstract: "the problem of
+determining whether a given graph has a fixed-point-free automorphism" is NP-complete);
+A. Abiad, G. Coutinho, E. Juliano, V. F. dos Santos and S. Zeijlemaker, "Computing fixed point
+free automorphisms of graphs", arXiv:2603.26006 (2026), Section 1 ("FPF involutions, that is,
+FPF automorphisms of order two. The problem of finding involutions without fixed points
+(FPFInv) is also NP-hard [Lubiw]").
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.FixedPointFreeInvolutionDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.FixedPointFreeInvolution
+
+/-!
+# FIXED-POINT-FREE AUTOMORPHISM OF ORDER 2 is NP-complete
+
+INSTANCE: a graph `G = (V, E)`. QUESTION: does `G` have an automorphism `f` of order `2` with
+`f(v) ≠ v` for every `v ∈ V` (a fixed-point-free involution)?
+
+Abiad et al. (Section 1) state the fixed point free automorphism problem ("given a graph `G`,
+determine whether there exists an automorphism `ϕ : V(G) → V(G)` such that `ϕ(u) ≠ u` for every
+`u ∈ V(G)`", NP-complete by Lubiw) and record that its restriction to "FPF involutions, that is,
+FPF automorphisms of order two" is "also NP-hard [Lubiw]".
+
+An automorphism is a Mathlib graph isomorphism `f : Graph i ≃g Graph i`; these form a group
+(Mathlib's `Group (r ≃r r)`, composition), and "order 2" is Mathlib's `orderOf f = 2`. Together
+with "no fixed vertex" this excludes the graph with no vertices, whose only automorphism is the
+identity (order `1`). The graph is given by an edge list on `Fin n`
+(`Cslib.Complexity.Karp.edgeGraph`). The vertex count is binary, so a whole permutation of
+`Fin n` is not a polynomial certificate; but an automorphism maps isolated vertices to isolated
+vertices, and the isolated vertices have a fixed-point-free involution exactly when their number
+is even, so the involution on the non-isolated vertices (all named in the edge list) together
+with that parity check is one, and membership in NP holds for this encoding. This module is
+independent of the FIXED-POINT-FREE AUTOMORPHISM statement (same instance encoding).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+The remaining statement is the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`). The membership proof is in
+`CSLibExt.Complexity.NPComplete.FixedPointFreeInvolutionMemNP`.
+-/
+
+/-- **SAT reduces to FIXED-POINT-FREE AUTOMORPHISM OF ORDER 2.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lubiw (1981). -/
+public theorem_wanted satDec_polyManyOneRed_fixedPointFreeInvolution :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec fixedPointFreeInvolutionDec
+
+end MetaMathlibExt.Complexity.NPComplete.FixedPointFreeInvolution

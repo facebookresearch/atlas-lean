@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/rooted-extensions-in-finite-directed-graphs/score-at-least.md"}], "id": "af_2fe27cc5c0617a4abdf88704", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RootedExtension.ScoreAtLeast"}}]}

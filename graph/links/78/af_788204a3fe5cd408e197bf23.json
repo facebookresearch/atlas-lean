@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/resultant-of-a-linear-pressure-distribution/center-of-pressure-free-surface.md"}], "id": "af_788204a3fe5cd408e197bf23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.LinearPressurePanel.centerOfPressure_freeSurface"}}]}

@@ -7,14 +7,14 @@ Let $R$ be a commutative ring with identity and $f\in R[X_1,\ldots,X_r]$. For a 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../rings-and-fields/commutative-ring-with-identity.md)
 - [Multivariate polynomials over a commutative semiring](polynomials-with-an-arbitrary-variable-set.md)
 - [Primitive polynomials in the unit-ideal sense](coefficients-generating-the-unit-ideal.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md)
-- [Maximal ideal of a commutative ring](../../../../RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [Maximal ideal of a commutative ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
 
 ## Proof depends on
 
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
-- [Every proper ideal of a commutative ring lies in a maximal ideal](../../../../RingTheory/commutative-rings/prime-ideals-and-radicals/proper-ideal-in-maximal-ideal.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Every proper ideal of a commutative ring lies in a maximal ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/proper-ideal-in-maximal-ideal.md)
 
 ## Sources
 
