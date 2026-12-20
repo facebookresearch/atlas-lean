@@ -18,8 +18,11 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2, p. 133; §5.5, Problem 5.4(2), pp. 160–161. Vadhan defines coordinate
-disagreement and asks about linear-code minimum weight. The unordered-parent identification model
-and equivalence with intersecting supports are proved here.
+disagreement and asks about linear-code minimum weight. The equivalence of intersecting supports
+with the absence of a third coordinatewise descendant (`descendants`) is Proposition 3(1) of
+H. G. Schaathun and T. Helleseth, *Separating and Intersecting Properties of BCH and Kasami
+Codes* (2003), §3 (not read; unverified), in its (2,1)-separating form. The unordered-parent
+identification model is set up here.
 -/
 
 @[expose] public section
@@ -72,14 +75,18 @@ theorem completePair {C : Submodule (ZMod 2) (I → ZMod 2)} {a b u : I → ZMod
   · right; refine ⟨e,?_⟩; simp only [Pi.add_apply,e]
     have := CharTwo.add_self_eq_zero (b i); linear_combination this
 
-/-- **No third compatible parent iff supports intersect.** Over the binary field an
-intersecting linear code has no compatible codeword except the two supplied parents, and
-conversely. A disjoint pair of nonzero words gives a counterexample with parents zero and
-their sum. Neither a dimension hypothesis nor a minimum-distance estimate is needed.
+/-- **No third compatible parent iff supports intersect.** For a linear code `C` over the
+binary field, indexed by an arbitrary type `I`, every two nonzero codewords have a common
+nonzero coordinate if and only if, whenever codewords `a`, `b` and `u` satisfy `Desc a b u`,
+`u = a` or `u = b`. Neither a dimension hypothesis nor a minimum-distance estimate is needed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2, p. 133; §5.5, Problem 5.4(2), pp. 160–161. The exercise's linear-code
-setting motivates the question. The intersection characterization of descendants is proved here.
+Sources: H. G. Schaathun and T. Helleseth, *Separating and Intersecting Properties of BCH and
+Kasami Codes* (2003), §3, Proposition 3(1) (not read; unverified): a binary linear code is
+2-wise intersecting if and only if it is (2,1)-separating. Adaptations here: `Desc a b u` is the
+negation of the (2,1)-separation condition for `u` and the pair `a`, `b` (the case `a = b` is
+trivial), and the index type is arbitrary instead of a finite block length. Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§5.1.1, Definition 5.2, p. 133; §5.5, Problem 5.4(2), pp. 160–161, gives the linear-code setting.
 -/
 theorem descendants (C : Submodule (ZMod 2) (I → ZMod 2)) :
     Intersecting C ↔ ∀ a ∈ C, ∀ b ∈ C, ∀ u ∈ C, Desc a b u → u=a ∨ u=b := by
@@ -89,6 +96,7 @@ theorem descendants (C : Submodule (ZMod 2) (I → ZMod 2)) :
       (sub_ne_zero.mpr ne.1) (sub_ne_zero.mpr ne.2)
     rcases d i with e|e <;> simp [Pi.sub_apply,e] at *
   · intro h x hx y hy nx ny; by_contra! disj
+    -- A disjoint pair of nonzero words `x`, `y`: `x` is a descendant of `0` and `x + y`.
     have d : Desc 0 (x+y) x := by
       intro i; by_cases e : x i=0
       · exact Or.inl e

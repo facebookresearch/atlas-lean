@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Identifying two unlabelled binary codewords
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definition 5.2, p. 133; §5.5, Problem 5.4(2), pp. 160–161. Vadhan defines coordinate disagreement and asks about linear-code minimum weight. The unordered-parent identification model and equivalence with intersecting supports are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definition 5.2, p. 133; §5.5, Problem 5.4(2), pp. 160–161. Vadhan defines coordinate disagreement and asks about linear-code minimum weight. The equivalence of intersecting supports with the absence of a third coordinatewise descendant is Proposition 3(1) of H. G. Schaathun and T. Helleseth, *Separating and Intersecting Properties of BCH and Kasami Codes* (2003), §3 (not read; unverified), in its (2,1)-separating form. The unordered-parent identification model is set up here. -/
 
 open MathlibExt.InformationTheory.BinaryParentPairIdentification
 namespace BinaryParentPairIdentificationTest
