@@ -448,7 +448,7 @@ theorem ofReal_integral_gaussianTest_le_klDiv_productMarginal (σ2 : ℝ≥0) (D
       InformationTheory.klDiv (μ : Measure (ℝ × ℝ)) (productMarginal μ) := by
   haveI := isProbabilityMeasure_productMarginal μ
   exact NormalizedKLTestBound.ofReal_integral_le_klDiv (μ : Measure (ℝ × ℝ))
-    (productMarginal μ) (measurable_gaussianTest D σ2)
+    (productMarginal μ)
     (integrable_gaussianTest_of_mem_distortionFeasible σ2 D μ hμ)
     (integrable_exp_gaussianTest_productMarginal_of_mem_distortionFeasible σ2 D hD μ hμ)
     (integral_exp_gaussianTest_productMarginal_eq_one σ2 D hD hσ2 μ hμ)

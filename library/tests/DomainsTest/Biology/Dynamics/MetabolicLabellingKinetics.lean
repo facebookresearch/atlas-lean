@@ -48,19 +48,19 @@ private theorem hρ_le : (1 / 2 : ℝ) ≤ 1 := by norm_num
 
 example : HasDerivAt (labelledRNA 2 1 (1 / 2))
     ((1 / 2) * 2 - 1 * labelledRNA 2 1 (1 / 2) 1) 1 := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hγ_pos
   exact h.1 1 (by norm_num)
 
 example : HasDerivAt (totalRNA 2 1 5) (2 - 1 * totalRNA 2 1 5 1) 1 := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hγ_pos
   exact h.2.1 1 (by norm_num)
 
 example : labelledRNA 2 1 (1 / 2) 0 = 0 := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hγ_pos
   exact h.2.2.1
 
 example : totalRNA 2 1 5 0 = 5 := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hγ_pos
   exact h.2.2.2.1
 
 /-- Total RNA started at `2 / 1` stays there for all time. -/
@@ -70,24 +70,24 @@ private theorem total_steady (t : ℝ) : totalRNA 2 1 2 t = 2 / 1 := by
 
 example (t : ℝ) :
     labelledRNA 2 1 (1 / 2) t = labelSlope (1 / 2) 1 t * totalRNA 2 1 2 t := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 2 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 2 3 hγ_pos
   exact h.2.2.2.2.1 t (total_steady t)
 
 example : (1 : ℝ) = -(1 / 2) * Real.log (1 - labelSlope 1 1 2) := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hγ_pos
   exact h.2.2.2.2.2.1 2 (by norm_num)
 
 example : (2 : ℝ) = 1 * labelledRNA 2 1 1 2 / (1 - Real.exp (-1 * 2)) := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hγ_pos
   exact h.2.2.2.2.2.2.1 2 (by norm_num)
 
 example : (2 : ℝ) = 1 / labelSlope 1 1 2 * labelledRNA 2 1 1 2 := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hγ_pos
   exact h.2.2.2.2.2.2.2.1 2 (by norm_num)
 
 example : 2 - 1 * totalRNA 2 1 5 2 =
     1 / labelSlope 1 1 2 * labelledRNA 2 1 1 2 - 1 * totalRNA 2 1 5 2 := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hγ_pos
   exact h.2.2.2.2.2.2.2.2.1 2 (by norm_num)
 
 /-- The three labelling times `0, 1, 2` are strictly increasing. -/
@@ -98,7 +98,7 @@ private theorem times_mono : StrictMono (fun j : Fin 3 => (j.val : ℝ)) := by
 /-- The unit slopes over the three labelling times are strictly increasing. -/
 private theorem slope_mono3 :
     StrictMono (fun j : Fin 3 => labelSlope 1 1 ((j.val : ℝ))) := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hγ_pos
   exact h.2.2.2.2.2.2.2.2.2.1 3 _ times_mono
 
 /-- The unit slope at time `0` vanishes. -/
@@ -116,25 +116,25 @@ private theorem slope_pos_one : 0 < labelSlope 1 1 1 := by
   exact hlt
 
 example : Tendsto (labelSlope 1 1) atTop (𝓝 1) := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hγ_pos
   exact h.2.2.2.2.2.2.2.2.2.2.1
 
 example : ∀ᶠ t in atTop, labelSlope 1 1 t < 2 := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hγ_pos
   have h12 : (1 : ℝ) < 2 := by norm_num
   exact h.2.2.2.2.2.2.2.2.2.2.1.eventually (gt_mem_nhds h12)
 
 example : Real.log (1 - labelSlope 1 1 2) = -2 := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hγ_pos
   have hlog := h.2.2.2.2.2.2.2.2.2.2.2.1 2
   linarith
 
 example : HasDerivAt (chaseRNA 1 3) (-1 * chaseRNA 1 3 1) 1 := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hγ_pos
   exact h.2.2.2.2.2.2.2.2.2.2.2.2.1 1 (by norm_num)
 
 example : chaseRNA 1 3 0 = 3 := by
-  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hα_nonneg hγ_pos hρ_pos hρ_le
+  have h := metabolic_labelling_kinetics 2 1 (1 / 2) 5 3 hγ_pos
   exact h.2.2.2.2.2.2.2.2.2.2.2.2.2
 
 end DomainsTest.Biology.MetabolicLabellingKinetics
