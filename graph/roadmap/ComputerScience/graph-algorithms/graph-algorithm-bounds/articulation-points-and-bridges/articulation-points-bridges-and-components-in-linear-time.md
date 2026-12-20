@@ -65,7 +65,7 @@ for any spanning tree. A good expansion also states and links:
 - the case of a graph that need not be connected, componentwise: the outer loop of the
   biconnectivity algorithm starts a search at each vertex not yet numbered, the root test applies
   to the root of each tree, and a bridge is an edge whose deletion separates its ends, as on
-  [An edge is a cut edge iff deleting it separates its ends](../../../../GraphTheory/paths-cycles-connectivity/bridges-and-bridgeless-graphs/is-bridge-iff-not-reachable.md).
+  [An edge is a cut edge iff deleting it separates its ends](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/bridges-and-bridgeless-graphs/is-bridge-iff-not-reachable.md).
   Under the edge-class convention of item 3, an isolated vertex produces no component.
 
 ## Depends on
@@ -74,7 +74,7 @@ for any spanning tree. A good expansion also states and links:
   for the search, its discovery order $\mathrm{NUMBER}$ and its tree arcs and fronds
 - [LOWPT of a vertex in a depth-first search](lowpt.md), for the low values
 - [Articulation point](articulation-point.md)
-- [An edge is a cut edge iff deleting it separates its ends](../../../../GraphTheory/paths-cycles-connectivity/bridges-and-bridgeless-graphs/is-bridge-iff-not-reachable.md),
+- [An edge is a cut edge iff deleting it separates its ends](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/bridges-and-bridgeless-graphs/is-bridge-iff-not-reachable.md),
   for bridges
 
 ## Proof depends on
