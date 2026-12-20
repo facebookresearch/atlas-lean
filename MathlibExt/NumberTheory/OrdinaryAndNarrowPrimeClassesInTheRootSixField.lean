@@ -317,7 +317,7 @@ $5,23$. Of the two signs of the prime exactly the positive one is an
 integral norm in the first case and exactly the negative one in the second.
 
 Source: Robert B. Ash, [*A Course in Algebraic Number Theory*](https://faculty.math.illinois.edu/~r-ash/Ant/AntChapter5.pdf#page=7),
-§5.3, problem 4, p. 7; see also §6.3, problem 1. The first exercise poses
+§5.3, problem 4, p. 7; see also §6.3, problem 1 (not read; unverified). The first exercise poses
 the class-number calculation. The narrow classes and sign distinction are
 derived here. -/
 public theorem ordinary_and_narrow_prime_classes_in_the_root_six_field
