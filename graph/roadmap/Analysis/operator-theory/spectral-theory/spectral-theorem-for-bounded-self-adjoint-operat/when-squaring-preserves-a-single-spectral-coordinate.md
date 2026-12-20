@@ -23,6 +23,17 @@ is onto **if and only if** $\nu_+$ and $\nu_-$ are mutually singular. The unitar
 - [Inner product on a finite ℓ² product of inner product spaces](../../../hilbert-spaces/hilbert-direct-sum-finite.md)
 - [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../separable-unbounded-spectral-multiplication.md)
 
+## Expansion
+
+A good expansion links:
+
+- integration against an image measure, $\int F\,d(\phi_*\rho)=\int F\circ\phi\,d\rho$ for Borel $F\ge0$ (Teschl, §3.2, (3.70));
+- the identities $\int F\,d\nu_\pm=\int F(x^2)\,d\mu(x)$ over $[0,\infty)$ and $(-\infty,0)$, and $\int F\,d\nu=\int F(x^2)\,d\mu(x)$ over $\mathbb R$;
+- [mutual singularity](../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/mutually-singular-measures/mutually-singular.md) of two positive measures as a Borel set $D$ with $\nu_+(Y\setminus D)=0$ and $\nu_-(D)=0$;
+- a page defining multiplication by a real Borel function on its maximal domain in $L^2$ of a measure;
+- the unitary map $V$ onto $L^2(\nu_+)\oplus L^2(\nu_-)$ and its identity $VTV^{-1}=M_y\oplus M_y$ on maximal domains;
+- the example $\mu=\delta_0$, where $L^2(\mu)$ is one-dimensional and $L^2(\nu)\oplus L^2(\nu)$ is two-dimensional.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=125), AMS Graduate Studies in Mathematics 157 (2014), §3.2, printed p. 113, (3.67) for the image (pushforward) measure and (3.70) for composition with the change of variable. The main result is derived here.
