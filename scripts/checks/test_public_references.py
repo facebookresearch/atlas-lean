@@ -3416,7 +3416,6 @@ class Repository(unittest.TestCase):
                 self.assertEqual(gate.main(args + ["--public", self.head()]), 0)
         self.assertNotIn(tree, err.getvalue())
 
-
     def test_remote_scan_keeps_second_parent_history(self):
         self.run_git("checkout", "-b", "side", self.base)
         self.write("side.md", private_ref() + "\n")
@@ -3432,6 +3431,7 @@ class Repository(unittest.TestCase):
         commits = set(self.run_git("rev-list", head, "^" + self.base).splitlines())
         first_parent = self.run_git("rev-list", "--first-parent", head, "^" + self.base)
         self.assertEqual((len(commits), len(first_parent.splitlines())), (8, 6))
+        # Reproduce a smaller PR summary without assuming how GitHub computes it.
         snapshot = {
             "base": {"sha": self.base},
             "head": {"sha": head, "ref": "topic"},
@@ -3527,7 +3527,7 @@ class CompareCommits(unittest.TestCase):
 
 
 class RemoteSnapshot(unittest.TestCase):
-    def scan(self, summary, scanned, api_commits):
+    def scan(self, summary, scanned, api_commits, *, reject_before_scan=False):
         commits = {"b" * 40, *(f"{index:040x}" for index in range(7))}
         snapshot = {
             "base": {"sha": "a" * 40},
@@ -3548,10 +3548,14 @@ class RemoteSnapshot(unittest.TestCase):
         with (
             patch.object(gate, "get_pr", return_value=snapshot),
             patch.object(gate, "git", side_effect=git_reader),
-            patch.object(gate, "check_range", return_value={"commits": scanned}),
+            patch.object(gate, "check_range", return_value={"commits": scanned}) as content,
             patch.object(gate, "get_compare_commits", return_value=api_commits) as comparison,
         ):
-            result = gate.check_pr(Path.cwd(), "example/repository", 1, "unused")
+            try:
+                result = gate.check_pr(Path.cwd(), "example/repository", 1, "unused")
+            finally:
+                if reject_before_scan:
+                    content.assert_not_called()
         comparison.assert_called_once_with(
             "example/repository", "a" * 40, "b" * 40, "unused", 8
         )
@@ -3563,18 +3567,34 @@ class RemoteSnapshot(unittest.TestCase):
 
     def test_same_count_with_different_commits_fails_closed(self):
         commits = {"c" * 40, *(f"{index:040x}" for index in range(7))}
-        with self.assertRaisesRegex(gate.IncompleteScan, "Scanned commits differ"):
-            self.scan(8, 8, commits)
+        with self.assertRaisesRegex(gate.IncompleteScan, "Git commits differ"):
+            self.scan(8, 8, commits, reject_before_scan=True)
 
     def test_incomplete_scan_is_not_a_complete_comparison(self):
         commits = {"b" * 40, *(f"{index:040x}" for index in range(7))}
         with self.assertRaises(gate.IncompleteScan):
             self.scan(6, 6, commits)
 
+    def test_summary_larger_than_consistent_range_fails_closed(self):
+        commits = {"b" * 40, *(f"{index:040x}" for index in range(7))}
+        with self.assertRaisesRegex(gate.IncompleteScan, "smaller than the PR summary"):
+            self.scan(9, 8, commits)
+
     def test_invalid_summary_count_fails_before_git(self):
         for count in (True, -1, "8", None):
-            with self.subTest(count=count), self.assertRaises(gate.IncompleteScan):
-                self.scan(count, 8, set())
+            snapshot = {
+                "base": {"sha": "a" * 40},
+                "head": {"sha": "b" * 40, "ref": "topic"},
+                "title": "Title",
+                "body": "",
+                "commits": count,
+            }
+            with self.subTest(count=count), patch.object(
+                gate, "get_pr", return_value=snapshot
+            ), patch.object(gate, "git") as reader:
+                with self.assertRaises(gate.IncompleteScan):
+                    gate.check_pr(Path.cwd(), "example/repository", 1, "unused")
+                reader.assert_not_called()
 
     def test_old_event_head_is_rejected(self):
         snapshot = {

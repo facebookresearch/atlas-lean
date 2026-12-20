@@ -1089,10 +1089,10 @@ def pr_snapshot(pr):
 def get_compare_commits(repo, base, head, token, count):
     """Read the complete immutable comparison, including merge parents.
 
-    The PR summary count can count only its first-parent commits. The compare
-    endpoint supplies the complete DAG and supports pagination beyond the
-    250-commit limit of the PR commits endpoint. Bound requests by the number
-    of commits actually scanned, and reject missing or repeated entries.
+    The PR summary count can be smaller than the Git range, as observed on
+    PR #59458. The compare endpoint supplies the complete DAG and supports
+    pagination beyond the 250-commit limit of the PR commits endpoint. Bound
+    requests by the Git range size, and reject missing or repeated entries.
     """
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise IncompleteScan("Invalid repository name")
@@ -1120,7 +1120,7 @@ def get_compare_commits(repo, base, head, token, count):
                 or total != count
                 or oid(comparison["base_commit"]["sha"]) != base
             ):
-                raise IncompleteScan("PR comparison does not match the scanned range")
+                raise IncompleteScan("PR comparison does not match the Git range")
             rows = comparison["commits"]
             if not isinstance(rows, list) or len(rows) > 100:
                 raise IncompleteScan("Malformed PR comparison page")
@@ -1146,19 +1146,19 @@ def check_pr(root, repo, number, token, expected_head=None):
     fetched = git(root, "rev-parse", "FETCH_HEAD").decode("ascii").strip()
     if fetched != before["head"]:
         raise IncompleteScan("PR head moved before its scan")
-    result = check_range(root, before["base"], before["head"], before)
     commits = {
         oid(row.decode("ascii"))
         for row in git(root, "rev-list", before["head"], "^" + before["base"]).splitlines()
     }
-    if len(commits) != result["commits"] or result["commits"] < before["commits"]:
-        raise IncompleteScan(
-            "Scanned commit count is smaller than the PR range"
-        )
+    if len(commits) < before["commits"]:
+        raise IncompleteScan("Git commit count is smaller than the PR summary")
     if commits != get_compare_commits(
         repo, before["base"], before["head"], token, len(commits)
     ):
-        raise IncompleteScan("Scanned commits differ from the complete PR comparison")
+        raise IncompleteScan("Git commits differ from the complete PR comparison")
+    result = check_range(root, before["base"], before["head"], before)
+    if result["commits"] != len(commits):
+        raise IncompleteScan("Scanned commit count differs from the Git range")
     if pr_snapshot(get_pr(repo, number, token)) != before:
         raise IncompleteScan(
             "PR content moved during its scan; run the check again"
