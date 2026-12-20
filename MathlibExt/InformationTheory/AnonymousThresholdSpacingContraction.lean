@@ -15,19 +15,24 @@ import Mathlib.Tactic
 namespace InformationTheory
 open Set
 
-/-- **Losing the identity of a lone threshold report contracts optimal comparator spacing.**
-Compare a uniform point in the unit interval with two thresholds $m-d,m+d$. Assume $0<m<1$,
-$d\ge0$, and both thresholds lie in the closed interval. Independently of the point, both
-readings arrive with probability $0<h<1$. Otherwise one uniformly chosen reading arrives.
-Reconstruct the point at its conditional mean, under squared loss. When the lone reading names
-its comparator, the unique best midpoint is $1/2$ and the best half-spacing is some
-$0<k<1/6$. When the lone reading carries no name, the best midpoint is still $1/2$, but the
-unique best half-spacing $u$ satisfies $k/2<u<k$. The two half-spacings solve respectively
-$-h/8+k/2+3hk^2/2=0$ and $-h/8+u/2+3hu^2/2+(1-h)(u/2-4u^3)=0$.
+/-- **Optimal threshold spacing for two explicit cost expressions.**
+Let $0<h<1$. For $0<m<1$ and $0\le d\le\min(m,1-m)$ put $v=m(1-m)$ and
+$B(m,d)=((m-d)^3+(2d)^3+(1-m-d)^3)/12$, and consider the two costs
+$hB(m,d)+(1-h)\bigl(1/12-(v-d^2)/4\bigr)$ (the named convention) and
+$hB(m,d)+(1-h)\bigl(1/12-(v-d^2)^2/(4v)\bigr)$ (the anonymous convention).
+The named cost has the unique minimizer $m=1/2$, $d=k$ for some $0<k<1/6$, and the anonymous
+cost has the unique minimizer $m=1/2$, $d=u$ with $k/2<u<k$. The two half-spacings solve
+respectively $-h/8+k/2+3hk^2/2=0$ and $-h/8+u/2+3hu^2/2+(1-h)(u/2-4u^3)=0$.
+
+Read as a reporting model, the two costs are the squared-loss risks of reconstructing a
+uniform point of the unit interval at its conditional mean from comparisons with the
+thresholds $m-d,m+d$: independently of the point, both readings arrive with probability $h$,
+and otherwise one uniformly chosen reading arrives, naming its comparator or not. The theorem
+proves the statements about the displayed costs, not this model.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §24.1, p. 477, introduces scalar quantization.
-Proved here: the optimal positions with two different conventions for a surviving report.
+Proved here: the minimizers of the two displayed costs.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem anonymous_threshold_spacing_contraction (h : ℝ) (mix : h ∈ Ioo (0 : ℝ) 1) :
     let both:=fun m d : ℝ=>((m-d)^3+(2*d)^3+(1-m-d)^3)/12
