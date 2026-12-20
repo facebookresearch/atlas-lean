@@ -14,9 +14,15 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace FriendlyContinuants
+/-- **Continuant pair of a list of partial quotients.** `pair [] = (1, 0)`, and
+`pair (a :: w) = (a * p + q, p)` where `(p, q) = pair w`. Read as a continued fraction,
+this is the usual continuant recursion for the numerator and denominator of the finite
+continued fraction with partial quotients `w`; the module proves facts about the recursion
+only and does not formalize continued-fraction values. -/
 public def pair : List ℕ → ℕ × ℕ
   | [] => (1,0)
   | a::w => let t:=pair w; (a*t.1+t.2,t.1)
+/-- **Numerator of a list of partial quotients.** The first entry of `pair w`. -/
 public def num (w : List ℕ) := (pair w).1
 private lemma cop (w : List ℕ) : (pair w).1.Coprime (pair w).2 := by
   induction w with
@@ -43,12 +49,18 @@ private lemma rev (w : List ℕ) : matrix w.reverse=(matrix w).transpose := by
       List.map_nil,List.prod_cons,List.prod_nil,mul_one,Matrix.transpose_mul,h]
     exact congrArg (fun u:M => u*letter a) ih
 private lemma reversal (w : List ℕ) : num w.reverse=num w := by simp only [num,col,rev]; rfl
+/-- **The word of partial quotients one and two coded by a number.** `word n k` has
+length `n`, and its entries are $1$ plus the binary digits of $k$, least significant digit
+first; only the lowest `n` digits are read. -/
 public def word : ℕ → ℕ → List ℕ
   | 0,_ => []
   | n+1,k => (k%2+1)::word n (k/2)
+/-- **Code of a word.** `code [a₁, …, aₙ]` is $\sum_i (a_i - 1)\,2^{i-1}$, with truncated
+subtraction. On words whose entries are one or two it inverts `word`. -/
 public def code : List ℕ → ℕ
   | [] => 0
   | a::w => (a-1)+2*code w
+/-- **Words of ones and twos.** Every entry of `w` is $1$ or $2$. -/
 public def admissible (w : List ℕ) := ∀ a∈w, a=1 ∨ a=2
 private lemma representation (w : List ℕ) (h : admissible w) :
     code w<2^w.length ∧ word w.length (code w)=w := by
@@ -66,10 +78,17 @@ private lemma inverse (n k : ℕ) (h : k < 2 ^ n) : code (word n k) = k := by
   | zero => simp [word,code]; omega
   | succ n ih =>
     simp only [pow_succ] at h; rw [word,code,ih _ (by omega)]; omega
+/-- **Representative of a reversal class.** `canonical n k` is the smaller of `k` and the
+code of the reversal of `word n k`. -/
 public def canonical (n k : ℕ) := min k (code (word n k).reverse)
+/-- **Reversal classes with a given numerator.** The codes `k < 2 ^ n` that are their own
+`canonical` representative and whose word `word n k` has numerator `v`. -/
 public def classes (n v : ℕ) := (Finset.range (2^n)).filter
   (fun k => k=canonical n k ∧ num (word n k)=v)
+/-- **Index type of the numerators at length ten.** -/
 public abbrev I := Fin 415
+/-- **Table of the numerators at length ten.** 415 numbers; the main theorem shows that they
+are distinct and that they are exactly the `v` for which `classes 10 v` is nonempty. -/
 public def values (i : I) := (#[89,123,128,129,131,144,170,175,177,178,179,181,183,185,186,
     187,188,191,192,193,194,
     196,199,207,208,209,212,233,242,247,250,253,254,257,258,263,265,266,267,269,271,273,
@@ -244,6 +263,9 @@ private lemma covers (v : ℕ) : (classes 10 v).Nonempty ↔ ∃ i, values i=v :
   · rintro ⟨k,hk⟩; obtain ⟨bound,_,e⟩:=Finset.mem_filter.mp hk
     let j : Fin 1024 := ⟨k,Finset.mem_range.mp bound⟩; exact ⟨locate j,(idValue j).1.trans e⟩
   · rintro ⟨i,rfl⟩; rw [groupEq]; exact (by decide +kernel : ∀ i : I, (entry i).toFinset.Nonempty) i
+/-- **Class-count histogram at length ten.** The values $324, 78, 6, 5, 2$; the main
+theorem shows that `histogram j` numerators of the table have exactly $j+1$ reversal
+classes. -/
 public def histogram : Fin 5 → ℕ := ![324,78,6,5,2]
 private lemma hist (j : Fin 5) : (Finset.univ.filter (fun i : I => (classes 10
     (values i)).card=j.val+1)).card=histogram j := by
