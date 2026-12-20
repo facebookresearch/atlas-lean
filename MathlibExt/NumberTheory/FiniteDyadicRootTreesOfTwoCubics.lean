@@ -161,8 +161,8 @@ private lemma limitRoots {d b c x : Z}
   · exact J (low (by omega) h)
   · exact K (low (by omega) h)
 
-/-- **Two cubics with the same dyadic reduction have different finite root trees.**
-Let $F=X^3-X^2-2$ and $G=X^3-X^2-2X-8$; both reduce to $X^2(X-1)$ modulo $2$. For $F$ the even class
+/-- **The finite dyadic root trees of $X^3-X^2-2$ and $X^3-X^2-2X-8$.**
+Let $F=X^3-X^2-2$ and $G=X^3-X^2-2X-8$. For $F$ the even class
 disappears modulo $4$. For $G$, two even $2$-adic roots each contribute two classes at every
 precision from $8$ onward, while the odd root contributes only its own reduction.
 
