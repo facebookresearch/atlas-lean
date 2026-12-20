@@ -21,11 +21,13 @@ namespace MathlibExt.GameTheory.AnonymousCoalitionDeficit
 
 open Finset
 
-/-- **Feasible common tolerance for anonymous coalition worth.** There are $n>0$ players.
-Any coalition with $k$ members has worth $v(k)$. A real transfer vector must allocate exactly
-the worth of the full population and leave each coalition no more than $ε$ below its worth.
-All subsets, including the empty and full ones, are tested; there is no separate lower bound
-on individual transfers.
+/-- **Feasible common tolerance for anonymous coalition worth.** There are $n\ge0$ players, and
+any coalition with $k$ members has worth $v(k)$. The tolerance $ε$ is feasible when there exists
+a real transfer vector that allocates exactly the worth $v(n)$ of the full population and leaves
+each coalition no more than $ε$ below its worth. All subsets, including the empty and full ones,
+are tested; there is no separate lower bound on individual transfers. For $n=0$ the empty
+allocation sums to zero and the empty coalition is the full one, so feasibility means
+$v(0)=0$ and $0\le ε$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §12.2, p. 205, defines the core using efficiency
