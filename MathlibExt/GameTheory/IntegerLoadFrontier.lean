@@ -102,13 +102,15 @@ private theorem at_peak {b : ℝ} (hb : 0 < b) (h1 : b ≤ 1) {j : ℕ} (hj : ne
 
 /-- **Exact frontier for a positive squared-load coefficient.** Given $0<b≤1$, round $1/(2b)$
 to the nearest nonnegative integer $j$, choosing the upper integer at a half-integer tie. The
-integer-load certificate holds exactly for $a≥1+j-bj^2$; the threshold itself is attained by
-$n=1,m=j$. For $b≥1$ the least coefficient is one. No finite $a$ works for $b≤0$.
+integer-load certificate holds exactly for $a≥1+j-bj^2$. For $b≥1$ the least coefficient is
+one. No finite $a$ works for $b≤0$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Claim 8.4.2, p. 161, states one admissible coefficient pair
-for integer loads. The full frontier, rounding convention, and nonpositive-coefficient
-obstruction are proved here. -/
+for integer loads. The nonpositive-coefficient obstruction is in T. Roughgarden, *Intrinsic
+robustness of the price of anarchy*, J. ACM 62(5) (2015), Article 32, Lemma 5.1 and its proof
+(comparison load 1, large current load). The full frontier and rounding convention are proved
+here. -/
 theorem coefficient_frontier (a b : ℝ) : Certifies a b ↔
     0 < b ∧ (if b ≤ 1 then
       let j := ⌊1 / (2 * b) + 1 / 2⌋₊; 1 + (j : ℝ) - b * j ^ 2 else 1) ≤ a := by
@@ -131,7 +133,7 @@ theorem coefficient_frontier (a b : ℝ) : Certifies a b ↔
         mul_le_mul_of_nonneg_right (show (1 : ℝ) ≤ b by linarith) (sq_nonneg (m : ℝ))]
 
 /-- **All tight integer load pairs along the frontier.** Fix $0<b≤1$ and any nonnegative
-integer $j$ nearest to $1/(2b)$. For the least admissible $a=1+j-bj^2$, equality holds exactly
+integer $j$ nearest to $1/(2b)$. For $a=1+j-bj^2$, equality holds exactly
 at $(n,m)=(0,0)$ or at $n=1$ with $m$ a nearest integer to the same real number. In
 particular there can be two positive-comparison-load witnesses when the center is a half-integer.
 
@@ -167,7 +169,10 @@ say that every routing instance reaches the ratio.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Claim 8.4.2 and Lemma 8.4.3, p. 161, use $(5/3,1/3)$ for
-affine atomic congestion. Uniqueness among real coefficient pairs is proved here. -/
+affine atomic congestion. T. Roughgarden, *Intrinsic robustness of the price of anarchy*, J. ACM
+62(5) (2015), Article 32, Example 5.4, finds the least ratio $5/2$ from the constraints at
+comparison load 1 and current loads 1 and 2, attained at $(5/3,1/3)$, and the opening of §5.2
+describes this minimizer as unique. -/
 theorem optimal_ratio : Certifies (5 / 3) (1 / 3) ∧ ∀ (a b : ℝ), Certifies a b → b < 1 →
     5 / 2 ≤ a / (1 - b) ∧ (a / (1 - b) = 5 / 2 ↔ a = 5 / 3 ∧ b = 1 / 3) := by
   refine ⟨AffineCongestionGame.nat_mul_succ_le, ?_⟩
@@ -182,13 +187,15 @@ theorem optimal_ratio : Certifies (5 / 3) (1 / 3) ∧ ∀ (a b : ℝ), Certifies
 /-- **Equivalence with affine resource charges.** For real coefficients $a,b$, the quadratic
 integer-load certificate is equivalent to its affine-delay version simultaneously for every
 nonnegative slope, every nonnegative intercept and all pairs of nonnegative integer loads.
-Consequently arbitrary nonnegative sums of resource charges use the same coefficient frontier;
-the pure unit-slope, zero-intercept case is already necessary.
+The pure unit-slope, zero-intercept case is already necessary.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Claim 8.4.2 and Lemma 8.4.3, p. 161, pass from integer loads
-to an affine routing bound using the fixed pair $(5/3,1/3)$. The equivalence for arbitrary
-coefficient pairs, including necessity, is proved here. -/
+to an affine routing bound using the fixed pair $(5/3,1/3)$; the per-resource step in the proof
+of Lemma 8.4.3 gives the forward direction for every certifying pair. The same step is
+T. Roughgarden, *Intrinsic robustness of the price of anarchy*, J. ACM 62(5) (2015), Article 32,
+Example 2.5, inequality (6), and its §5.1 states the condition for general pairs. The converse
+is the instance with unit slope and zero intercept. -/
 theorem affine_iff (a b : ℝ) : Certifies a b ↔ ∀ (u v : ℝ), 0 ≤ u → 0 ≤ v → ∀ n m : ℕ,
     (n : ℝ) * (u * (m + 1) + v) ≤ a * n * (u * n + v) + b * m * (u * m + v) := by
   constructor
