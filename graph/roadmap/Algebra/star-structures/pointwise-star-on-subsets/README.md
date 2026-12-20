@@ -1,6 +1,6 @@
 # Pointwise star on subsets
 
-For any type $A$ with a unary star and a subset $S$ of $A$, its pointwise star $S^*$ consists of the elements $x$ of $A$ for which $x^*\in S$. This is a preimage; no involution law is assumed.
+For any type $A$ with a unary star and a subset $S$ of $A$, its pointwise star $S^*$ consists of the elements $x$ of $A$ for which $x^*\in S$. In particular, $\varnothing^*=\varnothing$: no element maps into the empty set. This preimage identity requires no involution law.
 
 ## Idea
 
