@@ -17,8 +17,7 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan defines statistical distance and gives data
-processing. This crossed-copy experiment, its exact minor deficit and equality criterion are
-derived here.
+processing. This crossed-copy experiment and its exact minor deficit are derived here.
 -/
 
 @[expose] public section
@@ -48,12 +47,13 @@ noncomputable def defect (p : A → B → ℝ) :=
   (∑ i, ∑ j, |p i j-(∑ l,p i l)*(∑ k,p k j)|)/2
 
 /-- **Independent-copy crossing test and sharp marginalization gap.** On finite alphabets
-with a joint probability table, crossing the second coordinates of two independent pairs
-has variation distance given by half the absolute minor sum. This dominates the distance
-of one pair from the product of its marginals and vanishes exactly for an independent law.
-For each visible pair the excess is the smaller of the positive and negative minor masses
-among all completions. Thus the gap is zero precisely when each visible cell has no sign
-cancellation. Only total normalization is needed for the algebraic equalities.
+with a real table `p` of total mass $1$, let `D` be half the sum of the absolute minors, the
+half $\ell^1$ distance between the tables `p i j * p k l` and `p i l * p k j`; for a joint
+probability table this is the variation distance obtained by crossing the second coordinates of
+two independent pairs. Then `D` dominates `defect p`, and `D = 0` exactly when every cell equals
+the product of its row and column masses. The gap `D - defect p` equals the sum over cells
+`(i, j)` of the smaller of `pos i j` and `neg i j`, the sums over `k, l` of the positive and of
+the negative parts of `minor p i j k l`. Only total normalization is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Lemma 6.3 gives data processing for statistical
