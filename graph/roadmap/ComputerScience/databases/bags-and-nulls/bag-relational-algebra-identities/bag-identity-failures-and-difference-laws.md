@@ -1,7 +1,7 @@
 # Failures of set RA identities and laws for bag difference and duplicate elimination
 
 Let $A$ be a type of attributes, $D$ a type of values, and $U$ a finite set of attributes. Over
-[bag relations and the positive bag relational algebra](bag-relations-and-bag-relational-algebra.md)
+[bag relations and the positive bag relational algebra](../bag-relations-and-bag-relational-algebra.md)
 extended with [bag difference and duplicate elimination](bag-difference-and-duplicate-elimination.md),
 write $\emptyset_U$ for the empty bag relation on $U$.
 
@@ -29,7 +29,7 @@ relation $P$ on $V$, and every selection condition $c$ whose attributes lie in $
 
 ## Depends on
 
-- [Bag relations and bag relational algebra](bag-relations-and-bag-relational-algebra.md)
+- [Bag relations and bag relational algebra](../bag-relations-and-bag-relational-algebra.md)
 - [Bag difference and duplicate elimination](bag-difference-and-duplicate-elimination.md)
 
 ## Sources
@@ -47,7 +47,8 @@ relation $P$ on $V$, and every selection condition $c$ whose attributes lie in $
 - Y. Amsterdamer, D. Deutch and V. Tannen, *On the Limitations of Provenance for Queries With
   Difference*, 3rd USENIX Workshop on the Theory and Practice of Provenance (TaPP 2011), USENIX,
   2011, pp. 1-5, <https://www.usenix.org/legacy/event/tapp11/tech/final_files/Amsterdamer.pdf>: §3,
-  Figure 2(a) (identities I9-I13 and selection distributing over difference), Proposition 3.2(i)
+  Figure 2(a) (identities I9-I13), the text after Figure 2 on p. 3 (selection distributing over
+  difference), Proposition 3.2(i)
   (characterization of $a - b$ as the least $c$ with $a \le b + c$, yielding $a - 0 = a$),
   Corollary 3.3, and the table on p. 4 confirming $(\mathbb{N}, +, \cdot, 0, 1, -)$ satisfies
   A1-A13, pp. 2-4.

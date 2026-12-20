@@ -5,10 +5,10 @@ and empty-bag identity of union; associativity, commutativity, empty-schema unit
 distributivity over union of natural join; $\sigma_{\mathrm{false}}(R) = \emptyset$ and
 $\sigma_{\mathrm{true}}(R) = R$; and commutation of selections with each other and of selections
 and projections with union) are stated canonically as the $K = \mathbb{N}$ case of
-[RA+ identities hold over every commutative semiring](../provenance-and-incremental-maintenance/ra-identities-hold-over-every-commutative-semiring.md).
+[RA+ identities hold over every commutative semiring](../../provenance-and-incremental-maintenance/ra-identities-hold-over-every-commutative-semiring.md).
 
 Let $A$ be a type of attributes, $D$ a type of values, and $U, V$ finite sets of attributes in $A$,
-with [bag relations and the positive bag relational algebra](bag-relations-and-bag-relational-algebra.md).
+with [bag relations and the positive bag relational algebra](../bag-relations-and-bag-relational-algebra.md).
 Write $\emptyset_V$ for the empty bag relation on $V$ (zero everywhere). Selection conditions are
 built from truth, equality of an attribute with a constant, equality of two attributes, negation,
 and conjunction. Beyond the shared commutative-semiring laws linked above, the following
@@ -33,11 +33,11 @@ and $T$ on $V$:
 
 ## Depends on
 
-- [Bag relations and bag relational algebra](bag-relations-and-bag-relational-algebra.md)
+- [Bag relations and bag relational algebra](../bag-relations-and-bag-relational-algebra.md)
 
 ## Proof depends on
 
-- [RA+ identities hold over every commutative semiring](../provenance-and-incremental-maintenance/ra-identities-hold-over-every-commutative-semiring.md)
+- [RA+ identities hold over every commutative semiring](../../provenance-and-incremental-maintenance/ra-identities-hold-over-every-commutative-semiring.md)
 
 ## Sources
 
