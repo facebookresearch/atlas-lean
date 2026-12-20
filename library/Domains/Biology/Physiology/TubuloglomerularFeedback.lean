@@ -7,12 +7,41 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Domains.Biology.Dynamics.MichaelisMenten
 public import PhyslibExt.FluidDynamics.Hydraulics.PoiseuilleSeries
+
+/-!
+# Tubuloglomerular feedback with a compliant thick ascending limb
+
+A short-loop nephron is modelled from its loop bend to its collecting-duct outlet. Pressure,
+flow and radius obey Poiseuille flow along a compliant tube, chloride is transported along the
+thick ascending limb, and a delayed feedback on the macula-densa chloride level sets the inflow
+pressure. This file defines, for any data, which fields solve that model, and realizes the wanted
+specification `compliantTGFModel` from that definition.
+
+## Main definitions
+
+* `compliantTGFSolution`: the solution predicate of the model for arbitrary parameters, profiles
+  and feedback target.
+* `compliantTGFModel`: the wanted specification, whose feedback target is the macula-densa value
+  of supplied steady reference profiles.
+
+## Implementation notes
+
+The declarations keep the namespace `WantedExt.Biology.TubuloglomerularFeedbackWanted` in which
+they were stated, so their full names match the pages. The construction uses none of the
+assumptions `hRₒ`, `hKM`, `hβ`, `hCₑ` and `href` of `compliantTGFModel`. Those binders are kept
+verbatim from the wanted statement, and the linters for unused arguments are silenced on that
+declaration only.
+
+## References
+
+* [A. T. Layton, *Feedback-mediated dynamics in a model of a compliant thick ascending limb*
+  (Section 2.1, equations (1)–(5))][layton2010feedback]: the model.
+-/
 
 @[expose] public section
 
@@ -52,6 +81,47 @@ def SatisfiesBalances (μ α L L₀ Rₒ Vmax KM κ : ℝ) (Pₑ β Cₑ : ℝ �
           Q x t * derivWithin (fun y => C y t) (Icc 0 L) x -
           2 * Real.pi * Rₒ * (mmRate Vmax KM (C x t) + κ * (C x t - Cₑ x)))
 
+/-- **Solutions of the compliant thick-ascending-limb feedback model with arbitrary data.** Take
+a viscosity $\mu > 0$, a tubule length $L_0 > 0$, a thick-ascending-limb length $L$, a compliance
+$\alpha$, a transport radius $R_o$, transport constants $V_{\max}$, $K_M$ and $\kappa$, boundary
+values $C_o$, $P_0$ and $P_1$, feedback constants $K_1$, $K_2$ and $\tau$, a feedback target
+$C_{op}$, and spatial profiles $P_e$, $\beta$ and $C_e$, with no other condition on any of them.
+Pressure $P$, flow $Q$, radius $R$ and chloride concentration $C$, real functions of position $x$
+and time $t$, are a solution when:
+* $P$, $Q$ and $R$ are jointly continuously differentiable on $[0, L_0] \times \mathbb{R}$, and
+  $C$ on $[0, L] \times \mathbb{R}$;
+* for $0 \le x \le L_0$ and every $t$, $R > 0$, $R = \alpha (P - P_e(x)) + \beta(x)$,
+  $\partial P / \partial x = -8 \mu Q / (\pi R^4)$ and
+  $\partial Q / \partial x = -2 \pi R \alpha \, \partial P / \partial t$;
+* for $0 \le x \le L$ and every $t$, $C \ge 0$ and
+  $$\pi R^2 \frac{\partial C}{\partial t} = -2 \pi R C \frac{\partial R}{\partial t}
+    - Q \frac{\partial C}{\partial x}
+    - 2 \pi R_o \left(\frac{V_{\max} C}{K_M + C} + \kappa (C - C_e(x))\right);$$
+* for every $t$, $C(0, t) = C_o$, $P(L_0, t) = P_1$ and
+  $P(0, t) = P_0 + K_1 \tanh(K_2 (C_{op} - C(L, t - \tau)))$.
+
+Spatial derivatives are taken within the closed intervals. A time derivative, and a spatial
+derivative of the concentration within $[0, L]$, is zero at a point where the function is not
+differentiable, and a division by zero gives zero.
+
+Source: introduced here, for the model of [A. T. Layton, *Feedback-mediated dynamics in a model
+of a compliant thick ascending limb* (Section 2.1, equations (1)–(5))][layton2010feedback], which
+is stated there for a thick ascending limb $[0, L]$ inside the tubule $[0, L_0]$ with
+$L \le L_0$, base-case parameter values given in its Table 1, and the target $C_{op}$ the steady
+concentration at the macula densa when $P(0, t) = P_0$; the regularity and positivity conditions
+are those of the page "Tubuloglomerular feedback model with a compliant thick ascending limb",
+whose assumptions on the data are dropped here. -/
+def compliantTGFSolution (μ α L L₀ Rₒ Vmax KM κ Cₒ P₀ P₁ K₁ K₂ τ Cₒₚ : ℝ) (Pₑ β Cₑ : ℝ → ℝ)
+    (hμ : 0 < μ) (hL₀ : 0 < L₀) :
+    (ℝ → ℝ → ℝ) → (ℝ → ℝ → ℝ) → (ℝ → ℝ → ℝ) → (ℝ → ℝ → ℝ) → Prop :=
+  fun P Q R C => SatisfiesBalances μ α L L₀ Rₒ Vmax KM κ Pₑ β Cₑ hμ hL₀ P Q R C ∧
+    ∀ t : ℝ, C 0 t = Cₒ ∧ P L₀ t = P₁ ∧
+      P 0 t = P₀ + K₁ * Real.tanh (K₂ * (Cₒₚ - C L (t - τ)))
+
+-- The construction is `compliantTGFSolution`, with the feedback target `Cref L`; it uses none of
+-- the assumptions `hRₒ`, `hKM`, `hβ`, `hCₑ` and `href`, which are kept verbatim from the wanted
+-- statement.
+set_option linter.unusedVariables false in
 /-- The solution predicate for tubuloglomerular feedback in one short-loop nephron with a
 pressure-compliant thick ascending limb. The full tubule is `[0, L₀]`, the TAL is `[0, L]`,
 and the macula densa is at `L`. Solutions are jointly C¹ and obey the balances pointwise,
@@ -70,7 +140,8 @@ Source: A. T. Layton, "Feedback-mediated dynamics in a model of a compliant thic
 limb", Mathematical Biosciences 228(2) (2010), 185–194,
 https://doi.org/10.1016/j.mbs.2010.10.002. Edition: accepted author manuscript, PMC2991496,
 Section 2.1, equations (1)–(5), with the stated domain and C¹ solution restrictions. -/
-public def_wanted compliantTGFModel
+@[nolint unusedArguments]
+public def compliantTGFModel
     (μ α L L₀ Rₒ Vmax KM κ Cₒ P₀ P₁ K₁ K₂ τ : ℝ) (Pₑ β Cₑ : ℝ → ℝ)
     (hμ : 0 < μ) (hRₒ : 0 < Rₒ) (hL : 0 < L) (hLL₀ : L ≤ L₀) (hKM : 0 < KM)
     (hβ : ContDiffOn ℝ 1 (fun x => β x - α * Pₑ x) (Icc 0 L₀))
@@ -86,6 +157,9 @@ public def_wanted compliantTGFModel
         SatisfiesBalances μ α L L₀ Rₒ Vmax KM κ Pₑ β Cₑ hμ
           (lt_of_lt_of_le hL hLL₀) P Q R C ∧
         ∀ t : ℝ, C 0 t = Cₒ ∧ P L₀ t = P₁ ∧
-          P 0 t = P₀ + K₁ * Real.tanh (K₂ * (Cref L - C L (t - τ))) }
+          P 0 t = P₀ + K₁ * Real.tanh (K₂ * (Cref L - C L (t - τ))) } :=
+  ⟨compliantTGFSolution μ α L L₀ Rₒ Vmax KM κ Cₒ P₀ P₁ K₁ K₂ τ (Cref L) Pₑ β Cₑ hμ
+      (lt_of_lt_of_le hL hLL₀),
+    fun _ _ _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.TubuloglomerularFeedbackWanted
