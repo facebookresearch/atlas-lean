@@ -23,8 +23,9 @@ graph product, and new constant-degree expanders*, Ann. of Math. 155 (2002), §5
 proof, p. 178 (not read; unverified), for the line intersections and the two-step counts, and
 Proposition 5.2 (not read; unverified) for the zig-zag tower. The graph is
 `RotationMap.affinePlane`, whose exact norm $1/\sqrt q$ is `RotationMap.affinePlane_walkLambda_eq`.
-The explicit crossing point, the energy identity and its equality case, the closed-form bound and
-the field size threshold are derived here. No infinite family runtime is asserted. -/
+The energy identity is the quadratic form of the two-step matrix displayed in the proof of
+Lemma 5.1. The explicit crossing point, the equality case, the closed-form bound and the field
+size threshold are derived here. No infinite family runtime is asserted. -/
 
 open Finset Matrix Real
 
