@@ -258,7 +258,6 @@ give geometric intergap lengths, with survival probability `p = 1 - ρ`. This ho
 both from each fixed starting site and after conditioning on an indel immediately
 before it. Indel lengths and insertion/deletion labels impose no further hypotheses.
 Mathlib's geometric parameter is the indel probability, not the survival probability.
-In particular, length zero records an immediate indel and has probability `ρ`.
 The zero-rate infinite-waiting case is excluded; rate one is permitted for the law
 and means, while log-linearity requires `ρ < 1` and a positive fitted scale.
 

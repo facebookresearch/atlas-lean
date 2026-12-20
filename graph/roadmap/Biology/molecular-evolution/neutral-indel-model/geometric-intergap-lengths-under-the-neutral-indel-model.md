@@ -10,8 +10,6 @@ Let $X_0, X_1, \dots$ be independent indicators on a probability space, where $X
 6. for $\rho < 1$ the neutral histogram has positive ungapped mass and [excess](intergap-excess.md) $\sigma = 0$ at every cutoff;
 7. every finite mixture $f(\ell) = \sum_i w_i r_i (1 - r_i)^{\ell}$ with weights $w_i \ge 0$, not all zero, and rates $0 < r_i < 1$ is log-convex: $f(\ell + 1)^2 \le f(\ell)\, f(\ell + 2)$.
 
-An immediate indel has length zero and distance one. At the endpoint $\rho=1$ this happens almost surely, so the two means are zero and one; the log-linear statement is only for $\rho<1$.
-
 ## Remarks
 
 The source's claims beyond the statement above. The Neutral Indel Model: "Note that this conclusion holds irrespective of the distribution of indel lengths themselves, and of the relative incidence of insertions and deletions." Accounting for Indel Rate Variation: "Neutral indel rate variation would cause the IGS-length distributions under neutrality to be a mixture of geometrics." and "Note that σ is not an estimate of the proportion of nucleotides under selection, although it does provide a rough upper bound."
