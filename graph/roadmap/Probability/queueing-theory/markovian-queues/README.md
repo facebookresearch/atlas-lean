@@ -25,3 +25,6 @@ claims, not consequences of normalization alone.
 - [Geometric excess above the busy-server threshold in the M/M/s queue](mms-geometric-excess-above-server-count.md) — gives the occupancy tail and the number waiting conditional on all servers being busy.
 - [Equilibrium and occupation averages of the M/M/s queue](mms-equilibrium-occupation-averages.md) — identifies the stationary law and the almost-sure averages of all-busy time and number waiting.
 - [Mean wait given the arriving customer’s state in the M/M/s queue](mms-mean-wait-given-arrival-state.md) — counts the service completions needed before a tagged arrival starts service.
+- [The M/M/c queue-length process](mmc-queue-length-process.md) — defines the process on nonnegative times by a Poisson clock.
+- [Stationarity and reversibility of the M/M/c queue-length process](mmc-queue-length-stationarity-and-reversibility.md) — identifies the stationary law and gives its finite-window path reversal.
+- [Upward jumps of the M/M/c queue-length process](mmc-upward-jump-counts.md) — gives the arrival count laws and their independence from the initial state.
