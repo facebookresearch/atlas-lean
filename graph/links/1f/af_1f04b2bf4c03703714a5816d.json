@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/ironing-and-irregular-distributions/integral-sub-eq.md"}], "id": "af_1f04b2bf4c03703714a5816d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleParameter.IsIronedVirtualValue.integral_sub_eq"}}]}

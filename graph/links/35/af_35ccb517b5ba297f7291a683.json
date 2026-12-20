@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/monoidal-preadditive/zsmul-whisker-right.md"}], "id": "af_35ccb517b5ba297f7291a683", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.zsmul_whiskerRight"}}]}

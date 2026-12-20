@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sos-and-lovasz-schrijver-proof-systems/equation-refutation-iff.md"}], "id": "af_a279fa8ef0296443499ef345", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.SoS.equationRefutation_iff"}}]}

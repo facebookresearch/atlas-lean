@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/group-zero-cotangent-models/group-augmentation-scalars.md"}], "id": "af_fecee8c3aa32dfba13fe803b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GroupZeroCotangentModels.groupAugmentation_scalars"}}]}

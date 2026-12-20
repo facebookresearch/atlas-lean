@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/inner-rank-one-apply.md"}], "id": "af_ca7bb33d614edfe7d176bac2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.GEE.inner_rankOne_apply"}}]}

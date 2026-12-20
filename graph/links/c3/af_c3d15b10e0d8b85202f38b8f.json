@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/singleton-menu-rule-truth.md"}], "id": "af_c3d15b10e0d8b85202f38b8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MaximalInRange.singletonMenuRule_truth"}}]}

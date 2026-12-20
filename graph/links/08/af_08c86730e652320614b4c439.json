@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-newton/system-residual.md"}], "id": "af_08c86730e652320614b4c439", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MultilinearSystem.systemResidual"}}]}

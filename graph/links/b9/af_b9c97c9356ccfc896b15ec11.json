@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/exact-solutions/transfer-matrix.md"}], "id": "af_b9c97c9356ccfc896b15ec11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Analysis.IsingChainTransferMatrixWanted.transferMatrix"}}]}

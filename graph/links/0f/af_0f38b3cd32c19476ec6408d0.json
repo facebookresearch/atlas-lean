@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/outermost-contour/out-c-pc-far-exit-heads-far-imp-exit-ind.md"}], "id": "af_0f38b3cd32c19476ec6408d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.outC_pcFarExitHeadsFar_imp_exitIndex_eq"}}]}

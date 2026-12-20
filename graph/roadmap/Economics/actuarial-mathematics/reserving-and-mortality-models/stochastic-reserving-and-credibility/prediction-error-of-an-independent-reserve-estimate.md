@@ -6,13 +6,13 @@ $$\mathbb E\bigl[(\hat R - R)^2 \bigm| \mathcal G\bigr] = \operatorname{Var}(\ha
 
 ## Depends on
 
-- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md): the conditional mean squared error.
+- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md): the conditional mean squared error.
 - [Stochastic Bornhuetter–Ferguson model](stochastic-bornhuetter-ferguson-model.md): $R_i$ and the increments.
 
 ## Proof depends on
 
 - [Expectation of a product of independent functions factors](../../../../Probability/laws-of-large-numbers/kolmogorov-s-three-series-theorem/three-series-theorem/integral-mul-of-indep-comp.md): $\mathbb E[\hat R R] = \mathbb E[\hat R]\,\mathbb E[R]$, so $\mathbb E[(\hat R - R)^2] = \operatorname{Var}(\hat R - R)$ $= \operatorname{Var}(\hat R) + \operatorname{Var}(R)$, the mean of $\hat R - R$ being $0$.
-- [Conditional expectation of an independent function](../../../../Probability/foundations/conditional-expectation/conditional-expectation-of-an-independent-variable.md): applied on the probability space with $m_1 = \sigma(\hat R, R)$, $m_2 = \mathcal G$ and $f = (\hat R - R)^2$, which is $m_1$-measurable; a probability measure is σ-finite on every sub-σ-algebra, and the independence hypothesis is the stated independence of the pair from $\mathcal G$.
+- [Conditional expectation of an independent function](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-of-an-independent-variable.md): applied on the probability space with $m_1 = \sigma(\hat R, R)$, $m_2 = \mathcal G$ and $f = (\hat R - R)^2$, which is $m_1$-measurable; a probability measure is σ-finite on every sub-σ-algebra, and the independence hypothesis is the stated independence of the pair from $\mathcal G$.
 
 ## Sources
 

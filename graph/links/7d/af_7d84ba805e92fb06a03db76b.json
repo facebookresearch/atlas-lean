@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/bit-serial-crc-and-framing/serial-crc-register-computes-the-remainder.md"}], "id": "af_7d84ba805e92fb06a03db76b", "object": [{"location": {"declaration": "CSLibExt.Coding.UnreflectedSerialCRC.toPolynomial_runRegister"}}]}

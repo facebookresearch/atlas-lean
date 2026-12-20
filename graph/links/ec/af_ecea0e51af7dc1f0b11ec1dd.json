@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-01/gradually-varied-flow-profiles/friction-slope-eq-rectangular-discharge.md"}], "id": "af_ecea0e51af7dc1f0b11ec1dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.frictionSlope_eq_rectangularDischarge"}}]}

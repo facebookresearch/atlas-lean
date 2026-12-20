@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/exceptions-and-type-safety/weaken.md"}], "id": "af_1f8b6f7904f062e84a41893c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.Exceptions.HasType.weaken"}}]}

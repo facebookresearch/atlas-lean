@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/containments-between-time-and-space-classes/visited-by-tape-head.md"}], "id": "af_0ca199052abe5806efcbe821", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Turing.MultiTapeTM.visitedByTapeHead"}}]}

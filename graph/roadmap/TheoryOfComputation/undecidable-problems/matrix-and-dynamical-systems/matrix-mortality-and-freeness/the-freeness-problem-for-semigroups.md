@@ -10,13 +10,13 @@ For a subset $X\subseteq S$, $X^+$ denotes the closure of $X$ under the semigrou
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Cassaigne and Nicolas, Section 1.1, after Definition 1.1: "Or, in other words, a subset $X$ of a semigroup $S$ is a code iff no element of $S$ has more than one factorization over $X$." Definition 1.7: "For every integer $k \ge 1$, define Free$(k)[S]$ as the following problem: given a $k$-element subset $X \subseteq S$, decide whether $X$ is a code." (small capitals not reproduced)
+**The source's claims beyond the statement above.** Cassaigne and Nicolas, Section 1.1, after Definition 1.1, restate it: a subset $X$ of a semigroup $S$ is a code exactly when no element of $S$ factorizes in more than one way over $X$. Definition 1.7: for each integer $k \ge 1$, Free$(k)[S]$ is the problem of deciding, for a given $k$-element subset $X \subseteq S$, whether $X$ is a code (small capitals not reproduced).
 
-Example 1.9: "The decidability of Free$[\Sigma^\star]$ for any finite alphabet $\Sigma$ was proven by Sardinas and Patterson in 1953." (small capitals not reproduced)
+Example 1.9: Sardinas and Patterson proved in 1953 that Free$[\Sigma^\star]$ is decidable for every finite alphabet $\Sigma$ (small capitals not reproduced).
 
-Example 1.10: "The 2-element set $\{\mathbf{x}, \mathbf{y}\}$ is not a code iff $x_i y_i = y_i x_i$ for every $i \in \llbracket 1, d \rrbracket$. Hence, if $\Sigma_i$ is finite for every $i \in \llbracket 1, d \rrbracket$ then Free$(2)[\Sigma_1^\star \times \Sigma_2^\star \times \dots \times \Sigma_d^\star]$ is decidable." (small capitals not reproduced)
+Example 1.10: the 2-element set $\{\mathbf{x}, \mathbf{y}\}$ fails to be a code exactly when $x_i y_i = y_i x_i$ for all $i \in \llbracket 1, d \rrbracket$, so Free$(2)[\Sigma_1^\star \times \Sigma_2^\star \times \dots \times \Sigma_d^\star]$ is decidable whenever every $\Sigma_i$ is finite (small capitals not reproduced).
 
-Example 1.11: "For each integer $d \ge 1$, Free$(1)[\mathbb{Q}^{d \times d}]$ is decidable in polynomial time [35] (see also Section 2). However, Klarner, Birget, and Satterfield proved in 1991 that Free$[\mathbb{N}^{3 \times 3}]$ is undecidable." (small capitals not reproduced)
+Example 1.11: for each integer $d \ge 1$, Free$(1)[\mathbb{Q}^{d \times d}]$ can be decided in polynomial time ([35]; see also Section 2), whereas Free$[\mathbb{N}^{3 \times 3}]$ is undecidable by a 1991 result of Klarner, Birget and Satterfield (small capitals not reproduced).
 
 ## Related topics
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-the-precomputation-composed-with-the/horn-val-eq.md"}], "id": "af_a52f4b3c05adb24aa40030cd", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.Precompute.hornVal_eq"}}]}

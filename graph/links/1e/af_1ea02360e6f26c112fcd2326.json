@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/hochschild-cyclic-and-mixed-complexes/complex-iso-unital.md"}], "id": "af_1ea02360e6f26c112fcd2326", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.Algebra.Hochschild.NonUnital.complexIsoUnital"}}]}

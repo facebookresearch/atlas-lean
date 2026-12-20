@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/optimistic-optimization/bounded-diameters.md"}], "id": "af_50f1765d8c79d42a5977ccab", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticOptimization.HierarchicalPartition.BoundsDiameters"}}]}

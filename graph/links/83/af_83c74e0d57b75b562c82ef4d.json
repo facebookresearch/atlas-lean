@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/cyclic-orbit-projection/cyclic-orbit-projection-commutes.md"}], "id": "af_83c74e0d57b75b562c82ef4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.CStarAlgebra.cyclicOrbitProjection_commutes"}}]}

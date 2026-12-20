@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/is-unit-det-jacobi-preconditioner.md"}], "id": "af_350819f97d1fd2291345d255", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isUnit_det_jacobiPreconditioner"}}]}

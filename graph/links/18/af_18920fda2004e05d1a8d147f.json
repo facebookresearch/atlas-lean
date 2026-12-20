@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/donaldson-thomas-theory/stable-pairs/stable-pair-families/zero-inclusion.md"}], "id": "af_18920fda2004e05d1a8d147f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StablePairFamilies.zeroInclusion"}}]}

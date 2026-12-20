@@ -15,7 +15,7 @@ The long-run reward rate is the mean reward per cycle divided by the mean cycle 
 ## Proof depends on
 
 - [Elementary renewal theorem](elementary-renewal-theorem.md): the almost-sure limit $N(t)/t \to \lambda$.
-- [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
+- [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/bernoulli-polylog-clausen/clausen-functions/monotone-on-lobachevsky.md"}], "id": "af_e568e2fbe027ee5af3fb5dd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.monotoneOn_lobachevsky"}}]}

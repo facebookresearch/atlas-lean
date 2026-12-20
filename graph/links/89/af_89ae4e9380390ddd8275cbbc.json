@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/observationally-deterministic-iff.md"}], "id": "af_89ae4e9380390ddd8275cbbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.observationallyDeterministic_iff"}}]}
