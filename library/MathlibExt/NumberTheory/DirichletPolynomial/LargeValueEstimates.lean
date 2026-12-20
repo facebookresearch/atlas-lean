@@ -29,13 +29,16 @@ distributed under the Apache License, Version 2.0. lean-eval ships no
 into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.NumberTheory.LargeValueEstimatesWanted` namespace. Mathematical
+and placed the declarations in the `MathlibExt.NumberTheory.LargeValueEstimatesWanted` namespace;
+then replaced the `theorem_wanted` by a theorem with a proof. Mathematical
 statements are unchanged. Source: L. Guth and J. Maynard, `New large value estimates for Dirichlet polynomials`, Annals of Math, 203 (2) 2026. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2026-203-2-LargeValueEstimates.lean
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.Composition
+import MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.MeanValue
+import MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.WeightedExpSum
 
 @[expose] public section
 
@@ -43,8 +46,11 @@ namespace MathlibExt.NumberTheory.LargeValueEstimatesWanted
 /-!
 # Main Statement from New large value estimates for Dirichlet polynomials
 
-We formalise the statement of the main result from L. Guth and J. Maynard,
-`New large value estimates for Dirichlet polynomials`, Annals of Math, 203 (2) 2026.
+We state and prove the main result of L. Guth and J. Maynard,
+`New large value estimates for Dirichlet polynomials`, Annals of Math, 203 (2) 2026: the large
+values estimate for Dirichlet polynomials (Theorem 1.1). The proof combines the mean value
+theorem, the Montgomery–Halász–Huxley estimate and the key proposition of Guth and Maynard
+through the reduction of their Section 3.
 -/
 
 set_option autoImplicit false
@@ -78,12 +84,17 @@ be false at $T = 1$.
 
 Source: L. Guth and J. Maynard, `New large value estimates for Dirichlet polynomials`, Annals of Math, 203 (2) 2026. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2026-203-2-LargeValueEstimates.lean Via leanprover/lean-eval@38361be, problem `annals_large_value_estimates`.
 -/
-public theorem_wanted theorem_1_1 : ∃ o : ℝ → ℝ, o =o[Filter.atTop] (1 : ℝ → ℝ) ∧
+public theorem theorem_1_1 : ∃ o : ℝ → ℝ, o =o[Filter.atTop] (1 : ℝ → ℝ) ∧
     ∀ (b : ℕ → ℂ) (_hb : ∀ n, ‖b n‖ ≤ 1) (N : ℕ) (V : ℝ) (T : ℝ) (R : ℕ) (t : Fin R → ℝ),
     N > 0 → V > 0 → T > 1 → -- these assumptions are necessary but not stated in the paper
     (∀ i j, i ≠ j → |t i - t j| ≥ 1) → (∀ i, t i ∈ Set.Icc 0 T) →
     (∀ r, ‖∑ n ∈ Finset.Icc N (2 * N), b n * n ^ (I * t r)‖ ≥ V) →
-    R ≤ T ^ (o T) * bound N V T
+    R ≤ T ^ (o T) * bound N V T :=
+  MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.largeValues_of_bounds
+    MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.meanValueBound
+    MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.huxleyBound
+    (MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.smoothedBound_of_keyPropBound
+      MathlibExt.NumberTheory.DirichletPolynomial.LargeValues.keyPropBound)
 
 end LargeValueEstimates
 
