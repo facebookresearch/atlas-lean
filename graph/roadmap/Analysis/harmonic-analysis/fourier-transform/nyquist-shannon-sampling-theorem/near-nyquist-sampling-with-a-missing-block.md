@@ -29,6 +29,19 @@ The power and constant refer to the squared-energy fraction, not the ratio of no
 - [Shifted Legendre polynomials](../../../../NumberTheory/diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-polynomials.md)
 - [Orthogonality and $L^2$-norm of shifted Legendre polynomials](../../../../NumberTheory/diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-orthogonality.md)
 
+## Expansion
+
+A good expansion links:
+
+- The reduction of the surviving-energy fraction to the largest eigenvalue of the Toeplitz matrix of the indicator of $I_\delta$, and the identity $I-M=DT_\delta D$ with $D=\operatorname{diag}((-1)^j)$ relating it to the complementary arc (no page yet).
+- The least $L^2(-1,1)$ norm of a monic polynomial of degree $n$, equal to $2\cdot4^n/\big((2n+1)\binom{2n}{n}^2\big)$ (no page yet).
+- The small-$\delta$ rescaling of the quadratic form of $T_\delta$ in the coordinates of powers of $z-1$, giving the order $\delta^{2n+1}$ (no page yet).
+- [Variational spectral-concentration optimality and tridiagonal commutation of DPSS](../../../../InformationTheory/signal-processing/neural-time-frequency-and-spectral-analysis/slepian-spectral-concentration-optimality.md)
+- [Sampling theorem for square-integrable band-limited functions](sampling-theorem-for-square-integrable-band-limited-functions.md)
+- [Parseval's identity on the circle](../../fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
+- [Shifted Legendre polynomials](../../../../NumberTheory/diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-polynomials.md)
+- [Orthogonality and $L^2$-norm of shifted Legendre polynomials](../../../../NumberTheory/diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-orthogonality.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=172), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.5.5, (4.5.18)–(4.5.22), printed p. 162, for the complex Fourier coefficients, orthogonality and Parseval normalization on an interval. The main result is derived here.
