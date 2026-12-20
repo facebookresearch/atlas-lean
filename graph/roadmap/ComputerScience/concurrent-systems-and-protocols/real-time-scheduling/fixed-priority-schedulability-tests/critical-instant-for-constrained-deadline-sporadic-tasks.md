@@ -10,6 +10,10 @@ All jobs of $\tau_i$ meet their deadlines for every allowed sequence of releases
 
 - [Constrained-deadline sporadic tasks](constrained-deadline-sporadic-tasks.md)
 
+## Proof depends on
+
+- [Releases of a sporadic task in a window](releases-of-a-sporadic-task-in-a-window.md): the bound on higher-priority work released in a window that starts with no earlier higher-priority job pending.
+
 ## Sources
 
 - R. I. Davis, L. Cucu-Grosjean, M. Bertogna and A. Burns, [A review of priority assignment in real-time systems](https://www-users.cs.york.ac.uk/robdavis/papers/JSA2016Priority.pdf), *Journal of Systems Architecture* 65 (2016), author version, Sections II.A–B and IV, opening paragraphs through equation (1) and its stopping conditions: discrete time, the simultaneous releases, interference at minimum separations and the deadline test.
