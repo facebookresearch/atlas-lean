@@ -17,7 +17,8 @@ import Mathlib.Tactic
 
 ## References
 
-* J. S. Milne, *Modular Functions and Modular Forms*, Examples 1.11 and 1.23.
+* J. S. Milne, *Modular Functions and Modular Forms*, v1.31, Example 1.11, p. 18; p. 21 and
+  Corollary 1.21, p. 21; Example 1.23, p. 22.
 -/
 
 open Filter
@@ -25,12 +26,22 @@ open scoped Topology
 namespace Polynomial
 
 open Classical in
-/-- **A nonzero rational differential has total order minus two on the sphere.**
-In the finite chart its orders are the root multiplicity differences of the numerator and
-denominator. At infinity the change $z=1/w$ introduces the extra factor $-1/w^2$ in the
-coefficient of $dw$. The finite sum is over both root sets, so includes every nonzero order.
+/-- **Orders of a nonzero rational differential on the Riemann sphere.**
+Let $P$ and $Q$ be nonzero complex polynomials, $f(z)=P(z)/Q(z)$ the coefficient of
+$\omega=f\,dz$ in the finite chart, and $g(w)=-f(1/w)/w^2$ its coefficient in the chart
+$w=1/z$ at infinity. Then the meromorphic order of $f$ at every $z\in\mathbb C$ is the root
+multiplicity of $P$ at $z$ minus that of $Q$; the order of $g$ at $0$ is
+$\deg Q-\deg P-2$; and the sum of the orders of $f$ over the roots of $P$ and of $Q$, plus the
+order of $g$ at $0$, is $-2$.
 
-Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), v1.31, Examples 1.11 and 1.23, pp. 18, 22. The formula for arbitrary $P/Q$ and the total-order calculation are derived from the chart change and Milne's example $dz$. -/
+Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf),
+v1.31: Example 1.11, p. 18, for the change of the coefficient of a differential between the
+charts $z$ and $1/z$; p. 21, for the definition of $\mathrm{ord}_P(\omega)$ and
+$\mathrm{div}(\omega)$, and Corollary 1.21, p. 21, with Example 1.23, p. 22, for
+$\deg\mathrm{div}(\omega)=2g-2=-2$ for every nonzero differential on the sphere
+(not read; unverified). The pointwise orders come from
+`Polynomial.meromorphicOrderAt_eval_div` and `Polynomial.meromorphicOrderAt_eval_div_comp_inv`
+(module `MathlibExt.Analysis.Meromorphic.RiemannSphere`). -/
 public theorem rational_differential_orders_on_riemann_sphere {P Q : ℂ[X]}
     (hP : P ≠ 0) (hQ : Q ≠ 0) :
     let f := fun z : ℂ => P.eval z/Q.eval z
