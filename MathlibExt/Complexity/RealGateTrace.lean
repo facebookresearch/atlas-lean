@@ -71,8 +71,8 @@ registers by previously checked witnesses. An extra or missing witness is reject
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 6 exercises, Exercise 15, p. 114,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This collects the exercise's linear
-gate constraints in topological order. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. Following the exercise's hint, this
+collects the constraints defined here by `allows` in topological order. -/
 def feasible : List Gate → List ℝ → List ℝ → Prop
   | [],_,ys => ys=[]
   | _::_,_,[] => False
