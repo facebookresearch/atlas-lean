@@ -1,6 +1,6 @@
 # Sample complexity of reward-free exploration
 
-There are an absolute constant $c>0$ and a reward-free exploration algorithm with the following guarantee. Let $S,A,H$ be positive integers, $0<\varepsilon\le H$ and $0<p<1$. The learner knows the state and action sets $\mathcal S$ and $\mathcal A$ of sizes $S$ and $A$, the horizon $H$, $\varepsilon$ and $p$. The initial distribution $\mu$ and the stage-dependent transition kernels $P_1,\ldots,P_H$ of the episodic MDP are unknown.
+There are an absolute constant $c>0$ and a reward-free exploration algorithm with the following guarantee. Let $S,A,H$ be positive integers, $0<\varepsilon\le 1$ and $0<p<1$. The learner knows the state and action sets $\mathcal S$ and $\mathcal A$ of sizes $S$ and $A$, the horizon $H$, $\varepsilon$ and $p$. The initial distribution $\mu$ and the stage-dependent transition kernels $P_1,\ldots,P_H$ of the episodic MDP are unknown.
 
 For every such MDP the learner uses at most
 
@@ -21,11 +21,11 @@ Here $V_1^\pi(s;r)$ is the expected sum of the $H$ rewards from state $s$ under 
 
 ## Depends on
 
-- [Reward-free exploration](reward-free-exploration.md)
-- [Episodic Markov decision process with stage-dependent transitions](episodic-mdp-with-stage-dependent-transitions.md)
-- [Stochastic policy](../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
-- [Value of a stochastic policy in an episodic MDP](../offline-policy-evaluation-and-learning/stoch-value.md)
-- [Suboptimality of a stochastic policy in an episodic MDP](../offline-policy-evaluation-and-learning/sub-opt.md)
+- [Reward-free exploration](../reward-free-exploration.md)
+- [Episodic Markov decision process with stage-dependent transitions](../episodic-mdp-with-stage-dependent-transitions.md)
+- [Stochastic policy](../../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+- [Value of a stochastic policy in an episodic MDP](../../../offline-policy-evaluation-and-learning/stoch-value.md)
+- [Suboptimality of a stochastic policy in an episodic MDP](../../../offline-policy-evaluation-and-learning/sub-opt.md)
 
 ## Proof depends on
 

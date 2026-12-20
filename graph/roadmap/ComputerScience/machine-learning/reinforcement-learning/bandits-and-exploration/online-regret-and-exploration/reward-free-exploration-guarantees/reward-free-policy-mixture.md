@@ -14,11 +14,11 @@ The exploration mixture draws one of the modified policies uniformly by its inde
 
 ## Depends on
 
-- [Reward-free exploration](reward-free-exploration.md)
-- [Episodic Markov decision process with stage-dependent transitions](episodic-mdp-with-stage-dependent-transitions.md)
-- [Stochastic policy](../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
-- [Online episodic learning and regret](online-episodic-learning-and-regret.md)
-- [Uniform distribution on a finite type](../../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
+- [Reward-free exploration](../reward-free-exploration.md)
+- [Episodic Markov decision process with stage-dependent transitions](../episodic-mdp-with-stage-dependent-transitions.md)
+- [Stochastic policy](../../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+- [Online episodic learning and regret](../online-episodic-learning-and-regret.md)
+- [Uniform distribution on a finite type](../../../../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
 
 ## Proof depends on
 

@@ -19,11 +19,11 @@ Here $\widehat V_1^\pi$ is the expected total reward from the given state under 
 
 ## Depends on
 
-- [Reward-free exploration](reward-free-exploration.md)
-- [Episodic Markov decision process with stage-dependent transitions](episodic-mdp-with-stage-dependent-transitions.md)
-- [Stochastic policy](../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
-- [Value of a stochastic policy in an episodic MDP](../offline-policy-evaluation-and-learning/stoch-value.md)
-- [Suboptimality of a stochastic policy in an episodic MDP](../offline-policy-evaluation-and-learning/sub-opt.md)
+- [Reward-free exploration](../reward-free-exploration.md)
+- [Episodic Markov decision process with stage-dependent transitions](../episodic-mdp-with-stage-dependent-transitions.md)
+- [Stochastic policy](../../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+- [Value of a stochastic policy in an episodic MDP](../../../offline-policy-evaluation-and-learning/stoch-value.md)
+- [Suboptimality of a stochastic policy in an episodic MDP](../../../offline-policy-evaluation-and-learning/sub-opt.md)
 
 ## Proof depends on
 
