@@ -28,7 +28,7 @@ Each transmitted bit is erased with probability $d$, flipped with probability $d
 returned intact with probability $1-2d$, for $0\le d\le1/2$. Let $h$ denote binary entropy
 in nats. Its maximum single-use mutual information is
 $(1-d)[\log2-h(d/(1-d))]$. The fair input attains it. It is the only maximizing input
-unless $d=1/3$, when the output law does not depend on the input and every input is optimal.
+unless $d=1/3$, when every input is optimal.
 The information is evaluated as output entropy minus mean row entropy for the three outputs.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
