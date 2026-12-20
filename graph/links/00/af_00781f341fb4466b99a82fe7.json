@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/reduced-ordered-binary-decision-diagrams-canonic/eq-of-eval-eq.md"}], "id": "af_00781f341fb4466b99a82fe7", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.eq_of_eval_eq"}}]}

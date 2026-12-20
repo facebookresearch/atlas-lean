@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/pair-sublist-or.md"}], "id": "af_c9140f405a8857cbf06aeb77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.SingleMinded.pair_sublist_or"}}]}

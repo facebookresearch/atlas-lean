@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/equivalent.md"}], "id": "af_0291dfc70766dd0284065ed8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UnionFind.Equivalent"}}]}

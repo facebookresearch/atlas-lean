@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/buoyancy-frequency-of-a-stratified-ocean/boussinesq-density-deriv.md"}], "id": "af_6113ffee96c51339b3b2e899", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.boussinesq_density_deriv"}}]}

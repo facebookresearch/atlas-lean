@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-in-finite-ccs/choice-nil-right-observation-congruent.md"}], "id": "af_9e2dcb399a2a1a1df432804e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.Process.choice_nil_right_observationCongruent"}}]}

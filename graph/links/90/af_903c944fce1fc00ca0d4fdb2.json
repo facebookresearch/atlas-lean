@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/lz78/parse-encode-aux.md"}], "id": "af_903c944fce1fc00ca0d4fdb2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LZ78.parseEncodeAux"}}]}

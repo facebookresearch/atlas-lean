@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/streaming-sketching-and-sublinear-complexity/is-one-way.md"}], "id": "af_46fdeb122ccdf3129d64b259", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.OneWayCommunicationComplexityWanted.IsOneWay"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/causal-ar-1-moving-average-representation/ar1-ma-partial-variance.md"}], "id": "af_81d9a4da8dafbd5d99e68f29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TimeSeries.AR1MovingAverage.ar1MA_partial_variance"}}]}

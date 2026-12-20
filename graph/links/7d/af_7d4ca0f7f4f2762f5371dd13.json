@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/finite-probability-moments-least-squares-and-mod/covariance-to-measure-eq.md"}], "id": "af_7d4ca0f7f4f2762f5371dd13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.FiniteProbability.covariance_toMeasure_eq"}}]}

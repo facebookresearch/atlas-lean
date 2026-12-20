@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/zinb-measure-mean-zero.md"}], "id": "af_2c8bfa7f2945ffcc099d146c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.zinbMeasure_mean_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/median-of-means-amplification/measure-real-two-mul-card-bad-ge-le.md"}], "id": "af_b36dac64126cbb6aeb95cdff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MedianOfMeans.measureReal_two_mul_card_bad_ge_le"}}]}

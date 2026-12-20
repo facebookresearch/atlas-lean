@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/contact-and-tribology/contact-and-lubrication/inner-pos-of-mul-neg.md"}], "id": "af_8fd805ce8e9c4fb9ee19703e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.ContactAndLubrication.IsCoulombTraction.inner_pos_of_mul_neg"}}]}

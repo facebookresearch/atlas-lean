@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/static-analysis/sound-optimal-and-complete-abstractions/is-dbmnormal-form.md"}], "id": "af_b04ad6d408b69961f8c088bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.StaticAnalysis.IsDBMNormalForm"}}]}

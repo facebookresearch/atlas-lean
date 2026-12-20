@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/test-configuration-weight-series/has-weak-limit.md"}], "id": "af_01b43b410e91c4c88a425459", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TestConfigurationWeightSeries.HasWeakLimit"}}]}

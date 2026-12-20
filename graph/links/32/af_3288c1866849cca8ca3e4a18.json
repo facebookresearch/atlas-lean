@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/weighted-jaccard-distance/jaccard-dist-triangle-of-pos-unions.md"}], "id": "af_3288c1866849cca8ca3e4a18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "JaccardLattice.jaccardDist_triangle_of_pos_unions"}}]}

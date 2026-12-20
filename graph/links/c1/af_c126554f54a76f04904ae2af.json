@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/theta-function-of-a-graph/lovasz-theta-eq-s-sup-th.md"}], "id": "af_c126554f54a76f04904ae2af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.LovaszThetaBodyWanted.lovaszTheta_eq_sSup_th"}}]}

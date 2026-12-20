@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md"}], "id": "af_cc41e430fe2e7dcdb5bfca53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.StableModelExistence.reduct"}}]}

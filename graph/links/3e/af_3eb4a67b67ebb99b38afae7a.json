@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multilinearization-of-multivariate-polynomials/card-support-multilinearize-le.md"}], "id": "af_3eb4a67b67ebb99b38afae7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.card_support_multilinearize_le"}}]}

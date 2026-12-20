@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/zero-boundary/realized-boundary-zero-range-empty.md"}], "id": "af_b2501a332e9084bd3f4677e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.realizedBoundaryZero_range_empty"}}]}

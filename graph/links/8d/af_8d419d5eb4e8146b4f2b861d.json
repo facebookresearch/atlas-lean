@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sensitivity-specificity-and-predictive-values/ppv-coverage-transfer.md"}], "id": "af_8d419d5eb4e8146b4f2b861d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Diagnostics.BinaryObservation.ppv_coverage_transfer"}}]}

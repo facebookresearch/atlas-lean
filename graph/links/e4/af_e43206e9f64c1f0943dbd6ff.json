@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/smooth-structures/smooth-manifolds-with-boundary-and-corners/is-corner-point.md"}], "id": "af_e43206e9f64c1f0943dbd6ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanQuadrant.IsCornerPoint"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/matroid-greedy-algorithm/sum-le-sum-of-forall-card-filter-le.md"}], "id": "af_5dc4d03e5f0995287204611d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.sum_le_sum_of_forall_card_filter_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/duality-of-lp-spaces/norming-tests-and-duality-for-finite-function-arrays.md"}], "id": "af_eb27fcd0c507e77894a62633", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "MathlibExt.Analysis.Normed.Lp.Dual.lpDualEquiv", "relation": "variant"}]}}}
