@@ -1,0 +1,45 @@
+{
+  "schema": "public-source-credit/v1",
+  "family": "Full small-etale Abelian-sheaf total derived sections and actual unit comparison",
+  "source_reference": {
+    "repository": "https://github.com/AxiomMath/Stacks",
+    "commit": "ea58435651f8d008abd1b5ec5e534e75a56957bb",
+    "paths": [
+      "StacksFrontier/AlgebraicGeometry/EtaleCohomology/SmallEtaleDerivedGlobalSectionsExistence.lean",
+      "StacksFrontier/AlgebraicGeometry/EtaleCohomology/DerivedEtale.lean"
+    ],
+    "license": "Apache-2.0",
+    "adaptation": "Site specialization of imported genuine Grothendieck K-injective factory and native total-unit/comparison APIs; no generic proof engine copied."
+  },
+  "actual_public_generic_parent": {
+    "PR": 17197,
+    "head": "dde75e76ad75342e6201bff5d4dd2f5b22681c3c"
+  },
+  "actual_public_leaf_provider": {
+    "PR": 12442,
+    "head": "5ae9d149358b772bf40a7a66d5f6d70a7b963e29"
+  },
+  "files": [
+    {
+      "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleTotalDerivedSectionsComparison.lean",
+      "sha256": "ef26a446ecb4a22607b7bc5a988dfe80d44343653c0cad7cdee2215823052f41",
+      "source_kind": "new private application"
+    },
+    {
+      "path": "MathlibExtTest/AlgebraicGeometry/Sites/SmallEtaleTotalDerivedSectionsComparisonTests.lean",
+      "sha256": "72eca90be347e937cd5bf8cc439879886d623ca59772aaae7acae4b7c8a97d7d",
+      "source_kind": "new private application"
+    },
+    {
+      "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleCoefficientSections.lean",
+      "sha256": "cd10cda568d8d67fe6f957b53aa5dd3cc4ebc5918592b3bba2804ca81e8d6a8b",
+      "source_kind": "exact public leaf projection"
+    },
+    {
+      "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleTerminal.lean",
+      "sha256": "355dc45ec92024f86e5ade0a52d1988acd4f340e4db2360ade5ab3a96934d1b9",
+      "source_kind": "exact public leaf projection"
+    }
+  ],
+  "original_notices_and_authors_preserved": true
+}

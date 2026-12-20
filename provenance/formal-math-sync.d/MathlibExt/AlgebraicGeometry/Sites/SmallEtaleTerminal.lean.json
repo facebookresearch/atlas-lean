@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleTerminal.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "355dc45ec92024f86e5ade0a52d1988acd4f340e4db2360ade5ab3a96934d1b9",
+      "rationale": "The general MathlibExt API exposes the terminal identity object of a scheme small-etale category. Atlas replaces legal headers and expands mathematical documentation while preserving every original statement, proof, map, hypothesis, universe and legal credit. Actual original source revision and digest are verified and retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "132da3d959c03260f3fd7632bbc933c556d93d15aad75b5584e84eb699803189"
+    }
+  ]
+}
