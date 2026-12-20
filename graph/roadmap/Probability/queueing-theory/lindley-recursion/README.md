@@ -15,3 +15,5 @@
 - [Time reversal preserves stationarity and ergodicity](time-reversal-preserves-stationary-ergodicity.md) — justify applying the ergodic theorem to backward increments.
 - [Eventual agreement of two processes](eventual-agreement-of-two-processes.md) — specify the almost-sure cutoff in stationary coupling.
 - [Total variation bound from eventual agreement](total-variation-bound-from-eventual-agreement.md) — bound the distance between laws by the tail of the agreement cutoff.
+- [Square integrability of stationary waiting for bounded queue inputs](square-integrability-for-bounded-queue-inputs.md) — Bounded inputs and negative drift justify squaring the stationary recursion.
+- [The stationary idle-time identity for bounded queue inputs](stationary-idle-time-identity-for-bounded-queue-inputs.md) — Expresses stationary mean waiting in terms of the next unused interarrival time.
