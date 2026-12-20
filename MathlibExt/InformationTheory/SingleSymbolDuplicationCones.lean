@@ -18,6 +18,11 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Vadhan treats ordinary symbol
 substitutions in words of equal length. Single-symbol duplications preserve run order rather than
 length; the reachability and budget formulas are derived here.
+
+Motivation (not stated by the declarations below): a word with a fixed sequence of runs can be
+recorded by the vector of its run lengths minus one, and duplicating a single symbol then adds one
+at the run containing it. The declarations themselves concern only natural-number vectors indexed
+by a finite type and unit increments of their coordinates.
 -/
 
 @[expose] public section
@@ -25,32 +30,31 @@ namespace MathlibExt.InformationTheory.SingleSymbolDuplicationCones
 open Finset
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-/-- **Increment a run.** In run-length coordinates a nonempty constant-symbol run is
-encoded by its length minus one. Duplicating a single symbol adds one at the selected run
-and leaves the ordered run labels unchanged. The encoding avoids zero-length runs.
+/-- **Unit increment at a coordinate.** For a natural-number vector indexed by a finite type and
+a chosen index $i$, the vector that adds one at coordinate $i$ and leaves every other
+coordinate unchanged.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. The book models substitutions on
-fixed-length words. This operation instead inserts a copy adjacent to the symbol copied. -/
+fixed-length words. The unit increment is defined here. -/
 def bump (x : I → ℕ) (i j : I) := if j=i then x j+1 else x j
 
-/-- **Apply a finite duplication script.** Each entry selects one run of the same fixed
-skeleton, so the indices of other runs are stable throughout the script. Several choices
-of a symbol within the same run give the identical increment.
+/-- **Apply a finite script of unit increments.** Starting from a natural-number vector, apply
+the unit increment at each index of a list in order (a left fold of `bump`); the empty list
+leaves the vector unchanged.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Vadhan defines Hamming decoding for
-equal-length words. The run-indexed duplication script is the local channel model. -/
+equal-length words. The script of increments is defined here. -/
 def applyScript (x : I → ℕ) (L : List I) := L.foldl bump x
 
-/-- **Exact reachability and script length.** On a common finite ordered run skeleton,
-a target is reachable by single-symbol duplications iff every run grows weakly. Every
-successful script spends exactly the increase in total length. No condition on the number
-of runs other than finiteness is needed for this coordinate characterization.
+/-- **Exact reachability and script length.** For natural-number vectors $x$ and $z$ indexed by
+a finite type, some script of unit increments takes $x$ to $z$ iff $x_i\le z_i$ for every
+index $i$. Every script that takes $x$ to $z$ has length exactly $\sum_i z_i-\sum_i x_i$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. The source compares substitution
-balls. This reachability proof uses run multiplicities instead. -/
+balls. This reachability criterion is derived here. -/
 theorem reach (x z : I → ℕ) :
     ((∃ L, applyScript x L=z) ↔ ∀ i, x i ≤ z i) ∧
       ∀ L, applyScript x L=z → L.length+(∑ i,x i)=∑ i,z i := by
@@ -80,15 +84,14 @@ theorem reach (x z : I → ℕ) :
       rw [per,h]; simp only [mem_univ,ite_true]; have := le i; omega
   · rintro L rfl; simp_rw [per,sum_add_distrib,total]; omega
 
-/-- **Least common descendant and separate budgets.** For parents on one common run
-skeleton, the least common descendant takes the larger run length at each index. Two
-bounded duplication cones overlap precisely when this target's two total length increases
-fit the respective budgets. Distinct skeletons cannot meet under single-symbol duplication;
-the statement below works within one skeleton, not for multiletter tandem duplications.
+/-- **Separate budgets for a common result.** For natural-number vectors $x$ and $y$ indexed by a
+finite type and budgets $a$ and $b$, there are scripts of unit increments of lengths at most $a$
+from $x$ and at most $b$ from $y$ reaching the same vector iff $\sum_i (y_i-x_i)\le a$ and
+$\sum_i (x_i-y_i)\le b$, with subtraction truncated at zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Proposition 5.5 treats common
-received words under substitutions. The exact asymmetric duplication budgets are derived here. -/
+received words under substitutions. The budget criterion is derived here. -/
 theorem overlap (x y : I → ℕ) (a b : ℕ) :
     (∃ L M : List I, L.length ≤ a ∧ M.length ≤ b ∧ applyScript x L=applyScript y M) ↔
       (∑ i, (y i-x i)) ≤ a ∧ (∑ i, (x i-y i)) ≤ b := by
