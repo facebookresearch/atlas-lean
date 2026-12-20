@@ -2,14 +2,18 @@
 
 Rings of formal power series in one or several variables and Hahn series, with formal exponentials, derivatives, coefficient operators and Lagrange inversion.
 
+- [Units, order and completion of formal power series](units-order-and-completion/README.md)
 - [One-dimensional formal group laws](formal-group-law.md)
 - [Commutativity of a formal group law](commutative-formal-group-law.md)
 - [Cartier modules of multivariate formal groups](cartier-modules-of-multivariate-formal-groups/README.md)
 - [Exponential of multivariate formal power series](exponential-of-multivariate-formal-power-series/README.md)
 - [Exponentials of coefficient operators](exponentials-of-coefficient-operators/README.md)
 - [Hahn series](hahn-series/README.md)
+- [Hurwitz series rings and their shift derivation](hurwitz-series-rings/README.md)
 - [Ideals of multivariate power series rings](ideals-of-multivariate-power-series-rings/README.md)
+- [Generators of prime ideals in a formal power series ring](prime-ideal-generators-in-power-series-rings/README.md)
 - [Kaluza's theorem on reciprocal power series](kaluza-s-theorem-on-reciprocal-power-series/README.md)
+- [Periodic H-fractions of quadratic series](periodic-h-fractions-of-quadratic-series/README.md)
 - [Lagrange inversion theorem](lagrange-inversion-theorem/README.md)
 - [Partial derivatives of multivariate power series](partial-derivatives-of-multivariate-power-series/README.md)
 - [Formal Weierstrass division and preparation](formal-weierstrass-preparation/README.md)
