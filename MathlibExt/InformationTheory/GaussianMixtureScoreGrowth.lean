@@ -49,12 +49,10 @@ private lemma mean_radius_tilt {g : Measure ℝ} [IsProbabilityMeasure g]
       simp [r]
 
 /-- **Pointwise score growth after scalar Gaussian smoothing.**
-Let a real
-prior have a finite first absolute moment and let the noise variance be
-positive. At every observation, the absolute logarithmic derivative of the
-mixture density is bounded by the prior's expected distance to that
-observation divided by the variance. In particular, its growth is at most
-linear in the absolute observation.
+Let the prior $g$ be a probability law on the reals with a finite first
+absolute moment, and let the noise variance $v$ be positive. At every
+observation $y$, the absolute logarithmic derivative of the Gaussian mixture
+density is at most $E_g|X-y|/v$, and $E_g|X-y|/v\le(|y|+E_g|X|)/v$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,
