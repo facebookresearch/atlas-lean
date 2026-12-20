@@ -9,10 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSets
--- Reuse the existing first-maximum split, tail map, and positional-bound lemmas.
-import all MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilf010102120FiveClasses
-import all MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilf000102120FiveClass
-import all MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf201210
+-- Reuse the public first-maximum split, tail map, and positional-bound lemmas.
+import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSetsInvSeqWilf010102120FiveClasses
 import Mathlib.Data.List.Triplewise
 import Mathlib.Data.List.MinMax
 
@@ -21,6 +19,10 @@ import Mathlib.Data.List.MinMax
 After the first global maximum, move its later copies across the lower letters without
 changing the order of those letters. This exchanges the forbidden patterns 101 and 110
 in families B and C of [Mansour, Theorem 10, p. 33](https://math.colgate.edu/~integers/y76/y76.pdf#page=33).
+
+The paper's Theorem 10 also claims $|I_n(A_{101})| = |I_n(A_{110})|$ for all $n$, where
+$A_\tau = \{100, \tau, 102, 120, 201\}$; that claim is false, since for $n = 6$ the two counts
+are $206$ and $205$. No declaration here states that family.
 -/
 
 namespace MetaMathlibExt
@@ -43,8 +45,20 @@ private lemma ok_iff (s e : Bool) (x y z : ℕ) :
     OK s e x y z ↔ ∀ b ∈ pats s e, ¬ InvSeqPatternSameOrder x y z b := by
   have h100 : InvSeqPatternSameOrder x y z ![1, 0, 0] ↔ y = z ∧ y < x := by
     simp [invSeqPatternSameOrder_iff]; omega
-  cases s <;> cases e <;> simp [pats, OK, Lower, h100, sameOrder101, sameOrder102,
-    sameOrder110, sameOrder120, sameOrder201, sameOrder210] <;> omega
+  have h101 : InvSeqPatternSameOrder x y z ![1, 0, 1] ↔ x = z ∧ y < x := by
+    simp [invSeqPatternSameOrder_iff]; omega
+  have h102 : InvSeqPatternSameOrder x y z ![1, 0, 2] ↔ y < x ∧ x < z := by
+    simp [invSeqPatternSameOrder_iff]; omega
+  have h110 : InvSeqPatternSameOrder x y z ![1, 1, 0] ↔ x = y ∧ z < x := by
+    simp [invSeqPatternSameOrder_iff]; omega
+  have h120 : InvSeqPatternSameOrder x y z ![1, 2, 0] ↔ z < x ∧ x < y := by
+    simp [invSeqPatternSameOrder_iff]; omega
+  have h201 : InvSeqPatternSameOrder x y z ![2, 0, 1] ↔ y < z ∧ z < x := by
+    simp [invSeqPatternSameOrder_iff]; omega
+  have h210 : InvSeqPatternSameOrder x y z ![2, 1, 0] ↔ z < y ∧ y < x := by
+    simp [invSeqPatternSameOrder_iff]; omega
+  cases s <;> cases e <;> simp [pats, OK, Lower, h100, h101, h102, h110, h120, h201, h210] <;>
+    omega
 
 private lemma sorted_ok (s e : Bool) {l : List ℕ} (hl : l.Pairwise (· ≤ ·)) :
     l.Triplewise (OK s e) := by
@@ -207,12 +221,39 @@ private lemma move_back {s e : Bool} {n : ℕ} (f : Bool) (w : Words s e n) :
     rw [he, change sh h f, change sh h e]
   · rw [show w.1 = [] from List.length_eq_zero_iff.mp (by omega)]; simp [changeTail]
 
+private lemma avoid_iff (s e : Bool) {n : ℕ} (f : Fin n → ℕ) :
+    (List.ofFn f).Triplewise (OK s e) ↔ ∀ b ∈ pats s e, ¬ InvSeqContainsPattern f b := by
+  have htrip : (List.ofFn f).Triplewise (OK s e) ↔
+      ∀ i j k : Fin n, i < j → j < k → OK s e (f i) (f j) (f k) := by
+    rw [List.triplewise_iff_getElem]
+    constructor
+    · intro h i j k hij hjk
+      simpa using h i.val j.val k.val hij hjk (by simp)
+    · intro h i j k hij hjk hk
+      have hk' : k < n := by simpa using hk
+      simpa using h ⟨i, by omega⟩ ⟨j, by omega⟩ ⟨k, hk'⟩ hij hjk
+  rw [htrip]
+  constructor
+  · intro h b hb hc
+    obtain ⟨i, j, k, hij, hjk, hs⟩ := (invSeqContainsPattern_iff_exists_indices f b).mp hc
+    exact (ok_iff s e _ _ _).mp (h i j k hij hjk) b hb hs
+  · intro h i j k hij hjk
+    exact (ok_iff s e _ _ _).mpr fun b hb hs =>
+      h b hb ((invSeqContainsPattern_iff_exists_indices f b).mpr ⟨i, j, k, hij, hjk, hs⟩)
+
 private noncomputable def asList (s e : Bool) (n : ℕ) :
     {f : Fin n → ℕ // (∀ i, f i ≤ i) ∧ ∀ b ∈ pats s e, ¬ InvSeqContainsPattern f b} ≃
-      Words s e n :=
-  (invSeq_wilf_010_100_101_120_201_210.listEquiv (R := OK s e) (S := pats s e)
-    (ok_iff s e) n).trans (Equiv.subtypeEquivRight fun l ↦ by
-      simp only [invSeq_wilf_010_100_101_120_201_210.Bounded, IsInversion, Nat.zero_add])
+      Words s e n := by
+  have bound (f : Fin n → ℕ) : IsInversion (List.ofFn f) ↔ ∀ i, f i ≤ i := by
+    simp [IsInversion, Fin.forall_iff]
+  refine Equiv.ofBijective (fun f => ⟨List.ofFn f.1, (avoid_iff s e f.1).mpr f.2.2,
+    (bound f.1).mpr f.2.1, List.length_ofFn⟩) ⟨?_, ?_⟩
+  · exact fun _ _ h => Subtype.ext (List.ofFn_injective (congrArg Subtype.val h))
+  · rintro ⟨l, ht, hb, rfl⟩
+    refine ⟨⟨l.get, (bound l.get).mp ?_, (avoid_iff s e l.get).mp ?_⟩,
+      Subtype.ext (List.ofFn_get l)⟩
+    · simpa using hb
+    · simpa using ht
 
 private lemma count_eq (s : Bool) :
     invSeqAvoidCount (pats s true) = invSeqAvoidCount (pats s false) := by
@@ -228,10 +269,6 @@ word of its values, so $101$ is the pattern $(1, 0, 1)$, and for a set $S$ of pa
 $|I_n(S)|$ be the number of inversion sequences of length $n$ that avoid every pattern in $S$.
 Let $B_\tau = \{100, \tau, 102, 120, 210\}$ and $C_\tau = \{\tau, 102, 120, 201, 210\}$. Then for
 every $n \ge 0$, $|I_n(B_{101})| = |I_n(B_{110})|$ and $|I_n(C_{101})| = |I_n(C_{110})|$.
-
-The paper's Theorem 10 also claims $|I_n(A_{101})| = |I_n(A_{110})|$ for all $n$, where
-$A_\tau = \{100, \tau, 102, 120, 201\}$; that claim is false, since for $n = 6$ the two counts
-are $206$ and $205$.
 
 Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
 (2024), Article A76, Theorem 10 (`integers-2024-A76-thm-10`). -/

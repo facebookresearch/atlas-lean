@@ -67,7 +67,10 @@ open invSeq_wilf_000_010_100_120_101_110 (IsInversion)
 private def Valid (asc : Bool) (mode : Fin 3) (a : ℕ) (r : List ℕ) : Prop :=
   (∀ x ∈ r, x ≤ a) ∧ (a :: r).Triplewise (Allowed asc mode)
 
-private theorem first_max (a : ℕ) (l : List ℕ) (hm : a ∈ l) (hle : ∀ x ∈ l, x ≤ a) :
+/-- **Split at the first occurrence of a maximum.** If `a` occurs in the list `l` and bounds
+every entry of `l`, then `l = p ++ a :: r` where every entry of `p` is strictly below `a` and
+every entry of `r` is at most `a`. -/
+public theorem first_max (a : ℕ) (l : List ℕ) (hm : a ∈ l) (hle : ∀ x ∈ l, x ≤ a) :
     ∃ p r, l = p ++ a :: r ∧ (∀ x ∈ p, x < a) ∧ ∀ x ∈ r, x ≤ a := by
   induction l with
   | nil => simp at hm
@@ -132,7 +135,9 @@ private theorem join (asc : Bool) (mode : Fin 3) (p : List ℕ) (a : ℕ) (r : L
       · exact hpr y hy z hz
     fin_cases mode <;> cases asc <;> simp [Allowed] <;> omega
 
-private theorem bound_parts (p : List ℕ) (a : ℕ) (r : List ℕ)
+/-- **Inversion bounds of a split list.** If `p ++ a :: r` satisfies the positional inversion
+bound (`IsInversion`), then so does `p`, and `a` is at most the length of `p`. -/
+public theorem bound_parts (p : List ℕ) (a : ℕ) (r : List ℕ)
     (hb : IsInversion (p ++ a :: r)) : IsInversion p ∧ a ≤ p.length := by
   constructor
   · intro i hi
@@ -141,7 +146,10 @@ private theorem bound_parts (p : List ℕ) (a : ℕ) (r : List ℕ)
     exact h
   · simpa using hb p.length (by simp)
 
-private theorem bound_join (p : List ℕ) (a : ℕ) (r : List ℕ) (hp : IsInversion p)
+/-- **Joining inversion-bounded pieces.** If `p` satisfies the positional inversion bound
+(`IsInversion`), `a` is at most the length of `p`, and every entry of `r` is at most `a`, then
+`p ++ a :: r` satisfies the positional inversion bound. -/
+public theorem bound_join (p : List ℕ) (a : ℕ) (r : List ℕ) (hp : IsInversion p)
     (ha : a ≤ p.length) (hr : ∀ x ∈ r, x ≤ a) : IsInversion (p ++ a :: r) := by
   intro i hi
   by_cases hip : i < p.length
@@ -153,13 +161,18 @@ private theorem bound_join (p : List ℕ) (a : ℕ) (r : List ℕ) (hp : IsInver
       exact hall _ (List.getElem_mem hir)
     omega
 
-private noncomputable def changeTail (f : ℕ → List ℕ → List ℕ) (l : List ℕ) : List ℕ :=
+/-- **Rewrite the tail after the first maximum.** For a nonempty list with maximum `a`, keep the
+longest prefix of entries strictly below `a` and the first copy of `a`, and replace the rest of
+the list (after that copy) by `f a` applied to it. The empty list is sent to the empty list. -/
+@[expose] public noncomputable def changeTail (f : ℕ → List ℕ → List ℕ) (l : List ℕ) : List ℕ :=
   if h : 0 < l.length then
     let a := l.maximum_of_length_pos h
     l.takeWhile (· < a) ++ a :: f a (l.dropWhile (· < a)).tail
   else []
 
-private theorem changeTail_join (f : ℕ → List ℕ → List ℕ) (p : List ℕ) (a : ℕ)
+/-- **`changeTail` on a split list.** If every entry of `p` is strictly below `a` and every
+entry of `r` is at most `a`, then `changeTail f (p ++ a :: r) = p ++ a :: f a r`. -/
+public theorem changeTail_join (f : ℕ → List ℕ → List ℕ) (p : List ℕ) (a : ℕ)
     (r : List ℕ) (hp : ∀ x ∈ p, x < a) (hr : ∀ x ∈ r, x ≤ a) :
     changeTail f (p ++ a :: r) = p ++ a :: f a r := by
   have hl : 0 < (p ++ a :: r).length := by simp
