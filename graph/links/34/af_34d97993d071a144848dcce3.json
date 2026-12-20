@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/dsic-characterizations/expected-welfare.md"}], "id": "af_34d97993d071a144848dcce3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange.expectedWelfare"}}]}

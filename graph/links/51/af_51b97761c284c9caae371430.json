@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/coalescents/mutation-measure.md"}], "id": "af_51b97761c284c9caae371430", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent.mutationMeasure"}}]}

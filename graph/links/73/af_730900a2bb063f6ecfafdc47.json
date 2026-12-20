@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/propositional-strips-semantics/valid-plan-nil-iff.md"}], "id": "af_730900a2bb063f6ecfafdc47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.Strips.Task.validPlan_nil_iff"}}]}

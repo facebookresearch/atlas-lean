@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/cancer-cell-fraction-estimation/reach-top-prob.md"}], "id": "af_6a99f971d5b107eb47d7a184", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.DriverAccumulationWrightFisher.reachTopProb"}}]}

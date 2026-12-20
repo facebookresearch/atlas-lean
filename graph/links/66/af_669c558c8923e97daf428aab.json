@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/wang-tiles/combinatorial-substitutions/unit-offset.md"}], "id": "af_669c558c8923e97daf428aab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CombinatorialSubstitutionWanted.UnitOffset"}}]}

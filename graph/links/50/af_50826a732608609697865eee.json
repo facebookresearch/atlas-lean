@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/invariants-and-logical-atomicity/is-persistence-modality.md"}], "id": "af_50826a732608609697865eee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.SeparationLogic.IsPersistenceModality"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/hermitian-matrices-and-singular-values/spectral-support-mul-self.md"}], "id": "af_5fe9af635bf43f4e6d997d71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.spectralSupport_mul_self"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/norm-sq-eq-norm-tsum-coord.md"}], "id": "af_3a1827f742fa53f50b37d398", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.norm_sq_eq_norm_tsum_coord"}}]}

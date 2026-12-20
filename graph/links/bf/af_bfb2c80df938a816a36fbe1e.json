@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/parallel-algorithms/work-span-model-and-brent-s-theorem/one-le-load.md"}], "id": "af_bfb2c80df938a816a36fbe1e", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Parallel.Brent.Schedule.one_le_load"}}]}

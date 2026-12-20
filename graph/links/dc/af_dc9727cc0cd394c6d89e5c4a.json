@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/collisions-and-coupon-collection/coupon-first-repeat-last-missing/prefix-survival.md"}], "id": "af_dc9727cc0cd394c6d89e5c4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CouponFirstRepeatLastMissing.prefix_survival"}}]}

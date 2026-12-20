@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-games/minimax-control-of-metapopulation-epidemics/minimax-rate.md"}], "id": "af_47de3b6fae9a6bc36e240502", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MetapopulationMinimax.minimaxRate"}}]}

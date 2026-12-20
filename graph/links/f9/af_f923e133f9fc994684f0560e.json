@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/strict-rational-cuts/is-strict-lower-cut.md"}], "id": "af_f923e133f9fc994684f0560e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.IsStrictLowerCut"}}]}

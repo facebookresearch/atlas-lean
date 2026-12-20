@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/exponential-production-decline/exp-cumulative.md"}], "id": "af_b5335825a2decb93b24cbff1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Resource.DeclineCurve.expCumulative"}}]}

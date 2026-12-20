@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/measured-line-point-heights/point-height.md"}], "id": "af_9452d7dcec84798d9f4c3e4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MeasuredLinePointHeights.pointHeight"}}]}

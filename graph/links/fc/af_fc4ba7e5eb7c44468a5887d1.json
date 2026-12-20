@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/total-and-reverse-qssa/total-complex-rate.md"}], "id": "af_fc4ba7e5eb7c44468a5887d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TotalSubstrateWanted.totalComplexRate"}}]}

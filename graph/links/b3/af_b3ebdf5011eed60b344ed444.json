@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/limits/is-zero-iff.md"}], "id": "af_b3ebdf5011eed60b344ed444", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pi.isZero_iff"}}]}

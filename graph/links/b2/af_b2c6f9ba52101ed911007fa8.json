@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/y-fast-trie/mem-contents-iff.md"}], "id": "af_b2c6f9ba52101ed911007fa8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GroupedYFastTrie.mem_contents_iff"}}]}

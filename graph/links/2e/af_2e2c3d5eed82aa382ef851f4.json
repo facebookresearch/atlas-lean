@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/is-rat-path.md"}], "id": "af_2e2c3d5eed82aa382ef851f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.DifferenceLogicWanted.IsRatPath"}}]}

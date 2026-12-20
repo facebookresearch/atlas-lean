@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/binomial-sums/knuth-s-old-sum/inv-gamma-binom.md"}], "id": "af_17316af0561256cc1f60a9c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.inv_gammaBinom"}}]}
