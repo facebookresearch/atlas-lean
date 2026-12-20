@@ -1,12 +1,12 @@
 # Checking whether a tiling system admits a recurring solution is Σ¹₁-hard
 
-Under [computable many-one reductions](../../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md), checking whether a finite [tiling system](recurring-tiling-system.md) admits a recurring solution is $\Sigma^1_1$-hard for the class $\Sigma^1_1$ of the [analytical hierarchy](../../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md). Fix a standard computable encoding of finite tiling systems $\mathfrak{T} = \langle T, \mathit{HI}, \mathit{VI}, t_0 \rangle$ as natural numbers. Every set in $\Sigma^1_1$ is many-one reducible by a computable function to the set of codes of finite tiling systems admitting a recurring solution. The linked analytical hierarchy page supplies the class $\Sigma^1_1$, not its injective 1-reduction convention for hardness.
+Under [computable many-one reductions](../../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md), checking whether a finite [tiling system](recurring-tiling-system.md) admits a recurring solution is $\Sigma^1_1$-hard for the class $\Sigma^1_1$ of the [analytical hierarchy](../../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md). Fix a standard computable encoding of finite tiling systems $\mathfrak{T} = \langle T, \mathit{HI}, \mathit{VI}, t_0 \rangle$ as natural numbers. Every set in $\Sigma^1_1$ is many-one reducible by a computable function to the set of codes of finite tiling systems admitting a recurring solution. The linked analytical hierarchy page supplies the class $\Sigma^1_1$, not its injective 1-reduction convention for hardness.
 
 ## Depends on
 
 - [Recurring solutions of a tiling system](recurring-tiling-system.md)
 - [Analytical hierarchy](../../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md), for the class $\Sigma^1_1$ (not its 1-reduction convention for hardness)
-- [Mapping reductions are computed by multi-stack machines](../../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 
