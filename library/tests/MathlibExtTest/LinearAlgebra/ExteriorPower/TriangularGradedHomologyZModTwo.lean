@@ -54,8 +54,6 @@ open scoped TensorProduct ZeroObject
 
 namespace MathlibExtTest.TriangularGradedHomologyZModTwo
 
-attribute [local reducible] exteriorPower.ProductFiltration.index
-
 private def delta : FirstSummandMap (R := ℤ) (M := ℤ) (N := ℤ) (M' := ℤ) (N' := ℤ) where
   map :=
     { toFun := fun p => (2 * p.1 + p.2, 2 * p.2)
@@ -130,10 +128,21 @@ private lemma coordinate₀_gradeMap (z : G 0) :
   induction t using TensorProduct.inductionOn with
   | add t u ht hu => simp only [map_add, ht, hu, mul_add]
   | tmul x y =>
-    have h := FirstSummandMap.gradeMap_mixed_tmul delta 1 0 (by decide) x y
-    rw [h]
-    simp only [coordinate₀_mixed, zero_map, one_map, relative_value]
-    ring
+    let x₀ : ⋀[ℤ]^0 ℤ := x
+    let y₁ : ⋀[ℤ]^1 ℤ := y
+    have h := FirstSummandMap.gradeMap_mixed_tmul delta 1 0 (by decide) x₀ y₁
+    calc
+      coordinate₀ (delta.gradeMap 1 0
+          (mixedClass ℤ ℤ ℤ 1 0 (by decide) (x₀ ⊗ₜ[ℤ] y₁))) =
+          coordinate₀ (mixedClass ℤ ℤ ℤ 1 0 (by decide)
+            (exteriorPower.map 0 delta.first x₀ ⊗ₜ[ℤ]
+              exteriorPower.map 1 delta.relative y₁)) := congrArg coordinate₀ h
+      _ = E₀ (exteriorPower.map 0 delta.first x₀) *
+          E₁ (exteriorPower.map 1 delta.relative y₁) := coordinate₀_mixed _ _
+      _ = E₀ x₀ * (2 * E₁ y₁) := by rw [zero_map, one_map, relative_value]
+      _ = 2 * (E₀ x₀ * E₁ y₁) := by ring
+      _ = 2 * coordinate₀ (mixedClass ℤ ℤ ℤ 1 0 (by decide) (x₀ ⊗ₜ[ℤ] y₁)) :=
+        congrArg (fun z : ℤ => 2 * z) (coordinate₀_mixed x₀ y₁).symm
 
 private lemma coordinate₁_gradeMap (z : G 1) :
     coordinate₁ (delta.gradeMap 1 1 z) = 2 * coordinate₁ z := by
@@ -141,10 +150,21 @@ private lemma coordinate₁_gradeMap (z : G 1) :
   induction t using TensorProduct.inductionOn with
   | add t u ht hu => simp only [map_add, ht, hu, mul_add]
   | tmul x y =>
-    have h := FirstSummandMap.gradeMap_mixed_tmul delta 1 1 (by decide) x y
-    rw [h]
-    simp only [coordinate₁_mixed, one_map, zero_map, first_value]
-    ring
+    let x₁ : ⋀[ℤ]^1 ℤ := x
+    let y₀ : ⋀[ℤ]^0 ℤ := y
+    have h := FirstSummandMap.gradeMap_mixed_tmul delta 1 1 (by decide) x₁ y₀
+    calc
+      coordinate₁ (delta.gradeMap 1 1
+          (mixedClass ℤ ℤ ℤ 1 1 (by decide) (x₁ ⊗ₜ[ℤ] y₀))) =
+          coordinate₁ (mixedClass ℤ ℤ ℤ 1 1 (by decide)
+            (exteriorPower.map 1 delta.first x₁ ⊗ₜ[ℤ]
+              exteriorPower.map 0 delta.relative y₀)) := congrArg coordinate₁ h
+      _ = E₁ (exteriorPower.map 1 delta.first x₁) *
+          E₀ (exteriorPower.map 0 delta.relative y₀) := coordinate₁_mixed _ _
+      _ = (2 * E₁ x₁) * E₀ y₀ := by rw [one_map, zero_map, first_value]
+      _ = 2 * (E₁ x₁ * E₀ y₀) := by ring
+      _ = 2 * coordinate₁ (mixedClass ℤ ℤ ℤ 1 1 (by decide) (x₁ ⊗ₜ[ℤ] y₀)) :=
+        congrArg (fun z : ℤ => 2 * z) (coordinate₁_mixed x₁ y₀).symm
 
 @[implicit_reducible]
 private def coordinate (q : Fin 2) : G q ≃ₗ[ℤ] ℤ :=
@@ -185,6 +205,7 @@ private def integerReduction : ℤ →ₗ[ℤ] ZMod 2 where
   map_smul' := by
     intro r z
     simp only [zsmul_eq_mul, Int.cast_mul, RingHom.id_apply]
+    rfl
 
 private def reduction (q : Fin 2) : G q →ₗ[ℤ] ZMod 2 :=
   integerReduction.comp (coordinate q).toLinearMap
@@ -198,7 +219,9 @@ private lemma grade_exact (q : Fin 2) :
   constructor
   · rintro ⟨x, rfl⟩
     change (coordinate q (delta.gradeMap 1 q.val x) : ZMod 2) = 0
-    rw [coordinate_gradeMap, Int.cast_mul, show (2 : ZMod 2) = 0 by decide, zero_mul]
+    rw [coordinate_gradeMap, Int.cast_mul]
+    have htwo : ((2 : ℤ) : ZMod 2) = 0 := by decide
+    rw [htwo, zero_mul]
   · intro hz
     have hcast : (coordinate q z : ZMod 2) = 0 := hz
     obtain ⟨k, hk⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd (coordinate q z) 2).mp hcast
@@ -218,7 +241,7 @@ private lemma reduction_surjective (q : Fin 2) : Function.Surjective (reduction 
 @[implicit_reducible]
 private def twoTerm (A : Type) [AddCommGroup A] [Module ℤ A] (d : A →ₗ[ℤ] A) :
     ChainComplex (ModuleCat.{0} ℤ) ℕ :=
-  ChainComplex.of (fun n => if n ≤ 1 then ModuleCat.of ℤ A else 0)
+  ChainComplex.of (fun | 0 => ModuleCat.of ℤ A | 1 => ModuleCat.of ℤ A | _ + 2 => 0)
     (fun | 0 => ModuleCat.ofHom d | _ + 1 => 0)
     (by intro n; cases n <;> exact zero_comp)
 
@@ -252,10 +275,18 @@ private def homologyZModIso (q : Fin 2) :
 private lemma homologyZModIso_from_term (q : Fin 2) :
     (gradedComplex q).pOpcycles 0 ≫ (ChainComplex.isoHomologyι₀ (gradedComplex q)).inv ≫
       (homologyZModIso q).hom = ModuleCat.ofHom (reduction q) := by
-  simp only [homologyZModIso, Iso.trans_hom, Category.assoc, Iso.inv_hom_id_assoc]
-  exact IsColimit.comp_coconePointUniqueUpToIso_hom
-    ((gradedComplex q).opcyclesIsCokernel 1 0 (by simp))
-    (reductionIsColimit q) WalkingParallelPair.one
+  let E := ChainComplex.isoHomologyι₀ (gradedComplex q)
+  let U := IsColimit.coconePointUniqueUpToIso
+    ((gradedComplex q).opcyclesIsCokernel 1 0 (by simp)) (reductionIsColimit q)
+  have hu : (gradedComplex q).pOpcycles 0 ≫ U.hom = ModuleCat.ofHom (reduction q) :=
+    IsColimit.comp_coconePointUniqueUpToIso_hom
+      ((gradedComplex q).opcyclesIsCokernel 1 0 (by simp))
+      (reductionIsColimit q) WalkingParallelPair.one
+  have hc : E.inv ≫ (E.hom ≫ U.hom) = U.hom :=
+    (Category.assoc E.inv E.hom U.hom).symm.trans
+      ((congrArg (fun f => f ≫ U.hom) E.inv_hom_id).trans (Category.id_comp U.hom))
+  change (gradedComplex q).pOpcycles 0 ≫ E.inv ≫ (E.hom ≫ U.hom) = _
+  exact (congrArg (fun f => (gradedComplex q).pOpcycles 0 ≫ f) hc).trans hu
 
 /-- This class starts with the actual mixed unit in the native adjacent-stage quotient. -/
 private def rawHomologyClass (q : Fin 2) : (gradedComplex q).homology 0 :=
@@ -317,9 +348,25 @@ private lemma mixed_first_section_value : (mixedFirstSection : V) = rawFirstVect
       (E₁.symm 1 ⊗ₜ[ℤ] E₀.symm 1) : ExteriorAlgebra ℤ (ℤ × ℤ)) =
     (rawFirstVector : ExteriorAlgebra ℤ (ℤ × ℤ))
   have h := injection_tmul_val ℤ ℤ ℤ 1 (index 1 1 (by decide)) (E₁.symm 1) (E₀.symm 1)
-  rw [h, zero_exterior_unit, map_one, mul_one]
-  simpa only [exteriorPower.coe_map] using
-    congrArg (fun v : V => (v : ExteriorAlgebra ℤ (ℤ × ℤ))) first_unit_inclusion
+  have hz : ExteriorAlgebra.map (LinearMap.inr ℤ ℤ ℤ)
+      (E₀.symm 1 : ExteriorAlgebra ℤ ℤ) = (1 : ExteriorAlgebra ℤ (ℤ × ℤ)) :=
+    (congrArg (ExteriorAlgebra.map (LinearMap.inr ℤ ℤ ℤ)) zero_exterior_unit).trans
+      (ExteriorAlgebra.map (LinearMap.inr ℤ ℤ ℤ)).map_one
+  have hm : ExteriorAlgebra.map (LinearMap.inl ℤ ℤ ℤ)
+        (E₁.symm 1 : ExteriorAlgebra ℤ ℤ) *
+      ExteriorAlgebra.map (LinearMap.inr ℤ ℤ ℤ)
+        (E₀.symm 1 : ExteriorAlgebra ℤ ℤ) =
+      ExteriorAlgebra.map (LinearMap.inl ℤ ℤ ℤ)
+        (E₁.symm 1 : ExteriorAlgebra ℤ ℤ) :=
+    (congrArg (fun z : ExteriorAlgebra ℤ (ℤ × ℤ) =>
+      ExteriorAlgebra.map (LinearMap.inl ℤ ℤ ℤ)
+        (E₁.symm 1 : ExteriorAlgebra ℤ ℤ) * z) hz).trans (mul_one _)
+  have hf : ExteriorAlgebra.map (LinearMap.inl ℤ ℤ ℤ)
+      (E₁.symm 1 : ExteriorAlgebra ℤ ℤ) =
+      (rawFirstVector : ExteriorAlgebra ℤ (ℤ × ℤ)) := by
+    simpa only [exteriorPower.coe_map] using
+      congrArg (fun v : V => (v : ExteriorAlgebra ℤ (ℤ × ℤ))) first_unit_inclusion
+  exact h.trans (hm.trans hf)
 
 private def rawFirstStage : filtration ℤ ℤ ℤ 1 1 :=
   ⟨rawFirstVector, by
