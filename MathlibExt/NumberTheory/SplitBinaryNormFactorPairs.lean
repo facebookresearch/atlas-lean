@@ -150,9 +150,8 @@ the pairs $uv=n$ with $u\equiv v\pmod{2t}$, signs included. Writing $r(n)$ for t
 $\sum_{\gcd(n,2t)=1}r(n)n^{-s}$ is twice the average, over the Dirichlet characters $\chi$ modulo
 $2t$, of $L(s,\chi)L(s,\chi^{-1})$, for $\operatorname{Re}s>1$.
 
-Source: P. L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 18, Example 1,
-p. 222, with the split plane on p. 224,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=222>.
+Source: P. L. Clark, *Number Theory: A Contemporary Introduction* (2018), Chapter 18, Example 1,
+p. 222, with the split plane on p. 224 (not read; unverified).
 Clark states the isotropy criterion. The representation counts and character average are derived. -/
 public theorem split_binary_norm_form_factor_pairs_and_lseries (t : ℕ) (ht : 0 < t) :
     let r (n : ℕ) := Nat.card {p : ℤ × ℤ // p.1^2-(t:ℤ)^2*p.2^2=n}
