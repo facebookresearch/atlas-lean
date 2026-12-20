@@ -19,10 +19,13 @@ namespace MathlibExt.LinearAlgebra
 open Finset
 
 /-- **One known zero input repairs a single missing Hadamard output.**
-For a square sign table with orthogonal columns, suppose the input at $j$ is zero and
-output $i$ is erased. The missing output is fixed by column $j$. For each input $k$ the
-inverse decoder uses coefficients $(H_{tk}-H_{ik}H_{ij}H_{tj})/N$ on the surviving rows.
-Their absolute values are zero or $2/N$, where $N$ is the positive table order.
+Let $H$ be a square table indexed by a finite type of size $N$, with every entry equal to $1$
+or $-1$ and orthogonal columns ($\sum_t H_{tk}H_{tj}$ is $N$ when $k=j$ and $0$ otherwise). Fix
+indices $i$ and $j$ and a real input $x$ with $x_j=0$, and let the output be $y=Hx$, that is
+$y_t=\sum_l H_{tl}x_l$, with no scaling. Then the erased output is
+$y_i=-H_{ij}\sum_{t\ne i}H_{tj}y_t$. With $C_{kt}=(H_{tk}-H_{ik}H_{ij}H_{tj})/N$, every input
+satisfies $x_k=\sum_{t\ne i}C_{kt}y_t$, and for all $k$ and $t$ (even though only the rows
+$t\ne i$ enter the sums) $|C_{kt}|$ is $0$ or $2/N$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.12, p. 36, introduces sign Hadamard matrices and asks for the
