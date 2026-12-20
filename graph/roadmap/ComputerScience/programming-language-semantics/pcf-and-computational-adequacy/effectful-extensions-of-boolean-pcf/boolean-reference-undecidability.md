@@ -22,7 +22,7 @@ The language allows recursion and higher-order functions without a bound on the 
 ## Proof depends on
 
 - [Reachability for Boolean PCF with symbol generation is undecidable](reachability-with-symbol-generation-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
@@ -44,5 +44,5 @@ The source's claims beyond the statement above. Kobayashi also describes the rev
 
 ## Sources
 
-- Naoki Kobayashi, [*On Decidable and Undecidable Extensions of Simply Typed Lambda Calculus*](https://arxiv.org/abs/2411.06086v2), arXiv:2411.06086v2 (2025), §2.1, p. 3 (sequencing and Definition 2.1), §3.3, pp. 8–9 (symbol comparison contexts and Theorem 3.2), §3.4, pp. 9–10 (encoding and Theorem 3.3). The machine and coding conventions are those of the linked definitions. The listing identifies the journal edition as [*Proc. ACM Program. Lang.* 9(POPL), 2025, pp. 1136–1166](https://doi.org/10.1145/3704875) (not read; unverified).
+- Naoki Kobayashi, [*On Decidable and Undecidable Extensions of Simply Typed Lambda Calculus*](https://arxiv.org/abs/2411.06086v2), arXiv:2411.06086v2 (2025), §2.1, p. 3 (sequencing and Definition 2.1), §3.3, pp. 8–9 (symbol comparison contexts and Theorem 3.2), §3.4, pp. 9–10 (encoding and Theorem 3.3). The machine and coding conventions are those of the linked definitions. The arXiv listing (read 20 December 2026) states the paper was published as [*Proc. ACM Program. Lang.* 9(POPL), 2025, pp. 1136–1166](https://doi.org/10.1145/3704875) (not read; unverified), and the [POPL 2025 list of accepted papers](https://popl25.sigplan.org/track/POPL-2025-popl-research-papers#event-overview) (read 20 December 2026) confirms acceptance of the paper, not the text of this revision. All locators refer to v2.
 - For the call-by-name predecessors, Kobayashi (§1, p. 2, footnote 4, and §5, p. 24) credits Jones and Muchnick, reference 12, Theorem 3 (not read; unverified), and Ong, reference 31, Lemma 39 (not read; unverified). For the idea of testing equality by mutation, Kobayashi (§3.4, p. 10, footnote 9) cites Pitts and Stark, reference 35 (not read; unverified).
