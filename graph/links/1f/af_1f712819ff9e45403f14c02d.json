@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/random-response-of-a-first-order-mechanical-syst/stationary-variance-dim.md"}], "id": "af_1f712819ff9e45403f14c02d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.LinearRandomResponse.stationaryVarianceDim"}}]}

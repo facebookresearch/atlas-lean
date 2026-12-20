@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/sorting-by-reversals/usortable-in-succ-append.md"}], "id": "af_f9a991af7ad5c8334d9498d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Rearrangement.SortingByReversals.USortableIn_succ_append"}}]}

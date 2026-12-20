@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/leaf-nodes.md"}], "id": "af_44cfadfdfcc828cd46858b93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.TreeCount.PlaneTree.leafNodes"}}]}

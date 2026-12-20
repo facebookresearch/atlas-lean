@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/p-divisible-groups/pdivisible-group-maps/crystalline-sheaf-map.md"}], "id": "af_92c18733829d44e219a0fb50", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PDivisibleGroupMaps.crystallineSheafMap"}}]}

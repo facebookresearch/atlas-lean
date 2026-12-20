@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/unitary-between/is-isometry-2.md"}], "id": "af_450d8c955213c8f7a8314fc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsUnitaryBetween.isIsometry"}}]}

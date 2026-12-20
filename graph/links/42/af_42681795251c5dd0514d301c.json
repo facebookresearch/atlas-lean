@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/not-yet-classified/competitive-equilibrium/allocation-excess-eq-zero-of-price-pos.md"}], "id": "af_42681795251c5dd0514d301c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.ExchangeEconomy.allocationExcess_eq_zero_of_price_pos"}}]}

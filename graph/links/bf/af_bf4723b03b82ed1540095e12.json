@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/symmetric-encryption-security-notions/nested-encryption-security.md"}], "id": "af_bf4723b03b82ed1540095e12", "object": [{"location": {"declaration": "Cslib.Crypto.SymmetricKey.NestedEncryption.nestedEncryption_secure"}}]}

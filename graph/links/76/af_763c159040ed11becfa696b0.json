@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/branch-and-bound-global-alignment/gap-alignment.md"}], "id": "af_763c159040ed11becfa696b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.ProteinStructuralAlignment.gapAlignment"}}]}

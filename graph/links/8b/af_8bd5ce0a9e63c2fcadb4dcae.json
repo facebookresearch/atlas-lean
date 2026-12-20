@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/monoid-actions-and-one-object-categories/coinvariants/inverse-right-index-equiv.md"}], "id": "af_8bd5ce0a9e63c2fcadb4dcae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ActionCategory.inverseRightIndexEquiv"}}]}

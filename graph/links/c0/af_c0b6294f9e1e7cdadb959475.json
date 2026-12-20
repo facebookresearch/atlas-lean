@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/fubini/joint-leg-naturality.md"}], "id": "af_c0b6294f9e1e7cdadb959475", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.Fubini.jointLeg_naturality"}}]}

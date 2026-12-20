@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/potential-le-harmonic-mul-network-cost.md"}], "id": "af_7931d4fbf001ca1e410a7451", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.FairCostSharing.potential_le_harmonic_mul_networkCost"}}]}

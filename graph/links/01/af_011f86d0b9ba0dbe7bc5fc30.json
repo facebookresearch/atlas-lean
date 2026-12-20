@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/uniform-convergence/uniform-convergence-criteria/tendsto-uniformly-on-geom-sum-icc.md"}], "id": "af_011f86d0b9ba0dbe7bc5fc30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Real.tendstoUniformlyOn_geom_sum_Icc"}}]}

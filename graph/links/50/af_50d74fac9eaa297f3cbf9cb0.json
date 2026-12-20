@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/gastrointestinal-physiology/gastrointestinal-bioelectric-fields/lasso-penalty.md"}], "id": "af_50d74fac9eaa297f3cbf9cb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.PenalizedGastricSourceReconstructionWanted.lassoPenalty"}}]}

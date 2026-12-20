@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/boolean-closure-of-canonical-p/is-poly-time-swap.md"}], "id": "af_fcb500eb1c40d72485a6b818", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ComplexityTheory.isPolyTime_swap"}}]}

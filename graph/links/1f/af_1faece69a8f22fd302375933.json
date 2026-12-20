@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/interest-theory-and-fixed-income/bootstrap-discount-factors-unique.md"}], "id": "af_1faece69a8f22fd302375933", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Finance.bootstrap_discountFactors_unique"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/simulating-component-machines-in-a-host-machine/init-list-eq.md"}], "id": "af_ef7e1582523fadde5c31f1f1", "object": [{"location": {"declaration": "Cslib.Complexity.Host.initList_eq"}}]}

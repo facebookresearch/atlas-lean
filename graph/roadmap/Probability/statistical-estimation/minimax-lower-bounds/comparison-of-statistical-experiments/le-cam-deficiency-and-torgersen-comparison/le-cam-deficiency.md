@@ -22,7 +22,7 @@ $$
 - [Markov kernel randomization and abstract Le Cam transition](../statistical-experiments-and-decision-risk/markov-kernel-randomization-and-transition.md)
 - [Realization of abstract transitions by Markov kernels](../statistical-experiments-and-decision-risk/transition-realization-by-markov-kernel.md)
 - [Blackwell informativeness preorder](../blackwell-sherman-stein-randomization/blackwell-informativeness-preorder.md)
-- [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 - [Total variation norm is twice the supremum over events](../../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/tv-dist-eq-two-mul-total-variation-dist.md)
 
 ## Proof depends on

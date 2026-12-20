@@ -13,7 +13,7 @@ The set $\Xi$ is Cartesian if and only if there is exactly one finite divisor-cl
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 
 ## Proof depends on

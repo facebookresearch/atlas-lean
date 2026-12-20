@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/relative/homology-functor.md"}], "id": "af_6da6d400661ca1858551216d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "LocalCoefficientSystem.Relative.homologyFunctor"}}]}

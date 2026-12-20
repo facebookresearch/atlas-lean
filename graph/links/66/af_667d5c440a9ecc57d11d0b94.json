@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/sampling-from-fair-coins-and-oracle-stability/block-rejection-attempt.md"}], "id": "af_667d5c440a9ecc57d11d0b94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.blockRejectionAttempt"}}]}
