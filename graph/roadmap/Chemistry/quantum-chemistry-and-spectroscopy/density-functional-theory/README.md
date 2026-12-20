@@ -7,3 +7,6 @@ The Hohenberg–Kohn theorem, the constrained-search formulation, N-representabi
 - [N-representability of electron densities](n-representability-of-densities.md)
 - [Kohn–Sham equations](kohn-sham-equations.md)
 - [Lieb–Oxford inequality](lieb-oxford-inequality.md)
+- [Harriman–Lieb orbitals](harriman-lieb-orbitals.md)
+- [Orthonormality of Harriman–Lieb orbitals](harriman-lieb-orbital-orthonormality.md)
+- [Hoffmann–Ostenhof inequality for electron wavefunctions](hoffmann-ostenhof-inequality.md)
