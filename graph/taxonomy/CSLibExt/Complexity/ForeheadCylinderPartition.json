@@ -1,1 +1,1 @@
-{"folder": "forehead-cylinder-partition", "module": "CSLibExt/Complexity/ForeheadCylinderPartition", "title": "Cylinder partitions induced by forehead protocols", "to": "TheoryOfComputation/communication-complexity/multiparty-number-on-forehead-communication"}
+{"folder": "forehead-cylinder-partition", "module": "CSLibExt/Complexity/ForeheadCylinderPartition", "title": "Cylinder partitions induced by forehead protocols", "to": "TheoryOfComputation/computational-complexity/models-and-lower-bounds/communication-complexity/multiparty-number-on-forehead-communication"}

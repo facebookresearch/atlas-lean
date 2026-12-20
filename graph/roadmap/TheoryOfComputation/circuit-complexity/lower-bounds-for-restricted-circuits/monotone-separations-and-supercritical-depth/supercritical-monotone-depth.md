@@ -17,7 +17,7 @@ Start from a supercritical width-depth trade-off for resolution, obtained by ref
 
 ## Proof depends on
 
-- [Garg–Göös–Kamath–Sokolov: dag-like lifting from resolution width](../../../communication-complexity/randomized-and-dag-like-lifting/ggks-dag-lifting.md)
+- [Garg–Göös–Kamath–Sokolov: dag-like lifting from resolution width](../../../computational-complexity/models-and-lower-bounds/communication-complexity/randomized-and-dag-like-lifting/ggks-dag-lifting.md)
 
 ## Sources
 

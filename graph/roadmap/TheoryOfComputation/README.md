@@ -24,7 +24,6 @@ The boundaries are about the question, not the machine. A Turing-machine simulat
 - [Randomized, interactive and quantum complexity](randomized-and-quantum-complexity/README.md)
 - [Counting complexity](counting-complexity/README.md)
 - [Pseudorandomness and one-way functions](pseudorandomness-and-one-way-functions/README.md)
-- [Communication complexity](communication-complexity/README.md)
 - [Boolean circuit complexity](circuit-complexity/README.md)
 - [Algebraic complexity](algebraic-complexity/README.md)
 - [Kolmogorov complexity](kolmogorov-complexity/README.md)

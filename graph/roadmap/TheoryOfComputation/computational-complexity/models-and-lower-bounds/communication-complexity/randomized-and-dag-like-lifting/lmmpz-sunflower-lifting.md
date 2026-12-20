@@ -18,7 +18,7 @@ Represent the set of Alice's inputs consistent with a protocol rectangle as a se
 
 ## Proof depends on
 
-- [Alweiss–Lovett–Wu–Zhang sunflower bound](../../../Combinatorics/extremal-set-theory/intersecting-families/sunflower-lemma/theorem-1-4.md)
+- [Alweiss–Lovett–Wu–Zhang sunflower bound](../../../../../Combinatorics/extremal-set-theory/intersecting-families/sunflower-lemma/theorem-1-4.md)
 
 ## Sources
 

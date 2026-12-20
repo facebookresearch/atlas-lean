@@ -6,3 +6,4 @@ Computational complexity studies the resources that computation requires, the cl
 - [Decision trees and query complexity](decision-trees-and-query-complexity/README.md)
 - [Learning Boolean functions from examples and Fourier estimates](learning-from-examples-and-fourier-estimation/README.md)
 - [Descriptive complexity](descriptive-complexity/README.md)
+- [Computation models and lower bounds](models-and-lower-bounds/README.md)
