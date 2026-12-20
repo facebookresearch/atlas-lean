@@ -66,6 +66,7 @@ It also writes out these steps of its own proof:
 
 ## Depends on
 
+- [Adelic Siegel set for a minimal parabolic subgroup](adelic-siegel-set.md)
 - [Adelic norm](../adeles-and-ideles/adelic-norm.md), for the normalized absolute values of the completions
 - [Product formula for principal ideles](../adeles-and-ideles/adelic-norm-principal-embedding.md), for the product formula on $k^\times$
 - [Parabolic subgroups and the rational Bruhat decomposition of reductive groups](../../../../GroupTheory/linear-groups/parabolic-subgroups-and-rational-bruhat-decomposition.md), for the minimal and standard parabolic $k$-subgroups, Levi decompositions and simple roots

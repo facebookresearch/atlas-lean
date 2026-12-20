@@ -18,6 +18,7 @@ Adelic points of algebraic groups and harmonic analysis on adeles: Haar measures
 - [Fourier inversion for absolutely summable coefficients on compact abelian groups](compact-fourier-inversion.md)
 - [Uniform summability of adelic translates on compact sets](summability-of-adelic-translates.md)
 - [Poisson summation formula for adeles](adelic-poisson-summation.md)
+- [Adelic Siegel set for a minimal parabolic subgroup](adelic-siegel-set.md)
 - [Siegel sets and reduction theory for adelic groups](reduction-theory-for-adelic-groups.md)
 - [Maximal compact subgroups of a restricted product](maximal-compact-subgroups-of-a-restricted-product.md)
 - [Double cosets in a restricted product](double-cosets-in-a-restricted-product.md)
