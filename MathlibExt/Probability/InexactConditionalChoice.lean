@@ -16,7 +16,7 @@ import Mathlib.Tactic
 # Conditional expectations with uncertain scores
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.4.1–3.4.2, Algorithms 3.16–3.17, pp. 59–61. Vadhan compares exact conditional expectations and
+§3.4.1–3.4.2, Algorithms 3.16–3.17, pp. 58–61. Vadhan compares exact conditional expectations and
 illustrates this by MaxCut. The adaptive error accounting and matching local examples here are
 derived independently.
 -/
@@ -26,24 +26,24 @@ namespace MathlibExt.Probability.InexactConditionalChoice
 open Finset
 variable {B : Type*} [Fintype B] [DecidableEq B]
 
-/-- **Penalty for comparing uncertain children.** Suppose the reported value minus the true
-conditional value lies in the interval $[l_i,u_i]$. Relative to selecting child $c$, the
-possible excess for child $i$ is at most $u_c-l_i$. The chosen child contributes exactly zero.
-Weight those cross-child bounds by their nominal probabilities. Common score offsets cancel.
+/-- **Penalty for comparing uncertain children.** For weights $p_i$, error bounds $l_i, u_i$
+and a chosen child $c$, the penalty is $\sum_{i \ne c} p_i\,(u_c - l_i)$. Theorem `sharp`
+shows that it is the largest possible loss of choosing $c$ when every reported value minus the
+true value lies in $[l_i, u_i]$ and $c$ has a maximal report.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.4.1–3.4.2, Algorithms 3.16–3.17, pp. 59–61. Vadhan compares exact conditional expectations.
+§3.4.1–3.4.2, Algorithms 3.16–3.17, pp. 58–61. Vadhan compares exact conditional expectations.
 The signed asymmetric comparison penalty is derived here. -/
 noncomputable def penalty (p l u : B → ℝ) (c : B) := ∑ i ∈ univ.erase c, p i*(u c-l i)
 
 /-- **Sharp one-step guarantee.** On a finite branch space with nonnegative unit-sum weights,
 fix any child with maximal reported score. If errors at every child are between the given
 lower and upper bounds, the true mean minus the chosen true value is at most the penalty.
-For any nonempty error intervals this bound is attained by a constant reported table and
-suitable true scores, with ties resolved in favor of the specified child.
+When every interval $[l_i, u_i]$ is nonempty, the bound is attained by some reported and true
+scores that satisfy these hypotheses.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.4.1–3.4.2, Algorithms 3.16–3.17, pp. 59–61. The source proves no loss for exact conditional
+§3.4.1–3.4.2, Algorithms 3.16–3.17, pp. 58–61. The source proves no loss for exact conditional
 choices. The sharp interval error for arbitrary branch weights is proved here. -/
 theorem sharp (p l u : B → ℝ) (hp : ∀ i, 0 ≤ p i) (h1 : ∑ i, p i = 1)
     (hl : ∀ i, l i ≤ u i) (c : B) :
@@ -67,7 +67,7 @@ and the sum of the actual local penalties along it. Probabilities and tolerances
 to the past.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.4.1–3.4.2, Algorithms 3.16–3.17, pp. 59–61. The source fixes bits by conditional expectation.
+§3.4.1–3.4.2, Algorithms 3.16–3.17, pp. 58–61. The source fixes bits by conditional expectation.
 This path records unequal branch-specific error intervals. -/
 noncomputable def path (p l u : List B → B → ℝ) (c : List B → B) : ℕ → List B → List B × ℝ
   | 0,h => (h,0)
@@ -80,7 +80,7 @@ has true value at least the initial value minus its cumulative penalty. No unifo
 accuracy, independent draws, or sampling of an actual path is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.4.1–3.4.2, Algorithms 3.16–3.17, pp. 59–61. The book uses exact conditional values for
+§3.4.1–3.4.2, Algorithms 3.16–3.17, pp. 58–61. The book uses exact conditional values for
 derandomization. This accumulated asymmetric approximation guarantee is proved here. -/
 theorem guarantee (p l u : List B → B → ℝ) (v : List B → ℝ) (s : List B → B → ℝ)
     (c : List B → B) (hp : ∀ h i, 0 ≤ p h i) (h1 : ∀ h, ∑ i, p h i = 1)
