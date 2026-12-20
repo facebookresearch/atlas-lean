@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/vertex-disjoint-cycle-packings/is-greatest-max-covered.md"}], "id": "af_10bf4e1a29fe5303f70e63b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.CyclePacking.isGreatest_maxCovered"}}]}

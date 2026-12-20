@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/bidirected-de-bruijn-graph-construction/tail-factor-eq-init-factor.md"}], "id": "af_55a42ae24a470f3dba7249bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ReverseComplement.tail_factor_eq_init_factor"}}]}

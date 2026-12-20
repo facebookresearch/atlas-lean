@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-subcomplex-cells/ambient-cells.md"}], "id": "af_e4d917da343745347509a3aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Subcomplex.AmbientCells"}}]}

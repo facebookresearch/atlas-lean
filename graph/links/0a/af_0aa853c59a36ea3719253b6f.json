@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/randomly-matchable/maximal-iff-no-free-edge.md"}], "id": "af_0aa853c59a36ea3719253b6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.RandomMatching.maximal_iff_no_free_edge"}}]}

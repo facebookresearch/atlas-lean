@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ranked-gene-trees-on-dated-species-trees/root-suffix-eq-inv-card.md"}], "id": "af_45de3ecad9af2202fef38932", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.RankedGeneTree.rootSuffix_eq_inv_card"}}]}

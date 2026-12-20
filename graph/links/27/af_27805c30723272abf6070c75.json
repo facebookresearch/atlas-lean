@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/sup-norm-bounds-by-derivatives-on-an-interval/exists-const-s-sup-norm-le-mul-s-sup-nor.md"}], "id": "af_27805c30723272abf6070c75", "object": [{"location": {"declaration": "MathlibExt.Analysis.Calculus.SupNormEpsDerivPlusIntegralWanted.exists_const_sSup_norm_le_mul_sSup_norm_deriv_add_mul_integral"}}]}

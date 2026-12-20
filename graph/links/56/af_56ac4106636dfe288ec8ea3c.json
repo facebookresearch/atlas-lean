@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/beams-and-columns/prismatic-members/is-cantilever-solution-cantilever-deflec.md"}], "id": "af_56ac4106636dfe288ec8ea3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.PrismaticMembers.isCantileverSolution_cantileverDeflection"}}]}

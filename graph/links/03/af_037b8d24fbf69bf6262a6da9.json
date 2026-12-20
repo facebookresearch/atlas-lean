@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/dfs-is-left-first.md"}], "id": "af_037b8d24fbf69bf6262a6da9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.dfs_is_left_first"}}]}

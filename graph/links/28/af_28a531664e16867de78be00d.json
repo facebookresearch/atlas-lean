@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/exists-nearest.md"}], "id": "af_28a531664e16867de78be00d", "object": [{"location": {"declaration": "Cslib.MachineLearning.KMeans.exists_nearest"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/cumomer-labeling-networks/assembly-edges.md"}], "id": "af_f76e380e7694870f09e6e6aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CumomerCascadeEdgeCountsWanted.assemblyEdges"}}]}

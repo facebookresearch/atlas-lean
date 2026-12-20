@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/oaxaca-blinder-decomposition/sample-mean-eq-regressor-mean-dot-produc.md"}], "id": "af_9cde648d778bb0be18644829", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.OaxacaBlinder.sampleMean_eq_regressorMean_dotProduct"}}]}

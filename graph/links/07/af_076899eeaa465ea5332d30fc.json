@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/subset-sum/part-01/exists-cover-iff-exists-sublist.md"}], "id": "af_076899eeaa465ea5332d30fc", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.exists_cover_iff_exists_sublist"}}]}

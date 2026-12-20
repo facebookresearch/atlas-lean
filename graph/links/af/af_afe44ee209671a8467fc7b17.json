@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/nuclear-magnetic-resonance/ab-hamiltonian-mul-vec-eq-smul-iff.md"}], "id": "af_afe44ee209671a8467fc7b17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.QuantitativeNMR.abHamiltonian_mulVec_eq_smul_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/multiple-choice-knapsack-problem/packing-table-eq.md"}], "id": "af_44e31a30c48d30e1c685258b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MultipleChoiceKnapsack.packingTable_eq"}}]}

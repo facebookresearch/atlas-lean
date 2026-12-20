@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-move-connectivity/king-separation-run-end/gtp-fjord-nonvacuous.md"}], "id": "af_ace9e296d1a7a8c93cd43e7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.gtp_fjord_nonvacuous"}}]}
