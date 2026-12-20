@@ -10,6 +10,7 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 - [The Frobenius map of a regular $F$-finite ring is finite projective](frobenius-is-finite-projective-on-a-regular-f-finite-ring.md)
 - [Frobenius powers commute with arbitrary intersections](intersections.md)
 - [The least ideal defining a Frobenius root](least-root.md)
+- [Critical exponents of maximal ideal powers](critical-exponents-of-maximal-ideal-powers/README.md)
 
 ## Operations on roots
 
