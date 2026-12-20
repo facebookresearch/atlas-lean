@@ -11,7 +11,9 @@ credits a Mathlib declaration (status `mathlib`), or when the Lean file that dec
 another project, as the file's header says. By docs/contributing/code-style.md, a file mostly copied from another
 project starts with that project's copyright header instead of Meta's; a file with Meta's header is ATLAS's own,
 whatever it adapts, unless it says it was ported from outside Meta's repositories. The project is the one of PROJECTS
-that the header names first (for a file with Meta's header, its port statement), else `other`.
+that the header's statements of origin name first, else `other`: its copyright lines and what it says it was ported,
+copied or adapted from (for a file with Meta's header, its port statement). An `Authors:` line names who and what wrote
+the file, not where it comes from, and does not count.
 
     scripts/refresh-sources.py --map-data DATA --repo <atlas-lean at X> --commit X --out DIR
 
@@ -54,6 +56,9 @@ META = re.compile(r"Meta Platforms|fairinternal/|facebookresearch/")
 HEADER_END = re.compile(r"^(?:module\s*$|(?:public\s+)?(?:meta\s+)?import\s|/-[-!])", re.M)
 COPYRIGHT = re.compile(r"\bCopyright\b.*$", re.M | re.I)
 PORT = re.compile(r"\bport(?:ed)? from\b.*(?:\n.*)?", re.I)
+# A copied file's statements of origin: its copyright lines, and what it was ported, copied or adapted from, with the
+# next line that is not blank.
+ORIGIN = re.compile(r"\bCopyright\b.*$|\b(?:port(?:ed)?|copied|adapted) from\b.*(?:\n\s*.*)?", re.M | re.I)
 
 
 def file_source(header: str) -> str | None:
@@ -62,7 +67,7 @@ def file_source(header: str) -> str | None:
     if port and META.search(port.group(0)):
         return None
     if first and not META.search(first.group(0)):
-        named = header
+        named = "\n".join(match.group(0) for match in ORIGIN.finditer(header) if not META.search(match.group(0)))
     elif port:
         named = port.group(0)
     else:
