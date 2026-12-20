@@ -236,17 +236,6 @@ public theorem_wanted universal_fiveThirteen_forms
     {z : ℕ | (390 * z + 137).Prime ∧ (390 * z + 139).Prime ∧ (2340 * z + 827).Prime ∧
       (2340 * z + 829).Prime}.Infinite
 
-/-- **Three-prime-factor $D$-Carmichael numbers have a single Jacobi sign.** Let $D$ and $D'$ be
-integers and let $n$ be a natural number with exactly three distinct prime factors. If $n$ is both
-$D$-Carmichael and $D'$-Carmichael, then the Jacobi symbols agree:
-$\left(\frac{D}{n}\right) = \left(\frac{D'}{n}\right)$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 13 (`integers-2026-A102-thm-13`). -/
-public theorem_wanted jacobiSym_eq_of_isDCarmichael_three {D D' : ℤ} {n : ℕ}
-    (h3 : n.primeFactors.card = 3) (h : IsDCarmichael D n) (h' : IsDCarmichael D' n) :
-    jacobiSym D n = jacobiSym D' n
-
 end
 
 end MetaMathlibExt
