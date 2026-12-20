@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/adjacent-nat-iff.md"}], "id": "af_eb89324d1980c92d170d6a83", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Spatiotemporal.Flow.adjacent_nat_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/hidden-markov-and-kalman-laws/joint-law-of-a-normalized-hidden-markov-model/trans-pmf.md"}], "id": "af_a0740c0caf6bcc065f1f8c28", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.Sequence.HiddenMarkovMeasure.transPMF"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/test-function-pullbacks/affine-homeomorph-apply.md"}], "id": "af_6c1adb121adbb3d4f3b21561", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TestFunction.affineHomeomorph_apply"}}]}

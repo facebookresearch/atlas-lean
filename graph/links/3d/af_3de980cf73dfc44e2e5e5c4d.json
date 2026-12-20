@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/one-parameter-groups-of-matrices/apply-linear-flow-eq.md"}], "id": "af_3de980cf73dfc44e2e5e5c4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.LinearFlow.apply_linearFlow_eq"}}]}

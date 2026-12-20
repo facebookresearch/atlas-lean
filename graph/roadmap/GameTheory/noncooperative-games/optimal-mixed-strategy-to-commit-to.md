@@ -18,7 +18,7 @@ A good expansion adds a page for each pending prerequisite below and links it un
 ## Depends on
 
 - [Expected payoff of a mixed profile](nash-s-theorem/expected-payoff.md)
-- [Explicit encoding and size of finite games](explicit-encoding-and-size-of-finite-games.md)
+- [Explicit encoding and size of finite games](explicit-and-succinct-game-representations/explicit-encoding-and-size-of-finite-games.md)
 - [Linear program](../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/linear-program.md)
 
 ## Sources

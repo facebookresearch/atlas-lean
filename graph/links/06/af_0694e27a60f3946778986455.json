@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcategory-cyclic-bar-models/path-tensor.md"}], "id": "af_0694e27a60f3946778986455", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCategoryCyclicBarModels.pathTensor"}}]}

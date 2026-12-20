@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/essential-representation/nondegenerate-essential-representation.md"}], "id": "af_7310faa380870481e27f0565", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.nondegenerate_essentialRepresentation"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/finite-cartier-character-models/base-test.md"}], "id": "af_d1c533be902e2b3291d09bc0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FiniteCartierCharacterModels.BaseTest"}}]}

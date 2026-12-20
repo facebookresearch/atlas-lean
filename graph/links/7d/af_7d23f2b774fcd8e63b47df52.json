@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/div-pow2-round-even/div-pow2-round-even-mul-pow.md"}], "id": "af_7d23f2b774fcd8e63b47df52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.divPow2RoundEven_mul_pow"}}]}

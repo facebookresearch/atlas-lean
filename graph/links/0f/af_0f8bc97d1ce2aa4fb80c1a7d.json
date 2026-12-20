@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/homotopy-and-derived-categories/twisted-complexes-and-closures-of-dg-categories/dgsimplicial/of.md"}], "id": "af_0f8bc97d1ce2aa4fb80c1a7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.DGSimplicialCategory.of"}}]}

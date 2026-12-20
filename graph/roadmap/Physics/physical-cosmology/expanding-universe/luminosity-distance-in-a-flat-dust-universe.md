@@ -31,12 +31,12 @@ At $z=3$, $D_C=c/H_0$ and $d_L=4c/H_0$; the linear approximation gives $3c/H_0$,
 ## Depends on
 
 - [Newtonian derivation of the Friedmann equation](newtonian-derivation-of-the-friedmann-equation.md): the homogeneous dust expansion law, not the geometry of light propagation.
-- [Lookback time and radial comoving distance](lookback-time-and-radial-comoving-distance.md): the radial distance convention.
+- [Lookback time and comoving distance as redshift integrals](lookback-time-comoving-distance.md): the radial distance convention.
 
 ## Proof depends on
 
 - [Newtonian derivation of the Friedmann equation](newtonian-derivation-of-the-friedmann-equation.md): the flat expanding dust branch.
-- [Lookback time and radial comoving distance](lookback-time-and-radial-comoving-distance.md): the integral evaluated above.
+- [Lookback time and comoving distance as redshift integrals](lookback-time-comoving-distance.md): the integral evaluated above.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-natural-deduction/derivable-in-cpl-iff.md"}], "id": "af_ce3f4e368769f15c1e5adfbe", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.derivableIn_cpl_iff"}}]}

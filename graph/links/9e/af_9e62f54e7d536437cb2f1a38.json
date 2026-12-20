@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/emptiness-problem-for-linear-bounded-automata/of-cell-ne-wall.md"}], "id": "af_9e62f54e7d536437cb2f1a38", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.FenceSymbol.ofCell_ne_wall"}}]}

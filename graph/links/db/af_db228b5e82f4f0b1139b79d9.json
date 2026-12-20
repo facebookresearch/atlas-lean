@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/compiling-imp-to-a-stack-machine/compile-a-runs.md"}], "id": "af_db228b5e82f4f0b1139b79d9", "object": [{"location": {"declaration": "Cslib.IMP.StackMachine.compileA_runs"}}]}

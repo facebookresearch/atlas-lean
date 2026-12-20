@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/language-quotients-and-syntactic-monoids/left-quotient-to-syntactic.md"}], "id": "af_ea85f8b685cd121056361082", "object": [{"location": {"declaration": "Cslib.Language.leftQuotientToSyntactic"}}]}

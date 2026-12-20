@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/selkov-glycolytic-oscillator/periodic-diameter-diverges.md"}], "id": "af_97251cdb4bd8a096a3a7a9a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SelkovUnboundedOscillationsWanted.PeriodicDiameterDiverges"}}]}

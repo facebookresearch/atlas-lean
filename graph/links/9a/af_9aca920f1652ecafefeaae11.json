@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/finiteness-problem-for-programs/many-one-reducible-halting-finite.md"}], "id": "af_9aca920f1652ecafefeaae11", "object": [{"location": {"declaration": "Cslib.Decidability.manyOneReducible_halting_finite"}}]}
