@@ -1,6 +1,12 @@
 # Sharp growth of the abstract wave group in the graph norm
 
-Let $H$ be a nonnegative self-adjoint operator on a nonzero separable complex Hilbert space $X$. For $u^{\prime\prime}+Hu=0$, let $V(t)$ take initial displacement and velocity to displacement and velocity at time $t$, extended from classical data to $E=D(\sqrt H)\oplus X$. Give $E$ the inhomogeneous graph norm
+Let $H$ be a nonnegative self-adjoint operator on a nonzero separable complex Hilbert space $X$, let $\sqrt H$ be its nonnegative self-adjoint square root, and put $E=D(\sqrt H)\oplus X$. Functions of $H$ are defined by spectral integration against its projection-valued measure; the quotient $\sin(t\sqrt\lambda)/\sqrt\lambda$ is assigned its continuous value $t$ at $\lambda=0$. For real $t$, define $V(t)$ on $E$ by
+
+$$
+V(t)(f,v)=\Big(\cos(t\sqrt H)f+\frac{\sin(t\sqrt H)}{\sqrt H}v,\ -\sqrt H\sin(t\sqrt H)f+\cos(t\sqrt H)v\Big).
+$$
+
+For data $(f,v)\in D(H)\oplus D(\sqrt H)$, the first component $u(t)$ of $V(t)(f,v)$ solves $u^{\prime\prime}+Hu=0$ with $u(0)=f$ and $u'(0)=v$, and the second component is $u'(t)$. Give $E$ the inhomogeneous graph norm
 
 $$
 \|(f,v)\|_E^2=\|f\|^2+\|\sqrt H f\|^2+\|v\|^2.
@@ -16,14 +22,26 @@ If $0\in\sigma(H)$, equality holds at every $t$, whether or not $H$ has a zero e
 
 ## Depends on
 
-- [Graph-norm criterion for closedness, and the closure as the smallest closed extension](../../../symmetric-and-closed-unbounded-operators/graph-norm-and-smallest-closed-extension.md): the displacement uses the graph norm of $\sqrt H$, including $\|f\|^2$; the homogeneous energy alone does not include this term.
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md): the scalar functions of $H$ below are defined by spectral integration. The quotient $\sin(t\sqrt\lambda)/\sqrt\lambda$ is assigned its continuous value $t$ at $\lambda=0$.
+- [Graph-norm criterion for closedness, and the closure as the smallest closed extension](../../../symmetric-and-closed-unbounded-operators/graph-norm-and-smallest-closed-extension.md)
+- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
 
 ## Proof depends on
 
-- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../separable-unbounded-spectral-multiplication.md): represent $H$ by multiplication by $\lambda\ge0$ on a finite measure space. At frequency $w=\sqrt\lambda$, the scalar wave equation sends $(f,v)$ to $(Cf+Sv/w,-wSf+Cv)$, where $C=\cos(tw)$ and $S=\sin(tw)$. This follows by differentiating twice and checking the two initial values; at $w=0$ the solution is $f+tv$. Multiplying the first coordinate by $a=\sqrt{1+w^2}$ is an isometry from $E$ onto the ordinary two-component $L^2$ space, with inverse division by $a$. In these coordinates the matrix is $B_t(w)=\left(\begin{smallmatrix}C&aS/w\\-wS/a&C\end{smallmatrix}\right)$, and $B_t(0)=\left(\begin{smallmatrix}1&t\\0&1\end{smallmatrix}\right)$. Bounded-frequency data are dense by spectral truncation. The matrix bound below therefore gives the bounded extension to all graph-norm data.
-- [The spectral norm is the largest singular value](../../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/op-norm-eq-singular-values-zero.md): the determinant of $B_t(w)$ is one. For $w>0$ set $k=|S|/(wa)$; at zero set $k=|t|$. Since $a/w-w/a=1/(wa)$, the trace of $B_t(w)^*B_t(w)$ is $2+k^2$, also at zero. The singular values of $B_t(w)$ have product one, so they are $s$ and $1/s$ with $s\ge1$. Their squared sum is the trace just computed; hence $(s-1/s)^2=k^2$ and $\|B_t(w)\|=s=(\sqrt{4+k^2}+k)/2$. Now $|\sin(tw)|\le |tw|$ gives $k\le |t|$. In the gap case $w^2\ge\delta$ almost everywhere, so $|\sin(tw)|\le1$ gives $k\le d$. Integrating the squared pointwise norm bound proves both upper estimates. To prove sharpness at zero, for every $\epsilon>0$ the spectral subspace for $[0,\epsilon]$ is nonzero: otherwise multiplication by $1/\lambda$ off that interval would give a bounded inverse for $H$ (its image is in $D(H)$). Pick a unit vector $h_\epsilon$ there. Then $\|Hh_\epsilon\|\le\epsilon$. Fix $t$ and take a unit right singular vector $(\alpha,\beta)$ maximizing the norm of $B_t(0)$. In graph-normalized coordinates use the unit data $(\alpha h_\epsilon,\beta h_\epsilon)$. The error in replacing $B_t(\sqrt\lambda)$ by $B_t(0)$ on these data is at most $\sup_{0\le w\le\sqrt\epsilon}\|B_t(w)-B_t(0)\|$, which tends to zero by entrywise continuity. The resulting lower bound is $\|B_t(0)\|$, with no eigenvector assumption. It grows without bound as $|t|\to\infty$; since the spectrum is closed and nonnegative, the two cases exhaust the possibilities.
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../separable-unbounded-spectral-multiplication.md)
+- [The spectral norm is the largest singular value](../../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/op-norm-eq-singular-values-zero.md)
+
+## Expansion
+
+A good expansion links these prerequisites:
+
+- The spectrum of a multiplication operator: in the multiplication representation by a function $m$, a real $\lambda$ lies in $\sigma(H)$ exactly when $\{|m-\lambda|<\varepsilon\}$ has positive measure for every $\varepsilon>0$.
+- The spectrum of a nonnegative self-adjoint operator on a nonzero space is nonempty, closed and contained in $[0,\infty)$.
+- A multiplication operator by a bounded measurable $2\times2$ matrix function on $L^2(\mu;\mathbb C^2)$ has norm at most the essential supremum of the pointwise matrix norms.
+- Strong differentiability of the spectral propagator on $D(H)\oplus D(\sqrt H)$ (Teschl, Problem 5.3, printed pp. 148–149).
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=160), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §5.1, (5.8) and (5.10). Verifying the displayed propagator for the abstract wave equation is posed as an exercise in Problem 5.3, printed pp. 148–149. The sharp graph-norm estimate and the spectral-gap dichotomy are deductions here from that propagator, not assertions of the exercise.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=160), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §5.1, printed pp. 148–149: the abstract wave equation, its first-order form (5.9) and the propagator (5.10), with data in $D(H)\oplus D(\sqrt H)$ as in Problem 5.3; see also (5.8).
+
+The main result is derived here.
