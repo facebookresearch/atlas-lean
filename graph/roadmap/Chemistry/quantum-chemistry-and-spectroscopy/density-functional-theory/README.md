@@ -6,4 +6,6 @@ The Hohenberg–Kohn theorem, the constrained-search formulation, N-representabi
 - [Constrained-search variational principle](constrained-search-variational-principle.md)
 - [N-representability of electron densities](n-representability-of-densities.md)
 - [Kohn–Sham equations](kohn-sham-equations.md)
+- [Indirect Coulomb energy of a state](indirect-coulomb-energy.md)
+- [Indirect Coulomb energy at fixed density](fixed-density-indirect-energy.md)
 - [Lieb–Oxford inequality](lieb-oxford-inequality.md)
