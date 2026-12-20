@@ -18,7 +18,8 @@ namespace MathlibExt.Probability
 open Finset
 
 private def edge5 (a b : Fin 5) : Prop := b=a+1 ∨ a=b+1
-private instance (a b : Fin 5) : Decidable (edge5 a b) := by unfold edge5; infer_instance
+private instance instDecidableEdge5 (a b : Fin 5) : Decidable (edge5 a b) := by
+  unfold edge5; infer_instance
 
 private theorem coverage (a b c d e : Fin 5) (diff : [a, b, c, d, e].Nodup) :
     (edge5 e b ∨ edge5 e c ∨ edge5 e d) ∧ (edge5 c d ∨ edge5 c e ∨ edge5 d e) ∧

@@ -17,7 +17,7 @@ open Finset
 -- at the start itself is not counted again before a full revolution.
 private def meets (s : Fin 6 → ℕ) (k d : ℕ) := ∀ i : Fin 6,
   k ≤ ∑ j : Fin 6, if j≠i ∧ (s j+21-s i)%21≤d then 1 else 0
-private instance (s : Fin 6 → ℕ) (k d : ℕ) : Decidable (meets s k d) := by
+private instance instDecidableMeets (s : Fin 6 → ℕ) (k d : ℕ) : Decidable (meets s k d) := by
   unfold meets; infer_instance
 
 example :
