@@ -15,10 +15,10 @@ The constants do not grow with the dimensions or the sparsity. The support law n
 
 ## Depends on
 
-- [Overcomplete sparse dictionary and sparse autoencoder model](sparse-autoencoder-and-dictionary-model.md)
-- [Conditional Probability](../../../../Biology/epidemiology/sensitivity-specificity-and-predictive-values/conditional-probability.md)
-- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
-- [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Overcomplete sparse dictionary and sparse autoencoder model](../sparse-autoencoder-and-dictionary-model.md)
+- [Conditional Probability](../../../../../Biology/epidemiology/sensitivity-specificity-and-predictive-values/conditional-probability.md)
+- [Independent random variables](../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 
 ## Proof depends on
 

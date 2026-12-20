@@ -16,12 +16,12 @@ $$
 
 ## Depends on
 
-- [Mutual coherence of a unit-norm dictionary or frame](mutual-coherence-of-a-unit-norm-frame.md)
-- [Overcomplete sparse dictionary and sparse autoencoder model](sparse-autoencoder-and-dictionary-model.md)
+- [Mutual coherence of a unit-norm dictionary or frame](../mutual-coherence-of-a-unit-norm-frame.md)
+- [Overcomplete sparse dictionary and sparse autoencoder model](../sparse-autoencoder-and-dictionary-model.md)
 - [Sparse coefficient laws and support moments for dictionary learning](sparse-coefficient-laws-and-support-moments.md)
-- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
-- [Conditional Probability](../../../../Biology/epidemiology/sensitivity-specificity-and-predictive-values/conditional-probability.md)
-- [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Independent random variables](../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Conditional Probability](../../../../../Biology/epidemiology/sensitivity-specificity-and-predictive-values/conditional-probability.md)
+- [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 
 ## Proof depends on
 

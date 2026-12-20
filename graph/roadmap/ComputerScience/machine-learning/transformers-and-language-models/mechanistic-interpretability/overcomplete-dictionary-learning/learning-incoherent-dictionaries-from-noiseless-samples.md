@@ -26,20 +26,20 @@ In regime $j\in\{1,2\}$ the running time is $\widetilde O(p_j^2 n)$, suppressing
 
 ## Depends on
 
-- [Mutual coherence of a unit-norm dictionary or frame](mutual-coherence-of-a-unit-norm-frame.md)
-- [Overcomplete sparse dictionary and sparse autoencoder model](sparse-autoencoder-and-dictionary-model.md)
+- [Mutual coherence of a unit-norm dictionary or frame](../mutual-coherence-of-a-unit-norm-frame.md)
+- [Overcomplete sparse dictionary and sparse autoencoder model](../sparse-autoencoder-and-dictionary-model.md)
 - [Sparse coefficient laws and support moments for dictionary learning](sparse-coefficient-laws-and-support-moments.md)
 - [Columnwise accuracy up to signs and permutation](columnwise-dictionary-accuracy.md)
-- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
-- [Conditional Probability](../../../../Biology/epidemiology/sensitivity-specificity-and-predictive-values/conditional-probability.md)
-- [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Independent random variables](../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Conditional Probability](../../../../../Biology/epidemiology/sensitivity-specificity-and-predictive-values/conditional-probability.md)
+- [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 
 ## Proof depends on
 
 - [Inner products of sparse samples with disjoint supports](inner-products-of-samples-with-disjoint-supports.md)
 - [Large intersections under a three-wise support moment bound](large-intersections-of-sparse-supports.md)
-- [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
-- [Gerschgorin's circle theorem](../../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/gerschgorin-circle-theorem.md)
+- [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
+- [Gerschgorin's circle theorem](../../../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/gerschgorin-circle-theorem.md)
 - Recovery of overlapping clusters by common-neighbour counts (Theorems 13 and 41, with the trimming step of Appendix A.1 in the three-wise case).
 - Estimation from relative signs and averaging within clusters (Theorem 14), followed by contraction of the column error on fresh samples (Theorem 15).
 

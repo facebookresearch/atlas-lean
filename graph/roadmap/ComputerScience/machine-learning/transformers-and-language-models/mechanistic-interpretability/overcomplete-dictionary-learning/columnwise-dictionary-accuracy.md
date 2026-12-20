@@ -9,7 +9,7 @@ $$
 
 ## Depends on
 
-- [Overcomplete sparse dictionary and sparse autoencoder model](sparse-autoencoder-and-dictionary-model.md)
+- [Overcomplete sparse dictionary and sparse autoencoder model](../sparse-autoencoder-and-dictionary-model.md)
 
 ## Proof depends on
 

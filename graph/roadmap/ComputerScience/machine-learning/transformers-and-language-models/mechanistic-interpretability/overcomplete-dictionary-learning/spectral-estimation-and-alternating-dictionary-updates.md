@@ -10,19 +10,19 @@ For a dictionary $A\in\mathbb R^{n\times m}$ with $m>n$ unit columns, the cluste
 
 ## Depends on
 
-- [Mutual coherence of a unit-norm dictionary or frame](mutual-coherence-of-a-unit-norm-frame.md)
-- [Overcomplete sparse dictionary and sparse autoencoder model](sparse-autoencoder-and-dictionary-model.md)
+- [Mutual coherence of a unit-norm dictionary or frame](../mutual-coherence-of-a-unit-norm-frame.md)
+- [Overcomplete sparse dictionary and sparse autoencoder model](../sparse-autoencoder-and-dictionary-model.md)
 - [Sparse coefficient laws and support moments for dictionary learning](sparse-coefficient-laws-and-support-moments.md)
 - [Columnwise accuracy up to signs and permutation](columnwise-dictionary-accuracy.md)
-- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Independent random variables](../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Learning incoherent dictionaries from noiseless samples](learning-incoherent-dictionaries-from-noiseless-samples.md)
-- [Multivariate normal distribution](../../../../Probability/distributions/continuous/multivariate-normal-distribution/multivariate-gaussian.md)
-- [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
+- [Multivariate normal distribution](../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/multivariate-gaussian.md)
+- [Real singular value decomposition](../../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
 
 ## Proof depends on
 
-- [Gerschgorin's circle theorem](../../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/gerschgorin-circle-theorem.md)
-- [Convergence of the power method](../../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/convergence-of-the-power-method.md)
+- [Gerschgorin's circle theorem](../../../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/gerschgorin-circle-theorem.md)
+- [Convergence of the power method](../../../../../Analysis/numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/convergence-of-the-power-method.md)
 - The singular-vector perturbation estimate in Appendix C, Theorem 35, and the empirical second-moment estimate used in the proof of Theorem 36.
 
 ## Sources
