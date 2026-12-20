@@ -136,7 +136,7 @@ Source: derived here. -/
 theorem degreewiseWedgeBoundaryNat_two_eq_zero (i j : I) (hij : c.Rel i j) :
     (2 : ℕ) • degreewiseWedgeBoundaryNat R c i j hij = 0 := by
   apply NatTrans.ext
-  intro K
+  funext K
   change (2 : ℕ) • (degreewiseWedgeKernelSequence_shortExact R c K).δ i j hij = 0
   exact degreewiseWedgeKernelSequence_boundary_two R c K i j hij
 
@@ -148,7 +148,7 @@ Source: derived here. -/
 theorem degreewiseWedgeBoundaryNat_eq_zero_of_unit (u : Rˣ) (hu : (u : R) = 2)
     (i j : I) (hij : c.Rel i j) : degreewiseWedgeBoundaryNat R c i j hij = 0 := by
   apply NatTrans.ext
-  intro K
+  funext K
   exact (degreewiseWedgeKernelSequence_shortExact R c K).δ_eq_zero_of_two_section_unit
     (degreewiseWedgeTwoSection R c K) (degreewiseWedgeTwoSection_comp R c K) u hu i j hij
 
