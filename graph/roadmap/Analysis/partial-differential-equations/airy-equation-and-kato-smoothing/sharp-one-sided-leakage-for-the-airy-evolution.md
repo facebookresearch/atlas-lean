@@ -31,6 +31,16 @@ with an absolute $C$ and inner product linear in the second argument. The limiti
 - [Smooth compactly supported functions are dense in $L^p$](../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md)
 - [Smooth partitions of unity subordinate to a finite open cover](../../distributions/test-function-partition-of-unity.md)
 
+## Expansion
+
+A good expansion links:
+
+- The Airy function as the contour integral $\mathrm{Ai}(s)=\frac1{2\pi}\int_{\mathbb R}e^{i((v+ia)^3/3+s(v+ia))}\,dv$, independent of $a>0$; no page yet. Related: [Cauchy–Goursat theorem for rectangles](../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md).
+- The kernel of $U(t)$ restricted from $[0,\infty)$ to $(-\infty,-d]$ is $\ell^{-1}\mathrm{Ai}((y-x)/\ell)$; no page yet. Related: [Fourier solution of the Airy equation](airy-solution.md) and [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md).
+- The uniform estimate $\mathrm{Ai}(D+r/\sqrt D)=\frac{D^{-1/4}}{2\sqrt\pi}e^{-2D^{3/2}/3-r}\big(1+O(D^{-3/2}(1+r^2))\big)$ for $r\ge0$; no page yet.
+- [Operator norm is at most the Hilbert–Schmidt norm](../../operator-theory/compact-and-fredholm/hilbert-schmidt-operators/norm-hs-operator-le.md), with [Operators determined by square-integrable kernels](../../operator-theory/integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md).
+- For the mirrored configuration, wave packets at high frequency travel to the right with norm close to $1$, so that operator has norm $1$; no page yet.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=127), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.B, Example 3.B.2, (3.B.6), printed p. 117, for the sign of the linear evolution and its cubic similarity scaling. The main result is derived here.
