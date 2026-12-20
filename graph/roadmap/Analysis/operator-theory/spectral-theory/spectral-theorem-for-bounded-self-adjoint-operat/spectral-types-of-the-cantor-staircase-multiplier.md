@@ -14,6 +14,16 @@ Let $C:[0,1]\to[0,1]$ be the standard middle-thirds Cantor staircase: starting f
 
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../unbounded-self-adjoint-and-trace-class-operators.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page defining the middle-thirds Cantor set and the Cantor staircase, following Teschl's example after Lemma A.47, pp. 338–339 (no page yet).
+- A page stating that the middle-thirds Cantor set has Lebesgue measure zero (no page yet).
+- A page stating that the values of the Cantor staircase on the removed intervals are exactly the dyadic rationals in $(0,1)$ (no page yet).
+- [Scalar spectral measure of a vector](exists-spectral-measure.md), for the measures $\mu_u$.
+- A page stating that, for multiplication by a bounded real Borel function $a$ on $L^2$, the scalar spectral measure of $u$ is the image of $|u|^2\,dx$ under $a$ (no page yet).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=129), AMS Graduate Studies in Mathematics 157 (2014), §3.2, Problem 3.15, printed p. 117, for the operator (multiplication by the Cantor staircase on $L^2(0,1)$), and the example following Lemma A.47, pp. 338–339, for the construction of the staircase. The main result is derived here.
