@@ -59,7 +59,9 @@ to equality of the transported cusp labels, in which case the regions agree.
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2017, Lecture 19,
 Lemma 19.2, p. 3, <https://math.mit.edu/classes/18.783/2017/LectureNotes19.pdf>.
-This is the two-cusp case, in the open upper half-plane before adjoining the cusps. -/
+The proof at infinity supplies the height-one separation argument. The
+representative-independent family in the open upper half-plane and equality of meeting
+translates are derived here by transport. -/
 public theorem modular_cusp_horodisks_detect_transported_cusp :
     ∃ U : OnePoint ℚ → Set ℍ,
       (∀ g : SL(2, ℤ), U (mapGL ℚ g • ∞) = g • {z : ℍ | 1 < z.im}) ∧
