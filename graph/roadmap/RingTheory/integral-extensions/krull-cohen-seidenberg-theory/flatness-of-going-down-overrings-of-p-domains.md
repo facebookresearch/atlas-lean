@@ -14,7 +14,10 @@ Let $A\subseteq B\subseteq K$ be an overring satisfying *going-down*: given a pr
 
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md) is used here in the commutative case; the overring is taken inside the fraction field of that same domain.
 - [Ideal of a ring](../../commutative-rings/ideal.md) gives the principal ideal $aA$ used to form the colon. The valuation condition on $A_P$ means that divisibility compares any two of its elements in at least one direction.
-- [Going down for integral extensions of a normal domain](going-down-normal-domain.md) uses the same prime-lifting condition but proves it under different hypotheses; here that condition on the inclusion is assumed.
+- [The colon of an ideal by an element](../../noetherian-and-artinian-rings/primary-decomposition/colon-by-an-element.md) gives $(aA:b)$, the case $I=aA$, $x=b$.
+- [Prime ideal](../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md) gives the primes $P$ minimal over $(aA:b)$ and the primes $Q$, $P'$, $Q'$ in going-down.
+- [Localization of a module](../../../Algebra/modules/module-localization.md), with $M=A$ and the set $A\setminus P$ inverted, gives $A_P$.
+- [Fraction classes of an integral domain form a field](../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md) gives the fraction field $K$ containing $B$.
 - [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md) gives the meaning of flatness for the underlying $A$-module $B$.
 
 ## Proof depends on
