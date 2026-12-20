@@ -45,8 +45,12 @@ private lemma equations {K : Type*} [Field K] [CharZero K] (z : K) (h : IsPrimit
       7168*z^18 + 60416*z^19 - 67584*z^20 - 4096*z^23 + 4096*z^24)*E
 
 /-- **A marked element of the seventh cyclotomic field has six distinct rational conjugates.**
-The automorphism squaring the seventh roots acts on $4ζ^5-11ζ+9$ by substitution, not
-by squaring this element. Its six conjugates generate the whole field individually.
+Let $K$ be a seventh cyclotomic field over $\mathbb Q$, let $\zeta\in K$ be a primitive seventh
+root of unity and let $a=4\zeta^5-11\zeta+9$. Some $\mathbb Q$-automorphism of $K$ sends $\zeta$ to
+$\zeta^2$ and $a$ to $4\zeta^3-11\zeta^2+9$. Moreover $\mathbb Q(a)=K$, the images of $a$ under the
+automorphisms of $K$ are exactly the six distinct values $4\zeta^{5j}-11\zeta^j+9$ for
+$1\le j\le 6$, and the minimal polynomial of $a$ over $\mathbb Q$ is
+$T^6-61T^5+1579T^4-25745T^3+300113T^2-2266659T+10351153$.
 
 Source: K. Conrad, [*Cyclotomic extensions*](https://kconrad.math.uconn.edu/blurbs/galoistheory/cyclotomic.pdf),
 Example 2.2, p. 3. The full orbit, primitive-element certificate and sextic are derived here. -/
