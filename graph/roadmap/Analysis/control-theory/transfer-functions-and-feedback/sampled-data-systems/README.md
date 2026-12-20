@@ -5,6 +5,7 @@
 - [Zero-order-hold sampling of a linear time-invariant system](zero-order-hold-sampled-system.md)
 - [Recovering a bounded self-adjoint generator from two sampled transition operators](two-clock-stability-for-bounded-unitary-generators.md)
 
+- [Generators from a finite conjugation average](generators-from-a-finite-conjugation-average.md)
 - [Stability is preserved by exact sampling](sampled-stability-of-linear-systems.md)
 - [Least generator variance from one unitary step](least-generator-variance-from-one-unitary-step.md)
 - [The spectral law at a unit vector of any self-adjoint logarithm of a unitary wraps onto the angle law of the unitary](wrapping-the-spectral-law-of-a-unitary-logarithm.md)
