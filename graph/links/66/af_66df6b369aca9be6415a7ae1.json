@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/calculus-of-variations/newton-minimal-resistance/eq-zero-of-mem-frontier.md"}], "id": "af_66df6b369aca9be6415a7ae1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.MinimizesNewtonResistance.eq_zero_of_mem_frontier"}}]}

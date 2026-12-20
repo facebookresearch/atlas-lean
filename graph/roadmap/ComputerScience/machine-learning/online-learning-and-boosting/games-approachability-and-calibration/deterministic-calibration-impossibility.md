@@ -1,28 +1,24 @@
 # Deterministic forecasters have calibration error at least 1/4 against an adaptive adversary
 
-Let $f$ be a deterministic forecasting rule that maps each finite binary history to a probability forecast in $[0,1]$. Against the adaptive adversary that sets the outcome $X_t = 1$ if the forecast $f_t = f(X_1, \ldots, X_{t-1})$ for round $t$ is at most $0.5$ and $X_t = 0$ otherwise, the calibration score after $t$ rounds
+Against the adversary that sets the outcome to $1$ exactly when the current forecast is at most $1/2$, every sequence of real forecasts has calibration score at least $1/4$, with equality exactly when every forecast is $1/2$.
+
+Let $t \ge 1$, let $f_1, \ldots, f_t \in \mathbb{R}$ be forecasts, and let the outcomes be chosen by the [threshold adversary](threshold-outcome.md): $X_s = 1$ if $f_s \le 1/2$ and $X_s = 0$ otherwise. The [calibration score for real forecasts](real-calibration-score.md) is
 
 $$
-C_t = \sum_{p} \big(\rho_t(p) - p\big)^2\,\frac{n_t(p)}{t}
+C_t = \sum_{p} \big(\rho_t(p) - p\big)^2\,\frac{n_t(p)}{t},
 $$
 
-(summing over the distinct forecast values $p$ used in the first $t$ rounds, where $n_t(p)$ is the number of those rounds with forecast $p$ and $\rho_t(p)$ the fraction of them with outcome $1$) satisfies $C_t \ge 1/4$ for every $t \ge 1$, with equality exactly when every forecast is $1/2$. Hence randomization is necessary for asymptotic calibration.
+summing over the distinct forecast values $p$ among $f_1, \ldots, f_t$, where $n_t(p)$ is the number of rounds with forecast $p$ and $\rho_t(p)$ the fraction of them with outcome $1$. Then $C_t \ge 1/4$, and $C_t = 1/4$ exactly when $f_s = 1/2$ for every $s$.
+
+The forecasts need not lie in $[0, 1]$, and the statement holds for every forecast sequence. In particular, let a deterministic forecasting rule $f$ map each finite binary history to a forecast, and let the adaptive adversary see each forecast $f_s = f(X_1, \ldots, X_{s-1})$ before setting $X_s$ by the threshold. Then the rule's calibration score after $t$ rounds is at least $1/4$.
 
 ## Proof sketch
 
-A forecast value $p \le 1/2$ is always followed by outcome $1$, so $\rho_t(p) = 1$ and $(\rho_t(p) - p)^2 = (1-p)^2 \ge 1/4$, with equality only at $p = 1/2$; a forecast value $p > 1/2$ is always followed by outcome $0$, so $(\rho_t(p) - p)^2 = p^2 > 1/4$. The weights $n_t(p)/t$ sum to $1$, so $C_t \ge 1/4$.
+A forecast value $p \le 1/2$ is always followed by outcome $1$, so $\rho_t(p) = 1$ and $(\rho_t(p) - p)^2 = (1-p)^2 \ge 1/4$, with equality only at $p = 1/2$. A forecast value $p > 1/2$ is always followed by outcome $0$, so $(\rho_t(p) - p)^2 = p^2 > 1/4$. The weights $n_t(p)/t$ sum to $1$, so $C_t \ge 1/4$.
 
-The same adversary also defeats the bucketed $\ell_1$ calibration error. For forecasts in $\mathbb{R}$ and the adversary setting $y_t = 1$ if $f_t < 1/2$ and $y_t = 0$ otherwise, every horizon $T \ge 1$ has
+## Remarks
 
-$$
-\frac1T \sum_{r} \Big| \sum_{t \le T:\ f_t = r} (y_t - r) \Big| \ge \frac12,
-$$
-
-summing over the distinct forecast values $r$ used: every round contributes a signed error $y_t - f_t$ of absolute value at least $1/2$ whose sign is fixed by its bucket (forecasts below $1/2$ always see outcome $1$, forecasts at least $1/2$ always see outcome $0$), so within each bucket the errors do not cancel and the total is at least $T/2$.
-
-## Depends on
-
-- [Calibration score](../../../../GameTheory/noncooperative-games/adaptive-heuristics/calibration-score.md)
+On the grid $\{0, 1/k, \ldots, 1\}$ the score above [agrees with the grid calibration score](real-calibration-score-eq-calibration-sc.md). Against the adversary that sets the outcome to $1$ exactly when the forecast is strictly below $1/2$ ([strict threshold adversary](strict-threshold-outcome.md)), the [bucketed $\ell_1$ calibration error](l1-calibration-error.md) is [at least $1/2$](half-le-l1-calibration-error-strict-thre.md). Against an adversary that sees each outcome's history but not the current randomization, randomized forecasting succeeds: for each $\varepsilon > 0$ there are a grid and a randomized forecaster whose grid score is below $\varepsilon$ with probability greater than $1 - \varepsilon$ for all large $t$ ([asymptotic calibration](../../../../GameTheory/noncooperative-games/adaptive-heuristics/exists-calibrated-forecast.md)).
 
 ## Sources
 

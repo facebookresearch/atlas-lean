@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/angles-and-trigonometry/sinh-mul-sinh-mul-cos-angle.md"}], "id": "af_621cab8219f749344b3c67d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.Hyperboloid.sinh_mul_sinh_mul_cos_angle"}}]}

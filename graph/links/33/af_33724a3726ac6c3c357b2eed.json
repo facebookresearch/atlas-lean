@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/modal-logics-of-model-change/public-announcements/congr.md"}], "id": "af_33724a3726ac6c3c357b2eed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Epistemic.SatAt.congr"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/pairwise-differences-under-poisson-mutation/future-overlap.md"}], "id": "af_e7b560fa9aafd8120e4926bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.futureOverlap"}}]}

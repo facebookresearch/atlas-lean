@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/ker-mul-vec-lin-mul-left-is-unit.md"}], "id": "af_448db68617b890e85143776c", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.ReducedRowEchelonWanted.ker_mulVecLin_mul_left_isUnit"}}]}

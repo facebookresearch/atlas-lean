@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/threshold-functions-and-chow-parameters/ordered-threshold-influences.md"}], "id": "af_528ec5fd17840a7fde6c4889", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "BooleanCube.ordered_threshold_influences"}}]}

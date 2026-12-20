@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/sieve-methods/gpy-maynard-sieve/eventually-log-sub-lt-maynard-m.md"}], "id": "af_13d0fbbb93710a59a1c81871", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.NumberTheory.MaynardVariationalBounds.eventually_log_sub_lt_maynardM"}}]}

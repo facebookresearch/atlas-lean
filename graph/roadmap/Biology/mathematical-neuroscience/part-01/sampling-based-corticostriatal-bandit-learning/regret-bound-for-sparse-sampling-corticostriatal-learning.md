@@ -1,13 +1,13 @@
 # Regret bound for sparse-sampling corticostriatal learning
 
 Let $\nu$ be a
-[stochastic $A$-armed bandit](../../../../ComputerScience/machine-learning/reinforcement-learning/multi-armed-bandits/canonical-bandit-model/stochastic-bandit.md),
+[stochastic $A$-armed bandit](../../../../ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/stochastic-bandit.md),
 $A \ge 1$, whose rewards lie in $[0, 1]$ almost surely under every reward law, with
-[means](../../../../ComputerScience/machine-learning/reinforcement-learning/multi-armed-bandits/canonical-bandit-model/mean.md)
+[means](../../../../ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/mean.md)
 $\mu_a$. Let $a_0$ be an arm and $\Delta > 0$ and $D$ real numbers such that every other arm $a$ has gap
 $\Delta_a = \mu_{a_0} - \mu_a$ with $\Delta \le \Delta_a \le D \Delta$. Let $M \ge 1$ and $T$ be natural numbers, and
 set $L = \log(2 A T D \Delta^2 \log T)$ and $c = 16 L / \Delta$, where $\log$ is the
-[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 ($\log x = \log \lvert x \rvert$ for $x \ne 0$, and $\log 0 = 0$). Consider the algorithm with $M$ weights per arm,
 initialised at $\bar V_{a,m} = c\, m / M$ for $m = 1, \dots, M$, and learning rates $\eta(n) = 1 / (1 + n)$: at each
 trial,
@@ -18,7 +18,7 @@ trial,
    so far in which the arm was chosen, this one included.
 
 Then its
-[regret](../../../../ComputerScience/machine-learning/reinforcement-learning/multi-armed-bandits/canonical-bandit-model/regret.md)
+[regret](../../../../ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/regret.md)
 after $T$ trials satisfies
 
 $$
@@ -27,7 +27,7 @@ R_T \le 18 \sqrt{D (2 + \log_2 D)} \sqrt{A T \log(A T)},
 $$
 
 where $\log_2 D = \log D / \log 2$ and $\sqrt{\cdot}$ is the
-[real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+[real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 ($\sqrt{x} = 0$ for $x < 0$).
 
 ## Remarks
@@ -75,8 +75,8 @@ Sampling a uniformly random weight thus adds to a shrunk empirical mean a random
 $L > 0$ is an optimism bonus of size up to $c / (n + 1)$ and plays the role of the posterior spread in Thompson
 sampling: rarely chosen arms keep wide value beliefs and are explored, often chosen ones concentrate and are exploited.
 
-**Optimality.** The source notes (p. 6), citing its reference 25, that it has been proved that no algorithm can do
-better than regret $\Theta(\sqrt{AT})$, so that its algorithm, off by a log factor only, is close to optimal in regret.
+**Optimality.** The source notes (p. 6), citing its reference 25, that a proved lower bound rules out any algorithm
+with regret below $\Theta(\sqrt{AT})$, so that its algorithm, off by a log factor only, is close to optimal in regret.
 For a fixed $D$, the bound $C \sqrt{A T \log(A T)}$ exceeds $\sqrt{A T}$ by a
 factor $C \sqrt{\log(A T)}$. It is not a uniform worst-case bound: its constant grows with $D$, and the initial weights
 use $\Delta$ and $D$.

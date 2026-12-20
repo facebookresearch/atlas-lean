@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/derivatives-of-the-norm/norm.md"}], "id": "af_0572a878226a3399bc466558", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NormDerivative.HasStrictFDerivAt.norm"}}]}

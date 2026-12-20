@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/optimality/path-length-to-nnreal-eq-zero-iff.md"}], "id": "af_a3437801c7b3f4ee40ee0d7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.pathLength_toNNReal_eq_zero_iff"}}]}

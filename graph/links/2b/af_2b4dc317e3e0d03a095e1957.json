@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/context-free-hypergrammars/enc-tuple.md"}], "id": "af_2b4dc317e3e0d03a095e1957", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.ContextFreeHypergrammar.EncTuple"}}]}

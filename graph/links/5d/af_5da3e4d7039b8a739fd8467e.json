@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/exists-sorted-greedy-cut-is-efx.md"}], "id": "af_5da3e4d7039b8a739fd8467e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.exists_sortedGreedyCut_isEFX"}}]}

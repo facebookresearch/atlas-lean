@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ramification/dvd-ramification-idx-of-pow-eq-unit-mul.md"}], "id": "af_0a863649cf8842bb725db35c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.dvd_ramificationIdx_of_pow_eq_unit_mul_zpow_of_isCoprime"}}]}

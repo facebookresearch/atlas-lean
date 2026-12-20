@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/parity-check-log-odds/zero-pair.md"}], "id": "af_f0c66cad0b5e84d3b9fbc1a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.ParityCheckLogOdds.zero_pair"}}]}
