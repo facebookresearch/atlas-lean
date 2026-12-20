@@ -48,7 +48,7 @@ positive, both positive-class masses are nonnegative, and the first likelihood r
 larger than the second. At any nonnegative price the loss is the positive part of the
 smaller of two affine expressions. Its maximum occurs at the pooled ratio $(a+c)/(b+d)$
 and equals $(bc-ad)/(b+d)$. In particular a merge is costless at every price exactly when
-the likelihood ratios agree. Swap the fingerprint names if their ratios are in reverse order.
+the likelihood ratios agree.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, static dictionary example, pp. 66–67; §6.1.1, Definition 6.2, p. 169. Vadhan discusses
