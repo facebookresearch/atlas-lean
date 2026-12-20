@@ -113,9 +113,9 @@ its $i$th coordinate is divisible by $d_i$. This makes the quotient cyclic of or
 The orthogonal projection of the omitted root into the rational span of $R_i$ has squared
 norm $2-1/d_i$. It pairs integrally with $R_i$ and has exact order $d_i$ modulo $R_i$.
 
-Source: Henry Cohn, [A conceptual breakthrough in sphere packing](https://arxiv.org/pdf/1611.01685#page=8),
-§3, (3.1) on p. 8 and the dual basis on pp. 9–10. The eight quotients and projection norms
-are derived here. -/
+Source: Henry Cohn, [A conceptual breakthrough in sphere packing](https://arxiv.org/pdf/1611.01685v1#page=8),
+arXiv:1611.01685v1 (2016), §3, (3.1) on p. 8 and the dual basis on pp. 9–10. The eight
+quotients and projection norms are derived here. -/
 public theorem cyclic_gluing_indices_for_eight_root_deletions_in_e8 :
     let g : Fin 8 → Fin 8 → ℤ :=
       ![![2, -1, 0, 0, 0, 0, 0, 0], ![-1, 2, -1, 0, 0, 0, 0, 0], ![0, -1, 2, -1, -1, 0, 0, 0],
