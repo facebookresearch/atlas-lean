@@ -115,9 +115,13 @@ private lemma vals (n : ℕ) : value n=table ⟨n%10,by omega⟩ := by
       congr 1; apply Fin.ext; simp; omega
 
 /-- **Convergent norms for the square root of thirteen follow a ten-term cycle.**
-Its continued fraction has repeating block $1,1,1,1,6$. The norms start at $-4$;
-among nonzero integers of absolute value below $\sqrt{13}$ precisely $\pm1,\pm3$ are
-represented by the integral Pell form.
+Write $\sqrt{13}=[3;b_0,b_1,\dots]$ as a regular continued fraction and let $p_n/q_n$ be
+its convergents, indexed from $p_0/q_0=3/1$. Then $b_n$ is the entry of index $n$ modulo $5$
+(counting from $0$) of $(1,1,1,1,6)$ for every $n\ge0$, and
+$(p_{n+5},q_{n+5})=(18p_n+65q_n,\,5p_n+18q_n)$ for every $n\ge0$. The norms $p_n^2-13q_n^2$
+repeat $(-4,3,-3,4,-1,4,-3,3,-4,1)$ in that order, with period $10$. Finally, a nonzero
+integer $N$ with $|N|<\sqrt{13}$ equals $x^2-13y^2$ for some integers $x,y$ if and only if
+$N\in\{-3,-1,1,3\}$.
 
 Source: K. Conrad, [*Pell’s equation, II*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/pelleqn2.pdf),
 Example 5.4, p. 11. The five-step matrix certifying every subsequent norm is derived here. -/
