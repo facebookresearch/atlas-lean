@@ -20,10 +20,12 @@ namespace WitnessPadding
 The full field is always a candidate. A leading one prevents stripping further, and an
 all-zero field includes the empty witness among its possible originals.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§6.3, proof of Theorem 6.3.8, p. 210,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. Unlike the source's
-blank marker this alternative padding reuses a data symbol. -/
+Source: defined here. Motivated by A. Maheshwari and M. Smid, Introduction to Theory of
+Computation, 29 August 2024, §6.3, proof of Theorem 6.3.8, p. 210,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, where
+certificates of bounded length are enumerated as fixed-width words over 0, 1 and a separate blank
+symbol, and padding with zero is not considered. This alternative padding reuses a data
+symbol. -/
 def originals : List Bool → List (List Bool)
   | [] => [[]] | true::w => [true::w] | false::w => (false::w)::originals w
 
@@ -31,10 +33,12 @@ def originals : List Bool → List (List Bool)
 The two branches prepend different possible field bits. The zero-width field is present
 once, so histograms of possible original lengths include that boundary case.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§6.3, proof of Theorem 6.3.8, p. 210,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This is the finite
-field space for comparing witness representations. -/
+Source: defined here. Motivated by A. Maheshwari and M. Smid, Introduction to Theory of
+Computation, 29 August 2024, §6.3, proof of Theorem 6.3.8, p. 210,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, where
+certificates of bounded length are enumerated as fixed-width words over 0, 1 and a separate blank
+symbol, and padding with zero is not considered. This is the finite field space for
+comparing witness representations. -/
 def fields : Nat → List (List Bool)
   | 0 => [[]] | n+1 => (fields n).map (false::·) ++ (fields n).map (true::·)
 
@@ -44,11 +48,11 @@ which pad to that field without truncation. A multiplicity of $j+1$ occurs for $
 fields when $j<n$, for one field when $j=n$, and for none when $j>n$. Thus the all-zero
 field has the largest ambiguity, even though it carries no set bit.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§6.3, proof of Theorem 6.3.8, p. 210,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The text bounds a
-search over bounded-length certificates using a separate blank. This census concerns an
-intentionally different binary encoding. -/
+Source: derived here. Motivated by A. Maheshwari and M. Smid, Introduction to Theory of
+Computation, 29 August 2024, §6.3, proof of Theorem 6.3.8, p. 210,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>, where
+certificates of bounded length are enumerated as fixed-width words over 0, 1 and a separate blank
+symbol, and padding with zero is not considered. -/
 theorem fibers (y : List Bool) (n j : Nat) :
     (originals y).Nodup ∧ (∀ w, w ∈ originals y ↔ w.length≤y.length ∧
       List.replicate (y.length-w.length) false++w=y) ∧
