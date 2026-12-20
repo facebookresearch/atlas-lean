@@ -830,7 +830,9 @@ private theorem decoded_rows_mapM_length_le (blocks : List (List Bool))
         simp only [List.map_cons, List.flatten_cons, List.length_append, length_delimit]
         omega
 
-private theorem decoded_rows_encode_length_le {x : List Bool} {rows : List (List ℕ)}
+/-- For any successful decoding of a list of lists of naturals, its canonical encoding
+uses at most three times the number of input bits. -/
+theorem decoded_rows_encode_length_le {x : List Bool} {rows : List (List ℕ)}
     (h : bitDecode x = some rows) : (bitEncode rows).length ≤ 3 * x.length := by
   change (undelimitBlocks x).bind (List.mapM bitDecode) = _ at h
   obtain ⟨blocks, hb, hr⟩ := Option.bind_eq_some_iff.mp h

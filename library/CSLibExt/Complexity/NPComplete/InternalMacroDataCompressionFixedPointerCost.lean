@@ -14,7 +14,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian.Internal.VerifierSpec
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -329,7 +329,9 @@ private theorem sound {h : ℕ} {i : Input} {z : Cert} (hh : 2 ≤ h) (ha : Acce
 open Cslib.Complexity.PermutationConsensus.BlockMedianInternal.Machine.WireSemantics
   (encode_append)
 
-private theorem enc_chunks (D : Chunks) :
+/-- The framed size of a list of lists of naturals is twice the framed size of its
+flattening plus one delimiter bit per inner list. -/
+public theorem enc_chunks (D : List (List ℕ)) :
     (bitEncode D).length = 2 * (bitEncode D.flatten).length + D.length := by
   induction D with
   | nil => rfl
@@ -418,8 +420,10 @@ open Cslib.Complexity.PolynomialEncoding.StreamScan
 
 private abbrev Bits := List Bool
 
-private theorem decoded_append {α : Type} [MetaMathlibExt.BitstringEncoding α]
-    {a b : Bits} {u v : List α} (ha : bitDecode a = some u) (hb : bitDecode b = some v) :
+/-- Concatenating two successfully decoded list encodings gives an encoding of their
+concatenation, even if the given element encodings are not canonical. -/
+public theorem decoded_append {α : Type} [MetaMathlibExt.BitstringEncoding α]
+    {a b : List Bool} {u v : List α} (ha : bitDecode a = some u) (hb : bitDecode b = some v) :
     bitDecode (a ++ b) = some (u ++ v) := by
   change (undelimitBlocks a).bind (List.mapM bitDecode) = some u at ha
   obtain ⟨ps, hp, hm⟩ := Option.bind_eq_some_iff.mp ha
@@ -451,8 +455,11 @@ private theorem decoded_flatten {α : Type} [MetaMathlibExt.BitstringEncoding α
     rw [blocks_frame, h, List.nil_append, List.append_nil]
     exact decoded_append hd ih
 
-private theorem all2_iff {α β : Type} [MetaMathlibExt.BitstringEncoding α]
-    [MetaMathlibExt.BitstringEncoding β] {P : Bits → Bits → Bits → Bool} {c a b : Bits}
+/-- On two successfully decoded lists, `all2` checks `List.Forall₂ Q` if, with the given
+context, its predicate tests `Q` on every pair of successfully decoded elements. -/
+public theorem all2_iff {α β : Type} [MetaMathlibExt.BitstringEncoding α]
+    [MetaMathlibExt.BitstringEncoding β] {P : List Bool → List Bool → List Bool → Bool}
+    {c a b : List Bool}
     {u : List α} {v : List β} (ha : bitDecode a = some u) (hb : bitDecode b = some v)
     (Q : α → β → Prop) (hp : ∀ x y i j, bitDecode x = some i → bitDecode y = some j →
       (P c x y = true ↔ Q i j)) : all2 P c a b = true ↔ List.Forall₂ Q u v := by
@@ -462,10 +469,13 @@ private theorem all2_iff {α β : Type} [MetaMathlibExt.BitstringEncoding α]
     List.forall₂_iff_zip, Bool.and_eq_true, decide_eq_true_iff, List.all_eq_true]
   simp only [Prod.forall, decide_eq_true_iff]
 
-private def eqWord (x y : Bits) :=
+/-- Compare two framed lists of naturals by decoded value, rejecting incomplete frames. -/
+@[expose] public def eqWord (x y : List Bool) :=
   all2 (fun _ a b => decide (decodeNat a = decodeNat b)) [] x y
 
-private def eqChunks (x y : Bits) := all2 (fun _ => eqWord) [] x y
+/-- Compare two framed lists of lists of naturals by decoded value, rejecting incomplete
+frames at either level. -/
+@[expose] public def eqChunks (x y : List Bool) := all2 (fun _ => eqWord) [] x y
 
 private theorem eqWord_iff {x y : Bits} {a b : List ℕ} (hx : bitDecode x = some a)
     (hy : bitDecode y = some b) : eqWord x y = true ↔ a = b := by
@@ -473,7 +483,8 @@ private theorem eqWord_iff {x y : Bits} {a b : List ℕ} (hx : bitDecode x = som
   rw [all2_iff hx hy Eq (fun _ _ _ _ ha hb => by
     simp only [Option.some.inj ha, Option.some.inj hb, decide_eq_true_iff]), List.forall₂_eq_eq_eq]
 
-private theorem eqChunks_iff {x y : Bits} {a b : Chunks} (hx : bitDecode x = some a)
+/-- On encodings of lists of lists of naturals, `eqChunks` accepts exactly equal values. -/
+public theorem eqChunks_iff {x y : List Bool} {a b : List (List ℕ)} (hx : bitDecode x = some a)
     (hy : bitDecode y = some b) : eqChunks x y = true ↔ a = b := by
   unfold eqChunks
   rw [all2_iff (P := fun _ => eqWord) hx hy Eq (fun _ _ _ _ ha hb => eqWord_iff ha hb),
@@ -551,7 +562,9 @@ private theorem polyWord {x y : Bits → Bits} (hx : IsPolyTime x) (hy : IsPolyT
   apply polyAll2 _ (polyConst []) hx hy
   exact polyNatEq (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame)
 
-private theorem polyChunks {x y : Bits → Bits} (hx : IsPolyTime x) (hy : IsPolyTime y) :
+/-- Comparing the outputs of two polynomial-time bitstring maps with `eqChunks` takes
+polynomial time. -/
+public theorem polyChunks {x y : List Bool → List Bool} (hx : IsPolyTime x) (hy : IsPolyTime y) :
     IsPolyTime fun b => eqChunks (x b) (y b) := by
   unfold eqChunks
   apply polyAll2 _ (polyConst []) hx hy
