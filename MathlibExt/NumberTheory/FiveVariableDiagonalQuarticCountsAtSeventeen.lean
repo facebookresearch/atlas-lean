@@ -510,7 +510,7 @@ type $(1,1,1,2)$, where it is $17^4$; exactly 245760 vectors $a$ of nonzero coef
 have $17^2\mid N_0(a)$.
 
 Source: Pete L. Clark, *Number Theory: A Contemporary Introduction* (2018),
-[Chapter 14, §§1–3, pp. 177–185](http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=177).
+[Chapter 14, §§1–3, pp. 177–185](http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=177) (not read; unverified).
 Clark discusses divisibility of finite-field zero counts; the quartic census is derived here.
 -/
 public theorem zero_counts_of_diagonal_quartics_in_five_variables_over_the_field_of_order_17 :
