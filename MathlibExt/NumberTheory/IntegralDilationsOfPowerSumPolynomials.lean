@@ -20,10 +20,16 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace FriendlyPowerSums
 open Polynomial
+/-- Indices $0,\dots,19$, standing for the exponents $k=1,\dots,20$. -/
 public abbrev I := Fin 20
+/-- The exponent $k=i+1$ of index `i`. -/
 public def exponent (i : I) := i.val+1
+/-- Table of values for $k=1,\dots,20$; the main theorem shows that `C m * F i` has integer
+coefficients exactly when `denominator i` divides `m`. -/
 public def denominator : I → ℕ := ![2,6,4,30,12,42,24,90,20,66,24,2730,420,90,48,510,180,3990,
     840,6930]
+/-- Table of values for $k=1,\dots,20$; the main theorem shows that each is the product of the
+distinct primes of `denominator i`. -/
 public def dilation : I → ℕ := ![2,6,2,30,6,42,6,30,10,66,6,2730,210,30,6,510,30,3990,210,2310]
 private def coeffs1 : List ℚ := [0,1/2,1/2]
 private def coeffs2 : List ℚ := [0,1/6,1/2,1/3]
@@ -59,6 +65,8 @@ private def coeffs (i : I) := (#[coeffs1,coeffs2,coeffs3,coeffs4,coeffs5,coeffs6
 private noncomputable def pol : List ℚ → ℚ[X]
   | [] => 0
   | a::l => C a+X*pol l
+/-- The power-sum polynomial $F_k$ with $k=$ `exponent i`, given by a table of its rational
+coefficients. -/
 public noncomputable def F (i : I) := pol (coeffs i)
 private def add : List ℚ → List ℚ → List ℚ
   | [],l => l
@@ -164,6 +172,7 @@ private lemma mult (i : I) (m : ℕ) (pos : m ≠ 0) : (F i).comp (C (m:ℚ)*X)�
 private noncomputable def affine (m : ℕ) (r : ℤ) : ℚ[X] := C (m:ℚ)*X+C (r:ℚ)
 private lemma affMem (m : ℕ) (r : ℤ) : affine m r∈𝒵 :=
   (𝒵).add_mem ((𝒵).mul_mem (intC (m:ℤ)) intX) (intC r)
+/-- The polynomial $F_k(mX+r)-F_k(r)$ with $k=$ `exponent i`. -/
 public noncomputable def translated (i : I) (m : ℕ) (r : ℤ) : ℚ[X] :=
   (F i).comp (C (m:ℚ)*X+C (r:ℚ))-C ((F i).eval (r:ℚ))
 private lemma translateStep (i : I) (m : ℕ) (r : ℤ) : translated i m (r+1)-translated i m
