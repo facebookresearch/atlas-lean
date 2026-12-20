@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/cartan-hadamard-conjecture/conjecture.md"}], "id": "af_021f8cb296d5d2027dac65da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.CartanHadamardConjectureWanted.conjecture"}}]}

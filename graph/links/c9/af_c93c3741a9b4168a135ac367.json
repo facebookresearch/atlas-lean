@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/stochastic-biochemical-dynamics/robust-synchronization-of-stochastic-genetic-oscillators/state.md"}], "id": "af_c93c3741a9b4168a135ac367", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.HamiltonJacobiNoiseFilteringWanted.State"}}]}

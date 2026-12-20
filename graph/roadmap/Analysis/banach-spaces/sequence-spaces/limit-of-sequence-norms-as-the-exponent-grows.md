@@ -11,11 +11,11 @@ The limit is through finite real exponents; the supremum on the right is the nor
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): counting measure makes the finite-exponent norm a sum over coordinates and the essential supremum an ordinary supremum. The measure of all indices is infinite.
-- [Real power of a real number](../../special-functions/elementary-transcendental-functions/real-powers/rpow.md): only nonnegative coordinate moduli are raised to real positive powers, so a zero coordinate contributes zero for every exponent used here.
+- [Real power of a real number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md): only nonnegative coordinate moduli are raised to real positive powers, so a zero coordinate contributes zero for every exponent used here.
 
 ## Proof depends on
 
-- [Real powers of a base at most one decrease with the exponent](../../special-functions/elementary-transcendental-functions/real-powers/rpow-le-rpow-of-exponent-ge.md): write $M=\sup_j |a_j|$. Each $|a_j|^{p_0}$ is bounded by the sum of all the $p_0$-powers, so $M<\infty$. If $M=0$ there is nothing to prove. Otherwise $b_j=|a_j|/M$ lies in $[0,1]$, and $b_j^p\le b_j^{p_0}$ for $p\ge p_0$, also when $b_j=0$. Thus $C=\sum_j b_j^{p_0}$ is finite and bounds every such power sum. Taking $p$th roots gives $\|a\|_p\le M C^{1/p}$. Conversely $\|a\|_p\ge |a_j|$ for every $j$, hence $M\le\|a\|_p$. Since $C>0$ and $C^{1/p}=\exp((\log C)/p)\to1$, the bounds give the limit.
+- [Real powers of a base at most one decrease with the exponent](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-le-rpow-of-exponent-ge.md): write $M=\sup_j |a_j|$. Each $|a_j|^{p_0}$ is bounded by the sum of all the $p_0$-powers, so $M<\infty$. If $M=0$ there is nothing to prove. Otherwise $b_j=|a_j|/M$ lies in $[0,1]$, and $b_j^p\le b_j^{p_0}$ for $p\ge p_0$, also when $b_j=0$. Thus $C=\sum_j b_j^{p_0}$ is finite and bounds every such power sum. Taking $p$th roots gives $\|a\|_p\le M C^{1/p}$. Conversely $\|a\|_p\ge |a_j|$ for every $j$, hence $M\le\|a\|_p$. Since $C>0$ and $C^{1/p}=\exp((\log C)/p)\to1$, the bounds give the limit.
 
 ## Related topics
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/equivariant-section-weights/section-coaction.md"}], "id": "af_9f0fa9006e2fe9e8bc8390a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EquivariantSectionWeights.SectionCoaction"}}]}

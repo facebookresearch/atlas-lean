@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/relative-homological-algebra/comparison-of-relative-resolutions/null-succ.md"}], "id": "af_f0ebf064efd6f5ab284ee76d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.nullSucc"}}]}

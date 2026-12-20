@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/kogge-stone-adder/cla-program.md"}], "id": "af_d7d13f5592bdfac4ffe079ee", "object": [{"location": {"declaration": "Cslib.Circuits.CarryLookahead.claProgram"}}]}

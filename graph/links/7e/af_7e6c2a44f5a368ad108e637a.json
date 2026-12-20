@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/generalized-eigenspaces-of-ab-and-ba/gen-eigenspace-comp-map.md"}], "id": "af_7e6c2a44f5a368ad108e637a", "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Eigenspace.MulComm.End.genEigenspaceCompMap"}}]}

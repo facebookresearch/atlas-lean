@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/quantitative-temporal-logics/until-score-le.md"}], "id": "af_784bf537862af2bf91cbf3bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Discounted.untilScore_le"}}]}

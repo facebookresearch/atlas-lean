@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/bridgeland-stability/is-zero-of-charge-zero.md"}], "id": "af_f598e1c424197be6e9b4424d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.BridgelandStability.StabilityCondition.isZero_of_charge_zero"}}]}

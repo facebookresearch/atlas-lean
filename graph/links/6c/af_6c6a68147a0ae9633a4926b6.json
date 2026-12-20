@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/eulerian-derivative.md"}], "id": "af_6c6a68147a0ae9633a4926b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.ReactionDiffusionGrowingManifoldWanted.eulerianDerivative"}}]}

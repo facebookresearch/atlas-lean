@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/sverdrup-balance/sverdrup-zero-curl.md"}], "id": "af_5573c89c0a54c427cd02edd4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.sverdrup_zero_curl"}}]}

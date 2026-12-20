@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/rayleigh-quotient-algebra-map-sub.md"}], "id": "af_483cd824d264bb1895cef8d5", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.SelfAdjointSpectrumBounds.rayleighQuotient_algebraMap_sub"}}]}

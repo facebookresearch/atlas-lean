@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-7-4-code/hamming-crc-and-reed-solomon-codec-instances/encoding.md"}], "id": "af_a8e2c3d25eb2151e8da24361", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.Hamming74.encoding"}}]}

@@ -13,16 +13,16 @@ where $\tau_{ij} = d_{ij} / v_{\mathrm{cond}} \ge 0$ are tract-length conduction
 ## Depends on
 
 - [Axonal conduction-delay phase shift in weakly coupled neural oscillators](conduction-delay-phase-lag-shift-in-oscillators.md)
-- [Weighted Laplacian of a multigraph](../../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
-- [Pos Semidef Laplacian](../../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
-- [Rank Laplacian add Card connected Compon](../../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/rank-laplacian-add-card-connected-compon.md)
+- [Weighted Laplacian of a multigraph](../../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
+- [Pos Semidef Laplacian](../../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
+- [Rank Laplacian add Card connected Compon](../../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/rank-laplacian-add-card-connected-compon.md)
 
 ## Proof depends on
 
 - [Axonal conduction-delay phase shift in weakly coupled neural oscillators](conduction-delay-phase-lag-shift-in-oscillators.md)
-- [Weighted Laplacian of a multigraph](../../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
-- [Pos Semidef Laplacian](../../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
-- [Rank Laplacian add Card connected Compon](../../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/rank-laplacian-add-card-connected-compon.md)
+- [Weighted Laplacian of a multigraph](../../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
+- [Pos Semidef Laplacian](../../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
+- [Rank Laplacian add Card connected Compon](../../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/rank-laplacian-add-card-connected-compon.md)
 
 ## Expansion
 
