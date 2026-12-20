@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/automaton-semigroups/primrec-pred-word-problem.md"}], "id": "af_b4bb2e86af40d2c12676a296", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.AutomatonSemigroupWanted.primrecPred_wordProblem"}}]}
