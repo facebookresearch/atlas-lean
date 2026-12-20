@@ -34,6 +34,19 @@ There is a unique $b_*\ge1$ with $H(b_*)=|\eta|$. The heat profile has two local
 - [Derivative of the hyperbolic tangent](../../../special-functions/elementary-transcendental-functions/inverse-hyperbolic-functions/has-deriv-at-tanh.md)
 - [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page stating that the $x$-derivatives of $u$ up to order two are obtained by differentiating the Gaussian kernel under the integral against the finite measure $\mu$, and that $u(t,\cdot)$ is positive and $C^2$.
+- A page stating that $\partial_x^2\log u(t,x)=\operatorname{Var}_{\nu}(Y)/(2\kappa t)^2-1/(2\kappa t)$, where $\nu$ is the probability measure with density proportional to $e^{-(x-y)^2/(4\kappa t)}$ against $\mu$ and $Y(y)=y$.
+- A page stating that a probability measure on $[a,a+D]$ has variance at most $D^2/4$, with equality exactly for equal masses at the two endpoints; the real-number case is [Weighted Bhatia–Davis inequality for real numbers](../../../inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/weighted-bhatia-davis.md).
+- A page stating that a positive $C^2$ function on $\mathbb R$ is log-concave exactly when the second derivative of its logarithm is $\le0$ everywhere; [Concavity from an antitone derivative](../../../convex-analysis-and-variations/first-order-conditions-for-convexity/concavity-from-a-nonincreasing-derivative.md) gives one direction.
+- A page stating that for two positive endpoint masses the profile equals a positive constant times $e^{-bz^2/2}\cosh(bz+\eta)$, with $z$ the coordinate centred at the midpoint and scaled by $D/2$.
+- A page classifying, for $b>0$, the solutions in $(-1,1)$ of $\operatorname{artanh}z-bz=\eta$ and the sign of $\eta-(\operatorname{artanh}z-bz)$, using [`artanh` is odd](../../../special-functions/elementary-transcendental-functions/inverse-hyperbolic-functions/artanh-neg-eq-neg-artanh.md) and [`artanh` blows up at `1`](../../../special-functions/elementary-transcendental-functions/inverse-hyperbolic-functions/tendsto-artanh-nhds-lt-one.md).
+- A page stating that $H$ is continuous and strictly increasing on $[1,\infty)$ with $H(1)=0$, $H'(b)=q(b)$ for $b>1$ and $H(b)\to\infty$, so that $b_*$ exists and is unique.
+- A page stating that $e^{-z^2/2}\cosh z=1-z^4/12+O(z^6)$ near $z=0$.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=116), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.2.1, (3.2.2)–(3.2.3), printed p. 106, for the line Gaussian and its convolution formula for initial function data, the convention used above with the measure $\mu$ as initial data. The main result is derived here.
