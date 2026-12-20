@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/markov-decision-processes/gittins-index-eq-inv-mul-vec.md"}], "id": "af_9f64be706ed4f628ac38642a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.MarkovArm.gittinsIndex_eq_inv_mulVec"}}]}

@@ -1,0 +1,26 @@
+# Pencil puzzles and Latin square completion
+
+Shading, loop and placement puzzles on grids such as Akari, Heyawake, Kurodoko, Nonogram, Shakashaka, Slither Link and Yosenabe, and completion of Latin squares, Sudoku and N-queens.
+
+- [Akari](akari/README.md)
+- [Battleships puzzle](battleships-puzzle/README.md)
+- [Choco Banana](choco-banana/README.md)
+- [Dosun-Fuwari](dosun-fuwari/README.md)
+- [Five Cells](five-cells/README.md)
+- [Hexagonal Slither Link](hexagonal-slither-link/README.md)
+- [Heyawake](heyawake/README.md)
+- [Hotaru Beam](hotaru-beam/README.md)
+- [Corral (Bag)](corral-bag/README.md)
+- [Country Road](country-road/README.md)
+- [Deltoidal trihexagonal Slither Link](deltoidal-trihexagonal-slither-link/README.md)
+- [Latin square completion](latin-square-completion/README.md)
+- [N-queens completion](n-queens-completion/README.md)
+- [Nonogram](nonogram/README.md)
+- [Pencil puzzles](pencil-puzzles/README.md)
+- [Shakashaka](shakashaka/README.md)
+- [Slither Link](slither-link/README.md)
+- [Sudoku](sudoku/README.md)
+- [Yosenabe](yosenabe/README.md)
+- [Kurodoko](kurodoko/README.md)
+- [Magnets](magnets/README.md)
+- [Makaro](makaro/README.md)

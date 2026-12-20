@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/tag-systems/length-of-step.md"}], "id": "af_7eb54372d152a42865c67ed3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.TagSystem.length_of_step"}}]}

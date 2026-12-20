@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/transport-and-change-of-base/point-function-transport/point-function-apply.md"}], "id": "af_2fa77612e2272c25efee4cc1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedPointFunctionTransport.point_function_apply"}}]}

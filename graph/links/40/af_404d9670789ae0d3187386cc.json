@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/associator-of-the-derived-tensor/right-bracket-contraction-is-iso.md"}], "id": "af_404d9670789ae0d3187386cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.DerivedTensorSource.rightBracketContraction_isIso"}}]}

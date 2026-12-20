@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/fisher-s-exact-test/cond-measure-real-eq-hypergeometric-real.md"}], "id": "af_024e1cde93f35ce7acc029f8", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.ExactTests.cond_measureReal_eq_hypergeometricReal"}}]}

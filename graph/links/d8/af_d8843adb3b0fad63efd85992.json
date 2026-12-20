@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/bgtind-kappa-models/exact-sequence.md"}], "id": "af_d8843adb3b0fad63efd85992", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.BGTIndKappaModels.SigmaKappaSource.exactSequence"}}]}

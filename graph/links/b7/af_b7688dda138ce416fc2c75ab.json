@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/finite-population-survey-sampling/rand-exp-sq-sample-mean-sub-pop-mean.md"}], "id": "af_b7688dda138ce416fc2c75ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Sampling.randExp_sq_sampleMean_sub_popMean"}}]}

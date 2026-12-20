@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/unary-negation-fragment/fixed-point-operator.md"}], "id": "af_31608acd0bb3354871db81fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UnaryNegation.Formula.fixedPointOperator"}}]}

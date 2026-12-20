@@ -18,10 +18,9 @@ Let $G$ be a finite abelian $p$-group for a prime $p$. If $g\in G$ has maximal o
 - [Correspondence theorem for groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/correspondence-theorem.md)
 - [Quotient group by a normal subgroup](../../../group-basics/quotient-group.md)
 - [Recognition of a group as the direct product of two normal subgroups](../../../group-basics/products-and-standard-examples/internal-direct-product-criterion.md)
+- [An order-p element outside the cyclic subgroup of a maximal-order element](order-p-element-outside-maximal-order-cyclic-subgroup.md)
+- [A maximal-order element preserves its order in the quotient by a disjoint order-p subgroup](maximal-order-element-preserves-order-in-quotient.md)
 
-## Expansion
-
-Proof inputs to attach from Lemma 13.1.9: choosing an order-$p$ subgroup disjoint from the specified cyclic subgroup in the noncyclic case, and preservation of the chosen element’s order in the quotient.
 
 ## Sources
 

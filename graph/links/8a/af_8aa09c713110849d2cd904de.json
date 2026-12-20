@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/generic-attacks-on-hash-functions/offline-dictionary-attack.md"}], "id": "af_8aa09c713110849d2cd904de", "object": [{"location": {"declaration": "Cslib.Crypto.OfflineDictionaryAttack.attack_spec"}}]}

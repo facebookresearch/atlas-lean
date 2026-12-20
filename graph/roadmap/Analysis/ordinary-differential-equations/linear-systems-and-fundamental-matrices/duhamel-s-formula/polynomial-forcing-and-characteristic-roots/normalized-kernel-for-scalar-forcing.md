@@ -13,7 +13,7 @@ as $x_h$ ranges over the homogeneous solutions. For $n=1$ the zero-derivative li
 ## Depends on
 
 - [Characteristic polynomial at the driving exponent](characteristic-polynomial-at-the-driving-exponent.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

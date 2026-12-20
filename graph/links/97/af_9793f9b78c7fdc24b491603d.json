@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/greedy-algorithms-and-matroids/furthest-in-future-caching/cache-lts-valid.md"}], "id": "af_9793f9b78c7fdc24b491603d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OfflineCaching.cacheLTS_valid"}}]}

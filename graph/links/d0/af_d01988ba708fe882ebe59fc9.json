@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/diophantine-approximation/uniform-distribution-metric/three-gap-theorem/fract-sub-eq-one-add-sub-of-lt.md"}], "id": "af_d01988ba708fe882ebe59fc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Int.fract_sub_eq_one_add_sub_of_lt"}}]}

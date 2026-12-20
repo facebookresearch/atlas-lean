@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/minimal-programs/exists-code-dom-singleton.md"}], "id": "af_81d759ad2a7bcc3802040675", "object": [{"location": {"declaration": "Cslib.Decidability.exists_code_dom_singleton"}}]}

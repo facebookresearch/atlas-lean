@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/hold-rate-of-not-is-active.md"}], "id": "af_0f28047e88ff778bf4b2f180", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.SizeDependentBranching.holdRate_of_not_isActive"}}]}
