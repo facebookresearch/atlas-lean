@@ -36,18 +36,23 @@ private lemma cofiberConnecting_rel (i : ℤ) :
   let j : ℤ := i - 1
   have hij : (ComplexShape.down ℤ).Rel i j := cofiberConnecting_rel i
   have hj : (ComplexShape.down ℤ).Rel j (j - 1) := cofiberConnecting_rel j
-  let x₃ : Z.cycles i ⟶ Z.X i := Z.iCycles i
+  let x₃ : Z.cycles i ⟶ F.X j := Z.iCycles i
   let x₂ : Z.cycles i ⟶ (homotopyCofiber φ).X i :=
     x₃ ≫ homotopyCofiber.inlX φ j i hij
   let x₁ : Z.cycles i ⟶ G.X j := x₃ ≫ φ.f j
-  have hx₃ : x₃ ≫ Z.d i j = 0 := Z.iCycles_d i j
+  have hx₃ : x₃ ≫ Z.d i j = 0 := by
+    change Z.iCycles i ≫ Z.d i j = 0
+    exact Z.iCycles_d i j
+  have hx₃_read : x₃ = cofiberShiftCycleMap F i ≫ F.iCycles j := by
+    change (cofiberShift F).iCycles i =
+      cofiberShiftCycleMap F i ≫ F.iCycles (i - 1)
+    exact (cofiberShiftCycleMap_i F i).symm
   have hx₂ : x₂ ≫ (cofiberSequence φ).g.f i = x₃ := by
     change (x₃ ≫ homotopyCofiber.inlX φ j i hij) ≫
       homotopyCofiber.fstX φ i j hij = x₃
     rw [Category.assoc, homotopyCofiber.inlX_fstX, Category.comp_id]
   have hF : x₃ ≫ F.d j (j - 1) = 0 := by
-    change (cofiberShift F).iCycles i ≫ F.d (i - 1) ((i - 1) - 1) = 0
-    rw [← cofiberShiftCycleMap_i F i, Category.assoc, F.iCycles_d, Limits.comp_zero]
+    rw [hx₃_read, Category.assoc, F.iCycles_d, Limits.comp_zero]
   have hx₁ : x₁ ≫ (cofiberSequence φ).f.f j =
       x₂ ≫ (cofiberSequence φ).X₂.d i j := by
     have hneg : x₃ ≫ (-F.d j (j - 1) ≫
@@ -81,9 +86,18 @@ private lemma cofiberConnecting_rel (i : ℤ) :
     change x₃ ≫ φ.f j =
       (cofiberShiftCycleMap F i ≫ cyclesMap φ j) ≫ G.iCycles j
     rw [Category.assoc, HomologicalComplex.cyclesMap_i,
-      ← Category.assoc, cofiberShiftCycleMap_i]
+      ← Category.assoc, ← hx₃_read]
+  have hx₁_zero : x₁ ≫ G.d j (j - 1) = 0 := by
+    change (x₃ ≫ φ.f j) ≫ G.d j (j - 1) = 0
+    rw [Category.assoc, φ.comm j (j - 1), ← Category.assoc,
+      hF, Limits.zero_comp]
   have h := (cofiberSequence_shortExact φ).δ_eq i j hij x₃ hx₃ x₂ hx₂ x₁ hx₁
     (j - 1) (ComplexShape.next_eq' (ComplexShape.down ℤ) hj)
+  change Z.liftCycles (i := i) x₃ j
+      (ComplexShape.next_eq' (ComplexShape.down ℤ) hij) hx₃ ≫
+      Z.homologyπ i ≫ (cofiberSequence_shortExact φ).δ i j hij =
+    G.liftCycles (i := j) x₁ (j - 1)
+      (ComplexShape.next_eq' (ComplexShape.down ℤ) hj) hx₁_zero ≫ G.homologyπ j at h
   rw [hlift₃, Category.id_comp, hlift₁] at h
   have hπ : Z.homologyπ i ≫ (cofiberSequence_shortExact φ).δ i j hij =
       Z.homologyπ i ≫ ((cofiberShiftHomologyIso F i).hom ≫ homologyMap φ j) := by
