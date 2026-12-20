@@ -20,14 +20,15 @@ open scoped BigOperators
 /-- **Pairwise agreement on common Walsh frequencies is exactly the criterion for gluing.**
 A finite family of blocks prescribes tables with no frequencies outside the respective
 blocks. These are simultaneous coordinate projections of a real cube table exactly when
-they agree on each common frequency. A solution fixes precisely the covered coefficients;
-setting the other coefficients to zero is the unique solution of least mean square.
+they agree on each common frequency. In that case there is a solution such that the solutions
+are exactly the tables with its coefficients on every covered frequency, and its mean square is
+strictly smaller than that of every other solution.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.28, p. 88, asks for the expansion of the projection keeping a
 subset of coordinates. For an arbitrary finite family of blocks and Fourier-projected real
-tables, the pairwise consistency criterion, full solution set and unique minimum-energy
-extension are proved here. -/
+tables, the pairwise consistency criterion, full solution set and the solution of strictly least
+mean square are proved here. -/
 theorem compatible_walsh_projection_gluing {n : ℕ} (F : Finset (Finset (Fin n)))
     (g : Finset (Fin n) → BoolCube n → ℝ)
     (locality : ∀ R ∈ F, ∀ S : Finset (Fin n), ¬S⊆R → boolFourierCoeff n (g R) S=0) :
