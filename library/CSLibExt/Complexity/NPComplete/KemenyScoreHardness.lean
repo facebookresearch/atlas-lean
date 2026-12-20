@@ -10,9 +10,10 @@ module
 
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.KeyTheorems.PHCollapse
 public import CSLibExt.Complexity.NPComplete.KemenyScoreDefs
+public import CSLibExt.Computability.Complexity.Karp.Color
 import CSLibExt.Algorithms.Lean.Graph.Kosaraju
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.MapFirst
@@ -39,7 +40,8 @@ open Cslib.Algorithms.Lean.StronglyConnectedComponents.KosarajuInternal (idxOf_r
 open Cslib.Complexity.Karp
 open BitstringEncoding
 
-private abbrev Arc := ℕ × ℕ
+/-- An ordered pair of natural numbers representing the endpoints of an arc. -/
+public abbrev Arc := ℕ × ℕ
 
 -- The two extra names make the baseline (the number of unordered pairs minus one)
 -- a polynomial with nonnegative coefficients, even for the empty graph.
@@ -363,9 +365,16 @@ open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polySize polyLengthLe polyConst)
 open Polynomial (X C)
 
-private def unary (n : ℕ) := List.replicate n false
-private def pack (a b : Bits) := delimit a ++ b
-private def frames {α : Type} (code : α → Bits) (xs : List α) :=
+/-- The unary word for a natural number `n` consists of `n` zero bits. -/
+@[expose] public def unary (n : ℕ) := List.replicate n false
+
+/-- Pack two words by prefixing each bit of the first with a one, then appending a zero
+and the second word unchanged. -/
+@[expose] public def pack (a b : Bits) := delimit a ++ b
+
+/-- Given a bit-string code for each element, concatenate the codes of the list in order,
+prefixing each bit by a one and terminating each code with a zero. -/
+@[expose] public def frames {α : Type} (code : α → Bits) (xs : List α) :=
   xs.flatMap fun x => delimit (code x)
 
 -- The first frame holds the context and the remaining input. A second frame pays for
@@ -478,48 +487,67 @@ private theorem polyCollect {f : Bits → Bits} (hf : IsPolyTime f) (rev : Bool)
     simp only [state, pack, List.length_append, length_delimit]; omega)]
   cases rev <;> simp [state, pack, joinChunk]
 
--- Track only the action on the promised family of inputs. Each witness is still a
--- total polynomial-time function on *all* strings, including malformed ones.
-private def Emits {α : Type} (src dst : α → Bits) :=
+/-- For bit-string families `src` and `dst` on the same type, `Emits src dst` means that
+one total polynomial-time function sends `src x` to `dst x` for every `x`. Its output
+outside the range of `src` is unspecified. -/
+@[expose] public def Emits {α : Type} (src dst : α → Bits) :=
   ∃ f : Bits → Bits, IsPolyTime f ∧ ∀ a, f (src a) = dst a
 
 section
 variable {α β : Type} {s a b : α → Bits}
 
-private theorem Emits.self (s : α → Bits) : Emits s s := ⟨id, isPolyTime_id, fun _ => rfl⟩
+/-- Every family of bit strings can emit itself in polynomial time. -/
+public theorem Emits.self (s : α → Bits) : Emits s s := ⟨id, isPolyTime_id, fun _ => rfl⟩
 
 private theorem Emits.const (s : α → Bits) (c : Bits) : Emits s (fun _ => c) :=
   ⟨_, polyConst c, fun _ => rfl⟩
 
-private theorem Emits.append (ha : Emits s a) (hb : Emits s b) :
+/-- If `s` can emit both `a` and `b` in polynomial time, it can emit their concatenation
+in that order in polynomial time. -/
+public theorem Emits.append (ha : Emits s a) (hb : Emits s b) :
     Emits s fun x => a x ++ b x := by
   obtain ⟨_, hf, h⟩ := ha
   obtain ⟨_, hg, k⟩ := hb
   exact ⟨_, polyAppend hf hg, fun x => by rw [h, k]⟩
 
-private theorem Emits.frame (ha : Emits s a) : Emits s fun x => delimit (a x) := by
+/-- If `s` can emit `a` in polynomial time, it can emit the framed word obtained by
+prefixing each bit of `a` with a one and appending a zero in polynomial time. -/
+public theorem Emits.frame (ha : Emits s a) : Emits s fun x => delimit (a x) := by
   obtain ⟨_, hf, h⟩ := ha
   exact ⟨_, hf.comp polyDelimit, fun x => congrArg delimit (h x)⟩
 
-private theorem Emits.pair (ha : Emits s a) (hb : Emits s b) : Emits s fun x => pack (a x) (b x) :=
+/-- If `s` can emit both `a` and `b` in polynomial time, it can emit their packed pair
+in polynomial time. -/
+public theorem Emits.pair (ha : Emits s a) (hb : Emits s b) : Emits s fun x => pack (a x) (b x) :=
   ha.frame.append hb
 
-private theorem Emits.fst (h : Emits s fun x => pack (a x) (b x)) : Emits s a := by
+/-- If `s` can emit the packed pair of `a` and `b` in polynomial time, it can emit the
+first word `a` in polynomial time. -/
+public theorem Emits.fst (h : Emits s fun x => pack (a x) (b x)) : Emits s a := by
   obtain ⟨_, hf, h⟩ := h
   exact ⟨_, hf.comp polyFirstFrame, fun x => by
     rw [Function.comp_apply, h]; exact firstFrame_delimit ..⟩
 
-private theorem Emits.snd (h : Emits s fun x => pack (a x) (b x)) : Emits s b := by
+/-- If `s` can emit the packed pair of `a` and `b` in polynomial time, it can emit the
+second word `b` in polynomial time. -/
+public theorem Emits.snd (h : Emits s fun x => pack (a x) (b x)) : Emits s b := by
   obtain ⟨_, hf, h⟩ := h
   exact ⟨_, hf.comp polyAfterFrame, fun x => by
     rw [Function.comp_apply, h]; exact afterFrame_delimit ..⟩
 
-private theorem Emits.calcSize {n m : α → ℕ} (hn : Emits s fun x => unary (n x))
+/-- If `s` can emit `n` in unary in polynomial time, and `m` is pointwise equal to a
+fixed polynomial in `n` with natural coefficients, `s` can emit `m` in unary in polynomial time. -/
+public theorem Emits.calcSize {n m : α → ℕ} (hn : Emits s fun x => unary (n x))
     (p : Polynomial ℕ) (h : ∀ x, p.eval (n x) = m x) : Emits s fun x => unary (m x) := by
   obtain ⟨_, hf, he⟩ := hn
   exact ⟨_, hf.comp (polySize p), fun x => by simp [he, unary, h]⟩
 
-private theorem Emits.each {xs : α → List β} {code : β → Bits} {out : α → β → Bits}
+/-- Suppose `s` can emit both the context `a x` and the framed codes of the elements of
+`xs x` in polynomial time. Suppose one polynomial-time map sends the packed pair of `a x`
+and `code y` to `out x y` for all `x` and `y`. For either fixed choice of `rev`, `s` can
+emit in polynomial time the concatenation of these outputs over `xs x`, in reverse order if
+`rev` is true and in the original order otherwise. -/
+public theorem Emits.each {xs : α → List β} {code : β → Bits} {out : α → β → Bits}
     (hc : Emits s a) (hx : Emits s fun x => frames code (xs x))
     (ho : Emits (fun z : α × β => pack (a z.1) (code z.2)) (fun z => out z.1 z.2))
     (rev : Bool) : Emits s fun x =>
@@ -541,7 +569,9 @@ private theorem Emits.each {xs : α → List β} {code : β → Bits} {out : α 
     cases rev <;> simp [joinChunk]
 
 -- On a string of empty frames, the unprocessed suffix is the next index in unary.
-private theorem Emits.range {n : α → ℕ} (hn : Emits s fun x => unary (n x)) :
+/-- If `s` can emit `n` in unary in polynomial time, it can emit the framed unary codes of
+all natural numbers below `n`, in increasing order, in polynomial time. -/
+public theorem Emits.range {n : α → ℕ} (hn : Emits s fun x => unary (n x)) :
     Emits s fun x => frames unary (List.range (n x)) := by
   obtain ⟨_, hi, hi'⟩ := (Emits.const s []).pair hn
   obtain ⟨_, hg, hg'⟩ := polyCollect
@@ -564,7 +594,9 @@ private theorem Emits.range {n : α → ℕ} (hn : Emits s fun x => unary (n x))
 
 -- Run the public unary emitter in raw mode; the counter sees one symbol per input bit.
 open Function TM2Program in
-private theorem Emits.binary {n : α → ℕ} (hn : Emits s fun x => unary (n x)) :
+/-- If `s` can emit `n` in unary in polynomial time, it can emit the canonical binary
+encoding of `n` in polynomial time. -/
+public theorem Emits.binary {n : α → ℕ} (hn : Emits s fun x => unary (n x)) :
     Emits s fun x => bitEncode (n x) := by
   have hb : IsPolyTime (fun z : Bits => encodeNat z.length) := by
     refine Host.isPolyTime_reduction (c := UnaryNat.component false) (cX := .A) (cO := .O)
@@ -585,8 +617,12 @@ end
 
 /-! ### Writing the election -/
 
-private def arcCode (e : Arc) := pack (unary e.1) (unary e.2)
-private def graphInput (g : ℕ × List Arc) := encodeE g.1 g.2
+/-- Encode an arc as a packed pair of unary words, source first and target second. -/
+@[expose] public def arcCode (e : Arc) := pack (unary e.1) (unary e.2)
+
+/-- The 3-COLOR input encoding of a vertex count and an edge list: the count followed by
+both endpoints of each edge in list order, each number written in ones terminated by a zero. -/
+@[expose] public def graphInput (g : ℕ × List Arc) := encodeE g.1 g.2
 
 -- Replace the separators of the unary edge list with the appropriate frame boundaries.
 private def parseStep : Option Bool → Bool → Option Bool × Bits
@@ -597,7 +633,10 @@ private def parseStep : Option Bool → Bool → Option Bool × Bits
   | some true, true => (some true, [true, false])
   | some true, false => (some false, [false])
 
-private theorem parseGraph : Emits graphInput fun g => pack (unary g.1) (frames arcCode g.2) := by
+/-- For every vertex count and edge list, a single polynomial-time map converts the
+3-COLOR encoding to a packed pair of the unary count and the framed arc codes in list
+order. No bound on the endpoints or distinctness assumption is required. -/
+public theorem parseGraph : Emits graphInput fun g => pack (unary g.1) (frames arcCode g.2) := by
   let read := scan parseStep (fun _ => [])
   have second (v : ℕ) (xs : Bits) : read (some true) (List.replicate v true ++ false :: xs) =
       delimit (unary v) ++ read (some false) xs := by
