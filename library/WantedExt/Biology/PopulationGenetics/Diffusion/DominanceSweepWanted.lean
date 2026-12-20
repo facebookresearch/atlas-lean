@@ -202,27 +202,4 @@ theorem_wanted explosionTime_mean (Ω : Type) [mΩ : MeasurableSpace Ω] (ℱ : 
     Integrable (fun ω => (explosionTime Y ω : ℝ)) μ ∧
       ∫ ω, (explosionTime Y ω : ℝ) ∂μ = 4 * Real.catalanConstant / √π
 
-/-- **The rescaled recessive sweep duration converges to the explosion time.** Let `h = 0`.
-For every sample space `Ω` and every family of filtrations `ℱ_α`, probability measures `μ_α`
-and processes `X_α` such that, for every `α > 0`, `X_α` solves the martingale problem for
-`conditionedSweepDrift α 0` with `X_α 0 = 0` almost surely, and for every sample space `Ω'`,
-filtration `𝒢`, probability measure `ν` and process `Y` solving `IsExplodingSolution 𝒢 ν Y`
-with `Y 0 = 0` almost surely, `√α T*_α` converges in distribution to `T_Y*` as `α → ∞`, where
-`T*_α = fixationTime X_α` and `T_Y* = explosionTime Y`: for every bounded continuous
-`g : ℝ → ℝ`, `E[g (√α T*_α)] → E[g (T_Y*)]`.
-
-Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
-alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
-Lemma 6.3, equation (6.9). -/
-theorem_wanted tendsto_sqrt_mul_fixationTime (Ω : Type) [mΩ : MeasurableSpace Ω]
-    (ℱ : ℝ → Filtration ℝ≥0 mΩ) (μ : ℝ → Measure Ω) (hμ : ∀ α, IsProbabilityMeasure (μ α))
-    (X : ℝ → ℝ≥0 → Ω → ℝ)
-    (hX : ∀ α, 0 < α → IsWrightFisherDriftSolution (conditionedSweepDrift α 0) (ℱ α) (μ α) (X α))
-    (hX0 : ∀ α, 0 < α → ∀ᵐ ω ∂μ α, X α 0 ω = 0) (Ω' : Type) [mΩ' : MeasurableSpace Ω']
-    (𝒢 : Filtration ℝ≥0 mΩ') (ν : Measure Ω') [IsProbabilityMeasure ν] (Y : ℝ≥0 → Ω' → ℝ≥0∞)
-    (hY : IsExplodingSolution 𝒢 ν Y) (hY0 : ∀ᵐ ω ∂ν, Y 0 ω = 0) (g : ℝ → ℝ)
-    (hg : Continuous g) (hgb : ∃ C : ℝ, ∀ t, |g t| ≤ C) :
-    Tendsto (fun α => ∫ ω, g (√α * fixationTime (X α) ω) ∂μ α) atTop
-      (𝓝 (∫ ω, g (explosionTime Y ω) ∂ν))
-
 end WantedExt.Biology.PopulationGenetics.Diffusion.DominanceSweepWanted
