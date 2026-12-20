@@ -8,7 +8,7 @@ The divisor sum reflects the different factorizations of a Fourier index: terms 
 
 ## Statements
 
-- [Divisor sums give the positive Fourier coefficients](divisor-sums-give-the-positive-fourier-coefficie.md) — `EisensteinSeries.E_qExpansion_coeff`.
+- [Divisor sums give the Fourier coefficients at positive indices](divisor-sums-give-the-positive-fourier-coefficie.md) — `EisensteinSeries.E_qExpansion_coeff`.
 
 ## In Mathlib
 
