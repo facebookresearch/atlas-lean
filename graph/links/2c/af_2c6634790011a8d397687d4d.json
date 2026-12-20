@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/linear-multistep-methods/is-explicit-iff.md"}], "id": "af_2c6634790011a8d397687d4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.LinearMultistepData.isExplicit_iff"}}]}

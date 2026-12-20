@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/symmetric-binary-operations/statement.md"}], "id": "af_a040a1c0c3d4370ddf966186", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "IsSymmOp", "module": "Mathlib.Logic.OpClass"}}]}

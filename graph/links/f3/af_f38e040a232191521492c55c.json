@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/scalar-right/inst-complex-module.md"}], "id": "af_f38e040a232191521492c55c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarRight.instComplexModule"}}]}

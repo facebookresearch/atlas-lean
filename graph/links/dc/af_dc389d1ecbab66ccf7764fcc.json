@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/wald-s-equations/wald-s-second-equation/integrable-maximal-stopped-partial-sum-s.md"}], "id": "af_dc389d1ecbab66ccf7764fcc", "object": [{"location": {"declaration": "MathlibExt.Probability.StoppedSumMaximal.integrable_maximal_stopped_partial_sum_sq"}}]}

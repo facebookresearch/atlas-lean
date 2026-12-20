@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/stiffness-method-for-beams-and-frames/beam-stiffness-transpose.md"}], "id": "af_07a27da90704cd1cc00d7637", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.EulerBernoulli.beamStiffness_transpose"}}]}

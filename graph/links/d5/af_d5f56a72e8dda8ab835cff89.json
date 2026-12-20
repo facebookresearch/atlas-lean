@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/signal-processing/fixed-point-fir-filters/fir-fold-succ.md"}], "id": "af_d5f56a72e8dda8ab835cff89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Numerical.FixedPointFIR.firFold_succ"}}]}

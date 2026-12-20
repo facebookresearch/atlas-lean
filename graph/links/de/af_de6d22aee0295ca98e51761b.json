@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/abelian-sandpile-halting-problems/sandpile-adj.md"}], "id": "af_de6d22aee0295ca98e51761b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AbelianSandpileWanted.SandpileAdj"}}]}

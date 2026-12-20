@@ -104,11 +104,6 @@ lemma bc87_prune_step_acyclic {V : Type*} (G : SimpleGraph V) (hacyc : G.IsAcycl
     (G.deleteEdges s).IsAcyclic :=
   hacyc.anti (SimpleGraph.deleteEdges_le s)
 
-lemma bc87_prune_step_degree_le {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (s : Set (Sym2 V)) [DecidableRel (G.deleteEdges s).Adj] (v : V) :
-    (G.deleteEdges s).degree v ≤ G.degree v :=
-  SimpleGraph.degree_le_of_le (SimpleGraph.deleteEdges_le s)
-
 lemma bc87_witness_upperLines_arms_reach {L : ℕ} (hL : 3 ≤ L) (n : ℕ) :
     ∃ a₁ a₂ a₃ : Site 2,
       (∃ z, z ∉ box 2 n ∧ Connected 2 (removeSites (bc61_boxAround 2 L (0 : Site 2)) bc60_upperLines) a₁ z) ∧

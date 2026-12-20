@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/mann-whitney-statistic-and-roc-area/membership-given-size.md"}], "id": "af_54bda8e9e552f95449216505", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.RankedAUC.membershipGivenSize"}}]}

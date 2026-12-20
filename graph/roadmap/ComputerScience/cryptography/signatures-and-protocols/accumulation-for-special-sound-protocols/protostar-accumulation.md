@@ -17,7 +17,7 @@ The accumulator is a relaxed transcript with committed messages, a slack $\mu$ a
 
 - [Error polynomial when folding relaxed degree-d verifier checks](protostar-error-polynomial.md)
 - [Compressing the relaxed verifier output with powers of a challenge](protostar-compressed-verification.md)
-- [Security of the Fiat–Shamir transform](../zero-knowledge-and-arguments/security-of-the-fiatshamir-transform.md)
+- [Security of the Fiat–Shamir transform](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/security-of-the-fiatshamir-transform.md)
 - [Proof-carrying data from NARKs with split accumulation](../incrementally-verifiable-computation-and-pcd/pcd-from-accumulation.md)
 
 ## Sources

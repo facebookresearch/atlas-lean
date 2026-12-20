@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/finite-birth-death-queues/refl-trans-gen-mm1k-rate-matrix.md"}], "id": "af_a88c2402cd0b92d75afde8a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.reflTransGen_mm1kRateMatrix"}}]}

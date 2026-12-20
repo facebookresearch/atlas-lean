@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/parabolic-equations/heat-kernel-duhamel-integral/heat-duhamel-mono.md"}], "id": "af_4f9db1cd6cb4e2fb8cb16593", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.HeatKernel.heatDuhamel_mono"}}]}

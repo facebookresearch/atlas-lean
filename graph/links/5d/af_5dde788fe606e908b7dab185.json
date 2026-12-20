@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/time-timed-smaller-child-of-none.md"}], "id": "af_5dde788fe606e908b7dab185", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.time_timedSmallerChild_of_none"}}]}

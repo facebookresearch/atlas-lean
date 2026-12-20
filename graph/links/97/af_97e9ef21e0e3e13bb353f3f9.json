@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/weighted-threshold-nand/threshold.md"}], "id": "af_97e9ef21e0e3e13bb353f3f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.WeightedThreshold.threshold"}}]}

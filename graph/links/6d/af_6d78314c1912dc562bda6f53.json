@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/zeta-polynomial/zeta-polynomial-eval-nat-cast-eq-zeta-po.md"}], "id": "af_6d78314c1912dc562bda6f53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Poset.zetaPolynomial_eval_natCast_eq_zeta_pow"}}]}

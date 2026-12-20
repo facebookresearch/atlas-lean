@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/equivariant-projective-push-models/localized-push.md"}], "id": "af_d0e3188129ca3ee71e0ff170", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EquivariantProjectivePushModels.localizedPush"}}]}
