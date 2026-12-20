@@ -19,18 +19,13 @@ doi:10.1016/j.ipl.2019.02.006 (arXiv:1810.04379), Section 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.ChromaticIndexRegularComparabilityDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ChromaticIndexRegular
-public import WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChromaticIndexRegularComparability
-
-open MetaMathlibExt.Complexity.NPComplete
 
 /-!
 # CHROMATIC INDEX of k-regular comparability graphs (fixed k ≥ 3) is NP-complete
@@ -58,32 +53,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states the hardness half of NP-completeness described in `WantedExt/README.md`: a
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.ChromaticIndexRegularComparabilityMemNP`; `WellFormed` and
+`chromaticIndexRegularComparabilityDec` live in
+`CSLibExt.Complexity.NPComplete.ChromaticIndexRegularComparabilityDefs`.
 -/
-
-/-- Well-formedness of an instance for the fixed degree `k`: the instance is a well-formed
-instance of CHROMATIC INDEX of `k`-regular graphs (a simple edge list whose graph is
-`k`-regular), and its graph is a comparability graph. -/
-def WellFormed (k : ℕ) (i : ChromaticIndexRegular.ChromaticIndexRegularInstance) : Prop :=
-  ChromaticIndexRegular.WellFormed k i ∧
-    ComparabilityGraphSandwich.IsComparabilityGraph (ChromaticIndexRegular.Graph i)
-
-open Classical in
-/-- CHROMATIC INDEX of `k`-regular comparability graphs, for the fixed `k`, as a decision
-problem over bitstrings. -/
-noncomputable def chromaticIndexRegularComparabilityDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ChromaticIndexRegular.ChromaticIndexRegularInstance) x with
-  | some i => decide (WellFormed k i ∧ ChromaticIndexRegular.ChromaticIndexRegularFeasible k i)
-  | none => false
-
-/-- **CHROMATIC INDEX of k-regular comparability graphs belongs to NP for every fixed `k ≥ 3`.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted chromaticIndexRegularComparability_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
-    chromaticIndexRegularComparabilityDec k ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CHROMATIC INDEX of k-regular comparability graphs for every fixed `k ≥ 3`.**
 The reduction is polynomial-time and preserves the decision on every bit string.
