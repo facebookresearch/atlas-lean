@@ -20,7 +20,12 @@ Prices are announced in increasing rounds. Both bidders answer for both open ite
 any result of that round is revealed. With two bidders, an item can remain open only when
 both stayed. Otherwise it closes permanently, at the posted price if exactly one stayed.
 A strategy can use the earlier public boards. Values are fixed and additive, so there are
-no private signals or economies from owning the two items together.
+no private signals or economies from owning the two items together. Answers on items already
+closed have no effect, and neither bidder sees any current-round answer before submitting its
+own. Against a rival that conditions its answer on the earlier public sale of the other item,
+a deviation can beat truthful bidding (`cross_item_gain`, `exercise_witness`); against rivals whose
+answers depend only on the item and price, or only on that item's own history, truthful
+cutoffs are optimal (`independent_response`, `local_history_response`).
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §14.1, p. 233 (single-item English rule), and Exercise 16.2, p. 297 (two simultaneous auctions and fixed values). The finite public-history convention is specified here; the strategic comparison and numerical outcomes are proved here.
 -/
@@ -33,7 +38,7 @@ namespace MathlibExt.GameTheory.SimultaneousEnglish
 An item is open with both bidders active, closed with no sale, or sold to a specified bidder
 at a recorded price. Bidder and item labels are Boolean, with false denoting the first label.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §14.1, p. 233 (ascending price until one bidder remains). The board states and the treatment of double exits are specified here; their consequences are proved here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §14.1, p. 233 (ascending price until one bidder remains). The board states and the treatment of double exits are specified here. -/
 inductive Lot where
   | live
   | unsold
@@ -42,10 +47,9 @@ inductive Lot where
 /-- **Public-history bidding plan for two clocks.**
 At an announced price, a plan reads the previously recorded prices and resulting boards
 (newest first), the current board, and the item label. It returns whether to stay on that
-item. Answers on items already closed have no effect. Neither bidder sees any current-round
-answer before submitting its own. The comparisons below start with empty history and two open items.
+item.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297 (simultaneous English auctions). The information available to a plan and the results for this strategy space are specified and proved here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297 (simultaneous English auctions). The information available to a plan is specified here. -/
 abbrev Plan := List (ℝ × (Bool → Lot)) → (Bool → Lot) → ℝ → Bool → Bool
 
 /-- **Single-round English allocation at the current price.**
@@ -53,7 +57,7 @@ Given the two stay/exit answers, an open item continues if both stay, is unsold 
 and otherwise is sold to the only remaining bidder at the current price. A closed item
 never changes hands and its price never changes.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §14.1, p. 233 (purchase by the last willing bidder at the posted price). The simultaneous-answer and double-exit conventions and resulting histories are proved here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §14.1, p. 233 (purchase by the last willing bidder at the posted price). The double-exit convention is specified here. -/
 def tick (p : ℝ) (a b : Bool) : Lot → Lot
   | .live => match a, b with
     | true, true => .live
@@ -66,7 +70,7 @@ def tick (p : ℝ) (a b : Bool) : Lot → Lot
 Each item takes its two answers from the same pre-round history and board. Only after both
 item decisions have been collected are the new owners and payments made public.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297 (two concurrent auctions). The round transition and its strategic consequences are formalized and proved here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297 (two concurrent auctions). The simultaneous round transition is specified here. -/
 def round (A B : Plan) (h : List (ℝ × (Bool → Lot))) (s : Bool → Lot) (p : ℝ) : Bool → Lot :=
   fun j => tick p (A h s p j) (B h s p j) (s j)
 
@@ -75,7 +79,7 @@ Process a finite price schedule round by round, recording the price and post-rou
 the public history. If both bidders are still active on an item at the end of the schedule,
 that item is unsold. The examples close both items before this terminal convention matters.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297 (simultaneous English auctions). This finite posted-price execution, history and terminal convention are defined here and the outcome comparisons are proved here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297 (simultaneous English auctions). This finite posted-price execution, history and terminal convention are specified here. -/
 def run (A B : Plan) (h : List (ℝ × (Bool → Lot))) (s : Bool → Lot) : List ℝ → (Bool → Lot)
   | [] => fun j => match s j with | .live => .unsold | z => z
   | p :: ps => let u := round A B h s p; run A B ((p, u) :: h) u ps
@@ -85,14 +89,14 @@ At each open item, stay exactly at prices not exceeding the bidder's fixed value
 item. The plan is independent of history; at equality it stays. For additive values this
 uses the same marginal value regardless of which other item the bidder has already won.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §14.1.1, p. 234 (single-item value cutoff), and Exercise 16.2, p. 297 (truthful bidding question). The inclusive convention and the fixed-value simultaneous comparison are proved here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §14.1.1, p. 234 (single-item value cutoff), and Exercise 16.2, p. 297 (truthful bidding question). The inclusive tie convention is specified here. -/
 noncomputable def cutoff (v : Bool → ℝ) : Plan := fun _ _ p j => decide (p ≤ v j)
 
 /-- **Realized additive utility net of payments.**
 For the specified bidder, sum its values less the prices on its won items; a loss or no sale
 contributes zero. All prices are paid by the designated winner only.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §14.1.1, p. 234 (winner utility), and Exercise 16.2, p. 297 (additive item values). The two-item realized utility and the payoff comparisons are proved here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §14.1.1, p. 234 (winner utility), and Exercise 16.2, p. 297 (additive item values). The two-item realized utility is specified here. -/
 noncomputable def utility (i : Bool) (v : Bool → ℝ) (s : Bool → Lot) : ℝ :=
   ∑ j : Bool, match s j with
     | .sold w p => if w = i then v j - p else 0
@@ -101,10 +105,9 @@ noncomputable def utility (i : Bool) (v : Bool → ℝ) (s : Bool → Lot) : ℝ
 /-- **A rival strategy contingent on the other item's public sale.**
 The second bidder keeps competing for the first item up to its value unless it has already
 won the second. On the second it stays only below a chosen exit price and never above value.
-This is one fixed strategy in both runs; its different first-item answers come from the
-preceding board rather than observation of the other bidder's simultaneous answer.
+Its first-item answer reads the preceding board, not the other bidder's simultaneous answer.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297 asks about dominance but supplies no contingent strategy. This bounded response and its witness histories are constructed and proved here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297, asks to show that truthful bidding is not a dominant strategy but supplies no contingent strategy. This strategy is constructed here. -/
 noncomputable def reactive (v : Bool → ℝ) (exit : ℝ) : Plan := fun _ s p j =>
   if j then decide (p < exit ∧ p ≤ v true) else
     match s true with
@@ -115,7 +118,7 @@ noncomputable def reactive (v : Bool → ℝ) (exit : ℝ) : Plan := fun _ s p j
 On the first item the bidder keeps the truthful value cutoff. It immediately exits the second
 item and cannot reenter. This plan does not condition on any current or past rival action.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297 (truthfulness question). The deviation, including its scope on the first item, is constructed and proved here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297 (truthfulness question). This deviation is constructed here. -/
 noncomputable def yieldSecond (v : Bool → ℝ) : Plan :=
   fun _ _ p j => if j then false else decide (p ≤ v false)
 
@@ -204,7 +207,7 @@ A plan for the first bidder is weakly dominant if, for every fixed plan of the s
 its utility starting from both auctions open is at least that from any replacement plan.
 Values are fixed throughout both executions; neither the rival's plan nor the prices change.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297 (dominance question). The complete-information, public-history version and its failure for the stated values are proved here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.2, p. 297 (asks to show that truthful bidding is not a dominant strategy). The complete-information, public-history notion of dominance is specified here. -/
 def Dominant (v : Bool → ℝ) (ps : List ℝ) (A : Plan) : Prop := ∀ B D : Plan,
   utility false v (run D B [] (fun _ => .live) ps) ≤
     utility false v (run A B [] (fun _ => .live) ps)
@@ -335,8 +338,7 @@ private lemma one_step (v p : ℝ) (r : ℝ → Bool) (ps : List ℝ) (later : �
 If the second bidder's answer on an open item depends only on its label and the current price,
 then on every finite nondecreasing common price schedule the first bidder's truthful plan
 weakly outperforms every history-dependent deviation at fixed additive values. The rival need
-not bid truthfully. This restricted guarantee does not apply when the rival can condition its
-answer on the earlier public sale of the other item.
+not bid truthfully.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §14.1.1, p. 234 (single-item value cutoff), and Exercise 16.2, p. 297 (two-item dominance question). The conditional optimality against independent price responses, with arbitrary public-history unilateral deviations, is proved here. -/
 theorem independent_response (v : Bool → ℝ) (r : Bool → ℝ → Bool) (ps : List ℝ)
@@ -364,7 +366,7 @@ On a fixed strictly increasing common schedule, suppose the rival sees, for each
 that item's earlier price/outcome pairs and current status when choosing its answer there.
 The rival may use the entire local history, not just a value cutoff. Against every such
 plan, a bidder with additive values cannot profit by deviating, even if its own deviation
-reads both public histories. In contrast, the counterexample uses the *other* item's sale.
+reads both public histories.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, §14.1.1, p. 234 (single-item cutoff argument), and Exercise 16.2, p. 297 (simultaneous auctions). The projection of public histories and this distinct restricted-information best-response result are proved here. -/
 theorem local_history_response (v : Bool → ℝ) (ps : List ℝ) (inc : ps.Pairwise (· < ·))
