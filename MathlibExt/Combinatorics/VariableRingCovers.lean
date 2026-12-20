@@ -36,15 +36,16 @@ private theorem advance {V} (σ : Equiv.Perm V) (m : V → Bool)
   have e : i = σ i := inj (by simp [destination,hi,h'])
   exact h (e ▸ hi)
 
-/-- **Every cover uses the whole directed ring or only loops.**
-Suppose the iterates of a permutation carry each vertex to every other vertex. A mask has no
-collision of incoming arcs exactly when its bits are all false or all true. On a finite set
-this is precisely a cycle cover: there is one outgoing and one incoming arc at every vertex.
+/-- **On a one-orbit ring, only constant masks give an injective successor map.**
+Let $σ$ be a permutation of a type $V$ (not necessarily finite) whose iterates carry each vertex
+to every vertex. For a mask $m : V → \mathrm{Bool}$, the map `destination σ m` is injective
+exactly when the bits of $m$ are all false or all true. `diagram_covers` applies this to the
+variable component.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, proof of Theorem 9.8, pp. 176–177, Figure 9.3,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the contracted-ring argument
-for the two covers of the variable component. -/
+Source: used for the variable gadget of S. Arora and B. Barak, Computational Complexity:
+A Modern Approach, 8 January 2007 draft, proof of Theorem 9.8, pp. 176–177, Figure 9.3,
+<https://theory.cs.princeton.edu/complexity/book.pdf>.
+The cited passage states no such criterion; this one-orbit criterion is this module's own. -/
 theorem cover_iff {V : Type*} (σ : Equiv.Perm V)
     (orbit : ∀ i j : V, ∃ k : Nat, σ^[k] i = j) (m : V → Bool) :
     Function.Injective (destination σ m) ↔ (∀ i, m i = false) ∨ (∀ i, m i = true) := by
@@ -70,14 +71,15 @@ private theorem orbit_fin (n : Nat) (i j : Fin (n + 1)) :
   rw [← finCycle_eq_finRotate_iterate (k := j-i),finCycle_apply]; abel
 
 /-- **Mask inventory for a ring of any positive size.**
-Index $n+1$ vertices cyclically, allowing $n=0$. Exactly two distinct edge masks give a
-bijection of the vertices. They encode the two variable values, even when they induce the
-same permutation on a one-vertex ring.
+Index $n+1$ vertices cyclically by `finRotate`, allowing $n=0$. The masks for which the
+successor map `destination (finRotate (n + 1)) m` is injective are exactly the all-false mask
+and the all-true mask.
 
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, proof of Theorem 9.8, pp. 176–177, Figure 9.3,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The explicit finite mask inventory
-keeps parallel choices distinct. -/
+Source: used for the variable gadget of S. Arora and B. Barak, Computational Complexity:
+A Modern Approach, 8 January 2007 draft, proof of Theorem 9.8, pp. 176–177, Figure 9.3,
+<https://theory.cs.princeton.edu/complexity/book.pdf>.
+The cited passage states no such inventory; this statement on the contracted ring is this
+module's own. -/
 theorem masks (n : Nat) :
     (Finset.univ.filter fun m : Fin (n + 1) → Bool =>
       Function.Injective (destination (finRotate (n + 1)) m)) =
@@ -110,10 +112,10 @@ diagram; bits distinguish parallel arcs. -/
   | some i => target (destination (finRotate (n + 1)) m i)
 
 /-- **The two cycle covers of the variable component before contraction.**
-For every number $n$ of interior vertices, a choice of a forward arc or a bypass at each
-of the $n+1$ decision vertices covers the graph exactly when all choices are forward or
-all are bypasses. In the latter case the two endpoints form a 2-cycle and all interior
-vertices use loops. The forced right-to-left arc belongs to both covers.
+For every number $n$ of interior vertices, choose at each of the $n+1$ decision vertices
+either the forward arc (bit true) or the alternative (bit false: the loop, or the false edge
+at the left endpoint). The resulting successor map `edgeMap n m` is a bijection exactly when
+all bits are false or all bits are true.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, proof of Theorem 9.8, pp. 176–177, Figure 9.3,
