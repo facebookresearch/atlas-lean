@@ -17,17 +17,19 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open MeasureTheory Set intervalIntegral
 
-/-- **A uniform shared bias leaves positive predictive covariance after every bit prefix.**
-Choose a Bernoulli bias uniformly on $[0,1]$. For a particular prefix with $a$ successes
-and $b$ failures, put $s=a+b+2$. Its mass is positive; the conditional probability of the
-next success is $(a+1)/s$, and that of two successive successes is $(a+1)(a+2)/(s(s+1))$.
-The conditional covariance of those two indicators is $(a+1)(b+1)/(s^2(s+1))>0$.
+/-- **Uniform-bias prefix integrals and the ratios for the next two bits.**
+For natural numbers $a$ and $b$, let $W(i,j)=\int_0^1 p^i(1-p)^j\,dp$, $s=a+b+2$,
+$m=W(a+1,b)/W(a,b)$ and $z=W(a+2,b)/W(a,b)$. Then $W(a,b)>0$, $m=(a+1)/s$,
+$z=(a+1)(a+2)/(s(s+1))$ and $z-m^2=(a+1)(b+1)/(s^2(s+1))>0$. With a Bernoulli bias drawn
+uniformly from $[0,1]$, $W(a,b)$ is the probability of one fixed prefix with $a$ successes and
+$b$ failures, $m$ is the conditional probability that the next bit is a success, and $z$ the
+conditional probability that the next two bits are both successes.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.31(a), p. 239, asks for the equality of three sampling laws,
-one using a common uniform Bernoulli bias. The posterior predictive means and exact positive
-covariance of the next two bits after a fixed observed prefix are proved here, not credited to
-the exercise. -/
+one using a common uniform Bernoulli bias; equating those laws evaluates the prefix masses
+$W(i,j)$. The next-success probability $(a+1)/(a+b+2)$ is Laplace's rule of succession (not
+read; unverified). -/
 theorem uniform_bias_two_step_prediction (a b : ℕ) :
     let W := fun i j : ℕ => ∫ p in (0:ℝ)..1,p^i*(1-p)^j
     let s := (a:ℝ)+b+2
