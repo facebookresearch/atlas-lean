@@ -16,7 +16,7 @@ The proof has two independent parts: [SINGLE-MACHINE TOTAL TARDINESS with chains
 - [SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times belongs to NP](part-01/chains-unit-task-tardiness-mem-np.md)
 - [SAT reduces to SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times](part-01/sat-dec-poly-many-one-red-chains-unit-ta.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
