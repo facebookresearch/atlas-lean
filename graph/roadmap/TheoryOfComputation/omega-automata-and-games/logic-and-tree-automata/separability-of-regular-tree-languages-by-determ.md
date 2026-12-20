@@ -22,7 +22,7 @@ visibly pushdown word languages by a regular word language is undecidable.
 
 ## Depends on
 
-- [Bottom-up finite tree automata](bottom-up-finite-tree-automata.md)
+- [Recognizable tree language](bottom-up-runs-and-languages/is-recognizable.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

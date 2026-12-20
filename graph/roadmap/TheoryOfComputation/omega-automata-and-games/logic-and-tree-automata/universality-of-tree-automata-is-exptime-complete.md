@@ -7,7 +7,7 @@ determinization cannot be avoided in general.
 
 ## Depends on
 
-- [Bottom-up finite tree automata](bottom-up-finite-tree-automata.md)
+- [Language of a bottom-up finite tree automaton](bottom-up-runs-and-languages/language.md)
 
 ## Proof depends on
 

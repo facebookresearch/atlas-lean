@@ -4,6 +4,7 @@
 - [Word models and satisfaction](word-models-and-satisfaction/README.md)
 - [Büchi–Elgot–Trakhtenbrot theorem](buchielgottrakhtenbrot-theorem.md)
 - [Bottom-up finite tree automata](bottom-up-finite-tree-automata.md)
+- [Bottom-up runs and languages](bottom-up-runs-and-languages/README.md)
 - [Determinization, closure and decision properties of regular tree languages](determinization-closure-and-decision-properties.md)
 - [Top-down tree automata](top-down-tree-automata.md)
 - [Nondeterministic top-down and bottom-up tree automata recognize the same languages](top-down-and-bottom-up-tree-automata-recognize-the-same.md)
