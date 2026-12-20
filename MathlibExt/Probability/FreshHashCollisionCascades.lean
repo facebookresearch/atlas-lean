@@ -41,7 +41,7 @@ structure Stage (I R : Type*) [Fintype R] where
   total : ∑ r, weight r = 1
 
 /-- **Probability of one collision.** Starting at the two specified keys, sum the mass of
-those seeds whose images agree. Starting on the diagonal always gives one.
+those seeds whose images agree.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64; §3.6, Problem 3.4(1), pp. 74–75. The source's collision criterion
@@ -111,10 +111,11 @@ theorem product (L : List (Stage I R × ℝ)) (h : ∀ z ∈ L, 0 ≤ z.2 ∧ z.
       · exact congrArg (z.1.weight r * ·) ((ih tail _ _ e).2
           (fun w hw ↦ he w (List.mem_cons_of_mem z hw)))
 
-/-- **First collision at the next stage.** After an arbitrary independent prefix, appending
-one stage loses precisely the expected collision probability on the distinct pairs surviving
-the prefix. The recursively transported observable is zero on equal pairs. This accounts
-for heterogeneous hazards, without assuming they depend only on the stage number.
+/-- **First collision at the next stage.** For a stage $s$ and a list $L$ of earlier stages,
+`first s L i j` is the next-stage collision probability averaged over the prefix $L$ and taken
+only over pairs still distinct: with no earlier stages it is $0$ if $i = j$ and the collision
+probability of $s$ at $(i, j)$ otherwise; for a list starting with a stage $u$ it is the
+average, over the seeds of $u$, of `first s` for the rest of the list at the two images.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64; §3.6, Problem 3.4(1), pp. 74–75. The source does not give a
@@ -126,7 +127,7 @@ noncomputable def first (s : Stage I R) : List (Stage I R) → I → I → ℝ
 
 /-- **Difference of successive survival probabilities.** For finite fresh seed laws the
 drop after appending one stage is the probability of the first collision at that stage, even
-when earlier collisions have positive probability. Initially equal keys have zero drop.
+when earlier collisions have positive probability.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64; §3.6, Problem 3.4(1), pp. 74–75. The telescoping first-collision
