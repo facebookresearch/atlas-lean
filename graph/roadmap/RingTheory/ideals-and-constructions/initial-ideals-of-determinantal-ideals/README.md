@@ -5,6 +5,7 @@
 - [Forest patterns and symmetric minors](forest-patterns-and-symmetric-minors/README.md)
 - [Ideal of 2-minors of a matrix](two-minors-ideal.md)
 - [When the edge minors form a quadratic Gröbner basis](when-edge-minors-form-a-groebner-basis.md)
+- [Minimal-prime counts for adjacent minors](minimal-prime-counts-for-adjacent-minors/README.md)
 - [Initial ideal for a monomial order](initial-ideal.md)
 - [Generalized binomial edge ideals](generalized-binomial-edge-ideals/README.md)
 - [Square-free monomial ideal in the row grading](is-row-squarefree.md)
