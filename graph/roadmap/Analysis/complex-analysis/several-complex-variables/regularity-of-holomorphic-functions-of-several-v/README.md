@@ -8,6 +8,7 @@
 - [Holomorphy and the coordinate Cauchy–Riemann equations on an open set](holomorphy-and-the-coordinate-cauchy-riemann-equations-on-an-open-set.md)
 - [Coefficients of a closed form are holomorphic in the unused barred directions](coefficients-of-a-closed-form-are-holomorphic-in-the-unused-barred-directions.md)
 - [Holomorphic functions of several variables are smooth](cont-diff-on-infty-of-differentiable-on.md)
+- [Gluing local complexifications on products of conjugate polydiscs](gluing-local-complexifications-on-products-of-conjugate-polydiscs.md)
 - [Holomorphy of complex coordinate derivatives](holomorphy-of-complex-coordinate-derivatives.md)
 - [Chain rule in holomorphic coordinates](chain-rule-in-holomorphic-coordinates.md)
 - [A derivative vanishing on the zero set with a nonzero first partial there](choosing-a-derivative-that-vanishes-on-the-zero-set-but-has-a-nonzero-partial.md)
