@@ -10,8 +10,9 @@ LICENSE file in the root directory of this source tree.
 The statement of `exists_nonisotopic_knots` is adapted from the module
 `LeanEval.KnotTheory.NonIsotopicKnots` (leanprover/lean-eval, commit
 38361be884302c7edce1908c4aef8296eb2cb27e), problem `exists_nonisotopic_knots`,
-revision 1, submitted by Kim Morrison. Licensed under the Apache License,
-Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+revision 1, submitted by Kim Morrison.
+Copyright 2026 Lean FRO, LLC.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The statement retains the ATLAS namespace and shared knot definitions.
 The proof is new. lean-eval ships no `NOTICE` file.
 -/
