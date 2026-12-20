@@ -17,11 +17,19 @@ namespace BooleanCube
 open Finset
 open scoped BigOperators
 
-/-- **Substring marginals determine fiber densities wherever the marginal is positive.**
-Write a joint cube input as an observed bit block and a remaining block, using uniform
-reference on each. Average the joint density over the remaining bits to get the marginal.
-A zero marginal annihilates the entire row. Otherwise dividing the row by its marginal gives
-the unique conditional density with the same weighted expectations for every test.
+/-- **A joint cube density determines the conditional density on positive-mass fibers.**
+Let $d(x, y) \ge 0$ be a joint density on $\{0,1\}^m \times \{0,1\}^n$ with uniform mean
+$\mathbb E_x \mathbb E_y\, d(x, y) = 1$, where $x$ is the observed block and $y$ the remaining
+block. Put $M(x) = \mathbb E_y\, d(x, y)$, and $C(x, y) = d(x, y)/M(x)$ when $M(x) \ne 0$; on a
+fiber with $M(x) = 0$ set $C(x, \cdot) = 1$, a uniform fallback chosen by convention, not a
+unique conditional law. Then $M \ge 0$ with $\mathbb E_x M(x) = 1$; $M(x) = 0$ if and only if
+$d(x, y) = 0$ for every $y$; every row $C(x, \cdot)$ (fallback rows included) is nonnegative
+with mean $1$; and for every test $t$,
+$\mathbb E_x \mathbb E_y\, d(x, y)\, t(x, y)
+= \mathbb E_x\, M(x)\, \mathbb E_y\, C(x, y)\, t(x, y)$.
+Finally, if $M(x) > 0$, a function $q$ on $\{0,1\}^n$ satisfies
+$M(x)\, \mathbb E_y\, q(y)\, t(y) = \mathbb E_y\, d(x, y)\, t(y)$ for every test $t$ if and
+only if $q = C(x, \cdot)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.29(a,b), p. 88, asks for the marginal and conditional
