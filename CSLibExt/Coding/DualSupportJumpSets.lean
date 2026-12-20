@@ -113,9 +113,8 @@ private lemma mono (C : LinearCode F I) {s t : ℕ} (h : s ≤ t) (ht : t ≤ Fi
   exact fun x hx i hi ↦ hx i (fun h ↦ hi (sub h))
 
 /-- **Exact reflection of the two maximal dimensions.**
-For a code in $F^I$, with $n=|I|$ and $0\le s\le n$, the two maxima are attained on
-complementary masks: $h_C(s)+n=\dim C+s+h_{C^\perp}(n-s)$. No nested choice of maximizers
-at different sizes is required. The equality works for infinite fields as well.
+For a code in $F^I$, with $n=|I|$ and $0\le s\le n$, the profile values (`profile`) of the
+code and of its dual satisfy $h_C(s)+n=\dim C+s+h_{C^\perp}(n-s)$. The field may be infinite.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2)–(4), pp. 160–161;
 the relationship between the two maximal dimensions is a local result. -/
@@ -143,9 +142,7 @@ theorem maximizers [DecidableEq I] (C : LinearCode F I) (S : Finset I) :
 
 /-- **Endpoint ranks and unit steps.**
 For a linear code over a field on a finite coordinate set, the profile starts at zero and
-ends at the code dimension. With each additional coordinate both the primal and the
-reflected dual can only grow in their respective forward orders, and their increments
-are complementary. In particular the primal profile never skips an integer rank.
+ends at the code dimension. Each additional coordinate raises the profile by zero or one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2)–(4), pp. 160–161;
 this staircase property follows here from shortening duality, not from systematic encoding alone.
@@ -208,9 +205,9 @@ private lemma crossing (C : LinearCode F I) (r : Fin (finrank F C)) :
 
 /-- **Exact minimum over supports of subcodes of the specified dimension.**
 For finite $I$, an arbitrary field and valid index $r<\dim C$, a subcode of dimension
-$r+1$ attains the indexed weight. No subcode of that dimension has smaller support. The
-maximizing mask at the first crossing supports exactly that dimension, not just at least
-that many independent words. The minimum is an absolute coordinate count.
+$r+1$ has support of size exactly the indexed weight, and every subcode of $C$ of
+dimension $r+1$ has support of at least that size. The minimum is an absolute coordinate
+count.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.4(2), p. 160;
 the rank-one motivation is ordinary minimum weight. Attainment and minimality for all subcode
