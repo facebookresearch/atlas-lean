@@ -197,20 +197,6 @@ inductive RegInst (R : ℕ) (L : Type) where
   | inBranch (onNone onFalse onTrue : L)
   | parseN (r : Fin R) (ok : L)
 
-def RegInst.map {R : ℕ} {L₁ L₂ : Type} (f : L₁ → L₂) : RegInst R L₁ → RegInst R L₂
-  | .accept => .accept
-  | .reject => .reject
-  | .zero r next => .zero r (f next)
-  | .inc r ok ov => .inc r (f ok) (f ov)
-  | .copy s d next => .copy s d (f next)
-  | .eq r₁ r₂ y n => .eq r₁ r₂ (f y) (f n)
-  | .lt r₁ r₂ y n => .lt r₁ r₂ (f y) (f n)
-  | .guess r next => .guess r (f next)
-  | .inMoveLeft next => .inMoveLeft (f next)
-  | .inMoveRight next => .inMoveRight (f next)
-  | .inBranch nn nf nt => .inBranch (f nn) (f nf) (f nt)
-  | .parseN r ok => .parseN r (f ok)
-
 structure RegProg (R : ℕ) (L : Type) where
   start : L
   inst : L → RegInst R L
