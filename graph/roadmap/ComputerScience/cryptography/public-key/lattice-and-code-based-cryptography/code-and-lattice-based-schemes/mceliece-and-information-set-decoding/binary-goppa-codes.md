@@ -1,8 +1,8 @@
 # Binary Goppa codes
 
-A binary Goppa code $\Gamma(L, g) \subseteq \mathbb{F}_2^n$ is the linear code of binary words whose rational syndrome over a finite extension field $\mathbb{F}_{2^m}$ vanishes modulo a fixed Goppa polynomial $g$ evaluated outside a support $L$ of $n$ distinct field elements.
+A binary Goppa code $\Gamma(L, g) \subseteq \mathbb{F}_2^n$ is the linear code of binary words whose rational syndrome over a finite field $K$ of order $2^m$ vanishes modulo a fixed monic polynomial $g$ evaluated outside a tuple $L$ of $n$ field elements (in the classical setting the entries of $L$ are pairwise distinct).
 
-Let $m \ge 1$, $t \ge 1$, and $1 \le n \le 2^m$ be integers. Let $L = (\alpha_1, \dots, \alpha_n)$ be an $n$-tuple of pairwise distinct elements of $\mathbb{F}_{2^m}$, and let $g \in \mathbb{F}_{2^m}[X]$ be a monic polynomial of degree $t$ such that $g(\alpha_i) \ne 0$ for every $1 \le i \le n$.
+Let $m, t, n \in \mathbb{N}$, let $K$ be a finite field of cardinality $2^m$ (so $m \ge 1$ automatically, since every field has at least two elements), and let $L = (\alpha_1, \dots, \alpha_n) \in K^n$ (the classical setting takes $t \ge 1$, $1 \le n \le 2^m$, and pairwise distinct $\alpha_i$; the parity-check and dimension construction below works without those restrictions), and let $g \in \mathbb{F}_{2^m}[X]$ be a monic polynomial of degree $t$ such that $g(\alpha_i) \ne 0$ for every $1 \le i \le n$.
 
 The *binary Goppa code* $\Gamma(L, g)$ is the $\mathbb{F}_2$-linear subspace
 
