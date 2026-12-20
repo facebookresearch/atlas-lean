@@ -16,14 +16,28 @@ $$
 
 ## Depends on
 
-- [Projection-valued measures on a Hilbert space](../../operator-theory/spectral-theory/projection-valued-measures.md): $E(B)$ is an orthogonal projection for every Borel set $B$. For a unit vector $x$, the measure $\mu_x(B)=\|E(B)x\|^2$ has total mass one.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the spectral measure $E$ of $A$ is the unique projection-valued measure with $A=\int\lambda\,dE(\lambda)$; it defines $P$.
+- [Projection-valued measures on a Hilbert space](../../operator-theory/spectral-theory/projection-valued-measures.md): $E(B)$ is an orthogonal projection for every Borel set $B$, so $P$ is one of the competitors $Q$.
+- [Adjoint of a bounded operator between Hilbert spaces](../../operator-theory/bounded-operators/hilbert-adjoint-operator.md): self-adjoint means $A^*=A$, and $Q^*$ is the adjoint of $Q$.
+- [Orthogonal projection](../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md): the competitors are the bounded operators $Q$ on $H$ with $Q=Q^*=Q^2$.
+- [Positive operator on a real or complex inner product space](../../operator-theory/bounded-operators/positive-operator-hilbert.md): $0\le A\le I$ means that $A$ and $I-A$ are positive.
 
 ## Proof depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): use the spectral resolution of $A$. Each $\lambda\in\sigma(A)$ has $E((\lambda-\eta,\lambda+\eta))\ne0$ for every $\eta>0$: otherwise the bounded function equal to $(s-\lambda)^{-1}$ outside that interval and zero inside it would give a two-sided inverse of $A-\lambda I$. Conversely, at any real resolvent point $t$ put $c=1/\|(A-tI)^{-1}\|$. On all of $H$ one has $\|(A-tI)x\|\ge c\|x\|$. On the spectral range for $(t-c/2,t+c/2)$ the spectral norm identity bounds it by $(c/2)\|x\|$, hence this range is zero. A countable subcover of such intervals shows $E(\mathbb R\setminus\sigma(A))=0$.
-- [Closed subspaces as ranges of orthogonal projections](../../hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md): write $m(s)=\min(|s|,|1-s|)$. For any orthogonal projection $Q$, its range and kernel are orthogonal, so for every unit $x$ and real $\lambda$, $\|(\lambda I-Q)x\|^2=(\lambda-1)^2\|Qx\|^2+\lambda^2\|(I-Q)x\|^2\ge m(\lambda)^2$. At a spectral point choose a unit $x$ in the nonzero spectral range for $(\lambda-\eta,\lambda+\eta)$. Then $\|(A-\lambda I)x\|\le\eta$, giving $\|A-Q\|\ge m(\lambda)-\eta$ by the triangle inequality. Let $\eta\downarrow0$ and maximize over the compact nonempty spectrum. This rules out improvements by noncommuting $Q$. For $A=I/2$ the same orthogonal decomposition gives norm $1/2$ for every choice of $Q$.
-- [Spectral integration against a projection-valued measure](../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md): for $P=E([1/2,\infty))$ the squared residual on a unit $x$ is $\|(A-P)x\|^2=\int |s-\mathbf1_{[1/2,\infty)}(s)|^2\,d\mu_x(s)=\int m(s)^2\,d\mu_x(s)$. Spectral concentration bounds this by $\max_{\sigma(A)}m^2$, proving attainment. For $0\le A\le I$ the spectrum lies in $[0,1]$: the preceding unit vectors in shrinking spectral intervals have expectations tending to their spectral center, and all their expectations lie in $[0,1]$. For $g(s)=s(1-s)$ the norm of $g(A)$ is $\max_{\sigma(A)}g$. Indeed the squared spectral integral bounds it above, and unit vectors supported in shrinking intervals at a maximizer give the reverse bound by continuity of $g$. Now $g(s)=m(s)(1-m(s))$ on $[0,1]$. Since $y(1-y)$ increases on $[0,1/2]$, $\|A-A^2\|=d(1-d)$ with $0\le d\le1/2$. Solving this quadratic gives the stated formula, including both endpoints.
+- [Spectral integration against a projection-valued measure](../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
+- [Closed subspaces as ranges of orthogonal projections](../../hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md)
+- [A self-adjoint element of a unital C*-algebra has real spectrum](../../operator-algebras/spectra-of-elements-in-c-algebras/cstar-hermitian-real-spectrum.md)
+
+## Expansion
+
+A good expansion links:
+
+- A page stating that $\lambda\in\sigma(A)$ exactly when $E((\lambda-\eta,\lambda+\eta))\ne0$ for every $\eta>0$, and that $E(\mathbb R\setminus\sigma(A))=0$ (Teschl, Theorem 3.7, (3.55), and Corollary 3.8, (3.56), printed p. 110).
+- A page stating that a bounded operator on a nonzero complex Hilbert space has nonempty compact spectrum.
+- A page stating that for an orthogonal projection $Q$, a unit vector $x$ and a real $\lambda$, $\|(\lambda I-Q)x\|\ge\min\{|\lambda|,|1-\lambda|\}$.
+- A page stating that a bounded self-adjoint $A$ with $0\le A\le I$ has spectrum in $[0,1]$.
+- A page stating that $\|g(A)\|=\max_{\sigma(A)}|g|$ for every continuous $g:\mathbb R\to\mathbb C$, with $g(A)$ given by spectral integration.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=122), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §1.3, (1.29), printed p. 50, for the idempotence and symmetry of an orthogonal projection. In §3.1, Theorem 3.7, (3.55), and Corollary 3.8, (3.56), printed p. 110, characterize spectral points by their nonzero neighborhood projections and give concentration on the spectrum. The minimum over arbitrary projections, the threshold minimizer, and the exact defect law are deductions here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §1.3, (1.29), printed p. 50, for the idempotence and symmetry of an orthogonal projection. The main result is derived here.
