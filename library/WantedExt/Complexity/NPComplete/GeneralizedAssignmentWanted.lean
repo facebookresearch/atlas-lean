@@ -45,13 +45,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted generalizedAssignment_mem_NP :
     generalizedAssignmentDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to GENERALIZED ASSIGNMENT.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), GENERALIZED ASSIGNMENT PROBLEM. -/
-public theorem_wanted satDec_polyManyOneRed_generalizedAssignment :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec generalizedAssignmentDec
-
 end MetaMathlibExt.Complexity.NPComplete.GeneralizedAssignment
