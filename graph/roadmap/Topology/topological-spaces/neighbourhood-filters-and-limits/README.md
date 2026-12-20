@@ -1,6 +1,6 @@
 # Neighbourhood filters and limits
 
-For a point $x$ of a topological space $X$, the neighbourhood filter of $x$ is the infimum of the principal filters of the open sets containing $x$; its members are the subsets of $X$ that contain an open set containing $x$.
+For a point $x$ of a topological space $X$, the neighbourhood filter of $x$ is the infimum of the principal filters of the open sets containing $x$; its members are the subsets of $X$ that contain an open set containing $x$. Here filters are ordered so that $F\le G$ means that every member of $G$ belongs to $F$, and the principal filter of a set $U$ consists of all supersets of $U$.
 
 ## Idea
 
