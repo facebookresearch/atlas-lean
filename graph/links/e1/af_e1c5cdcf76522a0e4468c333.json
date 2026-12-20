@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/ranked-labeled-histories-of-coalescent-trees/histories-ratio.md"}], "id": "af_e1c5cdcf76522a0e4468c333", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.CoalescentHistories.historiesRatio"}}]}

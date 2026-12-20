@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-patterns/king-permutations/eval-coeff-king-flat-popbelow-gf.md"}], "id": "af_790ba2c657ed92f3f658d9ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.eval_coeff_kingFlatPOPBelowGF"}}]}

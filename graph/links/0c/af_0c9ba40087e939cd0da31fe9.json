@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/stiffness-method-for-beams-and-frames/frame-stiffness-global.md"}], "id": "af_0c9ba40087e939cd0da31fe9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.EulerBernoulli.frameStiffnessGlobal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/hoffman-wielandt-inequality/hoffman-wielandt-hermitian.md"}], "id": "af_6e328968cff63db5f42d4aed", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HoffmanWielandtWanted.hoffman_wielandt_hermitian"}}]}

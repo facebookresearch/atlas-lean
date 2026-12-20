@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/frequency-sketch-confidence/insertions.md"}], "id": "af_ceca466c447fbd8e502cf21d", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Streaming.AMS.Confidence.insertions"}}]}

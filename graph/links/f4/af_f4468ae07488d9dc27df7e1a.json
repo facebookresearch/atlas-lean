@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/excitable-recurrent-networks/admissible.md"}], "id": "af_f4468ae07488d9dc27df7e1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Neuroscience.ExcitableCTRNN.Admissible"}}]}

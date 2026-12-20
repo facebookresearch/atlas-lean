@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/shape-parameters-of-triangles/orientation-and-area/im-triangle-shape.md"}], "id": "af_3851f46fa131e4fdad26feae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complex.im_triangleShape"}}]}

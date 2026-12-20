@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-induced-and-disjoint-paths/hamiltonian-path-in-directed-graphs/part-11/nd-run.md"}], "id": "af_639905c5ca7fbc34fb179358", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.HamVerify.nd_run"}}]}

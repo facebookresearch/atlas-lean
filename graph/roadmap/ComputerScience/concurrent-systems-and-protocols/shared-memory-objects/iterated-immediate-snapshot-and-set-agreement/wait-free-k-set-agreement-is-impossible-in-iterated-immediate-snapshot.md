@@ -9,7 +9,7 @@ In the subdivided simplex of IIS executions, any output map satisfying validity 
 ## Depends on
 
 - [Immediate snapshot schedules and iterated immediate snapshot executions](immediate-snapshot-schedules-and-iterated-immediate-snapshot-executions.md)
-- [k-set agreement](../../consensus-and-agreement/k-set-agreement.md)
+- [k-set agreement](../../consensus-agreement-and-leader-election/consensus-and-agreement/k-set-agreement.md)
 
 ## Proof depends on
 

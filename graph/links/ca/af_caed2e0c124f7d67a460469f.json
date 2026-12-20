@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/form-class-group-proof/properly-equivalent-swap.md"}], "id": "af_caed2e0c124f7d67a460469f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.properlyEquivalent_swap"}}]}

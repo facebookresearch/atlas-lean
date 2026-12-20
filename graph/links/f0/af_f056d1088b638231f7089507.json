@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/is-compact-set-of-is-feasible.md"}], "id": "af_f056d1088b638231f7089507", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.isCompact_setOf_isFeasible"}}]}

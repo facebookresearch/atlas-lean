@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/choice-laws-for-matching-with-contracts/choose-h.md"}], "id": "af_b109a8d7d0dbaae7710a3a78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.PreMarket.chooseH"}}]}

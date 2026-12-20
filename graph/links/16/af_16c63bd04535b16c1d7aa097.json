@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/day-convolution-and-tensor-powers/tensor-powers-and-graded-pairings/tensor-pow-map-id.md"}], "id": "af_16c63bd04535b16c1d7aa097", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.MonoidalCategory.TensorPower.tensorPowMap_id"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/epidemic-inference-and-surveillance/insert-leaf.md"}], "id": "af_7ee92883f9b2612e553e4fef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.WithinHostCoalescentDensity.insertLeaf"}}]}

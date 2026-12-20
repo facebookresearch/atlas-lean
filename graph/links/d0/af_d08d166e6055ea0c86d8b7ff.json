@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/exposure-mappings-and-the-horvitz-thompson-expos/exposure-probability-eq-sum.md"}], "id": "af_d08d166e6055ea0c86d8b7ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.exposureProbability_eq_sum"}}]}

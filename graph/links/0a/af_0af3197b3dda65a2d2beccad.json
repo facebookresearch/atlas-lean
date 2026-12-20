@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-interval-insertion/insertion-ordinals.md"}], "id": "af_0af3197b3dda65a2d2beccad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityIntervalInsertion.insertionOrdinals"}}]}

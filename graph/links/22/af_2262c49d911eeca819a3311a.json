@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/poisson-mixture-real-pi-map-sum.md"}], "id": "af_2262c49d911eeca819a3311a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.poissonMixtureReal_pi_map_sum"}}]}

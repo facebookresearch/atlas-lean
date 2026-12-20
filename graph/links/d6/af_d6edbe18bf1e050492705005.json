@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/comma-sequences/not-is-comma-terminal.md"}], "id": "af_d6edbe18bf1e050492705005", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsCommaSucc.not_isCommaTerminal"}}]}

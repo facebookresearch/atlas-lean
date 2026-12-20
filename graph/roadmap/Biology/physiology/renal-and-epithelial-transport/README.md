@@ -9,3 +9,7 @@ simulations are not stated as theorems.
 - [Nephron and tubular transport](nephron-and-tubular-transport/README.md)
 - [Tubuloglomerular feedback and autoregulation](tubuloglomerular-feedback-and-autoregulation/README.md)
 - [Renal clearance and countercurrent multiplication](renal-clearance-and-countercurrent-multiplication/README.md): glomerular Starling balance, clearance and fractional excretion, and Stephenson's medullary countercurrent multiplier.
+
+## Further mathematical reading
+
+- [Renal transport: forward balances and inverse spectral estimation](renal-and-epithelial-transport-reading-guide.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/binet-formulas-for-linear-recurrences/is-solution-sum-mul-pow.md"}], "id": "af_a24b12c16eed4ba56c7b73ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearRecurrence.isSolution_sum_mul_pow"}}]}

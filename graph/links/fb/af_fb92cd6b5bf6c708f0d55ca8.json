@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-sparametrized-action/parameter-map.md"}], "id": "af_fb92cd6b5bf6c708f0d55ca8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinitySParametrizedAction.FullSParameterAction.parameterMap"}}]}

@@ -9,7 +9,7 @@ Count the table entries per player; dependence only on $N[i]$ is exactly the con
 ## Depends on
 
 - [Graphical game](graphical-game.md)
-- [Explicit encoding and size of finite games](../../explicit-encoding-and-size-of-finite-games.md)
+- [Explicit encoding and size of finite games](../../explicit-and-succinct-game-representations/explicit-encoding-and-size-of-finite-games.md)
 
 ## Sources
 

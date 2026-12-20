@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/real-functions/absolutely-continuous-functions/ae-eq-of-integral-eq-affine.md"}], "id": "af_a3b70a7edc26ebd50660edfc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.IndefiniteIntegral.ae_eq_of_integral_eq_affine"}}]}

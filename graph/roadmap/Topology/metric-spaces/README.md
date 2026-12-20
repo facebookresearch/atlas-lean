@@ -2,6 +2,16 @@
 
 Metric, pseudometric and extended metric spaces: balls, boundedness and diameter, Cauchy sequences and completeness, Lipschitz, Hölder and antilipschitz maps, isometries and dilations, Hausdorff distance and thickenings, covering numbers, ultrametrics and metrizability; curvature, geodesics and Gromov–Hausdorff convergence are in Geometry's metric geometry.
 
+- [Distances between integers](distances-between-integers/README.md)
+- [Extended diameter](extended-diameter/README.md)
+- [Extended pseudometric spaces](extended-pseudometric-spaces/README.md)
+- [Isometries of extended pseudometric spaces](isometries-of-extended-pseudometric-spaces/README.md)
+- [Maximum distances on finite products](maximum-distances-on-finite-products/README.md)
+- [Metric spaces](metric-spaces/README.md)
+- [Proper pseudometric spaces](proper-pseudometric-spaces/README.md)
+- [The metric Cauchy criterion](the-metric-cauchy-criterion/README.md)
+- [The polygon inequality for a chain of points](the-polygon-inequality-for-a-chain-of-points/README.md)
+- [Urysohn's metrization theorem](urysohn-s-metrization-theorem/README.md)
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](heine-borel.md)
 - [Open ball in a pseudometric space](metric-open-ball.md)
 - [Ultrametric distance](is-ultrametric-dist.md)
@@ -10,7 +20,9 @@ Metric, pseudometric and extended metric spaces: balls, boundedness and diameter
 - [A thickening of a compact set stays inside an open set containing it](compact-set-thickening-in-an-open-set.md)
 - [Dilations and similarities](dilations-and-similarities/README.md)
 - [Distances between orbits](distances-between-orbits/README.md)
+- [Hausdorff distance between sets](hausdorff-distance-between-sets/README.md)
 - [Lipschitz maps](lipschitz-maps/README.md)
 - [Metric on the orbit space of an isometric action](metric-on-the-orbit-space-of-an-isometric-action/README.md)
 - [Minkowski dimension](minkowski-dimension/README.md)
 - [Weighted Jaccard distance](weighted-jaccard-distance/README.md)
+- [Lipschitz explanations of noisy reports with discarded sites](lipschitz-report-repair-frontier/README.md)
