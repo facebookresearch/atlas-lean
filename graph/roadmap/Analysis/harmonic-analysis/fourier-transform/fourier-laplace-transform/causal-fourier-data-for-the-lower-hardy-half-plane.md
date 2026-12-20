@@ -22,6 +22,17 @@ With this unitary angular-frequency convention, $\sup_{\eta>0}\|F_\eta\|_2=\|u\|
 - [Cauchy–Goursat theorem for rectangles](../../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md)
 - [Plancherel inner-product identity on $L^2$](../../time-frequency-representations/plancherel-inner-product-identity.md)
 
+## Expansion
+
+A good expansion links:
+
+- [Plancherel's theorem](../../time-frequency-representations/plancherel-inner-product-identity.md) for the unitary transform with factor $1/\sqrt{2\pi}$ (Teschl, §7.1, Theorem 7.5);
+- the identity $F_\eta=\mathcal F(e^{-\eta x}u)$ for $\eta>0$, with $e^{-\eta x}u\in L^1\cap L^2$;
+- the bilinear duality $\int(\mathcal F^{-1}a)\,b=\int a\,(\mathcal F^{-1}b)$ for $a,b\in L^2$;
+- the entire function $H(z)=\frac1{\sqrt{2\pi}}\int\phi(x)e^{ixz}\,dx$ of a test function $\phi$, with the bound $|H(\xi-i\eta)|\le C/(1+\xi^2)$ on horizontal strips;
+- the [Cauchy–Goursat theorem for rectangles](../../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/boundary-integral-eq-zero.md), giving that $\int F(\xi-i\eta)H(\xi-i\eta)\,d\xi$ does not depend on $\eta$;
+- the fundamental lemma of the calculus of variations: a locally integrable function orthogonal to every test function vanishes almost everywhere.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=202), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026): the transform with negative phase is (5.2.B.1) in Appendix 5.2.B, printed p. 191 (there with the factor $1/(2\pi)$), and the unitary normalization $1/\sqrt{2\pi}$ is the choice in §5.2.1, Theorem 5.2.2(iii), pp. 184–185.
