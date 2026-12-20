@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/ordinal-scales-ranks-order-statistics-and-median/group-mean-b.md"}], "id": "af_e31f948898d11f6db4ccf61f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Measurement.groupMeanB"}}]}

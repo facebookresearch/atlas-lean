@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/synchronized-invariant.md"}], "id": "af_02c6b666f71afdb9dd0db2bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.CyclicShift.SynchronizedInvariant"}}]}

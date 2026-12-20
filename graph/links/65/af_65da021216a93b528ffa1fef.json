@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/bounded-exhaustive-checking/mem-of-mem-le.md"}], "id": "af_65da021216a93b528ffa1fef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Testing.BoundedExhaustive.mem_of_mem_le"}}]}

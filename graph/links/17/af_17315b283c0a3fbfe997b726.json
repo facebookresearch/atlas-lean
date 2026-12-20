@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/analytic-function-spaces/hardy-space/hardy-eval-eq-tsum.md"}], "id": "af_17315b283c0a3fbfe997b726", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HardySpace.hardyEval_eq_tsum"}}]}

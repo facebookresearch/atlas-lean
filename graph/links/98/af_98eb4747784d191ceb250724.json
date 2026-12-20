@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/lookahead-scoring-for-pssm-matching/restricted-dist.md"}], "id": "af_98eb4747784d191ceb250724", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.PWM.Lookahead.restrictedDist"}}]}

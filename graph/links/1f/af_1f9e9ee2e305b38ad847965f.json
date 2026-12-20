@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/aubin-nitsche-lemma/is-coercive-flip.md"}], "id": "af_1f9e9ee2e305b38ad847965f", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.AubinNitsche.isCoercive_flip"}}]}

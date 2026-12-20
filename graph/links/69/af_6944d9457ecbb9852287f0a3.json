@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/collisions-and-coupon-collection/coupon-first-repeat-last-missing/joint-atom.md"}], "id": "af_6944d9457ecbb9852287f0a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CouponFirstRepeatLastMissing.joint_atom"}}]}

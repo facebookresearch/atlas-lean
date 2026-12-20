@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/f-statistics/patterson-s-f-statistics/root-second-moment.md"}], "id": "af_e0d3e4c6fe444a1e7a2d7e39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.FStatistics.DriftModel.rootSecondMoment"}}]}

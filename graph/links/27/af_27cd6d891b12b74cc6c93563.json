@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/structural-causal-models-and-counterfactuals/sum-prod-noise.md"}], "id": "af_27cd6d891b12b74cc6c93563", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.SCM.sum_prod_noise"}}]}

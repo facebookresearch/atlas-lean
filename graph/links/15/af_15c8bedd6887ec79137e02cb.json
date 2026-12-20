@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/discounted-geometric-sums/tendsto-sum-range-discounted-geometric-s.md"}], "id": "af_15c8bedd6887ec79137e02cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DiscountedSum.tendsto_sum_range_discountedGeometricSum"}}]}

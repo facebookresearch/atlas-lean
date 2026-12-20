@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/const-smul.md"}], "id": "af_398012cf5d644657d846e53f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsHolomorphicNearSpectrum.const_smul"}}]}

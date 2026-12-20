@@ -5,7 +5,7 @@ let $h_{\mathrm{Fal}}(E/L)$ be its
 [Faltings height over $L$](faltings-height-over-the-field-of-definition.md), computed with the
 [finite-type Néron model](../../abelian-varieties/abelian-schemes/neron-models/finite-type-neron-model.md) of $E$ over $\mathcal{O}_L$, with its
 [group structure](../../abelian-varieties/abelian-schemes/neron-models/group-structure.md), and the metrics $\frac{i}{2} \int s \wedge \bar s$, and let
-$\Delta_{E/L} \subseteq \mathcal{O}_L$ be its [minimal discriminant](../reduction-of-elliptic-curves/minimal-discriminant.md). For
+$\Delta_{E/L} \subseteq \mathcal{O}_L$ be its [minimal discriminant](../reduction-and-integral-models/reduction-of-elliptic-curves/minimal-discriminant.md). For
 $\tau$ in the upper half-plane $\mathbb{H}$ let
 
 $$\Delta(\tau) = g_2(\tau)^3 - 27 g_3(\tau)^2 = (2\pi)^{12} \eta(\tau)^{24}
@@ -64,7 +64,7 @@ The theorem computes the height over $L$, not the stable height; the two are com
   $h_{\mathrm{Fal}}(E/L)$ is defined
 - [Group structure on a Néron model](../../abelian-varieties/abelian-schemes/neron-models/group-structure.md), for the
   group law of $\mathcal{E}$ and its zero section $\varepsilon$
-- [Minimal discriminant of an elliptic curve over a number field](../reduction-of-elliptic-curves/minimal-discriminant.md), for
+- [Minimal discriminant of an elliptic curve over a number field](../reduction-and-integral-models/reduction-of-elliptic-curves/minimal-discriminant.md), for
   $\Delta_{E/L}$
 - [Jacobi's product formula for the discriminant of a lattice](../../../NumberTheory/modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/kronecker-limit-formulas-and-the-discriminant/lattice-discriminant-eta-product.md),
   for $\Delta(\tau) = g_2(\tau)^3 - 27 g_3(\tau)^2 = (2\pi)^{12} \eta(\tau)^{24}$

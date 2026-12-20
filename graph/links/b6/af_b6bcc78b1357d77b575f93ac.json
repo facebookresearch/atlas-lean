@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/overlap-evaluation-fiber/candidates.md"}], "id": "af_b6bcc78b1357d77b575f93ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.OverlapEvaluation.candidates"}}]}

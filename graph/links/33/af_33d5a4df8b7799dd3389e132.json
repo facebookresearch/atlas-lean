@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/fibonacci-lucas-numbers/bernoulli-fibonacci-and-euler-lucas-double-sums/iterate-forward-diff-pow-eq-sum.md"}], "id": "af_33d5a4df8b7799dd3389e132", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.FiniteSumsFibLucasWanted.iterate_forwardDiff_pow_eq_sum"}}]}

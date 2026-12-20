@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/bonami-beckner-hypercontractivity/bool-noise-stab-le-bnt-qnorm-sq.md"}], "id": "af_a195b4e860e5fd900281678f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.boolNoiseStab_le_bnt_qnorm_sq"}}]}

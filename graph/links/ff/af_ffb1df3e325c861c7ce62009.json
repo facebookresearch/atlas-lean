@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/based-cwcomplex/wedge-summand.md"}], "id": "af_ffb1df3e325c861c7ce62009", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BasedCWComplex.wedgeSummand"}}]}

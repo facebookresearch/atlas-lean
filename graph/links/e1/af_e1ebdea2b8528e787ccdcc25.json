@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/witt-structural-scalar-bindings/cohen-witt-source.md"}], "id": "af_e1ebdea2b8528e787ccdcc25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.WittStructuralScalarBindings.CohenWittSource"}}]}

@@ -12,7 +12,7 @@ The proof rests on the sharp capacity estimate of Theorem 3.1 and the representa
 
 ## Depends on
 
-- [Multidimensional Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Hitting times of closed sets by continuous adapted processes are stopping times](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md): the first hitting time $\tau_D$ of the closed target $D$, with $\inf\emptyset = \infty$
 
 ## Expansion

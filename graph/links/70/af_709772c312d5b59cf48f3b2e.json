@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/percolation-on-product-graphs/critical-prob.md"}], "id": "af_709772c312d5b59cf48f3b2e", "object": [{"location": {"declaration": "MathlibExt.Probability.ProductBondPercolation.criticalProb"}}]}

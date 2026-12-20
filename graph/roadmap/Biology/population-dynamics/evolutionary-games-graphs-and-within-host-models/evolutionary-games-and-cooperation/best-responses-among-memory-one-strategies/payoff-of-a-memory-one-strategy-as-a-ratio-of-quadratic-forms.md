@@ -22,7 +22,7 @@ Their Eq. (11) takes $S_q$ within $\mathbb{R}^4$; as a best response lies in $D$
 
 ## Depends on
 
-- [Existence of a stationary distribution](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
+- [Existence of a stationary distribution](../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
 
 ## Proof depends on
 

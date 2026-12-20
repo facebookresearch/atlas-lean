@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homology-zero/homology-zero-iso-coequalizer-naturality.md"}], "id": "af_b5bf78e8a5d6db810e45665a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.AlternatingFaceMapComplex.homologyZeroIsoCoequalizer_naturality_of_π"}}]}

@@ -9,3 +9,7 @@ The category of short complexes, their left and right homology and homology, fun
 - [Canonical limits of short complexes and their homology](canonical-limits-of-short-complexes-and-their-ho/README.md)
 - [Composition of the native homology comparison](composition-of-the-native-homology-comparison/README.md)
 - [Functorial cokernel sequences](functorial-cokernel-sequences/README.md)
+- [Comparing the two constructions of short-complex homology](comparing-the-two-constructions-of-short-complex/README.md)
+- [Additivity of maps on homology](additivity-of-maps-on-homology/README.md)
+- [Short complexes in a category with zero maps](short-complexes-in-a-category-with-zero-maps/README.md)
+- [Functors preserving homology](functors-preserving-homology/README.md)

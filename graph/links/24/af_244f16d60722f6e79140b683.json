@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decidability-of-b-chi-arithmetic/code-term.md"}], "id": "af_244f16d60722f6e79140b683", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.BuchiArithmeticWanted.codeTerm"}}]}
