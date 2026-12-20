@@ -21,6 +21,7 @@ The adapted portions are the definition `InWienerAlgebra` and the statement of
 module
 
 public import Mathlib.Analysis.CStarAlgebra.GelfandDuality
+public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
 public import Mathlib.Analysis.Normed.Order.Hom.Basic
 public import Mathlib.Analysis.Fourier.AddCircle
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
@@ -351,11 +352,11 @@ private theorem wiener_mem_algebraMap (c : ℂ) :
   · exact absurd (Finset.mem_singleton.mpr h) hb
   · exact Pi.single_eq_of_ne (M := fun _ : ℤ => ℂ) h c
 
-/-- The Wiener algebra, as a subalgebra of the continuous functions on the
-circle: the functions with summable Fourier coefficients. This subalgebra
-only supplies the ring operations; the normed structure is built on the
-wrapper `WienerAlgebra` below, which has no competing norm instances. -/
-private def wienerSubalgebra : Subalgebra ℂ C(AddCircle T, ℂ) where
+set_option linter.dupNamespace false in
+/-- **Fourier subalgebra of the circle.** For $T>0$, this is the complex subalgebra of continuous
+functions on $\mathbb R/T\mathbb Z$ consisting of the $f$ with $\sum_n |\widehat f(n)|<\infty$;
+its operations are pointwise. -/
+public def wienerSubalgebra : Subalgebra ℂ C(AddCircle T, ℂ) where
   carrier := {f | InWienerAlgebra f}
   mul_mem' := by
     intro f g hf hg
@@ -1067,6 +1068,76 @@ theorem wiener_inverse_closed (f : C(AddCircle T, ℂ))
     rw [ha] at h2
     exact h2
   exact eq_inv_of_mul_eq_one_left hmul
+
+open scoped NNReal ENNReal
+
+/-- Evaluation at a point, as a continuous linear functional on the Wiener algebra. -/
+private def wienerEvalCLM (x : AddCircle T) : WienerAlgebra T →L[ℂ] ℂ :=
+  (ContinuousMap.evalCLM ℂ x).comp wienerToFunCLM
+
+private theorem wienerEvalCLM_apply (x : AddCircle T) (a : WienerAlgebra T) :
+    wienerEvalCLM x a = a.toFun x := rfl
+
+/-- Every point of the spectrum of an element of the Wiener algebra is a value
+of its function. -/
+private theorem exists_eq_of_mem_spectrum {a : WienerAlgebra T} {k : ℂ}
+    (hk : k ∈ spectrum ℂ a) : ∃ x, a.toFun x = k := by
+  obtain ⟨φ, hφ⟩ := WeakDual.CharacterSpace.mem_spectrum_iff_exists.mp hk
+  obtain ⟨x, hx⟩ := character_apply φ a
+  exact ⟨x, by rw [← hx, hφ]⟩
+
+set_option linter.dupNamespace false in
+/-- **Power series on a Wiener-algebra disc.** Let $f$ be a function in the Wiener algebra
+of a circle of positive period. Suppose $|f(x)|\le r<R$ everywhere and $\varphi$ is given by
+a convergent power series on the open disc of radius $R$ about $w$. Then the function
+$x\mapsto\varphi(w+f(x))$ belongs to the Wiener algebra. -/
+public theorem exists_comp_of_hasFPowerSeriesOnBall (f : C(AddCircle T, ℂ)) (hf : InWienerAlgebra f)
+    {φ : ℂ → ℂ} {p : FormalMultilinearSeries ℂ ℂ ℂ} {w : ℂ} {R : ℝ≥0∞}
+    (hp : HasFPowerSeriesOnBall φ p w R) {r : ℝ≥0} (hr : (r : ℝ≥0∞) < R)
+    (ha : ∀ x, ‖f x‖ ≤ r) :
+    ∃ g : C(AddCircle T, ℂ), InWienerAlgebra g ∧ ∀ x, g x = φ (w + f x) := by
+  let a : WienerAlgebra T := ⟨⟨f, hf⟩⟩
+  change ∃ g : C(AddCircle T, ℂ), InWienerAlgebra g ∧ ∀ x, g x = φ (w + a.toFun x)
+  have hnn : ∀ x, (‖a.toFun x‖₊ : ℝ≥0∞) ≤ r := fun x =>
+    ENNReal.coe_le_coe.mpr (NNReal.coe_le_coe.mp ((coe_nnNorm _).trans_le (ha x)))
+  obtain ⟨s, hrs, hsR⟩ := ENNReal.lt_iff_exists_nnreal_btwn.mp hr
+  have hrs' : r < s := ENNReal.coe_lt_coe.mp hrs
+  have hs0 : (0 : ℝ) < s := NNReal.coe_pos.mpr (lt_of_le_of_lt zero_le hrs')
+  have hspec : spectralRadius ℂ a ≤ r := by
+    rw [spectralRadius_eq_of_unital]
+    refine iSup₂_le fun k hk => ?_
+    obtain ⟨x, hx⟩ := exists_eq_of_mem_spectrum hk
+    rw [← hx]
+    exact hnn x
+  have hlt : spectralRadius ℂ a < s := lt_of_le_of_lt hspec hrs
+  have hev : ∀ᶠ n : ℕ in atTop, ‖a ^ n‖ ≤ (s : ℝ) ^ n := by
+    have h1 := (spectrum.pow_norm_pow_one_div_tendsto_nhds_spectralRadius a).eventually_lt_const
+      hlt
+    filter_upwards [h1, eventually_ne_atTop 0] with n hn hn0
+    have h2 : ‖a ^ n‖ ^ (1 / n : ℝ) < s := by
+      rwa [← ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_lt_ofReal_iff hs0] at hn
+    calc ‖a ^ n‖ = (‖a ^ n‖ ^ (1 / n : ℝ)) ^ n := by
+          rw [one_div, Real.rpow_inv_natCast_pow (norm_nonneg _) hn0]
+      _ ≤ (s : ℝ) ^ n := pow_le_pow_left₀ (by positivity) h2.le n
+  have hpr : ((s : ℝ≥0) : ℝ≥0∞) < p.radius := lt_of_lt_of_le hsR hp.r_le
+  have hsum : Summable fun n : ℕ => p.coeff n • a ^ n := by
+    refine Summable.of_norm_bounded_eventually_nat (p.summable_norm_mul_pow hpr) ?_
+    filter_upwards [hev] with n hn
+    rw [norm_smul, ← FormalMultilinearSeries.norm_apply_eq_norm_coef]
+    exact mul_le_mul_of_nonneg_left hn (norm_nonneg _)
+  obtain ⟨b, hb⟩ := hsum
+  refine ⟨b.toFun, b.toSub.2, fun x => ?_⟩
+  have h1 := (wienerEvalCLM x).hasSum hb
+  have h2 : HasSum (fun n : ℕ => p n fun _ => a.toFun x) (φ (w + a.toFun x)) := by
+    apply hp.hasSum
+    rw [Metric.mem_eball, edist_zero_right]
+    exact lt_of_le_of_lt (by simpa using hnn x) hr
+  refine h1.unique ?_
+  convert h2 using 1
+  funext n
+  simp only [map_smul, wienerEvalCLM_apply, wiener_toFun_pow, ContinuousMap.coe_pow, Pi.pow_apply,
+    smul_eq_mul, FormalMultilinearSeries.apply_eq_pow_smul_coeff]
+  ring
 
 end
 
