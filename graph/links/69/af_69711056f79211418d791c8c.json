@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/laplacian-scores-of-weighted-graph-signals/rayleigh-eq-sum-eigenscore.md"}], "id": "af_69711056f79211418d791c8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeightedGraphSignal.rayleigh_eq_sum_eigenscore"}}]}

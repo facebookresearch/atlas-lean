@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/representability-of-matroids/finrank-space.md"}], "id": "af_add2ea0c7cab7b9cbcde1002", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.MultilinearRepresentation.finrank_space"}}]}

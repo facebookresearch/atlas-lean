@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-foundations/generalized-probabilistic-theories/is-single-party-gpt-of-cones.md"}], "id": "af_69a636d43e36b4d38ad56d4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Foundations.isSinglePartyGPT_of_cones"}}]}

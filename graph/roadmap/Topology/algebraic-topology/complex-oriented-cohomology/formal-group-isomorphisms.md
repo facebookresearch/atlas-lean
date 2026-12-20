@@ -6,14 +6,9 @@ $$
 f(F(X,Y))=F'(f(X),f(Y)).
 $$
 
-Its linear coefficient is $1$, so it has a compositional inverse over the same ring. In a graded setting the coefficients have the degrees needed to make $f$ homogeneous.
+## Remarks
 
-For the [formal group law of a complex orientation](orientation-formal-group-law.md), changing the orientation from $x$ to $f(x)$ gives this identity for the two laws. Strict isomorphisms preserve the chosen linear normalization.
-
-## Depends on
-
-- [Isomorphism of formal group laws](../../../RingTheory/formal-power-series/power-series-quotients-and-subrings/homomorphisms-and-isomorphisms-of-formal-group-l/law-iso.md)
-- [One-dimensional formal group laws](../../../RingTheory/formal-power-series/formal-group-law.md)
+The source's claims beyond the statement above. D. C. Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, Appendix 2, Definition A2.1.5, also calls a homomorphism of formal group laws an isomorphism when it is invertible, that is, when its linear coefficient is a unit, and a strict isomorphism when its linear coefficient is $1$.
 
 ## Sources
 

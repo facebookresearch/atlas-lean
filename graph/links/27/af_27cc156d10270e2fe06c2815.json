@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/davenport-schinzel-sequences/inverse-ackermann-is-least.md"}], "id": "af_27cc156d10270e2fe06c2815", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.DavenportSchinzel.inverseAckermann_isLeast"}}]}

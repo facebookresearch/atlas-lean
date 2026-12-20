@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/p-adic-cohomology/algebraically-closed-padic-tests/integer-inclusion.md"}], "id": "af_2290d91c26b39fbd4779171e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AlgebraicallyClosedPadicTests.integerInclusion"}}]}

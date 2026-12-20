@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/paths-carrying-a-flow/maximum-arc-flow-value.md"}], "id": "af_f26f88b7ab6a1017b3ae392d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.ArcNetwork.maximumArcFlowValue"}}]}

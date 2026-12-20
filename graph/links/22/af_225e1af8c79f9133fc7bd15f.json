@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/low-equiv-equivalence.md"}], "id": "af_225e1af8c79f9133fc7bd15f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.InformationFlow.lowEquiv_equivalence"}}]}

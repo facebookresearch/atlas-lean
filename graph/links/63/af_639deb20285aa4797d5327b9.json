@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/checked-replay-of-the-interleaved-powersort-poli/forest-merge-cost.md"}], "id": "af_639deb20285aa4797d5327b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.forestMergeCost"}}]}

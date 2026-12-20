@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mem-marking-of-is-colimit-iff.md"}], "id": "af_4328720b5baee0d91d0ec9b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.mem_marking_of_isColimit_iff"}}]}

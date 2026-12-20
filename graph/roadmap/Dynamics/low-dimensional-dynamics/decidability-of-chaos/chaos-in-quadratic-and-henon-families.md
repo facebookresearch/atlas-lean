@@ -13,18 +13,27 @@ Let $Q_a(x) = 1 - a x^2$ ($a, x \in \mathbb{R}$) be the quadratic family and $H_
 
 ## Depends on
 
+
 - [Lebesgue measure on the real line](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 - [Topological entropy of a self-map of a compact space](../../topological-symbolic-dynamics/topological-entropy/topological-entropy.md)
+- [Blum-Shub-Smale machines and their halting problems](../../../TheoryOfComputation/computability/blum-shub-smale-machines-and-real-halting-problems/blum-shub-smale-machines-their-halting-problems.md)
 
 ## Proof depends on
 
-None.
+
+- [Basic semialgebraic sets](basic-semialgebraic-set.md)
+- [Attracting periodic points of real maps](attracting-periodic-point.md)
+- [Real intervals are Blum–Shub–Smale decidable](real-intervals-are-decidable.md)
 
 ## Expansion
 
-Decidability here refers to Blum–Shub–Smale machines over $\mathbb R$ (register machines with exact real arithmetic and comparisons, as described above), a model whose definition is a prerequisite still to be added.
+The computational model is the Blum–Shub–Smale model over $\mathbb R$, with exact real arithmetic and comparisons. The undecidability argument uses the Blum–Shub–Smale theorem that a halting set is a countable union of basic semialgebraic sets and the finiteness of the connected components of each basic semialgebraic set. Together these give at most countably many components for a halting set, and thus for a decidable set.
 
-By a theorem of Blum, Shub and Smale, every halting set over $\mathbb{R}$ is a countable union of basic semi-algebraic sets, so it has countably many connected components, and so does every decidable set. By Benedicks and Carleson, $\exp^+(Q)$ has positive Lebesgue measure; a map $Q_a$ with a positive Lyapunov exponent has no attracting periodic orbit, while by Graczyk–Świątek and Lyubich the parameters with an attracting cycle form an open dense set, so $\exp^+(Q)$ has empty interior. A set of positive measure with empty interior has uncountably many connected components, hence $\exp^+(Q)$ is not decidable. A machine deciding $\exp^+(H)$ would decide $\exp^+(Q)$ by restricting to $b = 0$, where $H_{a,0}(x, 0) = (Q_a(x), 0)$. The same argument applies to $\mathrm{srb}(Q)$, which has positive measure by Jakobson's theorem and empty interior since an absolutely continuous invariant measure excludes an attracting cycle, and then to $\mathrm{srb}(H)$. Finally $a \mapsto h_{\mathrm{top}}(Q_a)$ is monotone, so $\mathrm{ent}^+(Q)$ is an interval, and intervals are decidable. The question was raised by Carleson and by Smale; the decidability of positive topological entropy for Hénon maps is left open.
+For $\exp^+(Q)$, Benedicks and Carleson supply a positive-Lebesgue-measure subset of parameters. The empty-interior argument uses both the exclusion of attracting cycles by a positive critical-value Lyapunov exponent and the open density of parameters with attracting cycles, due to Graczyk–Świątek and Lyubich. For $\mathrm{srb}(Q)$, Jakobson supplies a positive-Lebesgue-measure subset, and empty interior uses the exclusion of attracting cycles by an absolutely continuous invariant measure in this family together with the same density theorem. In either case, a subset of the real line with empty interior has only singleton connected components; containing a positive-measure subset then forces uncountably many components. This contradicts the component bound for decidable sets.
+
+The proposed reductions for $\exp^+(H)$ and $\mathrm{srb}(H)$ query a Hénon decider at $(a,0)$ for $a\in(0,2]$ and reject inputs outside that interval. The identity $H_{a,0}(x,0)=(Q_a(x),0)$ gives the restricted dynamics, but each reduction also needs a two-way comparison of the corresponding parameter memberships. Section 2(a) explicitly gives only the implication from Hénon positivity to quadratic positivity. The SRB comparison likewise needs justification for the degenerate map at $b=0$.
+
+For $\mathrm{ent}^+(Q)$, the entropy argument uses the monotonicity of $a\mapsto h_{\mathrm{top}}(Q_a)$ and the resulting fact that its positive set is an interval. Interval decidability then gives the computational conclusion. Carleson and Smale raised the motivating question; Section 4 of the source leaves decidability of positive topological entropy for Hénon maps open.
 
 ## Sources
 

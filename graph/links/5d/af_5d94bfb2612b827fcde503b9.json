@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finite-support-length-euler/length-euler-eq-homology-of-finite-suppo.md"}], "id": "af_5d94bfb2612b827fcde503b9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.lengthEuler_eq_homology_of_finite_support"}}]}

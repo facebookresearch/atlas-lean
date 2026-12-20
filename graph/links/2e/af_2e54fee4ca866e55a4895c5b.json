@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/earley-parser/earley-accepts.md"}], "id": "af_2e54fee4ca866e55a4895c5b", "object": [{"location": {"declaration": "Cslib.Language.earleyAccepts"}}]}
