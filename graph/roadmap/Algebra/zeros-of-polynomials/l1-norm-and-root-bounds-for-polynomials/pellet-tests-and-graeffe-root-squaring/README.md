@@ -4,6 +4,7 @@ Let $F\in\mathbb C[X]$ have degree $n\ge2$ and leading coefficient $a_n$ with $1
 
 ## The disk and the coefficient comparison
 
+- [The root multiset in a region of the complex plane](roots-in-a-region.md)
 - [Two concentric disks isolating a root cluster](isolating-disks.md)
 - [The strict coefficient test on a disk](coefficient-test.md)
 - [Moving the coefficient test to the unit disk](unit-disk-test.md)
