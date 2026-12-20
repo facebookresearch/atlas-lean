@@ -572,7 +572,8 @@ to the telescope of $U$ under repeated application of $ir$. No equality $ri=1$ i
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, proof of Proposition A.11, p. 528, for the telescope comparison.
-The comparison is derived here without the CW hypothesis on the dominating space. -/
+The CW hypothesis of the proposition is not assumed here; the source's argument for this step
+does not use it. -/
 theorem dominated_model {V : Type v} [TopologicalSpace V] (i : C(V, U)) (r : C(U, V))
     (h : (r.comp i).Homotopic (.id V)) :
     Nonempty (HomotopyEquiv (MappingTelescope (X := fun _ ↦ U) (fun _ ↦ i.comp r)) V) := by
