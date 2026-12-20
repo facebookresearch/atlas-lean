@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/cuckoo-hashing/lookup-is-some-of-stored.md"}], "id": "af_4337816160060e75c191ab79", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CuckooHashing.lookup_isSome_of_stored"}}]}

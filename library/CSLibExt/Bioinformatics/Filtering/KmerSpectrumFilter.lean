@@ -124,10 +124,6 @@ def neg {ι : Type*} [Fintype ι] (v : ι → ℤ) : ℤ :=
 -- The `k`-mers of `s`, as a multiset.
 local notation "𝒦" k:max s:max => Multiset.ofList (kmers k s)
 
-theorem spectrum_nonneg [DecidableEq α] (k : ℕ) (s : List α) (w : Fin k → α) :
-    0 ≤ spectrum k s w :=
-  Int.natCast_nonneg _
-
 /-! ### The windows of a concatenation -/
 
 private lemma card_kmers (k : ℕ) (s : List α) : Multiset.card (𝒦 k s) = s.length + 1 - k := by
@@ -408,7 +404,7 @@ theorem not_exists_isInfix_editDistance_le_of_sum [Fintype α] [DecidableEq α] 
   refine not_exists_isInfix_editDistance_le
     ⟨k, hk, hlt.trans_le (pos_sub_le_pos_sub _ fun w => ?_)⟩
   simp only [Finset.sum_apply]
-  exact single_le_sum (f := fun j => spectrum k (S j) w) (fun j _ => spectrum_nonneg k (S j) w) hi
+  exact single_le_sum (f := fun j => spectrum k (S j) w) (fun _ _ => Int.natCast_nonneg _) hi
 
 /-- **k-mer spectrum bound for semi-global edit distance.** Let $\alpha$ be a finite alphabet with
 decidable equality, and let strings be lists over $\alpha$. For a natural number $k$ and a string

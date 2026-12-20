@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/foundations/collisions-and-coupon-collection/coupon-first-repeat-last-missing/window-law.md"}], "id": "af_366d86605feb79791b44d2d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CouponFirstRepeatLastMissing.window_law"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/encode-cfg.md"}], "id": "af_9eea76f407d02a892db494b2", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.encodeCfg"}}]}

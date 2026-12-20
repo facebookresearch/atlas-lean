@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-two-mul-max-log-factorial-and-log-pi.md"}], "id": "af_acec0c461c0dbce1eafb09d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GaudronRemond.le_two_mul_max_log_factorial_and_log_pi_mul_exp_le"}}]}

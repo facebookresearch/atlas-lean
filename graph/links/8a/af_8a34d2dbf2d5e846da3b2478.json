@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/streaming-sketching-and-sublinear-complexity/is-one-way-randomized.md"}], "id": "af_8a34d2dbf2d5e846da3b2478", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.OneWayCommunicationComplexityWanted.IsOneWayRandomized"}}]}

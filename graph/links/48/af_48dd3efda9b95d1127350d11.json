@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/average-consensus-for-weighted-undirected-multig/average-consensus-vector.md"}], "id": "af_48dd3efda9b95d1127350d11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EndpointMapMultigraph.averageConsensusVector"}}]}

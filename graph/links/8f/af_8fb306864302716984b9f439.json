@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/short-exact-sequences/kernel-sequence-short-exact.md"}], "id": "af_8fb306864302716984b9f439", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.kernelSequence_shortExact"}}]}

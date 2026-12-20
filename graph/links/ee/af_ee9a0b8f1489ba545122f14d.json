@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/energy.md"}], "id": "af_ee9a0b8f1489ba545122f14d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.WeakSolutions.energy"}}]}

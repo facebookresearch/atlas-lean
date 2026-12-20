@@ -25,8 +25,8 @@ import Mathlib.Data.ZMod.Basic
 /-!
 # Weighted Davenport constant of $\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$
 
-The main result, `weightedDavenport_zmod_prod_self_of_dvd`, shows that for natural numbers
-$m, n \ge 2$ with $m \mid n$, every weight set $A$ with
+The main result, `weightedDavenport_zmod_prod_self_of_dvd`, shows that for natural numbers $m$
+and $n$ with $m \mid n$, every weight set $A$ with
 $n/m \in A \subseteq \{1, \dots, \lceil n/(m-1) \rceil - 1\}$ has weighted Davenport constant
 $D_A(\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}) = 2m - 1$.
 
@@ -275,17 +275,34 @@ end weightedDavenport_zmod_prod_self_of_dvd
 
 open weightedDavenport_zmod_prod_self_of_dvd in
 /-- **Weight sets with weighted Davenport constant $2m - 1$ on
-$\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$.** Let $n \ge 2$ be a natural number and
-$m \ge 2$ a divisor of $n$. Every finite set $A$ of natural numbers with
+$\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$.** Let $m$ and $n$ be natural numbers with
+$m \mid n$. Every finite set $A$ of natural numbers with
 $n/m \in A \subseteq \{1, \dots, \lceil n/(m-1) \rceil - 1\}$ has $A$-weighted Davenport constant
-$D_A(\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}) = 2m - 1$.
+$D_A(\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}) = 2m - 1$. Here $n/m$ is natural-number
+division, $m - 1$ and $\lceil n/(m-1) \rceil - 1$ are truncated at zero, and natural-number
+ceiling division by zero is zero.
+
+These hypotheses force $m \ge 2$ and $n \ge 2$, which the source assumes: for $m = 0$ the weight
+$n/m = 0$ is not in $\{1, 2, \dots\}$, for $m = 1$ the interval
+$\{1, \dots, \lceil n/0 \rceil - 1\}$ is empty, and $m \le n$ since $n/m \ge 1$. This is derived
+here.
 
 Source: Md Ibrahim Molla, *New Families of Weight Sets Yielding Prescribed Weighted Zero-Sum
 Constants*, INTEGERS 26 (2026), Article A89, Corollary 2 (`integers-2026-A89-cor-2`). -/
-public theorem weightedDavenport_zmod_prod_self_of_dvd (m n : ℕ) (hm : 2 ≤ m)
-    (hn : 2 ≤ n) (hdvd : m ∣ n) (A : Finset ℕ) (hmem : n / m ∈ A)
+public theorem weightedDavenport_zmod_prod_self_of_dvd (m n : ℕ)
+    (hdvd : m ∣ n) (A : Finset ℕ) (hmem : n / m ∈ A)
     (hsub : A ⊆ Finset.Icc 1 (n ⌈/⌉ (m - 1) - 1)) :
     weightedDavenport A (ZMod n × ZMod n) = ((2 * m - 1 : ℕ) : ℕ∞) := by
+  have hw := Finset.mem_Icc.mp (hsub hmem)
+  -- `n / m ≥ 1` rules out `m = 0`, and for `m = 1` the weight interval is empty.
+  have hm : 2 ≤ m := by
+    rcases Nat.lt_or_ge m 2 with h | h
+    · obtain rfl | rfl : m = 0 ∨ m = 1 := by omega
+      · simp at hw
+      · simp at hw
+        omega
+    · exact h
+  have hn : 2 ≤ n := hm.trans (Nat.div_pos_iff.mp (Nat.lt_of_lt_of_le Nat.zero_lt_one hw.1)).2
   apply le_antisymm
   · -- Lift to integer vectors, find a sum in `m • ℤ²` and scale it by the weight `n / m`.
     apply weightedDavenport_le

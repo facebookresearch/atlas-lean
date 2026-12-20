@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/finite-metric-weightings/similarity-matrix.md"}], "id": "af_ca499af7233d2d789a41545f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.MicroscopicWeightingWanted.similarityMatrix"}}]}

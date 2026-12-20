@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/binary-heap/extract-min-le.md"}], "id": "af_d379a0b084f3bda2a3d7a8cc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MinHeap.extractMin_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/finite-fields/card-primitive-polynomials-nat-degree.md"}], "id": "af_15baebd5004780ccd5323b07", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Polynomial.card_primitive_polynomials_natDegree"}}]}

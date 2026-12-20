@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cone-contractible/contracting-homotopy.md"}], "id": "af_ad2ddf85e2d3f241b22b2206", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.TopologicalCone.contractingHomotopy"}}]}

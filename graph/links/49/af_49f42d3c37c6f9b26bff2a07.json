@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/final-amplitudes.md"}], "id": "af_49f42d3c37c6f9b26bff2a07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.QueryAlgorithm.finalAmplitudes"}}]}

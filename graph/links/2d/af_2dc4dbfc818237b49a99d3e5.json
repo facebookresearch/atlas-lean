@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/locally-path-connected/characteristic-sum.md"}], "id": "af_2dc4dbfc818237b49a99d3e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Topology.RelCWComplex.characteristicSum"}}]}

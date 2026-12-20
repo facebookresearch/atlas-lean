@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/central-point-duality-gap.md"}], "id": "af_794879d86b5ef4cae5840c62", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LagrangeDuality.central_point_duality_gap"}}]}

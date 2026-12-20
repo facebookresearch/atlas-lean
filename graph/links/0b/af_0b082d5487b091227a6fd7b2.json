@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/numerical-differentiation/differentiation-of-the-interpolating-polynomial.md"}], "id": "af_0b082d5487b091227a6fd7b2", "object": [{"location": {"declaration": "MetaMathlibExt.derivWithin_eq_sum_lagrange_basis_derivative_add_remainder"}}]}

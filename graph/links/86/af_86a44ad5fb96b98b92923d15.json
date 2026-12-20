@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/structural-de-rham-period-sources/naive-structural-inf.md"}], "id": "af_86a44ad5fb96b98b92923d15", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.StructuralDeRhamPeriodSources.WittScalarSource.naiveStructuralInf"}}]}

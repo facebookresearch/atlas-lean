@@ -154,32 +154,6 @@ public theorem_wanted splitThue_recurrence_roots_asymptotic {d : ℕ} {G : ℕ �
           C * ((if i ≤ d - 2 then γ i ^ (i - 1) * (∏ k ∈ Finset.Icc (i + 1) (d - 2), γ k) *
             γ d ^ 2 else γ d ^ (d - 2) * ‖δ d‖)⁻¹) ^ n
 
-/-- **Determinants of logarithms in a split Thue family.** Let $(d, G, \gamma, \delta)$ be a
-split Thue recurrence family with $\gamma_1 > 0$. Let $\alpha_i(n)$ ($i, n \in \mathbb{N}$) be
-reals for which there is $N$ such that for all $n \ge N$ and $1 \le i \le d$,
-$\prod_{l=1}^{d} (\alpha_i(n) - G_l(n)) = 1$ and $|\alpha_i(n) - G_i(n)| < 1/2$, and let
-$1 \le k \le d - 1$. Let $B_k(n)$ be the $k \times k$ matrix with entries
-$\log |\alpha_i(n) - G_j(n)|$ for $1 \le i, j \le k$, where $\log 0 = 0$. Then there are
-$c_1 > 0$, $c_2 > 0$ and $N'$ such that $c_1 n^k \le |\det B_k(n)| \le c_2 n^k$ for all
-$n \ge N'$.
-
-Source: Tobias Hilgart, *On Split Families of Thue Equations with Linear Recurrence Sequences as
-Factors*, INTEGERS 25 (2025), Article A35, Lemma 3 (`integers-2025-A35-lem-3`). `Real.log` is the
-logarithm of the
-absolute value; `Θ` is the paper's two-sided bound `c₁ n ^ k ≤ |det B_k| ≤ c₂ n ^ k` for
-large `n`. -/
-public theorem_wanted splitThue_recurrence_logUnitDet_asymptotic {d : ℕ} {G : ℕ → ℕ → ℤ}
-    {γ : ℕ → ℝ} {δ : ℕ → ℂ} (hF : IsSplitThueRecurrenceFamily d G γ δ)
-    (hγ₁ : 0 < γ 1)
-    (α : ℕ → ℕ → ℝ) (hα : ∃ N : ℕ, ∀ n ≥ N, ∀ i ∈ Finset.Icc 1 d,
-      ∏ k ∈ Finset.Icc 1 d, (α n i - G k n) = 1 ∧ |α n i - G i n| < 1 / 2)
-    (k : ℕ) (hk : 1 ≤ k) (hkd : k ≤ d - 1) :
-    ∃ c₁ > 0, ∃ c₂ > 0, ∃ N : ℕ, ∀ n ≥ N,
-      c₁ * (n : ℝ) ^ k ≤
-          |(Matrix.of fun a b : Fin k => Real.log (α n ((a : ℕ) + 1) - G ((b : ℕ) + 1) n)).det| ∧
-        |(Matrix.of fun a b : Fin k => Real.log (α n ((a : ℕ) + 1) - G ((b : ℕ) + 1) n)).det| ≤
-          c₂ * (n : ℝ) ^ k
-
 end
 
 end MetaMathlibExt

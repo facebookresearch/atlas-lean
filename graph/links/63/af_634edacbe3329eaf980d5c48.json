@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/canonical-one-cell-outputs-after-a-marked-single/embed.md"}], "id": "af_634edacbe3329eaf980d5c48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.Canonical.embed"}}]}

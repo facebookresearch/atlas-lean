@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/zero-determinant-strategies-in-iterated-games/play.md"}], "id": "af_a5a6142e8206d05c7e69bc92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Ecology.IteratedGamePureStrategy.play"}}]}

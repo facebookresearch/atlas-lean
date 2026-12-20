@@ -2,7 +2,7 @@
 
 Let $\mathcal{K}$ be a class of [frames](regular-closed-sets-and-frames.md), each of them [unicoherent and finitely decomposable](unicoherent-and-finitely-decomposable-frames.md), such that $\mathcal{K}$ contains some frame $(\mathbb{R}^n, \mathcal{S})$ with $n \geq 2$ and $\mathrm{RCP}(\mathbb{R}^n) \subseteq \mathcal{S}$, where $\mathrm{RCP}(\mathbb{R}^n)$ is the Boolean algebra of [polyhedra](polyhedra.md) of $\mathbb{R}^n$. Then, with $\mathit{Sat}$ as on the page on [the languages and their satisfiability](languages-and-satisfiability.md), $\mathit{Sat}(\mathcal{B}c, \mathcal{K})$ is r.e.-hard.
 
-The page assumes that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. A set $X$ of formulas is *r.e.-hard* when every [recursively enumerable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set of natural numbers is [many-one reducible](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to the set of codes of members of $X$.
+The page assumes that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. A set $X$ of formulas is *r.e.-hard* when every [recursively enumerable](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set of natural numbers is [many-one reducible](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to the set of codes of members of $X$.
 
 ## Remarks
 
@@ -15,7 +15,7 @@ The source's Corollary 4.3 says that $\mathit{Sat}(\mathcal{B}c, \mathcal{K})$ i
 - [Topological logics with connectedness predicates and their satisfiability](languages-and-satisfiability.md)
 - [Unicoherent and finitely decomposable frames](unicoherent-and-finitely-decomposable-frames.md)
 - [Recognizability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

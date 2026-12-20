@@ -63,10 +63,6 @@ theorem shear_injective (k : ℝ) : Injective (shear k) := by
   rw [hy] at hx
   exact Prod.ext (add_right_cancel hx) hy
 
-theorem shear_image_segment (k : ℝ) (a b : ℝ × ℝ) :
-    shear k '' segment ℝ a b = segment ℝ (shear k a) (shear k b) :=
-  image_segment ℝ (shear k).toAffineMap a b
-
 /-- For a finite family of vertices at distinct points of the plane (`point` is injective), some
 horizontal shear `(x, y) ↦ (x + k * y, y)` makes the abscissae of the vertices pairwise distinct. -/
 theorem exists_separating_shear {V : Type*} [Finite V] {point : V → ℝ × ℝ}

@@ -56,7 +56,7 @@ theorem fsp_offSupportComponent_inside_ne_outside {a : Site 2} (Vc : (hypercubic
     (hyout : y ∉ jec_leftRegion Vc) (hyoff : y ∉ Vc.support) :
     offSupportComponent Vc x ≠ offSupportComponent Vc y := by
   intro heq
-  have hx : x ∈ offSupportComponent Vc x := seed_mem_offSupportComponent Vc x
+  have hx : x ∈ offSupportComponent Vc x := SimpleGraph.Reachable.refl _
   rw [heq] at hx
   exact (offSupportComponent_subset_exterior Vc hyout hyoff hx) hxin
 

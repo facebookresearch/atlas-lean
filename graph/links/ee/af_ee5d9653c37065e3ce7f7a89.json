@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/cyclic-descents-and-rotations/cyclic-descent-number-rotate-values-pow.md"}], "id": "af_ee5d9653c37065e3ce7f7a89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Equiv.Perm.cyclicDescentNumber_rotate_values_pow"}}]}

@@ -12,4 +12,15 @@ Frequency-localized real-variable tools, oscillatory integral decay, Fourier res
 - [Bourgain bush argument and Kakeya dimension lower bound](bourgain-bush-kakeya-bound.md)
 - [Dvir's polynomial-method bound for finite-field Kakeya sets](dvir-finite-field-kakeya-polynomial-method.md)
 - [Transversal hypersurfaces and the multilinear extension operator](transversal-multilinear-restriction-setup.md)
+- [Multilinear restriction estimates with scale loss](multilinear-restriction-scale-loss.md)
+- [Multilinear Kakeya estimates with scale loss](multilinear-kakeya-scale-loss.md)
+- [Perturbed Gaussian mixtures](perturbed-gaussian-mixtures.md)
+- [Approximate monotonicity of perturbed Gaussian mixtures](perturbed-gaussian-approximate-monotonicity.md)
+- [Determinant bound for perturbed Gaussian mixtures](perturbed-gaussian-determinant-bound.md)
+- [Near-optimal multilinear Kakeya inequality](bennett-carbery-tao-multilinear-kakeya.md)
+- [Multilinear restriction scale bootstrapping](multilinear-restriction-scale-bootstrap.md)
 - [Bennett–Carbery–Tao multilinear Fourier restriction theorem](bennett-carbery-tao-multilinear-restriction.md)
+
+## Sources
+
+- J. Bennett, A. Carbery and T. Tao, *On the multilinear restriction and Kakeya conjectures*, Acta Math. **196** (2006), 261–302, Sections 1, 2 and 4, [DOI: 10.1007/s11511-006-0006-4](https://doi.org/10.1007/s11511-006-0006-4).
