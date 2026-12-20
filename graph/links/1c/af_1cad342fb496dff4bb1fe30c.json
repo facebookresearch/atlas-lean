@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/of-real-prod-cpow.md"}], "id": "af_1cad342fb496dff4bb1fe30c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.MellinInverseProductOfTransforms.ofReal_prod_cpow"}}]}

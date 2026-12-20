@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/additive-and-linear-functors/linear-left-adjoint.md"}], "id": "af_49c38494a08c6234dd24ce1a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.linear_leftAdjoint"}}]}

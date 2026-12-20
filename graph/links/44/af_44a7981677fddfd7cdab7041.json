@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/pmatrix/is-p0-matrix-of-forall-finset.md"}], "id": "af_44a7981677fddfd7cdab7041", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isP0Matrix_of_forall_finset"}}]}

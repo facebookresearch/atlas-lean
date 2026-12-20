@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/cache-invariant-rotate-left-right.md"}], "id": "af_82f98ced6cd8de027fe4340f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.cacheInvariant_rotateLeftRight"}}]}

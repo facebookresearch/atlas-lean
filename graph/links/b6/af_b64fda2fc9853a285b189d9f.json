@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/watts-strogatz-rewiring/watts-strogatz-scan.md"}], "id": "af_b64fda2fc9853a285b189d9f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.SmallWorld.wattsStrogatz_scan"}}]}

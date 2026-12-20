@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/join-processing/exists-terminal-ear-removal.md"}], "id": "af_05dbf46d98ce20db92019055", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.AcyclicSchema.exists_terminal_earRemoval"}}]}

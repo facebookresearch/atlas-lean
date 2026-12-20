@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/additive-and-abelian-categories/additive-and-linear-functors/objects-killed-by-an-integer/is-killed-by.md"}], "id": "af_d669f1fea424499814d303b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Preadditive.IsKilledBy"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/test-bit-two-pow-sub-one-sub.md"}], "id": "af_b10a00257ebd4a6a6c185209", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.testBit_two_pow_sub_one_sub"}}]}

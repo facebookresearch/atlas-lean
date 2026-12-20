@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/kidney-exchange/kidney-exchange-feasible.md"}], "id": "af_6aa3979043c2b2603b405939", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KidneyExchange.KidneyExchangeFeasible"}}]}

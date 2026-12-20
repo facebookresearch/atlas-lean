@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-and-regular-intersecti/dfa-sym-fits.md"}], "id": "af_8a071b161301830933326306", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.dfaSymFits"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/abs-lfp-sound.md"}], "id": "af_bf67857aaa4ab1721fc3c97e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AbstractInterpretation.abs_lfp_sound"}}]}

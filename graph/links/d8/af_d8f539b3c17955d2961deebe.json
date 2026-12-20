@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/complex-iwasawa/det-k-c.md"}], "id": "af_d8f539b3c17955d2961deebe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AutomorphicForm.ComplexIwasawa.det_kC"}}]}
