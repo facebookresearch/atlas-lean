@@ -58,13 +58,12 @@ decreasing_by rw [half]; simp; omega
 /-- **The selected letters occur exactly at powers of two.**
 For any word and every zero-based output index $j$, lookup returns the input letter at
 one-based position $2^j$, or no value if that position is past the end. The length is the
-binary size of the original length (zero for empty input), equivalently the ceiling of the
-base-two logarithm of one plus that length.
+binary size `Nat.size` of the original length (zero for empty input).
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercises 13 and 18, pp. 11–12,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks
-for the logarithmic length; the indexed formula proves which letters account for it. -/
+for the logarithmic length; the index formula is not in the source. -/
 theorem profile {A : Type*} (w : List A) :
     (∀ j : Nat, (sample w)[j]? = w[2^j-1]?) ∧ (sample w).length = w.length.size := by
   have elem : ∀ (i : Nat) (u : List A), (sample u)[i]? = u[2^i-1]? := by
