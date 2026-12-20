@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/tensor-quillen-adjunctions-from-pushout-products/tensor-right-ihom-adjunction.md"}], "id": "af_2bd88ffdc81c4e55c5e7e50c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.tensorRightIhomAdjunction"}}]}

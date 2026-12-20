@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/closest-pair-of-points-problem/closest-pair.md"}], "id": "af_84ef6cd4b4ef6d695fb66365", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.closestPair"}}]}

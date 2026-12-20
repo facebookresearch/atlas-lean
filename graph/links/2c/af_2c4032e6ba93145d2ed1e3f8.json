@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/pure-normalization-algebra-for-descending-natura/reverse-suffix.md"}], "id": "af_2c4032e6ba93145d2ed1e3f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.DescendingRunSpec.reverseSuffix"}}]}

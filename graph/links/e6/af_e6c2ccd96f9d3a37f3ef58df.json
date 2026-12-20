@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/measure-real-vickrey-price-le-uniform.md"}], "id": "af_e6c2ccd96f9d3a37f3ef58df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.measureReal_vickreyPrice_le_uniform"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/speed-of-coming-down-from-infinity/psi-tail.md"}], "id": "af_52c18f1d0f3d3210f08888a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaCoalescent.psiTail"}}]}

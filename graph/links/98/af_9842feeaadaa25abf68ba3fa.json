@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/random-segregation-of-extrachromosomal-dna/total-count-eq.md"}], "id": "af_9842feeaadaa25abf68ba3fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.EcDNASegregation.IsSolution.totalCount_eq"}}]}

@@ -11,13 +11,13 @@ $$
 ## Depends on
 
 - [s-Conductance and M-warm initial distributions](s-conductance-and-warm-start-mixing.md)
-- [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
-- [Distance to stationarity and total-variation mixing time](../../../mixing-time-bounds/coupling-and-total-variation-mixing/distance-to-stationarity-and-mixing-time.md)
+- [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
+- [Distance to stationarity and total-variation mixing time](../../../mixing-times-and-card-shuffling/mixing-time-bounds/coupling-and-total-variation-mixing/distance-to-stationarity-and-mixing-time.md)
 
 ## Proof depends on
 
 - [s-Conductance and M-warm initial distributions](s-conductance-and-warm-start-mixing.md)
-- [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Expansion
 

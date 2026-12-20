@@ -14,7 +14,7 @@ where $\Phi_q^+(\xi) = \mathbb{E}[e^{i \xi \overline{X}_{\mathbf{e}_q}}]$ and $\
 
 - [Lévy process and characteristic exponent](levy-process-definition.md)
 - [Characteristic function of a measure](../../characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
-- [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of σ-fields, random variables and events](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 - [σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
 - [Exponential Law](../../stochastic-processes/coalescence-and-consensus-limit-laws/exponential-law.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
@@ -23,10 +23,10 @@ where $\Phi_q^+(\xi) = \mathbb{E}[e^{i \xi \overline{X}_{\mathbf{e}_q}}]$ and $\
 
 - [Lévy process and characteristic exponent](levy-process-definition.md)
 - [Law of a Lévy process started at $x$](../../foundations/laws-of-random-variables-and-identical-distribut/levy-process-law.md)
-- [Evaluation events are measurable](../../stochastic-calculus/markov-property-of-processes-with-independent-in/measurable-set-pi-eval-preimage.md)
-- [Joint law of a finite independent family of random variables](../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
-- [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
-- [Integrals against the exponential law](../../distributions/continuous/exponential-distribution/integral-exp-measure-eq-set-integral.md)
+- [Evaluation events are measurable](../../stochastic-calculus/markov-properties-and-paths-of-brownian-motion/markov-property-of-processes-with-independent-in/measurable-set-pi-eval-preimage.md)
+- [Joint law of a finite independent family of random variables](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Integrals against the exponential law](../../distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-exp-measure-eq-set-integral.md)
 - [Complex Gamma-type integral](../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/integral-pow-mul-cexp-neg-mul.md)
 - [Splitting a Lévy process at its supremum at an independent exponential time](splitting-at-the-supremum-at-an-exponential-time.md)
 - [Characteristic function of a sum of independent random vectors](../../characteristic-functions/independence-and-characteristic-functions/char-fun-map-add-eq-mul.md)

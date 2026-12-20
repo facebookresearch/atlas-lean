@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/coefficient-norms-in-integral-polynomial-quotien/coeff-sup-norm-add-mul-le.md"}], "id": "af_78900a01584cc52786ad0f3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AdjoinRoot.coeffSupNorm_add_mul_le"}}]}

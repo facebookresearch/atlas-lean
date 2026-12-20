@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations/galois-action-on-torsion-points/nonempty-basis-tate-module.md"}], "id": "af_6cd74a8858fbd49672372620", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.nonempty_basis_tateModule"}}]}

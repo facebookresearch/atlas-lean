@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/group-schemes-and-hopf-algebras/group-schemes-over-a-field/is-pullback-lift-id-id.md"}], "id": "af_6286ad4261bf20988b5d0c29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.GrpObj.isPullback_lift_id_id"}}]}

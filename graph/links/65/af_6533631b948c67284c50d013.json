@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/selection-migration-and-transmission/fitness-landscapes/waiting-time.md"}], "id": "af_6533631b948c67284c50d013", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SuccessiveNeutralMutationMoranWanted.waitingTime"}}]}

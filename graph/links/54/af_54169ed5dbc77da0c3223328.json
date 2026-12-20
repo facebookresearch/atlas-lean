@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantum-mechanics/anderson-operator-exists-ae.md"}], "id": "af_54169ed5dbc77da0c3223328", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Domains.Physics.QuantumMechanics.PlanarAndersonOperator.anderson_operator_exists_ae"}}]}

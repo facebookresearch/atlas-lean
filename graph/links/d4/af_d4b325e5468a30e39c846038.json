@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/kinetic-energy-and-power-of-a-force/const-force-velocity.md"}], "id": "af_d4b325e5468a30e39c846038", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.PowerPorts.constForceVelocity"}}]}

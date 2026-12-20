@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/circles-and-conics/conics/ellipse-other-focus.md"}], "id": "af_c0e8606132f979af801b472c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.ellipseOtherFocus"}}]}

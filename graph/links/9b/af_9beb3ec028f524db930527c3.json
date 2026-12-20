@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/rank-key-eq-sqrt-density-key.md"}], "id": "af_9beb3ec028f524db930527c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.SingleMinded.rankKey_eq_sqrtDensityKey"}}]}

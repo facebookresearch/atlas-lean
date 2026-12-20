@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/is-recognizable-language.md"}], "id": "af_89f593400aa9071916528c7c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.BottomUpTreeAutomaton.isRecognizable_language"}}]}

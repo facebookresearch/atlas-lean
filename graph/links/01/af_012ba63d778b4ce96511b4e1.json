@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/randomized-incremental-construction/mem-active-iff.md"}], "id": "af_012ba63d778b4ce96511b4e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.ClarksonShor.ConfigurationSpace.mem_active_iff"}}]}

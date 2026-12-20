@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/integral-extensions/is-domain-and-is-integrally-closed-of-is.md"}], "id": "af_b501d4455b0c057cf339f53f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Algebra.TensorProduct.isDomain_and_isIntegrallyClosed_of_isReduced_fibre"}}]}
