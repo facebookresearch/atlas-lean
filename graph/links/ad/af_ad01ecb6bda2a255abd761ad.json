@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/word-equation-algorithms/finite-of-compactness.md"}], "id": "af_ad01ecb6bda2a255abd761ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.ConstantFreeWordEquations.Independent.finite_of_compactness"}}]}

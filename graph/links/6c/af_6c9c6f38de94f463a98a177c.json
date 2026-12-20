@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/transcription/pending-stack-merge-dispatch/merge-at-callsite-evidence.md"}], "id": "af_6c9c6f38de94f463a98a177c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.MergeAtCallsiteEvidence"}}]}

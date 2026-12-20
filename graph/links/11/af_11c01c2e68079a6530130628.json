@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/triangle-free-graphs-of-small-diameter/exists-flip-grid-with-twins.md"}], "id": "af_11c01c2e68079a6530130628", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.exists_flipGrid_with_twins"}}]}

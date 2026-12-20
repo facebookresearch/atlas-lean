@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/a-frozen-seven-rule-compositional-fragment/e-ty.md"}], "id": "af_ae4208c04603e3633bd1ba5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.CompositionalFragment.eTy"}}]}

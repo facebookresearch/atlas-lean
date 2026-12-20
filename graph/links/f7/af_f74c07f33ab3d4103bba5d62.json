@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/structured-motif-extraction/letter.md"}], "id": "af_f74c07f33ab3d4103bba5d62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Motifs.StructuredMotifSupport.Component.letter"}}]}

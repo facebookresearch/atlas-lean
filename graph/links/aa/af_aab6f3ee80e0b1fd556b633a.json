@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-lower-bounds/answer-hadamard-mem-unitary-group.md"}], "id": "af_aab6f3ee80e0b1fd556b633a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.QueryModel.answerHadamard_mem_unitaryGroup"}}]}

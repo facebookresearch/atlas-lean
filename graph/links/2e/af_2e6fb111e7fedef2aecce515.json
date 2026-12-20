@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bit-blasting-word-equations-to-the-verified-dpll/fixed-length-sat-b.md"}], "id": "af_2e6fb111e7fedef2aecce515", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.fixedLengthSatB"}}]}

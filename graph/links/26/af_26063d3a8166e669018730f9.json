@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/constant-sheaves/adj-counit-app.md"}], "id": "af_26063d3a8166e669018730f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Sheaf.π₀Adj_counit_app"}}]}

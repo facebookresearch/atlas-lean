@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/boundary-cycles/boundary-cycles-homology-map.md"}], "id": "af_71a4f366310d98466c175431", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.boundaryCyclesHomologyMap"}}]}

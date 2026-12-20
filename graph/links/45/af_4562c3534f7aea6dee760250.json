@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/lorentzian-polynomials/is-mconvex-base-vectors.md"}], "id": "af_4562c3534f7aea6dee760250", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matroid.MConvex.isMConvex_baseVectors"}}]}

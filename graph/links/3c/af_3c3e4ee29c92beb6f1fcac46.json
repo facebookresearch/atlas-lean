@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hypothesis-testing-characterization-of-different/rr-kfold-exists-channel.md"}], "id": "af_3c3e4ee29c92beb6f1fcac46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.HypothesisTesting.rrKfold_exists_channel"}}]}

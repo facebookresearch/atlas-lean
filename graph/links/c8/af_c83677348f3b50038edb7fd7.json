@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/prep-spillover-sensitivity-analysis/is-hurwitz-jacobian-dfe.md"}], "id": "af_c83677348f3b50038edb7fd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MultigroupHIVPrEP.isHurwitz_jacobianDFE"}}]}

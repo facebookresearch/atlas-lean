@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/beta-laws-and-order-statistics/choose-mul-beta-div-beta-eq-beta-binomia.md"}], "id": "af_96ea6bbd9b98d37074246787", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.choose_mul_beta_div_beta_eq_betaBinomialPMF"}}]}

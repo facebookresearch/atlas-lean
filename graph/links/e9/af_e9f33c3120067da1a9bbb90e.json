@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/boundary-integral-of-bounds-mul-inv-sub.md"}], "id": "af_e9f33c3120067da1a9bbb90e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RectilinearRectangle.boundaryIntegral_ofBounds_mul_inv_sub_sq"}}]}

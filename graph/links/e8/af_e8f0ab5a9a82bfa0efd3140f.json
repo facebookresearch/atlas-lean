@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/dijkstra-s-algorithm/dijkstra-predecessor-spec.md"}], "id": "af_e8f0ab5a9a82bfa0efd3140f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.dijkstra_predecessor_spec"}}]}

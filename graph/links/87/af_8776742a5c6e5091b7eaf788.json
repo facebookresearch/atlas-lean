@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/digits/of-bytes-le-lt.md"}], "id": "af_8776742a5c6e5091b7eaf788", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ofBytesLE_lt"}}]}

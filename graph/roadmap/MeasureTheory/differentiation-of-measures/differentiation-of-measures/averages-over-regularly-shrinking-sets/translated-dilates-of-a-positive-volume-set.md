@@ -16,7 +16,7 @@ Consequently $A_{r_i}$ shrinks regularly to $x$ along every positive sequence $r
 
 ## Proof depends on
 
-- [Lebesgue measure under an invertible affine map](../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): the affine equivalence $z\mapsto x+rz$ has determinant $r^n$. Its pushforward scales volume by $r^{-n}$, so the image of a Borel set has volume scaled by $r^n$. The same holds on the Lebesgue completion: the map and its inverse send Borel null sets to Borel null sets.
+- [Lebesgue measure under an invertible affine map](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): the affine equivalence $z\mapsto x+rz$ has determinant $r^n$. Its pushforward scales volume by $r^{-n}$, so the image of a Borel set has volume scaled by $r^n$. The same holds on the Lebesgue completion: the map and its inverse send Borel null sets to Borel null sets.
 
 ## Sources
 

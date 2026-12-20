@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/not-has-type-lam-self-app.md"}], "id": "af_e2682bcd8b060386e2542505", "object": [{"location": {"declaration": "Cslib.HindleyMilner.not_hasType_lam_self_app"}}]}

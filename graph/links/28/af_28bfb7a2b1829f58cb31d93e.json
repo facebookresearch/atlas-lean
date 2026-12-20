@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/monotone-iterate-gen-fun-zero.md"}], "id": "af_28bfb7a2b1829f58cb31d93e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.MultitypeGaltonWatson.monotone_iterate_genFun_zero"}}]}
