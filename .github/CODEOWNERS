@@ -6,7 +6,7 @@
 # GitHub applies the last line that matches a path: the general rule comes
 # first, then the files kept for the core maintainers.
 
-# Everything: the Lean sources, the graph, the site, the scripts, AutoformBot,
+# Everything: the Lean sources, the graph, the site, the scripts, autoform,
 # the docs and NOTICE (where Apache 2.0 attributions go). Any maintainer can
 # approve them.
 *                                 @VivienCabannes @CharlesArnal @akiezun @Anuj-meta @BenjaminisCoding @Deicyde @Logan-Cole-Luna @marco-dossantos @neelsomani @Paul-Antoine-Bonin @rammalahmad @rmunos @rubendahan @toskua @zibo-yang

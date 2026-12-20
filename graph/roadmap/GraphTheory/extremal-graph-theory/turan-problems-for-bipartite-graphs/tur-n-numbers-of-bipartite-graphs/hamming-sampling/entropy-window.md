@@ -6,7 +6,7 @@ $$
 U-L=W,\qquad W=\frac14\log_2\!\left(\frac{97+56\sqrt{3}}{192}\right)>0.
 $$
 
-The midpoint $\beta=(L+U)/2$ lies strictly between $L$ and $U$, with $0<\beta<1$. Write $s=W/8$ for the entropy slack; $s>0$. The exponent gain $g=W/(8(1-\beta))$ is positive, and the extremal exponent is $\gamma=3/2+g$.
+The midpoint $\beta=(L+U)/2$ lies strictly between $L$ and $U$, with $0<\beta<1$. Write $s=W/8$ for the entropy slack; $s>0$. The exponent gain $g=W/(8(1-\beta))$ is positive, so the extremal exponent $\gamma=3/2+g$ satisfies $\gamma>3/2$.
 
 ## Sources
 

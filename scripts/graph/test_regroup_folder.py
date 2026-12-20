@@ -5,6 +5,7 @@ autoform check. Run with a Python that has Autoform installed."""
 
 from __future__ import annotations
 
+import gzip
 import io
 import json
 from datetime import datetime, timedelta, timezone
@@ -168,7 +169,7 @@ class Fixture:
         case.addCleanup(shutil.rmtree, self.root, True)
         for name in COPIED:
             self.write(f"scripts/graph/{name}", (SCRIPTS / name).read_text())
-        self.write(".gitignore", "__pycache__/\n")
+        self.write(".gitignore", "__pycache__/\nclaims/\n")
         self.write_taxonomy(TAXONOMY)
         self.write("scripts/card-moves.jsonl", "")
         for path, text in LEAN.items():
@@ -185,6 +186,16 @@ class Fixture:
         self.write("graph/links/_defaults.json", json.dumps(sync.DEFAULTS) + "\n")
         self.git("init", "-q", "-b", "main")
         self.base = self.commit("base")
+        self.claim()
+
+    def claim(self, *ids: str) -> None:
+        """A fresh claims/claims-public.json.gz, ignored by Git, listing *ids* as claimed by a pull request: every run
+        of the tool reads it through `--claims claims`, a folder of the checkout, which the moves in the scratch copy
+        find only once the tool resolves it."""
+        listing = {"schema": "atlas-public-claims/v1", "generated_at": datetime.now(timezone.utc).isoformat(),
+                   "claimed_ids": {i: {"by": "pr#7", "state": "in_work"} for i in ids}}
+        (self.root / "claims").mkdir(exist_ok=True)
+        (self.root / "claims" / "claims-public.json.gz").write_bytes(gzip.compress(json.dumps(listing).encode()))
 
     def write(self, path: str, text: str) -> None:
         target = self.root / path
@@ -208,14 +219,15 @@ class Fixture:
 
     def tool(self, *args: str) -> subprocess.CompletedProcess:
         env = {**os.environ, "TMPDIR": str(self.root.parent)}
-        return subprocess.run([sys.executable, str(self.root / "scripts" / "graph" / "regroup_folder.py"), *args],
-                              cwd=self.root, capture_output=True, text=True, env=env)
+        return subprocess.run([sys.executable, str(self.root / "scripts" / "graph" / "regroup_folder.py"), *args,
+                               "--claims", "claims"], cwd=self.root, capture_output=True, text=True, env=env)
 
     def hooked(self, setup: str, *args: str) -> subprocess.CompletedProcess:
         """The tool run in-process after *setup*, Python run on its module `r` (patches, say)."""
         env = {**os.environ, "TMPDIR": str(self.root.parent)}
         code = f"import sys; sys.path.insert(0, 'scripts/graph'); import regroup_folder as r\n{setup}\nsys.exit(r.main(sys.argv[1:]))"
-        return subprocess.run([sys.executable, "-c", code, *args], cwd=self.root, capture_output=True, text=True, env=env)
+        return subprocess.run([sys.executable, "-c", code, *args, "--claims", "claims"], cwd=self.root,
+                              capture_output=True, text=True, env=env)
 
     def add_page(self, page: str, text: str, declaration: str | None = None) -> str:
         """A page below the roadmap and its row, with a fresh id; the id."""
@@ -798,7 +810,7 @@ def bad_base_fixture(case: unittest.TestCase) -> Fixture:
 
 class PlanningAndMoves(unittest.TestCase):
     """What a regroup moves and refuses, on the fixture: links in any spelling and the files named by id, split
-    placements, rows copied back whole, folder rows, the claim board, list text, module splits, the base, and a stop part
+    placements, rows copied back whole, folder rows, the claims, list text, module splits, the base, and a stop part
     way."""
 
     def referrers(self, fixture: Fixture) -> None:
@@ -885,24 +897,18 @@ class PlanningAndMoves(unittest.TestCase):
         cards = fixture.cards_check()
         self.assertEqual(cards.returncode, 0, cards.stdout + cards.stderr)
 
-    def test_the_claim_board_is_read_as_autoform_move_reads_it_in_the_checkout(self) -> None:
+    def test_a_claimed_page_refuses_the_moves_unless_allowed(self) -> None:
         for extra in ((), ("--whole-vault",)):
             with self.subTest(extra):
                 fixture = Fixture(self)
-                fixture.git("remote", "add", "origin", str(fixture.root.parent / f"{fixture.root.name}-no-board.git"))
+                fixture.claim(FIRST_1)
                 result = fixture.tool(*NEST, *extra)
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-                self.assertIn("the claim board could not be read", result.stderr)
+                self.assertIn(f'{FIRST_1}: claimed ({{"by": "pr#7", "state": "in_work"}})', result.stderr)
                 self.assertEqual(fixture.status(), "")
-        # A board that can be read and holds no claim: checked.
-        fixture = Fixture(self)
-        board = fixture.root.parent / f"{fixture.root.name}-board.git"
-        subprocess.run(["git", "init", "-q", "--bare", str(board)], check=True)
-        self.addCleanup(shutil.rmtree, board, True)
-        fixture.git("remote", "add", "origin", str(board))
-        result = fixture.tool(*NEST)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("claims checked", result.stdout)
+                result = fixture.tool(*NEST, *extra, "--allow-claimed")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("claims checked", result.stdout)
 
     def test_parts_refuses_a_list_that_holds_other_lines(self) -> None:
         fixture = Fixture(self)
@@ -1014,9 +1020,9 @@ class CarriedFilesAndPlacements(unittest.TestCase):
                     fixture.write(planned, fixture.read(planned) + "\nAn uncommitted line.\n")
                 before = {path: path.read_bytes() for path in (fixture.root / "graph").rglob("*") if path.is_file()}
                 if at is None:
-                    fixture.git("remote", "add", "origin", str(fixture.root.parent / f"{fixture.root.name}-no-board.git"))
+                    fixture.claim(FIRST_1)
                     result = fixture.tool(*NEST, *extra)
-                    self.assertIn("claim board could not be read", result.stderr)
+                    self.assertIn(f"{FIRST_1}: claimed", result.stderr)
                 else:
                     result = fixture.hooked(f"def stop(*args, **kwargs):\n    raise KeyboardInterrupt\nr.{at} = stop",
                                             *NEST, *extra)

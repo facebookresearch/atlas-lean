@@ -20,11 +20,20 @@ $K_\infty = \prod_{v \mid \infty} K_v$; the identity is stated for them, as in P
 
 ## Depends on
 
-- [Additive duality of adeles and the volume of A/K](additive-duality-of-adeles.md), for the standard characters, the self-dual measures and the local Schwartz–Bruhat functions with their Fourier transforms
+- [Standard local characters](standard-local-characters.md), for the signs and trace convention.
+- [The standard adelic character](standard-adelic-character.md), for the product and its triviality on $K$.
+- [Normalized local measures](local-additive-measures.md), for the factors of $dx$.
+- [Local Fourier inversion](local-fourier-inversion.md), for the local test spaces, transform and meaning of self-duality.
 
 ## Proof depends on
 
-- [Additive duality of adeles and the volume of A/K](additive-duality-of-adeles.md), for $\psi|_K = 1$ and the identification of the annihilator of $K$ with $K$, the volume $1$ of $\mathbb{A}/K$, the summability of $f$ over the translates of fractional ideals, uniformly on compact sets (Poonen's Lemma 5.6), which makes the periodization $\sum_{\kappa \in K} f(x + \kappa)$ continuous, and the Fourier inversion criterion on the compact group $\mathbb{A}/K$, applied to the periodization, whose Fourier coefficients are the values $\hat f(\kappa)$ (Poonen §5.5)
+- [Local Fourier inversion](local-fourier-inversion.md), for preservation of the local spaces.
+- [Local conductors](standard-local-characters.md), for the transform of $1_{\mathcal O_v}$ at the places with trivial different.
+- [The dual of the adele quotient](dual-of-adele-quotient.md), for the parametrization by $K$.
+- [Volume of the additive quotient](volume-of-adele-quotient.md), for Haar probability measure.
+- [Uniform summability on compact sets](summability-of-adelic-translates.md), for continuity of the periodization and absolute summability at zero for both $f$ and $\hat f$.
+- [Unfolding the periodization](adelic-periodization/set-integral-adelic-box-tsum-comp-add.md), to identify the coefficient at $x\mapsto\psi(-\kappa x)$ with $\hat f(\kappa)$.
+- [Compact Fourier inversion](compact-fourier-inversion.md), applied at zero.
 
 ## Sources
 

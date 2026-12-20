@@ -36,8 +36,9 @@ import preflight  # noqa: E402
 FIXTURES = HERE / "fixtures" / "preflight"
 REPO = preflight.REPO
 NOW = dt.datetime(2026, 11, 23, 18, 0, tzinfo=dt.timezone.utc)
+# The checks main's rules required when #6650 was read (its fixture's rules); source-diagnostics has since been retired.
 REQUIRED = ("repository integrity", "build", "source-diagnostics", "guard")
-# The workflow file behind each check, as on main; the fake repository's main defines the same jobs.
+# The workflow file behind each check, as on main then; the fake repository's main defines the same jobs.
 WORKFLOW_OF = {"repository integrity": ".github/workflows/ci.yml", "check the graph": ".github/workflows/ci.yml",
                "build": ".github/workflows/ci.yml", "guard": ".github/workflows/bump-guard.yml",
                "source-diagnostics": ".github/workflows/source-diagnostics.yml",
@@ -88,7 +89,13 @@ class FakeGitHub:
                             "search" if "search(" in query else "closures" if "CLOSED_EVENT" in query else "queue")
         if "CLOSED_EVENT" in query:  # "closures" maps a number to its closings and reopenings, None for no answer
             count = self.responses.get("closures", {}).get(variables["number"], 0)
-            items = {} if count is None else {"totalCount": count}
+            if isinstance(count, dict):  # an explicit filtered timeline answer, malformed ones included
+                items = copy.deepcopy(count)
+            elif type(count) is int:
+                items = {"totalCount": count, "nodes": [{"__typename": "ClosedEvent"}] if count > 0 else [],
+                         "pageInfo": {"hasNextPage": False}}
+            else:
+                items = {}
             return {"data": {"repository": {"pullRequest": {"timelineItems": items}}}}
         if "search(" in query:  # one search per author: "merge search" maps a login to its numbers, or to
             found = self.responses.get("merge search", {})  # {"count": n, "numbers": [...]} for a saturated one
@@ -1445,25 +1452,25 @@ class GitHubReadTests(unittest.TestCase):
 
     def test_every_required_check_counts_by_its_latest_run(self):
         """A pull request's checks as GitHub shows them, after the in-progress list's blocked rows: every check main's
-        rules require counts by its latest run at the head. A skipped run passes, as the four that CI skips on pull
+        rules require counts by its latest run at the head. A skipped run passes, as the three that CI skips on pull
         requests show; a failed, timed-out, cancelled or stale one does not, nor does none at all."""
         actions = {"id": preflight.ACTIONS_APP_ID}
         required = [{"context": name, "integration_id": preflight.ACTIONS_APP_ID}
-                    for name in ("repository integrity", "build", "check the graph", "source-diagnostics", "guard")]
+                    for name in ("repository integrity", "build", "check the graph", "guard")]
 
         def runs(conclusions: dict | None = None) -> list[dict]:
-            """The runs at the head: the four skipped and guard passed, but for each check `conclusions` names, whose
+            """The runs at the head: the three skipped and guard passed, but for each check `conclusions` names, whose
             runs end as it gives, oldest first."""
-            listed = {c["context"]: ("skipped",) for c in required[:4]} | {"guard": ("success",)} | (conclusions or {})
+            listed = {c["context"]: ("skipped",) for c in required[:3]} | {"guard": ("success",)} | (conclusions or {})
             return [{"id": 10 * n + i, "name": name, "app": actions, "status": "completed", "conclusion": conclusion,
                      "details_url": f"https://github.com/{REPO}/actions/runs/{10 * n + i}/job/{10 * n + i}"}
                     for n, (name, ends) in enumerate(listed.items(), 1) for i, conclusion in enumerate(ends)]
         for conclusions, verdict, said in (
-                ({}, "READY", "guard passed; repository integrity, build, check the graph, source-diagnostics skipped"),
+                ({}, "READY", "guard passed; repository integrity, build, check the graph skipped"),
                 ({"build": ("cancelled",)}, "NOT READY", "failed on 1111111111: build (cancelled)"),
                 ({"build": ("timed_out",)}, "NOT READY", "failed on 1111111111: build (timed_out)"),
                 ({"check the graph": ("failure",)}, "NOT READY", "failed on 1111111111: check the graph (failure)"),
-                ({"source-diagnostics": ("stale",)}, "NOT READY", "failed on 1111111111: source-diagnostics (stale)"),
+                ({"repository integrity": ("stale",)}, "NOT READY", "failed on 1111111111: repository integrity (stale)"),
                 ({"repository integrity": ("startup_failure",)}, "NOT READY", "repository integrity (startup_failure)"),
                 ({"guard": ("cancelled",)}, "NOT READY", "failed on 1111111111: guard (cancelled)"),
                 ({"build": ("neutral",)}, "READY", "build, guard passed"),  # as GitHub counts it
@@ -1496,10 +1503,10 @@ class GitHubReadTests(unittest.TestCase):
         self.assertIn("guard (not reported)", failed["required checks"]["detail"])
         # A missing rule is no missing run: rules without guard vouch for nothing. And a success must come from a
         # workflow run of this pull request, not a commit status.
-        unruled = preflight.summarize_checks(runs(), required[:4])
+        unruled = preflight.summarize_checks(runs(), required[:3])
         status = preflight.summarize_checks(runs({"guard": ()}), [{"context": "guard", "integration_id": None}],
                                             [{"context": "guard", "state": "success"}])  # a commit status: no run
-        unnamed = preflight.summarize_checks([dict(runs()[-1], details_url="")], required[4:])
+        unnamed = preflight.summarize_checks([dict(runs()[-1], details_url="")], required[3:])
         for checks, said in ((unruled, "main's rules require no `guard` check"), (status, "guard (not reported)"),
                              (unnamed, "guard's success on 1111111111 names no workflow run of this pull request")):
             with self.subTest(said=said):
@@ -4362,7 +4369,7 @@ def ready_facts(**changes) -> dict:
                                                           "login": "reviewer"}],
                     "covered": 1, "owners_of_all": ["reviewer"], "code_owners": {"library/MathlibExt/X.lean": ["reviewer"]},
                     "permissions": {"reviewer": "write"}, "codeowner_logins": ["author", "reviewer"]},
-        # At a pull request's head only guard counts; summarize_checks leaves out the merge group's four.
+        # At a pull request's head only guard counts; summarize_checks leaves out the merge group's three.
         "checks": {"required": [{"name": "guard", "status": "completed", "conclusion": "success", "url": None,
                                  "run": 1}], "advisory_failed": []},
         "main": "4" * 40, "files": ["library/MathlibExt/X.lean"],
@@ -4406,6 +4413,59 @@ def task_github(found: dict | None = None, **pull) -> dict:
                                                "created_at": "2026-11-23T17:00:00Z",
                                                "head": {"ref": "merge/lean+graph/adam"}}, **pull),
             "/user": {"login": "author"}, "merge search": found or {"author": [7100]}, **permissions}
+
+
+class MergeTaskTimelineTests(unittest.TestCase):
+    """Only actual filtered closing/reopening nodes end a merge task; unavailable answers fail closed."""
+
+    @staticmethod
+    def task(items):
+        responses = task_github()
+        responses["closures"] = {7100: items}
+        return preflight.merge_task(FakeGitHub(responses), 7100, "4" * 40, NOW,
+                                    {"author", "other", "reviewer", "outsider"})
+
+    def test_unfiltered_label_count_does_not_close_an_open_task(self):
+        # Actual GitHub answer: two unrelated timeline entries in totalCount, no filtered closure events.
+        task = self.task({"totalCount": 2, "nodes": [], "pageInfo": {"hasNextPage": False}})
+        self.assertFalse(task["reopened"])
+        self.assertIsNone(preflight.task_problem(task, NOW))
+
+    def test_complete_empty_timeline_needs_no_total_count(self):
+        self.assertFalse(self.task({"nodes": [], "pageInfo": {"hasNextPage": False}})["reopened"])
+
+    def test_genuine_closed_or_reopened_event_ends_the_task(self):
+        for typename in ("ClosedEvent", "ReopenedEvent"):
+            for more in (False, True):
+                with self.subTest(typename=typename, more=more):
+                    task = self.task({"nodes": [{"__typename": typename}], "pageInfo": {"hasNextPage": more}})
+                    self.assertTrue(task["reopened"])
+                    self.assertIn("was closed once", preflight.task_problem(task, NOW)[0])
+
+    def test_empty_incomplete_timeline_fails_closed(self):
+        with self.assertRaisesRegex(preflight.Failure, "timeline cannot tell"):
+            self.task({"totalCount": 0, "nodes": [], "pageInfo": {"hasNextPage": True}})
+
+    def test_malformed_filtered_timeline_fails_closed(self):
+        for items in ({}, {"totalCount": 0}, {"nodes": [], "pageInfo": {}},
+                      {"nodes": [], "pageInfo": {"hasNextPage": 0}},
+                      {"nodes": None, "pageInfo": {"hasNextPage": False}},
+                      {"nodes": {}, "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [None], "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [{}], "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [{"__typename": "LabeledEvent"}], "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [{"__typename": "ClosedEvent"}], "pageInfo": None},
+                      {"nodes": [{"__typename": "ClosedEvent"}] * 2, "pageInfo": {"hasNextPage": False}}):
+            with self.subTest(items=items), self.assertRaisesRegex(preflight.Failure, "timeline cannot tell"):
+                self.task(items)
+
+    def test_unavailable_repository_or_pull_request_fails_closed(self):
+        for data in ({"repository": None}, {"repository": {}}, {"repository": {"pullRequest": None}},
+                     {"repository": {"pullRequest": []}}, {"repository": {"pullRequest": {"timelineItems": []}}}):
+            gh = FakeGitHub(task_github())
+            with self.subTest(data=data), mock.patch.object(gh, "graphql", return_value={"data": data}), \
+                    self.assertRaisesRegex(preflight.Failure, "timeline cannot tell"):
+                preflight.merge_task(gh, 7100, "4" * 40, NOW, {"author", "other", "reviewer", "outsider"})
 
 
 class EvaluateTests(unittest.TestCase):
