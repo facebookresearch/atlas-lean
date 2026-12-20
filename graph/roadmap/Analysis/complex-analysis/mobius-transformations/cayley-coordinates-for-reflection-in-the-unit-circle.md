@@ -28,6 +28,14 @@ Let $p$ lie on the unit circle, let $U\subseteq\mathbb C\setminus\{0\}$ be a $J$
 
 - [A Möbius map from the unit disk onto the upper half-plane](../geometric-function-theory/bij-on-cayley-ball-upper-half-plane.md): the disc-to-half-plane map there is the choice $a=-1$. Its bijectivity on the disc alone does not identify the two reflection laws.
 
+## Expansion
+
+A good expansion links:
+
+- A page stating that, for $|a|=1$, $\operatorname{Im}T_a(z)=(1-|z|^2)/|a-z|^2$ for $z\ne a$, so that $T_a$ maps $\mathbb D$ onto the upper half-plane and $\partial\mathbb D\setminus\{a\}$ onto the real axis.
+- A page stating that $T_a(J(z))=\overline{T_a(z)}$ for every $z$ in the extended plane when $|a|=1$.
+- [Images of plane circles and lines under Möbius transformations](mobius-transformations-map-circles-and-lines-to-circles-and-lines.md)
+
 ## Sources
 
 - Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=222), v1.10 (November 5, 2026), §10.1, p. 222, for the setting: the exterior values $1/\overline{f(1/\bar z)}$ given after Corollary 10.1.4. Example 1.4.1, p. 24, for the Cayley map $C(z)=(z-i)/(z+i)$. The main result is derived here.
