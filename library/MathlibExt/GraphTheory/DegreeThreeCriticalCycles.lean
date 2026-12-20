@@ -16,14 +16,8 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 /-!
 # Cycles in degree `3`-critical graphs
 
-We refute the conjecture by constructing arbitrarily large graphs with no cycle of length
-`25`. Join two adjacent hubs to every leaf of a tree with degrees one and three. The tree
-consists of a spine with perfect binary trees attached. The heights are periodic: looking
-down the spine from position `i`, the lengths of descending paths to a hub, plus `i`, have
-residues `0, 2, 6` modulo `12`. Without the edge between the hubs, the graph is bipartite.
-A cycle of length `25` would therefore leave a path of length `24` between the hubs on
-removing their edge. At its turning point, a path going into an attached tree would need
-a complementary length forbidden by the residue condition on the rest of the spine.
+For arbitrarily large `n`, there is a degree `3`-critical graph on `n` vertices
+with no cycle of length `25`.
 -/
 
 namespace MathlibExt.GraphTheory.DegreeThreeCriticalCyclesErdosProblem815Wanted
