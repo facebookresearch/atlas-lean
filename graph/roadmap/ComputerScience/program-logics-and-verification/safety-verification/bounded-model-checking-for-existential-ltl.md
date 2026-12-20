@@ -5,7 +5,7 @@ Let $M$ be a finite Kripke structure with initial states, in which every state h
 ## Depends on
 
 - [Satisfaction of LTL formulas on ω-words](../../../Logic/temporal-logic/linear-temporal-logic/satisfies.md)
-- [Satisfiability of a CNF formula](../../../Logic/propositional-logic/conjunctive-normal-form/cnfsat.md)
+- [Satisfiability of a CNF formula](../../../Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnfsat.md)
 - [Kripke structures with initial states](../../../Logic/temporal-logic/temporal-specification/kripke-structures-with-initial-states.md)
 
 ## Sources

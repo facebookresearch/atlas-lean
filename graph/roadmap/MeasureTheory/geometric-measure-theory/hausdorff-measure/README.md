@@ -9,3 +9,4 @@
 - [Hausdorff Measure sphere of finrank eq two](hausdorff-measure-sphere-of-finrank-eq-t.md)
 - [Spherical Hausdorff measure and Sobolev capacity](spherical-hausdorff-measure-and-sobolev-capacity/README.md)
 - [Hausdorff measure and removability for Sobolev functions](sobolev-removability/README.md)
+- [Hausdorff dimension](hausdorff-dimension/README.md)

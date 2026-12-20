@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/vcg-utility-nonneg-of-nonneg.md"}], "id": "af_68daa1f81179edba2d767852", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.vcg_utility_nonneg_of_nonneg"}}]}

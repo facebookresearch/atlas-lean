@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/electrical-dimensions/voltage-dim-ne-current-dim.md"}], "id": "af_23ef53e92dfce526ea336c96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Units.ElectricalDimensions.voltageDim_ne_currentDim"}}]}

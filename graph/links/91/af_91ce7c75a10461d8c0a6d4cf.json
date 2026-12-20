@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/depth-and-regular-sequences/is-reduced-iff-forall-is-regular-local-r.md"}], "id": "af_91ce7c75a10461d8c0a6d4cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "isReduced_iff_forall_isRegularLocalRing_and_min_one_le_depth"}}]}

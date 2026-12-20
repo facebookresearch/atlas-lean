@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/derives-erase.md"}], "id": "af_c4b30b9f667efc2482fefa71", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.derives_erase"}}]}

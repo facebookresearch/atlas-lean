@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/positional-mac-williams/word-transform.md"}], "id": "af_ea527d684389eaeaa3160fd6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PositionalMacWilliams.word_transform"}}]}

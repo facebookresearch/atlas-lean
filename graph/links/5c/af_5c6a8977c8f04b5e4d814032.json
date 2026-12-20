@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/robust-feasibility/sprm-success.md"}], "id": "af_5c6a8977c8f04b5e4d814032", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.SamplingPlanners.sprmSuccess"}}]}

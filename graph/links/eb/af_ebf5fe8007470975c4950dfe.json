@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/zyablov-cubic-rate/optimized-cubic-bounds.md"}], "id": "af_ebf5fe8007470975c4950dfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.Zyablov.optimized_cubic_bounds"}}]}

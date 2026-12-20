@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/mean-essential-minima-le-of-matrix-lemma.md"}], "id": "af_cecd4c46efbf2074be082b92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GaudronRemond.meanEssentialMinima_le_of_matrixLemma_of_keyTheorem"}}]}

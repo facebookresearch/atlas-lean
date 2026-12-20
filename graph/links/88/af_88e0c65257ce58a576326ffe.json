@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/randomized-and-quantum-complexity/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md"}], "id": "af_88e0c65257ce58a576326ffe", "object": [{"location": {"declaration": "Cslib.StabilizerGroupWanted.IsStabilizerState"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/encrypt-then-mac/ctxt-reduction-query-bounded.md"}], "id": "af_920a9d61a84fbd3486b7eba8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.EncryptThenMac.ctxtReduction_queryBounded"}}]}

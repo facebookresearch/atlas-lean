@@ -11,13 +11,13 @@ for every smooth test compactly supported on the closed quadrant with $v(0,t)=0$
 ## Depends on
 
 - [Space-time point](../../scalar-conservation-laws-and-entropy-solutions/spacetime-point.md): the linked encoding puts time first; here the ordered coordinates of the plane are written $(x,t)$, with space first.
-- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
 - [Green identity for waves on the space-time quadrant](green-identity-for-waves-on-the-spacetime-quadrant.md): use tests vanishing on the spatial boundary to eliminate the unknown spatial derivative at the wall; the remaining $-u v_x$ wall term uses the prescribed trace one.
-- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): integrate the time and space derivatives in their respective wedge sections. Compact support gives integrability, and the explicit wall term cancels the wall contribution.
+- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): integrate the time and space derivatives in their respective wedge sections. Compact support gives integrability, and the explicit wall term cancels the wall contribution.
 - [Chain rule for Jacobian matrices](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): the sum of the two diagonal derivatives is the derivative along the characteristic.
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): the diagonal endpoint contribution vanishes, since compact support removes the far endpoint and continuity of the wall-zero test gives $v(0,0)=0$.
 

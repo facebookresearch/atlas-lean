@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/coarse-geometry/quasi-isometries/is-quasi-isometric-embedding-2.md"}], "id": "af_11251c6d3b01815f3b44d31f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Isometry.isQuasiIsometricEmbedding"}}]}

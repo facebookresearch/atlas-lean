@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/arithmetic-coding/lexicographic-order-on-blocks.md"}], "id": "af_b37c2ddadf253f4dffef2c21", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "Pi.Lex", "relation": "stronger"}]}}}

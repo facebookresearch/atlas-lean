@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-circuits-as-unitary-channels/circuit-channel-eq-of-legacy.md"}], "id": "af_26cd26d16b314ee4db4b19fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.QuantumInfo.CircuitBridge.circuitChannel_eq_ofLegacy"}}]}

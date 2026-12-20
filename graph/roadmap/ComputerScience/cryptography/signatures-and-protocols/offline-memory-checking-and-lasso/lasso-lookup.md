@@ -10,7 +10,7 @@ Write each lookup index into $c$ chunks; the prover commits to chunk indices and
 
 - [Decomposable lookup tables](decomposable-table.md)
 - [Offline memory checking with timestamps](offline-memory-checking.md)
-- [Polynomial commitment schemes](../zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
+- [Polynomial commitment schemes](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
 
 ## Proof depends on
 

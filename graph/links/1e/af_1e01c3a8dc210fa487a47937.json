@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/qft-matrix-mem-unitary-group.md"}], "id": "af_1e01c3a8dc210fa487a47937", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Finite.QuantumFourierTransform.qftMatrix_mem_unitaryGroup"}}]}

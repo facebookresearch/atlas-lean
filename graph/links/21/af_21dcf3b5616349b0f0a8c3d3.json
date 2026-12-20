@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/reputation-and-peer-to-peer-incentives/agreement-prob.md"}], "id": "af_21dcf3b5616349b0f0a8c3d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CorrelatedAgreement.agreementProb"}}]}

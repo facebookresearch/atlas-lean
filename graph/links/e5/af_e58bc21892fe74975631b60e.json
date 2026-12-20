@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-02/reciprocal-lattices-and-brillouin-zones/det-basis-matrix-eq-triple-product.md"}], "id": "af_e58bc21892fe74975631b60e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Crystallography.BravaisLattice.det_basisMatrix_eq_triple_product"}}]}

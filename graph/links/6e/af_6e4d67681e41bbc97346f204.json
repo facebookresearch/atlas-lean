@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/green-tao-theorem/abs-le-face-cut-norm.md"}], "id": "af_6e4d67681e41bbc97346f204", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.RelativeSimplexCounting.abs_le_faceCutNorm"}}]}

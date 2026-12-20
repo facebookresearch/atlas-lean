@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/determinacy/gale-stewart-games/determined-of-subsingleton.md"}], "id": "af_533e2e9a0c19d482e2c942c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SetTheory.Determinacy.determined_of_subsingleton"}}]}
