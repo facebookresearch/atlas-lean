@@ -1,6 +1,6 @@
 # Toric steady states and explicit parametrization for n-site phosphorylation
 
-Fix the [n-site phosphorylation network](n-site-phosphorylation-network.md), with positive integer $n$ and strictly positive reaction-rate vector $\kappa\in\mathbb{R}_{>0}^{6n}$. Use its species order, the [matrix](n-site-phosphorylation-sigma-matrix.md) $\Sigma_n$, the [determinant data](n-site-phosphorylation-determinants.md) $D$ and $D_{\ell(j)}$, the [complex blocks](n-site-phosphorylation-complex-partition.md) $I_1,\dots,I_{n+2}$, and the [determinant and canonical vectors](n-site-phosphorylation-determinant-vectors.md) $b^1,\dots,b^n,e_{n+1},e_{2n+2}$. A steady state means a zero of the network's [mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md).
+Fix the [n-site phosphorylation network](n-site-phosphorylation-network.md), with positive integer $n$ and strictly positive reaction-rate vector $\kappa\in\mathbb{R}_{>0}^{6n}$. Use its species order, the [matrix](n-site-phosphorylation-sigma-matrix.md) $\Sigma_n$, the [determinant data](n-site-phosphorylation-determinants.md) $D$ and $D_{\ell(j)}$, the [complex blocks](n-site-phosphorylation-complex-partition.md) $I_1,\dots,I_{n+2}$, and the [determinant and canonical vectors](n-site-phosphorylation-determinant-vectors.md) $b^1,\dots,b^n,e_{n+1},e_{2n+2}$. A steady state means a zero of the network's [mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md).
 
 **Theorem.** The system has toric steady states. Its steady-state locus has dimension $3$ and has the following parametrization, in the stated species order:
 
@@ -52,12 +52,12 @@ $$
 - [Determinant data for the n-site phosphorylation system](n-site-phosphorylation-determinants.md)
 - [Complex blocks for the n-site phosphorylation system](n-site-phosphorylation-complex-partition.md)
 - [Determinant vectors for the n-site phosphorylation system](n-site-phosphorylation-determinant-vectors.md)
-- [Mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Proof depends on
 
-- [Existence of positive toric steady states](../reaction-network-structure/disguised-toric-locus/toric-steady-states/binomial-steady-state-ideals-and-toric-parametrization.md)
-- [Monomial parametrization of the positive steady states](../reaction-network-structure/disguised-toric-locus/toric-steady-states/pos-solutions-eq-monomial-image.md)
+- [Existence of positive toric steady states](../../reaction-network-structure/disguised-toric-locus/toric-steady-states/binomial-steady-state-ideals-and-toric-parametrization.md)
+- [Monomial parametrization of the positive steady states](../../reaction-network-structure/disguised-toric-locus/toric-steady-states/pos-solutions-eq-monomial-image.md)
 
 ## Expansion
 
