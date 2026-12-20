@@ -17,6 +17,7 @@ A walk in an acyclic directed graph cannot repeat a vertex. Thus the all-path an
 ## Depends on
 
 - [Determinacy of a query by views](determinacy-of-a-query-by-views.md)
+- [Finite determinacy of a query by views](../finite-determinacy-of-queries-by-views/finitely-determines.md)
 - [Language denoted by a regular expression](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regex-denoted.md)
 - [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
