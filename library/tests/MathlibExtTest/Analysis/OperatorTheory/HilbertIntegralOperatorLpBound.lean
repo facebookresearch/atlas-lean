@@ -46,7 +46,7 @@ example : eLpNorm (fun x : ℝ ↦ ∫ y in Ici 0, ramp y / (x + y)) 2
     rw [ramp, indicator_of_mem hx, Real.norm_of_nonneg (le_max_right (1 - x) 0)]
     exact max_le (sub_le_self _ hx) zero_le_one
   have h := eLpNorm_hilbertIntegralOperator_le 2 (by norm_num)
-    (fun g x ↦ ∫ y in Ici 0, g y / (x + y)) (fun _ _ ↦ rfl) ramp hc
+    (fun g x ↦ ∫ y in Ici 0, g y / (x + y)) (fun _ _ ↦ rfl) ramp hc hcompact
     (hs.trans Icc_subset_Ici_self) _ rfl
   simpa using h.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
     (by simpa using hLp.eLpNorm_lt_top))

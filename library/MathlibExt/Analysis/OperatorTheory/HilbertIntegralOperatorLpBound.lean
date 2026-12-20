@@ -149,13 +149,15 @@ private lemma weighted_bound {p : ℝ} (hp : 1 < p) {f : ℝ → ℝ} (hf : Meas
 /-- **An $L^p$ bound for Hilbert's integral operator.** Let $p$ be a real number with
 $p > 1$ and let $T$ be the operator on functions $g : \mathbb{R} \to \mathbb{R}$ given by
 $$Tg(x) = \int_0^\infty \frac{g(y)}{x+y}\,dy \qquad (x \in \mathbb{R}).$$
-Let $f : \mathbb{R} \to \mathbb{R}$ be continuous on $[0,\infty)$ and zero outside $[0,\infty)$
-(the source also assumes compact support, which is not needed here since both $L^p$ norms take
-values in $[0, \infty]$), and put
+Let $f : \mathbb{R} \to \mathbb{R}$ be continuous on $[0,\infty)$, compactly supported and zero
+outside $[0,\infty)$, and put
 $$C_p = \int_0^\infty \frac{dx}{x^{1/p}(1+x)}.$$
 Then
 $$\|Tf\|_{L^p([0,\infty))} \le C_p \, \|f\|_{L^p([0,\infty))},$$
-where both norms are taken in $[0,\infty]$.
+where both norms are taken in $[0,\infty]$. Compact support (`_hf_cpt`) is retained with a leading
+underscore: Mathlib's totalized Bochner integral returns `0` on non-integrable slices
+(`integral_undef`), so the proof does not need `_hf_cpt` even though dropping it admits divergent
+integrals such as `f = 1` on `[0, ∞)`.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level II (Operator theory; Integral,
 integro-differential, and pseudodifferential operators),
@@ -165,6 +167,7 @@ public theorem eLpNorm_hilbertIntegralOperator_le
     (p : ℝ) (hp : 1 < p) (T : (ℝ → ℝ) → (ℝ → ℝ))
   (hT : ∀ g : ℝ → ℝ, ∀ x : ℝ, T g x = ∫ y in Set.Ici (0 : ℝ), g y / (x + y))
   (f : ℝ → ℝ) (hf_cont : ContinuousOn f (Set.Ici (0 : ℝ)))
+  (_hf_cpt : HasCompactSupport f)
   (hf_support : Function.support f ⊆ Set.Ici (0 : ℝ))
   (Cp : ℝ) (hCp : Cp = ∫ x in Set.Ici (0 : ℝ), 1 / (x ^ (1 / p) * (1 + x))) :
   eLpNorm (T f) (ENNReal.ofReal p) (volume.restrict (Set.Ici (0 : ℝ))) ≤
