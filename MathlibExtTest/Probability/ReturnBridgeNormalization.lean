@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Two-step return odds and local normalization
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.2, Theorem 4.17, p. 93. Vadhan analyzes sequences of states in a walk. The test comparing local and whole-path normalization is local. -/
+The criterion comparing local and whole-path normalization is proved here. -/
 
 namespace ReturnBridgeNormalizationTest
 open MathlibExt.Probability.ReturnBridgeNormalization

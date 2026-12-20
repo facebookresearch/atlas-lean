@@ -14,9 +14,7 @@ import Mathlib.Tactic
 /-!
 # Two-step return odds and local normalization
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan analyzes sequences of states in a walk. The test comparing local
-and whole-path normalization is local.
+The criterion comparing local and whole-path normalization is proved here.
 -/
 
 @[expose] public section
@@ -28,9 +26,7 @@ Specify a starting state and the list of successively visited states. Multiply t
 weights of the corresponding directed steps, using one for the empty list. The weights
 need not have row sum one: they may be raw scores before local normalization.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan uses walks as sequences of samples. The comparison between raw
-and locally normalized path weights is local. -/
+The path mass, for comparing raw and locally normalized path weights, is defined here. -/
 def mass {ι : Type*} (K : ι → ι → ℝ) (i : ι) : List ι → ℝ
   | [] => 1
   | j :: tail => K i j * mass K j tail
@@ -45,9 +41,7 @@ are unchanged, even for routes ending at different states or having zero mass. N
 connectedness or loop assumption is made. In particular the criterion applies when the
 normalizers are row sums and when only the conditional two-step return laws are known.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan analyzes repeated graph observations. The return-only
-certification of endpoint-free normalization is proved here. -/
+The return-only certification of endpoint-free normalization is proved here. -/
 theorem certify {ι : Type*} (K : ι → ι → ℝ) (z : ι → ℝ) (nonneg : ∀ i j, 0 ≤ K i j)
     (reverse : ∀ i j, 0 < K i j → 0 < K j i) (pos : ∀ i, 0 < z i) :
     let P := fun i j ↦ K i j / z i
