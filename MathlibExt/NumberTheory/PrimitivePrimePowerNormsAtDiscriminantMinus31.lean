@@ -19,11 +19,15 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace LeidenPrimeNorms
 open Polynomial
+/-- **Indices of the primes below 200.** There are 46 such primes. -/
 public abbrev I := Fin 46
+/-- **The primes below 200**, listed in increasing order and indexed by `I`. -/
 public def primes : I → ℕ := ![2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,
     83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199]
+/-- **Each listed number is prime**, so that `ZMod (primes i)` is a field. -/
 public instance primeAt (i : I) : Fact (primes i).Prime := ⟨(by decide +kernel : ∀ i:I,
     (primes i).Prime) i⟩
+/-- **The prime field** $\mathbb F_p$ for the prime $p$ = `primes i`. -/
 public abbrev K (i : I) := ZMod (primes i)
 private def add {A : Type*} [Semiring A] : List A → List A → List A
   | [],l => l
@@ -58,9 +62,16 @@ private lemma productProof {A : Type*} [CommRing A] [DecidableEq A] (l : List (L
   induction l with
   | nil => simp [compose,pol]
   | cons a l ih => change pol (prod a (compose l))=_; rw [pProd,ih]; rfl
+/-- **Codes of monic polynomials.** A code `(n,a,b,c,d)` with $1\le n\le4$ stands for the
+monic polynomial of degree $n$ whose lower coefficients, from the constant term up, are the
+first $n$ of $a,b,c,d$; see `list`. -/
 public abbrev F := ℕ×ℕ×ℕ×ℕ×ℕ
+/-- **Coefficient list of a code** over $\mathbb F_p$, constant term first, ending with the
+leading coefficient one: $[a,1]$, $[a,b,1]$, $[a,b,c,1]$ or $[a,b,c,d,1]$ according as the
+degree entry is $1$, $2$, $3$ or anything else. -/
 public def list (i : I) (f : F) : List (K i) := let (n,a,b,c,d):=f
   if n=1 then [a,1] else if n=2 then [a,b,1] else if n=3 then [a,b,c,1] else [a,b,c,d,1]
+/-- **The polynomial of a code** over $\mathbb F_p$, with coefficient list `list i f`. -/
 public noncomputable def poly (i : I) (f : F) := pol (list i f)
 private def evalL {A : Type*} [CommRing A] (x : A) : List A → A
   | [] => 0
@@ -81,6 +92,7 @@ private def noRoot (i : I) (f : F) := (List.finRange (primes i)).all fun j => ev
 private lemma nor (i : I) (f : F) (h : noRoot i f = true) (x : K i) : ¬(poly i f).IsRoot x := by
   have t:=List.all_eq_true.mp h ⟨x.val,ZMod.val_lt x⟩ (List.mem_finRange _)
   simp only [bne_iff_ne,ne_eq,ZMod.natCast_zmod_val] at t; rwa [Polynomial.IsRoot.def,poly,ev]
+/-- **The cubic** $X^3+X+1$ over $\mathbb F_p$. The Boolean argument is not used. -/
 public noncomputable def target (i : I) (_b : Bool) : (K i)[X] := X^3+X+1
 private def f0at0 : List F := [(3,1,1,0,0)]
 private def f0at1 : List F := [(1,2,0,0,0),(2,2,1,0,0)]
@@ -133,7 +145,13 @@ private def ff0 (i : I) : List F := (#[f0at0,f0at1,f0at2,f0at3,f0at4,f0at5,f0at6
     f0at13,f0at14,f0at15,f0at16,f0at17,f0at18,f0at19,f0at20,f0at21,f0at22,f0at23,f0at24,
     f0at25,f0at26,f0at27,f0at28,f0at29,f0at30,f0at31,f0at32,f0at33,f0at34,f0at35,f0at36,
     f0at37,f0at38,f0at39,f0at40,f0at41,f0at42,f0at43,f0at44,f0at45]:Array (List F))[i.val]!
+/-- **Stored factorization of $X^3+X+1$ modulo $p$**, as a list of codes; the theorem proves
+that their polynomials are monic, irreducible and multiply to the cubic. The Boolean argument
+is not used. -/
 public def factors (i : I) (_b : Bool) := ff0 i
+/-- **Stored factorization type** at $p$: $0$ when $X^3+X+1$ has three distinct linear
+factors modulo $p$, $1$ for factors of degrees one and two, $2$ when it is irreducible and $3$
+when a factor repeats. The Boolean argument is not used. -/
 public def tag (i : I) (_b : Bool) := (![2,1,2,2,1,1,1,2,1,1,3,1,2,1,0,1,2,1,0,2,1,1,1,1,2,2,2,2,
     2,2,1,0,1,1,0,1,2,2,1,0,1,1,2,2,1,1]:I → ℕ) i
 private def ok (i : I) (_b : Bool) (f : F) := decide (1≤f.1 ∧ f.1≤3) &&
@@ -198,8 +216,12 @@ private lemma fact (i : I) (b : Bool) : ((factors i b).map (poly i)).prod=target
     simp only [ok,Bool.and_eq_true,decide_eq_true_eq] at v; omega
 private lemma coverage (p : ℕ) (hp : p ≤ 199) : p.Prime ↔ ∃ i,primes i=p := by
   exact (by decide +kernel : ∀ p:Fin 200,p.val.Prime ↔ ∃ i,primes i=p.val) ⟨p,by omega⟩
+/-- **The norm form** $x^2+xy+8y^2$ of discriminant $-31$. -/
 public def norm (x y : ℤ) := x^2+x*y+8*y^2
+/-- **Coprimality** of the pair $(x,y)$: $\gcd(x,y)=1$. -/
 public abbrev primitive (x y : ℤ) := Int.gcd x y=1
+/-- **Number of primitive representations** of $n$: the number of coprime integer pairs
+$(x,y)$ with $x^2+xy+8y^2=n$ (this set is finite). -/
 public noncomputable def reps (n : ℕ) := Nat.card {z:ℤ×ℤ // norm z.1 z.2=n ∧ primitive z.1 z.2}
 private def rad (n : ℕ) (y : ℤ) := 4*(n:ℤ)-31*y^2
 private def possible (n : ℕ) (y : ℤ) := let d:=(rad n y).sqrt
@@ -261,8 +283,14 @@ private lemma recoverAll (i : I) (b : Bool) : Set.InjOn (poly i) {f | f∈factor
     (by decide +kernel : ∀ (i:I) (b:Bool),∀ f∈factors i b,unpack i (list i f)=f) i b
   intro f hf g hg eq
   exact recover i f g ((fact i b).2 f hf).2.2 ((fact i b).2 g hg).2.2 (ok f hf) (ok g hg) eq
+/-- **Degree pattern of each factorization type**: $[1,1,1]$, $[1,2]$, $[3]$, and the empty
+list for the type with a repeated factor. -/
 public def part : Fin 4 → List ℕ := ![[1,1,1],[1,2],[3],[]]
+/-- **Expected counts** of primitive representations of $p,p^2,p^3$ for each factorization
+type: $(4,4,4)$, $(0,0,0)$, $(0,0,4)$ and $(2,0,0)$. -/
 public def profile : Fin 4 → Fin 3 → ℕ := ![![4,4,4],![0,0,0],![0,0,4],![2,0,0]]
+/-- **Factorization type** at $p$ = `primes i`, the value of `tag` as an element of
+`Fin 4`. -/
 public def kind (i : I) : Fin 4 := Fin.ofNat 4 (tag i false)
 private def bound (i : I) (e : Fin 3) := (4*(primes i)^(e.val+1)/31).sqrt
 private def boundSq (i : I) (e : Fin 3) := sumY ((primes i)^(e.val+1)) (bound i e)
@@ -362,6 +390,7 @@ private lemma byKind (i : I) (e : Fin 3) : reps ((primes i)^(e.val+1))=profile (
   · exact n43 e
   · exact n44 e
   · exact n45 e
+/-- **The four primitive pairs** of norm $193^3$. -/
 public def at193 : Finset (ℤ×ℤ) := {(-2015,-512),(2527,-512),(-2527,512),(2015,512)}
 private lemma special (x y : ℤ) : (norm x y=193^3 ∧ primitive x y) ↔ (x,y)∈at193 := by
   have e:reps (193^3)=4 := by exact byKind 43 2
