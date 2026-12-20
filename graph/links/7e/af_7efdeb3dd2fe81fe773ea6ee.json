@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/eval-discard-loop.md"}], "id": "af_7efdeb3dd2fe81fe773ea6ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.PCF.Tm.eval_discardLoop"}}]}

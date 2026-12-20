@@ -12,19 +12,19 @@ $$P^*(A)=(0).$$
 - [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
 - [The canonical map into the field of fractions is injective](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
-- [Ideal of a ring](../../ideal.md)
+- [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
+- [Ideal of a ring](../../ideals-and-ideal-operations/ideal.md)
 - [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md)
-- [Jacobson radical of a commutative ring](../../prime-ideals-and-radicals/jacobson-radical.md)
+- [Jacobson radical of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/jacobson-radical.md)
 - [Pseudo-radical of a commutative ring](pseudo-radical.md)
-- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
+- [Prime ideal of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 
 - [Intersecting ideals that avoid finitely many regular elements](avoidance.md), using the nonzero prime alternative with the singleton consisting of $z$.
 - [Localization inside the total ring of fractions](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-in-the-total-ring-of-fractions.md), with the powers of $z$ as denominators.
-- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md), for disjointness from the powers of $z$.
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for extending a nonzero prime and recovering it by contraction.
+- [Prime ideal of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md), for disjointness from the powers of $z$.
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for extending a nonzero prime and recovering it by contraction.
 - [The canonical map into the field of fractions is injective](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md), for nonvanishing of the image of a nonzero element of a prime ideal.
 - [Inverting a nonzero element preserves the domain property](../../../ideals-and-constructions/localization-away-from-an-element-and-prime-avoi/domain-after-inverting-a-nonzero-element.md), for the domain condition on the localized subring.
 - [A nonzero ideal of an overring meets the original domain nontrivially](nonzero-contraction-from-an-overring.md), applied to the intersection of the nonzero primes if it is nonzero.

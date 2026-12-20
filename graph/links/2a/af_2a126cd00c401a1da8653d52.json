@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/complex/de-rham-complex-unique.md"}], "id": "af_2a126cd00c401a1da8653d52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DeRhamSource.KaehlerDifferential.deRhamComplex_unique"}}]}

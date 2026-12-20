@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/zero-at-infty/zero-at-infty-odd-projection-apply.md"}], "id": "af_ecd44140fbcf5bfa36401592", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarGrading.zeroAtInfty_oddProjection_apply"}}]}

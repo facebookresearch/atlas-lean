@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/undecidability-of-overlap-and-ambiguity-for-bina/bool-nat-word-injective.md"}], "id": "af_1f74ed73ed4d322c2400a2c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.boolNatWord_injective"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/fibonacci-heap/cut-at-eq-self.md"}], "id": "af_77d6798c7863460048f6d12d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FibonacciTree.cutAt_eq_self"}}]}

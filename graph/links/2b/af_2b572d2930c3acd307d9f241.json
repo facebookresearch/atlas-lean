@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/decision-problems-for-nets-and-vass/extended-nets-and-affine-vass/step.md"}], "id": "af_2b572d2930c3acd307d9f241", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AffineIntVASS.Step"}}]}

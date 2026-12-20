@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/mat-pow-one.md"}], "id": "af_b7cad7a1424a0e89ac01589a", "object": [{"location": {"declaration": "StochasticMatrix.matPow_one"}}]}

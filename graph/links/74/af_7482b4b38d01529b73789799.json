@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/distances-between-probability-measures/bray-curtis-dissimilarity/bray-curtis-bounds.md"}], "id": "af_7482b4b38d01529b73789799", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.brayCurtis_bounds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/min-eq-none-iff.md"}], "id": "af_81b4096474670785fba9f8c1", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DaryMinHeap.min?_eq_none_iff"}}]}

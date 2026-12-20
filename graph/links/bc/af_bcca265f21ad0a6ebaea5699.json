@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/signals-and-linear-systems/fourier-neg-eq-conj-of-real.md"}], "id": "af_bcca265f21ad0a6ebaea5699", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.fourier_neg_eq_conj_of_real"}}]}

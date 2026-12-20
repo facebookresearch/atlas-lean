@@ -413,8 +413,9 @@ private theorem exists_large_grid_free_cells {a b c : ℚ} {r N : ℕ} (hr : 2 �
   · rw [Finset.card_map]
     exact hSsize
 
--- Every competitor lies in the square, so the number is at most the square's area.
-private theorem opx_le_sq (Q : Set (ℝ × ℝ)) (n : ℝ) : opx n Q ≤ n ^ 2 := by
+/-- For every planar pattern $Q$ and every real $n$, its continuous Turán number
+$\operatorname{opx}(n,Q)$ is at most $n^2$. -/
+public theorem opx_le_sq (Q : Set (ℝ × ℝ)) (n : ℝ) : opx n Q ≤ n ^ 2 := by
   refine (opx_le_iff (sq_nonneg n)).mpr fun S hS hSn _ => ?_
   have hfin : volume (Icc (0 : ℝ) n ×ˢ Icc (0 : ℝ) n) ≠ ⊤ :=
     (isCompact_Icc.prod isCompact_Icc).measure_ne_top

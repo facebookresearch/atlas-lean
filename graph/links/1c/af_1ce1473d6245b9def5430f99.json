@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/variational-data-assimilation-3d-var/normal-equation.md"}], "id": "af_1ce1473d6245b9def5430f99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.ThreeDVar.normal_equation"}}]}

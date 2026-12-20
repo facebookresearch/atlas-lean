@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mapping-cone/cone-height-cone-point-apply.md"}], "id": "af_80ffa3f9aecd0e95a5ef13a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.coneHeight_conePoint_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/full-insurance-at-actuarially-fair-prices/expected-utility-insured-wealth-le-full.md"}], "id": "af_f6b52a804e9738cd2c6e1154", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Risk.expectedUtility_insuredWealth_le_full"}}]}

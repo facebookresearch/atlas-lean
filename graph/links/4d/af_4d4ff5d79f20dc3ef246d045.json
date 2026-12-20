@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/relative-witt-native-geometry/bounded-lattice-union.md"}], "id": "af_4d4ff5d79f20dc3ef246d045", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations.boundedLatticeUnion"}}]}

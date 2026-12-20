@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/regional-somatic-mutation-burden/integral-id-rate-law.md"}], "id": "af_4138921833cbe947a165ce86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.RegionalMutationBurden.integral_id_rateLaw"}}]}

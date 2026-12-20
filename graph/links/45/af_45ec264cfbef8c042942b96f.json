@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/informative-trait-selection-for-multitrait-qtl-mapping/joint-power.md"}], "id": "af_45ec264cfbef8c042942b96f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.CorrelatedUnaffectedTraitPowerWanted.jointPower"}}]}

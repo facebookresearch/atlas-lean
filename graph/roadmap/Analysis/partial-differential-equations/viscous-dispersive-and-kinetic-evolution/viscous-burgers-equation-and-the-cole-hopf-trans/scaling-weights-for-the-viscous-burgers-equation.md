@@ -5,8 +5,8 @@ In the unit-viscosity Burgers equation $u_t+u u_x=u_{xx}$ on the line, consider 
 ## Depends on
 
 - [Space-time point](../../riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/spacetime-point.md)
-- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
-- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
+- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Proof depends on
 

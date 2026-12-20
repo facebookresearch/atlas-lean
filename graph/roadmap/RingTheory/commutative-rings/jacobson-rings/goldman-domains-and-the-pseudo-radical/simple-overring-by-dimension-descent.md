@@ -14,10 +14,10 @@ where the simple overring $D[t]$ is the smallest subring of $K$ containing $D$ a
 - [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
 - [The canonical map into the field of fractions is injective](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
-- [Ideal of a ring](../../ideal.md)
+- [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
+- [Ideal of a ring](../../ideals-and-ideal-operations/ideal.md)
 - [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md)
-- [Jacobson radical of a commutative ring](../../prime-ideals-and-radicals/jacobson-radical.md)
+- [Jacobson radical of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/jacobson-radical.md)
 - [Pseudo-radical of a commutative ring](pseudo-radical.md)
 - [Overring of an integral domain](overring.md)
 
@@ -31,7 +31,7 @@ where the simple overring $D[t]$ is the smallest subring of $K$ containing $D$ a
 - [A nonzero ideal of an overring meets the original domain nontrivially](nonzero-contraction-from-an-overring.md), for choosing each new denominator in $D$ when the current Jacobson radical is nonzero.
 - [Successive principal localizations invert the product](../../../ideals-and-constructions/localization-away-from-an-element-and-prime-avoi/successive-principal-localizations.md), for keeping a single denominator from $D$.
 - [Intersecting ideals that avoid finitely many regular elements](avoidance.md), for the existence of a nonzero prime when the pseudo-radical vanishes.
-- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md), for the zero prime in a domain.
+- [Prime ideal of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md), for the zero prime in a domain.
 - [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md), for the lower bound from a strict chain of two primes.
 - [The pseudo-radical in dimension one](dimension-one.md), for the stopping case.
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/bin-packing/bin-packing-np-complete.md"}], "id": "af_c36732ae8d2096c94ce09833", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BinPacking.binPacking_npComplete"}}]}

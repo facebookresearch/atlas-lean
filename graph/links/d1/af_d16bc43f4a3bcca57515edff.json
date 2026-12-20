@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/face-chomp-involution/poset-fixed-nimber.md"}], "id": "af_d16bc43f4a3bcca57515edff", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FaceChompInvolution.poset_fixed_nimber"}}]}
