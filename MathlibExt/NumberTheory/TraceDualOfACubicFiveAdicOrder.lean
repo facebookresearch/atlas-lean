@@ -289,16 +289,18 @@ private lemma qS (n : ℕ) (x : lat n) : piD n (n+1) x=0 ↔ ∃ a b c : Z, x.va
   rw [ker]; constructor <;> rintro ⟨a,b,c,H⟩ <;> refine ⟨a,b,c,H.trans ?_⟩ <;>
     dsimp only [Dv,Ov] <;> congr 1 <;> simp only [PadicInt.coe_mul,kcoe] <;> field_simp [dn n]
 
-/-- **The trace dual of a nonmaximal five-adic cubic order needs two generators.**
+/-- **The trace dual of $\mathbb Z_5+5^{n+1}\mathbb Z_5[t]$, where $t^3=t+2$, needs two
+generators.**
 Let $t^3=t+2$, $S=\mathbb Z_5[t]$, and $R=\mathbb Z_5+5^{n+1}S$. Its dual for the field
 trace is generated over $R$ by $t/5^{n+1}$ and $(3t^2-2)/5^{n+1}$, not by one element.
-Modulo $S$ it has two cyclic factors of order $5^{n+1}$. Modulo the maximal ideal times
-the dual it has two independent residue coordinates. It has no fractional-ideal inverse.
+Modulo $S$ it has two cyclic factors of order $5^{n+1}$. Modulo $\mathfrak m$ times the
+dual, where $\mathfrak m=5\mathbb Z_5+5^{n+1}S$, it has two independent residue coordinates.
+It has no fractional-ideal inverse.
 
 Source: K. Conrad, [*The different ideal*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/different.pdf),
 Theorems 3.9–3.10 and Example 3.12, p. 8, for the trace-dual construction. The entire
 five-adic calculation for this cubic and its nonmaximal orders is derived here. -/
-public theorem two_generators_are_necessary_for_the_trace_dual_of_a_cubic_five_adic_order (n : ℕ) :
+public theorem traceDual_five_adic_order_of_t_cubed_eq_t_add_two_needs_two_generators (n : ℕ) :
     letI : Fact (Nat.Prime 5) := ⟨by decide⟩
     let K := ℚ_[5]; let Z := ℤ_[5]; let P : K[X] := X^3-X-2; let E := AdjoinRoot P
     let t := AdjoinRoot.root P; let d := (5:K)^(n+1)
