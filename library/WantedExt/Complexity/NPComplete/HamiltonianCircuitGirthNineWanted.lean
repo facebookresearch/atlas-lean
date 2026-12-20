@@ -45,22 +45,17 @@ De Biasi's theorem gives NP-completeness for graphs without cycles of length at 
 those of `CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs` ([GT37]: a simple
 graph on `Fin n`, `n > 0`, given by an edge list); the restriction adds `9 ≤ G.egirth`, Mathlib's
 extended girth (the least length of a cycle, `⊤` for an acyclic graph), so a graph without cycles
-belongs to the class. Membership in NP: the circuit is a certificate, and the girth of a graph is
-computed in polynomial time (breadth-first search from every vertex).
+belongs to the class.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the reduction half of NP-completeness described in `WantedExt/README.md`:
+a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). The proof of membership in NP is in
+`CSLibExt.Complexity.NPComplete.HamiltonianCircuitGirthNineMemNP`.
 -/
-
-/-- **HAMILTONIAN CIRCUIT on graphs of girth at least 9 belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted hamiltonianCircuitGirthNine_mem_NP :
-    hamiltonianCircuitGirthNineDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to HAMILTONIAN CIRCUIT on graphs of girth at least 9.** The reduction is
 polynomial-time and preserves the decision on every bit string.
