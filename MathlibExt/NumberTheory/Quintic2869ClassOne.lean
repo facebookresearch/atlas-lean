@@ -14,7 +14,12 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
 
 /-!
-# The quintic field of discriminant 2869 has class number one
+# The stem field of $X^5-X+1$ has class number one
+
+The proof computes the degree and the field discriminant $2869$ from the power basis,
+bounds Minkowski's constant strictly below four, and excludes ideals of norm two or three,
+since reducing the generator would give a root of $X^5-X+1$ in the field of two or three
+elements.
 
 ## References
 
@@ -59,14 +64,13 @@ private lemma notSmall {T : Type*} [CommRing T] (x : T) (hx : x ^ 5 - x + 1 = 0)
   let e := (ZMod.ringEquivOfPrime T hp (by simpa [Nat.card_eq_fintype_card] using card)).symm
   exact h (e x) (by simpa only [map_add,map_sub,map_pow,map_one,map_zero] using congrArg e hx)
 
-/-- **The quintic field of discriminant 2869 has class number one.**
-For the integral power generator satisfying $X^5-X+1$, Minkowski gives a representative of
-norm less than four in every ideal class. No ideal can have norm two or three: reducing the
-generator would give a root in the field of two or three elements.
+/-- **The stem field of $X^5-X+1$ has class number one.**
+Let $K$ be a number field and $a$ an algebraic integer of $K$ whose minimal polynomial over
+$\mathbb Z$ is $X^5-X+1$ and such that $\mathbb Z[a]$ is the whole ring of integers of $K$. Then
+the ring of integers of $K$ is a principal ideal domain, and the class number of $K$ is one.
 
 Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf),
-v3.08, Example 4.8, p. 72. The degree, discriminant and strict norm bound are checked here in
-the stated integral power presentation; negating the generator gives Example 2.39. -/
+v3.08, Example 4.8, p. 72. Negating the generator gives the polynomial of Example 2.39. -/
 public theorem quintic_2869_minkowski_class_number_one {K : Type*} [Field K] [NumberField K]
     (a : 𝓞 K) (gen : Algebra.adjoin ℤ {a} = ⊤) (m : minpoly ℤ a = X ^ 5 - X + 1) :
     IsPrincipalIdealRing (𝓞 K) ∧ classNumber K=1 := by
