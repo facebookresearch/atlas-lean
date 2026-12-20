@@ -19,7 +19,8 @@ $\mathrm{HA} \vdash \exists y\, t_f(\underline{n}, y) = 0$ for each numeral $n$ 
 
 - [Decidability of equality in Heyting arithmetic](basic-properties/decidable-equality-in-heyting-arithmetic.md)
 - [Markov's rule for closed formulas in Heyting arithmetic](basic-properties/markov-s-rule-for-closed-formulas-in-heyting-arithmetic.md)
-- [Gödel–Gentzen negative translation](../goedel-gentzen-negative-translation.md)
+- [Gödel–Gentzen negative translation of first-order formulas](../goedel-gentzen-negative-translation/goedel-gentzen-translation.md)
+- [Gödel–Gentzen negative translation for first-order theories](../goedel-gentzen-negative-translation/goedel-gentzen-translation-for-first-order-theories.md)
 
 ## Expansion
 
