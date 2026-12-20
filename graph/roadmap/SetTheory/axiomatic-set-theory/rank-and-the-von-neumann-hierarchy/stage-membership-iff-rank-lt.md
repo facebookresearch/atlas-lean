@@ -18,7 +18,8 @@ The source's claims beyond the statement above. Button states the identity as $V
 
 ## Proof depends on
 
-- [In ZF, transfinite induction and minimal elements for von Neumann ordinals](../transitive-sets-and-von-neumann-ordinals/zf-ordinals-transfinite-induction.md), used for transitivity and monotonicity of the stages $V_\alpha$ (Button, §11.3, Lemma 11.7, p. 154; Monk, Chapter 12, Theorem 12.4, p. 173) and for the induction showing $x \in V_\alpha \implies \operatorname{rank}(x) < \alpha$ (Button, §11.6, proof of Proposition 11.17, p. 159; Monk, Chapter 12, proof of Theorem 12.7(i), pp. 175-176).
+- [Stages of the cumulative hierarchy are transitive and increasing](stages-transitive-and-increasing.md), giving transitivity and monotonicity of the stages $V_\alpha$ (Button, §11.3, Lemma 11.7, p. 154; Monk, Chapter 12, Theorem 12.4, p. 173).
+- [In ZF, transfinite induction and minimal elements for von Neumann ordinals](../transitive-sets-and-von-neumann-ordinals/zf-ordinals-transfinite-induction.md), used for the induction showing $x \in V_\alpha \implies \operatorname{rank}(x) < \alpha$ (Button, §11.6, proof of Proposition 11.17, p. 159; Monk, Chapter 12, proof of Theorem 12.7(i), pp. 175-176).
 
 ## Sources
 

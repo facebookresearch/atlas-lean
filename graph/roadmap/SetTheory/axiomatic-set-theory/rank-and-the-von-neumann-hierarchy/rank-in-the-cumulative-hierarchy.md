@@ -13,7 +13,8 @@ The source's claims beyond the statement above. Button states that $\operatornam
 
 ## Proof depends on
 
-- [Foundation holds if and only if every set lies in the cumulative hierarchy](foundation-iff-every-set-in-cumulative-hierarchy.md), ensuring that every set lies in (and hence is a subset of) some stage $V_\alpha$.
+- [Foundation holds if and only if every set lies in the cumulative hierarchy](foundation-iff-every-set-in-cumulative-hierarchy.md), ensuring that every set lies in some stage $V_\alpha$.
+- [Stages of the cumulative hierarchy are transitive and increasing](stages-transitive-and-increasing.md), ensuring that every set lying in a stage $V_\alpha$ is also a subset of $V_\alpha$ by transitivity of $V_\alpha$.
 - [In ZF, von Neumann ordinals are linearly ordered and every nonempty definable class has a least ordinal](../transitive-sets-and-von-neumann-ordinals/zf-ordinal-trichotomy.md), ensuring that the least such ordinal $\alpha$ exists (Button, §11.6, Proposition 11.16, p. 159).
 
 ## Sources
