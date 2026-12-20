@@ -34,9 +34,12 @@ local notation "k" => ZMod p
 local notation "L" => RatFunc (ZMod p)
 
 /-- **Adjoining the pth root of the rational parameter gives the degree-p Frobenius extension.**
-Let $K=\mathbb F_p(t)$, identified with $\mathbb F_p(u^p)\subset\mathbb F_p(u)$ by $t\mapsto u^p$.
-Then $K[x]/(x^p-t)\cong\mathbb F_p(u)$ over $K$, with the class of $x$ sent to $u$; it is an
-extension of degree $p$.
+On the field $\mathbb F_p(u)$ of rational functions in $u$, the Frobenius map $\varphi(f)=f^p$ is
+an $\mathbb F_p$-algebra endomorphism with $\varphi(u)=u^p$. Its image $K$ is the subfield
+$\mathbb F_p(u^p)$, and some $\mathbb F_p$-algebra isomorphism $\mathbb F_p(t)\cong K$ sends $t$
+to $u^p$. The extension $\mathbb F_p(u)/K$ has degree $p$ and is purely inseparable. The
+polynomial $x^p-u^p$ is irreducible over $K$, and $K[x]/(x^p-u^p)\cong\mathbb F_p(u)$ over $K$,
+with the class of $x$ sent to $u$.
 
 Source: Andrew V. Sutherland, MIT 18.785 *Number Theory I*, Fall 2021, Lecture 4, Example 4.24,
 p. 5, <https://math.mit.edu/classes/18.785/2021fa/LectureNotes4.pdf>. -/
@@ -44,6 +47,7 @@ public theorem rational_parameter_pth_root_extension_over_frobenius_image :
     let u := (RatFunc.X : L)
     ∃ φ : L →ₐ[k] L, (∀ f, φ f=f^p) ∧ φ u=u^p ∧
       φ.fieldRange = IntermediateField.adjoin k {u^p} ∧
+      (∃ e : RatFunc k ≃ₐ[k] φ.fieldRange, (e RatFunc.X : L) = u^p) ∧
       Module.finrank φ.fieldRange L=p ∧ IsPurelyInseparable φ.fieldRange L ∧
       ∃ t : φ.fieldRange, (t:L)=u^p ∧
         Irreducible ((X:φ.fieldRange[X])^p-C t) ∧
@@ -67,7 +71,16 @@ public theorem rational_parameter_pth_root_extension_over_frobenius_image :
       apply top_unique; rw [← RatFunc.adjoin_X (K := k)]
       exact IntermediateField.adjoin_le_iff.mpr (Set.singleton_subset_iff.mpr h)
     rw [top,IntermediateField.finrank_top] at dim; exact (Fact.out : p.Prime).ne_one dim.symm
-  refine ⟨φ,fun _ ↦ rfl,rfl,range,dim,?_,?_⟩
+  have tr : Transcendental k (u^p) := by
+    apply RatFunc.transcendental_of_ne_C; rintro ⟨c,hc⟩
+    have h := congrArg (fun f : L ↦ f.num.natDegree) hc
+    simp only [u,RatFunc.num_C] at h
+    rw [← RatFunc.algebraMap_X,← map_pow,RatFunc.num_algebraMap] at h
+    exact (Fact.out : p.Prime).ne_zero (by simpa using h)
+  have iso : ∃ e : RatFunc k ≃ₐ[k] φ.fieldRange, (e RatFunc.X : L) = u^p :=
+    ⟨(RatFunc.algEquivOfTranscendental (u^p) tr).trans (IntermediateField.equivOfEq range.symm),
+      by simp⟩
+  refine ⟨φ,fun _ ↦ rfl,rfl,range,iso,dim,?_,?_⟩
   · apply (isPurelyInseparable_iff_pow_mem (F := φ.fieldRange) (E := L) p).mpr; intro x
     exact ⟨1,⟨⟨φ x,⟨x,rfl⟩⟩,by simp [φ,frobenius_def]⟩⟩
   · let t : φ.fieldRange := ⟨φ u,⟨u,rfl⟩⟩
