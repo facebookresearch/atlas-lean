@@ -1,6 +1,6 @@
 # Managerial and blockholder actions with multiple blockholders
 
-In the [model of trading and intervention by multiple blockholders](blockholder-trading-and-intervention-model.md), with the [trading equilibrium](kyle-equilibrium-with-multiple-blockholders.md), in any equilibrium of the first stage in which some blockholder acts, the manager's action is
+Consider [The Edmans–Manso model of multiple blockholders](blockholder-model.md) with the trading stage described in [Trading equilibrium with several informed blockholders](kyle-equilibrium-with-multiple-blockholders.md). In any equilibrium of the first stage in which some blockholder acts, the manager's action is
 
 $$
 a = \varphi_a\,\alpha\,\frac{I}{I + 1} - 1,
@@ -10,7 +10,10 @@ and the combined blockholder action is $\sum_i b_i = \varphi_b\,\beta/I - 1$. Th
 
 ## Depends on
 
-- [Trading and intervention by multiple blockholders](blockholder-trading-and-intervention-model.md)
+- [The Edmans–Manso model of multiple blockholders](blockholder-model.md)
+- [Linear trading equilibrium of the multiple-blockholder model](is-linear-trading-equilibrium.md)
+- [The manager's objective in the multiple-blockholder model](manager-objective.md)
+- [A blockholder's objective in the multiple-blockholder model](blockholder-objective.md)
 - [Trading equilibrium with several informed blockholders](kyle-equilibrium-with-multiple-blockholders.md)
 
 ## Proof depends on
