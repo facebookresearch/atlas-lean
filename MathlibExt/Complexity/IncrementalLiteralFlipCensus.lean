@@ -28,9 +28,16 @@ def score {V : Type*} (x : V → Bool) (c : List (V × Bool)) :=
   (c.filter (fun p => x p.1 == p.2)).length
 
 /-- **Flip one bit and update each clause counter using its two occurrence counts.**
-Annotated clauses retain their literal lists as keys. Subtract formerly satisfied occurrences
-before adding the newly satisfied ones. Other variables do not enter the counter update.
-This is an exact arithmetic update, not an assumption about the cost of finding occurrences.
+The state is an assignment $x$ and a list of clauses $c$, each with a stored counter $n$.
+Flipping $v$ replaces $x(v)$ by its negation, keeps every clause $c$, and replaces its counter
+by $(n \mathbin{\dot-} a) + b$, where $a$ is the number of occurrences of the literal
+$(v, x(v))$ in $c$, $b$ the number of occurrences of $(v, \lnot x(v))$, and $\dot-$ is
+subtraction of natural numbers truncated at zero, applied before the addition. The stored
+counter need not be correct, and then the result can differ from signed arithmetic: for
+example, with $x(v)$ false, clause $[(v,\text{false}), (v,\text{true})]$ and counter $0$, the
+new counter is $1$. When every counter equals the number of satisfied literal occurrences of
+its clause, no truncation occurs and the counters stay exact after any sequence of flips
+(`invariant`).
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 6, Exercise 6.8, pp. 237–238,
