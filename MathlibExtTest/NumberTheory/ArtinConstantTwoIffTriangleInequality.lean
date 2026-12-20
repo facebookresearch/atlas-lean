@@ -10,4 +10,4 @@ module
 
 import MathlibExt.NumberTheory.ArtinConstantTwoIffTriangleInequality
 
-#print axioms MathlibExt.NumberTheory.artin_constant_two_iff_triangle_inequality
+#print axioms MathlibExt.NumberTheory.artin_constant_le_two_iff_triangle_inequality

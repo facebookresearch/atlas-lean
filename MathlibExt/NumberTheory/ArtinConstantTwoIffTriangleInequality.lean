@@ -61,9 +61,8 @@ The Artin constant is the infimum of the admissible bounds for $f(1+x)$ when $f(
 The hypotheses assume multiplicativity and boundedness, not an ordinary triangle inequality.
 
 Source: Pete L. Clark, *Algebraic Number Theory II: Valuations, Local Fields and Adeles*,
-Lemma 1.5, p. 7, with the definition on p. 6,
-<https://web.archive.org/web/20211114060904id_/http://alpha.math.uga.edu/~pete/8410FULL.pdf>. -/
-public theorem artin_constant_two_iff_triangle_inequality (K : Type*) [Field K]
+Lemma 1.5, p. 7, with the definition on p. 6 (not read; unverified). -/
+public theorem artin_constant_le_two_iff_triangle_inequality (K : Type*) [Field K]
     (f : K →*₀ ℝ) (nonneg : ∀ x, 0 ≤ f x) :
     let bounds := {C : ℝ | 0 < C ∧ ∀ x, f x ≤ 1 → f (x+1) ≤ C}
     bounds.Nonempty → ((∀ x y, f (x+y) ≤ f x+f y) ↔ sInf bounds ≤ 2) := by
