@@ -31,6 +31,7 @@ Laws with densities, with their moments and tails: beta, gamma, exponential, chi
 - [Truncated gamma mixtures](truncated-gamma-mixtures/README.md)
 - [Weibull distribution](weibull-distribution/README.md)
 - [Wicksell–Kibble ratio distribution](wicksell-kibble-ratio-distribution/README.md)
+- [Finite sums of independent centred Gaussian variables](has-law-partial-sum.md)
 - [Series of independent centered Gaussians](exists-tendsto-e-lp-norm-sum-has-law-gau.md)
 - [Distribution function of `χ²₁`](cdf-chi-square-measure-one.md)
 - [`χ²₁` puts no mass below `0`](cdf-chi-square-measure-one-of-neg.md)
@@ -85,3 +86,5 @@ Laws with densities, with their moments and tails: beta, gamma, exponential, chi
 - [The 1% critical value with two degrees of freedom is 9.21](chi-square-critical-value-two-one-percen.md)
 - [Distribution function of a maximum of independent random variables](measure-real-i-sup-le.md)
 - [Expected maximum of independent exponential random variables](integral-i-sup-of-has-law-exp-measure.md)
+- [Upper tail of an integer-shape Beta posterior](beta-measure-nat-real-ioi-le-exp-binary.md)
+- [Horizon threshold for a Beta upper tail](beta-measure-nat-real-ioi-le-inv-horizon.md)

@@ -1,5 +1,8 @@
 # Coxeter matrices and Coxeter systems
 
+- [The canonical form and simple reflections of a Coxeter matrix](canonical-form-and-simple-reflections.md)
+- [Positivity of the Coxeter form on a coordinate plane](positivity-of-the-canonical-form-on-a-coordinate-plane.md)
+- [Order of two simple reflections on their coordinate plane](order-of-two-geometric-reflections-on-their-plane.md)
 - [The adjacent transpositions satisfy the Coxeter relations of type `Aₙ`](is-liftable-a-swap.md)
 - [Group ATo Perm](group-ato-perm.md)
 - [Group ATo Perm surjective](group-ato-perm-surjective.md)

@@ -10,7 +10,7 @@ $$\lVert \theta \rVert(\tau, z) = \det(Y)^{1/4} \exp\bigl( -\pi \, {}^t y \, Y^{
 |\vartheta(z; \tau)|$$
 
 be the norm of the
-[Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md)
+[Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md)
 $\vartheta(z; \tau)$ (Pazuki's $\theta(\tau, z)$). Then for every $\tau \in \mathfrak{F}_g$ and every
 $z \in \mathbb{C}^g$,
 
@@ -43,7 +43,7 @@ lower bound of the consequence.
 
 ## Depends on
 
-- [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md),
+- [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md),
   for the Riemann theta function in $\lVert \theta \rVert$
 
 ## Sources
@@ -51,4 +51,4 @@ lower bound of the consequence.
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: §2.1, pp. 24–25 ($\mathfrak{S}_g$, $\mathfrak{F}_g$ and the
   norm $\lVert \theta \rVert$); Proposition 5.5, p. 41, with its proof, pp. 41–42; the numbering
-  agrees with arXiv:0907.1458v2.
+  agrees with arXiv:0907.1458v2. (not read; unverified)
