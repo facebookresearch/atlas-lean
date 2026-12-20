@@ -24,7 +24,7 @@ example : processCapabilityIndices 7 13 10 1 = (1, 1) ∧
 -- The midpoint identity still applies when the specification interval has zero width.
 example : (processCapabilityIndices 10 10 11 1).1 = 0 ∧
     (processCapabilityIndices 10 10 11 1).2 ≤ 0 :=
-  (processCapabilityIndices_midpoint (show (10 : ℝ) ≤ 10 by rfl)
+  (processCapabilityIndices_midpoint (L := 10) (U := 10)
     (show (0 : ℝ) < 1 by norm_num) (μ := 11)).2.2.2 rfl
 
 -- A negative slope swaps the transformed endpoints; reversed original limits never pass.
@@ -47,6 +47,6 @@ example :
     norm_num
   have hpos : 0 < populationSD P id := by rw [hsd]; norm_num
   have h := processCapabilityIndices_affine_moments (P := P) (X := id)
-    (memLp_id_gaussianReal 2) (show (7 : ℝ) ≤ 13 by norm_num) hpos (-5) (b := 2) (by norm_num)
+    (memLp_id_gaussianReal 2) (L := 7) (U := 13) hpos (-5) (b := 2) (by norm_num)
   norm_num [hmean, hsd, processCapabilityIndices, min_def, Y] at h ⊢
   exact h

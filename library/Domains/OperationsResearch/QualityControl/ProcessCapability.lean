@@ -33,11 +33,11 @@ NIST/SEMATECH *e-Handbook of Statistical Methods*, §6.1.6. -/
 noncomputable def processCapabilityIndices (L U μ σ : ℝ) : ℝ × ℝ :=
   ((U - L) / (6 * σ), min ((U - μ) / (3 * σ)) ((μ - L) / (3 * σ)))
 
-/-- For ordered specification limits `L ≤ U` and positive standard deviation `σ`, the
+/-- For real specification limits `L, U` and positive standard deviation `σ`, the
 off-center penalty is `|μ - (L + U) / 2| / (3 * σ)`. In particular `Cₚₖ ≤ Cₚ`, with equality
 precisely at the midpoint. Coincident limits give `Cₚ = 0` and `Cₚₖ ≤ 0`. These are
 algebraic identities for the population indices, with no normality assumption. -/
-theorem processCapabilityIndices_midpoint {L U μ σ : ℝ} (_hLU : L ≤ U) (hσ : 0 < σ) :
+theorem processCapabilityIndices_midpoint {L U μ σ : ℝ} (hσ : 0 < σ) :
     let C := processCapabilityIndices L U μ σ
     let m := (L + U) / 2
     C.2 = C.1 - |μ - m| / (3 * σ) ∧ C.2 ≤ C.1 ∧
@@ -77,10 +77,10 @@ theorem processCapabilityIndices_midpoint {L U μ σ : ℝ} (_hLU : L ≤ U) (h�
     have hz : C.1 = 0 := by change (U - L) / (6 * σ) = 0; rw [heq, sub_self, zero_div]
     exact ⟨hz, hle.trans_eq hz⟩
 
-/-- For ordered specification limits `L ≤ U` and positive standard deviation `σ`, an affine
+/-- For real specification limits `L, U` and positive standard deviation `σ`, an affine
 change of units `x ↦ a + b * x` with `0 < b` preserves `Cₚ` and `Cₚₖ` when the mean,
 standard deviation, and both limits are expressed in the new units. -/
-theorem processCapabilityIndices_affine {L U μ σ : ℝ} (_hLU : L ≤ U) (hσ : 0 < σ)
+theorem processCapabilityIndices_affine {L U μ σ : ℝ} (hσ : 0 < σ)
     (a : ℝ) {b : ℝ} (hb : 0 < b) :
     processCapabilityIndices (a + b * L) (a + b * U) (a + b * μ) (b * σ) =
       processCapabilityIndices L U μ σ := by
@@ -119,12 +119,12 @@ theorem processCapability_pass_events {Ω : Type*} (X : Ω → ℝ) (L U a b : �
     exact (not_le_of_gt hUL) (hω.1.trans hω.2)
 
 /-- Let `X` be square-integrable under a probability measure, with positive population
-standard deviation `σ`, and let the specification limits satisfy `L ≤ U`. After the affine
+standard deviation `σ`, and let `L, U : ℝ` be specification limits. After the affine
 recoding `Y = a + b * X` with `0 < b`, the population mean and standard deviation are
 `a + b * μ` and `b * σ`, where `μ` is the population mean of `X`. Evaluating the indices
 using the recoded moments and limits gives the original pair. -/
 theorem processCapabilityIndices_affine_moments {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 2 P) {L U : ℝ} (hLU : L ≤ U)
+    [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 2 P) {L U : ℝ}
     (hσ : 0 < populationSD P X) (a : ℝ) {b : ℝ} (hb : 0 < b) :
     let μ := ∫ ω, X ω ∂P
     let σ := populationSD P X
@@ -143,6 +143,6 @@ theorem processCapabilityIndices_affine_moments {Ω : Type*} [MeasurableSpace Ω
     change Real.sqrt (variance (fun ω => b * X ω + a) P) = b * Real.sqrt (variance X P)
     rw [variance_const_mul_add_const hX.aestronglyMeasurable,
       Real.sqrt_mul (sq_nonneg b), Real.sqrt_sq hb.le]
-  exact ⟨hm, hs, by rw [hm, hs]; exact processCapabilityIndices_affine hLU hσ a hb⟩
+  exact ⟨hm, hs, by rw [hm, hs]; exact processCapabilityIndices_affine hσ a hb⟩
 
 end OperationsResearch.QualityControl
