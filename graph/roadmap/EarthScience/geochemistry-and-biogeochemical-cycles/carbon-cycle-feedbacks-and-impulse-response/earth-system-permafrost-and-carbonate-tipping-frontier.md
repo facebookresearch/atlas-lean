@@ -6,17 +6,25 @@ This frontier node covers nonlinear biogeochemical feedbacks and long-timescale 
 
 ## Depends on
 
+
 - [Carbonate-alkalinity approximation of the Revelle buffer factor](revelle-factor-carbonate-approximation-and-saturation.md)
 - [Friedlingstein linear climate–carbon feedback decomposition and gain](friedlingstein-climate-carbon-feedback-gain.md)
 - [Transient climate response to cumulative emissions (TCRE)](transient-climate-response-to-cumulative-emissions.md)
+- [Zero-emissions commitment at an elapsed time](zero-emissions-commitment.md)
 
 ## Proof depends on
 
+
 - [Transient climate response to cumulative emissions (TCRE)](transient-climate-response-to-cumulative-emissions.md)
+- [Post-cessation temperature tendency from carbon and heat uptake](post-cessation-temperature-tendency.md)
+- [Carbonate-ion dependence of calcium carbonate burial in GEOCYC](geocyc-carbonate-burial-law.md)
 
 ## Expansion
 
-A complete expansion splits this umbrella node into: (1) coupled two-box-thermal and multi-reservoir-carbon equations for post-cessation temperature evolution and sign criteria for the Zero Emissions Commitment (MacDougall et al. 2020); (2) nonlinear threshold box model for permafrost carbon thaw amplifying the effective climate–carbon feedback parameter $\gamma$; (3) deep-ocean carbonate-ion saturation and $\mathrm{CaCO}_3$ neutralization restoring alkalinity and lowering the residual fraction $a_0$ on multi-millennial scales (Archer et al. 2009); and (4) the temperature-dependent silicate-weathering negative feedback stabilizing planetary climate over geological timescales (Walker, Hays, and Kasting 1981).
+1. Zero-emissions commitment: the temperature-tendency identity separates the instantaneous contributions of land and ocean carbon uptake and changing planetary heat uptake. The coupled two-box thermal and multi-reservoir carbon evolution equations, and sign criteria for the temperature change over a post-cessation horizon, remain separate prerequisites.
+2. Permafrost: specify the nonlinear threshold box model for thaw and derive its amplification of the effective climate–carbon feedback parameter $\gamma$.
+3. Carbonate compensation: GEOCYC supplies a burial-rate law, not a deep-ocean saturation or lysocline criterion. Specify that criterion and the calcium carbonate dissolution and neutralization mechanism that restores alkalinity, and establish the reduction in the residual atmospheric fraction $a_0$ on multi-millennial timescales.
+4. Silicate weathering: specify the Walker–Hays–Kasting temperature-dependent weathering feedback and establish its stabilizing effect on planetary climate over geological timescales.
 
 ## Sources
 
