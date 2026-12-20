@@ -20,7 +20,7 @@ For unlabeled nets both problems are decidable, by Hack's reduction to reachabil
 
 ## Proof depends on
 
-- [Equality of reachability sets of Petri nets is undecidable](marking-equivalence-is-undecidable.md)
+- [Equality of reachability sets of Petri nets is undecidable](marking-equivalence-is-undecidable.md) (the ordinary net case).
 
 ## Expansion
 

@@ -27,3 +27,4 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [Stop-dead traces for deadlock freedom](stop-dead-traces.md)
 - [Stop-dead traces for responsiveness](responsive-stop-dead-traces.md)
 - [Accordance with no final markings detects absence of a weakly terminating controller](weak-termination-empty-finals-reduction.md)
+- [Marking equivalence and Hack's comparison nets](marking-equivalence-and-comparison-nets/README.md)

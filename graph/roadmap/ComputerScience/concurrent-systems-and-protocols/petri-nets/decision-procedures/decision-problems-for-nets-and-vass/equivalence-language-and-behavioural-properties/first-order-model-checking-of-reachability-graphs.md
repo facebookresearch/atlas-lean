@@ -19,7 +19,7 @@ Model checking $\mathrm{FO}(\to)$ restricted to one variable is decidable, and t
 
 ## Proof depends on
 
-- [Equality of reachability sets of Petri nets is undecidable](marking-equivalence-is-undecidable.md)
+- [Marking equivalence is undecidable for weighted Petri nets](marking-equivalence-and-comparison-nets/weighted-marking-equivalence-is-undecidable.md)
 
 ## Expansion
 
