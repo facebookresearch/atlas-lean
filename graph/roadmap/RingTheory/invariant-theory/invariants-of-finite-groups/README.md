@@ -13,6 +13,7 @@ The fixed subring records the elements unchanged by every symmetry. Products ove
 - [Minimum separating sets over finite fields](minimum-separating-sets-over-finite-fields/README.md)
 - [The relative trace has ideal image in the fixed subring](relative-trace.md)
 - [Separating fixed vectors from zero](separating-fixed-vectors-from-zero/README.md)
+- [The transfer quotient for a cyclic group of prime order](transfer-quotient-for-cyclic-groups-of-prime-order.md)
 - [An invariant polynomial lifts a power of a linear factor](lift-a-power-of-a-linear-factor.md)
 - [Orbit polynomial coefficients for an element of an extended ideal](orbit-coefficients-in-an-extended-ideal.md)
 - [Expansion of multisymmetric separating sets](expansion-of-multisymmetric-separating-sets/README.md)
