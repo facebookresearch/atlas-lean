@@ -25,10 +25,7 @@ import Mathlib.Tactic.FieldSimp
 # Packing integer programming belongs to NP
 
 The certificate has one bit per column. For both the constraints and the objective we
-accumulate one plus the selected sum as an unreduced fraction. The offset keeps its
-numerator at least as large as its denominator, so adding a fraction grows each field
-by at most the size of the consumed entry plus a constant. A guard enforces the same
-growth bound on arbitrary machine states.
+accumulate one plus the selected sum as an unreduced fraction.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.PackingIntegerProgramming
@@ -77,6 +74,9 @@ private theorem polyStep : IsPolyTime step := by
     (polyPack (polyFirstFrame.comp polyAfterFrame) (polyPack (hw.comp polyAfterFrame)
       (polyPack hn (polyEncodeMul hd hq)))))
 
+-- The offset keeps the numerator `a` at least as large as the denominator `d`.
+-- Thus each field grows by at most the bit size of the consumed entry plus one.
+-- On arbitrary states the guard in `step` skips the update when `a < d`.
 private theorem growth (a d p q : ℕ) (h : d ≤ a) :
     (a * q + p * d).size ≤ a.size + (p.size + q.size) + 1 ∧
     (d * q).size ≤ d.size + q.size := by
