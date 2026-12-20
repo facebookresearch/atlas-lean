@@ -19,21 +19,9 @@ Inosine monophosphate (IMP) is the branch point of purine synthesis. Making AMP 
 
 ## Context
 
-Nucleotide metabolism. The first source states that the conversion of IMP to AMP or GMP is a two-step pathway that needs energy and nitrogen, with GTP and aspartate for AMP and ATP and glutamine for GMP; items 1 and 2 list their steps as the enzyme list prints them. Item 3 restates which triphosphate each branch uses, as the source gives it; the page claims nothing about how the cell regulates the two branches.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-*Source status.* Every step is the reaction printed by the IUBMB enzyme list under the cited EC number. Step G1 drops the hydrogen ion the list writes, as the setting says; step G2 is the overall reaction the list prints, which it also splits into glutamine hydrolysis and the amination of XMP by the ammonia this releases.
+Nucleotide metabolism. Every step is the reaction printed by the IUBMB enzyme list under the cited EC number; step G1 omits the proton per the setting, and step G2 is the overall reaction printed by the list (which also splits it into glutamine hydrolysis and XMP amination). The first source outlines the two-step purine branches from IMP (GTP and aspartate for AMP; ATP and glutamine for GMP). The page claims nothing about how the cell regulates the two branches.
 
 ## Sources
 
-- E. E. Abali, S. D. Cline, D. S. Franklin and S. M. Viselli, *Lippincott Illustrated Reviews: Biochemistry*, 9th ed., Wolters Kluwer, 2025, Chapter 22, "Nucleotide Metabolism", Section III.E, "Adenosine and guanosine monophosphate synthesis": the conversion of IMP to either AMP or GMP uses a two-step, energy- and nitrogen-requiring pathway; AMP synthesis requires GTP as an energy source and aspartate as a nitrogen source, whereas GMP synthesis requires ATP and glutamine.
+- E. E. Abali, S. D. Cline, D. S. Franklin and S. M. Viselli, *Lippincott Illustrated Reviews: Biochemistry*, 9th ed., Wolters Kluwer, 2025, Chapter 22, "Nucleotide Metabolism", Section III.E: overview of the two-step pathways from IMP to AMP (using GTP and aspartate) and to GMP (using ATP and glutamine).
 - Nomenclature Committee of the International Union of Biochemistry and Molecular Biology, *Enzyme Nomenclature*, web edition by G. P. Moss, Queen Mary University of London, <https://iubmb.qmul.ac.uk/enzyme/>: EC 6.3.4.4, adenylosuccinate synthase (GTP $+$ IMP $+$ L-aspartate $=$ GDP $+$ phosphate $+\ N^6$-(1,2-dicarboxyethyl)-AMP; created 1961); EC 4.3.2.2, adenylosuccinate lyase ($N^6$-(1,2-dicarboxyethyl)AMP $=$ fumarate $+$ AMP; created 1961, modified 2000); EC 1.1.1.205, IMP dehydrogenase (IMP $+\ \mathrm{NAD^+}+\mathrm{H_2O}=$ XMP $+$ NADH $+\ \mathrm H^+$; created 1961 as EC 1.2.1.14, transferred 1984); EC 6.3.5.2, GMP synthase (glutamine-hydrolysing) (ATP $+$ XMP $+$ L-glutamine $+\ \mathrm{H_2O}=$ AMP $+$ diphosphate $+$ GMP $+$ L-glutamate, overall reaction; created 1961, modified 2013).

@@ -18,21 +18,9 @@ Thymidylate synthase makes dTMP from dUMP by adding a methyl group taken from 5,
 
 ## Context
 
-Nucleotide metabolism. The first source notes that this reaction is unusual because the folate gives both a one-carbon unit and two hydrogen atoms from its pteridine ring, so it leaves as dihydrofolate, and that dihydrofolate reductase, which turns it back into tetrahydrofolate, is inhibited by folate analogs such as methotrexate. The page states nothing about rates, drug doses or other folate pathways.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-*Source status.* Every step is the reaction printed by the IUBMB enzyme list under the cited EC number; step 2 drops the hydrogen ion the list writes, as the setting says.
+Nucleotide metabolism. Every step is the reaction printed by the IUBMB enzyme list under the cited EC number; step 2 omits the proton per the setting. The first source notes that methylene-THF supplies both the transferred carbon and reducing equivalents, leaving as dihydrofolate, and that dihydrofolate reductase is a target of antifolates such as methotrexate. The page states nothing about rates, drug doses or other folate pathways.
 
 ## Sources
 
-- E. E. Abali, S. D. Cline, D. S. Franklin and S. M. Viselli, *Lippincott Illustrated Reviews: Biochemistry*, 9th ed., Wolters Kluwer, 2025, Chapter 22, "Nucleotide Metabolism", Section VI.E, "Deoxythymidine monophosphate synthesis": dUMP is converted to dTMP by thymidylate synthase, which uses $N^5,N^{10}$-methylene-THF as the source of the methyl group; THF contributes not only a one-carbon unit but also two hydrogen atoms from the pteridine ring, which oxidizes THF to DHF; DHF can be reduced back to THF by DHF reductase, an enzyme inhibited by folate analogs such as methotrexate.
+- E. E. Abali, S. D. Cline, D. S. Franklin and S. M. Viselli, *Lippincott Illustrated Reviews: Biochemistry*, 9th ed., Wolters Kluwer, 2025, Chapter 22, "Nucleotide Metabolism", Section VI.E: thymidylate synthase using methylene-THF as methyl donor and reductant (yielding DHF), and DHF reduction to THF by DHF reductase (inhibited by folate analogs such as methotrexate).
 - Nomenclature Committee of the International Union of Biochemistry and Molecular Biology, *Enzyme Nomenclature*, web edition by G. P. Moss, Queen Mary University of London, <https://iubmb.qmul.ac.uk/enzyme/>: EC 2.1.1.45, thymidylate synthase (5,10-methylenetetrahydrofolate $+$ dUMP $=$ dihydrofolate $+$ dTMP; created 1976); EC 1.5.1.3, dihydrofolate reductase (5,6,7,8-tetrahydrofolate $+\ \mathrm{NADP^+}=$ 7,8-dihydrofolate $+$ NADPH $+\ \mathrm H^+$; created 1961, modified 1976); EC 2.1.2.1, glycine hydroxymethyltransferase, other name serine hydroxymethyltransferase (5,10-methylenetetrahydrofolate $+$ glycine $+\ \mathrm{H_2O}=$ tetrahydrofolate $+$ L-serine; created 1961, modified 1983).
