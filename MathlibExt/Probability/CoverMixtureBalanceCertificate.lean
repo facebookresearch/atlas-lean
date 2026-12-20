@@ -16,9 +16,9 @@ import Mathlib.Tactic
 # Balancing proposal weights for union counting
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30. Vadhan counts DNF assignments through tagged
-clause occurrences. This result varies the row weights, rather than the score at fixed weights,
-and gives a global optimality certificate for the resulting count estimator.
+§2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30, for the clause-then-uniform-witness sampler,
+which is the mixture `density` with uniform rows and weights proportional to witness counts. The
+reciprocal-density estimator, the exact comparison and the certificate are derived here.
 -/
 
 @[expose] public section
@@ -31,33 +31,31 @@ one of its points. Each row may be uniform on its own subset, but the calculatio
 arbitrary nonnegative probability rows. The point space here is the covered union itself.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30. The DNF algorithm samples a witness row and a
-satisfying assignment. Here row weights can be freely varied. -/
+§2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30: its sampler picks a clause with weight
+proportional to its number of satisfying assignments, then a uniform satisfying assignment of that
+clause, which is this mixture with uniform rows. Arbitrary row weights are derived here. -/
 noncomputable def density (P : R → I → ℝ) (u : R → ℝ) (x : I) := ∑ r,u r*P r x
 
 /-- **Row sensitivity at a proposal.** Sum the row probabilities weighted by the inverse
-squares of the current point densities. This measures the first-order decrease in the
-reciprocal-density second moment when additional proposal weight is put on that row.
+squares of the current point densities: the value at row $r$ is
+$\sum_x P_r(x)/d_u(x)^2$, where $d_u$ is the mixture density of the weights $u$. It is the
+coefficient of $u_r-v_r$ in the exact expansion that `certify` states.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30. Vadhan fixes the row probabilities using
-witness counts. The sensitivity refers to a different optimization over mixtures. -/
+Source: derived here. -/
 noncomputable def slope (P : R → I → ℝ) (u : R → ℝ) (r : R) := ∑ x,P r x/(density P u x)^2
 
 /-- **Global certificate for a count mixture.** In a finite cover let two mixtures give
-strictly positive density to every covered point. When sampling the point law, its reciprocal
-density has mean the union size and second moment equal to the sum of inverse densities. An
-exact comparison splits the change in second moment into a row-weight term and a nonnegative
-quadratic remainder. If every row sensitivity is at most a common threshold attained on
-all used rows, no positive rival probability mixture has smaller second moment; equality
-requires identical point densities. For the counting interpretation the rows and both row
+strictly positive density to every covered point, with both weight tables summing to $1$ and the
+rival weights $v$ nonnegative. When sampling the point law of $u$, its reciprocal density has
+mean the union size. Write $J(a)$ for the sum over points of the inverse mixture density of the
+weights $a$. An exact comparison splits $J(v)-J(u)$ into a row-weight term and a nonnegative
+quadratic remainder. If every row sensitivity is at most a common threshold attained on all rows
+with nonzero weight in $u$, then $J(u)\le J(v)$, with equality exactly when the two point
+densities agree everywhere. For the counting interpretation the rows and both row
 weight tables are probability laws; the displayed comparison uses only the stated mass and
 positivity hypotheses.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30. Theorem 2.34 estimates a DNF count via
-witness sampling. This sufficient certificate varies the proposal itself; it is not an optimizer
-for a fixed proposal's score. -/
+Source: derived here. -/
 theorem certify (P : R → I → ℝ) (u v : R → ℝ) (pu : ∀ x, 0 < density P u x)
     (pv : ∀ x, 0 < density P v x) (nv : ∀ r, 0 ≤ v r) (su : ∑ r, u r = 1) (sv : ∑ r, v r = 1) :
     let J := fun a ↦ ∑ x,1/density P a x
