@@ -15,3 +15,4 @@ Convex sets and convex bodies in Euclidean space: Helly-type and Radon-type theo
 - [Convex bodies](convex-bodies/README.md)
 - [Bending of geodesics on convex surfaces](convex-geodesic-bending/README.md)
 - [Linear and integer optimization](linear-and-integer-optimization/README.md)
+- [Star-convex sets](star-convex-sets/README.md)
