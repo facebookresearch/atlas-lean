@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import re
+import tempfile
 import unittest
 import unittest.mock
+from pathlib import Path
 
 from scripts.graph import generate_wiki as wiki
 
@@ -543,6 +545,66 @@ class Citations(unittest.TestCase):
         page = self._page([citation])
         self.assertIn("[A local source][source]", page)
         self.assertIn("[L. Tóth, *Menon's identity*](<https://arxiv.org/pdf/2110.07271v1>)", page)
+
+    def test_bibliography_entries_in_their_own_files_resolve_alongside_the_shared_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "references").mkdir(parents=True)
+            (root / "docs" / "references.bib").write_text(
+                "@article{shared2020a,\n  title = {A},\n  url = {https://example.org/a},\n}\n", encoding="utf-8")
+            (root / "docs" / "references" / "own2021b.bib").write_text(
+                "@book{own2021b,\n  title = {B},\n  url = {https://example.org/b},\n}\n", encoding="utf-8")
+            (root / "docs" / "references" / ".DS_Store").write_bytes(b"\0")
+            self.assertEqual(wiki.repository_bibliography_urls(root),
+                             {"shared2020a": "https://example.org/a", "own2021b": "https://example.org/b"})
+
+    def test_a_bibliography_entry_file_holds_only_the_entry_it_is_named_after(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "references").mkdir(parents=True)
+            (root / "docs" / "references" / "own2021b.bib").write_text(
+                "@book{other2022c,\n  title = {C},\n  url = {https://example.org/c},\n}\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "own2021b.bib must hold exactly one entry"):
+                wiki.repository_bibliography_urls(root)
+
+    def test_a_key_in_the_shared_file_and_in_its_own_file_is_a_duplicate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "references").mkdir(parents=True)
+            entry = "@book{own2021b,\n  title = {B},\n  url = {https://example.org/b},\n}\n"
+            (root / "docs" / "references.bib").write_text(entry, encoding="utf-8")
+            (root / "docs" / "references" / "own2021b.bib").write_text(entry, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Duplicate bibliography key: own2021b"):
+                wiki.repository_bibliography_urls(root)
+
+    def test_keys_differing_only_in_case_are_duplicates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "references").mkdir(parents=True)
+            (root / "docs" / "references.bib").write_text(
+                "@book{Own2021b,\n  title = {B},\n  url = {https://example.org/b},\n}\n", encoding="utf-8")
+            (root / "docs" / "references" / "own2021b.bib").write_text(
+                "@book{own2021b,\n  title = {B},\n  url = {https://example.org/b},\n}\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Duplicate bibliography key: own2021b"):
+                wiki.repository_bibliography_urls(root)
+
+    def test_the_entry_folder_holds_only_bib_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "references").mkdir(parents=True)
+            (root / "docs" / "references" / "own2021b.BIB").write_text(
+                "@book{own2021b,\n  title = {B},\n  url = {https://example.org/b},\n}\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "holds only <key>.bib files, not own2021b.BIB"):
+                wiki.repository_bibliography_urls(root)
+
+    def test_a_hidden_bib_file_in_the_entry_folder_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "references").mkdir(parents=True)
+            (root / "docs" / "references" / ".own2021b.bib").write_text(
+                "@book{own2021b,\n  title = {B},\n  url = {https://example.org/b},\n}\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, r"holds only <key>\.bib files, not \.own2021b\.bib"):
+                wiki.repository_bibliography_urls(root)
 
     def test_citation_syntax_in_code_is_left_alone(self) -> None:
         example = "Use `[label][nonexistent2026]` in a docstring."

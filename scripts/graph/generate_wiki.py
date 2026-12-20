@@ -1137,11 +1137,41 @@ def bibliography_urls(path: Path) -> dict[str, str]:
     return urls
 
 
+@functools.cache
+def repository_bibliography_urls(root: Path) -> dict[str, str]:
+    """URLs by key from `docs/references.bib` and from the one-entry files `docs/references/<key>.bib`.
+
+    Each file in `docs/references/` holds exactly the entry its name gives, the folder holds no other file
+    (hidden files such as `.DS_Store` aside, though a hidden `.bib` file is an error), and no key appears twice,
+    even in another case, so pull requests that add different sources never edit the same lines."""
+    shared = root / "docs" / "references.bib"
+    urls = dict(bibliography_urls(shared)) if shared.is_file() else {}
+    seen = {}
+    for key in urls:
+        if key.casefold() in seen:
+            raise ValueError(f"Duplicate bibliography key: {key} (also {seen[key.casefold()]})")
+        seen[key.casefold()] = key
+    folder = root / "docs" / "references"
+    for path in sorted(folder.iterdir()) if folder.is_dir() else []:
+        if path.name.startswith(".") and not path.name.lower().endswith(".bib"):
+            continue
+        if path.suffix != ".bib" or path.name.startswith(".") or not path.is_file():
+            raise ValueError(f"docs/references/ holds only <key>.bib files, not {path.name}")
+        entry = bibliography_urls(path)
+        if list(entry) != [path.stem]:
+            raise ValueError(f"{path.name} must hold exactly one entry, with key {path.stem}")
+        if path.stem.casefold() in seen:
+            raise ValueError(f"Duplicate bibliography key: {path.stem} (also {seen[path.stem.casefold()]})")
+        seen[path.stem.casefold()] = path.stem
+        urls[path.stem] = entry[path.stem]
+    return urls
+
+
 def resolve_citation(citation: str) -> str:
     """Link known bibliography keys and leave other Markdown references as written."""
     def link(match: re.Match) -> str:
         label, key = match.groups()
-        url = bibliography_urls(ROOT / "docs" / "references.bib").get(key)
+        url = repository_bibliography_urls(ROOT).get(key)
         return match[0] if url is None else f"[{label}](<{url}>)"
 
     if not _CITATION.search(citation):
