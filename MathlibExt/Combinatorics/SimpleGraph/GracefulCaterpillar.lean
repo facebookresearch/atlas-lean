@@ -29,7 +29,7 @@ variable {V : Type*}
 /-- **Difference of the endpoint labels.** The induced edge label is the ordinary absolute
 difference of two natural numbers. It does not depend on the order of the endpoints.
 
-Source: Benini and Pasotti, [*Decompositions of complete multipartite graphs via generalized graceful labelings*, p. 2](https://arxiv.org/pdf/1210.4370v1#page=2). -/
+Source: A. Benini and A. Pasotti, [*Decompositions of complete multipartite graphs via generalized graceful labelings*, arXiv:1210.4370v1 (2012), p. 2](https://arxiv.org/pdf/1210.4370v1#page=2). -/
 @[expose] public def gap (f : V → ℕ) : Sym2 V → ℕ := Sym2.lift ⟨fun a b => Nat.dist (f a)
     (f b), fun a b => Nat.dist_comm (f a) (f b)⟩
 
@@ -37,7 +37,7 @@ Source: Benini and Pasotti, [*Decompositions of complete multipartite graphs via
 are injective but need not use every allowed value. It is the absolute edge differences that
 must take every value from one through `m`, exactly once. Thus `m` is the edge count.
 
-Source: Rosa (not read; unverified); Benini and Pasotti, [§1, p. 2](https://arxiv.org/pdf/1210.4370v1#page=2), graceful labeling. -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [§1, p. 2](https://arxiv.org/pdf/1210.4370v1#page=2), graceful labeling. -/
 @[expose] public def Graceful (G : SimpleGraph V) (m : ℕ) (f : V → ℕ) := Injective f ∧
     (∀ v, f v ≤ m) ∧ Set.BijOn (gap f) G.edgeSet (Set.Icc 1 m)
 
@@ -61,7 +61,7 @@ Source: Benini and Pasotti, [§1, p. 2](https://arxiv.org/pdf/1210.4370v1#page=2
 finite sets track vertices and undirected edges already introduced; the number, threshold,
 and label function record the current assignment. Values on unseen vertices are immaterial.
 
-Source: Rosa (not read; unverified); Benini and Pasotti, [§2, pp. 3–5](https://arxiv.org/pdf/1210.4370v1#page=3); rooted growth construction derived here. -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [§2, pp. 3–5](https://arxiv.org/pdf/1210.4370v1#page=3); rooted growth construction derived here. -/
 public structure Stage (V : Type*) where
   /-- **Current spine tip.** The next new vertex is attached here.
 
@@ -288,7 +288,7 @@ vertices of a path in order and the leaves attached at each. If these rows cover
 set exactly once, the returned labels are graceful and the returned threshold separates
 every edge. No assumption about a labeling, or any bound on the leaf multiplicities, is used.
 
-Source: A. Rosa, *On certain valuations of the vertices of a graph* (not read; unverified); Benini and Pasotti, [§2, pp. 3–5](https://arxiv.org/pdf/1210.4370v1#page=3), classical caterpillar alpha labeling. -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [§2, pp. 3–5](https://arxiv.org/pdf/1210.4370v1#page=3), classical caterpillar alpha labeling. -/
 public theorem alpha_of_spine [Finite V] [DecidableEq V] {G : SimpleGraph V} (tree : G.IsTree)
     (legs : V → List V) (r : V) (rest : List V) (chain : (r :: rest).IsChain G.Adj)
       (adj : ∀ c ∈ r :: rest, ∀ v ∈ legs c, G.Adj c v) (once : ((r :: rest).flatMap
@@ -326,7 +326,7 @@ containing the nonleaves, group each remaining vertex at a neighboring spine ver
 apply the reflected extension construction. This is an existence theorem on the graph's
 original labels; `alpha_of_spine` certifies the executable construction `run` on the given rows.
 
-Source: Rosa (not read; unverified); Benini and Pasotti, [Def. 2.1, p. 3, and Theorem 2.3, p. 5](https://arxiv.org/pdf/1210.4370v1#page=3). -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [Def. 2.1, p. 3, and Theorem 2.3, p. 5](https://arxiv.org/pdf/1210.4370v1#page=3). -/
 public theorem exists_alpha [Finite V] {G : SimpleGraph V} (cat : IsCaterpillar G) :
     ∃ f c, Alpha G G.edgeSet.ncard c f := by
   classical
@@ -379,7 +379,7 @@ private lemma val_short {m : ℕ} {x y : K m} (ne : x ≠ y) (long : ¬(y - x).v
 that its forward modular difference has representative in `1,…,m`. Exactly one direction
 is that short in a cycle of length `2m+1`.
 
-Source: Rosa (not read; unverified); Benini and Pasotti, [§1, p. 1](https://arxiv.org/pdf/1210.4370v1#page=1), cyclic systems from graceful labelings; explicit orientation derived here. -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [§1, p. 1](https://arxiv.org/pdf/1210.4370v1#page=1), cyclic systems from graceful labelings; explicit orientation derived here. -/
 @[expose] public def shortPair {m : ℕ} (x y : ZMod (2 * m + 1)) := if (y - x).val ≤ m then
     (x, y) else (y, x)
 
@@ -470,7 +470,7 @@ private lemma decode_exists {G : SimpleGraph V} {m : ℕ} {f : V → ℕ} (g : G
 nonloop pair modulo `2m+1` has exactly one representation by an unordered edge of the base
 graph in a translated copy. This is a partition of actual edges, not only an edge-count identity.
 
-Source: A. Rosa (not read; unverified); Benini and Pasotti, [§1, p. 1](https://arxiv.org/pdf/1210.4370v1#page=1), cyclic systems of order `2m+1`. -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [§1, p. 1](https://arxiv.org/pdf/1210.4370v1#page=1), cyclic systems of order `2m+1`. -/
 public theorem unique_translate {G : SimpleGraph V} {m : ℕ} {f : V → ℕ} (g : Graceful G m f)
     {x y : ZMod (2 * m + 1)} (ne : x ≠ y) : ∃! p : ZMod (2 * m + 1) × G.edgeSet, Sym2.map
       (place f p.1) p.2.val = s(x, y) := by
@@ -545,7 +545,7 @@ shifts give distinct isomorphic subgraphs of the complete graph. Each unordered 
 to exactly one block. Translation by any group element carries the vertices and adjacency of
 one block to the next indicated block; in particular adding one cyclically permutes them.
 
-Source: A. Rosa (not read; unverified); Benini and Pasotti, [§1, p. 1](https://arxiv.org/pdf/1210.4370v1#page=1), the cyclic `G`-system of order `2m+1`. -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [§1, p. 1](https://arxiv.org/pdf/1210.4370v1#page=1), the cyclic `G`-system of order `2m+1`. -/
 public theorem cyclic_decomposition {G : SimpleGraph V} {m : ℕ} {f : V → ℕ} (g :
     Graceful G m f) (hm : 0 < m) : Injective (copy g) ∧ (∀ t, Nonempty (G ≃g (copy g t).coe)) ∧
       (∀ e : (⊤ : SimpleGraph (ZMod (2 * m + 1))).edgeSet, ∃! t, e.val ∈ (copy g t).edgeSet) ∧
@@ -606,7 +606,7 @@ finite caterpillar there are a labeling and one threshold, and its translated co
 a partition of the edges of the complete graph of order twice the edge count plus one.
 The copies are isomorphic on their own vertex sets, not on all the ambient vertices.
 
-Source: Rosa (not read; unverified); Benini and Pasotti, [§1, p. 1 and §2, p. 3](https://arxiv.org/pdf/1210.4370v1#page=1), the classical cyclic system and caterpillar results. -/
+Source: A. Rosa, *On certain valuations of the vertices of a graph*, Theory of Graphs (Internat. Symposium, Rome, July 1966), Gordon and Breach / Dunod, 1967, pp. 349–355 (not read; unverified); Benini and Pasotti, [§1, p. 1 and §2, p. 3](https://arxiv.org/pdf/1210.4370v1#page=1), the classical cyclic system and caterpillar results. -/
 public theorem caterpillar_system [Finite V] {G : SimpleGraph V} (cat : IsCaterpillar G) (pos :
     0 < G.edgeSet.ncard) : ∃ f c, ∃ h : Alpha G G.edgeSet.ncard c f, Injective (copy h.1) ∧
       (∀ t, Nonempty (G ≃g (copy h.1 t).coe)) ∧ ∀ e : (⊤ : SimpleGraph (ZMod

@@ -16,7 +16,7 @@ open SimpleGraph SimpleGraph.GracefulCaterpillar
 -- two additional leaves. The move onto 3 reflects the old labels before adding leaves 4,5.
 private def doubleStar : SimpleGraph (Fin 6) := fromRel (fun a b =>
   (a = 0 ∧ (b = 1 ∨ b = 2 ∨ b = 3)) ∨ (a = 3 ∧ (b = 4 ∨ b = 5)))
-private instance : DecidableRel doubleStar.Adj := fun _ _ =>
+private instance instDecidableRelDoubleStarAdj : DecidableRel doubleStar.Adj := fun _ _ =>
   inferInstanceAs (Decidable (_ ∧ (_ ∨ _)))
 private def legs (a : Fin 6) : List (Fin 6) :=
   if a = 0 then [1, 2] else if a = 3 then [4, 5] else []
@@ -30,7 +30,8 @@ example : checkAlpha doubleStar 5 2 (fun x => x.val) = false := by decide +kerne
 -- A two-edge path starter in K₅. The wrap-around pair {4,1} has forward difference two;
 -- in either input order it comes uniquely from {0,2} at shift 4. Loops have no owner.
 private def path : SimpleGraph (Fin 3) := fromRel (fun a b => a = 0 ∧ b ≠ 0)
-private instance : DecidableRel path.Adj := fun _ _ => inferInstanceAs (Decidable (_ ∧ (_ ∨ _)))
+private instance instDecidableRelPathAdj : DecidableRel path.Adj := fun _ _ =>
+    inferInstanceAs (Decidable (_ ∧ (_ ∨ _)))
 private theorem alphaPath : Alpha path 2 0 Fin.val := (checkAlpha_iff ..).mp (by decide +kernel)
 example : shortPair (m := 2) 1 4 = (4, 1) ∧
     decode path 2 Fin.val 4 1 = {(4, s(0, 2))} ∧
@@ -48,7 +49,8 @@ example : Alpha (⊥ : SimpleGraph (Fin 1)) 0 0 (fun _ => 0) :=
 -- A four-cycle uses vertex labels 0,1,2,4. The edge differences, not the vertex labels,
 -- must exhaust their respective positive interval.
 private def square : SimpleGraph (Fin 4) := fromRel (fun a b => a.val < 2 ∧ 2 ≤ b.val)
-private instance : DecidableRel square.Adj := fun _ _ => inferInstanceAs (Decidable (_ ∧ (_ ∨ _)))
+private instance instDecidableRelSquareAdj : DecidableRel square.Adj := fun _ _ =>
+    inferInstanceAs (Decidable (_ ∧ (_ ∨ _)))
 private def squareLabel (v : Fin 4) := if v = 3 then 4 else v.val
 example : checkAlpha square 4 1 squareLabel = true ∧ ∀ v, squareLabel v ≠ 3 := by decide +kernel
 
