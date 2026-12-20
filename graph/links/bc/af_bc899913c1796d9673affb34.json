@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/merkle-trees/verify-sound-find-collision.md"}], "id": "af_bc899913c1796d9673affb34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleTree.verify_sound_findCollision"}}]}

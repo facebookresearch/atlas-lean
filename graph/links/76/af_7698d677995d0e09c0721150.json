@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/traced-top-level-list-sort-impl/erase-finish-list-sort-traced.md"}], "id": "af_7698d677995d0e09c0721150", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.erase_finishListSortTraced"}}]}

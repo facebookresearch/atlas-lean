@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/semilocal-coinduced/transport-coe.md"}], "id": "af_bae90741f212a35442a4dfcb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.PlaceTransport.transport_coe"}}]}

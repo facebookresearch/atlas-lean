@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/admixture-graph-models/local-non-identifiability-of-the-three-populatio/is-admissible.md"}], "id": "af_7cc4d42273e8c300c664db49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Admixture.IsAdmissible"}}]}

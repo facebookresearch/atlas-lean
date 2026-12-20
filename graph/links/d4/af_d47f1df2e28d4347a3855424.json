@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/is-display-optimal-dual-iff-shift.md"}], "id": "af_d47f1df2e28d4347a3855424", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerDuals.isDisplayOptimalDual_iff_shift"}}]}

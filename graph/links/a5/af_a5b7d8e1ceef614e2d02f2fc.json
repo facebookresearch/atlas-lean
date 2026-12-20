@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/continuous-character-fourier-integrals/fourier-integral-convergent-iff.md"}], "id": "af_a5b7d8e1ceef614e2d02f2fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PontryaginDual.fourierIntegral_convergent_iff"}}]}

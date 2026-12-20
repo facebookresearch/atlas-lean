@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/bounded-functor/map-cochain-complex-bounded-counit-iso-h.md"}], "id": "af_9a7e19216fd11ebe150cad8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Equivalence.mapCochainComplexBounded_counitIso_hom_app_f"}}]}

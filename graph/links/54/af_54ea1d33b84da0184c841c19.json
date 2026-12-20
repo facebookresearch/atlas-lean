@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/symmetric-functions-q-analogues/unimodal-and-log-concave-sequences/no-internal-zeros.md"}], "id": "af_54ea1d33b84da0184c841c19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Sequences.Unimodal.NoInternalZeros"}}]}

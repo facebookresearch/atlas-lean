@@ -11,7 +11,7 @@ The following fact is derived here and is not stated in the cited source: if $A$
 ## Depends on
 
 - [Measurements, agreement and character observables in a star-ordered algebra](../states-and-measurements-on-operator-algebras/algebraic-measurements-and-agreement.md)
-- [Walsh character on the Boolean cube](../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-walsh-char.md)
+- [Walsh character on the Boolean cube](../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-walsh-char.md)
 
 ## Sources
 

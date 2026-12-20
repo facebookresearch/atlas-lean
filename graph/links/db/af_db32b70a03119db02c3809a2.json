@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/provenance-and-incremental-maintenance/support-rename.md"}], "id": "af_db32b70a03119db02c3809a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.KRelation.support_rename"}}]}

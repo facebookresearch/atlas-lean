@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homotopy-fiber-exactness/loop-to-homotopy-fiber-range-components.md"}], "id": "af_b93c3271d35206742a205e80", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.loopToHomotopyFiber_range_components"}}]}

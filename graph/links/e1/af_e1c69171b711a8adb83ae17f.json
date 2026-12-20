@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-02/glosten-milgrom-model/glosten-milgrom-quotes.md"}], "id": "af_e1c69171b711a8adb83ae17f", "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.GlostenMilgrom.sequential_quotes_and_martingale"}}]}

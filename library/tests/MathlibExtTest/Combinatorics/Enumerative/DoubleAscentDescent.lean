@@ -58,4 +58,25 @@ example : PowerSeries.coeff 3 H = MvPolynomial.X 0 + MvPolynomial.X 1 + 2 := by
   simp [H, dascDdesGF, hset, Finset.sum_insert, h₁, h₂, h₃, ai, di, ap, dp, av, dv, ad, dd]
   ring
 
+-- Prepending to permutations of lengths two and three.
+example : Equiv.Perm.decomposeFin'Symm (0 : Fin 3) (1 : Equiv.Perm (Fin 2)) ⟨1, by decide⟩ =
+    (0 : Fin 3).succAbove ((1 : Equiv.Perm (Fin 2)) ⟨0, by decide⟩) :=
+  decomposeFin'Symm_mk_succ 0 1 0 (by decide)
+
+example :
+    IsDoubleAscentAt (Equiv.Perm.decomposeFin'Symm 0 (1 : Equiv.Perm (Fin 3))) (Fin.succ 0) :=
+  (isDoubleAscentAt_decomposeFin'Symm_succ 0 1 0).2 (by decide)
+
+example : IsDoubleDescentAt
+    (Equiv.Perm.decomposeFin'Symm (Fin.last 3) (Equiv.swap 0 2 : Equiv.Perm (Fin 3)))
+      (Fin.succ 0) :=
+  (isDoubleDescentAt_decomposeFin'Symm_succ (Fin.last 3) _ 0).2 (by decide)
+
+example : IsDoubleAscentAt (Equiv.Perm.decomposeFin'Symm 0 (1 : Equiv.Perm (Fin 2))) 0 :=
+  (isDoubleAscentAt_decomposeFin'Symm_zero 0 1).2 ⟨Fin.zero_le _, by decide⟩
+
+example : IsDoubleDescentAt
+    (Equiv.Perm.decomposeFin'Symm (Fin.last 2) (Equiv.swap 0 1 : Equiv.Perm (Fin 2))) 0 :=
+  (isDoubleDescentAt_decomposeFin'Symm_zero (Fin.last 2) _).2 ⟨by decide, by decide⟩
+
 end DoubleAscentDescentTest

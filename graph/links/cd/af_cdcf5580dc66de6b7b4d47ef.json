@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/counting-partial-bijections/nat-card-pequiv-fin-two.md"}], "id": "af_cdcf5580dc66de6b7b4d47ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.PartialMatchingCount.natCard_pequiv_fin_two"}}]}

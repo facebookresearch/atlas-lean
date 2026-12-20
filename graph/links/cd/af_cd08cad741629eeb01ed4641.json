@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/string-constraints-syntax-and-semantics/vars-of-formula.md"}], "id": "af_cd08cad741629eeb01ed4641", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.varsOfFormula"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock/deadlock-and-circular-wait/not-waits-for-of-free.md"}], "id": "af_04e794fdf68b6037328e45fc", "object": [{"location": {"declaration": "Cslib.Algorithms.Concurrency.Deadlock.AllocState.not_waitsFor_of_free"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/overlapping-generations-model/olg-steady-state.md"}], "id": "af_718ea1409981d91d019de616", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.OverlappingGenerations.olg_steadyState"}}]}

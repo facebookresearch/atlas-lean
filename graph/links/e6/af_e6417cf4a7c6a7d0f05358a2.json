@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/quantitative-temporal-logics/sup-truth-value.md"}], "id": "af_e6417cf4a7c6a7d0f05358a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Discounted.sup_truthValue"}}]}

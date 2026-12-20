@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/ordinary-word-equations/normalize-word-subst.md"}], "id": "af_8870058fb173b6e07e91258a", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.normalizeWordSubst"}}]}
