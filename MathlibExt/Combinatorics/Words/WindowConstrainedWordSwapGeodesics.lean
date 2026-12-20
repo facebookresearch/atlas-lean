@@ -189,8 +189,7 @@ each token by its destination. There is a single list of point exchanges indepen
 window information. It works for every family of individual order-convex menus admitting both
 ends. Its length is the number of slots less the number of cycles, including fixed points.
 At each cut after a named slot its crossing exchanges number exactly the tokens initially
-on the left whose destinations are on the right. Thus no cut pays for a redundant crossing;
-even prices attached to individual cuts need not be known when choosing the script.
+on the left whose destinations are on the right.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, indexed string positions, pp. 6–7,
