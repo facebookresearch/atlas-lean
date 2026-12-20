@@ -19,6 +19,17 @@ where for each $t>0$ the series converges absolutely and uniformly in $x,y\in[0,
 - [Time derivative of the time-scaled heat solution](heat-solution-has-deriv-at-time-scaled.md)
 - [Initial trace of the time-scaled heat solution](heat-solution-tendsto-zero-scaled.md)
 
+## Expansion
+
+A good expansion links:
+
+- a definition page for the reflected extension of $g$: the continuous function $H$ on $\mathbb R$ with $H=g$ on $[0,L]$, $H(-z)=s_0H(z)$ and $H(z+2L)=s_0s_LH(z)$;
+- a page for symmetric heat solutions on the line: for bounded continuous data $H$, the heat convolution vanishes at a point about which $H$ is odd and has zero $x$-derivative at a point about which $H$ is even;
+- a page for the method-of-images identity: on $[0,L]\times(0,\infty)$, the heat convolution of $H$ on the line equals $\int_0^LK_t(x,y)g(y)\,dy$;
+- a page for the joint initial trace: for bounded uniformly continuous data, the heat convolution tends to the datum at $x_0$ as $(x,t)\to(x_0,0)$ with $t>0$;
+- definition pages for the homogeneous Dirichlet and Neumann conditions at an endpoint of an interval for a solution of $u_t=ku_{xx}$;
+- [The heat convolution solves the heat equation](../heat-convolution-satisfies-heat-equation.md) and [The heat convolution is smooth at positive time](../heat-convolution-smooth.md), for the regularity of the line solution.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=132), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), for the setting and conventions: the heat equation on $0<x<L$ with Dirichlet–Dirichlet, Neumann–Neumann and mixed Dirichlet–Neumann walls, Chapter 3, Problem 5(a–c), printed p. 122, and the line Gaussian $G_t$ of diffusivity $k$, (1)–(3) on p. 120. The main result is derived here.
