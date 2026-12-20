@@ -529,9 +529,10 @@ in 104 cases. The counts in the intervals ending at 128, 256, 512, 1024, and 204
 6, 5, 13, 21, and 59. The strict extrema are $-23$ at 1786 and 27 at 1988. The weak extrema
 are $-21$ at 1486 and 30 at 1988. Each is attained only once.
 
-Source: Jeffrey C. Lagarias, [Euler’s constant: Euler’s work and modern developments](https://arxiv.org/pdf/1303.1856#page=37),
-§3.4, Theorem 3.4.1 and the half-interval discussion on pp. 37–38. The parity biases,
-strict-to-weak reversals, and finite extrema are derived here. -/
+Source: Jeffrey C. Lagarias,
+[Euler’s constant: Euler’s work and modern developments](https://arxiv.org/pdf/1303.1856v6#page=37),
+arXiv:1303.1856v6 (25 Oct 2013), §3.4, Theorem 3.4.1 and the half-interval discussion on
+pp. 37–38. The parity biases, strict-to-weak reversals, and finite extrema are derived here. -/
 public theorem parity_reversals_at_the_half_boundary_for_dirichlet_fractional_parts :
     let eligible (weak : Bool) (n k : ℕ) : Bool :=
       if weak then decide (2 * (n % k) ≤ k) else decide (2 * (n % k) < k)
