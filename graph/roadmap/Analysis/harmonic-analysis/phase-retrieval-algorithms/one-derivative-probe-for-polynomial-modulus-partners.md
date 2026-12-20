@@ -33,6 +33,21 @@ These conditions are necessary and sufficient. When they hold, the finite poles 
 - [Partial fraction decomposition over $\mathbb{C}$](../../../Algebra/polynomials/partial-fraction-decomposition/rat-func-partial-fractions-complex.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
 
+## Expansion
+
+A good expansion links:
+
+- The factorization $H=AA^*$, with $A$ the polynomial $P$ stripped of its factor $z^{k_0}$ and $A^*=z^d\tilde A$, and the multiplicity relation $\operatorname{mult}_H(w)=\operatorname{mult}_A(w)+\operatorname{mult}_A(1/\bar w)$.
+- The count $K=(N-d+1)\prod_j(m_j+1)$ of candidates up to phase, with each candidate built from the choice of a power of $z$ and a split of each root pair.
+- The identity $RS-(\dot R/2)^2=J_P^2$ with $J_P=\operatorname{Re}(\bar P\,zP')$ on the circle, whose mean is $\sum_kk|a_k|^2$.
+- The identity $L=P'/P$, so the poles and residues of $L$ are the roots and multiplicities of $P$.
+- Sufficiency of the two tests: a polynomial built from the poles and residues of $L$ realizes $(R,S)$ after scaling.
+- Two candidates that are not phase multiples have different derivative intensities, which agree at no more than $2N-2$ angles.
+- The pair $A$ and $zA$, with $A$ vanishing at fewer than $N$ prescribed probes, which share their intensity and their derivative readings there.
+- [Partial fraction decomposition over $\mathbb{C}$](../../../Algebra/polynomials/partial-fraction-decomposition/rat-func-partial-fractions-complex.md)
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
+- [Fourier correlation series of a continuous function on the circle](../fourier-series/fourier-coefficients-of-products-on-the-circle/circle-correlation-has-sum.md)
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=172), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §4.5.5, (4.5.19) and (4.5.21)–(4.5.22), printed p. 162, for the complex Fourier coefficients of a periodic function, used here for the coefficients $c_j$ of $R$ and for the mean of $J$. The main result is derived here.
