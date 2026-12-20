@@ -40,7 +40,7 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 - [Equilibrium search problems](equilibrium-search-problems.md)
 - [Equilibrium search is total and polynomially verifiable](equilibrium-search-is-total-and-polynomially-verifiable.md)
 - [Polynomial-time verification of (approximate) equilibria](polynomial-time-verification-of-equilibria.md)
-- [Optimal mixed strategy to commit to (two-player normal form)](optimal-mixed-strategy-to-commit-to.md)
+- [Optimal mixed commitment in bimatrix games](optimal-mixed-commitment/README.md)
 - [Commitment is worth at least any Nash equilibrium](commitment-is-worth-at-least-any-nash-equilibrium.md)
 - [Simultaneous-move games: a semester course](simultaneous-move-games-course/README.md)
 
