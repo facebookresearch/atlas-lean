@@ -21,7 +21,7 @@ Each case shows that the dependency graph is whp an $(r,\Delta,0.95\Delta)$-boun
 ## Proof depends on
 
 - [Res(k) lower bounds from boundary expansion](res-k-lower-bound-from-boundary-expansion.md)
-- [Unique-neighbour lemma for bipartite vertex expanders](../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-connectivity/unique-neighbour-lemma.md)
+- [Unique-neighbour lemma for bipartite vertex expanders](../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/spectral-expansion-and-connectivity/unique-neighbour-lemma.md)
 
 ## Sources
 
