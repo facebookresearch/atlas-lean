@@ -4,7 +4,7 @@ Let $R$ be a seminormed ring with scalar multiplication on a set $E$. A subset $
 
 ## Idea
 
-Over the real numbers, the condition keeps the entire segment from $-x$ to $x$ whenever the set contains $x$. It does not mix two independently chosen points in the way convexity does.
+In a real vector space, a balanced set containing $x$ contains the entire segment from $-x$ to $x$. It does not mix two independently chosen points in the way convexity does.
 
 ## Statements
 
