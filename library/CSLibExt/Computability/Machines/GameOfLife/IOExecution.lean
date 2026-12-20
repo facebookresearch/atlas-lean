@@ -18,8 +18,8 @@ the initial state with aged variables, and the modifier stream shifts by the sam
 
 ## References
 
-* [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*, `io_steps_add`, `io_steps_age`, and
-  `imp_circuit`][myreenCarneiro2025GolFormalization]
+* [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*, `gol_circuitScript.sml`,
+  `io_steps_add`][myreenCarneiro2025GolFormalization]
 -/
 
 @[expose] public section
@@ -69,7 +69,9 @@ theorem ioSteps_prefix {k l : ℕ} {c : Modifiers} {n : ℕ} {s t : State}
 /-- A checked period with a shifted environment produces every finite execution prefix.
 The environment type may contain arbitrary infinite streams.
 
-Source: [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*, `imp_circuit`][myreenCarneiro2025GolFormalization]. -/
+Derived here from finite execution concatenation and prefix restriction. The upstream
+`gol_circuitScript.sml` provides the execution definitions and context; no named HOL
+period theorem is claimed as the source of this abstract result. -/
 theorem Run.of_period {Environment : Type*} {c : Environment → Modifiers}
     {s : Environment → State} {advance : Environment → Environment} {period : ℕ}
     (hp : 0 < period)

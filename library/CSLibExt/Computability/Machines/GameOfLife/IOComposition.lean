@@ -18,7 +18,8 @@ and accidental deletion or checking of another component's cells.
 
 ## References
 
-* [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*, `io_step_compose_bigunion` and
+* [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*,
+  `io_step_compose_bigunion` and
   `run_compose_bigunion`][myreenCarneiro2025GolFormalization]
 -/
 
