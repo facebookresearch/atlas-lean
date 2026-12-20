@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/approximation-ratios-and-guarantees/is-max-approximation-iff-factor.md"}], "id": "af_923eedac9bc0b3df4842507e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Algorithms.Approximation.isMaxApproximation_iff_factor"}}]}

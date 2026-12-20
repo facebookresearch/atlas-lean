@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/levins-metapopulation-model/persistence-eq-lt-one.md"}], "id": "af_9ea8c92a1e119405418bf6ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Ecology.LevinsMetapopulation.persistenceEq_lt_one"}}]}

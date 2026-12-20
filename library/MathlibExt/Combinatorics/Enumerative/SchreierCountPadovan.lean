@@ -510,37 +510,12 @@ private theorem card_family_eq_padovan {p q : ℕ} (hp : 0 < p) (hq : 0 < q) :
         · rw [← hidx2]
           exact ih s (by omega) (t + 1) (by omega) hK2
 
-/-- Count with an offset in the cardinality constraint, for maximal sets. -/
-private def maxFamily (p q t n : ℕ) : Finset (Finset ℕ) :=
-  (Icc 1 n).powerset.filter fun F =>
-    n ∈ F ∧ ∃ a ∈ F, F ⊆ Icc a n ∧ q * a = p * (F.card + t)
-
-private theorem mem_maxFamily {p q t n : ℕ} {F : Finset ℕ} :
-    F ∈ maxFamily p q t n ↔
-      n ∈ F ∧ ∃ a ∈ F, 0 < a ∧ F ⊆ Icc a n ∧ q * a = p * (F.card + t) := by
-  simp only [maxFamily, mem_filter, mem_powerset, subset_iff, mem_Icc]
-  grind
-
-private theorem card_maxFamily_zero {p q : ℕ} (hq : 0 < q) (n : ℕ) :
-    (maxFamily p q 0 n).card = maximalSchreierCount p q n := by
-  unfold maximalSchreierCount
-  congr 1
-  ext F
-  simp only [mem_maxFamily, mem_filter, mem_powerset, subset_iff, mem_Icc, Nat.add_zero]
-  constructor
-  · rintro ⟨hn, a, ha, hpos, hb, he⟩
-    exact ⟨fun x hx => ⟨hpos.trans_le (hb hx).1, (hb hx).2⟩, hn,
-      fun x hx => he ▸ Nat.mul_le_mul_left q (hb hx).1, a, ha, he⟩
-  · rintro ⟨hb, hn, hmin, a, ha, he⟩
-    refine ⟨hn, a, ha, (hb ha).1, fun x hx => ⟨?_, (hb hx).2⟩, he⟩
-    exact (Nat.le_of_mul_le_mul_left (he.symm ▸ hmin x hx) hq)
-
 /-- Moving the maximum past no other element preserves the maximality constraint. -/
 private theorem maxReplace_max {p q t n m : ℕ} {F : Finset ℕ}
-    (hne : q * n ≠ p * (1 + t)) (hF : F ∈ maxFamily p q t n)
+    (hne : q * n ≠ p * (1 + t)) (hF : F ∈ maximalSchreierFamily p q t n)
     (hbelow : ∀ x ∈ F, x ≠ n → x < m) :
-    insert m (F.erase n) ∈ maxFamily p q t m := by
-  obtain ⟨hn, a, ha, hpos, hsub, he⟩ := mem_maxFamily.mp hF
+    insert m (F.erase n) ∈ maximalSchreierFamily p q t m := by
+  obtain ⟨hn, a, ha, hpos, hsub, he⟩ := mem_maximalSchreierFamily.mp hF
   have han : a ≠ n := by
     rintro rfl
     have hone : F = {a} := by
@@ -552,7 +527,7 @@ private theorem maxReplace_max {p q t n m : ℕ} {F : Finset ℕ}
   have hm : m ∉ F.erase n := fun h =>
     (hbelow m (mem_erase.mp h).2 (mem_erase.mp h).1).false
   have hcard := card_pos.mpr ⟨n, hn⟩
-  apply mem_maxFamily.mpr
+  apply mem_maximalSchreierFamily.mpr
   refine ⟨mem_insert_self .., a, mem_insert_of_mem (mem_erase.mpr ⟨han, ha⟩), hpos, ?_, ?_⟩
   · intro x hx
     rcases mem_insert.mp hx with rfl | hx
@@ -563,67 +538,25 @@ private theorem maxReplace_max {p q t n m : ℕ} {F : Finset ℕ}
 
 private theorem maxDifference_step {p q t m : ℕ}
     (hne1 : q * (m + 1) ≠ p * (1 + t)) (hne2 : q * m ≠ p * (1 + t)) :
-    (maxFamily p q t (m + 1)).card =
-      (maxFamily p q t m).card + (maxFamily p q (t + 1) m).card :=
-  card_succ_eq_add (R := fun c a => q * a = p * c) (fun _ _ _ => mem_maxFamily)
+    (maximalSchreierFamily p q t (m + 1)).card =
+      (maximalSchreierFamily p q t m).card + (maximalSchreierFamily p q (t + 1) m).card :=
+  card_succ_eq_add (R := fun c a => q * a = p * c) (fun _ _ _ => mem_maximalSchreierFamily)
     (fun _ hF hbelow => maxReplace_max hne1 hF hbelow)
     (fun _ hF hbelow => maxReplace_max hne2 hF hbelow)
-
-/-- Translating every element by `p` adds `p * q` to the minimum constraint. -/
-private theorem maxTranslate {p q : ℕ} (hp : 0 < p) (m : ℕ) :
-    (maxFamily p q 0 m).card = (maxFamily p q q (m + p)).card := by
-  let lift (F : Finset ℕ) := F.image (· + p)
-  have hinj : Function.Injective (fun x : ℕ => x + p) := fun _ _ h => Nat.add_right_cancel h
-  have hcard (F : Finset ℕ) : (lift F).card = F.card := card_image_of_injective _ hinj
-  have hlift (F : Finset ℕ) : lift F ∈ maxFamily p q q (m + p) ↔ F ∈ maxFamily p q 0 m := by
-    simp only [mem_maxFamily, hcard, lift, mem_image, Nat.add_zero]
-    constructor
-    · rintro ⟨⟨_, hm, heqm⟩, _, ⟨a, ha, rfl⟩, -, hsub, he⟩
-      rw [Nat.mul_add, Nat.mul_add, Nat.mul_comm q p] at he
-      have he' : q * a = p * F.card := Nat.add_right_cancel he
-      have hpos := Nat.mul_pos hp (card_pos.mpr ⟨a, ha⟩)
-      refine ⟨hinj heqm ▸ hm, a, ha, ?_, ?_, he'⟩
-      · exact Nat.pos_of_mul_pos_left (he'.symm ▸ hpos)
-      · intro x hx
-        have := mem_Icc.mp (hsub (mem_image_of_mem (fun x : ℕ => x + p) hx))
-        exact mem_Icc.mpr ⟨by omega, by omega⟩
-    · rintro ⟨hm, a, ha, hpos, hsub, he⟩
-      refine ⟨⟨m, hm, rfl⟩, a + p, ⟨a, ha, rfl⟩, by omega, ?_, ?_⟩
-      · intro y hy
-        obtain ⟨x, hx, rfl⟩ := mem_image.mp hy
-        have := mem_Icc.mp (hsub hx)
-        exact mem_Icc.mpr ⟨by omega, by omega⟩
-      · rw [Nat.mul_add, Nat.mul_add, he, Nat.mul_comm q p]
-  apply card_nbij lift (fun F hF => (hlift F).mpr hF)
-  · intro F _ G _ h
-    exact Finset.image_injective hinj h
-  · intro G hG
-    obtain ⟨-, a, ha, -, hsub, he⟩ := mem_maxFamily.mp hG
-    have hnonneg : q * p < q * a := by
-      have hpos := Nat.mul_pos hp (card_pos.mpr ⟨a, ha⟩)
-      rw [he, Nat.mul_add, Nat.mul_comm q p]
-      omega
-    have hpa : p < a := Nat.lt_of_mul_lt_mul_left hnonneg
-    let F := G.image (· - p)
-    have hFG : lift F = G := by
-      ext y
-      simp only [lift, F, mem_image, subset_iff, mem_Icc] at *
-      grind
-    exact ⟨F, (hlift F).mp (hFG ▸ hG), hFG⟩
 
 /-- In the initial range the maximal family has at most two members. -/
 private theorem mem_maxFamily_of_base {p q t n : ℕ} (hp : 0 < p)
     (hK : t * p + q ≤ n * q) (hlt : n * q - t * p - q < p + q) (hn : 1 ≤ n)
     {F : Finset ℕ} :
-    F ∈ maxFamily p q t n ↔
+    F ∈ maximalSchreierFamily p q t n ↔
       (F = {n} ∧ q * n = p * (1 + t)) ∨
         (F = insert (n - 1) {n} ∧ q * (n - 1) = p * (2 + t)) :=
-  mem_maxFamily.trans
+  mem_maximalSchreierFamily.trans
     (mem_iff_of_base (R := fun c a => q * a = p * c) (fun _ _ h => h.ge) hp hK hlt hn)
 
 private theorem card_maxFamily_base {p q t n : ℕ} (hp : 0 < p) (hq : 0 < q)
     (hK : t * p + q ≤ n * q) (hlt : n * q - t * p - q < p + q) (hn : 1 ≤ n) :
-    (maxFamily p q t n).card = maximalSchreierPadovan p q (n * q - t * p - q) := by
+    (maximalSchreierFamily p q t n).card = maximalSchreierPadovan p q (n * q - t * p - q) := by
   have hmul1 : p * (1 + t) = t * p + p := by ring
   have hmul2 : p * (2 + t) = t * p + 2 * p := by ring
   have hS1iff : (q * n = p * (1 + t)) ↔ (n * q - t * p - q + q = p) := by
@@ -647,14 +580,14 @@ private theorem card_maxFamily_base {p q t n : ℕ} (hp : 0 < p) (hq : 0 < q)
     have : n - 1 ∈ ({n} : Finset ℕ) := hcon ▸ mem_insert_self _ _
     simp only [mem_singleton] at this
     omega
-  have hfamily_eq : maxFamily p q t n =
+  have hfamily_eq : maximalSchreierFamily p q t n =
       (if q * n = p * (1 + t) then {{n}} else ∅) ∪
         (if q * (n - 1) = p * (2 + t) then {insert (n - 1) {n}} else ∅) := by
     ext F
     rw [mem_maxFamily_of_base hp hK hlt hn]
     by_cases h1 : q * n = p * (1 + t) <;> by_cases h2 : q * (n - 1) = p * (2 + t) <;>
       simp [h1, h2]
-  have hcard : (maxFamily p q t n).card =
+  have hcard : (maximalSchreierFamily p q t n).card =
       (if q * n = p * (1 + t) then 1 else 0) +
         (if q * (n - 1) = p * (2 + t) then 1 else 0) := by
     rw [hfamily_eq]
@@ -675,7 +608,7 @@ private theorem card_maxFamily_base {p q t n : ℕ} (hp : 0 < p) (hq : 0 < q)
 
 private theorem card_maxFamily_eq_padovan {p q : ℕ} (hp : 0 < p) (hq : 0 < q) :
     ∀ m t : ℕ, t ≤ q → t * p + q ≤ (m + 1) * q →
-      (maxFamily p q t (m + 1)).card =
+      (maximalSchreierFamily p q t (m + 1)).card =
         maximalSchreierPadovan p q ((m + 1) * q - t * p - q) := by
   intro m
   induction m using Nat.strong_induction_on with
@@ -694,7 +627,7 @@ private theorem card_maxFamily_eq_padovan {p q : ℕ} (hp : 0 < p) (hq : 0 < q) 
             rw [Nat.mul_comm q p]
             exact Nat.mul_le_mul_right q hcon'
           omega
-        have htr := maxTranslate (q := q) hp (m + 1 - p)
+        have htr := card_maximalSchreierFamily_zero_eq_card_add (q := q) hp (m + 1 - p)
         rw [show m + 1 - p + p = m + 1 by omega] at htr
         have hs : m + 1 - p = (m - p) + 1 := by omega
         rw [← htr, hs]
@@ -781,7 +714,7 @@ public theorem schreierCount_eq_schreierPadovan {p q n : ℕ} (hp : 1 ≤ p) (hq
     exact h
   · have h := schreierCount_eq_schreierPadovan.card_maxFamily_eq_padovan hp' hq' m 0
       (Nat.zero_le q) hex0
-    rw [schreierCount_eq_schreierPadovan.card_maxFamily_zero hq'] at h
+    rw [card_maximalSchreierFamily_zero hq'] at h
     rw [hidx]
     exact h
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/metric-on-the-orbit-space-of-an-isometric-action/inf-dist-orbit-le-dist-smul.md"}], "id": "af_f9bb4ae5ac032cc7549396e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.infDist_orbit_le_dist_smul"}}]}

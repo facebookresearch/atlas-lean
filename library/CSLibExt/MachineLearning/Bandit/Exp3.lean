@@ -10,6 +10,7 @@ module
 public import CSLibExt.MachineLearning.Bandit.ObliviousAdversarial
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Exponential
+import MathlibExt.Analysis.SpecialFunctions.Exp.QuadraticUpperBound
 
 /-!
 # Exp3 with uniform mixing: weak regret
@@ -128,34 +129,6 @@ theorem expect_exp3 [NeZero k] (γ : Set.Ioc (0 : ℝ) 1) (t : ℕ) (h : Fin t �
   rw [PMF.expect_eq_sum]
   simp_rw [exp3_apply_toReal]
 
-/- `exp y ≤ 1 + y + (e - 2) y²` for `0 ≤ y ≤ 1`, from the exponential series: `y ^ n ≤ y ^ 2`
-for `n ≥ 2`. -/
-private theorem exp_le_one_add_add_sq {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
-    Real.exp y ≤ 1 + y + (Real.exp 1 - 2) * y ^ 2 := by
-  have hs : ∀ z : ℝ, HasSum (fun n : ℕ ↦ z ^ n / n.factorial) (Real.exp z) := fun z ↦ by
-    rw [Real.exp_eq_exp_ℝ]
-    exact NormedSpace.expSeries_div_hasSum_exp z
-  have h1 : HasSum (fun n : ℕ ↦ y ^ 2 * (1 / n.factorial) +
-      ((if n = 0 then 1 - y ^ 2 else 0) + (if n = 1 then y - y ^ 2 else 0)))
-      (y ^ 2 * Real.exp 1 + ((1 - y ^ 2) + (y - y ^ 2))) := by
-    refine ((hs 1).mul_left (y ^ 2) |>.congr_fun ?_).add
-      ((hasSum_ite_eq 0 (1 - y ^ 2)).add (hasSum_ite_eq 1 (y - y ^ 2)))
-    intro n
-    simp
-  have hle : ∀ n : ℕ, y ^ n / n.factorial ≤ y ^ 2 * (1 / n.factorial) +
-      ((if n = 0 then 1 - y ^ 2 else 0) + (if n = 1 then y - y ^ 2 else 0)) := by
-    intro n
-    rcases n with _ | _ | n
-    · simp
-    · simp
-    · have hf : (0 : ℝ) < (n + 1 + 1).factorial := Nat.cast_pos.2 (Nat.factorial_pos _)
-      have hp : y ^ (n + 1 + 1) ≤ y ^ 2 := pow_le_pow_of_le_one hy0 hy1 (by omega)
-      rw [ite_eq_right (show n + 1 + 1 ≠ 0 by omega), ite_eq_right (show n + 1 + 1 ≠ 1 by omega),
-        add_zero, add_zero, mul_one_div]
-      exact div_le_div_of_nonneg_right hp hf.le
-  have := hasSum_le hle (hs y) h1
-  linarith
-
 /- The history of playing the arms `a` then the arm `i` is the history of `a` on the first rounds of
 the table, followed by `i` and its reward in the last round. -/
 theorem history_snoc {T : ℕ} (x : Fin (T + 1) → Fin k → ℝ) (a : Fin T → Fin k) (i : Fin k) :
@@ -247,7 +220,7 @@ theorem exp3_step [NeZero k] {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (S : F
   have hpq : (1 - γ) * q ≤ p := by
     have : p = (1 - γ) * q + η := rfl
     linarith
-  have hexp := exp_le_one_add_add_sq (mul_nonneg hη0.le hg0) hηg1
+  have hexp := Real.exp_le_one_add_add_exp_one_sub_two_mul_sq (mul_nonneg hη0.le hg0) hηg1
   have hlog : Real.log (W + w * (Real.exp (η * g) - 1)) - Real.log W ≤
       q * (Real.exp (η * g) - 1) := by
     have hpos : 0 < W + w * (Real.exp (η * g) - 1) := by

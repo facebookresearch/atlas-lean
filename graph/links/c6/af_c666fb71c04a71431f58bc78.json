@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/binary-quadratic-forms/rat-eval-nonpos-of-fst-neg.md"}], "id": "af_c666fb71c04a71431f58bc78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.ratEval_nonpos_of_fst_neg"}}]}

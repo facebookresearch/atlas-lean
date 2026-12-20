@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/comm-monoid-colimits/desc-fun-lift.md"}], "id": "af_2cfdeb16b45a76ae4ce109e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.CommMonoidColimits.descFunLift"}}]}

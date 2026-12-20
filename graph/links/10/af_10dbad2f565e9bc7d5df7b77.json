@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-support-auction-revenue/ae-mem-finite-support-law.md"}], "id": "af_10dbad2f565e9bc7d5df7b77", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.ae_mem_finiteSupportLaw"}}]}

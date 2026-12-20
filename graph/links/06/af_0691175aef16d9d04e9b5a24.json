@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/diagnostic-plots-and-inhibition/has-no-inhibition.md"}], "id": "af_0691175aef16d9d04e9b5a24", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LinearMixedInhibitionWanted.HasNoInhibition"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/theta-rule-for-exponential-decay/is-solution-iff.md"}], "id": "af_9b841baf3ea31ba08777d0b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.TimeStepping.ThetaRule.isSolution_iff"}}]}

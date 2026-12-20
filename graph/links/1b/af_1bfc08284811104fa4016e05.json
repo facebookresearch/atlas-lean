@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/unscanned-snapshot-correctness/scan-remainder-matches-initial.md"}], "id": "af_1bfc08284811104fa4016e05", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.scanRemainderMatches_initial"}}]}

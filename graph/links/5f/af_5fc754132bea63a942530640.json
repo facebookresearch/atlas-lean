@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/gowers-uniformity-norms/gowers-pow-two.md"}], "id": "af_5fc754132bea63a942530640", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.GowersNorm.gowersPow_two"}}]}

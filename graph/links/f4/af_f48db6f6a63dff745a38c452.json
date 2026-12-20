@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/fixed-point-samples-icc.md"}], "id": "af_f48db6f6a63dff745a38c452", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.FixedPointRingEncoding.fixedPoint_samples_Icc"}}]}

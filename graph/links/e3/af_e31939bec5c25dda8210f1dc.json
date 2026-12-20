@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/winding-witness/wwit-star-hull-local-turn-mem.md"}], "id": "af_e31939bec5c25dda8210f1dc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wwit_starHull_localTurn_mem"}}]}

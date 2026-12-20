@@ -15,7 +15,7 @@ public import Mathlib.Data.Fintype.Card
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.MinMax
 import Mathlib.Data.List.TakeWhile
-import Mathlib.Data.List.Triplewise
+public import Mathlib.Data.List.Triplewise
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -85,6 +85,27 @@ theorem invSeqContainsPattern_iff_exists_indices {n : ℕ} (e : Fin n → ℕ) (
       fin_cases a <;> rfl
     change ∀ a b, e (f a) < e (f b) ↔ p a < p b
     simpa only [InvSeqPatternSameOrder, hval] using hs
+
+/-- **Avoidance as a condition on triples.** Let `R` be a relation on triples of natural numbers
+that holds exactly when the triple has the same order as no pattern in `S`. Then a sequence `e`
+avoids every pattern in `S` if and only if `R` holds for every three entries of `e` taken in
+order. -/
+theorem triplewise_ofFn_iff_forall_not_invSeqContainsPattern {R : ℕ → ℕ → ℕ → Prop}
+    {S : Set (Fin 3 → ℕ)} (hR : ∀ x y z, R x y z ↔ ∀ p ∈ S, ¬ InvSeqPatternSameOrder x y z p)
+    {n : ℕ} (e : Fin n → ℕ) :
+    (List.ofFn e).Triplewise R ↔ ∀ p ∈ S, ¬ InvSeqContainsPattern e p := by
+  rw [List.triplewise_iff_getElem]
+  constructor
+  · intro h p hp hc
+    obtain ⟨i, j, k, hij, hjk, hs⟩ := (invSeqContainsPattern_iff_exists_indices e p).mp hc
+    have ht : R (e i) (e j) (e k) := by
+      simpa using h i.val j.val k.val hij hjk (by simp)
+    exact (hR ..).mp ht p hp hs
+  · intro h i j k hij hjk hk
+    have hk' : k < n := by simpa using hk
+    simpa using (hR (e ⟨i, by omega⟩) (e ⟨j, by omega⟩) (e ⟨k, hk'⟩)).mpr fun p hp hs =>
+      h p hp ((invSeqContainsPattern_iff_exists_indices e p).mpr
+        ⟨⟨i, by omega⟩, ⟨j, by omega⟩, ⟨k, hk'⟩, hij, hjk, hs⟩)
 
 /-- **Short sequences contain no length-3 pattern.** If $n < 3$, then no sequence
 $e_0 e_1 \cdots e_{n-1}$ of natural numbers contains a length-3 pattern $p$.
@@ -519,23 +540,8 @@ private theorem valid_ofFn_iff {n : ℕ} (atEnd : Bool) (e : Fin n → ℕ) :
       (∀ i, e i ≤ i) ∧ ∀ p ∈ patterns atEnd, ¬ InvSeqContainsPattern e p := by
   have hbound : IsInversion (List.ofFn e) ↔ ∀ i, e i ≤ i := by
     simp [IsInversion, Fin.forall_iff]
-  have htrip : (List.ofFn e).Triplewise (Allowed atEnd) ↔
-      ∀ i j k : Fin n, i < j → j < k → Allowed atEnd (e i) (e j) (e k) := by
-    rw [List.triplewise_iff_getElem]
-    constructor
-    · intro h i j k hij hjk
-      simpa using h i.val j.val k.val hij hjk (by simp)
-    · intro h i j k hij hjk hk
-      have hk' : k < n := by simpa using hk
-      simpa using h ⟨i, by omega⟩ ⟨j, by omega⟩ ⟨k, hk'⟩ hij hjk
-  rw [Valid, hbound, htrip, and_comm]
-  refine and_congr_right' ⟨?_, ?_⟩
-  · intro h p hp hc
-    obtain ⟨i, j, k, hij, hjk, hs⟩ := (invSeqContainsPattern_iff_exists_indices e p).mp hc
-    exact (allowed_iff _ _ _ _).mp (h i j k hij hjk) p hp hs
-  · intro h i j k hij hjk
-    exact (allowed_iff _ _ _ _).mpr fun p hp hs =>
-      h p hp ((invSeqContainsPattern_iff_exists_indices e p).mpr ⟨i, j, k, hij, hjk, hs⟩)
+  rw [Valid, hbound, triplewise_ofFn_iff_forall_not_invSeqContainsPattern (allowed_iff atEnd),
+    and_comm]
 
 private noncomputable def listEquiv (atEnd : Bool) (n : ℕ) :
     {e : Fin n → ℕ // (∀ i, e i ≤ i) ∧ ∀ p ∈ patterns atEnd, ¬ InvSeqContainsPattern e p} ≃

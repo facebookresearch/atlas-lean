@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/weighted-file-placements-on-ferrers-boards/level-rook-zone-invariant.md"}], "id": "af_f0d059f2f11d7ed07f47006e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.levelRook_zone_invariant"}}]}

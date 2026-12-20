@@ -4,14 +4,14 @@ Assume a Frey package has irreducible $p$-torsion. If some specified $N$ is an a
 
 ## Depends on
 
-- [Galois action on elliptic-curve torsion](../../galois-action-on-torsion-points/gal-rep.md)
+- [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 - [Trace matching and levels](../trace-modularity-and-lifting/trace-matching-modularity-and-levels.md)
 
 ## Proof depends on
 
 - [Removing the residual prime](lowering-the-residual-prime-in-a-frey-level.md)
 - [Removing an unramified odd prime](lowering-an-odd-prime-in-a-frey-level.md)
-- [Weight-two cusp forms vanish at level one](../../../../NumberTheory/modular-forms-q-series/modular-forms/weight-two-cusp-forms-on-2/s2-gamma0-one-eq-zero.md)
+- [Weight-two cusp forms vanish at level one](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/weight-two-cusp-forms-on-2/s2-gamma0-one-eq-zero.md)
 
 ## Expansion
 

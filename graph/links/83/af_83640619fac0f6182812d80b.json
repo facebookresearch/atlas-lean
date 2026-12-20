@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/number-and-packing-problems/partition-subset-sum-and-knapsack-problems/partition-problem/from-subset-sum-feasible.md"}], "id": "af_83640619fac0f6182812d80b", "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.Partition.fromSubsetSum_feasible"}}]}

@@ -11,7 +11,7 @@ The same paper shows that the problem is NP-complete when strategies are restric
 ## Depends on
 
 - [Finite POMDPs](finite-pomdps.md)
-- [Markov decision processes and adversaries](../../../Logic/temporal-logic/probabilistic-model-checking/markov-decision-processes-and-adversaries.md)
+- [Markov decision processes and adversaries](../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/markov-decision-processes-and-adversaries.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

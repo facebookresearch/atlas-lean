@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/numerical-range-and-numerical-radius/numerical-range-subset-closed-ball-norm.md"}], "id": "af_9cfcfcc0c9631a6861bd688f", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.NumericalRangeSpectrum.numericalRange_subset_closedBall_norm"}}]}

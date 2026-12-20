@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/factorization-of-the-observed-law-over-c-compone/extend-obs.md"}], "id": "af_ead25ee97a8f545f2c074fbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.extendObs"}}]}

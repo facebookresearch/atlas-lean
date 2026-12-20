@@ -17,13 +17,13 @@ Let $A_G$ and $A_H$ be the normalized random-walk matrices of $G$ and $H$, and w
 ## Depends on
 
 - [Rozenman–Vadhan derandomized graph squaring](rozenman-vadhan-derandomized-squaring.md)
-- [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
+- [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
 
 ## Proof depends on
 
 - [Rozenman–Vadhan derandomized graph squaring](rozenman-vadhan-derandomized-squaring.md)
-- [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
-- [Squaring squares the spectral parameter](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph-square.md)
+- [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
+- [Squaring squares the spectral parameter](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/is-ndlambda-graph-square.md)
 
 ## Sources
 

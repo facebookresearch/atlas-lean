@@ -236,7 +236,8 @@ theorem grade_decomposition :
       simp only [ite_true, eq_self]
       change e.symm ((exteriorPower.projection K V k) (⟨e x, hx⟩ : ⋀[K]^k V).val) = x
       rw [exteriorPower.projection_subtype_apply, LinearEquiv.symm_apply_apply]
-    · have hz := exteriorPower.projection_eq_zero_of_mem K V k j hj (e x) hx
+    · have hz : exteriorPower.projection K V k (e x) = 0 :=
+        LinearMap.congr_fun (exteriorPower.projection_comp_subtype_ne K V k j hj) ⟨e x, hx⟩
       simp only [hz, Submodule.coe_zero, map_zero, hj, ite_false]
   · intro i
     let S := ⨆ (k : ℕ) (_ : (k : ZMod 2) = i), G k

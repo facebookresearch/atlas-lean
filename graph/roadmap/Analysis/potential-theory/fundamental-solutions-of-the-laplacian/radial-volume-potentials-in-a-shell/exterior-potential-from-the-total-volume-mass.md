@@ -10,11 +10,11 @@ The full mass is $\sigma_n\int_0^R s^{n-1}F(s)\,ds$, not just that one-dimension
 
 - [Newtonian volume potential of a radial source](newtonian-volume-potential-of-a-radial-source.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): polar integration of the radial density gives its volume mass, including the sphere area.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): polar integration of the radial density gives its volume mass, including the sphere area.
 
 ## Expansion
 

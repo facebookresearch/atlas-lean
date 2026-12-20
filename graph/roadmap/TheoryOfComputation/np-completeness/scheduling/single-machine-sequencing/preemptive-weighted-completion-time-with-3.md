@@ -15,8 +15,8 @@ The proof has two independent parts: [PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED
 
 - [PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES belongs to NP](part-03/preemptive-weighted-completion-time-with-3-2.md)
 - [PARTITION reduces to PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES](part-03/partition-dec-poly-many-one-red-preempti.md)
-- [PARTITION is NP-complete](../../number-and-packing-problems/partition-problem/partition-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [PARTITION is NP-complete](../../number-and-packing-problems/partition-subset-sum-and-knapsack-problems/partition-problem/partition-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

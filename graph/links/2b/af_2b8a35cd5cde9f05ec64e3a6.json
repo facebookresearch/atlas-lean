@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/fitzhugh-nagumo-model/tendsto-of-rest-energy-le-exp.md"}], "id": "af_2b8a35cd5cde9f05ec64e3a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.FitzHughNagumo.tendsto_of_restEnergy_le_exp"}}]}

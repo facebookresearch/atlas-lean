@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/ech-double-complexes/bi-cech.md"}], "id": "af_5cc0aa1305105e8226bdf3a0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.OModulePresheaf.biCech"}}]}

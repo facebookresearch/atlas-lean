@@ -20,7 +20,7 @@ For odd $n$, the magnitude of the spatial sine coefficient of the cosine particu
 
 ## Related topics
 
-- [Sine coefficients of a uniform profile](../../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/fourier-coeff-formula.md): the spatial Fourier coefficients of a constant input also distinguish even and odd indices.
+- [Sine coefficients of a uniform profile](../../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/fourier-coeff-formula.md): the spatial Fourier coefficients of a constant input also distinguish even and odd indices.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/coeff-pow-exp-char.md"}], "id": "af_812fc858b2090a5c995ba5bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LaurentSeries.coeff_pow_expChar"}}]}
