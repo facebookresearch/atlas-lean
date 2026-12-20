@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/module-free.md"}], "id": "af_89f3b900bf61692015d760d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.IsOrder.moduleFree"}}]}

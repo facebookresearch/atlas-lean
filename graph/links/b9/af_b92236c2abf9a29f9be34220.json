@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/min-dist.md"}], "id": "af_b92236c2abf9a29f9be34220", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.minDist"}}]}

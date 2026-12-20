@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/calkin/compact-endomorphism-ideal-to-submodule.md"}], "id": "af_49e29d120abcda3e8d0bb0e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "compactEndomorphismIdeal_toSubmodule_eq_top_iff"}}]}

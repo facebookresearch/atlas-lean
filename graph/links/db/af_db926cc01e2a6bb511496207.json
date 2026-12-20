@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-06/mem-closure-cell-interior-owner-index.md"}], "id": "af_db926cc01e2a6bb511496207", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.mem_closure_cellInterior_ownerIndex"}}]}

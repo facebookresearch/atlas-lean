@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/linear-codes/of-generator.md"}], "id": "af_f9e941db73f50133a8d08250", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.ofGenerator"}}]}

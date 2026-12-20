@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/graded-structures/integer-graded-modules-and-degree-zero-homogeneo/graded-ring-object-grade-int-of-nat.md"}], "id": "af_d65336a51ad14bf2df2f42bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GradedModuleCat.gradedRingObjectGrade_intOfNat"}}]}

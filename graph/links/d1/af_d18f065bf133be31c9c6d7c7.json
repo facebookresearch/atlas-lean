@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/rocket-and-electric-propulsion/ion-exit-speed-of-work-energy.md"}], "id": "af_d18f065bf133be31c9c6d7c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.ElectricPropulsion.ion_exitSpeed_of_workEnergy"}}]}

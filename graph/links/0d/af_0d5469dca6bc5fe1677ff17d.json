@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/derived-categories-of-coherent-sheaves/fourier-mukai/derived-pullback.md"}], "id": "af_0d5469dca6bc5fe1677ff17d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FourierMukai.derivedPullback"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/riemann-stieltjes-and-gauge-integrals/riemann-integral/riemann-sum-sub-le-of-is-refinement.md"}], "id": "af_a4d4f61cec2fe1554ed9cdd8", "object": [{"location": {"declaration": "MathlibExt.Analysis.Integration.riemannSum_sub_le_of_isRefinement"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/derived-stacks/simplicial-algebra-geometry/deformation-fibre.md"}], "id": "af_6d705c62f6797c1d97d258bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SimplicialAlgebraGeometry.deformationFibre"}}]}

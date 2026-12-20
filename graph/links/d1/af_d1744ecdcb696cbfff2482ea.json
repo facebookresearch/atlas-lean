@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/transitive-orientation/eq-one-of-preserves-transitive-orientati.md"}], "id": "af_d1744ecdcb696cbfff2482ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.Iso.eq_one_of_preserves_transitive_orientations"}}]}

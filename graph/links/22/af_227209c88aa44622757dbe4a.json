@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/mean-field-variational-inference/elbo-prod-dist.md"}], "id": "af_227209c88aa44622757dbe4a", "object": [{"location": {"declaration": "Cslib.MachineLearning.Variational.elbo_prodDist"}}]}

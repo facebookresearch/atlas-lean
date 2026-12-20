@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cochain-chain-graded-pairing/boundary-chain-side.md"}], "id": "af_32381e6a73f338d5e4e0e3d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.CochainChainGradedPairing.boundary_chainSide"}}]}

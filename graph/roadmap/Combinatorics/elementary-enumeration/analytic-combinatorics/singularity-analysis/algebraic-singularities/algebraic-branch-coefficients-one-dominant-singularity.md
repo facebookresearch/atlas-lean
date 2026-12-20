@@ -26,7 +26,7 @@ If $\xi$ is a pole, the same holds with $m=1$ and $k_0<0$, and the expansion ter
 ## Proof depends on
 
 - [Delta-continuation of an algebraic branch at its dominant singularities](algebraic-branch-delta-continuation.md)
-- [Transfer of an expansion at one singularity](../transfer-theorems/single-singularity-transfer.md)
+- [Transfer of an expansion at one singularity](../transfer-theorems/transfer-in-delta-domains/single-singularity-transfer.md)
 - [Coefficient expansion of an algebraic power](../transfer-theorems/algebraic-power-coefficients.md)
 - [Binomial series for $(1-z)^{-a}$](../../../../../Analysis/sequences-and-series/power-series/binomial-series-for-one-minus-z-to-minus-a.md)
 

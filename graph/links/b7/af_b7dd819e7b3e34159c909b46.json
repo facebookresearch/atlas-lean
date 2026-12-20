@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/volume-element/volume-element-sq-eq-signed-discr.md"}], "id": "af_b7dd819e7b3e34159c909b46", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "CliffordAlgebra.volumeElement_sq_eq_signed_discr"}}]}

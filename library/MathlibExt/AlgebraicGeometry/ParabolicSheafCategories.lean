@@ -191,7 +191,7 @@ lemma groupIdentity {X : Scheme.{u}} (A : MonoidSheaf X) (U : X.Etale)
     (p : Groupification (A.obj.obj (op U))) :
     groupMap (A.obj.map (𝟙 (op U))).hom p = p := by
   have h : (A.obj.map (𝟙 (op U))).hom = MonoidHom.id _ := by
-    ext a; exact mapIdentity A U a
+    ext a; exact ConcreteCategory.congr_hom (A.obj.map_id (op U)) a
   rw [h, groupMap_id]
   rfl
 

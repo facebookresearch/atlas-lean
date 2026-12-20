@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/fine-grained-complexity/parameterized-treewidth-and-kernelization/sunflower-lemma-kernel-for-d-hitting-set.md"}], "id": "af_a3b87b942bef07b2380f7267", "object": [{"location": {"declaration": "WantedExt.TheoryOfComputation.DHittingSetKernel.d_hitting_set_has_polynomial_kernel"}}]}

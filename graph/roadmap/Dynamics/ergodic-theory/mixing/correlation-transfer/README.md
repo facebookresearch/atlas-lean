@@ -5,3 +5,5 @@ A measured factor reads observations of one system as observations of another. A
 - [Rates on separated observables](rates-on-separated-observables.md)
 - [Separated times and Bernoulli blocks](separated-times-and-bernoulli-blocks.md)
 - [Full support, dense orbits and open-set hitting times](full-support-and-open-set-hits.md)
+- [Centered correlation of two observables](centered-observable-correlation.md)
+- [Correlation convergence on dense tests implies strong mixing](dense-tests-imply-mixing.md)

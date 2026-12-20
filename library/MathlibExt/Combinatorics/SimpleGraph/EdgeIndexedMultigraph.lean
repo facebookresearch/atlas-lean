@@ -779,13 +779,6 @@ infinite degree could be reported as having degree $0$. -/
 public noncomputable def maxDegree [Fintype V] [Finite E] : ℕ :=
   Finset.univ.sup M.degree
 
-/-- **Degrees are bounded by the maximum degree.** Let $M$ be an edge-indexed multigraph with
-finitely many vertices and finitely many edges. Then every vertex of $M$ has degree at most the
-maximum degree of $M$. -/
-public theorem degree_le_maxDegree [Fintype V] [Finite E] (v : V) :
-    M.degree v ≤ M.maxDegree :=
-  Finset.le_sup (Finset.mem_univ v)
-
 /-- **Degree counts incident edges.** In an edge-indexed multigraph with finitely many edges, the
 degree of every vertex $v$ equals the number of edges incident with $v$. -/
 public theorem filter_inc_card [Fintype E] (v : V)

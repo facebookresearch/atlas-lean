@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/unlimited-register-machines/encode-instr-unpair-fst.md"}], "id": "af_15391959a2c33c0af23e92b7", "object": [{"location": {"declaration": "Cslib.URM.encodeInstr_unpair_fst"}}]}

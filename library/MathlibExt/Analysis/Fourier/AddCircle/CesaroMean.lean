@@ -74,12 +74,11 @@ the function $t \mapsto e^{2\pi i n t / T} f(x - t)$ is integrable with respect 
 measure.
 
 This is used to interchange sums and integrals in the convolution computation. -/
+@[deprecated "Use `MeasureTheory.Integrable.fourier_smul`." (since := "2026-12-15")]
 lemma fourier_smul_integrable (f : AddCircle T → ℂ) (hf : Integrable f haarAddCircle)
     (n : ℤ) (x : AddCircle T) :
-    Integrable (fun t => (fourier n t : ℂ) • f (x - t)) haarAddCircle := by
-  simp only [smul_eq_mul]
-  exact (hf.comp_sub_left x).bdd_mul (map_continuous (fourier n)).aestronglyMeasurable
-    (ae_of_all _ fun t => by rw [fourier_apply, Circle.norm_coe])
+    Integrable (fun t => (fourier n t : ℂ) • f (x - t)) haarAddCircle :=
+  (hf.comp_sub_left x).fourier_smul n
 
 /-- **Convolution of a function with a Fourier character.** Let $T > 0$, let
 $f : \mathbb{R}/T\mathbb{Z} \to \mathbb{C}$ be integrable with respect to the Haar probability
@@ -145,7 +144,7 @@ theorem cesaroMean_eq_fejer_convolution (f : AddCircle T → ℂ)
     simp_rw [smul_eq_mul, Finset.sum_mul]
     apply integrable_finsetSum
     intro n _
-    have := fourier_smul_integrable f hf n x
+    have := (hf.comp_sub_left x).fourier_smul n
     simp only [smul_eq_mul] at this
     exact this
   rw [integral_finsetSum _ h_int_outer]
@@ -155,7 +154,7 @@ theorem cesaroMean_eq_fejer_convolution (f : AddCircle T → ℂ)
       (fourier n t : ℂ) • f (x - t)) := by
     ext t; exact Finset.sum_smul
   rw [h_rw2]
-  rw [integral_finsetSum _ (fun n _ => fourier_smul_integrable f hf n x)]
+  rw [integral_finsetSum _ (fun n _ => (hf.comp_sub_left x).fourier_smul n)]
   unfold partialFourierSum
   congr 1; ext n
   exact (fourier_integral_convolution f hf n x).symm

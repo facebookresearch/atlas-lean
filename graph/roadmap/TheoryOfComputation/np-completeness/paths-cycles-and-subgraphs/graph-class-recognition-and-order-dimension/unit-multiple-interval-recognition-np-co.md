@@ -16,7 +16,7 @@ The proof has two independent parts: [UNIT d-INTERVAL GRAPH RECOGNITION belongs 
 - [UNIT d-INTERVAL GRAPH RECOGNITION belongs to NP for every fixed `d ≥ 2`](part-02/unit-multiple-interval-recognition-mem-n.md)
 - [SAT reduces to UNIT d-INTERVAL GRAPH RECOGNITION for every fixed `d ≥ 2`](part-02/sat-dec-poly-many-one-red-unit-multiple.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

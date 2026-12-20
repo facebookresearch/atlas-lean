@@ -16,7 +16,7 @@ The proof has two independent parts: [SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE 
 - [SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST belongs to NP with costs in `{-1, 0, 1}`](sequencing-to-minimize-maximum-cumulativ-2-2.md)
 - [SAT reduces to SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST with costs in `{-1, 0, 1}`](sat-dec-poly-many-one-red-sequencing-to.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

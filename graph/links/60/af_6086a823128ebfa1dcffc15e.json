@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/steady-state-unemployment/steady-unemployment-example.md"}], "id": "af_6086a823128ebfa1dcffc15e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.EmploymentFlows.steady_unemployment_example"}}]}

@@ -24,7 +24,7 @@ private def onePosition : Position ∅ := ⟨(1, 0, 0), by simp⟩
 private theorem triple_representation : triple 1 2 3 = Sym.cons 1 (Sym.cons 2 (Sym.cons 3 Sym.nil)) := rfl
 
 private theorem triple_rotation : triple 1 2 3 = triple 2 3 1 :=
-  (triple_swap 1 2 3).trans (triple_swap_last 2 1 3)
+  (Sym.cons_swap 1 2 _).trans (triple_swap_last 2 1 3)
 
 private theorem empty_game_start : ((game ∅).start : Position ∅).1 = (1, 0, 0) := by
   rw [game_start]

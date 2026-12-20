@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/equivalent-tape-representations/to-list-blank-map-some.md"}], "id": "af_163c46e88bded58546fedeaf", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.toListBlank_mapSome"}}]}

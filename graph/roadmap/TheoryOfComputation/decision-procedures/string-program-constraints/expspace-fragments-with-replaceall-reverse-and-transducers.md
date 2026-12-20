@@ -2,7 +2,7 @@
 
 Path feasibility of loop-free string programs drops from non-elementary to EXPSPACE-complete when transducers are one-way and either functional or combined only with constant-replacement replaceAll; the second fragment stays EXPSPACE-complete with linear length and letter-count assertions.
 
-Use the language $\mathrm{SL}$ of [two-way transducers keep path feasibility decidable](two-way-transducers-keep-path-feasibility-decidable.md) (patterns of replaceAll satisfy $\varepsilon \notin L(e)$, as required in Section 4.1 of the source), and for a set $O$ of operations write $\mathrm{SL}[O]$ for its programs using only operations of $O$ and recognisable assertions.
+Use [the string constraint language SL](string-constraint-language-sl.md) (patterns of replaceAll satisfy $\varepsilon \notin L(e)$, as required in Section 4.1 of the source), and for a set $O$ of operations write $\mathrm{SL}[O]$ for its programs using only operations of $O$ and recognisable assertions.
 
 - $\mathrm{FT}$ denotes one-way nondeterministic finite transducers: finitely many states, an initial state, final states and transitions $(q, a, q', w)$ that read exactly one letter $a \in \Sigma$ and emit a word $w \in \Sigma^*$; the size of a transition is $|w| + 1$. Such a transducer defines the relation of pairs (input, output of an accepting run), which relates the empty input only to the empty output.
 - $\mathrm{FFT}$ denotes the transducers of $\mathrm{FT}$ that define a partial function.
@@ -19,7 +19,7 @@ Length assertions cannot be added to the first fragment: with a variable replace
 
 ## Depends on
 
-- [Two-way transducers keep path feasibility decidable](two-way-transducers-keep-path-feasibility-decidable.md)
+- [The string constraint language SL](string-constraint-language-sl.md)
 - [The class EXPSPACE](../../complexity-classes/time-and-space-complexity-classes/expspace.md)
 
 ## Proof depends on

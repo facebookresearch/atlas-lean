@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/general-topology/selection-principles/is-omega-family.md"}], "id": "af_13f480b53684e30b3cd06c6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.SelectionPrinciplesShared.IsOmegaFamily"}}]}

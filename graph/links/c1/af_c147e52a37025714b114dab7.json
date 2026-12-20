@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/ctl-count-eq-of-step.md"}], "id": "af_c147e52a37025714b114dab7", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.ctlCount_eq_of_step"}}]}

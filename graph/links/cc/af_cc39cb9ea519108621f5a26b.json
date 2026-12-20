@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/riesz-integral/norm-to-cycle-integral-le-of-norm-le.md"}], "id": "af_cc39cb9ea519108621f5a26b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.norm_toCycle_integral_le_of_norm_le"}}]}

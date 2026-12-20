@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/post-correspondence-problem/ctl-count.md"}], "id": "af_1bf9203f2fe68521aeba189c", "object": [{"location": {"declaration": "Cslib.Decidability.TMRewriting.ctlCount"}}]}
