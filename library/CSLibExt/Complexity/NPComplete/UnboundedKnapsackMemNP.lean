@@ -25,12 +25,8 @@ import Mathlib.Data.List.GetD
 /-!
 # UNBOUNDED KNAPSACK belongs to NP
 
-The capacity bounds multiplicities only for items of positive weight. Instead, cap every
-multiplicity at the target value: if a positive-value item is truncated, its remaining copies
-alone reach the target, and the weight never increases. This gives a uniform bound even for
-zero-weight items.
-The verifier tabulates one binary product per item for each of the two totals. The first
-field of the PARTITION reduction gives the sum of such a list of products.
+The decision problem `unboundedKnapsackDec` belongs to `Cslib.Complexity.NP`,
+even when items of weight zero are allowed.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnboundedKnapsack
@@ -50,6 +46,9 @@ private theorem short_certificate {x : Bits} {i : UnboundedKnapsackInstance}
     (hx : bitDecode x = some i) (hf : UnboundedKnapsackFeasible i) :
     ∃ m, fits i m ∧ (bitEncode m).length ≤ x.length * (2 * (x.length + 1) + 1) := by
   obtain ⟨m, hl, hw, hv⟩ := hf
+  -- Capacity does not bound the number of zero-weight items. Capping each count at the
+  -- target never increases weight. If we discard any copies of a positive-value item,
+  -- its remaining copies alone reach the target; otherwise the total value is unchanged.
   let c := m.map (min i.2.2)
   have hc : c.length = i.1.length := by simpa [c]
   have hget (j : ℕ) : c.getD j 0 = min i.2.2 (m.getD j 0) := by
@@ -95,6 +94,8 @@ private theorem polyTotal {field items w : Bits → Bits}
     (hbin : IsPolyTime fun u : Bits => encodeNat u.length) (hf : IsPolyTime field)
     (hi : IsPolyTime items) (hw : IsPolyTime w) :
     IsPolyTime fun s => total field (items s) (w s) := by
+  -- Tabulate the product of each multiplicity with the item's weight or value.
+  -- The first field of the PARTITION reduction on this list is the sum of the products.
   let entry (u p : Bits) := delimit (encodeNat
     (contribution field (firstFrame p) (afterFrame p) u.length))
   have hentry : IsPolyTime fun s => entry (firstFrame s) (afterFrame s) := by
