@@ -42,10 +42,13 @@ if any of these checks fails.
 
 ## Citing papers and books
 
-Give each cited edition one BibTeX entry in
-[`docs/references.bib`](../references.bib): stable key (ASCII letter, then
-ASCII letters, digits, hyphens or underscores) and a public `url` on its own
-line (versioned when numbering/pagination varies); reuse the key across
+Give each cited edition one BibTeX entry, a new one in its own file
+`docs/references/<key>.bib` holding exactly that entry (entries already in
+[`docs/references.bib`](../references.bib) stay there; a key appears once
+across both places, ignoring letter case; `docs/references/` holds nothing but
+such files): stable key (ASCII letter, then ASCII letters, digits, hyphens or
+underscores) and a public `url` on its own line (versioned when
+numbering/pagination varies); reuse the key across
 locations. Declaration docstrings cite in a separate `Source:` paragraph with
 the exact locator in parentheses (the wiki generator moves it to **Sources**
 and links keys):

@@ -1142,8 +1142,8 @@ def repository_bibliography_urls(root: Path) -> dict[str, str]:
     """URLs by key from `docs/references.bib` and from the one-entry files `docs/references/<key>.bib`.
 
     Each file in `docs/references/` holds exactly the entry its name gives, the folder holds no other file
-    (hidden files such as `.DS_Store` aside), and no key appears twice, even in another case, so pull requests
-    that add different sources never edit the same lines."""
+    (hidden files such as `.DS_Store` aside, though a hidden `.bib` file is an error), and no key appears twice,
+    even in another case, so pull requests that add different sources never edit the same lines."""
     shared = root / "docs" / "references.bib"
     urls = dict(bibliography_urls(shared)) if shared.is_file() else {}
     seen = {}
@@ -1153,9 +1153,9 @@ def repository_bibliography_urls(root: Path) -> dict[str, str]:
         seen[key.casefold()] = key
     folder = root / "docs" / "references"
     for path in sorted(folder.iterdir()) if folder.is_dir() else []:
-        if path.name.startswith("."):
+        if path.name.startswith(".") and not path.name.lower().endswith(".bib"):
             continue
-        if path.suffix != ".bib" or not path.is_file():
+        if path.suffix != ".bib" or path.name.startswith(".") or not path.is_file():
             raise ValueError(f"docs/references/ holds only <key>.bib files, not {path.name}")
         entry = bibliography_urls(path)
         if list(entry) != [path.stem]:

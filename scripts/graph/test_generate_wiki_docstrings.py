@@ -597,6 +597,15 @@ class Citations(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "holds only <key>.bib files, not own2021b.BIB"):
                 wiki.repository_bibliography_urls(root)
 
+    def test_a_hidden_bib_file_in_the_entry_folder_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "references").mkdir(parents=True)
+            (root / "docs" / "references" / ".own2021b.bib").write_text(
+                "@book{own2021b,\n  title = {B},\n  url = {https://example.org/b},\n}\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, r"holds only <key>\.bib files, not \.own2021b\.bib"):
+                wiki.repository_bibliography_urls(root)
+
     def test_citation_syntax_in_code_is_left_alone(self) -> None:
         example = "Use `[label][nonexistent2026]` in a docstring."
         self.assertEqual(wiki.resolve_citation(example), example)
