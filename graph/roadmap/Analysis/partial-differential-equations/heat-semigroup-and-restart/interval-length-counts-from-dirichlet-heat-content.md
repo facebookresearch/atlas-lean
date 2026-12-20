@@ -27,6 +27,20 @@ Equivalently the inner boundary layer of thickness $\epsilon$, the set of points
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page for the decomposition of an open subset of the line into countably many disjoint open intervals, its components;
+- a page for the Dirichlet heat problem on one interval with initial value one and its odd sine series, giving the heat content of a component, with modes from the [sine basis](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-basis-fun.md) and its [second derivative](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md) (Ivrii, §6.1.1, (6.1.1)–(6.1.9), for the problem and its sine-series solution);
+- a page for the heat content of the open set as the sum over components, using [dominated convergence](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md) and [Fubini's theorem](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md);
+- a page for the odd-index inversion formula for $S(t)$, from the divisor-sum identity of the [Möbius function](../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) as in [Möbius inversion](../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md);
+- a page showing that $S$ determines every length with its multiplicity;
+- a page relating the small-time asymptotics of $L-H(t)$ and $L-S(t)$ through the odd harmonics and $Z_o(1+D)$;
+- a page writing $L-S(t)$ as a Laplace transform of the tail function of the measure $\sum_j\ell_j\delta_{b/\ell_j^2}$, with the Tauberian lemma for its nonincreasing tail (power asymptotics with the [gamma function](../../special-functions/gamma-function/euler-gamma-function/measurable-gamma.md) constant);
+- a page passing from that tail function to the counting function $N(x)$;
+- a page for the length of the inner boundary layer in terms of the component lengths.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=219), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.1.1, (6.1.1)–(6.1.9), printed pp. 209–210, for the heat problem on one interval with Dirichlet endpoint conditions and the sine-series form of its solution, the setting the page uses on each component. The main result is derived here.
