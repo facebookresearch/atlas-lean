@@ -30,7 +30,7 @@ $$
 - [Conditional surrogate risk](../../../supervised-learning/classification-calibrated-losses/cond-risk.md)
 - [Optimal conditional surrogate risk](../../../supervised-learning/classification-calibrated-losses/opt-risk.md)
 - [Optimal conditional surrogate risk with the wrong sign](../../../supervised-learning/classification-calibrated-losses/wrong-sign-risk.md)
-- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 - [Symmetry of the optimal risks](../../../supervised-learning/classification-calibrated-losses/opt-risk-one-sub.md)
 - [Symmetry of the wrong-sign risks](../../../supervised-learning/classification-calibrated-losses/wrong-sign-risk-one-sub.md)
 - [The biconjugate lies below the function](../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/biconj-le.md)
