@@ -34,12 +34,12 @@ exit and tagged-return experiment is defined here. -/
 def bins (a b c d : ℝ) := (a*b,a*b*(2-a-b-c),a*b*(a*c)*d)
 
 /-- **Equal advance and total departure chances minimize compatible sensitivity.**
-Assume the three reference transition chances are positive, $a<1$, $b+c<1$, and the
-true detector chance is positive and at most one. All competing interior walks are
-parametrized by the advance chance $x$. Their departure total is $s-x$ and the
-admissible $x$ satisfy a quadratic inequality. The least achievable sensitivity is
-explicit, and a fit attains it exactly at $x=s/2$. The marked mass is not conditioned
-on an exit being observed.
+Assume $0<a<1$, $b>0$, $c>0$, $b+c<1$ and $0<d\le1$. Put $s=a+b+c$, $p=ab$,
+$k=acd$ and $D(x)=x(s-x)-p$. Call $(x,y,z,e)$ a fit if $0<x<1$, $y>0$, $z>0$,
+$y+z<1$, $0<e\le1$ and `bins x y z e = bins a b c d`. Then $(x,y,z,e)$ is a fit
+exactly when $0<x<1$, $s-x<1$, $D(x)\ge k$, $y=p/x$, $z=s-x-p/x$ and $e=k/D(x)$.
+The least $e$ over all fits is $k/D(s/2)$, and a fit has $e=k/D(s/2)$ exactly when
+$x=s/2$. The marked mass is not conditioned on an exit being observed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, walk transition matrices, p. 36. Vadhan represents random walks by transition matrices.
