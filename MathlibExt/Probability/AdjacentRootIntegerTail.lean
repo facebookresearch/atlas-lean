@@ -35,16 +35,16 @@ deviations via moments. This polynomial uses integer spacing rather than a squar
 mean. -/
 def quad (j x : ℕ) : ℝ := ((x:ℝ)-j)*((x:ℝ)-j-1)
 
-/-- **Upper tail and sharp equality support.** On any finite nonnegative weighted law
-of natural scores, take a threshold at least two above the lower root. The tail mass times
-the polynomial at the threshold is bounded by the expectation of the quadratic, expressible
-using only the first two moments and total mass. Equality holds exactly when every
-positive-weight score is one of the two adjacent roots or the threshold. Normalization is
-not required for the inequality; dividing by total mass gives the probability statement.
+/-- **Upper tail and sharp equality support.** Let $p$ be nonnegative real weights on a
+finite index set, $X$ nonnegative integer scores, and $j$, $t$ natural numbers with
+$t\ge j+2$; write $q(x)=(x-j)(x-j-1)$. Then the weight of $\{X\ge t\}$ times $q(t)$ is at most
+the unnormalised weighted sum $\sum_i p_i\,q(X_i)$, with equality exactly when every index of
+positive weight has score $j$, $j+1$ or $t$. Dividing by the total mass gives the probability
+version when the total mass is positive.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, tail inequalities, pp. 21–23; §3.5.4, variance method, pp. 68–69. Vadhan derives tail
-estimates for averages. This certificate uses arbitrary integer scores and no independence
+estimates for averages. This certificate uses nonnegative integer scores and no independence
 assumption. -/
 theorem tail {I : Type*} [Fintype I] (p : I → ℝ) (nn : ∀ i, 0 ≤ p i) (X : I → ℕ)
     (j t : ℕ) (gap : j + 2 ≤ t) :
@@ -93,10 +93,10 @@ theorem tail {I : Type*} [Fintype I] (p : I → ℝ) (nn : ∀ i, 0 ≤ p i) (X 
     simp_rw [z,sum_const_zero] at id; linarith
 
 /-- **The unique three-atom candidate at prescribed moments.** Measure scores relative
-to the lower root, so the support for equality is $0,1,v$ with $v\ge2$. Given its first
-moment $m$ and the expectation $s$ of $Y(Y-1)$, the tail atom is forced to have mass
+to the lower root, so the support for equality is contained in $\{0,1,v\}$ with $v\ge2$.
+Given its first moment $m$ and the expectation $s$ of $Y(Y-1)$, the tail atom is forced to have mass
 $s/(v(v-1))$. The other two masses are forced by the mean and total mass. Nonnegativity
-of the three displayed candidates is necessary and sufficient for an attaining law there.
+of these three candidates is necessary and sufficient for an attaining law there.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, tail inequalities, pp. 21–23; §3.5.4, variance method, pp. 68–69. The source uses moment
