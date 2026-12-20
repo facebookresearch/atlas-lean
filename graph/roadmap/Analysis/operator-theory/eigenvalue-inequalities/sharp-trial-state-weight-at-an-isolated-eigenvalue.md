@@ -26,6 +26,16 @@ This is the best possible lower bound using only $a,b,E,s,v$: for every tuple ar
 - [Temple's inequality for an isolated eigenvalue](trial-space-estimates-for-self-adjoint-operators/temple-inequality-for-an-isolated-eigenvalue.md): in the same setting, bounds the eigenvalue $E$ instead of the weight at $E$.
 - [Residual bound on the angle to an eigenspace](../../numerical-analysis/eigenvalue-error-bounds/eigenvector-angle-residual-bound.md): bounds the angle using only separation from the remaining eigenvalues; it does not give the sharp lower bound on the weight stated here.
 
+## Expansion
+
+A good expansion links:
+
+- a page stating that the spectral measure of a self-adjoint operator is concentrated on its spectrum;
+- a page stating that for a unit vector $u\in D(A)$ the measure $B\mapsto\|P(B)u\|^2$ is a probability measure with first moment $\langle u,Au\rangle$ and second moment $\|Au\|^2$;
+- a page describing the spectrum, eigenvalues and spectral projections of a diagonal self-adjoint matrix;
+- a page on Lagrange interpolation of polynomials of degree at most $2$ at three distinct nodes;
+- [Spectral integration against a projection-valued measure](../spectral-theory/spectral-integration-against-a-pvm.md), for the moment formulas.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=154), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §4.5, Theorem 4.16, (4.48)–(4.49), printed p. 142, for the setting: a self-adjoint operator, a unit trial vector in its domain with expectation $s$ and residual $(A-s)u$, and an eigenvalue that is the only point of the spectrum in an interval $(a,b)$ containing $s$. The main result is derived here.
