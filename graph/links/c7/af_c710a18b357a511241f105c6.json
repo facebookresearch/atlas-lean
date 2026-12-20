@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/global-constraint-propagation/satisfies-zero-iff.md"}], "id": "af_c710a18b357a511241f105c6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GrammarConstraint.satisfies_zero_iff"}}]}

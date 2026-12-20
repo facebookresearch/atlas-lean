@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/median-and-closest-permutation-problems/block-median-three-mem-np.md"}], "id": "af_14a89eb743745243f69c0d71", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.PermutationConsensus.blockMedianThree_mem_NP"}}]}

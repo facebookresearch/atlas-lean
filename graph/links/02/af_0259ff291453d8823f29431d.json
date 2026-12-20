@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/cbc-mac/cbc-mac-scheme.md"}], "id": "af_0259ff291453d8823f29431d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.cbcMacScheme"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/coalescing-brownian-paths/attach-path-after.md"}], "id": "af_a0905c99b17166c1379aac32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.CoalescingBrownian.attachPath_after"}}]}

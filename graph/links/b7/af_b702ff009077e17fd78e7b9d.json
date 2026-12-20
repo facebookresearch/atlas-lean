@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/homomorphic-encryption/torus-fhe-and-programmable-bootstrapping/trlwe-inner.md"}], "id": "af_b702ff009077e17fd78e7b9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.TorusLWE.trlweInner"}}]}

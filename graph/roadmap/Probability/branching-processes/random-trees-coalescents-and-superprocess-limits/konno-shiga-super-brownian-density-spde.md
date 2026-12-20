@@ -20,7 +20,7 @@ Write the martingale problem of super-Brownian motion and its martingale measure
 ## Proof depends on
 
 - [Existence and uniqueness of Walsh mild solutions to the 1D stochastic heat equation](../../stochastic-processes/stochastic-heat-equation-and-kpz/stochastic-heat-equation-walsh-mild-solution.md)
-- [Kolmogorov continuity theorem](../../stochastic-calculus/kolmogorov-continuity-theorem/kolmogorov-continuity-theorem.md)
+- [Kolmogorov continuity theorem](../../stochastic-calculus/construction-of-brownian-motion/kolmogorov-continuity-theorem/kolmogorov-continuity-theorem.md)
 - [Super-Brownian motion as the scaling limit of branching Brownian particle systems](super-brownian-motion-scaling-limit.md)
 
 ## Sources

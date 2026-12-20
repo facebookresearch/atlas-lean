@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/invariant-subspaces-and-orbits/orbit-subspace/orbit-subspace-range.md"}], "id": "af_100fadfc0c5c26de477985d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.orbitSubspace_range"}}]}

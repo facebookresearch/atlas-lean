@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/incentives-and-participation-in-contract-markets/singleton-doctor.md"}], "id": "af_3dae066638c0b3633320bf63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.Contracts.Market.singleton_doctor"}}]}

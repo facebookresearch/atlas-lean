@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-rankine-hugoniot-iff.md"}], "id": "af_d2f5537b6b53331158c93ca2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ScalarShock.burgers_rankineHugoniot_iff"}}]}

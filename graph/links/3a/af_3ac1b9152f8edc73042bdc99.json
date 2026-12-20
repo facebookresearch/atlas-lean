@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/symmetrical-components-of-three-phase-systems/zero-sequence.md"}], "id": "af_3ac1b9152f8edc73042bdc99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.SymmetricalComponentCoordinates.zeroSequence"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/reaction-network-structure/semidefinite-classification-of-parameter-regions/meas-matrix.md"}], "id": "af_1f93ff632151299cddf6211f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SteadyStateDataConsistencyWanted.measMatrix"}}]}

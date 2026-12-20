@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/fisher-markets/is-equilibrium.md"}], "id": "af_013a9d5d8e2b1fa37c4a4d41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.LinearFisherMarket.IsEisenbergGaleOptimal.isEquilibrium"}}]}

@@ -13,7 +13,7 @@ Here the varied field has three spatial components, and the equation is asserted
 ## Depends on
 
 - [Curl from coordinate derivatives](../electromagnetic-fields-and-waves/separable-vacuum-maxwell-fields/space-curl.md): take the spatial curl on each fixed time slice.
-- [Test function on an open set](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): each component of a test variation is smooth with compact support inside the box.
+- [Test function on an open set](../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): each component of a test variation is smooth with compact support inside the box.
 
 ## Proof depends on
 
