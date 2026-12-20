@@ -542,7 +542,7 @@ private theorem memRaw_eq {Ew f : List Bool} {E : List (ℕ × ℕ)} {a : ℕ ×
   rw [memRaw, anyF_decode hE (fun e b he => pairEqRaw_eq f he), Option.some.inj hf₁,
     Option.some.inj hf₂, any_pairEq]
 
-private theorem stepOkRaw_eq {Fw : List Bool} {F : List (ℕ × ℕ)} (hF : bitDecode Fw = some F)
+public theorem stepOkRaw_eq {Fw : List Bool} {F : List (ℕ × ℕ)} (hF : bitDecode Fw = some F)
     (p q : List Bool) : stepOkRaw Fw p q = stepOk F (decodeNat p) (decodeNat q) := by
   rw [stepOkRaw, stepOk, anyF_decode hF (fun e b he => pairEqRaw_eq _ he)]
   simp only [firstFrame_delimit, afterFrame_delimit, any_pairEq]
@@ -616,7 +616,7 @@ private theorem verify_of_decode_none_right {w : List Bool}
 
 /-! ### The verifier is polynomial-time -/
 
-private theorem polyPairEqRaw : IsPolyTime fun s => pairEqRaw (firstFrame s) (afterFrame s) := by
+public theorem polyPairEqRaw : IsPolyTime fun s => pairEqRaw (firstFrame s) (afterFrame s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame
   exact combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF)) (polyNatEq (hA.comp hA) (hF.comp hA))
