@@ -1,1 +1,1 @@
-{"module": "Mathlib/AlgebraicGeometry/EllipticCurve/DivisionPolynomial", "title": "Division polynomials of elliptic curves", "to": "AlgebraicGeometry/elliptic-curves"}
+{"module": "Mathlib/AlgebraicGeometry/EllipticCurve/DivisionPolynomial", "title": "A univariate formula for the squared second division polynomial", "to": "AlgebraicGeometry/elliptic-curves/torsion-and-galois-representations"}
