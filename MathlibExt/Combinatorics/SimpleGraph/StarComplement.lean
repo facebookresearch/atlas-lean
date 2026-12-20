@@ -154,9 +154,7 @@ private lemma gram_eq (star : G.IsSpectralStarSet μ X) :
 
 /-- **Eigenvectors reconstructed from their star-set coordinates.**
 Suppose $X$ is a star set for $\mu$ in a finite simple graph. Restriction to $X$ identifies
-the adjacency eigenspace at $\mu$ linearly with all real functions on $X$. For values $x$ on
-$X$, the other coordinates are $(\mu I-C)^{-1}Bx$, where $C$ is the adjacency block outside
-$X$ and $B$ is the adjacency block from outside rows to inside columns.
+the adjacency eigenspace at $\mu$ linearly with all real functions on $X$.
 
 Source: Rowlinson and Tayfeh-Rezaie, [*Star complements in regular graphs*, Theorem 1.2, p. 2](https://storre.stir.ac.uk/bitstream/1893/18507/1/RegSurveyVer4.pdf#page=4), including its eigenspace formula. -/
 public noncomputable def spectralStarEquiv (star : G.IsSpectralStarSet μ X) :
@@ -273,9 +271,8 @@ private lemma nonzero_principal (M : Matrix V V ℝ) (herm : M.IsHermitian) :
   exact ⟨s,(Finset.mem_powersetCard.mp hs).2, minor⟩
 
 /-- **Existence of a star complement.**
-Every finite simple graph has a star set for each real parameter $\mu$. Its complement has
-as many vertices as the rank of the shifted adjacency matrix. If $\mu$ is not an eigenvalue,
-the whole graph is the complement and the star set is empty.
+Every finite simple graph has a star set for each real parameter $\mu$. If $\mu$ is not an
+eigenvalue, the whole graph is the complement and the star set is empty.
 
 Sources:
 - M. N. Ellingham, [*Basic subgraphs and graph spectra*, Theorem 1.1(i) and the following paragraph, p. 250](https://ajc.maths.uq.edu.au/download/8/ocr-ajc-v8-p247.pdf#page=4), applying the full-rank principal-submatrix result to the shifted graph matrix.
@@ -309,7 +306,7 @@ open Classical in
 Fix the outside adjacency matrix $C$ and the columns of $B$ indicating the outside neighbors
 of the labeled vertices in $X$. Exactly one choice of edges inside $X$ makes it a star set
 for $\mu$ if and only if $Q=\mu I-C$ is invertible and $B^TQ^{-1}B$ has diagonal $\mu$ and
-off-diagonal entries in $\{0,-1\}$. A minus one forces an edge and a zero forbids it.
+off-diagonal entries in $\{0,-1\}$.
 
 Sources:
 - M. N. Ellingham, [*Basic subgraphs and graph spectra*, Corollary 2.1 and the ensuing compatibility conditions, p. 252](https://ajc.maths.uq.edu.au/download/8/ocr-ajc-v8-p247.pdf#page=6), giving necessity, sufficiency and the missing adjacencies with the opposite sign convention.
