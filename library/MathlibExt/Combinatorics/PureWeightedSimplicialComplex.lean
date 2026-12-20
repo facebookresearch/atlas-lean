@@ -6,28 +6,23 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Pure weighted simplicial complexes and their face distributions
-
-A pure `d`-dimensional complex with a full-support distribution on its `d`-faces induces face
-distributions on all dimensions by the downward rule.
-
-Sources:
-I. Oppenheim, "Local spectral expansion approach to high dimensional expanders Part I:
-Descent of spectral gaps", Discrete & Computational Geometry 59 (2018) 293-330,
-arXiv:1709.04431.
-I. Dinur, T. Kaufman, "High dimensional expanders imply agreement expanders", FOCS (2017),
-ECCC TR17-089.
-A. Lubotzky, "High dimensional expanders", Proceedings of the ICM (2018), arXiv:1712.02526.
--/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.RationalSimplicialHomologyShared
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Finset.Powerset
+
+/-!
+# Full support and normalization of face distributions
+
+`faceDistribution_isWeighting` proves that the downward rule gives a full-support probability
+distribution at each rank up to the top rank of a pure weighted simplicial complex.
+-/
 
 @[expose] public section
 
@@ -35,20 +30,6 @@ namespace MathlibExt.Combinatorics.PureWeightedSimplicialComplexWanted
 
 open MathlibExt.Combinatorics.RationalSimplicialHomologyShared (IsSimplicialComplex facesOfCard)
 open scoped BigOperators
-
-/-!
-# Pure weighted simplicial complexes and their face distributions
-
-A finite simplicial complex `K` on vertex set `ℕ` (`IsSimplicialComplex`) is pure of dimension
-`d` (`IsPure`) when every face lies in some `d`-face. A weighting (`IsWeighting K (d + 1)`) is
-a full-support probability distribution on the `d`-faces. It induces face distributions
-(`faceDistribution`) on `k`-faces for `k ≤ d + 1` (dimension `-1 ≤ i ≤ d` with `k = i + 1`) by
-the downward rule: a uniformly random `k`-subset of a top-random `d`-face. The default top
-distribution is uniform (`uniformWeighting`, a weighting by `uniformWeighting_isWeighting`).
-
-The empty-face endpoint follows the sources' convention `X(-1) = {∅}`: `IsSimplicialComplex`
-is downward-closed, so `facesOfCard K 0 = {∅}` for every nonempty `K`.
--/
 
 /-- **Pure simplicial complex of dimension `d`.** A finite family `K` of finite subsets of `ℕ` is
 pure of dimension `d` when it is a simplicial complex (`IsSimplicialComplex`: `σ ∈ K` and `τ ⊆ σ`
@@ -160,6 +141,18 @@ noncomputable def faceDistribution (K : Finset (Finset ℕ)) (d k : ℕ)
       ∑ σ ∈ (facesOfCard K (d + 1)).filter (fun σ => τ ⊆ σ), probTop σ
     else 0
 
+section Helpers
+
+private theorem filter_facesOfCard_subset_eq_powersetCard {K : Finset (Finset ℕ)}
+    (hK : IsSimplicialComplex K) {σ : Finset ℕ} (hσ : σ ∈ K) (k : ℕ) :
+    (facesOfCard K k).filter (fun τ => τ ⊆ σ) = σ.powersetCard k := by
+  ext τ
+  simp only [facesOfCard, Finset.mem_filter, Finset.mem_powersetCard]
+  exact ⟨fun ⟨⟨_, hcard⟩, hsub⟩ => ⟨hsub, hcard⟩,
+    fun ⟨hsub, hcard⟩ => ⟨⟨hK σ hσ τ hsub, hcard⟩, hsub⟩⟩
+
+end Helpers
+
 /-- **Face distributions are full-support probability distributions.** Let `K` be pure of
 dimension `d` (`IsPure`) with a full-support probability distribution `probTop` on its `d`-faces
 (`IsWeighting K (d+1)`). Then for every `k ≤ d + 1` (that is, `-1 ≤ i ≤ d` with `k = i + 1`),
@@ -178,10 +171,41 @@ Part I: Descent of spectral gaps", Discrete & Computational Geometry 59 (2018) 2
 arXiv:1709.04431; I. Dinur, T. Kaufman, "High dimensional expanders imply agreement
 expanders", FOCS (2017), ECCC TR17-089; A. Lubotzky, "High dimensional expanders",
 Proceedings of the ICM (2018), arXiv:1712.02526. -/
-public theorem_wanted faceDistribution_isWeighting
+public theorem faceDistribution_isWeighting
     (K : Finset (Finset ℕ)) (d k : ℕ) (probTop : Finset ℕ → ℝ)
     (hK : IsPure K d) (hProb : IsWeighting K (d + 1) probTop)
     (hk : k ≤ d + 1) :
     IsWeighting K k (faceDistribution K d k probTop)
+    := by
+  have hchoose : 0 < ((d + 1).choose k : ℝ) := Nat.cast_pos.mpr (Nat.choose_pos hk)
+  refine ⟨?_, ?_, ?_⟩
+  · intro τ hτ
+    simp [faceDistribution, hτ]
+  · intro τ hτ
+    obtain ⟨σ, hσ, hsub⟩ := hK.2 τ (Finset.mem_filter.mp hτ).1
+    rw [faceDistribution, ite_eq_left hτ]
+    refine mul_pos (one_div_pos.mpr hchoose) (Finset.sum_pos ?_ ?_)
+    · intro ρ hρ
+      exact hProb.2.1 ρ (Finset.mem_filter.mp hρ).1
+    · exact ⟨σ, Finset.mem_filter.mpr ⟨hσ, hsub⟩⟩
+  · have hsum :
+        (∑ τ ∈ facesOfCard K k,
+          ∑ σ ∈ (facesOfCard K (d + 1)).filter (fun σ => τ ⊆ σ), probTop σ) =
+          ∑ σ ∈ facesOfCard K (d + 1), ((d + 1).choose k : ℝ) * probTop σ := by
+      simp_rw [Finset.sum_filter]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun σ hσ => ?_
+      have ⟨hσK, hcard⟩ := Finset.mem_filter.mp hσ
+      rw [← Finset.sum_filter, filter_facesOfCard_subset_eq_powersetCard hK.1 hσK,
+        Finset.sum_const, nsmul_eq_mul, Finset.card_powersetCard, hcard]
+    calc
+      (∑ τ ∈ facesOfCard K k, faceDistribution K d k probTop τ) =
+          (1 / ((d + 1).choose k : ℝ)) *
+            ∑ τ ∈ facesOfCard K k,
+              ∑ σ ∈ (facesOfCard K (d + 1)).filter (fun σ => τ ⊆ σ), probTop σ := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun τ hτ => ite_eq_left hτ
+      _ = 1 := by
+        rw [hsum, ← Finset.mul_sum, hProb.2.2, mul_one, one_div_mul_cancel (ne_of_gt hchoose)]
 
 end MathlibExt.Combinatorics.PureWeightedSimplicialComplexWanted
