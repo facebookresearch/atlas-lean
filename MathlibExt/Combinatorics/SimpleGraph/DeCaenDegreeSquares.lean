@@ -39,7 +39,10 @@ private def total (w : V → V → ℤ) := ∑ i, row w i
 from a symmetric loopless integer edge array, with denominators cleared. Put zero on the
 diagonal. The grand total counts each unordered pair twice.
 
-Source: de Caen (not read; unverified); Nikiforov, [*The sum of the squares of degrees: an overdue assignement*, Eq. (5), p. 2](https://arxiv.org/pdf/math/0608660v2#page=2); residual refinement derived here. -/
+Source: D. de Caen, *An upper bound on the sum of squares of degrees in a graph*, Discrete Math. 185
+(1998), 245–248 (not read; unverified); Nikiforov (2006), [*The sum of the squares of degrees: an
+overdue assignement*, Eq. (5), p. 2](https://arxiv.org/pdf/math/0608660v2#page=2); residual
+refinement derived here. -/
 @[expose] public def residual (w : V → V → ℤ) (i j : V) : ℤ :=
   if i = j then 0 else ((Fintype.card V : ℤ) - 1) * ((Fintype.card V : ℤ) - 2) * w i j -
     ((Fintype.card V : ℤ) - 1) * ((∑ x, w i x) + (∑ x, w j x)) + ∑ x, ∑ y, w x y
@@ -128,7 +131,9 @@ Source: Nikiforov, [§1, pp. 1–2](https://arxiv.org/pdf/math/0608660v2#page=1)
 left side is computed in the integers, so nonnegativity is substantive rather than a
 consequence of truncated natural subtraction. Here `m` counts unordered edges.
 
-Source: D. de Caen, *An upper bound on the sum of squares of degrees in a graph* (not read; unverified); Nikiforov, [Eq. (5), p. 2](https://arxiv.org/pdf/math/0608660v2#page=2). -/
+Source: D. de Caen, *An upper bound on the sum of squares of degrees in a graph*, Discrete Math. 185
+(1998), 245–248 (not read; unverified); Nikiforov (2006),
+[Eq. (5), p. 2](https://arxiv.org/pdf/math/0608660v2#page=2). -/
 @[expose] public def defect (G : SimpleGraph V) [DecidableRel G.Adj] : ℤ :=
   let N : ℤ := Fintype.card V
   let m : ℤ := G.edgeFinset.card
@@ -209,7 +214,9 @@ omit [DecidableEq V] in
 two satisfies the bound. The two-vertex case is checked independently of the vanishing
 scale in the residual identity.
 
-Source: D. de Caen (not read; unverified); Nikiforov, [Eq. (5), p. 2](https://arxiv.org/pdf/math/0608660v2#page=2). -/
+Source: D. de Caen, *An upper bound on the sum of squares of degrees in a graph*, Discrete Math. 185
+(1998), 245–248 (not read; unverified); Nikiforov (2006),
+[Eq. (5), p. 2](https://arxiv.org/pdf/math/0608660v2#page=2). -/
 public theorem defect_nonneg (G : SimpleGraph V) [DecidableRel G.Adj] (size :
     2 ≤ Fintype.card V) : 0 ≤ defect G := by
   classical
@@ -224,7 +231,9 @@ omit [DecidableEq V] in
 order at least two, `(n−1)∑d(v)² ≤ m(2m+(n−1)(n−2))`. All quantities in this statement
 are natural counts, with no division, orientation, or regularity assumptions.
 
-Source: D. de Caen (not read; unverified); Nikiforov, [Eq. (5), p. 2](https://arxiv.org/pdf/math/0608660v2#page=2). -/
+Source: D. de Caen, *An upper bound on the sum of squares of degrees in a graph*, Discrete Math. 185
+(1998), 245–248 (not read; unverified); Nikiforov (2006),
+[Eq. (5), p. 2](https://arxiv.org/pdf/math/0608660v2#page=2). -/
 public theorem degree_square_bound (G : SimpleGraph V) [DecidableRel G.Adj] (size :
     2 ≤ Fintype.card V) :
     (Fintype.card V - 1) * squares G ≤ G.edgeFinset.card * (2 * G.edgeFinset.card +
@@ -284,7 +293,10 @@ private lemma bit_bounds (G : SimpleGraph V) [DecidableRel G.Adj] (x y : V) :
 star centered at some vertex, or the complement of such a star (a clique with one isolated
 vertex). These alternatives need not be distinct for small vertex sets.
 
-Source: de Caen (not read; unverified); Nikiforov, [Eq. (5), p. 2](https://arxiv.org/pdf/math/0608660v2#page=2); equality classification derived here, not the fixed-edge-count maximum. -/
+Source: D. de Caen, *An upper bound on the sum of squares of degrees in a graph*, Discrete Math. 185
+(1998), 245–248 (not read; unverified); Nikiforov (2006),
+[Eq. (5), p. 2](https://arxiv.org/pdf/math/0608660v2#page=2); equality classification derived here,
+not the fixed-edge-count maximum. -/
 @[expose] public def Extremal (G : SimpleGraph V) := G = ⊥ ∨ G = ⊤ ∨ ∃ v :
     V, G = starGraph v ∨ G = (starGraph v)ᶜ
 
@@ -381,7 +393,9 @@ vanishes exactly for an empty graph, a complete graph, a spanning star, or a cli
 but one vertex with that vertex isolated. The center or isolated vertex is a label of the
 original graph: no choice of a relabeling is required.
 
-Source: de Caen (not read; unverified); Nikiforov, [Eq. (5), p. 2](https://arxiv.org/pdf/math/0608660v2#page=2); equality cases derived here. -/
+Source: D. de Caen, *An upper bound on the sum of squares of degrees in a graph*, Discrete Math. 185
+(1998), 245–248 (not read; unverified); Nikiforov (2006),
+[Eq. (5), p. 2](https://arxiv.org/pdf/math/0608660v2#page=2); equality cases derived here. -/
 public theorem equality_iff (G : SimpleGraph V) [DecidableRel G.Adj] (size :
     2 ≤ Fintype.card V) : defect G = 0 ↔ Extremal G := by
   classical
@@ -447,7 +461,10 @@ omit [DecidableEq V] in
 edge-count expressions holds precisely for the four extremal shapes. Thus the universal
 bound is attained, without asserting it is the optimum for every prescribed edge count.
 
-Source: D. de Caen (not read; unverified); Nikiforov, [Eq. (5), p. 2](https://arxiv.org/pdf/math/0608660v2#page=2); equality classification derived here. -/
+Source: D. de Caen, *An upper bound on the sum of squares of degrees in a graph*, Discrete Math. 185
+(1998), 245–248 (not read; unverified); Nikiforov (2006),
+[Eq. (5), p. 2](https://arxiv.org/pdf/math/0608660v2#page=2); equality classification derived
+here. -/
 public theorem degree_square_eq_iff (G : SimpleGraph V) [DecidableRel G.Adj]
     (size : 2 ≤ Fintype.card V) :
     (Fintype.card V - 1) * squares G = G.edgeFinset.card *
