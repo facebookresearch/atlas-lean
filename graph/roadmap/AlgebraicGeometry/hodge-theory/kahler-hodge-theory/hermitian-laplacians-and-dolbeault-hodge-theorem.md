@@ -31,7 +31,10 @@ $$\mathcal{A}^{p,q}(X) = \mathcal{H}^{p,q}_{\bar\partial}(X) \oplus \bar\partial
 
 - [Dolbeault complex and cohomology](dolbeault-complex-and-cohomology.md)
 - [Riemannian Hodge star, codifferential, and Hodge Laplacian](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/riemannian-hodge-star-and-codifferential.md)
-- [Harmonic forms and elliptic regularity of the Hodge Laplacian](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/harmonic-forms-and-elliptic-regularity.md)
+- [Harmonic forms are exactly the closed and coclosed forms](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/closed-and-coclosed-forms.md)
+- [Finite dimension of the space of harmonic forms](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/finite-dimensional-harmonic-space.md)
+- [Smoothness of distributional solutions for the Hodge Laplacian](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/regularity-of-the-hodge-laplacian.md)
+- [Solvability of the Hodge equation on smooth forms](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/solvability-of-the-hodge-laplacian.md)
 - [Hodge decomposition theorem](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/hodge-decomposition-theorem.md)
 
 ## Sources
