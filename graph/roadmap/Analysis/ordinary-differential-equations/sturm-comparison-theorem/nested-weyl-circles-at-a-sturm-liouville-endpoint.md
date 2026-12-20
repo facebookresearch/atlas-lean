@@ -13,7 +13,7 @@ As $x\uparrow b$ the circles tend either to a circle of positive radius or to a 
 - [Absolutely continuous function on an interval](../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md): the solution and its quasi-derivative are absolutely continuous on compact subintervals. Equivalently they obey the first-order equations $u^{\prime}=u^{[1]}/p$ and $(u^{[1]})^{\prime}=(q-zr)u$ almost everywhere.
 - [Wronskian](../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md): here the two columns used for the determinant are the solution states $(f,f^{[1]})$ and $(g,g^{[1]})$. Complex conjugation is applied only where displayed. A fundamental pair spans the complex solution space.
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): right-endpoint square integrability means $\int_c^b |u|^2r\,dx<\infty$; the endpoint itself need not be a regular point of the equation.
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md): the bracket $[u_1]_x$ is the integral of $|u_1|^2r$ from $c$ to the cut $x$.
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the bracket $[u_1]_x$ is the integral of $|u_1|^2r$ from $c$ to the cut $x$.
 - [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): the coefficient hypothesis $p,r>0$ holds almost everywhere on $(a,b)$.
 
 ## Proof depends on
