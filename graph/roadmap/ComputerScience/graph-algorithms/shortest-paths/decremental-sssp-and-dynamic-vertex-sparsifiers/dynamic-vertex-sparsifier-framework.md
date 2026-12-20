@@ -11,7 +11,7 @@ For undirected graphs with $n$ vertices and $m$ edges, the vertex-sparsifier fra
 - [Schur complements of graph Laplacians onto terminal sets and spectral vertex sparsifiers](laplacian-schur-complement-onto-terminals.md)
 - [Oblivious and adaptive adversaries; amortized and worst-case update time](../../../data-structures/disjoint-sets-and-dynamic-trees/fully-dynamic-connectivity-and-spanning-forests/adversary-and-update-time-models.md)
 - [Minimum cut size](../../../randomized-algorithms/karger-s-algorithm/is-min-cut.md)
-- [Effective resistance](../../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/effective-resistance.md)
+- [Effective resistance](../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/effective-resistance-and-electrical-networks/effective-resistance.md)
 
 ## Proof depends on
 
