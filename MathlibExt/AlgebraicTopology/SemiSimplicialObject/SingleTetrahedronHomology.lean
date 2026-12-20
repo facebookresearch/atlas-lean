@@ -24,6 +24,17 @@ open scoped BigOperators Simplicial
 namespace SingleTetrahedron
 local notation "F" k:arg => Cell k →₀ ℤ
 local notation "skip" j:arg => Fin.succAboveOrderEmb j
+/-- **The simplicial chain complex of the paired tetrahedron.**
+
+`chains` is the alternating face map complex of the free abelian groups on the labels of
+`cells`: in degree $n$ it is the free $\mathbb Z$-module on `Cell n`, and the differential
+sends the basis vector of a label $c$ in degree $n+1$ to the sum over $i \le n+1$ of
+$(-1)^i$ times the basis vector of `restrict` $\delta_i$ $c$, where $\delta_i$ is the order
+embedding of $\{0,\dots,n\}$ into $\{0,\dots,n+1\}$ that skips $i$.
+
+Source: Derived here for the construction posed as an exercise in A. Hatcher,
+*Algebraic Topology*, online edition, §2.1, Exercise 7, printed p. 131;
+the signs follow printed p. 105. -/
 @[expose, reducible]
 def chains : ChainComplex (ModuleCat ℤ) ℕ :=
   ChainComplex.of (fun n ↦ ModuleCat.of ℤ (F n))
@@ -34,6 +45,12 @@ lemma chains_eq :
     chains =
       SemiSimplicialAlternatingFaceMapComplex.obj (cells ⋙ ModuleCat.free ℤ) := rfl
 
+/-- **The basis chain of a label.**
+
+`gen c` is the chain with coefficient $1$ on the label $c$ and $0$ elsewhere.
+
+Source: Derived here for the construction posed as an exercise in A. Hatcher,
+*Algebraic Topology*, online edition, §2.1, Exercise 7, printed p. 131. -/
 def gen {k : ℕ} (c : Cell k) : F k :=
   Finsupp.single c 1
 

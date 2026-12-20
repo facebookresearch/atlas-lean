@@ -32,24 +32,67 @@ private def edgeRep {k : ℕ} (i j : Fin (k + 1)) (lt : i < j) :
         | exact lt
         | exact False.elim (by simp_all))
 
+/-- **The vertex label $A$.**
+
+`vertexA` is the label in `Cell 0` of the vertex $0$ (equal to that of the vertex $1$).
+
+Source: Derived here for the construction posed as an exercise in A. Hatcher,
+*Algebraic Topology*, online edition, §2.1, Exercise 7, printed p. 131. -/
 def vertexA : Cell 0 :=
   project (vertexRep 0)
 
+/-- **The vertex label $B$.**
+
+`vertexB` is the label in `Cell 0` of the vertex $2$ (equal to that of the vertex $3$).
+
+Source: Derived here for the construction posed as an exercise in A. Hatcher,
+*Algebraic Topology*, online edition, §2.1, Exercise 7, printed p. 131. -/
 def vertexB : Cell 0 :=
   project (vertexRep 2)
 
+/-- **The edge label $a$.**
+
+`loopA` is the label in `Cell 1` of the ordered edge $01$.
+
+Source: Derived here for the construction posed as an exercise in A. Hatcher,
+*Algebraic Topology*, online edition, §2.1, Exercise 7, printed p. 131. -/
 def loopA : Cell 1 :=
   project (edgeRep 0 1 (by decide))
 
+/-- **The edge label $e$.**
+
+`bridge` is the label in `Cell 1` of the ordered edge $02$ (equal to those of $03$, $12$
+and $13$).
+
+Source: Derived here for the construction posed as an exercise in A. Hatcher,
+*Algebraic Topology*, online edition, §2.1, Exercise 7, printed p. 131. -/
 def bridge : Cell 1 :=
   project (edgeRep 0 2 (by decide))
 
+/-- **The edge label $b$.**
+
+`loopB` is the label in `Cell 1` of the ordered edge $23$.
+
+Source: Derived here for the construction posed as an exercise in A. Hatcher,
+*Algebraic Topology*, online edition, §2.1, Exercise 7, printed p. 131. -/
 def loopB : Cell 1 :=
   project (edgeRep 2 3 (by decide))
 
+/-- **The triangle label $L$.**
+
+`faceA` is the label in `Cell 2` of the ordered face $012$ (equal to that of $013$).
+
+Source: Derived here for the construction posed as an exercise in A. Hatcher,
+*Algebraic Topology*, online edition, §2.1, Exercise 7, printed p. 131. -/
 def faceA : Cell 2 :=
   project (skip (3 : Fin 4))
 
+/-- **The triangle label $R$.**
+
+`faceB` is the label in `Cell 2` of the ordered face $023$ (equal to that of $123$).
+
+Source: Derived here for the construction posed as an exercise in A. Hatcher,
+*Algebraic Topology*, online edition, §2.1, Exercise 7, printed p. 131. -/
 def faceB : Cell 2 :=
   project (skip (1 : Fin 4))
 
@@ -169,6 +212,14 @@ instance high (k : ℕ) : IsEmpty (Cell (k + 4)) :=
 private def side (i : Fin 4) : Bool :=
   decide (i.val ≥ 2)
 
+/-- **The vertex word of a label.**
+
+For a label of `project e` in `Cell k`, `word` is the function on $\{0,\dots,k\}$ sending
+$i$ to `true` when $e(i) \ge 2$ and to `false` otherwise; it does not depend on the
+representative $e$.
+
+Source: Derived here for the construction posed as an exercise in A. Hatcher,
+*Algebraic Topology*, online edition, §2.1, Exercise 7, printed p. 131. -/
 def word {k : ℕ} (c : Cell k) : Fin (k + 1) → Bool :=
   Quot.lift (fun e : Emb k ↦ side ∘ e)
     (by

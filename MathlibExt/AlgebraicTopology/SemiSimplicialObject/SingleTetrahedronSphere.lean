@@ -37,6 +37,13 @@ private def weights4 (t u v : I) : Fin 4 → ℝ :=
   ![(1 - t.val) * (1 - u.val), (1 - t.val) * u.val, t.val * (1 - v.val),
     t.val * v.val]
 
+/-- **The tetrahedron point with mass and edge parameters.**
+
+For $t, u, v$ in the unit interval, `fill t u v` is the point of the standard 3-simplex
+with barycentric weights $((1-t)(1-u),\ (1-t)u,\ t(1-v),\ tv)$.
+
+Source: Derived here for the construction posed as an exercise in A. Hatcher,
+*Algebraic Topology*, online edition, §2.1, Exercise 7, printed p. 131. -/
 def fill (t u v : I) : Par 3 :=
   mk (weights4 t u v)
     (by
@@ -373,6 +380,14 @@ private lemma sphere_bij : Bijective sphereMap := by
   · intro y; obtain ⟨⟨t, u, v⟩, rfl⟩ := target_surj y
     exact ⟨point (fill t u v), sphere_eval ..⟩
 
+/-- **The glued tetrahedron is homeomorphic to the unit sphere in complex two-space.**
+
+`sphereHomeo` is a homeomorphism from `Space` to the unit sphere of the Euclidean space
+$\mathbb C^2$; it sends the class of `fill t u v` to
+$(\sqrt{1-t}\,e^{2\pi i u},\ \sqrt t\,e^{2\pi i v})$ (`sphere_coordinates`).
+
+Source: Derived here for the construction posed as an exercise in A. Hatcher,
+*Algebraic Topology*, online edition, §2.1, Exercise 7, printed p. 131. -/
 def sphereHomeo : Space ≃ₜ S :=
   (Equiv.ofBijective sphereMap sphere_bij).toHomeomorphOfContinuousClosed
     sphereMap.continuous sphereMap.continuous.isClosedMap
@@ -422,6 +437,13 @@ lemma tetrahedron_parameters : ∀ w : Par 3, ∃ t u v, fill t u v = w := by
   intro w
   obtain ⟨⟨t, u, v⟩, e⟩ := box_onto w; exact ⟨t, u, v, e⟩
 
+/-- **The realization is homeomorphic to the unit sphere in complex two-space.**
+
+`realized_sphere` is the composite of `realizationHomeo` and `sphereHomeo`, a
+homeomorphism from `Realization` to the unit sphere of the Euclidean space $\mathbb C^2$.
+
+Source: Derived here for the construction posed as an exercise in A. Hatcher,
+*Algebraic Topology*, online edition, §2.1, Exercise 7, printed p. 131. -/
 def realized_sphere : Realization ≃ₜ S :=
   realizationHomeo.trans sphereHomeo
 
