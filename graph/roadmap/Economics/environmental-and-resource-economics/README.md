@@ -24,3 +24,4 @@ Mathematical models of natural resources and the environment: optimal extraction
 - [Net benefit of a country](net-benefit.md)
 - [Emissions game](emissions-game.md)
 - [Emissions demand](emissions-demand.md)
+- [Resource and climate economics theorems](resource-and-climate-theorems/README.md)

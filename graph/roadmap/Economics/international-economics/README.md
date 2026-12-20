@@ -23,3 +23,4 @@ Trade between countries and the prices that link them: comparative advantage and
 - [Trade policy uncertainty and export entry](trade-policy-uncertainty-and-entry/README.md)
 - [Trade with heterogeneous workers](trade-with-heterogeneous-workers/README.md)
 - [Trade with variable markups and a choke price](trade-with-variable-markups/README.md)
+- [International trade and policy theorems](trade-theory-and-policy-theorems/README.md)
