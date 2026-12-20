@@ -1,6 +1,6 @@
 # Sheafification keeps the stalks
 
-For a presheaf of types $F$ on $X$ and a point $x$, evaluating sections at $x$ gives a bijection from the stalk of the sheafification of $F$ at $x$ to the stalk $F_x$.
+For a presheaf of types $F$ on a topological space $X$ and a point $x$ of $X$, evaluating sections at $x$ gives a bijection from the stalk of the sheafification of $F$ at $x$ to the stalk $F_x$.
 
 ## Sources
 

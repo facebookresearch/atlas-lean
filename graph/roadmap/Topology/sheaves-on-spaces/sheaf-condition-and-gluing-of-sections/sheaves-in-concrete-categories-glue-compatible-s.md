@@ -1,6 +1,6 @@
 # Sheaves in concrete categories glue compatible sections uniquely
 
-Let $\mathcal C$ be a concrete category with limits whose forgetful functor reflects isomorphisms and preserves limits. A $\mathcal C$-valued presheaf $F$ on $X$ is a sheaf if and only if, for every family of opens $U_i$ and every family of sections $s_i\in F(U_i)$ whose restrictions to each $U_i\cap U_j$ agree, there is exactly one section of $F$ over the union of the $U_i$ restricting to every $s_i$.
+Let $\mathcal C$ be a concrete category with limits whose forgetful functor reflects isomorphisms and preserves limits. A $\mathcal C$-valued presheaf $F$ on a topological space $X$ is a sheaf if and only if, for every family of opens $U_i$ and every family of sections $s_i\in F(U_i)$ whose restrictions to each $U_i\cap U_j$ agree, there is exactly one section of $F$ over the union of the $U_i$ restricting to every $s_i$.
 
 ## Sources
 

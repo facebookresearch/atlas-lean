@@ -1,6 +1,6 @@
 # Local surjectivity is surjectivity on stalks
 
-If moreover $\mathcal C$ has colimits and its forgetful functor preserves filtered colimits, then $T$ is locally surjective if and only if the induced map of stalks $F_x\to G_x$ is surjective for every point $x$.
+Let $\mathcal C$ be a concrete category with colimits whose forgetful functor preserves filtered colimits, $X$ a topological space and $T:F\to G$ a morphism of $\mathcal C$-valued presheaves on $X$. Then $T$ is locally surjective if and only if the induced map of stalks $F_x\to G_x$ is surjective for every point $x$ of $X$.
 
 ## Sources
 

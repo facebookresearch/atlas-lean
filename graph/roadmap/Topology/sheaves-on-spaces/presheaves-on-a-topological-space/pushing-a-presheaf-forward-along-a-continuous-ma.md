@@ -1,6 +1,6 @@
 # Pushing a presheaf forward along a continuous map
 
-For a continuous map $f:X\to Y$, the pushforward functor sends a $\mathcal C$-valued presheaf $F$ on $X$ to the presheaf on $Y$ whose value on an open $V$ is $F(f^{-1}(V))$.
+For a category $\mathcal C$ and a continuous map $f:X\to Y$, the pushforward functor sends a $\mathcal C$-valued presheaf $F$ on $X$ to the presheaf on $Y$ whose value on an open $V$ is $F(f^{-1}(V))$.
 
 ## Sources
 
