@@ -20,14 +20,20 @@ open Finset Real
 
 /-- **Positive convolution energy is equivalent to having a real convolution square root.**
 A real cube kernel $K$ has nonnegative quadratic form $\mathbb E[g(K*g)]$ for every real
-score $g$ exactly when $K=H*H$ for some real score $H$. In that case there is a unique
-such $H$ with nonnegative Walsh coefficients; they equal $\sqrt{\widehat K(S)}$.
-No positivity of $H$ in the original cube coordinates is required.
+score $g$ exactly when $K=H*H$ for some real score $H$, and exactly when every Walsh
+coefficient $\widehat K(S)$ is nonnegative. In that case there is a unique such $H$ with
+nonnegative Walsh coefficients. Every real $H$ with $H*H=K$ satisfies
+$|\widehat H(S)|=\sqrt{\widehat K(S)}$ for every $S$. No positivity of $H$ in the original
+cube coordinates is required.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+Sources: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Theorem 1.27, p. 30, gives the Walsh transform of a convolution. The
-positive quadratic-form criterion, real square-root characterization and unique root with
-nonnegative Walsh coefficients are proved here; the root need not be a probability density. -/
+Walsh-coefficient criterion (and the step from a nonnegative form to nonnegative coefficients)
+is the case $G=\mathbb F_2^n$ of Bochner's theorem for locally compact abelian groups:
+H. Reiter and J. D. Stegeman, *Classical Harmonic Analysis and Locally Compact Groups* (2000),
+p. 149 (not read; unverified). The equivalence with having a real convolution square root,
+the uniqueness of the root with nonnegative Walsh coefficients and the formula for
+$|\widehat H(S)|$ are proved here; the root need not be a probability density. -/
 theorem positive_cube_convolution_roots {n : ℕ} (K : BoolCube n → ℝ) :
     let positive := ∀ g : BoolCube n → ℝ, 0 ≤ 𝔼 x, g x * boolConv K g x
     (positive ↔ ∃ H, boolConv H H = K) ∧ (positive ↔ ∀ S, 0 ≤ boolFourierCoeff n K S) ∧
