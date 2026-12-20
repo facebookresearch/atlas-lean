@@ -19,18 +19,26 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace PureTwenty
 open Matrix Polynomial
+/-- Integer coordinates $(x_0,x_1,x_2)$, read as $x_0+x_1a+x_2b$ in the basis $1,a,b$ with
+$a^3=20$ and $b=a^2/2$. -/
 public abbrev V := Fin 3 → ℤ
+/-- Product of coordinate vectors, using $a^2=2b$, $ab=10$ and $b^2=5a$. -/
 public def times (x y : V) : V := ![x 0*y 0+10*(x 1*y 2+x 2*y 1),x 0*y 1+x 1*y 0+5*x 2*y 2,
   x 0*y 2+x 2*y 0+2*x 1*y 1]
+/-- The coordinate vector of $1$. -/
 public def one : V := ![1,0,0]
+/-- `power z n` is the $n$th power of `z` under `times`, starting from `power z 0 = one`. -/
 public def power (z : V) : ℕ → V
   | 0 => one
   | n+1 => times z (power z n)
+/-- The matrix whose columns are the coordinate vectors of $1$, $z$ and $z^2$. -/
 public def triple (z : V) : Matrix (Fin 3) (Fin 3) ℤ :=
   fun i j => (![one,z,times z z]:Fin 3 → V) j i
+/-- The cubic form $2s^3-5t^3$ over a commutative ring. -/
 public def form {A : Type*} [CommRing A] (s t : A) := 2*s^3-5*t^3
 private lemma det (z : V) : (triple z).det = form (z 1) (z 2) := by
   rw [Matrix.det_fin_three]; simp [triple,one,times,form]; ring
+/-- `inSpan z w`: `w` is an integer combination of `one`, `z` and `times z z`. -/
 public def inSpan (z w : V) := ∃ a b c:ℤ,∀ i,w i=a*one i+b*z i+c*times z z i
 private lemma cube (z : V) : inSpan z (times z (times z z)) := by
   refine ⟨((z 0)*(z 0)*(z 0)+(10*(z 2))*(5*(z 2))*(z 2)+(10*(z 1))*(z 1)*(2*(z 1))-(z
@@ -49,6 +57,7 @@ private lemma included (z : V) (n : ℕ) : inSpan z (power z n) := by
   induction n with
   | zero => exact ⟨1,0,0,fun i => by simp [power]⟩
   | succ n h => exact closed z _ h
+/-- `generated z w`: `w` is a finite integer combination of the powers `power z k`. -/
 public def generated (z w : V) := ∃ n:ℕ,∃ c:ℕ → ℤ,w=∑ k ∈ Finset.range n,c k • power z k
 private lemma range (z w : V) (hg : generated z w) : ∃ a:V,(triple z).mulVec a=w := by
   obtain ⟨n,c,rfl⟩:=hg
@@ -67,9 +76,15 @@ private lemma notAll (z : V) (h : (triple z).det ≠ 1 ∧ (triple z).det ≠ -1
     ext i j; exact congrFun (ha (fun i => (1:Matrix (Fin 3) (Fin 3) ℤ) i j)) i
   have e:=congrArg Matrix.det eq; rw [Matrix.det_mul,Matrix.det_one] at e
   exact (Int.isUnit_iff.mp (IsUnit.of_mul_eq_one _ e)).elim h.1 h.2
+/-- The modulus $7^{e+1}$, for $e=0,1,2$. -/
 public def modulus (e : Fin 3) := 7^(e.val+1)
+/-- The table $18,0,6,9,9,6,0$, read at the residue of $c$ modulo $7$. -/
 public def expect (c : ℕ) := (![18,0,6,9,9,6,0]:Fin 7 → ℕ) (Fin.ofNat 7 c)
+/-- `indexClass m c s t`: $s$ and $t$ are not both divisible by $7$, and
+$2s^3 \equiv c+5t^3 \pmod m$. -/
 public abbrev indexClass (m c s t : ℕ) := (s%7≠0 ∨ t%7≠0) ∧ (2*s^3)%m=(c+5*t^3)%m
+/-- `fibers e c` counts the pairs $(s,t)$ with $0\le s,t<7^{e+1}$ such that
+`indexClass (modulus e) c s t` holds. -/
 public def fibers (e : Fin 3) (c : ℕ) := let n:=modulus e
 ∑ s ∈ Finset.range n,((Finset.range n).filter (fun t => indexClass n c s t)).card
 private def tSet (e : Fin 3) (u : Bool) (x : ℕ) := (Finset.range (modulus e)).filter fun t =>
