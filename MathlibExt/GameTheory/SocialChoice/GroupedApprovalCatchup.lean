@@ -25,8 +25,7 @@ open Finset
 the target. Other candidates belong to disjoint groups. In each group a ballot may withhold
 approval from at most one rival, approving all the others. A schedule of $m$ ballots is given
 by one list per group, of length at most $m$. Its $j$th entry is the rival omitted on ballot
-$j$, with no omission in trailing blank positions. Reordering ballots independently in a
-group has no effect on final approval totals.
+$j$, with no omission in trailing blank positions.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.6, p. 223, ranks candidates by their numbers
@@ -80,23 +79,23 @@ theorem feasible {G : Type*} {I : G → Type*} [∀ g, Fintype (I g)] [∀ g, De
     rw [← len g] at hm; rw [cnt g i] at *; omega
 
 /-- **The most expensive group determines the ballot threshold.** When the group set is
-finite and nonempty, the least number of new ballots obtaining lead $L$ over every rival
-is the maximum group deficit sum. This maximum is attained by a group even if all deficits
-vanish. It is not in general the sum across groups, since a single voter can withhold one
-approval independently in each group.
+finite and nonempty, some group $g_0$ has a deficit sum $\sum_i \max(0,b_{g_0 i}+L-s)$ at
+least that of every other group, and this largest group deficit sum is the least number of
+new ballots obtaining lead $L$ over every rival.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.6, p. 223, explains approval voting without
 the grouping restriction. The sharp least electorate addition is proved here. -/
 theorem threshold {G : Type*} [Finite G] [Nonempty G] {I : G → Type*} [∀ g, Fintype (I g)]
     [∀ g, DecidableEq (I g)] (s L : ℕ) (b : ∀ g, I g → ℕ) :
-    ∃ g₀ : G, IsLeast {m : ℕ | ∃ v : ∀ g, List (I g), Legal m v ∧
-      ∀ g i, b g i + (m - (v g).count i) + L ≤ s + m} (∑ i, (b g₀ i + L - s)) := by
+    ∃ g₀ : G, (∀ g, ∑ i, (b g i + L - s) ≤ ∑ i, (b g₀ i + L - s)) ∧
+      IsLeast {m : ℕ | ∃ v : ∀ g, List (I g), Legal m v ∧
+        ∀ g i, b g i + (m - (v g).count i) + L ≤ s + m} (∑ i, (b g₀ i + L - s)) := by
   classical
   let := Fintype.ofFinite G
   let d := fun g => ∑ i, (b g i + L - s)
   obtain ⟨k, _, top⟩ := exists_max_image univ d univ_nonempty
-  refine ⟨k, (feasible ..).2 (fun g => top g (mem_univ g)), ?_⟩
+  refine ⟨k, fun g => top g (mem_univ g), (feasible ..).2 (fun g => top g (mem_univ g)), ?_⟩
   intro m h; exact (feasible s L m b).1 h k
 
 end MathlibExt.GameTheory.GroupedApprovalCatchup
