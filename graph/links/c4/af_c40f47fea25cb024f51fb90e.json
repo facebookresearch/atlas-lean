@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/non-unital-vector/dense-nonunital-gnsvector-span.md"}], "id": "af_c40f47fea25cb024f51fb90e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveLinearMap.dense_nonunitalGNSVector_span"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/kesten-crossing-decay/kcd-horizontal-prob-le-box-mul-cross-pro.md"}], "id": "af_ea45bd22a70f52347d8c7c8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.kcd_horizontal_prob_le_box_mul_crossProb"}}]}

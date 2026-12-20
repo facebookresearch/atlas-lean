@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/standard-deontic-logic/valid-kd.md"}], "id": "af_7c2b537679b69a5678c100f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.Derivable.valid_KD"}}]}

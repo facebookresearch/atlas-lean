@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/path-to-spec.md"}], "id": "af_6589dbbd336a6e31f1a7298d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BreadthFirstSearch.BFSForest.pathTo?_spec"}}]}

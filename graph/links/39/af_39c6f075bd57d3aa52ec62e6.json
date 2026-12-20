@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/multiway-matching-and-connected-cuts/graph.md"}], "id": "af_39c6f075bd57d3aa52ec62e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.BalancedConnectedPartition.Graph"}}]}

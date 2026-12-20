@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/gistic-permutation-null-for-copy-number-scores/cluster-region-eq-icc.md"}], "id": "af_ed9f0b94d5ff1a12afb3d6c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.InterleavedBreakpoints.clusterRegion_eq_Icc"}}]}

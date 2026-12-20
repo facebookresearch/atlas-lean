@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/basis-vector-right-span-right-smul.md"}], "id": "af_7d4bb2bcbf05480a8bfc7dbb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.basisVectorRightSpan_right_smul"}}]}

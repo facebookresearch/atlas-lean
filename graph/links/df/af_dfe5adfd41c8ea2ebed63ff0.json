@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/continuous-ultimatum/is-subgame-perfect.md"}], "id": "af_dfe5adfd41c8ea2ebed63ff0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ContinuousUltimatum.IsSubgamePerfect"}}]}

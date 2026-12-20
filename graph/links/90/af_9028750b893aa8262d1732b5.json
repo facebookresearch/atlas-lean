@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/derivatives-of-determinants/has-deriv-at-det-one-add-smul.md"}], "id": "af_9028750b893aa8262d1732b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.hasDerivAt_det_one_add_smul"}}]}

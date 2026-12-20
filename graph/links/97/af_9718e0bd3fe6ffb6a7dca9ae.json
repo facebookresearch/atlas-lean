@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/integral-inv-mul-bar-deriv.md"}], "id": "af_9718e0bd3fe6ffb6a7dca9ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.integral_inv_mul_barDeriv"}}]}

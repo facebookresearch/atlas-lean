@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-filtered-colimits/is-weakly-contractible.md"}], "id": "af_66c912e27381a0b18b8bfdeb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityFilteredColimits.IsWeaklyContractible"}}]}

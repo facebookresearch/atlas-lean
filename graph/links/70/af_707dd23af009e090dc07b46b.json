@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/completeness-other-classes/semialgebraic-motion-planning/instance-round-trip.md"}], "id": "af_707dd23af009e090dc07b46b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.SemialgebraicInstance.instance_roundTrip"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-restriction-cohomology-maps/exact-cochain-unit.md"}], "id": "af_3d567419b00c5faf105589b8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeRestrictionCohomologyMaps.ExactCochainUnit"}}]}

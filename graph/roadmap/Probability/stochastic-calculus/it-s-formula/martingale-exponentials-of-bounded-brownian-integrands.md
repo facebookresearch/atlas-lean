@@ -1,6 +1,6 @@
 # Stochastic exponentials of bounded Brownian integrands are martingales
 
-Let $(\Omega,\mathcal A,Q)$ be a probability space with a filtration $(\mathcal F_t)_{t\ge0}$, let $d\ge1$, and let $X=(X^1,\ldots,X^d)$ be a $d$-dimensional $(\mathcal F_t)$-[Brownian motion](../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md) with $X_0=0$. Let $G=(G^1,\ldots,G^d)$ be an $\mathbb R^d$-valued [progressive](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) process that is uniformly bounded on every finite interval: for every $t\ge0$ there is a constant $c_t<\infty$ with $|G_s(\omega)|\le c_t$ for all $s\in[0,t]$ and all $\omega\in\Omega$. Put
+Let $(\Omega,\mathcal A,Q)$ be a probability space with a filtration $(\mathcal F_t)_{t\ge0}$, let $d\ge1$, and let $X=(X^1,\ldots,X^d)$ be a $d$-dimensional $(\mathcal F_t)$-[Brownian motion](../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md) with $X_0=0$. Let $G=(G^1,\ldots,G^d)$ be an $\mathbb R^d$-valued [progressive](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) process that is uniformly bounded on every finite interval: for every $t\ge0$ there is a constant $c_t<\infty$ with $|G_s(\omega)|\le c_t$ for all $s\in[0,t]$ and all $\omega\in\Omega$. Put
 
 $$L_t=\int_0^tG_s\cdot dX_s=\sum_{k=1}^d\int_0^tG^k_s\,dX^k_s,\qquad t\ge0,$$
 
@@ -16,7 +16,7 @@ is a [martingale](../../martingales/martingales-submartingales-and-supermartinga
 
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
 - [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
-- [Multidimensional Brownian motion](../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Localized Itô integral and integrals up to stopping times](../it-integral/localized-ito-integral-and-integrals-up-to-stopp.md)
 - [Local martingales and localization](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)

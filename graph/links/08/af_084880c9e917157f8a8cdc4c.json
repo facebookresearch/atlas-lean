@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/real-functions/absolutely-continuous-functions/integral-mul-integral-swap.md"}], "id": "af_084880c9e917157f8a8cdc4c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.IndefiniteIntegral.integral_mul_integral_swap"}}]}
