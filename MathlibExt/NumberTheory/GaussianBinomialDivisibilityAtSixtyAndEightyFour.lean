@@ -118,8 +118,12 @@ $4,16,17$. The largest number of distinct cyclotomic factors is 45 at 60, attain
 only at 29, and 61 at 84, attained at 37 and 41. The factor $\Phi_d$ occurs once
 precisely when $\lfloor n/d\rfloor>\lfloor k/d\rfloor+\lfloor(n-k)/d\rfloor$.
 
-Source: M. Ram Murty, *Unimodal sequences: From Isaac Newton to June Huh*,
-[§5, eqs. (5)–(6), pp. 5–6](https://www.queensu.ca/academia/ram-murty/sites/acadmurtwww/files/uploaded_files/Papers/unimodal.pdf#page=6). -/
+Source: M. Ram Murty, *Unimodal sequences: From Isaac Newton to June Huh*, *International
+Journal of Number Theory* (2024), DOI 10.1142/S1793042124300011,
+[§5, eqs. (5)–(6), pp. 5–6](https://www.queensu.ca/academia/ram-murty/sites/acadmurtwww/files/uploaded_files/Papers/unimodal.pdf#page=6).
+The source supplies the definition (5) of the Gaussian binomial coefficient and its
+recurrence (6). The cyclotomic factorization criterion, the divisibility pairs and chains and
+the factor counts are derived here. -/
 public theorem divisibility_chains_among_gaussian_coefficients_at_sixty_and_eighty_four :
     (∀ (b:Bool) (i:I b), G b i=∏ d∈orders b i,Polynomial.cyclotomic d ℚ) ∧
     (∀ (b:Bool) (i j:I b), G b i∣G b j ↔ divides b i j=true) ∧
