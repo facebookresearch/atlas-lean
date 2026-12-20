@@ -13,7 +13,7 @@ In particular, the boundary integral tends to zero as $\varepsilon\downarrow0$.
 
 - [Real $n$-space with the Euclidean norm](../../radial-sobolev-embedding/rn.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Proof
 
