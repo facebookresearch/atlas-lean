@@ -16,7 +16,8 @@ import Mathlib.Tactic
 /-!
 # Maximal compound increments behind contaminated batch histograms
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independently repeated experiments. The three-arm
 polynomial identification criterion is local.
 -/
@@ -33,7 +34,8 @@ added to every arm. For independent increments, a batch of size $j$ contributes 
 $j$th power of $g$. Their sum and the background give the recorded polynomial. The
 formula also applies to signed polynomial weights.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan uses independently repeated samples. The unknown batch design
 and shared-background model are defined here. -/
 noncomputable def record (z a g : ℚ[X]) := z+a.comp g
@@ -59,7 +61,8 @@ of degrees forces $h=g$. No regularity of either derivative contrast is required
 the competitor. Thus in a finite law model the data select the maximum primitive support
 endpoint even in the presence of an arbitrary shared additive nuisance histogram.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+*Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan considers independent repeated trials. The comparison of
 hidden compound laws using three background-contaminated histograms is local. -/
 theorem maximal (a b c A B C' g h z Z : ℚ[X]) (g0 : g.eval 0 = 0) (g1 : g.eval 1 = 1)
