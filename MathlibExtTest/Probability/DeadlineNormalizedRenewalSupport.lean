@@ -20,7 +20,7 @@ open MathlibExt.Probability.DeadlineNormalizedRenewalSupport
 
 example : ¬∃ p<1, fits 2 (fun k ↦ if k=0 then 1 else 0) p := by
   intro fit
-  have c := (criterion 2 (by decide) (fun k ↦ if k=0 then 1 else 0)
+  have c := (criterion 2 (fun k ↦ if k=0 then 1 else 0)
     (by intro i _; split <;> norm_num) (by norm_num [Fin.sum_univ_succ])).1.1 fit
   have z := c 0 0 (by decide) (by norm_num) (by norm_num)
   norm_num at z

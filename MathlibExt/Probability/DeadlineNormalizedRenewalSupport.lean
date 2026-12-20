@@ -50,17 +50,16 @@ decreasing_by exact i.isLt
 
 /-- **A deadline-conditioned histogram can conceal misses exactly on an additively closed support.**
 Let $h$ be a nonnegative unit histogram of recorded positive gaps through deadline
-$M≥2$, with no pass rate. Some genuine retention probability strictly below one fits
+$M$, with no pass rate. Some genuine retention probability strictly below one fits
 exactly when the sum of any two supported gap lengths is supported whenever it is
 within the deadline. In that case every retention probability in an open interval
 immediately below one fits the very same normalized data, with possibly different
 primitive gap laws. No assumption is made that the first or the last bin is positive.
-The proof does not need the two-tick minimum; it specifies a nontrivial deadline.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.2, Theorem 4.17, p. 93. Vadhan studies the avoidance of a set along a walk. The support
 obstruction and the interval of possible recording rates under censoring are proved here. -/
-theorem criterion (M : ℕ) (_two : 2 ≤ M) (h : ℕ → ℝ) (non : ∀ i < M, 0 ≤ h i)
+theorem criterion (M : ℕ) (h : ℕ → ℝ) (non : ∀ i < M, 0 ≤ h i)
     (mass : (∑ i : Fin M, h i) = 1) :
     let closed := ∀ i j, i+j+1<M → 0<h i → 0<h j → 0<h (i+j+1)
     ((∃ p<1,fits M h p) ↔ closed) ∧
