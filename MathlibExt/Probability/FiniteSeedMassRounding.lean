@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic
+import MathlibExt.Algebra.Order.BigOperators.LargestTerms
 
 /-!
 # Optimal fixed-seed mass rounding
@@ -27,35 +28,23 @@ open Finset
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- **Shortfall in seed counts.** For real target counts and a nonnegative integer allocation,
-add all positive shortfalls. If both vectors have total $B>0$, dividing by $B$ gives the
-statistical distance between target masses and realized frequencies.
+add all positive shortfalls: the value is $\sum_i \max(x_i - c_i, 0)$. When the targets are
+nonnegative and both vectors have the same total $B>0$, dividing by $B$ gives the statistical
+distance between the laws $x/B$ and $c/B$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.2, p. 41; §6.1.1, Definition 6.2 and Lemma 6.3(7), p. 169. Lemma 6.3 gives the
 half-norm interpretation. This rescaling is in units of individual seeds. -/
 noncomputable def shortfall (x : I → ℝ) (c : I → ℕ) := ∑ i, max (x i-c i) 0
 
-omit [Fintype I] [DecidableEq I] in
-private lemma select (r : I → ℝ) (U : Finset I) (k : ℕ) (hk : k ≤ U.card) :
-    ∃ S ⊆ U, S.card=k ∧ ∀ i ∈ S, ∀ j ∈ U, j ∉ S → r j ≤ r i := by
-  classical
-  induction k generalizing U with
-  | zero => exact ⟨∅,empty_subset _,rfl,by simp⟩
-  | succ k ih =>
-    obtain ⟨i,hi,top⟩ := U.exists_max_image r (card_pos.mp (by omega))
-    obtain ⟨T,sub,sz,ord⟩ := ih (U.erase i) (by rw [card_erase_of_mem hi]; omega)
-    have ni : i ∉ T := fun h ↦ notMem_erase _ _ (sub h)
-    refine ⟨insert i T,insert_subset hi (sub.trans (erase_subset ..)),by simp [ni,sz],?_⟩
-    intro z hz j hj nj; rcases mem_insert.mp hz with rfl|hz
-    · exact top j hj
-    · exact ord z hz j (mem_erase.mpr ⟨fun e ↦ nj (by simp [e]),hj⟩)
-        (fun h ↦ nj (mem_insert_of_mem h))
-
-/-- **Largest remainders minimize statistical distance.** Give a finite output alphabet
-nonnegative real target counts summing to an integer budget. There is a feasible count table
-obtained by rounding up a set of the largest remainders and leaving all other floors unchanged.
-It minimizes shortfall over *every* nonnegative integer count table of the same total, not
-just floor-or-ceiling competitors. Tied remainders may be resolved arbitrarily.
+/-- **Largest remainders minimize statistical distance.** On a finite alphabet let the
+targets $x_i$ be nonnegative reals summing to a natural number $B$ (possibly $0$), with floors
+$f_i = \lfloor x_i \rfloor$ and remainders $r_i = x_i - f_i$. There is a set $S$ of outcomes
+with $r_j \le r_i$ whenever $i \in S$ and $j \notin S$ (ties are allowed in this condition)
+such that the count table $c_i = f_i + [i \in S]$ has total $B$, has shortfall exactly
+$\sum_{i \notin S} r_i$, and has shortfall at most that of every natural-number count table of
+total $B$. When $B > 0$, dividing the shortfall by $B$ gives the statistical distance (see
+`shortfall`).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.2, p. 41; §6.1.1, Definition 6.2 and Lemma 6.3(7), p. 169. Problem 2.2 asks about
@@ -79,8 +68,7 @@ theorem optimal (B : ℕ) (x : I → ℝ) (hx : ∀ i, 0 ≤ x i) (hB : ∑ i, x
     rw [hB,sum_add_distrib] at e; simp only [sum_const,card_univ,nsmul_eq_mul,mul_one] at e
     have b : B ≤ (∑ i, f i) + Fintype.card I := by exact_mod_cast e
     dsimp [k]; omega
-  obtain ⟨S,_,sz,ord⟩ := select r univ k (by simpa using hk)
-  have sep : ∀ i ∈ S, ∀ j ∉ S, r j ≤ r i := fun i h j ↦ ord i h j (mem_univ _)
+  obtain ⟨S, sz, sep⟩ := Finset.exists_card_eq_forall_le r hk
   refine ⟨S,sep,?_⟩; intro c
   have sumc : ∑ i, c i = B := by dsimp [c]; rw [sum_add_distrib,sum_boole]; simp [sz,k,low]
   have frac i : 0 ≤ r i ∧ r i ≤ 1 := ⟨sub_nonneg.mpr (hi i),by dsimp [r]; linarith [upper i]⟩
