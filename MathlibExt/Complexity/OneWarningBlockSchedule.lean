@@ -15,7 +15,7 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Finset
 
-private theorem tailSum (n h : ℕ) (_hn : h ≤ n) (f : ℕ → ℝ) :
+private theorem tailSum (n h : ℕ) (f : ℕ → ℝ) :
     (∑ j∈range n,if h≤j then f j else 0)=∑ j∈Ico h n,f j := by
   rw [←sum_filter]; congr 1; ext x; simp [and_comm]
 
@@ -24,26 +24,22 @@ private theorem priorSum (n h : ℕ) (hn : h ≤ n) (f : ℕ → ℝ) :
   rw [←sum_filter]; congr 1; ext x; simp only [mem_filter,mem_range]; omega
 
 /-- **A pipeline that tolerates one warning optimally keeps its second job class together.**
-Two fixed job inventories, of sizes $m,n\ge2$, may be interleaved. Each attempt earns
-the positive fee of its class. It can finish cleanly, issue a warning, or stop the run.
+Two fixed job inventories, of sizes $m$ and $n\ge2$, may be interleaved. Each attempt earns
+the fee of its class. It can finish cleanly, issue a warning, or stop the run.
 The first warning is tolerated and the second stops the run. Outcomes are independent.
-The two clean probabilities are $p,q>0$, and warning probabilities are $pr,qs>0$,
-with the remaining risks nonnegative. If $B(1-p)>A(1-q)$ for fees $A,B$, there is
-an optimal schedule with all jobs of class B consecutive, and splitting B into separate
-blocks is strictly suboptimal. After $i$ A jobs, putting the next A before rather than
-after the whole B block gains $p^i F_i$.
+The two clean probabilities are $p,q>0$, and warning probabilities are $pr,qs>0$.
+If $B(1-p)>A(1-q)$ for fees $A,B$, there is an optimal schedule with all jobs of class B
+consecutive, and splitting B into separate blocks is strictly suboptimal. After $i$ A jobs,
+putting the next A before rather than after the whole B block gains $p^i F_i$.
 An optimal cutoff puts all positive gains before the block, all negative ones after;
 a zero gain allows either endpoint. To describe a schedule, $h_i$ counts earlier B jobs
 at A job $i$ and $l_j$ counts earlier A jobs at B job $j$, with both indices from zero.
-The proof does not use $m\ge2$, $p(1+r)\le1$, $q(1+s)\le1$, $A>0$, or $B>0$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent finite job outcomes. The
 block optimum, cutoff and strict penalty for splitting the block are proved here. -/
-theorem one_warning_block_schedule (m n : ℕ) (_hm : 2 ≤ m) (hn : 2 ≤ n) (p q r s A B : ℝ)
-    (pp : 0 < p) (pq : 0 < q) (pr : 0 < r) (ps : 0 < s) (_riskA : p * (1 + r) ≤ 1)
-    (_riskB : q * (1 + s) ≤ 1) (_paidA : 0 < A) (_paidB : 0 < B)
-    (cross : A * (1 - q) < B * (1 - p)) :
+theorem one_warning_block_schedule (m n : ℕ) (hn : 2 ≤ n) (p q r s A B : ℝ)
+    (pp : 0 < p) (pq : 0 < q) (pr : 0 < r) (ps : 0 < s) (cross : A * (1 - q) < B * (1 - p)) :
     let alive := fun (i j : ℕ) => p^i*q^j*(1+(i:ℝ)*r+(j:ℝ)*s)
     let value := fun (h l : ℕ → ℕ) => (∑ i∈range m,A*alive i (h i))+(∑ j∈range n,B*alive (l j) j)
     let ok := fun (h l : ℕ → ℕ) => (∀ i<m,h i≤n) ∧ (∀ j<n,l j≤m) ∧
@@ -99,7 +95,7 @@ theorem one_warning_block_schedule (m n : ℕ) (_hm : 2 ≤ m) (hn : 2 ≤ n) (p
     have square i j : a i j+b i j=p^i*(q^j*g i j) := by
       dsimp only [a,b,costA,costB,alive,g,delta]; push_cast; rw [pow_succ,pow_succ]; ring
     have ascore i (hi : i<m) : costA i (h i)-costA i n=∑ j∈range n,if h i≤j then a i j else 0 := by
-      rw [tailSum _ _ (hL.1 i hi),sum_Ico_eq_sub _ (hL.1 i hi)]
+      rw [tailSum,sum_Ico_eq_sub _ (hL.1 i hi)]
       dsimp only [a]; rw [sum_range_sub',sum_range_sub']; ring
     have bscore j (hj : j<n) : costB (l j) j-costB 0 j=∑ i∈range m,if h i≤j then b i j else 0 := by
       calc _ = ∑ i∈range m,if i<l j then b i j else 0 := by
@@ -111,7 +107,7 @@ theorem one_warning_block_schedule (m n : ℕ) (_hm : 2 ≤ m) (hn : 2 ≤ n) (p
     have row i (hi : i∈range m) :
         (∑ j∈range n,if h i≤j then a i j else 0)+(∑ j∈range n,if h i≤j then b i j else 0)=
         p^i*tail i (h i) := by
-      rw [←sum_add_distrib]; dsimp only [tail]; rw [mul_sum,←tailSum _ _ (hL.1 i (mem_range.mp hi))]
+      rw [←sum_add_distrib]; dsimp only [tail]; rw [mul_sum,←tailSum]
       apply sum_congr rfl; intro j _; split_ifs <;> simp_all only [add_zero]
     have t := sum_congr rfl row; rw [sum_add_distrib] at t
     dsimp only [value,base,costA,costB] at aa bb ⊢; linarith only [aa,bb,t]
