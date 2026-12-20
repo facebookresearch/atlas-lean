@@ -19,8 +19,8 @@ namespace TerminalTests
 
 /-- **A subset automaton with a chosen final-set predicate.**
 After the input word has been read, test its entire reachable set against the predicate.
-All three tests below use this same transition function. Empty reachable sets are tested
-literally, without a requirement that any run survive.
+The predicate may be any test on sets of states. Empty reachable sets are tested literally,
+without a requirement that any run survive.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 Exercise 2(a–c), pp. 15–16,
@@ -28,25 +28,6 @@ Exercise 2(a–c), pp. 15–16,
 deterministic subset construction with a new final-state test. -/
 def detector {A Q : Type*} (M : NFA A Q) (P : Set Q → Prop) : DFA A (Set Q) :=
   { M.toDFA with accept := {S | P S} }
-
-/-- **Covering, containment and exact agreement are all regular acceptance tests.**
-For a finite-state NFA and a word $w$, let $S$ be its reachable set and $F$ its final set.
-The three languages testing $F⊆S$, $S⊆F$, or $S=F$ are regular, including when either
-set is empty. None of the predicates means simply that some run accepts.
-
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
-Exercise 2(a–c), pp. 15–16,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks
-for regularity for these three predicates. -/
-theorem regular_tests {A : Type*} {Q : Type} [Finite Q] (M : NFA A Q) :
-    Language.IsRegular {w | M.accept ⊆ M.eval w} ∧
-    Language.IsRegular {w | M.eval w ⊆ M.accept} ∧
-    Language.IsRegular {w | M.eval w = M.accept} := by
-  classical
-  let _ := Fintype.ofFinite Q
-  have test (P : Set Q → Prop) : Language.IsRegular {w | P (M.eval w)} :=
-    ⟨Set Q,inferInstance,detector M P,rfl⟩
-  exact ⟨test (M.accept ⊆ ·),test (· ⊆ M.accept),test (· = M.accept)⟩
 
 /-- **A relation-letter NFA whose exact-target language distinguishes every subset.**
 A letter is an arbitrary transition relation on $Q$. Start at $s$ and use no final states.

@@ -18,4 +18,4 @@ example : [kill] ∈ (detector M (· = ∅)).accepts := by
   change M.stepSet {false} kill = ∅; rw [NFA.stepSet_singleton]; rfl
 example : [] ∉ (detector M (· = ∅)).accepts := by change ¬({false} : Set Bool) = ∅; simp
 example : [] ∈ (detector M (M.accept ⊆ ·)).accepts := Set.empty_subset _
-example := regular_tests M
+example := separates false
