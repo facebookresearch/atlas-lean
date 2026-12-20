@@ -19,6 +19,8 @@ How far can an ordinary derivation be continued as the first coefficient of a mu
 - [Detecting leaps on a quotient by logarithmic integrability](leaps-on-a-quotient.md)
 - [Extension by one when the length is invertible in the base](invertible-length.md)
 - [The first nonpower multiples in the prime-characteristic induction](initial-nonpower-multiples.md)
+- [Finite higher derivations are determined by their coefficients on polynomial variables](finite-higher-derivations-determined-by-variables.md) — agreement on the variables through the given length forces agreement on every polynomial.
+- [Prescribing the coefficients of an infinite higher derivation on polynomial variables](prescribing-infinite-coefficients-on-variables.md) — arbitrary positive-order values on the variables are realized by an infinite sequence.
 
 ## The prime-characteristic obstruction
 
