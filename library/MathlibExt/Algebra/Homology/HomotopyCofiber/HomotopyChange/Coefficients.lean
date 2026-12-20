@@ -90,6 +90,8 @@ def coefficientNullHomotopy {α : G ⟶ K} (h : Homotopy (φ ≫ α) 0) :
   (Homotopy.ofEq (FH.map_comp φ α).symm).trans
     ((H.mapHomotopy h).trans (Homotopy.ofEq (by simp only [Functor.map_zero])))
 
+omit [DecidableRel c.Rel] [HasHomotopyCofiber φ]
+    [HasHomotopyCofiber (FH.map φ)] in
 /-- The mapped nullhomotopy has exactly the mapped original components.
 Source: derived here. -/
 theorem coefficientNullHomotopy_hom {α : G ⟶ K} (h : Homotopy (φ ≫ α) 0) (i j : ι) :
@@ -114,9 +116,9 @@ theorem desc_coefficients (α : G ⟶ K) (h : Homotopy (φ ≫ α) 0) :
     rw [← H.map_comp, inrX_desc_f, ← Category.assoc, coefficient_inrX_hom, inrX_desc_f]
     rfl
 
-/-- The native cofiber comparisons intertwine the original and mapped
-homotopy-change maps. No faithfulness or exactness is required.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. The native cofiber comparisons
+intertwine the original and mapped homotopy-change maps. No faithfulness or exactness is
+required. Source: derived here. -/
 theorem homotopyChangeMap_coefficients (h : Homotopy φ ψ) (hc : ∀ j, ∃ i, c.Rel i j) :
     FH.map (homotopyChangeMap h hc) ≫ (mapHomologicalComplexObjIso ψ H).hom =
       (mapHomologicalComplexObjIso φ H).hom ≫ homotopyChangeMap (H.mapHomotopy h) hc := by
@@ -130,7 +132,7 @@ theorem homotopyChangeMap_coefficients (h : Homotopy φ ψ) (hc : ∀ j, ∃ i, 
       _ = H.map (inlX φ i j hji ≫ (homotopyChangeMap h hc).f j) ≫
           (mapHomologicalComplexObjIso ψ H).hom.f j := by rw [H.map_comp, Category.assoc]
       _ = H.map (h.hom i j) ≫ inrX (FH.map ψ) j + inlX (FH.map ψ) i j hji := by
-        rw [inlX_homotopyChangeMap, H.map_add, H.map_comp, add_comp,
+        rw [inlX_homotopyChangeMap, H.map_add, H.map_comp, Preadditive.add_comp,
           Category.assoc, coefficient_inrX_hom, coefficient_inlX_hom]
       _ = inlX (FH.map φ) i j hji ≫ (homotopyChangeMap (H.mapHomotopy h) hc).f j := by
         rw [inlX_homotopyChangeMap]
@@ -167,8 +169,9 @@ theorem map_loopDescent_eq_zero_iff (k : Homotopy (0 : F ⟶ K) 0) :
       rw [← H.map_comp, inrX_loopDescent, H.map_zero]
       simp only [zero_f, comp_zero]
 
-/-- The same criterion detects exactly when coefficients identify two
-descents having the same restriction. Source: derived here. -/
+/-- An additive coefficient functor identifies two descents with the same target restriction
+exactly when every mapped difference of their nullhomotopy components vanishes: `H.map (k.hom i
+j - h.hom i j) = 0` for all i and j. Source: derived here. -/
 theorem map_desc_eq_iff (α : G ⟶ K) (h k : Homotopy (φ ≫ α) 0) :
     FH.map (desc φ α h) = FH.map (desc φ α k) ↔
       ∀ i j, H.map (k.hom i j - h.hom i j) = 0 := by
@@ -179,8 +182,9 @@ theorem map_desc_eq_iff (α : G ⟶ K) (h k : Homotopy (φ ≫ α) 0) :
   change (∀ i j, H.map (-h.hom i j + k.hom i j) = 0) ↔ _
   simp only [sub_eq_add_neg, add_comm]
 
-/-- The coefficient functor identifies two homotopy-change maps precisely
-when it identifies every homotopy component. Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. The coefficient functor
+identifies two homotopy-change maps precisely when it identifies every homotopy component.
+Source: derived here. -/
 theorem map_homotopyChangeMap_eq_iff (h k : Homotopy φ ψ) (hc : ∀ j, ∃ i, c.Rel i j) :
     FH.map (homotopyChangeMap h hc) = FH.map (homotopyChangeMap k hc) ↔
       ∀ i j, H.map (h.hom i j) = H.map (k.hom i j) := by

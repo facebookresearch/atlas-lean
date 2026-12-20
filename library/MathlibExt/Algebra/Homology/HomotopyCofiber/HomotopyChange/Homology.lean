@@ -39,29 +39,30 @@ variable {ι : Type w} {c : ComplexShape ι} [DecidableRel c.Rel]
 variable {F G K : HomologicalComplex C c} {φ ψ : F ⟶ G}
 variable [HasHomotopyCofiber φ] [HasHomotopyCofiber ψ]
 
-/-- The homology isomorphism induced by the actual cofiber change isomorphism.
-Only these two homology objects are required. Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. The homology isomorphism
+induced by the actual cofiber change isomorphism. Only these two homology objects are required.
+Source: derived here. -/
 def homotopyChangeHomologyIso (h : Homotopy φ ψ) (hc : ∀ j, ∃ i, c.Rel i j) (i : ι)
     [(homotopyCofiber φ).HasHomology i] [(homotopyCofiber ψ).HasHomology i] :
     (homotopyCofiber φ).homology i ≅ (homotopyCofiber ψ).homology i :=
   (HomotopyEquiv.ofIso (homotopyChangeIso h hc)).toHomologyIso i
 
-/-- The forward homology map is the map of the explicit shear.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. The forward homology map is
+the map of the explicit shear. Source: derived here. -/
 @[simp] theorem homotopyChangeHomologyIso_hom (h : Homotopy φ ψ)
     (hc : ∀ j, ∃ i, c.Rel i j) (i : ι)
     [(homotopyCofiber φ).HasHomology i] [(homotopyCofiber ψ).HasHomology i] :
     (homotopyChangeHomologyIso h hc i).hom = homologyMap (homotopyChangeMap h hc) i := rfl
 
-/-- The inverse homology map is induced by the reversed homotopy.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. The inverse homology map is
+induced by the reversed homotopy. Source: derived here. -/
 @[simp] theorem homotopyChangeHomologyIso_inv (h : Homotopy φ ψ)
     (hc : ∀ j, ∃ i, c.Rel i j) (i : ι)
     [(homotopyCofiber φ).HasHomology i] [(homotopyCofiber ψ).HasHomology i] :
     (homotopyChangeHomologyIso h hc i).inv = homologyMap (homotopyChangeMap h.symm hc) i := rfl
 
-/-- Taking homology retains the ordered composition of homotopies.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. Taking homology retains the
+ordered composition of homotopies. Source: derived here. -/
 theorem homologyMap_homotopyChangeMap_trans {χ : F ⟶ G} [HasHomotopyCofiber χ]
     (h : Homotopy φ ψ) (k : Homotopy ψ χ) (hc : ∀ j, ∃ i, c.Rel i j) (i : ι)
     [(homotopyCofiber φ).HasHomology i] [(homotopyCofiber ψ).HasHomology i]
@@ -91,9 +92,10 @@ section Coefficients
 
 variable {D : Type u'} [Category.{v'} D] [Preadditive D] (H : C ⥤ D) [H.Additive]
 
-/-- An additive coefficient functor preserves the explicit chain isomorphism
-and therefore its degreewise homology isomorphism, without exactness.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. First map both cofiber
+complexes and their explicit chain isomorphism by the additive coefficient functor, then take
+degreewise homology of those mapped complexes in the target category. Only the two mapped
+complexes are required to have homology in the selected degree. Source: derived here. -/
 def mappedHomotopyChangeHomologyIso (h : Homotopy φ ψ) (hc : ∀ j, ∃ i, c.Rel i j) (i : ι)
     [((H.mapHomologicalComplex c).obj (homotopyCofiber φ)).HasHomology i]
     [((H.mapHomologicalComplex c).obj (homotopyCofiber ψ)).HasHomology i] :

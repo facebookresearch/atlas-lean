@@ -37,8 +37,9 @@ variable {ι : Type w} {c : ComplexShape ι} [DecidableRel c.Rel]
 variable {F G K L : HomologicalComplex C c} {φ ψ : F ⟶ G}
 variable [HasHomotopyCofiber φ] [HasHomotopyCofiber ψ]
 
-/-- Changing φ to ψ bijects the nullhomotopies of their composites with α.
-The inverse uses the reversed homotopy. Source: derived here. -/
+/-- A homotopy h from φ to ψ transports a nullhomotopy of `ψ ≫ α` to one of `φ ≫ α` by prepending h
+postcomposed with α. The inverse prepends the reversed homotopy postcomposed with α. These two
+operations are inverse bijections on the specified nullhomotopy data. Source: derived here. -/
 def nullHomotopyChangeEquiv (h : Homotopy φ ψ) (α : G ⟶ K) :
     Homotopy (ψ ≫ α) 0 ≃ Homotopy (φ ≫ α) 0 where
   toFun k := (h.compRight α).trans k
@@ -54,8 +55,8 @@ def nullHomotopyChangeEquiv (h : Homotopy φ ψ) (α : G ⟶ K) :
       Preadditive.neg_comp]
     abel
 
-/-- Precomposing a descent with the cofiber change map transports exactly
-its chosen nullhomotopy. Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. Precomposing a descent with
+the cofiber change map transports exactly its chosen nullhomotopy. Source: derived here. -/
 theorem homotopyChangeMap_desc (h : Homotopy φ ψ) (hc : ∀ j, ∃ i, c.Rel i j)
     (α : G ⟶ K) (k : Homotopy (ψ ≫ α) 0) :
     homotopyChangeMap h hc ≫ desc ψ α k = desc φ α (nullHomotopyChangeEquiv h α k) := by
@@ -94,13 +95,14 @@ theorem desc_postcomp (α : G ⟶ K) (h : Homotopy (φ ≫ α) 0) (u : K ⟶ L) 
     rw [← Category.assoc, inrX_desc_f, inrX_desc_f]
     rfl
 
-/-- The sum of two nullhomotopies nullhomotopes the sum of target maps.
-Both endpoint casts have zero homotopy components. Source: derived here. -/
+/-- Nullhomotopies of `φ ≫ α` and `φ ≫ β` combine to nullhomotope `φ ≫ (α + β)`. The endpoint
+identifications contribute zero homotopy components. Source: derived here. -/
 def addNullHomotopy {α β : G ⟶ K} (h : Homotopy (φ ≫ α) 0)
     (k : Homotopy (φ ≫ β) 0) : Homotopy (φ ≫ (α + β)) 0 :=
   (Homotopy.ofEq (by simp only [Preadditive.comp_add])).trans
     ((h.add k).trans (Homotopy.ofEq (by simp only [add_zero])))
 
+omit [DecidableRel c.Rel] [HasHomotopyCofiber φ] in
 /-- Addition of nullhomotopies adds their components, with no extra term.
 Source: derived here. -/
 theorem addNullHomotopy_hom {α β : G ⟶ K} (h : Homotopy (φ ≫ α) 0)

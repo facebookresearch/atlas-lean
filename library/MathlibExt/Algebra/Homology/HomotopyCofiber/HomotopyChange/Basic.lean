@@ -39,22 +39,25 @@ variable {ι : Type w} {c : ComplexShape ι} [DecidableRel c.Rel]
 variable {F G : HomologicalComplex C c} {φ ψ : F ⟶ G}
 variable [HasHomotopyCofiber φ] [HasHomotopyCofiber ψ]
 
-/-- The given homotopy and the native inclusion nullhomotopy concatenate
-to nullhomotope φ followed by the target inclusion of ψ.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. Postcompose the given homotopy
+from φ to ψ with the target inclusion of ψ, then concatenate it with the native inclusion
+nullhomotopy of ψ. This gives a nullhomotopy of `φ ≫ inr ψ`. Source: derived here. -/
 def homotopyChangeNull (h : Homotopy φ ψ) (hc : ∀ j, ∃ i, c.Rel i j) :
     Homotopy (φ ≫ inr ψ) 0 :=
   (h.compRight (inr ψ)).trans (inrCompHomotopy ψ hc)
 
-/-- The cofiber map obtained by descending the actual target inclusion.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. Descend the actual target
+inclusion of ψ using the given homotopy from φ to ψ postcomposed with that inclusion and
+concatenated with the native canonical inclusion nullhomotopy of ψ. This specifies the change
+map from the cofiber of φ to the cofiber of ψ. Source: derived here. -/
 def homotopyChangeMap (h : Homotopy φ ψ) (hc : ∀ j, ∃ i, c.Rel i j) :
     homotopyCofiber φ ⟶ homotopyCofiber ψ :=
   desc φ (inr ψ) (homotopyChangeNull h hc)
 
-/-- At an adjacent pair, the nullhomotopy is the sum of the given homotopy
-followed by the target inclusion and the shifted-source inclusion.
-Source: derived here. -/
+omit [HasHomotopyCofiber φ] in
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. At an adjacent pair, the
+nullhomotopy is the sum of the given homotopy followed by the target inclusion and the
+shifted-source inclusion. Source: derived here. -/
 theorem homotopyChangeNull_hom (h : Homotopy φ ψ) (hc : ∀ j, ∃ i, c.Rel i j)
     (i j : ι) (hji : c.Rel j i) :
     (homotopyChangeNull h hc).hom i j =
@@ -63,39 +66,39 @@ theorem homotopyChangeNull_hom (h : Homotopy φ ψ) (hc : ∀ j, ∃ i, c.Rel i 
   rw [inrCompHomotopy_hom]
   rfl
 
-/-- The map fixes the target inclusion.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. The map fixes the target
+inclusion. Source: derived here. -/
 @[reassoc] theorem inr_homotopyChangeMap (h : Homotopy φ ψ)
     (hc : ∀ j, ∃ i, c.Rel i j) :
     inr φ ≫ homotopyChangeMap h hc = inr ψ := by
   exact inr_desc φ (inr ψ) (homotopyChangeNull h hc)
 
-/-- The target summand is unchanged in each degree.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. The target summand is
+unchanged in each degree. Source: derived here. -/
 @[reassoc] theorem inrX_homotopyChangeMap (h : Homotopy φ ψ)
     (hc : ∀ j, ∃ i, c.Rel i j) (j : ι) :
     inrX φ j ≫ (homotopyChangeMap h hc).f j = inrX ψ j := by
   exact inrX_desc_f φ (inr ψ) (homotopyChangeNull h hc) j
 
-/-- The shifted-source summand acquires exactly the component of h.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. The shifted-source summand
+acquires exactly the component of h. Source: derived here. -/
 @[reassoc] theorem inlX_homotopyChangeMap (h : Homotopy φ ψ)
     (hc : ∀ j, ∃ i, c.Rel i j) (i j : ι) (hji : c.Rel j i) :
     inlX φ i j hji ≫ (homotopyChangeMap h hc).f j =
       h.hom i j ≫ inrX ψ j + inlX ψ i j hji := by
   rw [homotopyChangeMap, inlX_desc_f, homotopyChangeNull_hom]
 
-/-- Reading the target component after the shifted-source inclusion
-recovers h, without quotienting by homotopy.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. Reading the target component
+after the shifted-source inclusion recovers h, without quotienting by homotopy. Source: derived
+here. -/
 @[reassoc] theorem inlX_homotopyChangeMap_sndX (h : Homotopy φ ψ)
     (hc : ∀ j, ∃ i, c.Rel i j) (i j : ι) (hji : c.Rel j i) :
     inlX φ i j hji ≫ (homotopyChangeMap h hc).f j ≫ sndX ψ j = h.hom i j := by
   rw [← Category.assoc, inlX_homotopyChangeMap, Preadditive.add_comp, Category.assoc,
     inrX_sndX, Category.comp_id, inlX_sndX, add_zero]
 
-/-- The shifted-source projection is also unchanged.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. The shifted-source projection
+is also unchanged. Source: derived here. -/
 @[reassoc] theorem homotopyChangeMap_fstX (h : Homotopy φ ψ)
     (hc : ∀ j, ∃ i, c.Rel i j) (j i : ι) (hji : c.Rel j i) :
     (homotopyChangeMap h hc).f j ≫ fstX ψ j i hji = fstX φ j i hji := by
@@ -104,9 +107,9 @@ Source: derived here. -/
       inrX_fstX, comp_zero, inlX_fstX, zero_add, inlX_fstX]
   · rw [← Category.assoc, inrX_homotopyChangeMap, inrX_fstX, inrX_fstX]
 
-/-- Distinct homotopy data give distinct cofiber maps. The map retains all
-adjacent homotopy components, even when their endpoints agree.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. Distinct homotopy data give
+distinct cofiber maps. The map retains all adjacent homotopy components, even when their
+endpoints agree. Source: derived here. -/
 theorem homotopyChangeMap_injective (hc : ∀ j, ∃ i, c.Rel i j) :
     Function.Injective (fun h : Homotopy φ ψ => homotopyChangeMap h hc) := by
   intro h k e

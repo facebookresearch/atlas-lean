@@ -40,30 +40,28 @@ variable [HasHomotopyCofiber φ]
 
 /-- The additive restriction along the actual cofiber target inclusion.
 Source: derived here. -/
-def targetRestriction : (homotopyCofiber φ ⟶ K) →+ (G ⟶ K) where
-  toFun f := inr φ ≫ f
-  map_zero' := comp_zero
-  map_add' f g := comp_add _ _ _
+def targetRestriction : (homotopyCofiber φ ⟶ K) →+ (G ⟶ K) :=
+  Preadditive.leftComp K (inr φ)
 
-/-- A map in the restriction kernel determines a zero-to-zero homotopy
-by postcomposing the canonical inclusion nullhomotopy.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. A map in the restriction
+kernel determines a zero-to-zero homotopy by postcomposing the canonical inclusion
+nullhomotopy. Source: derived here. -/
 def restrictionKernelLoop (hc : ∀ j, ∃ i, c.Rel i j)
     (f : homotopyCofiber φ ⟶ K) (hf : inr φ ≫ f = 0) : Homotopy (0 : F ⟶ K) 0 :=
   (Homotopy.ofEq (by simp only [Category.assoc, hf, comp_zero])).trans
     (((inrCompHomotopy φ hc).compRight f).trans
       (Homotopy.ofEq (by simp only [zero_comp])))
 
-/-- The recovered loop component is the shifted-source restriction of f.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. The recovered loop component
+is the shifted-source restriction of f. Source: derived here. -/
 theorem restrictionKernelLoop_hom (hc : ∀ j, ∃ i, c.Rel i j)
     (f : homotopyCofiber φ ⟶ K) (hf : inr φ ≫ f = 0) (i j : ι) (hji : c.Rel j i) :
     (restrictionKernelLoop hc f hf).hom i j = inlX φ i j hji ≫ f.f j := by
   change 0 + ((inrCompHomotopy φ hc).hom i j ≫ f.f j + 0) = _
   rw [add_zero, zero_add, inrCompHomotopy_hom]
 
-/-- Descending the recovered loop restores the original map in the kernel.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. Descending the recovered loop
+restores the original map in the kernel. Source: derived here. -/
 theorem loopDescent_restrictionKernelLoop (hc : ∀ j, ∃ i, c.Rel i j)
     (f : homotopyCofiber φ ⟶ K) (hf : inr φ ≫ f = 0) :
     loopDescent (φ := φ) (restrictionKernelLoop hc f hf) = f := by
@@ -79,8 +77,11 @@ theorem loopDescent_restrictionKernelLoop (hc : ∀ j, ∃ i, c.Rel i j)
     have q := congrArg (fun t : G ⟶ K => t.f j) hf
     simpa only [comp_f, zero_f] using q.symm
 
-/-- Zero loops biject the actual kernel of target restriction.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. A zero-to-zero homotopy loop
+of the source descends to a map in the kernel of restriction along `inr φ`. Conversely, a map f
+in this kernel recovers a loop by postcomposing the canonical inclusion nullhomotopy with f and
+identifying its zero endpoints. Each related component is the shifted-source restriction of f,
+and descending the recovered loop restores f. Source: derived here. -/
 def restrictionKernelEquiv (hc : ∀ j, ∃ i, c.Rel i j) :
     Homotopy (0 : F ⟶ K) 0 ≃ {f : homotopyCofiber φ ⟶ K // inr φ ≫ f = 0} where
   toFun k := ⟨loopDescent (φ := φ) k, inr_loopDescent k⟩
@@ -92,8 +93,8 @@ def restrictionKernelEquiv (hc : ∀ j, ∃ i, c.Rel i j) :
     apply Subtype.ext
     exact loopDescent_restrictionKernelLoop hc f.val f.property
 
-/-- The image of loop descent is exactly the restriction kernel.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. The image of loop descent is
+exactly the restriction kernel. Source: derived here. -/
 theorem mem_range_loopDescent_iff (hc : ∀ j, ∃ i, c.Rel i j)
     (f : homotopyCofiber φ ⟶ K) :
     f ∈ Set.range (fun k : Homotopy (0 : F ⟶ K) 0 => loopDescent (φ := φ) k) ↔
@@ -104,9 +105,10 @@ theorem mem_range_loopDescent_iff (hc : ∀ j, ∃ i, c.Rel i j)
   · intro hf
     exact ⟨restrictionKernelLoop hc f hf, loopDescent_restrictionKernelLoop hc f hf⟩
 
-/-- A target map extends over the cofiber exactly when its composite has
-a nullhomotopy. This is the image description of the local Hom sequence.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. A target map α extends over
+the cofiber of φ exactly when `φ ≫ α` has a nullhomotopy. An extension produces one by
+postcomposing the canonical inclusion nullhomotopy; a chosen nullhomotopy produces the
+extension by native descent. Source: derived here. -/
 theorem mem_range_targetRestriction_iff (hc : ∀ j, ∃ i, c.Rel i j) (α : G ⟶ K) :
     α ∈ Set.range (targetRestriction (φ := φ) (K := K)) ↔ Nonempty (Homotopy (φ ≫ α) 0) := by
   constructor
@@ -116,14 +118,15 @@ theorem mem_range_targetRestriction_iff (hc : ∀ j, ∃ i, c.Rel i j) (α : G �
   · rintro ⟨h⟩
     exact ⟨desc φ α h, inr_desc φ α h⟩
 
-/-- Every map with the same restriction as a chosen descent has a unique
-loop parameter relative to that descent. Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. Every map with the same
+restriction as a chosen descent has a unique loop parameter relative to that descent. Source:
+derived here. -/
 theorem unique_loop_of_same_restriction (hc : ∀ j, ∃ i, c.Rel i j)
     (α : G ⟶ K) (h : Homotopy (φ ≫ α) 0) (f : homotopyCofiber φ ⟶ K)
     (hf : inr φ ≫ f = α) :
     ∃! k : Homotopy (0 : F ⟶ K) 0, f = desc φ α h + loopDescent (φ := φ) k := by
   have hz : inr φ ≫ (f - desc φ α h) = 0 := by
-    rw [comp_sub, hf, inr_desc, sub_self]
+    rw [Preadditive.comp_sub, hf, inr_desc, sub_self]
   let k := restrictionKernelLoop hc (f - desc φ α h) hz
   have hk : loopDescent (φ := φ) k = f - desc φ α h :=
     loopDescent_restrictionKernelLoop hc _ hz

@@ -43,6 +43,7 @@ def loopPostcomp (k : Homotopy (0 : F ⟶ K) 0) (u : K ⟶ L) :
   (Homotopy.ofEq (by simp only [zero_comp])).trans
     ((k.compRight u).trans (Homotopy.ofEq (by simp only [zero_comp])))
 
+omit [DecidableRel c.Rel] in
 /-- Postcomposition changes the loop component by the actual component of u.
 Source: derived here. -/
 theorem loopPostcomp_hom (k : Homotopy (0 : F ⟶ K) 0) (u : K ⟶ L) (i j : ι) :
@@ -71,8 +72,8 @@ theorem targetRestriction_postcomp (f : homotopyCofiber φ ⟶ K) (u : K ⟶ L) 
     targetRestriction (φ := φ) (f ≫ u) = targetRestriction (φ := φ) f ≫ u := by
   exact (Category.assoc _ _ _).symm
 
-/-- The recovered kernel loop is natural under postcomposition.
-Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. The recovered kernel loop is
+natural under postcomposition. Source: derived here. -/
 theorem restrictionKernelLoop_postcomp (hc : ∀ j, ∃ i, c.Rel i j)
     (f : homotopyCofiber φ ⟶ K) (hf : inr φ ≫ f = 0) (u : K ⟶ L) :
     restrictionKernelLoop hc (f ≫ u) (by rw [← Category.assoc, hf, zero_comp]) =
@@ -99,9 +100,9 @@ theorem desc_postcomp_eq_iff (α : G ⟶ K) (h k : Homotopy (φ ≫ α) 0) (u : 
       (desc φ α k - desc φ α h) ≫ u = 0 := by
     constructor
     · intro q
-      rw [sub_comp, q, sub_self]
+      rw [Preadditive.sub_comp, q, sub_self]
     · intro q
-      rw [sub_comp] at q
+      rw [Preadditive.sub_comp] at q
       exact (sub_eq_zero.mp q).symm
   rw [e, desc_sub_eq_loopDescent, loopDescent_postcomp_eq_zero_iff]
   change (∀ i j, (-h.hom i j + k.hom i j) ≫ u.f j = 0) ↔ _

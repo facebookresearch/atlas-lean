@@ -45,6 +45,7 @@ def loopScale (r : R) (k : Homotopy (0 : F ⟶ K) 0) : Homotopy (0 : F ⟶ K) 0 
   (Homotopy.ofEq (by simp only [smul_zero])).trans
     ((k.smul r).trans (Homotopy.ofEq (by simp only [smul_zero])))
 
+omit [DecidableRel c.Rel] in
 /-- The loop component is the actual scalar multiple.
 Source: derived here. -/
 theorem loopScale_hom (r : R) (k : Homotopy (0 : F ⟶ K) 0) (i j : ι) :
@@ -60,13 +61,14 @@ theorem loopDescent_loopScale (r : R) (k : Homotopy (0 : F ⟶ K) 0) :
   by_cases hj : c.Rel j (c.next j)
   · apply ext_from_X φ (c.next j) j hj
     · change _ = inlX φ (c.next j) j hj ≫ (r • (loopDescent (φ := φ) k).f j)
-      rw [inlX_loopDescent, loopScale_hom, comp_smul, inlX_loopDescent]
+      rw [inlX_loopDescent, loopScale_hom, Linear.comp_smul, inlX_loopDescent]
     · change _ = inrX φ j ≫ (r • (loopDescent (φ := φ) k).f j)
-      rw [inrX_loopDescent, comp_smul, inrX_loopDescent, smul_zero]
+      rw [inrX_loopDescent, Linear.comp_smul, inrX_loopDescent, smul_zero]
   · apply ext_from_X' φ j hj
     change _ = inrX φ j ≫ (r • (loopDescent (φ := φ) k).f j)
-    rw [inrX_loopDescent, comp_smul, inrX_loopDescent, smul_zero]
+    rw [inrX_loopDescent, Linear.comp_smul, inrX_loopDescent, smul_zero]
 
+omit [DecidableRel c.Rel] in
 /-- The scalar zero gives the constant loop.
 Source: derived here. -/
 @[simp] theorem loopScale_zero (k : Homotopy (0 : F ⟶ K) 0) :
@@ -76,12 +78,14 @@ Source: derived here. -/
   change (0 : R) • k.hom i j = 0
   exact zero_smul _ _
 
+omit [DecidableRel c.Rel] in
 /-- The scalar one preserves the loop.
 Source: derived here. -/
 @[simp] theorem loopScale_one (k : Homotopy (0 : F ⟶ K) 0) : loopScale (1 : R) k = k := by
   ext i j
   rw [loopScale_hom, one_smul]
 
+omit [DecidableRel c.Rel] in
 /-- Adding scalars concatenates their scaled zero loops.
 Source: derived here. -/
 theorem loopScale_add (r s : R) (k : Homotopy (0 : F ⟶ K) 0) :
@@ -90,6 +94,7 @@ theorem loopScale_add (r s : R) (k : Homotopy (0 : F ⟶ K) 0) :
   change (loopScale (r + s) k).hom i j = (loopScale r k).hom i j + (loopScale s k).hom i j
   rw [loopScale_hom, loopScale_hom, loopScale_hom, add_smul]
 
+omit [DecidableRel c.Rel] in
 /-- Multiplication of scalars gives the ordered iterated scalar action.
 Source: derived here. -/
 theorem loopScale_mul (r s : R) (k : Homotopy (0 : F ⟶ K) 0) :
@@ -97,18 +102,20 @@ theorem loopScale_mul (r s : R) (k : Homotopy (0 : F ⟶ K) 0) :
   ext i j
   rw [loopScale_hom, loopScale_hom, loopScale_hom, mul_smul]
 
-/-- The actual kernel parametrization respects scalar multiplication.
-The scaled kernel equation follows from linearity. Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. The actual kernel
+parametrization respects scalar multiplication. The scaled kernel equation follows from
+linearity. Source: derived here. -/
 theorem restrictionKernelLoop_scale (r : R) (hc : ∀ j, ∃ i, c.Rel i j)
     (f : homotopyCofiber φ ⟶ K) (hf : inr φ ≫ f = 0) :
-    restrictionKernelLoop hc (r • f) (by rw [comp_smul, hf, smul_zero]) =
+    restrictionKernelLoop hc (r • f) (by rw [Linear.comp_smul, hf, smul_zero]) =
       loopScale r (restrictionKernelLoop hc f hf) := by
   apply loopDescent_injective (φ := φ)
   rw [loopDescent_restrictionKernelLoop, loopDescent_loopScale,
     loopDescent_restrictionKernelLoop]
 
-/-- Scaled zero-loop shears compose according to addition of scalars.
-This is an identity of actual cofiber automorphisms. Source: derived here. -/
+/-- Assume every degree has an incoming edge, `∀ j, ∃ i, c.Rel i j`. Scaled zero-loop shears
+compose according to addition of scalars. This is an identity of actual cofiber automorphisms.
+Source: derived here. -/
 theorem homotopyChangeMap_loopScale_add [HasHomotopyCofiber (0 : F ⟶ G)]
     (r s : R) (k : Homotopy (0 : F ⟶ G) 0) (hc : ∀ j, ∃ i, c.Rel i j) :
     homotopyChangeMap (loopScale (r + s) k) hc =
