@@ -15,9 +15,8 @@ import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 /-!
 # Inclusion of holomorphic functions into smooth complex-valued functions
 
-At each point of an open set, restrict scalars in the holomorphic chart expression and
-compose with the chart. This gives real smoothness of the original function on the open set,
-so the inclusion commutes with restriction and the ring operations by definition.
+The inclusion of holomorphic functions into complex-valued functions smooth over the reals
+preserves pointwise values and ring operations. It commutes with restriction to smaller open sets.
 -/
 
 open TopologicalSpace Set
