@@ -9,6 +9,7 @@
 - [Expansion in a Hilbert basis](hilbert-basis-expansion.md)
 - [Parseval’s identity for a Hilbert basis](parseval-for-a-hilbert-basis.md)
 - [Orthogonal polynomials are complete for an exponentially decaying line weight](polynomial-density-for-exponentially-decaying-weights.md)
+- [Changing between integer and half-integer sine bases](overlap-of-integer-and-half-integer-sine-bases.md)
 - [Orthogonal systems need not be countable](orthogonal-systems-not-necessarily-count.md)
 - [Lebesgue measure on the unit interval (Scottish Book Problem 86)](scottish-book86-measure.md)
 - [Scottish Book Problem 86 (Banach)](scottish-book-problem86-claim.md)
