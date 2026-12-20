@@ -21,7 +21,7 @@ namespace OverlappingPairReadDistanceTest
 private def x (_ : Fin 5) := false
 private def y (i : Fin 5) := decide (i.val < 2)
 private def z (i : Fin 5) := decide (i=0 ∨ i=2)
-example : dist x y = 2 ∧ dist x z = 2 ∧
-    dist (readout (finRotate 5) x) (readout (finRotate 5) y) = 3 ∧
-    dist (readout (finRotate 5) x) (readout (finRotate 5) z) = 4 := by decide +kernel
+example : hammingDist x y = 2 ∧ hammingDist x z = 2 ∧
+    hammingDist (readout (finRotate 5) x) (readout (finRotate 5) y) = 3 ∧
+    hammingDist (readout (finRotate 5) x) (readout (finRotate 5) z) = 4 := by decide +kernel
 end OverlappingPairReadDistanceTest
