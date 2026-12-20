@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/linear-temporal-logic/decode-list.md"}], "id": "af_f8f358fdc9936c742de40182", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Formula.decodeList"}}]}

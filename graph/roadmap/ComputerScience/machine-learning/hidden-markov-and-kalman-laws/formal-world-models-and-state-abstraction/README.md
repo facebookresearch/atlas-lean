@@ -27,4 +27,4 @@ Mathematical theory of formal world models and state abstraction: POMDP belief-s
 - [Partially observable planning](../../../heuristic-search-and-planning/partially-observable-planning/README.md): finite POMDPs, belief updates, finite-horizon belief-MDP equivalence, and piecewise-linear value convexity
 - [Bisimulation](../../../process-calculi/bisimulation/README.md): strong and weak bisimulation relations on labelled transition systems
 - [Wasserstein distances](../../../../MeasureTheory/optimal-transport/wasserstein-distances/README.md): Kantorovich–Rubinstein duality and optimal transport metrics
-- [Discrete-time systems and safety](../../../../Analysis/control-theory/discrete-time-systems-and-safety/README.md): approximate simulation relations and abstraction-based controller synthesis
+- [Discrete-time systems and safety](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/README.md): approximate simulation relations and abstraction-based controller synthesis

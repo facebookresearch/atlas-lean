@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/dependencies-and-the-chase/chase-step.md"}], "id": "af_29477e1f49bbcb8be8fd9b18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.TableauChase.ChaseStep"}}]}

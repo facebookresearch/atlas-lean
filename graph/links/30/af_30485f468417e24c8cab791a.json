@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/rotor-unicycle/itinerary.md"}], "id": "af_30485f468417e24c8cab791a", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.LabeledDigraph.Rotor.itinerary"}}]}

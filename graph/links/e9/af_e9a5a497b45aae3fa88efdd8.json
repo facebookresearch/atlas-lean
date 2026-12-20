@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/lamport-clocks/exists-clock-of-extends.md"}], "id": "af_e9a5a497b45aae3fa88efdd8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.LamportClock.exists_clock_of_extends"}}]}

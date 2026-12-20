@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/bregman-entropy-ge.md"}], "id": "af_3147ef9f2a7c5dfdb57b98e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.MirrorDescentEntropy.bregman_entropy_ge"}}]}

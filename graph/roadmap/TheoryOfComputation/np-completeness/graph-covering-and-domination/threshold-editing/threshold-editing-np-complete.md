@@ -16,7 +16,7 @@ The proof has two independent parts: [THRESHOLD EDITING belongs to NP](threshold
 - [THRESHOLD EDITING belongs to NP](threshold-editing-mem-np.md)
 - [SAT reduces to THRESHOLD EDITING](sat-dec-poly-many-one-red-threshold-edit.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

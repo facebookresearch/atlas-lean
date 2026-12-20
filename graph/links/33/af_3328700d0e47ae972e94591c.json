@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/inv-coeff.md"}], "id": "af_3328700d0e47ae972e94591c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.SingleCrossoverDiscrete.invCoeff"}}]}

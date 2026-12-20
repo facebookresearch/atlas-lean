@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/rabin-and-streett-automata/language-to-rabin.md"}], "id": "af_b8e4c47767d2965793b067c6", "object": [{"location": {"declaration": "Cslib.Automata.NA.Parity.language_toRabin"}}]}

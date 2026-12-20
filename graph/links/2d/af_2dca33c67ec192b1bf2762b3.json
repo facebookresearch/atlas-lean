@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-winds/wwc2-anchored-cycle-exists-of-turning-or.md"}], "id": "af_2dca33c67ec192b1bf2762b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.wwc2_anchoredCycleExists_of_turning_originInside"}}]}

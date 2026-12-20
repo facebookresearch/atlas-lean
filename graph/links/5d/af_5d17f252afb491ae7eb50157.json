@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/historical/degree-inclusion.md"}], "id": "af_5d17f252afb491ae7eb50157", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.ReedyR4DegreeStagePreflight.DegreeLT.degreeInclusion"}}]}

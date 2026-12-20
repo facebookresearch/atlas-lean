@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/distributions/convolution-regularization/support-of-a-test-function-regularization.md"}], "id": "af_c87368641aa21e3fbe0507c6", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "MeasureTheory.support_convolution_subset", "relation": "variant"}]}, "org.autoform": {"not_ready": true}}}

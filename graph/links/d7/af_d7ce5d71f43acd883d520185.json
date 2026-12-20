@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/binary-search-trees-and-balanced-trees/binary-search-tree/mem-insert.md"}], "id": "af_d7ce5d71f43acd883d520185", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BinarySearchTree.mem_insert"}}]}

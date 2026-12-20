@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/tilted-large-deviation-principle/tilted-measure-apply.md"}], "id": "af_982d2b5c124bb7ac5c0f485e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.TiltedLDP.tiltedMeasure_apply"}}]}

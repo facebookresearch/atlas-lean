@@ -17,6 +17,7 @@ public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.Enumerative.AscendingNaplesPath
 public import MathlibExt.Combinatorics.Enumerative.AscendingNaplesPaddedPaths
+public import MathlibExt.Combinatorics.Enumerative.AscendingNaplesRecurrence
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesBinaryTrees
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesDyckPath
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesPaddedDyckWord
@@ -52,18 +53,6 @@ public theorem isNaplesParkingFunction_example :
     IsNaplesParkingFunction 2 ![6, 6, 6, 5, 5, 2, 1] ∧
       ¬ IsNaplesParkingFunction 1 ![6, 6, 6, 5, 5, 2, 1] := by
   decide
-
-/-- **Number of ascending $k$-Naples parking functions starting with $1$.** For natural numbers
-$n$ and $k$, $U_{n,k}$ is the number of weakly increasing $k$-Naples parking functions
-$(a_1, \dots, a_n)$ of length $n$ with $a_1 = 1$; in particular $U_{0,k} = 0$.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Theorem 3. -/
-public def ascendingNaplesOneCount (n k : ℕ) : ℕ :=
-  ((Fintype.piFinset fun _ : Fin n => Finset.Icc 1 n).filter fun α =>
-    (∀ i j : Fin n, i ≤ j → α i ≤ α j) ∧ IsNaplesParkingFunction k α ∧
-      ∃ i : Fin n, i.val = 0 ∧ α i = 1).card
 
 /-- **Naples counts for $n = 2$ and $k = 1$.** Among the preferences of length $2$ with entries
 in $\{1, 2\}$, exactly $3$ are weakly increasing $1$-Naples parking functions ($I_{2,1} = 3$),
@@ -115,25 +104,6 @@ public theorem naplesParkInt_example_three :
   decide
 
 
-/-- **Recurrence for ascending $k$-Naples parking functions.** Let $I_{n,k}$ be the number of
-weakly increasing $k$-Naples parking functions of length $n$, let $U_{n,k}$ be the number of
-those whose first entry is $1$, and let $C_k$ be the $k$-th Catalan number. For all natural
-numbers $n$ and $k$ with $1 \le k \le n - 1$,
-$$I_{n,k} = I_{n,k-1} + C_k \sum_{i=0}^{n-k} I_{i,k-1} \, U_{n-k-i,k}$$
-and
-$$U_{n,k} = U_{n,k-1} + C_k \sum_{i=0}^{n-k} U_{i,k-1} \, U_{n-k-i,k}.$$
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Theorem 3. -/
-public theorem_wanted ascendingNaplesCount_recurrence {n k : ℕ} (hk : 1 ≤ k) (hkn : k + 1 ≤ n) :
-    ascendingNaplesCount n k = ascendingNaplesCount n (k - 1) + catalan k *
-        ∑ i ∈ Finset.range (n - k + 1),
-          ascendingNaplesCount i (k - 1) * ascendingNaplesOneCount (n - k - i) k ∧
-      ascendingNaplesOneCount n k = ascendingNaplesOneCount n (k - 1) + catalan k *
-        ∑ i ∈ Finset.range (n - k + 1),
-          ascendingNaplesOneCount i (k - 1) * ascendingNaplesOneCount (n - k - i) k
-
 /-- **Ascending $1$-Naples parking functions starting with $1$ and Fine numbers.** For every
 natural number $n$, the number $U_{n,1}$ of weakly increasing $1$-Naples parking functions of
 length $n$ whose first entry is $1$ equals the Fine number $F(n + 1)$, where the Fine numbers
@@ -181,26 +151,6 @@ public theorem_wanted ascendingNaples_generatingFunction {k : ℕ} (hk : 1 ≤ k
           (catalan k : PowerSeries ℕ) * PowerSeries.X ^ k *
             PowerSeries.mk (fun n => ascendingNaplesOneCount n (k - 1)) *
             PowerSeries.mk (fun n => ascendingNaplesOneCount n k)
-
-/-- **When every rearrangement of a preference is $k$-Naples.** Let
-$\alpha = (a_1, \dots, a_n) \in \{1, \dots, n\}^n$ and let $P$ be its lattice path: for each
-spot $s = 1, \dots, n$ in turn, one Up step for every car preferring $s$, then one Down step
-(this is also the lattice path of the ascending rearrangement of $\alpha$). The height of $P$
-after $m$ steps is the number of Up steps minus the number of Down steps among its first $m$
-steps. Then every rearrangement of $\alpha$ is a $k$-Naples parking function if and only if,
-for every $i$ with $1 \le i \le 2n$ such that the height of $P$ after $i$ steps is negative,
-there is a $j$ with $i < j \le i + 2k$ and $j \le 2n$ such that the height of $P$ after $j$
-steps is positive.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Corollary 2.7 (published as Corollary 1). -/
-public theorem_wanted forall_perm_isNaplesParkingFunction_iff {n k : ℕ} {α : Fin n → ℕ}
-    (hα : ∀ i, 1 ≤ α i ∧ α i ≤ n) :
-    (∀ σ : Equiv.Perm (Fin n), IsNaplesParkingFunction k (α ∘ σ)) ↔
-      ∀ i < 2 * n, latticeHeight (preferencePath α) (i + 1) < 0 →
-        ∃ j, i + 1 < j ∧ j ≤ i + 1 + 2 * k ∧ j ≤ 2 * n ∧
-          0 < latticeHeight (preferencePath α) j
 
 /-- **Left spine lengths of small binary trees.** The empty binary tree has left spine length
 $0$, and the binary tree with three nodes, a root whose left child and right child have no

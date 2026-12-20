@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/mixed-strategy.md"}], "id": "af_74a5e3e0ad8b0a6213a8df6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ExtensiveFormGameWanted.MixedStrategy"}}]}

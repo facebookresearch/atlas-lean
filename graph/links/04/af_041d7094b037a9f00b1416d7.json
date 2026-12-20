@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/coe-galois-fixed-subalgebra-equiv.md"}], "id": "af_041d7094b037a9f00b1416d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PadicComplex.coe_galoisFixedSubalgebraEquiv"}}]}

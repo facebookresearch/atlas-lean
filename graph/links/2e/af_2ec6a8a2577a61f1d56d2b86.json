@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/dichromatic-number/is-orientation.md"}], "id": "af_2ec6a8a2577a61f1d56d2b86", "extensions": {"org.atlas-wiki": {"duplicates": ["MathlibExt.GraphTheory.ReversibleAcyclicOrientationGirthErdosProblem1006Wanted.IsOrientation"]}}, "object": [{"location": {"declaration": "SimpleGraph.IsOrientation"}}]}

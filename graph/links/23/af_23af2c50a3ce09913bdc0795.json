@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/likelihood-and-parsimony/maximum-likelihood-ancestral-reconstruction/empirical-bayes-marginal-reconstruction-integrated-over-topologies.md"}], "id": "af_23af2c50a3ce09913bdc0795", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.TopologicalEmpiricalBayes.tebPosterior"}}]}

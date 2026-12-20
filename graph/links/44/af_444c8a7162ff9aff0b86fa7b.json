@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/potential-outcomes-and-causal-identification/pop-mean.md"}], "id": "af_444c8a7162ff9aff0b86fa7b", "extensions": {"org.atlas-wiki": {"duplicates": ["MathlibExt.Probability.FiniteProbability.sampleMean"]}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.popMean"}}]}

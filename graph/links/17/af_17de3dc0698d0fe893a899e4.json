@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-log-comp-exp.md"}], "id": "af_17de3dc0698d0fe893a899e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.hasDerivAt_log_comp_exp"}}]}
