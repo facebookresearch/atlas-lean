@@ -13,15 +13,12 @@ Here $\lfloor x\rfloor$ is the integer $k$ with $k\le x<k+1$. In particular the 
 ## Proof depends on
 
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): for $n\ge2$ and integers $-n\le k\le n$, take the closed rectangles $R_{n,k}=\{x+iy:k\le x\le k+1-1/n,\ |y|\le n\}$. Their union $K_n$ is compact. Its complement is connected: a point at height $|y|\le n$ outside the rectangles lies in a vertical gap or beyond the outermost rectangle, and can move straight above them. Points below all the rectangles can go around their ends to the same upper region.
-- [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): take disjoint open neighborhoods of the finitely many rectangles, on each of which the function to be approximated is the constant $k$. The polynomial case of Runge's theorem gives one $P_n$ with $|P_n(z)-k|<1/n$ on every $R_{n,k}$. For a fixed $z=x+iy$, put $k=\lfloor x\rfloor$. Eventually $n\ge\max(|k|,|y|)$ and $1/n<k+1-x$, so $z\in R_{n,k}$ and $P_n(z)\to k$. Keeping each left edge in its rectangle is what gives the correct value at integer real parts.
-
-## Expansion
-
-Attach polynomial approximation on a compact plane set with connected complement, the case in Theorem 9.2.3, p. 212, where the sole allowed pole is infinity.
+- [Extended supremum norm on a set](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): take disjoint open neighborhoods of the finitely many rectangles, on each of which the function to be approximated is the constant $k$, and measure the error of $P_n$ by its supremum over each $R_{n,k}$. For a fixed $z=x+iy$, put $k=\lfloor x\rfloor$. Eventually $n\ge\max(|k|,|y|)$ and $1/n<k+1-x$, so $z\in R_{n,k}$ and $P_n(z)\to k$. Keeping each left edge in its rectangle is what gives the correct value at integer real parts.
+- [Polynomial approximation on a compact set with connected complement](../meromorphic-functions-on-the-riemann-sphere/rational-approximation-with-prescribed-poles/polynomial-approximation-with-connected-complement.md): the function equal to $k$ near each $R_{n,k}$ is holomorphic on a neighborhood of $K_n$, whose complement is connected, so one polynomial $P_n$ satisfies $|P_n(z)-k|<1/n$ on every $R_{n,k}$.
 
 ## Related topics
 
-- [Montel's theorem](montel.md): on any disc about a point of integer real part this sequence cannot be locally uniformly bounded. Montel would give a subsequence with a holomorphic limit there, but every subsequence has the same pointwise limit, which jumps across the vertical line.
+- [Montel's theorem](montel.md): another theorem about sequences of holomorphic functions on plane domains.
 - [Runge's theorem](../../../approximation-theory/runge.md): this rational approximation statement allows a denominator that does not vanish on the compact set. The construction needs polynomial approximants.
 
 ## Sources
