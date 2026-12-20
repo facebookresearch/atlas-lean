@@ -20,10 +20,14 @@ open Finset
 open scoped BigOperators
 
 /-- **Orbit majority minimizes binary-label disagreement under a finite group action.**
-Let $p(x)$ be the fraction of the orbit of $x$ labeled true, with uniform group and input.
-Rounding $p$ to a bit at $1/2$ gives an invariant labeling of minimum mismatch rate
-$\mathbb E\min(p,1-p)$. Applying a random group element to the original input changes its
-label with probability $\mathbb E[2p(1-p)]$, between one and two times that minimum.
+Let a finite group $G$ act on a finite set $X$, let $f$ be a binary labeling of $X$, and let
+$p(x)$ be the average over $g \in G$ of the indicator that $f(g \cdot x)$ is true. All outer
+averages are uniform averages over $X$. Rounding $p$ to a bit at $1/2$ gives an invariant
+labeling whose average mismatch with $f$ is $m = \mathbb E\min(p,1-p)$, and every invariant
+labeling has average mismatch at least $m$. The average over $x$ and $g$ of the indicator that
+$f(g \cdot x) \ne f(x)$ equals $\mathbb E[2p(1-p)]$ and lies between $m$ and $2m$. For
+nonempty $X$, these averages are probabilities when the input and the group element are sampled
+independently and uniformly; for empty $X$, the outer averages are zero by convention.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.30, p. 39, introduces coordinate permutations and
