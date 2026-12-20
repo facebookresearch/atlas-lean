@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/elliptic-curves-over-finite-fields/hasse-invariant-and-the-legendre-curve/legendre-curve.md"}], "id": "af_a3fe161be34db39ed5a4be7b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.legendreCurve"}}]}

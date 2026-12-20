@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/linear-lambda-calculus-typing/term.md"}], "id": "af_ae15dff5fbf92fd94805fdd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LambdaCalculus.LocallyNameless.Linear.Term"}}]}

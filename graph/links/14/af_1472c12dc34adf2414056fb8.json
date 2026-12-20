@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/commutators-and-engel-conditions/eq-one-of-mem-perfect-subgroup.md"}], "id": "af_1472c12dc34adf2414056fb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MonoidHom.eq_one_of_mem_perfect_subgroup"}}]}

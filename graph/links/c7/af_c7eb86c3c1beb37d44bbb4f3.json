@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/autophosphorylation-dynamics-of-lck/bistable-with-saddle.md"}], "id": "af_c7eb86c3c1beb37d44bbb4f3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.LckBogdanovTakensWanted.BistableWithSaddle"}}]}

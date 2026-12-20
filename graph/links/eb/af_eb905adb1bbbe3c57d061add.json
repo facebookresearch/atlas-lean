@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/sieve-methods/gpy-maynard-sieve/is-maynard-profile.md"}], "id": "af_eb905adb1bbbe3c57d061add", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.GPYMaynard.IsMaynardProfile"}}]}

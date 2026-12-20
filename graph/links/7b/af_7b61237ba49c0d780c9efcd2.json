@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/diagonal-conjugacy/diagonal-pair-conjugate.md"}], "id": "af_7b61237ba49c0d780c9efcd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalStarAlgHom.diagonalPair_conjugate"}}]}

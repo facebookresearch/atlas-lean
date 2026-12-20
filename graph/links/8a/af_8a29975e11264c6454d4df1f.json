@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/saturable-michaelis-menten-elimination/integral-ioi-bolus.md"}], "id": "af_8a29975e11264c6454d4df1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.SaturableElimination.IsSolution.integral_Ioi_bolus"}}]}

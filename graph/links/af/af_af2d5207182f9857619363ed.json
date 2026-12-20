@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/normalized-section-algebras/maximal-basis-order.md"}], "id": "af_af2d5207182f9857619363ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NormalizedSectionAlgebras.maximalBasisOrder"}}]}

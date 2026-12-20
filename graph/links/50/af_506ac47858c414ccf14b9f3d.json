@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/opinion-and-coordination-dynamics/de-groot/tendsto-degroot-opinion.md"}], "id": "af_506ac47858c414ccf14b9f3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.tendsto_degrootOpinion"}}]}

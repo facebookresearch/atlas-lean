@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/div-pow2-round-even/div-le-div-pow2-round-even.md"}], "id": "af_461ba19830dd308108eaa857", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.div_le_divPow2RoundEven"}}]}

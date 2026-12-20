@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/multiplicative-functions/mean-values-and-correlations/exists-tendsto-sum-of-prime-mod-four.md"}], "id": "af_51ad3498d36d502411e12f18", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.exists_tendsto_sum_of_prime_mod_four"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/reed-solomon-burst-correction/binary-label.md"}], "id": "af_df245f22a3a1f14cd273f8c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ReedSolomon.binaryLabel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/permutation-groups/symmetric-groups/cycles-and-transpositions/disjoint-cycle-decomposition.md"}], "id": "af_e65727f6be5947c249fa8260", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "Equiv.Perm.cycleFactorsFinset_eq_finset", "relation": "stronger"}]}}}

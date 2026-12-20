@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/restriction-quantification-and-satisfying-paths/eval-bool-all-true.md"}], "id": "af_150609a6ea79bef46f61a0b3", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.evalBool_allTrue"}}]}

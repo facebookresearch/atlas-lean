@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/sanov-s-theorem/sample-empirical-measure.md"}], "id": "af_495fc1b36bb84953671b89f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SampleEmpiricalMeasure.sampleEmpiricalMeasure"}}]}

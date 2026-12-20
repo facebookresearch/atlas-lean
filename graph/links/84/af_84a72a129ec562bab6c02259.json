@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/shortest-paths/floyd-warshall-algorithm/is-weighted-path.md"}], "id": "af_84a72a129ec562bab6c02259", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FloydWarshall.IsWeightedPath"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/FieldTheory/galois-theory/residual-galois-rep/base-change-along.md"}], "id": "af_ae67afcdb66581706f457dcc", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["ResidualGaloisRep.baseChange"]}}, "object": [{"location": {"declaration": "ResidualGaloisRep.baseChangeAlong"}}]}

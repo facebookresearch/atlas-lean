@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/adjacency-operators-and-periodicity-of-digraphs/sum-adj-matrix-pow-row.md"}], "id": "af_df1e70fdf05ecc92f09ed18e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Digraph.IsRegularOfDegree.sum_adjMatrix_pow_row"}}]}
