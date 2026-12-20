@@ -228,8 +228,9 @@ conjugate differences identify the additive cokernel with the product of the Gau
 modulo 3, 9 and 27. Alternating 1+i and 1−i gives one concrete ghost quadruple.
 
 Source: I. Kiming, [Witt vectors, pp. 1–2](https://web.math.ku.dk/~kiming/lecture_notes/2000-fontaine/witt.pdf#page=1),
-Propositions 1–2. The finite quotient, fiber sizes and cokernel here are deductions from the
-Witt polynomials, not an application of torsion-free injectivity to a ring of characteristic 81. -/
+Propositions 1–2 (not read; unverified). The finite quotient, fiber sizes and cokernel here are
+deductions from the Witt polynomials, not an application of torsion-free injectivity to a ring
+of characteristic 81. -/
 public theorem the_image_and_fibers_of_four_ternary_ghost_components_over_the_gaussian_integers :
     Set.range ghost = (obstruction.ker : Set (Fin 4 → G 81)) ∧
     (∀ x y : TruncatedWittVector 3 4 (G 81), ghost x=ghost y ↔ x.coeff 0=y.coeff 0 ∧
