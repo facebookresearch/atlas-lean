@@ -23,10 +23,13 @@ import Mathlib.Tactic.Ring
 /-!
 # Critical site percolation on the triangular lattice
 
-We use integer currents on oriented honeycomb edges. The difference of the two incident
-face values has zero divergence. Conversely any divergence-free current comes from face
-values, by integrating in the two lattice directions. This gives a discrete separation
-argument without having to construct a parametrisation of the polygonal boundary.
+Under `criticalLaw`, site colors are independent and fair, and swapping the colors preserves
+the law. In a `ValidDomain` with four distinct admissible marks in cyclic order starting at
+`c 0`, the black and white crossings between alternate pairs of arcs are complementary.
+For each coloring of a `ValidDomain` with two distinct admissible marks `c 0` and `c k`,
+there is a unique exploration path from `c 0` to `c k`. The geometric descriptions of the
+lattice embedding and its dual hexagons assume positive mesh `0 < δ`, as in
+`criticalSitePercolation_exploration`.
 -/
 
 @[expose] public section
@@ -811,10 +814,7 @@ private lemma explore (r : Rim F c) (hδ : 0 < δ) (k : Fin (n + 3)) (hk : k ≠
 /-! ### Crossing certificates
 
 A certificate for `t` is a face potential whose differences, after adding the boundary
-arc from 0 to `t`, vanish wherever the alternating interface current vanishes. The resulting
-current must stay inside the support of that interface. Thus `t` is in the source component.
-Conversely, if that component ends at `t`, close it by subtracting the boundary arc and
-integrate the resulting current.
+arc from 0 to `t`, vanish wherever the alternating interface current vanishes.
 -/
 
 private def Certificate (J : Current) (c : Fin (n + 3) → V) (t : Fin (n + 3)) : Prop :=
