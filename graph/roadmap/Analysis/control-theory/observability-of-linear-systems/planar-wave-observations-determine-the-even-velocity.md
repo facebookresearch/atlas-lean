@@ -17,6 +17,16 @@ Consequently observations on any two **distinct parallel planes**, at all positi
 - [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 - [Kirchhoff’s formula for the three-dimensional wave equation](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/kirchhoff-formula.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page for the uniqueness of classical solutions of the wave Cauchy problem, by finite propagation speed;
+- a page for the Fourier form of spherical means, $\frac1{4\pi}\int_{S^2}e^{i\rho\omega\cdot\zeta}\,d\sigma(\omega)=\sin(\rho|\zeta|)/(\rho|\zeta|)$;
+- a page for the uniqueness theorem for the Fourier transform on $L^1$;
+- a page showing that a Schwartz function has vanishing spherical means at all centres on a plane and all radii exactly when it is odd about that plane;
+- [Wave propagators as spherical means in three dimensions](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/wave-propagators-as-spherical-means-in-three-dimensions.md).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=291), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §§9.1.1–9.1.2, (9.1.4)–(9.1.8), printed pp. 281–282, for the setting: the Cauchy problem for the three-dimensional wave equation with zero initial displacement and a given initial velocity. The main result is derived here.
