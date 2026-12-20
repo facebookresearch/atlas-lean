@@ -12,18 +12,20 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Quantum.QueryModel
 public import CSLibExt.Complexity.ShallowLeafFourierCorrelation
 public import CSLibExt.Computability.Complexity.OracleClasses
+public import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.ProductMeasure
-public import WantedExt.TheoryOfComputation.AaronsonAmbainisWanted
-import all WantedExt.TheoryOfComputation.AaronsonAmbainisWanted
 import Mathlib.Tactic.NormNum
 
 /-!
 # Quantum speedups need structure under the Aaronson-Ambainis conjecture
 
-The statement assumes the Aaronson-Ambainis conjecture: its hypothesis `hAA` has type
-`ProofWanted.Stmt Cslib.AaronsonAmbainisWanted.aaronson_ambainis_influence_conjecture`, the
-statement of that wanted theorem. It then concludes two things.
+The statement assumes the Aaronson-Ambainis conjecture: its hypothesis `hAA` is the statement of
+the wanted theorem `Cslib.AaronsonAmbainisWanted.aaronson_ambainis_influence_conjecture`, written
+out with the public Boolean-cube definitions of `MathlibExt.Analysis.Fourier.BooleanCubeInfluence`
+(`BooleanCube.BoolCube`, `BooleanCube.MultilinearDegreeLE`, `BooleanCube.boolVariance` and
+`BooleanCube.boolInfluence`). It then concludes two things.
 
 * Every `T`-query quantum algorithm on an `N`-bit input (`Cslib.QueryModel.QueryAlgorithm`, run
   with the bit oracle `Cslib.QueryModel.bitOracle`) has its acceptance probability approximated
@@ -77,7 +79,14 @@ Theorems 3.3 (p. 153) and 3.5 (p. 155). The hypothesis is a form of the source's
 (p. 139), statement 1 is a precise form of its Conjecture 1.5 (p. 136), and $\mathrm{AvgP}$ is
 defined in its Section 1.1 (p. 137). Also arXiv:0911.0996. -/
 public theorem_wanted quantum_speedups_need_structure
-    (hAA : ProofWanted.Stmt Cslib.AaronsonAmbainisWanted.aaronson_ambainis_influence_conjecture) :
+    (hAA : ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
+      ∀ (d : ℕ), 1 ≤ d →
+        ∀ (n : ℕ), 0 < n →
+          ∀ (p : BooleanCube.BoolCube n → ℝ),
+            (∀ x, p x ∈ Set.Icc (0 : ℝ) 1) →
+            BooleanCube.MultilinearDegreeLE n p d →
+            ∃ i : Fin n, c * Real.rpow (BooleanCube.boolVariance p / (d : ℝ)) C ≤
+              BooleanCube.boolInfluence p i) :
     (∃ K k : ℕ, ∀ (N T : ℕ) (W : Type) [Fintype W] [DecidableEq W]
         (Q : QueryAlgorithm ((Fin N × Bool) × W) T) (ε δ : ℝ), 0 < ε → 0 < δ →
         ∃ (t : DecisionTree (Fin N)) (v : t.RealLeafLabels),
