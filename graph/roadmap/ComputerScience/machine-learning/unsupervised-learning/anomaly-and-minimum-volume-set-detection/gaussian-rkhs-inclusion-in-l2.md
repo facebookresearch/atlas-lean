@@ -14,7 +14,7 @@ its almost-everywhere equivalence class.
 ## Depends on
 
 - [Gaussian one-class SVM score](gaussian-one-class-svm-score.md)
-- [Scalar kernel of a real reproducing kernel Hilbert space](../../../../Probability/convergence-of-measures/kernel-mean-embeddings-and-maximum-mean-discrepa/reproducing-kernel/kernel-value.md)
+- [Scalar kernel of a real reproducing kernel Hilbert space](../../../../Probability/convergence-of-measures/distances-between-probability-measures/kernel-mean-embeddings-and-maximum-mean-discrepa/reproducing-kernel/kernel-value.md)
 - [Euclidean space $\mathbb{R}^n$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 

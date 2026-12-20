@@ -21,7 +21,7 @@ $$
 
 ## Depends on
 
-- [Scalar kernel of a real reproducing kernel Hilbert space](../../../../Probability/convergence-of-measures/kernel-mean-embeddings-and-maximum-mean-discrepa/reproducing-kernel/kernel-value.md)
+- [Scalar kernel of a real reproducing kernel Hilbert space](../../../../Probability/convergence-of-measures/distances-between-probability-measures/kernel-mean-embeddings-and-maximum-mean-discrepa/reproducing-kernel/kernel-value.md)
 - [Regularized risk in a reproducing kernel Hilbert space](../../../../Analysis/hilbert-spaces/representer-theorem/regularized-risk.md)
 
 ## Proof depends on
