@@ -62,12 +62,13 @@ private theorem short {A} (p x y : List A) (h : p.length ≤ x.length) :
 /-- **The occurrence count splits into left, right and strictly crossing starts.**
 For a pattern over a decidable alphabet, the count on $xy$ is the sum of its two
 internal counts and the number of compatible splits at their join. The crossing count is
-at most $|p|-1$ with truncated subtraction. For an empty pattern the crossing count is zero.
+at most $\min(|x|, |p|-1)$, with truncated subtraction. For an empty pattern the crossing count
+is zero.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 3, p. 8, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The source asks for a trichotomy of factor membership. This counts starting positions rather
-than just testing existence. -/
+The source asks for three possibly overlapping conditions for membership. The disjoint count
+and bound are derived here. -/
 theorem split_count {A : Type*} [DecidableEq A] (p x y : List A) :
     count p (x++y) = count p x + count p y + crossing p x y ∧
     crossing p x y ≤ min x.length (p.length-1) := by
