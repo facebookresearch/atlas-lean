@@ -18,18 +18,32 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace ClarkAliquot
 open Finset Function ArithmeticFunction
+/-- The sum of the proper divisors of `n`; `aliquot 0 = 0` and `aliquot 1 = 0`. -/
 public def aliquot (n : ℕ) := ∑ d ∈ n.properDivisors, d
+/-- Indices of the 14 terminal cycles, in the order of `cycles`. -/
 public abbrev J := Fin 14
+/-- States of the truncated iteration: the values `0, …, 16384`, and `16385`, the absorbing
+exit state that stands for every value above 16384. -/
 public abbrev V := Fin 16386
+/-- Indices of the starting values `1, …, 16384`; `start i = i + 1`. -/
 public abbrev Start := Fin 16384
+/-- The starting value `i + 1` of the index `i`. -/
 public def start (i : Start) : V := ⟨i.val+1,by omega⟩
+/-- One step of the truncated aliquot map: the exit state `16385` is fixed, and any other `v`
+goes to `aliquot v`, replaced by the exit state `16385` when it exceeds 16384. -/
 public def step (v : V) : V := if v.val = 16385 then v else
   ⟨min 16385 (aliquot v.val),by omega⟩
+/-- The 14 terminal cycles, indexed by `J` in this order, each in its cyclic order: `[0]`,
+`[16385]` (exit), the perfect numbers 6, 28, 496 and 8128, seven amicable pairs, and the
+5-cycle `[12496, 14288, 15472, 14536, 14264]`. -/
 public def cycles : J → List ℕ := ![[0], [16385], [6], [28], [496], [8128], [220, 284], [1184,
     1210], [2620, 2924], [5020, 5564], [6232, 6368], [10744, 10856], [12285, 14595], [12496,
       14288, 15472, 14536, 14264]]
+/-- The number of starts reaching each cycle, in the order of `cycles` (index `J`). -/
 public def basinSize : J → ℕ := ![12587, 3442, 120, 1, 12, 9, 3, 141, 40, 12, 3, 2, 3, 9]
+/-- The state `v` lies on one of the 14 cycles of `cycles`. -/
 public def terminal (v : V) := ∃ j : J, v.val ∈ cycles j
+/-- The state `v` returns to itself after some positive number of steps. -/
 public def periodic (v : V) := ∃ k : ℕ, 0 < k ∧ step^[k] v = v
 private lemma fromSigma (n : ℕ) (hn : n ≠ 0) : aliquot n = sigma 1 n - n := by
   rw [sigma_one_apply, ←Nat.insert_self_properDivisors hn,
@@ -10967,7 +10981,11 @@ private lemma step_eq (v : V) : (step v).val = nx v.val := by
     subst v; decide +kernel
   have bd : v.val ≤ 16384 := by have := v.isLt; omega
   simp only [step,nx,e,ite_false,fromSigma _ z,sigmaEq v.val bd]
+/-- The index in `J` of the cycle that the orbit of `v` reaches, read from a stored table; the
+main theorem proves `reaches i j ↔ kind (start i) = j` for every start. -/
 public def kind (v : V) : J := Fin.ofNat 14 (dest v.val)
+/-- The number of steps until the orbit of `v` first lies on a cycle, read from a stored table;
+the main theorem proves `terminal (step^[k] v) ↔ time v ≤ k` for every state `v`. -/
 public def time (v : V) := depth v.val
 private def tag (n : ℕ) : J := Fin.ofNat 14 (dest n)
 private def state (n : ℕ) :=
@@ -11224,6 +11242,7 @@ private lemma periodic_iff (v : V) : periodic v ↔ terminal v := by
   · rintro ⟨j,h⟩
     exact ⟨(cycles j).length,(by decide +kernel : ∀ j : J, 0 < (cycles j).length) j,
       (cyclePeriod j v h).1⟩
+/-- The orbit of the start `start i` meets the cycle `cycles j`. -/
 public def reaches (i : Start) (j : J) := ∃ k : ℕ, (step^[k] (start i)).val ∈ cycles j
 private lemma reach (i : Start) (j : J) : reaches i j ↔ kind (start i) = j := by
   constructor
@@ -11681,6 +11700,8 @@ private noncomputable def basinEquiv (j : J) : {i : Start // reaches i j} ≃ Fi
     apply Fin.ext; change rank (start i).val = u.val; rw [si]; omega
 private lemma basinCount (j : J) : Nat.card {i : Start // reaches i j} = basinSize j :=
   (Nat.card_congr (basinEquiv j)).trans (Nat.card_fin _)
+/-- The starts that reach the 5-cycle `cycles 13` without lying on it:
+`{9464, 12032, 15476, 16312}`. -/
 public def noncyclicFive : Finset ℕ := {9464,12032,15476,16312}
 private def five (n : ℕ) := (tag n = 13 ∧ 0 < depth n ↔ n ∈ noncyclicFive)
 private instance fiveDec (n : ℕ) : Decidable (five n) := by unfold five; infer_instance
@@ -11902,7 +11923,7 @@ about an orbit after its first exit. Clark discusses aliquot parts and perfect n
 this bounded classification of cycles, basins and hitting times is derived here.
 
 Source: Pete L. Clark, *Number Theory: A Contemporary Introduction* (2018),
-[Chapter 8, §2.7, p. 104](http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=104). -/
+[Chapter 8, §2.7, p. 104](http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=104) (not read; unverified). -/
 public theorem aliquot_cycles_and_their_basins_through_16384 :
     (∀ v : V, periodic v ↔ terminal v) ∧ (∀ (v : V) (k : ℕ), terminal (step^[k] v) ↔ time v ≤ k) ∧
     (∀ (j : J) (v : V), v.val ∈ cycles j → step^[(cycles j).length] v = v ∧
