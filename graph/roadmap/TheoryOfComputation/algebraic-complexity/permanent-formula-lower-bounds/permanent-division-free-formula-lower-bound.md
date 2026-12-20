@@ -6,7 +6,7 @@ Kayal and Saptharishi's survey *A selection of lower bounds for arithmetic circu
 
 ## Depends on
 
-- [Symbolic arithmetic formulas and variable-leaf size](symbolic-arithmetic-formulas.md)
+- [Symbolic arithmetic formulas and variable-leaf size](computes-with-variable-leaf-size.md)
 
 ## Sources
 
