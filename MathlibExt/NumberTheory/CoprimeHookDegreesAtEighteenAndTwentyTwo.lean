@@ -16,6 +16,9 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace MurtyDegrees
+/-- **Weakly decreasing positive lists bounded by `b`.** `legal b w` holds when every entry of
+$w$ is positive, the first entry is at most $b$, and each later entry is at most the one before
+it. -/
 public def legal : ℕ → List ℕ → Prop
   | _,[] => True
   | b,j::l => 0<j ∧ j≤b ∧ legal j l
@@ -23,6 +26,10 @@ private instance legalDec (b : ℕ) (w : List ℕ) : Decidable (legal b w) :=
   match w with
   | [] => isTrue trivial
   | a::w => letI := legalDec a w; inferInstanceAs (Decidable (0<a ∧ a≤b ∧ legal a w))
+/-- **Enumeration of partitions with bounded parts.** `parts n b` lists the weakly decreasing
+lists of positive integers with sum $n$ and first entry at most $b$, built by choosing the first
+entry $i+1\le\min(b,n)$ and following it with each list of `parts (n-i-1) (i+1)`. The main
+theorem's first two conjuncts prove that it contains exactly these lists, once each. -/
 public def parts : ℕ → ℕ → List (List ℕ)
   | 0,_ => [[]]
   | n+1,b => (List.range (min b (n+1))).flatMap fun i =>
@@ -59,16 +66,35 @@ private lemma uniqueParts (n b : ℕ) : (parts n b).Nodup := by
       · apply (List.nodup_range (n:=min b (n+1))).imp; intro a b he l h1 h2
         obtain ⟨x,_,rfl⟩:=List.mem_map.mp h1
         obtain ⟨y,_,q⟩:=List.mem_map.mp h2; exact he (by simpa using (List.cons.inj q).1.symm)
+/-- **Durfee size.** For row lengths $w=(w_0,w_1,\dots)$, the number of indices $j$, counted
+from $0$, with $j<w_j$. For a weakly decreasing list this is the side of the Durfee square. -/
 public def durfee (w : List ℕ) := (List.range w.length).countP (fun j => j<w.getD j 0)
+/-- **Conjugate row lengths.** For $j$ below the first entry of $w$, entry $j$ (from $0$) is the
+number of entries of $w$ greater than $j$: for a weakly decreasing list these are the column
+lengths of its diagram. -/
 public def conjugate (w : List ℕ) := (List.range (w.headD 0)).map (fun j => w.countP (fun a => j<a))
+/-- **Hook product of a list of row lengths.** The product, over rows $i$ and positions
+$j<w_i$ (both from $0$), of $w_i-j-1$ plus the number of later rows longer than $j$, plus one.
+`hookProd_eq_prod_hookLength` identifies it with the product of hook lengths. -/
 public def hookProd (w : List ℕ) := ((List.range w.length).map (fun i =>
   ((List.range (w.getD i 0)).map (fun j => w.getD i 0-j-1+(w.drop (i+1)).countP
     (fun a => j<a)+1)).prod)).prod
+/-- **Hook quotient.** $n!$ divided by `hookProd w` in natural numbers, where $n$ is the sum of
+$w$. `degree_eq_sytCount` identifies it with the number of standard Young tableaux. -/
 public def degree (w : List ℕ) := w.sum.factorial/hookProd w
+/-- **The two weights.** $22$ when `b` is true and $18$ otherwise. -/
 public def weight (b : Bool) := if b then 22 else 18
+/-- **The four category counts.** In the order of `category`, $736,138,104,24$ at weight $22$
+and $305,48,26,6$ at weight $18$. -/
 public def counts (b : Bool) : Fin 4 → ℕ := if b then ![736,138,104,24] else ![305,48,26,6]
+/-- **The largest quotients coprime to six.** $871355485$ at weight $22$ and $595595$ at
+weight $18$. -/
 public def top (b : Bool) := if b then 871355485 else 595595
+/-- **The extremal shapes.** $(9,3,3,2,2,1,1,1)$ at weight $22$ and $(9,3,1,1,1,1,1,1)$ at
+weight $18$. -/
 public def shape (b : Bool) : List ℕ := if b then [9,3,3,2,2,1,1,1] else [9,3,1,1,1,1,1,1]
+/-- **Divisibility category of a number.** $0$ if $d$ is divisible by both $2$ and $3$, $1$ if
+by $2$ only, $2$ if by $3$ only, and $3$ if by neither. -/
 public def category (d : ℕ) := (if d%2=0 then 0 else 2)+(if d%3=0 then 0 else 1)
 open MathlibExt.Combinatorics.YoungTableaux.HookLength
   MathlibExt.Combinatorics.YoungTableaux.HookLengthWanted
