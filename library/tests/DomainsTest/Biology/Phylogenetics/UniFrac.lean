@@ -16,23 +16,21 @@ import Mathlib.Tactic.NormNum
 
 The test phylogeny is the star with root `0` and leaves `1`, `2`, `3`, with branch lengths `1`,
 `3` and `2` on the arcs `0 → 1`, `0 → 2` and `0 → 3`. Sample `a` has abundance `2` at the leaves
-`1` and `2`, and sample `b` abundance `1` at the leaf `1` only, so their descendant proportions
-on the three arcs are `1/2, 1/2, 0` and `1, 0, 0`; no sample reaches the arc `0 → 3`.
+`1` and `2`, sample `a'` abundances `5` and `1` at the same leaves, and sample `b` abundance `1`
+at the leaf `1` only. The descendant proportions of `a` on the three arcs are `1/2, 1/2, 0`, and
+those of `b` are `1, 0, 0`.
 
-* Below the root, the descendant proportion of `a` is the sum `1/2 + 1/2 + 0 = 1` over the arcs
-  leaving the root.
-* Unweighted UniFrac is `3/6 = 1/2`: only the arc `0 → 2` is present in exactly one sample. The
-  branch shares add up to `1`, and replacing `a` by `a'`, with abundances `5` and `1` at the same
-  leaves, leaves the distance unchanged.
-* Raw weighted UniFrac is `1 · 1/2 + 3 · 1/2 = 2`, normalized weighted UniFrac is
-  `2 / (3/2 + 3/2) = 2/3`, and generalized UniFrac at `α = 1` is the same `2/3`.
-* Generalized UniFrac at `α = 0` is `(1/3 + 3) / (1 + 3) = 5/6`: the arc `0 → 3`, with
-  `p_a + p_b = 0`, is left out of both sums (counting it would give `5/9`).
-* The patristic distance between the leaves `1` and `2` is `1 + 3 = 4`, and the earth mover's
-  distance between the normalized leaf abundances `(0, 1/2, 1/2, 0)` and `(0, 1, 0, 0)`, which
-  moves the mass `1/2` from leaf `2` to leaf `1`, is `2`, the raw weighted UniFrac distance. For
-  the probability measures with these point masses, `2` is also the least transport cost over
-  their couplings, and some coupling attains it.
+* For the pair `(0, 0)`, whose second vertex is the root, the descendant proportion of `a` is
+  `1`.
+* Unweighted UniFrac of `a` and `b` is `1/2` and lies in `[0, 1]`, and its branch shares add up
+  to `1`; unweighted UniFrac of `a'` and `b` is `1/2` too.
+* Raw weighted UniFrac of `a` and `b` is `2`, normalized weighted UniFrac `2/3`, and generalized
+  UniFrac `2/3` at `α = 1` and `5/6` at `α = 0`.
+* The patristic distance is `4` between the leaves `1` and `2`, and `3` between the root and the
+  leaf `2`.
+* With the patristic distance as cost, the earth mover's distance between the normalized leaf
+  abundances of `a` and `b` is `2`. For the probability measures with these point masses, `2` is
+  the least transport cost over their couplings, and a coupling attains it.
 -/
 
 namespace DomainsTest.Biology.Phylogenetics.UniFrac
@@ -91,7 +89,8 @@ private theorem len_nonneg : ∀ e : Fin 4 × Fin 4, star.Adj e.1 e.2 → 0 ≤ 
 /-- Sample `a`: abundance `2` at the leaves `1` and `2`. -/
 private def sampleA : Fin 4 → ℝ≥0 := ![0, 2, 2, 0]
 
-/-- Sample `a'`: abundances `5` and `1` at the leaves `1` and `2`, the leaves of `a`. -/
+/-- Sample `a'`: abundances `5` and `1` at the leaves `1` and `2`, where `a` carries abundance
+too. -/
 private def sampleA' : Fin 4 → ℝ≥0 := ![0, 5, 1, 0]
 
 /-- Sample `b`: abundance `1` at the leaf `1`. -/
@@ -142,8 +141,8 @@ private theorem pB3 : descendantProportion star sampleB (0, 3) = 0 := by
   rw [propB 3 (by decide)]
   norm_num [sampleB]
 
-/-- Below the root, the descendant proportion of sample `a` is the sum over the three arcs leaving
-the root: `1/2 + 1/2 + 0 = 1`. -/
+/-- For the pair `(0, 0)`, whose second vertex is the root, the descendant proportion of sample `a`
+is `1`. -/
 example : descendantProportion star sampleA (0, 0) = 1 := by
   have hroot : (0 : Fin 4) ∉ star.leaves := by
     rw [star_leaves]
@@ -159,21 +158,22 @@ private theorem unweighted_AB : unweightedUniFrac star len sampleA sampleB = 1 /
   simp only [sum_star_arcs, pA1, pA2, pA3, pB1, pB2, pB3]
   norm_num [len]
 
-/-- Unweighted UniFrac of the two samples: only the arc `0 → 2`, of length `3`, is present in
-exactly one sample, out of a total length `6`. -/
+/-- Unweighted UniFrac of the samples `a` and `b` is `1/2`. -/
 example : unweightedUniFrac star len sampleA sampleB = 1 / 2 := unweighted_AB
 
-/-- The distance lies in `[0, 1]`, as it must for nonnegative lengths. -/
+/-- Unweighted UniFrac of the samples `a` and `b` lies in `[0, 1]`. -/
 example : unweightedUniFrac star len sampleA sampleB ∈ Set.Icc 0 1 :=
   unweightedUniFrac_mem_Icc star len_nonneg sampleA sampleB
 
-/-- Unweighted UniFrac sees only which leaves carry abundance: `a'` has the leaves of `a`. -/
+/-- Unweighted UniFrac of the samples `a'` and `b` is `1/2`, the value for `a` and `b`; `a'` and
+`a` carry abundance at the same leaves. -/
 example : unweightedUniFrac star len sampleA' sampleB = 1 / 2 := by
   rw [← unweighted_AB]
   refine unweightedUniFrac_congr star len (fun x _ => ?_) (fun _ _ => Iff.rfl)
   fin_cases x <;> simp [sampleA, sampleA']
 
-/-- The branch shares of the nonzero unweighted UniFrac distance add up to `1`. -/
+/-- The branch shares of the unweighted UniFrac distance of the samples `a` and `b`, which is not
+`0`, add up to `1`. -/
 example : ∑ e ∈ Finset.univ.filter (fun e : Fin 4 × Fin 4 => star.Adj e.1 e.2),
     unweightedUniFracShare star len sampleA sampleB e = 1 :=
   sum_unweightedUniFracShare star len (by rw [unweighted_AB]; norm_num)
@@ -183,7 +183,7 @@ private theorem weighted_AB : weightedUniFrac star len sampleA sampleB = 2 := by
   simp only [sum_star_arcs, pA1, pA2, pA3, pB1, pB2, pB3]
   norm_num [len]
 
-/-- Raw weighted UniFrac: `1 · |1/2 - 1| + 3 · |1/2 - 0| + 2 · 0 = 2`. -/
+/-- Raw weighted UniFrac of the samples `a` and `b` is `2`. -/
 example : weightedUniFrac star len sampleA sampleB = 2 := weighted_AB
 
 private theorem normalized_AB : normalizedWeightedUniFrac star len sampleA sampleB = 2 / 3 := by
@@ -191,15 +191,16 @@ private theorem normalized_AB : normalizedWeightedUniFrac star len sampleA sampl
   simp only [sum_star_arcs, pA1, pA2, pA3, pB1, pB2, pB3]
   norm_num [len]
 
-/-- Normalized weighted UniFrac: `2 / (1 · 3/2 + 3 · 1/2 + 2 · 0) = 2/3`. -/
+/-- Normalized weighted UniFrac of the samples `a` and `b` is `2/3`. -/
 example : normalizedWeightedUniFrac star len sampleA sampleB = 2 / 3 := normalized_AB
 
-/-- Generalized UniFrac at `α = 1` is normalized weighted UniFrac. -/
+/-- Generalized UniFrac of the samples `a` and `b` at `α = 1` is `2/3`, the value of their
+normalized weighted UniFrac. -/
 example : generalizedUniFrac star len 1 sampleA sampleB = 2 / 3 := by
   rw [generalizedUniFrac_one, normalized_AB]
 
-/-- Generalized UniFrac at `α = 0`: the arc `0 → 3`, which neither sample reaches, is left out of
-both sums, so the value is `(1/3 + 3) / (1 + 3) = 5/6`. -/
+/-- Generalized UniFrac of the samples `a` and `b` at `α = 0` is `5/6`; both samples have
+descendant proportion `0` on the arc `0 → 3`. -/
 example : generalizedUniFrac star len 0 sampleA sampleB = 5 / 6 := by
   unfold generalizedUniFrac
   have hfilter : (Finset.univ.filter (fun e : Fin 4 × Fin 4 => star.Adj e.1 e.2)).filter
@@ -212,13 +213,14 @@ example : generalizedUniFrac star len 0 sampleA sampleB = 5 / 6 := by
   simp only [pA1, pA2, pB1, pB2, Real.rpow_zero]
   norm_num [len]
 
-/-- The patristic distance between the leaves `1` and `2` is `1 + 3 = 4`. -/
+/-- The patristic distance between the leaves `1` and `2` is `4`. -/
 example : patristicDistance star len 1 2 = 4 := by
   unfold patristicDistance
   simp only [sum_star_arcs, star_reach]
   norm_num [len]
 
-/-- The root and the leaf `2` are at patristic distance the length `3` of the arc `0 → 2`. -/
+/-- The patristic distance between the root `0` and the leaf `2` is `3`, the length of the arc
+`0 → 2`. -/
 example : patristicDistance star len 0 2 = 3 := by
   rw [patristicDistance_of_adj star_isRootedTree len ⟨rfl, by decide⟩]
   norm_num [len]
@@ -233,8 +235,8 @@ private noncomputable def distA : {p : Fin 4 → ℝ // IsDist p} :=
 private noncomputable def distB : {p : Fin 4 → ℝ // IsDist p} :=
   ⟨![0, 1, 0, 0], ⟨fun i => by fin_cases i <;> norm_num, by simp [Fin.sum_univ_four]⟩⟩
 
-/-- The earth mover's distance between the normalized leaf abundances, with the patristic distance
-as cost, is the raw weighted UniFrac distance `2`. -/
+/-- With the patristic distance as cost, the earth mover's distance between the normalized leaf
+abundances of the samples `a` and `b` is `2`, their raw weighted UniFrac distance. -/
 example : earthmover (patristicDistance star len) distA distB = 2 := by
   rw [earthmover_patristicDistance_eq_weightedUniFrac star_isRootedTree len_nonneg sampleA sampleB
     distA distB (fun x => ?_) (fun x => ?_), weighted_AB]
@@ -253,9 +255,9 @@ private noncomputable def lawB : ProbabilityMeasure (Fin 4) :=
   ⟨MathlibExt.Probability.weightLaw distB.1,
     MathlibExt.Probability.isProbabilityMeasure_weightLaw _ distB.2.1 distB.2.2⟩
 
-/-- Among the transport costs, for the patristic distance, of the couplings of the two leaf
-distributions as probability measures, the least is the raw weighted UniFrac distance `2`, and some
-coupling attains it. -/
+/-- Among the transport costs, for the patristic distance, of the couplings of the probability
+measures with the normalized leaf abundances of the samples `a` and `b` as point masses, the least
+is `2`, their raw weighted UniFrac distance, and a coupling attains it. -/
 example : IsLeast (MathlibExt.MeasureTheory.OptimalTransport.KantorovichWanted.primalValues
     lawA lawB fun z => patristicDistance star len z.1 z.2) 2 := by
   rw [← weighted_AB]
