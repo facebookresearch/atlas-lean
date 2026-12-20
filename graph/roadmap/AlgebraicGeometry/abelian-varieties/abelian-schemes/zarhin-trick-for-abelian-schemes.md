@@ -48,8 +48,16 @@ polarization, a bridge for which no source has yet been identified.
   over $S$, from which $(A \otimes M)^t \cong A^t \otimes M^*$ follows (Moret-Bailly, IX, 1.2)
 - [Lagrange's four-square theorem](../../../NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/lagrange-four-square-theorem.md),
   for the representation of an integer as a sum of four squares in Moret-Bailly's IX, 1.4–1.6
+- [Descent of a polarization of a tensor product to a product with the dual](descent-to-a-polarization-of-a-product-with-the-dual.md)
+- [A unimodular quaternionic form divisible by a given integer](unimodular-quaternionic-form-divisible-by-an-integer.md)
 
 The theorem over a field of Zarhin's trick is the case of a point, not a step of these two proofs.
+
+## Expansion
+
+- Prove the theorem of the cube for abelian schemes over the valuation ring $R$ of target 2 (not covered in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, §1).
+- Prove that for a line bundle $L$ on an abelian scheme $A$ over $R$ the morphism $\varphi_L \colon A \to A^t$ classifying the Mumford bundle $\Lambda(L)$ is a homomorphism (not covered in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, §1).
+- Prove that every principal polarization of an abelian scheme over the valuation ring $R$ of target 2 is induced by a symmetric line bundle (not covered in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, §1).
 
 ## Sources
 
