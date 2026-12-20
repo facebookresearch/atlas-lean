@@ -19,13 +19,17 @@ namespace InformationTheory
 open Finset
 
 /-- **Optimal binary decisions under a hard abstention budget.**
-At a finite observation $i$, let $u_i$ be the posterior probability of label one and let
-$m_i$ be the smaller posterior class probability. To minimize the unconditional probability
-of a wrong answer, reject points with $m_i>t$, use a common rejection fraction on ties,
-and predict a most likely label elsewhere. The budget is the mass rejected by that rule.
-For every competitor the excess error splits exactly into three nonnegative terms: loss
-from the labels chosen, loss from moving rejection across the cutoff, and the cutoff times
-unused budget. Predictions and rejections may both be randomized.
+On a finite set of observations, let $w_i\ge0$ be arbitrary nonnegative weights and
+$u_i\in[0,1]$, and put $m_i=\min(u_i,1-u_i)$. Fix a cutoff $t\ge0$ and a tie fraction
+$\gamma\in[0,1]$. A randomized rule is a pair $(a,v)$ of functions with values in $[0,1]$: $a_i$
+is the rejection fraction and $v_i$ the probability of predicting label one at $i$. Its loss at
+$i$ is $L_v(i)=(1-v_i)u_i+v_i(1-u_i)$, its rejected mass is $B(a)=\sum_i w_ia_i$, and its weighted
+error mass is $R(a,v)=\sum_i w_i(1-a_i)L_v(i)$; when the weights sum to one and $u_i$ is the
+posterior probability of label one, $R$ is the unconditional probability of a wrong answer. Let
+$r_i=1$ if $m_i>t$, $r_i=\gamma$ if $m_i=t$, $r_i=0$ otherwise, and let $g_i=0$ if
+$u_i\le1-u_i$, $g_i=1$ otherwise. Then $R(r,g)\ge0$; $R(r,g)$ is the least value of $R(a,v)$ over
+all randomized rules with $B(a)\le B(r)$; and for every such rule
+$$R(a,v)-R(r,g)=\sum_i w_i(1-a_i)(L_v(i)-m_i)+\sum_i w_i(r_i-a_i)(m_i-t)+t\,(B(r)-B(a)).$$
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §14.1, pp. 276–277, discusses binary decisions and their two errors. The finite
