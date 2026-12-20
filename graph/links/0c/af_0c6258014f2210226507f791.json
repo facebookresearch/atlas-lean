@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/discrete-jordan-separation-variant/djfx-petal.md"}], "id": "af_0c6258014f2210226507f791", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.djfx_petal"}}]}

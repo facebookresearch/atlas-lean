@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/codon-model-tests-for-positive-selection/nuisance-space.md"}], "id": "af_704c3e76d5001b6ac39a36fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.SiteModelLRTWanted.nuisanceSpace"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/chordal-clique-tree/characterization.md"}], "id": "af_1230b6c723d3faa4c3c4ba72", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.CliqueTree.characterization"}}]}

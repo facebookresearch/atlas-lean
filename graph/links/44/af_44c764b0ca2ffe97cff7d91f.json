@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/overlapping-generations-model/olg-capital-recurrence.md"}], "id": "af_44c764b0ca2ffe97cff7d91f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.OverlappingGenerations.olg_capitalRecurrence"}}]}

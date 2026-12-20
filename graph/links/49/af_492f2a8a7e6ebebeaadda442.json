@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/flattened-stirling-permutations/mem-icc-of-mem-adler-block-labels.md"}], "id": "af_492f2a8a7e6ebebeaadda442", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.mem_Icc_of_mem_adlerBlockLabels"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/the-kummer-map-of-an-elliptic-curve/range-kummer-map.md"}], "id": "af_3e92ede73820323ba26895cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.range_kummerMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/lipschitz-report-repair-frontier/frontier.md"}], "id": "af_853e7f18c8784ffd02ee31a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LipschitzReportRepairFrontier.frontier"}}]}

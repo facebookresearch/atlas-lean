@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/sorting-networks/bubble-sorting-network/length-pass.md"}], "id": "af_57d84dfad4e86562a36e4cf6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SortingNetworks.Bubble.length_pass"}}]}

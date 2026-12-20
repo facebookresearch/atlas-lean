@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/divisibility-of-binomial-coefficients-by-their-f/small-values.md"}], "id": "af_504cc069768e00f568884aac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem1063Wanted.smallValues"}}]}

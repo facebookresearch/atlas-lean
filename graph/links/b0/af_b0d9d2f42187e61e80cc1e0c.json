@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/asset-and-portfolio-returns/portfolio-gross-return.md"}], "id": "af_b0d9d2f42187e61e80cc1e0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.PortfolioLogReturn.portfolioGrossReturn"}}]}

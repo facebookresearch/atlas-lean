@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/spacecraft-attitude-and-reaction-wheels/has-deriv-at-rot-matrix-of-left.md"}], "id": "af_164d6ab5d99f5a5c5765b122", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.AttitudePorts.hasDerivAt_rotMatrix_of_left"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/non-unital-completion/non-unital-completion-smul-comm-class.md"}], "id": "af_7225cae041c33e5a19967c3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UniformSpace.Completion.nonUnitalCompletionSMulCommClass"}}]}

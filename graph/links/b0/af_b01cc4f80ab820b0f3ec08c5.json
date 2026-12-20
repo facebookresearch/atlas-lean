@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/typed-trace-support-for-merge-movement/temp-to-main-cell-traced-safe.md"}], "id": "af_b01cc4f80ab820b0f3ec08c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.tempToMainCellTraced_safe"}}]}

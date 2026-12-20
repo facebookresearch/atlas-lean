@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/integral-extensions/aeval-not-mem-of-height-eq-one-of-map-re.md"}], "id": "af_eafaa1ec4e43e8e2d84f456b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.aeval_notMem_of_height_eq_one_of_map_residue_ne_zero"}}]}

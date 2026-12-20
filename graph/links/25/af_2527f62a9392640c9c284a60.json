@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/burrows-wheeler-transform-and-fm-index/sorted-rotations-eq-suffix-array.md"}], "id": "af_2527f62a9392640c9c284a60", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.SuffixArrayBWT.sortedRotations_eq_suffixArray"}}]}
