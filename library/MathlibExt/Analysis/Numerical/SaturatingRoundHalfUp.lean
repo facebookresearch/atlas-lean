@@ -319,10 +319,10 @@ theorem quantize_correct {Δ : ℝ} (hΔ : 0 < Δ) {kmin kmax : ℤ}
   exact ⟨quantize_mono hΔ _ _, fun x hx => abs_quantize_sub_le_of_mem_Icc hΔ hx,
     fun x => abs_quantize_sub_le hΔ hk x⟩
 
-set_option linter.unusedVariables false in
-/-- For `1 <= w`, the signed `w`-bit code range is nonempty in the right
-order. Width zero is rejected by the hypothesis. -/
-theorem signedMinCode_le_signedMaxCode {w : ℕ} (hw : 1 ≤ w) :
+/-- For every `w : ℕ`, the signed `w`-bit code range is nonempty in the right order
+(under natural truncated subtraction `0 - 1 = 0`, `signedMinCode 0 = -1 ≤ 0 = signedMaxCode 0`,
+so no `1 ≤ w` premise is needed). -/
+theorem signedMinCode_le_signedMaxCode {w : ℕ} :
     signedMinCode w ≤ signedMaxCode w := by
   unfold signedMinCode signedMaxCode
   have hpos : (0 : ℤ) < (2 : ℤ) ^ (w - 1) := pow_pos (by norm_num) _
@@ -338,11 +338,11 @@ theorem signedMaxCode_sub_signedMinCode_add_one {w : ℕ} (hw : 1 ≤ w) :
   rw [hpow]
   ring
 
-set_option linter.unusedVariables false in
-/-- The in-range `Δ / 2` bound instantiated to signed `w`-bit codes
-(`1 <= w`). -/
+/-- The in-range `Δ / 2` bound instantiated to signed `w`-bit codes for every `w : ℕ`
+(under natural truncated subtraction `0 - 1 = 0`, `signedMinCode 0 = -1` and
+`signedMaxCode 0 = 0`, so no `1 ≤ w` premise is needed). -/
 theorem abs_quantize_signed_sub_le_of_mem_Icc {Δ : ℝ} (hΔ : 0 < Δ) {w : ℕ}
-    (hw : 1 ≤ w) {x : ℝ}
+    {x : ℝ}
     (hx : x ∈ Set.Icc (Δ * (signedMinCode w : ℝ)) (Δ * (signedMaxCode w : ℝ))) :
     |quantize Δ (signedMinCode w) (signedMaxCode w) x - x| ≤ Δ / 2 := by
   exact abs_quantize_sub_le_of_mem_Icc hΔ hx
