@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/geodesic-lines-and-tangents/isometry-geodesic-line.md"}], "id": "af_37ad54c594370001fb6c3c8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Hyperbolic.Hyperboloid.isometry_geodesicLine"}}]}

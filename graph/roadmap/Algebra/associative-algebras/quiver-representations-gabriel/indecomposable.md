@@ -4,7 +4,7 @@ A representation $V$ of a finite quiver over a field $k$ is **indecomposable** i
 
 ## Depends on
 
-- [Finite Quiver](../../../AlgebraicGeometry/group-schemes/quiver-git/finite-quiver.md)
+- [Finite Quiver](../../../AlgebraicGeometry/group-schemes/torsors-and-quotients/quiver-git/finite-quiver.md)
 - [Representations of a finite quiver](representation.md)
 - [Linear map](../../modules/linear-map.md)
 

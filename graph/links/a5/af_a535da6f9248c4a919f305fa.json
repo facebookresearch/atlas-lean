@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/immune-extinction-threshold-models/params.md"}], "id": "af_a535da6f9248c4a919f305fa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.StochasticImmunotherapy.Params"}}]}

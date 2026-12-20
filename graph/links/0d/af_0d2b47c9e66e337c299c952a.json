@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral-clm-apply.md"}], "id": "af_0d2b47c9e66e337c299c952a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.VectorMeasure.complexIntegralCLM_apply"}}]}

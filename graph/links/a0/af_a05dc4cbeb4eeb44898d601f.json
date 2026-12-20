@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/exists-is-subgame-perfect.md"}], "id": "af_a05dc4cbeb4eeb44898d601f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PerfectInfoChanceGame.exists_isSubgamePerfect"}}]}

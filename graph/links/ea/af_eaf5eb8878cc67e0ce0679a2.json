@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/norm-fourier-coeff-on-eq-of-has-deriv-at.md"}], "id": "af_eaf5eb8878cc67e0ce0679a2", "object": [{"location": {"declaration": "MathlibExt.Analysis.Fourier.AddCircle.C1FourierSummable.norm_fourierCoeffOn_eq_of_hasDerivAt"}}]}

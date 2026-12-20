@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/of-function-eq-iff-eventually-eq.md"}], "id": "af_0eef7a153d5f9732864a37fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HolomorphicNearSpectrum.ofFunction_eq_iff_eventuallyEq"}}]}

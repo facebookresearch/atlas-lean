@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/simplicial-bar-resolutions-of-a-comonad/resolution-bar-obj-iso-hom-face.md"}], "id": "af_dd139eaf70576ca3c5825b3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.resolutionBarObjIso_hom_face"}}]}

@@ -16,7 +16,7 @@ The source's claims beyond the statement above. Börger, Grädel and Gurevich li
 ## Proof depends on
 
 - [The prefix class ∀∃∀ with one binary relation is undecidable](the-prefix-class-forall-exists-forall-is.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

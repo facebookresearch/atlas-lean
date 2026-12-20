@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/censored-data-and-the-kaplan-meier-estimator/kaplan-meier-estimator/km-factor-nonneg.md"}], "id": "af_5ad391647657e32b5a6f991b", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.KaplanMeier.CensoredData.kmFactor_nonneg"}}]}

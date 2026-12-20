@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/comm-monoid-colimits/cocone-morphism.md"}], "id": "af_d530461f6085f13e6f0f67ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.CommMonoidColimits.coconeMorphism"}}]}

@@ -9,7 +9,7 @@ that is, $h \bigl(\tfrac12 f(x_0) + f(x_1) + \dots + f(x_{N-1}) + \tfrac12 f(x_N
 ## Related topics
 
 - [Error of the composite midpoint rule](../numerical-quadrature/composite-midpoint-rule-error.md)
-- [Euler–Maclaurin formula](../../../asymptotic-analysis/euler-maclaurin-formula.md)
+- [Euler–Maclaurin formula](../../../asymptotic-analysis/euler-maclaurin-formula-and-bernoulli-kernels/euler-maclaurin-formula.md)
 
 ## Sources
 

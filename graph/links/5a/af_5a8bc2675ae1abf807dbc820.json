@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/bridgeland-stability/to-stability-condition.md"}], "id": "af_5a8bc2675ae1abf807dbc820", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.BridgelandStability.NumericalStabilityCondition.toStabilityCondition"}}]}

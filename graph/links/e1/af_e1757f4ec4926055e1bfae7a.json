@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/minimal-deterministic-automaton/map-eval-from.md"}], "id": "af_e1757f4ec4926055e1bfae7a", "object": [{"location": {"declaration": "Cslib.Language.DFAHom.map_evalFrom"}}]}

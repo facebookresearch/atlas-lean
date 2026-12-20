@@ -10,7 +10,7 @@ The set difference always removes zero. It also removes $x$ if $x^2=0$, since th
 
 - [Nonzero zero divisors](../vertex.md)
 - [The zero-divisor graph](../zero-divisor-graph.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Degree of a vertex](../../../../GraphTheory/random-graphs/random-walks-on-infinite-graphs/vertex-degree.md)
 
 ## Proof depends on

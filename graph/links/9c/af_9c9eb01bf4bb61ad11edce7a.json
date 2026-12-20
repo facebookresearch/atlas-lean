@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/russo-seymour-welsh-theory/elementary-box-crossing-bounds-on/rect-right-half-event.md"}], "id": "af_9c9eb01bf4bb61ad11edce7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.RSW.BoxCrossing.rectRightHalfEvent"}}]}

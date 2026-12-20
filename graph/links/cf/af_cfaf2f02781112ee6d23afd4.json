@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-module-homology/exists-homology-map-eq-zero-of-injective.md"}], "id": "af_cfaf2f02781112ee6d23afd4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.exists_homologyMap_eq_zero_of_injective"}}]}

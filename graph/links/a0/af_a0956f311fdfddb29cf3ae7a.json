@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/valuation-rings/discrete-order/zero-le-discrete-order-iff.md"}], "id": "af_a0956f311fdfddb29cf3ae7a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Valuation.zero_le_discreteOrder_iff"}}]}

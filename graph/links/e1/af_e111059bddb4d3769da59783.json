@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/commutative-rings/bivariate-ideal-noncancellation.md"}], "id": "af_e111059bddb4d3769da59783", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.bivariate_ideal_noncancellation"}}]}

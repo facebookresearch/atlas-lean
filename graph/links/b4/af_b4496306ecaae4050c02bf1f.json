@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/exists-preserving-perm-of-mem-orbit.md"}], "id": "af_b4496306ecaae4050c02bf1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.SplitExamples.DistinctTuples.exists_preserving_perm_of_mem_orbit"}}]}

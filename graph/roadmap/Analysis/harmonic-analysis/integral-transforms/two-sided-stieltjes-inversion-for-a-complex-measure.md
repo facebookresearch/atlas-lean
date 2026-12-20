@@ -20,7 +20,7 @@ These interval limits determine $\mu$ uniquely. The operation on the left is a d
 
 ## Related topics
 
-- [Stieltjes inversion formula](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-perron-inversion-and-weak-convergence.md): for a positive measure and atom-free endpoints one may equivalently use the upper imaginary part.
+- [Stieltjes inversion formula](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-perron-inversion-and-weak-convergence.md): for a positive measure and atom-free endpoints one may equivalently use the upper imaginary part.
 
 ## Sources
 

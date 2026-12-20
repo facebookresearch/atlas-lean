@@ -48,7 +48,7 @@ up to unique isomorphism.
 
 - [Néron model of an abelian variety](../neron-model.md), for the existence of the Néron models over
   the local rings $\mathcal{O}_{L,\mathfrak{p}}$
-- [Abelian varieties are projective](../abelian-varieties-are-projective.md), for a projective
+- [Abelian varieties are projective](../rigidity-line-bundles-and-duality/abelian-varieties-are-projective.md), for a projective
   embedding of $A$, which spreads out with the group law over some $\mathcal{O}_L[1/f]$
 - [Representing objects are unique up to isomorphism](../../../CategoryTheory/categories-and-functors/yoneda-lemma-and-representable-functors/uniqueness-of-representing-objects.md),
   for the uniqueness of the Néron model

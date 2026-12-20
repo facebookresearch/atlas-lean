@@ -12,7 +12,7 @@ $$
 \langle c, T_m c^\sigma \rangle = u^2\, a_{m, \mathcal{A}},
 $$
 
-where $T_m$ are the [Hecke endomorphisms](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
+where $T_m$ are the [Hecke endomorphisms](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
 and $a_{m, \mathcal{A}}$ is the $m$-th Fourier coefficient of the cusp form $\Phi_{\mathcal{A}}$ of
 [holomorphic projection](../../modular-forms-q-series/rankin-method-and-holomorphic-projection/holomorphic-projection-and-the-derivative-of-rankin-l-series.md).
 
@@ -20,7 +20,7 @@ and $a_{m, \mathcal{A}}$ is the $m$-th Fourier coefficient of the cusp form $\Ph
 
 - [Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md), for the Heegner points and the action of $\operatorname{Gal}(H/K)$
 - [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md)
-- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
+- [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
 - [Holomorphic projection and the derivative of the Rankin $L$-series](../../modular-forms-q-series/rankin-method-and-holomorphic-projection/holomorphic-projection-and-the-derivative-of-rankin-l-series.md), for $a_{m, \mathcal{A}}$
 - [Theta series of an ideal class](../../modular-forms-q-series/rankin-method-and-holomorphic-projection/theta-series-of-an-ideal-class.md)
 
