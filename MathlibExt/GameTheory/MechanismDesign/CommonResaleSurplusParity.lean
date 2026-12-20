@@ -28,19 +28,23 @@ authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares alternative
 choices. The veto rule and the public draws are specified here. -/
 def fixedGain (h q : ℝ) := let m := min q h; m / h * (1 - q) * (1 + q - m) / 2
 
-/-- **Delegating the quote never improves expected physical surplus in this resale market.**
-Suppose $0<h≤1$. Alternatively the owner can name its price after seeing its own
-use value but before the visitor's value is drawn. Its uniquely profit-maximizing
-quote at value $x$ is $(1+x)/2$. The unique surplus-maximizing common quote with
-seller veto is $\min(h,1/2)$. It strictly beats delegation for $h<1$; above one
-half the surplus difference is $(1-h)^3/(8h)$. At $h=1$ the two schemes have both
-the same trade rate and the same surplus, but the owner's expected gain from sale
-rises from $1/16$ to $1/12$ under delegation. Thus the two aggregate observations
-need not identify how trading gains are divided.
+/-- **Optimal fixed resale quote against closed forms for quotes tailored to the owner.**
+Suppose $0<h≤1$. For an owner of value $x\in[0,h]$, the quote $(1+x)/2$ is the unique
+maximizer over $q\in[0,1]$ of $(q-x)(1-q)$, the owner's expected gain from posting $q$
+before the visitor's value is drawn. The unique maximizer of `fixedGain h` on $[0,1]$ is
+$Q=\min(h,1/2)$. The closed form $G=\tfrac38(1-h+h^2/3)$ satisfies $G\le$ `fixedGain h Q`,
+with equality exactly when $h=1$, and for $h\ge1/2$ the difference is $(1-h)^3/(8h)$. At
+$h=1$, the fixed quote's trade rate $\min(Q,h)(1-Q)/h$ equals $(1-h/2)/2$, $G=1/8$,
+$Q^2(1-Q)/(2h)=1/16$ and $(1-h+h^2/3)/4=1/12$.
+
+Read economically, $G$, $(1-h+h^2/3)/4$ and $(1-h/2)/2$ are the expected surplus, the
+owner's expected gain and the trade rate when the owner posts $(1+x)/2$ after seeing its
+value $x$, by a hand average over the owner's uniform value; the theorem proves the displayed
+optimality statements, identities and inequalities, not this reading.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, supplies the payoff
-comparison. The pricing and aggregate equivalence are derived here. -/
+comparison. The optimal quotes and the closed-form comparison are proved here. -/
 theorem resale (h : ℝ) (support : h ∈ Set.Ioc 0 1) :
     let I := Set.Icc (0 : ℝ) 1; let Q := min h (1 / 2)
     let owner := fun x q : ℝ => (q - x) * (1 - q)
