@@ -13,7 +13,8 @@ import Mathlib.Tactic
 
 /-! # Bias histories hidden by repeated anchor agreement
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.3, Theorem 2.21, p. 22. Vadhan uses independent repeated trials. The inverse-history count for agreement censoring at fixed survival rates is local. -/
+Source: the agreement recursion and the count of its compatible bias lists are defined and
+proved here. -/
 
 namespace AnchorAgreementItinerariesTest
 open MathlibExt.Probability.AnchorAgreementItineraries

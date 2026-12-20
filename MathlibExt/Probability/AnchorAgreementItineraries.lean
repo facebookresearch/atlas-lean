@@ -16,9 +16,8 @@ import Mathlib.Tactic
 /-!
 # Bias histories hidden by repeated anchor agreement
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan uses independent repeated trials. The inverse-history count
-for agreement censoring at fixed survival rates is local.
+Source: the agreement recursion and the count of its compatible bias lists are defined and
+proved here.
 -/
 
 @[expose] public section
@@ -34,9 +33,7 @@ Every further comparison must have the same survival probability $(1-d)/2$. From
 posterior $x$ this requires report bias $b$ with $xb=-d$, and the new posterior is
 $(x+b)/(1-d)$. The last argument is the terminal posterior. The empty history is excluded.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent repetitions. The stopped hidden-anchor
-sampling law is defined here. -/
+Source: defined here. -/
 def accepts (d : ℝ) : List ℝ → ℝ → Prop
   | [], _ => False
   | [a], y => a=y ∧ a∈Set.Ioo (-1) 1
@@ -88,9 +85,7 @@ are named: reflecting all signs is not identified with the original schedule. A 
 terminal posterior restores the fair anchor, so repeating such a schedule introduces
 no new dependence on the choice among its compatible histories.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan considers independent repeated samples. The multiplicity of
-bias schedules compatible with a stopped agreement survey is local. -/
+Source: proved here. -/
 theorem histories (d : ℝ) (hd : d ∈ Set.Ioo 0 1) (n : ℕ) (y : ℝ) (hy : y ∈ Set.Ioo (-1) 1) :
     ∃ S : Finset (List ℝ), (∀ w,w∈S ↔ w.length=n+1 ∧ accepts d w y) ∧ S.card=2^n := by
   classical
