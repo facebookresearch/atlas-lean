@@ -10,7 +10,11 @@ For the register's history in a timed execution, take the client requests as inv
 ## Depends on
 
 - [Gilbert and Lynch's partially synchronous network](gilbert-lynch-partial-synchrony.md)
-- [Linearizability](../shared-memory-objects/linearizability.md)
+- [Linearizability](../../shared-memory-objects/linearizability.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

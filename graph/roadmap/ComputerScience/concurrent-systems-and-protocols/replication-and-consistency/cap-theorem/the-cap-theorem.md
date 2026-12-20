@@ -4,9 +4,13 @@ In the asynchronous network model with at least two nodes, it is impossible to i
 
 ## Depends on
 
-- [Linearizability](../shared-memory-objects/linearizability.md)
-- [Weak and strong fairness](../distributed-execution-models/weak-and-strong-fairness.md)
-- [Asynchronous message-passing systems](../distributed-execution-models/asynchronous-message-passing-systems.md)
+- [Linearizability](../../shared-memory-objects/linearizability.md)
+- [Weak and strong fairness](../../distributed-execution-models/weak-and-strong-fairness.md)
+- [Asynchronous message-passing systems](../../distributed-execution-models/asynchronous-message-passing-systems.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

@@ -9,6 +9,10 @@ No implementation can guarantee both availability and atomic consistency in ever
 - [Gilbert and Lynch's partially synchronous network](gilbert-lynch-partial-synchrony.md)
 - [Read/write guarantees in a timed execution](timed-register-guarantees.md)
 
+## Proof depends on
+
+None.
+
 ## Informally uses
 
 - [The CAP theorem](the-cap-theorem.md)

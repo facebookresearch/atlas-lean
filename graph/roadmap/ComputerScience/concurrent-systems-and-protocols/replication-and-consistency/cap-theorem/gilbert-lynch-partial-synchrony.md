@@ -15,6 +15,14 @@ The executions considered are *admissible*: real time grows without bound in eac
 - The I/O feasibility assumption here is that every finite execution prefix has an admissible extension realising any schedule of further client requests and any choice of losses and delivery times for sent messages consistent with the prefix and the bounds above. Input schedules have only finitely many events in each bounded time interval. In particular, clients may remain silent for arbitrarily long intervals while the partition persists.
 - Each component's possible behaviour depends only on its local state, local events and elapsed time. For a partition in force from the start, local executions of the isolated components over the same time interval may be combined without changing either component's local events or their times.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. Gilbert and N. Lynch, "Brewer's conjecture and the feasibility of consistent, available, partition-tolerant web services", *ACM SIGACT News* 33(2):51–59, 2002, [author's copy](https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf), end of §1, §§2.3 and 4.1, §4.2 (proof of Theorem 2) and §4.3.
