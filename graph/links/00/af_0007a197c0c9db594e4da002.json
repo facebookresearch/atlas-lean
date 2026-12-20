@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/mechanical-systems-and-passivity/christoffel-cancellation-dot-product-eq.md"}], "id": "af_0007a197c0c9db594e4da002", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ControlTheory.christoffelCancellation_dotProduct_eq_zero"}}]}

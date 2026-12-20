@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/cycle-weight-extend.md"}], "id": "af_8fbeed395b4aaf45fd5089f4", "object": [{"location": {"declaration": "StochasticMatrix.cycleWeight_extend"}}]}

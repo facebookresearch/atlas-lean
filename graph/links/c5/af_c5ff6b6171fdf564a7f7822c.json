@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/poisson-processes/arrival-time-succ.md"}], "id": "af_c5ff6b6171fdf564a7f7822c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.PoissonProcess.arrivalTime_succ"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/support-lemmas-for-top-level-listsort-assembly/list-size-word-nonnegative.md"}], "id": "af_df3b9c1e22f528fbfe58cc3c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.listSizeWord_nonnegative"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/partial-assignment-tables/inj-on-of-finset-iff.md"}], "id": "af_085bb233d0c587adb466a7ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.LazySampling.Table.injOn_ofFinset_iff"}}]}

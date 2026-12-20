@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/motifs-and-regulatory-genomics/chromhmm-chromatin-state-model/sum-mul-log-bern-pmf-le-factored-update.md"}], "id": "af_c77ad1f1a1b20df92fcb87e7", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Regulatory.ChromHMM.sum_mul_log_bernPMF_le_factoredUpdate"}}]}

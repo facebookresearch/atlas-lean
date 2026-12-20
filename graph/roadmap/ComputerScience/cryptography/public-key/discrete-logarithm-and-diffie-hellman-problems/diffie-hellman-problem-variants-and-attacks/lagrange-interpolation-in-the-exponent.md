@@ -13,6 +13,7 @@ Both sides are polynomials of degree less than $t$ in the free variable agreeing
 ## Depends on
 
 - [Cyclic and prime-order group families](cyclic-group-families.md)
+- [Group exponentiation with modular exponents](../../diffie-hellman-key-exchange/gpow.md)
 
 ## Sources
 

@@ -16,4 +16,4 @@ For two presentations with finitely many generators and finitely many relators, 
 
 Source: A. Hulpke, [*Notes on Computational Group Theory*](https://www.math.colostate.edu/~hulpke/CGT/cgtnotes.pdf), Spring 2010, §III.2, Lemmas III.10–11 and their proofs, p. 67.
 
-Source: S. A. Blanco and C. Buehrle, [*Presentations of Coxeter groups of type A, B, and D using prefix-reversal generators*](https://arxiv.org/pdf/2010.13274v1), *Applicable Algebra in Engineering, Communication and Computing* 35, 433–454; arXiv:2010.13274v1, §2, p. 2, Tietze transformations and equivalence of presentations.
+Source: S. A. Blanco and C. Buehrle, [*Presentations of Coxeter groups of type A, B, and D using prefix-reversal generators*](https://arxiv.org/pdf/2010.13274v1), *Applicable Algebra in Engineering, Communication and Computing* 35 (2024), 433–454; arXiv:2010.13274v1, §2, p. 2, Tietze transformations and equivalence of presentations.

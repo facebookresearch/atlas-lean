@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/zeroth-homotopy/zeroth-homotopy-functor.md"}], "id": "af_bd26c55d219244c58c5670a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.zerothHomotopyFunctor"}}]}

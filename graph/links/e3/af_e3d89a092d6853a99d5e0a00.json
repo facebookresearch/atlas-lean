@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-weighted-potential-one-iff-is-exact-p.md"}], "id": "af_e3d89a092d6853a99d5e0a00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.isWeightedPotential_one_iff_isExactPotential"}}]}

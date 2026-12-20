@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/resolution-size-and-width/satisfies-of-mem.md"}], "id": "af_2b1eb24a034e2f588307700f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.CNF.IsResolutionDerivation.satisfies_of_mem"}}]}

@@ -14,7 +14,7 @@ The multiplicative-weights regret bound holds against any loss sequence, adaptiv
 
 ## Proof depends on
 
-- [Regret of entropic mirror descent for prediction with expert advice](../../../../Analysis/convex-analysis-and-variations/mirror-descent/multiplicative-weights-regret-le.md)
+- [Regret of entropic mirror descent for prediction with expert advice](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/mirror-descent/multiplicative-weights-regret-le.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/cell-sampling-and-range-counting-lower-bounds/cell-sampling-lemma.md"}], "id": "af_d7947acbf73cd6abd1800095", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CellProbe.cellSampling"}}]}

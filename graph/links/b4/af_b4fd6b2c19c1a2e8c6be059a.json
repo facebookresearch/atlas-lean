@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/brun-s-theorem/brun-constant.md"}], "id": "af_b4fd6b2c19c1a2e8c6be059a", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PrimeCounting.brunConstant"}}]}

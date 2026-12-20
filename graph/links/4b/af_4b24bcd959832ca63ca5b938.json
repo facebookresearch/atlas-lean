@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/allowed.md"}], "id": "af_4b24bcd959832ca63ca5b938", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Tseitin.Allowed"}}]}

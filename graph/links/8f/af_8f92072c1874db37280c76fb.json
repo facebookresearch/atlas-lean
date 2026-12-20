@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/binary-decision-diagrams/reduced-ordered-binary-decision-diagrams-canonic/is-robdd.md"}], "id": "af_8f92072c1874db37280c76fb", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.BDD.IsROBDD"}}]}

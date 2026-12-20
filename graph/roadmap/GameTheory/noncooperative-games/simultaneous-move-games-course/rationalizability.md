@@ -102,7 +102,7 @@ Rationalizable: players 1 and 2 are indifferent, so all their actions are best r
 ## Library pointers
 
 - [Iterated deletion of strictly dominated strategies](../nash-s-theorem/dominance-and-iterated-deletion/iterated-deletion-of-strictly-dominated-strategies.md).
-- [Strict, weak and ε-strict dominance by mixed strategies](../nash-s-theorem/dominance-and-iterated-deletion/strict-weak-and-strict-dominance-by-mixed-strategies.md).
+- [Strict dominance by a mixed strategy](../nash-s-theorem/dominance-and-iterated-deletion/strict-weak-and-strict-dominance-by-mixed-strategies.md).
 - [Von Neumann's minimax theorem](../von-neumann-s-minimax-theorem/README.md), used for the lemma.
 
 - [`threshold_neverBestReply_iff_dominated`](https://github.com/facebookresearch/atlas-lean/blob/a27414b51430c88e326728ec5c8e036fcf04d7f8/MathlibExtTest/GameTheory/StrategicFormExercises/BeliefsAndBestReplies.lean#L98), [`three_isBestReply_corrBelief`](https://github.com/facebookresearch/atlas-lean/blob/a27414b51430c88e326728ec5c8e036fcf04d7f8/MathlibExtTest/GameTheory/StrategicFormExercises/BeliefsAndBestReplies.lean#L140), [`three_not_isBestReply_productDist`](https://github.com/facebookresearch/atlas-lean/blob/a27414b51430c88e326728ec5c8e036fcf04d7f8/MathlibExtTest/GameTheory/StrategicFormExercises/BeliefsAndBestReplies.lean#L148).
