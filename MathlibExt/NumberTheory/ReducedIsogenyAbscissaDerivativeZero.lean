@@ -37,12 +37,6 @@ public def reducedAbscissaDerivative (r : RatFunc K) : RatFunc K :=
   r.liftOn' quotientRule (fun hv ha ↦ scaleRule hv ha)
 private lemma rule (u v : K[X]) : reducedAbscissaDerivative (RatFunc.mk u v) = quotientRule u v :=
   RatFunc.liftOn'_mk u v quotientRule (fun _ ↦ by simp [quotientRule]) _
-private lemma selfdvd {u : K[X]} (h : u ∣ derivative u) : derivative u = 0 := by
-  by_contra hn
-  have d : u.natDegree ≠ 0 := by
-    intro e
-    rw [eq_C_of_natDegree_eq_zero e,derivative_C] at hn; contradiction
-  exact (not_le_of_gt (natDegree_derivative_lt d)) (natDegree_le_of_dvd h hn)
 
 /-- **Zero derivative of a reduced rational abscissa is detected on both polynomials.**
 In positive characteristic the numerator and denominator are polynomials in $X^p$; their
@@ -64,8 +58,8 @@ public theorem reduced_isogeny_abscissa_derivative_zero (u v : K[X]) (h : IsCopr
       or_false,sub_eq_zero]
     constructor
     · intro e
-      exact ⟨selfdvd (h.dvd_of_dvd_mul_right (by rw [e]; exact dvd_mul_right u _)),
-        selfdvd (h.symm.dvd_of_dvd_mul_left (by rw [← e]; exact dvd_mul_left v _))⟩
+      exact ⟨dvd_derivative_iff.mp (h.dvd_of_dvd_mul_right (by rw [e]; exact dvd_mul_right u _)),
+        dvd_derivative_iff.mp (h.symm.dvd_of_dvd_mul_left (by rw [← e]; exact dvd_mul_left v _))⟩
     · rintro ⟨a,b⟩; simp [a,b]
   refine ⟨test,?_,?_⟩
   · intro p _ hp; rw [test]; constructor
