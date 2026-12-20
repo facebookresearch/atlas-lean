@@ -50,4 +50,19 @@ public theorem logb_two_add_one_le (n : ℕ) (hn : 1 ≤ n) :
   rw [he] at h
   exact_mod_cast h
 
+/-- **Logarithmic lower bound for integer complexity on the natural numbers.**
+For $n > 0$, let $\lVert n \rVert$ be the fewest copies of $1$ in a parenthesized expression
+for $n$ using addition and multiplication. Set $\lVert 0 \rVert = 0$. Then for every natural
+number $n$, $\log_2(1 + n) \le \lVert n \rVert$.
+The extension to zero is derived here.
+
+Source: [Juan Arias de Reyna, *Complexity of Natural Numbers*
+(Corollary 1)][ariasdereyna2024complexity] for the positive case. -/
+public theorem logb_two_add_one_le_all (n : ℕ) :
+    Real.logb 2 (1 + n) ≤ (cx n : ℝ) := by
+  by_cases h : n = 0
+  · subst n
+    simp [cx, Real.logb]
+  exact logb_two_add_one_le n (hn := Nat.pos_of_ne_zero h)
+
 end MathlibExt.NumberTheory.IntegerComplexityWanted
