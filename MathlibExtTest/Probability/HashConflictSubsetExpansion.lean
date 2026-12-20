@@ -21,4 +21,10 @@ namespace HashConflictSubsetExpansionTest
 -- triangle removes both. The collision events are not jointly independent.
 example : #{h : Fin 3 → Bool | h 0 ≠ h 1 ∧ h 1 ≠ h 2} = 2 ∧
     #{h : Fin 3 → Bool | h 0 ≠ h 1 ∧ h 1 ≠ h 2 ∧ h 2 ≠ h 0} = 0 := by decide +kernel
+
+-- A single loop is an impossible constraint, so the alternating sum from `avoid` vanishes.
+example : (∑ T ∈ ({()} : Finset Unit).powerset, (-1 : ℤ) ^ T.card *
+    (Fintype.card Bool) ^ Nat.card (Components (fun _ => false) (fun _ => false) T)) = 0 := by
+  rw [← avoid]
+  simp
 end HashConflictSubsetExpansionTest

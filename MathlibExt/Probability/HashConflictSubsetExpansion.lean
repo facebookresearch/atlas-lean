@@ -63,12 +63,11 @@ theorem equalities (a b : E → V) (T : Finset E) (B : Type*) [Fintype B] :
   simpa only [Fintype.card_coe,Fintype.card_fun,Nat.card_eq_fintype_card] using Fintype.card_congr e
 
 open Classical in
-/-- **Conflict-free count by component inclusion–exclusion.** For completely random shared
-hashing into a finite bucket alphabet, the number of assignments avoiding every forbidden
-pair is the alternating sum over all subsets of constraints. Each selected subset contributes
-the bucket count raised to its component count. Divide by the number of all tables for a
-probability when that count is nonzero. This exact law need not hold for pairwise independent
-families; loops are impossible constraints and parallel copies are redundant.
+/-- **Conflict-free count by component inclusion–exclusion.** Let the set of keys $V$ and the
+set of buckets $B$ be finite, let $a, b$ map edge indices to keys, and let $G$ be a finite set
+of edge indices. The number of maps $h : V \to B$ with $h(a\,e) \ne h(b\,e)$ for every $e \in G$
+equals $\sum_{T \subseteq G} (-1)^{|T|}\,|B|^{c(T)}$, where $c(T)$ is the number of components
+of the selected edges $T$ (`Components a b T`), isolated keys included.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, p. 67. Vadhan bounds the
