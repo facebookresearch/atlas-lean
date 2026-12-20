@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/erd-s-faudree-triangle-conjecture/exists-inr-of-is-nclique.md"}], "id": "af_8d30e1cd6be24ce1e178ceec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ErdosProblem1034Wanted.CliqueJoin.exists_inr_of_isNClique"}}]}

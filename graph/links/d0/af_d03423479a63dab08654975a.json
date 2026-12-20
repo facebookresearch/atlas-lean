@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/is-homogeneous-of-forall-eval-int-cast-m.md"}], "id": "af_d03423479a63dab08654975a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.isHomogeneous_of_forall_eval_intCast_mul_eq_pow_mul"}}]}

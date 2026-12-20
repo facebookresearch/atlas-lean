@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md"}], "id": "af_3324f30c9e4e971b160d234f", "object": [{"location": {"declaration": "MathlibExt.Analysis.ExponentialStabilityWanted.isHurwitz_iff_exponential_stability"}}]}

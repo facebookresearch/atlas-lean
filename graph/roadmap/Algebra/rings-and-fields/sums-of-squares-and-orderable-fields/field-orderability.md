@@ -9,7 +9,7 @@ Let $K$ be a field. The following conditions are equivalent:
 ## Depends on
 
 - [Field](../field.md)
-- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 - [Finite set](../../../SetTheory/finite-sets/finite-set.md)
 - [Finite sums of squares](sum-of-squares.md)
 - [Formal reality from vanishing sums of nonzero squares](formal-reality.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/bochner-riesz-critical-exponent3-d/has-bounded-extension.md"}], "id": "af_650b588d04d836325a3b55c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.BochnerRieszCriticalExponent3DWanted.HasBoundedExtension"}}]}

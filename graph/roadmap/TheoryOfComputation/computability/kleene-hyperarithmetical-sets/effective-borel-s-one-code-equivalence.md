@@ -15,7 +15,7 @@ empty-set base.
 
 ## Proof depends on
 
-- [Rogers's fixed-point theorem for acceptable numberings](../rice-s-theorem-for-acceptable-numberings/acceptable-numbering-fixed-point.md)
+- [Rogers's fixed-point theorem for acceptable numberings](../undecidable-properties-of-programs/rice-s-theorem-for-acceptable-numberings/acceptable-numbering-fixed-point.md)
 - [Parametrized s-m-n theorem](../exists-computable-code.md)
 
 ## Sources

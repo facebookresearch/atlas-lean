@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/saturation-power-for-cancer-gene-discovery/sum-mul-flank-likelihood.md"}], "id": "af_e7d523b7f77fb7d95c2fe4e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.NucleotideContext.sum_mul_flankLikelihood"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/provenance-and-incremental-maintenance/empty-apply.md"}], "id": "af_75f4ba279c99cad4b82f0f88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.KRelation.empty_apply"}}]}

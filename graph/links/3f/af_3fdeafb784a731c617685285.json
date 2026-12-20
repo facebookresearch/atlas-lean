@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/unitization/mem-range-matrix-unitization-map-iff.md"}], "id": "af_3fdeafb784a731c617685285", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.mem_range_matrixUnitizationMap_iff"}}]}

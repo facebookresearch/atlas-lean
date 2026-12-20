@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/moran-model/fixation-prob-from.md"}], "id": "af_0232bef2929a9cc48d3ed40c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.MoranEnvironment.Environment.fixationProbFrom"}}]}

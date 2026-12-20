@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/strategy-logic/quantifier-free.md"}], "id": "af_bf18730601d7820f8c1f0039", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.StrategyLogicImperfectInformationWanted.Formula.QuantifierFree"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/divisibility-factorization/rising-factorial-lcm/rising-lcm.md"}], "id": "af_58637bfe1566d7cec8f55468", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.RisingFactorialLCM.risingLCM"}}]}

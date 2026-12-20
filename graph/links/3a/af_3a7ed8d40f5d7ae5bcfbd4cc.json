@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/ordinary-de-rham-algebra-models/unit-scalar.md"}], "id": "af_3a7ed8d40f5d7ae5bcfbd4cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.OrdinaryDeRhamAlgebraModels.unitScalar"}}]}

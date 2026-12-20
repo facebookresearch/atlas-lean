@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/passive-pipe-networks-on-an-arc-incidence-matrix/parallel-equivalent-resistance.md"}], "id": "af_00a27b5dcc9699ffa4909162", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Hydraulics.PipeNetwork.parallel_equivalent_resistance"}}]}

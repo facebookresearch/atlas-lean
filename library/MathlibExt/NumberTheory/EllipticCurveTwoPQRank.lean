@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Mathlib.Algebra.Group.Subgroup.Even
+public import Mathlib.Algebra.Group.Subgroup.Even
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Projective.Point
 import Mathlib.GroupTheory.Index
 import Mathlib.LinearAlgebra.Dimension.Torsion.Basic
@@ -33,9 +33,10 @@ satisfies the specified residue and Legendre-symbol conditions. The proof counts
 using the curves `y² = x³ - 2pqx` and `y² = x³ + 8pqx`, then applies height descent.
 -/
 
-namespace MetaMathlibExt.finrank_point_two_mul_mul_eq_one
+namespace MetaMathlibExt.TwoPQDescent
 
-private def OnCurve (B x y : ℚ) : Prop := y ^ 2 = x * (x ^ 2 + B)
+/-- The rational coordinates `x, y` satisfy `y² = x(x² + B)`. -/
+@[expose] public def OnCurve (B x y : ℚ) : Prop := y ^ 2 = x * (x ^ 2 + B)
 
 private lemma val_add {p : ℕ} [Fact p.Prime] {x y : ℚ} (hx : x ≠ 0) (hy : y ≠ 0)
     (h : padicValRat p x < padicValRat p y) :
@@ -194,7 +195,8 @@ private lemma odd_dvd {k : ℕ} {d : ℤ} {n : ℕ} (h2 : ¬(2 : ℤ) ∣ d)
     (Nat.prime_two.coprime_iff_not_dvd.mpr (mt Int.natCast_dvd.mpr h2)).symm
   exact Int.natAbs_dvd_natAbs.mp (by simpa using (hc.pow_right k).dvd_of_dvd_mul_left h)
 
-private def signedFactors (p q : ℕ) : List (ℤ × ℤ) :=
+/-- The pairs `(1, pq)`, `(p, q)`, `(q, p)`, `(pq, 1)` and their simultaneous negatives. -/
+@[expose] public def signedFactors (p q : ℕ) : List (ℤ × ℤ) :=
   [(1, (p : ℤ) * q), (-1, -((p : ℤ) * q)),
     (p, q), (-(p : ℤ), -(q : ℤ)), (q, p), (-(q : ℤ), -(p : ℤ)),
     ((p : ℤ) * q, 1), (-((p : ℤ) * q), -1)]
@@ -334,10 +336,12 @@ private lemma odd_factors {d e : ℤ} {p q : ℕ} (hp : p % 2 = 1) (hq : q % 2 =
   rw [← he] at hprod
   exact ⟨fun h ↦ hprod (dvd_mul_of_dvd_left h _), fun h ↦ hprod (dvd_mul_of_dvd_right h _)⟩
 
-private def admissible (d e : ℤ) : Prop :=
+/-- The congruence test `d ≡ 1` or `d − 2e ≡ 1` modulo eight. -/
+@[expose] public def admissible (d e : ℤ) : Prop :=
   (d : ZMod 8) = 1 ∨ (d : ZMod 8) - 2 * (e : ZMod 8) = 1
 
-private instance admissibleDecidable (d e : ℤ) : Decidable (admissible d e) :=
+/-- Decide the congruence test for a signed pair by calculation in `ZMod 8`. -/
+public instance admissibleDecidable (d e : ℤ) : Decidable (admissible d e) :=
   inferInstanceAs (Decidable (_ ∨ _))
 
 private lemma original_admissible {d e u v w : ℤ}
@@ -385,7 +389,8 @@ private lemma cases_ne_two {p q : ℕ} (h : Cases p q) : p ≠ 2 ∧ q ≠ 2 := 
 private lemma cast_mod8 {p a : ℕ} (h : p % 8 = a) : (p : ZMod 8) = (a : ZMod 8) := by
   rw [← ZMod.natCast_mod p 8, h]
 
-private def originalReps (p q : ℕ) : List (ℤ × ℤ) :=
+/-- The list of signed factor pairs of `pq` passing the mod-eight test for `y² = x³ − 2pqx`. -/
+@[expose] public def originalReps (p q : ℕ) : List (ℤ × ℤ) :=
   (signedFactors p q).filter fun de ↦ admissible de.1 de.2
 
 private lemma originalReps_length {p q : ℕ} (h : Cases p q) :
@@ -497,10 +502,12 @@ private lemma dual_pair {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q
         exact ((by decide : ¬ _ = _) hm8).elim
   · omega
 
-private lemma dual_squares {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
-    (h : Cases p q) {x y : ℚ} (hx : x ≠ 0) (hxy : OnCurve (8 * p * q) x y) :
-    IsSquare x ∨ IsSquare (8 * p * q / x : ℚ) := by
-  have ⟨hp2, hq2⟩ := cases_ne_two h
+-- The rank-one cases need the primitive quartic as well as the class of the coordinate.
+private lemma dual_quartic {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
+    {x y : ℚ} (hx : x ≠ 0) (hxy : OnCurve (8 * p * q) x y) :
+    ∃ (d e u v w : ℤ) (s : ℚ), 0 < d ∧ (d, e) ∈ signedFactors p q ∧
+      u.natAbs.Coprime v.natAbs ∧ w ^ 2 = d * u ^ 4 + 8 * e * v ^ 4 ∧ (d : ZMod 8) = 1 ∧
+      (x = (d : ℚ) * s ^ 2 ∨ (8 * p * q : ℚ) / x = (d : ℚ) * s ^ 2) := by
   have hprec : OnCurve ((8 * (p : ℤ) * q : ℤ) : ℚ) x y := by push_cast; exact hxy
   obtain ⟨d, e, u, v, w, s, he, hm, hc, hw, hds⟩ :=
     normalized_point hp hq hp2 hq2 (.inr rfl) hx hprec
@@ -519,10 +526,37 @@ private lemma dual_squares {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p �
     have := pos_of_mul_pos_left hs (sq_nonneg s)
     exact_mod_cast this
   have ⟨hdodd, heodd⟩ := odd_factors (odd_prime hp hp2) (odd_prime hq hq2) he
-  have hd1 := dual_pair hp hq hpq h hd hm hc hw (dual_admissible hdodd heodd hc hw)
+  exact ⟨d, e, u, v, w, s, hd, hm, hc, hw, dual_admissible hdodd heodd hc hw, hds⟩
+
+private lemma dual_squares_of_cases {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
+    (h : Cases p q) {x y : ℚ} (hx : x ≠ 0) (hxy : OnCurve (8 * p * q) x y) :
+    IsSquare x ∨ IsSquare (8 * p * q / x : ℚ) := by
+  have ⟨hp2, hq2⟩ := cases_ne_two h
+  obtain ⟨d, e, u, v, w, s, hd, hm, hc, hw, hd8, hds⟩ := dual_quartic hp hq hp2 hq2 hx hxy
+  have hd1 := dual_pair hp hq hpq h hd hm hc hw hd8
   simpa [hd1, pow_two, IsSquare] using
     (hds.imp (fun hh ↦ ⟨s, hh⟩) (fun hh ↦ ⟨s, hh⟩) :
       (∃ t : ℚ, x = (d : ℚ) * t ^ 2) ∨ (∃ t : ℚ, (8 * p * q : ℚ) / x = (d : ℚ) * t ^ 2))
+
+/-- The entries of `1, p, q, pq` congruent to one modulo eight. -/
+@[expose] public def dualReps (p q : ℕ) : List ℤ :=
+  [1, (p : ℤ), (q : ℤ), (p : ℤ) * q].filter fun d ↦ (d : ZMod 8) = 1
+
+/-- For odd primes `p, q` and a rational point with `x ≠ 0` on `y² = x³ + 8pqx`, either `x`
+or `8pq/x` is a representative in `dualReps p q` times a rational square. -/
+public lemma dual_squares {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
+    {x y : ℚ} (hx : x ≠ 0) (hxy : OnCurve (8 * p * q) x y) :
+    ∃ (d : ℤ) (s : ℚ), d ∈ dualReps p q ∧
+      (x = (d : ℚ) * s ^ 2 ∨ (8 * p * q : ℚ) / x = (d : ℚ) * s ^ 2) := by
+  obtain ⟨d, e, _, _, _, s, hd, hm, _, _, hd8, hds⟩ := dual_quartic hp hq hp2 hq2 hx hxy
+  refine ⟨d, s, ?_, hds⟩
+  have hpz : 0 < (p : ℤ) := by exact_mod_cast hp.pos
+  have hqz : 0 < (q : ℤ) := by exact_mod_cast hq.pos
+  have hpqz : 0 < (p : ℤ) * q := mul_pos hpz hqz
+  simp only [signedFactors, List.mem_cons, List.not_mem_nil, Prod.mk.injEq, or_false] at hm
+  simp only [dualReps, List.mem_filter, decide_eq_true_eq, hd8, and_true, List.mem_cons,
+    List.not_mem_nil, or_false]
+  omega
 
 private lemma lift_x {B d y : ℚ} (hB : B ≠ 0) (hd : d ≠ 0)
     (h : OnCurve (-4 * B) (d ^ 2) y) :
@@ -572,7 +606,7 @@ private lemma square_x_double {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
   obtain ⟨Q, hQ, hQD, hQX⟩ := lift_x hD (mul_ne_zero (by norm_num) hd0) hscaled
   have hnorm : ∃ U V : ℚ, U ≠ 0 ∧ IsSquare U ∧ OnCurve D U V ∧ U + D / U = 4 * X := by
     rw [hd'] at hQX
-    rcases dual_squares hp hq hpq h hQ hQD with hs | hs
+    rcases dual_squares_of_cases hp hq hpq h hQ hQD with hs | hs
     · exact ⟨Q, _, hQ, hs, hQD, hQX⟩
     · refine ⟨D / Q, _, div_ne_zero hD hQ, hs, invert_x hQ hQD, ?_⟩
       have hdd : D / (D / Q) = Q := by field_simp
@@ -601,16 +635,19 @@ private lemma square_x_double {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
 
 open WeierstrassCurve
 
-private abbrev Curve (B : ℚ) : WeierstrassCurve ℚ := ⟨0, 0, 0, B, 0⟩
+/-- The Weierstrass model `y² = x³ + Bx` over the rationals. -/
+public abbrev Curve (B : ℚ) : WeierstrassCurve ℚ := ⟨0, 0, 0, B, 0⟩
 
-private lemma equation_iff {B x y : ℚ} :
+/-- The affine equation for `Curve B` is precisely `y² = x(x² + B)`. -/
+public lemma equation_iff {B x y : ℚ} :
     (Curve B).toAffine.Equation x y ↔ OnCurve B x y := by
   rw [Affine.equation_iff]
   simp only [zero_mul, add_zero]
   unfold OnCurve
   ring_nf
 
-private lemma nonsingular_of_onCurve {B x y : ℚ} (hB : B ≠ 0) (h : OnCurve B x y) :
+/-- If `B ≠ 0`, every rational solution of `y² = x(x² + B)` is nonsingular. -/
+public lemma nonsingular_of_onCurve {B x y : ℚ} (hB : B ≠ 0) (h : OnCurve B x y) :
     (Curve B).toAffine.Nonsingular x y := by
   rw [Affine.nonsingular_iff, equation_iff, and_iff_right h]
   change 0 * y ≠ 3 * x ^ 2 + 2 * 0 * x + B ∨ y ≠ -y - 0 * x - 0
@@ -629,14 +666,17 @@ private lemma nonsingular_of_onCurve {B x y : ℚ} (hB : B ≠ 0) (h : OnCurve B
     apply hy
     linarith
 
-private def torsionPoint {B : ℚ} (hB : B ≠ 0) : (Curve B).toAffine.Point :=
+/-- The point `(0, 0)` on `Curve B` for `B ≠ 0`. -/
+@[expose] public def torsionPoint {B : ℚ} (hB : B ≠ 0) : (Curve B).toAffine.Point :=
   .some 0 0 (nonsingular_of_onCurve hB (by simp [OnCurve]))
 
-private lemma torsion_add_self {B : ℚ} (hB : B ≠ 0) :
+/-- For `B ≠ 0`, the point `(0, 0)` on `Curve B` doubles to the identity. -/
+public lemma torsion_add_self {B : ℚ} (hB : B ≠ 0) :
     torsionPoint hB + torsionPoint hB = 0 :=
   Affine.Point.add_self_of_Y_eq (by simp [Affine.negY])
 
-private lemma point_of_x_zero {B : ℚ} (hB : B ≠ 0) {x y : ℚ}
+/-- On `Curve B` with `B ≠ 0`, the only affine point with `x = 0` is `(0, 0)`. -/
+public lemma point_of_x_zero {B : ℚ} (hB : B ≠ 0) {x y : ℚ}
     (hy : (Curve B).toAffine.Nonsingular x y) (hx : x = 0) :
     Affine.Point.some x y hy = torsionPoint hB := by
   subst x
@@ -645,12 +685,15 @@ private lemma point_of_x_zero {B : ℚ} (hB : B ≠ 0) {x y : ℚ}
   subst y
   rfl
 
-private abbrev SquareClasses := ℚˣ ⧸ Subgroup.square ℚˣ
+/-- The multiplicative group of nonzero rationals modulo squares. -/
+public abbrev SquareClasses := ℚˣ ⧸ Subgroup.square ℚˣ
 
-private noncomputable def squareClass (x : ℚ) : SquareClasses :=
+/-- The square class of a nonzero rational, extended by the identity at zero. -/
+@[expose] public noncomputable def squareClass (x : ℚ) : SquareClasses :=
   if hx : x ≠ 0 then QuotientGroup.mk (Units.mk0 x hx) else 1
 
-private lemma squareClass_mul {x y : ℚ} (hx : x ≠ 0) (hy : y ≠ 0) :
+/-- The square class of a product of nonzero rationals is the product of their classes. -/
+public lemma squareClass_mul {x y : ℚ} (hx : x ≠ 0) (hy : y ≠ 0) :
     squareClass (x * y) = squareClass x * squareClass y := by
   simp only [squareClass, dite_eq_left hx, dite_eq_left hy, dite_eq_left (mul_ne_zero hx hy)]
   rw [← QuotientGroup.mk_mul]
@@ -658,12 +701,14 @@ private lemma squareClass_mul {x y : ℚ} (hx : x ≠ 0) (hy : y ≠ 0) :
   ext
   rfl
 
-private lemma squareClasses_mul_self (c : SquareClasses) : c * c = 1 := by
+/-- Every rational square class squares to the identity. -/
+public lemma squareClasses_mul_self (c : SquareClasses) : c * c = 1 := by
   obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective c
   rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff, Subgroup.mem_square]
   exact ⟨u, rfl⟩
 
-private lemma squareClass_eq_one {x : ℚ} (hx : x ≠ 0) :
+/-- A nonzero rational has trivial square class exactly when it is a square. -/
+public lemma squareClass_eq_one {x : ℚ} (hx : x ≠ 0) :
     squareClass x = 1 ↔ IsSquare x := by
   simp only [squareClass, dite_eq_left hx, QuotientGroup.eq_one_iff, Subgroup.mem_square]
   constructor
@@ -673,18 +718,22 @@ private lemma squareClass_eq_one {x : ℚ} (hx : x ≠ 0) :
     have hu0 : u ≠ 0 := left_ne_zero_of_mul (hu ▸ hx)
     exact ⟨Units.mk0 u hu0, Units.ext hu⟩
 
-private lemma squareClass_div {x y : ℚ} (hx : x ≠ 0) (hy : y ≠ 0) :
+/-- The square class of a quotient of nonzero rationals is the product of their classes. -/
+public lemma squareClass_div {x y : ℚ} (hx : x ≠ 0) (hy : y ≠ 0) :
     squareClass (x / y) = squareClass x * squareClass y := by
   have he := squareClass_mul (div_ne_zero hx hy) hy
   rw [div_mul_cancel₀ _ hy] at he
   rw [he, mul_assoc, squareClasses_mul_self, mul_one]
 
-private lemma squareClass_mul_sq {x s : ℚ} (hx : x ≠ 0) (hs : s ≠ 0) :
+/-- Multiplying a nonzero rational by a nonzero rational square preserves its class. -/
+public lemma squareClass_mul_sq {x s : ℚ} (hx : x ≠ 0) (hs : s ≠ 0) :
     squareClass (x * s ^ 2) = squareClass x := by
   rw [squareClass_mul hx (pow_ne_zero 2 hs),
     (squareClass_eq_one (pow_ne_zero 2 hs)).mpr (IsSquare.sq _), mul_one]
 
-private noncomputable def pointClass {B : ℚ} : (Curve B).toAffine.Point → SquareClasses
+/-- The square class of `x` on `Curve B`, using the class of `B` at `x = 0` and the
+identity at infinity. -/
+@[expose] public noncomputable def pointClass {B : ℚ} : (Curve B).toAffine.Point → SquareClasses
   | .zero => 1
   | .some x _ _ => if x = 0 then squareClass B else squareClass x
 
@@ -694,7 +743,8 @@ private lemma pointClass_neg {B : ℚ} (P : (Curve B).toAffine.Point) :
   | zero => rfl
   | some x y hy => rw [Affine.Point.neg_some]; rfl
 
-private lemma pointClass_torsion {B : ℚ} (hB : B ≠ 0) :
+/-- For `B ≠ 0`, the descent class of `(0, 0)` on `Curve B` is the class of `B`. -/
+public lemma pointClass_torsion {B : ℚ} (hB : B ≠ 0) :
     pointClass (torsionPoint hB) = squareClass B := by simp [pointClass, torsionPoint]
 
 private lemma pointClass_torsion_add {B : ℚ} (hB : B ≠ 0) (P : (Curve B).toAffine.Point) :
@@ -721,7 +771,9 @@ private lemma pointClass_torsion_add {B : ℚ} (hB : B ≠ 0) (P : (Curve B).toA
         squareClass B * (if x = 0 then squareClass B else squareClass x)
       rw [hh, ite_eq_right (div_ne_zero hB hx), ite_eq_right hx, squareClass_div hB hx]
 
-private lemma pointClass_add {B : ℚ} (hB : B ≠ 0) (P Q : (Curve B).toAffine.Point) :
+/-- For `B ≠ 0`, the class of a sum of rational points on `Curve B` is the product of
+their classes. -/
+public lemma pointClass_add {B : ℚ} (hB : B ≠ 0) (P Q : (Curve B).toAffine.Point) :
     pointClass (P + Q) = pointClass P * pointClass Q := by
   by_cases hz : P + Q = 0
   · have hq : Q = -P := eq_neg_of_add_eq_zero_right hz
@@ -778,7 +830,9 @@ private lemma pointClass_add {B : ℚ} (hB : B ≠ 0) (P Q : (Curve B).toAffine.
           rw [← mul_assoc, squareClasses_mul_self, one_mul]
         _ = _ := by rw [hprod, mul_one]
 
-private noncomputable def descentMap {B : ℚ} (hB : B ≠ 0) :
+/-- For `B ≠ 0`, the homomorphism from the rational points of `Curve B` to rational
+square classes given by `pointClass`, with the target written additively. -/
+@[expose] public noncomputable def descentMap {B : ℚ} (hB : B ≠ 0) :
     (Curve B).toAffine.Point →+ Additive SquareClasses where
   toFun P := Additive.ofMul (pointClass P)
   map_zero' := rfl
@@ -840,9 +894,12 @@ private lemma descentMap_ker {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p 
     rw [← hQ, two_nsmul, map_add]
     exact squareClasses_mul_self (pointClass Q)
 
-private lemma descentMap_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
-    (h : Cases p q) (hB : (-(2 * p * q : ℚ)) ≠ 0) :
-    Finite (descentMap hB).range ∧ Nat.card (descentMap hB).range ≤ 8 := by
+/-- For odd primes `p, q` and `B = -2pq ≠ 0`, the descent image is finite and has at most
+twice as many elements as the list of admissible signed factor pairs of `pq`. -/
+public lemma descentMap_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hB : (-(2 * p * q : ℚ)) ≠ 0) :
+    Finite (descentMap hB).range ∧
+      Nat.card (descentMap hB).range ≤ 2 * (originalReps p q).length := by
   classical
   let B := -(2 * p * q : ℚ)
   let values (de : ℤ × ℤ) : List (Additive SquareClasses) :=
@@ -866,8 +923,7 @@ private lemma descentMap_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
       by_cases hx : x = 0
       · subst x
         exact ⟨_, hbase, hbase''⟩
-      · have ⟨hp2, hq2⟩ := cases_ne_two h
-        have heB : ((-2 * (p : ℤ) * q : ℤ) : ℚ) = B := by push_cast; dsimp [B]; ring
+      · have heB : ((-2 * (p : ℤ) * q : ℤ) : ℚ) = B := by push_cast; dsimp [B]; ring
         have hxy : OnCurve (((-2 : ℤ) * (p : ℤ) * q : ℤ) : ℚ) x y := by
           rw [heB]
           exact equation_iff.mp hy.1
@@ -907,7 +963,7 @@ private lemma descentMap_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     | cons a m ih => simp [values, ih, Nat.mul_succ]
   rw [Nat.card_eq_fintype_card, Fintype.card_coe]
   refine (List.toFinset_card_le l).trans ?_
-  exact (hlen _).trans_le (by have := originalReps_length h; omega)
+  exact (hlen _).le
 
 -- Reduction modulo two on the free quotient has a nontrivial kernel, witnessed by T.
 private lemma rank_le_two {G : Type*} [AddCommGroup G] [Module.Finite ℤ G] {T : G}
@@ -971,21 +1027,12 @@ private lemma rank_le_two {G : Type*} [AddCommGroup G] [Module.Finite ℤ G] {T 
   omega
 
 
-private lemma rank_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
-    (h : Cases p q) : Module.finrank ℤ (Curve (-(2 * p * q : ℚ))).toAffine.Point ≤ 2 := by
-  let B := -(2 * p * q : ℚ)
+/-- If `B ≠ 0` and the group of rational points of `Curve B` is finite modulo doubles,
+then it is finitely generated as an abelian group. -/
+public lemma finite_of_finite_mod_two {B : ℚ} (hB : B ≠ 0)
+    [Finite ((Curve B).toAffine.Point ⧸ (nsmulAddMonoidHom 2).range)] :
+    Module.Finite ℤ (Curve B).toAffine.Point := by
   let W := (Curve B).toAffine
-  have hBneg : B < 0 := neg_neg_of_pos
-    (mul_pos (mul_pos (by norm_num) (by exact_mod_cast hp.pos)) (by exact_mod_cast hq.pos))
-  have hB := hBneg.ne
-  have hBn : ¬IsSquare B := fun hs ↦ hBneg.not_ge hs.nonneg
-  have hk := descentMap_ker hp hq hpq h hB hBn
-  obtain ⟨hfin, hcard⟩ := descentMap_bound hp hq h hB
-  let e : W.Point ⧸ (nsmulAddMonoidHom 2).range ≃+ (descentMap hB).range :=
-    hk ▸ QuotientAddGroup.quotientKerEquivRange (descentMap hB)
-  let : Finite (W.Point ⧸ (nsmulAddMonoidHom 2).range) := Finite.of_equiv _ e.symm.toEquiv
-  have hcard' : Nat.card (W.Point ⧸ (nsmulAddMonoidHom 2).range) ≤ 8 :=
-    (Nat.card_congr e.toEquiv).trans_le hcard
   let : W.IsElliptic := by
     refine ⟨isUnit_iff_ne_zero.mpr ?_⟩
     have hD : W.Δ = -64 * B ^ 3 := by
@@ -999,18 +1046,37 @@ private lemma rank_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ 
     AddSubgroup.finiteIndex_of_finite_quotient
   let : AddGroup.FG W.Point := AddCommGroup.fg_of_descent' (h := Affine.Point.naiveHeight)
     hindex (fun P ↦ P.naiveHeight_eq_logHeight.symm ▸ Height.logHeight_nonneg P.xRep) hC
-  let : Module.Finite ℤ W.Point := Module.Finite.iff_addGroup_fg.mpr inferInstance
+  exact Module.Finite.iff_addGroup_fg.mpr inferInstance
+
+private lemma rank_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
+    (h : Cases p q) : Module.finrank ℤ (Curve (-(2 * p * q : ℚ))).toAffine.Point ≤ 2 := by
+  let B := -(2 * p * q : ℚ)
+  let W := (Curve B).toAffine
+  have hBneg : B < 0 := neg_neg_of_pos
+    (mul_pos (mul_pos (by norm_num) (by exact_mod_cast hp.pos)) (by exact_mod_cast hq.pos))
+  have hB := hBneg.ne
+  have hBn : ¬IsSquare B := fun hs ↦ hBneg.not_ge hs.nonneg
+  have hk := descentMap_ker hp hq hpq h hB hBn
+  obtain ⟨hp2, hq2⟩ := cases_ne_two h
+  obtain ⟨hfin, hbound⟩ := descentMap_bound hp hq hp2 hq2 hB
+  have hcard := hbound.trans (Nat.mul_le_mul_left 2 (originalReps_length h))
+  let e : W.Point ⧸ (nsmulAddMonoidHom 2).range ≃+ (descentMap hB).range :=
+    hk ▸ QuotientAddGroup.quotientKerEquivRange (descentMap hB)
+  let : Finite (W.Point ⧸ (nsmulAddMonoidHom 2).range) := Finite.of_equiv _ e.symm.toEquiv
+  have hcard' : Nat.card (W.Point ⧸ (nsmulAddMonoidHom 2).range) ≤ 8 :=
+    (Nat.card_congr e.toEquiv).trans_le hcard
+  let : Module.Finite ℤ W.Point := finite_of_finite_mod_two hB
   refine rank_le_two (T := torsionPoint hB) (by rw [two_nsmul, torsion_add_self]) ?_ hcard'
   intro ht
   rw [← hk] at ht
   change pointClass (torsionPoint hB) = 1 at ht
   exact hBn ((squareClass_eq_one hB).mp (pointClass_torsion hB ▸ ht))
 
-end MetaMathlibExt.finrank_point_two_mul_mul_eq_one
+end MetaMathlibExt.TwoPQDescent
 
 namespace MetaMathlibExt
 
-open WeierstrassCurve finrank_point_two_mul_mul_eq_one in
+open WeierstrassCurve TwoPQDescent in
 /-- **Odd-rank curves y² = x³ − 2pqx: rank one cases.** Let $p \ne q$ be primes and let $E$ be
 the elliptic curve $y^2 = x^3 - 2pqx$ over $\mathbb{Q}$. Suppose that
 $(p \bmod 8, q \bmod 8)$ is one of $(3, 3)$, $(3, 5)$, $(3, 7)$, $(5, 5)$, $(5, 7)$, or that

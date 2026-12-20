@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/real-functions/integration/riemann-stieltjes-and-gauge-integrals/riemann-integral/exists-common-refinement.md"}], "id": "af_5d5bbb2c67e2402917abc0b9", "object": [{"location": {"declaration": "MathlibExt.Analysis.Integration.TaggedPartition.exists_commonRefinement"}}]}

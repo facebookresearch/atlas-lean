@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/waldhausen-categories/is-pushout-interval-rectangle.md"}], "id": "af_5e644afa242e6dc276796af4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Waldhausen.SConstruction.IsStage.isPushout_intervalRectangle"}}]}

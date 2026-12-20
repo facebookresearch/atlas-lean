@@ -21,7 +21,7 @@ The source's claims beyond the statement above. Forsythe and Leibler write $B$ f
 ## Proof depends on
 
 - [Entries of the matrix power $A^{k+1}$ as sums over walks](../../../../GraphTheory/algebraic-graph-theory/part-02/walks-and-powers-of-the-adjacency-matrix/pow-succ-apply-eq-sum-prod-cons-snoc.md)
-- [Neumann series under a spectral radius below one](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
+- [Neumann series under a spectral radius below one](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
 
 ## Sources
 

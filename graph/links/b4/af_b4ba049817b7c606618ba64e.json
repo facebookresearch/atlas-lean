@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/canonical-dist-eq-of-real-sqrt.md"}], "id": "af_b4ba049817b7c606618ba64e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GenericChaining.canonicalDist_eq_ofReal_sqrt"}}]}

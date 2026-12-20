@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/differential-privacy/comp-prod-approx.md"}], "id": "af_e4ff0256bbef61594d8345eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.DifferentiallyPrivate.compProd_approx"}}]}

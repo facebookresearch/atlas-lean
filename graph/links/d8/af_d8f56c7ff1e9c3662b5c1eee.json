@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/horn-satisfiability/is-horn.md"}], "id": "af_d8f56c7ff1e9c3662b5c1eee", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Horn.IsHorn"}}]}

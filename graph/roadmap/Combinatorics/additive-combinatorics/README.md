@@ -12,3 +12,5 @@ The additive structure of sets in integers and abelian groups: sumsets and inver
 - [Combinatorial Nullstellensatz](combinatorial-nullstellensatz/README.md)
 - [Additive systems for the integers](additive-systems-for-the-integers/README.md)
 - [Polynomial inequalities in subset densities](polynomial-inequalities-in-subset-densities/README.md)
+- [Relatively Dense Nat Density](eventually-le-card-filter-mem-icc-div-of.md)
+- [Bounded Coin Representation](exists-sum-mul-eq-prod-succ-le.md)

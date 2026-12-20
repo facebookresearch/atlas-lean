@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/unitary-hom-classes/is-trivial-of-strongly-unitary-equivalen.md"}], "id": "af_c3279921b6bd5139e46000bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarExtension.isTrivial_of_strongly_unitary_equivalent"}}]}
