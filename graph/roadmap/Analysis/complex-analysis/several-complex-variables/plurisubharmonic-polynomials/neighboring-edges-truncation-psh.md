@@ -1,5 +1,12 @@
 # Are truncations to neighboring extreme edges plurisubharmonic near the origin?
 
-The remark to Problem 2 of the AIM list (B. Stensønes) asserts that the truncation $q$ of $p$ to two neighboring extreme edges is plurisubharmonic, and Simon and Stensønes ask the local form of this as the first item of their Question 3.6. This page states that proposed claim, not a theorem: for every real-valued polynomial $p$ on $\mathbb{C}^2$ that is plurisubharmonic, and all distinct extreme edges $\Gamma_1, \Gamma_2$ of $N(p)$ with $\Gamma_1 \cap \Gamma_2 \ne \emptyset$, there is $\varepsilon > 0$ such that the complex Hessian of the truncation $p_{\Gamma_1 \cup \Gamma_2}$ is positive semidefinite at every point $x$ with $\|x\| < \varepsilon$, that is, the truncation is plurisubharmonic on a neighborhood of the origin.
+The proposed claim is that for every real-valued plurisubharmonic polynomial $p$ on
+$\mathbb{C}^2$ and distinct extreme edges $E_1,E_2$ of its Newton diagram with a common point,
+the complex Hessian of the real part of the truncation to $E_1 \cup E_2$ is positive
+semidefinite throughout some neighborhood of the origin.
 
 Its resolution: [Simon–Stensønes counterexample on truncations of plurisubharmonic polynomials](neighboring-edges-truncation-psh-refuted.md).
+
+## Sources
+
+- AIM workshop *Emerging applications of complexity for CR mappings*, [Plurisubharmonic polynomials](https://aimath.org/WWN/crmappings/crmappings.pdf), Problem 2 (B. Stensønes), remark (not read; unverified). Local form: [L. Simon and B. Stensønes, *On Newton diagrams of plurisubharmonic polynomials* (Question 3.6, first item)](<https://doi.org/10.1007/s12220-018-0092-5>) (not read; unverified).
