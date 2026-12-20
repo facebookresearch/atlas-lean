@@ -21,12 +21,12 @@ satisfying the **Kontsevich–Manin axioms**: effectiveness (vanishing unless $\
 ## Depends on
 
 - [Kontsevich stable maps and Gromov convergence](kontsevich-stable-maps-and-gromov-topology.md)
-- [Gromov compactness theorem](gromov-compactness-theorem.md)
+- [Gromov compactness theorem](compactness-of-stable-holomorphic-maps.md)
 - [Genus-zero Gromov–Witten invariants and quantum cohomology](genus-zero-gromov-witten-invariants-and-quantum-cohomology.md)
 
 ## Proof depends on
 
-- [Gromov compactness theorem](gromov-compactness-theorem.md)
+- [Gromov compactness theorem](compactness-of-stable-holomorphic-maps.md)
 - [Genus-zero Gromov–Witten invariants and quantum cohomology](genus-zero-gromov-witten-invariants-and-quantum-cohomology.md)
 
 ## Expansion
