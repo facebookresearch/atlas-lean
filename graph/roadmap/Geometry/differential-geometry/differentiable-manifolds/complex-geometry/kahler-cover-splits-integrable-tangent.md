@@ -4,7 +4,7 @@ Let $X$ be compact and connected complex, Hausdorff and second countable, of com
 
 ## Depends on
 
-- [Kähler structure](../../../../AlgebraicGeometry/hodge-theory/kahler-class-geometry/kahler-structure.md)
+- [Kähler structure](../../../../AlgebraicGeometry/hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/kahler-class-geometry/kahler-structure.md)
 - Holomorphic tangent subbundles via projection, chartwise bracket integrability, and ordinary complex covering maps.
 
 ## Proof depends on

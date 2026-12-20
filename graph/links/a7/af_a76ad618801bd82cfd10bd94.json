@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/matching-one/matching-one-iso-matching-map.md"}], "id": "af_a76ad618801bd82cfd10bd94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.matchingOneIso_matchingMap"}}]}

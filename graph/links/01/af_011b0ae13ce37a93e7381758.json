@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/etale-monoid-coherence/pushforward-composition.md"}], "id": "af_011b0ae13ce37a93e7381758", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EtaleMonoidCoherence.pushforwardComposition"}}]}

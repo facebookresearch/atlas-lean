@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/running-two-single-tape-machines-one-after-the-o/comp-computer-2.md"}], "id": "af_561cdfaab9ee2873cf808953", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.OutputsWithinTime.compComputer"}}]}

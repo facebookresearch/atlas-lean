@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/inverse-limits-and-mittag-leffler-sequences/naturality-of-even-odd-product-coordinates/parity-product-map.md"}], "id": "af_ae1f9a3215173b37f9743583", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.parityProductMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/sites-and-sheaves/internal-algebra-in-sheaves/internal-to-ring-sheaf.md"}], "id": "af_1164b0b59c76de28b3c2070c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CommRingObj.internalToRingSheaf"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/y-fast-trie/valid-of-sorted-list.md"}], "id": "af_c202798a29296b5e1262bb12", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GroupedYFastTrie.valid_ofSortedList"}}]}

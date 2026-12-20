@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/is-support-irreducible.md"}], "id": "af_1dc575530f696e8340c3dd90", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Matrix.IsSupportIrreducible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/closed-graph-transform/closed-graph-projection.md"}], "id": "af_fa6a18f4b8db02f37a6ace69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearPMap.closedGraphProjection"}}]}

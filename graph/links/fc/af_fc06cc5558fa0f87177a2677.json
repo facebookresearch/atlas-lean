@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/king-saturated-orbit-jordan/joc-domino-king-saturated.md"}], "id": "af_fc06cc5558fa0f87177a2677", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.joc_domino_kingSaturated"}}]}

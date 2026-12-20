@@ -16,7 +16,7 @@ The integral is improper at zero and infinity; the two endpoint limits are taken
 
 ## Proof depends on
 
-- [Euler's gamma integral](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md): use the Euler integral with positive real argument and rate one.
+- [Euler's gamma integral](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md): use the Euler integral with positive real argument and rate one.
 - [Change of variables in the Lebesgue integral on the line](../../../real-functions/integration/change-of-variables-on-an-interval.md): scale $x=tu$ in the positive integral.
 
 ## Sources

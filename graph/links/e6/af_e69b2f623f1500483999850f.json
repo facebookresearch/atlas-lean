@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/idempotent-monads-and-modalities/left-exact-reflective-modalities/monad-presentation-iso.md"}], "id": "af_e69b2f623f1500483999850f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.LeftExactModality.monadPresentationIso"}}]}

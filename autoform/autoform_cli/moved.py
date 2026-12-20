@@ -41,6 +41,11 @@ RECEIPT_SCHEMA = "atlas-card-moves/v3"
 RECEIPT_KEYS = {"schema", "commit", "ledger_sha256", "annotations_sha256", "cards", "cards_complete", "replacements"}
 LINKS = "graph/links"
 LINKS_DEFAULTS = "_defaults.json"
+# The files of the links folder the rows are read from: a row's own file in the folder of its id's first two digits,
+# and a links file of the layout from before that (scripts/graph/fragments.py).
+SHARD = re.compile(r"[0-9a-f]{2}")
+ROW_FILE = re.compile(r"af_[0-9a-f]{24}\.json")
+LEGACY_ROWS = re.compile(r"[^/]+\.jsonl")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 # In the site source: render's search index, which gives every published page's route and title.
 INDEX = "dependencies/index.json"
@@ -499,9 +504,19 @@ def read_json(path: Path, name: str) -> object:
 
 def links_digest(links: Path) -> str:
     """The digest of the links folder ``links`` as `scripts/graph/cards.py moves` records it (links_digest there), from
-    the files, unparsed: sha256 over every `*.jsonl` file and the defaults file, in sorted order of name, each as its
-    name, a NUL, its length in bytes (`-` for a defaults file that is no regular file), a NUL and its bytes."""
-    files: dict[str, bytes | None] = {path.name: path.read_bytes() for path in sorted(links.glob("*.jsonl"))}
+    the files, unparsed: sha256 over each regular file the rows are read from, a row's own file
+    (`<id[3:5]>/<id>.json`, below a real folder) or, from before the rows had files of their own, a `*.jsonl` file,
+    and over the defaults file, in sorted order of their paths below the folder, each as that path, a NUL, its length
+    in bytes (`-` for a defaults file that is no regular file), a NUL and its bytes."""
+    files: dict[str, bytes | None] = {}
+    for entry in list(os.scandir(links)) if links.is_dir() else []:
+        if LEGACY_ROWS.fullmatch(entry.name) and entry.is_file(follow_symlinks=False):
+            files[entry.name] = Path(entry.path).read_bytes()
+        elif SHARD.fullmatch(entry.name) and entry.is_dir(follow_symlinks=False):
+            for row in list(os.scandir(entry.path)):
+                if (ROW_FILE.fullmatch(row.name) and row.name[3:5] == entry.name
+                        and row.is_file(follow_symlinks=False)):
+                    files[f"{entry.name}/{row.name}"] = Path(row.path).read_bytes()
     try:
         found = os.lstat(links / LINKS_DEFAULTS)
     except FileNotFoundError:

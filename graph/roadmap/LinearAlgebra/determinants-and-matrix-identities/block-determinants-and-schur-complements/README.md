@@ -10,3 +10,5 @@ Determinants and invertibility of block matrices through Schur complements, bord
 - [Saddle Point Block Det](det-from-blocks-zero-transpose-ne-zero-o.md)
 - [Push Through](det-one-sub-mul-comm-ne-zero-and-mul-inv.md)
 - [Complex Real Block](norm-sq-det-add-i-smul-eq-det-from-block.md)
+
+- [Block upper triangular matrices](block-upper-triangular-matrices/README.md)

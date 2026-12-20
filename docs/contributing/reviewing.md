@@ -129,6 +129,7 @@ what only a reader can:
 | --- | --- |
 | **Faithful statements** | Each changed page matches its declaration clause by clause; added, dropped or strengthened hypotheses are mathematical findings. |
 | **Planned pages** | Unambiguous against its cited source (checked clause by clause), with gapless `## Depends on` and `## Proof depends on`. |
+| **Own results** | Check the proof in the PR description as [Own results with no Lean](sources.md#own-results-with-no-lean) says. |
 | **Expansions** | Sensible granularity, source-faithful wanted statements, and [Expanding a node](../graph/rules.md#expanding-a-node) followed. |
 | **Duplicates** | Search first; two pages for one declaration are a finding. |
 | **Prose and citations** | [Timeless prose](../graph/rules.md#writing-pages); citations match cited edition (theorem numbers included); planned pages follow [What settles a claim](sources.md#what-settles-a-claim). |

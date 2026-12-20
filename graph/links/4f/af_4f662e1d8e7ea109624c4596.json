@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/embeddings-truncations-and-shapes/homology-monoidal-trunc-le/trunc-le-functor.md"}], "id": "af_4f662e1d8e7ea109624c4596", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.truncLE'Functor_ε"}}]}

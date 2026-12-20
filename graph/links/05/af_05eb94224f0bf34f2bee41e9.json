@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/integral-at-primes-singleton.md"}], "id": "af_05eb94224f0bf34f2bee41e9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.integralAtPrimes_singleton"}}]}

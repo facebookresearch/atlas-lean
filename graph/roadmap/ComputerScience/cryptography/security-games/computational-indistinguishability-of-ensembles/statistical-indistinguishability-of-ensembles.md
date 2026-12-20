@@ -8,7 +8,7 @@ Equivalently, the total variation (statistical) distance $\Delta(X_n, Y_n) = \su
 
 ## Depends on
 
-- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 - [Negligible functions](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/negligible.md)
 
 ## Sources

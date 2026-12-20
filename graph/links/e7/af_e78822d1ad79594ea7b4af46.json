@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/probability-mass-functions/abs-to-real-to-outer-measure-map-sub-le.md"}], "id": "af_e78822d1ad79594ea7b4af46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PMF.abs_toReal_toOuterMeasure_map_sub_le_of_eqOn_compl"}}]}

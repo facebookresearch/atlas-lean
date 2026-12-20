@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/computation-with-atoms/dra-recognizable-iff-orbit-finite-nerode.md"}], "id": "af_a3fe44b0227f614625ff8aef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.Register.draRecognizable_iff_orbitFinite_nerodeClass_hierEq"}}]}
