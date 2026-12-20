@@ -23,3 +23,5 @@ The spaces Lp of p-th power integrable functions: membership criteria, inclusion
 - [Continuous functions on $[0,1]$ are not complete for the $L^2$ norm](injective-and-not-is-complete.md)
 - [Norming pairings and the isometric dual embedding of Lᵖ](lp-norm-pairing/README.md)
 - [Power estimates for Lᵖ norms of sums](lp-power-sums/README.md)
+- [Almost everywhere strongly measurable functions modulo a.e. equality](almost-everywhere-strongly-measurable-functions/README.md)
+- [The inner product of square-integrable functions](the-inner-product-of-square-integrable-functions/README.md)
