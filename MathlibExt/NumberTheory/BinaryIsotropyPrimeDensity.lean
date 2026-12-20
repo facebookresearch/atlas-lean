@@ -28,8 +28,7 @@ The untwisted prime series diverges at one, whereas the twisted prime sum stays 
 ## References
 
 * Pete L. Clark, *Quadratic Forms over Global Fields*, §3.1, exercise (b) following
-  Theorem 15, p. 10,
-  <https://web.archive.org/web/20210107203231id_/http://math.uga.edu/~pete/qforms-global.pdf>.
+  Theorem 15, p. 10 (not read; unverified).
 -/
 
 namespace MathlibExt.NumberTheory
@@ -195,8 +194,7 @@ all primes: $S$ has Dirichlet density $1/2$. The statement covers only diagonal 
 $ax^2+by^2$.
 
 Source: posed as an exercise in Pete L. Clark, *Quadratic Forms over Global Fields*, §3.1,
-exercise (b) following Theorem 15, p. 10,
-<https://web.archive.org/web/20210107203231id_/http://math.uga.edu/~pete/qforms-global.pdf>.
+exercise (b) following Theorem 15, p. 10 (not read; unverified).
 This is the rational diagonal case; the proof by a quadratic character is derived here. -/
 public theorem binary_isotropy_prime_density (a b : ℚ)
     (han : ¬∃ x y : ℚ, (x≠0 ∨ y≠0) ∧ a*x^2+b*y^2=0) :
