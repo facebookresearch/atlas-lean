@@ -16,6 +16,7 @@
 - [No all-N threshold for $(2:1)$-pebbling on $K_2$](pebbling-all-ntotals-complete-two-eq-emp.md)
 - [All-N threshold of $(2:1)$-pebbling on $K_3$](is-least-pebbling-all-ntotals-complete-t.md)
 - [All-N threshold of $(2:1)$-pebbling on $K_4$](is-least-pebbling-all-ntotals-complete-f.md)
+- [The first total above the number of vertices for even complete graphs](pebbling-complete-is-p-iff-of-sum-eq-suc.md)
 - [All-N threshold of $(2:1)$-pebbling on $K_n$ for odd $n$](is-least-pebbling-all-ntotals-complete-o.md)
 - [All-N threshold of $(2:1)$-pebbling on $K_n$ for even $n$](is-least-pebbling-all-ntotals-complete-e.md)
 
