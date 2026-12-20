@@ -1,6 +1,6 @@
 # Return-based off-policy learning
 
-Off-policy evaluation and control in finite discounted Markov decision processes with return-based operators: Bellman operators on Q-functions, admissible causal traces, the Retrace(λ) trace, and contraction around a policy's action value. Sufficient conditions for control convergence are admissible Markovian traces, a nonnegative initial Bellman residual, increasingly greedy targets and vanishing greediness error.
+Off-policy evaluation and control in finite discounted Markov decision processes with return-based operators: Bellman operators on Q-functions, admissible causal traces, the Retrace(λ) trace, and contraction around a policy's action value, also for the Q(λ) operators with off-policy corrections. Sufficient conditions for control convergence are admissible Markovian traces, a nonnegative initial Bellman residual, increasingly greedy targets and vanishing greediness error.
 
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
 - [The action value is the unique fixed point of the Q-function Bellman operator](q-function-bellman-operator-fixed-point.md)
@@ -16,4 +16,7 @@ Off-policy evaluation and control in finite discounted Markov decision processes
 - [Return-based operators contract around the action value](contraction-around-the-action-value.md)
 - [Operator form of the return-based operator for Markovian traces](operator-form-for-markovian-traces.md)
 - [Error matrix of a Markovian trace](error-matrix-of-a-markovian-trace.md)
+- [Q(λ) operator with off-policy corrections](off-policy-q-lambda-operator.md)
+- [The off-policy Q(λ) operator contracts around the target's action value](off-policy-q-lambda-contraction.md)
+- [The Q*(λ) operator contracts around the optimal action value for small λ](q-star-lambda-contraction.md)
 - [Control with increasingly greedy policies](control-with-increasingly-greedy-policies/README.md)
