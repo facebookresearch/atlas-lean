@@ -30,6 +30,20 @@ where $p=y'/y$ for a strictly positive solution $y$ of $y''=qy$ with $y(x+L)=e^{
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Fejér's theorem: uniform convergence of Cesàro–Fourier means](../../harmonic-analysis/fourier-series/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page on existence and uniqueness of locally absolutely continuous solutions of $y''=qy$ with $q$ locally integrable, through the integral equation built on [variation of constants](../linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md) (Teschl, §9.1, Theorem 9.1, for the setting);
+- a page showing that the [monodromy matrix](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md) has determinant one and that a trace above $2$ gives $D(q)=2\cosh(L\gamma(q))$, next to [stability of Hill's equation from its discriminant](stability-of-hill-s-equation-from-its-discriminant.md);
+- a page for the series of $D(q)$ over the products of arc lengths cut out on the circle by $k$ points, integrated against $\mu^{\otimes k}$, using [Tonelli's theorem](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md);
+- a page for the two-sided bound on $D(q)-(2+LM)$ in terms of $I(\mu)$;
+- a page for the positive Floquet solution and the defect identity, with equality only for the constant potential;
+- a page showing that $\gamma$ is continuous under weak convergence of the potential measures at fixed $L$ and $M$;
+- a page for the exact range of $\gamma$ and the concentrating potentials that approach the lower endpoint;
+- a page for the criterion for minimizing sequences, by concentration at translated centers;
+- a page for the criterion for maximizing sequences, using the [Cauchy–Schwarz inequality](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md) and [Fejér's theorem](../../harmonic-analysis/fourier-series/fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=230), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §9.1, Theorem 9.1, printed pp. 218–219, for the setting: Sturm–Liouville equations with locally integrable coefficients and locally absolutely continuous solutions. The main result is derived here.
