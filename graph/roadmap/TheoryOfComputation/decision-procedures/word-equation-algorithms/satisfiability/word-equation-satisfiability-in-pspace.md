@@ -20,7 +20,8 @@ Satisfiability does not change if solutions may use further letters, since such 
 
 ## Proof depends on
 
-- [Soundness and completeness of recompression](../recompression/recompression-is-sound-and-complete.md)
+- [Correctness and complexity of basic recompression](../recompression/correctness-of-basic-recompression.md)
+- [Reduction to nonerasing satisfiability](../exists-satisfies-iff-erase-vars.md)
 - [Savitch's theorem: NPSPACE = PSPACE](../../../complexity-classes/savitch.md)
 
 ## Expansion
