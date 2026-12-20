@@ -44,4 +44,13 @@ example : Valid (0, [], [], [], 1) ([], [], [], []) := by
   unfold Valid Shape Geometry Unique
   decide
 
+-- Check the raw verifier as well as the decoded predicate. A truncated witness is rejected.
+open MetaMathlibExt.BitstringEncoding (bitEncode) in
+example : rawVerifier (bitEncode twoSites)
+    (bitEncode (([0, 1], [0, 0], [0, 4], [0, 6]) : List ℕ × List ℕ × List ℕ × List ℕ)) = true := by
+  decide +kernel
+
+open MetaMathlibExt.BitstringEncoding (bitEncode) in
+example : rawVerifier (bitEncode twoSites) [true] = false := by decide
+
 end MetaMathlibExt.Complexity.NPComplete.MetricFacilityLocation
