@@ -17,12 +17,14 @@ where $S(\tau)$ is the tree symmetry factor and $\Upsilon_F[\tau]$ is the elemen
 
 ## Depends on
 
-- [Bruned–Hairer–Zambotti BPHZ algebraic renormalization group](bhz-algebraic-bphz-renormalization-group.md)
+- [The negative character action on admissible BHZ models](bhz-renormalization/negative-character-action-on-admissible-models.md)
+- [Centering and uniqueness of the algebraic BPHZ map](bhz-renormalization/bphz-centering-and-map-uniqueness.md)
 - [Local subcriticality and abstract fixed-point theorem in regularity structures](local-subcriticality-and-abstract-fixed-point-theorem.md)
 
 ## Proof depends on
 
-- [Bruned–Hairer–Zambotti BPHZ algebraic renormalization group](bhz-algebraic-bphz-renormalization-group.md)
+- [The negative character action on admissible BHZ models](bhz-renormalization/negative-character-action-on-admissible-models.md)
+- [Centering and uniqueness of the algebraic BPHZ map](bhz-renormalization/bphz-centering-and-map-uniqueness.md)
 - [Local subcriticality and abstract fixed-point theorem in regularity structures](local-subcriticality-and-abstract-fixed-point-theorem.md)
 
 ## Expansion
