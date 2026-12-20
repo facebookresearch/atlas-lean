@@ -20,8 +20,8 @@ this finite check to arbitrary infinite input streams, using expression support.
 
 ## References
 
-* [Myreen and Carneiro, *GOL in GOL in HOL*, `eval_gol_eval` and
-  `gol_cell_decide_step`][myreenCarneiro2025GolFormalization]
+* [Myreen and Carneiro, *Verified compilation into Conway's Game of Life*,
+  `eval_gol_eval` and `gol_cell_decide_step`][myreenCarneiro2025GolFormalization]
 -/
 
 @[expose] public section
