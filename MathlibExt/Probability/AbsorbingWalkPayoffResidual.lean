@@ -19,6 +19,11 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §2.4.2, finite walk rows and hitting times, pp. 35–36. Vadhan defines graph-walk probabilities and
 hitting times. Here the killed transition block, reward for exits and a supplied barrier give a
 posteriori error bounds for a proposed payoff.
+
+Interpretation: when $P$ is substochastic (nonnegative entries, row sums at most one) and
+$r(i)$ is the expected contribution from exits at state $i$ on one step, `value P r g n` is the
+expected payoff of the killed walk with a deadline of $n$ steps and terminal score $g$ on
+surviving states, and `audit` certifies a proposed payoff $u$ from its one-step residual.
 -/
 
 @[expose] public section
@@ -26,10 +31,9 @@ namespace MathlibExt.Probability.AbsorbingWalkPayoffResidual
 open Finset
 variable {I : Type*} [Fintype I]
 
-/-- **Payoff with a finite exit deadline.** The nonnegative transient table sends only
-surviving mass to the next step. The immediate reward is the expected contribution from
-exits on this step. At the deadline use the supplied terminal score on surviving states.
-The probability reading requires row sums at most one; the recursion is also algebraic.
+/-- **Payoff with a finite exit deadline.** On a finite state space, for an arbitrary real
+matrix $P$ and real vectors $r$, $g$, `value P r g` is the sequence of vectors given by
+$V_0 = g$ and $V_{n+1}(i) = r(i) + \sum_j P_{ij} V_n(j)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk rows and hitting times, pp. 35–36. Vadhan models walk transitions and hitting
@@ -38,13 +42,14 @@ noncomputable def value (P : I → I → ℝ) (r g : I → ℝ) : ℕ → I → 
   | 0,i => g i
   | n+1,i => r i+∑ j,P i j*value P r g n j
 
-/-- **Residual identity and a shrinking barrier certificate.** Start with an approximate
-payoff $u$. Its local defect is immediate reward plus the expected surviving continuation
-minus $u$. The error at any finite deadline equals the payoff recursion on this defect
-with terminal error $g-u$. If a nonnegative barrier $b$ bounds the initial absolute error
-and its one-step decrease bounds the absolute defect, every finite horizon stays within
-that barrier. More sharply, the bound consists of the accumulated local barrier decreases
-and the propagated absolute terminal error, retaining any terminal slack.
+/-- **Residual identity and a shrinking barrier certificate.** On a finite state space, let
+$P$ be a real matrix with nonnegative entries and $r$, $g$, $u$, $b$ real vectors. Write
+$V_n$ for `value P r g n`, $d = r + Pu - u$ (with $(Pu)(i) = \sum_j P_{ij} u(j)$) and
+$\ell = b - Pb$. Then for every $n$, $V_n - u$ equals `value P d (g - u) n`. If moreover
+$|g - u| \le b$ and $|d| \le \ell$ entrywise, then for every $n$ and every state $i$,
+$|V_n(i) - u(i)| \le W_n(i)$ and $W_n(i) = b(i) - Z_n(i) \le b(i)$, where $W_n$ is
+`value P ℓ |g - u| n` and $Z_n$ is `value P 0 (b - |g - u|) n` (zero reward, terminal vector
+$b - |g - u|$).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk rows and hitting times, pp. 35–36. The textbook studies finite walks; this
