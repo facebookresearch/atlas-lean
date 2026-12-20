@@ -43,7 +43,7 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 open MaximumWeightConnectedSubgraph (frames_of_decode polyNatAdd size_decodeNat_le
   length_encode_list_le)
 
-private abbrev Bits := List Bool
+public abbrev Bits := List Bool
 
 /-! ### Polynomial-time checks on decoded data
 
@@ -55,27 +55,27 @@ section Checks
 
 variable {A B C : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
 
-private def Reads (f : A → B) : Prop :=
+@[expose] public def Reads (f : A → B) : Prop :=
   ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ s a, bitDecode s = some a → bitDecode (g s) = some (f a)
 
-private def Tests (p : A → Prop) : Prop :=
+@[expose] public def Tests (p : A → Prop) : Prop :=
   ∃ g : Bits → Bool, IsPolyTime g ∧ ∀ s a, bitDecode s = some a → (g s = true ↔ p a)
 
-private theorem pack_ok {x y : Bits} {a : A} {b : B} (hx : bitDecode x = some a)
+public theorem pack_ok {x y : Bits} {a : A} {b : B} (hx : bitDecode x = some a)
     (hy : bitDecode y = some b) : bitDecode (delimit x ++ y) = some (a, b) := by
   simp [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, hx, hy]
 
-private theorem selfRead : Reads (fun x : A => x) :=
+public theorem selfRead : Reads (fun x : A => x) :=
   ⟨fun s => s, ⟨Turing.idComputableInPolyTime bitEncode⟩, fun _ _ h => h⟩
 
-private theorem Reads.const (b : B) : Reads (fun _ : A => b) :=
+public theorem Reads.const (b : B) : Reads (fun _ : A => b) :=
   ⟨_, polyConst (bitEncode b), fun _ _ _ => bitDecode_bitEncode _⟩
 
-private theorem Reads.fst {f : A → B × C} (h : Reads f) : Reads fun a => (f a).1 := by
+public theorem Reads.fst {f : A → B × C} (h : Reads f) : Reads fun a => (f a).1 := by
   obtain ⟨g, hg, e⟩ := h
   exact ⟨_, hg.comp polyFirstFrame, fun s a hs => (decode_pair_fields (e s a hs)).1⟩
 
-private theorem Reads.snd {f : A → B × C} (h : Reads f) : Reads fun a => (f a).2 := by
+public theorem Reads.snd {f : A → B × C} (h : Reads f) : Reads fun a => (f a).2 := by
   obtain ⟨g, hg, e⟩ := h
   exact ⟨_, hg.comp polyAfterFrame, fun s a hs => (decode_pair_fields (e s a hs)).2⟩
 
@@ -108,7 +108,7 @@ private theorem Reads.snoc {l : A → List B} {f : A → B} (h : Reads l) (k : R
   have hh := frames_decode (List.rel_append hps (.cons (d s a hs) .nil))
   simpa [hp, Function.comp_def] using hh
 
-private theorem Reads.get {l : A → List ℕ} {j : A → ℕ} (h : Reads l) (k : Reads j) :
+public theorem Reads.get {l : A → List ℕ} {j : A → ℕ} (h : Reads l) (k : Reads j) :
     Reads fun a => (l a).getD (j a) 0 := by
   obtain ⟨u, hu, e⟩ := h
   obtain ⟨v, hv, d⟩ := k
@@ -123,44 +123,44 @@ private theorem Reads.get {l : A → List ℕ} {j : A → ℕ} (h : Reads l) (k 
       List.getD_eq_default _ _ (not_lt.mp hj)]
     rfl
 
-private theorem Tests.both {p q : A → Prop} (h : Tests p) (k : Tests q) :
+public theorem Tests.both {p q : A → Prop} (h : Tests p) (k : Tests q) :
     Tests fun a => p a ∧ q a := by
   obtain ⟨u, hu, e⟩ := h
   obtain ⟨v, hv, d⟩ := k
   exact ⟨_, combine Bool.and hu hv, fun s a hs => by rw [Bool.and_eq_true, e s a hs, d s a hs]⟩
 
-private theorem Tests.either {p q : A → Prop} (h : Tests p) (k : Tests q) :
+public theorem Tests.either {p q : A → Prop} (h : Tests p) (k : Tests q) :
     Tests fun a => p a ∨ q a := by
   obtain ⟨u, hu, e⟩ := h
   obtain ⟨v, hv, d⟩ := k
   exact ⟨_, combine Bool.or hu hv, fun s a hs => by rw [Bool.or_eq_true, e s a hs, d s a hs]⟩
 
-private theorem Tests.neg {p : A → Prop} (h : Tests p) : Tests fun a => ¬ p a := by
+public theorem Tests.neg {p : A → Prop} (h : Tests p) : Tests fun a => ¬ p a := by
   obtain ⟨u, hu, e⟩ := h
   exact ⟨_, polyNotB hu, fun s a hs => by simp [← e s a hs]⟩
 
-private theorem Tests.iff {p q : A → Prop} (h : Tests p) (k : ∀ a, p a ↔ q a) : Tests q := by
+public theorem Tests.iff {p q : A → Prop} (h : Tests p) (k : ∀ a, p a ↔ q a) : Tests q := by
   obtain ⟨u, hu, e⟩ := h
   exact ⟨u, hu, fun s a hs => (e s a hs).trans (k a)⟩
 
-private theorem Reads.eq {f g : A → ℕ} (h : Reads f) (k : Reads g) :
+public theorem Reads.eq {f g : A → ℕ} (h : Reads f) (k : Reads g) :
     Tests fun a => f a = g a := by
   obtain ⟨u, hu, e⟩ := h
   obtain ⟨v, hv, d⟩ := k
   exact ⟨_, polyNatEq hu hv, fun s a hs => by
     rw [decide_eq_true_iff, Option.some.inj (e s a hs), Option.some.inj (d s a hs)]⟩
 
-private theorem Reads.lt {f g : A → ℕ} (h : Reads f) (k : Reads g) :
+public theorem Reads.lt {f g : A → ℕ} (h : Reads f) (k : Reads g) :
     Tests fun a => f a < g a := by
   obtain ⟨u, hu, e⟩ := h
   obtain ⟨v, hv, d⟩ := k
   exact ⟨_, polyNatLt hu hv, fun s a hs => by
     rw [decide_eq_true_iff, Option.some.inj (e s a hs), Option.some.inj (d s a hs)]⟩
 
-private theorem Reads.le {f g : A → ℕ} (h : Reads f) (k : Reads g) :
+public theorem Reads.le {f g : A → ℕ} (h : Reads f) (k : Reads g) :
     Tests fun a => f a ≤ g a := (k.lt h).neg.iff fun _ => not_lt
 
-private theorem Reads.addEq {f g r : A → ℕ} (h : Reads f) (k : Reads g) (m : Reads r) :
+public theorem Reads.addEq {f g r : A → ℕ} (h : Reads f) (k : Reads g) (m : Reads r) :
     Tests fun a => f a + g a = r a := by
   obtain ⟨u, hu, e⟩ := h
   obtain ⟨v, hv, d⟩ := k
@@ -169,14 +169,14 @@ private theorem Reads.addEq {f g r : A → ℕ} (h : Reads f) (k : Reads g) (m :
     rw [decide_eq_true_iff, Option.some.inj (e s a hs), Option.some.inj (d s a hs),
       Option.some.inj (c s a hs)]⟩
 
-private theorem Reads.count {l : A → List B} {n : A → ℕ} (h : Reads l) (k : Reads n) :
+public theorem Reads.count {l : A → List B} {n : A → ℕ} (h : Reads l) (k : Reads n) :
     Tests fun a => (l a).length = n a := by
   obtain ⟨u, hu, e⟩ := h
   obtain ⟨v, hv, d⟩ := k
   exact ⟨_, polyFrameCountEq hv hu, fun s a hs => by
     rw [frameCountEq_decode (e s a hs), decide_eq_true_iff, Option.some.inj (d s a hs)]⟩
 
-private theorem Reads.all {l : A → List B} {p : A → B → Prop} (h : Reads l)
+public theorem Reads.all {l : A → List B} {p : A → B → Prop} (h : Reads l)
     (k : Tests fun q : A × B => p q.1 q.2) : Tests fun a => ∀ b ∈ l a, p a b := by
   classical
   obtain ⟨u, hu, e⟩ := h
@@ -189,7 +189,7 @@ private theorem Reads.all {l : A → List B} {p : A → B → Prop} (h : Reads l
     Bool.eq_iff_iff.mpr ((d _ _ (pack_ok hs ht)).trans decide_eq_true_iff.symm)]
   simp
 
-private theorem Reads.any {l : A → List B} {p : A → B → Prop} (h : Reads l)
+public theorem Reads.any {l : A → List B} {p : A → B → Prop} (h : Reads l)
     (k : Tests fun q : A × B => p q.1 q.2) : Tests fun a => ∃ b ∈ l a, p a b := by
   exact (h.all (p := fun a b => ¬ p a b) k.neg).neg.iff fun _ => by simp
 
@@ -241,7 +241,7 @@ private theorem suffixRun {R : B → B → Prop} {u : Bits → Bool}
           Bool.eq_iff_iff.mpr ((e _ _ (pack_ok hx ht)).trans decide_eq_true_iff.symm)]
       simp [List.pairwise_cons, and_assoc]
 
-private theorem Reads.pairwise {l : A → List B} {R : B → B → Prop} (h : Reads l)
+public theorem Reads.pairwise {l : A → List B} {R : B → B → Prop} (h : Reads l)
     (k : Tests fun q : B × B => R q.1 q.2) : Tests fun a => (l a).Pairwise R := by
   obtain ⟨w, hw, d⟩ := h
   obtain ⟨u, hu, e⟩ := k
@@ -476,7 +476,7 @@ private theorem running_sum (hw : WellFormed i) (a : Triple) (L : List Triple) (
       a.2.2 + i.2.2.1.getD b.1 0 = b.2.2 from hab]
     exact ih b htail
 
-private theorem image_vertices (n : ℕ) (l : List ℕ) (h : ∀ y ∈ l, y < n) :
+public theorem image_vertices (n : ℕ) (l : List ℕ) (h : ∀ y ∈ l, y < n) :
     (Finset.univ.filter (fun y : Fin n => y.val ∈ l)).image Fin.val = l.toFinset := by
   ext y
   simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, List.mem_toFinset]
@@ -748,7 +748,7 @@ private theorem complete (hw : WellFormed i) (hf : CompetitiveLocationMedianoidF
 
 -- A decoded list entry can use at most one more bit than its entire raw list. This applies
 -- to a weight directly and to an edge length after projecting twice.
-private theorem entry_bound {A : Type} [BitstringEncoding A] (f : A → ℕ)
+public theorem entry_bound {A : Type} [BitstringEncoding A] (f : A → ℕ)
     (hf : ∀ s a, bitDecode s = some a → (f a).size ≤ s.length + 1)
     {r : Bits} {l : List A} (hr : bitDecode r = some l) {x : Bits} (hx : r.length ≤ x.length)
     (a : A) (ha : a ∈ l) : f a ≤ 2 ^ (x.length + 1) := by
