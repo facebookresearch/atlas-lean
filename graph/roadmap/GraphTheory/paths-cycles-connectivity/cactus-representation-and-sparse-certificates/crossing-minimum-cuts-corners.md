@@ -1,31 +1,18 @@
 # Corner structure of two crossing minimum cuts
 
-Let $G = (V, E, w)$ be a connected undirected graph with positive weights and edge connectivity $\lambda > 0$, and let $S, T$ be crossing global minimum cuts with corners $A = S \cap T$, $B = S \setminus T$, $C = T \setminus S$, $D = V \setminus (S \cup T)$. Then each of $A, B, C, D$ is a side of a global minimum cut, there are no diagonal edges,
+Let $G$ be a finite undirected network on a vertex set $V$ with symmetric nonnegative weights $w(x, y) = w(y, x) \ge 0$, where, for distinct vertices, a positive weight means an edge and zero means no edge. Diagonal weights do not enter the cuts. For $X, Y \subseteq V$ write $w(X, Y) = \sum_{x \in X} \sum_{y \in Y} w(x, y)$, and call $w(X, V \setminus X)$ the [cut capacity](../../matchings-and-flows/max-flow-min-cut-theorem/cut-capacity.md) of $X$. Let $\lambda > 0$ be at most the cut capacity of every nonempty proper subset of $V$, and let $S, T \subseteq V$ both have cut capacity $\lambda$, so that $\lambda$ is the minimum cut capacity. Suppose $S$ and $T$ [cross](crossing-vertex-bipartitions.md): the corners $A = S \cap T$, $B = S \setminus T$, $C = T \setminus S$ and $D = V \setminus (S \cup T)$ are all nonempty. Then each of $A, B, C, D$ has cut capacity $\lambda$, there are no diagonal edges,
 
 $$
 w(A, D) = w(B, C) = 0,
 $$
 
-and each of the four cyclically adjacent pairs carries exactly half the connectivity:
+and each of the four cyclically adjacent pairs carries exactly half the minimum cut capacity:
 
 $$
 w(A, B) = w(B, D) = w(D, C) = w(C, A) = \lambda / 2 .
 $$
 
-## Proof sketch
-
-For the cut function $f(X) = w(\partial X)$ one has the identity $f(S \cap T) + f(S \cup T) = f(S) + f(T) - 2w(B, C)$, and similarly $f(S \setminus T) + f(T \setminus S) = f(S) + f(T) - 2w(A, D)$. All four corners are nonempty proper subsets, so each term on the left is at least $\lambda$ while the right sides are at most $2\lambda$; hence all corners are minimum cut sides and both diagonals vanish. With no diagonal edges, $f(A) = w(A,B) + w(A,C) = \lambda$, $f(B) = w(A,B) + w(B,D) = \lambda$, $f(C) = w(A,C) + w(C,D) = \lambda$ and $f(S) = w(A, C) + w(B, D) = \lambda$, and solving this linear system gives all four values equal to $\lambda/2$.
-
-## Depends on
-
-- [Crossing pairs of vertex bipartitions](crossing-vertex-bipartitions.md)
-- [Steiner minimum cuts of a terminal set](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/isolating-cuts-and-steiner-min-cuts/steiner-minimum-cut.md)
-
-## Proof depends on
-
-- [Submodular set function](../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
-
 ## Sources
 
 - Efim A. Dinits, Alexander V. Karzanov, Michael V. Lomonosov, "On the Structure of a System of Minimum Edge Cuts of a Graph", Studies in Discrete Optimization (1976).
-- Hiroshi Nagamochi, Tiko Kameda, "Constructing Cactus Representation for All Minimum Cuts in an Undirected Network", Journal of the Operations Research Society of Japan 39(2) (1996), Lemma 3.1 (both displayed equalities, for edge-weighted networks).
+- Hiroshi Nagamochi, Tiko Kameda, "Constructing Cactus Representation for All Minimum Cuts in an Undirected Network", Journal of the Operations Research Society of Japan 39(2) (1996), Lemmas 3.1 and 3.2, pp. 139–140, <https://doi.org/10.15807/jorsj.39.135>.
