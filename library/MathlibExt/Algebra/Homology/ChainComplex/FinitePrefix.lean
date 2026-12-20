@@ -118,7 +118,8 @@ noncomputable def rowPrefixι (Q : ChainComplex D ℕ) (N : ℕ) : rowPrefix Q N
             (rfl : Q.X (q + 1) = Q.X (q + 1))
             (rfl : Q.X q = Q.X q) (Q.d (q + 1) q))
       · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, ↓reduceDIte,
-          Limits.zero_comp])
+          Limits.zero_comp]
+        exact Limits.zero_comp)
 
 /-- The inclusion obtained by retaining one further row. -/
 noncomputable def rowPrefixStep (Q : ChainComplex D ℕ) (N : ℕ) :
@@ -143,7 +144,8 @@ noncomputable def rowPrefixStep (Q : ChainComplex D ℕ) (N : ℕ) :
           (rowPrefixX_of_le Q (N + 1) (q + 1) h₁')
           (rowPrefixX_of_le Q (N + 1) q h₀') (Q.d (q + 1) q)
       · simp only [rowPrefix, ChainComplex.of_d, rowPrefixD, h₁, ↓reduceDIte,
-          Limits.zero_comp])
+          Limits.zero_comp]
+        exact Limits.zero_comp)
 
 lemma rowPrefixι_f_of_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : q ≤ N) :
     (rowPrefixι Q N).f q = eqToHom (rowPrefixX_of_le Q N q h) := by

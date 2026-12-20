@@ -46,7 +46,8 @@ variable [F.PreservesLeftHomologyOf (K.sc i)]
 Let \(C,D\) be abelian, \(F:C\to D\) additive, \(c\) a complex shape,
 \(K\in\operatorname{HomologicalComplex}(C,c)\), and \(i\) an index of \(c\).
 Assume that \(F\) preserves left homology of the short complex
-\(K.\operatorname{sc}(i)\), and write \(FK:=(F.\operatorname{mapHomologicalComplex}(c)).\mathrm{obj}(K)\).
+\(K.\operatorname{sc}(i)\), and write
+\(FK:=(F.\operatorname{mapHomologicalComplex}(c)).\mathrm{obj}(K)\).
 The degree-\(i\) cycle inclusions are
 \(\iota_K:=K.\operatorname{iCycles}(i):Z_i(K)\to K_i\) and
 \(\iota_{FK}:=(FK).\operatorname{iCycles}(i):Z_i(FK)\to(FK)_i\).
