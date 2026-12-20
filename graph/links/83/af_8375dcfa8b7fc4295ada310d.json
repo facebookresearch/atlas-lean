@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-groups-as-smooth-manifolds/lift-mul-self-left.md"}], "id": "af_8375dcfa8b7fc4295ada310d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCoveringMap.liftMul_self_left"}}]}

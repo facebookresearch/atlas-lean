@@ -27,15 +27,13 @@ $$\text{(H2)}\ \ \frac{rx_*/K + \beta y_*/N}{r(1 - x_*/K)} > 1 - \frac{2a^2}{a^2
 
    a) If $2p + n^2 - m^2 < 0$, then $(x_*, y_*)$ is locally absolutely stable.
 
-   b) If $2p + n^2 - m^2 > 2\sqrt{p^2 - q^2}$, let $\omega_\pm^2 = \tfrac12\big[(n^2 - m^2 + 2p) \pm \sqrt{(n^2 - m^2 + 2p)^2 - 4(p^2 - q^2)}\big]$ and
+## Remarks
 
-$$\tau_j^\pm = \frac{1}{\omega_\pm}\arccos\frac{q(\omega_\pm^2 - p) - mn\omega_\pm^2}{q^2 + n^2\omega_\pm^2} + \frac{2\pi j}{\omega_\pm},\qquad j = 0, 1, 2, \dots$$
-
-   Then there is a positive integer $k$ such that $(x_*, y_*)$ is asymptotically stable for $\tau \in [0, \tau_0^+) \cup (\tau_0^-, \tau_1^+) \cup \dots \cup (\tau_{k-1}^-, \tau_k^+)$ and unstable for $\tau \in [\tau_0^+, \tau_0^-) \cup [\tau_1^+, \tau_1^-) \cup \dots \cup [\tau_{k-1}^+, \tau_{k-1}^-) \cup (\tau_k^+, \infty)$: finitely many stability switches, ending in predator–prey oscillations.
+The source's claims beyond the statement above. Part (b) of Theorem 4 in Mejías and Sepúlveda (arXiv:2407.07904v2, Section 3) states that an additional inequality on its printed characteristic coefficients leads to finitely many stability switches and eventual instability. The crossing times in that claim are the ones printed in (3.17).
 
 ## Proof sketch
 
-Item 3 is a comparison argument: the per-capita predator birth term is at most $\gamma\,x^2/(a^2+x^2)\,e^{-y/N} < \gamma$, so if $\beta > \gamma$ the predator equation is dominated by a linear delay equation $\dot z = -\beta z + \gamma z(t-\tau)$, whose solutions decay for all $\tau$ because $\beta > \gamma$; then the prey equation is asymptotically logistic and $x \to K$. Item 2 linearizes at $(K, 0)$: the prey direction gives the eigenvalue $-r$, and the predator direction gives $\lambda = -\beta + \frac{\gamma K^2}{a^2+K^2}e^{-\lambda\tau}$, all of whose roots have negative real part for every $\tau$ when $\beta > \gamma K^2/(a^2+K^2)$. For item 4, (H2) gives $m + n > 0$; (H3) says $\frac{2\gamma a^2x_*y_*}{(a^2 + x_*^2)^2} > 2r(1 - 2x_*/K)$, which gives $A_* < 0$, hence $p > 0$ and $p + q > 0$; and (H4) gives $p - q > 0$, so $p^2 > q^2$. Substituting $\lambda = i\omega$ and separating real and imaginary parts gives $\omega^4 + (m^2 - n^2 - 2p)\omega^2 + p^2 - q^2 = 0$, whose positive roots $\omega_\pm$ define the crossing delays $\tau_j^\pm$; the Cooke–Grossman theorem then gives a) when no root exists and b) when two do.
+Item 3 is a comparison argument: the per-capita predator birth term is at most $\gamma\,x^2/(a^2+x^2)\,e^{-y/N} < \gamma$, so if $\beta > \gamma$ the predator equation is dominated by a linear delay equation $\dot z = -\beta z + \gamma z(t-\tau)$, whose solutions decay for all $\tau$ because $\beta > \gamma$; then the prey equation is asymptotically logistic and $x \to K$. Item 2 linearizes at $(K, 0)$: the prey direction gives the eigenvalue $-r$, and the predator direction gives $\lambda = -\beta + \frac{\gamma K^2}{a^2+K^2}e^{-\lambda\tau}$, all of whose roots have negative real part for every $\tau$ when $\beta > \gamma K^2/(a^2+K^2)$. For item 4, (H2) gives $m + n > 0$; (H3) says $\frac{2\gamma a^2x_*y_*}{(a^2 + x_*^2)^2} > 2r(1 - 2x_*/K)$, which gives $A_* < 0$, hence $p > 0$ and $p + q > 0$; and (H4) gives $p - q > 0$, so $p^2 > q^2$. Substituting $\lambda = i\omega$ and separating real and imaginary parts gives $\omega^4 + (m^2 - n^2 - 2p)\omega^2 + p^2 - q^2 = 0$, which has no positive root when $2p + n^2 - m^2 < 0$ and $p^2 > q^2$; the Cooke–Grossman theorem then gives a).
 
 ## Sources
 

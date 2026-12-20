@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/infinite-state-games/random-successor-pos-iff.md"}], "id": "af_83b8c6a5a90621acc01eaf5a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.VASSMarkov.Model.randomSuccessor_pos_iff"}}]}

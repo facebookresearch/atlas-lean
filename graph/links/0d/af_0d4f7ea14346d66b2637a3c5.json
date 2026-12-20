@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/sweep-line-segment-intersection-detection/key-left-lt-right.md"}], "id": "af_0d4f7ea14346d66b2637a3c5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.AnySegments.key_left_lt_right"}}]}

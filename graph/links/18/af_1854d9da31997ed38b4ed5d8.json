@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/input-output-automata/mem-ext-compose-and-acts-right.md"}], "id": "af_1854d9da31997ed38b4ed5d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ActionSig.mem_ext_compose_and_acts_right"}}]}

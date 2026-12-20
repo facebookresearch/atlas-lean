@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/synchronous-transducer-state-actions/bi-reversible.md"}], "id": "af_5be2ead08f30e0eee8eac283", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.SynchronousTransition.BiReversible"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/search-problems-and-uninformed-search/initial-tree.md"}], "id": "af_43b70b5eee7b2a9f6ec3d725", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.DeterministicSearch.BestFirst.Frontier.initial_tree"}}]}

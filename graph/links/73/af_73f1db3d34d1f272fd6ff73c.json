@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/hilbert-schmidt-operators/is-hilbert-schmidt-sub.md"}], "id": "af_73f1db3d34d1f272fd6ff73c", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.HilbertSchmidt.isHilbertSchmidt_sub"}}]}

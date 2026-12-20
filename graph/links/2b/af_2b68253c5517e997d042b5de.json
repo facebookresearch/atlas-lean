@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/walks-and-distances/weighted-distance/weighted-dist-eq-top-iff.md"}], "id": "af_2b68253c5517e997d042b5de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.weightedDist_eq_top_iff"}}]}

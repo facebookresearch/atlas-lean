@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/poisson-random-field-model/arrival-intensity.md"}], "id": "af_b03037978e6b3dbfd9a61e84", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Diffusion.NonEquilibriumSpectrum.arrivalIntensity"}}]}

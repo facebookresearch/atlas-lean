@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/irreproducible-discovery-rate/in-database.md"}], "id": "af_29c6eed58e59446d6b46590e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.TargetDecoyPValue.inDatabase"}}]}

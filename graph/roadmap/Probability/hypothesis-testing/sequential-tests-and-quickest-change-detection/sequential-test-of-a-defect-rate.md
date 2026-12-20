@@ -22,19 +22,51 @@ assumptions, not conclusions about observed production data.
 
 ## Depends on
 
+- [Product σ-algebra of a family of measurable spaces](../../../MeasureTheory/measurable-spaces/constructions-of-measurable-spaces/measurable-space-pi.md)
+- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
+- [Bernoulli distribution $\mathrm{Ber}(x, y, p)$](../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/bernoulli-and-two-point-distributions/bernoulli-measure.md)
+- [Independence of σ-fields, random variables and events](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Strongly measurable function](../../../MeasureTheory/measurable-spaces/strongly-measurable-functions/strongly-measurable.md)
+- [Natural filtration of a family of functions](../../stochastic-processes/filtrations/filtration-natural.md)
+- [Bernoulli likelihood-ratio process](anytime-valid-confidence-sequences/bernoulli-null-lr.md)
+- [Martingales, submartingales and supermartingales](../../martingales/martingales-submartingales-and-supermartingales/martingale.md)
+- [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+
 ## Proof depends on
 
-- [Doob's maximal inequality for nonnegative submartingales](../../martingales/doob-s-lp-maximal-inequality/maximal-ineq.md)
+- [Coordinates of a product of probability spaces are independent](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-infinite-pi.md)
+- [Bernoulli random variable](../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/is-bernoulli-rv.md)
+- [Bernoulli likelihood-ratio e-process](anytime-valid-confidence-sequences/bernoulli-null-lr-e-process.md)
+- [Ville's maximal inequality](anytime-valid-confidence-sequences/ville/ville-maximal-ineq.md)
+- [Likelihood-ratio change of measure on the first $n$ observations](infinite-pi-apply-eq-set-lintegral-prod.md)
+- [Radon–Nikodym derivative at an atom](../../distributions/discrete/radon-nikodym-derivatives-of-probability-mass-fu/rn-deriv-eq-measure-singleton-div.md)
 
 ## Expansion
 
-Ville's bound follows from the linked maximal inequality: $E^\theta$ is a nonnegative martingale with mean one under
-$P_\theta$, so for each $n$, $P_\theta(\max_{k\le n}E_k^\theta\ge1/\alpha)\le\alpha\,E_{P_\theta}E_n^\theta=\alpha$, and these events
-increase to $\{\exists n:\ E_n^\theta\ge1/\alpha\}$, so continuity from below gives the displayed bound. Link the existing result
-for the Bernoulli likelihood-ratio process (nonnegative supermartingale with initial mean one) once its page exists.
-Construct the product-law family and prove its coordinate marginals and independence; keep the zero extension outside
-binary values when matching the existing process. Do not create a second generic likelihood-ratio or Ville theorem.
+A good expansion gives pages to the following prerequisites, which have none, and a settled source for the bound in
+the form above.
+
+- The product $\bigotimes_{i \in \mathbb{N}} \mu_i$ of a sequence of probability measures and the laws of its
+  coordinates: Mathlib's `MeasureTheory.Measure.infinitePi` and `MeasureTheory.Measure.infinitePi_map_eval`.
+- Strong measurability of a measurable map into $\mathbb{N}$: Mathlib's `Measurable.stronglyMeasurable`.
+- The martingale property of the Radon–Nikodym derivatives of the restrictions of a finite measure to the σ-fields of a
+  filtration, with respect to the restrictions of a probability measure (R. Durrett, *Probability: Theory and
+  Examples*, 5th ed., Section 4.3.3, Lemma 4.3.6).
+  [Decomposition and dichotomy for martingale densities](../../branching-processes/galton-watson-process/dichotomy-lemma-for-a-nonnegative-martingale-den.md)
+  states it within a node still to expand.
+- A source that states the bound for this likelihood ratio. Leads: Ramdas, Grünwald, Vovk and Shafer, Section 2.5,
+  (8); Robbins, Section 1, (1);
+  [Anytime-valid confidence sequence for a Bernoulli parameter](anytime-valid-confidence-sequences/bernoulli-anytime-coverage.md).
+
+## Background
+
+- [Wald's sequential probability ratio test](sprt-time.md): the test with two boundaries.
+- [Wald's inequality on the acceptance of the alternative](sprt-accept-one-ge.md): the bound at its upper boundary,
+  with Wald's approximations.
+- [Wald's equation](../../martingales/wald-s-equations/wald-s-equation/wald-equation.md): Wald's identity for stopped
+  sums.
 
 ## Sources
 
-- A. Ramdas, P. Grünwald, V. Vovk and G. Shafer, Game-theoretic statistics and safe anytime-valid inference, *Statistical Science* 38 (2023), Section 2.5, Ville's inequality, Equation (8), <https://arxiv.org/abs/2210.01948>.
+- A. Ramdas, P. Grünwald, V. Vovk and G. Shafer, Game-theoretic statistics and safe anytime-valid inference, *Statistical Science* 38 (2023) 576–601, <https://doi.org/10.1214/23-STS894>: Section 2.2, equations (3)–(4), p. 580; Section 2.5, Ville's inequality, equation (8), p. 581; Section 2.6, the sequential test that rejects the first time a test martingale reaches $1/\alpha$, p. 581; preprint <https://arxiv.org/abs/2210.01948>.
+- H. Robbins, Statistical methods related to the law of the iterated logarithm, *Annals of Mathematical Statistics* 41 (1970) 1397–1409, <https://doi.org/10.1214/aoms/1177696786>, Section 1, inequality (1) and its proof (2), p. 1397.

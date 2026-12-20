@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/hierarchy-theorems-and-barriers/time-hierarchy-theorem/poly-time.md"}], "id": "af_c92a43daf64bb216fe269144", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Diag.Check.polyTime"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/encrypted-inference/homomorphic-square-matrix-product.md"}], "id": "af_794482f42d665335cd29dc73", "object": [{"location": {"declaration": "Matrix.PermutedHadamardProduct.mul_eq_sum_hadamard"}}]}

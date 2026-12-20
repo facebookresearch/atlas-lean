@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-sigma-protocols/schnorr-identification-scheme/simulate.md"}], "id": "af_a7a4acac1c2ac067dac29de6", "object": [{"location": {"declaration": "Cslib.Crypto.Identification.Schnorr.simulate"}}]}

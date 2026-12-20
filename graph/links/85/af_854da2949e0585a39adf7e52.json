@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/fair-cost-sharing-undirected-paths/fair-cost-sharing-uses.md"}], "id": "af_854da2949e0585a39adf7e52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.fairCostSharing_uses"}}]}

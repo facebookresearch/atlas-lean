@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/chemical-reaction-network-theory/net-reaction-vector.md"}], "id": "af_73343cc9aedbfe54cbe8cd51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.DisguisedToricFluxParametrizationWanted.EGraph.netReactionVector"}}]}
