@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/graph-limits/sum-sub-partition-average-mul-eq-zero.md"}], "id": "af_d83099ced289cf8f95461920", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.GraphLimits.sum_sub_partitionAverage_mul_eq_zero"}}]}

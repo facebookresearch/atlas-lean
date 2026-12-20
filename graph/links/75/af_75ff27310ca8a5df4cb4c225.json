@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/cannings-models/expect-perm-comp.md"}], "id": "af_75ff27310ca8a5df4cb4c225", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.Cannings.CanningsModel.expect_perm_comp"}}]}

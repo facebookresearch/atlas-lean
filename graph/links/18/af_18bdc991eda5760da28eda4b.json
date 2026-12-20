@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/zero-one-knapsack-problem/recon.md"}], "id": "af_18bdc991eda5760da28eda4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.Knapsack.ProfitDP.recon"}}]}

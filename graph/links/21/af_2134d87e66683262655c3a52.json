@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/fault-detection-with-test-points/on-path.md"}], "id": "af_2134d87e66683262655c3a52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.FaultDetectionWithTestPoints.OnPath"}}]}

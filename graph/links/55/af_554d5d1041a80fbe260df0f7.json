@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/relational-algebra/project-union-2.md"}], "id": "af_554d5d1041a80fbe260df0f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.Expr.project_union"}}]}

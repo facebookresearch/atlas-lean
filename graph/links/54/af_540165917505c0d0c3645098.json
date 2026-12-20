@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/epistemic-logic-model-change-and-belief-revision/katsuno-mendelzon-update/pma-le-antisymm.md"}], "id": "af_540165917505c0d0c3645098", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BeliefRevision.pmaLe_antisymm"}}]}

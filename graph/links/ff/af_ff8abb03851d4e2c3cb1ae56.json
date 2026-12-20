@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/column-buckling/column-buckling-explicit-eigenpairs-and-the-pinn/iterated-deriv-two-pinned-mode.md"}], "id": "af_ff8abb03851d4e2c3cb1ae56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.iteratedDeriv_two_pinnedMode"}}]}

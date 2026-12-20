@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/approximation-hardness-of-classical-problems/bin-packing-hardness-below-three-halves.md"}], "id": "af_ac8f4f16a90178aade981024", "object": [{"location": {"declaration": "Cslib.BinPackingApproximationWanted.p_eq_np_of_bin_packing_approximation_lt_three_halves"}}]}

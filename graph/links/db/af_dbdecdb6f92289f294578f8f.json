@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/zeckendorf-sum-of-digits/zeck-adic-trunc-variation-succ.md"}], "id": "af_dbdecdb6f92289f294578f8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.zeckAdicTruncVariation_succ"}}]}

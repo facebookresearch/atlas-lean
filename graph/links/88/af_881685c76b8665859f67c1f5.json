@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/join-processing/mem-permutation-equiv-iff.md"}], "id": "af_881685c76b8665859f67c1f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.Matching.mem_permutationEquiv_iff"}}]}

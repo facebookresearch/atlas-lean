@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/bisimulation/weak-hennessy-milner-logic/disjunction.md"}], "id": "af_d75b989fd55d998fb1eeb339", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.LTS.ObservationFormula.disjunction"}}]}

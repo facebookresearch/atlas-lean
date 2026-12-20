@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/answer-set-programming/answer-set-programs-with-function-symbols/stable-models-of-disjunctive-programs.md"}], "id": "af_b5bdecd34f813297750bd0d6", "object": [{"location": {"declaration": "Cslib.LogicProgramming.disjunctiveStableModelSemantics"}}]}

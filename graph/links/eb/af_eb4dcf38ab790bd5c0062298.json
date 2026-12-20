@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/tensor/tensor-tensor-hom-hom.md"}], "id": "af_eb4dcf38ab790bd5c0062298", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.tensorπ_tensorHom_hom"}}]}

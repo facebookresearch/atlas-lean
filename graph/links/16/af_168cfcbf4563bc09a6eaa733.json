@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/fixed-point-theory/labelled-fixed-point-error/simplex-modulus.md"}], "id": "af_168cfcbf4563bc09a6eaa733", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LabelledFixedPointError.simplexModulus"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/heyting-arithmetic/subst.md"}], "id": "af_5ad0a83651d01bdafc0906ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Logic.HeytingArithmeticWanted.IFormula.subst"}}]}

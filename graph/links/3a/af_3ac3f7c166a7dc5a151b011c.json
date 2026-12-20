@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/median-of-medians/median-of-medians-eq-get-elem-insertion.md"}], "id": "af_3ac3f7c166a7dc5a151b011c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.medianOfMedians_eq_getElem?_insertionSort"}}]}

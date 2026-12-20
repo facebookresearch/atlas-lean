@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/source-coding/huffman-coding/contract-least-pair.md"}], "id": "af_97c476b7e90fc4994f6eb37d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.HuffmanWeightTree.contractLeastPair"}}]}

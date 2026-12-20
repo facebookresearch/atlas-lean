@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/transfinite-source-under/source-map-to-stage.md"}], "id": "af_f9d8347252ece1e01a41c63a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.TransfiniteCompositionOfShape.sourceMapToStage"}}]}

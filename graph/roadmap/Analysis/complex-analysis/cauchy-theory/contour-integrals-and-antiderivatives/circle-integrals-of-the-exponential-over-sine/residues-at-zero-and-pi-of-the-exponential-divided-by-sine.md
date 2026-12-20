@@ -10,7 +10,7 @@ Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)
 
 ## Depends on
 
-- [Residue of a function at a point](../../residue-theorem/residue.md): the residue at the indicated point.
+- [Residue of a function at a point](../../isolated-singularities-laurent-series-and-residues/residue-theorem/residue.md): the residue at the indicated point.
 
 ## Expansion
 

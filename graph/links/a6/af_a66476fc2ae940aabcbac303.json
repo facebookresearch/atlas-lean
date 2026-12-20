@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/switching-cost-policy-regret/delayed-switch.md"}], "id": "af_a66476fc2ae940aabcbac303", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Regret.delayedSwitch"}}]}
