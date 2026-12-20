@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/monoid-action-pages/forget-monoid-module-page-xiso.md"}], "id": "af_745ab7eddfce4f3d2f50085d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.forgetMonoidModulePageXIso"}}]}

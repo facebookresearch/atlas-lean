@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-t/system-t-syntax-and-substitution/subst-congr.md"}], "id": "af_15499c157c1bca603f07e079", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemT.Tm.subst_congr"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/discrete-logarithm-and-diffie-hellman-problems/meeting-index.md"}], "id": "af_5234dec9974410af9df6ece1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PollardRho.meetingIndex"}}]}

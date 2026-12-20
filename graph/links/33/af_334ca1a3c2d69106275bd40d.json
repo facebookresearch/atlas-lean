@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-constructions/ug-opt.md"}], "id": "af_334ca1a3c2d69106275bd40d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.UniqueGamesConjecture.ugOpt"}}]}

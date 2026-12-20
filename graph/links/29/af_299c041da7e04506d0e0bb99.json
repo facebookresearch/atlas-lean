@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/point-location/in-general-position.md"}], "id": "af_299c041da7e04506d0e0bb99", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.CrossingTrapezoidalMap.InGeneralPosition"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/alc-tableau-algorithm-in-lean/expansion.md"}], "id": "af_f46169f870e3acae41382f9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.TableauWanted.Expansion"}}]}

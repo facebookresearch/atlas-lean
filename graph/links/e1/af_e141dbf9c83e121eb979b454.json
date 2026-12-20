@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/exact-correctness-of-slice-reversal/sortslice-reverse-involutive.md"}], "id": "af_e141dbf9c83e121eb979b454", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.sortsliceReverse_involutive"}}]}

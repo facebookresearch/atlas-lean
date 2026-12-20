@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-product-maps/base-change-repr-apply-eval.md"}], "id": "af_f1a870aa65bf94c11bb82c8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Subalgebra.baseChange_repr_apply_eval"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/differential-geometry/differentiable-manifolds/vector-bundles/smooth-sections-and-local-frames/cont-mdiff-on-trivialization.md"}], "id": "af_b8e66f4253bd3e529ee5259b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsLocalFrameOn.contMDiffOn_trivialization"}}]}

@@ -11,11 +11,11 @@ The denominator is $\lambda_n-z$ because this kernel inverts $A-zI$ rather than 
 
 ## Depends on
 
-- [The space $L^2((0, 1))$](../../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/l2-unit-interval.md)
+- [The space $L^2((0, 1))$](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/l2-unit-interval.md)
 - [Sobolev class `W^{k,p}(U)`](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Eigenspace of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 
@@ -29,4 +29,4 @@ The denominator is $\lambda_n-z$ because this kernel inverts $A-zI$ rather than 
 
 ## Related topics
 
-- [Green's kernel eigenfunction identity for sines](../../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/greens-kernel-integral-sine-eq.md): an explicit sine-mode calculation for the unshifted Dirichlet Laplacian.
+- [Green's kernel eigenfunction identity for sines](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/greens-kernel-integral-sine-eq.md): an explicit sine-mode calculation for the unshifted Dirichlet Laplacian.

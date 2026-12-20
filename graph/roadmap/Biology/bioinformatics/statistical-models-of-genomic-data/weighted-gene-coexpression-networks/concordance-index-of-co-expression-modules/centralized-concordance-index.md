@@ -1,6 +1,6 @@
 # Centralized concordance index
 
-Let $G \in \mathbb{R}^{n \times N}$ have rows $g_1, \dots, g_n$. Centre each row by its own mean, $g_i^c = g_i - \bar g_i \mathbf{1}^{\mathsf T}$ with $\bar g_i = \frac{1}{N} \sum_{k=1}^{N} g_{ik}$, and divide it by its Euclidean length, $\hat g_i = g_i^c / \|g_i^c\|$, a row of zero centred length (a constant row) giving the zero row. With $\hat S_{11}$ the largest [singular value](../../../../../LinearAlgebra/matrix-decompositions/singular-values/singular-values.md) of the matrix $\hat G$ with rows $\hat g_1, \dots, \hat g_n$, the **centralized concordance index** of $G$ is
+Let $G \in \mathbb{R}^{n \times N}$ have rows $g_1, \dots, g_n$. Centre each row by its own mean, $g_i^c = g_i - \bar g_i \mathbf{1}^{\mathsf T}$ with $\bar g_i = \frac{1}{N} \sum_{k=1}^{N} g_{ik}$, and divide it by its Euclidean length, $\hat g_i = g_i^c / \|g_i^c\|$, a row of zero centred length (a constant row) giving the zero row. With $\hat S_{11}$ the largest [singular value](../../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-values/singular-values.md) of the matrix $\hat G$ with rows $\hat g_1, \dots, \hat g_n$, the **centralized concordance index** of $G$ is
 
 $$\mathrm{CCI}(G) = \frac{\hat S_{11}^2}{n}.$$
 

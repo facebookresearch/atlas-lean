@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/inequivalence-of-programs-with-assignments/run.md"}], "id": "af_73809537ff40fe6669588058", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.InequivalenceProgramsAssignments.run"}}]}

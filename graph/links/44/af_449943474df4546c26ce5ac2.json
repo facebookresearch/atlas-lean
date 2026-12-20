@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/unsteady-aerodynamics-and-flutter/typical-section-static-divergence-and-circulator/coupling-zero.md"}], "id": "af_449943474df4546c26ce5ac2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Elasticity.AeroelasticModels.coupling_zero"}}]}

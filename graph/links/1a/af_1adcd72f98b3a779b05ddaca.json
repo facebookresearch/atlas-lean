@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/coresets-for-directional-width/directional-width-singleton.md"}], "id": "af_1adcd72f98b3a779b05ddaca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.directionalWidth_singleton"}}]}

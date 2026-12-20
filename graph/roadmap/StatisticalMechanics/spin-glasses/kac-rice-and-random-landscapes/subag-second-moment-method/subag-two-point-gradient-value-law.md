@@ -62,12 +62,12 @@ $$
 ## Depends on
 
 - [Two-point Kac–Rice on a fixed-overlap manifold](subag-two-point-kac-rice-on-overlap-manifold.md): the two gradients and field values at overlap $r$
-- [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): conditional mean and covariance of a Gaussian block vector
+- [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): conditional mean and covariance of a Gaussian block vector
 
 ## Proof depends on
 
 - [Pure spherical p-spin Hamiltonian and critical-point counters](../pure-spherical-p-spin-hamiltonian.md): differentiation of the covariance $\langle\sigma,\sigma'\rangle^p$
-- [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): the Schur-complement covariance $\Sigma_U(r)$
+- [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): the Schur-complement covariance $\Sigma_U(r)$
 
 ## Sources
 

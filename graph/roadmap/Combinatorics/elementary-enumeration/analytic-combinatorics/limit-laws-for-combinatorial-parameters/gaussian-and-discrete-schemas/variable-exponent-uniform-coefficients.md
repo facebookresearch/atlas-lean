@@ -6,7 +6,7 @@ $$
 F(z,u)=A(z,u)+B(z,u)\,(1-z/\rho)^{-\alpha(u)}Q(z)^{-\alpha(u)},
 $$
 
-with the [principal power](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md) of $1-z/\rho$ and the fixed logarithm for the powers of $Q$.
+with the [principal power](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md) of $1-z/\rho$ and the fixed logarithm for the powers of $Q$.
 
 **Lemma.** There is $\epsilon'\in(0,\epsilon]$ such that, uniformly for $|u-1|\le\epsilon'$, the Taylor coefficients of $F(\cdot,u)$ at $0$ satisfy
 
@@ -23,7 +23,7 @@ where $\Gamma$ is the [gamma function](../../../../../Analysis/special-functions
 
 ## Depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
 
 ## Proof depends on

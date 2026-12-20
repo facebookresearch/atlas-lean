@@ -134,6 +134,22 @@ private theorem fract_sub_self_mem_lattice (w : ℂ) : ZSpan.fract L.basis w - w
   rw [ZSpan.fract_apply, sub_sub_cancel_left, L.lattice_eq_span_range_basis]
   exact neg_mem (ZSpan.floor L.basis w).2
 
+private theorem order_eq_of_sub_mem (c : ℂ) {w w' : ℂ} (h : w' - w ∈ L.lattice) :
+    meromorphicOrderAt (fun z ↦ L.weierstrassP z - c) w' =
+      meromorphicOrderAt (fun z ↦ L.weierstrassP z - c) w := by
+  have := ((L.isEllipticFunction_weierstrassP_sub c).periodic ⟨_, h⟩).meromorphicOrderAt_add w
+  simpa using this
+
+/-- For $c \in \mathbb{C}$ and $z \notin \Lambda$, if the meromorphic order of $\wp - c$ at $z$ is
+nonzero, then its integer value is at least $1$. -/
+private theorem one_le_order_of_ne_zero (c : ℂ) {z : ℂ} (hz : z ∉ L.lattice)
+    (h : meromorphicOrderAt (fun z ↦ L.weierstrassP z - c) z ≠ 0) :
+    1 ≤ (meromorphicOrderAt (fun z ↦ L.weierstrassP z - c) z).untop₀ := by
+  have h0 := WithTop.untop₀_nonneg.2 (L.analyticAt_weierstrassP_sub c hz).meromorphicOrderAt_nonneg
+  have h1 : (meromorphicOrderAt (fun z ↦ L.weierstrassP z - c) z).untop₀ ≠ 0 := fun h' ↦
+    (WithTop.untop₀_eq_zero.1 h').elim h (L.meromorphicOrderAt_weierstrassP_sub_ne_top c z)
+  omega
+
 private theorem exists_finset (c : ℂ) :
     ∃ A : Finset ℂ,
       ∑ P ∈ A, (meromorphicOrderAt (fun z ↦ L.weierstrassP z - c) P).untop₀ = 2 ∧
@@ -145,11 +161,6 @@ private theorem exists_finset (c : ℂ) :
   set b := L.basis with hb
   have hf := L.isEllipticFunction_weierstrassP_sub c
   have hord := L.meromorphicOrderAt_weierstrassP_sub_ne_top c
-  have hper : ∀ w w', w' - w ∈ L.lattice →
-      meromorphicOrderAt f w' = meromorphicOrderAt f w := by
-    intro w w' h
-    have := (hf.periodic ⟨_, h⟩).meromorphicOrderAt_add w
-    simpa using this
   have hS := hf.finite_closedParallelogram_inter_order_ne_zero hord 0
   set S := {P : ℂ | ∃ t₁ t₂ : ℝ, 0 ≤ t₁ ∧ t₁ ≤ 1 ∧ 0 ≤ t₂ ∧ t₂ ≤ 1 ∧
       P = 0 + t₁ • L.ω₁ + t₂ • L.ω₂ ∧ meromorphicOrderAt f P ≠ 0} with hSdef
@@ -164,7 +175,7 @@ private theorem exists_finset (c : ℂ) :
       (Int.fract_lt_one _).le, Int.fract_nonneg _, (Int.fract_lt_one _).le, ?_, ?_⟩, ?_⟩
     · rw [L.eq_add_smul_iff]
       simp [b, ZSpan.repr_fract_apply]
-    · rw [hper w _ (L.fract_sub_self_mem_lattice w)]; exact hw
+    · rw [L.order_eq_of_sub_mem c (L.fract_sub_self_mem_lattice w)]; exact hw
     · simp only [ZSpan.repr_fract_apply, hk]
   have hfx : ∀ k (t : ℝ), (t = 0 ∨ t = 1) → Int.fract (a k + t) = x k := by
     intro k t ht
@@ -284,15 +295,7 @@ private theorem exists_finset (c : ℂ) :
     obtain ⟨hP0, hP⟩ := Finset.mem_erase.1 hP
     rw [Finite.mem_toFinset] at hP
     have hPΛ : P ∉ L.lattice := fun h ↦ hP0 (hDΛ P hP.1 h)
-    refine ⟨hPΛ, ?_⟩
-    obtain ⟨m, hm, hm'⟩ := exists_nat_of_analyticAt (L.analyticAt_weierstrassP_sub c hPΛ) (hord P)
-    rw [hm']
-    have : m ≠ 0 := by
-      rintro rfl
-      apply hP.2
-      rw [(L.analyticAt_weierstrassP_sub c hPΛ).meromorphicOrderAt_eq, hm]
-      rfl
-    omega
+    exact ⟨hPΛ, L.one_le_order_of_ne_zero c hPΛ hP.2⟩
   · intro w hwΛ hw
     obtain ⟨w', hw'D, hw'w⟩ := hrep w hw
     refine ⟨w', Finset.mem_erase.2 ⟨?_, ?_⟩, hw'w⟩
@@ -300,7 +303,7 @@ private theorem exists_finset (c : ℂ) :
       apply hwΛ
       simpa using neg_mem hw'w
     · rw [Finite.mem_toFinset]
-      exact ⟨hw'D, by rw [hper w w' hw'w]; exact hw⟩
+      exact ⟨hw'D, by rw [L.order_eq_of_sub_mem c hw'w]; exact hw⟩
 
 
 private theorem finset_sum_eq_two {s : Finset ℂ} {g : ℂ → ℤ} (h1 : ∀ x ∈ s, 1 ≤ g x)
@@ -332,22 +335,12 @@ private theorem finset_sum_eq_two {s : Finset ℂ} {g : ℂ → ℤ} (h1 : ∀ x
       ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _)))
     linarith [h1 w hw, h1 x hx, h1 y hy]
 
-private theorem order_eq_of_sub_mem (c : ℂ) {w w' : ℂ} (h : w' - w ∈ L.lattice) :
-    meromorphicOrderAt (fun z ↦ L.weierstrassP z - c) w' =
-      meromorphicOrderAt (fun z ↦ L.weierstrassP z - c) w := by
-  have := ((L.isEllipticFunction_weierstrassP_sub c).periodic ⟨_, h⟩).meromorphicOrderAt_add w
-  simpa using this
-
 private theorem one_le_order (c : ℂ) {z : ℂ} (hz : z ∉ L.lattice) (h : L.weierstrassP z = c) :
     1 ≤ (meromorphicOrderAt (fun z ↦ L.weierstrassP z - c) z).untop₀ := by
   have han := L.analyticAt_weierstrassP_sub c hz
-  obtain ⟨m, hm, hm'⟩ :=
-    exists_nat_of_analyticAt han (L.meromorphicOrderAt_weierstrassP_sub_ne_top c z)
-  rw [hm']
-  have : m ≠ 0 := by
-    rintro rfl
-    exact (han.analyticOrderAt_eq_zero.1 hm) (by simp [h])
-  omega
+  refine L.one_le_order_of_ne_zero c hz ?_
+  rw [han.meromorphicOrderAt_eq]
+  simp [han.analyticOrderAt_eq_zero, h]
 
 private theorem order_eq_one_iff (c : ℂ) {z : ℂ} (hz : z ∉ L.lattice) (h : L.weierstrassP z = c) :
     (meromorphicOrderAt (fun z ↦ L.weierstrassP z - c) z).untop₀ = 1 ↔
@@ -370,6 +363,15 @@ private theorem order_eq_one_iff (c : ℂ) {z : ℂ} (hz : z ∉ L.lattice) (h :
     norm_cast at this
     omega
 
+/-- If $2z \in \Lambda$, then $\wp'(z) = 0$: by periodicity and oddness,
+$\wp'(z) = \wp'(-z + 2z) = \wp'(-z) = -\wp'(z)$. -/
+private theorem derivWeierstrassP_eq_zero_of_two_mul_mem {z : ℂ} (h : 2 * z ∈ L.lattice) :
+    L.derivWeierstrassP z = 0 := by
+  have e := L.derivWeierstrassP_add_coe (-z) ⟨2 * z, h⟩
+  rw [show -z + ((⟨2 * z, h⟩ : L.lattice) : ℂ) = z by push_cast; ring,
+    L.derivWeierstrassP_neg] at e
+  linear_combination e / 2
+
 private theorem key {z : ℂ} (hz : z ∉ L.lattice) :
     (∀ w ∉ L.lattice, L.weierstrassP w = L.weierstrassP z → w - z ∈ L.lattice ∨
       w + z ∈ L.lattice) ∧ (2 * z ∉ L.lattice → L.derivWeierstrassP z ≠ 0) := by
@@ -390,11 +392,7 @@ private theorem key {z : ℂ} (hz : z ∉ L.lattice) :
   have hgz' : g z' = g z := by simp only [g]; rw [L.order_eq_of_sub_mem c hz'z]
   by_cases h2 : 2 * z ∈ L.lattice
   · refine ⟨fun w hw hwc ↦ ?_, fun h ↦ absurd h2 h⟩
-    have hd : L.derivWeierstrassP z = 0 := by
-      have e := L.derivWeierstrassP_add_coe (-z) ⟨2 * z, h2⟩
-      rw [show -z + ((⟨2 * z, h2⟩ : L.lattice) : ℂ) = z by push_cast; ring,
-        L.derivWeierstrassP_neg] at e
-      linear_combination e / 2
+    have hd := L.derivWeierstrassP_eq_zero_of_two_mul_mem h2
     have hg2 : 2 ≤ g z' := by
       rw [hgz']
       have h1 := L.one_le_order c hz rfl
@@ -480,10 +478,6 @@ theorem derivWeierstrassP_eq_zero_iff {z : ℂ} (hz : z ∉ L.lattice) :
   · intro h
     by_contra h2
     exact (L.key hz).2 h2 h
-  · intro h2
-    have e := L.derivWeierstrassP_add_coe (-z) ⟨2 * z, h2⟩
-    rw [show -z + ((⟨2 * z, h2⟩ : L.lattice) : ℂ) = z by push_cast; ring,
-      L.derivWeierstrassP_neg] at e
-    linear_combination e / 2
+  · exact L.derivWeierstrassP_eq_zero_of_two_mul_mem
 
 end PeriodPair
