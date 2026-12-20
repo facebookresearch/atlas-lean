@@ -18,8 +18,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
-Vadhan estimates an oracle average. This alternative rule counts each observed category once and
-uses a fallback score on unobserved categories.
+Vadhan estimates an oracle average by sampling and expands second moments of sums; the source
+does not use the default-filling rule, and the bias and squared-error identities are derived here.
 -/
 
 @[expose] public section
@@ -34,8 +34,8 @@ known, regardless of how many more visits occur. Only missed categories contribu
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
-Vadhan studies oracle averages. This score treats a first observation as revealing a fixed
-category value, not as providing a fresh noisy measurement. -/
+Vadhan studies estimating an oracle average from random samples; the source does not use this
+default-filling rule, which is defined here. -/
 noncomputable def error {n : ℕ} (d : I → ℝ) (x : Fin n → I) :=
   ∑ i,if ∀ k,x k ≠ i then d i else 0
 
@@ -49,8 +49,9 @@ sum identities extend to signed normalized weights, but probabilities require no
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.4, second moments, pp. 68–69.
-Vadhan expands second moments of sums. The shared sample makes omission indicators dependent, and
-their joint probabilities are evaluated directly here. -/
+These passages cover estimating a mean from a random sample and expanding the square of a sum
+into pairwise terms. The omission probabilities $(1-p_i)^n$ and $(1-p_i-p_j)^n$ and both
+identities are derived here. -/
 theorem moments (p d : I → ℝ) (norm : ∑ i, p i = 1) (n : ℕ) :
     let mass := fun x : Fin n → I ↦ ∏ k,p (x k)
     let miss := fun i j ↦ if i=j then (1-p i)^n else (1-p i-p j)^n
