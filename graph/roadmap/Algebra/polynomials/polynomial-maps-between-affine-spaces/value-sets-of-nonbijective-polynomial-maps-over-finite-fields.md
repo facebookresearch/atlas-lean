@@ -28,7 +28,7 @@ Formalize Theorem 2.1 by applying Lemma 2.2 over the extension field and using t
 
 ## Related results
 
-- [Permutation polynomial over a finite field](../../../FieldTheory/finite-fields/permutation-polynomials/is-permutation-polynomial.md) concerns the univariate case. For $n=1$, (2) gives Wan's earlier bound, recalled in Mullen–Wan–Wang, v1, pp. 1–2, (3).
+- [Permutation polynomial over a finite field](../../../FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/is-permutation-polynomial.md) concerns the univariate case. For $n=1$, (2) gives Wan's earlier bound, recalled in Mullen–Wan–Wang, v1, pp. 1–2, (3).
 
 ## Sources
 
