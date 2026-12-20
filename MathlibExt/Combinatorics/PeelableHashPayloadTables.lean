@@ -38,12 +38,12 @@ def Valid : List (V × Finset V) → Prop
   | [] => True
   | (v,S)::L => v ∉ S ∧ (∀ r ∈ L, v ≠ r.1 ∧ v ∉ r.2) ∧ Valid L
 
-/-- **Read a row.** Add the value at the pivot to the values of the other cells. For the
-additive group of bits this is xor; for any abelian group the same storage rule works.
+/-- **Read a row.** The value at the row's first cell (its pivot) plus the sum of the values
+at its other cells.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and static dictionary example, p. 67. The book compares a
-single stored key. This multi-cell payload readout is local. -/
+single stored key. -/
 def readRow (m : V → G) (r : V × Finset V) := m r.1 + ∑ i ∈ r.2,m i
 
 omit [DecidableEq V] in
