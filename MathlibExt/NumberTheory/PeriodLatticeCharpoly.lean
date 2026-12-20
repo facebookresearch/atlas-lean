@@ -54,10 +54,14 @@ private lemma nonsing (b : Basis (J ι) ℝ (ι → ℂ)) : IsUnit (periods b) :
   have ii := Fintype.linearIndependent_iff.mp b.linearIndependent _ im
   funext j; exact Complex.ext (rr j) (ii j)
 
-/-- **The integral period matrix has characteristic polynomial equal to the conjugate product.**
-The integers spanned by a full real basis give the period lattice. A complex endomorphism
-preserving it has an integral matrix in that basis. Its complexification is intertwined by
-the doubled period matrix with the direct sum of the original and conjugate endomorphisms.
+/-- **An endomorphism preserving a full period lattice has an integral matrix whose characteristic
+polynomial is the complex one times its conjugate.**
+Let $b$ be a real basis of $\mathbb{C}^n$ with $2n$ vectors, and let $A$ be a complex
+$n\times n$ matrix sending each $b_j$ into the integer span of $b$. Then $A$ has an integer
+matrix $M$ in the basis $b$, that is $Ab_j=\sum_i M_{ij}b_i$. Read over $\mathbb{C}$, the
+characteristic polynomial of $M$ is that of $A$ times its coefficientwise conjugate, and
+$\operatorname{tr} M=\operatorname{tr} A+\overline{\operatorname{tr} A}$ and
+$\det M=\det A\,\overline{\det A}$.
 
 Source: J. S. Milne, [*Elliptic Curves*](https://www.jmilne.org/math/Books/EC2.pdf), second
 edition, V, Remark 6.2, p. 213, Corollary 7.8 and footnote 17, p. 218. This is the
