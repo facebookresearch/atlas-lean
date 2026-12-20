@@ -16,15 +16,26 @@ As $\rho$ varies the coefficient matrices are **exactly** the real symmetric mat
 
 ## Depends on
 
-- [Free-space fundamental solution of the negative Laplacian](../../potential-theory/green-s-identities-and-green-s-functions/free-space-fundamental-solution.md): $\Phi$ is the three-dimensional fundamental solution for the negative Laplacian. The point mass $\delta_0$ acts by $\delta_0(\varphi)=\varphi(0)$.
-- [Mixed Partial](../spaces-of-test-functions/mixed-partial.md): $\partial_i\partial_j$ means two coordinate derivatives. Off the origin it is ordinary differentiation; across the origin it means differentiating the locally integrable kernel as a distribution.
+- [Free-space fundamental solution of the negative Laplacian](../../potential-theory/green-s-identities-and-green-s-functions/free-space-fundamental-solution.md): $\Phi$ is the three-dimensional fundamental solution for the negative Laplacian.
+- [Delta distribution](../tempered-distributions/definitions-and-examples/delta-distribution.md): the point mass $\delta_0$ acts by $\delta_0(\varphi)=\varphi(0)$.
+- [The full derivative of a distribution](exists-fderiv-distribution.md): across the origin, $\partial_i\partial_j\Phi$ is the distributional derivative of the locally integrable kernel, $(\partial_i\partial_j\Phi)(\varphi)=\int\Phi\,\partial_i\partial_j\varphi\,dx$.
+- [Mixed Partial](../spaces-of-test-functions/mixed-partial.md): $\partial_i\partial_j$ means two coordinate derivatives. Off the origin it is ordinary differentiation.
+- [Unit sphere](../../../Geometry/convex-geometry/convex-bodies/ulam-s-floating-body-problem/s.md): $\omega=x/|x|$ ranges over $S^2$, where $\rho$ is defined.
+- [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md): $dS$ is surface measure on $S^2$, the boundary of the unit ball.
+- [Real logarithm](../../special-functions/elementary-transcendental-functions/real-logarithm/log.md): $\log\rho$ is defined because $\rho>0$.
 
 ## Proof depends on
 
-- [The full derivative of a distribution](exists-fderiv-distribution.md): differentiation moves a coordinate derivative to the test with a minus sign. The first derivative of $\Phi$ is the locally integrable function $-\omega_i/(4\pi r^2)$: in deriving it by deleting a ball, the boundary term from $\Phi$ is $O(\varepsilon)$. The spherical limit $T^1$ exists because the sphere average of $A_{ij}$ is zero by sign and permutation symmetry, while $\varphi(r\omega)-\varphi(0)=O(r)$ makes the radial integral with weight $dr/r$ convergent.
-- [Green's first identity](../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md): on a spherical annulus integrate the derivative of $\varphi\,\partial_i\Phi$ in coordinate $j$ (equivalently use the first identity with the linear coordinate $x_j$). Take the outer radius beyond the test support. On the inner sphere the outward normal to the annulus is $-\omega$, hence $-\int\partial_i\Phi\,\partial_j\varphi$ equals the integral of the classical Hessian minus the boundary average of $\omega_i\omega_j\varphi(\varepsilon\omega)$. This tends to $T^1_{ij}(\varphi)-(\delta_{ij}/3)\varphi(0)$. For a general cutoff subtract the spherical integral before taking the limit: the difference is minus the angular average of $A_{ij}\int_\varepsilon^{\varepsilon\rho}\varphi(r\omega)\,dr/r$. It tends to minus the average of $A_{ij}\log\rho$ times $\varphi(0)$, since $\rho$ is bounded above and below away from zero. Moving this term to the opposite side gives the stated sign.
-- [First fundamental form of an embedded surface](../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/smooth-embedded-surface-patches/fundamental-forms-and-gauss-bonnet/first-fundamental-form-of-a-surface.md): to realize a prescribed real symmetric traceless correction $M$, take $\log\rho(\omega)=(5/2)\omega^\mathsf{T}M\omega$. This is bounded on the unit sphere, so its exponential is admissible. For uniform $\omega$, the coordinate along any given unit axis is uniform on $[-1,1]$ (the spherical area strip has element $2\pi\,dt$). Thus $\mathbb E[(v\cdot\omega)^4]=|v|^4/5$ for real $v$. Comparing polynomial coefficients gives $\mathbb E[\omega_i\omega_j\omega_k\omega_l]=(\delta_{ij}\delta_{kl}+\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk})/15$. Contracting with $M$ yields $\mathbb E[A_{ij}\log\rho]=M_{ij}$. Conversely $A$ is symmetric and traceless pointwise, so its logarithm-weighted average can change no trace. Taking the trace therefore recovers $-\Delta\Phi=\delta_0$. Since $\Phi$ has polynomial growth at infinity and is locally integrable, this also supplies a tempered fundamental solution (use $-\Phi$ for $+\Delta$).
+- [Gradient of the free-space fundamental solution](../../potential-theory/green-s-identities-and-green-s-functions/gradient-of-the-free-space-kernel.md)
+- [Green's first identity](../../potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md)
+
+## Expansion
+
+A good expansion links:
+
+- a page on integration in polar coordinates on $\mathbb R^3$, $dx=r^2\,dr\,dS(\omega)$;
+- a page on the second and fourth moments of surface measure on $S^2$, $\int_{S^2}\omega_i\omega_j\,dS=\frac{4\pi}3\delta_{ij}$ and $\int_{S^2}\omega_i\omega_j\omega_k\omega_l\,dS=\frac{4\pi}{15}(\delta_{ij}\delta_{kl}+\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk})$.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=352), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §11.3.3, (11.3.4)–(11.3.5) and Remark 11.3.2(a), printed pp. 342–343; compare the sphere excision in §7.2.2, (7.2.5)–(7.2.6), p. 252. Ivrii computes the distributional Laplacian with the opposite fundamental-solution sign. The componentwise second derivatives, the shaped cutoffs, and the realization of every trace-preserving correction are deductions.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=352), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §11.3.3, (11.3.4)–(11.3.5) and Remark 11.3.2(a), printed pp. 342–343, for the three-dimensional fundamental solution of the Laplacian; Ivrii's has the opposite sign, so $\Phi$ is minus his. The main result is derived here.
