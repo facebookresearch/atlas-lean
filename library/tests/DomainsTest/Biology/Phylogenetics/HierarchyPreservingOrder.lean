@@ -58,8 +58,7 @@ theorem lower_upper_isHierarchy :
     IsHierarchy Finset.univ lower ∧ IsHierarchy Finset.univ upper :=
   ⟨by unfold IsHierarchy lower; decide +kernel, by unfold IsHierarchy upper; decide +kernel⟩
 
-/-- The tree $T$ lies below $T'$, through `exampleMap`, though not every cluster of $T$ is one of
-$T'$. -/
+/-- The tree $T$ lies below $T'$, though not every cluster of $T$ is one of $T'$. -/
 theorem example_le : HierarchyPreservingLE lower upper ∧ ¬lower ⊆ upper :=
   ⟨⟨exampleMap, by unfold lower upper exampleMap; decide +kernel⟩,
     by unfold lower upper; decide +kernel⟩
