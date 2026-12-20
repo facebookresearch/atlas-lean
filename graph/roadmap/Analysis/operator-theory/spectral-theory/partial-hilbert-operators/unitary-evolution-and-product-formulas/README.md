@@ -7,6 +7,7 @@ Working on a separable complex Hilbert space, these pages define the generator o
 - [The unitary exponential of a self-adjoint operator](unitary-exponential-and-its-domain.md)
 - [A small-time operator-norm dichotomy for unitary evolution](small-time-norm-dichotomy-for-unitary-evolution.md)
 - [Conserved expectation of a strongly commuting observable](conserved-expectation-of-a-strongly-commuting-observable.md)
+- [A Dirac realization of the wave generator on the completed energy space](dirac-generator-on-the-completed-wave-energy-space.md)
 - [Uniqueness for the abstract Schrödinger initial value problem](unique-solution-of-the-abstract-schrodinger-equation.md)
 - [Two incommensurate times test commutation with a unitary evolution](two-time-test-for-commutation-with-unitary-evolution.md)
 - [Invariant dense subspaces are cores for a unitary group generator](invariant-dense-subspace-is-a-generator-core.md)
