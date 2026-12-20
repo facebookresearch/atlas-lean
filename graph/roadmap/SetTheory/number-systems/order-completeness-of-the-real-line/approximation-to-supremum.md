@@ -4,7 +4,7 @@ For a nonempty subset $S$ of $\mathbb R$ bounded above and for every real $\vare
 
 ## Depends on
 
-- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 - [Existence of suprema in the real line](real-supremum-existence.md)
 
 ## Sources

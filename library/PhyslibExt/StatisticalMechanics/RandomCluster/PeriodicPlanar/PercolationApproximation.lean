@@ -82,7 +82,7 @@ lemma reachable_induce_innerBoundary
 lemma PeriodicGraph.root_mem_orbitBox_zero (P : PeriodicGraph V) :
     P.root ∈ P.orbitBox 0 := by
   rw [P.mem_orbitBox_iff]
-  refine ⟨0, by simp, P.root, P.root_mem_fundamentalDomain, ?_⟩
+  refine ⟨0, by simp, P.root, P.fundamentalDomain_nonempty.choose_spec, ?_⟩
   rw [P.shift_zero]
   rfl
 

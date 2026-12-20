@@ -13,7 +13,7 @@ when inversion applies. A transform in $x$ leaves the height $y$ as a parameter.
 ## Depends on
 
 - [The Euclidean plane](../r2.md)
-- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Fourier transform in angular frequency](../../../harmonic-analysis/wavelets/wavelet-scattering-transform/angular-fourier.md): the angular-frequency convention here includes the additional factor $1/(2\pi)$ on the forward transform.
 - [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)

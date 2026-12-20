@@ -17,7 +17,7 @@ This is graph inclusion: each $u\in D(A)$ lies in the domain of the sum and the 
 ## Proof depends on
 
 - [A complete subspace has an orthogonal projection](../../../../hilbert-spaces/of-complete-space.md)
-- [Orthogonal vectors summing to a unit vector](../../../../hilbert-spaces/pythagoras-for-finitely-many-pairwise-orthogonal/sum-norm-sq-eq-one-of-norm-sum-eq-one.md): apply finite Pythagoras to the orthogonal components of $Au$, normalizing a nonzero partial sum first.
+- [Orthogonal vectors summing to a unit vector](../../../../hilbert-spaces/vector-identities-and-inequalities/pythagoras-for-finitely-many-pairwise-orthogonal/sum-norm-sq-eq-one-of-norm-sum-eq-one.md): apply finite Pythagoras to the orthogonal components of $Au$, normalizing a nonzero partial sum first.
 
 ## Sources
 

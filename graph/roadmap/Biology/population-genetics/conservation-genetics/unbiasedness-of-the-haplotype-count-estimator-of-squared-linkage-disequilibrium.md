@@ -16,7 +16,7 @@ The identity is exact for every sample size $n\ge4$; it is not a large-sample st
 
 - [Haplotype-count estimator of the squared linkage disequilibrium](haplotype-count-estimator-of-squared-linkage-disequilibrium.md)
 - [Linkage disequilibrium of a two-locus gamete law](../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
-- [Multinomial mass function](../../../Probability/distributions/discrete/multinomial-distribution/multinomial-real.md)
+- [Multinomial mass function](../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial-real.md)
 
 ## Sources
 

@@ -8,8 +8,8 @@ Let $v$ maximize $f$. Since $f(v)$ is the average of the values at its neighbour
 
 ## Depends on
 
-- [Rotation map of a regular multigraph](../../graph-families-and-operations/zig-zag-product-and-explicit-expanders/rotation-map.md)
-- [Normalized Walk](../../graph-families-and-operations/expander-graph-operations/walk-operator.md)
+- [Rotation map of a regular multigraph](../../graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/rotation-map.md)
+- [Normalized Walk](../../graph-families-and-operations/expansion-and-mixing/expander-graph-operations/walk-operator.md)
 
 ## Sources
 
