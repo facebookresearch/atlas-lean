@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/rotor-ports/turbine-iff.md"}], "id": "af_0b8dc313639b53186fdc1921", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.RotorPorts.turbine_iff"}}]}

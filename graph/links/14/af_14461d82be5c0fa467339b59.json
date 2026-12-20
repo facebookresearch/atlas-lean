@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/recursive-prefix-free-parsing/next-start.md"}], "id": "af_14461d82be5c0fa467339b59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Indexing.PrefixFreeParseOrder.nextStart"}}]}

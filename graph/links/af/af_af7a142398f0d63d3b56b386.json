@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/privacy-preserving-machine-learning/encrypted-inference/rotation-eq-input-masked.md"}], "id": "af_af7a142398f0d63d3b56b386", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PPML.BabyStepGiantStepLinearMap.rotation_eq_input_masked"}}]}

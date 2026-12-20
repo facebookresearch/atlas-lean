@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/singularities-of-pairs/pairs-discrepancies-and-multiplier-ideals/log-pairs/is-klt.md"}], "id": "af_6e59ea9164b8f39224fed62f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.LogPairs.IsKlt"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/parity-check-log-odds/check-llr.md"}], "id": "af_155b3ae4d5741aa4345772fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.ParityCheckLogOdds.check_llr"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/hypothesis-testing/multiple-testing/closed-testing-principle/hierarchical-multiple-testing/is-parent.md"}], "id": "af_faaf662fa4c5ea0a07039bc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.IsParent"}}]}

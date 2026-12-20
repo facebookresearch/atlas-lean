@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/functor-categories-and-multivariable-functors/nat-iso/is-iso-map-int-of-nat.md"}], "id": "af_dc988f86e755bf4fc5fbcd1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.NatIso.isIso_map_int_of_nat"}}]}

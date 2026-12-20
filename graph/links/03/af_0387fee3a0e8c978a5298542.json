@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/stable-matching-mechanisms-and-incentives/roster-eq-empty-of-quota-zero.md"}], "id": "af_0387fee3a0e8c978a5298542", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.CollegeAdmissions.roster_eq_empty_of_quota_zero"}}]}

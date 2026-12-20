@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/hochschild-and-cyclic-cohomology/cyclic-bicomplex/single-mem-cyclic-total-cochains.md"}], "id": "af_3bd1756cc73f4e150fd82adf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.single_mem_cyclicTotalCochains"}}]}

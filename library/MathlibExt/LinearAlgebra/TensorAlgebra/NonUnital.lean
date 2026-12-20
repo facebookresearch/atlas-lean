@@ -90,8 +90,6 @@ def inclusion : NonUnitalTensorAlgebra R V →ₙₐ[R] TensorAlgebra R V :=
 @[simp]
 theorem inclusion_apply (x : NonUnitalTensorAlgebra R V) : inclusion R V x = x.1 := rfl
 
-theorem inclusion_injective : Function.Injective (inclusion R V) := Subtype.val_injective
-
 /-- The actual included tensor has zero scalar augmentation. -/
 @[simp]
 theorem algebraMapInv_inclusion (x : NonUnitalTensorAlgebra R V) :

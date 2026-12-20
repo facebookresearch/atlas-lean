@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/orthogonal-and-unitary-groups/is-closed-special-unitary-group.md"}], "id": "af_9739c9f993cfbef4c42f4d4b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.isClosed_specialUnitaryGroup"}}]}

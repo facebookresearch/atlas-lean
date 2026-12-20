@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/gs-matching-proposer-optimal.md"}], "id": "af_919563f352443e26eb5e6ccb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matching.GaleShapley.gsMatching_proposer_optimal"}}]}

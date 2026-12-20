@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/neural-differential-cryptanalysis/differential-transition-prob-eq-iff.md"}], "id": "af_28fbc4103a213672a99371cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SymmetricKey.differentialTransitionProb_eq_iff"}}]}

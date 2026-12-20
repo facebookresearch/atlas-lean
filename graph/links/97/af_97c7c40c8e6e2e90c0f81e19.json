@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/string-constraints-and-word-equations/bit-blasting-word-equations-to-the-verified-dpll/pattern-match-b-iff.md"}], "id": "af_97c7c40c8e6e2e90c0f81e19", "object": [{"location": {"declaration": "Cslib.AutomatedReasoning.StringConstraints.patternMatchB_iff"}}]}

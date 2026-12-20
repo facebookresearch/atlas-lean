@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/limit-at-zero-revenue-curve-value-law.md"}], "id": "af_45d25eda12d678f024c09e74", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.limitAtZero_revenueCurve_valueLaw"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-closed-colimit/is-closed-embedding-of-is-colimit.md"}], "id": "af_f0e3f194d88f85920ff2003b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.isClosedEmbedding_of_isColimit"}}]}
