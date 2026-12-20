@@ -1,6 +1,6 @@
 # Optimality of Golomb codes for geometric distributions
 
-This node covers the optimality of Golomb codes for geometric gap distributions. For $0 < p < 1$ and a random variable $X$ on the positive integers with the [geometric distribution](../../../../Probability/distributions/discrete/geometric-distribution/geometric-trials-pmf.md) $\Pr(X = x) = (1 - p)^{x - 1} p$, some Golomb code, with a parameter $b \ge 1$ that depends only on $p$, has the least expected codeword length $\sum_{x \ge 1} \Pr(X = x)\, |C(x)|$ among all [prefix-free](../../../../InformationTheory/source-coding/prefix-codes/is-prefix-free.md) binary codes $C$ on the positive integers.
+This node covers the optimality of Golomb codes for geometric gap distributions. For $0 < p < 1$ and a random variable $X$ on the positive integers with the [geometric distribution](../../../../../Probability/distributions/discrete/geometric-distribution/geometric-trials-pmf.md) $\Pr(X = x) = (1 - p)^{x - 1} p$, some Golomb code, with a parameter $b \ge 1$ that depends only on $p$, has the least expected codeword length $\sum_{x \ge 1} \Pr(X = x)\, |C(x)|$ among all [prefix-free](../../../../../InformationTheory/source-coding/prefix-codes/is-prefix-free.md) binary codes $C$ on the positive integers.
 
 ## Expansion
 
@@ -12,8 +12,8 @@ A good expansion adds a page for each pending prerequisite below, links it under
 
 ## Depends on
 
-- [Geometric number of trials](../../../../Probability/distributions/discrete/geometric-distribution/geometric-trials-pmf.md)
-- [Prefix-free code](../../../../InformationTheory/source-coding/prefix-codes/is-prefix-free.md)
+- [Geometric number of trials](../../../../../Probability/distributions/discrete/geometric-distribution/geometric-trials-pmf.md)
+- [Prefix-free code](../../../../../InformationTheory/source-coding/prefix-codes/is-prefix-free.md)
 
 ## Sources
 
