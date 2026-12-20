@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/automated-deduction/variables-contained.md"}], "id": "af_996dbf06a6cac03f2dcdbb00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.TermRewritingWanted.variablesContained"}}]}

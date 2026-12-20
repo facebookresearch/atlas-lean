@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/reaction-networks-with-real-exponents/reaction-vector.md"}], "id": "af_635faa6a5fd40f0effbef719", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.RealExponentNetwork.reactionVector"}}]}

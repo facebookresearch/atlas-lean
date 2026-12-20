@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/turning-numbers/corner-balance-orbit/corner-balance-dart-next-sub.md"}], "id": "af_cefa89ce1c0af944c202851a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.cornerBalance_dartNextSub"}}]}

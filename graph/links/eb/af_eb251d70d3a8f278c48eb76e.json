@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/thermal-runaway-and-combustion-acoustics/has-deriv-at-acoustic-mode-energy.md"}], "id": "af_eb251d70d3a8f278c48eb76e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.CombustionAcoustics.hasDerivAt_acousticModeEnergy"}}]}

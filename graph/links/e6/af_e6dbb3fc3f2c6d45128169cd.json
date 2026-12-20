@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/frac-linear-match-le-pgf-binomial.md"}], "id": "af_e6dbb3fc3f2c6d45128169cd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.fracLinearMatch_le_pgf_binomial"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic-iff-no-directed-cycle.md"}], "id": "af_69ff664e910997a576696c9b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TopologicalSort.isAcyclic_iff_no_directedCycle"}}]}

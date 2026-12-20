@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/formal-maurer-cartan-solutions-in-dgbv-algebras/bracket-eq-neg-delta-mul.md"}], "id": "af_a39866a19f2f0d8cd53e47cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGBVAlgebra.bracket_eq_neg_delta_mul"}}]}

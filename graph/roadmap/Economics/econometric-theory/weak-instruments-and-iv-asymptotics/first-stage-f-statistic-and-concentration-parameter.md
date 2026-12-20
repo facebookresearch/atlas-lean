@@ -32,7 +32,7 @@ where $z_v \sim \mathcal{N}(0, I_m)$ and $\|\lambda\|_2^2 = \mu^2$.
 ## Proof depends on
 
 - [Staiger–Stock weak-instrument local-to-zero asymptotics and 2SLS inconsistency](staiger-stock-weak-instrument-asymptotics.md)
-- [Slutsky's theorem (ratio form)](../../../Probability/statistical-estimation/asymptotic-normality-of-maximum-likelihood/div-of-tendsto-in-measure-const.md)
+- [Slutsky's theorem (ratio form)](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/div-of-tendsto-in-measure-const.md)
 
 ## Sources
 

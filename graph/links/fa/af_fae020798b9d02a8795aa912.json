@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/linear-maps-and-duality/kernels-images-complements-and-exactness/kernel-cokernel-map/map-ker-apply-coe.md"}], "id": "af_fae020798b9d02a8795aa912", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.mapKer_apply_coe"}}]}

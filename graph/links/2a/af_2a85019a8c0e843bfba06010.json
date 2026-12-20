@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/weight/zero-weight-finite-square-domain.md"}], "id": "af_2a85019a8c0e843bfba06010", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.ScalarWeight.zeroWeight_finiteSquareDomain"}}]}

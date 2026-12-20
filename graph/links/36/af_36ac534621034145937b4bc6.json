@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/online-learning-and-boosting/boosting-and-the-minimax-theorem/exists-weighted-vote-eq.md"}], "id": "af_36ac534621034145937b4bc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.BoostingMinimax.exists_weightedVote_eq"}}]}

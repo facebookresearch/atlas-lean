@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/graph-matching-pennies/optimal-column-iff.md"}], "id": "af_b0948c3a9e7ae1785d8b03ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GraphMatchingPennies.optimal_column_iff"}}]}

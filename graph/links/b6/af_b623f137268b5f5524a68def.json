@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/reading-a-framed-bit-block/run-delimit.md"}], "id": "af_b623f137268b5f5524a68def", "object": [{"location": {"declaration": "Cslib.Complexity.FramedCNF.Block.run_delimit"}}]}

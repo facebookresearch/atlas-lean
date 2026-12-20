@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/security-judgments-and-confinement/big-step-confinement.md"}], "id": "af_d7600074fd8357aaa01a48e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.Noninterference.BigStepConfinement"}}]}

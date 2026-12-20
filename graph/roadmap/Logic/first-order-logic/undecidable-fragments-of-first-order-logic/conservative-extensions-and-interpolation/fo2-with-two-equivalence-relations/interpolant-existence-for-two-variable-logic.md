@@ -9,7 +9,7 @@ The same holds for the two-variable guarded fragment with individual constants a
 ## Depends on
 
 - [Two-variable logic and its counting extension](../../two-variable-logic-and-its-extensions/two-variable-logic-and-its-counting-extension.md)
-- [Equivalence relation](../../../../../Order/ordered-sets/equivalence-relation.md)
+- [Equivalence relation](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Two-variable logic with two equivalence relations](two-variable-logic-with-two-equivalence-relations.md)
 - [Interpolants in two-variable logic with two equivalence relations](fo2-2e-interpolant.md)

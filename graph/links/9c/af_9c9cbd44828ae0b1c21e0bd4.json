@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/finite-languages/of-length-le.md"}], "id": "af_9c9cbd44828ae0b1c21e0bd4", "object": [{"location": {"declaration": "Cslib.Language.IsRegular.of_length_le"}}]}

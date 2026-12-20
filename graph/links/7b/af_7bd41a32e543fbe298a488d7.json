@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/asset-pricing-and-financial-risk/part-01/black-scholes-delta-and-vega/black-scholes-vega-pos.md"}], "id": "af_7bd41a32e543fbe298a488d7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Finance.BlackScholesGreeks.blackScholes_vega_pos"}}]}

@@ -29,7 +29,7 @@ At $E_2$ the Jacobian has eigenvalues $z^*(a - b\mu/d)$ and $\mu - r$, and a $2\
 ## Depends on
 
 - [Basic reproduction number](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-- [Logistic growth](../../../population-dynamics/logistic-growth-equation/logistic.md)
+- [Logistic growth](../../../population-dynamics/logistic-and-delayed-growth/logistic-growth-equation/logistic.md)
 
 ## Sources
 

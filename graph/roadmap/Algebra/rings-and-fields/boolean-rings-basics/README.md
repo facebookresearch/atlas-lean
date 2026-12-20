@@ -26,7 +26,7 @@ A Boolean ring requires all elements, not just a chosen family, to be idempotent
 - [Idempotents in a monoid with zero and left cancellation away from zero](idempotents-under-cancellation.md)
 - [Prime quotients of Boolean rings are two-element fields](quotient-at-a-prime.md)
 
-Burris–Sankappanavar, Theorem 2.3(c), shows that changing structures in both directions recovers the original operations. For the underlying lattice notion, see [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-algebra.md). For the ring axioms, see [Ring with identity](../ring-with-identity.md).
+Burris–Sankappanavar, Theorem 2.3(c), shows that changing structures in both directions recovers the original operations. For the underlying lattice notion, see [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/boolean-algebra.md). For the ring axioms, see [Ring with identity](../ring-with-identity.md).
 
 ## Cards
 
