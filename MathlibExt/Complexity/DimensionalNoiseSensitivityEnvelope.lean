@@ -20,14 +20,13 @@ open scoped BigOperators
 
 /-- **The sharp noise-sensitivity bound in fixed dimension changes at independent noise.**
 On $n>0$ bits and at flip probability $0\le d\le1$, the maximum sensitivity of a sign rule
-is $(1-(1-2d)^n)/2$ for $d\le1/2$, and $d$ for $d\ge1/2$. Full parity and a single bit
-respectively attain these branches. In particular every such rule has sensitivity at most
-$nd$, a modulus uniform over classes of bounded dimension.
+is $(1-(1-2d)^n)/2$ for $d\le1/2$, and $d$ for $d\ge1/2$. The maximum is attained and is at
+most $nd$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 5.34, p. 138, asks for the nδ upper bound and uniform noise
-stability for bounded input length. The exact extremal value on each positive dimension and its
-parity and dictator witnesses on the two sides of δ=1/2 are proved here. -/
+stability for bounded input length. The exact extremal value on each positive dimension is
+proved here. -/
 theorem dimensional_noise_sensitivity_envelope {n : ℕ} (hn : 0 < n) (d : ℝ)
     (hd : d ∈ Icc (0 : ℝ) 1) :
     let r := 1-2*d
