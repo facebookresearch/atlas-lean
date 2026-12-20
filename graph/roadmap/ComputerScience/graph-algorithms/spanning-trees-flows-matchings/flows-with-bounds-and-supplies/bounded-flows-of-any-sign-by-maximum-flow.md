@@ -6,9 +6,9 @@ Proof. $f$ is feasible exactly when $g = f - l$ satisfies $0 \le g \le u - l$ an
 
 ## Depends on
 
-- [Is Bounded Flow](bounded-circulations/is-bounded-flow.md): flows within bounds $l \le f \le u$ of any sign with prescribed net inflows $Bf = b$.
-- [Incidence matrix times an arc vector is net inflow](../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/incidence-mul-vec.md): the vertex–arc incidence matrix $B$ and $(Bf)_v$ as flow in minus flow out.
-- [Feasible flow on an arc network](../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/is-arc-feasible.md): the $s^*$–$t^*$ flows of the auxiliary network.
+- [Is Bounded Flow](../bounded-circulations/is-bounded-flow.md): flows within bounds $l \le f \le u$ of any sign with prescribed net inflows $Bf = b$.
+- [Incidence matrix times an arc vector is net inflow](../../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/incidence-mul-vec.md): the vertex–arc incidence matrix $B$ and $(Bf)_v$ as flow in minus flow out.
+- [Feasible flow on an arc network](../../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/is-arc-feasible.md): the $s^*$–$t^*$ flows of the auxiliary network.
 
 ## Proof depends on
 
@@ -24,7 +24,7 @@ J. Erickson's notes *Balances and Pseudoflows* (version of 28 December 2018), §
 
 ## Background
 
-- [Hoffman's circulation theorem](hoffman-circulation-theorem.md): the cut condition for the same feasibility problem.
+- [Hoffman's circulation theorem](../hoffman-circulation-theorem.md): the cut condition for the same feasibility problem.
 
 ## Sources
 

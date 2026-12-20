@@ -16,20 +16,20 @@ Summing over $V$, $\sum_v r_v = \sum_v b_v - \sum_v (Bl)_v = 0$, so the total ca
 
 ## Depends on
 
-- [Is Bounded Flow](bounded-circulations/is-bounded-flow.md): flows within bounds $l \le f \le u$ with prescribed net inflows $Bf = b$.
-- [Incidence matrix times an arc vector is net inflow](../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/incidence-mul-vec.md): the signed incidence matrix $B$ and $(Bg)_v$ as flow in minus flow out.
-- [Feasible flow on an arc network](../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/is-arc-feasible.md): arc-feasible $s^*$–$t^*$ flows of $N$.
+- [Is Bounded Flow](../bounded-circulations/is-bounded-flow.md): flows within bounds $l \le f \le u$ with prescribed net inflows $Bf = b$.
+- [Incidence matrix times an arc vector is net inflow](../../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/incidence-mul-vec.md): the signed incidence matrix $B$ and $(Bg)_v$ as flow in minus flow out.
+- [Feasible flow on an arc network](../../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/is-arc-feasible.md): arc-feasible $s^*$–$t^*$ flows of $N$.
 
 ## Proof depends on
 
-- [Node sum of an incidence transfer is zero](../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/sum-incidence-matrix-mul-vec-eq-zero.md): $\sum_v r_v = 0$, and the flow into $t^*$ equals the value.
-- [Incidence matrix times an arc vector is net inflow](../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/incidence-mul-vec.md): the net inflow of $N$ at a vertex of $V$ is $(Bg)_v$ plus the flow on its new arcs.
-- [Max-flow min-cut theorem for arc networks](../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/arc-max-flow-min-cut.md): a maximum arc-feasible flow of $N$ exists; used for item 1.
-- [Exists nat arc max flow min cut](integral-flows-in-arc-networks/exists-nat-arc-max-flow-min-cut.md): under natural capacities, a natural-valued arc-feasible flow maximizes the value over all real arc-feasible flows; used for item 3.
+- [Node sum of an incidence transfer is zero](../../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/sum-incidence-matrix-mul-vec-eq-zero.md): $\sum_v r_v = 0$, and the flow into $t^*$ equals the value.
+- [Incidence matrix times an arc vector is net inflow](../../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/incidence-mul-vec.md): the net inflow of $N$ at a vertex of $V$ is $(Bg)_v$ plus the flow on its new arcs.
+- [Max-flow min-cut theorem for arc networks](../../../../GraphTheory/matchings-and-flows/network-flows/flows-on-arc-networks/arc-max-flow-min-cut.md): a maximum arc-feasible flow of $N$ exists; used for item 1.
+- [Exists nat arc max flow min cut](../integral-flows-in-arc-networks/exists-nat-arc-max-flow-min-cut.md): under natural capacities, a natural-valued arc-feasible flow maximizes the value over all real arc-feasible flows; used for item 3.
 
 ## Related topics
 
-- [Hoffman's circulation theorem](hoffman-circulation-theorem.md): the cut condition for a circulation within bounds, the case $b = 0$ of the same feasibility problem.
+- [Hoffman's circulation theorem](../hoffman-circulation-theorem.md): the cut condition for a circulation within bounds, the case $b = 0$ of the same feasibility problem.
 
 ## Sources
 
