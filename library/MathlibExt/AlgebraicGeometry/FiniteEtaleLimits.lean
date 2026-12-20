@@ -33,18 +33,6 @@ universe u
 
 namespace MathlibExt.AlgebraicGeometry.EtaleFibreFrobenius
 
-/-- Finite étale morphisms of schemes are stable under base change.
-Named form of the instance fact, for local use with `have` or `haveI`. -/
-theorem finiteEtale_isStableUnderBaseChange :
-    (finiteEtale : MorphismProperty Scheme.{u}).IsStableUnderBaseChange :=
-  MorphismProperty.IsStableUnderBaseChange.inf
-
-/-- Finite étale morphisms of schemes contain the identities and are stable under composition.
-Named form of the instance fact, for local use with `have` or `haveI`. -/
-theorem finiteEtale_isMultiplicative :
-    (finiteEtale : MorphismProperty Scheme.{u}).IsMultiplicative :=
-  MorphismProperty.IsMultiplicative.inf
-
 /-- Cancellation for finite étale morphisms: if `g` and `f ≫ g` are finite étale, so is `f`. -/
 theorem finiteEtale_hasOfPostcompProperty :
     (finiteEtale : MorphismProperty Scheme.{u}).HasOfPostcompProperty finiteEtale where
@@ -62,8 +50,10 @@ of `X` has finite limits, and the inclusion into schemes over `X` preserves them
 theorem finiteLimits (X : Scheme.{u}) :
     HasFiniteLimits (FiniteEtaleOver X) ∧
       PreservesFiniteLimits (MorphismProperty.Over.forget finiteEtale ⊤ X) := by
-  have := finiteEtale_isStableUnderBaseChange.{u}
-  have := finiteEtale_isMultiplicative.{u}
+  have : (finiteEtale : MorphismProperty Scheme.{u}).IsStableUnderBaseChange :=
+    MorphismProperty.IsStableUnderBaseChange.inf
+  have : (finiteEtale : MorphismProperty Scheme.{u}).IsMultiplicative :=
+    MorphismProperty.IsMultiplicative.inf
   have := finiteEtale_hasOfPostcompProperty.{u}
   exact ⟨MorphismProperty.Over.hasFiniteLimits finiteEtale X, inferInstance⟩
 
@@ -94,8 +84,10 @@ theorem finiteLimits_terminal_pullback (X : Scheme.{u}) :
           ∃ w : p₁ ≫ f = p₂ ≫ g, Nonempty (IsLimit (PullbackCone.mk p₁ p₂ w))) ∧
     HasFiniteLimits (FiniteEtaleOver X) ∧
       PreservesFiniteLimits (MorphismProperty.Over.forget finiteEtale ⊤ X) := by
-  have := finiteEtale_isStableUnderBaseChange.{u}
-  have := finiteEtale_isMultiplicative.{u}
+  have : (finiteEtale : MorphismProperty Scheme.{u}).IsStableUnderBaseChange :=
+    MorphismProperty.IsStableUnderBaseChange.inf
+  have : (finiteEtale : MorphismProperty Scheme.{u}).IsMultiplicative :=
+    MorphismProperty.IsMultiplicative.inf
   refine ⟨⟨MorphismProperty.id_mem _ X, ⟨MorphismProperty.Over.mkIdTerminal _ X⟩⟩,
     fun {Y Y' Z} f g ↦ ?_, finiteLimits X⟩
   -- The first projection is a base change of `g.left`, finite étale by cancellation, so its
