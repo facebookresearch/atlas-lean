@@ -18,7 +18,9 @@ import Mathlib.Tactic
 namespace DistinctTrials
 
 /-- **Fail the repeated one-sided test only when the chosen seed set contains no success.**
-The argument is the set of unsuccessful seeds for this fixed input. No order is needed:
+For finite sets of available seeds $S$ and unsuccessful seeds $B$, and a natural number $k$,
+return all $k$-element subsets of $S$ contained in $B$.
+The argument `bad` is the set of unsuccessful seeds for this fixed input. No order is needed:
 OR-ing the outcomes is unchanged by any ordering of the selected seeds.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
