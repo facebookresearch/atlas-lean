@@ -18,19 +18,28 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace DedekindDepth
 open Matrix Polynomial
+/-- Coordinates of an element $h+s\alpha+t\beta$ of the order in the basis $1,\alpha,\beta$,
+where $\alpha^3+\alpha^2-2\alpha+8=0$ and $2\beta=\alpha^2+\alpha$. -/
 public abbrev V := Fin 3 → ℤ
+/-- The multiplication table of the order in the basis $1,\alpha,\beta$: `times x y` gives the
+coordinates of the product of the elements with coordinates `x` and `y`. -/
 public def times (x y : V) : V := ![x 0*y 0-4*(x 1*y 2+x 2*y 1)-2*x 2*y 2,
   x 0*y 1+x 1*y 0-x 1*y 1+x 1*y 2+x 2*y 1-2*x 2*y 2,
   x 0*y 2+x 2*y 0+2*x 1*y 1+x 2*y 2]
+/-- The coordinates of $1$. -/
 public def one : V := ![1,0,0]
+/-- `power z n` gives the coordinates of $z^n$, computed with `times`. -/
 public def power (z : V) : ℕ → V
   | 0 => one
   | n+1 => times z (power z n)
+/-- The matrix whose columns are the coordinates of $1$, $z$ and $z^2$. -/
 public def triple (z : V) : Matrix (Fin 3) (Fin 3) ℤ :=
   fun i j => (![one,z,times z z]:Fin 3 → V) j i
+/-- The index form $F(s,t)=2s^3+s^2t-st^2+2t^3$, in any commutative ring. -/
 public def form {A : Type*} [CommRing A] (s t : A) := 2*s^3+s^2*t-s*t^2+2*t^3
 private lemma det (z : V) : (triple z).det = form (z 1) (z 2) := by
   rw [Matrix.det_fin_three]; simp [triple,one,times,form]; ring
+/-- `inSpan z w` says that `w` is an integer combination of $1$, $z$ and $z^2$. -/
 public def inSpan (z w : V) := ∃ a b c:ℤ,∀ i,w i=a*one i+b*z i+c*times z z i
 private lemma cube (z : V) : inSpan z (times z (times z z)) := by
   refine ⟨((z 0)*((z 0)-(z 1)+(z 2))*((z 0)+(z 2))+(-4*(z 2))*((z 1)-2*(z 2))*(z 2)+(-4*(z
@@ -50,6 +59,8 @@ private lemma included (z : V) (n : ℕ) : inSpan z (power z n) := by
   induction n with
   | zero => exact ⟨1,0,0,fun i => by simp [power]⟩
   | succ n h => exact closed z _ h
+/-- `generated z w` says that `w` is an integer polynomial in `z`: an integer combination of
+finitely many powers of `z`. -/
 public def generated (z w : V) := ∃ n:ℕ,∃ c:ℕ → ℤ,w=∑ k ∈ Finset.range n,c k • power z k
 private lemma range (z w : V) (hg : generated z w) : ∃ a:V,(triple z).mulVec a=w := by
   obtain ⟨n,c,rfl⟩:=hg
@@ -68,8 +79,12 @@ private lemma notAll (z : V) (h : (triple z).det ≠ 1 ∧ (triple z).det ≠ -1
     ext i j; exact congrFun (ha (fun i => (1:Matrix (Fin 3) (Fin 3) ℤ) i j)) i
   have e:=congrArg Matrix.det eq; rw [Matrix.det_mul,Matrix.det_one] at e
   exact (Int.isUnit_iff.mp (IsUnit.of_mul_eq_one _ e)).elim h.1 h.2
+/-- The modulus $2^{e+1}$ for `e : Fin 6`, that is, $2,4,\ldots,64$. -/
 public def modulus (e : Fin 6) := 2^(e.val+1)
+/-- `depth q s t` is $\gcd(q,F(s,t))$. -/
 public def depth (q s t : ℕ) := Int.gcd q (form (s:ℤ) (t:ℤ))
+/-- `number e j` counts the pairs $s,t$ below `modulus e`, not both even, whose `depth` is
+$2^j$. -/
 public def number (e : Fin 6) (j : Fin 7) := let q:=modulus e
   ∑ s ∈ Finset.range q,((Finset.range q).filter (fun t => (s%2=1 ∨ t%2=1) ∧
     depth q s t=2^j.val)).card
