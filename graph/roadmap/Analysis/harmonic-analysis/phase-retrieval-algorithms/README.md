@@ -7,6 +7,7 @@ Convex and non-convex recovery algorithms for finite-dimensional phase retrieval
 - [Two position movies determine a periodic mixed state with a noncharacter mask](two-position-movies-determine-a-periodic-mixed-state.md)
 - [Dual-certificate optimality criterion for PhaseLift](phaselift-dual-certificate-optimality.md)
 - [Exact and noise-stable recovery by PhaseLift under Gaussian measurements](phaselift-exact-and-stable-recovery.md)
+- [Recovering an operator from expectation intensities](recovering-an-operator-from-expectation-intensities.md)
 - [Wirtinger flow objective and complex gradient](wirtinger-flow-objective-and-gradient.md)
 - [Spectral initialization for phase retrieval](spectral-initialization-for-phase-retrieval.md)
 - [Jacobi chains from two endpoint probability records](jacobi-chains-from-two-endpoint-probability-records.md)
