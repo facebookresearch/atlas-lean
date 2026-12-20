@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/faced-price-update.md"}], "id": "af_38bee5bbf18713fdca18d32c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.RandomSampling.facedPrice_update"}}]}

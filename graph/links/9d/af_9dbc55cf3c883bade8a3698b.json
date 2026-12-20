@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/frechet-banach-product/dense-range-coordinate.md"}], "id": "af_9dbc55cf3c883bade8a3698b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FrechetBanachProduct.denseRange_coordinate"}}]}

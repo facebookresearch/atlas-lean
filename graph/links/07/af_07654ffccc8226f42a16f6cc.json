@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/revelation-principle/is-dominant-strategy-profile.md"}], "id": "af_07654ffccc8226f42a16f6cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.IsDominantStrategyProfile"}}]}

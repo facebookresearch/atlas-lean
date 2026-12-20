@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residues/residue-comp-mul-deriv.md"}], "id": "af_b29ddda08df2b8b9188ef293", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.residue_comp_mul_deriv"}}]}

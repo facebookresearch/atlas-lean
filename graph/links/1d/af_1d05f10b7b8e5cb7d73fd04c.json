@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/testing-and-runtime-verification/conformance-of-finite-state-machines-and-fault.md"}], "id": "af_1d05f10b7b8e5cb7d73fd04c", "object": [{"location": {"declaration": "Cslib.Automata.MealyMachine.stateConformance"}}]}

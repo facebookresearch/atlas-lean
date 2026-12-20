@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/zeta-polynomial/zeta-polynomial-eval-neg-one.md"}], "id": "af_7997a5666baa00bc4724b46c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Poset.zetaPolynomial_eval_neg_one"}}]}

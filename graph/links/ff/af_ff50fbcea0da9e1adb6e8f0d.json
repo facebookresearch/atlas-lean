@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/gibbs-states-and-phase-transitions/peierls-argument-for-the-ising-model/euler-circuits-and-single-dual-circuits-for-plan/exists-closed-eulerian.md"}], "id": "af_ff50fbcea0da9e1adb6e8f0d", "object": [{"location": {"declaration": "StatMech.Lattice.EulerianExistence.exists_closed_eulerian"}}]}

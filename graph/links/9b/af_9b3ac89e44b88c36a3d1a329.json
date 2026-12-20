@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/barker-sequence/conjecture-holds.md"}], "id": "af_9b3ac89e44b88c36a3d1a329", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.BarkerSequenceWanted.conjecture_holds"}}]}

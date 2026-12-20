@@ -17,7 +17,7 @@ The equality is between polynomials over the splitting algebra, not merely a lis
 
 - [The coefficient presentation of the splitting algebra](presentation.md)
 - [Coefficients of a product of affine linear polynomials](../../../Algebra/polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-coeff.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Expansion
 

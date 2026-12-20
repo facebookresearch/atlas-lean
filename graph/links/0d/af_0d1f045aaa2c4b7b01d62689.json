@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/hydrology-and-surface-processes/part-02/radial-flow-to-wells-well-sources-and-fractional/upwind-step-eq-discrete-balance.md"}], "id": "af_0d1f045aaa2c4b7b01d62689", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.upwindStep_eq_discreteBalance"}}]}

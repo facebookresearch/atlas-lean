@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/many-to-many-block-cycles/is-acceptance-rejection-cycle.md"}], "id": "af_f3df8e7ed36c58ecf24844d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ManyToManyMatching.Matching.IsAcceptanceRejectionCycle"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/verifying-running-time-bounds/time-bounded-by-real.md"}], "id": "af_eafa737f0a7789e6ccf983fd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.TimeBoundedByReal"}}]}

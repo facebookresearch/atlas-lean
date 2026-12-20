@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/determinant-inequalities/minkowski-s-determinant-inequality/det-le-det-add.md"}], "id": "af_0178f91563b386d75142baaf", "object": [{"location": {"declaration": "Matrix.PosSemidef.det_le_det_add"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/gale-diagrams/sum-gale-transform.md"}], "id": "af_bdcf75611c5abe9979cc8645", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.sum_galeTransform"}}]}

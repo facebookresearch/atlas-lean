@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/knuth-morris-pratt-algorithm/kmp-search-nil-pattern.md"}], "id": "af_7468f17353804836331330fb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.kmpSearch_nil_pattern"}}]}

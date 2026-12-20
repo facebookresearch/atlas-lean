@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/deligne-faltings-structures/deligne-faltings-categories/weight-hom.md"}], "id": "af_cfacf32bf0a057b0a01f6f6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DeligneFaltingsCategories.WeightHom"}}]}

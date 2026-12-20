@@ -13,7 +13,7 @@ whatever the sample sizes $a$ and $b$.
 ## Proof depends on
 
 - [Community distance](community-distance.md), for the sum of sampled path costs.
-- [Marked items in a uniform random sample](../../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md), for the probability $a/s$ that a uniform $a$-element sample contains a given tip.
+- [Marked items in a uniform random sample](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md), for the probability $a/s$ that a uniform $a$-element sample contains a given tip.
 
 ## Expansion
 

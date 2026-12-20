@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/residual-graph.md"}], "id": "af_e0f28b08d501fa68b3d207a9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EdmondsKarp.residualGraph"}}]}
