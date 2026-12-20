@@ -4,7 +4,7 @@ Linear peptides: the peptide bond that joins neighbouring residues, the water re
 
 The pages say nothing about which sequences fold, how stable they are, or which occur in nature.
 
-- [Counting the sequences and bonds of a linear peptide](counting-the-sequences-and-bonds-of-a-linear-peptide.md)
+- [Peptide bonds and the N-to-C order of a linear peptide](peptide-bonds-and-n-to-c-order-of-a-linear-peptide.md)
 
 ## Existing foundations to reuse
 
