@@ -58,8 +58,8 @@ def presentationRowMap :
   τ₁ := presentationRelationMap P Q f
   τ₂ := presentationLift P Q f
   τ₃ := f
-  comm₁₂ := (presentationRelationMap_inclusion P Q f).symm
-  comm₂₃ := (presentationLift_comp P Q f).symm
+  comm₁₂ := presentationRelationMap_inclusion P Q f
+  comm₂₃ := presentationLift_comp P Q f
 
 /-- The base component of the constructed row map is the original object map. -/
 @[simp]
@@ -87,7 +87,7 @@ def leftDefectMap
   kernel.map (F.map (kernel.ι P.f)) (F.map (kernel.ι Q.f)) (F.map α.τ₁) (F.map α.τ₂)
     (by
       rw [← Functor.map_comp, ← Functor.map_comp]
-      exact congrArg F.map α.comm₁₂)
+      exact congrArg F.map α.comm₁₂.symm)
 
 /-- The mapped-inclusion kernel map retains the original mapped relation component. -/
 @[reassoc (attr := simp)]
