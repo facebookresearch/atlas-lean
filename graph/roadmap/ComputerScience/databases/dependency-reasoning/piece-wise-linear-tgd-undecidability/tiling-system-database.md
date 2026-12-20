@@ -15,7 +15,7 @@ Encode a system by the five lists $T,L,R,H,V$ followed by $a,b$. Encode a databa
 ## Depends on
 
 - [Unbounded rectangle tiling systems](unbounded-rectangle-tiling-system.md)
-- [Schema](../../conjunctive-queries/schema.md)
+- [Schema](../../conjunctive-queries-and-join-processing/conjunctive-queries/schema.md)
 - [Database instance](../../dependencies-and-the-chase/instance.md)
 - [Self-delimiting form of a bitstring](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/delimit.md)
 

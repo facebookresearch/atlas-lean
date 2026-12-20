@@ -12,8 +12,8 @@ It tests the second component of a candidate tiling fact against the finish rela
 
 - [Database of a tiling system](tiling-system-database.md)
 - [Row and candidate tiling TGDs](row-and-candidate-tiling-tgds.md)
-- [Query](../../conjunctive-queries/query.md)
-- [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Query](../../conjunctive-queries-and-join-processing/conjunctive-queries/query.md)
+- [Answers of a conjunctive query](../../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Tuple- and equality-generating dependencies and the chase](../../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
 - [Piece-wise linear sets of TGDs](../piece-wise-linear-sets-of-tgds.md)
 
