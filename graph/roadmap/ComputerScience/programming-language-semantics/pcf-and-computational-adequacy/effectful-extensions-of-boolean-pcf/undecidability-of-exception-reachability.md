@@ -21,7 +21,7 @@ Undecidability holds even when the only exception constructor allowed in raises 
 - [Encoding two counters by exception payloads](exception-machine-encoding.md)
 - [Machine halting corresponds to reaching the error command](exception-machine-halting.md)
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Remarks
 
