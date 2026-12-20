@@ -46,7 +46,7 @@ private lemma irreducibles : Irreducible (q (X:ℚ[X])) ∧ Irreducible (g (X:�
   apply And.intro <;> apply (MulEquiv.irreducible_iff (algEquivAevalXAddC (1:ℚ))).mp
   · convert A using 1; simp [algEquivAevalXAddC_apply,a,q,map_ofNat]; ring
   · convert B using 1; simp [algEquivAevalXAddC_apply,b,g,map_ofNat]; ring
-private lemma pairprod {K : Type*} [Field K] [CharZero K] (a b c d : K)
+private lemma pairprod {K : Type*} [CommRing K] (a b c d : K)
     (h : (X - C a) * (X - C b) * (X - C c) * (X - C d) =
       (X ^ 4 + 2 * X ^ 3 - 6 * X ^ 2 - 2 * X + 1 : K[X])) :
     (X+C (a+b))*(X+C (c+d))*(X+C (a+c))*(X+C (b+d))*(X+C (a+d))*(X+C (b+c))=s X := by
@@ -95,10 +95,13 @@ private lemma pairprod {K : Type*} [Field K] [CharZero K] (a b c d : K)
   rw [p1, mul_assoc (Y-C u),p2,mul_assoc ((Y-C u)*(Y-C v)),p3,triple]; dsimp [Y,r,s]; ring
 
 /-- **The six signed pair sums of a nondepressed quartic have two different conjugacy degrees.**
-Let $f=X^4+2X^3-6X^2-2X+1$, with cubic resolvent $R(Y)=Y^3+6Y^2-8Y-32$. In each factorization
-$f=(X^2+AX+B)(X^2+CX+D)$ the coefficient $A$, minus the sum of two roots, is a root of
-$T^6-6T^5+40T^3-20T^2-56T+16=R(T^2-2T-6)$, not of $R(T^2)$. Exactly two of the six values have
-degree two over $\mathbb Q$ and four have degree four.
+Let $f=X^4+2X^3-6X^2-2X+1$, with cubic resolvent $R(Y)=Y^3+6Y^2-8Y-32$, and put
+$S(T)=T^6-6T^5+40T^3-20T^2-56T+16$. Then $S=R(T^2-2T-6)$, $S\ne R(T^2)$ as polynomials, and
+$S=(T^2-2T-4)(T^4-4T^3-4T^2+16T-4)$. In any field of characteristic zero where $f$ splits as
+$(X-a)(X-b)(X-c)(X-d)$, the six negated pair sums $-(a+b),\dots,-(b+c)$ are distinct and are
+exactly the roots of $S$; each has minimal polynomial over $\mathbb Q$ equal to
+$T^2-2T-4$ or $T^4-4T^3-4T^2+16T-4$; and the field has exactly two elements with the first
+minimal polynomial and exactly four with the second.
 
 Source: K. Conrad, [*Galois groups of cubics and quartics*](https://kconrad.math.uconn.edu/blurbs/galoistheory/cubicquartic.pdf),
 last worked example following Example A.2, p. 18. The exhaustive minimal-polynomial counts
