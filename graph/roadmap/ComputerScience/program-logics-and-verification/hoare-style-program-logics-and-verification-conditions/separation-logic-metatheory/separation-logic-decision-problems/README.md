@@ -17,3 +17,7 @@ Satisfiability, entailment and related decision problems for fragments of separa
 - [Truth of Π⁰₁ arithmetic sentences is Π⁰₁-complete](true-pi01-arithmetic-is-pi01-complete.md) — The arithmetic source problem for the hardness reduction.
 - [The heap-table translation preserves Π⁰₁ arithmetic truth](heap-table-translation-preserves-pi01-truth.md) — The correctness of the guarded translation from arithmetic to the finite-heap language.
 - [Model checking for separation logic with points-to, zero and successor is decidable](points-to-successor-model-checking-is-decidable.md) — Eliminate points-to atoms when the finite heap is given.
+- [Solvability of linear and squaring systems over the naturals is undecidable](diophantine-linear-and-square-systems.md) — reduces Diophantine solvability to linear equations and squaring.
+- [Satisfiability of Presburger arithmetic with one finite unary predicate is undecidable](presburger-with-one-finite-unary-predicate.md) — forces a finite square prefix with two prenex conjuncts.
+- [Local heap constraints force a square-labeled path](square-labeled-heap-paths.md) — derives a single path and the square-prefix invariant from local conditions.
+- [Bernays–Schönfinkel–Ramsey separation logic with uninterpreted locations and integer data is undecidable](bsr-separation-logic-with-integer-data.md) — stores a next pointer and a square label at each list cell.
