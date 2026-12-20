@@ -10,7 +10,7 @@ The first point of an i.i.d. sequence lying in a region of positive probability 
 
 ## Depends on
 
-- [Total variation distance of functions on a finite set](../../../Probability/markov-chains/mixing-times-of-markov-chains/tv-dist.md)
+- [Total variation distance of functions on a finite set](../../../Probability/markov-chains/mixing-times-and-card-shuffling/mixing-times-of-markov-chains/tv-dist.md)
 
 ## Sources
 

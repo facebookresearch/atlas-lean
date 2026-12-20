@@ -19,7 +19,7 @@ The exponent of an integer prime in a factorization has an analogue even when co
 ## Related articles
 
 - [Prime elements in a commutative monoid with zero](../../../Algebra/divisibility-and-gcd/prime-elements.md)
-- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../NumberTheory/p-adic-numbers/p-adic-order-integer-additive.md)
+- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md)
 
 ## Sources
 
