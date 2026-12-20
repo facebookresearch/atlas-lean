@@ -32,3 +32,7 @@ Tautological cohomology and Chow classes on $\overline{\mathcal{M}}_{g,n}$: $\ps
 - [Pixton's parity-decorated strata sum](pixton-parity-decorated-strata-sum.md) — Define the graph sum with the leg, edge, and forgetful factors and the vertex parity projection.
 - [Parity formula for the reconstructed strata sum](parity-formula-for-reconstructed-strata-sum.md) — Identify the specialization of the reconstruction with the parity-decorated sum before passing to Chow.
 - [The pole criterion for the reconstructed Chow class](pole-degree-for-chow-reconstruction.md) — Compute the discriminant exponent in each codimension and use Chow regularity to obtain vanishing.
+- [Double ramification cycle from rubber stable maps](double-ramification-cycle-from-rubber.md) — defines the cycle by stabilization of the rubber virtual class.
+- [Moduli of untwisted roots on stable pointed curves](untwisted-roots-on-stable-pointed-curves.md) — defines the root stack used for the Chern class pushforward.
+- [Pixton's class as a constant term of scaled root Chern classes](pixton-class-from-scaled-root-chern-classes.md) — identifies the leading scaled Chern pushforward with the weighted graph class.
+- [Rubber cycle from the constant term of root localization](rubber-cycle-from-root-localization.md) — isolates the two fixed graphs that yield the rubber and root terms.
