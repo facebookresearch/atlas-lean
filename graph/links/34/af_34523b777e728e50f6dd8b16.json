@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/completion/coe-completion-coeff-smul.md"}], "id": "af_34523b777e728e50f6dd8b16", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.coe_completion_coeff_smul"}}]}

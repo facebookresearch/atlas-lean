@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/number-systems/div-pow2-round-even/div-pow2-round-even-eq-zero.md"}], "id": "af_bc1f1b24cad1cab7a9105ea0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.divPow2RoundEven_eq_zero"}}]}

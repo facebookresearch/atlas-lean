@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/first-order-affine-recurrences/eq-add-nsmul-of-one.md"}], "id": "af_78965a7d7c2e2f933b7fff4d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AffineRecurrence.IsAffineRecurrence.eq_add_nsmul_of_one"}}]}

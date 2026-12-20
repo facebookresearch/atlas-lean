@@ -471,8 +471,8 @@ theorem _root_.Manifold.IsImmersion.comp [J.Boundaryless] [J'.Boundaryless]
 
 /--
 **Composition of immersions at a point.** Let $\mathbb{K}$ be a nontrivially normed field, let
-$n \in \mathbb{N} \cup \{\infty, \omega\}$, and let $M$, $N$, $N'$ be $C^n$ manifolds without
-boundary modeled on Banach spaces over $\mathbb{K}$. If $f : M \to N$ is a $C^n$ immersion at a
+$n \in \mathbb{N} \cup \{\infty, \omega\}$, and let $M$, $N$, $N'$ be charted spaces
+modeled on normed spaces over $\mathbb{K}$ with boundaryless target models $J$, $J'$. If $f : M \to N$ is a $C^n$ immersion at a
 point $x \in M$ and $g : N \to N'$ is a $C^n$ immersion at $f(x)$, then $g \circ f$ is a $C^n$
 immersion at $x$.
 
@@ -492,9 +492,7 @@ Mathlib `Mathlib/Geometry/Manifold/Immersion.lean` TODO (`IsImmersionAt.comp`);
 J. Lee, Introduction to Smooth Manifolds, 2nd ed., Ch. 4.
 -/
 theorem immersionAt_comp
-    [CompleteSpace E] [CompleteSpace E''] [CompleteSpace E''']
-    [I.Boundaryless] [J.Boundaryless] [J'.Boundaryless]
-    [IsManifold I n M] [IsManifold J n N] [IsManifold J' n N']
+    [J.Boundaryless] [J'.Boundaryless]
     {f : M → N} {g : N → N'} {x : M}
     (hf : IsImmersionAt I J n f x) (hg : IsImmersionAt J J' n g (f x)) :
     IsImmersionAt I J' n (g ∘ f) x := by
@@ -502,8 +500,8 @@ theorem immersionAt_comp
 
 /--
 **Composition of immersions.** Let $\mathbb{K}$ be a nontrivially normed field, let
-$n \in \mathbb{N} \cup \{\infty, \omega\}$, and let $M$, $N$, $N'$ be $C^n$ manifolds without
-boundary modeled on Banach spaces over $\mathbb{K}$. If $f : M \to N$ and $g : N \to N'$ are
+$n \in \mathbb{N} \cup \{\infty, \omega\}$, and let $M$, $N$, $N'$ be charted spaces
+modeled on normed spaces over $\mathbb{K}$ with boundaryless target models $J$, $J'$. If $f : M \to N$ and $g : N \to N'$ are
 $C^n$ immersions, then $g \circ f$ is a $C^n$ immersion.
 
 Here a map is a $C^n$ immersion when there is a normed space $F$ over $\mathbb{K}$ such that
@@ -521,9 +519,7 @@ Mathlib `Mathlib/Geometry/Manifold/Immersion.lean` TODO (`IsImmersion.comp`);
 J. Lee, Introduction to Smooth Manifolds, 2nd ed., Ch. 4.
 -/
 theorem immersion_comp
-    [CompleteSpace E] [CompleteSpace E''] [CompleteSpace E''']
-    [I.Boundaryless] [J.Boundaryless] [J'.Boundaryless]
-    [IsManifold I n M] [IsManifold J n N] [IsManifold J' n N']
+    [J.Boundaryless] [J'.Boundaryless]
     {f : M → N} {g : N → N'}
     (hf : IsImmersion I J n f) (hg : IsImmersion J J' n g) :
     IsImmersion I J' n (g ∘ f) := by

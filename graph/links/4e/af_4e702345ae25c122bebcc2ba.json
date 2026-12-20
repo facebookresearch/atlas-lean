@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/trees/exists-forall-mem-of-pairwise-inter-none.md"}], "id": "af_4e702345ae25c122bebcc2ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsTree.exists_forall_mem_of_pairwise_inter_nonempty"}}]}

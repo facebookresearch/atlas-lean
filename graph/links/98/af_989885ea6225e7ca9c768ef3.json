@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search/eq-dfs.md"}], "id": "af_989885ea6225e7ca9c768ef3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DepthFirstSearch.IsLeftFirstDFS.eq_dfs"}}]}

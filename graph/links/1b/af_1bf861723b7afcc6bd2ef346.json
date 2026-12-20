@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/correctness-of-the-two-biased-gallops/gallop-after.md"}], "id": "af_1bf861723b7afcc6bd2ef346", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.GallopAfter"}}]}

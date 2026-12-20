@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/graded-convolution-and-augmented-twisting-cochai/conv-precomp.md"}], "id": "af_954c99d849d2dc483544d37a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.conv_precomp"}}]}

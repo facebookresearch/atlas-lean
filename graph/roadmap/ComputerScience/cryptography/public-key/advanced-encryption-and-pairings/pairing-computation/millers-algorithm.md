@@ -12,7 +12,7 @@ It returns $f$. If every line function $G_{T,T}$ and $G_{T,P}$ evaluated has nei
 ## Depends on
 
 - [Miller functions](miller-functions.md)
-- [Evaluation of a divisor against a function](../../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/evaluation-of-curve-divisors/eval.md)
+- [Evaluation of a divisor against a function](../../../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/evaluation-of-curve-divisors/eval.md)
 
 ## Proof depends on
 

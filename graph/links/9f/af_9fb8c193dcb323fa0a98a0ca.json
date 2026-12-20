@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plastic-analysis-of-beams/uniform-load-work.md"}], "id": "af_9fb8c193dcb323fa0a98a0ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.BeamPlasticCollapse.uniformLoadWork"}}]}

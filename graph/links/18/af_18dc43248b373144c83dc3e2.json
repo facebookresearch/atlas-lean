@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/abelian-sandpile-halting-problems/to-config.md"}], "id": "af_18dc43248b373144c83dc3e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.AbelianSandpileWanted.PeriodicPlusFiniteSandpile.toConfig"}}]}

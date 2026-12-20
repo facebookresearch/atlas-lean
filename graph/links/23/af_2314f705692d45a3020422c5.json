@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/graded-minimal-resolutions-and-betti-numbers/irrelevant.md"}], "id": "af_2314f705692d45a3020422c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MinimalGradedResolution.irrelevant"}}]}

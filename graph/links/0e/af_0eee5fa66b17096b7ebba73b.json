@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/facial-dart-sets-jordan/fsp-canonical-count-eq-face-count.md"}], "id": "af_0eee5fa66b17096b7ebba73b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.fsp_canonicalCount_eq_faceCount"}}]}

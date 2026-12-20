@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/permutation-wordle/perm-wordle-solved-in-extend-domain-iff.md"}], "id": "af_af4fe55b85aa5725924561b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.permWordleSolvedIn_extendDomain_iff"}}]}

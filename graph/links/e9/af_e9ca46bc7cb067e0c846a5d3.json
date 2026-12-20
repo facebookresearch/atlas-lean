@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/transitive-closure/transitive-closure-transition-assignment.md"}], "id": "af_e9ca46bc7cb067e0c846a5d3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TransitiveClosure.transitiveClosure_transition_assignments"}}]}

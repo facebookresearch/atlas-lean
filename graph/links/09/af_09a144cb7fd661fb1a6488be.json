@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/pointwise-representation/continuous-coefficient-graded-representa.md"}], "id": "af_09a144cb7fd661fb1a6488be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModuleGrading.continuousCoefficientGradedRepresentation"}}]}

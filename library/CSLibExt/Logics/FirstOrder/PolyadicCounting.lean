@@ -110,10 +110,6 @@ def FiniteSat (φ : Formula) : Prop :=
 /-- Formula codes of the finite satisfiability problem, using the fixed encoding of syntax. -/
 def finiteSatCodes : Set ℕ := Formula.code '' {φ : Formula | FiniteSat φ}
 
-/-- Membership of a well-formed input code is exactly finite satisfiability of that formula. -/
-theorem code_mem_finiteSatCodes (φ : Formula) : φ.code ∈ finiteSatCodes ↔ FiniteSat φ :=
-  Formula.code_injective.mem_set_image
-
 /-- **Finitely valid sentences.** `φ.Scoped 0` (no free variables) and `φ.eval P ρ = true` for
 every `n`, interpretation `P` and assignment `ρ` on `Fin (n + 1)`. -/
 def FiniteValidSentence (φ : Formula) : Prop :=
@@ -122,11 +118,6 @@ def FiniteValidSentence (φ : Formula) : Prop :=
 /-- Numeric codes of the finitely valid closed sentences, with the same syntactic numbering
 as the finite satisfiability problem. Noncodes are not included. -/
 def finiteValidCodes : Set ℕ := Formula.code '' {φ : Formula | FiniteValidSentence φ}
-
-/-- For a code of a formula the finite validity language tests both closure and validity. -/
-theorem code_mem_finiteValidCodes (φ : Formula) :
-    φ.code ∈ finiteValidCodes ↔ FiniteValidSentence φ :=
-  Formula.code_injective.mem_set_image
 
 /-- When all tuples qualify, their count is the cardinality of the Cartesian power. -/
 theorem tupleCount_true (n k : ℕ) : tupleCount n k (fun _ ↦ true) = n ^ k := by

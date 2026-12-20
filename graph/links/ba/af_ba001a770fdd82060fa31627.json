@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/blackwell-mac-queen-singleton.md"}], "id": "af_ba001a770fdd82060fa31627", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.blackwellMacQueen_singleton"}}]}

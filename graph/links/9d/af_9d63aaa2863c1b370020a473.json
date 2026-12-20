@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/horn-gluing/exists-desc.md"}], "id": "af_9d63aaa2863c1b370020a473", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoricalSource.HornThickening.exists_desc"}}]}

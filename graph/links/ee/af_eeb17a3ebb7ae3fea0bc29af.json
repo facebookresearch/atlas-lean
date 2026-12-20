@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/rank-key-le-rank-key-iff-score.md"}], "id": "af_eeb17a3ebb7ae3fea0bc29af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.SingleMinded.rankKey_le_rankKey_iff_score"}}]}

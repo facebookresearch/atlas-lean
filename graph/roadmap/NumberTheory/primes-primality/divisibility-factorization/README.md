@@ -24,3 +24,4 @@ divisors, coprimality and prime factorization.
 - [Least common multiples of rising blocks](rising-factorial-lcm/README.md)
 - [Divisibility between adjacent products of consecutive integers](shifted-consecutive-product-divisibility/README.md)
 - [Operations from floor and nearest square roots](square-root-operations/README.md)
+- [Lcm Consecutive Triple](sub-one-mul-mul-add-one-div-two-le-lcm.md)

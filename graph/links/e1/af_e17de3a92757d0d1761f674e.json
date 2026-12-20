@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/approximate-cores/not-is-gamma-core-shapley-formula-facili.md"}], "id": "af_e17de3a92757d0d1761f674e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FacilityCostShapley.not_isGammaCore_shapleyFormula_facilityCost"}}]}

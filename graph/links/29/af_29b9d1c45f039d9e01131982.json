@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/cassels-tate-pairing/elliptic-tate-shafarevich.md"}], "id": "af_29b9d1c45f039d9e01131982", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.ellipticTateShafarevich"}}]}

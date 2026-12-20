@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/convex-cones-polars-and-convex-topology/normed-convex-sets/convex-iff-midpoint-mem.md"}], "id": "af_a7783c7849522f08321d5969", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NormedConvexSets.convex_iff_midpoint_mem"}}]}

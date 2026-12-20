@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/trust-region-methods/exists-cauchy-step.md"}], "id": "af_6caf383efc40cb3ebcd4f19e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.TrustRegion.exists_cauchy_step"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/frames-in-hilbert-spaces/inner-frame-operator-apply-self.md"}], "id": "af_d5820a6f17a70a3c2cf47a6c", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.FiniteFrame.inner_frameOperator_apply_self"}}]}
