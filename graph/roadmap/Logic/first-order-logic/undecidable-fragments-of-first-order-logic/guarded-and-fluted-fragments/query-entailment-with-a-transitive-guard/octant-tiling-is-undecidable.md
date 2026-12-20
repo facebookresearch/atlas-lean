@@ -6,7 +6,7 @@ There is no algorithm deciding whether a finite tiling system with horizontal an
 
 ## Remarks
 
-Bresolin et al. (authors' copy, 7 pages, Section 5, proof of Theorem 17, p. 6) state that, by König's lemma, a finite set of Wang tiles tiles the second octant $\mathcal O = \{(i, j) \in \mathbb N^2 : 0 \le i \le j\}$ if and only if it tiles arbitrarily large finite squares, if and only if it tiles $\mathbb N \times \mathbb N$, if and only if it tiles $\mathbb Z \times \mathbb Z$, and deduce undecidability from the undecidability of plane tiling, citing E. Börger, E. Grädel and Y. Gurevich, *The Classical Decision Problem*, Springer, 1997 (not read; unverified). Bednarczyk and Kieroński, KR 2025 (Section 5, pp. 96–97) state undecidability for the lower octant $\mathbb O_\infty$ and matching-relation tiling systems $(\mathcal T, \mathcal V, \mathcal H)$, citing Bresolin et al. (2010).
+Bresolin et al. (authors' copy, 7 pages, Section 5, proof of Theorem 17, p. 6) reduce tiling the second octant $\mathcal O = \{(i, j) \in \mathbb N^2 : 0 \le i \le j\}$ to tiling the plane: for a finite set of Wang tiles, König's lemma makes four properties equivalent, namely a tiling of $\mathcal O$, tilings of finite squares of every size, a tiling of $\mathbb N \times \mathbb N$ and a tiling of $\mathbb Z \times \mathbb Z$, so the undecidability of plane tiling carries over. For plane tiling they cite E. Börger, E. Grädel and Y. Gurevich, *The Classical Decision Problem*, Springer, 1997 (not read; unverified). Bednarczyk and Kieroński, KR 2025 (Section 5, pp. 96–97) state undecidability for the lower octant $\mathbb O_\infty$ and matching-relation tiling systems $(\mathcal T, \mathcal V, \mathcal H)$, citing Bresolin et al. (2010).
 
 ## Depends on
 
@@ -18,8 +18,8 @@ Bresolin et al. (authors' copy, 7 pages, Section 5, proof of Theorem 17, p. 6) s
 - [The tiling problem is undecidable](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
 - [Compactness criterion for Wang tilings](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
 - [Restriction of a plane tiling](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/restrict.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

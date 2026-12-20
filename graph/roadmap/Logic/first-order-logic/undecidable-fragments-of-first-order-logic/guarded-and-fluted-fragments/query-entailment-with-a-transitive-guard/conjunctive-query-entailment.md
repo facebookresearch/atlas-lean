@@ -10,7 +10,7 @@ $$
 
 where $k, m \in \mathbb N$, each $A_j \in \Sigma$ has positive arity $r_j$, and each $\bar y_j$ is an $r_j$-tuple of variables chosen from $\{x_1, \dots, x_k\}$. In the degenerate case $m = 0$, the empty conjunction is $\top$ (satisfied by every structure with a nonempty domain); when $k = 0$, there are no existential quantifiers and necessarily $m = 0$ since all relation symbols have positive arity.
 
-A $\Sigma$-structure $\mathfrak A$ (with nonempty domain $A$) *satisfies* $q$ (written $\mathfrak A \models q$) if there exists a map $v : \{x_1, \dots, x_k\} \to A$ such that $(v(\bar y_j)) \in A_j^{\mathfrak A}$ for every $j \in \{1, \dots, m\}$ (when the body is nonempty, $m \ge 1$, and every variable in $\{x_1, \dots, x_k\}$ occurs in at least one body atom, this agrees with the empty tuple being an answer to $q$ without constants in [answers of a conjunctive query](../../../../../ComputerScience/databases/conjunctive-queries/answers-of-a-conjunctive-query.md), whose admissibility condition requires a nonempty body).
+A $\Sigma$-structure $\mathfrak A$ (with nonempty domain $A$) *satisfies* $q$ (written $\mathfrak A \models q$) if there exists a map $v : \{x_1, \dots, x_k\} \to A$ such that $(v(\bar y_j)) \in A_j^{\mathfrak A}$ for every $j \in \{1, \dots, m\}$ (when the body is nonempty, $m \ge 1$, and every variable in $\{x_1, \dots, x_k\}$ occurs in at least one body atom, this agrees with the empty tuple being an answer to $q$ without constants in [answers of a conjunctive query](../../../../../ComputerScience/databases/conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md), whose admissibility condition requires a nonempty body).
 
 Let $\mathcal L$ be a logic over $\Sigma$ equipped with a class $\mathcal M_{\mathcal L}$ of admissible $\Sigma$-structures (for instance, all $\Sigma$-structures with nonempty domains, or those interpreting a designated binary guard predicate transitively). Given an $\mathcal L$-sentence $\varphi$ and a Boolean CQ $q$:
 
@@ -25,7 +25,7 @@ Bednarczyk and Kieroński, KR 2025 (Section 2, pp. 90–91) define conjunctive q
 
 ## Depends on
 
-- [Answers of a conjunctive query](../../../../../ComputerScience/databases/conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Answers of a conjunctive query](../../../../../ComputerScience/databases/conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 
 ## Proof depends on
 
