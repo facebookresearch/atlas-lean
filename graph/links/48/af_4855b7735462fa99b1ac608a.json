@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/elgamal-encryption/elgamal-variants-and-properties/is-secure-group-kdf.md"}], "id": "af_4855b7735462fa99b1ac608a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.KDF.IsSecureGroupKDF"}}]}

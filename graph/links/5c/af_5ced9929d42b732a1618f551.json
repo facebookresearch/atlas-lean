@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/pos-2.md"}], "id": "af_5ced9929d42b732a1618f551", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.ContextPairHMM.Param.Pos"}}]}

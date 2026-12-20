@@ -36,12 +36,12 @@ whose eigenvalues are $\{\lambda_j - \lambda_k : j \neq k\}$. Consequently, ever
 
 - [Pure spherical p-spin Hamiltonian and critical-point counters](../kac-rice-and-random-landscapes/pure-spherical-p-spin-hamiltonian.md): pure spherical $p$-spin Hamiltonian $H_{N,p}$ specialized to $p = 2$
 - [Riemannian gradient and Hessian on the sphere](../kac-rice-and-random-landscapes/riemannian-gradient-and-hessian-on-the-sphere.md): spherical gradient $\nabla_{\mathbb{S}} H_{N,2}(\sigma) = M\sigma - N^{-1}\langle\sigma, M\sigma\rangle\sigma$ and Hessian formulas
-- [Joint eigenvalue density of the Gaussian orthogonal and unitary ensembles](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/gaussian-ensembles-joint-eigenvalue-density.md): almost-sure simplicity of $\mathrm{GOE}^N$ eigenvalues
+- [Joint eigenvalue density of the Gaussian orthogonal and unitary ensembles](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/gaussian-ensembles-joint-eigenvalue-density.md): almost-sure simplicity of $\mathrm{GOE}^N$ eigenvalues
 
 ## Proof depends on
 
 - [Riemannian gradient and Hessian on the sphere](../kac-rice-and-random-landscapes/riemannian-gradient-and-hessian-on-the-sphere.md): Lagrange-multiplier equivalence $\nabla_{\mathbb{S}}(\frac{1}{2}\langle\sigma, M\sigma\rangle) = 0 \iff M\sigma = \mu\sigma$ and restriction of $M - \lambda_k I$ to $v_k^\perp$
-- [Joint eigenvalue density of the Gaussian orthogonal and unitary ensembles](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/gaussian-ensembles-joint-eigenvalue-density.md): zero Lebesgue measure of repeated eigenvalues under the $\mathrm{GOE}^N$ joint eigenvalue density
+- [Joint eigenvalue density of the Gaussian orthogonal and unitary ensembles](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/gaussian-ensembles-joint-eigenvalue-density.md): zero Lebesgue measure of repeated eigenvalues under the $\mathrm{GOE}^N$ joint eigenvalue density
 
 ## Sources
 

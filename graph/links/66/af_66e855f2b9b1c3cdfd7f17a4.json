@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/deck-transformation-groups/is-quotient-covering-map-deck-of-simply.md"}], "id": "af_66e855f2b9b1c3cdfd7f17a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCoveringMap.isQuotientCoveringMap_deck_of_simplyConnectedSpace"}}]}

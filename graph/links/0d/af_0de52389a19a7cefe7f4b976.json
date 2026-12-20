@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/max-neutral.md"}], "id": "af_0de52389a19a7cefe7f4b976", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.SupercriticalPowerLawMutants.Landscape.maxNeutral"}}]}

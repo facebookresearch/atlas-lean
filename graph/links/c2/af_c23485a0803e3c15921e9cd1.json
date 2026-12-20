@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/dedekind-domains/finite-of-finite-class-group-of-fg-units.md"}], "id": "af_c23485a0803e3c15921e9cd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsDedekindDomain.selmerGroup.finite_of_finite_classGroup_of_fg_units"}}]}

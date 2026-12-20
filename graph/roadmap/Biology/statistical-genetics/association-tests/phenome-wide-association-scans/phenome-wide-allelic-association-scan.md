@@ -8,25 +8,25 @@ The table is **nondegenerate** when all four margins $n_{11}+n_{12}$, $n_{21}+n_
 
 $$X_c^2 = \frac{T\,(n_{11}n_{22} - n_{12}n_{21})^2}{(n_{11}+n_{12})(n_{21}+n_{22})(n_{11}+n_{21})(n_{12}+n_{22})},$$
 
-referred to $\chi^2_1$ (a Fisher exact test replaces it when cell counts are small); on a degenerate table the phenotype gets $X_c^2 = 0$ and p-value $1$. Phenotypes with fewer than a minimum number of cases are not tested, and significance is judged at the [Bonferroni level](../../../../Probability/hypothesis-testing/bonferroni-correction/bonferroni-rejections.md) $\alpha / C'$, where $C'$ is the number of tested phenotypes.
+referred to $\chi^2_1$ (a Fisher exact test replaces it when cell counts are small); on a degenerate table the phenotype gets $X_c^2 = 0$ and p-value $1$. Phenotypes with fewer than a minimum number of cases are not tested, and significance is judged at the [Bonferroni level](../../../../Probability/hypothesis-testing/multiple-testing/bonferroni-correction/bonferroni-rejections.md) $\alpha / C'$, where $C'$ is the number of tested phenotypes.
 
 **Proposition.** Assume the null hypothesis that the genotypes are independent of the diagnosis codes.
 
-1. Condition on the diagnosis codes of the cohort. They determine every case count, hence the tested family and $C'$. If each tested p-value $p_c$ is [valid](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md) conditionally on the codes, $\Pr(p_c \le u \mid \text{codes}) \le u$ for $u \in [0,1]$, then the conditional probability of at least one Bonferroni-significant phenotype is at most $\alpha$, whatever the dependence among phenotypes (overlapping cases and shared controls included); so is the unconditional probability.
-2. Fix a phenotype $c$. Let the retained subjects be independent and identically distributed with genotype law $p^2 + Fpq$, $2pq(1-F)$, $q^2 + Fpq$ for $AA$, $Aa$, $aa$, where $p \in (0,1)$, $q = 1 - p$ and $F \in [0,1]$, so that both alleles keep a nonzero limiting frequency, and let a retained subject be a case with probability $\rho \in (0,1)$, so that $R_c$ and $S_c$ grow without bound as the number of retained subjects tends to infinity. Then the table is nondegenerate with probability tending to $1$, and $X_c^2 \Rightarrow (1+F)\chi^2_1$. Under Hardy–Weinberg proportions ($F = 0$) the test is asymptotically calibrated; for $F > 0$ the allelic test is anticonservative and a genotype-based trend test should be used. Part 2 is derived on this page (see the Expansion), not taken from a source: Denny et al. apply the allelic chi-square test but state neither its null limit nor the effect of $F$. Here $\chi^2_1$ is the [chi-square law](../../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md) with one degree of freedom and $(1+F)\chi^2_1$ its image under $x \mapsto (1+F)x$.
+1. Condition on the diagnosis codes of the cohort. They determine every case count, hence the tested family and $C'$. If each tested p-value $p_c$ is [valid](../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md) conditionally on the codes, $\Pr(p_c \le u \mid \text{codes}) \le u$ for $u \in [0,1]$, then the conditional probability of at least one Bonferroni-significant phenotype is at most $\alpha$, whatever the dependence among phenotypes (overlapping cases and shared controls included); so is the unconditional probability.
+2. Fix a phenotype $c$. Let the retained subjects be independent and identically distributed with genotype law $p^2 + Fpq$, $2pq(1-F)$, $q^2 + Fpq$ for $AA$, $Aa$, $aa$, where $p \in (0,1)$, $q = 1 - p$ and $F \in [0,1]$, so that both alleles keep a nonzero limiting frequency, and let a retained subject be a case with probability $\rho \in (0,1)$, so that $R_c$ and $S_c$ grow without bound as the number of retained subjects tends to infinity. Then the table is nondegenerate with probability tending to $1$, and $X_c^2 \Rightarrow (1+F)\chi^2_1$. Under Hardy–Weinberg proportions ($F = 0$) the test is asymptotically calibrated; for $F > 0$ the allelic test is anticonservative and a genotype-based trend test should be used. Part 2 is derived on this page (see the Expansion), not taken from a source: Denny et al. apply the allelic chi-square test but state neither its null limit nor the effect of $F$. Here $\chi^2_1$ is the [chi-square law](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md) with one degree of freedom and $(1+F)\chi^2_1$ its image under $x \mapsto (1+F)x$.
 
 Within-person independence of the two alleles does not suffice for part 2 without independent sampling of subjects: if every participant were entered twice, every cell count and $X_c^2$ would double.
 
 ## Depends on
 
 - [With two colours the multivariate hypergeometric law is hypergeometric](../cochran-armitage-trend-test/mv-hypergeometric-real-fin-two.md)
-- [Bonferroni rejection set](../../../../Probability/hypothesis-testing/bonferroni-correction/bonferroni-rejections.md)
-- [Valid p-value](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
-- [Chi-square distribution](../../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
+- [Bonferroni rejection set](../../../../Probability/hypothesis-testing/multiple-testing/bonferroni-correction/bonferroni-rejections.md)
+- [Valid p-value](../../../../Probability/hypothesis-testing/multiple-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
+- [Chi-square distribution](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 
 ## Proof depends on
 
-- [The Bonferroni procedure controls the FWER](../../../../Probability/hypothesis-testing/bonferroni-correction/measure-bonferroni-familywise-error-le.md)
+- [The Bonferroni procedure controls the FWER](../../../../Probability/hypothesis-testing/multiple-testing/bonferroni-correction/measure-bonferroni-familywise-error-le.md)
 - [Allelic-test variance inflation under inbreeding](../cochran-armitage-trend-test/allelic-test-miscalibration-under-hardy-weinberg.md)
 
 ## Expansion

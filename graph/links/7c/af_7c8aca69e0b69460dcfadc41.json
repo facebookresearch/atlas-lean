@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/missing-not-at-random-the-full-data-mean-is-not/integral-snd-self-masking-law.md"}], "id": "af_7c8aca69e0b69460dcfadc41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.MissingData.integral_snd_selfMaskingLaw"}}]}

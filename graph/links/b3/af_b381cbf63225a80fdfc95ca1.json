@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/succ-mul-neg-binomial-pmf-succ.md"}], "id": "af_b381cbf63225a80fdfc95ca1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.succ_mul_negBinomialPMF_succ"}}]}

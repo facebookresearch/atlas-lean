@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/wildcard/step-complete.md"}], "id": "af_96e6b1f7bcb9233b94ce8b3e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.Wildcard.step_complete"}}]}

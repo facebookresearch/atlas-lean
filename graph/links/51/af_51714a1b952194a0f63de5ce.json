@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/periods-tensor-equiv-apply.md"}], "id": "af_51714a1b952194a0f63de5ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Representation.IsHodgeTate.periodsTensorEquiv_apply"}}]}

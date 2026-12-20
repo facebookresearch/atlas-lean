@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/weak-bisimilarity-and-observation-congruence-in/relabelling-choice-weakly-bisimilar.md"}], "id": "af_0f23b5a3a5e0a8279766f703", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CCS.StaticProcess.relabelling_choice_weaklyBisimilar"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/eval-eq-some-of-eval-steps-eq-some.md"}], "id": "af_de9c03aa328ee38a25f7ea03", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.eval_eq_some_of_evalSteps_eq_some"}}]}
