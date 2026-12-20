@@ -10,6 +10,9 @@ The map $x\mapsto x+\gamma f(x)$ changes a point along a single direction $\gamm
 
 - [Permutation polynomial over a finite field](../is-permutation-polynomial.md)
 - [Polynomial functions over finite fields](https://github.com/facebookresearch/atlas-lean/blob/6d0e3ebb925930101b05a8e2d927c6bbf73aa67d/graph/roadmap/FieldTheory/finite-fields/permutation-polynomials/polynomial-functions-over-finite-fields/README.md)
+- [Linear translator of a finite-field function](linear-translator.md)
+- [Scalar constraint for a collision of a translator map](translator-collision-scalar.md)
+- [Constancy on translator lines at parameter minus one](translator-line-constancy.md)
 
 ## Sources
 
