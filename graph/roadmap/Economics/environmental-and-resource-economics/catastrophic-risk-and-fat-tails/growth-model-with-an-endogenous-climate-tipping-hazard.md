@@ -1,28 +1,22 @@
 # Growth model with an endogenous climate tipping hazard
 
-In the model of van der Ploeg and de Zeeuw, labour-augmenting technical progress grows at rate $\bar g$, so labour efficiency is $A(t) = e^{\bar g t}$, and $P$ is the stock of atmospheric carbon. A climate catastrophe occurs at an unknown date $T > 0$ and lowers total factor productivity gradually:
+In the model of van der Ploeg and de Zeeuw, labour-augmenting technical progress grows at rate $\bar g > 0$, so labour efficiency is $A(t) = e^{\bar g t}$, and $P$ is the stock of atmospheric carbon. A climate catastrophe occurs at an unknown date $T > 0$ and lowers total factor productivity gradually:
 
-$$
-B(t) = 1 \ (t < T), \qquad B(t) = 1 - \Delta\big[1 - e^{-\varphi(t - T)}\big] \ (t \ge T), \qquad 0 < \Delta < 1,\ \varphi > 0.
-$$
+$B(t) = 1 \ (t < T), \qquad B(t) = 1 - \Delta\big[1 - e^{-\varphi(t - T)}\big] \ (t \ge T), \qquad 0 < \Delta < 1,\ \varphi > 0.$
 
-The size $\Delta$ and the speed $\varphi$ of the drop are known; its date is not. The date has hazard rate $H(P)$, which increases with the carbon stock: given that the tip has not occurred by $t$, the probability that it occurs in $(t, t + \Delta t)$ is approximately $H(P(t))\Delta t$.
+The date has hazard rate $H(P)$, where $H$ is nonnegative, continuous and strictly increasing on $[0, \infty)$. Along a carbon path $P$, the date has survival function $S_P(t) = e^{-\int_0^t H(P(s))\,ds}$ for $t \ge 0$ whenever $H(P(\cdot))$ is integrable on $[0, t]$, and density $f_P(t) = H(P(t))\,S_P(t)$.
 
-Output is $Q = e^{-\chi P} B\, G(K, F, X, AL)$ with $\chi > 0$ and $G$ concave with constant returns to scale, where $K$ is capital, $F$ fossil fuel use, $X$ renewable energy and $L = 1$ labour. Extracting a unit of fossil fuel costs $d_F > 0$ units of output and producing a unit of renewable energy costs $d_X > 0$. With consumption $C$ and depreciation rate $\delta > 0$,
+Output is $Q = e^{-\chi P} B\, G(K, F, X, AL)$ with $\chi > 0$ and $G$ concave with constant returns to scale on the nonnegative orthant, where $K$ is capital, $F$ fossil fuel use, $X$ renewable energy and $L = 1$ labour. Extracting a unit of fossil fuel costs $d_F > 0$ units of output and producing a unit of renewable energy costs $d_X > 0$. Fossil fuel use is measured in carbon. Let $C$ be consumption, $\delta > 0$ the depreciation rate, $\gamma > 0$ the carbon decay rate, and $K_0 \ge 0$ and $P_0 \ge 0$ the initial capital and carbon stocks. A feasible path for a tipping date $T > 0$ consists of $K$, $P$, $F$, $X$ and $C$, measurable on $[0, \infty)$, with $K$, $P$, $F$ and $X$ nonnegative and $C$ positive there, $K(0) = K_0$, $P(0) = P_0$, and, for every $t \ge 0$, both integrands below integrable on $[0, t]$ and
 
-$$
-\dot K = e^{-\chi P} B\, G(K, F, X, AL) - d_F F - d_X X - C - \delta K, \qquad \dot P = \frac{F}{A} - \gamma P,
-$$
+$K(t) = K_0 + \int_0^t \big(e^{-\chi P} B\, G(K, F, X, A) - d_F F - d_X X - C - \delta K\big)\, ds, \qquad P(t) = P_0 + \int_0^t \Big(\frac{F}{A} - \gamma P\Big)\, ds.$
 
-with initial values $K(0) = K_0$ and $P(0) = P_0$ and carbon decay rate $\gamma > 0$. Here fossil fuel use is measured in carbon, and emissions per unit fall at the rate $\bar g$ along the balanced growth trajectory. The planner maximizes the expected value of $W = \int_0^\infty e^{-\bar\rho t} U(C(t))\, dt$, with pure time preference $\bar\rho > 0$ and $U$ concave with constant elasticity of intertemporal substitution $1/\eta > 0$. The *social cost of carbon* is the present value of all future global warming damages caused by emitting one more ton of carbon now.
+A feasible path without a tip satisfies the same conditions with $B = 1$ throughout.
 
-## Depends on
+Let $\bar\rho > 0$ be the rate of pure time preference, and let $U$, defined for $C > 0$, be concave and twice continuously differentiable with $U' > 0$, $U'' < 0$ and constant elasticity of intertemporal substitution $-U'(C)/(C\,U''(C)) = 1/\eta > 0$. A path with positive consumption on $[0, \infty)$ has welfare $W = \int_0^\infty e^{-\bar\rho t} U(C(t))\, dt$ when this integrand is integrable on $[0, \infty)$. A contingent plan gives a feasible path for each tipping date $T > 0$ and a feasible path without a tip, such that the paths for any two dates $T_1, T_2$ agree for $0 \le t < \min(T_1, T_2)$ and the path for $T$ agrees with the path without a tip for $0 \le t < T$. With $P$ the carbon path without a tip, $W(T)$ the welfare of the path for $T$ and $W_{\mathrm{never}}$ the welfare of the path without a tip, the plan has expected welfare
 
-None.
+$EW = \int_0^\infty W(T)\, f_P(T)\, dT + \Big(1 - \int_0^\infty f_P(T)\, dT\Big) W_{\mathrm{never}}$
 
-## Proof depends on
-
-None.
+when $H(P(\cdot))$ is integrable on every $[0, t]$ and $f_P$ and $W f_P$ are integrable on $(0, \infty)$. An optimal plan is a plan that has an expected welfare at least the expected welfare of every plan that has one.
 
 ## Sources
 
