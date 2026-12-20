@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/calibration-fairness-and-language-generation/calibrated-hallucination/train-prob.md"}], "id": "af_10c7519d2b3a440273fa79c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.CalibratedHallucination.trainProb"}}]}

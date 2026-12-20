@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/model-checking-algorithms/model-checking-ctl-by-reduction-to-ltl.md"}], "id": "af_80290619eb3f15d5e12ae30b", "object": [{"location": {"declaration": "Cslib.CTLStarModelCheckingWanted.ctlstar_model_checking_wanted"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/games-and-advantages/advantage-le-mul.md"}], "id": "af_a2e61b1207f3955217c94596", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["hybrid_argument", "hybrid_argument_le"]}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.advantage_le_mul"}}]}

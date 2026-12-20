@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/linear-temporal-logic/eventually-iff.md"}], "id": "af_546f35b3bce92dbc0a3f89ab", "object": [{"location": {"declaration": "Cslib.LTL.Word.Satisfies.eventually_iff"}}]}

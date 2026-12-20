@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/principal-congruence.md"}], "id": "af_71fe5a3b9e4a1d9d9eaf4197", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.PrincipalCongruencesWanted.principalCongruence"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/particles-and-oscillations/hardening-duffing-oscillator/duffing-field.md"}], "id": "af_a68ddc168bf5b7019ee8cbb5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.DuffingOscillator.duffingField"}}]}

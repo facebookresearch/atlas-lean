@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/ripple-carry-adder/ripple-carry-adder-carry.md"}], "id": "af_b81d8094f26011d1a36f7a3a", "object": [{"location": {"declaration": "Cslib.Circuits.rippleCarryAdder_carry"}}]}

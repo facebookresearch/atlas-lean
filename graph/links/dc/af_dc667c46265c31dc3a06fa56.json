@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/automatic-sequences/dumont-thomas-numeration/of-prefixes.md"}], "id": "af_dc667c46265c31dc3a06fa56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsAdmissibleSequence.of_prefixes"}}]}

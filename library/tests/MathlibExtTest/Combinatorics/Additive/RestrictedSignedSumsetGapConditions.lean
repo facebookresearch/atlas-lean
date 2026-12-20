@@ -49,11 +49,10 @@ example : (26 : ℤ) ≤ ((restrictedSignedSumset 4
     rw [Fin.strictMono_iff_lt_succ]
     intro i
     fin_cases i <;> decide
-  have hp (i : Fin 5) : 0 < a i := by fin_cases i <;> decide
   have hfirst : a 2 - a 1 < 2 * a 0 := by decide
   have h : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥
       ((4 + 1 : ℕ) : ℤ) ^ 2 + 1 := by
-    apply card_restrictedSignedSumset_ge_of_gap_conditions 4 (by decide) a ha hp hfirst
+    apply card_restrictedSignedSumset_ge_of_gap_conditions 4 (by decide) a ha hfirst
     intro i
     fin_cases i <;> decide
   exact h

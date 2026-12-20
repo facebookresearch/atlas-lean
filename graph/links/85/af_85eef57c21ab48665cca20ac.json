@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/spectral-order-opposite/quasispectrum-restricts-op-iff.md"}], "id": "af_85eef57c21ab48665cca20ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulOpposite.quasispectrumRestricts_op_iff"}}]}

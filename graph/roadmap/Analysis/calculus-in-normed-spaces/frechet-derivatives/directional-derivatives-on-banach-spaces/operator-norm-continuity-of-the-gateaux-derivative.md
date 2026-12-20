@@ -11,7 +11,7 @@ $$\frac{\|f(x+h)-f(x)-D_G f(x)h\|}{\|h\|}\longrightarrow0.$$
 ## Depends on
 
 - [Gâteaux derivative on an open subset of a Banach space](gateaux-derivative-on-a-banach-space.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Fréchet derivative at a point](../derivative-at-a-point.md)
 
 ## Proof depends on

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/tries-and-integer-dictionaries/trie/lookup-delete-self.md"}], "id": "af_249485d0b89077bff8ff7da3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Trie.lookup_delete_self"}}]}

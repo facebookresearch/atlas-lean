@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/kernel-bias/kernel-density-estimation/kde-mse-tends-to-zero.md"}], "id": "af_512cd49002800fec6b2caaf6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.kde_mse_tends_to_zero"}}]}

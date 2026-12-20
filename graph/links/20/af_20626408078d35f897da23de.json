@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/mem-marking-of-is-pushout-iff.md"}], "id": "af_20626408078d35f897da23de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.mem_marking_of_isPushout_iff"}}]}

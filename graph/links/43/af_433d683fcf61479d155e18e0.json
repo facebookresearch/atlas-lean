@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/regular-expressions-and-their-languages/top-plus.md"}], "id": "af_433d683fcf61479d155e18e0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RegularExpression.TopPlus"}}]}

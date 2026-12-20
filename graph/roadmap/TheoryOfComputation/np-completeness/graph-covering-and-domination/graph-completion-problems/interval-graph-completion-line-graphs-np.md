@@ -16,7 +16,7 @@ The proof has two independent parts: [INTERVAL GRAPH COMPLETION for edge graphs 
 - [INTERVAL GRAPH COMPLETION for edge graphs belongs to NP](interval-graph-completion-line-graphs-me.md)
 - [SAT reduces to INTERVAL GRAPH COMPLETION for edge graphs](sat-dec-poly-many-one-red-interval-graph.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
