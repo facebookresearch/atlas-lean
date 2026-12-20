@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/dgcyclic-mixed-models/hochschild-total-model.md"}], "id": "af_644fb68d1d114d0cd6dfbf69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.DGCyclicMixedModels.HochschildTotalModel"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/soft-score-quantization/quantize.md"}], "id": "af_58b5cfdbefcd2cd1b1f50330", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.SoftScoreQuantization.quantize"}}]}

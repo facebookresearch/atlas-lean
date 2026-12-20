@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/weisfeiler-leman-complexity/tuple-color-2.md"}], "id": "af_5b732c9aab6480327ef87653", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Computability.WLIdentification.tupleColor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/many-to-many-orders/pref-le-lattice.md"}], "id": "af_43ad15337dd9ce8fce4655a4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ManyToManyMatching.Market.prefLE_lattice"}}]}

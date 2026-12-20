@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/calibration-fairness-and-language-generation/algorithmic-fairness/maximal-bias.md"}], "id": "af_043a7a4c91e637222c972cff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.IndividualFairness.maximalBias"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/induction-machine-torque-slip-characteristic/rotor-current-norm-sq.md"}], "id": "af_f3562e373052450e0ca3ac3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.InductionTorqueSlip.rotorCurrent_normSq"}}]}

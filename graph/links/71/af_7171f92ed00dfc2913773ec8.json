@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/measure-le-abs-process-succ-sub.md"}], "id": "af_7171f92ed00dfc2913773ec8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.SizeDependentSplitting.measure_le_abs_process_succ_sub"}}]}

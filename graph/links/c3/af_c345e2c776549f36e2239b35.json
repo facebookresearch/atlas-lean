@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/centering-matrix/mul-centering-apply.md"}], "id": "af_c345e2c776549f36e2239b35", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.mul_centering_apply"}}]}

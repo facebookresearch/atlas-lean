@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/optimal-selection-indices/smith-hazel-index/sum-beta-mul-pearson-ratio.md"}], "id": "af_923b52b71836763609834f30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SmithHazel.sum_beta_mul_pearsonRatio"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/map-left/radical-left-map-radical-right-smul.md"}], "id": "af_70e79f19b057e07fb643b8d4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.radicalLeftMap_radicalRightSMul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/gaussian-likelihood-comp-posterior.md"}], "id": "af_b41ca5e9e2821aa6c44f02f4", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bayesian.gaussianLikelihood_comp_posterior"}}]}

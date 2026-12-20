@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/gravitation-and-orbits/restricted-three-body-problem-and-thrust-only-re/primaries-two-body.md"}], "id": "af_7c9c66377e1d14b3235fc8b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Mechanics.SpaceTrajectoryModels.primaries_two_body"}}]}

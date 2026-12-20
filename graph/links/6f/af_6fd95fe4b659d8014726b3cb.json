@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/higgs-bundles/framed-lambda-family-functor/limit-descent.md"}], "id": "af_6fd95fe4b659d8014726b3cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.FramedLambdaFamilyFunctor.LimitDescent"}}]}

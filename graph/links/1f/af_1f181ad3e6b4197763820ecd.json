@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md"}], "id": "af_1f181ad3e6b4197763820ecd", "object": [{"location": {"declaration": "PhyslibExt.Physics.prandtl_rankine_hugoniot_adiabat"}}]}

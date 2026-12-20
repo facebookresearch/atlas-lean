@@ -22,7 +22,7 @@ The fixation probability is therefore larger than the per-day selective advantag
 ## Depends on
 
 - [Negative binomial mass function with real shape](../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/neg-binomial-pmf.md)
-- [Hypergeometric distribution](../../../../Probability/distributions/discrete/hypergeometric-distribution/hypergeometric.md)
+- [Hypergeometric distribution](../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/hypergeometric.md)
 
 ## Expansion
 

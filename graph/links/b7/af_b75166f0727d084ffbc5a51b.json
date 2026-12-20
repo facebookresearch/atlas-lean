@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/homotopy-fiber-exactness/loop-to-homotopy-fiber.md"}], "id": "af_b75166f0727d084ffbc5a51b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "TopCat.loopToHomotopyFiber"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/hirschberg-s-linear-space-alignment/alignment-score-small-align-eq-nw-score.md"}], "id": "af_a0e340af46aa05ae64d33972", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.alignmentScore_smallAlign_eq_nwScore"}}]}

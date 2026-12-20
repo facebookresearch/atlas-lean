@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/kogge-stone-adder/rca-program-depth.md"}], "id": "af_2119d78b5c579377a30e1f4b", "object": [{"location": {"declaration": "Cslib.Circuits.RippleCarry.rcaProgram_depth"}}]}

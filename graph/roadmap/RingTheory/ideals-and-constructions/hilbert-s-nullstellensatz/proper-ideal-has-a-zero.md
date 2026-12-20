@@ -4,7 +4,7 @@ Let $k$ be an algebraically closed field and $n$ a natural number. Every proper 
 
 ## Depends on
 
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 
