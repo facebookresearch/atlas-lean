@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Optimal stationary stopping by mass filling
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.48 and Lemma 2.51, pp. 35–37. Vadhan defines a hitting-time quantile and proves convergence to uniform on regular graphs. The finite-time stationary filling construction and optimality criterion here are local. -/
+Sources: Levin, Peres and Wilmer, *Markov Chains and Mixing Times*, 2nd ed., §6.4 (Remark 6.8, Lemma 6.12) and §6.7 (Proposition 6.21 and its proof; Exercise 6.4 for monotonicity), after Aldous and Diaconis (1987) (not read; unverified). The Lean states the mass-level form for a general initial law. Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, Definition 2.48 and Lemma 2.51, pp. 35–37. -/
 
 open MathlibExt.Probability.StationaryFillStoppingMasses Finset
 namespace StationaryFillStoppingMassesTest
