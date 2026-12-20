@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/photophysics-of-molecular-emitters/singlet-fraction.md"}], "id": "af_7c98f0558381497abf0da456", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Spectroscopy.BoltzmannSingletFraction.singletFraction"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/square-lattice-jordan-curves/facial-surjectivity/fsv-range-eq-canonical.md"}], "id": "af_1cc1ae4aaf503a539a5358d8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.fsv_range_eq_canonical"}}]}

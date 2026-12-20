@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/perfect-hat-strategy/max-wins-eq-max-sinks.md"}], "id": "af_48aed304528c2efbd65324d6", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "HatGuess.max_wins_eq_max_sinks"}}]}

@@ -22,15 +22,8 @@ fundamental domain counted $2^g$ times with the measure multiplied by $2^g$. Hen
 
 ## Remarks
 
-Autissier states the lemma in positive dimension. His §2 begins (arXiv:1104.5644v1, §2, p. 2):
-"Soit $g$ un entier $\ge 1$. On note $\mathbb{S}_g$ l’ensemble des matrices
-$Y \in \mathrm{M}_g(\mathbb{R})$ symétriques définies positives." Before the lemma he fixes
-(p. 3): "Dans la suite de cette section, on fixe un $Y \in \mathbb{S}_g$ et on note simplement
-$\lVert \; \rVert$ et $\psi$ au lieu de $\lVert \; \rVert_Y$ et $\psi_Y$. Désignons par $\nu$ la
-mesure de Lebesgue sur $\mathbb{R}^g$, et posons $F = [0; 1]^g$." His Lemme 2.2 (p. 3) reads:
-"Lemme 2.2 : Soit $Y \in \mathbb{S}_g$. On a la minoration suivante :
-$\int_F \psi(x)^2 \mathrm{d}\nu(x) \ge \frac{\mu(Y)^2}{3}$." (the inequality is displayed in the
-source).
+Autissier states the lemma in positive dimension (arXiv:1104.5644v1, §2, p. 2).
+His Lemme 2.2 (p. 3).
 
 The statement above also covers $g = 0$: then $\mathbb{R}^0$ is a point, of measure $1$, so
 $\psi_Y = 0$ and $\mu(Y) = 0$, and the inequality reads $0 \ge 0$.

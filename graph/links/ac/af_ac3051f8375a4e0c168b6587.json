@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/single-tape/running-two-single-tape-machines-one-after-the-o/halts-on-comp-computer-iff.md"}], "id": "af_ac3051f8375a4e0c168b6587", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.haltsOn_compComputer_iff"}}]}

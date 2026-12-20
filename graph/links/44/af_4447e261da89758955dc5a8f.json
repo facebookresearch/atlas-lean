@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/fooling-set-rank/exists-fooling-set-matrix-prime-power.md"}], "id": "af_4447e261da89758955dc5a8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.exists_foolingSetMatrix_prime_power"}}]}

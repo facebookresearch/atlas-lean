@@ -16,7 +16,7 @@ $$
 
 ## Proof depends on
 
-- [Orbit sizes add up to the size of a finite set](../../../Geometry/discrete-geometry/part-02/bravais-lattices-and-lattice-relabeling/sum-card-orbit-eq-card.md)
+- [Orbit sizes add up to the size of a finite set](../../../Geometry/discrete-geometry/lattices-and-point-patterns/crystallography/bravais-lattices-and-lattice-relabeling/sum-card-orbit-eq-card.md)
 - [An orbit is in bijection with the cosets of the stabilizer](../../permutation-groups/group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)
 
 ## Sources

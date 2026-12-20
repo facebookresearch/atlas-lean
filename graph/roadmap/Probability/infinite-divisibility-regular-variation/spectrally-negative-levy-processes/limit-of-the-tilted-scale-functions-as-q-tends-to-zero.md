@@ -10,6 +10,7 @@ Then there is a measure $W^*$ on $[0, \infty)$ with $\int_{[0,\infty)} e^{-\beta
 
 - [Spectrally negative Lévy process and its Laplace exponent](spectrally-negative-levy-process.md): $X$, $\psi$ and $\Phi$.
 - [Exponential change of measure for a spectrally negative Lévy process](exponential-change-of-measure.md): the tilted measures.
+- [Scale functions of a spectrally negative Lévy process](scale-function.md): the scale function $W_{\Phi(q)}$.
 
 ## Proof depends on
 

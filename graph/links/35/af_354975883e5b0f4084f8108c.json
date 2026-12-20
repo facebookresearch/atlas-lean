@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/connected-subtraction-tail/mem-choices.md"}], "id": "af_354975883e5b0f4084f8108c", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ConnectedSubtractionTail.mem_choices"}}]}

@@ -11,7 +11,7 @@ Let $F(t)$ be the EGF of a labelled class $X$. For every nonnegative integer $k$
 ## Proof depends on
 
 - [Counts in a labelled product](labelled-product-count.md)
-- [Product rule for exponential generating functions](../../../../../GraphTheory/directed-graphs/tournaments-and-score-sequences/enumeration-by-circular-triads/egf-mul.md)
+- [Product rule for exponential generating functions](../../../../../GraphTheory/directed-graphs/tournaments/tournaments-and-score-sequences/enumeration-by-circular-triads/egf-mul.md)
 
 ## Sources
 

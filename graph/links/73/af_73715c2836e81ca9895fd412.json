@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/choice-and-utility/ordinal-utility-representation/lower-contour-count.md"}], "id": "af_73715c2836e81ca9895fd412", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Preference.lowerContourCount"}}]}

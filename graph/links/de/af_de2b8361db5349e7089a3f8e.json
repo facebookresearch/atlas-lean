@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/protocol-analysis/man-in-the-middle-attack-on-unauthenticated.md"}], "id": "af_de2b8361db5349e7089a3f8e", "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.DHSecurity.aliceKey_bobKey_man_in_the_middle"}}]}

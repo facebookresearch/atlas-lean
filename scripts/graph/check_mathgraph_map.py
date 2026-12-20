@@ -24,10 +24,12 @@ import sys
 from pathlib import Path
 
 if __package__:
+    from . import fragments
     from . import generate_wiki as wiki
     from . import graph_folder
     from . import sync_wiki as sync
 else:
+    import fragments
     import generate_wiki as wiki
     import graph_folder
     import sync_wiki as sync
@@ -192,15 +194,22 @@ def symlink_problem(path: Path) -> str | None:
 
 
 def input_problems() -> list[str]:
-    """Symbolic links on what the importer read before any page: the roadmap and links folders, every links file, the
-    taxonomy, the card move ledger (its frozen file, its folder of fragments and every entry of that folder) and the
-    map."""
-    fragments = wiki.ROOT / "scripts" / "card-moves.d"
-    paths = [wiki.ROADMAP, sync.LINKS, wiki.TAXONOMY, wiki.ROOT / "scripts" / "card-moves.jsonl", fragments, MAP]
-    if symlink_on(sync.LINKS) is None and sync.LINKS.is_dir():
-        paths += sorted(sync.LINKS.glob("*.jsonl"))
-    if symlink_on(fragments) is None and fragments.is_dir():
-        paths += sorted(fragments.iterdir())
+    """Symbolic links on what the importer read before any page, in either layout of the graph's data
+    (scripts/graph/fragments.py): the roadmap folder; the links folder and every entry below it, each row's own file
+    or, before the cutover, each links file; the taxonomy, its core and its folder of placements and every entry below
+    it, or, before the cutover, scripts/taxonomy.json; the card move ledger (its frozen file, its folder of fragments
+    and every entry of that folder); and the map."""
+    ledger = wiki.ROOT / "scripts" / "card-moves.d"
+    paths = [wiki.ROADMAP, sync.LINKS, wiki.TAXONOMY, wiki.PLACEMENTS, wiki.ROOT / fragments.LEGACY_TAXONOMY,
+             wiki.ROOT / "scripts" / "card-moves.jsonl", ledger, MAP]
+    # Below a folder that is none, only an entry that is a link can be one: the walk follows none.
+    tree = fragments.Worktree(wiki.ROOT)
+    for folder in (sync.LINKS, wiki.PLACEMENTS):
+        if symlink_on(folder) is None and folder.is_dir():
+            paths += [wiki.ROOT / path for path, kind in sorted(tree.entries(repo_path(folder)).items())
+                      if kind == "link"]
+    if symlink_on(ledger) is None and ledger.is_dir():
+        paths += sorted(ledger.iterdir())
     return [problem for path in paths if (problem := symlink_problem(path))]
 
 
@@ -228,17 +237,6 @@ def sketch_sha256(page: Path) -> str | None:
     sketches = [section.body for section in article_parts(page.read_text(encoding="utf-8")).sections
                 if section.title == SKETCH]
     return None if len(sketches) > 1 else sha256(sketches[0] if sketches else "")
-
-
-def strict_object(pairs: list[tuple[str, object]]) -> dict:
-    names = [name for name, _ in pairs]
-    if len(set(names)) != len(names):
-        raise ValueError(f"member {next(name for name in names if names.count(name) > 1)!r} appears twice")
-    return dict(pairs)
-
-
-def not_json(name: str):
-    raise ValueError(f"{name} is not JSON")
 
 
 def pending_problems(key: str, pending: list[dict]) -> list[tuple[int, str]]:
@@ -313,7 +311,7 @@ def map_problems(data: bytes, label: str) -> tuple[list[tuple[int, dict]], list[
     for number, line in enumerate(lines, 1):
         where = f"{label} line {number}"
         try:
-            row = json.loads(line, object_pairs_hook=strict_object, parse_constant=not_json)
+            row = fragments.strict_loads(line)
         except ValueError as error:
             problems.append(f"{where}: not a JSON object: {error}")
             continue
@@ -356,12 +354,12 @@ def map_problems(data: bytes, label: str) -> tuple[list[tuple[int, dict]], list[
     return rows, problems
 
 
-def annotation_owners() -> tuple[dict[Path, dict], set[Path]]:
-    """Each page's annotation, as the sync reads the rows (sync_wiki.read_annotations), by the page's resolved path, and
-    the pages with more than one."""
+def annotation_owners(files: dict[Path, list[dict]] | None = None) -> tuple[dict[Path, dict], set[Path]]:
+    """Each page's annotation, of the rows *files* as the sync reads them (sync_wiki.read_annotations, which reads them
+    afresh without *files*), by the page's resolved path, and the pages with more than one."""
     owners: dict[Path, dict] = {}
     doubled: set[Path] = set()
-    for rows in sync.read_annotations().values():
+    for rows in (sync.read_annotations() if files is None else files).values():
         for annotation in rows:
             path = sync.subject_path(annotation)
             if path in owners:
@@ -513,11 +511,13 @@ def appended_problems(appended: list[tuple[int, dict]], commit: str, label: str)
         raise Refused([f"the tree of {commit} cannot be read: {error}"]) from None
     at_base = {row["page"]: graph_folder.rebase(row["page"], base_folder) for _, row in appended}
     before = paths_at(commit, sorted(set(at_base.values())))
-    owners, doubled = annotation_owners()
+    # The rows, in either layout, read once: a folder that holds a file for each row is slow to read.
+    files = sync.read_annotations()
+    owners, doubled = annotation_owners(files)
     # The pages crediting each Mathlib declaration an appended line records (claimants), and the Mathlib revision
     # lake-manifest.json pins.
     names = {row["mathlib"]["declaration"] for _, row in appended if "mathlib" in row}
-    claims = claimants(sync.read_annotations(), names) if names else {}
+    claims = claimants(files, names) if names else {}
     pinned = pinned_mathlib() if names else (None, None)
     for number, row in appended:
         where = f"{label} line {number} ({row['key']}), appended since {commit}"

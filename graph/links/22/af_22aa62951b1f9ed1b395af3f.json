@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/graph-limits/sq-sum-sub-partition-average-le.md"}], "id": "af_22aa62951b1f9ed1b395af3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.SimpleGraph.GraphLimits.sq_sum_sub_partitionAverage_le"}}]}
