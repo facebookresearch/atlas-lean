@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/arithmetic-circuits/input-circuit.md"}], "id": "af_d7979075e8a0a8eb5e84574b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.StraightLineProgram.inputCircuit"}}]}

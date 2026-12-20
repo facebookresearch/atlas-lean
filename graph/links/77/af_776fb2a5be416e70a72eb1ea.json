@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/embedding-imp-in-the-imperative-language-with-ar/valid-to-hoare.md"}], "id": "af_776fb2a5be416e70a72eb1ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Languages.MiniImp.IMPBridge.valid_to_hoare"}}]}

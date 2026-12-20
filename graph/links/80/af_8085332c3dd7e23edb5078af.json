@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/unit-demand-item-pricing/continuous-on-cdf.md"}], "id": "af_8085332c3dd7e23edb5078af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.UnitDemandPricing.RegularValues.continuousOn_cdf"}}]}

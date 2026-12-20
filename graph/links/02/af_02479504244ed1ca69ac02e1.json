@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/space-bounded-by.md"}], "id": "af_02479504244ed1ca69ac02e1", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.SpaceBoundedBy"}}]}

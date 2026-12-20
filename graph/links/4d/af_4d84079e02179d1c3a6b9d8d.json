@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/constrained-control-of-the-seir-model/integral-le.md"}], "id": "af_4d84079e02179d1c3a6b9d8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ConstrainedSEIRControl.IsSolution.integral_le"}}]}

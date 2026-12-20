@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/sine-integral/abs-sine-integral-sub-le.md"}], "id": "af_2e64cc38ed5fe5dad34fcf29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SineIntegral.abs_sineIntegral_sub_le"}}]}

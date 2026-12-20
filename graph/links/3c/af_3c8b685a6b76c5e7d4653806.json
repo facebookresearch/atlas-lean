@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/product/prod-map-is-homogeneous-operator.md"}], "id": "af_3c8b685a6b76c5e7d4653806", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModuleGrading.prodMap_isHomogeneousOperator"}}]}

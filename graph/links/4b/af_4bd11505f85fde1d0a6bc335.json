@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/data-augmented/is-balanced-of-hom.md"}], "id": "af_4bd11505f85fde1d0a6bc335", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.isBalanced_of_hom"}}]}

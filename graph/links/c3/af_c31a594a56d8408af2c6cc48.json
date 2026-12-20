@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/quotient-pushout/pushout-coproduct-map-is-quotient-map.md"}], "id": "af_c31a594a56d8408af2c6cc48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TopCat.pushoutCoproductMap_isQuotientMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/exp-step-finite-horizon-tendsto.md"}], "id": "af_cbe3e0200de6048903c39a1f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ReplicatorExpStep.expStep_finiteHorizon_tendsto"}}]}

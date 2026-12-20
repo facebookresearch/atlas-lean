@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/primes-primality/special-primes/oeis-a119563/fermat-mersenne-primes-infinite-holds.md"}], "id": "af_48a44ebc7c6ef7fcdb032aa4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA119563Wanted.fermatMersennePrimesInfinite_holds"}}]}

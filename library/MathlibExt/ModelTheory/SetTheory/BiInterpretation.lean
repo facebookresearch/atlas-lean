@@ -585,7 +585,7 @@ private def BinaryDefinable (M : MembershipStructure.{u}) (p : M.α → M.α →
 
 private theorem model_zermelo_of_zf {M : MembershipStructure.{u}} (hM : M.Models zfTheory) :
     M.Models zermeloTheory :=
-  ⟨hM.1, fun σ hσ => hM.2 σ (zermeloTheory_subset_zfTheory hσ)⟩
+  ⟨hM.1, fun σ hσ => hM.2 σ (Set.subset_union_left hσ)⟩
 
 private theorem zermelo_extensionality {M : MembershipStructure.{u}} (hM : M.Models zermeloTheory)
     {x y : M.α} (h : ∀ z, M.mem z x ↔ M.mem z y) : x = y := by
@@ -4569,7 +4569,7 @@ theorem exists_biInterpretable_innerModel (M : MembershipStructure.{u})
       ¬@Theory.Model _ D (M.restrict D).str replacementTheory ∧
       M.BiInterpretable (M.restrict D) := by
   have hEmpty : M ⊨ emptySentence :=
-    hM.realize_of_mem emptySentence (zermeloTheory_subset_zfTheory emptySentence_mem_zermeloTheory)
+    hM.realize_of_mem emptySentence (Set.subset_union_left emptySentence_mem_zermeloTheory)
   obtain ⟨x, _⟩ := (realize_emptySentence M).mp hEmpty
   have h := (models_iff M zfTheory).mpr ⟨⟨x⟩, hM⟩
   obtain ⟨D, hD, hI, htrans, hord, hZ, hR, hbi⟩ := all_models_inner_biinterpretation M h

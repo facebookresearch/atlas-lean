@@ -152,18 +152,12 @@ variable (F : (∀ i, Set (S i)) →o (∀ i, Set (S i)))
 theorem deletionIter_succ (n : ℕ) :
     deletionIter F (n + 1) = deletionIter F n ⊓ F (deletionIter F n) := rfl
 
-theorem deletionIter_succ_le (n : ℕ) : deletionIter F (n + 1) ≤ deletionIter F n :=
-  inf_le_left
-
-theorem antitone_deletionIter : Antitone (deletionIter F) :=
-  antitone_nat_of_succ_le (deletionIter_succ_le F)
-
 /-- The operator never returns an action that has already been deleted. -/
 theorem map_deletionIter_le (n : ℕ) : F (deletionIter F n) ≤ deletionIter F n := by
   induction n with
   | zero => exact le_top
   | succ n ih =>
-    have h := F.mono (deletionIter_succ_le F n)
+    have h := F.mono (inf_le_left (a := deletionIter F n) (b := F (deletionIter F n)))
     exact le_inf (h.trans ih) h
 
 /-- Consequently each round is one application of `F`. -/
@@ -211,7 +205,7 @@ theorem deletionIter_succ_sum_eq :
   by_contra hne
   have hstrict : ∀ k < N + 1, deletionIter F (k + 1) < deletionIter F k := by
     intro k hk
-    refine lt_of_le_of_ne (deletionIter_succ_le F k) fun heq ↦ hne ?_
+    refine lt_of_le_of_ne inf_le_left fun heq ↦ hne ?_
     have h1 := deletionIter_add_eq F heq (N + 1 - k)
     have h2 := deletionIter_add_eq F heq (N - k)
     rw [show k + (N + 1 - k) = N + 1 by omega] at h1

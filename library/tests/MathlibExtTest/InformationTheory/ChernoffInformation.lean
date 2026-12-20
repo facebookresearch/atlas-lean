@@ -62,7 +62,6 @@ example : √3 / 2 ≤ chernoffCoeff (bernoulliMass (1 / 4)) (bernoulliMass (1 -
   have h := bhattacharyyaCoeff_le_chernoffCoeff_of_swap (P := bernoulliMass (1 / 4))
     (Q := bernoulliMass (1 - 1 / 4))
     (fun b => by cases b <;> norm_num [bernoulliMass])
-    (fun b => by cases b <;> norm_num [bernoulliMass])
     ⟨fun b => !b, fun b => !b, Bool.not_not, Bool.not_not⟩
     (fun b => by cases b <;> norm_num [bernoulliMass])
     (fun b => by cases b <;> norm_num [bernoulliMass]) (1 / 5)
@@ -76,8 +75,8 @@ example : chernoffInformation (bernoulliMass (1 / 3)) (bernoulliMass (1 / 3)) = 
   have hB : bhattacharyyaCoeff (bernoulliMass (1 / 3)) (bernoulliMass (1 / 3)) = 1 := by
     simp only [bhattacharyyaCoeff, Fintype.sum_bool, Real.sqrt_mul_self (hP _)]
     norm_num [bernoulliMass]
-  rw [chernoffInformation_eq_of_swap hP hP (Equiv.refl Bool) (fun _ => rfl) (fun _ => rfl)
-    (by rw [hB]; norm_num), hB, Real.log_one, neg_zero]
+  rw [chernoffInformation_eq_of_swap (Q := bernoulliMass (1 / 3)) hP (Equiv.refl Bool)
+    (fun _ => rfl) (fun _ => rfl) (by rw [hB]; norm_num), hB, Real.log_one, neg_zero]
 
 /-- The Chernoff information of Bernoulli(`1/4`) and Bernoulli(`3/4`) is
 `KL(1/2 ‖ 1/4) = -log (√3 / 2)`. -/
@@ -91,7 +90,6 @@ example : chernoffInformation (bernoulliMass (1 / 4)) (bernoulliMass (1 - 1 / 4)
 example : Real.exp (-chernoffInformation (bernoulliMass (1 / 4)) (bernoulliMass (1 - 1 / 4))) =
     √3 / 2 := by
   rw [exp_neg_chernoffInformation_eq_of_swap
-      (fun b => by cases b <;> norm_num [bernoulliMass])
       (fun b => by cases b <;> norm_num [bernoulliMass])
       ⟨fun b => !b, fun b => !b, Bool.not_not, Bool.not_not⟩
       (fun b => by cases b <;> norm_num [bernoulliMass])

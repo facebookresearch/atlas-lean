@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/constructible-sheaves-and-d-modules/betti-cohomology-cycle-classes-and-gysin-maps/integral-betti/cup.md"}], "id": "af_b78d6d87d7f73d620d30ea88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.IntegralBetti.cup"}}]}

@@ -42,27 +42,6 @@ private noncomputable def coefficientOperatorDerivation
   Derivation.mk' (coefficientOperator fun i => (D i).toLinearMap) fun f g => by
     simpa only [smul_eq_mul, mul_comm] using coefficientOperator_mul D f g
 
-private theorem sum_triangle {M : Type*} [AddCommMonoid M] (N : ℕ)
-    (F : ℕ → ℕ → M) (h : ∀ i j, N ≤ i + j → F i j = 0) :
-    ∑ n ∈ range N, ∑ p ∈ antidiagonal n, F p.1 p.2 =
-      ∑ i ∈ range N, ∑ j ∈ range N, F i j := by
-  rw [← sum_product' (range N) (range N) F]
-  have hfilter : ∑ p ∈ range N ×ˢ range N, F p.1 p.2 =
-      ∑ p ∈ (range N ×ˢ range N) with p.1 + p.2 < N, F p.1 p.2 := by
-    rw [sum_filter]
-    refine sum_congr rfl fun p _ => ?_
-    split_ifs with hp
-    · rfl
-    · exact h p.1 p.2 (by omega)
-  rw [hfilter, ← sum_fiberwise_of_maps_to (t := range N)
-    (g := fun p : ℕ × ℕ => p.1 + p.2)
-    (fun p hp => mem_range.2 (mem_filter.1 hp).2)]
-  refine sum_congr rfl fun n hn => sum_congr ?_ fun _ _ => rfl
-  have hn' := mem_range.1 hn
-  ext p
-  simp only [mem_antidiagonal, mem_filter, mem_product, mem_range]
-  omega
-
 omit [Algebra ℚ A] in
 private theorem coeff_mul_congr_degree {f f' g g' : MvPowerSeries σ A}
     {d : σ →₀ ℕ}
@@ -118,7 +97,7 @@ theorem expOperator_mul (D : σ → Derivation ℚ A A) (f g : MvPowerSeries σ 
     simpa only [O, Δ, coefficientOperatorDerivation, Derivation.coe_mk'] using
       Δ.iterate_mul_div n f g
   simp only [hiterate, map_sum, smul_mul_smul_comm]
-  refine sum_triangle (d.degree + 1)
+  refine sum_range_sum_antidiagonal_eq_sum_range_sum_range (d.degree + 1)
     (fun i j => coeff d (((i.factorial : ℚ)⁻¹ * (j.factorial : ℚ)⁻¹) •
       ((coefficientOperator O)^[i] f * (coefficientOperator O)^[j] g))) ?_
   intro i j hij

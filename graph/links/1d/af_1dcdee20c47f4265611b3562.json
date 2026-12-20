@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/mem-rule-sim-stay.md"}], "id": "af_1dcdee20c47f4265611b3562", "object": [{"location": {"declaration": "Cslib.Language.LinearBoundedAutomaton.mem_rule_sim_stay"}}]}

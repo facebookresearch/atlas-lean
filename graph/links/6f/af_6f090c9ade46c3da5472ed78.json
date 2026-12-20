@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/frobenius-isocrystals-of-rank-one/to-phi-nmodule.md"}], "id": "af_6f090c9ade46c3da5472ed78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WittVector.Isocrystal.toPhiNModule"}}]}

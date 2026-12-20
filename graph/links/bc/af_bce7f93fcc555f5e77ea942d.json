@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/elimination-of-empty-and-unit-productions/yields-unit-grammar-of-yields.md"}], "id": "af_bce7f93fcc555f5e77ea942d", "object": [{"location": {"declaration": "Cslib.Language.yields_unitGrammar_of_yields"}}]}
