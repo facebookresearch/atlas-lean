@@ -23,17 +23,14 @@ import Mathlib.Data.Fin.Tuple.Basic
 /-!
 # Commutative code generation with unlimited registers belongs to NP
 
-Guess the operand order at each vertex, then use the certificate for the ordered machine.
-Different computations of the same vertex could overwrite different operands. To see why one
-order suffices, fix it at the first computation. Replace each recomputation by a copy made
-when the result was first available, keeping that copy in a spare register until needed.
-`ReplayPrefix` expresses this postponement of use by allowing arbitrary requests for copies
-of previously seen values, each paid for by one extra instruction.
+The certificate consists of an instance whose arc labels specify the operand order at each
+vertex, followed by a certificate for the ordered machine. For input length `n` and ordered
+certificate bound `p`, the combined certificate bound is `2 * n + 1 + p.eval n` bits.
 
-The guessed instance can retain every bit of the original encoding except the arc labels.
-The verifier compares the two arc lists in lockstep, checks the original labels, and tests
-the ordered certificate against its own length bound. Neither the binary vertex count nor
-the binary instruction bound is used as a loop bound.
+The verifier checks that the input decodes and that, at each vertex, arcs to distinct children
+have distinct labels. It compares the vertex counts, instruction bounds and lists of arc
+endpoints of the two instances. It checks the ordered certificate's length against the bound
+for the relabelled instance and runs the ordered machine's verifier.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.CommutativeCodeGenerationUnlimitedRegisters
@@ -173,6 +170,9 @@ private theorem parentVisit.append (h : parentVisit i S k s) {ins} (hs : Step i 
     obtain ⟨j, r, hj⟩ := hv v hm
     exact ⟨j.castSucc, r, by rw [eq, hj]⟩
 
+-- A repeated computation may overwrite a different operand from the first. Fix the order
+-- at the first computation and replace each later computation by a copy saved at that time.
+-- ReplayPrefix allows any number of such requests, charging one instruction per copy.
 -- The layout ρ reserves infinitely many addresses for future requests. R names the slots
 -- in which copies are requested; z specifies their contents.
 private def ReplayPrefix (i : InstanceC) (S : Set (Fin i.1)) (k : ℕ) (s : Registers i.1) : Prop :=
