@@ -18,8 +18,7 @@ namespace OrbitMeeting
 
 /-- **Identify the position of the $n$-th state of a prefix followed by a periodic cycle.**
 Left positions are transient and are never revisited. Right positions are offsets from
-the entry modulo the positive period. Distinct positions represent distinct configurations;
-relabeling positions injectively therefore preserves equality tests by the probes.
+the entry modulo the positive period. Distinct positions represent distinct configurations.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §4.1, configuration graph discussion before Claim 4.4, p. 77,
@@ -44,8 +43,7 @@ The slow probe takes one step per comparison and the fast one takes $r+1$, with 
 At a positive time $t$ they agree precisely past the entry when the period divides $rt$.
 For double speed the indicated rounded multiple is the first positive meeting. If a
 probe is restarted at zero and both then move at unit speed, they agree at time $k$
-from restart exactly when $k$ has reached the entry and the period divides $t$. A meeting
-at a higher speed alone need not satisfy this second divisibility condition.
+from restart exactly when $k$ has reached the entry and the period divides $t$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §4.1, configuration graph discussion before Claim 4.4, p. 77,
