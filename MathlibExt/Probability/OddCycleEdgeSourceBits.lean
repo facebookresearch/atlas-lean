@@ -15,6 +15,13 @@ import Mathlib.Tactic
 /-!
 # Strong extraction on odd-cycle edge sources
 
+This module proves only counting statements about monochrome edges of Boolean colorings of an
+odd cycle. Interpretation, not proved here: for a fixed seed, a one-bit output on the uniform
+source on the two endpoints of an edge is constant (statistical difference one half from a fair
+bit) when the edge is monochrome and uniform otherwise, so averaging over seeds would turn the
+counts of `sharp` into a worst-edge strong-extractor error of at least $1/(2(2n+1))$, attained by
+`color`. No declaration here states statistical differences or extractor errors.
+
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. Vadhan defines
 extraction and its public-seed variant. The sharp finite guarantee for this particular source
@@ -34,10 +41,10 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 specified class of sources. The endpoint pair indexed by each cycle vertex is used here. -/
 def next (i : Fin (2 * n + 1)) : Fin (2 * n + 1) := if h : i.val+1 < 2*n+1 then ⟨i.val+1,h⟩ else 0
 
-/-- **Output bias defect on one edge.** For each public seed, color the cycle vertices by
-a bit. On the uniform source on an edge, the conditional error from a fair bit is one half
-for a monochrome edge and zero otherwise. This function counts the bad seeds without the
-factor of two or the seed-count normalization.
+/-- **Monochrome seed count on one edge.** Given a finite seed type `S`, a Boolean coloring
+`f s` of the cycle vertices for each seed `s`, and a vertex `i`, this is the number of seeds `s`
+with `f s i = f s (next i)`, that is, the seeds under which the edge from `i` to its successor
+is monochrome.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. Definition 6.16
@@ -68,9 +75,9 @@ private theorem one (f : Fin (2 * n + 1) → Bool) : ∃ i, f i=f (next i) := by
   have eq := parity last; have z : last.val%2=0 := by simp [last]
   exact no last (by rw [ret]; simpa [z] using eq)
 
-/-- **A public seed with one defect at a prescribed edge.** Alternate the coloring from
-vertex zero, toggling the parity convention once immediately after the selected edge.
-Every other edge, including the wrap edge when it was not selected, then has opposite bits.
+/-- **Parity coloring flipped after a chosen vertex.** For a seed vertex `s` and a vertex `i`,
+the bit of `i` is the exclusive or of "the value of `i` is odd" and "the value of `s` is less
+than the value of `i`".
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. The source does not
@@ -78,13 +85,12 @@ prescribe how to label the endpoints of a cycle. This explicit family attains th
 edge-source bound below. -/
 def color (s i : Fin (2 * n + 1)) := xor (decide (i.val%2=1)) (decide (s.val < i.val))
 
-/-- **Sharp public-seed guarantee for odd-cycle sources.** For any finite nonempty seed
-set and any bit output rule, at least one edge has a monochrome fraction of at least
-$1/(2n+1)$. For an empty seed set the unnormalized inequality reads zero against zero.
-Under the explicit uniform family indexed by the cycle vertices, every edge
-has exactly one bad seed. Thus the optimal worst-edge public-seed statistical distance is
-$1/(2(2n+1))$. The conclusion concerns uniform endpoint sources, not arbitrary sources
-of the same min-entropy.
+/-- **Sharp monochrome-edge count for odd cycles.** For any finite seed type `S` and any
+family `f` of Boolean colorings of the vertices of the cycle of length $2n+1$ indexed by `S`,
+some vertex `i` satisfies $|S| \le (2n+1)\cdot$ `failures f i`; for nonempty `S` this says the
+edge from `i` to its successor is monochrome under at least a $1/(2n+1)$ fraction of the seeds.
+For the family `color`, indexed by the vertices, every edge is monochrome under exactly one
+seed: `failures color i = 1` for every `i`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. Vadhan defines the
