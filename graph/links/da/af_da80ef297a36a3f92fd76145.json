@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/lock-sharing-systems/global-step.md"}], "id": "af_da80ef297a36a3f92fd76145", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.LockSharing.GlobalStep"}}]}

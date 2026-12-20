@@ -9,8 +9,8 @@ almost surely on $\{D_{t+1} \ne \{0\}\}$ for every $p \in \tilde\Xi_t$.
 ## Depends on
 
 - [Discrete-time utility maximization with utility on the whole real line](discrete-time-utility-maximization-problem.md)
-- [Existence of regular conditional distributions (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
-- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Existence of regular conditional distributions (kernel form)](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/exists-regular-conditional-distribution.md)
+- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Measurability of the affine hull of a conditional support](../one-step-and-dynamic-programming-lemmas/measurability-of-the-affine-hull-of-a-conditional-support.md)
 
 ## Proof depends on

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/session-types/classical-processes-typing/free-name-at.md"}], "id": "af_0af6b2cd92ed540374826343", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ClassicalProcesses.freeNameAt"}}]}

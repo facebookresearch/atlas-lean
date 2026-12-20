@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/function-space-mcmc/invariant-mh-kernel.md"}], "id": "af_d3e6184335d77df0b613fd7f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BayesianInverse.invariant_mhKernel"}}]}

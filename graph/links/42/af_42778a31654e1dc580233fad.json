@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/dynamic-table/table-delete-slots.md"}], "id": "af_42778a31654e1dc580233fad", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DynamicTable.tableDelete_slots"}}]}

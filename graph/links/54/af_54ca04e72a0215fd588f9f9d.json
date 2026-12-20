@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/gamma-functional.md"}], "id": "af_54ca04e72a0215fd588f9f9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GenericChaining.gammaFunctional"}}]}

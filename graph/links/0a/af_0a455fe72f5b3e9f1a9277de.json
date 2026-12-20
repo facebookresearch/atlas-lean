@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/asymptotic-analysis/euler-maclaurin-formula-and-bernoulli-kernels/bernoulli-kernel-continuous.md"}], "id": "af_0a455fe72f5b3e9f1a9277de", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.bernoulliKernel_continuous"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/traced-categories-and-the-int-construction/verification-functors-and-feedback-invariants/comp.md"}], "id": "af_1c1b0bc9a344f7a4bd15d633", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.VerificationFunctor.Triple.comp"}}]}

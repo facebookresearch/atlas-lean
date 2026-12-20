@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/triangle-geometry/shape-parameters-of-triangles/orientation-and-area/signed-area2-eq-area-form.md"}], "id": "af_8861876eb8a1af3861306399", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complex.signedArea2_eq_areaForm"}}]}

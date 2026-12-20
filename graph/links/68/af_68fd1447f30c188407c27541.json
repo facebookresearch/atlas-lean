@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/topological-groups/proper-and-properly-discontinuous-group-actions/exists-subseq-tendsto.md"}], "id": "af_68fd1447f30c188407c27541", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProperSMul.exists_subseq_tendsto"}}]}

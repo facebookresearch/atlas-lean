@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/zeros-of-polynomials/real-roots-of-cubics/card-roots-filter-eq-one-or-three.md"}], "id": "af_8680adb4311e32e80847faee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Polynomial.CubicRootsInInterval.card_roots_filter_eq_one_or_three"}}]}

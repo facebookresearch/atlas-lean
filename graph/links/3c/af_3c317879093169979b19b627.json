@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/chi-boundedness-and-hereditary-graph-classes/perfect-graphs/to-simple-graph.md"}], "id": "af_3c317879093169979b19b627", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.PerfectGraphNPWanted.PerfectGraphInstance.toSimpleGraph"}}]}

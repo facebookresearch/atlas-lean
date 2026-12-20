@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/finite-neighbor-set-of-resolving.md"}], "id": "af_ca7d7054e796576ef9c93828", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.finite_neighborSet_of_resolving"}}]}

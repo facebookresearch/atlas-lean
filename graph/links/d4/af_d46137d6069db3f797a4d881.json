@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/exists-initial-output.md"}], "id": "af_d46137d6069db3f797a4d881", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.OmegaEarlierInputRealizable.exists_initial_output"}}]}

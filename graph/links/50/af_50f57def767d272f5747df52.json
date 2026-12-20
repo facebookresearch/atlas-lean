@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/szemer-di-s-theorem/weighted-szemeredi.md"}], "id": "af_50f57def767d272f5747df52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.Varnavides.weighted_szemeredi"}}]}

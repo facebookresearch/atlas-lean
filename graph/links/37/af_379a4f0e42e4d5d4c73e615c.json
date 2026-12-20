@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/random-graphs/random-walks-on-infinite-graphs/is-transient.md"}], "id": "af_379a4f0e42e4d5d4c73e615c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.TransientHyperbolicGraphTransientSubtreeAMR99Problem0008Wanted.IsTransient"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/fisher-s-geometric-model-of-adaptation/fitness-lt-iff.md"}], "id": "af_f9965a52f7ae833f1b978b53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Classical.FisherGeometric.fitness_lt_iff"}}]}

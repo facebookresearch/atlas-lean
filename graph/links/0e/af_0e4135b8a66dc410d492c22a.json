@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/dynamic-graph/uniform-radius.md"}], "id": "af_0e4135b8a66dc410d492c22a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.TemporalPath.uniform_radius"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/tseitin-eq.md"}], "id": "af_1b876701fc6838efc7152ab8", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.Proposition.tseitin_eq"}}]}

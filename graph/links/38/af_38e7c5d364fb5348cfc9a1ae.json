@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/finrank-diagonal-subalgebra.md"}], "id": "af_38e7c5d364fb5348cfc9a1ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.finrank_diagonalSubalgebra"}}]}

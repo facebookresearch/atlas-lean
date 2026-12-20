@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/tendsto-exp-mul-cable-sum.md"}], "id": "af_ee36061f51fc1abdf8fedbda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CableTimeDependent.tendsto_exp_mul_cableSum"}}]}
