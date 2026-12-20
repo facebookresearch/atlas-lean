@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/catalan-numbers-lattice-paths/motzkin-numbers/humps-and-peaks-in-motzkin-paths/motzkin-prefix-height-snoc-of-le.md"}], "id": "af_af06e4197a9c1572b12ed7ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.motzkinPrefixHeight_snoc_of_le"}}]}

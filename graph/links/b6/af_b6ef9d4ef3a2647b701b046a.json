@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/moore-penrose/moore-penrose.md"}], "id": "af_b6ef9d4ef3a2647b701b046a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.moorePenrose"}}]}

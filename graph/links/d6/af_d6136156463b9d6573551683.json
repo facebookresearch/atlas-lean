@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-total-augmentation-quasi-iso/resolution-zero-target-cell-is-zero.md"}], "id": "af_d6136156463b9d6573551683", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.resolutionZeroTarget_cell_isZero"}}]}

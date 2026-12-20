@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-economic-dispatch-as-a-linear-program/encode-nonneg.md"}], "id": "af_e3460d76e239c2a5428f79ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCDispatchEncoding.encode_nonneg"}}]}

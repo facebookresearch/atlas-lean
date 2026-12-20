@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/global-constraint-propagation/is-gac-binary-iff.md"}], "id": "af_6ad68ecb28eeb32903a3b07d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ArcConsistency.is_gac_binary_iff"}}]}

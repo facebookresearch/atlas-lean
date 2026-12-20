@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/stochastic-epidemic-models/sis-extinction-times-on-finite-graphs/sis-rate-matrix.md"}], "id": "af_75dd68e22d44bcbf07edb368", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.Epidemiology.GraphSISExtinctionTimeWanted.sisRateMatrix"}}]}

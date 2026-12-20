@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/underlying.md"}], "id": "af_c8c60ac65b443f28ecf83b59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.SimplicialGroupHorn.underlying"}}]}

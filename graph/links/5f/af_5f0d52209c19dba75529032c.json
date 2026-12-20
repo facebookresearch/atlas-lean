@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/policy/pending-stack-power-invariants/pending-boundary-power.md"}], "id": "af_5f0d52209c19dba75529032c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.pendingBoundaryPower"}}]}

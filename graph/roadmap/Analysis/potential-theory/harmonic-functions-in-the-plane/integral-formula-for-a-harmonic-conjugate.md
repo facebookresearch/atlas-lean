@@ -11,7 +11,7 @@ Here $u_y(t)$ is evaluated at the point $t+0i$ on the real axis.
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Harmonic conjugate](harmonic-conjugate.md)
 - [Partial derivative](../../function-spaces/sobolev-embedding-theorem/partial-deriv.md)
 - [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)

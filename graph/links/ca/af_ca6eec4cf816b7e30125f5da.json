@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/arrangements-and-duality/incidence.md"}], "id": "af_ca6eec4cf816b7e30125f5da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.PointLineDuality.incidence"}}]}

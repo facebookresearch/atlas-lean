@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/large-deviation-principle/satisfies-ldpat-speed-nat-cast-iff.md"}], "id": "af_8c9488d392e4c0265b8439bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.LargeDeviationPrinciple.satisfiesLDPAtSpeed_natCast_iff"}}]}

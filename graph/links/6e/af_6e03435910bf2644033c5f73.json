@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/accelerated-zeckendorf-game/accel-zeck-move-iff.md"}], "id": "af_6e03435910bf2644033c5f73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.accelZeckMove_iff"}}]}

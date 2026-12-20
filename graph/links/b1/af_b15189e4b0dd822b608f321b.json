@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/infinite-divisibility-regular-variation/truncated-moments-of-regularly-varying-tails/truncated-moment-tendsto.md"}], "id": "af_b15189e4b0dd822b608f321b", "object": [{"location": {"declaration": "MathlibExt.Probability.TruncatedMoment.truncatedMoment_tendsto"}}]}

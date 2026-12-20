@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/claw-free-domination/indep-domination-number-eq.md"}], "id": "af_1c67cc51d54bbe49fbe0e424", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.IsClawFree.indepDominationNumber_eq"}}]}

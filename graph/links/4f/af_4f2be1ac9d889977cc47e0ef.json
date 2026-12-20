@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/categories-of-algebraic-structures/modules/coherence-of-the-native-module-universe-lift/the-composition-of-two-native-module-lif.md"}], "id": "af_4f2be1ac9d889977cc47e0ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.uliftFunctorCompIso"}}]}

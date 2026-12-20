@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/split-degree-coherence/degree-decomposition-iso-normalized-homo.md"}], "id": "af_570f6e50bd677aa619aa1b8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.degreeDecompositionIso_normalizedHomologyProjector"}}]}

@@ -16,7 +16,7 @@ The product denotes the limit of its partial products in increasing order. At a 
 
 ## Depends on
 
-- [Real logarithm](../../elementary-transcendental-functions/real-logarithm/log.md): the logarithm in the definition of the Euler–Mascheroni constant.
+- [Real logarithm](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): the logarithm in the definition of the Euler–Mascheroni constant.
 - [Entire functions](../../../complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md): the extended reciprocal is complex differentiable on the whole plane.
 
 ## Proof depends on

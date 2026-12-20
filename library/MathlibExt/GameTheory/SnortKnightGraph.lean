@@ -11,6 +11,7 @@ module
 public import MathlibExt.GameTheory.SnortAlmostOppositionStrategy
 public import MathlibExt.GameTheory.SnortOppositionStrategy
 import Mathlib.Data.Fin.Rev
+import MathlibExt.GameTheory.SnortBishopGraph
 
 /-!
 # Peaceable Knights
@@ -57,33 +58,6 @@ private theorem knightGraph_adj_iff {n m : ℕ} {x y : Fin n × Fin m} :
   refine ⟨And.right, fun h => ⟨?_, h⟩⟩
   rintro rfl
   simp [R] at h
-
-private theorem intCast_finRev {n : ℕ} (x : Fin n) :
-    (x.rev : ℤ) = (n : ℤ) - ((x : ℤ) + 1) := by
-  simp only [Fin.val_rev, Nat.cast_sub (Nat.succ_le_of_lt x.isLt), Nat.cast_succ]
-
-private theorem abs_finRev_sub_finRev {n : ℕ} (x y : Fin n) :
-    |(x.rev : ℤ) - y.rev| = |(x : ℤ) - y| := by
-  calc
-    |(x.rev : ℤ) - y.rev| = |(y : ℤ) - x| := by
-      rw [intCast_finRev x, intCast_finRev y]
-      congr 1
-      omega
-    _ = _ := abs_sub_comm _ _
-
-private theorem finRev_ne_self_of_even {n : ℕ} (hn : Even n) (x : Fin n) : x.rev ≠ x := by
-  intro h
-  have hx := intCast_finRev x
-  rw [h] at hx
-  obtain ⟨k, hk⟩ := hn
-  omega
-
-private theorem finRev_eq_self_iff_of_odd {n : ℕ} (hn : Odd n) (x : Fin n) :
-    x.rev = x ↔ (x : ℕ) = n / 2 := by
-  rw [← Fin.val_inj]
-  have hx := intCast_finRev x
-  obtain ⟨k, hk⟩ := hn
-  omega
 
 private theorem abs_sub_finRev_ne_one_of_odd {n : ℕ} (hn : Odd n) (x : Fin n) :
     |(x : ℤ) - x.rev| ≠ 1 := by

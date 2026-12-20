@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/conditional-fourier-peak/conditional-peak.md"}], "id": "af_3fde1dd4b16a0da8945864af", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "PeriodicFourierPeak.conditional_peak"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-source-type-colimit/source-type-diagram-iso-hom-naturality.md"}], "id": "af_bcbc73472fa642a32264e89f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.sourceTypeDiagramIso_hom_naturality"}}]}

@@ -1,24 +1,14 @@
 # Divisor formula for the sum of element orders of a cyclic group
 
-For every positive integer $n$,
+Let $C_n$ be a cyclic group of order $n$, where $n$ is a positive integer. Its [sum of element orders](sum-of-element-orders.md) is
 
 $$
 \psi(C_n)=\sum_{d\mid n}d\,\varphi(d),
 $$
 
-where the sum ranges over the positive divisors of $n$ and $\varphi$ is Euler's totient function. For $n=1$, this is $1=1\cdot\varphi(1)$.
+where the sum ranges over the positive divisors of $n$ and $\varphi$ is [Euler's totient function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md). For $n=1$, this is $1=1\cdot\varphi(1)$.
 
-Partition the elements of $C_n$ by their orders: for each divisor $d$ of $n$, exactly $\varphi(d)$ elements have order $d$.
-
-## Depends on
-
-- [Sum of element orders](sum-of-element-orders.md)
-- [Euler's totient function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
-
-## Proof depends on
-
-- [Elements of a given order in a finite cyclic group](../counts-of-elements-of-each-order/cyclic-order-count.md)
-- [Lagrange's theorem](../../group-basics/lagrange-theorem.md)
+By [Lagrange's theorem](../../group-basics/lagrange-theorem.md), every element order divides $n$. For each positive divisor $d$ of $n$, [exactly $\varphi(d)$ elements have order $d$](../counts-of-elements-of-each-order/cyclic-order-count.md).
 
 ## Sources
 

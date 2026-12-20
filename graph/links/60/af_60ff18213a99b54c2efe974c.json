@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/disk-jet-fan/jet-map-uncurry.md"}], "id": "af_60ff18213a99b54c2efe974c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.DiskJetFan.jetMap_uncurry"}}]}

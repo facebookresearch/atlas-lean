@@ -19,5 +19,5 @@ The expected sample sizes are integrals in $[0, \infty]$, so the statement does 
 
 ## Background
 
-- [Optimal stopping and the Snell envelope](../../martingales/optimal-stopping-and-the-snell-envelope/README.md): the variational problem is associated with a Bayesian optimal stopping problem (Peskir and Shiryaev, *Optimal Stopping and Free-Boundary Problems*, 2006, Introduction (B), solved there for the Wiener process in §21).
+- [Optimal stopping and the Snell envelope](../../martingales/optimal-stopping/optimal-stopping-and-the-snell-envelope/README.md): the variational problem is associated with a Bayesian optimal stopping problem (Peskir and Shiryaev, *Optimal Stopping and Free-Boundary Problems*, 2006, Introduction (B), solved there for the Wiener process in §21).
 - [Neyman–Pearson lemma](../neyman-pearson-dominated-two-simple.md): the fixed-sample-size optimality that the Wald–Wolfowitz theorem extends to sequential tests.

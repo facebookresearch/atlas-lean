@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemic-inference-and-testing/multiclass-diagnostic-classification/loss.md"}], "id": "af_a04bf08d3a2e16862d339f60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Diagnostics.MulticlassPrevalence.loss"}}]}

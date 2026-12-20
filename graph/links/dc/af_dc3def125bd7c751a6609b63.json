@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/tomographic-imaging/photon-observation-on-a-finite-ct-design/ct-equal-rates.md"}], "id": "af_dc3def125bd7c751a6609b63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.BiomedicalImaging.PhotonCTInstance.ct_equal_rates"}}]}

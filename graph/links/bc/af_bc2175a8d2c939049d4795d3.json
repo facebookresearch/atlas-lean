@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/presburger-arithmetic-and-real-addition/fischer-rabin-lower-bound-for-real-addition.md"}], "id": "af_bc2175a8d2c939049d4795d3", "object": [{"location": {"declaration": "Cslib.Logic.FischerRabinRealAdditionWanted.fischer_rabin_real_addition"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/integer-bilinear-maps-through-tensors/int-bilinear-of-add.md"}], "id": "af_d256871630b63832790666e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidHom.intBilinearOfAdd"}}]}

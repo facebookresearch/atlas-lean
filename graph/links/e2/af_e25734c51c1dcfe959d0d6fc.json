@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/geometric-adic-galois-operators/field-map.md"}], "id": "af_e25734c51c1dcfe959d0d6fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.GeometricAdicGaloisOperators.fieldMap"}}]}

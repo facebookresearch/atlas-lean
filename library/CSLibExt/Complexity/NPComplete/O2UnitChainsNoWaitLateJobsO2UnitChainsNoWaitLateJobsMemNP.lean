@@ -38,6 +38,7 @@ import Mathlib.Data.List.OfFn
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.SplitIfs
+import CSLibExt.Complexity.NPComplete.TwoMachineFlowShopReleaseDates
 
 /-!
 # NO-WAIT OPEN SHOP `O2|p_ij=1;chains;no-wait|ΣU_i` belongs to NP
@@ -482,14 +483,6 @@ private theorem size_le_of_le {n N : ℕ} (h : n ≤ N) : n.size ≤ N := by
     | succ N ih => rw [pow_succ]; omega
   exact (Nat.size_le_size h).trans (Nat.size_le.mpr hN)
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat, ← normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
-private theorem nat_of_decode {p : List Bool} {n : ℕ} (h : bitDecode (α := ℕ) p = some n) :
-    decodeNat p = n :=
-  Option.some.inj h
-
 private theorem list_encode_length_le {α : Type} [BitstringEncoding α] (as : List α) (L : ℕ)
     (h : ∀ a ∈ as, (bitEncode a).length ≤ L) :
     (bitEncode as).length ≤ as.length * (2 * L + 1) := by
@@ -501,9 +494,6 @@ private theorem list_encode_length_le {α : Type} [BitstringEncoding α] (as : L
     change (delimit (bitEncode a) ++ bitEncode as).length ≤ _
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
     omega
-
-private theorem enc_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (a : α)
-    (b : β) : bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := rfl
 
 private theorem length_certOf_le {x : List Bool} {w : List ℕ} {A : List (ℕ × ℕ)} {K : ℕ}
     (hx : bitDecode x = some ((w, A, K) : Inst)) (hw : WellFormed ((w, A, K) : Inst))
@@ -522,8 +512,8 @@ private theorem length_certOf_le {x : List Bool} {w : List ℕ} {A : List (ℕ �
     rw [BinaryNatEncoding.length_bitEncode]
     exact size_le_of_le ((lf_le w σ j).trans (by omega))
   have hK : K.size ≤ N + 1 := by
-    have := size_decodeNat_le s
-    rw [nat_of_decode hs] at this
+    have := Cslib.Complexity.PolynomialEncoding.NPVerifier.size_decodeNat_le s
+    rw [(Option.some.inj hs : decodeNat _ = _)] at this
     omega
   have hct : ∀ j, ct σ j ≤ 3 * N := fun j => by
     have := ct_le hb j
@@ -575,7 +565,9 @@ private theorem length_certOf_le {x : List Bool} {w : List ℕ} {A : List (ℕ �
     exact (Nat.size_le_size (Nat.sub_le _ _)).trans hK
   have h0 := hS 0
   have h1 := hS 1
-  simp only [certOf, enc_pair, List.length_append, length_delimit]
+  have hpair : ∀ {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (a : α) (b : β),
+      bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := fun _ _ => rfl
+  simp only [hpair, certOf, List.length_append, length_delimit]
   nlinarith [h0, h1, hR, hP, hF, hG, hsl]
 
 /-! ### Canonical binary payloads -/
@@ -684,14 +676,6 @@ private theorem sumEq_total (Kr : List Bool) (P : List ℕ) (sl : ℕ) :
 
 /-! ### Loops over encoded lists -/
 
-private theorem blocks_of_decode' {α : Type} [BitstringEncoding α] {x : List Bool}
-    {as : List α} (h : bitDecode (α := List α) x = some as) :
-    ∃ bs, undelimitBlocks x = some bs ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, hb, List.mapM_eq_some_iff_forall₂.mp hm⟩
-
 private theorem allF_encode {α : Type} [BitstringEncoding α]
     (Q : List Bool → List Bool → Bool) (c : List Bool) (as : List α) :
     allF Q c (bitEncode as) = as.all fun a => Q c (bitEncode a) := by
@@ -734,8 +718,8 @@ private theorem cnt_encode (S : List ℕ) :
 private theorem natAt {xs : List Bool} {as : List ℕ} (h : bitDecode xs = some as)
     (j : List Bool) : decodeNat (frameAt j xs) = as.getD (decodeNat j) 0 := by
   by_cases hj : decodeNat j < as.length
-  · rw [nat_of_decode (frameAt_decode h hj), List.getD_eq_getElem _ _ hj]
-  · obtain ⟨bs, hb, hf⟩ := blocks_of_decode' h
+  · rw [(Option.some.inj (frameAt_decode h hj) : decodeNat _ = _), List.getD_eq_getElem _ _ hj]
+  · obtain ⟨bs, hb, hf⟩ := blocks_of_decode h
     have hl := hf.length_eq
     simp only [frameAt, hb]
     rw [List.getD_eq_default _ _ (by omega), List.getD_eq_default _ _ (by omega)]
@@ -745,17 +729,15 @@ private theorem edge_fields {e : List Bool} {ε : ℕ × ℕ} (h : bitDecode e =
     decodeNat (firstFrame e) = ε.1 ∧ decodeNat (afterFrame e) = ε.2 := by
   obtain ⟨u, v⟩ := ε
   obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  exact ⟨nat_of_decode h₁, nat_of_decode h₂⟩
+  exact ⟨(Option.some.inj h₁ : decodeNat _ = _), (Option.some.inj h₂ : decodeNat _ = _)⟩
 
 /-! ### The check on raw bit strings -/
 
-private def natEqR (a b : List Bool) : Bool := decide (decodeNat a = decodeNat b)
-
 private def natLtR (a b : List Bool) : Bool := decide (decodeNat a < decodeNat b)
 
-private def pNe (_c a b : List Bool) : Bool := !natEqR a b
+private def pNe (_c a b : List Bool) : Bool := !decide (decodeNat a = decodeNat b)
 
-private def pRepEq (wj e : List Bool) : Bool := natEqR e wj
+private def pRepEq (wj e : List Bool) : Bool := decide (decodeNat e = decodeNat wj)
 
 private def pWR (_c wj r : List Bool) : Bool := allF pRepEq wj r
 
@@ -765,9 +747,9 @@ private def pNW (_c s r : List Bool) : Bool := !frameLt s (afterFrame (afterFram
 
 private def pDR (_c d r : List Bool) : Bool := !(frameLt d r && allF pRepEq [] r)
 
-private def pFA (_c f a : List Bool) : Bool := natEqR f (firstFrame a)
+private def pFA (_c f a : List Bool) : Bool := decide (decodeNat f = decodeNat (firstFrame a))
 
-private def pGA (_c g a : List Bool) : Bool := natEqR g (afterFrame a)
+private def pGA (_c g a : List Bool) : Bool := decide (decodeNat g = decodeNat (afterFrame a))
 
 private def ltAllR (u v S0 S1 : List Bool) : Bool :=
   natLtR u (frameAt v S0) && natLtR u (frameAt v S1)
@@ -782,8 +764,6 @@ private def pArc (c a : List Bool) : Bool :=
 
 private def cnt (s : List Bool) : Bool := countCheck false s [true, true]
 
-private def xW (x : List Bool) : List Bool := firstFrame x
-private def xA (x : List Bool) : List Bool := firstFrame (afterFrame x)
 private def xK (x : List Bool) : List Bool := afterFrame (afterFrame x)
 private def wS0 (w : List Bool) : List Bool := firstFrame w
 private def wS1 (w : List Bool) : List Bool := firstFrame (afterFrame w)
@@ -799,13 +779,15 @@ private def wSl (w : List Bool) : List Bool :=
 /-- The check on a raw instance `x` and a raw canonical certificate `w`. -/
 private def mainRaw (x w : List Bool) : Bool :=
   all2 pNe [] (wS0 w) (wS1 w) && (cnt (wS0 w) && (cnt (wS1 w) &&
-  (all2 pDR [] (xW x) (wR w) && (all2 pSR [] (wS0 w) (wR w) &&
+  (all2 pDR [] (firstFrame x) (wR w) && (all2 pSR [] (wS0 w) (wR w) &&
   (all2 pSR [] (wS1 w) (wR w) && (all2 pNW [] (wS0 w) (wR w) &&
   (all2 pNW [] (wS1 w) (wR w) && (all2 pWR [] (wP w) (wR w) &&
   (sumEq (delimit (normalizeNat (xK x)) ++ (wP w ++ delimit (wSl w))) &&
-  (all2 pFA [] (wF w) (xA x) && (all2 pGA [] (wG w) (xA x) &&
+  (all2 pFA [] (wF w) (firstFrame (afterFrame x)) &&
+  (all2 pGA [] (wG w) (firstFrame (afterFrame x)) &&
   (cnt (wF w) && (cnt (wG w) &&
-  allF pArc (delimit (xW x) ++ (delimit (wS0 w) ++ wS1 w)) (xA x))))))))))))))
+  allF pArc (delimit (firstFrame x) ++ (delimit (wS0 w) ++ wS1 w))
+    (firstFrame (afterFrame x)))))))))))))))
 
 private def pCanon (_c p : List Bool) : Bool := isCanon p
 
@@ -830,7 +812,8 @@ private theorem pNe_eq {xs ys : List Bool} {as bs : List ℕ} (hx : bitDecode xs
     (hy : bitDecode ys = some bs) :
     all2 pNe [] xs ys = zipOk (fun a b => !decide (a = b)) as bs :=
   all2_decode (Q := fun a b => !decide (a = b)) hx hy fun _ _ _ _ ha hb => by
-    simp only [pNe, natEqR, nat_of_decode ha, nat_of_decode hb]
+    simp only [pNe, (Option.some.inj ha : decodeNat _ = _),
+        (Option.some.inj hb : decodeNat _ = _)]
 
 private theorem pWR_eq {xs ys : List Bool} {as : List ℕ} {bs : List (List ℕ)}
     (hx : bitDecode xs = some as) (hy : bitDecode ys = some bs) :
@@ -839,13 +822,14 @@ private theorem pWR_eq {xs ys : List Bool} {as : List ℕ} {bs : List (List ℕ)
     fun _ _ a _ ha hb => by
       simp only [pWR]
       exact allF_decode (Q := fun e => decide (e = a)) hb fun _ _ he => by
-        simp only [pRepEq, natEqR, nat_of_decode he, nat_of_decode ha]
+        simp only [pRepEq, (Option.some.inj he : decodeNat _ = _),
+            (Option.some.inj ha : decodeNat _ = _)]
 
 private theorem pSR_eq {xs ys : List Bool} {as : List ℕ} {bs : List (List ℕ)}
     (hx : bitDecode xs = some as) (hy : bitDecode ys = some bs) :
     all2 pSR [] xs ys = zipOk (fun s rep => decide (s < rep.length)) as bs :=
   all2_decode (Q := fun s rep => decide (s < rep.length)) hx hy fun _ _ _ _ ha hb => by
-    simp only [pSR, frameLt_decode hb, nat_of_decode ha]
+    simp only [pSR, frameLt_decode hb, (Option.some.inj ha : decodeNat _ = _)]
 
 private theorem afterFrame_two (R : List ℕ) :
     afterFrame (afterFrame (bitEncode R)) = bitEncode (R.drop 2) := by
@@ -866,7 +850,7 @@ private theorem frameLt_enc (j : List Bool) (R : List ℕ) :
   frameLt_decode (bitDecode_bitEncode R) j
 
 private theorem decodeNat_enc (s : ℕ) : decodeNat (bitEncode s) = s :=
-  nat_of_decode (bitDecode_bitEncode s)
+  (Option.some.inj (bitDecode_bitEncode s) : decodeNat _ = _)
 
 private theorem pNW_eq (S : List ℕ) (R : List (List ℕ)) :
     all2 pNW [] (bitEncode S) (bitEncode R) =
@@ -875,8 +859,6 @@ private theorem pNW_eq (S : List ℕ) (R : List (List ℕ)) :
   simp only [pNW, afterFrame_two, frameLt_enc, decodeNat_enc]
   rfl
 
-private theorem decodeNat_nil : decodeNat [] = 0 := rfl
-
 private theorem pDR_eq {xs ys : List Bool} {as : List ℕ} {bs : List (List ℕ)}
     (hx : bitDecode xs = some as) (hy : bitDecode ys = some bs) :
     all2 pDR [] xs ys =
@@ -884,21 +866,22 @@ private theorem pDR_eq {xs ys : List Bool} {as : List ℕ} {bs : List (List ℕ)
         as bs :=
   all2_decode (Q := fun dj rep => !(decide (dj < rep.length) && rep.all fun e => decide (e = 0)))
     hx hy fun _ _ _ _ ha hb => by
-      simp only [pDR, frameLt_decode hb, nat_of_decode ha]
+      simp only [pDR, frameLt_decode hb, (Option.some.inj ha : decodeNat _ = _)]
       rw [allF_decode (Q := fun e => decide (e = 0)) hb fun _ _ he => by
-        simp only [pRepEq, natEqR, nat_of_decode he, decodeNat_nil]]
+        simp only [pRepEq, (Option.some.inj he : decodeNat _ = _),
+            (decodeNat_eq_zero_iff []).mpr rfl]]
 
 private theorem pFA_eq {xs ys : List Bool} {as : List ℕ} {bs : List (ℕ × ℕ)}
     (hx : bitDecode xs = some as) (hy : bitDecode ys = some bs) :
     all2 pFA [] xs ys = zipOk (fun f a => decide (f = a.1)) as bs :=
   all2_decode (Q := fun f a => decide (f = a.1)) hx hy fun _ _ _ _ ha hb => by
-    simp only [pFA, natEqR, nat_of_decode ha, (edge_fields hb).1]
+    simp only [pFA, (Option.some.inj ha : decodeNat _ = _), (edge_fields hb).1]
 
 private theorem pGA_eq {xs ys : List Bool} {as : List ℕ} {bs : List (ℕ × ℕ)}
     (hx : bitDecode xs = some as) (hy : bitDecode ys = some bs) :
     all2 pGA [] xs ys = zipOk (fun g a => decide (g = a.2)) as bs :=
   all2_decode (Q := fun g a => decide (g = a.2)) hx hy fun _ _ _ _ ha hb => by
-    simp only [pGA, natEqR, nat_of_decode ha, (edge_fields hb).2]
+    simp only [pGA, (Option.some.inj ha : decodeNat _ = _), (edge_fields hb).2]
 
 private theorem pArc_eq {Wr S0r S1r Ar : List Bool} {w S0 S1 : List ℕ}
     {A : List (ℕ × ℕ)} (hW : bitDecode Wr = some w) (h0 : bitDecode S0r = some S0)
@@ -922,9 +905,12 @@ private theorem mainRaw_eq {x : List Bool} {w : List ℕ} {A : List (ℕ × ℕ)
   have dP := bitDecode_bitEncode P
   have dF := bitDecode_bitEncode F
   have dG := bitDecode_bitEncode G
-  simp only [mainRaw, check, xW, xA, xK, wS0, wS1, wR, wP, wF, wG, wSl, enc_pair,
+  have hpair : ∀ {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (a : α) (b : β),
+      bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := fun _ _ => rfl
+  simp only [hpair, mainRaw, check, xK, wS0, wS1, wR, wP, wF, wG, wSl,
     firstFrame_delimit, afterFrame_delimit, cnt, cnt_encode, pNe_eq d0 d1, pDR_eq hW dR,
-    pSR_eq d0 dR, pSR_eq d1 dR, pNW_eq, pWR_eq dP dR, sumEq_total, nat_of_decode hK,
+    pSR_eq d0 dR, pSR_eq d1 dR, pNW_eq, pWR_eq dP dR, sumEq_total,
+        (Option.some.inj hK : decodeNat _ = _),
     pFA_eq dF hA, pGA_eq dG hA, pArc_eq hW d0 d1 hA]
 
 /-! ### Canonical certificates -/
@@ -934,7 +920,7 @@ private theorem canon_list {α : Type} [BitstringEncoding α]
     (hQ : ∀ p a, bitDecode (α := α) p = some a → Q [] p = true → p = bitEncode a)
     {x : List Bool} {as : List α} (h : bitDecode (α := List α) x = some as)
     (hc : allF Q [] x = true) : x = bitEncode as := by
-  obtain ⟨bs, hb, hf⟩ := blocks_of_decode' h
+  obtain ⟨bs, hb, hf⟩ := blocks_of_decode h
   rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb]
   simp only [allF, hb, List.all_eq_true] at hc
   change _ = ((as.map bitEncode).map delimit).flatten
@@ -948,7 +934,7 @@ private theorem canon_list {α : Type} [BitstringEncoding α]
 
 private theorem canon_nat {p : List Bool} {a : ℕ} (h : bitDecode (α := ℕ) p = some a)
     (hc : isCanon p = true) : p = bitEncode a := by
-  rw [eq_encode_of_isCanon hc, nat_of_decode h]
+  rw [eq_encode_of_isCanon hc, (Option.some.inj h : decodeNat _ = _)]
   rfl
 
 private theorem canon_natList {x : List Bool} {as : List ℕ} (h : bitDecode x = some as)
@@ -991,7 +977,9 @@ private theorem canonL_encode (S : List ℕ) : canonL (bitEncode S) = true := by
 
 private theorem canonRaw_encode (c : Cert) : canonRaw (bitEncode c) = true := by
   obtain ⟨S0, S1, R, P, F, G, sl⟩ := c
-  simp only [canonRaw, wS0, wS1, wR, wP, wF, wG, wSl, enc_pair, firstFrame_delimit,
+  have hpair : ∀ {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (a : α) (b : β),
+      bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b := fun _ _ => rfl
+  simp only [hpair, canonRaw, wS0, wS1, wR, wP, wF, wG, wSl, firstFrame_delimit,
     afterFrame_delimit, canonL_encode, Bool.true_and, allF_encode, Bool.and_eq_true,
     List.all_eq_true]
   exact ⟨fun r _ => canonL_encode r, isCanon_encode sl⟩
@@ -1003,7 +991,8 @@ private theorem polyAnd {f g : List Bool → Bool} (hf : IsPolyTime f) (hg : IsP
   combine (· && ·) hf hg
 
 private theorem polyNatEqR {a b : List Bool → List Bool} (ha : IsPolyTime a)
-    (hb : IsPolyTime b) : IsPolyTime fun s => natEqR (a s) (b s) := polyNatEq ha hb
+    (hb : IsPolyTime b) : IsPolyTime fun s => decide (decodeNat (a s) = decodeNat (b s)) :=
+  polyNatEq ha hb
 
 private theorem polyNatLtR {a b : List Bool → List Bool} (ha : IsPolyTime a)
     (hb : IsPolyTime b) : IsPolyTime fun s => natLtR (a s) (b s) := polyNatLt ha hb
@@ -1084,7 +1073,7 @@ private theorem polyMainRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hGs := (((((hW.comp hA).comp hA).comp hA).comp hA).comp hA).comp hF
   have hS := (((((hW.comp hA).comp hA).comp hA).comp hA).comp hA).comp hA
   have hc := polyConst []
-  unfold mainRaw xW xA xK wS0 wS1 wR wP wF wG wSl
+  unfold mainRaw xK wS0 wS1 wR wP wF wG wSl
   exact polyAnd (polyAll2 poly_pNe hc h0 h1) (polyAnd (polyCnt h0) (polyAnd (polyCnt h1)
     (polyAnd (polyAll2 poly_pDR hc hxW hR) (polyAnd (polyAll2 poly_pSR hc h0 hR)
     (polyAnd (polyAll2 poly_pSR hc h1 hR) (polyAnd (polyAll2 poly_pNW hc h0 hR)

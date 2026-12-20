@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/oeis-a120424/even-terms-half-density.md"}], "id": "af_df634ea9a5e021491fad874b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA120424Wanted.evenTermsHalfDensity"}}]}

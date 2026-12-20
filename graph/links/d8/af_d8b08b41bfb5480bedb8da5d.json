@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/solid-earth-geophysics/airy-isostasy/airy-root-pressure-eq-signed.md"}], "id": "af_d8b08b41bfb5480bedb8da5d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.airy_root_pressure_eq_signed"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/restriction-homology/restriction-cycles-iso-at.md"}], "id": "af_ca94d7ebf4c92d9dff53b1ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.restrictionCyclesIsoAt"}}]}

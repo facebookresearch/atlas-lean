@@ -2,6 +2,9 @@
 
 Ergodic theory studies measure-preserving transformations and their statistical behaviour: ergodic averages, recurrence, mixing and the structure of measure-preserving actions.
 
+- [Empirical measures of orbit segments](empirical-measures-of-orbit-segments/README.md)
+- [Ergodic transformations](ergodic-transformations/README.md)
+- [Nonsingular transformations](nonsingular-transformations/README.md)
 - [Ergodic theorems and ergodic averages](ergodic-theorems-and-averages/README.md)
 - [Factors of Bernoulli shifts](factors-of-bernoulli-shifts/README.md)
 - [Bernoulli targets and future tails](bernoulli-targets-and-future-tails/README.md)

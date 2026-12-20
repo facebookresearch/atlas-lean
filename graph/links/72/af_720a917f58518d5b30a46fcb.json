@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/reroot-at-eq-none-of-not-mem.md"}], "id": "af_720a917f58518d5b30a46fcb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.rerootAt_eq_none_of_not_mem"}}]}

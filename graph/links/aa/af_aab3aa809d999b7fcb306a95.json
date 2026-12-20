@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/term-rewriting/completion/is-subterm.md"}], "id": "af_aab3aa809d999b7fcb306a95", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.StrictEncompassmentWanted.IsSubterm"}}]}
