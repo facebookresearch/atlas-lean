@@ -15,6 +15,7 @@ variables.
 - [S-polynomials of a Gröbner basis reduce to zero](s-polynomial-remainder-eq-zero.md)
 - [Buchberger's criterion](is-groebner-basis-of-s-polynomial.md)
 - [Lexicographic order and final segments of variables](lex-le-vanish.md)
+- [Restricted Gröbner fans](restricted-groebner-fans/README.md)
 - [Elimination Theorem](elimination.md)
 - [Monomial order](monomial-order.md)
 - [Realizing initial ideals by positive weights](realizing-initial-ideals-by-positive-weights/README.md)
