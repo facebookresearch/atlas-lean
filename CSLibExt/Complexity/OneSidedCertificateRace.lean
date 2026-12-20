@@ -212,12 +212,12 @@ theorem optimal_mix (p q a c mix : ℚ) (hp : 0 < p) (hq : 0 < q) (ha : 0 ≤ a)
   · dsimp [u, z]; field_simp; ring
 
 /-- **Minimax abstention at a fixed horizon.**
-For positive success guarantees `p,q` with `p≤1`, no rational mixing value has a smaller
-worst-side `N`-round miss bound than the equalizing choice: its bound is $(1-pq/(p+q))^N$.
-This is a miss probability, not a wrong verdict.
+For positive success guarantees `p,q` with `p≤1`, every rational mixing value has worst-side
+`N`-round miss bound at least $(1-pq/(p+q))^N$. This is a miss probability, not a wrong
+verdict.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.3, p. 41. This quantitative finite-horizon optimum is not part of the exercise
+§2.5, Problem 2.3, p. 41. This quantitative finite-horizon bound is not part of the exercise
 statement. -/
 theorem minimax_horizon (p q mix : ℚ) (hp : 0 < p) (hq : 0 < q) (hp' : p ≤ 1) (N : ℕ) :
     (1 - p * q / (p + q)) ^ N ≤ max ((1 - mix * p) ^ N) ((1 - (1 - mix) * q) ^ N) := by
