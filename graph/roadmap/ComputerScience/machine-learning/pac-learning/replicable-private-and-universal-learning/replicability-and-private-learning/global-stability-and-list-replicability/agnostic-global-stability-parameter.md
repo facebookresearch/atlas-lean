@@ -13,4 +13,4 @@ The sample has product law $D^n$, with the empty sample for $n=0$. Measures of a
 ## Sources
 
 - `library/CSLibExt/MachineLearning/PACLearning/GlobalStability.lean`, `agnosticGlobalStabilityParameter`: the definition with excess error for all distributions.
-- Z. Chase, S. Moran and A. Yehudayoff, [*Replicability and Stability in Learning*](https://arxiv.org/pdf/2304.03757v2), arXiv:2304.03757v2 (2023), §2.1, Definition 2, and §3.4, pp. 4 and 9: the realizable parameter and the question of agnostic stability, not this definition. [FOCS 2023 edition, *Stability and Replicability in Learning*](https://doi.org/10.1109/FOCS57990.2023.00148) (not read; unverified).
+- Z. Chase, S. Moran and A. Yehudayoff, [*Replicability and Stability in Learning*](https://arxiv.org/pdf/2304.03757v2), arXiv:2304.03757v2 (2023), §2.1, Definition 2, and §3.4, pp. 4 and 9 (not read; unverified): the realizable parameter and the question of agnostic stability, not this definition. [FOCS 2023 edition, *Stability and Replicability in Learning*](https://doi.org/10.1109/FOCS57990.2023.00148) (not read; unverified).
