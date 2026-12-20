@@ -19,9 +19,9 @@ Write a natural number with binary expansion $w$ (no leading zeros, zero written
 
 ## Depends on
 
-- [Linear-constraint loops](linear-constraint-loops.md)
-- [Rational polyhedron](is-rational-polyhedron.md)
-- [Integer points](integer-points.md)
+- [Linear-constraint loops](../linear-constraint-loops.md)
+- [Rational polyhedron](../is-rational-polyhedron.md)
+- [Integer points](../integer-points.md)
 
 ## Proof depends on
 

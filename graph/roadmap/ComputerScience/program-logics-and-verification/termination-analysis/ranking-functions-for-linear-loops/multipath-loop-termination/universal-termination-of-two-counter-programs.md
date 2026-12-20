@@ -7,7 +7,7 @@ The program alone is input. As a coding convention, write the instruction count 
 ## Depends on
 
 - [Valid executions of counter programs with separate tests](valid-counter-program-executions.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

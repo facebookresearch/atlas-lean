@@ -14,7 +14,7 @@ The halt label contributes no path. The paths as displayed in the survey have no
 ## Depends on
 
 - [Valid executions of counter programs with separate tests](valid-counter-program-executions.md)
-- [Linear-constraint loops](linear-constraint-loops.md)
+- [Linear-constraint loops](../linear-constraint-loops.md)
 - [Termination problems for multipath linear-constraint loops](multipath-termination-problems.md)
 
 ## Proof depends on

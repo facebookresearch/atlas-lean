@@ -12,7 +12,7 @@ Only the named counter changes in the first two cases. A test changes no counter
 
 The convention here allows an empty list, with the halt label alone. With no counters only that list is possible.
 
-This model differs from [One step of a counter machine](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/counter-step.md), whose labels start at $0$, whose decrement leaves a zero register at $0$, and whose test jumps on zero and otherwise falls through to the next label.
+This model differs from [One step of a counter machine](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/counter-step.md), whose labels start at $0$, whose decrement leaves a zero register at $0$, and whose test jumps on zero and otherwise falls through to the next label.
 
 ## Depends on
 

@@ -21,13 +21,13 @@ The source's claims beyond the statement above. For a single affine path, in con
 
 ## Depends on
 
-- [Linear-constraint loops](linear-constraint-loops.md)
+- [Linear-constraint loops](../linear-constraint-loops.md)
 - [Termination problems for multipath linear-constraint loops](multipath-termination-problems.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Universal termination of two-counter programs is undecidable](universal-termination-of-two-counter-programs.md)
 - [Multipath loop associated to a counter program](counter-program-multipath-loop.md) (guarded version)
 
