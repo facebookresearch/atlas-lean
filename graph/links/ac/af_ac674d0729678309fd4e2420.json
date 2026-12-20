@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/divisible-resource-allocation/allocation-of-total-bid-eq-zero.md"}], "id": "af_ac674d0729678309fd4e2420", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.Kelly.Model.allocation_of_totalBid_eq_zero"}}]}

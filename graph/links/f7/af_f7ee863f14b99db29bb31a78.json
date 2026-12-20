@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/sum-symm-mul-antisymm-eq-zero-and-sum-bi.md"}], "id": "af_f7ee863f14b99db29bb31a78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "sum_symm_mul_antisymm_eq_zero_and_sum_bianchi_mul_antisymm_eq_zero"}}]}

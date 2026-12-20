@@ -1,6 +1,7 @@
 # Restriction, induction and coinduction of representations
 
 - [Inducing a one-dimensional character as a left ideal of the group algebra](induced-linear-character-as-a-left-ideal.md)
+- [Clifford theory](clifford-theory/README.md)
 - [Tensor Pow Obj Positive Carrier Equiv](tensor-pow-obj-positive-carrier-equiv.md)
 - [Res Tensor Iso](res-tensor-iso.md)
 - [Res Functor Core Monoidal](res-functor-core-monoidal.md)

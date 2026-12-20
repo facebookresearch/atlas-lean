@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/bipower-variation-jump-robust-realized-quadratic/bipower-variation.md"}], "id": "af_e7044af2daea646189b421d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.bipowerVariation"}}]}

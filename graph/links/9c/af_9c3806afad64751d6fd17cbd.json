@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/bootstrap-and-the-mallows-metric/bootstrap/tendsto-empirical-var.md"}], "id": "af_9c3806afad64751d6fd17cbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Bootstrap.tendsto_empiricalVar"}}]}

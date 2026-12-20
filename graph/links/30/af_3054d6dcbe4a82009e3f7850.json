@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/closed-range-theorem/is-closed-range-adjoint-iff.md"}], "id": "af_3054d6dcbe4a82009e3f7850", "object": [{"location": {"declaration": "ContinuousLinearMap.isClosed_range_adjoint_iff"}}]}

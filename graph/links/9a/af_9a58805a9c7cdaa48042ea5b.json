@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/replicable-private-and-universal-learning/is-learner.md"}], "id": "af_9a58805a9c7cdaa48042ea5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.UniversalLearning.IsLearner"}}]}

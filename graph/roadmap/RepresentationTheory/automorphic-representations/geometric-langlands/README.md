@@ -10,3 +10,7 @@ The moduli stack Bun_G of principal G-bundles and Weil's adelic uniformization, 
 - [Arinkin–Gaitsgory categorical geometric Langlands conjecture](categorical-geometric-langlands-conjecture.md)
 - [Fargues–Fontaine curve and classification of G-bundles by B(G)](fargues-fontaine-curve-and-bun-g-classification.md)
 - [Fargues–Scholze geometrization of the local Langlands correspondence](fargues-scholze-geometrization-of-local-langlands.md)
+- [Derived prestack of de Rham local systems](derived-de-rham-local-systems.md)
+- [Stack of singularities of a quasi-smooth derived Artin stack](stack-of-singularities.md)
+- [Global nilpotent cone for de Rham local systems](de-rham-global-nilpotent-cone.md)
+- [Ind-coherent sheaves with global nilpotent singular support](ind-coherent-nilpotent-support.md)

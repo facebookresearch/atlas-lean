@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/symmetrical-components-of-three-phase-systems/phase-b-eq.md"}], "id": "af_1f141af330c52455db8fbc2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.SymmetricalComponentCoordinates.phaseB_eq"}}]}

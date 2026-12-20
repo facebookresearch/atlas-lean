@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/operator-bidual/operator-bidual-retraction-op-norm-le.md"}], "id": "af_4827ebb47533ec279ae2fde2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.operatorBidualRetractionOpNorm_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/conversions-between-bit-string-encodings/normalize-nat-run-frame.md"}], "id": "af_260ed17b253f8e102b29bdb6", "object": [{"location": {"declaration": "Cslib.Complexity.PolynomialEncoding.normalizeNat_run_frame"}}]}

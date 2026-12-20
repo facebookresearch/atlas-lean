@@ -13,7 +13,7 @@ $\frac{1}{N}\mathbb{E}\operatorname{tr} X_N^{2k}$, where $X_N = Y_N/\sqrt{N}$ fo
 Wigner matrix $Y_N$ whose entries are centred with variance one: the equivalence classes, under
 relabelling of the letters, of the contributing Wigner words are in bijection with noncrossing
 pair partitions (Anderson, Guionnet and Zeitouni, Proposition 2.1.11), and the count matches [the
-semicircle moments](../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/integral-pow-semicircle-real-eq-card-non.md).
+semicircle moments](../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/integral-pow-semicircle-real-eq-card-non.md).
 
 ## Informally uses
 

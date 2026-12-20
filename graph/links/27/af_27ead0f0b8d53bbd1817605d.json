@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/cache-invariant-of-cache-ok.md"}], "id": "af_27ead0f0b8d53bbd1817605d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.cacheInvariant_of_cacheOK"}}]}

@@ -10,7 +10,7 @@ Suppose $q=Q\circ\exp$ for a nonzero Laurent polynomial $Q$, and $q(z)=0$. Let $
 ## Proof depends on
 
 - [Tube criterion for directional hyperbolicity](tube-criterion-for-hyperbolicity.md)
-- [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
+- [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
 
 ## Sources
 

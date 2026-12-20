@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/mul-vec-transpose-inv-mul-vec-min-norm.md"}], "id": "af_d3b92c9022f39763a566b71a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.mulVec_transpose_inv_mulVec_min_norm"}}]}

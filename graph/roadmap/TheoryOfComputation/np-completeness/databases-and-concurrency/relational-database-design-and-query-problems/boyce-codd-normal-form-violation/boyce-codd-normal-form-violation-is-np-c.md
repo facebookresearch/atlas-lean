@@ -16,7 +16,7 @@ The proof has two independent parts: [BOYCE-CODD NORMAL FORM VIOLATION belongs t
 - [BOYCE-CODD NORMAL FORM VIOLATION belongs to NP](boyce-codd-normal-form-violation-mem-np.md)
 - [SAT reduces to BOYCE-CODD NORMAL FORM VIOLATION](sat-dec-poly-many-one-red-boyce-codd-nor.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

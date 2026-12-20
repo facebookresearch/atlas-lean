@@ -8,17 +8,17 @@ Let $G$ and $H$ be finitely generated groups with finite generating sets $S$ and
 - [Growth function of a generating family](../growth-of-groups/growth.md)
 - [Quasi-isometric embedding](../../../Geometry/metric-geometry/coarse-geometry/quasi-isometries/is-quasi-isometric-embedding.md)
 - [Finitely generated group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
-- [Quasi-isometric finitely generated groups](../word-metrics-and-quasi-isometries/quasi-isometric-finitely-generated-groups.md)
+- [Quasi-isometric finitely generated groups](../actions-and-coarse-geometry/quasi-isometric-groups/quasi-isometric-finitely-generated-groups.md)
 
 ## Proof depends on
 
 - [Quasi-isometric embedding](../../../Geometry/metric-geometry/coarse-geometry/quasi-isometries/is-quasi-isometric-embedding.md)
-- [Change of finite generating set is bi-Lipschitz](../word-metrics-and-quasi-isometries/exists-word-length-bilipschitz.md), for different generating sets of one group
+- [Change of finite generating set is bi-Lipschitz](../actions-and-coarse-geometry/comparing-generating-sets/exists-word-length-bilipschitz.md), for different generating sets of one group
 - [Quasi-isometry is symmetric](../../../Geometry/metric-geometry/coarse-geometry/quasi-isometries/symm.md), for an embedding back when $G$ and $H$ are quasi-isometric
 
 ## Background
 
-- [Polynomial growth is a quasi-isometry invariant](../growth-of-groups/of-quasi-isometric-embedding.md): the special case of polynomial growth.
+- [Polynomial growth is a quasi-isometry invariant](generators-and-growth-functions/of-quasi-isometric-embedding.md): the special case of polynomial growth.
 
 ## Sources
 

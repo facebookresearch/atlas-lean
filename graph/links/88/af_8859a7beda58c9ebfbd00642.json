@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/multiparty-number-on-forehead-communication/forehead-majority-parity/local.md"}], "id": "af_8859a7beda58c9ebfbd00642", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Communication.MajorityParity.Local"}}]}
