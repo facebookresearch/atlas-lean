@@ -31,6 +31,19 @@ In particular the quartic coefficient of $AM\lambda_1$ is nonpositive. It is zer
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
 - [Parseval's identity on the circle](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
 
+## Expansion
+
+A good expansion links:
+
+- the one-dimensional characterisation of $H^1((0,L))$: a real function lies in it if and only if it has an absolutely continuous representative with square-integrable derivative (no page yet);
+- the change to the resistance coordinate $s$, which turns the cell problem with phase $\theta$ into $y'=w$, $-w'=AM\lambda\,m\,y$ on $[0,1]$ with the same phase conditions (no page yet);
+- the variational characterisation of the lowest cell eigenvalue: the quotient attains its infimum over the phase-$\theta$ class, and every minimizer is a cell eigenfunction (no page yet);
+- the trace equation: the transfer matrix of $y'=w$, $-w'=z\,m\,y$ over $[0,1]$ has determinant one, so its trace is $2\cos\theta$ at $z=AM\lambda_1(\theta)$ (no page yet);
+- the expansion of that trace as $2-z+\bigl(\frac1{12}-V\bigr)z^2+O(|z|^3)$ for $|z|\le1$ (no page yet);
+- [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md);
+- [Stability of Hill's equation from its discriminant](stability-of-hill-s-equation-from-its-discriminant.md);
+- [Parseval's identity on the circle](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=25), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §1.4.1, Example 1.4.1, (1.4.1), printed p. 15, for the string equation with tension and density (constant there); §4.2.1, Example 4.2.5, printed pp. 134–135, for quasiperiodic conditions on a cell.
