@@ -82,11 +82,10 @@ variable {R S : Type*} (K L : Type*)
   [IsIntegralClosure S R L] [FiniteDimensional K L] [Algebra.IsSeparable K L]
 
 /-- A primitive field generator in the integral closure with separable
-reduced minimal polynomial proves local unramifiedness. This retains the
-nonzero-prime hypothesis of the source; integral-ring generation is not
-required. -/
+reduced minimal polynomial proves local unramifiedness at any prime ideal `P`
+(nonzero prime is not required; integral-ring generation is not required). -/
 theorem isUnramifiedAt_of_separable_minpoly
-    (P : Ideal S) [P.IsPrime] (_hP : P ≠ ⊥) (x : S)
+    (P : Ideal S) [P.IsPrime] (x : S)
     (hx : Algebra.adjoin K {algebraMap S L x} = ⊤)
     (hsep : ((minpoly R x).map (Ideal.Quotient.mk (P.under R))).Separable) :
     IsUnramifiedAt R P := by
@@ -124,11 +123,11 @@ theorem isUnramifiedAt_of_separable_minpoly
 `Algebra.isUnramifiedAt_of_separable_minpoly`. The supplied integral closure
 need not be a canonical representation of the integral elements. -/
 theorem isUnramifiedAt_of_separable_minpoly_of_isIntegral
-    (P : Ideal S) [P.IsPrime] (hP : P ≠ ⊥) (x : L)
+    (P : Ideal S) [P.IsPrime] (x : L)
     (hx : IsIntegral R x) (hgen : Algebra.adjoin K {x} = ⊤)
     (hsep : ((minpoly R x).map (Ideal.Quotient.mk (P.under R))).Separable) :
     IsUnramifiedAt R P := by
-  apply isUnramifiedAt_of_separable_minpoly K L P hP
+  apply isUnramifiedAt_of_separable_minpoly K L P
     (IsIntegralClosure.mk' S x hx)
   · simpa only [IsIntegralClosure.algebraMap_mk'] using hgen
   · rwa [← IsIntegralClosure.algebraMap_mk' S x hx,

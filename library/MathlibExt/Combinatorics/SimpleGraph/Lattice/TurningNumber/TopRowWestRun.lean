@@ -56,7 +56,7 @@ theorem top_arrival_west (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 
 /-- A west step on the top row is followed by a west or a south step, and stays on the top row. -/
 theorem top_west_next (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     (hreflexfree : ∀ i : Fin n, d (i + 1) - d i = 0 ∨ d (i + 1) - d i = 1)
-    {M v : Fin n} (_hmax : ∀ j : Fin n, (pos d j).2 ≤ (pos d M).2)
+    {M v : Fin n}
     (hv : (pos d v).2 = (pos d M).2) (hw : d v = 2) :
     (pos d (v + 1)).2 = (pos d M).2 ∧ (d (v + 1) = 2 ∨ d (v + 1) = 3) := by
   have hhoriz : isHorizEdge (d v) := Or.inr hw
@@ -122,7 +122,7 @@ theorem exists_west_run_end (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i)
       (fun i hi => hJmin i (by omega))
   have hKtop : (pos d (M + (Nat.cast K : Fin n))).2 = (pos d M).2 := by rw [hrunpos]
   have hKwest : d (M + (Nat.cast K : Fin n)) = 2 := hJmin K (by omega)
-  have hnext := top_west_next d hclosed hreflexfree hmax hKtop hKwest
+  have hnext := top_west_next d hclosed hreflexfree hKtop hKwest
   have hcases := hnext.2
   rw [← hidx] at hcases
   rcases hcases with h | h
