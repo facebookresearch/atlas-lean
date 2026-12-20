@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/is-open.md"}], "id": "af_964e973fa6c5e08113eeb448", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.IsContinuousSubharmonicOn.isOpen"}}]}

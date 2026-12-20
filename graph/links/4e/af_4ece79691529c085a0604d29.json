@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/public-functional-correctness-of-listsort/list-sort-reverse-correct.md"}], "id": "af_4ece79691529c085a0604d29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.listSort_reverse_correct"}}]}

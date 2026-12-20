@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/heuchenne-roots/fundamental-2.md"}], "id": "af_eecf6038045c83d6cf213384", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Digraph.LineRoot.fundamental"}}]}

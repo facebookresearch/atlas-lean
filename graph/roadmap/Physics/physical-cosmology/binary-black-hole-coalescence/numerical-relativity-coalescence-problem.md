@@ -22,6 +22,9 @@ The outputs are the modes $\mathfrak h_{\ell m}(u)$, the radiated energy and lin
 ## Depends on
 
 - [Einstein field equation with matter and cosmological constant](../general-relativity-foundations/einstein-equation-with-matter.md): the field equation of item 1, here in its vacuum case $\mathrm{Ric}(g) = 0$ with $\Lambda = 0$ and $T = 0$
+- [Choquet-Bruhat–Geroch maximal globally hyperbolic development](../../relativity-and-mathematical-physics/causal-hierarchy-and-einstein-cauchy-problem/choquet-bruhat-geroch-maximal-globally-hyperbolic-development.md)
+- [Vacuum Einstein constraint equations on a spacelike slice](../../relativity-and-mathematical-physics/causal-hierarchy-and-einstein-cauchy-problem/einstein-constraint-equations.md)
+- [Asymptotically flat manifolds and ADM mass](../../relativity-and-mathematical-physics/positive-mass-and-black-hole-stability/asymptotically-flat-initial-data-and-adm-mass.md)
 
 ## Proof depends on
 
@@ -29,7 +32,7 @@ None.
 
 ## Expansion
 
-This node is to be broken down: the existence of a maximal globally hyperbolic development does not by itself establish a global waveform or late-time convergence to Kerr. Waveforms for specified binary initial data are computed numerically. Pages a good expansion adds: the constraint equations and the conformal method; Bowen–York and puncture data; local well-posedness of the vacuum Einstein equations in harmonic gauge (Choquet-Bruhat) and existence of a maximal globally hyperbolic development (Choquet-Bruhat–Geroch); propagation of the constraints under the evolution; the Newman–Penrose scalar $\Psi_4$ and its relation to the transverse-traceless strain in the far zone, connecting to [plane gravitational waves in linearized gravity](../plane-gravitational-waves-in-linearized-gravity.md); the flux formulas for energy and momentum; and the convergence and error-budget conventions of numerical evolutions. Its outputs feed the [radiated energy balance](radiated-energy-and-remnant-mass-bound.md) and the [ringdown model](damped-kerr-ringdown-model.md); its input regime begins where the [leading-order chirp](leading-order-quadrupole-chirp.md) ceases to apply.
+This node is to be broken down: the existence of a maximal globally hyperbolic development does not by itself establish a global waveform or late-time convergence to Kerr. Waveforms for specified binary initial data are computed numerically. Pages a good expansion adds: the conformal method; Bowen–York and puncture data; local well-posedness of the vacuum Einstein equations in harmonic gauge (Choquet-Bruhat); propagation of the constraints under the evolution; the Newman–Penrose scalar $\Psi_4$ and its relation to the transverse-traceless strain in the far zone, connecting to [plane gravitational waves in linearized gravity](../plane-gravitational-waves-in-linearized-gravity.md); the flux formulas for energy and momentum; and the convergence and error-budget conventions of numerical evolutions. Its outputs feed the [radiated energy balance](radiated-energy-and-remnant-mass-bound.md) and the [ringdown model](damped-kerr-ringdown-model.md); its input regime begins where the [leading-order chirp](leading-order-quadrupole-chirp.md) ceases to apply.
 
 ## Sources
 

@@ -10,11 +10,8 @@ Every normal unimodal logic $L$ with $\mathbf{vB}\subseteq L\subseteq\mathbf{ID}
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Link Theorem 5.1, whose specialization forces $\Box\Diamond\top\to\Box\bot$ to be valid in every $\mathcal V$-BAO validating $\mathbf{vB}$. Link Lemma 2.3, which gives both $\mathbf{vB}\subseteq\mathbf{ID}$ and failure of that formula on the van Benthem frame.
+- [A completely additive operator under a Löb-type bound](van-benthem-interval-v-incomplete-proof/additive-operator-under-a-loeb-bound.md)
+- [The van Benthem axiom on the van Benthem frame](van-benthem-interval-v-incomplete-proof/van-benthem-axiom-on-the-van-benthem-frame.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/propositional-strips-semantics/apply-eq-delete-first-of-disjoint.md"}], "id": "af_e08e5c9761cd251eeb3952f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.Strips.Operator.apply_eq_deleteFirst_of_disjoint"}}]}

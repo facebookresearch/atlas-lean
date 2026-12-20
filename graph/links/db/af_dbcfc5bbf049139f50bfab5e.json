@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/face-chomp-involution/fixed-complex.md"}], "id": "af_dbcfc5bbf049139f50bfab5e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FaceChompInvolution.fixedComplex"}}]}

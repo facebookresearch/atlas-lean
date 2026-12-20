@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/valid-invariant-erase-key-with-cost.md"}], "id": "af_5c9bfd7bedeec55d7d6dd26d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Tree.validInvariant_eraseKeyWithCost"}}]}

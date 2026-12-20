@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/normal-form-of-orthogonal-transformations/is-rotation-block.md"}], "id": "af_b88e925663f17e60fe111bd3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearIsometryEquiv.IsRotationBlock"}}]}

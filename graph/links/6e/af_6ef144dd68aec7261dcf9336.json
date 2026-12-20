@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-t/denotational-semantics-of-system-t/denote-eq-2.md"}], "id": "af_6ef144dd68aec7261dcf9336", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemT.Steps.denote_eq"}}]}

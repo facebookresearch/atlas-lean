@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/hodge-realization/betti-de-rham-resolution.md"}], "id": "af_cc8dff3c643ec8465a9bc361", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.HodgeRealization.BettiDeRhamResolution"}}]}

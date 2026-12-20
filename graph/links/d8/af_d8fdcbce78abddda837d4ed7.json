@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/tr-iff.md"}], "id": "af_d8fdcbce78abddda837d4ed7", "object": [{"location": {"declaration": "Cslib.Automata.TwoWayDFA.tr_iff"}}]}

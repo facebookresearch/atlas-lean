@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist-nonneg.md"}], "id": "af_1f4e8d9005a103d44cea1b81", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.HellingerDistance.hellingerDist_nonneg"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/categories-of-elements-and-composable-arrows/equiv-of-iso.md"}], "id": "af_3cd8c2ac9da32c627a976f37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.Elements.equivOfIso"}}]}

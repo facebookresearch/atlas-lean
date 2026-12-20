@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-systems/os-resource-management/entry-address.md"}], "id": "af_5fecd2fefa698cd175343e9c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.PagedAddressTranslation.PageTable.entryAddress"}}]}

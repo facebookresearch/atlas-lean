@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/convex-hull-algorithms/sorting-reduces-to-the-planar-convex-hull-problem.md"}], "id": "af_5d982310397bc80a4259ed99", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.sortingReducesToPlanarConvexHull"}}]}
