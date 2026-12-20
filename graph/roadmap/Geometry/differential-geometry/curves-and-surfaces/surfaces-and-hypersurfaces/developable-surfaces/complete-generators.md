@@ -17,7 +17,7 @@ If there is a rank-one point, lift its complete unit-speed ruling to the Euclide
 
 ## Proof depends on
 
-- [Straight coordinates on a rank-one patch](principal-rulings.md) (the two smooth principal line fields have distinct eigenvalues here; taking local first integrals of the transverse fields gives the required coordinates)
+- [Straight coordinates on a rank-one patch](straight-coordinates-on-a-rank-one-patch.md) (the two smooth principal line fields have distinct eigenvalues here; taking local first integrals of the transverse fields gives the required coordinates)
 - [Bending the plane with one axis kept straight](straight-axis.md) (the chord estimates need preservation of path lengths, not injectivity)
 - [The implicit function theorem for taking a transverse section](../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 
