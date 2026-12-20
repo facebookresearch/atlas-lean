@@ -137,8 +137,11 @@ private lemma dyadic_tower (K : IntermediateField ℚ L) (hk : finrank ℚ K = 2
   exact ((Nat.Prime.dvd_mul Nat.prime_three).mp dvd).resolve_left (by decide)
 
 /-- **Every dyadic prime of the twenty-third cyclotomic field is nonprincipal.**
-Its relative ideal norm to the quadratic subfield is the eleventh power of a prime whose
-class has order three. In particular, three divides the order of each dyadic prime class.
+Let $E = \mathbb Q(\zeta_{23})$. There is a subfield $K$ of $E$ of degree two over $\mathbb Q$
+containing a square root of $-23$ such that, for every prime $P$ of the ring of integers of $E$
+lying over $2$, the relative ideal norm of $P$ to $K$ is the eleventh power of the contraction
+of $P$ to the ring of integers of $K$, three divides the order of the ideal class of $P$, and
+$P$ is not principal. Moreover, three divides the class number of $E$.
 
 Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf),
 v3.08, Chapter VI, worked example under “Class numbers of cyclotomic fields”, p. 101. The
