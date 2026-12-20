@@ -1,6 +1,6 @@
 # Independent set games
 
-Let $X$ be a [finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md) with vertex set $\mathcal V(X)$, and let $t$ be a positive integer. Write $[t]=\{1,2,\ldots,t\}$. The $t$-independent set game for $X$ is the [two-prover one-round game](../../../../TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md) with question set $[t]$ for both players, answer set $\mathcal V(X)$, and predicate
+Let $X$ be a [finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md) with vertex set $\mathcal V(X)$, and let $t$ be a positive integer. Write $[t]=\{1,2,\ldots,t\}$. The $t$-independent set game for $X$ is the [two-prover one-round game](../../../../TheoryOfComputation/computational-complexity/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md) with question set $[t]$ for both players, answer set $\mathcal V(X)$, and predicate
 
 $$
 V:[t]\times[t]\times\mathcal V(X)\times\mathcal V(X)\longrightarrow\{0,1\}.
@@ -25,7 +25,7 @@ where $\delta_{i,j}$ equals $1$ if $i=j$ and $0$ otherwise. Write $(X,t)$ for th
 ## Depends on
 
 - [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
-- [Two-prover one-round game and its value](../../../../TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
+- [Two-prover one-round game and its value](../../../../TheoryOfComputation/computational-complexity/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
 
 ## Proof depends on
 

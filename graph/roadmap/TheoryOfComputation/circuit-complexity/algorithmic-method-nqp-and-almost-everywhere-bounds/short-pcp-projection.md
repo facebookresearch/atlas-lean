@@ -13,7 +13,7 @@ Start from a quasi-linear-size PCP of proximity for circuit satisfiability based
 
 ## Proof depends on
 
-- [The PCP theorem: NP = PCP(O(log n), O(1))](../../pcp-and-inapproximability/pcp-theorem.md)
+- [The PCP theorem: NP = PCP(O(log n), O(1))](../../computational-complexity/pcp-and-inapproximability/pcp-theorem.md)
 
 ## Sources
 

@@ -24,7 +24,7 @@ If $\psi:\mathcal{M}_{\mathrm{SDP}}\to\mathrm{Pol}(\Gamma)$ exists, a feasible S
 
 - [Minions, minion homomorphisms and pp-constructions](../finite-domain-csp-dichotomy/minions-minion-homomorphisms-pp-constructions.md)
 - [The polymorphism minion Pol(A,B) of a promise template](polymorphism-minion-of-a-promise-template.md)
-- [The basic SDP relaxation of a generalized CSP](../../../../pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/basic-sdp-relaxation.md)
+- [The basic SDP relaxation of a generalized CSP](../../../../computational-complexity/pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/basic-sdp-relaxation.md)
 
 ## Proof depends on
 

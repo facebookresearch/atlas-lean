@@ -18,16 +18,16 @@ Factor the Barak–Brandão–Harrow–Kelner–Steurer–Zhou result into three
 ## Depends on
 
 - [Sums-of-Squares proof system](../../../Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sums-of-squares-proof-system.md)
-- [The small-set expansion hypothesis](../../pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/small-set-expansion-hypothesis.md)
-- [The Unique Games Conjecture](../../pcp-and-inapproximability/pcp-constructions/the-unique-games-conjecture.md)
-- [Khot–Vishnoi integrality gaps for unique games and cut problems](../../pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/khot-vishnoi-gap.md)
+- [The small-set expansion hypothesis](../../computational-complexity/pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/small-set-expansion-hypothesis.md)
+- [The Unique Games Conjecture](../../computational-complexity/pcp-and-inapproximability/pcp-constructions/the-unique-games-conjecture.md)
+- [Khot–Vishnoi integrality gaps for unique games and cut problems](../../computational-complexity/pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/khot-vishnoi-gap.md)
 
 ## Proof depends on
 
 - [Sums-of-Squares proof system](../../../Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sums-of-squares-proof-system.md)
-- [The small-set expansion hypothesis](../../pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/small-set-expansion-hypothesis.md)
-- [The Unique Games Conjecture](../../pcp-and-inapproximability/pcp-constructions/the-unique-games-conjecture.md)
-- [Khot–Vishnoi integrality gaps for unique games and cut problems](../../pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/khot-vishnoi-gap.md)
+- [The small-set expansion hypothesis](../../computational-complexity/pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/small-set-expansion-hypothesis.md)
+- [The Unique Games Conjecture](../../computational-complexity/pcp-and-inapproximability/pcp-constructions/the-unique-games-conjecture.md)
+- [Khot–Vishnoi integrality gaps for unique games and cut problems](../../computational-complexity/pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/khot-vishnoi-gap.md)
 
 ## Sources
 

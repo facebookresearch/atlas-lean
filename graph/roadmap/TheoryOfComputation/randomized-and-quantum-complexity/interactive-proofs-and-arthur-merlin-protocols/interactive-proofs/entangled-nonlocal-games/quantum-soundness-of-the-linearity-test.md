@@ -9,7 +9,7 @@ Consistency with Bob, who cannot tell which of his strings is checked, makes Ali
 ## Depends on
 
 - [Entangled strategies and the entangled value of a game](entangled-strategies-and-entangled-value.md)
-- [Blum–Luby–Rubinfeld linearity test](../../../../pcp-and-inapproximability/property-testing-linearity-and-dictator-tests/blum-luby-rubinfeld-linearity-test/blr-test.md)
+- [Blum–Luby–Rubinfeld linearity test](../../../../computational-complexity/pcp-and-inapproximability/property-testing-linearity-and-dictator-tests/blum-luby-rubinfeld-linearity-test/blr-test.md)
 
 ## Sources
 

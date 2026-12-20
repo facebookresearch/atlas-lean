@@ -15,7 +15,7 @@ Reduce from gap Set Cover: each element of the universe becomes an output whose 
 
 ## Proof depends on
 
-- [Lund–Yannakakis–Feige: Set Cover is NP-hard to approximate within every constant](../../pcp-and-inapproximability/approximation-hardness-of-classical-problems/set-cover-hardness-of-approximation.md)
+- [Lund–Yannakakis–Feige: Set Cover is NP-hard to approximate within every constant](../../computational-complexity/pcp-and-inapproximability/approximation-hardness-of-classical-problems/set-cover-hardness-of-approximation.md)
 
 ## Sources
 
