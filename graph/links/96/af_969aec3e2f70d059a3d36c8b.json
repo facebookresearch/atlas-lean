@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/is-colimit-of-underlying-marking.md"}], "id": "af_969aec3e2f70d059a3d36c8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.isColimitOfUnderlyingMarking"}}]}

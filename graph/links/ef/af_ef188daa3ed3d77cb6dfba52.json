@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/minkowski-sums/minkowski-sum-of-two-convex-polygons.md"}], "id": "af_ef188daa3ed3d77cb6dfba52", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.MinkowskiPolygons.minkowskiConvexPolygons_spec"}}]}

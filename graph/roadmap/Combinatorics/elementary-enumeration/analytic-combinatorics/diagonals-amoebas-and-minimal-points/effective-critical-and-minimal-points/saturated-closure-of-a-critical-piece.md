@@ -8,7 +8,7 @@ The direction coordinates remain free in this closure. For a finite union of suc
 
 ## Depends on
 
-- [Projective space](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/proj-space.md)
+- [Projective space](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/degrees-intersections-and-resultants/b-zout-s-theorem/proj-space.md)
 - [Critical point at infinity in a fixed direction](critical-point-at-infinity.md)
 
 ## Proof depends on

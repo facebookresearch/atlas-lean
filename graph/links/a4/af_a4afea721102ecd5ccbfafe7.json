@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/inequivalence-of-simple-functions/tokens.md"}], "id": "af_a4afea721102ecd5ccbfafe7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.InequivalenceOfSimpleFunctions.SimpleExpr.tokens"}}]}

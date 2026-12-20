@@ -2,7 +2,7 @@
 
 Finite satisfiability is undecidable for two-variable logic with counting over finite structures with two strict linear orders, arbitrarily many unary predicates and at most two further binary predicates.
 
-**Theorem (Charatonik and Witkowski).** Let $<_1$ and $<_2$ be distinct binary predicate symbols. Let $L_*$ be the set of [C²](two-variable-logic-and-its-counting-extension.md) sentences whose symbols are $<_1$, $<_2$, unary predicate symbols and further binary predicate symbols, the sentences of $\mathrm{C}^2(*, *, \{<_1, <_2\})$, and let $L_2 \subseteq L_*$ be the set of those that use at most two binary predicate symbols besides $<_1$ and $<_2$, the sentences of $\mathrm{C}^2(*, 2, \{<_1, <_2\})$. A sentence is *finitely satisfiable* here when it has a finite model in which $<_1$ and $<_2$ are [strict total orders](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md) and the other symbols are interpreted arbitrarily. Then:
+**Theorem (Charatonik and Witkowski).** Let $<_1$ and $<_2$ be distinct binary predicate symbols. Let $L_*$ be the set of [C²](two-variable-logic-and-its-counting-extension.md) sentences whose symbols are $<_1$, $<_2$, unary predicate symbols and further binary predicate symbols, the sentences of $\mathrm{C}^2(*, *, \{<_1, <_2\})$, and let $L_2 \subseteq L_*$ be the set of those that use at most two binary predicate symbols besides $<_1$ and $<_2$, the sentences of $\mathrm{C}^2(*, 2, \{<_1, <_2\})$. A sentence is *finitely satisfiable* here when it has a finite model in which $<_1$ and $<_2$ are [strict total orders](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md) and the other symbols are interpreted arbitrarily. Then:
 
 1. the set of finitely satisfiable sentences of $L_*$ is not decidable; and
 2. the set of finitely satisfiable sentences of $L_2$ is not decidable.
@@ -20,7 +20,7 @@ The source's claims beyond the statement above. Its abstract (p. 1) says that fi
 ## Depends on
 
 - [Two-variable logic and its counting extension](two-variable-logic-and-its-counting-extension.md)
-- [Strict total order](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

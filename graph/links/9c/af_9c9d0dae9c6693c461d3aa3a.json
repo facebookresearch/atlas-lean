@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/kahn-process-networks/eq-of-of-stream-le.md"}], "id": "af_9c9d0dae9c6693c461d3aa3a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Foundations.Semantics.Kahn.Stream.eq_of_ofStream_le"}}]}

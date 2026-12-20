@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/normal-forms-and-cnf-transformations/tseitin-transformation/is-gate.md"}], "id": "af_1f6233ad9a02aa85f05708ea", "object": [{"location": {"declaration": "Cslib.Algorithms.SAT.Tseitin.IsGate"}}]}

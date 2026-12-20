@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/lucas-critique/policy-outcome-eq-reduced-coeff.md"}], "id": "af_a02c8446b2e63e7136e4a885", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.PolicyInvariance.policyOutcome_eq_reducedCoeff"}}]}

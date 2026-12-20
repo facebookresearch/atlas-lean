@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/binomial-coefficients/choose-sub-one-dvd-mul-iff.md"}], "id": "af_acac3df4da5e8042be262961", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.choose_sub_one_dvd_mul_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/grammars-and-regular-expressions/substitute.md"}], "id": "af_8446524dc272a78430ce28f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.RegularExpressionSubstitution.substitute"}}]}

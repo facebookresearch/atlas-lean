@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/rational-hodge-structures/pure-hodge-structure.md"}], "id": "af_e76f0c2e88f4b0a375c87a0a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.RationalHodgeStructures.PureHodgeStructure"}}]}

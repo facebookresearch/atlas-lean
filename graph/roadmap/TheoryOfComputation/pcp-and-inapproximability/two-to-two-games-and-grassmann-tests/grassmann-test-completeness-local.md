@@ -19,7 +19,7 @@ For each linear function $g$ consider the set $S_g = \{L : F[L] = g|_L\}$. Passi
 
 ## Proof depends on
 
-- [Non-expanding sets in the Grassmann graph (Khot–Minzer–Safra)](../../../GraphTheory/algebraic-graph-theory/part-01/grassmann-graphs/theorem-1-12.md)
+- [Non-expanding sets in the Grassmann graph (Khot–Minzer–Safra)](../../../GraphTheory/algebraic-graph-theory/strongly-regular-graphs-and-classical-families/grassmann-graphs/theorem-1-12.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/commutative/comp-apply.md"}], "id": "af_716daac8f0c33d4708ff70ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommCStarAlgCat.comp_apply"}}]}

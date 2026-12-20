@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/differential-privacy-lower-bounds/private-mechanisms-guess-few-bits.md"}], "id": "af_21c822e11702004da3fcfc6f", "object": [{"location": {"declaration": "CSLibExt.Privacy.DifferentialPrivacy.expectedBitAgreement_le"}}]}

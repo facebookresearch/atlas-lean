@@ -10,7 +10,7 @@ $$\frac{1}{[K : \mathbb{Q}]} \widehat{\deg} \bigl( \varepsilon_P^* \overline{\ma
 \hat h_L(P),$$
 
 where $\widehat{\deg}$ is the
-[arithmetic degree](../../../arakelov-geometry/arithmetic-intersection-numbers.md) of a hermitian line
+[arithmetic degree](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md) of a hermitian line
 bundle on $\operatorname{Spec} \mathcal{O}_K$ and $\hat h_L$ is the normalized
 [Néron–Tate height](../../abelian-arithmetic-heights/neron-tate-height.md)
 attached to $L$.
@@ -28,7 +28,7 @@ fonction thêta de Riemann*, Compositio Math. 75 (1990), 203–217.
 - [Moret-Bailly models and MB number fields](moret-bailly-model.md)
 - [The Néron–Tate height of an abelian variety over a number field](../../abelian-arithmetic-heights/neron-tate-height.md),
   for $\hat h_L$
-- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-numbers.md),
+- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md),
   for $\widehat{\deg}$
 - [Abelian Scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md)
 

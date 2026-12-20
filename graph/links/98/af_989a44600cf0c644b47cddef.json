@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/grammars-and-regular-expressions/is-symbol.md"}], "id": "af_989a44600cf0c644b47cddef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.EDOLGrammarNonEmptiness.IsSymbol"}}]}

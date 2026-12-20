@@ -12,7 +12,7 @@ Let $(K_i)_{i\in I}$ be a family of fields. With coordinatewise operations the r
 
 - [Ideal tests for absolute flatness](ideal-tests.md)
 - [Absolute flatness via primes and local fields](prime-localizations.md)
-- [Ideal of a ring](../ideal.md)
+- [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
 
 ## Expansion
 

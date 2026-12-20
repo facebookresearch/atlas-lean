@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/tree-width/not-order-gt-of-card-le.md"}], "id": "af_83dc2a80bb43304036273321", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsBramble.not_orderGT_of_card_le"}}]}

@@ -8,7 +8,7 @@ Then $X$ is a complex analytic subvariety of $U$, but the same set $X$ is not an
 
 ## Depends on
 
-- [Is Analytic Set](../../../../AlgebraicGeometry/hodge-theory/analytic-cycle-pairings/is-analytic-set.md)
+- [Is Analytic Set](../../../../AlgebraicGeometry/hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/analytic-cycle-pairings/is-analytic-set.md)
 - [Analytic On Nhd iff differentiable On of finite Dimensional](../holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-iff-differentiable-on-of.md): holomorphic means complex differentiable on the ambient open set.
 - [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): on $U$ the function $(z,w)\mapsto w-\exp(1/z)$ is holomorphic and its zero set is exactly $X$.
 

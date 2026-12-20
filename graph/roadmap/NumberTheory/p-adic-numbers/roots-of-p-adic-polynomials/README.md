@@ -16,3 +16,4 @@ Roots of polynomials over p-adic and complete nonarchimedean fields: Hensel lift
 - [An isolated root disc retains its total multiplicity under small monic perturbations](ultrametric-root-cluster.md)
 - [Roots of Gauss's quintic in the 241-adic integers](value-fibers-of-gausss-quintic-over-the241-adic/README.md)
 - [p-adic valuations of polynomials](p-adic-valuations-of-polynomials/README.md)
+- [Hensel lifting under a strict derivative bound](hensel-lifting-under-a-strict-derivative-bound/README.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/abelian-groups/the-kernels-of-a-pairing-into-by-counting/ker-flip-eq-of-nat-card-le.md"}], "id": "af_914bd8eb008c24e89eb034d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidHom.ker_flip_eq_of_natCard_le"}}]}
