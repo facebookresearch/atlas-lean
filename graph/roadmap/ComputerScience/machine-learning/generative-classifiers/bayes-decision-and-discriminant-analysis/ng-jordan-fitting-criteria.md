@@ -8,11 +8,11 @@ For the formal error comparison, $h_{\mathrm{Dis}}$ minimizes empirical 0-1 risk
 
 ## Depends on
 
-- [Concept class of affine halfspaces](../../pac-learning/sample-complexity-and-combinatorial-dimensions/vc-dimension-of-affine-halfspaces/halfspace-class.md)
+- [Concept class of affine halfspaces](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/vc-dimension-of-affine-halfspaces/halfspace-class.md)
 - [The 0-1 loss as an abstract loss](../../pac-learning/risk-of-the-0-1-loss/zero-one-loss.md)
 - [Empirical risk](../../generalization-bounds-and-concentration/empirical-risk.md)
 - [Empirical risk minimizer](../../pac-learning/empirical-risk-minimization/is-erm.md)
-- [Conditional likelihood of the logistic model](../../../../Probability/statistical-estimation/likelihood-and-maximum-likelihood-estimators/logistic-and-softmax-regression/likelihood.md)
+- [Conditional likelihood of the logistic model](../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/logistic-and-softmax-regression/likelihood.md)
 - [Negative log-likelihood of logistic regression](../../supervised-learning/logistic-regression-and-support-vector-machines/logistic-nll.md)
 
 ## Proof depends on

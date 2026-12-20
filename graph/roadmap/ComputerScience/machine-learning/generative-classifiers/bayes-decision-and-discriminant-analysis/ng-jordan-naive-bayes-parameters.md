@@ -35,7 +35,7 @@ The zero mean for an absent class is a convention for the statistic. The pooled 
 ## Depends on
 
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Parameters of a categorical naive Bayes model](../naive-bayes-classifiers/params.md)
 - [Class count](../naive-bayes-classifiers/class-count.md)
 - [Feature-value count in a class](../naive-bayes-classifiers/feat-count.md)
@@ -46,7 +46,7 @@ The zero mean for an absent class is a convention for the statistic. The pooled 
 - [Within-class scatter matrix](../gaussian-discriminant-analysis/scatter.md)
 - [Likelihood in Gaussian discriminant analysis](../gaussian-discriminant-analysis/likelihood.md)
 - [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 

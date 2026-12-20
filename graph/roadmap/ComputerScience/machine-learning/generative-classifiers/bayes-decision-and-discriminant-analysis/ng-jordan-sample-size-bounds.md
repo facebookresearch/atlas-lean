@@ -28,19 +28,19 @@ For each result, establish a training event of probability at least $1-\delta$ f
 - [Pooled covariance estimate](../gaussian-discriminant-analysis/mle-cov.md)
 - [Class sample means](../gaussian-discriminant-analysis/mle-mean.md)
 - [Label-dependent mass near the naive Bayes threshold](ng-jordan-margin-mass.md)
-- [Concept class of affine halfspaces](../../pac-learning/sample-complexity-and-combinatorial-dimensions/vc-dimension-of-affine-halfspaces/halfspace-class.md)
+- [Concept class of affine halfspaces](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/vc-dimension-of-affine-halfspaces/halfspace-class.md)
 - [Empirical risk minimizer](../../pac-learning/empirical-risk-minimization/is-erm.md)
 - [Empirical risk](../../generalization-bounds-and-concentration/empirical-risk.md)
 - [Expected risk](../../generalization-bounds-and-concentration/risk.md)
 - [The 0-1 loss as an abstract loss](../../pac-learning/risk-of-the-0-1-loss/zero-one-loss.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 
 ## Proof depends on
 
-- [VC dimension of affine halfspaces](../../pac-learning/sample-complexity-and-combinatorial-dimensions/vc-dimension-of-affine-halfspaces/halfspace-class-vc-dim.md)
-- [Exponential bound on the growth function](../../pac-learning/sample-complexity-and-combinatorial-dimensions/growth-function-and-sauer-closed-form/growth-function-le-exp-pow.md)
-- [Vapnik-Chervonenkis inequality: uniform convergence from the growth function](../../pac-learning/sample-complexity-and-combinatorial-dimensions/vc-sample-complexity-and-epsilon-nets/vapnik-chervonenkis-inequality.md) for the binary cube only.
+- [VC dimension of affine halfspaces](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/vc-dimension-of-affine-halfspaces/halfspace-class-vc-dim.md)
+- [Exponential bound on the growth function](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/growth-function-and-sauer-closed-form/growth-function-le-exp-pow.md)
+- [Vapnik-Chervonenkis inequality: uniform convergence from the growth function](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/vc-sample-complexity-and-epsilon-nets/vapnik-chervonenkis-inequality.md) for the binary cube only.
 - [Empirical risk minimization under a uniform deviation bound](../../generalization-bounds-and-concentration/risk-le-add-two-mul-of-forall-abs-sub-le.md)
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
 - [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)

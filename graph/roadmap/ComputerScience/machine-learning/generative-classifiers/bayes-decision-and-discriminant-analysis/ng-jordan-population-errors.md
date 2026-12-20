@@ -13,7 +13,7 @@ This is Proposition 1 of Ng and Jordan for the naive Bayes pair, with the error 
 - [Naive Bayes parameters for binary and bounded continuous inputs](ng-jordan-naive-bayes-parameters.md)
 - [Naive Bayes log odds and the strict decision threshold](ng-jordan-naive-bayes-score.md)
 - [Generative and discriminative fitting criteria](ng-jordan-fitting-criteria.md)
-- [Concept class of affine halfspaces](../../pac-learning/sample-complexity-and-combinatorial-dimensions/vc-dimension-of-affine-halfspaces/halfspace-class.md)
+- [Concept class of affine halfspaces](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/vc-dimension-of-affine-halfspaces/halfspace-class.md)
 - [Expected risk](../../generalization-bounds-and-concentration/risk.md)
 - [The 0-1 loss as an abstract loss](../../pac-learning/risk-of-the-0-1-loss/zero-one-loss.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
