@@ -56,23 +56,21 @@ private theorem net {n : ℕ} {r q l u v p w d f b h : ℕ → ℝ} {A B : ℝ}
   have ea := same z hz; rw [cut.1,cut.2] at ea; linarith only [ea,same i hi]
 
 /-- **Two extreme break tests certify all compatible simultaneous shutdowns.**
-Consider a ring of at least three positions with nonnegative holding floors and both
-traffic prices nonnegative. A cumulative imbalance $d$ returns to its initial value
-after one lap and increases through each position by supply minus demand. Pick minimum
-and maximum boundaries of $d$, both among the $n$ distinct boundaries. If a feasible
-plan can close each of those boundaries separately, then any chosen boundary $z<n$
-has a feasible plan closing precisely the boundaries with imbalance $d_z$. Moreover,
-any feasible plan closing $z$ can close only boundaries with that value. Thus all the
-shutdown sites may be imposed at once within one level, with the two original budgets.
-The proof does not need the three-position minimum or nonnegative holding floors;
-these specify the ring and mass conventions.
+Consider a ring of $n$ positions with both traffic prices nonnegative. A cumulative
+imbalance $d$ returns to its initial value after one lap and increases through each
+position by supply minus demand. Pick minimum and maximum boundaries of $d$, both among
+the $n$ distinct boundaries. If a feasible plan can close each of those boundaries
+separately, then any chosen boundary $z<n$ has a feasible plan closing precisely the
+boundaries with imbalance $d_z$. Moreover, any feasible plan closing $z$ can close only
+boundaries with that value. Thus all the shutdown sites may be imposed at once within one
+level, with the two original budgets.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan measures eventwise changes of a law. The
 simultaneous-shutdown certificate with directional budgets is proved here. -/
-theorem certificate (n : ℕ) (_ring : 3 ≤ n) (r q l u v p w d : ℕ → ℝ) (A B : ℝ)
+theorem certificate (n : ℕ) (r q l u v p w d : ℕ → ℝ) (A B : ℝ)
     (loop : d n = d 0) (drift : ∀ i < n, d (i + 1) - d i = r i - q i)
-    (prices : ∀ i < n, 0 ≤ p i ∧ 0 ≤ w i) (_floor : ∀ i < n, 0 ≤ l i)
+    (prices : ∀ i < n, 0 ≤ p i ∧ 0 ≤ w i)
     (lo hi : ℕ) (sites : lo < n ∧ hi < n)
     (bounds : ∀ i ≤ n, d lo ≤ d i ∧ d i ≤ d hi)
     (low : ∃ f b h, fits n r q l u v p w A B f b h ∧ f lo = 0 ∧ b lo = 0)
