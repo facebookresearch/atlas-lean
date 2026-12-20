@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/modes-of-operation-counter-mode-and-cbc/ctr-prf-rand-le.md"}], "id": "af_eebf07f41424ce3b00d21963", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.ctr_prfRand_le"}}]}

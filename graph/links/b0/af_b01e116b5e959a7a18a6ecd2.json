@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/real-time-scheduling/deadline-driven-scheduling/active-iff.md"}], "id": "af_b01e116b5e959a7a18a6ecd2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Scheduling.RealTime.JobSchedule.active_iff"}}]}

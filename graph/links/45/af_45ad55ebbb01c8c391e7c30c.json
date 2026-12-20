@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/derived-algebraic-geometry/quasi-coherent-sheaves/derived-scalar-unit-models/unit-hom-iso.md"}], "id": "af_45ad55ebbb01c8c391e7c30c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DerivedScalarUnitModels.unitHomIso"}}]}

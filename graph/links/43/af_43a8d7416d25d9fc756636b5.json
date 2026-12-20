@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/weight/left-square-star.md"}], "id": "af_43a8d7416d25d9fc756636b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.ScalarWeight.leftSquare_star"}}]}

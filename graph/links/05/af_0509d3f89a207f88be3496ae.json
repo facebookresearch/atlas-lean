@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/total-progeny-and-the-hitting-time-theorem/nat-cast-mul-hitting-weight.md"}], "id": "af_0509d3f89a207f88be3496ae", "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.natCast_mul_hittingWeight"}}]}

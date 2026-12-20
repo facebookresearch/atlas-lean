@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/arithmetic-progressions-of-primes/chi-truncated-fourier-approx.md"}], "id": "af_e394f1bc167a2dd1ec725551", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.GreenTao.chi_truncated_fourier_approx"}}]}

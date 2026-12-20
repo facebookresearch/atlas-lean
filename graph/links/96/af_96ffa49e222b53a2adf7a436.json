@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/constant-group-schemes/group-of-iso-constant.md"}], "id": "af_96ffa49e222b53a2adf7a436", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.groupOfIsoConstant"}}]}

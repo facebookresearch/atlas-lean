@@ -61,7 +61,7 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 /-! ### The check on decoded instances -/
 
 /-- The certificate: the value `e` of the variable `y_v` for pairs `(v, e)`. -/
-private abbrev Certificate := List (ℕ × ℕ)
+abbrev Certificate := List (ℕ × ℕ)
 
 /-- An argument term `u` takes the value `e`: `(v, e) ∈ T` for the variable `y_v`, and `e = c`
 for the domain element `c`. -/
@@ -498,7 +498,7 @@ private theorem length_certificateOf_le (atoms : List (ℕ × List (Bool × ℕ)
       List.map_cons, List.sum_cons] at ih ⊢
     omega
 
-private theorem length_encode_pairs_le (T : Certificate) (a b : ℕ)
+theorem length_encode_pairs_le (T : Certificate) (a b : ℕ)
     (h : ∀ p ∈ T, p.1.size ≤ a ∧ p.2.size ≤ b) :
     (bitEncode T).length ≤ T.length * (4 * a + 2 * b + 3) := by
   induction T with

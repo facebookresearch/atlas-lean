@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/wright-fisher-markov-chain/wright-fisher-kernels/kernel.md"}], "id": "af_45a3f8ce2c809a346a80e16e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.WrightFisherKernel.kernel"}}]}

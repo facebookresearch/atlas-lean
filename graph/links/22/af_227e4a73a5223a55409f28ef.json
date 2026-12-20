@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/the-archimedean-metric-of-a-complex-weierstrass/covolume-eq-of-lattice-eq-smul.md"}], "id": "af_227e4a73a5223a55409f28ef", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.covolume_eq_of_lattice_eq_smul"}}]}

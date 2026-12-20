@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/matroid-intersection-theorem/family-packing.md"}], "id": "af_fd8fed4bb4f4816bf774d4e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matroid.SeparatePackingCovering.FamilyPacking"}}]}

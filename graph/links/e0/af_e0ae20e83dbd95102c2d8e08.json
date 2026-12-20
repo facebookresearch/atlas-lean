@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/direct-connect/gate-name-surjective.md"}], "id": "af_e0ae20e83dbd95102c2d8e08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.DirectConnect.gateName_surjective"}}]}

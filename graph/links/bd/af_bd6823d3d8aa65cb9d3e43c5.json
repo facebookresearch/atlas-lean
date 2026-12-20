@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/oeis-a379240/first-occurrence-restricted-growth.md"}], "id": "af_bd6823d3d8aa65cb9d3e43c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA379240Wanted.firstOccurrenceRestrictedGrowth"}}]}

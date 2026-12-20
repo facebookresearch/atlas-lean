@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-game-algorithms/zielonka-solve.md"}], "id": "af_b5049f9a36d4f31ec3cc7812", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.ZielonkaSolverWanted.zielonkaSolve"}}]}

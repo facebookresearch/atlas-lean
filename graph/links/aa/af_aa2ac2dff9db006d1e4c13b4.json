@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/trunc-getransition/trunc-getransition-f-comp-trunc-gexiso-o.md"}], "id": "af_aa2ac2dff9db006d1e4c13b4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.truncGETransition_f_comp_truncGEXIsoOpcycles_hom"}}]}

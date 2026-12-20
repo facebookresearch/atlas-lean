@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/taxonomic-classifier-evaluation/exists-training-prefix.md"}], "id": "af_e318ddf5034ba2d4d618edc3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Bioinformatics.TaxonomicEvaluation.exists_training_prefix"}}]}

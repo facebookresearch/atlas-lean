@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/order-sortedness-and-occurrence-level-stability/bool-strict-weak-order.md"}], "id": "af_a67be39e74b85b1a5926227d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.BoolStrictWeakOrder"}}]}

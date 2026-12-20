@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/regular-element-ext/coefficient-right-cokernel-map.md"}], "id": "af_4c1bad3a19305dccf642a72a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RegularElement.coefficientRightCokernelMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/entropy-and-mutual-information/chow-liu-trees/sum-mul-table-law-of-parent.md"}], "id": "af_83287aed59c2ec4352915533", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.DependenceForest.sum_mul_tableLaw_of_parent"}}]}

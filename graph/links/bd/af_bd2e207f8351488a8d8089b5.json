@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/gini-coefficient/gini-smul-of-sum-pos.md"}], "id": "af_bd2e207f8351488a8d8089b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Inequality.gini_smul_of_sum_pos"}}]}

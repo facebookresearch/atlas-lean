@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-syntax/not-mem-term-symbols-var.md"}], "id": "af_e4b45658f08c9c6453b0a628", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.FOL.notMem_termSymbols_var"}}]}

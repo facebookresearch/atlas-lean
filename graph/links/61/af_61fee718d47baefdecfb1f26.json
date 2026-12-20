@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-iterates-step-estimate.md"}], "id": "af_61fee718d47baefdecfb1f26", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.PicardIterationWanted.picard_iterates_step_estimate"}}]}
