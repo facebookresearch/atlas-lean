@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/multi-head-finite-automata/letter-bounded-language-with-distinct-letters.md"}], "id": "af_f0789079015095d29bcd12b1", "object": [{"location": {"declaration": "Cslib.Language.IsDistinctLetterBounded"}}]}
