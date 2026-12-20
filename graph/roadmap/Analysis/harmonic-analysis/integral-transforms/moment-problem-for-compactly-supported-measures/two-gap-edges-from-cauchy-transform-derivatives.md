@@ -25,6 +25,19 @@ In particular $l_n<0<r_n$ eventually. Thereafter $c+1/l_n$ increases (non-strict
 
 - [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md): determines a compactly supported measure from all moments; the two convergent bounds here can be formed from finite derivative data.
 
+## Expansion
+
+A good expansion links:
+
+- Holomorphy of $F$ off the support, with the Taylor coefficients $m_k=\int(t-c)^{-k-2}\,d\mu(t)$ at $c$ (no page yet).
+- The transformed measure $\nu$, image of $(t-c)^{-2}\,d\mu$ under $t\mapsto(t-c)^{-1}$: $m_k$ are its moments, it is concentrated on $[(a-c)^{-1},(b-c)^{-1}]$ and charges every neighbourhood of both ends (no page yet).
+- $l_n$ and $r_n$ as extrema of the polynomial Rayleigh quotient $\int sP^2\,d\nu/\int P^2\,d\nu$ over degree at most $n$, attained also for singular $H_n$ (no page yet).
+- The lemma that these polynomial Rayleigh quotients approach the top of the support of a compactly supported measure (no page yet).
+- Exactness for finitely supported $\mu$ and non-attainment for infinitely supported $\mu$ (no page yet).
+- Definition of the support of a Borel measure on $\mathbb R$ and of a weighted image measure (no pages yet).
+- [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md)
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=124), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.2, (3.61)–(3.62), printed p. 112, for measure support and the Borel transform. The main result is derived here.
