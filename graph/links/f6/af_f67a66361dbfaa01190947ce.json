@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity/fracminhash-sketching/is-local.md"}], "id": "af_f67a66361dbfaa01190947ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.LocalKmerSelectionDensity.IsLocal"}}]}

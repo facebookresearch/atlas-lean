@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/compact-riesz-representations/signed-integral-dual-signed-riesz-measur.md"}], "id": "af_b430ce2c0e685594a7c99a69", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.signedIntegralDual_signedRieszMeasure"}}]}

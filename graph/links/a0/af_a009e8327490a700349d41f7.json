@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/affine-evaluator-obstruction/nand-slice-error-count.md"}], "id": "af_a009e8327490a700349d41f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.XorEvaluator.nand_slice_error_count"}}]}

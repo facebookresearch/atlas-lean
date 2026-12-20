@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/interval-temporal-logics/not-holds-strict-self.md"}], "id": "af_2545ae007bb6738bbcbbe0d5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.HalpernShohamHorn.Relation.not_holds_strict_self"}}]}

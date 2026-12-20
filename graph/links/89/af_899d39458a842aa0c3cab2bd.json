@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/stot-has-deriv-at.md"}], "id": "af_899d39458a842aa0c3cab2bd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Thermodynamics.stot_hasDerivAt"}}]}

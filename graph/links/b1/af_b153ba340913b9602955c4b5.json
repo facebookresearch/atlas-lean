@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/hausdorff-moment-problem/weighted-diff-prod-pow.md"}], "id": "af_b153ba340913b9602955c4b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HausdorffMomentsWanted.Analysis.weighted_diff_prod_pow"}}]}

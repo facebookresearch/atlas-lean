@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/haplotype-assembly-and-phasing/when-an-erroneous-majority-defeats-minimum-error/site-errors.md"}], "id": "af_c9ef01575fc363d12150f12c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Haplotyping.ReadData.siteErrors"}}]}

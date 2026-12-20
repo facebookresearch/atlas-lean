@@ -12,16 +12,16 @@ Here $O(t^{-1/5})$ denotes an error bounded in absolute value by $C t^{-1/5}$ fo
 ## Depends on
 
 - [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the displayed integrals use the real parameter.
-- [Real logarithm](../../elementary-transcendental-functions/real-logarithm/log.md): the real logarithm is taken only at positive arguments.
-- [Real power of a real number](../../elementary-transcendental-functions/real-powers/rpow.md): the bases of the real powers are positive.
-- [Real square root](../../elementary-transcendental-functions/real-square-root/sqrt.md): the leading coefficient uses the nonnegative square root.
+- [Real logarithm](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): the real logarithm is taken only at positive arguments.
+- [Real power of a real number](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md): the bases of the real powers are positive.
+- [Real square root](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md): the leading coefficient uses the nonnegative square root.
 
 ## Proof depends on
 
 - [Change of variables in the Lebesgue integral on the line](../../../real-functions/integration/change-of-variables-on-an-interval.md): center and scale the integration variable by $v=\sqrt{t}(u-1)$.
-- [Taylor's theorem with the Lagrange remainder](../../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md): expand the phase at its minimum $u=1$.
+- [Taylor's theorem with the Lagrange remainder](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md): expand the phase at its minimum $u=1$.
 - [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md): integrate the quadratic approximation $e^{-v^2/2}$.
-- [Standard-normal upper-tail bound](../../../../Probability/distributions/continuous/gaussian-real-ioi-le-half-exp.md): after normalization, the Gaussian tails beyond the growing central window are negligible.
+- [Standard-normal upper-tail bound](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-real-ioi-le-half-exp.md): after normalization, the Gaussian tails beyond the growing central window are negligible.
 
 ## Expansion
 

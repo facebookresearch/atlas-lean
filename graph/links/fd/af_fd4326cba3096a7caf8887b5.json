@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/geometric-measure-theory/hausdorff-measure/hausdorff-measure-image-circle-map-icc.md"}], "id": "af_fd4326cba3096a7caf8887b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.hausdorffMeasure_image_circleMap_Icc"}}]}

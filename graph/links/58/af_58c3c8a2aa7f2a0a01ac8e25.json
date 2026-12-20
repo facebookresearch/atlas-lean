@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/bi-interpretable.md"}], "id": "af_58c3c8a2aa7f2a0a01ac8e25", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.MembershipStructure.BiInterpretable"}}]}

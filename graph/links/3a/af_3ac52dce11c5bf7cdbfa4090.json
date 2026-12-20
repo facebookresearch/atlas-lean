@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/sieve-methods/gpy-maynard-sieve/maynard-i.md"}], "id": "af_3ac52dce11c5bf7cdbfa4090", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.GPYMaynard.maynardI"}}]}

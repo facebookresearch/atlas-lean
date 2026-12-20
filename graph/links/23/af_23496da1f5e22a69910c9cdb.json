@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-02/map-sum-to-finset.md"}], "id": "af_23496da1f5e22a69910c9cdb", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.BreuschWanted.Internal.map_sum_toFinset"}}]}

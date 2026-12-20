@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/observability-of-linear-systems/finite-cost-implies-state-convergence-under-detectability.md"}], "id": "af_6af46cae81e30c6b30730b62", "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.VanishingForcingWanted.tendsto_zero_of_vanishing_forcing_and_detectable_finite_cost"}}]}

@@ -46,7 +46,7 @@ it states no result of its own and counts toward no total.
    and their morphisms.
 4. **Braided and symmetric categories.** See [CategoryTheory.BraidedCategory](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Braided/Basic.lean#L48 "CategoryTheory.BraidedCategory") and
    [CategoryTheory.SymmetricCategory](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Braided/Basic.lean#L363 "CategoryTheory.SymmetricCategory"). A worked result on the field page is
-   [tensor inverses are unique up to isomorphism](../nonempty-iso-of-tensor-iso-tensor-unit.md).
+   [tensor inverses are unique up to isomorphism](../braided-and-symmetric-monoidal-categories/nonempty-iso-of-tensor-iso-tensor-unit.md).
    The Drinfeld center [CategoryTheory.Center](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Center.lean#L72 "CategoryTheory.Center") turns any monoidal category into a braided one.
 5. **Closed monoidal categories.** [CategoryTheory.MonoidalClosed](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean#L46 "CategoryTheory.MonoidalClosed") gives each functor
    `X ⊗ -` a right adjoint. A closed monoidal category whose tensor is cartesian is the cartesian
@@ -58,15 +58,15 @@ it states no result of its own and counts toward no total.
    vector spaces are rigid, and the evaluation and coevaluation maps satisfy the zigzag identities.
 7. **Traces and the Int construction.** These are the field's existing developments, in this
    order:
-   [symmetric traces and dual comparisons](../symmetric-traces-and-dual-comparisons/README.md),
-   [the Int construction](../the-int-construction/README.md),
-   [tensor structure and functoriality of Int](../tensor-structure-and-functoriality-of-int/README.md),
-   [extending traced functors along Int](../extending-traced-functors-along-int/README.md), then the
+   [symmetric traces and dual comparisons](../traced-categories-and-the-int-construction/symmetric-traces-and-dual-comparisons/README.md),
+   [the Int construction](../traced-categories-and-the-int-construction/the-int-construction/README.md),
+   [tensor structure and functoriality of Int](../traced-categories-and-the-int-construction/tensor-structure-and-functoriality-of-int/README.md),
+   [extending traced functors along Int](../traced-categories-and-the-int-construction/extending-traced-functors-along-int/README.md), then the
    concrete models:
-   [the relational model of symmetric trace](../the-relational-model-of-symmetric-trace/README.md),
-   [relations with disjoint-union tensor](../relations-with-disjoint-union-tensor/README.md),
-   [preorders and monotone relations](../preorders-and-monotone-relations/README.md),
-   [verification functors and feedback invariants](../verification-functors-and-feedback-invariants/README.md)
+   [the relational model of symmetric trace](../traced-categories-and-the-int-construction/the-relational-model-of-symmetric-trace/README.md),
+   [relations with disjoint-union tensor](../traced-categories-and-the-int-construction/relations-with-disjoint-union-tensor/README.md),
+   [preorders and monotone relations](../traced-categories-and-the-int-construction/preorders-and-monotone-relations/README.md),
+   [verification functors and feedback invariants](../traced-categories-and-the-int-construction/verification-functors-and-feedback-invariants/README.md)
    and [categories of partitions](../categories-of-partitions/README.md).
 8. **Linear monoidal categories.** [CategoryTheory.MonoidalLinear](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Linear.lean#L33 "CategoryTheory.MonoidalLinear") makes the tensor product
    bilinear over a ring. This is where tensor and fusion categories start (EGNO Chapter 4), and

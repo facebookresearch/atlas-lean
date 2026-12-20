@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/equilibrium-points-of-newtonian-potentials/maxwell-bound.md"}], "id": "af_7737908d2323b623614a880f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.MaxwellEquilibriumBoundAMR36Problem0036Wanted.maxwellBound"}}]}

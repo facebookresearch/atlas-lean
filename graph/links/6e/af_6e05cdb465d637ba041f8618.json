@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/inner-mul-vec-self-eq-expectation-value.md"}], "id": "af_6e05cdb465d637ba041f8618", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Quantum.FiniteState.inner_mulVec_self_eq_expectationValue"}}]}

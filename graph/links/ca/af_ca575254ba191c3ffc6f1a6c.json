@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/subset-sum/exact-subset-sum-optimal-of-positive.md"}], "id": "af_ca575254ba191c3ffc6f1a6c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ExactSubsetSum.exactSubsetSum_optimal_of_positive"}}]}

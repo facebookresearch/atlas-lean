@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/automatability-of-proof-systems/monomial-vector.md"}], "id": "af_f37dff202e3dc1a3c89eccf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.FiniteSolutionSetRichnessWanted.monomialVector"}}]}

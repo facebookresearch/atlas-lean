@@ -13,7 +13,7 @@ One forward–backward pass of the null model therefore yields the statistic for
 ## Depends on
 
 - [Autoregressive model of pool allele frequencies along a chromosome](autoregressive-model-of-pool-allele-frequencies.md)
-- [Reversible stochastic matrix](../../../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/is-reversible.md)
+- [Reversible stochastic matrix](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-reversible.md)
 - [Smoothed state weights](../../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/smoothed.md): the null-model posteriors $\Pr(x_c \mid y)$
 
 ## Proof depends on

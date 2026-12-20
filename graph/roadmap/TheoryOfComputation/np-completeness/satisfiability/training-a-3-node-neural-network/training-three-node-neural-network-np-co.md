@@ -18,7 +18,7 @@ The proof has two independent parts: [TRAINING A 3-NODE NEURAL NETWORK belongs t
 - [TRAINING A 3-NODE NEURAL NETWORK belongs to NP](training-three-node-neural-network-mem-n.md)
 - [SAT reduces to TRAINING A 3-NODE NEURAL NETWORK](sat-dec-poly-many-one-red-training-three.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
