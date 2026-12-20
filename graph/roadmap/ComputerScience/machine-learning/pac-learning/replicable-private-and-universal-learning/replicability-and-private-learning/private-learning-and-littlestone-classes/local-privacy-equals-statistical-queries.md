@@ -8,7 +8,7 @@ To answer a query $g$ with values in $[-b, b]$ locally, each individual reports 
 
 ## Depends on
 
-- [Private PAC learners and their sample complexity](private-pac-learner.md)
+- [Private PACLearner Model](private-paclearner-model.md)
 - [Differential privacy](../../../../../cryptography/differential-privacy/differentially-private.md)
 - [Statistical query model with tolerance and the SQ dimension](../../../statistical-query-dimension/statistical-query-dimension.md)
 

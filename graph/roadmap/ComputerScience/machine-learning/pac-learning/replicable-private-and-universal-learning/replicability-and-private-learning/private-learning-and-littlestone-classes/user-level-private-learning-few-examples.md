@@ -26,7 +26,7 @@ The approximate-privacy transformation is a propose-test-release construction ar
 
 ## Depends on
 
-- [Private PAC learners and their sample complexity](private-pac-learner.md)
+- [Private PACLearner Model](private-paclearner-model.md)
 - [Differential privacy](../../../../../cryptography/differential-privacy/differentially-private.md)
 
 ## Proof depends on

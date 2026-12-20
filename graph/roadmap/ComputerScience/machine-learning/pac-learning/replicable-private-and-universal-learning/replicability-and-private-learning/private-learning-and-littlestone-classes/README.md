@@ -7,7 +7,6 @@
 - [Private PACLearner Model](private-paclearner-model.md)
 - [Private Sample Complexity](private-sample-complexity.md)
 - [Is Privately Learnable](is-privately-learnable.md)
-- [Private PAC learners and their sample complexity](private-pac-learner.md)
 - [Large Littlestone dimension forces large threshold subclasses](littlestone-dimension-contains-thresholds.md)
 - [Generic private agnostic learning with logarithmic dependence on the class size](private-agnostic-learning-finite-class.md)
 - [Pure private learning needs at least the Littlestone dimension many samples](pure-private-learning-littlestone-lower-bound.md)

@@ -16,7 +16,9 @@ The Reorder-Slice-Compute paradigm repeatedly reorders the domain according to a
 
 ## Depends on
 
-- [Private PAC learners and their sample complexity](private-pac-learner.md)
+- [Private PACLearner Model](private-paclearner-model.md)
+- [Is Proper](is-proper.md)
+- [Private Sample Complexity](private-sample-complexity.md)
 
 ## Proof depends on
 
