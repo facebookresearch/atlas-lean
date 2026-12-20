@@ -13,22 +13,21 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Tactic
 
-/-! # Mixed parse splits from a cross-color distance table with leaf fees -/
+/-! # Mixed splits from a cross-color distance table with leaf fees -/
 
 @[expose] public section
 namespace CrossSplit
 open Finset Cslib.Bioinformatics.Phylogenetics
 variable {I : Type} [Fintype I] [DecidableEq I]
 
-/-- **A cross-color distance bill counts separating branches and both terminal charges.**
+/-- **A cross-color distance bill counts separating splits and both leaf charges.**
 A finite roster of named leaves has a family of split sides with rational length contributions.
 If both sides of a split are listed, their contributions add. The row and column charges may
 be arbitrary rationals. Only bills from a red row to a blue column are needed in the result.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse trees, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies parse branch structure. The colored distance survey is local. Defined here. -/
+Source: C. Semple and M. Steel, *Phylogenetics*, Oxford University Press, 2003, Section 3.1
+(not read; unverified), for splits and their compatibility, as in `Splits.Compatible`. The bill is
+defined here. -/
 def bill (F : Finset (Finset I)) (w : Finset I → ℚ) (row col : I → ℚ) (a b : I) :=
   row a + col b+∑ X ∈ F, if (a ∈ X ↔ b ∈ X) then 0 else w X
 
@@ -167,13 +166,12 @@ complement and pairwise compatible; all side weights are nonnegative rationals a
 zero. Row and column fees are arbitrary. Each side of the proposed split contains both a red
 and a blue leaf. Choose one red and one blue from each side. The least nonnegative part of
 the crossed-minus-uncrossed sum of their four observed cross-color bills is exactly twice the
-weight on the two orientations of the proposed split, or zero if absent. Neither same-color
-distances nor the tree's branching order enter the observation.
+weight on the two orientations of the proposed split, or zero if absent. Same-color
+distances do not enter the observation.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse trees, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies binary parse structure. The cross-color isolation criterion is local. Proved here. -/
+Source: C. Semple and M. Steel, *Phylogenetics*, Oxford University Press, 2003, Section 3.1
+(not read; unverified), for splits and their compatibility, as in `Splits.Compatible`. The
+cross-color isolation criterion is proved here. -/
 theorem isolate (F : Finset (Finset I)) (w : Finset I → ℚ) (row col : I → ℚ) (red : I → Bool)
     (sym : ∀ X ∈ F, Xᶜ ∈ F) (ok : ∀ X ∈ F, ∀ Y ∈ F, Splits.Compatible X Y)
     (pos : ∀ X ∈ F, 0 ≤ w X)
@@ -240,18 +238,17 @@ private theorem mixedDelta (red : I → Bool) (X : Finset I) (a b c d : I)
     | exact ⟨c,mem_compl.mpr cx,b,mem_compl.mpr bx,rc,bb⟩
     | exact ⟨c,mem_compl.mpr cx,d,mem_compl.mpr dx,rc,bd⟩
 
-/-- **Mixed split lengths classify all cross-color distance tables up to terminal fees.**
+/-- **Mixed split lengths classify all cross-color distance tables up to leaf fees.**
 There are both red and blue leaves on the same finite roster. Two finite complement-closed
-families of pairwise compatible splits may have different branching structures and arbitrary
-nonnegative rational side lengths. Their tables of red-to-blue distances agree after refitting
+families of pairwise compatible splits may differ and carry arbitrary nonnegative rational
+side lengths. Their tables of red-to-blue distances agree after refitting
 row and column fees exactly when the aggregate length of every split with both colors on both
 sides agrees. Both orientations contribute to that length. In particular the lengths carried
 only by monochrome-sided splits cannot be identified from these cross-color measurements.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.8, full binary parse trees, p. 15,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies binary parse trees. The unknown-hierarchy fee equivalence is local. Proved here. -/
+Source: C. Semple and M. Steel, *Phylogenetics*, Oxford University Press, 2003, Section 3.1
+(not read; unverified), for splits and their compatibility, as in `Splits.Compatible`. The fee
+equivalence is proved here. -/
 theorem fibers (F G : Finset (Finset I)) (v w : Finset I → ℚ) (red : I → Bool)
     (sf : ∀ X ∈ F, Xᶜ ∈ F) (sg : ∀ X ∈ G, Xᶜ ∈ G)
     (cf : ∀ X ∈ F, ∀ Y ∈ F, Splits.Compatible X Y)
