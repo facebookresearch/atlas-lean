@@ -12,6 +12,7 @@
 - [Opening a nodal crossing inside a square eigenspace](opening-a-nodal-crossing-inside-a-square-eigenspace.md)
 - [Sine factors in a rectangular biharmonic problem](sine-factors-in-a-rectangular-biharmonic-problem.md)
 - [Subcritical Hénon–Lane–Emden nonexistence off the origin](subcritical-henon-lane-emden-nonexistence.md)
+- [Which boundary densities maximize the first Steklov eigenvalue of the disk?](optimal-boundary-density-for-a-disk-steklov-level.md)
 - [Regularity of domain boundaries](regularity-of-domain-boundaries/README.md)
 - [Inverse conductivity problem](inverse-conductivity-problem/README.md)
 - [Robin penalties and the Dirichlet limit](robin-penalties-and-the-dirichlet-limit/README.md)
