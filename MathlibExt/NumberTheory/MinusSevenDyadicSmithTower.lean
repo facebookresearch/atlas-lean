@@ -206,7 +206,7 @@ both have order 8ⁿ for n≥1. Their cyclic factors have orders 2ⁿ and 2²ⁿ
 2ⁿ⁻¹ and 2²ⁿ⁺¹ in the latter. They are never isomorphic. Inclusion of the smaller order induces
 a map on the quotients with kernel and cokernel both cyclic of order two.
 
-Source: I. Kiming, [An Index Computation, p. 1](https://web.math.ku.dk/~kiming/algnum/index_computation.pdf#page=1).
+Source: I. Kiming, [An Index Computation, p. 1](https://web.math.ku.dk/~kiming/algnum/index_computation.pdf#page=1) (not read; unverified).
 The note relates the index to the absolute norm. The two orders, invariant factors and map
 are the calculation here. -/
 public theorem smith_factors_of_a_dyadic_multiplication_tower_in_two_orders_of_minus_seven
