@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/exists-alg-hom-of-forall-mem-span-single.md"}], "id": "af_c77573389c0dbfa2421039ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.End.exists_algHom_of_forall_mem_span_singleton_aux"}}]}

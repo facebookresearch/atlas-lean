@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/edge-equivalence/is-equivalence-coherent-iso-hom.md"}], "id": "af_9f467b390ed196d31e5fa16c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Edge.isEquivalence_coherentIso_hom"}}]}

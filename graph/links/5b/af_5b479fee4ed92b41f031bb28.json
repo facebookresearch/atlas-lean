@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/le-of-strong-convex-on-of-lipschitz-with.md"}], "id": "af_5b479fee4ed92b41f031bb28", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.GradientDescentStronglyConvex.le_of_strongConvexOn_of_lipschitzWith_gradient"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/continuous/continuous-distributions-sampling-identities-and/weibull-survival-zero.md"}], "id": "af_c169f7cf86d28b17e95e20d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ContinuousDistributions.weibullSurvival_zero"}}]}

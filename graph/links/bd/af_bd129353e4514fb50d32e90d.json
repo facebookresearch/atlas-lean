@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/deutsch-jozsa-and-bernstein-vazirani-algorithms/fourier-sample-zero-of-is-balanced.md"}], "id": "af_bd129353e4514fb50d32e90d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.BernsteinVazirani.fourierSample_zero_of_isBalanced"}}]}

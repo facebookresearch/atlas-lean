@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-number-theorem/primes-with-a-given-number-of-binary-digits/prime-counting-two-pow-mul-log-ge.md"}], "id": "af_85b62023af34e390b88f2661", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Nat.primeCounting_two_pow_mul_log_ge"}}]}

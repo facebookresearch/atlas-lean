@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/lande-s-selection-gradient/has-deriv-at-indicator-ioi-of-ne.md"}], "id": "af_3dcbf56ab4514392f3452e9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.SelectionGradient.hasDerivAt_indicator_Ioi_of_ne"}}]}

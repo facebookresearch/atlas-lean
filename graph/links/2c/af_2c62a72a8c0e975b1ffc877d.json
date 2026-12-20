@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/fft-std-add-char-neg-one.md"}], "id": "af_2c62a72a8c0e975b1ffc877d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.fft_stdAddChar_neg_one"}}]}

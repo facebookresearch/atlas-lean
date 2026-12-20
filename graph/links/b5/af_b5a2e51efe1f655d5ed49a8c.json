@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/rate-law-zero-ode.md"}], "id": "af_b5a2e51efe1f655d5ed49a8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.rateLaw_zero_ode"}}]}

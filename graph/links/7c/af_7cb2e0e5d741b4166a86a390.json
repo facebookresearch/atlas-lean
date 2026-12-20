@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/sum-dirac-play-mul-sub-eq-cond-regret.md"}], "id": "af_7cb2e0e5d741b4166a86a390", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.sum_diracPlay_mul_sub_eq_condRegret"}}]}

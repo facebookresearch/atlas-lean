@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/monoid-group-and-ring-objects/group-objects/lift-one-comp-split-extension-iso-inv.md"}], "id": "af_ea2672ffbb3c66b5b3e515f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Grp.lift_one_comp_splitExtensionIso_inv"}}]}

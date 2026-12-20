@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/ambiguity-of-context-free-grammars/eq-of-terminal.md"}], "id": "af_685e3d7d7b66c7189f2423b2", "object": [{"location": {"declaration": "Cslib.Language.LeftDerivation.eq_of_terminal"}}]}

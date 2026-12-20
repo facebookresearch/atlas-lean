@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/mem-odd-valuation-primes-mod.md"}], "id": "af_87957b232d37c4a256f69a5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.mem_oddValuationPrimesMod"}}]}
