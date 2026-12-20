@@ -25,6 +25,17 @@ The sign change in the second prescribed value trace does not apply to the deriv
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integration by parts.
 - [Hermite interpolant in Lagrange form](../../numerical-analysis/polynomial-and-spline-interpolation/eval-hermite-interpolant.md): cubic polynomials with prescribed endpoint values and slopes.
 
+## Expansion
+
+A good expansion links:
+
+- A definition page for stationarity of a functional on $C^4[0,1]$ along variations preserving linear endpoint constraints.
+- A page for the first variation of a quadratic functional of $u$, $u'$, $u''$: the derivative at $\varepsilon=0$ of $\Phi(u+\varepsilon h)$.
+- A page for twofold integration by parts: for $C^4$ functions $u,h$ on $[0,1]$, $\int_0^1u''h''\,dx=[u''h'-u'''h]_0^1+\int_0^1u^{(4)}h\,dx$.
+- A page for the fundamental lemma of the calculus of variations: a continuous $g$ on $[0,1]$ with $\int_0^1gh\,dx=0$ for every $C^4$ function $h$ vanishing near both endpoints is zero.
+- [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md), for single integrations by parts.
+- [Hermite interpolant in Lagrange form](../../numerical-analysis/polynomial-and-spline-interpolation/eval-hermite-interpolant.md), for cubic variations with prescribed endpoint values and slopes.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=339), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Chapter 10, Problems 16 and 17, printed p. 329, for the two functionals and their endpoint constraints, which the book poses as exercises. The main result is derived here.
