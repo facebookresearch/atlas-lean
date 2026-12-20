@@ -152,9 +152,8 @@ by division. Its mass at d is the negative twice-s power of d divided by zeta at
 At fixed gcd and lcm the multiplicity is two to the number of distinct primes in the quotient,
 provided the gcd divides the lcm; otherwise the joint mass vanishes.
 
-Source: P. L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 16 §2, Example 2,
-p. 200,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=200>.
+Source: P. L. Clark, *Number Theory: A Contemporary Introduction* (2018), Chapter 16 §2, Example 2,
+p. 200 (not read; unverified).
 The divisor series counts ordered factor pairs. The normalized laws and independence are derived. -/
 public theorem zeta_weighted_factor_pair_gcd_lcm_law (s : ℝ) (hs : 1 < s) :
     let Z₁ := (riemannZeta (s:ℂ)).re; let Z₂ := (riemannZeta ((2*s:ℝ):ℂ)).re
