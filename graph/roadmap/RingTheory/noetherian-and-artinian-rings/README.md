@@ -3,6 +3,7 @@
 Rings and modules with chain conditions: Noetherian and Artinian rings and modules, the Hilbert basis theorem, the Hopkins–Levitzki theorem, associated primes and primary decomposition. Krull dimension and length of modules are under local rings.
 
 - [Hilbert basis theorem: a polynomial ring over a commutative Noetherian ring is Noetherian](hilbert-basis-theorem.md)
+- [Antichains of monomial ideals](antichains-of-monomial-ideals/README.md)
 - [Associated primes of modules](associated-primes-of-modules/README.md)
 - [Primary decomposition of ideals](primary-decomposition/README.md)
 - [Artinian rings and modules](artinian-rings-and-modules/README.md)
