@@ -11,7 +11,7 @@ Hence $\mathsf{IFP} + \mathsf{C} \subsetneq \mathsf{PTIME}$ on finite (colored) 
 
 ## Depends on
 
-- [Polynomial time on multi-tape machines](../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
+- [Polynomial time on multi-tape machines](../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
 
 ## Proof depends on
 
@@ -23,7 +23,7 @@ Add planned prerequisite pages for colored $k$-dimensional Weisfeiler–Leman re
 
 ## Background
 
-- [Weisfeiler–Leman equivalence](../../complexity-classes/weisfeiler-leman-complexity/equivalent.md): the uncolored simple-graph WL equivalence (CFI's cubic gadget construction uses vertex-colored graphs with color classes of size $4$).
+- [Weisfeiler–Leman equivalence](../../../complexity-classes/weisfeiler-leman-complexity/equivalent.md): the uncolored simple-graph WL equivalence (CFI's cubic gadget construction uses vertex-colored graphs with color classes of size $4$).
 
 ## Sources
 

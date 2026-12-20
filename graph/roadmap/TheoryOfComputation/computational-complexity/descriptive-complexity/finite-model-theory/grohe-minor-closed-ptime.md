@@ -6,14 +6,14 @@ While fixed-point logic with counting fails to capture polynomial time on all fi
 
 ## Depends on
 
-- [Graph minor relation](../../../GraphTheory/planar-graphs-and-minors/graph-minors/is-minor.md)
-- [Polynomial time on multi-tape machines](../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
+- [Graph minor relation](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/is-minor.md)
+- [Polynomial time on multi-tape machines](../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/p.md)
 
 ## Proof depends on
 
 - [Immerman-Vardi: FO + least fixed point is P on ordered structures](../immerman-vardi-theorem/immerman-vardi.md)
-- [Weisfeiler–Leman equivalence](../../complexity-classes/weisfeiler-leman-complexity/equivalent.md)
-- [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
+- [Weisfeiler–Leman equivalence](../../../complexity-classes/weisfeiler-leman-complexity/equivalent.md)
+- [Tree-width at most $k$](../../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
 
 ## Expansion
 
