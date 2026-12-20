@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Endpoint separation with a constrained middle-source reading
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan defines statistical difference by event probabilities. The sharp separation formula with an additional midpoint constraint is local. -/
+Source: Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+Foundations and Trends in Theoretical Computer Science 7(1–3) (2011), 1–336, §6.1.1, Definition 6.2
+and Lemma 6.3, p. 169. Vadhan defines statistical difference by event probabilities. The sharp
+separation formula with an additional midpoint constraint is local. -/
 
 namespace MiddleLawBitBudgetTest
 open MathlibExt.InformationTheory.MiddleLawBitBudget Finset
