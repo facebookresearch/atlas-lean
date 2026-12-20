@@ -24753,6 +24753,7 @@
   "MathlibExt/GameTheory/RegretMatchingCyclic": {"to": "GameTheory/noncooperative-games", "title": "Adaptive heuristics"},
   "MathlibExt/GameTheory/RegretMatchingRule": {"to": "GameTheory/noncooperative-games", "title": "Adaptive heuristics"},
   "MathlibExt/GameTheory/RegretModificationRules": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "Swap and internal regret"},
+  "MathlibExt/GameTheory/RegretSwapInternal": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "Swap and internal regret"},
   "MathlibExt/GameTheory/RepeatedPrisonersDilemma": {"to": "GameTheory/noncooperative-games", "title": "Extensive-form, repeated and Bayesian games"},
   "MathlibExt/GameTheory/SelfishRouting": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
   "MathlibExt/GameTheory/ShapleyFictitiousPlay": {"to": "GameTheory/noncooperative-games", "title": "Adaptive heuristics"},
