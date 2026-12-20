@@ -15,7 +15,7 @@ nodes on a longest directed path. It is *fully strict* if every join edge from a
 
 ## Proof depends on
 
-- [The structural lemma for work-stealing deques](the-structural-lemma-for-work-stealing-deques.md)
+- [Structural lemma of the non-blocking work stealer](structural-lemma-of-the-non-blocking-work-stealer.md)
 
 ## Sources
 
