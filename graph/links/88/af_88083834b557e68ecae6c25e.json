@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/extension/quotient-nat.md"}], "id": "af_88083834b557e68ecae6c25e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarExtensionCat.quotientNat"}}]}

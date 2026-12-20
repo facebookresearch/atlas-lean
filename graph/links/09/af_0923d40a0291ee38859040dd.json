@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/secant-isosteric-enthalpy-swap.md"}], "id": "af_0923d40a0291ee38859040dd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.IsostericEnthalpy.secantIsostericEnthalpy_swap"}}]}

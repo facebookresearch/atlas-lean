@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/bacon-shor-schedule/operator.md"}], "id": "af_81bce0291abe671136aeebbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.PauliXZ.BaconShor.GridCheck.operator"}}]}

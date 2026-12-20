@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/constructible-sheaves-and-d-modules/betti-cohomology-cycle-classes-and-gysin-maps/verdier-betti/top-trace.md"}], "id": "af_37597e7bae1581ef853ae402", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.VerdierBetti.topTrace"}}]}

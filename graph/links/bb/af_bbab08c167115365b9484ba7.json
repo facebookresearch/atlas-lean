@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/closure-conversion/lift-ren.md"}], "id": "af_bbab08c167115365b9484ba7", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.ClosureConversion.Target.Tm.liftRen"}}]}

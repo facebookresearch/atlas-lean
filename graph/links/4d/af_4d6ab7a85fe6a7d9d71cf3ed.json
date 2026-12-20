@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bases-and-dimension/filtered-vector-spaces/map-map.md"}], "id": "af_4d6ab7a85fe6a7d9d71cf3ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DecreasingFiltration.map_map"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/regret-and-empirical-equilibria/sum-map-gain-eq-sum-cond-regret.md"}], "id": "af_be6c85f1a3bf39f2bae576ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalDeviations.sum_mapGain_eq_sum_condRegret"}}]}

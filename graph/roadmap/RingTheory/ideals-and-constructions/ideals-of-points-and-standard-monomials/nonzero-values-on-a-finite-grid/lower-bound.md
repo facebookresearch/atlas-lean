@@ -31,7 +31,7 @@ Formalize the lower bound of Bishnoi–Clark–Potukuchi–Schmitt, Theorem 1.2 
 ## Related results
 
 - [Covering the cube minus a vertex by hyperplanes (Alon–Füredi)](../../../../Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/le-card-of-covers.md)
-- [Minimum distance of q-ary Reed-Muller codes](../../../../InformationTheory/error-correcting-codes/reed-muller-codes-and-local-decoding/minimum-distance-of-q-ary-reed-muller-codes.md)
+- [Minimum distance of q-ary Reed-Muller codes](../../../../InformationTheory/error-correcting-codes/local-testing-and-decoding/reed-muller-codes-and-local-decoding/minimum-distance-of-q-ary-reed-muller-codes.md)
 - [Combinatorial Nullstellensatz, Theorem 1.2](../../../../Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/exists-eval-ne-zero.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
 - [A nonzero top coefficient forces a nonzero shifted coefficient on the grid](https://github.com/facebookresearch/atlas-lean/blob/5c9784419f7b8de38ad50545c8421d8f6928be27/graph/roadmap/RingTheory/ideals-and-constructions/ideals-of-points-and-standard-monomials/vanishing-ideals-of-cartesian-multiset-grids/nonvanishing-shifted-coefficient.md)

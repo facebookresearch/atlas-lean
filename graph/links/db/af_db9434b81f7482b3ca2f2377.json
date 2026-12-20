@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/periodic-and-locally-finite-groups/periodic-centralizer-local-finiteness/has-even-order.md"}], "id": "af_db9434b81f7482b3ca2f2377", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.PeriodicCentralizerLocalFinitenessWanted.HasEvenOrder"}}]}

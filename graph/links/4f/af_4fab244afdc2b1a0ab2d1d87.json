@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/bayesian-inverse-problems/le-normalizer-of-le-on.md"}], "id": "af_4fab244afdc2b1a0ab2d1d87", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BayesianInverse.le_normalizer_of_le_on"}}]}

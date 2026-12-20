@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/zeta-l-functions/riemann-zeta/stride-series-for-zeta-and-eta-values/not-summable-norm-stride-signed-sum-diga.md"}], "id": "af_420f7ad85301bd6dfe56d8db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.not_summable_norm_strideSignedSum_digamma"}}]}

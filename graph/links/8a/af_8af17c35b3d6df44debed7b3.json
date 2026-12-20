@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/vertex-cover-2-approximation/approx-vertex-cover-time.md"}], "id": "af_8af17c35b3d6df44debed7b3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.approxVertexCover_time"}}]}

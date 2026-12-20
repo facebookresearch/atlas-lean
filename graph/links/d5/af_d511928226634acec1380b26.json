@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/linear-temporal-logic/until-expansion.md"}], "id": "af_d511928226634acec1380b26", "object": [{"location": {"declaration": "Cslib.LTL.Word.Satisfies.until_expansion"}}]}

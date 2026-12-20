@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/tensor-hom-functoriality/tensor-hom-sum.md"}], "id": "af_533940741f68cbe279452851", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.tensorHom_sum"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/the-coordinate-ring-of-the-drinfeld-curve/is-domain-coord-ring-of-ne-one.md"}], "id": "af_5b0f46d136abd6c545a1b5a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DrinfeldCurve.isDomain_coordRing_of_ne_one"}}]}

@@ -2,7 +2,7 @@
 
 The projectors on a real or complex Hilbert space form a partial Boolean algebra in which $\wedge$ and $\vee$ are defined only on commuting projectors; a propositional formula is satisfiable in it when some assignment of projectors makes every connective defined and the value nonzero.
 
-**Partial Boolean algebras.** A *partial Boolean algebra* $A$ is a set with elements $0_A, 1_A$, a reflexive symmetric relation $\odot_A$ (*commeasurability*), a function $\neg_A : A \to A$ and functions $\vee_A, \wedge_A : \odot_A \to A$, such that every set $S$ of pairwise commeasurable elements is contained in a set $T \supseteq S \cup \{0_A, 1_A\}$ of pairwise commeasurable elements on which the operations form a [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-algebra.md).
+**Partial Boolean algebras.** A *partial Boolean algebra* $A$ is a set with elements $0_A, 1_A$, a reflexive symmetric relation $\odot_A$ (*commeasurability*), a function $\neg_A : A \to A$ and functions $\vee_A, \wedge_A : \odot_A \to A$, such that every set $S$ of pairwise commeasurable elements is contained in a set $T \supseteq S \cup \{0_A, 1_A\}$ of pairwise commeasurable elements on which the operations form a [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/boolean-algebra.md).
 
 **Projector algebras.** For a nonzero real or complex Hilbert space $\mathcal{H}$, $\mathbf{P}(\mathcal{H})$ is the set of orthogonal projections on $\mathcal{H}$, the bounded operators $E$ with $E^2 = E = E^*$ (for complex $\mathcal{H}$ these are the [orthogonal projections](../gleason-s-theorem/is-orth-proj.md) of the linked page), with $1 = I$, $0 = 0$, $E \odot F$ iff $EF = FE$, $\neg E = I - E$, $E \vee F = E + F - EF$ and $E \wedge F = EF$. For $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$, $\mathbf{P}(\mathbb{K}^{<\omega}) = \{\mathbf{P}(\mathbb{K}^d) : d \geq 1\}$ is the class of projector algebras of nonzero finite-dimensional $\mathbb{K}$-Hilbert spaces and $\mathbf{P}(\mathbb{K}^\infty)$ the class of projector algebras of all nonzero $\mathbb{K}$-Hilbert spaces. The zero space is excluded: its projector algebra is trivial ($0 = 1$) and strongly satisfies every formula.
 
@@ -12,7 +12,7 @@ The projectors on a real or complex Hilbert space form a partial Boolean algebra
 
 ## Depends on
 
-- [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-algebra.md)
+- [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-and-heyting-algebras/boolean-algebra.md)
 - [Orthogonal projection](../gleason-s-theorem/is-orth-proj.md)
 
 ## Proof depends on

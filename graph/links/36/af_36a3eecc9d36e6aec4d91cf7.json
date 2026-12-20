@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/zeros-of-polynomials/roots-of-a-polynomial-depend-continuously-on-its-coefficients.md"}], "id": "af_36a3eecc9d36e6aec4d91cf7", "object": [{"location": {"declaration": "MathlibExt.Analysis.RootsContinuityWanted.exists_pos_delta_roots_disc_card"}}]}

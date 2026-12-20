@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/simulation-verification-and-validation/exists-tendsto-of-three-samples.md"}], "id": "af_039a6a74522f77708c5708bb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.exists_tendsto_of_three_samples"}}]}

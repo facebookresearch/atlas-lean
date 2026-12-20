@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/tomographic-imaging/photon-observation-on-a-finite-ct-design/ct-nullspace-pair.md"}], "id": "af_30f549295fc4f7198e8a0999", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.BiomedicalImaging.PhotonCTInstance.ct_nullspace_pair"}}]}
