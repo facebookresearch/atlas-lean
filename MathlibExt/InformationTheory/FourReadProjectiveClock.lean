@@ -14,9 +14,11 @@ import Mathlib.Tactic
 /-!
 # Global affine clock units from local projective shapes
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies walks producing ordered observations. The
-identifiability result for overlapping projective clock readings is local.
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §4.2, Theorem 4.17, p. 93. Vadhan studies walks producing
+ordered observations. The identifiability result for overlapping projective clock readings is
+local.
 -/
 
 @[expose] public section
@@ -31,9 +33,10 @@ the fourth tick from the first and second against the respective displacements o
 third. The reading uses four neighboring samples; a new choice of projective coordinate
 at each read need not preserve ordinary differences or lengths.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan uses sequences of ordered samples. The local cross-ratio clock
-readout is defined here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §4.2, Theorem 4.17, p. 93. Vadhan uses sequences of ordered
+samples. The local cross-ratio clock readout is defined here. -/
 noncomputable def shape (x : ℕ → ℝ) (i : ℕ) :=
   (x (i+3)-x i)*(x (i+2)-x (i+1))/((x (i+3)-x (i+1))*(x (i+2)-x i))
 
@@ -78,9 +81,11 @@ increasing fractional-linear remapping can preserve all four-tick readings witho
 being affine, for example the traces $n + 1$ and $1 - 1/(n + 2)$ (checked in the tests).
 The proof uses positivity of ticks only to form reciprocal readings.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.17, p. 93. Vadhan studies ordered observations along walks. Global affine
-identification from overlapping projective clock readings is proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §4.2, Theorem 4.17, p. 93. Vadhan studies ordered observations
+along walks. Global affine identification from overlapping projective clock readings is proved
+here. -/
 theorem identify (x y : ℕ → ℝ) (px : ∀ i, 0 < x i) (py : ∀ i, 0 < y i)
     (ix : StrictMono x) (iy : StrictMono y) (gx : Tendsto x atTop atTop) (gy : Tendsto y atTop
         atTop)

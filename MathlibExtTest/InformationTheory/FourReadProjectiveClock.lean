@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Global affine clock units from local projective shapes
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.2, Theorem 4.17, p. 93. Vadhan studies walks producing ordered observations. The identifiability result for overlapping projective clock readings is local. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, *Foundations and Trends in Theoretical Computer Science*,
+Vol. 7, Nos. 1–3 (2011), 1–336, §4.2, Theorem 4.17, p. 93. Vadhan studies walks producing
+ordered observations. The identifiability result for overlapping projective clock readings is
+local. -/
 
 namespace FourReadProjectiveClockTest
 open MathlibExt.InformationTheory.FourReadProjectiveClock
