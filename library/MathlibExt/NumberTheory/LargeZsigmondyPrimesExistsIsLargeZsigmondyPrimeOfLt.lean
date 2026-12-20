@@ -140,7 +140,7 @@ private theorem exists_large_ordered {a b n : ℕ} (hb : 0 < b) (hba : b < a)
         exact Nat.prime_two.not_dvd_one (habpow ▸ Nat.dvd_gcd ha2pow hb2pow)
       have haodd := Nat.not_even_iff_odd.mp (fun he => hna (even_iff_two_dvd.mp he))
       have hbodd := Nat.not_even_iff_odd.mp (fun he => hnb (even_iff_two_dvd.mp he))
-      have hval := (padicValInt_two_homogenizedCyclotomic hb hba haodd hbodd hn0).2.2.1
+      have hval := (padicValInt_two_homogenizedCyclotomic hba haodd hbodd hn0).2.2.1
         ⟨β, hβ2, hnβ⟩
       exact ⟨Or.inr hqeq.symm, hval.le⟩
     · obtain ⟨_, _, hprim⟩ := hprim
