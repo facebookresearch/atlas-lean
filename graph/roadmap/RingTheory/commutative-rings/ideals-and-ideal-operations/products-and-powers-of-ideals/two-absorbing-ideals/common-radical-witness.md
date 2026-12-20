@@ -8,11 +8,11 @@ $$
 
 ## Depends on
 
-- [Commutative ring with identity](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Commutative ring with identity](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
 - [The two-absorbing condition on an ideal](element-test.md)
 - [Radical of an ideal](../radical-of-ideal.md)
-- [The colon of an ideal by an element](../../../noetherian-and-artinian-rings/primary-decomposition/colon-by-an-element.md)
+- [The colon of an ideal by an element](../../../../noetherian-and-artinian-rings/primary-decomposition/colon-by-an-element.md)
 
 ## Proof depends on
 
