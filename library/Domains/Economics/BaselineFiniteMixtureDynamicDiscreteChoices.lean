@@ -509,7 +509,25 @@ private theorem tsum_mixture_initial (q : ModelData X M T) (c : Fin M → ℝ) :
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [tsum_mul_right, tsum_mul_left, tsum_initial_toReal, mul_one]
 
-private theorem isBaseline_truncateModel {S : ℕ} (hS : 0 < S) (hST : S ≤ T) (q : ModelData X M T)
+/-- **Truncation keeps the baseline assumptions.** Let $X$ be a set of states and let $M$ and $T$
+be natural numbers. A model with $M$ types and $T$ periods, numbered from $0$, consists of type
+probabilities $\pi_1, \dots, \pi_M$; for each type, a law of the action in $\{0, 1\}$ and the state
+in $X$ of period $0$; for each type and state, a law of the action chosen at that state; and for
+each period $t$, a law of the state of period $t$ given the actions and states of the periods
+before it. The model meets the baseline assumptions (`IsBaseline`) when $M > 0$, $T > 0$, every
+$\pi_m$ is positive, every state has positive probability in every period $t \ge 1$ given every
+history of the periods before it, and there is a kernel $K$, assigning a law on $X$ to each pair
+of an action and a state, such that in every period $t \ge 1$ the law of the state given the
+periods before it is $K$ at the action and the state of period $t - 1$.
+
+Let $S$ be a natural number with $0 < S \le T$. If a model with $M$ types and $T$ periods meets the
+baseline assumptions, then so does its restriction to its first $S$ periods (`truncateModel`): the
+model with $M$ types and $S$ periods that has the same type probabilities, period-$0$ laws and
+choice laws, and the state laws of the periods $t < S$. The hypothesis $S > 0$ cannot be dropped,
+since a model with no periods does not meet the baseline assumptions.
+
+Source: derived here. -/
+theorem isBaseline_truncateModel {S : ℕ} (hS : 0 < S) (hST : S ≤ T) (q : ModelData X M T)
     (hq : IsBaseline X M T q) : IsBaseline X M S (truncateModel X M T S hST q) := by
   obtain ⟨hM, -, hw, htr, K, hK⟩ := hq
   exact ⟨hM, hS, hw, fun t ht past x => htr ⟨t.val, lt_of_lt_of_le t.isLt hST⟩ ht past x, K,
