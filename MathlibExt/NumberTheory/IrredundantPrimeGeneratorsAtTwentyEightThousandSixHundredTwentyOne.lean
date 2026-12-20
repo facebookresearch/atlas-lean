@@ -22,7 +22,7 @@ import Mathlib.Tactic
 ## References
 
 Background on primitive roots: Pete L. Clark, *Number Theory: A Contemporary Introduction*
-(2018), Chapter 1, §6, pp. 27–29.
+(2018), Chapter 1, §6, pp. 27–29 (not read; unverified).
 -/
 
 namespace MetaMathlibExt
