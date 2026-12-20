@@ -382,11 +382,6 @@ equivalent to `ψ'' ψ / (ψ')² = κ` throughout `[0,1]`. The constants are `(n
 and `(r + 1) / r` for the three families. All endpoint derivatives are taken within `[0,1]`;
 no convergence outside the PGF's interval is assumed.
 
-The affine identity for `ψ^(1−κ)` converts the differential equation to a recurrence for
-successive masses. In the subunit case positivity forces bounded support; the largest
-positive atom forces `1/(1−κ)` to be an integer. This also covers a binomial law supported
-only at its right endpoint. The ratio equivalence uses derivatives within the closed interval.
-
 Source: I. Z. Kiss, E. Kenah and G. A. Rempała, "Necessary and sufficient conditions for exact
 closures of epidemic equations on configuration model networks", Journal of Mathematical Biology
 (2023), Eqs. (17)–(23), Table 1 and Theorem 1, https://doi.org/10.1007/s00285-023-01967-9.
