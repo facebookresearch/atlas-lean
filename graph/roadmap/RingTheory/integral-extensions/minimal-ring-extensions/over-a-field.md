@@ -15,7 +15,7 @@ The three alternatives are mutually exclusive.
 - [Minimal extension of commutative rings](minimal.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 

@@ -9,3 +9,4 @@ Right derived functors computed from injective resolutions: naturality, additivi
 - [Right derived functors postcomposed with exact functors](right-derived-comparison/README.md)
 - [Right derived functors of linear functors are linear](right-derived-linear/README.md)
 - [Finite upper amplitude of right derived functors](upper-amplitude/README.md)
+- [Right derived functors from injective resolutions](right-derived-functors-from-injective-resolution/README.md)

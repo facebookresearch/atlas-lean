@@ -17,7 +17,7 @@ Construction and uniqueness of measures, atomless and vector measures, measures 
 - [Vitali's theorem](vitali-set/README.md)
 - [Mixed moments on the unit interval](mixed-moments-on-the-unit-interval/README.md)
 - [Regularity inherited from finite measure domination](regularity-inherited-from-finite-measure-dominat/README.md)
-- [Moment determinacy on compact subsets of Euclidean space](../../Biology/population-genetics/diffusion-theory/neutral-wright-fisher-martingale-problem/moment-determinacy-on-compact-subsets-of-r-d-sim.md)
+- [Moment determinacy on compact subsets of Euclidean space](../../Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/moment-determinacy-on-compact-subsets-of-r-d-sim.md)
 - [Analytic sets and universal measurability](analytic-and-universal-measurability/README.md)
 - [The space of probability measures on a Polish space](space-of-probability-measures-on-a-polish-space/README.md)
 - [Completion of measures and null-measurable sets](completion-of-measures-and-null-measurable-sets/README.md)
