@@ -10,4 +10,4 @@ module
 
 import MathlibExt.NumberTheory.LaurentUnitEmbeddingObstruction
 
-#print axioms MetaMathlibExt.finite_field_rational_function_pair_cannot_both_map_to_laurent_units
+#print axioms MetaMathlibExt.X_and_X_pow_card_sub_X_not_both_laurent_units
