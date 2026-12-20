@@ -1,6 +1,6 @@
 # The first finite-radius correction to the plane Radon profile of a three-dimensional wave
 
-Let $u_{tt}=\Delta u$ on $\mathbb R^3$, with zero initial displacement and real initial velocity $g\in C_c^2(\mathbb R^3)$ supported in $|y|\le A$, $A>0$. For a unit direction $\omega$ and plane offset $p$, put
+Let $u\in C^2(\mathbb R\times\mathbb R^3)$ be the classical solution of the wave Cauchy problem $u_{tt}=\Delta u$ on $\mathbb R^3$, with zero initial displacement and real initial velocity $g\in C_c^2(\mathbb R^3)$ supported in $|y|\le A$, $A>0$. For a unit direction $\omega$ and plane offset $p$, put
 
 $$
  H(\omega,p)=\int_{\omega^\perp}g(v+p\omega)\,dv,\qquad
@@ -18,14 +18,25 @@ Here time is the first argument of $u$ and the norm controls the supremum of the
 
 ## Depends on
 
-- [Euclidean Radon transform](euclidean-radon-transform.md): $dv$ is ordinary Euclidean area on $\omega^\perp$, transported to the parallel plane. Thus $p$ is signed distance. The two offset derivatives can be taken under the integrals: locally in $p$, the integrands and their first derivatives are bounded and vanish for $|v|>A$.
-- [Spherical mean](../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/spherical-mean.md): the spherical mean uses area divided by $4\pi t^2$ on a sphere of radius $t$. The estimate concerns the rescaled displacement itself, not its time derivative.
+- [Euclidean Radon transform](euclidean-radon-transform.md)
+- [Classical wave Cauchy problem in Euclidean space](../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/classical-wave-cauchy-problem.md)
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Proof depends on
 
-- [Kirchhoff’s formula for the three-dimensional wave equation](../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/kirchhoff-formula.md): put $t=R+s>0$. For these data $u(t,R\omega)=(4\pi t)^{-1}\int_{|y-R\omega|=t}g(y)\,d\sigma(y)$. Write $y=v+z\omega$, where $v\perp\omega$ and $r=|v|$. Only $r\le A$ contributes, and $t>A$. The root $z=R+\sqrt{t^2-r^2}$ lies beyond the support. On the other sheet $z=R-\sqrt{t^2-r^2}$, and its area element is $t\,dv/\sqrt{t^2-r^2}$: the height gradient is $v/\sqrt{t^2-r^2}$, so the graph area factor is $\sqrt{1+|v|^2/(t^2-r^2)}$. With $h=1/R$ and $D=((1+sh)^2-r^2h^2)^{1/2}$, rationalization gives $z=-s+hr^2/(1+sh+D)$. Consequently $4\pi R u$ is exactly the integral of $D^{-1}g(v+z\omega)$ over the disk $r\le A$.
-- [Taylor's theorem with the Lagrange remainder](../../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md): expand this last integrand in $h$ at zero. There $D=1$, $\partial_h D=s$, $z=-s$ and $\partial_h z=r^2/2$. The linear coefficient is $-s g(v-s\omega)+(r^2/2)\partial_\omega g(v-s\omega)$, where $\partial_\omega g=\nabla g\cdot\omega$. To bound the remainder, on the compact parameter box $|s|\le S$, $0\le r\le A$, $0\le h\le 1/[2(1+A+S)]$ both factors $1+(s\pm r)h$ in $D^2$ are at least $1/2$. Thus $D^{-1}$ and $z$, with their first two $h$ derivatives, are uniformly bounded by constants depending only on $A,S$ on the entire box. The chain and product rules bound the second derivative of the integrand by a constant times $\|g\|_{C^2}$ independently of $v,\omega$. Taylor’s remainder integrated over area $\pi A^2$ gives the asserted uniform bound. For the coefficient set $p=-s$: differentiating $J$ contributes $2pH+\int(r^2+p^2)\partial_\omega g(v+p\omega)\,dv$. Subtracting $p^2\partial_p H$ and halving therefore gives exactly the integrated linear coefficient. Finally fix a direction $e$ and take $g(y)=(e\cdot y)\psi(|y|^2)$ with smooth nonnegative compactly supported $\psi$ positive near zero. At $\omega=e,p=0$ the leading transform vanishes, whereas $B(e,0)=\tfrac12\int_{e^\perp}|v|^2\psi(|v|^2)\,dv>0$. The estimate then gives a nonzero limit for $R$ times the discrepancy from the leading profile.
+- [Kirchhoff’s formula for the three-dimensional wave equation](../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/kirchhoff-formula.md)
+- [Taylor's theorem with the Lagrange remainder](../../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
+- [Spherical mean](../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/spherical-mean.md)
+
+## Expansion
+
+A good expansion links:
+
+- [Finite speed of propagation and domain of dependence for the wave equation](../../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/finite-speed-of-propagation-for-wave-equation.md), for uniqueness of the classical solution.
+- [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md), for the offset derivatives of the two plane transforms.
+- A page for the surface measure of the graph of a $C^1$ function over an open disk (area element $\sqrt{1+|\nabla\varphi|^2}$), applied to a hemisphere of the unit sphere.
+- A page for the smoothness on $\mathbb R$ of the function equal to $e^{-1/x}$ for $x>0$ and to $0$ for $x\le0$.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=291), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §9.1.1, (9.1.1)–(9.1.4), printed p. 281, for the three-dimensional Cauchy problem and its sphere integral with initial velocity only, specialized to wave speed one. The weighted plane-transform correction, its uniform remainder and the example showing the correction is necessary are deductions here.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=291), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §9.1.1, (9.1.1)–(9.1.4), printed p. 281, for the convention used here: the three-dimensional Cauchy problem for the wave equation, specialized to wave speed one and zero initial displacement. The main result is derived here.
