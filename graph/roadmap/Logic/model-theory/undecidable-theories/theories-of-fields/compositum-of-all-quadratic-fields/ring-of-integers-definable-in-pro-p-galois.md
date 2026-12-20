@@ -4,14 +4,14 @@ Fix an algebraic closure $\mathbb{Q}^{\mathrm{alg}}$ of $\mathbb{Q}$, let $F \su
 
 ## Depends on
 
-- [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
-- [Integral closure of ℤ in a field and the ring of integers of a number field](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
-- [Normal field extension](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/normal-field-extension.md)
-- [Separable extension](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extension.md)
-- [Pro-$p$ group](../../../../GroupTheory/profinite-and-topological-groups/free-pro-p-groups/is-pro-p.md)
-- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
-- [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
+- [Field](../../../../../Algebra/rings-and-fields/field.md)
+- [Every field has an algebraic closure](../../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
+- [Integral closure of ℤ in a field and the ring of integers of a number field](../../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
+- [Normal field extension](../../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/normal-field-extension.md)
+- [Separable extension](../../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extension.md)
+- [Pro-$p$ group](../../../../../GroupTheory/profinite-and-topological-groups/free-pro-p-groups/is-pro-p.md)
+- [Prime number](../../../../../NumberTheory/primes-primality/prime-number.md)
+- [Complete theory of a first-order structure](../../../../first-order-logic/theory-of-structure.md)
 
 ## Proof depends on
 
