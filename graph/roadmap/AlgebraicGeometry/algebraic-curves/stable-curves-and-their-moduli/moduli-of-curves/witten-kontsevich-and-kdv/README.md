@@ -29,7 +29,7 @@ For pinned formal power series foundations in Mathlib, see [`PowerSeries`](https
 - [Equivalence of the KdV hierarchy plus string equation with Virasoro constraints](kdv-and-string-equivalence-with-virasoro.md)
 - [The Witten–Kontsevich theorem](witten-kontsevich-theorem.md)
 - [String equation reduction of KdV to the Painlevé I equation](kdv-string-equation-and-painleve-i-reduction.md)
-- [Faber–Shadrin–Zvonkine theorem on Witten's $r$-spin conjecture](witten-r-spin-and-gelfand-dikii-generalization.md)
+- [Witten's $r$-spin conjecture](r-spin/README.md)
 - [Weil–Petersson volumes of bordered hyperbolic surfaces and Mirzakhani's recursion](weil-petersson-volumes-and-mirzakhani-recursion.md)
 - [Hirota bilinear equations for KdV $\tau$-functions](hirota-bilinear-equations-for-kdv-tau-function.md)
 - [Explicit genus-$1$ and genus-$2$ descendant formulas from the string, dilaton, and KdV equations](intersection-numbers-in-genus-one-and-two.md)
