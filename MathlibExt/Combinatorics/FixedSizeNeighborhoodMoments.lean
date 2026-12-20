@@ -74,16 +74,18 @@ theorem counts (N : R → Finset L) (k : ℕ) :
     simp_rw [scalar,sq,sum_mul,mul_sum,cross]; rw [sum_comm]; apply sum_congr rfl; intro b _
     rw [sum_comm]; exact sum_congr rfl fun c _ ↦ avoid _
 
-/-- **How many left sets can deviate from mean coverage?** With a nonempty layer and
-a positive real deviation threshold, bound the number of exceptional left sets using only
-the degree and pairwise union counts above. A missed-count deviation has the same magnitude
-as the corresponding covered-count deviation. The left vertices are sampled without
-replacement and the right coverage events need not be independent.
+/-- **How many left sets can deviate from mean coverage?** Let each right vertex $b$ have a
+finite set $N(b)$ of left neighbors, let $k \le |L|$, and let $t > 0$ be real. For a left set
+$S$ let $X(S)$ be the number of right vertices with no neighbor in $S$. Let $Z = \binom{|L|}{k}$
+be the number of $k$-subsets of $L$, $A = \sum_b \binom{|L| - |N(b)|}{k}$ and
+$B = \sum_{b,c} \binom{|L| - |N(b) \cup N(c)|}{k}$ (by `counts`, the sums of $X$ and $X^2$ over
+these subsets). Then the number of $k$-subsets $S$ with $|X(S) - A/Z| \ge t$, multiplied by
+$t^2$, is at most $B - A^2/Z$. The coverage events of different right vertices need not be
+independent.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.1.1, Definitions 4.1 and 4.3, pp. 81–82. Vadhan asks for worst-set expansion and uses moment
-bounds for sampling elsewhere. This is a finite exception-count certificate rather than a
-worst-set lower bound. -/
+§4.1.1, Definitions 4.1 and 4.3, pp. 81–82. Vadhan asks for worst-set expansion. This is a finite
+exception-count certificate rather than a worst-set lower bound. -/
 theorem exceptional (N : R → Finset L) (k : ℕ) (hk : k ≤ Fintype.card L) (t : ℝ) (ht : 0 < t) :
     let F := (univ : Finset L).powersetCard k; let Z := (F.card:ℝ)
     let W := fun A : Finset L ↦ ((Fintype.card L-A.card).choose k:ℝ)
