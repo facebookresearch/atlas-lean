@@ -12,6 +12,7 @@ following Neukirch–Schmidt–Wingberg, Chapter VIII, and Milne's *Arithmetic D
 - [Vanishing of the third cohomology of the multiplicative group of a number field](vanishing-of-h3-of-the-multiplicative-group.md)
 - [Finiteness and cohomological dimension of Galois groups with restricted ramification](finiteness-and-cohomological-dimension-of-g-s.md)
 - [Poitou–Tate duality](poitou-tate-duality.md)
+- [Local two-cocycles for the Poitou–Tate pairing](local-two-cocycles-for-the-poitou-tate-pairing.md)
 - [Exactness of the Poitou–Tate complex](exactness-of-the-poitou-tate-complex.md)
 - [Poitou–Tate exact sequence](poitou-tate-exact-sequence.md)
 - [Global Euler characteristic formula](global-euler-characteristic-formula.md)

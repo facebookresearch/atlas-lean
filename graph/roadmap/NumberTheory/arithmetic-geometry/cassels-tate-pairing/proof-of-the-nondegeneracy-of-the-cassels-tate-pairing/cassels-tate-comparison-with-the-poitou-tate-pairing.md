@@ -18,18 +18,6 @@ $$\langle a, a'\rangle = \eta\,(\delta(a), b')_{PT}.$$
 This is the commutativity, up to sign, of the right-hand square of the diagram in Milne's proof of Theorem I.6.13 (a),
 whose third vertical arrow is the Poitou–Tate isomorphism $\text{Ш}^2_S(K, A_m) \to \text{Ш}^1_S(K, A^t_m)^*$.
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- a description of $(\,,)_{PT}$ by cochains: for $x \in \text{Ш}^2(G_S, A_m)$ and $y \in \text{Ш}^1(G_S, A^\vee_m)$, local
-  cochains trivializing $x$ and $y$ at the places of $S$, a global cochain trivializing the cup product, and the sum of
-  the local invariants, with its comparison with the definition through the $S$-idèle class formation;
-- the computation of $\langle a, a'\rangle$ with a cocycle $\tau'$ representing $b'$, locally a coboundary at the places of $S$,
-  and with $\delta(a)$ represented by $d\sigma$ for a lift $\sigma$ of a cocycle of $a$, which identifies the two cochain
-  expressions up to sign;
-- the comparison of the Weil pairing with the Cartier duality pairing, for the sign.
-
 ## Depends on
 
 - [The Cassels–Tate pairing of an abelian variety](../construction-of-the-cassels-tate-pairing/cassels-tate-pairing-of-an-abelian-variety.md)
@@ -41,12 +29,18 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
+- [Local two-cocycles for the Poitou–Tate pairing](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/local-two-cocycles-for-the-poitou-tate-pairing.md): take $M=A^\vee_m$, identify $M^D$ with $A_m$, and use the classes $b'$ and $\delta(a)$ in that order.
 - [The Weil pairing and the Cartier duality of A[m] and its dual](../construction-of-the-cassels-tate-pairing/weil-pairing-and-cartier-duality.md), for the sign (its item 1)
 - [The Cassels–Tate pairing does not depend on the choices](../construction-of-the-cassels-tate-pairing/independence-of-the-choices-in-the-cassels-tate-pairing.md)
 
+## Expansion
+
+The following comparisons remain.
+
+- For the local cocycles in the linked lemma, sum the local invariants over $S$. Prove independence of the choices and compare the sum with the pairing from the $S$-idèle class formation. Relate the local zero-cochain formula to the one using a local one-cochain trivializing the degree-two class, with the sign dictated by the cup differential.
+- Represent $b'$ by a cocycle $\tau'$ locally a coboundary at $S$. Represent $\delta(a)$ by $d\sigma$, where $\sigma$ lifts a cocycle for $a$ through multiplication by $m$. Compare the local classes with those in the Cassels–Tate construction, including the places outside $S$. The class $a$ need not be killed by $m$; justify the passage from a construction using an integer killing both classes.
+- Track the sign from the order of the factors and the comparison of the Weil and Cartier pairings, and show that the resulting sign works for all the classes in the statement.
+
 ## Sources
 
-- J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
-  Chapter I, end of the proof of Theorem 6.13 (a), p. 88 (the diagram, whose "third vertical arrow is the isomorphism
-  of (4.10)", and "A diagram chase now shows that the middle vertical arrow is also injective"); Theorem 4.10 (a), pp. 56–57,
-  for the Poitou–Tate duality of $\text{Ш}^1$ and $\text{Ш}^2$.
+- J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, Chapter I, [Theorem 4.10(a), pp. 56–57](https://www.jmilne.org/math/Books/ADTnot.pdf#page=64), for the perfect pairing, [the cochain description, pp. 64–65](https://www.jmilne.org/math/Books/ADTnot.pdf#page=72), and [the end of the proof of Theorem 6.13(a), p. 88](https://www.jmilne.org/math/Books/ADTnot.pdf#page=96), for the diagram and its third vertical map.
