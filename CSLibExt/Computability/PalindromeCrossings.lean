@@ -25,8 +25,8 @@ namespace Cslib.Computability.PalindromeCrossings
 /-- **Deterministic one-head, one-tape instruction table.**
 At a control state and scanned symbol, either return a Boolean verdict or specify a new state,
 replacement symbol and nearest-neighbour move. `none` stays put; `some false` goes left and
-`some true` right. Input and mutable workspace occupy the very same tape. Tape cells are
-indexed by integers, and the input head starts at zero.
+`some true` right, as `motion` interprets it. `Accept` runs such a table on an
+integer-indexed tape; `quadratic` starts it at cell `0` of `load`'s tape.
 
 Source: single-tape model of Arora–Barak, joint 8 January 2007 draft, §1.2, Remark 1.7,
 p. 19, <https://theory.cs.princeton.edu/complexity/book.pdf>. The tape convention is fixed here. -/
@@ -161,8 +161,7 @@ theorem splice {Q A} (M : Machine Q A) (k : ℤ) {q t p u a b xs ys}
 
 /-- **Initial single tape holding a binary word followed and preceded by blanks.**
 At positions $0$ through $|w|-1$ place the supplied encoding of each bit; every other cell
-gets the blank symbol. No extra work or input tape is available. Any distinctions needed
-among these symbols are already forced by correct recognition of every word.
+gets the blank symbol.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §1.2, Remark 1.7, p. 19,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
