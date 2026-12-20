@@ -20,8 +20,8 @@ When $k_1=k_2=k$, the bound is $k-\min\{\mathrm{gap}(U),\mathrm{gap}(V)\}$, stil
 
 ## Proof depends on
 
-- [Linearized form over a finite base field](../../../Combinatorics/not-yet-classified/subspace-root-polynomial/subspace-root-polynomial-linearized.md)
-- [Exact roots of the subspace product](../../../Combinatorics/not-yet-classified/subspace-root-polynomial/subspace-root-polynomial-eval-zero.md)
+- [Linearized form over a finite base field](../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/subspace-root-polynomial/subspace-root-polynomial-linearized.md)
+- [Exact roots of the subspace product](../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/subspace-root-polynomial/subspace-root-polynomial-eval-zero.md)
 - [Taking a Frobenius power term by term in a finite sum](../../rings-and-fields/frobenius-endomorphism-basics/finite-sums.md), using the characteristic prime and its iterates.
 - [The Euclidean algorithm for a pair of elements](../../../RingTheory/factorization-domains/euclidean-domains/euclidean-algorithm.md)
 - [Roots of the Euclidean gcd of two polynomials](common-roots-of-the-euclidean-gcd.md)
