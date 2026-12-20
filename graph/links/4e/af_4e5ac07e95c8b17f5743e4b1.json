@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/continuum-of-alleles-model-of-mutation-and-stabi/fitness.md"}], "id": "af_4e5ac07e95c8b17f5743e4b1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Classical.QuantMutationSelection.Params.fitness"}}]}

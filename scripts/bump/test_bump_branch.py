@@ -128,7 +128,7 @@ class GitTest(unittest.TestCase):
         self.git("commit", "-q", "-m", message)
 
     def base_tree(self):
-        files = {f"MathlibExt/{n}.lean": f"/-- {n} doc -/\ndef {n.lower()} := 1\n\n\ntheorem {n.lower()}_eq := rfl\n"
+        files = {f"library/MathlibExt/{n}.lean": f"/-- {n} doc -/\ndef {n.lower()} := 1\n\n\ntheorem {n.lower()}_eq := rfl\n"
                  for n in "ABCD"}
         self.write(files, "base")
         return files
@@ -144,7 +144,7 @@ class GitTest(unittest.TestCase):
         return files
 
     def test_status_and_a_clean_merge(self):
-        a, b, c = (f"MathlibExt/{n}.lean" for n in "ABC")
+        a, b, c = (f"library/MathlibExt/{n}.lean" for n in "ABC")
         self.diverge({a: ("theorem a_eq := rfl", "theorem a_eq : a = 1 := rfl"),
                       c: ("def c", "noncomputable def c")},
                      {a: ("/-- A doc -/", "/-- A, restated -/"), b: ("/-- B doc -/", "/-- B, restated -/")})
@@ -162,7 +162,7 @@ class GitTest(unittest.TestCase):
         self.assertEqual(self.tool("merge-main", "--main", "main").stdout.strip(), "main is already merged")
 
     def test_lean_conflict_is_left_to_the_user(self):
-        d = "MathlibExt/D.lean"
+        d = "library/MathlibExt/D.lean"
         self.diverge({d: ("def d := 1", "noncomputable def d := 1")}, {d: ("def d := 1", "def d : Nat := 1")},
                      "Type d (#5)")
         status = json.loads(self.tool("status", "--main", "main", "--json").stdout)
@@ -178,7 +178,7 @@ class GitTest(unittest.TestCase):
         self.assertIn("already in progress", proc.stderr)
 
     def test_adjacent_resolves_neighbouring_edits(self):
-        d = "MathlibExt/D.lean"
+        d = "library/MathlibExt/D.lean"
         self.diverge({d: ("def d := 1", "noncomputable def d := 1")}, {d: ("/-- D doc -/", "/-- D, restated -/")},
                      "Restate docstrings (#7)")
         self.assertEqual(self.tool("merge-main", "--main", "main", "--no-commit").returncode, 3)
@@ -192,7 +192,7 @@ class GitTest(unittest.TestCase):
 
     def test_adjacent_leaves_a_file_without_a_final_newline(self):
         self.base_tree()
-        e = "MathlibExt/E.lean"
+        e = "library/MathlibExt/E.lean"
         self.write({e: "/-- E doc -/\ndef e := 1"}, "add E")
         self.git("checkout", "-q", "-b", "bump")
         self.write({e: "/-- E doc -/\nnoncomputable def e := 1"}, "bump")
@@ -205,7 +205,7 @@ class GitTest(unittest.TestCase):
 
     def test_a_bracketed_file_name_is_not_a_pattern(self):
         self.base_tree()
-        fancy, plain = "MathlibExt/Notes[1].lean", "MathlibExt/Notes1.lean"
+        fancy, plain = "library/MathlibExt/Notes[1].lean", "library/MathlibExt/Notes1.lean"
         self.write({fancy: "/-- doc -/\ndef n := 1\n", plain: "def m := 1\n"}, message="notes")
         self.git("checkout", "-q", "-b", "bump")
         self.write({fancy: "/-- doc -/\nnoncomputable def n := 1\n", plain: "def m := 2\n"}, message="bump")
@@ -220,7 +220,7 @@ class GitTest(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", "HEAD").stdout, head)
 
     def test_a_merge_can_be_aborted_and_retried(self):
-        a = "MathlibExt/A.lean"
+        a = "library/MathlibExt/A.lean"
         self.diverge({a: ("theorem a_eq := rfl", "theorem a_eq : a = 1 := rfl")},
                      {a: ("/-- A doc -/", "/-- A, restated -/")})
         head = self.git("rev-parse", "HEAD").stdout
@@ -233,7 +233,7 @@ class GitTest(unittest.TestCase):
     def test_refuses_a_dirty_tree(self):
         self.base_tree()
         self.git("checkout", "-q", "-b", "bump")
-        (self.repo / "MathlibExt/A.lean").write_text("changed\n")
+        (self.repo / "library/MathlibExt/A.lean").write_text("changed\n")
         proc = self.tool("merge-main", "--main", "main")
         self.assertEqual(proc.returncode, 2)
         self.assertIn("uncommitted changes", proc.stderr)
@@ -241,21 +241,21 @@ class GitTest(unittest.TestCase):
     def test_breakage_names_candidate_pull_requests(self):
         files = self.base_tree()
         self.git("checkout", "-q", "-b", "bump")
-        self.write({"MathlibExt/A.lean": files["MathlibExt/A.lean"] + "-- bump\n"}, message="bump")
+        self.write({"library/MathlibExt/A.lean": files["library/MathlibExt/A.lean"] + "-- bump\n"}, message="bump")
         log = self.repo.parent / f"{self.repo.name}-build.log"
         log.write_text("✖ [2/3] Building MathlibExt.B (2.0s)\n")
         proc = self.tool("breakage", str(log), "--main", "main")
         self.assertEqual(proc.returncode, 2, "no merge of main on the branch yet")
         self.assertIn("--since", proc.stderr)
         self.git("checkout", "-q", "main")
-        self.write({"MathlibExt/B.lean": files["MathlibExt/B.lean"] + "theorem new := rfl\n"},
+        self.write({"library/MathlibExt/B.lean": files["library/MathlibExt/B.lean"] + "theorem new := rfl\n"},
                    message="Prove a new theorem (#123)")
         self.git("checkout", "-q", "bump")
         self.git("merge", "-q", "--no-edit", "main")
         log.write_text("✔ [1/3] Built MathlibExt.A (1.0s)\n"
                        "✖ [2/3] Building MathlibExt.B (2.0s)\n"
                        "✖ [3/4] Building MathlibExt.Étale (2.0s)\n"
-                       "error: ././././MathlibExt/C.lean:3:4: unknown identifier\n")
+                       "error: ././././library/MathlibExt/C.lean:3:4: unknown identifier\n")
         self.assertEqual(bb.failing_modules(log.read_text()), ["MathlibExt.B", "MathlibExt.Étale", "MathlibExt.C"])
         proc = self.tool("breakage", str(log), "--main", "main")
         log.unlink()
@@ -268,9 +268,9 @@ class GitTest(unittest.TestCase):
     def test_breakage_during_a_merge_sees_files_main_added(self):
         files = self.base_tree()
         self.git("checkout", "-q", "-b", "bump")
-        self.write({"MathlibExt/A.lean": files["MathlibExt/A.lean"] + "-- bump\n"}, message="bump")
+        self.write({"library/MathlibExt/A.lean": files["library/MathlibExt/A.lean"] + "-- bump\n"}, message="bump")
         self.git("checkout", "-q", "main")
-        self.write({"MathlibExt/New.lean": "theorem new := rfl\n"}, message="Add a new module (#124)")
+        self.write({"library/MathlibExt/New.lean": "theorem new := rfl\n"}, message="Add a new module (#124)")
         self.git("checkout", "-q", "bump")
         self.git("merge", "-q", "--no-commit", "main")
         log = self.repo.parent / f"{self.repo.name}-merge.log"

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/algebraic-topology/covering-spaces-and-quotient-coverings/countable-preimage-singleton.md"}], "id": "af_a573ae99914a0db62045c84f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "IsCoveringMap.countable_preimage_singleton"}}]}

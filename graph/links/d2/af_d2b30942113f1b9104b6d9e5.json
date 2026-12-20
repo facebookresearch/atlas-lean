@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/homotopical-algebra/derived-enriched-hom/base-enrichment.md"}], "id": "af_d2b30942113f1b9104b6d9e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomotopicalAlgebra.ChosenDerivedEnrichedComposition.baseEnrichment"}}]}

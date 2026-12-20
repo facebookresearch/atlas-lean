@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/unit-ball-graphs/unit-ball-graph-adj.md"}], "id": "af_37706430023279908c9ad9a3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.UnitBall.unitBallGraph_adj"}}]}

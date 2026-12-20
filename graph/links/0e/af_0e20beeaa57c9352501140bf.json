@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/string-matching-with-finite-automata/compute-transition-time-le.md"}], "id": "af_0e20beeaa57c9352501140bf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.StringMatching.computeTransition_time_le"}}]}

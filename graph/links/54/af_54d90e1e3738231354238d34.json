@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/f-statistics/bias-of-the-f4-ratio-estimator/f4-ratio-eq-mul-div.md"}], "id": "af_54d90e1e3738231354238d34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.FStatistics.DriftModel.f4_ratio_eq_mul_div"}}]}

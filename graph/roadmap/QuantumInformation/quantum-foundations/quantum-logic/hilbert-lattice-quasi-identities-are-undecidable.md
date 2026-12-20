@@ -17,7 +17,7 @@ Equivalently, no algorithm decides whether finitely many such conditions can be 
 ## Depends on
 
 - [Orthogonal projection](../gleason-s-theorem/is-orth-proj.md)
-- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

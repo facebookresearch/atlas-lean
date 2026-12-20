@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/galton-watson-process/extinction-rate-mem-ioo.md"}], "id": "af_557c7b4c24eb2a0fe1b3255c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.extinctionRate_mem_Ioo"}}]}

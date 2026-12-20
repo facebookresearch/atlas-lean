@@ -27,9 +27,9 @@ For the complexity of sensitivity in dimensions one and three see the page on [s
 
 The source's version.
 
-Sablik and Theyssier, Section 5 ("Topological Classification Revisited"), Theorem 1: "For any dimension strictly greater than 1, we have the following: each of the classes $E_{qu}$, $S_{ens}$ and $N$ is neither recursively enumerable nor co-recursively enumerable; any pair of them is recursively inseparable." (list set inline) Its proof for $A = N$ and $B = S_{ens}$: "this follows by Berger's theorem [10] (the set of tile sets which can tile the plane is not recursively enumerable) and Proposition 4".
+Sablik and Theyssier, Section 5 ("Topological Classification Revisited"), Theorem 1: in every dimension above 1, none of the classes $E_{qu}$, $S_{ens}$ and $N$ is recursively enumerable or co-recursively enumerable, and every two of them are recursively inseparable. For $A = N$ and $B = S_{ens}$ its proof appeals to Berger's theorem [10], that the tile sets tiling the plane do not form a recursively enumerable set, together with Proposition 4.
 
-Section 2 ("Definitions"), Proposition 1: "Let $F$ be a CA of dimension $d$ and let $F^{\uparrow}$ be its canonical lift to dimension $d+1$. Then we have the following: $F$ has equicontinuous points if and only if $F^{\uparrow}$ has equicontinuous points; $F$ is sensitive to initial conditions if and only if $F^{\uparrow}$ is sensitive to initial conditions." (list set inline)
+Section 2 ("Definitions"), Proposition 1: for a CA $F$ of dimension $d$ with canonical lift $F^{\uparrow}$ to dimension $d+1$, $F$ has equicontinuous points exactly when $F^{\uparrow}$ does, and $F$ is sensitive to initial conditions exactly when $F^{\uparrow}$ is.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/graph-matching-pennies/payoff.md"}], "id": "af_ec4a7af3ae8e6cbdc3399e10", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.GraphMatchingPennies.payoff"}}]}

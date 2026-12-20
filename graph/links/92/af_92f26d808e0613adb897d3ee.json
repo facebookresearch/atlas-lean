@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/search-path-mono.md"}], "id": "af_92f26d808e0613adb897d3ee", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BipartiteMatching.searchPath_mono"}}]}

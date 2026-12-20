@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/linear-shallow-water-waves/shallow-water-wave-eq.md"}], "id": "af_e451e2e854071eeb957e518b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.shallow_water_wave_eq"}}]}

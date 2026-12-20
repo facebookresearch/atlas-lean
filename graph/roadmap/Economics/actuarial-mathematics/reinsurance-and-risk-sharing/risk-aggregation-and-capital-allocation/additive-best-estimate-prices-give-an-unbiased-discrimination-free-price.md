@@ -10,7 +10,7 @@ $$h(X) = \mu_1(X) + \mathbb E[\mu_2(D)] \qquad\text{and}\qquad \mathbb E[h(X)] =
 
 ## Proof depends on
 
-- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md): applied to the whole space, which belongs to $\sigma(X, D)$, it gives $\mathbb E[\mu(X, D)] = \mathbb E[Y]$. For each $x$, $h(x) = \int_d \bigl(\mu_1(x) + \mu_2(d)\bigr)\, dP(d)$ $= \mu_1(x) + \mathbb E[\mu_2(D)]$, since $\mu_2(D)$ is integrable and $P(d)$ is the law of $D$. Hence $\mathbb E[h(X)] = \mathbb E[\mu_1(X)] + \mathbb E[\mu_2(D)]$ $= \mathbb E[\mu(X, D)] = \mathbb E[Y]$.
+- [The conditional expectation has the integrals of the function over the conditioning σ-field](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/set-integral-cond-exp.md): applied to the whole space, which belongs to $\sigma(X, D)$, it gives $\mathbb E[\mu(X, D)] = \mathbb E[Y]$. For each $x$, $h(x) = \int_d \bigl(\mu_1(x) + \mu_2(d)\bigr)\, dP(d)$ $= \mu_1(x) + \mathbb E[\mu_2(D)]$, since $\mu_2(D)$ is integrable and $P(d)$ is the law of $D$. Hence $\mathbb E[h(X)] = \mathbb E[\mu_1(X)] + \mathbb E[\mu_2(D)]$ $= \mathbb E[\mu(X, D)] = \mathbb E[Y]$.
 
 ## Sources
 

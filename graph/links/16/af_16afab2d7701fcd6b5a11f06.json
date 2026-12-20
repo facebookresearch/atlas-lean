@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-finite-diagrams/pushout-square-shape.md"}], "id": "af_16afab2d7701fcd6b5a11f06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityFiniteDiagrams.pushoutSquareShape"}}]}

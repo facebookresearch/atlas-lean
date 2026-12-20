@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/integration/jensen-s-inequality-for-integrals/lintegral-le-of-antitone-on-convex-on.md"}], "id": "af_251356d182841bcbabccb8bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.lintegral_le_of_antitoneOn_convexOn"}}]}

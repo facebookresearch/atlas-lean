@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/absolute-lisse-purity/frobenius-polynomial.md"}], "id": "af_9fc579ba5927af66cf9b5845", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbsoluteLissePurity.frobeniusPolynomial"}}]}

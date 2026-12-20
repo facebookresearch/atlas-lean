@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/automorphisms/automorphism-groups/algebraic-automorphisms-of-groups/is-eautomorphism-iff-not-le.md"}], "id": "af_4d545c61f3a102f2d0ce0e67", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.AutomorphismOrbits.isEAutomorphism_iff_not_le"}}]}
