@@ -29,8 +29,12 @@ namespace MathlibExt.Probability.ThinShell
 variable {n : ℕ}
 local notation "E" => EuclideanSpace ℝ (Fin n)
 
-/-- A midpoint integral inequality with quadratic modulus `t`. Only nonnegative,
-continuous, integrable test functions are needed. -/
+/-- **Midpoint integral inequality.** A measure $\mu$ on $\mathbb{R}^n$ satisfies the midpoint
+bound with parameter $t \in \mathbb{R}$ if for all nonnegative continuous functions
+$f,g,h : \mathbb{R}^n \to \mathbb{R}$ integrable with respect to $\mu$, the pointwise bound
+$$f(x)g(y) \le h\left(\frac{x+y}{2}\right)^2 \exp\left(\frac{t\|x-y\|^2}{4}\right)$$
+for all $x,y \in \mathbb{R}^n$ implies
+$$\left(\int f\,d\mu\right)\left(\int g\,d\mu\right) \le \left(\int h\,d\mu\right)^2.$$ -/
 def MidpointBound (μ : Measure E) (t : ℝ) : Prop :=
   ∀ f g h : E → ℝ, Continuous f → Continuous g → Continuous h →
     (∀ x, 0 ≤ f x) → (∀ x, 0 ≤ g x) → (∀ x, 0 ≤ h x) →
@@ -129,10 +133,11 @@ theorem IsLogConcaveDensity.midpointBound_tilted {p : E → ℝ} (hp : IsLogConc
 
 variable {μ : Measure (EuclideanSpace ℝ (Fin n))} {t : ℝ} [IsProbabilityMeasure μ]
 
-/-- For a probability measure satisfying the midpoint inequality with nonnegative
-modulus, the second moment of a nonnegative continuous function `q` satisfying
-`q x ≤ 8 q ((x+y)/2) + 2 q y` is at most `576` times its squared mean.
-In particular this applies to nonnegative quadratic forms. -/
+/-- **Second moment bound.** Let $\mu$ be a probability measure on $\mathbb{R}^n$ satisfying
+the midpoint integral inequality with parameter $t \ge 0$. Let $q : \mathbb{R}^n \to \mathbb{R}$
+be nonnegative and continuous, with both $q$ and $q^2$ integrable with respect to $\mu$.
+If $q(x) \le 8q((x+y)/2) + 2q(y)$ for all $x,y \in \mathbb{R}^n$, then
+$$\int q^2\,d\mu \le 576\left(\int q\,d\mu\right)^2.$$ -/
 theorem MidpointBound.integral_sq_le (hμ : MidpointBound μ t) (ht : 0 ≤ t)
     {q : E → ℝ} (hq : Continuous q) (hq0 : ∀ x, 0 ≤ q x) (hi : Integrable q μ)
     (hi2 : Integrable (fun x => q x ^ 2) μ)
@@ -211,8 +216,10 @@ private lemma sq_le_two_mul_exp_add (s : ℝ) : s ^ 2 ≤ 2 * (exp s + exp (-s))
     norm_num [Nat.factorial] at hs
     linarith [exp_pos s]
 
-/-- A midpoint integral inequality with quadratic modulus `t ≥ 0` gives
-`t Var(‖X‖) ≤ 16`, provided continuous functions are integrable. -/
+/-- **Variance of the radius.** Let $\mu$ be a probability measure on $\mathbb{R}^n$ satisfying
+the midpoint integral inequality with parameter $t \ge 0$. If every continuous real-valued
+function on $\mathbb{R}^n$ is integrable with respect to $\mu$, then
+$$t \int \left(\|x\| - \int \|y\|\,d\mu(y)\right)^2 d\mu(x) \le 16.$$ -/
 theorem MidpointBound.radius_variance (hμ : MidpointBound μ t) (ht : 0 ≤ t)
     (hi : ∀ {f : E → ℝ}, Continuous f → Integrable f μ) :
     t * (∫ x, (‖x‖ - ∫ y, ‖y‖ ∂μ) ^ 2 ∂μ) ≤ 16 := by
