@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.PCP.DinurGraphPowering
+public import CSLibExt.Probability.UniformProb
 public import MathlibExt.Combinatorics.SimpleGraph.SpectralExpander
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Data.Fintype.BigOperators
@@ -123,11 +124,6 @@ noncomputable def powerConstraint {V Symbol : Type*} {d t : ℕ} (G : Constraint
   | none => True
   | some (b, edges) => ∀ f ∈ edges,
       localTest G (opinion G c e.1 A) (opinion G c b B) f
-
-/-- `#{x : P x} / #X` for a finite type `X` (`0` when `X` is empty). -/
-noncomputable def uniformProb {X : Type*} [Fintype X] (P : X → Prop) : ℚ := by
-  classical
-  exact ((Finset.univ.filter P).card : ℚ) / Fintype.card X
 
 noncomputable def outgoingCount {V : Type*} [Fintype V] (d t : ℕ) (a : V) : ℕ := by
   classical
