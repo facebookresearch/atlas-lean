@@ -411,7 +411,9 @@ end PeriodicC2
 /-- **Periodic pendulum forcing map.** For a real number $T$, the map $F_T$ from the twice
 continuously differentiable $T$-periodic real functions (`PeriodicC2 T`) to the continuous
 $T$-periodic real functions (`PeriodicContinuous T`) that assigns to an angle $u$ the forcing
+
 $$F_T(u)(t) = u''(t) + \sin(u(t)).$$
+
 For $T > 0$ the two spaces carry the norm $\|u\|_{C^2} = \|u\|_\infty + \|u'\|_\infty +
 \|u''\|_\infty$ and the supremum norm, with suprema over one period
 (`PeriodicC2.norm_eq_supNormOn` and `PeriodicContinuous.norm_eq_supNormOn`).
