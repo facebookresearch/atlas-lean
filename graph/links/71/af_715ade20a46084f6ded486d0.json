@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/scale.md"}], "id": "af_715ade20a46084f6ded486d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BirthDeathChain.scale"}}]}

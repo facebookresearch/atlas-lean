@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/compact-histories.md"}], "id": "af_97ebc2b7d81042fc6743bb07", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.CompactCoalescentHistories.compactHistories"}}]}

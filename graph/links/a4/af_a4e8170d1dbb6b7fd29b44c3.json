@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/directed-graphs/vertex-disjoint-cycle-packings/max-covered-le-card.md"}], "id": "af_a4e8170d1dbb6b7fd29b44c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.CyclePacking.maxCovered_le_card"}}]}

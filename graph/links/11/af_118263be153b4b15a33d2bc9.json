@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/unordered-rooted-tree-alignment/optimum-spec.md"}], "id": "af_118263be153b4b15a33d2bc9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "UnorderedTreeAlignment.optimum_spec"}}]}

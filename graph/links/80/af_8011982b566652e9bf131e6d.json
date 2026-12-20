@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/inverse-limits-and-mittag-leffler-sequences/even-odd-coordinates-for-the-sequential-differen/parity-sign-iso.md"}], "id": "af_8011982b566652e9bf131e6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.paritySignIso"}}]}

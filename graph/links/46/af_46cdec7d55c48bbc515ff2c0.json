@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/stiffness-method-for-beams-and-frames/frame-stiffness-quad-form-factor.md"}], "id": "af_46cdec7d55c48bbc515ff2c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.EulerBernoulli.frameStiffness_quad_form_factor"}}]}

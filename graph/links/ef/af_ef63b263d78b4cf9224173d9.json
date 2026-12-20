@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/one-compartment-linear-pharmacokinetics/ceiling-penalty.md"}], "id": "af_ef63b263d78b4cf9224173d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.DrugWindowConcentration.ceilingPenalty"}}]}

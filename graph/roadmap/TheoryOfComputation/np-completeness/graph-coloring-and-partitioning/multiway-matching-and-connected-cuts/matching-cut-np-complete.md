@@ -16,7 +16,7 @@ The proof has two independent parts: [MATCHING CUT belongs to NP](matching-cut-m
 - [MATCHING CUT belongs to NP](matching-cut-mem-np.md)
 - [SAT reduces to MATCHING CUT](sat-dec-poly-many-one-red-matching-cut.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

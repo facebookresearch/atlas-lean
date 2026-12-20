@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/contracts-and-rational-cryptography/additive-combinatorial-contracts/optimal-share.md"}], "id": "af_3eacf79b3741b7cd1d46cf1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.AdditiveContracts.Model.optimalShare"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/scalar-coherence/scalar-unit-iso-hom-component.md"}], "id": "af_8f21164ef592b872e56bdb92", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.scalarUnitIso_hom_component"}}]}

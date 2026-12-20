@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/algebraic-curves/stable-curves-and-their-moduli/marked-curve-stabilization/node-curve.md"}], "id": "af_788ce429fcf75da07559a685", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MarkedCurveStabilization.nodeCurve"}}]}

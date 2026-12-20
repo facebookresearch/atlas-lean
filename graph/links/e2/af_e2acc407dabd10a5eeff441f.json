@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/sum-commutator-norm-sq-le-of-is-symm.md"}], "id": "af_e2acc407dabd10a5eeff441f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.sum_commutator_norm_sq_le_of_isSymm"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/parity-check-log-odds/variable-mass.md"}], "id": "af_79733d4af7bee35f65623142", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.ParityCheckLogOdds.variableMass"}}]}

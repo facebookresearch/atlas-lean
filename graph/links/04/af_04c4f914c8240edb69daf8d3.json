@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/spatial-and-pde-tumour-growth/nonlocal-cahn-hilliard-tumour-growth-model/is-l2-h1.md"}], "id": "af_04c4f914c8240edb69daf8d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.NonlocalCahnHilliardNutrient.IsL2H1"}}]}

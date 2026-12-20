@@ -369,22 +369,10 @@ theorem innerCurveEq_of_ge {rr : ℕ → ℝ → ℝ} {vv d : ℕ → ℝ} {ub :
     innerCurveEq rr vv d ub i = fun _ => 0 := by
   simp only [innerCurveEq, not_le.mpr h0, hge, ↓reduceIte]
 
-/-- Let `1 < vs`, `0 < δs ≤ 1/2`, `0 < κ ≤ 1` and `Ds = (vs - 1) / (3 * γs^2) * κ * δs`. Let `1
-< γ k` for `k ≤ n` and `γ 0 ≤ γs`. For `k < n` let `R (γ (k + 1)) = R (γ k) + d k` and `0 ≤ d k
-≤ Ds`, and, when `0 < d k`, `d k ≤ buyerPotC (rr k) (vv k) q` for `q < ub` and `buyerPotC (rr k)
-(vv k) p ≤ d k` for `p > ub`. Let `R (γ 0) + ∑ i ∈ Finset.range n, buyerPot (rr i) p ≤ R p - δs`
-for `p ∈ (1, ub]`. For `k < n` let `rr k` be concave and continuous on `[0, 1]` with `rr k 0 =
-0` and maximized at `sellQuantile (rr k) (vv k)`, with `1 ≤ rightSlope (rr k) u` on `(0,
-sellQuantile (rr k) (vv k))` and `rightSlope (rr k) u ≤ γ k` on `(0, 1)`. Let `1 < vv k`, `vs ≤
-vv k ≤ γs`, `vv k ≤ ub` and `0 < lam k`, with `(valueLaw (rr k)).real (Iio p) < 1` on `(0, ub)`,
-`odds (rr k) p = p / lam k` on `(0, vv k]`, and `p / (1 + odds (rr k) p) < vv k / (1 + vv k /
-lam k)` on `(vv k, ub)`. For `i < n` let `virtualCDF (rr i) 1 = 1 - qold i` and `virtualCDF
-(innerCurveEq rr vv d ub i) 1 = 1 - qnew i`, with `qold i ≤ qs i`, `qnew i ≤ qs i` and `0 ≤ qs i
-≤ 1`, and let `κ ≤ ∏ i ∈ Finset.range n, (1 - qs i)`. Then for every `k < n`, `∫ x in γ (k +
-1)..γ k, (exp (-Q x) - exp (-Q (γ (k + 1)))) ≤ ∫ x in 1..γ k, (∏ i ∈ (Finset.range n).erase k,
-virtualCDF (hybridCurveEq rr vv d ub k i) x) * (virtualCDF (rr k) x * exp (-Q (γ k)) -
-virtualCDF (innerCurveEq rr vv d ub k) x * exp (-Q (γ (k + 1))))`. -/
-theorem innerPass_le {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv lam qold qnew qs γ : ℕ → ℝ}
+/- **(E1) for every process of the inner pass**, with shares that may vanish and `v_k ≤ ū`
+(interior, top-atom and retirement branches). Selling and strict revenue decay below
+`ub` are required only for buyers with positive share. -/
+theorem innerPass_le_positive_support {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv lam qold qnew qs γ : ℕ → ℝ}
     {κ γs Ds δs vs ub : ℝ}
     (hvs : 1 < vs) (hδ0 : 0 < δs) (hδ1 : δs ≤ 1 / 2) (hκ0 : 0 < κ) (hκ1 : κ ≤ 1)
     (hDs_def : Ds = (vs - 1) / (3 * γs ^ 2) * κ * δs)
@@ -403,9 +391,9 @@ theorem innerPass_le {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv lam qold qnew qs
     (htop : ∀ k < n, ∀ u ∈ Ioo (0 : ℝ) 1, rightSlope (rr k) u ≤ γ k)
     (hv1 : ∀ k < n, 1 < vv k) (hvvs : ∀ k < n, vs ≤ vv k) (hvγs : ∀ k < n, vv k ≤ γs)
     (hvub : ∀ k < n, vv k ≤ ub) (hlam : ∀ k < n, 0 < lam k)
-    (hF : ∀ k < n, ∀ p ∈ Ioo 0 ub, (valueLaw (rr k)).real (Iio p) < 1)
+    (hF : ∀ k < n, 0 < d k → ∀ p ∈ Ioo 0 ub, (valueLaw (rr k)).real (Iio p) < 1)
     (hlin : ∀ k < n, ∀ p ∈ Ioc 0 (vv k), odds (rr k) p = p / lam k)
-    (hrev : ∀ k < n, ∀ p ∈ Ioo (vv k) ub,
+    (hrev : ∀ k < n, 0 < d k → ∀ p ∈ Ioo (vv k) ub,
       p / (1 + odds (rr k) p) < vv k / (1 + vv k / lam k))
     -- the other buyers' quantile data, inequalities (6)–(7)
     (hold1 : ∀ i < n, virtualCDF (rr i) 1 = 1 - qold i)
@@ -473,9 +461,9 @@ theorem innerPass_le {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv lam qold qnew qs
     by_cases hdi : 0 < d i
     · rcases lt_or_eq_of_le (hvub i hin) with hlt | heq
       · rw [innerCurveEq_of_lt hdi (share_lt_pot (hr i hin) (hc i hin) (hr0 i hin) (hv1 i hin)
-          hlt (hlam i hin) (hF i hin) (hlin i hin) (hrev i hin) hdi (hsel i hin hdi))]
+          hlt (hlam i hin) (hF i hin hdi) (hlin i hin) (hrev i hin hdi) hdi (hsel i hin hdi))]
         exact buyerPot_share_Ioc (hr i hin) (hc i hin) (hr0 i hin) (hv1 i hin) hlt
-          (hlam i hin) (hF i hin) (hlin i hin) (hrev i hin) hdi (hsel i hin hdi) ⟨hp0, hp.2⟩
+          (hlam i hin) (hF i hin hdi) (hlin i hin) (hrev i hin hdi) hdi (hsel i hin hdi) ⟨hp0, hp.2⟩
       · have hlin' : ∀ x ∈ Ioc 0 ub, odds (rr i) x = x / lam i := by
           rw [← heq]; exact hlin i hin
         by_cases hge : buyerPot (rr i) (vv i) ≤ d i
@@ -543,12 +531,12 @@ theorem innerPass_le {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv lam qold qnew qs
     rcases lt_or_eq_of_le (hvub k hk) with hlt | heq
     · -- interior: `v_k < ū`
       rw [innerCurveEq_of_lt hdk (share_lt_pot (hr k hk) (hc k hk) (hr0 k hk) (hv1 k hk) hlt
-        (hlam k hk) (hF k hk) (hlin k hk) (hrev k hk) hdk (hsel k hk hdk))]
+        (hlam k hk) (hF k hk hdk) (hlin k hk) (hrev k hk hdk) hdk (hsel k hk hdk))]
       exact lemma20_E1_share ((Finset.range n).erase k) (hybridCurveEq rr vv d ub k)
         (qo := fun i => if i < k then qnew i else qold i) (qs := qs)
         hvs (hvvs k hk) (hvγs k hk) hk1' hγlt hγk (hRstep k hk) hdk (hdDs k hk) hδ0 hδ1 hκ0 hκ1
         hDs_def hρ1 hqos hqs1' hκ' (hr k hk) (hc k hk) (hr0 k hk) (hmax k hk) (hC1 k hk)
-        (htop k hk) (hv1 k hk) hlt hubγ' (hlam k hk) (hF k hk) (hlin k hk) (hrev k hk)
+        (htop k hk) (hv1 k hk) hlt hubγ' (hlam k hk) (hF k hk hdk) (hlin k hk) (hrev k hk hdk)
         (hsel k hk hdk) (hbey k hk hdk) hslackAll
     · by_cases hge : buyerPot (rr k) (vv k) ≤ d k
       · -- retirement: `v_k = ū`, `∆_k = Ψ_k(v_k)`
@@ -567,5 +555,59 @@ theorem innerPass_le {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv lam qold qnew qs
           hκ1 hDs_def hρ1 hqos hqs1' hκ' (hr k hk) (hc k hk) (hr0 k hk) (hmax k hk) (hC1 k hk)
           (htop k hk) (hv1 k hk) heq hubγ' (hlam k hk) (hlin k hk) (not_le.1 hge)
           (hbey k hk hdk) hslackAll
+
+/-- Let `1 < vs`, `0 < δs ≤ 1/2`, `0 < κ ≤ 1` and `Ds = (vs - 1) / (3 * γs^2) * κ * δs`. Let `1
+< γ k` for `k ≤ n` and `γ 0 ≤ γs`. For `k < n` let `R (γ (k + 1)) = R (γ k) + d k` and `0 ≤ d k
+≤ Ds`, and, when `0 < d k`, `d k ≤ buyerPotC (rr k) (vv k) q` for `q < ub` and `buyerPotC (rr k)
+(vv k) p ≤ d k` for `p > ub`. Let `R (γ 0) + ∑ i ∈ Finset.range n, buyerPot (rr i) p ≤ R p - δs`
+for `p ∈ (1, ub]`. For `k < n` let `rr k` be concave and continuous on `[0, 1]` with `rr k 0 =
+0` and maximized at `sellQuantile (rr k) (vv k)`, with `1 ≤ rightSlope (rr k) u` on `(0,
+sellQuantile (rr k) (vv k))` and `rightSlope (rr k) u ≤ γ k` on `(0, 1)`. Let `1 < vv k`, `vs ≤
+vv k ≤ γs`, `vv k ≤ ub` and `0 < lam k`, with `(valueLaw (rr k)).real (Iio p) < 1` on `(0, ub)`,
+`odds (rr k) p = p / lam k` on `(0, vv k]`, and `p / (1 + odds (rr k) p) < vv k / (1 + vv k /
+lam k)` on `(vv k, ub)`. For `i < n` let `virtualCDF (rr i) 1 = 1 - qold i` and `virtualCDF
+(innerCurveEq rr vv d ub i) 1 = 1 - qnew i`, with `qold i ≤ qs i`, `qnew i ≤ qs i` and `0 ≤ qs i
+≤ 1`, and let `κ ≤ ∏ i ∈ Finset.range n, (1 - qs i)`. Then for every `k < n`, `∫ x in γ (k +
+1)..γ k, (exp (-Q x) - exp (-Q (γ (k + 1)))) ≤ ∫ x in 1..γ k, (∏ i ∈ (Finset.range n).erase k,
+virtualCDF (hybridCurveEq rr vv d ub k i) x) * (virtualCDF (rr k) x * exp (-Q (γ k)) -
+virtualCDF (innerCurveEq rr vv d ub k) x * exp (-Q (γ (k + 1))))`. -/
+theorem innerPass_le {n : ℕ} {rr : ℕ → ℝ → ℝ} {d vv lam qold qnew qs γ : ℕ → ℝ}
+    {κ γs Ds δs vs ub : ℝ}
+    (hvs : 1 < vs) (hδ0 : 0 < δs) (hδ1 : δs ≤ 1 / 2) (hκ0 : 0 < κ) (hκ1 : κ ≤ 1)
+    (hDs_def : Ds = (vs - 1) / (3 * γs ^ 2) * κ * δs)
+    -- the outer data
+    (hγpos : ∀ k ≤ n, 1 < γ k) (hγ0 : γ 0 ≤ γs)
+    (hRstep : ∀ k < n, R (γ (k + 1)) = R (γ k) + d k)
+    (hd0 : ∀ k < n, 0 ≤ d k) (hdDs : ∀ k < n, d k ≤ Ds)
+    (hsel : ∀ k < n, 0 < d k → ∀ q, q < ub → d k ≤ buyerPotC (rr k) (vv k) q)
+    (hbey : ∀ k < n, 0 < d k → ∀ p, ub < p → buyerPotC (rr k) (vv k) p ≤ d k)
+    (h33 : ∀ p ∈ Ioc 1 ub, R (γ 0) + ∑ i ∈ Finset.range n, buyerPot (rr i) p ≤ R p - δs)
+    -- each buyer at the start of the iteration
+    (hr : ∀ k < n, ConcaveOn ℝ (Icc 0 1) (rr k)) (hc : ∀ k < n, ContinuousOn (rr k) (Icc 0 1))
+    (hr0 : ∀ k < n, rr k 0 = 0)
+    (hmax : ∀ k < n, ∀ x ∈ Icc (0 : ℝ) 1, rr k x ≤ rr k (sellQuantile (rr k) (vv k)))
+    (hC1 : ∀ k < n, ∀ u ∈ Ioo 0 (sellQuantile (rr k) (vv k)), 1 ≤ rightSlope (rr k) u)
+    (htop : ∀ k < n, ∀ u ∈ Ioo (0 : ℝ) 1, rightSlope (rr k) u ≤ γ k)
+    (hv1 : ∀ k < n, 1 < vv k) (hvvs : ∀ k < n, vs ≤ vv k) (hvγs : ∀ k < n, vv k ≤ γs)
+    (hvub : ∀ k < n, vv k ≤ ub) (hlam : ∀ k < n, 0 < lam k)
+    (hF : ∀ k < n, ∀ p ∈ Ioo 0 ub, (valueLaw (rr k)).real (Iio p) < 1)
+    (hlin : ∀ k < n, ∀ p ∈ Ioc 0 (vv k), odds (rr k) p = p / lam k)
+    (hrev : ∀ k < n, ∀ p ∈ Ioo (vv k) ub,
+      p / (1 + odds (rr k) p) < vv k / (1 + vv k / lam k))
+    -- the other buyers' quantile data, inequalities (6)–(7)
+    (hold1 : ∀ i < n, virtualCDF (rr i) 1 = 1 - qold i)
+    (hnew1 : ∀ i < n, virtualCDF (innerCurveEq rr vv d ub i) 1 = 1 - qnew i)
+    (hqold : ∀ i < n, qold i ≤ qs i) (hqnew : ∀ i < n, qnew i ≤ qs i)
+    (hqs0 : ∀ i < n, 0 ≤ qs i) (hqs1 : ∀ i < n, qs i ≤ 1)
+    (hκ : κ ≤ ∏ i ∈ Finset.range n, (1 - qs i)) :
+    ∀ k < n,
+      ∫ x in γ (k + 1)..γ k, (Real.exp (-Q x) - Real.exp (-Q (γ (k + 1)))) ≤
+        ∫ x in (1 : ℝ)..γ k, (∏ i ∈ (Finset.range n).erase k,
+            virtualCDF (hybridCurveEq rr vv d ub k i) x) *
+          (virtualCDF (rr k) x * Real.exp (-Q (γ k)) -
+            virtualCDF (innerCurveEq rr vv d ub k) x * Real.exp (-Q (γ (k + 1)))) := by
+  exact innerPass_le_positive_support hvs hδ0 hδ1 hκ0 hκ1 hDs_def hγpos hγ0 hRstep hd0 hdDs hsel
+    hbey h33 hr hc hr0 hmax hC1 htop hv1 hvvs hvγs hvub hlam (fun k hk _ => hF k hk) hlin
+    (fun k hk _ => hrev k hk) hold1 hnew1 hqold hqnew hqs0 hqs1 hκ
 
 end MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum

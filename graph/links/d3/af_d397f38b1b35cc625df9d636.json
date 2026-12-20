@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/counting-complexity/cycle-cover-subdivision/permanent-subdivide.md"}], "id": "af_d397f38b1b35cc625df9d636", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ComplexityTheory.SplitArc.permanent_subdivide"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/homology-projection/quasi-iso-homology-projection.md"}], "id": "af_8f540c0eb229d5cf853bfb14", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.quasiIso_homologyProjection"}}]}

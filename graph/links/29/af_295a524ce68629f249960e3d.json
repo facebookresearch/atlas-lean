@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/exact-sequences-and-diagram-lemmas/opposites-of-complex-composable-arrows/op.md"}], "id": "af_295a524ce68629f249960e3d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ComposableArrows.Exact.op"}}]}

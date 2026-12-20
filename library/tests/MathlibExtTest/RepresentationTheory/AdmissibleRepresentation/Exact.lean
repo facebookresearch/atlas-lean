@@ -31,7 +31,7 @@ example {ρ : Representation F G V} (W' : Subrepresentation ρ) (w : W'.toSubmod
 example {ρ : Representation F G V} (W' : Subrepresentation ρ) :
     Function.Injective W'.subtype ∧ Function.Surjective W'.mkQ ∧
       Function.Exact W'.subtype W'.mkQ :=
-  ⟨W'.subtype_injective, W'.mkQ_surjective, W'.exact_subtype_mkQ⟩
+  ⟨Subtype.val_injective, W'.mkQ_surjective, W'.exact_subtype_mkQ⟩
 
 -- `D_S` is left exact for every ring `S` and every family `act`.
 example {ρ : Representation F G V} {σ : Representation F G W} {τ : Representation F G U}

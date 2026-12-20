@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/treatment-resistance-and-immune-escape/stochastic-optimal-treatment-in-the-sir-model/is-admissible.md"}], "id": "af_26e7e0aab671f74cd1b5e63c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MeanRevertingTreatmentWanted.IsAdmissible"}}]}

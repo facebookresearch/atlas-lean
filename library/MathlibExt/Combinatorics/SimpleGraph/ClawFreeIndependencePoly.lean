@@ -2074,83 +2074,6 @@ public theorem independence_poly_of_claw_free_splits :
   exact cf_main_nonvanishing _ _ _ (cf_clawFree_univ _ hcf)
     (fun _ _ => one_pos) z hz
 
-/-- **Claw-free finite graphs have no induced claw.** Let $G$ be a simple graph on a finite
-vertex set. Then $G$ is claw-free if and only if the claw $K_{1,3}$, the star graph on four
-vertices whose center is adjacent to the other three, is not an induced subgraph of $G$, that is,
-there is no injective map from its vertices to those of $G$ that preserves both adjacency and
-nonadjacency. -/
-public theorem clawFree_iff_not_isIndContained {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    clawFree G ↔ ¬ (SimpleGraph.starGraph (0 : Fin 4)).IsIndContained G := by
-  constructor
-  · intro hcf ⟨f⟩
-    apply hcf
-    have inj := f.injective
-    have e01 : (SimpleGraph.starGraph (0 : Fin 4)).Adj 0 1 :=
-      SimpleGraph.starGraph_adj.mpr ⟨by decide, Or.inl rfl⟩
-    have e02 : (SimpleGraph.starGraph (0 : Fin 4)).Adj 0 2 :=
-      SimpleGraph.starGraph_adj.mpr ⟨by decide, Or.inl rfl⟩
-    have e03 : (SimpleGraph.starGraph (0 : Fin 4)).Adj 0 3 :=
-      SimpleGraph.starGraph_adj.mpr ⟨by decide, Or.inl rfl⟩
-    have n12 : ¬ (SimpleGraph.starGraph (0 : Fin 4)).Adj 1 2 := by
-      rw [SimpleGraph.starGraph_adj]
-      decide
-    have n13 : ¬ (SimpleGraph.starGraph (0 : Fin 4)).Adj 1 3 := by
-      rw [SimpleGraph.starGraph_adj]
-      decide
-    have n23 : ¬ (SimpleGraph.starGraph (0 : Fin 4)).Adj 2 3 := by
-      rw [SimpleGraph.starGraph_adj]
-      decide
-    exact ⟨f 0, f 1, f 2, f 3,
-      fun heq => (by decide : (0 : Fin 4) ≠ 1) (inj heq),
-      fun heq => (by decide : (0 : Fin 4) ≠ 2) (inj heq),
-      fun heq => (by decide : (0 : Fin 4) ≠ 3) (inj heq),
-      fun heq => (by decide : (1 : Fin 4) ≠ 2) (inj heq),
-      fun heq => (by decide : (1 : Fin 4) ≠ 3) (inj heq),
-      fun heq => (by decide : (2 : Fin 4) ≠ 3) (inj heq),
-      f.map_adj_iff.mpr e01, f.map_adj_iff.mpr e02, f.map_adj_iff.mpr e03,
-      fun h => n12 (f.map_adj_iff.mp h),
-      fun h => n13 (f.map_adj_iff.mp h),
-      fun h => n23 (f.map_adj_iff.mp h)⟩
-  · intro hnd
-    unfold clawFree
-    rintro ⟨c, l₁, l₂, l₃, hc1, hc2, hc3, h12, h13, h23,
-      ha1, ha2, ha3, hn12, hn13, hn23⟩
-    apply hnd
-    refine ⟨⟨⟨![c, l₁, l₂, l₃], ?_⟩, ?_⟩⟩
-    · intro a b hab
-      fin_cases a <;> fin_cases b
-      <;> first
-        | rfl
-        | exact (hc1 hab).elim
-        | exact (Ne.symm hc1 hab).elim
-        | exact (hc2 hab).elim
-        | exact (Ne.symm hc2 hab).elim
-        | exact (hc3 hab).elim
-        | exact (Ne.symm hc3 hab).elim
-        | exact (h12 hab).elim
-        | exact (Ne.symm h12 hab).elim
-        | exact (h13 hab).elim
-        | exact (Ne.symm h13 hab).elim
-        | exact (h23 hab).elim
-        | exact (Ne.symm h23 hab).elim
-    · intro a b
-      fin_cases a <;> fin_cases b <;> simp only [SimpleGraph.starGraph_adj]
-      <;> first
-        | exact iff_of_true ha1 (by decide)
-        | exact iff_of_true ha1.symm (by decide)
-        | exact iff_of_true ha2 (by decide)
-        | exact iff_of_true ha2.symm (by decide)
-        | exact iff_of_true ha3 (by decide)
-        | exact iff_of_true ha3.symm (by decide)
-        | exact iff_of_false G.irrefl (by decide)
-        | exact iff_of_false hn12 (by decide)
-        | exact iff_of_false (fun h => hn12 h.symm) (by decide)
-        | exact iff_of_false hn13 (by decide)
-        | exact iff_of_false (fun h => hn13 h.symm) (by decide)
-        | exact iff_of_false hn23 (by decide)
-        | exact iff_of_false (fun h => hn23 h.symm) (by decide)
-
 /-- **Coefficients of the independence polynomial.** Let $G$ be a simple graph on a finite vertex
 set $V$, and let $I(G) = \sum_{k=0}^{|V|} i_k X^k \in \mathbb{Z}[X]$ be its independence
 polynomial, where $i_k$ is the number of independent sets of $G$ with $k$ vertices. Then for every
@@ -2498,6 +2421,16 @@ public theorem clawFree_iff_isClawFree {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     clawFree G ↔ G.IsClawFree :=
   Iff.rfl
+
+/-- **Claw-free finite graphs have no induced claw.** Let $G$ be a simple graph on a finite
+vertex set. Then $G$ is claw-free if and only if the claw $K_{1,3}$, the star graph on four
+vertices whose center is adjacent to the other three, is not an induced subgraph of $G$, that is,
+there is no injective map from its vertices to those of $G$ that preserves both adjacency and
+nonadjacency. -/
+public theorem clawFree_iff_not_isIndContained {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] :
+    clawFree G ↔ ¬ (SimpleGraph.starGraph (0 : Fin 4)).IsIndContained G :=
+  (clawFree_iff_isClawFree G).trans G.isClawFree_iff_not_isIndContained
 
 end MetaMathlibExt
 
