@@ -238,7 +238,9 @@ by positive Durfee size are $4,2$ and $2,12,10$ respectively. For every enumerat
 the quotient $f$ equals the number of standard Young tableaux of its diagram. Murty recalls the hook
 formula identifying the quotients with representation dimensions; the counts are derived here.
 
-Source: M. Ram Murty, *Some Reflections on the Partition Function*,
+Source: M. Ram Murty, *Some Reflections on the Partition Function*, in B. Balasubramanyam et al.
+(eds.), *Some Contributions to Number Theory and Beyond*, Fields Institute Communications 90,
+Springer, 2026,
 [§6, pp. 42–43](https://www.queensu.ca/academia/ram-murty/sites/acadmurtwww/files/uploaded_files/Papers/Partitions.pdf#page=11). -/
 public theorem hook_quotients_coprime_to_six_in_weights_eighteen_and_twenty_two :
     (∀ (n b:ℕ) (w:List ℕ), w∈parts n b ↔ w.sum=n ∧ legal b w) ∧
