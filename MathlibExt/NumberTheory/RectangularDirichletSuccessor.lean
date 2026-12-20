@@ -99,12 +99,12 @@ private lemma dirBox {m n Q : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     exact Int.le_of_lt_add_one (by exact_mod_cast lt)
 
 /-- **Rectangular Dirichlet approximation with the successor height in the denominator.**
-For a real $m\times n$ matrix $A$ and a positive integer $Q$, there are a nonzero $v\in\mathbb Z^n$
-with $\max_j|v_j|\le Q$ and $u\in\mathbb Z^m$ with $|(Av)_i-u_i|\le(Q+1)^{-n/m}$ for every $i$.
+Let $m,n,Q$ be positive integers and let $A$ be a real $m\times n$ matrix. Then there are a
+nonzero $v\in\mathbb Z^n$ with $\max_j|v_j|\le Q$ and $u\in\mathbb Z^m$ with
+$|(Av)_i-u_i|\le(Q+1)^{-n/m}$ for every $i$.
 
 Source: Pete L. Clark, *Geometry of Numbers with Applications to Number Theory*, §13.1,
-Theorem 13.3 (proof attributed there to Burger), p. 72,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf>. -/
+Theorem 13.3 (proof attributed there to Burger), p. 72 (not read; unverified). -/
 public theorem rectangular_dirichlet_approximation_at_successor_scale {m n Q : ℕ}
     (hm : 0 < m) (hn : 0 < n) (hQ : 0 < Q) (A : Matrix (Fin m) (Fin n) ℝ) :
     ∃ (v : Fin n → ℤ) (u : Fin m → ℤ), v ≠ 0 ∧ (∀ j, |v j| ≤ Q) ∧
