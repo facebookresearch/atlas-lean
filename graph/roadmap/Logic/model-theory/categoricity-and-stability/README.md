@@ -22,3 +22,4 @@ Morley's categoricity theorem and its proof through ω-stability: types and isol
 - [Binary trees of formulas and density of isolated types](binary-trees-of-formulas-and-density-of-isolated/README.md)
 - [Diagonal embeddings into ultrapowers](diagonal-embeddings-into-ultrapowers/README.md)
 - [Uniform finiteness without Vaughtian pairs](uniform-finiteness-without-vaughtian-pairs/README.md)
+- [Omitting types](omitting-types/README.md)

@@ -13,10 +13,10 @@ The statement holds for arbitrary first-order languages $L$ and includes finite 
 ## Proof depends on
 
 - [Elementary extension realizing all 1-types over a structure](elementary-extension-realizing-all-one-types.md)
-- [Tarski–Vaught elementary chain theorem](../categoricity-and-stability/elementary-chains-and-their-unions/to-elementary-embedding.md)
-- [Exists comp eq](../categoricity-and-stability/elementary-chains-and-their-unions/exists-comp-eq-2.md)
-- [Compactness for types](../categoricity-and-stability/saturated-models/exists-forall-param-sentence-mem.md)
-- [Comp elementary Embedding](../categoricity-and-stability/saturated-models/comp-elementary-embedding.md)
+- [Tarski–Vaught elementary chain theorem](../elementary-chains-and-their-unions/to-elementary-embedding.md)
+- [Exists comp eq](../elementary-chains-and-their-unions/exists-comp-eq-2.md)
+- [Compactness for types](../saturated-models/exists-forall-param-sentence-mem.md)
+- [Comp elementary Embedding](../saturated-models/comp-elementary-embedding.md)
 
 ## Sources
 

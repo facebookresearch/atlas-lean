@@ -2,15 +2,15 @@
 
 Let $L$ be a first-order language with equality and $M$ a nonempty $L$-structure.
 
-The structure $M$ is *$\omega$-saturated* (also called *$\aleph_0$-saturated*) if for every finite subset $A \subseteq M$ and every [complete $1$-type](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/types-over.md) $p \in S_1^M(A)$ over $A$ (that is, every complete $1$-type of the [complete theory](../../first-order-logic/theory-of-structure.md) $\operatorname{Th}(M_A)$ of the expansion of $M$ by constant symbols for the elements of $A$), there exists an element $b \in M$ whose [complete type over $A$](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/tp-over.md) equals $p$, that is, $\operatorname{tp}_M(b / A) = p$.
+The structure $M$ is *$\omega$-saturated* (also called *$\aleph_0$-saturated*) if for every finite subset $A \subseteq M$ and every [complete $1$-type](../definable-sets-types-and-algebraic-closure-with/types-over.md) $p \in S_1^M(A)$ over $A$ (that is, every complete $1$-type of the [complete theory](../../../first-order-logic/theory-of-structure.md) $\operatorname{Th}(M_A)$ of the expansion of $M$ by constant symbols for the elements of $A$), there exists an element $b \in M$ whose [complete type over $A$](../definable-sets-types-and-algebraic-closure-with/tp-over.md) equals $p$, that is, $\operatorname{tp}_M(b / A) = p$.
 
 No infiniteness assumption is imposed on $M$ and no countability assumption is imposed on $L$. In particular, $A = \emptyset$ is included among the finite subsets of $M$.
 
 ## Depends on
 
-- [Complete theory of a first-order structure](../../first-order-logic/theory-of-structure.md)
-- [Types Over](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/types-over.md)
-- [Tp Over](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/tp-over.md)
+- [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
+- [Types Over](../definable-sets-types-and-algebraic-closure-with/types-over.md)
+- [Tp Over](../definable-sets-types-and-algebraic-closure-with/tp-over.md)
 
 ## Proof depends on
 

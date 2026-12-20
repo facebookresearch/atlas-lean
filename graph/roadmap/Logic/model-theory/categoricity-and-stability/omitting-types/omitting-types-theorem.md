@@ -9,7 +9,7 @@ Together with the converse that every supported set of formulas is [realized in 
 ## Depends on
 
 - [Complete first-order theory](complete-first-order-theory.md)
-- [Complete theory of a first-order structure](../../first-order-logic/theory-of-structure.md)
+- [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
 - [Realizing and omitting a partial type](realizing-and-omitting-a-partial-type.md)
 - [Support of a set of one-variable formulas in a complete theory](support-of-a-one-type.md)
 

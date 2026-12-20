@@ -10,14 +10,14 @@ T \models \exists x\, \psi(x)
 \forall \varphi \in \Phi,\quad T \models \forall x\, (\psi(x) \to \varphi(x)).
 $$
 
-When $T$ is deductively closed (such as the [complete theory of a first-order structure](../../first-order-logic/theory-of-structure.md) $\operatorname{Th}(M)$), membership in $T$ coincides with semantic consequence from $T$.
+When $T$ is deductively closed (such as the [complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md) $\operatorname{Th}(M)$), membership in $T$ coincides with semantic consequence from $T$.
 
 In the source's wording, every formula in $\Phi$ and the support $\psi$ has $x$ as its sole free variable; allowing formulas whose free variables are contained in $\{x\}$ covers sentences as well (a sentence $\sigma$ has the same truth set on any nonempty structure as $\sigma \land (x = x)$). For the degenerate case $\Phi = \emptyset$, the formula $x = x$ is a support of $\Phi$ in every complete theory $T$.
 
 ## Depends on
 
 - [Complete first-order theory](complete-first-order-theory.md)
-- [Complete theory of a first-order structure](../../first-order-logic/theory-of-structure.md)
+- [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
 - [Realizing and omitting a partial type](realizing-and-omitting-a-partial-type.md)
 
 ## Proof depends on

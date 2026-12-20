@@ -14,10 +14,10 @@ Equivalently, if $A$ and $B$ are elementarily equivalent nonempty $L$-structures
 ## Proof depends on
 
 - [Expanding an atomic model by finitely many parameters stays atomic](atomic-expansion-by-finite-tuple.md)
-- [Is Partial Elementary](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/is-partial-elementary-2.md)
-- [Is Partial Elementary empty iff](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/is-partial-elementary-empty-iff.md)
-- [Extension at an isolated type](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/exists-insert-of-is-isolated-2.md)
-- [To Elementary Embedding](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/to-elementary-embedding.md)
+- [Is Partial Elementary](../definable-sets-types-and-algebraic-closure-with/is-partial-elementary-2.md)
+- [Is Partial Elementary empty iff](../definable-sets-types-and-algebraic-closure-with/is-partial-elementary-empty-iff.md)
+- [Extension at an isolated type](../definable-sets-types-and-algebraic-closure-with/exists-insert-of-is-isolated-2.md)
+- [To Elementary Embedding](../definable-sets-types-and-algebraic-closure-with/to-elementary-embedding.md)
 
 ## Sources
 
