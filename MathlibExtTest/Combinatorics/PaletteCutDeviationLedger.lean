@@ -20,5 +20,5 @@ namespace PaletteCutDeviationLedgerTest
 -- Both endpoints of a weight-three edge start with the same color. Recoloring either
 -- endpoint alone makes it cross; the two potential gains refer to different deviations.
 example : gain (fun _ : Unit ↦ false) (fun _ ↦ true) (fun _ ↦ 3) (fun _ ↦ false) true true=3 := by
-  norm_num [gain,score,Function.update]
+  norm_num [gain,WeightedMultiwayCut.cost,WeightedMultiwayCut.separation,Function.update]
 end PaletteCutDeviationLedgerTest
