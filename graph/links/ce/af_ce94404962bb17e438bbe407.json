@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/order-of-conductor-one.md"}], "id": "af_ce94404962bb17e438bbe407", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.orderOfConductor_one"}}]}

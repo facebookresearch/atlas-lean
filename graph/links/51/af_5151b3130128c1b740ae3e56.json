@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/finite-equiv-right-smul.md"}], "id": "af_5151b3130128c1b740ae3e56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.finiteEquiv_right_smul"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/de-rham/twisted.md"}], "id": "af_252a4125939ba6d949f1dc8a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KaehlerDifferential.DeRham.Twisted"}}]}

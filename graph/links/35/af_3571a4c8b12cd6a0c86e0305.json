@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/comma-slice-and-arrow-categories/under-point-records/point-iso-unit-right.md"}], "id": "af_3571a4c8b12cd6a0c86e0305", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Adjunction.UnderPointRecords.pointIso_unit_right"}}]}

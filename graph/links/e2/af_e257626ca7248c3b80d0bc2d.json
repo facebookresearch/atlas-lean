@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/defining-the-integers-in-the-rationals/reduced-trace-set-subset.md"}], "id": "af_e257626ca7248c3b80d0bc2d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Rat.reducedTraceSet_subset"}}]}

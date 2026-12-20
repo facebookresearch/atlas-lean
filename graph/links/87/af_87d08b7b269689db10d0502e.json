@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/etale-log-native-category/category.md"}], "id": "af_87d08b7b269689db10d0502e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EtaleLogNativeCategory.NativeCategoryModel.category"}}]}

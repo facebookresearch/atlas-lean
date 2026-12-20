@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multiple-merger-coalescents/kingman-limit-of-cannings-models/coll-count.md"}], "id": "af_30a7b74fd270cff45fff64fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.CanningsKingman.collCount"}}]}

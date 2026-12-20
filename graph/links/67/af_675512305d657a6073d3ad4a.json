@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/excess-synonymous-constraint/window-statistic-nonneg.md"}], "id": "af_675512305d657a6073d3ad4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.SynonymousConstraint.MG94Data.windowStatistic_nonneg"}}]}

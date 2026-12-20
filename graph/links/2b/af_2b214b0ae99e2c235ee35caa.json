@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/chordal-clique-tree/certificate-spec.md"}], "id": "af_2b214b0ae99e2c235ee35caa", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.CliqueTree.certificate_spec"}}]}

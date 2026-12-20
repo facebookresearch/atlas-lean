@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/not-factor-of-many-prime-or-unit-values.md"}], "id": "af_ddcd019632cd13e4d97b75ae", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Polynomial.not_factor_of_many_prime_or_unit_values"}}]}

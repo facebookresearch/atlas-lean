@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/no-regret-dynamics/mixed-payoff-regret-vector-apply.md"}], "id": "af_b849ca370e505c2cabb8c176", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.UnconditionalRegretMatching.mixedPayoff_regretVector_apply"}}]}

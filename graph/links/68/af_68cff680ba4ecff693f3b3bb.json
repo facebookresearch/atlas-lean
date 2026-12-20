@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/is-vertex-connected-iff.md"}], "id": "af_68cff680ba4ecff693f3b3bb", "object": [{"location": {"declaration": "SimpleGraph.isVertexConnected_iff"}}]}

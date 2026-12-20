@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-cluster-model/critical-point-of-the-random-cluster-model/zhang-s-argument-at-a-fixed-central-box/zfk-arm-lower.md"}], "id": "af_0b22da4766c40daa1af44c0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.TwoDim.zfk_armLower"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/examples-of-categories/monoid-actions-and-one-object-categories/descent/iso-object-adjustment-hom-app.md"}], "id": "af_13eca2ea0e2101f8ddeed913", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SingleObj.isoObjectAdjustment_hom_app"}}]}

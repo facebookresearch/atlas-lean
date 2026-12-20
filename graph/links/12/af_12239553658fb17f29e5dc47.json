@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/greedy-parity-check-columns/parameters.md"}], "id": "af_12239553658fb17f29e5dc47", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.GreedyParityCheckColumns.parameters"}}]}

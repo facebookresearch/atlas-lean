@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/adaptive-walk-invasion/exponent-step-invader.md"}], "id": "af_10b38a715c2f0f67361a8e37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationDynamics.AdaptiveWalkInvasion.exponentStep_invader"}}]}

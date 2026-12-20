@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/type-substitution-algebra-for-impredicative-syst/subst-instantiate.md"}], "id": "af_54507910bd8b233825e4ef08", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Ty.subst_instantiate"}}]}

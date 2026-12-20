@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/arrival-departure-balance/queue-epoch-crossing-balance.md"}], "id": "af_a4c5ea9a230123a2c01259a5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.Queueing.queue_epoch_crossing_balance"}}]}

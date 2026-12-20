@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/prep-spillover-sensitivity-analysis/nonneg-of-has-deriv-at.md"}], "id": "af_6f84fd0c49b18594495ff751", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.MultigroupHIVPrEP.nonneg_of_hasDerivAt"}}]}

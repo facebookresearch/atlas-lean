@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/simulating-component-machines-in-a-host-machine/reduction.md"}], "id": "af_afd4df510e4f442145bc3717", "object": [{"location": {"declaration": "Cslib.Complexity.Host.reduction"}}]}

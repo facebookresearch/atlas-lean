@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/alc-description-logic/is-subsumed-by-iff-not-satisfiable.md"}], "id": "af_5873549665f158fbc286891a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALC.isSubsumedBy_iff_not_satisfiable"}}]}

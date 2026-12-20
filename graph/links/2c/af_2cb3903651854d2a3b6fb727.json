@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/ring-equiv-tensor/restrict-scalars-tensor-is-iso-of-ring-e.md"}], "id": "af_2cb3903651854d2a3b6fb727", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.restrictScalarsTensorIsIsoOfRingEquiv"}}]}
