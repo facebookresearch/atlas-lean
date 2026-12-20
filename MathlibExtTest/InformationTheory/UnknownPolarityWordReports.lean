@@ -19,6 +19,6 @@ open MathlibExt.InformationTheory.UnknownPolarityWordReports
 namespace UnknownPolarityWordReportsTest
 -- The distance from all zeroes to all ones is two, but they share the zero report
 -- with no paid edits, by reversing the global polarity of the second word.
-example : dist (fun _ : Bool ↦ false) (fun _ ↦ true)=2 ∧
+example : hammingDist (fun _ : Bool ↦ false) (fun _ ↦ true)=2 ∧
     reports (fun _ : Bool ↦ true) 0 (fun _ ↦ false) := by unfold reports; decide +kernel
 end UnknownPolarityWordReportsTest
