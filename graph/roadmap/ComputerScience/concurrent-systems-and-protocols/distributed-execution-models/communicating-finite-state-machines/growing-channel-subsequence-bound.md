@@ -21,4 +21,4 @@ with $x=uv$ and $vu\preceq y$. All words may be empty.
 
 ## Sources
 
-- Parosh Aziz Abdulla and Bengt Jonsson, [*Undecidable verification problems for programs with unreliable channels*](https://www.it.uu.se/research/docs/fm/apv/publications/files/icalp94_ic.ps), *Information and Computation* 130(1) (1996), 71–90 (not read; unverified), read in the copy that the authors' archive lists for this article, a revised research report with its own page numbers: §4.1, pp. 9–10, definitions and Corollary 4.3.
+- Parosh Aziz Abdulla and Bengt Jonsson, [*Undecidable verification problems for programs with unreliable channels*](https://www.it.uu.se/research/docs/fm/apv/publications/files/icalp94_ic.ps). Typeset edition: *Information and Computation* 130(1) (1996), 71–90 (not read; unverified). Read the authors' archived revised research report, using its own page numbers: §4.1, pp. 9–10, definitions and Corollary 4.3.
