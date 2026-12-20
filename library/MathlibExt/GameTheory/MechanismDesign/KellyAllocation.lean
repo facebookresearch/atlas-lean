@@ -10,9 +10,13 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.VCG
 public import MathlibExt.GameTheory.PotentialGame
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Basic.NNReal.Basic
+public import Mathlib.Order.Filter.Extr
+import Mathlib.Analysis.Calculus.Darboux
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Topology.Order.MonotoneContinuity
 
 @[expose] public section
 
@@ -44,6 +48,36 @@ open scoped NNReal
 Differentiability at zero is relative to that domain. -/
 def IsAdmissibleUtility (u : ℝ → ℝ) : Prop :=
   ConcaveOn ℝ (Set.Ici 0) u ∧ StrictMonoOn u (Set.Ici 0) ∧ DifferentiableOn ℝ u (Set.Ici 0)
+
+open Set in
+/-- **Admissibility in Kelly's mechanism.** A real utility is admissible exactly when it is
+concave, strictly increasing and continuous on $[0, \infty)$, continuously differentiable on
+$(0, \infty)$ and has a finite right derivative at zero. Here we derive this characterization
+from the definition using differentiability on the closed ray, and conversely.
+
+Source: [R. Johari, *The price of anarchy and the design of scalable resource allocation
+mechanisms* (author's version, §1.1, Assumption 1)][johari2007price] (not read; unverified). -/
+theorem isAdmissibleUtility_iff {u : ℝ → ℝ} :
+    IsAdmissibleUtility u ↔ ConcaveOn ℝ (Ici 0) u ∧ StrictMonoOn u (Ici 0) ∧
+      ContinuousOn u (Ici 0) ∧ ContDiffOn ℝ 1 u (Ioi 0) ∧
+      ∃ d : ℝ, HasDerivWithinAt u d (Ici 0) 0 := by
+  constructor
+  · rintro ⟨hc, hm, hd⟩
+    refine ⟨hc, hm, hd.continuousOn, ?_, _, (hd 0 self_mem_Ici).hasDerivWithinAt⟩
+    suffices ContDiffOn ℝ 1 u (Ici 0) from this.mono Ioi_subset_Ici_self
+    refine (contDiffOn_one_iff_derivWithin (uniqueDiffOn_Ici 0)).2 ⟨hd, ?_⟩
+    -- By Darboux the derivative has interval image, so its antitonicity rules out jumps.
+    have := ordConnected_Ici.image_derivWithin hd
+    have ha : Antitone (imageFactorization (derivWithin u (Ici 0)) (Ici 0)) :=
+      fun x y hxy ↦ hc.antitoneOn_derivWithin hd x.2 y.2 hxy
+    have hcont := ha.dual_left.continuous_of_surjective imageFactorization_surjective
+    exact continuousOn_iff_continuous_domRestrict.mpr (continuous_subtype_val.comp hcont)
+  · rintro ⟨hc, hm, _, hd, d, h0⟩
+    refine ⟨hc, hm, fun x hx ↦ ?_⟩
+    rcases (mem_Ici.mp hx).eq_or_lt with rfl | hx'
+    · exact h0.differentiableWithinAt
+    · exact ((hd.differentiableOn_one x hx').differentiableAt
+        (Ioi_mem_nhds hx')).differentiableWithinAt
 
 /-- A single divisible resource with positive capacity and utilities for its users.
 Admissibility is a separate condition on those utilities. -/
@@ -111,6 +145,15 @@ theorem allocation_isFeasible (b : ι → ℝ≥0) : G.IsFeasible (G.allocation 
 noncomputable def payoff (b : ι → ℝ≥0) (i : ι) : ℝ :=
   G.utility i (G.allocation b i) - (b i : ℝ)
 
+/-- At a quoted price $p$, user $i$ values a nonnegative bid $w$ at $U_i(w/p)-w$.
+A price taker holds $p$ fixed when varying $w$. Division by zero gives zero, so at price zero
+the formula returns $U_i(0)-w$; a price-taking equilibrium requires a positive price.
+
+Source: [R. Johari, *The price of anarchy and the design of scalable resource allocation
+mechanisms* (author's version, §1.1.1)][johari2007price] (not read; unverified). -/
+noncomputable def payoffAtPrice (p : ℝ) (i : ι) (w : ℝ≥0) : ℝ :=
+  G.utility i ((w : ℝ) / p) - w
+
 /-- The social welfare of an allocation is the sum of the users' utilities, without payments. -/
 noncomputable def welfare (d : ι → ℝ) : ℝ :=
   VCG.welfare (fun i x ↦ G.utility i (x i)) d
@@ -124,6 +167,15 @@ changing its bid while treating the price as fixed. The price is the market-clea
 of the actual bids. -/
 def IsPriceTakingEquilibrium (b : ι → ℝ≥0) : Prop :=
   0 < G.price b ∧ ∀ i (w : ℝ≥0), G.utility i ((w : ℝ) / G.price b) - (w : ℝ) ≤ G.payoff b i
+
+/-- In Kelly's mechanism with finitely many users and capacity $C>0$, a profile of nonnegative
+bids $b$ is a price-taking equilibrium exactly when the price $p = (\sum_j b_j)/C$ is positive
+and each user's bid maximizes its payoff over all nonnegative bids at that fixed price. -/
+theorem isPriceTakingEquilibrium_iff (b : ι → ℝ≥0) :
+    G.IsPriceTakingEquilibrium b ↔
+      0 < G.price b ∧ ∀ i, IsMaxOn (G.payoffAtPrice (G.price b) i) Set.univ (b i) := by
+  simp only [IsPriceTakingEquilibrium, isMaxOn_univ_iff, payoffAtPrice, payoff,
+    allocation_eq_bid_div_price]
 
 /-- **Social optimality of a price-taking allocation.** Summing the individual optimality
 inequalities and using capacity clearing shows that a competitive allocation maximizes welfare. -/
@@ -147,6 +199,16 @@ theorem isSocialOptimum_of_isPriceTakingEquilibrium (b : ι → ℝ≥0)
   linarith only [hs, hc]
 
 variable [DecidableEq ι]
+
+/-- In Kelly's mechanism with finitely many users, nonnegative bids and capacity $C>0$, the
+payoff to a price anticipator changing its bid to $w \ge 0$ is $U_i(w/p')-w$, where $p'$ is
+the new total bid divided by $C$. If the new total is zero, the share is zero.
+
+Source: [R. Johari, *The price of anarchy and the design of scalable resource allocation
+mechanisms* (author's version, §1.1.2)][johari2007price] (not read; unverified). -/
+theorem payoff_update_eq_payoffAtPrice (b : ι → ℝ≥0) (i : ι) (w : ℝ≥0) :
+    G.payoff (Function.update b i w) i = G.payoffAtPrice (G.price (Function.update b i w)) i w := by
+  rw [payoff, allocation_eq_bid_div_price, Function.update_self, payoffAtPrice]
 
 /-- A price-anticipating equilibrium is a pure Nash equilibrium with the cost equal to minus
 the payoff. Unlike a price taker, a deviating user induces a new price and allocation. -/
