@@ -1,0 +1,39 @@
+# Cyclic base change
+
+The two directions in [base change and automorphic induction for GLₙ](../base-change-and-automorphic-induction-for-gl-n.md)
+use different ranks. Weak base change compares Hecke parameters in the same rank. For a cyclic
+extension of number fields of prime degree $\ell$, automorphic induction uses rank $n$ over the
+larger field and rank $n\ell$ over the smaller one.
+
+## Global statements
+
+- [Weak base change for GLₙ](weak-base-change.md)
+- [Automorphic representations induced from unitary cuspidal data](induced-from-cuspidal.md)
+- [Cuspidal twists from equality of Satake powers](cuspidal-twists.md)
+- [Partial L-functions of two weak lifts](partial-l-functions.md)
+- [Weak lifting and descent in prime degree](weak-lifting-and-descent.md)
+- [Automorphic induction at unramified places in prime degree](automorphic-induction-parameters.md)
+- [Automorphic induction for a cyclic extension of prime degree](cyclic-automorphic-induction.md)
+
+## Local inputs
+
+The [twisted trace formula and fundamental lemma for cyclic base change](../twisted-trace-formula-and-fundamental-lemma-for-base-change.md)
+cover the unit elements and the twisted trace Paley–Wiener condition. The fundamental lemma below
+concerns all spherical Hecke functions.
+
+- [The fundamental lemma for spherical Hecke functions on GLₙ](spherical-fundamental-lemma.md)
+- [Shintani's local lifting condition](shintani-lifting.md)
+- [Local base change for tempered representations of GLₙ](local-tempered-base-change.md)
+
+## Comparison of trace formulas
+
+- [Geometric comparison of Arthur and Clozel](geometric-comparison.md)
+- [Spectral comparison of Arthur and Clozel](spectral-comparison.md)
+- [Discrete trace comparison for cyclic base change](discrete-trace-comparison.md)
+
+## Sources
+
+- J. Arthur and L. Clozel, *Simple Algebras, Base Change, and the Advanced Theory of the Trace Formula*,
+  Annals of Mathematics Studies 120, Princeton University Press, 1989,
+  [Arthur's collected works, no. 30](https://www.claymath.org/library/cw/arthur/pdf/30.pdf),
+  Introduction, pp. viii–xi; Chapter 3, Definition 1.1, p. 199, and Definition 6.1, pp. 214–215.
