@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/alexandrov-curvature-bounds/four-point-comparison/angle-formulas-bounds-and-symmetries/model-angle-comm.md"}], "id": "af_40526c55cc8f7b8bdc1a0a89", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlexandrovGeometry.modelAngle_comm"}}]}

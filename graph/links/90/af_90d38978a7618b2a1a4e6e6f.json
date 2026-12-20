@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/rotor-ports/total-pressure-drop.md"}], "id": "af_90d38978a7618b2a1a4e6e6f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.RotorPorts.totalPressure_drop"}}]}

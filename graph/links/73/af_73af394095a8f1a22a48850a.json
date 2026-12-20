@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/star-structures/self-adjoint-skew-adjoint-and-normal-elements/trace-conj-transpose-mul-sub-mul-mul.md"}], "id": "af_73af394095a8f1a22a48850a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.trace_conjTranspose_mul_sub_mul_mul"}}]}

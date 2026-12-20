@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/lp-spaces/inclusions-between-lp-spaces/lp-inclusion.md"}], "id": "af_503aca3a8f081a29e2d8a31e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.MeasureTheory.LpProbability.lpInclusion"}}]}

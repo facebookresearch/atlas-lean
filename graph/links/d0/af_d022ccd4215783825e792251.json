@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/profile-hidden-markov-models/seq-prob.md"}], "id": "af_d022ccd4215783825e792251", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.HiddenMarkovForwardCounts.StartEndHMM.seqProb"}}]}

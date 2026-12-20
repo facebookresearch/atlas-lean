@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/bounded-symbolic-execution-for-imp/loop.md"}], "id": "af_c55ae440f912a26619b61b5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.Symbolic.loop"}}]}

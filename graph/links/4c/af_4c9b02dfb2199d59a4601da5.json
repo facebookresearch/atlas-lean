@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elementary-transcendental-functions/gaussian-domination-of-exponential-growth/affine-bound.md"}], "id": "af_4c9b02dfb2199d59a4601da5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HasExpGrowth.affine_bound"}}]}

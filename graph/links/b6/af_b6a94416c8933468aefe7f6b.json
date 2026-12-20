@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/matroid-theory/lorentzian-polynomials/is-mconvex-iff-exists-matroid.md"}], "id": "af_b6a94416c8933468aefe7f6b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matroid.MConvex.isMConvex_iff_exists_matroid"}}]}

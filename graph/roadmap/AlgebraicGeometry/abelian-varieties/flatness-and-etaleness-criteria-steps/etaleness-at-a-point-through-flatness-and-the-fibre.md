@@ -15,7 +15,7 @@ $\mathcal{O}_{Y,y} \to \mathcal{O}_{X,x}$ is flat and the fibre $X_y \to \operat
 
 ## Proof depends on
 
-- [Openness of the flat locus](../../../RingTheory/not-yet-classified/is-open-set-of-flat-localization-at-prim.md),
+- [Openness of the flat locus](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/is-open-set-of-flat-localization-at-prim.md),
   the Noetherian case of the openness of the flat locus
 - [Étaleness of a flat algebra at a prime](../../../RingTheory/algebras-and-differentials/the-tale-locus/is-etale-at-iff-map-eq-of-flat.md), on a flat
   neighbourhood of $x$
@@ -26,7 +26,7 @@ Its other inputs are listed under Expansion.
 
 A good expansion has pages for: the openness of the flat locus of a ring map of finite presentation
 (the Stacks project, Algebra, Theorem 10.129.4, Tag 00RC; the Noetherian case is
-[openness of the flat locus](../../../RingTheory/not-yet-classified/is-open-set-of-flat-localization-at-prim.md)),
+[openness of the flat locus](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/is-open-set-of-flat-localization-at-prim.md)),
 which makes $f$ flat on a neighbourhood of $x$, where
 [étaleness of a flat algebra at a prime](../../../RingTheory/algebras-and-differentials/the-tale-locus/is-etale-at-iff-map-eq-of-flat.md) applies.
 

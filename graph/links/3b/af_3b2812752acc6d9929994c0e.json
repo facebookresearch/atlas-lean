@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/progressions-dense-sets/szekeres-greedy-ternary/szekeres-greedy-iff.md"}], "id": "af_3b2812752acc6d9929994c0e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.szekeres_greedy_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/first-quadrant-filtrations-and-totals/total-complexes-of-nonnegative-cochain-bicomplex/has-total-up-nat-2.md"}], "id": "af_562d9a281a7ff87a2b56d787", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex₂.hasTotalUp'Nat"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/deficiency-one-theory-of-reaction-networks/linkage-class-network.md"}], "id": "af_3ba753793be518b956f74983", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ComplexBalanced.ReactionNetwork.linkageClassNetwork"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/driver-mutations-in-a-two-type-branching-process/limit-gf-eq-hypergeometric.md"}], "id": "af_684c70cab1dc91d606bd1684", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.UniversalCloneSize.limitGF_eq_hypergeometric"}}]}

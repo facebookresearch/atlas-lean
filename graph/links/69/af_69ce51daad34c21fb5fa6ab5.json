@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/labor-and-distribution/oaxaca-blinder-decomposition/regressor-mean.md"}], "id": "af_69ce51daad34c21fb5fa6ab5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.OaxacaBlinder.regressorMean"}}]}
