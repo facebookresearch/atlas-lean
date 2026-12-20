@@ -37,10 +37,11 @@ uses independent uniform inputs. This numbered sampling-without-replacement stat
 -/
 def lastLabel (S : Finset ℕ) := if h : S.Nonempty then S.max' h + 1 else 0
 
-/-- **Exact likelihood of a sample maximum.** In a uniform sample of size $k+1$ without
-replacement from $N$ positive labels, a feasible maximum $m+1≤N$ has exactly $\binom m k$
-preimages. The top label must occur and the other $k$ labels may be any distinct smaller
-ones. The count vanishes if the sample is too large for that maximum.
+/-- **Exact likelihood of a sample maximum.** Take the population $\{1,\ldots,N\}$ (in Lean,
+the zero-based indices $0,\ldots,N-1$, with label one plus index as in `lastLabel`). For every
+$m$ with $m+1≤N$, exactly $\binom m k$ of its $(k+1)$-element subsets have maximum $m+1$. The
+top label must occur and the other $k$ labels may be any distinct smaller ones. The count
+vanishes if the sample is too large for that maximum.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. The textbook estimates an oracle
@@ -82,11 +83,14 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 numbered finite population; it is not the source's empirical-mean algorithm. -/
 noncomputable def estimate (k m : ℕ) : ℝ := ((k:ℝ)+2)*m/(k+1)-1
 
-/-- **Unbiasedness and uniqueness from the maximum counts.** For every sample size $k+1$,
-summing the estimate against the maximum likelihood counts yields $N$ times the number of
-samples. When $N≥k+1$ division therefore gives expectation $N$. Conversely any real rule
-on the maximum with this unbiasedness for every feasible size agrees with the estimate on
-all observable labels. This does not assert uniqueness among rules seeing the entire sample.
+/-- **Unbiasedness and uniqueness from the maximum counts.** Take the population
+$\{1,\ldots,N\}$ and samples of size $k+1$. For every $N$, the sum over $m<N$ of
+$\binom m k$ times the estimate at $m+1$ equals $\binom{N}{k+1}\,N$. By `fiber`, $\binom m k$
+is the number of $(k+1)$-subsets of $\{1,\ldots,N\}$ with maximum $m+1$, so for $N≥k+1$,
+dividing by $\binom{N}{k+1}$ says that the estimate has expectation $N$ under uniform sampling
+of a $(k+1)$-subset. Conversely, any real function $f$ for which the same sum with $f(m+1)$ in
+place of the estimate equals $\binom{N}{k+1}\,N$ for every $N>k$ agrees with the estimate at
+$m+1$ for every $m≥k$. This does not assert uniqueness among rules seeing the entire sample.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24. The source studies estimating a
