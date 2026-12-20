@@ -12,4 +12,4 @@ Only boundary points can be approached from both pieces. Agreement there lets th
 
 ## In Mathlib
 
-- [Taking the second branch constantly one gives continuity of a multiplicative indicator when the first branch equals one on the boundary](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Indicator.lean#L28 "continuous_mulIndicator")
+- [If $f$ is continuous on the closure of $S$ and equals $1$ on the boundary of $S$, its multiplicative indicator is continuous.](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Indicator.lean#L28 "continuous_mulIndicator")
