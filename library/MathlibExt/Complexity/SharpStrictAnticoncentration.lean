@@ -26,9 +26,9 @@ $B=1$ it is the point mass at $t=1$.
 For the squared, normalized score this gives a strict anticoncentration inequality
 using the original score's second and fourth moments.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 9.4, p. 249, which states the strict-tail lower bound
-(1−t²)²/B for a nonzero B-reasonable variable. For the squared score normalized to mean one, the
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (Prop. 9.4, p. 249)][odonnell2021boolean],
+which states the strict-tail lower bound (1−t²)²/B for a nonzero B-reasonable variable.
+For the squared score normalized to mean one, the
 sharp finite-law bound (also valid for signed scores of mean one) at 0≤s<1 and its attainment by
 a two-point law are proved here, not attributed to that proposition. -/
 theorem sharp_strict_anticoncentration (B s : ℝ) (hb : 1 ≤ B) (hs : s ∈ Set.Ico (0 : ℝ) 1) :
