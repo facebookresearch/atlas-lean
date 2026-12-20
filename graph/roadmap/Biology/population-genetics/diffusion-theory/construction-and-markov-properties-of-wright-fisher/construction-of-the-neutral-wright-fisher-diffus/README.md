@@ -22,6 +22,7 @@
 - [K-allele transition kernel and canonical path measure on the simplex](k-allele-transition-kernel-and-canonical-path-me.md)
 - [Law of a continuous modification on the space of continuous paths, measurable in the initial point](law-of-a-continuous-modification-on-c-0-infinity.md)
 - [Mutation Wright–Fisher transition kernel and canonical path measure](mutation-wf-transition-kernel-and-canonical-path.md)
+- [Genic selection weight of a frequency path](genic-selection-path-weight.md)
 - [Selection density on neutral path space without stochastic integrals](selection-density-on-neutral-path-space-no-stoch.md)
 - [Selection path measure by exponential change of measure](selection-path-measure-by-exponential-change-of.md)
 - [Tilted path measure on a canonical space](tilted-path-measure-on-a-canonical-space-generic.md)
