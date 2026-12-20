@@ -15,6 +15,7 @@ In the pure type system λP, no algorithm decides the following problem. The inp
 
 - [Halting is undecidable for register programs with conditional decrement](halting-for-register-programs-with-conditional-decrement.md)
 - [A register program halts exactly when its initial state type is inhabited](register-program-halting-iff-inhabitation.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
