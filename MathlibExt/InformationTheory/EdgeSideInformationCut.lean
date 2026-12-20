@@ -23,8 +23,7 @@ Draw an edge with probability $w_e$ and choose either of its distinct endpoints 
 The encoder knows the chosen vertex but not the edge; the decoder knows the edge and the
 transmitted label. For every deterministic labeling, the greatest one-shot success probability
 is one half plus one half of the weight of the edges whose endpoints have different labels.
-Consequently maximizing success with a fixed label alphabet is exactly the maximum multiway
-cut problem. Zero error holds precisely when every positive-weight edge is separated.
+Zero error holds precisely when every positive-weight edge is separated.
 Parallel edges are allowed; no two-valued restriction is placed on the label alphabet.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
