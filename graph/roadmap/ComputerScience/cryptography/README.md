@@ -33,7 +33,7 @@ Cryptographic schemes and their correctness and security reductions: the game-ba
 - [Pseudorandomness and one-way functions](../../TheoryOfComputation/pseudorandomness-and-one-way-functions/README.md):
   the complexity-theoretic foundations: one-way functions, hard-core predicates (Goldreich–Levin)
   and hardness amplification (Yao's XOR lemma).
-- [Natural proofs barrier](../../TheoryOfComputation/hierarchy-theorems-and-barriers/natural-proofs-barrier/README.md):
+- [Natural proofs barrier](../../TheoryOfComputation/computational-complexity/hierarchy-theorems-and-barriers/natural-proofs-barrier/README.md):
   Razborov and Rudich's link from cryptography back to circuit lower bounds: pseudorandom function
   families in P/poly rule out natural proofs of lower bounds against P/poly.
 - [Graph isomorphism and Arthur–Merlin proofs](../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/graph-isomorphism-and-arthur-merlin-proofs/README.md):

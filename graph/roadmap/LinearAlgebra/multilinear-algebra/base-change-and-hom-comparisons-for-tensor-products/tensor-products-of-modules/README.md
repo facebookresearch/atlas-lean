@@ -9,7 +9,4 @@ A map out can be specified first on pure tensors. The relations say exactly why 
 ## Statements
 
 - [Formal sums of bilinear generators](formal-sums-of-bilinear-generators.md) (`TensorProduct`)
-
-## In Mathlib
-
-- [`TensorProduct.map`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Map.lean#L56 "TensorProduct.map"): applying one map to each factor.
+- [Tensor product of semilinear maps](tensor-product-of-semilinear-maps.md) (`TensorProduct.map`)

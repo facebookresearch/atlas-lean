@@ -1,1 +1,1 @@
-{"module": "Mathlib/Probability/Kernel/Category", "title": "Categories of stochastic kernels", "to": "Probability/kernels"}
+{"module": "Mathlib/Probability/Kernel/Category", "title": "The category of Markov kernels", "to": "Probability/kernels"}
