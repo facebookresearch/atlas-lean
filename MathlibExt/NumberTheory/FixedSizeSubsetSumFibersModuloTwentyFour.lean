@@ -20,11 +20,12 @@ open Finset
 /-- The integers modulo 24, in which the subset sums are taken. -/
 public abbrev Z := ZMod 24
 /-- The sum of the elements of a finite set of natural numbers, as a residue modulo 24. -/
-public def total (v : Finset ℕ) : Z := ∑ t∈v,(t:Z)
+@[expose] public def total (v : Finset ℕ) : Z := ∑ t∈v,(t:Z)
 /-- The $k$-element subsets of $\{0,\ldots,n-1\}$ whose sum is $r$ modulo 24. -/
-public def family (n k : ℕ) (r : Z) := ((range n).powersetCard k).filter (fun v => total v=r)
+@[expose] public def family (n k : ℕ) (r : Z) :=
+    ((range n).powersetCard k).filter (fun v => total v=r)
 /-- The number of $k$-element subsets of $\{0,\ldots,n-1\}$ whose sum is $r$ modulo 24. -/
-public def count (n k : ℕ) (r : Z) := (family n k r).card
+@[expose] public def count (n k : ℕ) (r : Z) := (family n k r).card
 private lemma mem (n k : ℕ) (r : Z) (a : Finset ℕ) : a∈family n k r ↔ a⊆range n ∧ a.card=k ∧
     total a=r := by
   simp [family,and_assoc]
@@ -727,7 +728,7 @@ public def uniform (k : ℕ) := ∀ r : Z, count 24 k r=count 24 k 0
 /-- The largest minus the smallest number of $k$-element subsets of $\{0,\ldots,23\}$ with a
 given sum modulo 24, over all 24 residues. The largest count is at least the smallest, so the
 truncated subtraction of natural numbers is the ordinary difference. -/
-public def spread (k : ℕ) := (Finset.univ.sup fun r : Z => count 24 k r)-(Finset.univ.inf'
+@[expose] public def spread (k : ℕ) := (Finset.univ.sup fun r : Z => count 24 k r)-(Finset.univ.inf'
     Finset.univ_nonempty fun r : Z => count 24 k r)
 private def width (k : ℕ) := (Finset.univ.sup fun r : Z => table 24 k r)-(Finset.univ.inf'
     Finset.univ_nonempty fun r : Z => table 24 k r)
@@ -737,7 +738,7 @@ private lemma widthEq (k : Fin 25) : spread k=width k := by
 112716 for $d=1,2,3,4,6,8,12$, and 112716 for every other $d$. The theorem below shows that the
 number of 12-element subsets of $\{0,\ldots,23\}$ with sum $r$ modulo 24 is the value at
 $d=\gcd(r,24)$. -/
-public def middle (d : ℕ) : ℕ := match d with
+@[expose] public def middle (d : ℕ) : ℕ := match d with
   | 1 => 112632 | 2 => 112710 | 3 => 112640 | 4 => 112707 | 6 => 112720 | 8 => 112707 | 12 =>
       112716 | _ => 112716
 end MurtySubsetSums
