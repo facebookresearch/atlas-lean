@@ -27,13 +27,9 @@ import MathlibExt.Analysis.ErdosProblem1048.Components
 /-!
 # The components of the sublevel sets of `zⁿ - rⁿ` shrink
 
-For `r > 1` every connected component of `{z : ‖zⁿ - rⁿ‖ ≤ 1}` is a rotated copy of the image of
-the closed unit disc around `rⁿ` under the principal `n`-th root
-(`MathlibExt.Analysis.ErdosProblem1048.Components.rootPiece_decomposition`). Every point `z` of
-that image lies within `(1 / r) ^ (n - 1)` of `r`: `zⁿ - rⁿ = (z - r) Σ_{i < n} zⁱ r^(n - 1 - i)`,
-every term of the sum has nonnegative real part because the argument of `z` is less than
-`π / (2n)` in absolute value, and the term with `i = 0` is `r^(n - 1)`. Each component therefore
-has diameter at most `2 (1 / r) ^ (n - 1)`, which tends to `0`.
+For `r > 1` and every `ε > 0`, for all sufficiently large `n` every connected component of
+`{z : ‖zⁿ - rⁿ‖ ≤ 1}` has diameter less than `ε`. For `n ≥ 1` these components are described by
+`MathlibExt.Analysis.ErdosProblem1048.Components.rootPiece_decomposition`.
 -/
 
 @[expose] public section
