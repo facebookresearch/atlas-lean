@@ -23,6 +23,8 @@ Let $F\in\mathbb C[X]$ have degree $n\ge2$ and leading coefficient $a_n$ with $1
 - [The even coefficient polynomial for Graeffe iteration](graeffe-even-coefficient-polynomial.md) — reindex the coefficients of the even powers.
 - [The odd coefficient polynomial for Graeffe iteration](graeffe-odd-coefficient-polynomial.md) — reindex the coefficients of the odd powers.
 - [Reconstruction from the even and odd coefficient polynomials](graeffe-parity-reconstruction.md) — recover the input by substituting the square of the indeterminate.
+- [Graeffe iteration after substituting the square of the variable](graeffe-product-under-square-substitution.md) — relates one Graeffe step to the product of the input polynomial at opposite arguments.
+- [The first Graeffe iterate factors over the squared roots](graeffe-one-step-factorization.md) — gives one linear factor per original root occurrence and squares the leading coefficient.
 
 ## Counting after iteration
 
