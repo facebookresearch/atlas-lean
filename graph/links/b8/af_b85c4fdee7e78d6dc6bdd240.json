@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/0-cfa-control-flow-analysis/forget.md"}], "id": "af_b85c4fdee7e78d6dc6bdd240", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.ZeroCFA.Tm.forget"}}]}

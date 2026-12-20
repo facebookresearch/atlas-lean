@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/topological-codes/toric-check-support-card.md"}], "id": "af_5f64a1278a0017cc4de3acb0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.toric_check_support_card"}}]}

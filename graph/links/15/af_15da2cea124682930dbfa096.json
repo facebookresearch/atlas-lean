@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/regional-somatic-mutation-burden/poisson-mutation-site.md"}], "id": "af_15da2cea124682930dbfa096", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.IntermutationDistance.poissonMutationSite"}}]}

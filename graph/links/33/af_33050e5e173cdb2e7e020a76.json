@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biochemistry/molecular-biophysics/semi-markov-jump-process/waiting-time-divergence.md"}], "id": "af_33050e5e173cdb2e7e020a76", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Biophysics.SemiMarkovJumpProcess.waitingTimeDivergence"}}]}

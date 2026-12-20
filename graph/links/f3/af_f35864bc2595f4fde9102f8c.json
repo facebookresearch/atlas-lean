@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/runge-kutta-methods/truncation.md"}], "id": "af_f35864bc2595f4fde9102f8c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.ImplicitRungeKutta.ButcherTableau.truncation"}}]}

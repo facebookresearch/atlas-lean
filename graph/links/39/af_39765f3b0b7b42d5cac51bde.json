@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/mem-right-2.md"}], "id": "af_39765f3b0b7b42d5cac51bde", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.ParentChild.mem_right"}}]}

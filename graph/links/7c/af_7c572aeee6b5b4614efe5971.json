@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/hotelling-s-lemma/is-profit-max-unique-of-has-fderiv-at.md"}], "id": "af_7c572aeee6b5b4614efe5971", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.isProfitMax_unique_of_hasFDerivAt"}}]}

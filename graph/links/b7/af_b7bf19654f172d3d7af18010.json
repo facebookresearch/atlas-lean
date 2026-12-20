@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/freivalds-algorithm/freivalds-trial-accept-iff.md"}], "id": "af_b7bf19654f172d3d7af18010", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.freivaldsTrial_accept_iff"}}]}

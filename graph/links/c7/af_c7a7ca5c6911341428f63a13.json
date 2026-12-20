@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/point-processes/renewal-limits-nonlattice-constants-versus-latti/integral-id-tilt.md"}], "id": "af_c7a7ca5c6911341428f63a13", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Renewal.LatticeConstants.integral_id_tilt"}}]}

@@ -304,4 +304,24 @@ public theorem exists_nonneg_poly_lucasQuotient (n : ℕ)
   rw [he]
   ac_rfl
 
+/-- **Lucas super FiboCatalan numbers have non-negative coefficients.** Let $\{k\}$ be the
+Lucas polynomials in $s$ and $t$ ($\{0\} = 0$, $\{1\} = 1$, $\{k+2\} = s\{k+1\} + t\{k\}$) and
+let $\{k\}! = \{1\}\{2\} \cdots \{k\}$ be the Lucas factorial. For all natural numbers $m$
+and $n$ there is a polynomial $p \in \mathbb{Z}[s, t]$ with non-negative coefficients such
+that $p \, \{m\}! \, \{n\}! \, \{m+n\}! = \{2m\}! \, \{2n\}!$; that is, the Lucas analogue
+$S\{m, n\} = \{2m\}! \, \{2n\}!/(\{m\}! \, \{n\}! \, \{m+n\}!)$ of the super FiboCatalan number
+is a polynomial in $s$ and $t$ with non-negative integer coefficients.
+
+Source: Kendra Killpatrick, "Super FiboCatalan Numbers and
+Their Lucas Analogues", Theorem 3. -/
+public theorem exists_nonneg_poly_superLucasCatalan (m n : ℕ) :
+    ∃ p : MvPolynomial (Fin 2) ℤ,
+      (∀ σ : Fin 2 →₀ ℕ, 0 ≤ p.coeff σ) ∧
+      p * (lucasFactorial m * lucasFactorial n *
+          lucasFactorial (m + n)) =
+        lucasFactorial (2 * m) * lucasFactorial (2 * n) := by
+  simpa only [lucasFactorial, one_mul] using
+    exists_lucasFactorialQuotient_of_floor 1 m n (m + n) (2 * m) (2 * n) Nat.one_pos
+      (superFibonacciCatalan_floor_le m n)
+
 end MathlibExt.NumberTheory.SuperFibocatalanWanted

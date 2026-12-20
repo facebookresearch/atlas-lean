@@ -19,7 +19,7 @@ If instead $p/q$ is rational, write $p=kd$, $q=ld$ with $k,l$ coprime positive i
 
 ## Depends on
 
-- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../harmonic-analysis/fourier-series/convolutions-and-translates-on-the-circle/t.md): use the quotient by $L\mathbb Z$ for the spatial circle, and by $p\mathbb Z$, $q\mathbb Z$ for the two temporal circles. Each affine pullback with nonzero speed is an isometry for the corresponding normalized period measures; its inverse recovers the spatial profile. It takes null sets to null sets under pullback, so the observation of these waves is a well-defined $L^2_{\rm loc}$ time trace. It is not restriction of an arbitrary spacetime $L^2$ representative to a line.
+- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../harmonic-analysis/fourier-series/fourier-coefficients/convolutions-and-translates-on-the-circle/t.md): use the quotient by $L\mathbb Z$ for the spatial circle, and by $p\mathbb Z$, $q\mathbb Z$ for the two temporal circles. Each affine pullback with nonzero speed is an isometry for the corresponding normalized period measures; its inverse recovers the spatial profile. It takes null sets to null sets under pullback, so the observation of these waves is a well-defined $L^2_{\rm loc}$ time trace. It is not restriction of an arbitrary spacetime $L^2$ representative to a line.
 
 ## Proof depends on
 

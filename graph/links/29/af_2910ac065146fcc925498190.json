@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/free-bicategories-strictification-and-coherence/free-bicategory-with-formal-pseudofunctors/lift-hom-2.md"}], "id": "af_2910ac065146fcc925498190", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FreeFunctorBicategory.liftHom₂"}}]}

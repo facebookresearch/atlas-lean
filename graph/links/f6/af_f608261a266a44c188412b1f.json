@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/hamming-7-4-code/exists-unique-hamming-dist-le-one.md"}], "id": "af_f608261a266a44c188412b1f", "object": [{"location": {"declaration": "Cslib.CodingTheory.Hamming74.existsUnique_hammingDist_le_one"}}]}

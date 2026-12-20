@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/entropy-heat-engines-and-the-third-law/has-deriv-at-absolute-entropy.md"}], "id": "af_aeadf1139c21e6c212e2cf6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Thermodynamics.hasDerivAt_absoluteEntropy"}}]}

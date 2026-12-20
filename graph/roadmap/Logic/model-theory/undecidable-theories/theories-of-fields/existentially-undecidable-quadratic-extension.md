@@ -18,7 +18,7 @@ The construction also gives (Theorem 3.6): for the specific field $\mathbf{K}$ b
 ## Proof depends on
 
 
-- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Effective finite-field point tests by extension degree](effective-finite-field-point-tests.md)
 - [Smooth affine point tests determine the existential theory of a regular extension](smooth-affine-points-existential-theory.md)
 

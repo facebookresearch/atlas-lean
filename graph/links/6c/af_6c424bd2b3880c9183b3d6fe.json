@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/filtrations-and-hilbert-samuel-functions/adic-associated-graded/adic-graded-mul-representative.md"}], "id": "af_6c424bd2b3880c9183b3d6fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Ideal.adicGradedMulRepresentative"}}]}
