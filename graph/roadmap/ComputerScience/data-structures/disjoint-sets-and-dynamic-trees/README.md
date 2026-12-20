@@ -1,6 +1,6 @@
 # Disjoint sets and dynamic trees
 
-Union-find with rank and path compression (including its connected-components application), link-cut trees and Euler-tour trees.
+Union-find with rank and path compression, link-cut trees, Euler-tour trees and dynamic connectivity.
 
 - [Depth-annotated Euler tours](depth-annotated-euler-tours/README.md)
 - [Disjoint-set data structure](disjoint-set-data-structure/README.md)

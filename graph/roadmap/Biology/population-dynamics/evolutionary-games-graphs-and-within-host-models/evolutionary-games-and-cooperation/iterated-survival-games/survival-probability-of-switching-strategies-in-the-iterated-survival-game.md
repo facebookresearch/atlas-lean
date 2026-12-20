@@ -19,9 +19,9 @@ and, for all parameter values, $A(S_j;S_0)$ does not depend on $d$.
 
 ## Remarks
 
-The source's version assumes more: "We assume that $a>d$, so individuals in *CC* pairs fare better than individuals in *DD* pairs", and "All five payoff values are strictly between 0 and 1" (Sect. 1, with Table 1). It writes the three sums in (12) as $\frac{a_0^{\,n-j}-a^{2(n-j)}}{a_0-a^2}$, $\frac{a_0^{\,j-i}-(bc)^{j-i}}{a_0-bc}$ and $\frac{a_0^{\,i}-d^{2i}}{a_0-d^2}$, and (13) symmetrically, quotients that "represent sums of geometric series which are well-defined for all payoff values" (Sect. 2, after Eq. (11)).
+The source's version assumes more: $a>d$, so that individuals paired as *CC* do better than those paired as *DD*, and each of the five payoff values lies in the open interval (0, 1) (Sect. 1, with Table 1). It writes the three sums in (12) as $\frac{a_0^{\,n-j}-a^{2(n-j)}}{a_0-a^2}$, $\frac{a_0^{\,j-i}-(bc)^{j-i}}{a_0-bc}$ and $\frac{a_0^{\,i}-d^{2i}}{a_0-d^2}$, and (13) symmetrically, quotients that, it says, stand for sums of geometric series defined for every choice of payoff values (Sect. 2, after Eq. (11)).
 
-The source prints the formula against $S_0$, its Eq. (14), without the conditions $a_0 \ne a^2$ and $a_0 \ne bc$, although it divides by $a_0 - a^2$ and by $a_0 - bc$ (Sect. 3). It treats $a_0 = a^2$ separately, where "we cannot use the results for geometric series", with its Eq. (21) (Sect. 3.2). The formula also needs $a_0 \ne bc$, a case the source never treats; the Expansion gives the value there. That remark concerns quotients that are geometric sums, as in (12) and (13), and not those of Eq. (14).
+The source prints the formula against $S_0$, its Eq. (14), without the conditions $a_0 \ne a^2$ and $a_0 \ne bc$, although it divides by $a_0 - a^2$ and by $a_0 - bc$ (Sect. 3). It treats $a_0 = a^2$ separately, where the results on geometric series do not apply, with its Eq. (21) (Sect. 3.2). The formula also needs $a_0 \ne bc$, a case the source never treats; the Expansion gives the value there. That remark concerns quotients that are geometric sums, as in (12) and (13), and not those of Eq. (14).
 
 ## Proof sketch
 

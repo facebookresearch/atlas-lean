@@ -18,7 +18,7 @@ The sum uses the actual subgroups, not just representatives up to conjugacy; $\c
 
 ## Proof depends on
 
-- [Philip Hall's theorem](../../../../Order/ordered-sets/incidence-algebras-and-the-m-bius-function/mu-eq-sum-chain-count.md) — the chain-count description of the coefficients in Boltje’s argument preceding (2.25), p. 50.
+- [Philip Hall's theorem](../../../../Order/ordered-sets/incidence-algebras-and-the-m-bius-function/mu-eq-sum-chain-count.md)
 
 ## Expansion
 
@@ -26,6 +26,6 @@ Attach the canonical induction formula for the cyclic family in Boltje, Theorem 
 
 ## Sources
 
-Source: R. Boltje, [*A canonical Brauer induction formula*](https://www.numdam.org/item/AST_1990__181-182__31_0.pdf), Astérisque 181–182 (1990), §3, Corollary (3.3)(b) and its displayed specialization to cyclic groups, p. 54.
+Source: R. Boltje, [*A canonical Brauer induction formula*](https://www.numdam.org/item/AST_1990__181-182__31_0.pdf), Astérisque 181–182 (1990), §3, Corollary (3.3)(b) and its displayed specialization to cyclic groups, p. 54. In §2, just before Corollary (2.25), p. 50, Boltje counts chains to identify the subgroup-poset Möbius coefficients.
 
-Source: P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s copy of 23 February 2016, §4.7, Exercise 18(c), pp. 71–72, for rational cyclic induction of ordinary complex characters; the explicit formula is Boltje’s cited display.
+Source: P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s copy of 23 February 2016. Rational cyclic induction for ordinary complex characters is posed as an exercise in §4.7, Exercise 18(c), pp. 71–72. For the explicit coefficients, see Boltje’s display cited above.
