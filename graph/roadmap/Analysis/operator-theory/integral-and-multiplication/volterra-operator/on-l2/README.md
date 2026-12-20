@@ -4,3 +4,4 @@ Which shifts of integration from a fixed endpoint can be inverted on $L^2([a,b])
 
 - [Rank-one asymptotics for repeated Volterra integration](rank-one-asymptotics-for-iterated-integration.md)
 - [Singular system of Volterra integration on an interval](singular-system-on-an-interval.md)
+- [Exact resolvent norm of the derivative with its left endpoint fixed](resolvent-norm-of-the-left-endpoint-derivative.md)
