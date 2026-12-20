@@ -52,7 +52,7 @@ private abbrev Changes := List (ℕ × ℕ)
 
 -- The values of a permutation of `Fin n`, in order, as a list of frames. Shared with other
 -- consecutive-ones verifiers.
-@[no_expose] def order {n : ℕ} (σ : Equiv.Perm (Fin n)) : List Bool :=
+def order {n : ℕ} (σ : Equiv.Perm (Fin n)) : List Bool :=
   ((List.ofFn fun j => encodeNat (σ j).val).map delimit).flatten
 
 -- Only the two index lists in the certificate have to be canonical. Otherwise the same
