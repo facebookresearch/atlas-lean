@@ -1,6 +1,6 @@
 # Compact support on the unit edges of the real line
 
-For an abelian group $G$, an
+For a type $G$ with a zero element, an
 assignment $b:\mathbb Z\to G$ to the edges $[i,i+1]$ is nonzero on finitely many edges if and
 only if all edges on which it is nonzero are contained in one compact subset of $\mathbb R$.
 
