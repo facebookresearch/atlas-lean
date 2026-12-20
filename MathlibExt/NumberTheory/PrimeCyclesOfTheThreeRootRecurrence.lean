@@ -14,23 +14,33 @@ import Mathlib.Tactic
 
 namespace MetaMathlibExt
 namespace FriendlyPrimeCycles
+/-- Indices of the twenty-five primes below $100$. -/
 public abbrev I := Fin 25
+/-- The primes below $100$, in increasing order. -/
 public def primeAt : I → ℕ := ![2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53,
     59, 61, 67, 71, 73, 79, 83, 89, 97]
+/-- Each `primeAt i` is prime. -/
 public instance primeFact (i : I) : Fact (primeAt i).Prime :=
   ⟨(by decide +kernel : ∀ i : I, (primeAt i).Prime) i⟩
+/-- Table of the pre-periods of the triples modulo `primeAt i`. -/
 public def first : I → ℕ := ![0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0]
+/-- Table of the least periods of the triples modulo `primeAt i`. -/
 public def period : I → ℕ := ![1, 6, 20, 6, 10, 12, 16, 18, 22, 28, 15, 36, 40, 42, 46, 52,
     58, 60, 66, 70, 72, 39, 82, 88, 96]
+/-- Table of the numbers of zero terms in one period modulo `primeAt i`. -/
 public def zeros : I → ℕ := ![0, 2, 4, 1, 0, 0, 1, 0, 0, 2, 0, 0, 2, 0, 1, 0, 1, 1, 0, 0, 2,
     1, 0, 0, 3]
+/-- Triples of consecutive terms. -/
 public abbrev V (A : Type*) := A × A × A
+/-- One step of the recurrence: $(x,y,z)\mapsto(y,z,4z+11y-30x)$. -/
 public def step {A : Type*} [CommRing A] (s : V A) : V A :=
   (s.2.1, s.2.2, 4*s.2.2+11*s.2.1-30*s.1)
+/-- The triple $(c_{n+1},c_{n+2},c_{n+3})$ in a commutative ring, starting from $(1,1,1)$. -/
 public def state (A : Type*) [CommRing A] : ℕ → V A
   | 0 => (1,1,1)
   | n+1 => step (state A n)
+/-- The integer term $c_{n+1}$. -/
 public def term (n : ℕ) : ℤ := (state ℤ n).1
 private lemma relation (n : ℕ) : term (n+3)=4*term (n+2)+11*term (n+1)-30*term n := rfl
 private def formula (n : ℕ) : ℤ := 32*2^n+3*(-3)^n-5*5^n
@@ -43,6 +53,7 @@ private lemma fm (n : ℕ) : 30*term n=formula n := by
     have h0:=ih n (by omega); have h1:=ih (n+1) (by omega); have h2:=ih (n+2) (by omega)
     rw [relation]; unfold formula at *
     simp only [pow_succ] at h1 h2 ⊢; linear_combination 4*h2+11*h1-30*h0
+/-- The triple `state` in `ZMod (primeAt i)`. -/
 public abbrev orbit (i : I) (n : ℕ) := state (ZMod (primeAt i)) n
 private lemma red (i : I) (n : ℕ) : (term n : ZMod (primeAt i))=(orbit i n).1 := by
   have e : (Int.castRingHom (ZMod (primeAt i)) (state ℤ n).1,
