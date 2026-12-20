@@ -20,7 +20,7 @@ For the algebraic contrast $n_f\ge17$, $b_0<0$ instead. The same expression on t
 
 - [Leading-order effective strong coupling](leading-order-strong-coupling.md)
 - [One-loop beta coefficient for three colors](one-loop-beta-coefficient.md)
-- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Sources
 

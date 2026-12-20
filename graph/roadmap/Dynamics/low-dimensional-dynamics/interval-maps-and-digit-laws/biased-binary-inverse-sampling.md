@@ -19,8 +19,8 @@ Doubling forgets the first binary digit. Choosing which preimage to take puts a 
 
 ## Proof depends on
 
-- [Empirical means of product coordinates](../../ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
-- [Pointwise ergodic theorem](../../ergodic-theory/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [Empirical means of product coordinates](../../ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
+- [Pointwise ergodic theorem](../../ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
 - [Mixing of the one-sided product shift](../../ergodic-theory/mixing/is-mixing-shift.md)
 - [Finite Bernoulli entropy](../../ergodic-theory/kolmogorov-sinai-entropy/ks-entropy-bernoulli-shift.md)
 - [Entropy under measured isomorphism](../../ergodic-theory/kolmogorov-sinai-entropy/ks-entropy-eq-of-is-isomorphic-mod0.md)

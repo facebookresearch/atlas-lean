@@ -16,3 +16,4 @@ This is the [eigenspace](../../../../LinearAlgebra/eigenvalues-and-canonical-for
 ## Sources
 
 - J. S. Milne, [*Lie Algebras, Algebraic Groups, and Lie Groups*](https://www.jmilne.org/math/CourseNotes/LAG.pdf), version 2.00 (2013), Chapter I, §8.28 and §8.29(d), p. 86 (the Cartan generator and the ordinary integer eigenspaces in finite dimension); the standing hypotheses are on p. 77.
+- A. Kirillov, Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), §4.8, Definition 4.54, p. 62, for complex labels in finite-dimensional modules. For the eigenspace condition without a dimension hypothesis, see Mathlib’s [LieModule.mem_weightSpace](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Lie/Weights/Basic.lean#L58-L66), applied to the action of the line spanned by $h$.

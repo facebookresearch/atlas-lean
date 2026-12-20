@@ -17,7 +17,7 @@ Recursive and recursively enumerable predicates and their closure properties, th
 - [Totality problem for programs](totality-problem-for-programs/README.md)
 - [Finiteness problem for programs](finiteness-problem-for-programs/README.md)
 
-- [Kleene's theorem: the $\Delta^1_1$ sets are the hyperarithmetical sets](hyperarithmetical-sets-are-the-delta-1-1-sets.md)
+- [Kleene's characterization of the hyperarithmetical sets](kleene-hyperarithmetical-sets/README.md)
 - [Blum-Shub-Smale machines and real halting problems](blum-shub-smale-machines-and-real-halting-problems/README.md)
 - [Computability of conditional distributions](computability-of-conditional-distributions/README.md)
 - [Computable curves](computable-curves/README.md)

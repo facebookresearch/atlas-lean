@@ -6,7 +6,7 @@ Given a de Bruijn graph of order $k$ over an alphabet $\Sigma$, a multiplicity $
 
 ## Remarks
 
-The source's claims beyond the statement above. Kapun and Tsarev (2013), Conclusion: "Results of this work combined with [4] show that all known models for genome assembly are NP-hard." and "However, both de Bruijn Shortest Superwalk and de Bruijn Superwalk with Multiplicities problems have a special case (if subwalks consist of one edge) solvable in polynomial time." Reference [4] there is P. Medvedev, K. Georgiou, G. Myers and M. Brudno, Computability of Models for Sequence Assembly, Algorithms in Bioinformatics, 7th International Workshop, WABI 2007, LNCS, pp. 289–301.
+The source's claims beyond the statement above. Kapun and Tsarev (2013), Conclusion: together with [4], their results show that every known model of genome assembly is NP-hard; yet both the de Bruijn Shortest Superwalk problem and the de Bruijn Superwalk with Multiplicities problem have a special case, where the subwalks consist of single edges, that can be solved in polynomial time. Reference [4] there is P. Medvedev, K. Georgiou, G. Myers and M. Brudno, Computability of Models for Sequence Assembly, Algorithms in Bioinformatics, 7th International Workshop, WABI 2007, LNCS, pp. 289–301.
 
 ## Sources
 
