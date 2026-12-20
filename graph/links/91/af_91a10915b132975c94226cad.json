@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/fault-tolerant-gates/is-transversal-gate-iff-entries.md"}], "id": "af_91a10915b132975c94226cad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.Finite.isTransversalGate_iff_entries"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/one-compartment-linear-pharmacokinetics/half-life-elim-rate.md"}], "id": "af_71c2edb3cdcaf01788c0e514", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.halfLife_elimRate"}}]}

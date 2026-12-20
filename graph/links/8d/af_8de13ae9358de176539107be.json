@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/dc-economic-dispatch-as-a-linear-program/num-rows.md"}], "id": "af_8de13ae9358de176539107be", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.DCDispatchEncoding.numRows"}}]}

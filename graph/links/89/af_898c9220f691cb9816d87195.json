@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/solow-growth-model/solow-map-eq-law.md"}], "id": "af_898c9220f691cb9816d87195", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.SolowSteadyState.solowMap_eq_law"}}]}

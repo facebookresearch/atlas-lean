@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-logics-on-data-words/is-sentence-freeze.md"}], "id": "af_792c4f1a20b8685121769762", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTL.Freeze.Formula.isSentence_freeze"}}]}

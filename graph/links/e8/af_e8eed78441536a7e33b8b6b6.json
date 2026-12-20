@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/random-coding-bound-and-gallager-s-exponent/sum-prod-mul-apply.md"}], "id": "af_e8eed78441536a7e33b8b6b6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.InformationTheory.RandomCodingBound.sum_prod_mul_apply"}}]}

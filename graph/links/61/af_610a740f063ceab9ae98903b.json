@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/euler-tour-tree/cut-last.md"}], "id": "af_610a740f063ceab9ae98903b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EulerTourTree.Tree.cutLast"}}]}

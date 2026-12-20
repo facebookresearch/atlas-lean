@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/tanner-high-rate-tradeoff/spectral-slack.md"}], "id": "af_5162640a8c0976ed6f3e510b", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.TannerHighRate.spectral_slack"}}]}

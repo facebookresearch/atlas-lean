@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/substrate-rate-qss.md"}], "id": "af_d044beccb1af27ce852f120d", "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.MichaelisMenten.substrateRate_qss"}}]}

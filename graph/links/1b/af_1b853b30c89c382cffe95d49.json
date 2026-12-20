@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/adjunctions-and-kan-extensions/adjunction-comparison-heq/eq-to-iso-symm-trans.md"}], "id": "af_1b853b30c89c382cffe95d49", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.AdjunctionComparisonHEq.eqToIso_symm_trans"}}]}

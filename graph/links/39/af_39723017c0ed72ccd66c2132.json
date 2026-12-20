@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-families-and-operations/comparability-union/mono.md"}], "id": "af_39723017c0ed72ccd66c2132", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsUnionOfComparabilityGraphs.mono"}}]}

@@ -6,14 +6,14 @@ If $R$ is an absolutely flat commutative ring with identity and $I$ is any ideal
 
 - [Absolutely flat commutative ring](definition.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
+- [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../ideals-and-ideal-operations/quotient-ring.md)
 
 ## Proof depends on
 
 - [Ideal tests for absolute flatness](ideal-tests.md)
-- [Ideal of a ring](../ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
+- [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../ideals-and-ideal-operations/quotient-ring.md)
 
 ## Sources
 

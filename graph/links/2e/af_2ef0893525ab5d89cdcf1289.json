@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/hodge-theory/right-filtered-weight-modules/weight-step.md"}], "id": "af_2ef0893525ab5d89cdcf1289", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.RightFilteredWeightModules.weightStep"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/modal-calculus/extend-mono.md"}], "id": "af_40d151d8f82e40551dae9a59", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Modal.ProbabilisticMuCalculus.extend_mono"}}]}

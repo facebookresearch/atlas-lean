@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/kimura-two-parameter-model/kimura-prob-nonneg.md"}], "id": "af_38ab668b3972327399fbb4ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Phylogenetics.SubstitutionModels.kimuraProb_nonneg"}}]}

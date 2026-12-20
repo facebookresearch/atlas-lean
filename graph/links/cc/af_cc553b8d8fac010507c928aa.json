@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/bounded-ambient-acyclic-top-kernels/is-zero-x-top-cutoff-succ.md"}], "id": "af_cc553b8d8fac010507c928aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.Bounded.isZero_X_topCutoff_succ"}}]}

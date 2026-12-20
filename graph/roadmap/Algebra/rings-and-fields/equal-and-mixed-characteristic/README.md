@@ -11,7 +11,7 @@ The parameter in this predicate is any natural number, not necessarily prime or 
 
 Characteristic zero in a ring need not pass to every nonzero quotient. Looking at the residue characteristics distinguishes mixed characteristic from admitting rational scalars.
 
-Related reading: [The additive order of one determines the characteristic](../integral-domains-and-fields-of-fractions/characteristic-from-the-identity.md), [A positive characteristic of an integral domain is prime](../integral-domains-and-fields-of-fractions/characteristic-of-an-integral-domain.md), [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md), [Characteristic of the residue field of a local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/char-p-residue-field-of-nat-cast-mem-max.md), [Residue field of a local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/residue-field-local-ring.md).
+Related reading: [The additive order of one determines the characteristic](../integral-domains-and-fields-of-fractions/characteristic-from-the-identity.md), [A positive characteristic of an integral domain is prime](../integral-domains-and-fields-of-fractions/characteristic-of-an-integral-domain.md), [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md), [Characteristic of the residue field of a local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/char-p-residue-field-of-nat-cast-mem-max.md), [Residue field of a local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/residue-field-local-ring.md).
 
 ## Statements
 

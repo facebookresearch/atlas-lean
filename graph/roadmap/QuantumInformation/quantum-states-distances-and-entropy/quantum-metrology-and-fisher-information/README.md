@@ -26,5 +26,5 @@ Symmetric logarithmic derivative and quantum Fisher information, convexity and d
 
 ## Related topics
 
-- [Fisher information and the Cramér–Rao bound](../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/README.md): classical single- and multi-parameter Cramér–Rao inequalities.
+- [Fisher information and the Cramér–Rao bound](../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/fisher-information-and-the-cram-r-rao-bound/README.md): classical single- and multi-parameter Cramér–Rao inequalities.
 - [Density Matrices, Fidelity and Purification Alignment](../density-matrices-and-fidelity/README.md): fidelity, trace distance, and Uhlmann's theorem.

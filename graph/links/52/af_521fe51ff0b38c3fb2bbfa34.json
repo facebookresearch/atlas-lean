@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/formal-inverses-of-restricted-power-series/linear-part.md"}], "id": "af_521fe51ff0b38c3fb2bbfa34", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPowerSeries.linearPart"}}]}

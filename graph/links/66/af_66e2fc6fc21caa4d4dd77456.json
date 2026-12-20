@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/type-soundness/syntactic-type-soundness.md"}], "id": "af_66e2fc6fc21caa4d4dd77456", "object": [{"location": {"declaration": "Cslib.Languages.TypeSafety.syntactic_type_soundness"}}]}
