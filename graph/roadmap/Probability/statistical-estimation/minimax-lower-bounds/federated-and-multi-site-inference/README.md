@@ -25,3 +25,5 @@ Statistical estimation and optimization across heterogeneous decentralized sites
 - [Conditional moments of a Gaussian-perturbed minibatch gradient](noisy-local-gradient-moments.md)
 - [Control lag in warm-started SCAFFOLD](warm-scaffold-control-lag.md)
 - [Bounded gradient dissimilarity across clients](bounded-federated-gradient-dissimilarity.md)
+- [FedAvg convex distance recurrence after absorbing drift](fedavg-convex-distance-recurrence.md) — bounds the one-round objective gap by a squared-distance difference and two step-size penalties.
+- [Capped step-size balance for a three-term bound](capped-step-size-balance.md) — selects a positive capped step when the linear or quadratic penalty may vanish.
