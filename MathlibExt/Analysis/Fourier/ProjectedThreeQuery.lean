@@ -79,11 +79,11 @@ Source: Arora and Barak, 8 January 2007 draft, §19.4, test (1), p. 394,
 private def weight (r : K) (h : I → J) (u : I → Bool) (y : J → Bool) (v : I → Bool) :=
   ∏ i, (1 + r * sign K (u i) * sign K (y (h i)) * sign K (v i))
 
-/-- **Acceptance probability with independent noise on the copied query.**
-Choose $u,y$ independently and uniformly. In each coordinate, $v_i$ equals the sign product
-$u_i y_{h(i)}$ with probability $1-\rho$, and its negative with probability $\rho$.
-Conditional on $u,y$, the coordinates of $v$ are independent. For $0\le\rho\le1$ the formula
-is an actual probability; its polynomial extension is defined at other field elements too.
+/-- **Acceptance mass with independent noise on the copied query.**
+Average over uniform $u,y,v$ the acceptance indicator of `passes`, weighted by the product
+kernel $\prod_i(1+(1-2\rho)\,u_i\,y_{h(i)}\,v_i)$ in signs. Per coordinate this gives weight
+$1-\rho$ to $v_i=u_i y_{h(i)}$ and weight $\rho$ to its negative. The definition applies to
+every field element $\rho$.
 
 Source: Arora and Barak, 8 January 2007 draft, §19.4, test (1), p. 394,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. Averaging the product kernel against
@@ -94,8 +94,8 @@ def acceptance (ρ : K) (h : I → J) (f : (I → Bool) → Bool) (g : (J → Bo
 /-- **Sampling independent flips gives the kernel acceptance mass.**
 Start at the coordinatewise product of the first point and the copied second point. For a flip
 mask $z$, give each true coordinate weight $\rho$ and each false coordinate weight $1-\rho$,
-then multiply the weights. Summing over these masks agrees with integrating over the third
-address. This is a probability law for $0\le\rho\le1$, including both deterministic endpoints.
+then multiply the weights. The average over uniform $u,y$ of the sum over masks of these
+product weights times the acceptance indicator at the flipped point equals `acceptance`.
 
 Source: Arora and Barak, 8 January 2007 draft, §19.4, test (1), p. 394,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This relates the source's independent
@@ -263,9 +263,8 @@ Let $I,J$ be finite sets, $h:I\to J$ any map and $\rho$ an element of a linearly
 field. For sign tables $A$ on the $J$-cube and $B$ on the $I$-cube, acceptance equals
 $1/2+(1/2)\sum_{S\subseteq I}(1-2\rho)^{|S|}\widehat B(S)^2\widehat A(h_2(S))$,
 where $h_2(S)$ contains the coordinates with an odd number of preimages in $S$. For every
-$b\in I$, taking $B(u)=u_b$ and $A(y)=y_{h(b)}$ gives exactly $1-\rho$. For $0\le\rho\le1$,
-acceptance is a probability and $\rho$ is the independent flip probability. The algebraic
-identities require neither folding nor that range restriction.
+$b\in I$, taking $B(u)=u_b$ and $A(y)=y_{h(b)}$ gives exactly $1-\rho$. Both identities hold
+for every $\rho$ and need no folding.
 
 Source: S. Arora and B. Barak,
 [*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
