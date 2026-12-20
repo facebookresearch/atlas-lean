@@ -17,8 +17,9 @@ import Mathlib.Tactic
 namespace HanoiShell
 
 /-- **Expand a binary word by placing the first symbol between two copies of the expanded tail.**
-The empty source has empty expansion. A source difference at the head contributes once,
-while each difference already present in the expanded tail contributes twice.
+The empty source has empty expansion. For two sources of equal length, a difference at the
+head contributes once to `dist` of their expansions, while each difference already present in
+the expanded tails contributes twice.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 17, p. 12, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
