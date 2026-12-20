@@ -13,6 +13,7 @@ Analytic behaviour of complex polynomials: location of zeros (Eneström–Kakeya
 - [Leading monomial approximation as the norm tends to infinity](leading-monomial-at-large-norm.md)
 - [Two-sided growth bound for a complex polynomial](two-sided-growth-bound.md)
 - [Complementary polynomial on the unit circle](exists-complementary-polynomial-on-unit.md)
+- [Zero-orbit ambiguities from polynomial moduli on two lines](zero-orbit-ambiguities-from-polynomial-moduli-on-two-lines.md)
 - [Eneström–Kakeya theorem](enestrom-kakeya-zero-localization.md)
 - [Eneström–Kakeya bound for nonnegative nondecreasing coefficients](norm-le-one-of-aeval-eq-zero-of-monotone.md)
 - [Jentzsch's theorem](jentzsch-zeros-of-power-series-sections.md)
