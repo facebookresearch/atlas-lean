@@ -19,9 +19,14 @@ namespace MetaMathlibExt
 open scoped Matrix
 
 /-- **Four Euclidean divisions recover the common factor of 19088597 and 39083.**
-The quotients are $488,2,2,3$; the final pair is $(2299,0)$. The same common factor is
-$11^2\cdot19$ by the two prime decompositions. Back substitution gives Bézout coefficients
-$5,-2442$. The product of the quotient-step matrices records both rows, not just the gcd.
+Starting from $(a,b)=(19088597,39083)$ and repeatedly replacing a pair $(x,y)$ by
+$(y, x \bmod y)$ gives the pairs $(19088597,39083)$, $(39083,16093)$, $(16093,6897)$,
+$(6897,2299)$, $(2299,0)$, so the successive remainders are $16093, 6897, 2299, 0$, and the
+quotients of the first four pairs are $488,2,2,3$ in that order. The prime decompositions are
+$a=11^2\cdot19^3\cdot23$ and $b=11^2\cdot17\cdot19$, and $\gcd(a,b)=11^2\cdot19=2299$.
+For $S(q)=\begin{pmatrix}0&1\\1&-q\end{pmatrix}$ over $\mathbb{Z}$, the product
+$M=S(3)\,S(2)\,S(2)\,S(488)$ equals $\begin{pmatrix}5&-2442\\-17&8303\end{pmatrix}$, has
+determinant $1$, and sends the vector $(a,b)^{\mathsf T}$ to $(2299,0)^{\mathsf T}$.
 
 Source: K. Conrad, [*Divisibility and greatest common divisor*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/divgcd.pdf),
 Examples 3.1, 3.3 and 3.6, pp. 2–4. The unimodular matrix certificate is derived here. -/
