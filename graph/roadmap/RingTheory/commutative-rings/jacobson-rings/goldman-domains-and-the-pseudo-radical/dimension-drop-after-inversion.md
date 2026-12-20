@@ -12,19 +12,19 @@ $$\dim A<\dim D.$$
 - [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
 - [The canonical map into the field of fractions is injective](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
-- [Ideal of a ring](../../ideal.md)
+- [Finitely generated algebra](../../../algebras-and-differentials/generators-and-presentations-of-algebras/finitely-generated-algebra.md)
+- [Ideal of a ring](../../ideals-and-ideal-operations/ideal.md)
 - [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md)
-- [Jacobson radical of a commutative ring](../../prime-ideals-and-radicals/jacobson-radical.md)
+- [Jacobson radical of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/jacobson-radical.md)
 - [Pseudo-radical of a commutative ring](pseudo-radical.md)
 
 ## Proof depends on
 
 - [Localization inside the total ring of fractions](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-in-the-total-ring-of-fractions.md), for the localization at the powers of $z$.
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for contracting strict chains to strict chains of primes avoiding $z$.
-- [Every proper ideal of a commutative ring lies in a maximal ideal](../../prime-ideals-and-radicals/proper-ideal-in-maximal-ideal.md), applied to the last contracted prime.
-- [Jacobson radical of a commutative ring](../../prime-ideals-and-radicals/jacobson-radical.md), for membership of $z$ in every maximal ideal.
-- [Every maximal ideal of a commutative ring is prime](../../prime-ideals-and-radicals/maximal-ideal-is-prime.md), for extending the chain by a prime.
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for contracting strict chains to strict chains of primes avoiding $z$.
+- [Every proper ideal of a commutative ring lies in a maximal ideal](../../ideals-and-ideal-operations/prime-ideals-and-radicals/proper-ideal-in-maximal-ideal.md), applied to the last contracted prime.
+- [Jacobson radical of a commutative ring](../../ideals-and-ideal-operations/prime-ideals-and-radicals/jacobson-radical.md), for membership of $z$ in every maximal ideal.
+- [Every maximal ideal of a commutative ring is prime](../../ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal-is-prime.md), for extending the chain by a prime.
 - [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md), for the bound on chain lengths.
 
 ## Sources

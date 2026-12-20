@@ -63,11 +63,6 @@ polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `heyaw
 NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
-/-- **HEYAWAKE belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem_wanted heyawake_mem_NP :
-    heyawakeDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to HEYAWAKE.** The reduction is polynomial-time and preserves the decision on
 every bit string.
 

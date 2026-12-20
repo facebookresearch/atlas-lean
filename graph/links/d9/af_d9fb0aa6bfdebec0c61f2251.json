@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/exists-linear-isometry-equiv-of-inner-eq.md"}], "id": "af_d9fb0aa6bfdebec0c61f2251", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Module.Basis.exists_linearIsometryEquiv_of_inner_eq"}}]}

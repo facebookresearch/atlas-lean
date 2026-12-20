@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/stable-envelopes/stable-envelope-models/stable-envelope-geometry.md"}], "id": "af_2a95713c08e6546f73e099ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StableEnvelopeModels.StableEnvelopeGeometry"}}]}

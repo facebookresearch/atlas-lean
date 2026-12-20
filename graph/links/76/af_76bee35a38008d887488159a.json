@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/zeckendorf-sum-of-digits/zeck-adic-variation-zeck-adic-of-nat.md"}], "id": "af_76bee35a38008d887488159a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.zeckAdicVariation_zeckAdicOfNat"}}]}

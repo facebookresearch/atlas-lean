@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/init-cfg.md"}], "id": "af_ee4307ec101d6dee4385a259", "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.IsRelabelling.initCfg"}}]}

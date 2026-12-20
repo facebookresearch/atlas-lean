@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/part-01/time-varying-dynamic-network-model/growth-rate-add-osc-freq.md"}], "id": "af_88400d0740806d21011a60fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Neuroscience.TimeVaryingDynamicNetwork.growthRate_add_oscFreq"}}]}

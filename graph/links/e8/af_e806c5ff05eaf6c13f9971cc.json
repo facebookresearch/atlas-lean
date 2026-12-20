@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/rank-width-and-vertex-minors/has-rank-width-at-most-iff-forall-is-ver.md"}], "id": "af_e806c5ff05eaf6c13f9971cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.hasRankWidthAtMost_iff_forall_isVertexMinor"}}]}

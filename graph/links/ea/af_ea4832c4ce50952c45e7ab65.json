@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/moore-penrose/is-moore-penrose-inverse.md"}], "id": "af_ea4832c4ce50952c45e7ab65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.IsMoorePenroseInverse"}}]}

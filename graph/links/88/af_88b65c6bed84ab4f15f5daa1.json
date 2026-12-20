@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/norm-has-eigenvalue-le.md"}], "id": "af_88b65c6bed84ab4f15f5daa1", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CompactSelfAdjointFiniteEigenvalues.norm_hasEigenvalue_le"}}]}

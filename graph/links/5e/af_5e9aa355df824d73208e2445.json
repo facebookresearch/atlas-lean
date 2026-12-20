@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/collecting-semantics-of-imp/collecting-eq-reachable-configs.md"}], "id": "af_5e9aa355df824d73208e2445", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.IMP.collecting_eq_reachableConfigs"}}]}

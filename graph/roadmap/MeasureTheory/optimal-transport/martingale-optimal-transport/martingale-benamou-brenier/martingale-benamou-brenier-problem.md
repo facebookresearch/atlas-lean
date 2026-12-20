@@ -6,7 +6,7 @@ Let $\mu, \nu$ be probability measures on $\mathbb R^d$ with finite second momen
 
     $$MT(\mu, \nu) = \sup E\Big[\int_0^1 \mathrm{tr}(\sigma_t)\,dt\Big],$$
 
-    over filtered probability spaces carrying a $d$-dimensional [Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md) $B$ and an $\mathbb R^{d \times d}$-valued progressive process $\sigma$ such that $M_t = M_0 + \int_0^t \sigma_s\,dB_s$ is a martingale with $M_0 \sim \mu$ and $M_1 \sim \nu$.
+    over filtered probability spaces carrying a $d$-dimensional [Brownian motion](../../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md) $B$ and an $\mathbb R^{d \times d}$-valued progressive process $\sigma$ such that $M_t = M_0 + \int_0^t \sigma_s\,dB_s$ is a martingale with $M_0 \sim \mu$ and $M_1 \sim \nu$.
 
 - Its *static* version is
 
@@ -19,7 +19,7 @@ Let $\mu, \nu$ be probability measures on $\mathbb R^d$ with finite second momen
 
 ## Depends on
 
-- [Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Brownian motion](../../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 
 ## Sources
 

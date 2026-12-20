@@ -11,13 +11,13 @@ Let $D$ be a commutative integral domain with fraction field $K$ and let $E$ be 
 - [The canonical map into the field of fractions is injective](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
 - [Overring of an integral domain](overring.md)
-- [Ideal of a ring](../../ideal.md)
-- [Extension and contraction of ideals along a ring homomorphism](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Ideal of a ring](../../ideals-and-ideal-operations/ideal.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 
 ## Proof depends on
 
 - [Every element of the fraction field is a quotient of embedded elements](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/quotients-of-embedded-domain-elements.md), for a nonzero element of the ideal.
-- [Ideal of a ring](../../ideal.md), for multiplication by a denominator in the original domain.
+- [Ideal of a ring](../../ideals-and-ideal-operations/ideal.md), for multiplication by a denominator in the original domain.
 - [The canonical map into the field of fractions is injective](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md), for identifying elements of the domain in the fraction field.
 
 ## Sources

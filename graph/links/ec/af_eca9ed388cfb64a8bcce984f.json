@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/alternating-boundary-hex/has-rim-incidence.md"}], "id": "af_eca9ed388cfb64a8bcce984f", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.AlternatingBoundaryHex.HasRimIncidence"}}]}

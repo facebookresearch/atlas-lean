@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/lambek-calculus-derivability/parse.md"}], "id": "af_1bf7bf6f2f4dbd24b1ba05a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.LambekCalculusDerivability.parse"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/nerve-homotopies/as-order-hom-app-snd.md"}], "id": "af_1f8858d8edb0fbd381300ee3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.stdSimplex.asOrderHom_ι₀_app_snd"}}]}

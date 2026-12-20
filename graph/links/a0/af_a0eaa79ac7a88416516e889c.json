@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/splitting-projection/normalized-homology-projector-idempotent.md"}], "id": "af_a0eaa79ac7a88416516e889c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.Splitting.normalizedHomologyProjector_idempotent"}}]}

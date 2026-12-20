@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-dynamics/structured-population-models-and-demography/life-tables-and-direct-standardization/cohort-balance.md"}], "id": "af_7463743a7f954e7a0c7e64c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Demography.LifeTable.cohort_balance"}}]}

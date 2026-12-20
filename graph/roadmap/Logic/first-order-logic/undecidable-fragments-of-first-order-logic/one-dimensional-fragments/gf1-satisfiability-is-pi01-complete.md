@@ -18,7 +18,7 @@ The source's claims beyond the statement above. Of the natural ways to generaliz
 - [The satisfiability problem of the general one-dimensional fragment](satisfiability-problem-of-gf1.md)
 - [General one-dimensional fragment of first-order logic](general-one-dimensional-fragment.md)
 - [The arithmetical class $\Pi_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

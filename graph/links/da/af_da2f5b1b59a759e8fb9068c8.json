@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-05/integral-eq-of-is-admissible-for.md"}], "id": "af_da2f5b1b59a759e8fb9068c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.integral_eq_of_isAdmissibleFor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/coalescents/is-rate-matrix-block-counting-generator.md"}], "id": "af_156e825f57b8b6f64d6973bc", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaCoalescent.isRateMatrix_blockCountingGenerator"}}]}

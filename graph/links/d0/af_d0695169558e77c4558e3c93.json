@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/system-f/impredicative-binary-interpretation-of-system-f/interpret-weaken.md"}], "id": "af_d0695169558e77c4558e3c93", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.SystemF.Ty.interpret_weaken"}}]}
