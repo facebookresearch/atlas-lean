@@ -249,8 +249,8 @@ theorem contDiffOn_of_forall_average_closedBall {U : Set E} (hU : IsOpen U) {u :
 each point of an open set $U$ in a finite-dimensional real inner product space, then $u$ is
 $C^\infty$ on $U$.
 
-Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §22.4, p.
-328, the remark after Theorem 22.4. -/
+Source: R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §22.4, p. 328, the opening of
+§22.4 and Remark 22.5 (stated there for open subsets of $\mathbb R^n$). -/
 theorem contDiffOn_of_harmonicOnNhd {U : Set E} (hU : IsOpen U) {u : E → ℝ}
     (hu : HarmonicOnNhd u U) : ContDiffOn ℝ ∞ u U :=
   contDiffOn_of_forall_average_closedBall hU
@@ -261,8 +261,8 @@ theorem contDiffOn_of_harmonicOnNhd {U : Set E} (hU : IsOpen U) {u : E → ℝ}
 Let $n\ge 1$, let $\Omega\subseteq\mathbb R^n$ be open, and let
 $u\in C^2(\Omega)$ satisfy $\Delta u=0$ on $\Omega$. Then $u\in C^\infty(\Omega)$.
 
-Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §22.4, p.
-328, the remark after Theorem 22.4. -/
+Source: R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §22.4, p. 328, the opening of
+§22.4 and Remark 22.5. -/
 theorem contDiffOn_of_laplacian_eq_zero {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin (n + 1)))}
     (hΩ : IsOpen Ω) {u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ} (hu : ContDiffOn ℝ 2 u Ω)
     (hΔ : ∀ x ∈ Ω, Δ u x = 0) : ContDiffOn ℝ ∞ u Ω :=
