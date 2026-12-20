@@ -58,7 +58,7 @@ As of 7 December 2026, this statement is not proved in this library.
 
 - [Galois groups with restricted ramification and their modules](galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md), for the Galois groups $G_{E,S}$ of the maximal extensions unramified outside $S$, their discrete modules and their cohomology
 - [Tate–Shafarevich groups of Galois modules](galois-cohomology-of-number-fields/tate-shafarevich-groups.md), for Tate–Shafarevich groups; the groups $\text{Ш}^1_\ell(E, n)$ above impose local conditions at the places above $\ell$ only
-- [Cyclotomic character and Tate twists](cyclotomic-character-and-tate-twists.md), for the twists $\mathbb{Q}_\ell/\mathbb{Z}_\ell(n)$
+- [Cyclotomic character and Tate twists](cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for the twists $\mathbb{Q}_\ell/\mathbb{Z}_\ell(n)$
 - [Primitive characters at divisor levels](../../zeta-l-functions/dirichlet-l-functions/conductors-and-primitive-dirichlet-characters/primitive-inducer.md), for the primitive character $\psi$ and its conductor $N_\psi$, its level (the case $d = m$ of a primitive inducer)
 
 ## Sources
