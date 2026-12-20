@@ -17,16 +17,11 @@ A partial combinatory algebra (pca) is a set `A` with a partial binary applicati
 elements `k` and `s` satisfying three axioms. `PartialCombinatoryAlgebra A` is the type of such
 structures on `A`.
 
-## Implementation notes
+## Conventions
 
-The application is a map `app : A → A → Part A`: `a · b` is defined when `(app a b).Dom`, and its
-value is then `(app a b).get _`. Application associates to the left, and an application expression
-is defined only if all its subexpressions are: the value of an expression `e · e'` is obtained with
-`Part.bind`, which is defined exactly when `e` and `e'` are defined and the application of their
-values is defined. So `k · a · b = (k · a) · b` is `(app k a).bind fun f => app f b`, and
-`(a · c) · (b · c)` is `(app a c).bind fun x => (app b c).bind fun y => app x y`. Kleene equality
-of two expressions, both undefined or both defined with equal values, is equality in `Part A`
-(`Part.ext'`).
+* Application `a · b` is `app a b : Part A`, and "defined" is `Part.Dom`.
+* An expression `e · e'` is `e.bind fun x => e'.bind fun y => app x y`, read left-associatively.
+* Kleene equality `≃` is equality in `Part A`.
 
 ## References
 
@@ -36,7 +31,7 @@ of two expressions, both undefined or both defined with equal values, is equalit
   Computability, Springer, 2015 (not read; unverified).
 -/
 
-@[expose] public section
+public section
 
 namespace Cslib.Languages.CombinatoryLogic
 
