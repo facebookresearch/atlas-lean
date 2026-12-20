@@ -4,7 +4,8 @@ These pages use ball-radius covers to compare Hausdorff measure with Sobolev cap
 
 - [Spherical Hausdorff measure from ball radii](spherical-hausdorff-measure-from-ball-radii.md)
 - [Hausdorff-null exceptional set for local integrals](hausdorff-null-exceptional-set-for-local-integrals.md)
-- [Upper bound for Sobolev capacity by Hausdorff measure](upper-bound-for-sobolev-capacity-by-hausdorff-measure.md)
+- [Sobolev capacity at a fixed covering scale](sobolev-capacity-at-a-fixed-covering-scale.md)
+- [Upper bound for Sobolev capacity by Hausdorff measure](spherical-measure-bound-for-sobolev-capacity.md)
 - [Hausdorff nullity above the Sobolev capacity threshold](hausdorff-nullity-above-the-sobolev-capacity-threshold.md)
 - [Sobolev membership of the sum of normalized tests](sobolev-sum-of-normalized-tests.md)
 - [Gradient growth at a point common to the test neighborhoods](gradient-growth-from-normalized-tests.md)
