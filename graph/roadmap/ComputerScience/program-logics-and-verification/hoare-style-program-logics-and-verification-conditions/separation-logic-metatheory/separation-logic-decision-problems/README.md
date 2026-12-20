@@ -13,3 +13,7 @@ Satisfiability, entailment and related decision problems for fragments of separa
 - [Equality of heap successors](heap-successor-equality.md)
 - [Points-to between heap successors](heap-successor-points-to.md)
 - [Encoding a store by reserved heap cells](store-encoding-by-heap-cells.md)
+- [Separation logic with points-to, zero and successor](points-to-zero-successor-fragment.md) — Syntax and standard finite-heap semantics of the fragment.
+- [Truth of Π⁰₁ arithmetic sentences is Π⁰₁-complete](true-pi01-arithmetic-is-pi01-complete.md) — The arithmetic source problem for the hardness reduction.
+- [The heap-table translation preserves Π⁰₁ arithmetic truth](heap-table-translation-preserves-pi01-truth.md) — The correctness of the guarded translation from arithmetic to the finite-heap language.
+- [Model checking for separation logic with points-to, zero and successor is decidable](points-to-successor-model-checking-is-decidable.md) — Eliminate points-to atoms when the finite heap is given.

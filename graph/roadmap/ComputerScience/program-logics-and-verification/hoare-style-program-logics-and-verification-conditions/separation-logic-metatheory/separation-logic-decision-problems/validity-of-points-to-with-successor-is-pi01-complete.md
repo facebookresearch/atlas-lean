@@ -1,32 +1,26 @@
 # Validity in separation logic with points-to, zero and successor is Π⁰₁-complete
 
-First-order logic over a finite heap on the natural numbers, with only equality, the points-to atom, zero and successor, and no separating conjunction or magic wand, has a $\Pi^0_1$-complete validity problem under its standard interpretation.
+Use the standard interpretation of $\mathrm{SL}_{\mathbb N}$, with natural numbers as addresses and values, the usual zero and successor, and heaps that are finite partial functions from $\mathbb N$ to $\mathbb N$. The intuitionistic points-to atom tests the contents of one cell without requiring that the heap consist only of that cell. The language has neither separating conjunction nor magic wand.
 
-**The fragment $\mathrm{SL}_{\mathbb{N}}$ (Ito and Tatsuta).** Terms are $t ::= x \mid 0 \mid s(t)$ and formulas are
+Fix an effective coding of formulas by natural numbers, with decidable well-formedness. Let $V$ be the set of codes of formulas $A$ for which $\sigma,h\models A$ for every assignment $\sigma$ and every finite heap $h$, including the empty heap. Malformed codes are not in $V$. Then $V$ is $\Pi^0_1$-complete under computable many-one reductions: $V$ belongs to $\Pi^0_1$, and for every $\Pi^0_1$ set $S\subseteq\mathbb N$ there is a total computable function $f:\mathbb N\to\mathbb N$ with $n\in S$ if and only if $f(n)\in V$.
 
-$$
-A ::= t = t \mid t \hookrightarrow t \mid \neg A \mid A \wedge A \mid A \vee A \mid \exists x\, A \mid \forall x\, A.
-$$
+## Proof sketch
 
-In the standard interpretation addresses and values are natural numbers, $0$ and $s$ denote zero and successor, a heap is a finite partial function $h : \mathbb{N} \rightharpoonup \mathbb{N}$, quantifiers range over $\mathbb{N}$, and $\sigma, h \models t_1 \hookrightarrow t_2$ holds iff $h(\sigma(t_1)) = \sigma(t_2)$. A formula is *valid* if $\sigma, h \models A$ for every variable assignment $\sigma$ and every heap $h$.
+For membership, code a heap by a finite list of distinct addresses and their stored values, and code an assignment by its values on the finitely many free variables of the input formula. Both code checks are decidable, and every heap and every relevant assignment have such codes. On well-formed inputs, a decidable predicate accepts a candidate pair of codes if the pair is malformed or the formula holds in the decoded assignment and heap. Validity is the universal quantification of this predicate over all pair codes, together with the decidable check that the input codes a formula.
 
-**Theorem (Ito and Tatsuta).** The set of valid $\mathrm{SL}_{\mathbb{N}}$ formulas is $\Pi^0_1$-complete; in particular validity of $\mathrm{SL}_{\mathbb{N}}$ formulas is undecidable.
-
-Validity here is with respect to the standard interpretation over $\mathbb{N}$, not the usual separation logic validity that ranges over arbitrary sets of addresses. The fragment contains neither separating conjunction nor magic wand.
+For hardness, first use the $\Pi^0_1$-completeness of truth of arithmetic sentences with one leading universal quantifier and a bounded matrix. Then translate each such sentence $A$ to $A^{\square\circ}$. The translation is effective and preserves truth in the standard model exactly as validity over all finite heaps. These two reductions compose. In particular, validity is undecidable.
 
 ## Depends on
 
+- [Separation logic with points-to, zero and successor](points-to-zero-successor-fragment.md)
 - [The arithmetical class Πₙ](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Hardness: a translation $A \mapsto A^{\square\circ}$ maps each $\Pi^0_1$ sentence of Peano arithmetic to an $\mathrm{SL}_{\mathbb{N}}$ formula that is valid exactly when $A$ is true in the standard model; addition and multiplication are not available, so the translated formula refers to an operation table for addition, multiplication and inequality kept in the heap, guarded by a table heap condition. Truth of $\Pi^0_1$ sentences of arithmetic is $\Pi^0_1$-complete. The paper also gives a second undecidability proof from Trakhtenbrot's theorem on validity in all finite structures. Membership: model checking, deciding $\sigma, h \models A$ for a given assignment and finite heap, is decidable (Proposition 7.8), so validity, a universal statement over all assignments and heaps, is in $\Pi^0_1$. A good expansion links pages for the $\Pi^0_1$-completeness of truth of $\Pi^0_1$ sentences of arithmetic, for the correctness of the translation $A \mapsto A^{\square\circ}$, and for the decidability of model checking (Proposition 7.8 of the source).
+- [Model checking for separation logic with points-to, zero and successor is decidable](points-to-successor-model-checking-is-decidable.md)
+- [The heap-table translation preserves Π⁰₁ arithmetic truth](heap-table-translation-preserves-pi01-truth.md)
+- [Truth of Π⁰₁ arithmetic sentences is Π⁰₁-complete](true-pi01-arithmetic-is-pi01-complete.md)
 
 ## Sources
 
-- Sohei Ito and Makoto Tatsuta, "Encoding Peano Arithmetic in a Minimal Fragment of Separation Logic", Logical Methods in Computer Science 22(2), Article 22, 2026, <https://doi.org/10.46298/lmcs-22(2:22)2026>; Theorem 7.10 (main statement), Propositions 7.1, 7.8 and 7.9, Theorem 5.4 and Corollary 5.5, and the definition of $\mathrm{SL}_{\mathbb{N}}$ in Section 3 of arXiv:2507.00465v4 (the copy read), <https://arxiv.org/abs/2507.00465v4>.
+- Sohei Ito and Makoto Tatsuta, *Encoding Peano Arithmetic in a Minimal Fragment of Separation Logic*, Logical Methods in Computer Science 22(2), Article 22, 2026, <https://doi.org/10.46298/lmcs-22(2:22)2026>. Section 3 gives the standard interpretation; Propositions 7.1 and 7.9 give hardness and membership; Theorem 7.10 states completeness.
