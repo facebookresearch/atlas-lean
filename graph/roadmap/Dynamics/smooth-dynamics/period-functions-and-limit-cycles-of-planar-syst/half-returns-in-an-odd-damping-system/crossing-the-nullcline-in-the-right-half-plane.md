@@ -1,16 +1,6 @@
 # Crossing the nullcline in the right half-plane
 
-For the planar system $x'=y-f(x)$, $y'=-x$, with differentiable $f$ and $f(0)=0$, consider an interval of a trajectory on which $x(t)>0$. It can meet the graph $y=f(x)$ at most once on that interval. At an intersection, the derivative of $y-f(x)$ equals $-x<0$, so a crossing is from above the graph to below it in forward time.
-
-## Depends on
-
-- [Local flow](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/exists-mem-nhds-ioo-prod-subset-maximal.md)
-- [The Euclidean plane](../../../low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
-- [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-
-## Proof depends on
-
-- [Chain rule for Jacobian matrices](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
+For the planar system $x'=y-f(x)$, $y'=-x$, with differentiable $f:\mathbb{R}\to\mathbb{R}$ and $f(0)=0$, consider an interval $I\subseteq\mathbb{R}$ and a planar trajectory $(x(t),y(t))$, where $x,y:\mathbb{R}\to\mathbb{R}$ have ordinary two-sided derivatives satisfying the system at every $t\in I$, and $x(t)>0$ throughout $I$. It can meet the graph $y=f(x)$ at most once on that interval. At an intersection time $t_0\in I$, the derivative of $y-f(x)$ equals $-x(t_0)<0$. There is $\varepsilon>0$ such that $y(t)>f(x(t))$ for $t\in I\cap(t_0-\varepsilon,t_0)$ and $y(t)<f(x(t))$ for $t\in I\cap(t_0,t_0+\varepsilon)$.
 
 ## Sources
 
