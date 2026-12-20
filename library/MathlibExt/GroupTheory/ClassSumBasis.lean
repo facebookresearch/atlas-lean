@@ -23,8 +23,8 @@ conjugacy classes. The standard basis of that space then gives the class sums.
 
 ## References
 
-* J. S. Milne, *Group Theory*, version 4.01, Proposition 7.38 and its proof, p. 114,
-  and Remark 7.39. <https://www.jmilne.org/math/CourseNotes/GT.pdf>
+* [J. S. Milne, *Group Theory*, version 4.01 (Proposition 7.38 and its proof, p. 114,
+  and Remark 7.39) (not read; unverified)][milne2025group].
 -/
 
 public section
@@ -107,5 +107,31 @@ theorem finrank_center_eq_card_conjClasses [Finite G] :
   let _ : Fintype G := Fintype.ofFinite G
   exact (centerEquivClassFunctions k G).finrank_eq.trans
     (finrank_classFunctions_eq_card_conjClasses G k)
+
+open Classical in
+/-- Let $G$ be a finite group and $k$ a field. For each conjugacy class $C$ of $G$, let
+$c_C$ be the sum in $k[G]$ of the elements of $C$. The $c_C$ are linearly independent over
+$k$ and span the center of $k[G]$, whose dimension over $k$ is the number of conjugacy
+classes of $G$. An element of $k[G]$ is central if and only if its coefficients are constant
+on each conjugacy class.
+
+Source: [J. S. Milne, *Group Theory*, version 4.01 (Proposition 7.38 and its proof, p. 114,
+and Remark 7.39) (not read; unverified)][milne2025group]. -/
+theorem classSums_basis_center [Fintype G] :
+    let c := fun C : ConjClasses G ↦
+      ∑ g ∈ Finset.univ.filter (fun g : G ↦ ConjClasses.mk g = C), of k G g
+    LinearIndependent k c ∧
+      Submodule.span k (Set.range c) = (Subalgebra.center k (MonoidAlgebra k G)).toSubmodule ∧
+      Module.finrank k (Subalgebra.center k (MonoidAlgebra k G)) = Nat.card (ConjClasses G) ∧
+      ∀ w : MonoidAlgebra k G,
+        w ∈ Subalgebra.center k (MonoidAlgebra k G) ↔ IsClassFunction (w.coeff : G → k) := by
+  intro c
+  let Z := (Subalgebra.center k (MonoidAlgebra k G)).toSubmodule
+  have hc : c = Z.subtype ∘ classSumBasis k G :=
+    funext fun C ↦ (classSumBasis_eq_sum k G C).symm
+  rw [hc]
+  refine ⟨(classSumBasis k G).linearIndependent.map' Z.subtype (Submodule.ker_subtype _),
+    ?_, finrank_center_eq_card_conjClasses k G, mem_center_iff_isClassFunction⟩
+  rw [Set.range_comp, Submodule.span_image, Module.Basis.span_eq, Submodule.map_subtype_top]
 
 end MonoidAlgebra
