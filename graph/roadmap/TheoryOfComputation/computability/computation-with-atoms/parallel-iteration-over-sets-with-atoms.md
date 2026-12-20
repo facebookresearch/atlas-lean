@@ -8,7 +8,8 @@ For example, if a set-valued variable is empty at the entrance and each branch i
 
 ## Depends on
 
-- [Nominal automata and residual nominal automata](../../undecidable-problems/automata-over-data-and-structures/nominal-automata/nominal-automata-and-residual-nominal-automata.md)
+- [Nominal set](../../../ComputerScience/programming-language-semantics/nominal-sets/nominal-set.md)
+- [Orbit Finite](../../../ComputerScience/programming-language-semantics/nominal-sets/orbit-finite.md)
 
 ## Proof depends on
 
