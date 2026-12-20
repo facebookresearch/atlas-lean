@@ -7,7 +7,7 @@
     python scripts/graph/regroup_folder.py by-module FOLDER
     python scripts/graph/regroup_folder.py place FOLDER --plan PLAN [--held IDS]
     common options: --dry-run | --plan-only, --slug SLUG, --base REVISION, --skip-checks, --whole-vault,
-                    --claim-repo REPO, --worker-id ID, --keep-scratch
+                    --claims DIR_OR_URL, --allow-claimed, --keep-scratch
 
 FOLDER is a folder below graph/roadmap/, given from the repository's root (`graph/roadmap/A/b`) or from the
 roadmap (`A/b`); an ENTRY is one of its pages (`x.md`) or subfolders (`x` or `x/`).
@@ -118,8 +118,8 @@ destination percent-decoded, with its escapes and in any relative spelling); eve
 (move._rebaser) and the page of each; the roadmap's root page and the folder pages above what the copy holds, the
 sources, `graph/atlas.json`, and a one-line page for each page those pages link to.
 The files Autoform writes there, the rows' own files among them, are copied back whole, each over a file that must
-still read as it was copied. Each move checks the claim board `autoform move` reads in the checkout, its
-origin, unless --claim-repo names another. --whole-vault moves in the checkout itself instead, for a small checkout or
+still read as it was copied. Each move checks the claims as `autoform move` does, in claims-public.json.gz
+(--claims, --allow-claimed). --whole-vault moves in the checkout itself instead, for a small checkout or
 to compare: each move as `autoform move` makes it (autoform_cli.move.plan_move, then apply_move), in this process, so
 that the files it writes are known before it writes them. A dry run with --whole-vault simulates the moves in the
 narrowed copy, after the same planning checks, as a dry run without it does.
@@ -1976,35 +1976,14 @@ def row_page(line: str, folder: str = "links") -> str | None:
     return path[len("roadmap/"):] if path.startswith("roadmap/") else None
 
 
-def claim_board() -> str | None:
-    """The claim board `autoform move` reads in the checkout (autoform_cli.move._claims): its origin's first URL, a
-    relative one read from the top of the working tree; None when the checkout has no origin, where it checks none."""
-    from autoform_cli.claims import _repository_is_remote
-
-    result = subprocess.run(["git", "remote", "get-url", "origin"], cwd=wiki.ROOT, capture_output=True, text=True,
-                            env={**os.environ, "LC_ALL": "C"})
-    reason = result.stderr.strip()
-    if result.returncode > 0 and ("No such remote" in reason or "not a git repository" in reason):
-        return None
-    repo = result.stdout.strip()
-    if result.returncode != 0 or not repo:
-        raise Refused(f"the origin remote could not be read, so claims cannot be checked: {reason or result.returncode}")
-    if not _repository_is_remote(repo):
-        repo = os.path.join(git("rev-parse", "--show-toplevel").strip(), os.path.expanduser(repo))
-    return repo
-
-
-def run_moves(plan_: Plan, cwd: Path, options: argparse.Namespace, log, repo: str | None = None) -> list[dict]:
+def run_moves(plan_: Plan, cwd: Path, options: argparse.Namespace, log) -> list[dict]:
     """Each of the plan's moves with `autoform move`, in *cwd* (the scratch copy), whose wiki folder (the checkout's,
-    graph/ or blueprint/) it moves in: the plans it prints. *repo*, or --claim-repo, is the claim board it checks each
-    move against."""
+    graph/ or blueprint/) it moves in: the plans it prints."""
     name = wiki.VAULT.name
     results = []
-    extra = []
-    if options.claim_repo or repo:
-        extra += ["--repo", options.claim_repo or repo]
-    if options.worker_id:
-        extra += ["--worker-id", options.worker_id]
+    extra = [] if options.claims is None else ["--claims", options.claims]
+    if options.allow_claimed:
+        extra.append("--allow-claimed")
     for number, (old, new) in enumerate(plan_.moves, 1):
         command = autoform_command() + ["move", "--json", *extra, name, f"{name}/roadmap/{old}",
                                         f"{name}/roadmap/{new}"]
@@ -2026,7 +2005,7 @@ def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: 
     import hashlib
 
     from autoform_cli.graph import GraphValidationError
-    from autoform_cli.move import MoveError, apply_move, plan_move
+    from autoform_cli.move import CLAIMS, MoveError, apply_move, plan_move
 
     results = []
     blueprint = wiki.VAULT
@@ -2038,7 +2017,8 @@ def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: 
     for number, (old, new) in enumerate(plan_.moves, 1):
         try:
             planned = plan_move(blueprint, str(blueprint / "roadmap" / old), str(blueprint / "roadmap" / new),
-                                repo=options.claim_repo, worker_id=options.worker_id, dry_run=False)
+                                claims=CLAIMS if options.claims is None else options.claims,
+                                allow_claimed=options.allow_claimed)
         except (MoveError, GraphValidationError) as error:
             raise Refused(f"autoform move {old} {new} refused: {'; '.join(error.issues)}") from None
         for path in planned.changes:
@@ -2892,8 +2872,9 @@ def main(argv: list[str]) -> int:
                              "refuses while the branch already has one")
     common.add_argument("--skip-checks", action="store_true")
     common.add_argument("--whole-vault", action="store_true", help="run autoform move on the checkout itself")
-    common.add_argument("--claim-repo", help="passed to autoform move as --repo")
-    common.add_argument("--worker-id", help="passed to autoform move")
+    common.add_argument("--claims", metavar="DIR_OR_URL",
+                        help="passed to autoform move: where claims-public.json.gz is")
+    common.add_argument("--allow-claimed", action="store_true", help="passed to autoform move")
     common.add_argument("--keep-scratch", action="store_true")
     nest = sub.add_parser("nest", parents=[common])
     nest.add_argument("entries", nargs="+")
@@ -2909,6 +2890,9 @@ def main(argv: list[str]) -> int:
                        help="the reviewed plan: JSON Lines, one topic of FOLDER a line (see the module's docstring)")
     place.add_argument("--held", metavar="FILE", help="the article ids of live holds, one a line")
     options = parser.parse_args(argv)
+    # The moves run in the scratch copy, so a folder of claims is read from here.
+    if options.claims is not None and not re.match(r"https?://", options.claims):
+        options.claims = os.path.abspath(options.claims)
 
     def log(line: str) -> None:
         print(line, flush=True)
@@ -2994,7 +2978,6 @@ def main(argv: list[str]) -> int:
                 write_pages(wiki.VAULT, plan_, plan_.source, journal)
             fixed = fix_subjects(wiki.VAULT, plan_, journal)
         else:
-            repo = claim_board() if not options.claim_repo else None
             log("building the narrowed copy of the vault")
             scratch = build_scratch(plan_, scratch_root)
             if plan_.source is not None and scratch.snapshot.get(f"roadmap/{plan_.folder}/README.md") != plan_.source.page:
@@ -3006,8 +2989,8 @@ def main(argv: list[str]) -> int:
                     raise Changed(wiki.VAULT / "roadmap" / relative)
             log(f"  {len(scratch.snapshot)} files, {len(scratch.stubs)} stand-in pages, {len(scratch.rows)} rows")
             placeholders(scratch.vault, plan_)
-            log("autoform move, in the copy" + (f", claims read from {repo}:" if repo or options.claim_repo else ":"))
-            results = run_moves(plan_, scratch.root, options, log, repo)
+            log("autoform move, in the copy:")
+            results = run_moves(plan_, scratch.root, options, log)
             if plan_.mode == "place":
                 with sync.relocated(vault=scratch.vault):
                     notes = write_place_pages(scratch.vault, plan_)

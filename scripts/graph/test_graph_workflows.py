@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regressions for the workflows that check the graph: every workflow's copy of AutoformBot, and in CI's
+"""Regressions for the workflows that check the graph: every workflow's copy of autoform, and in CI's
 `check the graph` the move ledger gate, the check of the graph's data files and the choice to run the slow tests.
 Moved from scripts/website/test_blueprint_workflow.py when blueprint-pages.yml was retired."""
 
@@ -41,9 +41,9 @@ def run_step(step: dict, cwd: Path, **env: str) -> subprocess.CompletedProcess:
                           env={**os.environ, **GIT_ENV, **env})
 
 
-class AutoformBotCopiesTests(unittest.TestCase):
-    def test_every_copy_of_autoformbot_is_the_commits_own_in_a_job_that_cannot_write(self):
-        # Every job that checks AutoformBot out takes the commit's own autoform/ in the same way, with no ref and no
+class AutoformCopiesTests(unittest.TestCase):
+    def test_every_copy_of_autoform_is_the_commits_own_in_a_job_that_cannot_write(self):
+        # Every job that checks autoform out takes the commit's own autoform/ in the same way, with no ref and no
         # credentials, and none of them can write: no write permission, no id-token, no pull_request_target.
         expected = {"persist-credentials": "false", "path": "autoform-engine", "sparse-checkout": "/autoform/",
                     "sparse-checkout-cone-mode": "false"}
@@ -52,7 +52,7 @@ class AutoformBotCopiesTests(unittest.TestCase):
             workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
             for name, job in workflow.get("jobs", {}).items():
                 for step in job.get("steps", []):
-                    if step.get("name") != "Check out AutoformBot":
+                    if step.get("name") != "Check out autoform":
                         continue
                     jobs.append(f"{path.name}:{name}")
                     with self.subTest(job=jobs[-1]):
@@ -674,7 +674,7 @@ class GraphDataFilesCheckTests(unittest.TestCase):
 
 
 class SlowTestsDecisionTests(unittest.TestCase):
-    """The slow graph suites run when what they test or read changed since the base: scripts/, AutoformBot, this
+    """The slow graph suites run when what they test or read changed since the base: scripts/, autoform, this
     workflow, the rows (graph/links/) and the taxonomy (graph/taxonomy.json, graph/taxonomy/), as a change of
     scripts/taxonomy.json did before the taxonomy moved to the graph's folder; test_cards checks the real cards against
     the committed taxonomy. A page or a Lean file alone does not run them."""
