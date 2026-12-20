@@ -28,20 +28,21 @@ open Finset
 variable {I A : Type*} [LinearOrder I] [Fintype I] [Fintype A] [DecidableEq A]
 
 /-- **Overwrite a closed interval with one symbol.** Outside the interval keep the
-original word. A reversed pair of endpoints gives the empty edit. An unchanged output is
-also allowed without an edit, even on an empty coordinate set.
+original word. A reversed pair of endpoints gives the empty edit.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.1–5.3, pp. 132–133. Vadhan defines discrepancies at aligned positions. This
 edit writes a constant symbol on an entire consecutive interval. -/
 def paint (x : I → A) (c : A) (a b i : I) := if a ≤ i ∧ i ≤ b then c else x i
 
-/-- **Trim unchanged endpoints to get a unique explanation.** For a finite ordered
-coordinate set and finite alphabet, every changed report has a unique paint symbol and a
-unique interval whose two endpoints actually change. Interior positions already equal to
-the paint symbol do not break this interval. Thus the number of distinct reports is one
-plus the number of ordered endpoint pairs, counted separately for each symbol, whose two
-values differ from that symbol. This counts a single changed position once, not twice.
+/-- **Trim unchanged endpoints to get a unique explanation.** Fix a word on a finite linearly
+ordered coordinate set over a finite alphabet. Its reports are the original word together with
+all single-interval overwrites `paint x c a b`; the original word is a report even on an empty
+coordinate set. Call a triple `(c, a, b)` canonical when `a ≤ b` and the word differs from `c`
+at both `a` and `b`. Then the reports are the original word together with the overwrites by
+canonical triples, distinct canonical triples give distinct overwrites, and the number of
+reports is one plus the number of canonical triples. Reversed pairs are not counted, and a
+single changed position `a = b` is counted once.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.1–5.3, pp. 132–133. Vadhan discusses received-word sets. The interval
