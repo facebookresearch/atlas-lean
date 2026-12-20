@@ -19,9 +19,13 @@ open Finset Real StatMech.Probability
 open scoped BigOperators
 
 /-- **A bounded Walsh multiplier of degree at most $k$ costs at most $(\sqrt{q-1})^k$ in $L^q$.**
-For real $q\ge2$, retain terms through degree $k$ and multiply each by any real number of
-magnitude at most one. The resulting $q$-norm is bounded by the displayed factor times the
-original second norm. Taking all multipliers one gives the upper-moment projection estimate.
+Let $n,k$ be natural numbers, let $q\ge2$ be real, and let $f$ be a real-valued function on the
+Boolean cube of $n$ independent uniform signs. Use the uniform averages
+$\|g\|_r=(2^{-n}\sum_x |g(x)|^r)^{1/r}$ throughout, and let $\hat f(S)$ be the Walsh–Fourier
+coefficients of $f$ (averages of $f\chi_S$). For real weights $w_S$ with $|w_S|\le1$ whenever
+$|S|\le k$, put $P_w f=\sum_{|S|\le k} w_S\hat f(S)\chi_S$. Then
+$\|P_w f\|_q\le(\sqrt{q-1})^k\|f\|_2$; in particular this holds for the degree-$\le k$
+projection, where every $w_S=1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 9.8(a), p. 271, asks for a degree-cutoff projection bound and
