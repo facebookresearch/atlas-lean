@@ -5,7 +5,7 @@ distinct vertices, with no two edges joining the same pair of vertices, and let 
 tree of $G$, rooted at a vertex $r$. For a vertex $v$, let $T_v$ be the subtree of $T$ rooted at
 $v$: $v$ and its descendants, the vertices whose path to $r$ in $T$ passes through $v$; thus
 $T_r = T$. Let $uv$ be an edge of $T$ in which $u$ is the parent of $v$. Then $uv$ is a
-[bridge](every-bridge-is-in-every-spanning-tree.md) of $G$, an edge whose deletion leaves a graph
+[bridge](../../../../GraphTheory/paths-cycles-connectivity/bridges-and-bridgeless-graphs/is-bridge-iff-not-reachable.md) of $G$, an edge whose deletion leaves a graph
 that is not connected, if and only if $uv$ is the only edge of $G$ with exactly one endpoint in
 $T_v$.
 
@@ -14,8 +14,10 @@ $T$ has no edge and the statement says nothing.
 
 ## Depends on
 
-- [Every bridge of a connected graph is an edge of every spanning tree](every-bridge-is-in-every-spanning-tree.md),
-  for bridges and spanning trees of a connected graph
+- [An edge is a cut edge iff deleting it separates its ends](../../../../GraphTheory/paths-cycles-connectivity/bridges-and-bridgeless-graphs/is-bridge-iff-not-reachable.md),
+  for bridges, here those of a connected graph
+- [Spanning tree](../../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md),
+  for spanning trees
 
 ## Proof depends on
 
