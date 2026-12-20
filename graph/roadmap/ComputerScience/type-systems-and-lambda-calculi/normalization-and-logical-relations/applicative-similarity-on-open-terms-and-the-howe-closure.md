@@ -18,12 +18,14 @@ For a term relation $R$, its *Howe closure* $R^H$ is the least term relation sat
 - If $\Gamma,x\vdash M\mathrel{R^H}M'$ and $\Gamma\vdash \lambda x.M'\mathrel{R}N$, then $\Gamma\vdash \lambda x.M\mathrel{R^H}N$. Choose the binder fresh for $\Gamma$.
 - If $\Gamma\vdash M\mathrel{R^H}M'$ and $\Gamma\vdash P\mathrel{R^H}P'$ and $\Gamma\vdash M'\,P'\mathrel{R}N$, then $\Gamma\vdash M\,P\mathrel{R^H}N$.
 
-Pitts's Lemma 5.5.1 states that reflexivity of $R$ gives compatibility of $R^H$, while transitivity gives right composition: in any one context, $M\mathrel{R^H}N$ and $N\mathrel{R}L$ imply $M\mathrel{R^H}L$. If $R$ has both properties, then $R\subseteq R^H$ in every context.
+## Remarks
+
+The source's claims beyond the statement above. Pitts's Lemma 5.5.1 (p. 11) states that reflexivity of $R$ gives compatibility of $R^H$, while transitivity gives right composition: in any one context, $M\mathrel{R^H}N$ and $N\mathrel{R}L$ imply $M\mathrel{R^H}L$. Part (iii) of that lemma, as corrected by the author's errata list on the last page of the linked copy, states that reflexivity of $R$ alone gives $R\subseteq R^H$ in every context.
 
 ## Depends on
 
 - [Relations on lambda terms in context](relations-on-lambda-terms-in-context.md)
-- [Named, de Bruijn and locally nameless lambda terms](../syntax-with-binders/named-de-bruijn-and-locally-nameless-lambda-terms.md)
+- [Named, de Bruijn and locally nameless lambda terms](../normalization-by-evaluation-and-binders/syntax-with-binders/named-de-bruijn-and-locally-nameless-lambda-terms.md)
 - [Closed terms](closed.md)
 - [Lazy evaluation](eval.md)
 - [The applicative simulation condition](sim-cond.md)
@@ -58,6 +60,6 @@ Pitts's Definition 5.5.2 and Lemma 5.5.3 use values. Section 5.9 describes the a
 
 ## Sources
 
-- A. M. Pitts, “Howe's method for higher-order languages”, in *Advanced Topics in Bisimulation and Coinduction*, Cambridge University Press, 2011, [author's copy](https://www.cl.cam.ac.uk/~amp12/papers/howmho/howmho.pdf), §5.2, p. 4; Definitions 5.4.1 and 5.4.2, pp. 7–8; §5.5, rules (How1)–(How3), Lemma 5.5.1, Definition 5.5.2 and Lemma 5.5.3, p. 11; §5.9, pp. 28–30, especially (n-Sim) and (5.76).
+- A. M. Pitts, “Howe's method for higher-order languages”, in *Advanced Topics in Bisimulation and Coinduction*, Cambridge University Press, 2011, [author's copy](https://www.cl.cam.ac.uk/~amp12/papers/howmho/howmho.pdf), §5.2, p. 4; Definitions 5.4.1 and 5.4.2, pp. 7–8; §5.5, rules (How1)–(How3), Lemma 5.5.1, Definition 5.5.2 and Lemma 5.5.3, p. 11; §5.9, pp. 28–30, especially (n-Sim) and (5.76); the author's errata list on the last page of the copy, entry for Lemma 5.5.1.
 - D. J. Howe, “Proving congruence of bisimulation in functional programming languages”, *Information and Computation* 124(2):103–112, 1996 (not read; unverified).
 - S. Abramsky, “The lazy lambda calculus”, in *Research Topics in Functional Programming*, Addison-Wesley, 1990 (not read; unverified).
