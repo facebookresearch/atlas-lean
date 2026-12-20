@@ -64,12 +64,14 @@ private theorem decompose (a b : E → V) (w : E → ℕ) (f : V → ℕ) (N : �
   rw [count _ _ (bd _) (bd _),card_filter]; rw [mul_sum]; apply sum_congr rfl; intro t _
   split_ifs <;> simp_all
 
-/-- **A threshold attains the line's ratio or improves it.** For integer edge capacities
-and demands on a finite edge list, a bounded integer labeling with positive demand length
-has a threshold that separates positive demand and whose capacity-to-demand ratio does not
-exceed the original line ratio. The cross-multiplied conclusion needs no division. Conversely
-any Boolean cut is a zero-one labeling with the same costs, so optimizing over line labelings
-cannot beat the best cut. Both assertions allow zero-capacity and zero-demand edges.
+/-- **A threshold attains the line's ratio or improves it.** Take a finite edge list with
+endpoint maps $a, b$, nonnegative integer capacities $c$ and demands $d$, and a labeling $f$ of
+the vertices by integers in $\{0, \dots, N\}$ whose demand length is positive. Then some
+threshold $t$ with $0 \le t < N$, with shore $\{v \mid t < f(v)\}$, separates positive demand
+and satisfies $\mathrm{cut}_c \cdot \mathrm{length}_d(f) \le \mathrm{cut}_d \cdot
+\mathrm{length}_c(f)$, so its capacity-to-demand ratio does not exceed that of $f$. Conversely,
+for every Boolean side assignment and every nonnegative integer weight, the zero-one labeling
+of the sides has length equal to the cut weight.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1.3, edge expansion and Theorem 4.14, pp. 88–89; §2.3.4, Definition 2.37, p. 31. Vadhan gives
