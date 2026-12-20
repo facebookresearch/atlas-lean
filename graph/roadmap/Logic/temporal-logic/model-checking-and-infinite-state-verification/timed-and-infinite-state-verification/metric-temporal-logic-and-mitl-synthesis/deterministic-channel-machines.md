@@ -4,7 +4,7 @@ A deterministic channel machine is a finite-state automaton equipped with a sing
 
 **Definition.** A *deterministic channel machine* (DCM) is a tuple $\mathcal{S} = \langle S, s_0, s_{\mathrm{halt}}, M, \Delta \rangle$, where:
 
-- $S$ is a [finite set](../../../../SetTheory/finite-sets/finite-set.md) of control states;
+- $S$ is a [finite set](../../../../../SetTheory/finite-sets/finite-set.md) of control states;
 - $s_0 \in S$ is the initial state;
 - $s_{\mathrm{halt}} \in S$ is the halting state, with $s_{\mathrm{halt}} \neq s_0$;
 - $M$ is a finite set of messages;
@@ -23,7 +23,7 @@ The *halting problem for deterministic channel machines* asks, given a determini
 
 ## Depends on
 
-- [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
+- [Finite set](../../../../../SetTheory/finite-sets/finite-set.md)
 
 ## Proof depends on
 

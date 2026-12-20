@@ -14,8 +14,8 @@ A timed word has *variability bounded by $v/V$* ($v \in \mathbb N$, $V \in \math
 
 ## Depends on
 
-- [Formulas of linear temporal logic](../../linear-temporal-logic/formula.md)
-- [Timed words and timed languages](../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/timed-words-and-timed-languages.md)
+- [Formulas of linear temporal logic](../../../linear-temporal-logic/formula.md)
+- [Timed words and timed languages](../../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/timed-words-and-timed-languages.md)
 
 ## Proof depends on
 

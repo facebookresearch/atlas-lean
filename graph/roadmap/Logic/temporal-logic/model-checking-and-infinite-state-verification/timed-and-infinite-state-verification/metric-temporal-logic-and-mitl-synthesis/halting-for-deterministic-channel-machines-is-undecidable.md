@@ -7,7 +7,7 @@ No algorithm decides, given a deterministic channel machine, whether its computa
 ## Depends on
 
 - [Deterministic channel machines](deterministic-channel-machines.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

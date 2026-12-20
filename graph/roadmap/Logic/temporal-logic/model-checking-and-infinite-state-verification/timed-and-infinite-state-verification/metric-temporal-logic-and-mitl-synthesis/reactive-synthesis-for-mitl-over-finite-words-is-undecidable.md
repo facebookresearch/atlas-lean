@@ -19,7 +19,7 @@ The source's claims beyond the statement above.
 
 - [Metric interval temporal logic and its fragments](metric-interval-temporal-logic-and-fragments.md)
 - [Reactive synthesis problems for timed logics](reactive-synthesis-problems-for-timed-logics.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

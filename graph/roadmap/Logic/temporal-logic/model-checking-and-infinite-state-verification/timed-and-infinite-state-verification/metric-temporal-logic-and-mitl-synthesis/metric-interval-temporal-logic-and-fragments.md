@@ -39,7 +39,7 @@ For any of these fragments $\mathsf{L}$:
 ## Depends on
 
 - [Metric temporal logic](metric-temporal-logic.md)
-- [Formulas of linear temporal logic](../../linear-temporal-logic/formula.md)
+- [Formulas of linear temporal logic](../../../linear-temporal-logic/formula.md)
 
 ## Proof depends on
 
