@@ -22,8 +22,8 @@ alphabet has one, contributes a live position.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Appendix 1.A, buffer-zone encoding, pp. 36–37,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This distinguishes the auxiliary buffer
-symbol from ordinary simulator data. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The appendix's ignored buffer symbol
+motivates this model; the cited pages contain neither the slide model nor the distance theorem. -/
 def debt {A : Type*} : List (Option A) → Nat
   | [] => 0 | none::w => (w.filterMap id).length+debt w | some _::w => debt w
 
@@ -33,8 +33,8 @@ of logical cells; exchanging two live entries is not a permitted move.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Appendix 1.A, buffer-zone encoding, pp. 36–37,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is an explicit local cost model on
-the buffer encoding. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The appendix's ignored buffer symbol
+motivates this model; the cited pages contain neither the slide model nor the distance theorem. -/
 inductive Slide {A : Type*} : List (Option A) → List (Option A) → Prop where
   | right (l : List (Option A)) (a : A) (r) : Slide (l++none::some a::r) (l++some a::none::r)
   | left (l : List (Option A)) (a : A) (r) : Slide (l++some a::none::r) (l++none::some a::r)
@@ -45,8 +45,8 @@ continues from the resulting physical arrangement.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Appendix 1.A, buffer-zone encoding, pp. 36–37,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This counts only adjacent exchanges,
-not full interpreter steps. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The appendix's ignored buffer symbol
+motivates this model; the cited pages contain neither the slide model nor the distance theorem. -/
 def moves {A : Type*} : Nat → List (Option A) → List (Option A) → Prop
   | 0,w,v => w=v | n+1,w,v => ∃ u, Slide w u ∧ moves n u v
 
@@ -57,9 +57,8 @@ in the opposite direction cannot yield a shorter schedule.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Appendix 1.A, buffer-zone encoding, pp. 36–37,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The appendix uses movable ignored
-markers for universal simulation. The exact stable-compaction distance here applies to the
-stated single-block slide model. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The appendix's ignored buffer symbol
+motivates this model; the cited pages contain neither the slide model nor the distance theorem. -/
 theorem distance {A : Type*} (w : List (Option A)) :
     let packed := (w.filterMap id).map some ++ List.replicate (w.countP Option.isNone) none
     moves (debt w) w packed ∧ ∀ n, moves n w packed → debt w≤n := by
