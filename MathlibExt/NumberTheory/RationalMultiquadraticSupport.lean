@@ -273,8 +273,7 @@ adjoined. Each assignment of signs is realized by a unique automorphism. On a sq
 the Kummer pairing multiplies exactly the selected signs.
 
 Source: J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf),
-v5.10, Example 5.31(b) and Remark 5.32, p. 76. The explicit support test in both directions,
-degree, and coordinate pairing are derived here from the stated classification. -/
+v5.10, Theorem 5.30, Example 5.31(b) and Remark 5.32, pp. 75–76. -/
 public theorem rational_multiquadratic_support_pairing (S : Finset (Option Nat.Primes)) :
     let r : Option Nat.Primes → ℂ := fun v =>
       v.elim Complex.I (fun p => ↑(Real.sqrt p.val))
