@@ -30,7 +30,7 @@ links it under the dependency sections:
 
 ## Depends on
 
-- [Explicit encoding and size of finite games](../explicit-and-succinct-game-representations/explicit-encoding-and-size-of-finite-games.md)
+- [Explicit bimatrix game with rational payoffs](../explicit-bimatrix.md)
 - [Nash equilibrium of a bimatrix game](is-bimatrix-nash.md)
 
 ## Proof depends on
