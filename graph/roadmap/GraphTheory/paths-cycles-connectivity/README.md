@@ -22,3 +22,4 @@ Walks, paths and cycles in graphs, Eulerian and Hamiltonian cycles, and vertex a
 - [Ends of a simple graph](ends-of-a-simple-graph/README.md)
 - [Enumerating graph walks of a prescribed length](enumerating-graph-walks-of-a-prescribed-length/README.md)
 - [Contiguous subwalks of a graph walk](contiguous-subwalks-of-a-graph-walk/README.md)
+- [Extended distance between vertices of a simple graph](extended-distance-between-vertices-of-a-simple-g/README.md)
