@@ -36,6 +36,17 @@ These assertions do not assume $T$ is normal, compact, or norm attaining. The be
 
 - [Birkhoff–James orthogonality](../../banach-spaces/geometry-of-banach-spaces/birkhoff-james-orthogonality/birkhoff-james-orthogonal.md): being a best scalar shift says the centered operator is Birkhoff–James orthogonal to the identity; the variance formula also supplies unit-vector tests for this particular approximation problem.
 
+## Expansion
+
+A good expansion links:
+
+- The identity $\|(T-cI)x\|^2=v_T(x)+|q_x-c|^2$ for unit $x$; no page yet.
+- Finite-dimensional case: if $S$ is a linear map from a finite-dimensional subspace $F$ into $H$ with $\|S-tJ\|\ge\|S\|$ for all $t\in\mathbb C$, where $J$ is the inclusion, then some unit $z\in F$ has $\|Sz\|=\|S\|$ and $\langle z,Sz\rangle=0$; no page yet. Related: [Toeplitz–Hausdorff theorem](../../operator-theory/spectral-theory/numerical-range-and-numerical-radius/toeplitz-hausdorff.md) and [Birkhoff–James orthogonality](../../banach-spaces/geometry-of-banach-spaces/birkhoff-james-orthogonality/birkhoff-james-orthogonal.md).
+- [Existence of best approximations in finite-dimensional subspaces](exists-best-approximation-of-finite-dime.md), for a best scalar on each finite-dimensional subspace.
+- [Compactness by finite subcovers](../../../Topology/compactness/compact-subsets/finite-subcover.md), to pass from finitely many unit vectors to all of them.
+- The commutator map satisfies $\|D_T\|\le2\|T-cI\|$ for every scalar $c$, with reflections $R_x$ as unitary test operators; no page yet.
+- [Norm of a multiplication operator on L²](../../operator-theory/integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm.md), for the example where neither supremum is attained.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=76), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §2.1, (2.5)–(2.6), printed p. 64, for the expectation and the mean-square deviation of an observable in a unit state; §2.2, (2.14), printed p. 66, for the operator norm. The main result is derived here.
