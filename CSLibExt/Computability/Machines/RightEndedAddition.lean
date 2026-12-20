@@ -11,7 +11,14 @@ module
 public import Mathlib.Data.List.Basic
 import Mathlib.Tactic
 
-/-! # Head positions in two-tape binary addition -/
+/-!
+# A list-level ripple-carry adder with a return phase
+
+A. Maheshwari and M. Smid, *Introduction to Theory of Computation*, Exercise 4.5, asks for a
+two-tape Turing machine that adds two binary numbers. This file does not build a Turing machine
+and relates its definitions to no machine model: it models the column-by-column computation on
+lists of bits.
+-/
 
 @[expose] public section
 
@@ -20,31 +27,34 @@ namespace RightEndedAdder
 private def digit (a b c : Bool) := xor (xor a b) c
 private def carry (a b c : Bool) := (a && b) || (a && c) || (b && c)
 
-/-- **Configurations of a columnwise two-tape adder.**
-During addition the first and third lists contain the unvisited parts of the two rows, low
-bits first. The second list contains the visited first-tape suffix, high bits first; the
-last list contains the written sum suffix in the same order. The finite control holds one
-carry bit. During the return sweep the first tape is parked at the left edge and the second
-moves right. A stopped configuration stores the first row high-first and the sum low-first,
-so the heads face the first bit and the last bit of their respective rows.
+/-- **States of the list-level adder.**
+`add c x keep y out` holds a carry bit `c`, the unread parts `x` and `y` of the two operands
+(low bits first), the already-read part `keep` of the first operand (high bits first) and the
+sum bits written so far `out` (high bits first). `back keep out passed` is the return phase,
+which moves the sum bits one at a time from `out` to `passed`. `stop keep result` is a final
+state holding the first operand and the result.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 4.5, p. 154, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-The exercise specifies these endpoints; this zipper representation is local. -/
+The exercise asks for a two-tape Turing machine; this list-level type is defined here and is
+not a machine model. -/
 inductive State where
   | add (c : Bool) (x keep y out : List Bool)
   | back (keep out passed : List Bool)
   | stop (keep result : List Bool)
   deriving DecidableEq, Repr
 
-/-- **One bounded local action on the two tape rows.**
-Consume at most one bit from each operand and write one sum bit to the second tape. A blank
-on an exhausted operand contributes zero. Once both are exhausted, insert the outstanding
-carry if necessary and move the second head back across the result. A stopped state is fixed.
+/-- **One step of the list-level adder.**
+From `add c x k y o` with an unread bit in at least one operand, read the next bit of each
+operand that has one (an exhausted operand contributes `false`), move a bit read from the first
+operand onto `k`, push the full-adder sum digit onto `o` and replace `c` by the full-adder
+carry. From `add c [] k [] o`, go to `back k o'`, where `o'` is `o` with `true` put in front
+if `c` is set and `o` otherwise. From `back k (a :: o) p`, go to `back k o (a :: p)`; from
+`back k [] p`, go to `stop k p`. A `stop` state is fixed.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 4.5, p. 154, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-The transition table and its per-column cost are defined here. -/
+This step function is defined here. -/
 @[no_expose] def tick : State → State
   | .add c (a::x) k (b::y) o => .add (carry a b c) x (a::k) y (digit a b c :: o)
   | .add c (a::x) k [] o => .add (carry a false c) x (a::k) [] (digit a false c :: o)
@@ -117,16 +127,16 @@ private theorem sweep (x y : List Bool) (c : Bool) (k o : List Bool) :
       rw [show t+1+n = (t+n)+1 by omega,run,tick,ih]; simp [bits,List.append_assoc]
 termination_by x.length+y.length
 
-/-- **The two-ended addition run preserves the first tape and returns the exact sum.**
-Start at the low bits of two nonempty big-endian rows (represented here low-first). There is
-a stopped run whose first tape contains the original row at its left edge and whose second
-contains their sum at its right edge. More generally, empty inputs count as zero; no
-canonical no-leading-zero assumption is needed. The forward phase takes at most one more
-than the combined input lengths, followed by one action per result bit and one stop action.
+/-- **Correctness of the list-level adder.**
+For any lists of bits `x` and `y`, low bits first (empty lists and leading zeros allowed), there
+are a list `out` and a number of steps `t ≤ |x| + |y| + |out| + 2` such that `t` steps of `run`
+from `add false x [] y []` give `stop x.reverse out`, and the value of `out` is the sum of the
+values of `x` and `y`. The value of a list `b₀, b₁, …` is $\sum_i b_i 2^i$.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 4.5, p. 154, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
-Correctness, head positions and the local action bound are proved here. -/
+The exercise asks for a two-tape Turing machine; this list-level statement, which models no
+tapes or heads, and its proof are given here. -/
 theorem result (x y : List Bool) : ∃ (out : List Bool) (t : Nat),
     t ≤ x.length+y.length+out.length+2 ∧ run t (.add false x [] y []) = .stop x.reverse out ∧
     out.foldr (fun b z => b.toNat+2*z) 0 =
