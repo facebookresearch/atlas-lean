@@ -38,3 +38,4 @@
 - [A variance cap keeps most of the normal mass near the mean](gaussian-real-ioo-gt-of-two-sqrt-le.md)
 - [Gaussian (normal) distribution on the real line](gaussian-distribution-on-the-real-line.md)
 - [A real Gaussian law of positive variance gives every singleton mass zero](gaussian-singletons.md)
+- [Reflection of a real Gaussian law](reflection-of-a-real-gaussian-law.md)
