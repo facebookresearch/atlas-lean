@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Separated anchor-diagonal bands for censored four-label sources
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent repetitions. The positive four-label completion region after anonymizing unequal pairs is local. -/
+Source: the positive four-label completion region after anonymizing unequal pairs is derived here. -/
 
 namespace FourLabelAnchorBandsTest
 open MathlibExt.Probability.FourLabelAnchorBands

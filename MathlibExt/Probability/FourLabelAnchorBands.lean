@@ -14,9 +14,8 @@ import Mathlib.Tactic
 /-!
 # Separated anchor-diagonal bands for censored four-label sources
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent repetitions. The positive four-label
-completion region after anonymizing unequal pairs is local.
+Source: the positive four-label completion region after anonymizing unequal pairs is derived
+here.
 -/
 
 @[expose] public section
@@ -31,9 +30,7 @@ rescaling of the two sources lets the anchor's first weight be one. Its second i
 so $t$ is the missing diagonal in these units. The three remaining pair masses in order
 are $u,v,w$. Individual weights are not separately normalized in these units.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent trials. These units for a pair
-observation missing both order and ties are defined here. -/
+Source: these units for a pair observation missing both order and ties are defined here. -/
 def fits (t u v w : ℝ) := ∃ a b c x y z : ℝ, 0<t ∧
   0<a ∧ 0<b ∧ 0<c ∧ 0<x ∧ 0<y ∧ 0<z ∧ x+t/2*a=1 ∧ y+t/2*b=1 ∧ z+t/2*c=1 ∧
   a*y+b*x=u ∧ a*z+c*x=v ∧ b*z+c*y=w
@@ -98,9 +95,8 @@ intervals: from zero to $(u+v-w)/(uv)$, and from $(u+w-v)/(uw)$ to $(v+w-u)/(vw)
 When $u+v≤w$ both are empty. When $u+v>w$ both are nonempty and separated. These are
 actual positive two-source fits, not merely completions by signed rank-two matrices.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2.3, Theorem 2.21, p. 22. Vadhan discusses independent repetitions. The two-band ambiguity for
-a missing anchor diagonal after censoring is proved here. -/
+Source: the main result, the two-band ambiguity for a missing anchor diagonal after censoring, is
+derived here. -/
 theorem bands (t u v w : ℝ) (pu : 0 < u) (uv : u < v) (vw : v < w) : fits t u v w ↔
     (0<t ∧ t<(u+v-w)/(u*v)) ∨ ((u+w-v)/(u*w)<t ∧ t<(v+w-u)/(v*w)) := by
   have pv := pu.trans uv; have pw := pv.trans vw
