@@ -16,11 +16,21 @@ import Mathlib.Tactic
 namespace MetaMathlibExt
 namespace MurtyGaussian
 open Polynomial Finset MathlibExt
+/-- The two values of $n$ treated in this file: $n=60$ for `false` and $n=84$ for `true`. -/
 public def N (b : Bool) : ℕ := if b then 84 else 60
+/-- Indices for $k$: the elements of `Fin (N b / 2)`. The index $i$ stands for $k=i+1$, so the
+indices run over $1\le k\le n/2$, where $n$ is `N b`. -/
 public abbrev I (b : Bool) := Fin (N b/2)
+/-- The value $k=i+1$ that the index $i$ stands for. -/
 public abbrev k {b : Bool} (i : I b) := i.val+1
 private def U := Icc 1 84
+/-- The set of $d$ with $1\le d\le 84$ and
+$\lfloor n/d\rfloor>\lfloor k/d\rfloor+\lfloor(n-k)/d\rfloor$, where $n$ is `N b` and $k$ is
+`k i`. The main theorem of this file proves that $G_{n,k}$ is the product of the cyclotomic
+polynomials $\Phi_d$ over this set. -/
 public def orders (b : Bool) (i : I b) := U.filter (fun d => N b/d>k i/d+(N b-k i)/d)
+/-- The Gaussian binomial polynomial $G_{n,k}(X)={n\brack k}_X$ in $\mathbb Q[X]$, where $n$ is
+`N b` and $k$ is `k i`. -/
 public noncomputable def G (b : Bool) (i : I b) : ℚ[X] := gaussBinom X (N b) (k i)
 private noncomputable def phi (d : ℕ) := cyclotomic d ℚ
 private noncomputable def fac (n : ℕ) := ∏ d∈U,(phi d)^(n/d)
@@ -84,11 +94,17 @@ private def masks84 := #[1169594586129,1315659126290,349322958100,561623699608,1
     16777216,33554432,67108864,134217728,268435456,536870912,1073741824,2147483648,
     4294967296,8589934592,17179869184,34359738368,68719476736,137438953472,274877906944,
     549755813888,1099511627776,2199023255552]
+/-- A stored table: `divides b i j` is bit $j$ of the $i$-th entry of a precomputed list of
+bitmasks for $n$, where $n$ is `N b`. The main theorem of this file proves that it is true
+exactly when $G_{n,k}$ divides $G_{n,k'}$ in $\mathbb Q[X]$, where $k$ is `k i` and $k'$ is
+`k j`. -/
 public def divides (b : Bool) (i j : I b) := ((if b then masks84 else masks60).getD i.val
     0).testBit j.val
 private lemma actual (b : Bool) (i j : I b) : G b i∣G b j ↔ divides b i j=true := by
   rw [orderTest]
   exact (by decide +kernel : ∀ (b:Bool) (i j:I b), orders b i⊆orders b j ↔ divides b i j=true) b i j
+/-- The pairs of indices $(i,j)$ with $i<j$ for which `divides b i j` holds. By the main theorem
+of this file, these are the pairs $k<k'$ with $G_{n,k}\mid G_{n,k'}$ in $\mathbb Q[X]$. -/
 public def pairs (b : Bool) := Finset.univ.filter (fun (ij:I b × I b) => ij.1 < ij.2 ∧
     divides b ij.1 ij.2)
 end MurtyGaussian
