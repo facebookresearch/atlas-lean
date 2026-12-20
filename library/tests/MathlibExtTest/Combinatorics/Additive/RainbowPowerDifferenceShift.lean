@@ -33,7 +33,7 @@ private theorem shiftColor_rainbowFree (k : ℕ) (hk : k = 1 ∨ k = 2)
         residueColor a ≠ residueColor d) := by
     rcases hk with rfl | rfl <;> decide
   simpa only [shiftColor, ite_eq_right hx.ne', ite_eq_right hy.ne', ite_eq_right hz.ne'] using
-    rainbowFree_powDiff_lift_of_zmod 4 k residueColor hrf x y z hx hy hz h
+    rainbowFree_powDiff_lift_of_zmod 4 k residueColor hrf x y z h
 
 private theorem shiftColor_dominant (k : ℕ) (hk : k = 1 ∨ k = 2) (s ℓ : ℕ) (hs : 0 < s)
     (hcard : ((Finset.Ico s (s + ℓ)).image shiftColor).card = 2) :
