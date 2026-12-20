@@ -1,6 +1,6 @@
 # Ring maps from compatible adic reductions
 
-Let $R$ be a unital semiring, not necessarily associative or commutative under multiplication, and $S$ a commutative ring with identity. Let $I$ be an ideal such that $S\to\varprojlim_n S/I^n$ is bijective. Suppose $f_n:R\to S/I^n$ are unital homomorphisms for $n\ge0$ and agree under the transition maps from $S/I^n$ to $S/I^m$ whenever $m\le n$, with $I^0=S$. Then the lift $R\to S$ is the only unital homomorphism whose reduction at every level $n$ is $f_n$.
+Let $R$ be a unital semiring, not necessarily associative or commutative under multiplication, and $S$ a commutative ring with identity. Let $I$ be an ideal such that $S\to\varprojlim_n S/I^n$ is bijective. Suppose $f_n:R\to S/I^n$ are unital homomorphisms for $n\ge0$ and agree under the transition maps from $S/I^n$ to $S/I^m$ whenever $m\le n$, with $I^0=S$. Let $F:R\to S$ be the lift: $F(x)$ is the element of $S$ whose image in $\varprojlim_n S/I^n$ is $(f_n(x))_n$. If a unital homomorphism $H:R\to S$ satisfies $q_n\circ H=f_n$ for every $n$, where $q_n:S\to S/I^n$ is reduction, then $H=F$.
 
 ## Idea
 
