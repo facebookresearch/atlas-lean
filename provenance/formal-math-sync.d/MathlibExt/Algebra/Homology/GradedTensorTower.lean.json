@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/GradedTensorTower.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "2cb6b607729f32633e2eb75aafdd69db488bb6d720029497f258d692e86bc950",
+      "rationale": "Give mathematical documentation of graded tensor-coordinate equalities and heterogeneous tensor-map/associator transport. Preserve the explicit tensor-existence, comparison and shape hypotheses, independent worlds, actual maps and original author attribution.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b4123649a14ac323f140488406a36f301993428a84d900c139b7c00939f7fa4a"
+    }
+  ]
+}
