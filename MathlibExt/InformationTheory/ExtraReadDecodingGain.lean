@@ -25,27 +25,34 @@ probabilities rather than a Hamming-radius guarantee.
 namespace MathlibExt.InformationTheory.ExtraReadDecodingGain
 open Finset
 
-/-- **Mass of incorrectly decoded transcripts.** In one transcript cell let $a$ be the
-mass of zero and $b$ the mass of one. A deterministic decision pays the mass opposite its
-chosen bit. The best possible cost in that cell is the smaller mass, including ties.
+/-- **Mass of incorrectly decoded transcripts.** In one transcript cell let $a$ be the joint
+weight of the transcript and bit zero, and $b$ that of the transcript and bit one. A
+deterministic decision pays the weight opposite its chosen bit (`true` pays $a$, `false` pays
+$b$): its misclassified mass in that cell. The best possible cost in that cell is the smaller
+weight, including ties.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, stochastic errors and decoding, pp. 132–134. Vadhan introduces decoding after noisy
-transmission. Here performance is average bit error under supplied transcript masses. -/
+transmission. Here performance is total misclassified mass under supplied joint weights; it is
+the average bit error when the weights sum to one. -/
 def cost (a b : ℝ) (guess : Bool) := if guess then a else b
 
-/-- **An extra noisy read clips the old cell error.** For a finite transcript alphabet
-and nonnegative joint masses for the hidden bit, suppose a new read, conditional on the
-transcript and the bit, crosses over with the supplied probability between zero and one
-half. The post-read minimum cell error is exactly the smaller of the old minimum and the
-cost of following only the new read there. Thus no decoder switching rule beats the stated
-total, and some deterministic decoder attains it. There is a strict global improvement iff
-at least one cell benefits strictly; impossible cells and decision ties need no exceptions.
+/-- **An extra noisy read clips the old cell error.** For a finite transcript alphabet, let
+$a_y$ and $b_y$ be the nonnegative joint weights of transcript $y$ with bit zero and with bit
+one (not normalised). Suppose a new read, conditional on the transcript and the bit, crosses
+over with the supplied probability $e_y$ between zero and one half. All errors are total
+misclassified mass: the average bit error when the weights sum to one, and that average times
+the total for any other positive total mass. The post-read minimum misclassified mass in each
+cell is exactly the smaller of the old minimum $\min(a_y,b_y)$ and the cost $e_y(a_y+b_y)$ of
+following only the new read there. Thus no deterministic decoder of transcript and new read
+beats the sum of these cell minima, and some such decoder attains it. The total strictly
+improves on the old total iff at least one cell benefits strictly; impossible cells and
+decision ties need no exceptions.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, stochastic errors and decoding, pp. 132–134. Vadhan discusses stochastic errors as
-distinct from worst-case changes. The reduction in optimal average error here uses the two
-conditional masses and the known crossover rates. -/
+distinct from worst-case changes. The reduction in optimal misclassified mass here uses the two
+joint weights and the known crossover rates. -/
 theorem improve {Y : Type*} [Fintype Y] (a b e : Y → ℝ) (pa : ∀ y, 0 ≤ a y) (pb : ∀ y, 0 ≤ b y)
     (pe : ∀ y, 0 ≤ e y ∧ e y ≤ 1 / 2) :
     let old := fun y ↦ min (a y) (b y); let newRead := fun y ↦ e y*(a y+b y)
