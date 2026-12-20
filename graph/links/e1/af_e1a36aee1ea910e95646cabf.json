@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/ironing-and-irregular-distributions/interim-utility-eq.md"}], "id": "af_e1a36aee1ea910e95646cabf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleParameter.interimUtility_eq"}}]}

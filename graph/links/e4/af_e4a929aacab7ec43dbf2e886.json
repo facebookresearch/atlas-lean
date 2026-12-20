@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/wedge.md"}], "id": "af_e4a929aacab7ec43dbf2e886", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.PointedSSet.wedge"}}]}

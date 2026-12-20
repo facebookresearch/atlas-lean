@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/triangulated-categories/exceptional-generation/post-comp.md"}], "id": "af_a955eb198bdcdedbe92cb2c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Pretriangulated.ExceptionalAux.postComp"}}]}

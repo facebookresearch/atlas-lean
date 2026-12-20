@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/scheduling/parallel-machine-scheduling/completion-time.md"}], "id": "af_967855837085f7e517b53149", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTime.completionTime"}}]}

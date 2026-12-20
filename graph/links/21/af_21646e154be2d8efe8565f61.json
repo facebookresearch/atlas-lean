@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/maximal-cliques-and-triangles/max-clique-size-count.md"}], "id": "af_21646e154be2d8efe8565f61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.MaximalCliqueSizeCountErdosProblem927Wanted.maxCliqueSizeCount"}}]}

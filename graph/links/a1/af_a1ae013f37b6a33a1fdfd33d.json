@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/reversible-michaelis-menten-kinetics/is-solution-zero-iff.md"}], "id": "af_a1ae013f37b6a33a1fdfd33d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.ReversibleMichaelisMenten.isSolution_zero_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/enzyme-inhibition-mechanisms/mixed-rates.md"}], "id": "af_2d840d5e1523e1c3d6a0ff6d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MixedInhibitionWanted.mixedRates"}}]}

@@ -1,6 +1,6 @@
 # Adding a negation fixpoint to a complete NM-chain preserves validity of translated formulas
 
-Let $\mathcal{B}$ be an NM-chain with universe $B$ and strong negation $n$, as on [First-order nilpotent minimum logic over NM-chains](first-order-nilpotent-minimum-logic.md), that is a [complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md) under its order and has no negation fixpoint, so that every element $x$ of $B$ is *positive* ($x > n(x)$) or *negative* ($x < n(x)$). Let $\mathcal{B}^f$, its version with negation fixpoint $f$, be the NM-chain whose universe is $B \cup \{f\}$ for a new element $f$, ordered as $\mathcal{B}$ with $y < f < x$ for every negative $y$ and every positive $x$ of $\mathcal{B}$, whose strong negation extends $n$ by $n(f) = f$, and whose operations are those of an NM-chain with this strong negation. Then for every formula $\varphi$ without $\exists$, with [squaring translation](squaring-translation.md) $\varphi^*$,
+Let $\mathcal{B}$ be an NM-chain with universe $B$ and strong negation $n$, as on [First-order nilpotent minimum logic over NM-chains](first-order-nilpotent-minimum-logic.md), that is a [complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md) under its order and has no negation fixpoint, so that every element $x$ of $B$ is *positive* ($x > n(x)$) or *negative* ($x < n(x)$). Let $\mathcal{B}^f$, its version with negation fixpoint $f$, be the NM-chain whose universe is $B \cup \{f\}$ for a new element $f$, ordered as $\mathcal{B}$ with $y < f < x$ for every negative $y$ and every positive $x$ of $\mathcal{B}$, whose strong negation extends $n$ by $n(f) = f$, and whose operations are those of an NM-chain with this strong negation. Then for every formula $\varphi$ without $\exists$, with [squaring translation](squaring-translation.md) $\varphi^*$,
 
 $$
 \mathcal{B} \models \varphi^* \quad \text{if and only if} \quad \mathcal{B}^f \models \varphi^*,
@@ -15,7 +15,7 @@ The source's claims beyond the statement above. The source states the equivalenc
 ## Depends on
 
 - [First-order nilpotent minimum logic over NM-chains](first-order-nilpotent-minimum-logic.md)
-- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 - [The squaring translation of formulas without existential quantifiers](squaring-translation.md)
 
 ## Proof depends on

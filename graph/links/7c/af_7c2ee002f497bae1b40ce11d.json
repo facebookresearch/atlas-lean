@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/boolean-closure-of-canonical-p/heads-comp.md"}], "id": "af_7c2ee002f497bae1b40ce11d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.BoolClosure.headsComp"}}]}

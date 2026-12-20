@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/virtual-classes/algebraic-moving-euler-models/inverse-moving-euler.md"}], "id": "af_9b240b7389e94f476cef97eb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AlgebraicMovingEulerModels.inverseMovingEuler"}}]}

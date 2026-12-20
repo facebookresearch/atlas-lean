@@ -13,13 +13,13 @@ Here $\mathbf 1_A$ equals one on $A$ and zero outside it. Also $\nabla u=0$ almo
 ## Depends on
 
 - [Sobolev class `W^{k,p}(U)`](../../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): use real functions with first weak derivatives in $L^p$ on the given open set.
-- [Weak partial derivative on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md): the gradient consists of the weak first partial derivatives.
+- [Weak partial derivative on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md): the gradient consists of the weak first partial derivatives.
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): gradient identities disregard Lebesgue-null exceptional sets.
 
 ## Proof depends on
 
 - [Chain rule for Sobolev compositions](chain-rule-for-sobolev-compositions.md): apply the weak chain rule to the $C^1$ approximation $F_\varepsilon(t)=\sqrt{t^2+\varepsilon^2}-\varepsilon$ for $t\ge0$ and zero otherwise.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the derivatives of the approximants are bounded by one and converge to $\mathbf 1_{(0,\infty)}$; pass to the limit against a compactly supported test.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the derivatives of the approximants are bounded by one and converge to $\mathbf 1_{(0,\infty)}$; pass to the limit against a compactly supported test.
 - [The full derivative of a distribution](../../../distributions/distributional-derivatives/exists-fderiv-distribution.md): use $u^-=(-u)^+$, $|u|=u^++u^-$ and $u=u^+-u^-$ to obtain the remaining formulas, including the zero-set identity.
 
 ## Sources

@@ -7,8 +7,8 @@ The proof detour is an implication elimination whose major premise introduces $A
 ## Depends on
 
 - [From labeled implicational derivations to typed terms](labeled-derivation-to-term.md)
-- [Implicational propositions](curry-howard-correspondence-for-the-simply-typed/is-imp-prop.md)
-- [Simple types as implicational propositions](curry-howard-correspondence-for-the-simply-typed/to-prop.md)
+- [Implicational propositions](simply-typed-lambda-calculus-semantics-typing-normalization/curry-howard-correspondence-for-the-simply-typed/is-imp-prop.md)
+- [Simple types as implicational propositions](simply-typed-lambda-calculus-semantics-typing-normalization/curry-howard-correspondence-for-the-simply-typed/to-prop.md)
 
 ## Proof depends on
 

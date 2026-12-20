@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Nat.Totient
+public import Mathlib.NumberTheory.PrimeCounting
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecificLimits.Normed
 import MathlibExt.NumberTheory.PrimeCounting.WeakPNTArithmeticProgression
@@ -65,8 +66,9 @@ private lemma log_sub_bounds {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
   rw [log_div hy.ne' hx.ne'] at hhi
   simpa only [← div_eq_mul_inv, sub_div, div_self hx.ne', div_self hy.ne'] using ⟨hlo, hhi⟩
 
-/-- Discrete partial summation gives the convergent remainder in Mertens' second theorem. -/
-private lemma exists_tendsto_sum_prime_recip_sub_loglog :
+/-- The sum of `1/p` over primes `p ≤ n`, minus `log log n`, has a finite limit as the
+natural number `n` tends to infinity. -/
+public lemma exists_tendsto_sum_prime_recip_sub_loglog :
     ∃ C : ℝ, Tendsto (fun n : ℕ ↦ (∑ p ∈ n.primesLE, 1 / (p : ℝ)) - log (log n))
       atTop (𝓝 C) := by
   obtain ⟨K, hK⟩ := exists_abs_sum_log_prime_div_sub_log_le

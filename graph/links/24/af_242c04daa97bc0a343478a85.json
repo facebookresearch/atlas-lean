@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/integer-programming/split-ge.md"}], "id": "af_242c04daa97bc0a343478a85", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.IntegerProgramming.Box.splitGE"}}]}

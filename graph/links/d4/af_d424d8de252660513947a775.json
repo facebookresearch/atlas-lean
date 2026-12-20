@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/yield-optimization-in-constraint-based-models/flux-yield.md"}], "id": "af_d424d8de252660513947a775", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.YieldOptimizationWanted.fluxYield"}}]}

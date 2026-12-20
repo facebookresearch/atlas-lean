@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/macroeconomic-models/stability-of-linear-policy-models/policy-iterate-sub-fixed-point.md"}], "id": "af_2e5f377a4272f779c48fde2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.LinearPolicy.policyIterate_sub_fixedPoint"}}]}

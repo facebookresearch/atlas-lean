@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/matrices-over-c-star-algebras/map/map-star-alg-hom-apply.md"}], "id": "af_f64d6a9fde7a89ea40e1eb10", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.mapStarAlgHom_apply"}}]}

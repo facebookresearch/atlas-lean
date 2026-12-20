@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/constant-source/constant-source-colimit-iso-inv-leg.md"}], "id": "af_f96f41d1bd83db457ec7b14b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GrpCat.FilteredColimits.ConstantSource.constantSourceColimitIso_inv_leg"}}]}

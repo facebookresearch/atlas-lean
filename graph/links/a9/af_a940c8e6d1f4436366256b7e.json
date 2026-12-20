@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/tail-bounds-for-heterogeneous-bernoulli-products/i-indep-fun-coord-var.md"}], "id": "af_a940c8e6d1f4436366256b7e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.BernoulliProductTail.iIndepFun_coordVar"}}]}

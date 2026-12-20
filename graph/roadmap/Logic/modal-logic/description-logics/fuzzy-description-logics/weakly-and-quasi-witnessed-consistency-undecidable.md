@@ -20,7 +20,7 @@ On p. 12 the source observes that the proofs of Lemma 5 and Theorem 6 never use 
 - [A Post correspondence instance is solvable if and only if its extended ontology has no witnessed model](pcp-solution-iff-witnessed-inconsistent.md)
 - [The Post correspondence problem is undecidable over the binary alphabet](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
 - [An injective word homomorphism preserves and reflects PCP solvability](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp-map-iff.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
 
 ## Sources

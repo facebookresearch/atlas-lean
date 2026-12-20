@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/clocked-universal-turing-machine/enc-out.md"}], "id": "af_7cbaab479d37939bfea6a802", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Clocked.encOut"}}]}

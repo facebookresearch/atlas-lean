@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/tomographic-imaging/monochromatic-ct-attenuation/mixture-log-ne-mean.md"}], "id": "af_d64af3aa33164b9437645971", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.BiomedicalImaging.CTAttenuation.mixture_log_ne_mean"}}]}

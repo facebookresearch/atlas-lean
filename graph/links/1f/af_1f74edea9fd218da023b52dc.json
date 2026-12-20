@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/range-tree/bounds-ok-build.md"}], "id": "af_1f74edea9fd218da023b52dc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RangeTree.boundsOk_build"}}]}

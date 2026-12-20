@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/datalog/ground-is-model-iff.md"}], "id": "af_1f0dcc6701af87ebac7fb3ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LogicProgramming.groundIsModel_iff"}}]}

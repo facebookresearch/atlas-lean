@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Regressions for the workflows that check the graph: every workflow's copy of AutoformBot and the move ledger gate
-of CI's `check the graph`. Moved from scripts/website/test_blueprint_workflow.py when blueprint-pages.yml was retired."""
+"""Regressions for the workflows that check the graph: every workflow's copy of AutoformBot, and in CI's
+`check the graph` the move ledger gate, the check of the graph's data files and the choice to run the slow tests.
+Moved from scripts/website/test_blueprint_workflow.py when blueprint-pages.yml was retired."""
 
 from __future__ import annotations
 
@@ -16,6 +17,28 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fragments  # noqa: E402
+
+GIT_ENV = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t",
+           "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
+
+
+def graph_steps() -> dict[str, dict]:
+    """The steps of CI's `check the graph` job, by name."""
+    workflow = yaml.load((ROOT / ".github" / "workflows" / "ci.yml").read_text(), Loader=yaml.BaseLoader)
+    return {step.get("name"): step for step in workflow["jobs"]["graph"]["steps"]}
+
+
+def git(root: Path, *arguments: str) -> str:
+    return subprocess.run(["git", "-C", str(root), *arguments], check=True, capture_output=True, text=True,
+                          env={**os.environ, **GIT_ENV}).stdout
+
+
+def run_step(step: dict, cwd: Path, **env: str) -> subprocess.CompletedProcess:
+    """A step's script as CI runs it, in bash from *cwd*, with *env* over this process's environment."""
+    return subprocess.run(["bash", "-c", step["run"]], cwd=cwd, capture_output=True, text=True,
+                          env={**os.environ, **GIT_ENV, **env})
 
 
 class AutoformBotCopiesTests(unittest.TestCase):
@@ -277,6 +300,415 @@ class MoveLedgerGateTests(unittest.TestCase):
                       held.stderr)
         self.assertUntouched(root)
 
+
+class GraphDataFilesCheckTests(unittest.TestCase):
+    """CI's required `check the graph` job checks the graph's data files (scripts/graph/fragments.py), the change since
+    the base commit `Find the base commit` finds, and each merge since that base. fragments.py reads the commits from
+    Git's objects alone and never fetches a missing object, while the job's checkout is partial: two commits deep,
+    sparse and without the blobs of the files it leaves out, the base's version of a changed or deleted row among
+    them. The step reads them from clones of its own instead: one of HEAD, its parents and the base, fetched whole,
+    which the page check reads too; and a partial one that borrows its objects, with the history since the base and
+    the older files the check lists. Here the steps run as written, against a server repository that serves filtered
+    fetches and any object asked for by its id, as GitHub does, from a checkout made as the job's is, with
+    `--filter=blob:none --depth=2`."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.steps = graph_steps()
+        cls.step = cls.steps["Check the graph data files"]
+
+    @staticmethod
+    def article(number: int) -> str:
+        return f"af_{number:024x}"
+
+    def row(self, page: str, number: int, **members: object) -> dict:
+        return {"subject": [{"type": "generic", "uri": f"../roadmap/A/{page}.md"}], "id": self.article(number),
+                **members}
+
+    def repository(self, files: dict[str, str]) -> tuple[Path, Path]:
+        """A server repository with the graph's scripts and *files*, committed on main: where GITHUB_SERVER_URL
+        points, and the repository."""
+        top = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, top)
+        root = top / "owner" / "atlas"
+        (root / "scripts" / "graph").mkdir(parents=True)
+        for script in sorted((ROOT / "scripts" / "graph").glob("*.py")):
+            if not script.name.startswith("test_"):
+                shutil.copyfile(script, root / "scripts" / "graph" / script.name)
+        files = {"graph/roadmap/README.md": "# Roadmap\n\n- [A](A/README.md)\n",
+                 "graph/links/_defaults.json": '{"object": {"type": "lean", "uri": "../.."}}\n',
+                 "library/MathlibExt/A/P.lean": "theorem p : True := trivial\n",
+                 "scripts/card-moves.jsonl": "", **files}  # the move ledger's frozen file, which its fragments follow
+        for path, text in files.items():
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            (root / path).write_text(text)
+        git(root, "init", "-q", "-b", "main")
+        git(root, "config", "uploadpack.allowFilter", "true")
+        git(root, "config", "uploadpack.allowAnySHA1InWant", "true")
+        return top, root
+
+    def commit(self, root: Path, message: str) -> str:
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", message)
+        return git(root, "rev-parse", "HEAD").strip()
+
+    def server(self) -> tuple[Path, list[str]]:
+        """A server repository whose main, in the data files' layout, holds two merges: one changes a row, the next
+        changes another and retires a third, a page the move ledger retires with it. Returns where GITHUB_SERVER_URL
+        points and main's three commits."""
+        top, root = self.repository({
+            "graph/roadmap/A/README.md": "# A\n\n- [p](p.md)\n- [q](q.md)\n- [r](r.md)\n",
+            "graph/taxonomy.json": '{\n "schema": "atlas-wiki-taxonomy/v1",\n "regions": {"R": ["A"]},\n'
+                                   ' "subjects": {"A": {"title": "A", "fields": []}}\n}\n',
+            **{f"graph/roadmap/A/{page}.md": f"# {page}\n" for page in ("p", "q", "r")}})
+        for page, number in (("README", 10), ("p", 20), ("q", 21), ("r", 22)):
+            fragments.write_link(self.row(page, number), root)
+        fragments.write_placement("MathlibExt/A/P", {"to": "A", "title": "P"}, root)
+        entry = "@article{alpha2020,\n  title = {T},\n  url = {https://example.org/a},\n}"
+        fragments.write_reference("alpha2020", entry, root)
+        commits = [self.commit(root, "base")]
+        for branch, change in (("first", self.first_change), ("second", self.second_change)):
+            git(root, "checkout", "-q", "-b", branch)
+            change(root)
+            self.commit(root, branch)
+            git(root, "checkout", "-q", "main")
+            git(root, "merge", "-q", "--no-ff", "--no-edit", branch)
+            commits.append(git(root, "rev-parse", "HEAD").strip())
+        return top, commits
+
+    def first_change(self, root: Path) -> None:
+        fragments.write_link(self.row("p", 20, object=[{"location": {"declaration": "A.p"}}]), root)
+
+    def second_change(self, root: Path) -> None:
+        fragments.write_link(self.row("q", 21, object=[{"location": {"declaration": "A.q"}}]), root)
+        fragments.remove_link(self.article(22), root)
+        (root / "graph/roadmap/A/r.md").unlink()
+        (root / "graph/roadmap/A/README.md").write_text("# A\n\n- [p](p.md)\n- [q](q.md)\n")
+        ledger = root / "scripts" / "card-moves.d" / "20261201T000000Z-r.jsonl"
+        ledger.parent.mkdir(parents=True)
+        ledger.write_text(json.dumps({"statement": self.article(22), "page": "A/r",
+                                      "replaced_by": self.article(21)}) + "\n")
+
+    def legacy_server(self) -> tuple[Path, Path, dict[str, str]]:
+        """A server repository whose main starts in the legacy layout, with a branch made from it that deletes the
+        whole bibliography, docs/references.bib, and then the cutover on main, which splits the data into its files.
+        Returns where GITHUB_SERVER_URL points, the repository, and the base, the branch and the cutover."""
+        entries = [f"@article{{{key},\n  title = {{T}},\n  url = {{https://example.org/{key}}},\n}}"
+                   for key in ("alpha2020", "beta2020")]
+        taxonomy = {"schema": "atlas-wiki-taxonomy/v1", "regions": {"R": ["A"]},
+                    "subjects": {"A": {"title": "A", "fields": []}},
+                    "placements": {"MathlibExt/A/P": {"to": "A", "title": "P"}}}
+        top, root = self.repository({
+            "graph/roadmap/A/README.md": "# A\n\n- [p](p.md)\n",
+            "graph/roadmap/A/p.md": "# p\n",
+            "graph/links/A.jsonl": "".join(json.dumps(self.row(page, number)) + "\n"
+                                           for page, number in (("README", 10), ("p", 20))),
+            "scripts/taxonomy.json": json.dumps(taxonomy, indent=1) + "\n",
+            "docs/references.bib": "\n\n".join([fragments.BIB_HEADER, *entries]) + "\n"})
+        commits = {"base": self.commit(root, "base")}
+        git(root, "checkout", "-q", "-b", "old")
+        git(root, "rm", "-q", "docs/references.bib")
+        commits["old"] = self.commit(root, "a branch made before the cutover")
+        git(root, "checkout", "-q", "main")
+        fragments.split(root)
+        commits["cutover"] = self.commit(root, "the cutover")
+        return top, root, commits
+
+    def checkout(self, top: Path, name: str = "work") -> Path:
+        """The job's checkout of main: two commits deep, without blobs but those of the files it checks out."""
+        work = top / name
+        git(top, "clone", "-q", "--filter=blob:none", "--depth=2", "--no-checkout", f"file://{top}/owner/atlas",
+            str(work))
+        git(work, "sparse-checkout", "set", "--no-cone", "/*", "!/autoform/")
+        git(work, "checkout", "-q", "main")
+        return work
+
+    def base_of(self, work: Path, event: str, **given: str) -> str | None:
+        """GRAPH_BASE as `Find the base commit` writes it for *event* and the base it gives (GROUP_BASE, BEFORE), or
+        None when the step finds none, and fails."""
+        temp = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, temp)
+        found = run_step(self.steps["Find the base commit"], work, **{
+            "EVENT": event, "GROUP_BASE": "", "BEFORE": "", "GITHUB_ENV": str(temp / "env"), **given})
+        if found.returncode != 0:
+            self.assertEqual((found.returncode, found.stderr), (1, f"No base commit for this {event} run\n"))
+            self.assertFalse((temp / "env").exists())
+            return None
+        return (temp / "env").read_text().strip().removeprefix("GRAPH_BASE=")
+
+    def check(self, top: Path, work: Path, head: str, base: str | None, **event: str) -> tuple[int, str, Path]:
+        """The step as CI runs it from *work*, its clones made in a runner's temporary folder of its own, which it
+        returns, with the trace of the git commands it ran (GIT_TRACE2_EVENT) in its file `trace`."""
+        temp = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, temp)
+        env = {"GITHUB_SHA": head, "GITHUB_SERVER_URL": f"file://{top}", "GITHUB_REPOSITORY": "owner/atlas",
+               "RUNNER_TEMP": str(temp), "GRAPH_DIR": "graph", "PYTHONDONTWRITEBYTECODE": "1",
+               "GIT_TRACE2_EVENT": str(temp / "trace"), **event}
+        if base is not None:
+            env["GRAPH_BASE"] = base
+        result = run_step(self.step, work, **env)
+        return result.returncode, result.stdout + result.stderr, temp
+
+    @staticmethod
+    def fetches_by_id(temp: Path) -> int:
+        """How many fetches of objects by their ids (`--stdin`) the step whose folder is *temp* ran."""
+        return sum(1 for line in (temp / "trace").read_text().splitlines()
+                   if (event := json.loads(line)).get("event") == "start"
+                   and "fetch" in event["argv"] and "--stdin" in event["argv"])
+
+    def assertWhole(self, pages: Path, *commits: str) -> None:
+        """The clone of the page check holds *commits* whole, and nothing of it is partial: check_pages refuses a
+        partial clone."""
+        objects = git(pages, "rev-list", "--objects", "--missing=print", *commits)
+        self.assertEqual([line for line in objects.splitlines() if line.startswith("?")], [])
+        settings = subprocess.run(["git", "-C", str(pages), "config", "--get-regexp", r"^(extensions\.partialclone|"
+                                   r"remote\..*\.promisor)$"], capture_output=True, text=True)
+        self.assertEqual(settings.stdout, "")
+
+    def test_the_step_is_required_and_reads_clones_of_its_own(self):
+        names = list(self.steps)
+        self.assertEqual(names.index("Check the graph data files"), names.index("Find the base commit") + 1)
+        self.assertNotIn("if", self.step)
+        self.assertNotIn("continue-on-error", self.step)
+        self.assertNotIn("env", self.step)  # nothing of the event reaches the script but GRAPH_BASE, as checked
+        self.assertIn("timeout-minutes", self.step)
+        script = self.step["run"]
+        self.assertIn('check=(python3 -I "$history/scripts/graph/fragments.py" check --rev "$GITHUB_SHA" --base '
+                      '"$GRAPH_BASE")', script)
+        self.assertIn('missing="$("${check[@]}" --missing)"', script)
+        self.assertTrue(script.rstrip().endswith('"${check[@]}"'))
+        # The page check's clone is fetched whole; only the history's fetches are filtered.
+        for line in script.replace("\\\n", " ").splitlines():
+            if " fetch " in line:
+                self.assertEqual("--filter=blob:none" in line, '"$history"' in line, line)
+        for absent in ("uv ", "AUTOFORM", "${{"):
+            self.assertNotIn(absent, script)
+        # The page check reads the whole clone, and fetches nothing of its own.
+        pages = self.steps["Check the pages the change touches"]["run"]
+        self.assertIn('pages="$RUNNER_TEMP/pages"', pages)
+        self.assertNotIn("fetch", pages)
+
+    def test_a_merge_group_s_changed_and_deleted_rows_are_read_from_the_base(self):
+        top, (base, first, head) = self.server()
+        work = self.checkout(top)
+        # The checkout lacks the base's version of the changed row and of the deleted one.
+        for number in (21, 22):
+            present = subprocess.run(["git", "-C", str(work), "cat-file", "-e",
+                                      f"{first}:{fragments.link_path(self.article(number))}"],
+                                     env={**os.environ, **GIT_ENV, "GIT_NO_LAZY_FETCH": "1"}, capture_output=True)
+            self.assertNotEqual(present.returncode, 0)
+        group_base = self.base_of(work, "merge_group", GROUP_BASE=first)
+        self.assertEqual(group_base, first)
+        # Checked in the job's own checkout, as the step first did, fragments.py cannot read the base: exit 2. (-B: it
+        # writes no bytecode there, which the step must leave as it found it.)
+        in_place = subprocess.run([sys.executable, "-I", "-B", "scripts/graph/fragments.py", "check", "--base",
+                                   group_base],
+                                  cwd=work, capture_output=True, text=True, env={**os.environ, **GIT_ENV})
+        self.assertEqual(in_place.returncode, 2, in_place.stdout + in_place.stderr)
+        status, output, temp = self.check(top, work, head, group_base, EVENT="merge_group", GROUP_BASE=group_base)
+        self.assertEqual(status, 0, output)
+        self.assertWhole(temp / "pages", head, f"{head}^1", f"{head}^2", group_base)
+        # The check listed nothing missing, so the history's clone fetched nothing more.
+        self.assertEqual(self.fetches_by_id(temp), 0)
+        self.assertEqual(git(work, "status", "--porcelain", "--untracked-files=all"), "")
+        # A push that carried both merges is checked against the commit main moved from, which the checkout lacks.
+        push_base = self.base_of(work, "push", BEFORE=base)
+        status, output, _ = self.check(top, work, head, push_base, EVENT="push")
+        self.assertEqual((push_base, status), (base, 0), output)
+
+    def test_no_base_or_a_problem_fails_the_step(self):
+        top, (_, first, head) = self.server()
+        work = self.checkout(top)
+        status, output, temp = self.check(top, work, head, None, EVENT="merge_group")
+        self.assertEqual(status, 1)
+        self.assertIn("No base commit to check the graph's data files against", output)
+        self.assertFalse((temp / "pages").exists())
+        # A row whose file is not in the canonical form, on top of main.
+        root = top / "owner" / "atlas"
+        row = root / fragments.link_path(self.article(20))
+        row.write_text(row.read_text().replace('", "', '",  "', 1))
+        git(root, "commit", "-q", "-am", "not canonical")
+        status, output, _ = self.check(top, work, git(root, "rev-parse", "HEAD").strip(), head, EVENT="merge_group")
+        self.assertEqual(status, 1, output)
+        self.assertIn(fragments.link_path(self.article(20)), output)
+
+    def test_the_base_steps_together(self):
+        """Only a manual run takes the first parent for its base: a push that names no commit it moved main from, a
+        merge group that names no base and any other event find none, and the data files' check then stops."""
+        top, (_, first, head) = self.server()
+        work = self.checkout(top)
+        for event, given in (("push", {}), ("push", {"BEFORE": "0" * 40}), ("merge_group", {}),
+                             ("pull_request", {}), ("schedule", {})):
+            with self.subTest(event=event, **given):
+                self.assertIsNone(self.base_of(work, event, **given))
+                status, output, _ = self.check(top, work, head, None, EVENT=event)
+                self.assertEqual(status, 1)
+                self.assertIn("No base commit to check the graph's data files against", output)
+        base = self.base_of(work, "workflow_dispatch")
+        self.assertEqual(base, first)
+        status, output, _ = self.check(top, work, head, base, EVENT="workflow_dispatch")
+        self.assertEqual(status, 0, output)
+
+    def test_a_merge_of_a_branch_made_before_the_cutover(self):
+        """The branch deleted the whole bibliography, so git merges it into main after the cutover with no conflict,
+        and keeps both entries: refused, as committed, before any repair. The merge convert makes passes."""
+        top, root, commits = self.legacy_server()
+        git(root, "-c", "merge.renames=false", "merge", "-q", "--no-edit", "old")
+        plain = git(root, "rev-parse", "HEAD").strip()
+        self.assertEqual(sorted(path.name for path in (root / "graph/references").iterdir()),
+                         ["alpha2020.bib", "beta2020.bib"])
+        work = self.checkout(top)
+        base = self.base_of(work, "push", BEFORE=commits["cutover"])
+        status, output, temp = self.check(top, work, plain, base, EVENT="push")
+        self.assertEqual(status, 1, output)
+        self.assertIn(f"graph: the merge {plain[:12]} of {commits['old'][:12]}, a branch in the legacy layout, is not "
+                      f"what convert writes, the branch's change since {commits['base'][:12]} replayed onto "
+                      f"{commits['cutover'][:12]}: 2 differ, the first the entry alpha2020, the entry beta2020. Run "
+                      "convert in a checkout of the merge", output)
+        # The history's clone fetched the legacy files the check read, by their ids, in one request; the page check's
+        # is whole.
+        bibliography = git(root, "rev-parse", f"{commits['base']}:docs/references.bib").strip()
+        git(temp / "history", "cat-file", "-e", bibliography)
+        self.assertEqual(self.fetches_by_id(temp), 1)
+        self.assertWhole(temp / "pages", plain, f"{plain}^1", f"{plain}^2", base)
+        # The merge as convert makes it passes.
+        git(root, "reset", "-q", "--hard", commits["cutover"])
+        git(root, "-c", "merge.renames=false", "merge", "-q", "--no-commit", "old")
+        converted = subprocess.run([sys.executable, "-I", "scripts/graph/fragments.py", "convert"], cwd=root,
+                                   capture_output=True, text=True, env={**os.environ, **GIT_ENV})
+        self.assertEqual(converted.returncode, 0, converted.stderr)
+        merge = self.commit(root, "merge the branch, converted")
+        status, output, _ = self.check(top, self.checkout(top, "converted"), merge, base, EVENT="push")
+        self.assertEqual(status, 0, output)
+
+    def test_a_converted_merge_whose_main_wrote_a_nested_object_in_another_order(self):
+        """Main wrote the members of a row's nested object in another order after the cutover, and a branch made before
+        it changed one of their values: the merge convert makes passes. The check reads main's file of the row, which
+        `check --missing` names only once the branch's legacy files are fetched. At the merge, main is in the page
+        check's whole clone, and the step fetches once; under a commit after the merge, it is not, and the step fetches
+        main's file in a second round."""
+        red, yellow = ({"apple": colour, "pear": "green"} for colour in ("red", "yellow"))
+        taxonomy = {"schema": "atlas-wiki-taxonomy/v1", "regions": {"R": ["A"]},
+                    "subjects": {"A": {"title": "A", "fields": []}},
+                    "placements": {"MathlibExt/A/P": {"to": "A", "title": "P"}}}
+        entry = "@article{alpha2020,\n  title = {T},\n  url = {https://example.org/a},\n}"
+
+        def rows(review: dict) -> str:
+            return "".join(json.dumps(row) + "\n" for row in (self.row("README", 10),
+                                                              self.row("p", 20, extensions={"review": review})))
+
+        top, root = self.repository({
+            "graph/roadmap/A/README.md": "# A\n\n- [p](p.md)\n", "graph/roadmap/A/p.md": "# p\n",
+            "graph/links/A.jsonl": rows(red), "scripts/taxonomy.json": json.dumps(taxonomy, indent=1) + "\n",
+            "docs/references.bib": "\n\n".join([fragments.BIB_HEADER, entry]) + "\n"})
+        self.commit(root, "base")
+        git(root, "checkout", "-q", "-b", "old")
+        (root / "graph/links/A.jsonl").write_text(rows(yellow))
+        self.commit(root, "a branch made before the cutover")
+        git(root, "checkout", "-q", "main")
+        fragments.split(root)
+        cutover = self.commit(root, "the cutover")
+        fragments.write_link(self.row("p", 20, extensions={"review": {"pear": "green", "apple": "red"}}), root)
+        self.commit(root, "main writes the review's members in another order")
+        merging = subprocess.run(["git", "-C", str(root), "-c", "merge.renames=false", "merge", "-q", "--no-commit",
+                                  "old"], capture_output=True, text=True, env={**os.environ, **GIT_ENV})
+        self.assertEqual(merging.returncode, 1, merging.stdout)  # the legacy links file main deleted
+        converted = subprocess.run([sys.executable, "-I", "scripts/graph/fragments.py", "convert"], cwd=root,
+                                   capture_output=True, text=True, env={**os.environ, **GIT_ENV})
+        self.assertEqual(converted.returncode, 0, converted.stderr)
+        merge = self.commit(root, "merge the branch, converted")
+        work = self.checkout(top)
+        base = self.base_of(work, "push", BEFORE=cutover)
+        status, output, temp = self.check(top, work, merge, base, EVENT="push")
+        self.assertEqual(status, 0, output)
+        self.assertEqual(self.fetches_by_id(temp), 1)
+        (root / "README.md").write_text("# Notes\n")
+        tip = self.commit(root, "an unrelated Markdown commit")
+        status, output, temp = self.check(top, self.checkout(top, "after"), tip, base, EVENT="push")
+        self.assertEqual(status, 0, output)
+        self.assertEqual(self.fetches_by_id(temp), 2)
+        main_s = git(root, "rev-parse", f"{merge}^1:{fragments.link_path(self.article(20))}").strip()
+        held = subprocess.run(["git", "-C", str(temp / "history"), "cat-file", "-e", main_s],
+                              env={**os.environ, **GIT_ENV, "GIT_NO_LAZY_FETCH": "1"}, capture_output=True)
+        self.assertEqual(held.returncode, 0, held.stderr)  # main's file, fetched in the second round
+
+    def test_a_bad_merge_with_a_commit_after_it(self):
+        """A merge in the data files' layout that carries an edit of one bibliography entry onto another's file, by
+        git's rename detection, followed by a commit of Markdown alone: the push is refused, as the merge is checked on
+        its own. A disjoint merge, with the same commit after it, passes."""
+        top, _ = self.server()
+        root = top / "owner" / "atlas"
+        entry = "@article{gamma2020,\n  author = {G},\n  title = {T},\n  url = {https://example.org/g},\n}"
+        fragments.write_reference("gamma2020", entry, root)
+        main = self.commit(root, "an entry")
+        git(root, "checkout", "-q", "-b", "edition")
+        fragments.remove_reference("gamma2020", root)
+        fragments.write_reference("gamma2021", entry.replace("gamma2020", "gamma2021"), root)
+        self.commit(root, "the 2021 edition")
+        git(root, "checkout", "-q", "main")
+        fragments.write_reference("gamma2020", entry.replace("title = {", "title = {Revised: "), root)
+        before = self.commit(root, "retitle the 2020 edition")
+        git(root, "merge", "-q", "--no-edit", "edition")
+        merge = git(root, "rev-parse", "HEAD").strip()
+        self.assertIn("Revised", (root / "graph/references/gamma2021.bib").read_text())  # carried by a rename
+        (root / "README.md").write_text("# Notes\n")
+        tip = self.commit(root, "an unrelated Markdown commit")
+        work = self.checkout(top)
+        status, output, _ = self.check(top, work, tip, self.base_of(work, "push", BEFORE=before), EVENT="push")
+        self.assertEqual(status, 1, output)
+        self.assertIn(f"graph/references/gamma2021.bib: the merge {merge[:12]} changes it, which one of its parents "
+                      "alone has", output)
+        git(root, "reset", "-q", "--hard", main)
+        git(root, "checkout", "-q", "-b", "other")
+        fragments.write_reference("delta2020", entry.replace("gamma2020", "delta2020"), root)
+        self.commit(root, "another entry")
+        git(root, "checkout", "-q", "main")
+        fragments.write_link(self.row("p", 20, extensions={"main": True}), root)
+        before = self.commit(root, "a row")
+        git(root, "merge", "-q", "--no-edit", "other")
+        (root / "README.md").write_text("# Notes\n")
+        tip = self.commit(root, "an unrelated Markdown commit")
+        work = self.checkout(top, "disjoint")
+        status, output, _ = self.check(top, work, tip, self.base_of(work, "push", BEFORE=before), EVENT="push")
+        self.assertEqual(status, 0, output)
+
+
+class SlowTestsDecisionTests(unittest.TestCase):
+    """The slow graph suites run when what they test or read changed since the base: scripts/, AutoformBot, this
+    workflow, the rows (graph/links/) and the taxonomy (graph/taxonomy.json, graph/taxonomy/), as a change of
+    scripts/taxonomy.json did before the taxonomy moved to the graph's folder; test_cards checks the real cards against
+    the committed taxonomy. A page or a Lean file alone does not run them."""
+
+    def test_a_change_of_what_the_slow_suites_read_runs_them(self):
+        step = graph_steps()["Decide whether to run the slow graph script tests"]
+        top = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, top)
+        root, output = top / "checkout", top / "output"
+        # Whether a change of each path alone runs them.
+        runs = {"scripts/graph/tool.py": "true", "autoform/tool.py": "true", ".github/workflows/ci.yml": "true",
+                "graph/links/00/af_000000000000000000000001.json": "true", "graph/taxonomy.json": "true",
+                "graph/taxonomy/MathlibExt/A.json": "true", "graph/roadmap/A/p.md": "false",
+                "library/MathlibExt/A.lean": "false", "docs/guide.md": "false"}
+        for path in runs:
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            (root / path).write_text("before\n")
+        git(root, "init", "-q", "-b", "main")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "base")
+        base = git(root, "rev-parse", "HEAD").strip()
+        for path, expected in runs.items():
+            with self.subTest(changed=path):
+                git(root, "checkout", "-q", "-B", "change", base)
+                (root / path).write_text("after\n")
+                git(root, "commit", "-q", "-am", f"change {path}")
+                output.write_text("")
+                result = run_step(step, root, BASE=base, GITHUB_OUTPUT=str(output))
+                self.assertEqual((result.returncode, output.read_text()), (0, f"run={expected}\n"), result.stderr)
+        # With no base, or one that cannot be read, they run.
+        for given in ("", "f" * 40):
+            output.write_text("")
+            result = run_step(step, root, BASE=given, GITHUB_OUTPUT=str(output))
+            self.assertEqual((result.returncode, output.read_text()), (0, "run=true\n"), result.stderr)
 
 if __name__ == "__main__":
     unittest.main()

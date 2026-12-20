@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/erdos-problem427/prime-sum-divisible.md"}], "id": "af_50b52689b13fd8ee02e66b79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosProblem427Wanted.primeSumDivisible"}}]}

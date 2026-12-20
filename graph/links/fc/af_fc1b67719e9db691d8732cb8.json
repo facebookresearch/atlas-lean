@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/extremal-graph-theory/compactness-of-forbidden-families/star-graph.md"}], "id": "af_fc1b67719e9db691d8732cb8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.ErdosProblem180Wanted.starGraph"}}]}

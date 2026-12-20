@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/polynomial-universal-hashing/poly-hash-is-bounded-universal.md"}], "id": "af_fc3a01b44619fb07d802f9c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PolynomialHashing.polyHash_isBoundedUniversal"}}]}

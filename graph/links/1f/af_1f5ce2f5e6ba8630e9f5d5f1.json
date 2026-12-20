@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stable-infinity-multi-sconstruction/multi-gap-restriction-id.md"}], "id": "af_1f5ce2f5e6ba8630e9f5d5f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.StableInfinityMultiSConstruction.multiGapRestriction_id"}}]}

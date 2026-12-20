@@ -12,7 +12,7 @@ For accuracy $\varepsilon \in (0, 1)$ and failure probability $\delta \in (0, 1)
 ## Depends on
 
 - [Learners and agnostic PAC learnability](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
-- [The realizable distribution family](../../../occam-bound-for-consistent-learners/realizable-family.md)
+- [The realizable distribution family](../../../sample-complexity-dimensions-compression-and-occam-bounds/occam-bound-for-consistent-learners/realizable-family.md)
 
 ## Proof depends on
 

@@ -29,4 +29,4 @@ $\mathbb{Z}_p$ (Theorem 3.2) and the Erdős–Ginzburg–Ziv theorem for primes 
 
 - [Sumsets and inverse theorems](../sumsets-inverse-theorems/README.md): the Cauchy–Davenport–Chowla and Vosper theorems on sumsets modulo $q$, of which the restricted-sum bound is a variant.
 - [Zero-sum problems and subset sums](../zero-sum-subset-sums/README.md): zero-sum results of Erdős–Ginzburg–Ziv type, which the paper reaches through the permanent lemma.
-- [Sumsets with at least r distinct terms](../sumsets-inverse-theorems/sumsets-with-at-least-r-distinct-terms/README.md): the general Dias da Silva–Hamidoune theorem for sums of $h$ distinct elements, whose case $h = 2$ is the Erdős–Heilbronn bound.
+- [Sumsets with at least r distinct terms](../sumsets-inverse-theorems/restricted-sumsets/sumsets-with-at-least-r-distinct-terms/README.md): the general Dias da Silva–Hamidoune theorem for sums of $h$ distinct elements, whose case $h = 2$ is the Erdős–Heilbronn bound.

@@ -12,7 +12,7 @@ Let $\mathcal{M}$ be an [upward-closed set of markings](upward-closed-sets-of-ma
 
 - [Predecessors of an upward-closed set of markings are upward closed](predecessors-of-an-upward-closed-set-are-upward-closed.md)
 - [Petri nets are well-structured transition systems](petri-nets-are-well-structured-transition-systems.md)
-- [Coverability is decidable for well-structured transition systems](../../../../Logic/temporal-logic/timed-and-infinite-state-verification/coverability-is-decidable-for-well-structured.md)
+- [Coverability is decidable for well-structured transition systems](../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/coverability-is-decidable-for-well-structured.md)
 
 ## Sources
 
