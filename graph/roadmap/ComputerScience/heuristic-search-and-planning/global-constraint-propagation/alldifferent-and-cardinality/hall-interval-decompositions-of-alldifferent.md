@@ -1,43 +1,48 @@
 # Hall-interval decompositions of ALLDIFFERENT
 
-A decomposition of ALLDIFFERENT into $O(nd^2)$ Boolean interval-membership variables and one cardinality inequality per interval, propagated by ordinary local consistency, enforces range consistency, and a variant enforces bounds consistency, of the original constraint.
+Boolean interval counts suffice to propagate ALLDIFFERENT to range consistency. Replacing direct interval membership by two threshold tests gives a decomposition that propagates bounds consistency.
 
-Consider $\mathrm{ALLDIFFERENT}(X_1,\dots,X_n)$ (the [constraint](alldifferent-constraint.md) requiring pairwise different values) on $n$ distinct variables with nonempty initial domains contained in $\{1,\dots,d\}$; $n$ is the number of variables and $d$ the length of the value range, not a domain size. An interval $[a,b]$ is a **Hall interval** when exactly $b-a+1$ variables have their domain contained in $[a,b]$, and it is **overloaded** when more than $b-a+1$ do (then the constraint has no solution).
-
-*Range decomposition.* Introduce 0/1 variables $A_{ilu}$ for $1\le i\le n$, $1\le l\le u\le d$, $u-l<n$, and post
+Let $n,d\ge 1$ be integers. Consider $n$ distinct variables $X_1,\dots,X_n$ in an [ALLDIFFERENT constraint](alldifferent-constraint.md), with nonempty current domains $D_i\subseteq\{1,\dots,d\}$. All intervals below are integer intervals. For each $1\le l\le u\le d$ with $u-l<n$, introduce a Boolean $A_{ilu}$ for each $1\le i\le n$ and post the capacity inequality
 
 $$
-A_{ilu}=1 \iff X_i\in[l,u], \qquad \sum_{i=1}^{n}A_{ilu}\le u-l+1 .
+\sum_{i=1}^{n} A_{ilu}\le u-l+1.
 $$
 
-*Bounds decomposition.* Add 0/1 variables $B_{ik}$ ($0\le k\le d$, with $B_{i0}=0$ since no value is below 1) and replace the first family by $B_{il}=1\iff X_i\le l$ and $A_{ilu}=1\iff(B_{i(l-1)}=0\wedge B_{iu}=1)$, keeping the inequalities.
+In the **range form**, post $A_{ilu}=1\iff X_i\in[l,u]$ for each such triple. In the **bounds form**, replace these membership constraints by thresholds $B_{ik}=1\iff X_i\le k$ for $1\le i\le n$ and $1\le k\le d$, the constants $B_{i0}=0$, and the constraints
 
-**Theorem.** Assume, as the source does for its time bounds, that a constraint of the decomposition is woken only when the domain of one of its variables changes, that propagating a reified constraint costs $O(1)$ per wake-up, and that each inequality is propagated incrementally at $O(n)$ total cost down a branch (bound-change wake-ups for item 2). Costs are totals down one branch of the search tree.
+$$
+A_{ilu}=1\iff\bigl(B_{i,l-1}=0\ \land\ B_{iu}=1\bigr).
+$$
 
-1. Enforcing domain consistency (GAC) on every constraint of the range decomposition, to a common fixpoint, enforces [range consistency](../bounds-and-range-consistency.md) on the ALLDIFFERENT constraint, in $O(nd^3)$ total time down any branch.
-2. Enforcing bounds consistency on every constraint of the bounds decomposition enforces [bounds consistency](../bounds-and-range-consistency.md) on the ALLDIFFERENT constraint, in $O(nd^2)$ total time down any branch.
+The auxiliary variables other than the fixed constants are initially unrestricted Booleans. In both forms, a tuple of values for the $X_i$ extends to a solution of the decomposition if and only if its values are pairwise distinct: every interval count then obeys its capacity, and the singleton interval inequalities rule out every repeated value.
 
-If some interval is overloaded, the inequality for it is violated once its $A_{ilu}$ are forced to 1 and propagation fails; range and bounds consistency are understood with failure when no interval support exists.
+**Theorem.** At a common fixpoint of domain consistency on all constraints of the range form, the remaining original domains are range consistent for ALLDIFFERENT. At a common fixpoint of bounds consistency on all constraints of the bounds form, the remaining original domains are bounds consistent for ALLDIFFERENT. In either form, an overloaded interval forces propagation failure rather than a nonempty fixpoint.
+
+In the source's cost model, each reification takes $O(1)$ time per wake-up and each capacity inequality takes $O(n)$ total incremental time down a branch. With domain-change wake-ups for the range form and bound-change wake-ups for the bounds form, the respective total times down one search branch are $O(nd^3)$ and $O(nd^2)$.
 
 ## Depends on
 
-- [The ALLDIFFERENT constraint and its value graph](alldifferent-constraint.md): the constraint decomposed.
-- [Bounds consistency and range consistency](../bounds-and-range-consistency.md): the consistencies achieved.
-- [Generalized arc consistency](../generalized-arc-consistency.md): domain consistency on the constraints of the decomposition.
+- [The ALLDIFFERENT constraint and its value graph](alldifferent-constraint.md): the global relation being decomposed.
+- [Generalized arc consistency](../generalized-arc-consistency.md): domain consistency on the range form.
+- [Bounds consistency and range consistency](../bounds-and-range-consistency.md): the local bounds test and the two global guarantees.
+- [Hall and overloaded intervals](hall-and-overloaded-intervals.md): the interval counts and the failure condition.
 
 ## Proof depends on
 
-None.
+- [Hall intervals characterize bound support for ALLDIFFERENT](hall-interval-bound-support.md): failure and unsupported values are witnessed by intervals.
+- [Support in a Boolean capacity inequality](boolean-capacity-propagation.md): overload fails and a tight capacity forces all other indicators to zero.
+- [Bound propagation through interval thresholds](interval-threshold-bound-propagation.md): containment fixes the indicator to one, and exclusion removes any endpoint inside the interval.
 
 ## Expansion
 
-*Item 1.* Leconte's characterization (obligation not expanded here): if no interval is overloaded, ALLDIFFERENT is range consistent iff every Hall interval has been removed from the domains of the variables whose domains are not contained in it. Without the no-overload hypothesis this fails: $D(X_1)=D(X_2)=\{1\}$, $d=1$, has no Hall interval but no solution. Overload is detected by the inequalities, as noted after the theorem. Let $[a,b]$ be a Hall interval with $H=\{i: D(X_i)\subseteq[a,b]\}$, $|H|=b-a+1$. The reified constraints fix $A_{iab}=1$ for $i\in H$, the inequality for $(a,b)$ becomes tight and fixes $A_{iab}=0$ for $i\notin H$, and the reified constraint then removes $[a,b]$ from $D(X_i)$. Cost: $O(nd^2)$ reified constraints, each woken $O(d)$ times at $O(1)$ cost, plus $O(d^2)$ inequalities of cost $O(n)$ down the branch.
+An overloaded interval contains the domains of more variables than its length, so it has length less than $n$ and is represented. In either form, the membership constraints force the corresponding indicators to one. The capacity inequality then has no support. By the bound-support characterization, if there is no injective choice from the current domain hulls, some interval is overloaded.
 
-*Item 2.* Bounds consistency on a sum of 0/1 variables equals domain consistency; fixing $A_{ilu}=0$ now shrinks a bound of $D(X_i)$ exactly when one bound of the domain meets $[l,u]$, which removes precisely the bounds without bound support. The constraints $B_{il}=1\iff X_i\le l$ occur $O(nd)$ times and are woken $O(d)$ times; the $O(nd^2)$ constraints defining $A_{ilu}$ are woken $O(1)$ times.
+At a nonfailing fixpoint, suppose a current value of $X_i$ has no bound support. The characterization gives a Hall interval containing that value but not containing the whole domain of $X_i$. Its length is less than $n$, because it is filled by variables other than $X_i$. The indicators for those variables are one, so the capacity inequality forces the indicator for $X_i$ to zero. In the range form, the direct membership constraint deletes every value of $D_i$ in the interval, contradicting survival of the unsupported value. In the bounds form, apply the same argument to either endpoint of $D_i$: the threshold constraints delete that endpoint, again contradicting survival. An interval strictly inside the domain hull need not remove any value in the bounds form, because neither endpoint is in it.
 
-The source quotes Leconte's characterization without proof (its pruning half is Lemma 3 of Quimper et al. 2004). The decompositions are propagated by local consistency on Boolean reifications and linear sums, not by unit propagation on clauses.
+In the range form, there are $O(nd^2)$ membership constraints, each woken $O(d)$ times as its integer domain shrinks and its Boolean domain can fix once. In the bounds form, the $O(nd)$ threshold constraints each have $O(d)$ wake-ups, while the $O(nd^2)$ Boolean conjunctions have $O(1)$ wake-ups each. In either form the $O(d^2)$ capacity inequalities contribute $O(nd^2)$ total time.
+
+In the source's Examples 1–2, the initial domains are $[3,4]$, $[1,4]$, $[3,4]$, $[2,5]$, and $\{1\}$, in that order. Excluding the Hall intervals $[1,1]$ and $[3,4]$ from the other variables leaves $X_2=2$ and, in the range form, $D_4=\{2,5\}$. This is an intermediate state: $[2,2]$ is now a Hall interval, so the common fixpoint also removes $2$ from $D_4$. In the bounds form, $[3,4]$ initially removes neither endpoint of $D_4$, but excluding $2$ moves the lower bound into $[3,4]$, so the same interval exclusion then raises it to $5$.
 
 ## Sources
 
-- C. Bessiere, G. Katsirelos, N. Narodytska, C.-G. Quimper and T. Walsh, "Decompositions of all different, global cardinality and related constraints", *Proceedings of the Twenty-First International Joint Conference on Artificial Intelligence (IJCAI 2009)*, 419–423, [https://www.ijcai.org/proceedings/2009/77](https://www.ijcai.org/proceedings/2009/77). Hall intervals, the decompositions (1)–(4), Theorem 1 (range consistency) and Theorem 2 (bounds consistency) with proofs, §3 of arXiv:0905.3755v1, [https://arxiv.org/abs/0905.3755v1](https://arxiv.org/abs/0905.3755v1).
-- M. Leconte, "A bounds-based reduction scheme for constraints of difference", *Constraint-96 International Workshop on Constraint-Based Reasoning* (1996), 19–28, cited by the source for the range consistency characterization (reference as given by Quimper, López-Ortiz, van Beek and Golynski, CP 2004, whose Lemma 3 restates the pruning rule).
+- C. Bessiere, G. Katsirelos, N. Narodytska, C.-G. Quimper, and T. Walsh, “Decompositions of All Different, Global Cardinality and Related Constraints,” [IJCAI 2009](https://www.ijcai.org/proceedings/2009/77), pp. 419–424. [arXiv:0905.3755v1](https://arxiv.org/pdf/0905.3755v1), §2 for consistency and branch-cost conventions; §3, equations (1)–(4), Examples 1–2, and Theorems 1–2 (PDF pp. 2–3).
