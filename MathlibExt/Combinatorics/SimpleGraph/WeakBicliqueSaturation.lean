@@ -168,10 +168,11 @@ private lemma finish_frame (A : Finset L) (B : Finset R) {E : Finset (L × R)}
     fun y hy => known i y (.inr hy), fun x hx y _ => known x y (.inl hx)⟩
 
 omit [Fintype L] [Fintype R] in
-/-- **Immediate completions imply weak bisaturation in every supergraph.** Suppose that
-each missing edge of a finite labeled bipartite graph completes a part-respecting
-$K_{a+1, b+1}$ when added on its own. Any set of additional edges may then be installed
-in succession, starting from any superset of the original seed.
+/-- **Immediate completions reach every finite extension.** Let the two parts be arbitrary,
+not necessarily finite, and let $E\subseteq F$ and $D$ be finite sets of edges. Suppose that
+each edge outside $E$, added to $E$ on its own, completes a part-respecting $K_{a+1, b+1}$.
+Then a finite sequence of such completions leads from $F$ to $F\cup D$. For a finite host,
+the case where $D$ is the set of all edges is completion of $F$ to the full host.
 
 Source: N. Alon, *An Extremal Problem for Sets with Applications to Graph Theory*,
 [§3, pp. 85, 87](https://doi.org/10.1016/0097-3165(85)90048-2), for strong bisaturation
