@@ -27,11 +27,11 @@ polynomial identification criterion is local.
 namespace MathlibExt.Probability.ThreeArmCompoundCore
 open Polynomial
 
-/-- **Histogram of a randomly sized batch in one contaminated arm.**
-With rational coefficients, let $g$ encode a positive integer increment, $a$ the
-subprobability weights of the possible batch sizes, and $z$ a background histogram
-added to every arm. For independent increments, a batch of size $j$ contributes the
-$j$th power of $g$. Their sum and the background give the recorded polynomial. The
+/-- **Recorded polynomial of one arm in a polynomial batch model.**
+With rational coefficients, the record of an arm is the defined polynomial $z+a\circ g$, that
+is $z+\sum_j a_j g^j$ when $a=\sum_j a_j X^j$. In this model $g$ stands for one increment,
+the coefficients $a_j$ for the weights of the batch sizes $j$, and $z$ for a background
+histogram added to every arm; a batch of size $j$ is represented by $g^j$ by definition. The
 formula also applies to signed polynomial weights.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
@@ -50,16 +50,17 @@ private theorem proportional {p q : ℚ[X]} (qp : q ∣ p) (pn : p ≠ 0) (degre
   have a := eq_C_of_natDegree_eq_zero (show f.natDegree=0 by omega)
   exact ⟨f.coeff 0,by rw [eq,←a,mul_comm]⟩
 
-/-- **Three batch arms isolate the unique largest-degree normalized increment law.**
+/-- **Three batch arms isolate the unique largest-degree normalized increment polynomial.**
 Use a rational increment polynomial $g$ equal to zero at zero and one at one. All
 three arms use the same additive histogram; their unknown outer batch polynomials
 are $a,b,c$. Assume the derivatives of $b-a$ and $c-a$ have no common nonconstant
 factor. Compare with any other three batch polynomials and any other common background,
-using an increment $h$ with the same two normalizations. If all three observations
+using an increment $h$ with the same two normalizations. If all three records
 agree, $h'$ divides $g'$, the degree of $h$ is no larger than that of $g$, and equality
 of degrees forces $h=g$. No regularity of either derivative contrast is required of
-the competitor. Thus in a finite law model the data select the maximum primitive support
-endpoint even in the presence of an arbitrary shared additive nuisance histogram.
+the competitor. Thus, within this polynomial model, $g$ is the unique fit of largest degree
+among all normalized increment polynomials that reproduce the three records, whatever the
+shared additive background.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 *Foundations and Trends in Theoretical Computer Science* 7(1–3), published December 2012 version,
