@@ -512,6 +512,9 @@ private theorem identity_transversal_step (T : H.RightTransversal) (h : H) :
   rw [identity_transversal_value]
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv, mul_assoc,
     mul_inv_cancel, mul_one]
+  let t : G := (T.2.equiv (1 : G)).1
+  change t⁻¹ * (h : G) = (t⁻¹ * ((h : G) * t)) * t⁻¹
+  simp only [mul_assoc, mul_inv_cancel, mul_one]
 
 omit [H.FiniteIndex] [DecidableRel (QuotientGroup.rightRel H)] in
 /-- **Shapiro recovers the original one-cocycle class**
