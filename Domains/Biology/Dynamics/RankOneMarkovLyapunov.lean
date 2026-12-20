@@ -255,15 +255,15 @@ private lemma log_limit {p : ℕ} (u v : S → Fin p → ℝ) (i : ℕ → S)
   · simp
 
 /-- For a stationary two-state Markov environment with leaving probabilities
-`s₁, s₂ ∈ (0, 1]` and `s₁ * s₂ < 1`, nonnegative rank-one mean offspring matrices
-with positive individual traces and positive mixed-product trace have almost-sure Lyapunov
-exponent (s₁+s₂)⁻¹[s₂ log t₁+s₁ log t₂+s₁s₂ log(t₁₂/(t₁t₂))], where in the paper's numbering
+`s₁, s₂ ∈ (0, 1]` (the periodic alternating case `s₁ = s₂ = 1` included), nonnegative rank-one
+mean offspring matrices of any size `p` with positive individual traces and positive
+mixed-product trace have almost-sure Lyapunov exponent
+(s₁+s₂)⁻¹[s₂ log t₁+s₁ log t₂+s₁s₂ log(t₁₂/(t₁t₂))], where in the paper's numbering
 t₁=tr M(1), t₂=tr M(2), and t₁₂=tr(M(1)M(2)). The Markov law is specified by all finite-history
-probabilities, including the stationary initial distribution. There are `p > 0` types,
-the environment coordinates are measurable, and the matrix norm is the maximum absolute
-row sum. The product starts at generation 1. For one type, the correction term vanishes
-and the exponent equals the expectation of the logarithm of the scalar mean at time 0,
-identified with its trace.
+probabilities, including the stationary initial distribution. The environment coordinates are
+measurable, and the matrix norm is the maximum absolute row sum. The product starts at
+generation 1. For one type, the correction term vanishes and the exponent equals the expectation
+of the logarithm of the scalar mean at time 0, identified with its trace.
 
 Choose entrywise nonnegative outer factors in each state. The individual traces give positive
 diagonal pairings. The mixed trace is the product of the two nonnegative cross pairings, so
@@ -271,26 +271,22 @@ its positivity makes each cross pairing positive as well. Thus their real logari
 The product of outer products is a product of consecutive pairings times one endpoint
 outer product, whose log norm is uniformly bounded. For the binary environment, center the
 log pairing by solving the two-state Poisson equation. The cylinder law makes the corrected
-increments bounded martingale differences, so their averages vanish almost surely. This
-direct argument also works for a periodic alternating chain. The positive dimension is
-already forced by a positive trace; both original parameter restrictions are retained.
+increments bounded martingale differences, so their averages vanish almost surely.
 
 Source: J. Blath, F. Hermann and M. Slowik, "A branching process model for dormancy
 and seed banks in randomly fluctuating environments", Journal of Mathematical Biology
 (2021), article 17, Definition 2.3, Lemma 3.1 and Corollary 3.2,
 https://doi.org/10.1007/s00285-021-01639-6. -/
-@[deprecated_arg hs₁s₂ _hs₁s₂ (since := "2026-12-14"),
-  deprecated_arg hp _hp (since := "2026-12-14")]
-public theorem rank_one_markov_lyapunov_exponent
+public theorem rank_one_markov_lyapunov_exponent_general
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (s₁ s₂ : ℝ) (hs₁ : 0 < s₁) (hs₁_le : s₁ ≤ 1)
-    (hs₂ : 0 < s₂) (hs₂_le : s₂ ≤ 1) (_hs₁s₂ : s₁ * s₂ < 1)
+    (hs₂ : 0 < s₂) (hs₂_le : s₂ ≤ 1)
     (I : ℕ → Ω → Fin 2) (hI_measurable : ∀ n, Measurable (I n))
     (hI_law : ∀ (n : ℕ) (i : ℕ → Fin 2),
       μ {ω | ∀ k ≤ n, I k ω = i k} =
         ENNReal.ofReal (environmentWeight s₁ s₂ (i 0) *
           ∏ k ∈ Finset.range n, environmentTransition s₁ s₂ (i k) (i (k + 1))))
-    (p : ℕ) (_hp : 0 < p) (M : Fin 2 → Matrix (Fin p) (Fin p) ℝ)
+    (p : ℕ) (M : Fin 2 → Matrix (Fin p) (Fin p) ℝ)
     (hM_nonnegative : ∀ e a b, 0 ≤ M e a b)
     (hM_rank : ∀ e, (M e).rank = 1)
     (hM_trace : ∀ e, 0 < Matrix.trace (M e))
@@ -354,5 +350,51 @@ public theorem rank_one_markov_lyapunov_exponent
       integral_fintype Integrable.of_finite, Fin.sum_univ_two, marg, marg]
     simp [environmentWeight, smul_eq_mul]
 
+
+/-- For a stationary two-state Markov environment with leaving probabilities
+`s₁, s₂ ∈ (0, 1]` and `s₁ * s₂ < 1`, nonnegative rank-one mean offspring matrices
+with positive individual traces and positive mixed-product trace have almost-sure Lyapunov
+exponent (s₁+s₂)⁻¹[s₂ log t₁+s₁ log t₂+s₁s₂ log(t₁₂/(t₁t₂))], where in the paper's numbering
+t₁=tr M(1), t₂=tr M(2), and t₁₂=tr(M(1)M(2)). The Markov law is specified by all finite-history
+probabilities, including the stationary initial distribution. There are `p > 0` types,
+the environment coordinates are measurable, and the matrix norm is the maximum absolute
+row sum. The product starts at generation 1. For one type, the correction term vanishes
+and the exponent equals the expectation of the logarithm of the scalar mean at time 0,
+identified with its trace.
+
+The hypotheses `s₁ * s₂ < 1` and `0 < p` stay only to keep the original statement;
+`rank_one_markov_lyapunov_exponent_general` holds without them.
+
+Source: J. Blath, F. Hermann and M. Slowik, "A branching process model for dormancy
+and seed banks in randomly fluctuating environments", Journal of Mathematical Biology
+(2021), article 17, Definition 2.3, Lemma 3.1 and Corollary 3.2,
+https://doi.org/10.1007/s00285-021-01639-6. -/
+@[deprecated_arg hs₁s₂ _hs₁s₂ (since := "2026-12-14"),
+  deprecated_arg hp _hp (since := "2026-12-14")]
+public theorem rank_one_markov_lyapunov_exponent
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (s₁ s₂ : ℝ) (hs₁ : 0 < s₁) (hs₁_le : s₁ ≤ 1)
+    (hs₂ : 0 < s₂) (hs₂_le : s₂ ≤ 1) (_hs₁s₂ : s₁ * s₂ < 1)
+    (I : ℕ → Ω → Fin 2) (hI_measurable : ∀ n, Measurable (I n))
+    (hI_law : ∀ (n : ℕ) (i : ℕ → Fin 2),
+      μ {ω | ∀ k ≤ n, I k ω = i k} =
+        ENNReal.ofReal (environmentWeight s₁ s₂ (i 0) *
+          ∏ k ∈ Finset.range n, environmentTransition s₁ s₂ (i k) (i (k + 1))))
+    (p : ℕ) (_hp : 0 < p) (M : Fin 2 → Matrix (Fin p) (Fin p) ℝ)
+    (hM_nonnegative : ∀ e a b, 0 ≤ M e a b)
+    (hM_rank : ∀ e, (M e).rank = 1)
+    (hM_trace : ∀ e, 0 < Matrix.trace (M e))
+    (hM_mixed_trace : 0 < Matrix.trace (M 0 * M 1)) :
+    let correction := s₁ * s₂ / (s₁ + s₂) *
+      Real.log (Matrix.trace (M 0 * M 1) /
+        (Matrix.trace (M 0) * Matrix.trace (M 1)))
+    let φ := s₂ / (s₁ + s₂) * Real.log (Matrix.trace (M 0)) +
+      s₁ / (s₁ + s₂) * Real.log (Matrix.trace (M 1)) + correction
+    (∀ᵐ ω ∂μ, Filter.Tendsto
+      (fun n => Real.log ‖meanMatrixProduct M (fun k => I k ω) n‖ / (n : ℝ))
+      Filter.atTop (nhds φ)) ∧
+    (p = 1 → correction = 0 ∧ φ = ∫ ω, Real.log (Matrix.trace (M (I 0 ω))) ∂μ) :=
+  rank_one_markov_lyapunov_exponent_general μ s₁ s₂ hs₁ hs₁_le hs₂ hs₂_le I hI_measurable hI_law
+    p M hM_nonnegative hM_rank hM_trace hM_mixed_trace
 end
 end WantedExt.Biology.RankOneMarkovLyapunovWanted
