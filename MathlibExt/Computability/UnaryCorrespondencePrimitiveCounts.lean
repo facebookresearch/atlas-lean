@@ -113,8 +113,9 @@ not affect this minimum.
 
 Source: J. Erickson, Models of Computation, Fall 2014 lecture, compilation updated 28 December
 2018, Lecture 8, §8.5, Post correspondence problem, p. 5,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This yields an
-explicit shortest-word length for the specified unary instance. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The source poses
+the general correspondence problem; this two-tile unary specialization and its minimum
+length are derived here. -/
 theorem shortest (a b u v : Nat) (pa : 0 < a) (pb : 0 < b) :
     IsLeast {n : Nat | ∃ s : List Bool, s≠[] ∧ s.length=n ∧
       (render a b u v s).1=(render a b u v s).2} (a/a.gcd b+b/a.gcd b) := by
