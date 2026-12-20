@@ -8,43 +8,36 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Languages.LambdaCalculus.References.Syntax
 public import Mathlib.Data.Nat.Notation
 
 /-!
 # The calculus F-omega with type intervals
 
-Stucki and Giarrusso's calculus $F^\omega_{\cdot\cdot}$ extends Girard's $F^\omega$ with a top
-type $\top$ and a bottom type $\bot$, and replaces the kind of proper types by interval kinds
-$A..B$. With dependent arrow kinds $(X{:}J) \to K$ it expresses bounded quantification, bounded
-type operators and singleton kinds. This file gives its syntax (Fig. 1 of the source) and
-records, as one wanted construction, its declarative system (Figs. 3 and 4): the judgments of
-context formation, kind formation, kinding, subkinding, kinded subtyping, kind and type
-equality and typing, whose relation of kinded subtyping poses the subtyping problem.
+The calculus $F^\omega_{\cdot\cdot}$ extends Girard's $F^\omega$ with top and bottom types and
+replaces its kind of proper types by interval kinds $A..B$. Together with dependent arrow kinds
+$(X{:}J) \to K$ these express bounded quantification, bounded type operators and singleton
+kinds. This file gives the syntax and constructs the declarative system.
 
 ## Presentation
 
 Variables are de Bruijn indices into a single context holding both term and type bindings, the
-newest binding at index `0`, as in the source's Agda mechanization. The binders are `Ty.all`,
-`Ty.lam` and `Kind.darr` (in their second argument), and `Tm.lam` and `Tm.tlam` (in their
-body). `Ctx.lookup` shifts a binding found in the context into the scope of the whole context.
-The side condition $X \notin \mathrm{fv}(A)$ of the $\eta$-rules is built into the de Bruijn
-form `.lam J (.app A.shift (.var 0))`.
+newest binding at index `0`. The binders are `Ty.all`, `Ty.lam` and `Kind.darr` (in their second
+argument), and `Tm.lam` and `Tm.tlam` (in their body). `Ctx.lookup` shifts a binding found in
+the context into the scope of the whole context. The side condition $X \notin \mathrm{fv}(A)$
+of the $\eta$-rules is built into the de Bruijn form `.lam J (.app A.shift (.var 0))`.
 
-The judgments are bundled as relations in `Judgments`. `Judgments.Closed` has one field per
-inference rule of Figs. 3 and 4, and the declarative system is the least bundle closed under
-them (`Judgments.IsDeclarativeSystem`), so that each of its relations holds exactly on the
-derivable judgments. The source's figures also show some premises in gray, validity conditions
-that extend the system only temporarily in its proof of validity and are shown there to be
-redundant; the rules below omit them, as the source's declarative system does.
+`Judgments.Closed` expresses the inference rules as implications between relations. To build
+the least closed bundle, `declarativeSystem` takes the intersection of all closed bundles for
+the six judgments other than equality. It defines the two equalities by mutual comparison.
+This works even for the application rule, which uses type equality as a premise: in each
+closed bundle the two comparisons imply equality by ST-AntiSym.
 
 ## References
 
-* Sandro Stucki and Paolo G. Giarrusso, *A Theory of Higher-Order Subtyping with Type
-  Intervals*, Proc. ACM Program. Lang. 5 (ICFP), Article 69 (2021),
-  https://doi.org/10.1145/3473574; extended version arXiv:2107.01883v1, Sections 2 and 3,
-  Fig. 1 (syntax) and Figs. 3 and 4 (the declarative rules).
+* [Sandro Stucki and Paolo G. Giarrusso, *A Theory of Higher-Order Subtyping with Type
+  Intervals* (arXiv:2107.01883v1, Sections 2 and 3, Fig. 1 for syntax and Figs. 3 and 4 for
+  the rules)][stucki2021intervals] (not read; unverified).
 -/
 
 @[expose] public section
@@ -388,22 +381,87 @@ Moreover:
 * the subtyping problem, which asks given $\Gamma$, $A$, $B$ and $K$ whether
   $\Gamma \vdash A \le B : K$ is derivable, is the membership problem of the relation
   `isSubtype` of the system, which by leastness holds exactly on the derivable judgments;
-* the interval kind $A..B$ is inhabited by exactly the proper types between $A$ and $B$
-  (Section 3.1): $\Gamma \vdash C : A..B$ if and only if $\Gamma \vdash C : *$,
+* the interval kind $A..B$ is inhabited by exactly the proper types between $A$ and $B$:
+  $\Gamma \vdash C : A..B$ if and only if $\Gamma \vdash C : *$,
   $\Gamma \vdash A \le C : *$ and $\Gamma \vdash C \le B : *$, where $* = \bot..\top$.
 
-The validity conditions shown in gray in Figs. 3 and 4 are omitted, as in the source's
-declarative system, which shows them redundant.
+The rules used here omit the gray validity premises of Figs. 3 and 4 (not read; unverified).
 
-Source: S. Stucki and P. G. Giarrusso, *A Theory of Higher-Order Subtyping with Type
-Intervals*, Proc. ACM Program. Lang. 5 (ICFP), Article 69 (2021) (arXiv:2107.01883v1),
-Sections 2 and 3, Fig. 1 and Figs. 3 and 4. -/
-def_wanted declarativeSystem :
+Source: [S. Stucki and P. G. Giarrusso, *A Theory of Higher-Order Subtyping with Type
+Intervals* (arXiv:2107.01883v1, Sections 2 and 3, in particular Section 3.1 for interval
+kinds, Fig. 1 and Figs. 3 and 4)][stucki2021intervals] (not read; unverified). -/
+def declarativeSystem :
     {S : Judgments //
       S.IsDeclarativeSystem ∧
       (∀ Γ J K, S.kindEq Γ J K ↔ S.isSubkind Γ J K ∧ S.isSubkind Γ K J) ∧
       (∀ Γ A B K, S.typeEq Γ A B K ↔ S.isSubtype Γ A B K ∧ S.isSubtype Γ B A K) ∧
       (∀ Γ A B C, S.hasKind Γ C (.intv A B) ↔
-        S.hasKind Γ C .star ∧ S.isSubtype Γ A C .star ∧ S.isSubtype Γ C B .star)}
+        S.hasKind Γ C .star ∧ S.isSubtype Γ A C .star ∧ S.isSubtype Γ C B .star)} := by
+  let subkind (Γ : Ctx) (J K : Kind) := ∀ T : Judgments, T.Closed → T.isSubkind Γ J K
+  let subtype (Γ : Ctx) (A B : Ty) (K : Kind) := ∀ T : Judgments, T.Closed → T.isSubtype Γ A B K
+  let S : Judgments := {
+    ctxWf := fun Γ => ∀ T : Judgments, T.Closed → T.ctxWf Γ
+    kindWf := fun Γ K => ∀ T : Judgments, T.Closed → T.kindWf Γ K
+    hasKind := fun Γ A K => ∀ T : Judgments, T.Closed → T.hasKind Γ A K
+    isSubkind := subkind
+    isSubtype := subtype
+    kindEq := fun Γ J K => subkind Γ J K ∧ subkind Γ K J
+    typeEq := fun Γ A B K => subtype Γ A B K ∧ subtype Γ B A K
+    hasType := fun Γ t A => ∀ T : Judgments, T.Closed → T.hasType Γ t A }
+  -- For each rule, interpret its premises and apply that rule in the same closed bundle T.
+  have closed : S.Closed := {
+    c_empty := fun _ h => h.c_empty
+    c_kd := fun g k T h => h.c_kd (g T h) (k T h)
+    c_tp := fun g a T h => h.c_tp (g T h) (a T h)
+    wf_intv := fun a b T h => h.wf_intv (a T h) (b T h)
+    wf_darr := fun j k T h => h.wf_darr (j T h) (k T h)
+    k_var := fun g e T h => h.k_var (g T h) e
+    k_top := fun g T h => h.k_top (g T h)
+    k_bot := fun g T h => h.k_bot (g T h)
+    k_arr := fun a b T h => h.k_arr (a T h) (b T h)
+    k_all := fun k a T h => h.k_all (k T h) (a T h)
+    k_abs := fun j a T h => h.k_abs (j T h) (a T h)
+    k_app := fun a b T h => h.k_app (a T h) (b T h)
+    k_sing := fun a T h => h.k_sing (a T h)
+    k_sub := fun a jk T h => h.k_sub (a T h) (jk T h)
+    sk_intv := fun a b T h => h.sk_intv (a T h) (b T h)
+    sk_darr := fun k j k' T h => h.sk_darr (k T h) (j T h) (k' T h)
+    st_refl := fun a T h => h.st_refl (a T h)
+    st_trans := fun ab bc T h => h.st_trans (ab T h) (bc T h)
+    st_top := fun a T h => h.st_top (a T h)
+    st_bot := fun a T h => h.st_bot (a T h)
+    st_beta₁ := fun a b T h => h.st_beta₁ (a T h) (b T h)
+    st_beta₂ := fun a b T h => h.st_beta₂ (a T h) (b T h)
+    st_eta₁ := fun a T h => h.st_eta₁ (a T h)
+    st_eta₂ := fun a T h => h.st_eta₂ (a T h)
+    st_arr := fun a b T h => h.st_arr (a T h) (b T h)
+    st_all := fun a k ab T h => h.st_all (a T h) (k T h) (ab T h)
+    st_abs := fun a b ab T h => h.st_abs (a T h) (b T h) (ab T h)
+    st_app := fun a e T h => h.st_app (a T h) (h.st_antiSym (e.1 T h) (e.2 T h))
+    st_bnd₁ := fun a T h => h.st_bnd₁ (a T h)
+    st_bnd₂ := fun a T h => h.st_bnd₂ (a T h)
+    st_intv := fun ab T h => h.st_intv (ab T h)
+    st_sub := fun ab jk T h => h.st_sub (ab T h) (jk T h)
+    sk_antiSym := fun jk kj => ⟨jk, kj⟩
+    st_antiSym := fun ab ba => ⟨ab, ba⟩
+    t_var := fun g e T h => h.t_var (g T h) e
+    t_abs := fun a b t T h => h.t_abs (a T h) (b T h) (t T h)
+    t_app := fun s t T h => h.t_app (s T h) (t T h)
+    t_tabs := fun k t T h => h.t_tabs (k T h) (t T h)
+    t_tapp := fun t b T h => h.t_tapp (t T h) (b T h)
+    t_sub := fun t ab T h => h.t_sub (t T h) (ab T h) }
+  have least (T : Judgments) (h : T.Closed) : S.Le T :=
+    ⟨fun _ g => g T h, fun _ _ k => k T h, fun _ _ _ a => a T h, fun _ _ _ jk => jk T h,
+      fun _ _ _ _ ab => ab T h, fun _ _ _ e => h.sk_antiSym (e.1 T h) (e.2 T h),
+      fun _ _ _ _ e => h.st_antiSym (e.1 T h) (e.2 T h), fun _ _ _ t => t T h⟩
+  refine ⟨S, ⟨closed, least⟩, fun _ _ _ => Iff.rfl, fun _ _ _ _ => Iff.rfl, ?_⟩
+  -- In both directions, narrow C to C..C before widening it to the target interval.
+  intro Γ A B C
+  constructor
+  · intro c
+    exact ⟨closed.k_sub (closed.k_sing c) (closed.sk_intv (closed.st_bot c) (closed.st_top c)),
+      closed.st_bnd₁ c, closed.st_bnd₂ c⟩
+  · rintro ⟨c, ac, cb⟩
+    exact closed.k_sub (closed.k_sing c) (closed.sk_intv ac cb)
 
 end Cslib.Languages.LambdaCalculus.FOmegaInt
