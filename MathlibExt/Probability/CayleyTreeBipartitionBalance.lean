@@ -916,7 +916,7 @@ private lemma scaled_limit : Tendsto vscaled atTop (𝓝 (1 / 16)) := by
   exact area hn
 
 open scoped Classical in
-private instance (n : ℕ) : Fintype (Tree n) := Subtype.fintype _
+private instance instFintypeTree (n : ℕ) : Fintype (Tree n) := Subtype.fintype _
 
 private def avg {n} (f : Tree n → ℝ) := (∑ T, f T) / Fintype.card (Tree n)
 
