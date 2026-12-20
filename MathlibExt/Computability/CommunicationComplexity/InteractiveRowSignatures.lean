@@ -34,7 +34,7 @@ def signature {X Y : Type*} : Protocol X Y → X → List Bool
 
 /-- **Count the binary tests controlled by the row holder in the entire tree.**
 Column tests consume communication during an execution but do not take a slot in the
-fixed signature. The count is zero for a constant protocol.
+fixed signature. The count is zero exactly when the tree has no Alice (row-holder) nodes.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 12 exercises, Exercise 6, p. 232 and §12.1, pp. 221–222,
@@ -47,11 +47,6 @@ def slots {X Y : Type*} : Protocol X Y → Nat
 
 private theorem len {X Y : Type*} (p : Protocol X Y) (x : X) : (signature p x).length=slots p := by
   induction p <;> simp [signature,slots, *]; omega
-
-private theorem split {x y a b : List Bool} (h : x ++ a = y ++ b) (len : x.length = y.length) :
-    x=y ∧ a=b := by
-  have e := congrArg (List.take x.length) h; have hl : x=y := by simpa [len] using e
-  subst y; exact ⟨rfl,List.append_cancel_left h⟩
 
 /-- **Distinct output rows force distinct fixed signatures in any interactive protocol.**
 Assume the row-input type is finite and no two rows of the computed Boolean table agree
@@ -71,10 +66,11 @@ theorem diversity {X Y : Type*} [Fintype X] (p : Protocol X Y) (f : X → Y → 
     induction t with
     | output => simp [Protocol.eval]
     | alice g l r il ir =>
-      obtain ⟨v,h⟩ := List.cons.inj e; obtain ⟨a,b⟩ := split h ((len l x).trans (len l z).symm)
+      obtain ⟨v,h⟩ := List.cons.inj e
+      obtain ⟨a,b⟩ := List.append_inj h ((len l x).trans (len l z).symm)
       intro y; cases bit : g z <;> simp [Protocol.eval,v,bit,il a y,ir b y]
     | bob g l r il ir =>
-      obtain ⟨a,b⟩ := split e ((len l x).trans (len l z).symm)
+      obtain ⟨a,b⟩ := List.append_inj e ((len l x).trans (len l z).symm)
       intro y; cases bit : g y <;> simp [Protocol.eval,bit,il a y,ir b y]
   let enc := fun x : X => (⟨signature p x,len p x⟩ : List.Vector Bool (slots p))
   have inj : Function.Injective enc := by
