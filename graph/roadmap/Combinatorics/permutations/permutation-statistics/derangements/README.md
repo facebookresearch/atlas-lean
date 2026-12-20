@@ -1,6 +1,6 @@
 # Derangements
 
-For any type, its derangements are precisely the permutations that send every element to a different element.
+For any type, with no finiteness or nonemptiness assumption, its derangements are precisely the permutations that send every element to a different element. The empty type has exactly one permutation, and it is a derangement because there is no point to fix; a one-element type has exactly one permutation, which fixes its only point, so it has no derangements.
 
 ## Idea
 
