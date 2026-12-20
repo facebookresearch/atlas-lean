@@ -14,6 +14,10 @@ How far can an ordinary derivation be continued as the first coefficient of a mu
 - [Logarithmic integrals of higher derivations](logarithmic-integrals.md) — extends a prescribed sequence while preserving the ideal at every index.
 - [Right composition by a logarithmic sequence preserves the final obstruction](composition-preserves-top-obstruction.md) — the final coefficient changes only by an ideal-preserving operator.
 - [Extending a spaced sequence to just before the next multiple](extending-across-a-gap-between-multiples.md) — arbitrary derivations fill the next gap, and a zero tail preserves logarithmicity.
+- [Positive Hasse–Schmidt coefficients vanish on base scalars](positive-coefficients-vanish-on-scalars.md) — The product identity forces every positive coefficient to kill the image of the base ring.
+- [Each Hasse–Schmidt coefficient has differential order at most its index](coefficient-differential-order.md) — Commutation with multiplication lowers the coefficient indices that occur.
+- [The first nonzero positive index of a Hasse–Schmidt derivation](first-nonzero-coefficient-index.md) — Record where the first nonzero positive coefficient occurs, or infinity if none does.
+- [Composition cannot lower the minimum first nonzero index](first-nonzero-index-of-composition.md) — The composite has zero positive coefficients below the first indices of both factors.
 
 ## Polynomial presentations and early lengths
 
