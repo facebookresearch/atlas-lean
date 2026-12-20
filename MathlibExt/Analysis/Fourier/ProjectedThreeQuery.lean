@@ -148,7 +148,7 @@ private theorem signed (r : K) (h : I → J) (f : (I → Bool) → Bool) (g : (J
   unfold passes; cases f u <;> cases g y <;> cases f v <;> simp [sign] <;> ring
 
 /-- **Exact bias of the projected three-query test.**
-Twice the acceptance probability minus one equals a sum over supports $S$. Each term is the
+Twice the acceptance mass minus one equals a sum over supports $S$. Each term is the
 squared coefficient of $f$ at $S$ times the coefficient of $g$ at the odd-fiber image of $S$,
 weighted by $(1-2\rho)^{|S|}$. For arbitrary sign tables the sum includes the empty support.
 
@@ -192,9 +192,8 @@ private theorem zero_mean (f : (I → Bool) → Bool) (fold : ∀ x, f (fun i �
   rw [expect_neg_distrib] at ht; simp only [coefficient, chi, prod_empty, mul_one]; linarith
 
 /-- **High acceptance of folded tables forces nonempty projected Fourier correlation.**
-If the test accepts with probability at least $1/2+\delta$ and $f(-u)=-f(u)$, the nonempty
-support sum is at least $2\delta$. Folding just $f$ is enough. The bias $\delta$ may be negative;
-$0\le\rho\le1$ is needed for interpreting acceptance as probability, not for the algebra.
+If the acceptance mass is at least $1/2+\delta$ and $f(-u)=-f(u)$, the nonempty support sum is
+at least $2\delta$. Folding just $f$ is enough. The bias $\delta$ may be negative.
 
 Source: Arora and Barak, 8 January 2007 draft, Lemma 19.16, pp. 394–395,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source assumes bifolded tables; the
@@ -227,7 +226,8 @@ theorem passes_long_codes (h : I → J) (b : I) (u : I → Bool) (y : J → Bool
 
 /-- **Exact acceptance of matching dictator long codes under product noise.**
 For a selected coordinate $b$ of the first table, use the coordinate $h(b)$ of the second.
-Uniform query inputs and independent flips of rate $0\le\rho\le1$ give acceptance $1-\rho$.
+Averaging over uniform query inputs with flip weight $\rho$ and keep weight $1-\rho$ gives
+acceptance $1-\rho$ for every $\rho$.
 Summing out every flip except $b$ proves the equality even for a many-to-one projection.
 The finite-sum identity extends algebraically to every $\rho$ in the ordered field.
 
