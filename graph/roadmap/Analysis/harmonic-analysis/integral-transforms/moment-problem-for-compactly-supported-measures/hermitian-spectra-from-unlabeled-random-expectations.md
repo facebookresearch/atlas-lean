@@ -8,40 +8,28 @@ $$ M_k(z)=\int (z-x)^{-k}\,d\mu(x),\qquad k=1,2,\ldots.$$
 
 Call this transform rational if it agrees there, or just for all sufficiently large real $z$, with a rational function. For realizable nonscalar data **the dimension is the least $k$ with $M_k$ rational**, and at that order $1/M_d(z)=\det(zI-A)$. A point mass at $x$ is realized exactly by the scalar operators $xI$, in every positive dimension. More generally, an arbitrary compactly supported probability is realizable in a specified dimension $k$ exactly when $1/M_k$ agrees near infinity with a monic polynomial of degree $k$ having only real roots.
 
-There are two finite-data conclusions. If $d$ is known, the first $d$ nonconstant moments determine the spectrum, and in general $d-1$ do not. If only $d\le D$ is known, take $R=\lfloor(D+1)^2/4\rfloor$. The moments of orders $1$ through $2R-D$ suffice to distinguish all nonscalar realizations under this cap, and to identify a scalar value (not its dimension). The capped count is a sufficient one, not asserted optimal. These statements use exact moments, not finitely many random draws.
+There are two finite-data conclusions. If $d$ is known, the moments of orders $1$ through $d$ determine the spectrum; for each $d\ge1$ there are two Hermitian operators on $\mathbb C^d$ with different spectra whose random expectations have equal moments of orders $1$ through $d-1$. If only $d\le D$ is known, take $R=\lfloor(D+1)^2/4\rfloor$. The moments of orders $1$ through $2R-D$ suffice to distinguish all nonscalar realizations under this cap, and to identify a scalar value (not its dimension). The capped count is a sufficient one, not asserted optimal. These statements use exact moments, not finitely many random draws.
 
 ## Depends on
 
-- [Numerical range](../../../operator-theory/spectral-theory/numerical-range-and-numerical-radius/numerical-range.md): the numerical range records the set of unit-vector expectations. For Hermitian $A$ these are real and switching the inner product arguments does not change them. Here their probability distribution under sphere measure, not just their minimum and maximum, is the datum. Polarization uses labeled values of the quadratic form and is not an inversion of this unlabeled record.
+- [Characteristic polynomial](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md)
 
 ## Proof depends on
 
-- [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md): compact moment determinacy will let us pass back from the transform to the probability law. We first compute the transform, including its order and normalization. Choose an orthonormal eigenbasis and list the eigenvalues $x_1,\ldots,x_d$ with repetitions. Such a basis exists over $\mathbb C$: an eigenvector exists by the characteristic polynomial, its eigenvalue is real by Hermiticity, and its orthogonal complement is invariant; induction finishes. In that basis $X=\sum_j x_j|v_j|^2$. Generate the uniform vector by normalizing a complex Gaussian vector with density $\pi^{-d}\exp(-\sum |g_j|^2)$. Its direction has the invariant sphere law by unitary invariance. By planar polar coordinates the $|g_j|^2$ are independent exponentials of mean one. Dividing them by their sum therefore gives weights $u_j=|v_j|^2$ uniform on the simplex $u_j\ge0,\ \sum_j u_j=1$: the substitution $y_j=t u_j$ in the exponential density has Jacobian $t^{d-1}$ in coordinates $t,u_1,\ldots,u_{d-1}$. Integrating over $t>0$ gives simplex density $(d-1)!$. For $d=1$ the simplex consists of the single weight one. In particular $X$ is constant exactly when all $x_j$ coincide, since any nonconstant linear form on the simplex varies on sets of positive relative volume.
+- [Spectral theorem for normal matrices](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
+- [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md)
 
-For $z>\max_j x_j$, perform the same change of variables in the product integral
+## Expansion
 
-$$\prod_{j=1}^d (z-x_j)^{-1}=\int_{(0,\infty)^d}\exp\!\left(-\sum_{j=1}^d(z-x_j)y_j\right)\,dy.$$
+A good expansion links:
 
-At fixed $u$ the $t$ integral gives $(d-1)!/(z-\sum_j x_j u_j)^d$. The remaining integral is exactly $M_d(z)$, not the Stieltjes transform of the uniform counting measure on the eigenvalues. This proves the determinant identity. Conversely, if $1/M_k$ is a monic real-rooted polynomial of degree $k$, take the diagonal matrix whose entries are its roots with their multiplicities. Its random expectation has the same order-$k$ transform near infinity. For any compact law with moments $m_j$ including $m_0=1$, the convergent expansion there is
-
-$$ M_k(z)=z^{-k}\sum_{j\ge0}\binom{k+j-1}{j}m_j z^{-j}.$$
-
-It follows by expanding $(1-x/z)^{-k}$ uniformly on the support for $|z|$ large. Equal transforms thus give all the same moments, and both compact laws lie in a common compact interval. The linked determinacy theorem makes them identical, proving the range assertion.
-
-**Why a lower order cannot already be rational.** List distinct eigenvalues $\lambda_1<\cdots<\lambda_r$ with multiplicities $m^{*}_1,\ldots,m^{*}_r$, and assume $r>1$. At $z=\lambda_1+t$ the order-$d$ transform has Laurent series
-
-$$ t^{-m^{*}_1}\left(\prod_{i>1}(\lambda_1-\lambda_i)^{-m^{*}_i}\right)\prod_{i>1}\left(1-\frac{t}{\lambda_i-\lambda_1}\right)^{-m^{*}_i}.$$
-
-The constant in parentheses is nonzero. The power-series product has strictly positive coefficient in every nonnegative degree: each factor has positive coefficients and at least one factor is present. In particular the coefficient in degree $m^{*}_1-1$ is nonzero, so the residue of $M_d$ at the smallest eigenvalue does not vanish even when that eigenvalue is repeated. On the other hand $M_j'=-j M_{j+1}$ by differentiation outside the support. If $M_k$ were rational for some $k<d$, a nonzero multiple of its $(d-k)$-th derivative would be the same rational function as $M_d$, since they agree near infinity. A derivative of a rational function has zero residue at every finite pole by its Laurent series. This contradiction proves the minimal-order formula. Higher orders are rational by the same derivative identity. The extracted determinant gives all multiplicities; no eigenbasis is identifiable from a unitary-invariant observation.
-
-**Dimension cap and pole orders.** For a realizable law take the rational $M_D$ at the known cap. It is a nonzero constant multiple of the $(D-d)$-th derivative of the reciprocal determinant. At each distinct root $\lambda_i$ the highest polar term of $M_d$ has nonzero coefficient and differentiates to a nonzero term of exact order $s_i=m^{*}_i+D-d$; lower terms cannot cancel it. There are no other poles. Thus if there are $r>1$ poles, their positions give the eigenvalues and their orders recover
-
-$$d=\frac{rD-\sum_{i=1}^r s_i}{r-1},\qquad m^{*}_i=s_i-D+d.$$
-
-The reduced denominator degree is $\sum s_i=d+r(D-d)\le d(1+D-d)\le R$. This degree bound also holds for the scalar case, which has one pole of order $D$. If two realizable laws under the cap agree in moments through order $2R-D$, their two order-$D$ transforms differ by $O(z^{-2R-1})$ near infinity by the expansion. The product of their reduced denominators has degree at most $2R$; multiplying by it gives a polynomial tending to zero, necessarily the zero polynomial. Consequently $M_D$ is already determined within this rational class by the indicated finite data. Equivalently seek a denominator of degree at most $R$ and a numerator with the prescribed expansion through $z^{-2R}$: an actual model supplies one, and the same argument gives uniqueness as a rational function after cancellation. Apply the pole-order formula or the scalar exception. For arbitrary proposed moments, candidate spectra can instead be constructed for each dimension up to $D$ as below, discarding nonreal roots and checking the entire supplied prefix by the determinant expansion. This tests feasibility of that prefix; it does not certify an unmeasured tail of moments for arbitrary data.
-
-**Known dimension and sharpness.** In the variable $w=1/z$, the power series $H(w)=w^{-d}M_d(1/w)$ has constant term one. Its reciprocal is $\prod_{j=1}^d(1-x_jw)$, a polynomial of degree at most $d$ (possibly lower when zero is an eigenvalue). Truncated series division recovers all its coefficients through degree $d$ from $m_1,\ldots,m_d$. Reversing with the specified degree, $z^d/H(1/z)$, recovers the monic characteristic polynomial, including any zero roots. For necessity take a monic polynomial of degree $d$ with distinct real roots and perturb just its constant term by a sufficiently small nonzero real number. Disjoint short intervals straddling each old root retain opposite signs at their endpoints; hence all $d$ new roots are still real and simple. The two reversed polynomials agree through degree $d-1$ and differ at degree $d$, so their reciprocal series agree through degree $d-1$ as well. The two diagonal Hermitian operators therefore have identical moments of their random expectations through order $d-1$ but different spectra. This also handles $d=1$, when no nonconstant moment is supplied.
+- The unitarily invariant probability on the unit sphere of $\mathbb C^d$: it exists and is unique.
+- For $v$ drawn from that probability, $(|v_1|^2,\ldots,|v_d|^2)$ is uniform on the simplex $\{u_j\ge0,\ \sum_ju_j=1\}$.
+- For a compactly supported real probability with moments $m_j$, the expansion $M_k(z)=\sum_{j\ge0}\binom{k+j-1}{j}m_jz^{-k-j}$ for large real $z$.
+- A derivative of a rational function has zero residue at every pole.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=76), AMS Graduate Studies in Mathematics 157 (2014), §2.1, (2.5), printed p. 64, for the unit-state expectation; §2.2, (2.16)–(2.17), printed p. 67, for the quadratic form and its labeled polarization identity. The simplex transform calculation, recovery of dimension and spectrum, and moment bounds are proved here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=76), AMS Graduate Studies in Mathematics 157 (2014), §2.1, (2.5), printed p. 64, for the unit-state expectation; §2.2, (2.16)–(2.17), printed p. 67, for the quadratic form and its labeled polarization identity.
+
+The main result is derived here.
