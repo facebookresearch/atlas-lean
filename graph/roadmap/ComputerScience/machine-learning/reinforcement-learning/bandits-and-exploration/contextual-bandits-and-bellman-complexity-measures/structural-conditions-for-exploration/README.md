@@ -4,7 +4,10 @@ Structural frameworks and algorithms for exploration with function approximation
 
 - [Bayesian regret of posterior sampling for reinforcement learning](posterior-sampling-for-reinforcement-learning.md)
 - [Bilinear classes: a structural framework for sample-efficient reinforcement learning](bilinear-classes-for-provable-reinforcement-learning.md)
-- [Near-optimal exploration with low inherent Bellman error](learning-with-low-inherent-bellman-error.md)
+- [Linear action-value classes for finite-horizon exploration](linear-action-value-classes.md)
+- [Inherent Bellman error of linear action-value classes](inherent-bellman-error.md)
+- [Uniform confidence, feasibility and regret decomposition for ELEANOR](eleanor-confidence-and-optimism.md)
+- [Regret of ELEANOR with low inherent Bellman error](eleanor-regret.md)
 - [Posterior sampling preserves the conditional model law](posterior-sampling-identity.md) — Exchanges the true model and a posterior draw inside conditional expectations.
 - [Finite-horizon value difference as a sum of Bellman errors](episodic-bellman-error-identity.md) — Compares a fixed policy in two models along trajectories from only one model.
 - [Episode-start confidence sets for rewards and transitions](episodic-reward-transition-confidence-sets.md) — Controls empirical reward means and transition distributions at adaptive visit counts.
