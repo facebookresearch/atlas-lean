@@ -2,6 +2,10 @@
 
 Homological algebra studies abelian categories through projective resolutions and the derived functors they define, such as Tor, together with their additivity.
 
+The [graduate reading guide](curriculum/README.md#development-programme) organizes further
+work on coefficient maps, resolution models, filtered complexes and homology theories around
+the existing chapters, planned nodes and mathematical prerequisites.
+
 - [Complexes and homology](complexes-and-homology/README.md)
 - [Homotopy and derived categories](homotopy-and-derived-categories/README.md)
 - [Resolutions and derived functors](resolutions-and-derived-functors/README.md)
