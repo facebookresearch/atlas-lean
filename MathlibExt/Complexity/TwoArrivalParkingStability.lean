@@ -23,8 +23,9 @@ private theorem twoTerms {I : Type*} [Fintype I] (v : I → ℝ)
 /-- **Almost equal occupied-stall readings force disputed home laws toward two stalls.**
 Two independent arrivals choose home stalls from one probability law on a finite nonempty
 set. Both occupy their homes unless these coincide, when the second uses a fallback stall.
-The fallback probabilities are nonnegative, sum to one in each row and never select the
-same stall. Only the marginal chance that each stall is occupied is measured. If two home
+The fallback probabilities are nonnegative and sum to one in each row; in the arrival model
+they never select the same stall, but the bound below does not need this. Only the marginal
+chance that each stall is occupied is measured. If two home
 laws have total variation $t$, some set of at most two stalls leaves combined home mass
 outside it of at most the sum of the absolute reading errors divided by $t$, when $t>0$.
 In particular, identical readings for distinct home laws force both laws to be supported
@@ -37,7 +38,7 @@ May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent finite-coor
 The fallback stability and the quadratic reading loss are proved here. -/
 theorem two_arrival_parking_stability :
     (∀ {I : Type} [Fintype I] [DecidableEq I] [Nonempty I] (K : I → I → ℝ) (p q : I → ℝ),
-      (∀ i j,0≤K i j) → (∀ i,(∑ j,K i j)=1) → (∀ i,K i i=0) →
+      (∀ i j,0≤K i j) → (∀ i,(∑ j,K i j)=1) →
       (∀ i,0≤p i ∧ 0≤q i) → (∑ i,p i)=1 → (∑ i,q i)=1 →
       let occ := fun (w : I → ℝ) i => 2*w i-w i^2+∑ j,K j i*w j^2
       let t := (∑ i,|p i-q i|)/2; let err := ∑ i,|occ p i-occ q i|
@@ -48,7 +49,7 @@ theorem two_arrival_parking_stability :
         let occ := fun (w : Fin 3 → ℝ) i => 2*w i-w i^2+w (i+2)^2
         (∑ i,|p i-q i|)=2*a ∧ (∑ i,|occ p i-occ q i|)=2*a^2) := by
   constructor
-  · intro I _ _ _ K p q kn km _ nn pm qm occ t err
+  · intro I _ _ _ K p q kn km nn pm qm occ t err
     let d := fun i => p i-q i; let s := fun i => p i+q i
     let up := fun i => max (d i) 0; let dn := fun i => max (-d i) 0
     have split i : up i-dn i=d i ∧ up i+dn i=|d i| := by
