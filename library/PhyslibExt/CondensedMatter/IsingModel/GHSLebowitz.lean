@@ -475,10 +475,6 @@ lemma ghsLFibreMass_pos (β h : ℝ) (q : ConfigSpace V) :
     exact mul_pos (Real.exp_pos _) (Real.exp_pos _)
   · exact Finset.univ_nonempty
 
-lemma ghsLAgreementProb_nonneg (β h : ℝ) :
-    0 ≤ ghsLAgreementProb G β h := fun q =>
-  div_nonneg (ghsLFibreMass_pos G β h q).le (sq_nonneg _)
-
 lemma ghsLAgreementProb_sum_eq_one (β h : ℝ) :
     ∑ q : ConfigSpace V, ghsLAgreementProb G β h q = 1 := by
   have hreindex := ghsL_sum_pair_xnor (V := V)
@@ -928,8 +924,8 @@ lemma ghsL_duplicate_cov_nonpos_of_fibres (β h : ℝ) (o x y : V)
           * isingExp2 G β h (fun a b => tvar a b y) := by
   unfold GHSLebowitzFibreFactorization at hfactor
   have hfkg := ghsL_fkg_antitone_monotone (V := V)
-    (ghsLAgreementProb_nonneg G β h) (ghsLAgreementProb_sum_eq_one G β h)
-    hlattice huu ht
+    (fun q => div_nonneg (ghsLFibreMass_pos G β h q).le (sq_nonneg _))
+    (ghsLAgreementProb_sum_eq_one G β h) hlattice huu ht
   rw [ghsL_isIngExp2_fibre, ghsL_isIngExp2_fibre, ghsL_isIngExp2_fibre]
   simp_rw [hfactor]
   exact hfkg
