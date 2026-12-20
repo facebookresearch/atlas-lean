@@ -11,29 +11,44 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
+/-!
+# Relocating two exceptional ticks under a one-tick cooldown
+
+Interpretation (not stated by the declaration below). A detector skips exactly the tick after
+each report. Independent attempts repeat an odd period: the input $u$, then $2i$ ordinary
+ticks of probability $q$, then the input $v$, then $2(m-i)+1$ ordinary ticks. In periodic
+operation the report probability at a tick of input $p$ is $p(1-r)$ if the preceding report
+probability is $r$. Then $x_i,y_i$ below are the deviations of the report probabilities at the
+two exceptional ticks from the ordinary equilibrium $q/(1+q)$, and the expected period total is
+$(2m+3)q/(1+q)+W_i$. Moving two ordinary ticks from the odd arc to the even arc changes the
+total by $\mathrm{step}_i$. The test file checks this reading on one instance.
+
+Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+May 2021 arXiv edition, opening paragraph of Chapter 8, p. 207, for product distributions
+$\pi_1\otimes\cdots\otimes\pi_n$. The model and its periodic response are set up here.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 
-/-- **A one-tick cooldown orders two exceptional inputs by the parity of their spacing.**
-A detector skips exactly the tick after each report. Independent attempts repeat an
-odd period containing two exceptional tick probabilities $u,v$ and $2m+1$ ordinary
-ticks of probability $q$. Arrange the even arc to contain $2i$ ordinary ticks and the
-odd arc to contain $2(m-i)+1$. In periodic operation the report probability at a tick of
-input $p$ is $p(1-r)$ if the preceding report probability is $r$. The displayed $x,y$
-are the deviations at the exceptional ticks from the ordinary equilibrium $q/(1+q)$;
-$W$ is the expected period total minus the corresponding constant baseline. Moving two
-ordinary ticks from the odd arc to the even arc increases the total exactly when both
-exceptional inputs lie on the same strict side of $q$, leaves it unchanged exactly when
-one equals $q$, and otherwise decreases it. The magnitude of this one-step response
-falls strictly until $i=\lfloor m/2\rfloor$ and then rises strictly unless one exception
-is ordinary. For $m\ge2$ this least move has a positive initial index below $m$.
-The algebraic ordering allows any positive $u,v$; for a detector take
-$u,v\le1$. Both adjacency and a single intervening ordinary tick are included.
+/-- **Signs and least magnitude of the steps of a closed form in two exceptional inputs.**
+Let $m\ge2$ be a natural number and $q,u,v$ reals with $0<q<1$, $u>0$, $v>0$. For natural
+$i$ put $A_i=q^{2i}$, $B_i=q^{2(m-i)+1}$ (truncated subtraction), $K=(1+q)(1+uvq^{2m+1})$,
+$d=(u-q)(v-q)$,
+$$x_i=\frac{u-q+uB_i(v-q)}{K},\quad y_i=\frac{v-q-vA_i(u-q)}{K},\quad
+W_i=\frac{x_i(1+qA_i)+y_i(1-qB_i)}{1+q},$$
+and $\mathrm{step}_i=W_{i+1}-W_i$. Write $h=\lfloor m/2\rfloor$. Then:
+1. for every $i\le m$ and all reals $a,b$, the equations $a=(u-q)/(1+q)+uB_ib$ and
+   $b=(v-q)/(1+q)-vA_ia$ hold if and only if $a=x_i$ and $b=y_i$;
+2. for every $i<m$, $\mathrm{step}_i$ is positive, zero or negative exactly when $d$ is;
+3. if $d\ne0$, then for every $i<m-1$, $|\mathrm{step}_{i+1}|<|\mathrm{step}_i|$ if and only
+   if $i<h$, and $|\mathrm{step}_i|<|\mathrm{step}_{i+1}|$ if and only if $h\le i$;
+4. if $d\ne0$, then $0<h<m$ and $|\mathrm{step}_h|<|\mathrm{step}_i|$ for every $i<m$ with
+   $i\ne h$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent input attempts conditional
-on clock phase. The periodic response and least consequential relocation of the exceptional
-ticks are proved here. -/
+May 2021 arXiv edition, opening paragraph of Chapter 8, p. 207, for product distributions
+$\pi_1\otimes\cdots\otimes\pi_n$. The theorem is proved here. -/
 theorem cooldown_arc_relocation (m : ℕ) (hm : 2 ≤ m) (q u v : ℝ) (hq : q ∈ Set.Ioo (0 : ℝ) 1)
     (pu : 0 < u) (pv : 0 < v) :
     let A := fun i : ℕ => q^(2*i); let B := fun i : ℕ => q^(2*(m-i)+1)
