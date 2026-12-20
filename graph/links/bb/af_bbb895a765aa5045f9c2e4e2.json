@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/one-vector/state-gnsmap-apply.md"}], "id": "af_bbb895a765aa5045f9c2e4e2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveContinuousLinearMap.stateGNSMap_apply"}}]}

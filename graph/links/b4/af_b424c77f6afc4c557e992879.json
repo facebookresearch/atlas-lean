@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/relative-pushout-pasting/old-corner-condition.md"}], "id": "af_b424c77f6afc4c557e992879", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.RelativePushoutPasting.Data.oldCornerCondition"}}]}

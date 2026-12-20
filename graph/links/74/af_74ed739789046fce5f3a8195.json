@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/norms-traces-and-discriminants/mul-mod-linear/mul-mod-linear.md"}], "id": "af_74ed739789046fce5f3a8195", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Polynomial.mulModLinear"}}]}

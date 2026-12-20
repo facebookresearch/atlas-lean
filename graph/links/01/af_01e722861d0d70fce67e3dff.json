@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/k-d-tree/preprocess-work-le.md"}], "id": "af_01e722861d0d70fce67e3dff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KdTree.Planar.preprocess_work_le"}}]}

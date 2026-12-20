@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/bounded-diagram-profile/of-bounds.md"}], "id": "af_7d210d32f91ff428cc2c2e86", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.BoundedDiagramProfile.of_bounds"}}]}

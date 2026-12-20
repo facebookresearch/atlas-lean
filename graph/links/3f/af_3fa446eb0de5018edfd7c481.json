@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/banach-algebras-and-functional-calculus/non-unital-gelfand/is-compact-norm-superlevel.md"}], "id": "af_3fa446eb0de5018edfd7c481", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeakDual.CharacterSpace.isCompact_norm_superlevel"}}]}

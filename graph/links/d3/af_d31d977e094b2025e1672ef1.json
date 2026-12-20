@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/finite-words/universal-hitting-sets-of-words/is-de-bruijn-walk.md"}], "id": "af_d31d977e094b2025e1672ef1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.UniversalHittingSet.IsDeBruijnWalk"}}]}

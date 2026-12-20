@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/exists-mul-eq-mul-of-mul-self-eq.md"}], "id": "af_920f193728417a368da00caa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.exists_mul_eq_mul_of_mul_self_eq"}}]}

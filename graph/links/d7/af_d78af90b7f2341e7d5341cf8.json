@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/coherence/balanced-bar-comparison-homology-map-eq.md"}], "id": "af_d78af90b7f2341e7d5341cf8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RingHomInduction.balancedBarComparisonHomologyMap_eq_nativeFreeBarMap"}}]}

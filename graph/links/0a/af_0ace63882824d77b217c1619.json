@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/configuration-spaces-for-motion-planning/c-obs-mono.md"}], "id": "af_0ace63882824d77b217c1619", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.cObs_mono"}}]}

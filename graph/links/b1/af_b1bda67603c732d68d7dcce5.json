@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/sample-complexity-and-exploration/pac-and-generative-planning/absorbing-state-mdp-lemma.md"}], "id": "af_b1bda67603c732d68d7dcce5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.absorbing_state_lemma"}}]}

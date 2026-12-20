@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/inverse-homomorphic-images-of-regular-languages/alphabet-preimage-to-syntactic.md"}], "id": "af_ed0cf212fd16ae1f29df4a17", "object": [{"location": {"declaration": "Cslib.Language.alphabetPreimageToSyntactic"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/hierarchy-theorems-and-barriers/forrelation-and-bqp-versus-ph/forrelation-eq-walsh-sum.md"}], "id": "af_0b9655c4d5de6c9cf0e84db3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complexity.forrelation_eq_walsh_sum"}}]}

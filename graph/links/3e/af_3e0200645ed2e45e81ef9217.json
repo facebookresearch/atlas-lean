@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/martingales/optimal-stopping/prophet-inequalities/single-threshold-reward-strict-cutoff-bo.md"}], "id": "af_3e0200645ed2e45e81ef9217", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.single_threshold_reward_strict_cutoff_bound"}}]}

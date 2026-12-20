@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/has-type-let-id-app-id.md"}], "id": "af_f72df5f58dc44d133f87c1c1", "object": [{"location": {"declaration": "Cslib.HindleyMilner.hasType_let_id_app_id"}}]}

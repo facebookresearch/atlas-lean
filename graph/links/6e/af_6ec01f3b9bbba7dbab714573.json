@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/williams-xu-xu-zhou2024-strict-lower.md"}], "id": "af_6ec01f3b9bbba7dbab714573", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.DualMatrixMultiplicationBoundsWanted.williamsXuXuZhou2024StrictLower"}}]}

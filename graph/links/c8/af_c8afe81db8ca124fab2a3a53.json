@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/instrumental-variables-identification-of-the-loc/wald-estimand-eq-of-map-eq.md"}], "id": "af_c8afe81db8ca124fab2a3a53", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Causality.waldEstimand_eq_of_map_eq"}}]}
