@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.BigOperators
+public import CSLibExt.Computability.Decidability.WangTiles
 import Mathlib.Tactic
 
 /-! # Row transfers for fixed-orientation colored tiles -/
@@ -17,22 +18,12 @@ import Mathlib.Tactic
 @[expose] public section
 namespace TileTransfer
 
-/-- **Colors on the four oriented edges of a tile type.**
-A catalogue maps each reusable type identifier to such a record. Distinct type identifiers
-remain distinguishable placements even when all four recorded colors coincide.
-
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-§6.5.3, framed domino game, pp. 222–223,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. These are the four
-fixed-orientation tile edge labels from the framed game. -/
-structure Colors (C : Type*) where
-  west : C
-  east : C
-  north : C
-  south : C
+open Cslib.Decidability
 
 /-- **List the rows that fit the incoming color vector and both side colors.**
-Use positive width $k+1$. A row assigns one catalogue identifier to each column. Test its
+Use positive width $k+1$. A catalogue maps each tile identifier in `T` to a Wang tile; distinct
+identifiers count as distinct placements even when their four edge colors coincide. A row
+assigns one catalogue identifier to each column. Test its
 first and last outside edges and all $k$ internal horizontal seams; its bottom colors will
 be passed as the incoming vector for the next row.
 
@@ -40,7 +31,7 @@ Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 Aug
 §6.5.3, framed domino game, pp. 222–223,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. These are the
 source's adjacency and frame conditions local to a single row. -/
-def rows {T C : Type*} [Fintype T] [DecidableEq C] (cat : T → Colors C) (k : Nat)
+def rows {T C : Type*} [Fintype T] [DecidableEq C] (cat : T → WangTile C) (k : Nat)
     (side : C × C) (top : Fin (k + 1) → C) : Finset (Fin (k + 1) → T) :=
   Finset.univ.filter fun r => (cat (r 0)).west=side.1 ∧ (cat (r (Fin.last k))).east=side.2 ∧
     (∀ i, (cat (r i)).north=top i) ∧ ∀ j : Fin k, (cat (r j.castSucc)).east=(cat (r j.succ)).west
@@ -54,7 +45,7 @@ Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 Aug
 §6.5.3, framed domino game, pp. 222–223,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This enumeration
 counts solutions of a fixed-width rectangular version of the frame. -/
-def ways {T C : Type*} [Fintype T] [DecidableEq C] (cat : T → Colors C) (k : Nat) :
+def ways {T C : Type*} [Fintype T] [DecidableEq C] (cat : T → WangTile C) (k : Nat) :
     List (C × C) → (Fin (k + 1) → C) → (Fin (k + 1) → C) → Nat
   | [],a,b => if a=b then 1 else 0
   | s::ss,a,b => ∑ r ∈ rows cat k s a, ways cat k ss (fun i => (cat (r i)).south) b
@@ -71,7 +62,7 @@ Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 Aug
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The book describes a
 framed tiling decision problem. The row-count formula and rectangular strip composition are
 supplied here, not attributed as a complexity bound. -/
-theorem cut {T C : Type*} [Fintype T] [Fintype C] [DecidableEq C] (cat : T → Colors C) (k : Nat)
+theorem cut {T C : Type*} [Fintype T] [Fintype C] [DecidableEq C] (cat : T → WangTile C) (k : Nat)
     (left right : List (C × C)) (a b : Fin (k + 1) → C) (s : C × C) :
     ways cat k (left++right) a b = ∑ mid, ways cat k left a mid * ways cat k right mid b ∧
     ways cat k [s] a b =
