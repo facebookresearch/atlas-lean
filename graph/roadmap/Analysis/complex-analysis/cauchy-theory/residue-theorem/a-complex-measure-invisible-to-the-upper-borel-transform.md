@@ -15,6 +15,15 @@ Here the same measure is used in both half-planes.
 - [Residue theorem for a simple closed curve](two-pi-i-inv-mul-curve-integral-eq-finsu-2.md)
 - [ML estimate for contour integrals](../contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page for complex measures with an integrable density $g$ with respect to Lebesgue measure: the total variation is $\int|g|\,dt$, and $\int f\,d\mu=\int fg\,dt$ for bounded Borel $f$;
+- a page for the limit $\lim_{R\to\infty}\int_{-R}^R(t-w)^{-1}\,dt=i\pi\operatorname{sgn}(\operatorname{Im}w)$ for non-real $w$;
+- a page for the partial-fraction decomposition of $(t-i)^{-2}(t-z)^{-1}$ for $z\ne i$;
+- the [Dominated convergence theorem](../../../../MeasureTheory/integration/dominated-convergence-theorem/README.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=140), AMS Graduate Studies in Mathematics 157 (2014), §3.4, printed p. 128: Problem 3.29 for the Borel transform $\int(t-z)^{-1}\,d\mu(t)$ of a complex measure, on both half-planes, and Problem 3.30 for the density $(t-i)^{-2}$. The main result is derived here.
