@@ -254,8 +254,9 @@ The dimensions need not be equal and neither characteristic polynomial is requir
 Source: K. Matthews, *MP274 Lecture Notes* (1991), “Various Applications of Rational Canonical
 Forms,” [§7.1, Theorem 7.1, p. 131](http://www.numbertheory.org/courses/MP274/applic.pdf#page=1),
 for the two-space gcd-degree formula in terms of invariant factors. Matthews attributes this
-theorem to Cecioni (1908) and Frobenius (1910). Allowing arbitrary finite cyclic presentations
-with nonzero moduli, without a divisibility ordering, and permitting empty lists is derived here. -/
+theorem to Cecioni (1908) and Frobenius (1910). Matthews's proof sketch (pp. 132-133) computes
+the dimension block by block from the two cyclic decompositions and does not use the divisibility
+ordering. The quotient-module form, with nonzero moduli that need not be monic, is derived here. -/
 public theorem finrank_sylvesterKer_eq_sum_natDegree_gcd [DecidableEq K] (A : End K V)
     (B : End K W) {m n : ℕ} (f : Fin m → K[X]) (g : Fin n → K[X])
     (hf : ∀ i, f i ≠ 0) (hg : ∀ j, g j ≠ 0)
