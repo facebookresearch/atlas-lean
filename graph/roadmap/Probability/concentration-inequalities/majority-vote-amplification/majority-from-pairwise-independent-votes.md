@@ -18,7 +18,7 @@ Each $X_i$ has variance at most $1/4$, and pairwise independence makes the varia
 
 ## Proof depends on
 
-- [Chebyshev's inequality](../../moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Chebyshev's inequality](../../moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 - [Variance of the sample mean under pairwise independence](../../laws-of-large-numbers/variance-sample-mean-of-pairwise.md)
 
 ## Sources

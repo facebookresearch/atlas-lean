@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/fisher-s-decomposition-of-genetic-variance/cov-half-sibs-multi.md"}], "id": "af_28cfdbc5c4159833679d4fee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.FisherMultilocus.covHalfSibsMulti"}}]}

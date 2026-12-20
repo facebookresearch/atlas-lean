@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/boundary-lifting/lower-component-left.md"}], "id": "af_9a72cb8937bbe2a3376b72f8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.LatchingLift.lowerComponent_left"}}]}

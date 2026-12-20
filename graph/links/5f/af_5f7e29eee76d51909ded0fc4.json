@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/homothetic-complex-period-lattices/weierstrass-p-scale.md"}], "id": "af_5f7e29eee76d51909ded0fc4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.weierstrassP_scale"}}]}

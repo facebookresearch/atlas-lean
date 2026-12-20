@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-exact-potential-potential.md"}], "id": "af_76cc6c41308bfa3a14bb2cb1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.CongestionGame.isExactPotential_potential"}}]}

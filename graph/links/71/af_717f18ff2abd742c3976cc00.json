@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/accessible-and-presentable-categories/functor-presentability/component-cone-is-limit.md"}], "id": "af_717f18ff2abd742c3976cc00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Presentable.FunctorPresentability.componentConeIsLimit"}}]}

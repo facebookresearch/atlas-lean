@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/mechatronics/actuator-torque-limits-along-a-prescribed-path.md"}], "id": "af_5d4cf84cd43bceb5d12b5778", "object": [{"location": {"declaration": "MathlibExt.Physics.joint_torque_limits_path_acceleration"}}]}

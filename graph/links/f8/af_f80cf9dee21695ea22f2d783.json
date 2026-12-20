@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/housing-markets/forced-housing-price-iff.md"}], "id": "af_f80cf9dee21695ea22f2d783", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.HousingMarket.forced_housing_price_iff"}}]}

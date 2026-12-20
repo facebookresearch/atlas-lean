@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-and-constructions/closure-properties-of-regular-languages/shuffle-2.md"}], "id": "af_7a4086f8420cf5a795594b0f", "object": [{"location": {"declaration": "Cslib.Language.IsRegular.shuffle"}}]}

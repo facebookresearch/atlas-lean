@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/symbolic-protocol-analysis-and-intruder-models/symbolic-protocol-analysis/one-step-iff.md"}], "id": "af_f04cbdc93dbd1c3d9fbaf617", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Protocols.DolevYao.oneStep_iff"}}]}

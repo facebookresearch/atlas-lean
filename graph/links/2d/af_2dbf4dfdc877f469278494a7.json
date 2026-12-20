@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/operator-splitting/lie-coefficient.md"}], "id": "af_2dbf4dfdc877f469278494a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Algebra.OperatorSplittingError.lieCoefficient"}}]}

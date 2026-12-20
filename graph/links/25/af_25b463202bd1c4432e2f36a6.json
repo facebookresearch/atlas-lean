@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/top-level-listsort-termination-and-safety/list-sort-impl-safety-post.md"}], "id": "af_25b463202bd1c4432e2f36a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.ListSortImplSafetyPost"}}]}

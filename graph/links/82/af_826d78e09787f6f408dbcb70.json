@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/rolewicz-backward-shifts/dense-periodic-points-of-one-lt-norm.md"}], "id": "af_826d78e09787f6f408dbcb70", "object": [{"location": {"declaration": "MathlibExt.Analysis.FunctionalAnalysis.RolewiczPeriodic.dense_periodicPoints_of_one_lt_norm"}}]}

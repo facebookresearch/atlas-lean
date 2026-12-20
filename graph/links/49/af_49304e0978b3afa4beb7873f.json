@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/maximum-likelihood-rearrangement-distance/set-likelihood.md"}], "id": "af_49304e0978b3afa4beb7873f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.RearrangementWalkLikelihood.setLikelihood"}}]}

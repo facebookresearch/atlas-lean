@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/golden-ratio-base/lucas-even-sub-one-lt.md"}], "id": "af_40e22c6a3fd7b6c03a6f1cf7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.BasePhiLucasPowers.lucas_even_sub_one_lt"}}]}

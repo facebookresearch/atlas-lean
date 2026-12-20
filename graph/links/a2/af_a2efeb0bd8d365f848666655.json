@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/digit-properties/leading-one-densities/begins-with-one-dirichlet-density.md"}], "id": "af_a2efeb0bd8d365f848666655", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.beginsWithOne_dirichlet_density"}}]}

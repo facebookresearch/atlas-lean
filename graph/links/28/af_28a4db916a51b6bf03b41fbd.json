@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/van-kampen/seifert-van-kampen-fundamental-groupoid.md"}], "id": "af_28a4db916a51b6bf03b41fbd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Topology.Homotopy.VanKampenWanted.seifert_vanKampen_fundamentalGroupoid_universalProperty"}}]}

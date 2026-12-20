@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/randomized-algorithms/karger-stein-recursive-contraction/is-cut-of-mem-fast-cut.md"}], "id": "af_2b4fbbab78928281b6e3f388", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Karger.isCut_of_mem_fastCut"}}]}

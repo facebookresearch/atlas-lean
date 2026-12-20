@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/quantum-statistics-and-fluctuations/wien-density.md"}], "id": "af_ef0004c98685207b312d5601", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Thermodynamics.BlackBodyEnergyFluctuations.wienDensity"}}]}

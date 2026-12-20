@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/expected-payoff-comp-perm.md"}], "id": "af_39dfdb8340dc060d51476104", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.IsPlayerSymmetric.expectedPayoff_comp_perm"}}]}

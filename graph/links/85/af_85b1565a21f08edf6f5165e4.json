@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/causal-inference/standardized-selection/pearson-ratio-eq-zero-of-covariance-eq-z.md"}], "id": "af_85b1565a21f08edf6f5165e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.pearsonRatio_eq_zero_of_covariance_eq_zero"}}]}

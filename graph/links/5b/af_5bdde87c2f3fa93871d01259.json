@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/network-design-and-routing/chinese-postman-for-mixed-graphs/step-ends.md"}], "id": "af_5bdde87c2f3fa93871d01259", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.ChinesePostmanMixedGraphs.stepEnds"}}]}

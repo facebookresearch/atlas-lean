@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/welfare-eq-sum-utility-add-revenue.md"}], "id": "af_79ef7391184b1b32a5abfa62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.GameTheory.SingleMinded.welfare_eq_sum_utility_add_revenue"}}]}

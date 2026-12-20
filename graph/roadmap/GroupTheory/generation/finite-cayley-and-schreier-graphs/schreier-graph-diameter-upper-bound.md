@@ -15,13 +15,13 @@ $$\mathrm{diam}(\mathrm{Sch}(G, H, S)) \le \mathrm{diam}(\mathrm{Cay}(G, S)).$$
 ## Depends on
 
 - [Undirected Schreier coset multigraph of a finite group](schreier-coset-graph.md)
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 - [Diameter and uniform eccentricity of a finite Cayley graph](cayley-graph-distance-and-word-length.md)
 
 ## Proof depends on
 
 - [Undirected Schreier coset multigraph of a finite group](schreier-coset-graph.md)
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
+- [Regular Cayley graph](../../../Probability/random-walks/recurrence-and-walks-on-graphs-and-groups/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 - [Diameter and uniform eccentricity of a finite Cayley graph](cayley-graph-distance-and-word-length.md)
 - [Connected components and connectedness criterion for finite Cayley graphs](cayley-graph-connectedness-criterion.md)
 

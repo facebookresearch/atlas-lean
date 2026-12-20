@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/kernel-sequence/quasi-iso-g-iff.md"}], "id": "af_c24b559a8dd3c7f4e85c04d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ShortComplex.ShortExact.quasiIso_g_iff"}}]}

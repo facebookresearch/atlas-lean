@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/cnf-sat-to3-iff.md"}], "id": "af_71dce92ad679684ecbb6229f", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.cnfSat_to3_iff"}}]}

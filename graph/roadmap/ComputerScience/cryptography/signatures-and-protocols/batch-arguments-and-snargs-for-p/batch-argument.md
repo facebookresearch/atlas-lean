@@ -4,7 +4,7 @@ A *non-interactive batch argument (BARG)* for circuit satisfiability, $\mathrm{S
 
 ## Depends on
 
-- [Interactive arguments](../zero-knowledge-and-arguments/interactive-arguments.md)
+- [Interactive arguments](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/interactive-arguments.md)
 
 ## Sources
 

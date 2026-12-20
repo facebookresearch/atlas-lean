@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/parity-games/disjoint-attractor.md"}], "id": "af_81195288a5bf72afbfe9e64b", "object": [{"location": {"declaration": "Cslib.Games.ParityGame.IsTrap.disjoint_attractor"}}]}

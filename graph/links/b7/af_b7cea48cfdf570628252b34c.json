@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/six-degree-of-freedom-flight-dynamics-trim-and-l/norm-of-lp-le-norm-le-two-mul.md"}], "id": "af_b7cea48cfdf570628252b34c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.FlightPlant.norm_ofLp_le_norm_le_two_mul"}}]}

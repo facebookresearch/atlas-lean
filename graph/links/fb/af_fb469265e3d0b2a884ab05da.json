@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/matrix-mechanisms/max-column-l2-norm.md"}], "id": "af_fb469265e3d0b2a884ab05da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.maxColumnL2Norm"}}]}

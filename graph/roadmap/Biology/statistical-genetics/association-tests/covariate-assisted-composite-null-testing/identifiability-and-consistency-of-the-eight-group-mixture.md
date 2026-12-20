@@ -33,7 +33,7 @@ Without a shape restriction a two-component mixture with a uniform null is not i
 ## Depends on
 
 - [Covariate-assisted local FDR for replicability](covariate-assisted-replicability-lfdr.md)
-- [Hellinger distance](../../../../Probability/convergence-of-measures/hellinger-distance/hellinger-dist.md)
+- [Hellinger distance](../../../../Probability/convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist.md)
 
 ## Sources
 

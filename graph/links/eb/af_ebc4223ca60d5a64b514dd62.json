@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-10/flux-port-sign-bridge/reversed-port-sign-breaks-injection.md"}], "id": "af_ebc4223ca60d5a64b514dd62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.FluxPortSignBridge.reversedPortSign_breaks_injection"}}]}

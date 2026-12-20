@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/range-tree/pairwise-to-list.md"}], "id": "af_dd2641dad515b456de512b08", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RangeTree.Valid.pairwise_toList"}}]}

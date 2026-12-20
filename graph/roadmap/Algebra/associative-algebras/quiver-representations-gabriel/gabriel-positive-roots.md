@@ -4,10 +4,10 @@ Let $k$ be a field, and let $Q$ be any orientation of a diagram of type $A_n$, $
 
 ## Depends on
 
-- [Finite Quiver](../../../AlgebraicGeometry/not-yet-classified/quiver-git/finite-quiver.md)
-- [Representations](../../../CategoryTheory/not-yet-classified/derived-quiver-stability/representations.md)
+- [Finite Quiver](../../../AlgebraicGeometry/group-schemes/torsors-and-quotients/quiver-git/finite-quiver.md)
+- [Representations](../../../CategoryTheory/triangulated-categories/derived-quiver-stability/representations.md)
 - [Indecomposable quiver representations](indecomposable.md)
-- [Dimension Vector](../../../CategoryTheory/not-yet-classified/derived-quiver-stability/dimension-vector.md)
+- [Dimension Vector](../../../CategoryTheory/triangulated-categories/derived-quiver-stability/dimension-vector.md)
 - [Classification of the simply laced Dynkin diagrams](dynkin-diagrams.md)
 - [Positive roots in the vertex lattice](positive-roots.md)
 
