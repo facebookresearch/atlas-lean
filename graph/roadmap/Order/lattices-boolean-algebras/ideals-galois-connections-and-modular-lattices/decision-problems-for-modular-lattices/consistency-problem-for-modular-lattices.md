@@ -7,7 +7,7 @@ No algorithm decides, for a conjunction of lattice equations, whether it has a n
 - (I) $\mathrm L(V) \in \mathcal Q\mathcal C$ for some vector space $V$ of infinite dimension;
 - (II) for every $0 < d < \aleph_0$ there are a division ring $F$ of characteristic not dividing $d + 1$ and an $F$-vector space $V$ of dimension $4d$ with $\mathrm L(V) \in \mathcal Q\mathcal C$.
 
-**Theorem (Herrmann, Tsukamoto and Ziegler).** The consistency problem is unsolvable for every class $\mathcal C$ of [modular lattices](../modular-lattice.md), with or without bounds, that satisfies (I), or that is contained in $\mathcal Q\mathcal M_f$ and satisfies (II). In the bounded case unsolvability persists in every expansion of $\mathcal C$ by further operations (Theorem 8 of the source).
+**Theorem (Herrmann, Tsukamoto and Ziegler).** The consistency problem is unsolvable for every class $\mathcal C$ of [modular lattices](../modularity-of-a-lattice/modular-lattice.md), with or without bounds, that satisfies (I), or that is contained in $\mathcal Q\mathcal M_f$ and satisfies (II). In the bounded case unsolvability persists in every expansion of $\mathcal C$ by further operations (Theorem 8 of the source).
 
 The problem remains unsolvable when restricted to conjunctions of equations in $5$ variables (Corollary 9).
 
@@ -15,7 +15,7 @@ This applies to the class of all modular lattices, to the class of all finite mo
 
 ## Depends on
 
-- [Modular lattice](../modular-lattice.md)
+- [Modular lattice](../modularity-of-a-lattice/modular-lattice.md)
 - [Submodule](../../../../Algebra/modules/submodule.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
