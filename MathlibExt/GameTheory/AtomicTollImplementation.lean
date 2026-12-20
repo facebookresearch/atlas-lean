@@ -25,10 +25,12 @@ authors' 13 December 2016 edition, Exercise 8.10 and Figure 8.12, p. 168, use tw
 travelers, upper delay equal to load and lower delay two. The affine objective is defined here. -/
 def cost (n a b c k : ℝ) := k * (a * k + b) + (n - k) * c
 
-/-- **Individual stability at a specified toll schedule.** At integer load $k$ on the
-variable route, any current user pays its current delay plus the tariff at $k$. A traveler
-currently on the constant route would face the delay and tariff at $k+1$ after joining.
-The inequalities allow indifferent travelers to stay, and require only available deviations.
+/-- **Individual stability at a specified toll schedule.** There are $n$ unit travelers; the
+variable route has delay $ak+b$ at load $k$ and the other route has constant delay $c$, and
+$t$ is the toll schedule on the variable route. A natural load $k$ is stable when $k\le n$,
+$ak+b+t(k)\le c$ if $k>0$ (no user of the variable route gains by leaving), and
+$c\le a(k+1)+b+t(k+1)$ if $k<n$ (no other traveler gains by joining). The inequalities are
+weak, so indifferent travelers stay.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 8.10, p. 168, asks for equilibria without
@@ -72,8 +74,7 @@ theorem implement (n k : ℕ) (a b c : ℝ) (ha : 0 ≤ a) :
 /-- **Constant toll interval for an interior target.** Suppose $0<k<n$, the variable route
 has slope $a>0$ and offset $b$, and the other delay is $c$. A flat tariff $t$ supports $k$
 exactly on $[c-b-a(k+1),c-b-ak]$. It implements $k$ as the only stable load precisely in the
-open interval. At a boundary an adjacent integer load is also stable, including load zero or
-$n$ if the target is next to an endpoint.
+open interval. At either endpoint the target is stable but not uniquely so.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 8.10, p. 168, asks about multiple equilibria
@@ -89,6 +90,8 @@ theorem flat_tariff (n k : ℕ) (a b c t : ℝ) (ha : 0 < a) (hk : 0 < k) (kn : 
     · rintro ⟨_, x, y⟩; exact ⟨by linarith [y kn], by linarith [x hk]⟩
     · rintro ⟨x, y⟩; exact ⟨kn.le, fun _ => by linarith, fun _ => by linarith⟩
   refine ⟨cond, ?_⟩; constructor
+  -- At the lower endpoint `k + 1` is also stable; at the upper endpoint `k - 1` is (this
+  -- includes load `n` or `0` when the target is next to the end of the range).
   · rintro ⟨stable, only⟩; obtain ⟨low, high⟩ := cond.1 stable
     constructor
     · apply lt_of_le_of_ne low; intro eq
