@@ -28,3 +28,15 @@ example {area : Set Point} {ports : Ports} {s : State}
 #print axioms Run.assertPort
 #print axioms circuitModifiers_canClear
 #print axioms CircuitRun.closed
+
+
+-- Evaluate the hand-entered spaceship geometry in every direction.
+example (d : Direction) : (lwssLocal d).card = 9 := by
+  cases d <;> decide
+
+example : Direction.north.offset = ![0, -1] := rfl
+example : Direction.east.offset = ![1, 0] := rfl
+
+-- Empty port families have no exchange at either phase boundary.
+example : activePorts ∅ 29 = ∅ := by ext p; simp [activePorts, phasePorts]
+example : activePorts ∅ 59 = ∅ := by ext p; simp [activePorts, phasePorts]

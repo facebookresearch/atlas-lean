@@ -21,7 +21,8 @@ exchange them at generation 59.
 
 ## References
 
-* [Myreen and Carneiro, *GOL in GOL in HOL* (§3.3), `gol_circuit`][myreenCarneiro2025GolFormalization]
+* [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*,
+  `gol_circuitScript.sml`, `circuit_run_def`][myreenCarneiro2025GolFormalization]
 -/
 
 @[expose] public section
@@ -90,7 +91,8 @@ def activePorts (ports : Ports) (n : ℕ) : Ports :=
 
 /-- The nine live cells of the original lightweight spaceship at each port orientation.
 
-Source: [Myreen and Carneiro, *GOL in GOL in HOL*, `io_gate`][myreenCarneiro2025GolFormalization]. -/
+Source: [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*,
+`gol_simScript.sml`, `io_gate`][myreenCarneiro2025GolFormalization]. -/
 def lwssLocal : Direction → Finset Point
   | .east => {![5, 1], ![8, 1], ![9, 2], ![5, 3], ![9, 3],
       ![6, 4], ![7, 4], ![8, 4], ![9, 4]}
@@ -132,7 +134,9 @@ structure CircuitWellFormed (area : Set Point) (inputs outputs : Ports) : Prop w
 
 /-- An unbounded circuit execution together with its spatial interface obligations.
 
-Source: [Myreen and Carneiro, *GOL in GOL in HOL*, `circuit_run`][myreenCarneiro2025GolFormalization]. -/
+Source: [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*,
+`gol_circuitScript.sml`,
+`circuit_run_def`][myreenCarneiro2025GolFormalization]. -/
 def CircuitRun (area : Set Point) (inputs outputs : Ports) (s : State) : Prop :=
   Run (circuitModifiers area inputs outputs) s ∧ CircuitWellFormed area inputs outputs
 

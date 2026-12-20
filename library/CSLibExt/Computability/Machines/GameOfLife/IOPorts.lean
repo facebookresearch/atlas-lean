@@ -19,7 +19,8 @@ Game of Life evolution while retaining their output assertions.
 
 ## References
 
-* [Myreen and Carneiro, *GOL in GOL in HOL*, `can_assert` and
+* [Myreen and Carneiro, *Verified compilation into Conway’s Game of Life*,
+  `gol_io_stepScript.sml`, `can_assert_def` and
   `to_assert_run`][myreenCarneiro2025GolFormalization]
 -/
 
