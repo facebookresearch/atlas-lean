@@ -15,5 +15,5 @@ General one-dimensional $\beta$-ensembles with confining potentials, Dumitriu–
 - [Sandier–Serfaty electric energy splitting and jellium renormalized energy](electric-energy-splitting-and-renormalized-energy.md)
 - [Tagged empirical field and specific relative entropy of point processes](tagged-empirical-field-and-specific-relative-entropy.md)
 - [Leblé–Serfaty large deviation principle for Coulomb and Riesz gases](leble-serfaty-ldp-for-coulomb-gases.md)
-- [Next-order free energy expansion for log, Coulomb, and Riesz gases](leble-serfaty-next-order-free-energy-expansion.md)
+- [Next-order free energy of logarithmic and Riesz gases](next-order-free-energy/README.md)
 - [Microscopic local laws for Coulomb gases and bulk universality of general beta-ensembles](local-laws-and-universality-for-beta-ensembles-and-coulomb-gases.md)
