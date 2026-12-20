@@ -31,6 +31,9 @@ For a polynomial presentation $R/I$, two questions arise at each length. Which i
 - [The first nonpower multiples in the prime-characteristic induction](initial-nonpower-multiples.md)
 - [Finite higher derivations are determined by their coefficients on polynomial variables](finite-higher-derivations-determined-by-variables.md) — agreement on the variables through the given length forces agreement on every polynomial.
 - [Prescribing the coefficients of an infinite higher derivation on polynomial variables](prescribing-infinite-coefficients-on-variables.md) — arbitrary positive-order values on the variables are realized by an infinite sequence.
+- [The mixed composition defect of a Hasse–Schmidt derivation](mixed-composition-defect.md) — compares substitution by a sum with ordered composition in two variables.
+- [Mixed coefficients with an index of one are derivations](mixed-coefficient-derivation.md) — supplies the ordinary derivation used for the top-degree correction.
+- [A mixed coefficient detects the top component modulo an ideal](mixed-top-coefficient-mod-ideal.md) — isolates the binomial multiple of the only coefficient not assumed to preserve the ideal.
 
 ## The prime-characteristic obstruction
 
