@@ -18,17 +18,11 @@ existence question comes from simultaneous moves.
 
 ## Proof depends on
 
+- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Constrained Nash equilibria in limit-average games are not recursively enumerable](constrained-nash-equilibria-in-limit-average-gam.md)
-
-## Expansion
-
-The proof removes the payoff constraint from the turn-based reduction. Take the disjoint union of the game $\mathcal{G}$ of that
-reduction with a two-player concurrent terminal-reward game $\mathcal{G}_1$ that has no Nash equilibrium (a game of de Alfaro,
-Henzinger and Kupferman), give player $0$ reward $0$ in every state of $\mathcal{G}_1$, and add a new initial state controlled by
-player $0$, from which she moves either to the initial state of $\mathcal{G}$ or to that of $\mathcal{G}_1$. A Nash equilibrium of
-the new game cannot enter $\mathcal{G}_1$, so it exists exactly when $(\mathcal{G}, s_0)$ has a Nash equilibrium in which player $0$
-gets expected payoff at least $0$, that is, exactly when the simulated two-counter machine does not halt.
+- [The hide-or-run game has no Nash equilibrium](the-terminal-reward-game-without-a-nash-equilibrium.md)
 
 ## Sources
 
-- M. Ummels and D. Wojtczak, "The complexity of Nash equilibria in limit-average games", in *CONCUR 2011 – Concurrency Theory*, Lecture Notes in Computer Science 6901, pp. 482–496, Springer, 2011, doi:10.1007/978-3-642-23217-6_32; Section 7 of the version arXiv:1109.6220v1 (Corollary 26 and its proof, which refers to the proof of Corollary 10), and Section 3 (Example 1, the game without Nash equilibrium).
+- M. Ummels and D. Wojtczak, "The complexity of Nash equilibria in limit-average games", in *CONCUR 2011 – Concurrency Theory*, Lecture Notes in Computer Science 6901, pp. 482–496, Springer, 2011, doi:10.1007/978-3-642-23217-6_32; Section 7 of the version arXiv:1109.6220v1 (Corollary 26 and its proof, p. 29, which refers to the proof of Corollary 10, p. 14), and Section 3 (Example 1, the game without Nash equilibrium).
