@@ -31,7 +31,7 @@ fork the coordinates of the two children are disjoint. Internal labels are eigen
 
 Source: K. Devriendt, R. Lambiotte and P. Van Mieghem, *Constructing Laplacian matrices with
 Soules vectors: inverse eigenvalue problem and applications*,
-[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1), Definition 2.2,
+[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1) (2019), Definition 2.2,
 p. 3 and §3, (3.1), p. 5. -/
 abbrev Leaf : BinaryTree ℝ → Type
   | .nil => Unit
@@ -42,7 +42,7 @@ at a fork there is the fork itself and there are the internal nodes of its two c
 
 Source: K. Devriendt, R. Lambiotte and P. Van Mieghem, *Constructing Laplacian matrices with
 Soules vectors: inverse eigenvalue problem and applications*,
-[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1), §3, (3.1), p. 5. -/
+[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1) (2019), §3, (3.1), p. 5. -/
 abbrev Fork : BinaryTree ℝ → Type
   | .nil => Empty
   | .node _ l r => Option (Fork l ⊕ Fork r)
@@ -80,7 +80,7 @@ squares of the weights of all its leaves.
 
 Source: K. Devriendt, R. Lambiotte and P. Van Mieghem, *Constructing Laplacian matrices with
 Soules vectors: inverse eigenvalue problem and applications*,
-[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1), (3.1), p. 5. -/
+[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1) (2019), (3.1), p. 5. -/
 @[expose] def weightNorm {T : BinaryTree ℝ} (x : Leaf T → ℝ) : ℝ := Real.sqrt (∑ i, x i ^ 2)
 
 /-- **Soules matrix from a weighted binary tree.** For positive leaf weights the principal
@@ -90,9 +90,7 @@ times the normalized right weight vector, and zero outside the fork.
 
 Source: K. Devriendt, R. Lambiotte and P. Van Mieghem, *Constructing Laplacian matrices with
 Soules vectors: inverse eigenvalue problem and applications*,
-[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1), §3, (3.1), p. 5.
-They attribute the tree construction to Elsner, Nabben and Neumann [19] and the earlier
-ordered basis to Soules [45] (as attributed, not read separately). -/
+[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1) (2019), §3, (3.1), p. 5. -/
 @[expose] def basisMatrix : (T : BinaryTree ℝ) → (Leaf T → ℝ) → Matrix (Leaf T) (Option (Fork T)) ℝ
   | .nil, _ => of fun _ _ ↦ 1
   | .node _ l r, x =>
@@ -201,9 +199,9 @@ of the principal vector and the subtree contrasts has orthonormal columns and ro
 
 Source: K. Devriendt, R. Lambiotte and P. Van Mieghem, *Constructing Laplacian matrices with
 Soules vectors: inverse eigenvalue problem and applications*,
-[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1), (3.1) and the
-construction direction of Theorem 3.2, p. 5, attributed to Elsner, Nabben and Neumann [19]
-(not read separately). The single-leaf case is proved here with the one-by-one identity. -/
+[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1) (2019), (3.1) and the
+construction direction of Theorem 3.2, p. 5. The single-leaf case is proved here with the
+one-by-one identity. -/
 theorem orthogonal (T : BinaryTree ℝ) (x : Leaf T → ℝ) (pos : ∀ i, 0 < x i) :
     let R := basisMatrix T x
     Rᵀ * R = 1 ∧ R * Rᵀ = 1 := by
@@ -218,7 +216,7 @@ $x_i/\|x\|_2$, including on a tree with a single leaf.
 
 Source: K. Devriendt, R. Lambiotte and P. Van Mieghem, *Constructing Laplacian matrices with
 Soules vectors: inverse eigenvalue problem and applications*,
-[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1), (3.1), p. 5.
+[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1) (2019), (3.1), p. 5.
 The terminal-root case is proved here. -/
 theorem principal_column (T : BinaryTree ℝ) (x : Leaf T → ℝ) (pos : ∀ i, 0 < x i) (i : Leaf T) :
     basisMatrix T x i none = x i / weightNorm x := main_col T x pos i
@@ -228,7 +226,7 @@ principal eigenvalue. Each contrast has the label of its own internal tree node.
 
 Source: K. Devriendt, R. Lambiotte and P. Van Mieghem, *Constructing Laplacian matrices with
 Soules vectors: inverse eigenvalue problem and applications*,
-[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1), §3.1, pp. 7–8. -/
+[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1) (2019), §3.1, pp. 7–8. -/
 @[expose] def eigenvalues : (T : BinaryTree ℝ) → ℝ → Option (Fork T) → ℝ
   | .nil, p, none => p
   | .nil, _, some k => k.elim
@@ -243,7 +241,7 @@ The lowest common ancestor of a leaf with itself is that leaf.
 
 Source: K. Devriendt, R. Lambiotte and P. Van Mieghem, *Constructing Laplacian matrices with
 Soules vectors: inverse eigenvalue problem and applications*,
-[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1), §2, p. 4, for the first common
+[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1) (2019), §2, p. 4, for the first common
 ancestor, including $\alpha_{ii}=i$. Equation (3.4), p. 8, uses this ancestor. -/
 @[expose] def ancestor : (T : BinaryTree ℝ) → Leaf T → Leaf T → Leaf T ⊕ Fork T
   | .nil, _, _ => .inl ()
@@ -260,7 +258,7 @@ weight. The node value is the sum of these increments along the path from the ro
 
 Source: K. Devriendt, R. Lambiotte and P. Van Mieghem, *Constructing Laplacian matrices with
 Soules vectors: inverse eigenvalue problem and applications*,
-[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1), §3.1, (3.2), p. 7.
+[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1) (2019), §3.1, (3.2), p. 7.
 For a tree consisting of a single leaf, the value is defined here as the principal label
 divided by its squared weight. -/
 @[expose] def nodeValue : (T : BinaryTree ℝ) → (Leaf T → ℝ) → ℝ → Leaf T ⊕ Fork T → ℝ
@@ -381,7 +379,7 @@ where the common ancestor is the leaf itself.
 
 Source: K. Devriendt, R. Lambiotte and P. Van Mieghem, *Constructing Laplacian matrices with
 Soules vectors: inverse eigenvalue problem and applications*,
-[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1), (3.2), p. 7,
+[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1) (2019), (3.2), p. 7,
 Theorem 3.5, (3.4), p. 8, and Appendix B, pp. 21–22. The single-leaf case is proved here. -/
 theorem entry_eq (T : BinaryTree ℝ) (x : Leaf T → ℝ) (pos : ∀ i, 0 < x i) (p : ℝ)
     (i j : Leaf T) :
@@ -395,7 +393,7 @@ not with each other. Leaves carry no eigenvalue constraint.
 
 Source: K. Devriendt, R. Lambiotte and P. Van Mieghem, *Constructing Laplacian matrices with
 Soules vectors: inverse eigenvalue problem and applications*,
-[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1), Definition 3.3,
+[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1) (2019), Definition 3.3,
 p. 6, and (3.3), p. 8. -/
 @[expose] def OrderedBelow : BinaryTree ℝ → ℝ → Prop
   | .nil, _ => True
@@ -437,7 +435,7 @@ No ordering between incomparable nodes and no diagonal positivity are required.
 
 Source: K. Devriendt, R. Lambiotte and P. Van Mieghem, *Constructing Laplacian matrices with
 Soules vectors: inverse eigenvalue problem and applications*,
-[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1), Proposition 3.6,
+[arXiv:1909.11282v1](https://arxiv.org/pdf/1909.11282v1) (2019), Proposition 3.6,
 p. 8. Under the ancestor order, strict domination of the root is equivalent to strict
 principal domination of all internal labels. -/
 theorem offDiagonal_pos {v : ℝ} {l r : BinaryTree ℝ} (x : Leaf (.node v l r) → ℝ)
