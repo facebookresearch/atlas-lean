@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.GreensFunctionRatiosWanted
+public import MathlibExt.Probability.MarkovChain.GreensFunctionRatios
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.MeasureTheory.Constructions.Pi
