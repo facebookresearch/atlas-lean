@@ -195,7 +195,9 @@ private def triangle (r s t a b c : List Bool) : Bool :=
 private def remaining (i : TriangleQueryResilienceInstance) (A B C : Rows) : DB :=
   fun j => database i j \ database (A, B, C, 0) j
 
-private theorem satisfies_iff (D : DB) : (∃ σ, Satisfies D triangleQuery σ) ↔
+/-- The Boolean triangle query holds precisely when the three relations contain a cycle
+with matching entries. -/
+public theorem satisfies_iff (D : DB) : (∃ σ, Satisfies D triangleQuery σ) ↔
     ∃ x y z, [x, y] ∈ D 0 ∧ [y, z] ∈ D 1 ∧ [z, x] ∈ D 2 := by
   simp only [Satisfies, triangleQuery, List.mem_cons, List.not_mem_nil, or_false,
     forall_eq_or_imp, forall_eq, List.map_cons, List.map_nil]
