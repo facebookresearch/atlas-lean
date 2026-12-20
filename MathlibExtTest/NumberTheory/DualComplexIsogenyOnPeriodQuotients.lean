@@ -11,3 +11,8 @@ module
 import MathlibExt.NumberTheory.DualComplexIsogenyOnPeriodQuotients
 
 #print axioms MathlibExt.NumberTheory.dual_complex_isogeny_on_period_quotients
+
+open MathlibExt.NumberTheory in
+example {A B : PeriodPair} (f : PeriodIsogeny A B) (x : ℂ ⧸ A.lattice.toAddSubgroup) :
+    f.dual.onTorus (f.onTorus x) = f.degree • x :=
+  (dual_complex_isogeny_on_period_quotients f f.dual).2.2.1 x

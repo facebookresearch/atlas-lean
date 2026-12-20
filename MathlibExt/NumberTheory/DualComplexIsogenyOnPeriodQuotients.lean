@@ -27,7 +27,9 @@ namespace MathlibExt.NumberTheory
 open Complex
 noncomputable section
 
-/-- A complex multiplier inducing an isogeny between period quotients. -/
+/-- **Isogeny between complex period tori.** For period pairs `A` and `B` with period lattices
+$\Lambda_A$ and $\Lambda_B$, a nonzero complex multiplier $u$ with $u\Lambda_A\subseteq\Lambda_B$,
+that is, $uz\in\Lambda_B$ for every $z\in\Lambda_A$. -/
 @[ext] public structure PeriodIsogeny (A B : PeriodPair) where
   /-- Nonzero multiplier on the complex plane. -/
   scalar : ℂˣ
@@ -46,7 +48,8 @@ private lemma scaled (A : PeriodPair) (u : ℂˣ) : (lat A).map (mulH u) = lat (
     refine ⟨a*A.ω₁+b*A.ω₂,PeriodPair.mem_lattice.mpr ⟨a,b,rfl⟩,?_⟩
     dsimp; rw [← h]; dsimp; ring
 
-/-- Degree as the actual index of the image period lattice. -/
+/-- **Degree of a period isogeny.** For an isogeny from `A` to `B` with multiplier $u$, the
+index $n=[\Lambda_B:u\Lambda_A]$ of the image lattice $u\Lambda_A$ in $\Lambda_B$. -/
 public def degree (f : PeriodIsogeny A B) : ℕ := ((lat A).map (mulH f.scalar)).relIndex (lat B)
 private lemma leImage (f : PeriodIsogeny A B) : (lat A).map (mulH f.scalar) ≤ lat B := by
   rintro _ ⟨z,h,rfl⟩; exact f.preserves z h
@@ -57,11 +60,14 @@ private lemma positive (f : PeriodIsogeny A B) : 0 < f.degree := by
     (ZLattice.covolume_pos B.lattice)
   rw [eq] at pos; dsimp [degree]; rw [scaled]; exact_mod_cast pos
 
-/-- The additive map on the complex tori themselves. -/
+/-- **Map on tori.** For an isogeny from `A` to `B` with multiplier $u$, the additive map
+$\mathbb C/\Lambda_A\to\mathbb C/\Lambda_B$, $[z]\mapsto[uz]$. -/
 public def onTorus (f : PeriodIsogeny A B) :
     ℂ ⧸ A.lattice.toAddSubgroup →+ ℂ ⧸ B.lattice.toAddSubgroup :=
   QuotientAddGroup.map _ _ (mulH f.scalar) (fun z hz ↦ f.preserves z hz)
-/-- Composition of the induced multipliers. -/
+/-- **Composition of period isogenies.** For `f` from `A` to `B` and `g` from `B` to `C`,
+`g.comp f` is the isogeny from `A` to `C` whose multiplier is the multiplier of `g` times the
+multiplier of `f` (first `f`, then `g`). -/
 public def comp (g : PeriodIsogeny B C) (f : PeriodIsogeny A B) : PeriodIsogeny A C :=
   ⟨g.scalar*f.scalar,fun z hz ↦ by simpa [mul_assoc] using g.preserves _ (f.preserves z hz)⟩
 private lemma degreeComp (g : PeriodIsogeny B C) (f : PeriodIsogeny A B) :
@@ -75,7 +81,8 @@ private lemma degreeComp (g : PeriodIsogeny B C) (f : PeriodIsogeny A B) :
   rw [← tower,AddSubgroup.relIndex_map_map_of_injective _ _ (mul_right_injective₀ g.scalar.ne_zero)]
   rfl
 
-/-- The dual isogeny, with multiplier equal to degree divided by the original multiplier. -/
+/-- **Dual period isogeny.** For an isogeny `f` from `A` to `B` with multiplier $u$ and degree
+$n$, the isogeny from `B` to `A` with multiplier $n/u$. -/
 public def dual (f : PeriodIsogeny A B) : PeriodIsogeny B A where
   scalar := Units.mk0 (f.degree / (f.scalar:ℂ))
     (div_ne_zero (by exact_mod_cast (positive f).ne') f.scalar.ne_zero)
@@ -100,7 +107,11 @@ private lemma dd (f : PeriodIsogeny A B) : f.dual.degree=f.degree := by
 end PeriodIsogeny
 
 /-- **Dual complex isogenies have the same degree and reverse composition on period tori.**
-The conclusions use the maps on both quotients, not just products of complex scalars.
+Let `f` be an isogeny from `A` to `B` with multiplier $u$ and degree $n$, and `g` an isogeny
+from `B` to `C`. Then the dual of `f` has multiplier $n/u$ and degree $n$; the dual of `f` after
+`f` acts on $\mathbb C/\Lambda_A$ as multiplication by $n$, and `f` after its dual acts on
+$\mathbb C/\Lambda_B$ as multiplication by $n$; the dual of the dual of `f` is `f`; and the dual
+of `g` after `f` is the dual of `f` after the dual of `g`.
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 7,
 Lemmas 7.13 and 7.15, p. 6, <https://math.mit.edu/classes/18.783/2019/LectureNotes7.pdf>.
