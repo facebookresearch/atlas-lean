@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/interval-temporal-logics/holds-weak-punctual-self.md"}], "id": "af_06d3a24e6dfb72840e02a46d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.HalpernShohamHorn.Relation.holds_weak_punctual_self"}}]}

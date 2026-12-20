@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pair-hidden-markov-models/align-weight-le-max-dp.md"}], "id": "af_6b19fa7b1605d99c924acd65", "object": [{"location": {"declaration": "Cslib.Bioinformatics.HMM.AlignmentAutomaton.alignWeight_le_maxDP"}}]}

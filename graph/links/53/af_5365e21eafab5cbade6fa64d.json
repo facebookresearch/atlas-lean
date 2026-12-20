@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/projected-flux-cones/flux-cone.md"}], "id": "af_5365e21eafab5cbade6fa64d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Dynamics.ProjectedElementaryModes.fluxCone"}}]}

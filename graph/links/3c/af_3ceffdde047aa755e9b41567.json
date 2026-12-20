@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/cohomology/orientation-coordinate-2.md"}], "id": "af_3ceffdde047aa755e9b41567", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.SurfacePolygon.orientationCoordinate"}}]}

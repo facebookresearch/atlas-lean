@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/weight/zero-weight-is-norm-densely-defined.md"}], "id": "af_8e2be94c812ec1e654c00296", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.ScalarWeight.zeroWeight_isNormDenselyDefined"}}]}

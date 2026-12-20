@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/characteristic-functions/gil-pelaez-inversion-formula/char-fun-interval-inversion.md"}], "id": "af_489e4c234bdd3ce0fa140a62", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MeasureTheory.charFun_interval_inversion"}}]}

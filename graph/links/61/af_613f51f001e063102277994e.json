@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/linear-groups/dickson-s-classification-of-finite-subgroups-of/eq-zero-of-sub-mul-self-eq-zero.md"}], "id": "af_613f51f001e063102277994e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.eq_zero_of_sub_mul_self_eq_zero"}}]}

@@ -10,3 +10,6 @@ The twisted conjugacy problem and orbit decidability, and how they control the c
 - [Some free-abelian-by-free groups with fibre of rank four have unsolvable conjugacy problem](free-abelian-by-free-unsolvable-conjugacy.md)
 - [A finitely generated, recursively presented orbit undecidable subgroup of Aut(F3)](recursively-presented-orbit-undecidable-subgroup.md)
 - [The endomorphism double twisted conjugacy problem is undecidable in free groups of rank at least 32](endomorphism-double-twisted-conjugacy-undecidable-free.md)
+- [Embedding the square of a rank-two free group in the automorphism group of a rank-three free group](free-square-embedding-in-aut-f3.md)
+- [Membership in a fixed Mihailova subgroup and the word problem in its quotient](fixed-mihailova-subgroup-membership.md)
+- [Peiffer asphericity of a finite presentation](peiffer-aspherical-presentation.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-list/has-edge-eq-true.md"}], "id": "af_4942d783ad3efcb39b6af5d5", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.hasEdge_eq_true"}}]}

@@ -7,3 +7,5 @@
 - [Radon representation on vector tests](radon-representation-on-vector-tests/README.md)
 - [Vague limits of Euclidean Radon measures](vague-limits-of-euclidean-radon-measures/README.md)
 - [Extending vague convergence beyond compactly supported tests](extending-vague-convergence-beyond-compactly-supported-tests.md)
+- [Almost-everywhere properties hold on a dense set for measures positive on open sets](almost-everywhere-properties-hold-on-a-dense-set.md)
+- [Support membership by positive mass in every neighbourhood](support-membership-by-positive-mass-in-every-nei/README.md)

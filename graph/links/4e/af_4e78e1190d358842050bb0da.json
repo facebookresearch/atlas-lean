@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/coeff-equiv-mul-eq-rot-mul-vec.md"}], "id": "af_4e78e1190d358842050bb0da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NegacyclicRing.coeffEquiv_mul_eq_rot_mulVec"}}]}

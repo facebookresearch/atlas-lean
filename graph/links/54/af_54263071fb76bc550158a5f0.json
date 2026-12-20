@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/associative-algebras/complex-scalar-normalizer.md"}], "id": "af_54263071fb76bc550158a5f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.complex_scalar_normalizer"}}]}

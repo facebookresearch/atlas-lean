@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/sum-weights-eq-norm-sq.md"}], "id": "af_1397e6c9e0f6dded1a6c715c", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.KantorovichInequality.sum_weights_eq_norm_sq"}}]}

@@ -14,7 +14,7 @@ The integral is the iterated circle integral with every coordinate circle traver
 
 ## Proof depends on
 
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md)
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../../../Analysis/sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md)
 - [Bounded convergence theorem](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md)
 - [Fourier monomials are orthonormal on the unit torus](../../../../../Physics/quantum-field-theory/free-scalar-field/fourier-monomial-orthonormality.md)
 

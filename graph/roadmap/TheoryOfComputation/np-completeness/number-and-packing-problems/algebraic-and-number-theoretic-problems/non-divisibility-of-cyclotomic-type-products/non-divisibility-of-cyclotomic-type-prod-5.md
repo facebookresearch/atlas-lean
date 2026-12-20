@@ -16,7 +16,7 @@ The proof has two independent parts: [NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUC
 - [NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUCTS belongs to NP](non-divisibility-of-cyclotomic-type-prod-4.md)
 - [SAT reduces to NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUCTS](sat-dec-poly-many-one-red-non-divisibili.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

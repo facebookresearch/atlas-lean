@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/visibility-among-disjoint-segments/is-disjoint-segment-family.md"}], "id": "af_73b6db2408011ebe3e4a3238", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.SegmentVisibilityShared.IsDisjointSegmentFamily"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/sphere-restriction-exponent/stein-tomas-l2-estimate-holds.md"}], "id": "af_22db2d9a7b1ddd6bb2d756da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.SphereRestrictionExponentWanted.SteinTomasL2Estimate_holds"}}]}

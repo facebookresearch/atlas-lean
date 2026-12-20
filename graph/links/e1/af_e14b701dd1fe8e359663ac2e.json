@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/selection-migration-and-transmission/fitness-landscapes/moran-rate-matrix.md"}], "id": "af_e14b701dd1fe8e359663ac2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MoranTunnelingRateWanted.moranRateMatrix"}}]}
