@@ -1,4 +1,4 @@
-# Rank of the join of free subalgebras
+# A product upper bound for the rank of a join of free subalgebras
 
 Let $R$ be a commutative ring satisfying the strong rank condition and $S$ a commutative $R$-algebra. For $R$-subalgebras $A,B$ of $S$ that are free as $R$-modules, the cardinal rank over $R$ of their join is at most the product of their cardinal ranks. No finite rank is assumed.
 
