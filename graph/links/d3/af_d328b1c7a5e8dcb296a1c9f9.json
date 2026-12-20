@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-ciphers-and-strong-prps/pptforward.md"}], "id": "af_d328b1c7a5e8dcb296a1c9f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.BlockCipher.PPTForward"}}]}

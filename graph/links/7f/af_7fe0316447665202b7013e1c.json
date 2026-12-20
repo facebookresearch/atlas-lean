@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/topological-symbolic-dynamics/opinion-and-coordination-dynamics/de-groot/degroot-opinion-succ.md"}], "id": "af_7fe0316447665202b7013e1c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Networks.degrootOpinion_succ"}}]}

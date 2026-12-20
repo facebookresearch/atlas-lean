@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/is-hermitian-to-matrix-iff.md"}], "id": "af_3485a5036071d9bd719de34e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.PauliGroup.isHermitian_toMatrix_iff"}}]}

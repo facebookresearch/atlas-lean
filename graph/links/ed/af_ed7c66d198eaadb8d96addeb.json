@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/spatial-and-pde-tumour-growth/multi-species-cahn-hilliard-keller-segel-model/const-in-y2.md"}], "id": "af_ed7c66d198eaadb8d96addeb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MultispeciesCHKS.CylField.const_inY2"}}]}

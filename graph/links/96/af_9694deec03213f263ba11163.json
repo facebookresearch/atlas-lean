@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/stack-with-multipop/multipop-signed-of-nonpos.md"}], "id": "af_9694deec03213f263ba11163", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Stack.multipopSigned_of_nonpos"}}]}

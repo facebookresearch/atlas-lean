@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/consensus-agreement-and-leader-election/chang-roberts-leader-election/run-eq-some-iff.md"}], "id": "af_c1ceb54be8a4f5281f8e91ca", "object": [{"location": {"declaration": "Cslib.Distributed.ChangRoberts.run_eq_some_iff"}}]}

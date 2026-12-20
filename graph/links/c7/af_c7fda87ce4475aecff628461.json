@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/ideals-and-constructions/nilradical-reduction-of-commutative-algebras/eval-alg-hom-comp-reduction-pi-map.md"}], "id": "af_c7fda87ce4475aecff628461", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CommAlgCat.evalAlgHom_comp_reductionPiMap"}}]}

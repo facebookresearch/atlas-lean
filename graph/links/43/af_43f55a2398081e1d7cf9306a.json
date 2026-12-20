@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/logics-with-henkin-quantifiers/realize-independent-iff.md"}], "id": "af_43f55a2398081e1d7cf9306a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.Henkin.Prefix.realize_independent_iff"}}]}

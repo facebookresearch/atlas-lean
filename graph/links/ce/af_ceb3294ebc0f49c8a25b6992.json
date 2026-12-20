@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/gaussian-row-kl-message-refinement.md"}], "id": "af_ceb3294ebc0f49c8a25b6992", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "InformationTheory.gaussianRowKL_messageRefinement"}}]}

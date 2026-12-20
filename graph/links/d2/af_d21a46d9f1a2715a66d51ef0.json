@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/universal-gate-sets/diagonal-pair-factor.md"}], "id": "af_d21a46d9f1a2715a66d51ef0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.diagonalPairFactor"}}]}

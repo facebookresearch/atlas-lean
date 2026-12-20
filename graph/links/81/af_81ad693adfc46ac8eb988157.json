@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/projective-point.md"}], "id": "af_81ad693adfc46ac8eb988157", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.AbelianArithmeticHeights.SymmetricProjectiveModel.projectivePoint"}}]}

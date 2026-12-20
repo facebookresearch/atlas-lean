@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/pairwise-sequence-alignment/column-score.md"}], "id": "af_3e5f7a5f8115b7be5187595b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.columnScore"}}]}

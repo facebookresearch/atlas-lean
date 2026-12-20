@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/simplex-subinterval/subinterval-comp-subinterval.md"}], "id": "af_5419569cbdb4466c0081026d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGSource.SimplexCategory.subinterval_comp_subinterval"}}]}

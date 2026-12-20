@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/heaps-and-priority-queues/d-ary-heap/smaller-child-eq-dary-smallest-child-two.md"}], "id": "af_d4264db164b69b5784bc60e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.smallerChild_eq_darySmallestChild_two"}}]}

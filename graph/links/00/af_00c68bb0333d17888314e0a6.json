@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/one-sixth-lt-inf-dist-nash-set.md"}], "id": "af_00c68bb0333d17888314e0a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyFictitiousPlay.one_sixth_lt_infDist_nashSet"}}]}

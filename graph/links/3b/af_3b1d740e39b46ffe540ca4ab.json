@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/nat-card-units-quotient-order-of-conduct.md"}], "id": "af_3b1d740e39b46ffe540ca4ab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.natCard_units_quotient_orderOfConductor"}}]}
