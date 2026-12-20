@@ -45,7 +45,7 @@ $$
 $$
 
 Indeed differentiate the left expression in space using the two equations and its zero initial value. Divide by the product of the terminal state radii to obtain the sine of the terminal angle difference. Letting $s\to0$ shows $\partial_\lambda\phi_\lambda(L)=\int_0^L u_\lambda^2\,dx/(u_\lambda'(L)^2+u_\lambda(L)^2)>0$. At $\lambda=0$ the initial slope one and $u''=Vu$ imply $u>0$, $u'\ge1$ to the right of zero: until a first positive zero the derivative cannot decrease, so no such zero is possible. Thus $0<\phi_0(L)<\pi/2$.
-- [Differential equations for the Prüfer phase and radius](../../../numerical-analysis/discretization-of-differential-equations/numerical-boundary-value-problems/phase-shooting-and-interior-zeros/phase-and-radius-differential-equations.md): for each $k>0$, use $u=u_{k^2}$ and $\theta=\arg(u'+iku)$. This lift is absolutely continuous: on the compact interval the state stays away from zero and finitely many local smooth angle charts suffice. Differentiating at almost every point gives
+- [Differential equations for the Prüfer phase and radius](../../../numerical-analysis/discretization-of-differential-equations/numerical-boundary-value-problems/phase-shooting-and-interior-zeros/prufer-system-for-a-regular-equation.md): for each $k>0$, use $u=u_{k^2}$ and $\theta=\arg(u'+iku)$. This lift is absolutely continuous: on the compact interval the state stays away from zero and finitely many local smooth angle charts suffice. Differentiating at almost every point gives
 
 $$
  \theta'=\frac{k(u'^2-u u'')}{u'^2+k^2u^2}=k-\frac{V}{k}\sin^2\theta.

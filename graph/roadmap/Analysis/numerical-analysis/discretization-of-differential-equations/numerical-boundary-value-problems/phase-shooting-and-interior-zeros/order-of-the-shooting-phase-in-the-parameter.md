@@ -14,7 +14,7 @@ At the initial endpoint both phases equal $\alpha$.
 
 ## Proof depends on
 
-- [Differential equations for the Prüfer phase and radius](phase-and-radius-differential-equations.md)
+- [Differential equations for the Prüfer phase and radius](prufer-system-for-a-regular-equation.md)
 - [The Prüfer phase crosses half-turns upwards](upward-half-turn-crossings.md)
 
 ## Expansion
