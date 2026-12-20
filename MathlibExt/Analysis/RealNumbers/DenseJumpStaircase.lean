@@ -161,8 +161,9 @@ interval $(a,b)$ with $a<b$.
 
 Source: Posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, §3.6,
 Exercise 3.6.11, p. 154, https://www.jirka.org/ra/. Lebl suggests using a series after
-listing the rationals. The geometric weights and centered jumps used for this witness, and
-the argument producing gaps in its image, are derived here. -/
+enumerating the rationals. The geometric weights and the centered jumps of this witness are
+choices made here. The gaps in the image follow the argument in the proof of Corollary 3.6.3
+(p. 150), applied at a rational jump between two attained values. -/
 theorem exists_monotoneOn_rational_jumps_and_gaps :
     ∃ F : ℝ → ℝ, MonotoneOn F (Icc 0 1) ∧
       (∀ q : ℚ, (q : ℝ) ∈ Icc 0 1 → ¬ ContinuousWithinAt F (Icc 0 1) (q : ℝ)) ∧
