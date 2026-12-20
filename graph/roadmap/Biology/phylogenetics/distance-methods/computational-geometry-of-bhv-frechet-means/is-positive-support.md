@@ -6,4 +6,4 @@ and the orthant index set `E`: every block is nonempty; the `A i` together are t
 splits `f` of positive length in `T` incompatible with some `e ∈ E`; the `A i` are pairwise
 disjoint, and so are the `B i`; and (P1): for `j < i`, every split of `A i` is compatible with
 every split of `B j` (Miller–Owen–Provan, Theorem 1.2 and Remark 1.5, arXiv:1211.7046v2
-numbering).
+numbering) (not read; unverified).
