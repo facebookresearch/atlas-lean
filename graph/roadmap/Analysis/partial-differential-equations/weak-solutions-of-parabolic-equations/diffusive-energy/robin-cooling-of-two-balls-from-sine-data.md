@@ -19,6 +19,9 @@ At the center the radial factor has value $k_n$. The frequency equation has righ
 
 - [Radial functions on $\mathbb{R}^n$](../../../function-spaces/radial-sobolev-embedding/is-radial.md): a radial temperature is constant on each sphere about the origin.
 - [Continuous derivatives up to the boundary](../../../potential-theory/green-s-identities-and-green-s-functions/differentiability-up-to-the-boundary.md): at positive time use the continuous derivative from the interior to impose the outward radial boundary condition; the data need not satisfy it at time zero.
+- [Laplace–Beltrami operator](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md): the spatial coordinate Laplacian.
+- [Classical time derivative](../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the initial trace is taken in $L^2$ of the ball.
 
 ## Proof depends on
 
