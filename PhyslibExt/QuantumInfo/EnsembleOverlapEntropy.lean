@@ -17,15 +17,34 @@ import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 /-!
 # Pairwise overlaps and the entropy of a pure-state ensemble
 
-## i. The qubit comparison
+At fixed priors, larger pairwise overlaps cannot raise the entropy of a pure qubit ensemble;
+for qutrits they can.
+
+## i. Overview
 
 Purity is a weighted sum of squared overlap magnitudes. In dimension two it determines
 the larger eigenvalue, which in turn determines the entropy.
 
-## ii. Three states in three dimensions
-
 Lifting a planar trine into a third coordinate gives a common component to each state.
 The pairwise overlaps and the entropy can then both increase, despite unchanged priors.
+
+## ii. Key results
+
+- `qubit_entropy_antitone`: for two pure qubit ensembles with the same priors, if every pairwise
+  overlap magnitude is at least as large in the second, its average state has no larger von
+  Neumann entropy.
+- `exists_qutrit_reversal`: two uniform qutrit ensembles whose pairwise overlap magnitudes all
+  rise from $1/2$ to $5/8$ while the entropy of the average state strictly increases.
+
+## iii. Table of contents
+
+- The qubit comparison: `qubit_entropy_antitone`.
+- Three states in three dimensions: `exists_qutrit_reversal`.
+
+## iv. References
+
+- R. Jozsa and J. Schlienz, *Distinguishability of States and von Neumann Entropy*,
+  Phys. Rev. A 62 (2000), 012301, read in quant-ph/9911009v1 (1999).
 -/
 
 noncomputable section
