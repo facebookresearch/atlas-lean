@@ -62,14 +62,17 @@ noncomputable def rowPrefixProjection (Q : ChainComplex D ℕ) (N : ℕ) :
         have h : ¬N + 1 + 1 ≤ N + 1 := by omega
         simp only [rowLayer, rowPrefix, ChainComplex.of_d, rowPrefixD,
           dif_neg h, Limits.comp_zero, Limits.zero_comp]
-      · simp only [rowLayer, ChainComplex.of_d, dif_neg hq, Limits.comp_zero])
+      · simp only [rowLayer, ChainComplex.of_d, dif_neg hq, Limits.comp_zero]
+        simpa only [dif_neg hq] using (Limits.comp_zero :
+          (rowPrefix Q (N + 1)).d (q + 1) q ≫
+            (0 : (rowPrefix Q (N + 1)).X q ⟶ (rowLayer Q (N + 1)).X q) = 0).symm)
 
 lemma rowPrefixProjection_f_of_eq (Q : ChainComplex D ℕ) (N q : ℕ)
     (h : q = N + 1) :
     (rowPrefixProjection Q N).f q =
       eqToHom (rowPrefixX_of_eq Q (N + 1) q h) ≫
         eqToHom (rowLayerX_of_eq Q (N + 1) q h).symm := by
-  simp only [rowPrefixProjection, dif_pos h]
+  simp only [rowPrefixProjection, dif_pos h] <;> rfl
 
 lemma rowPrefixProjection_f_of_ne (Q : ChainComplex D ℕ) (N q : ℕ)
     (h : q ≠ N + 1) : (rowPrefixProjection Q N).f q = 0 := by
@@ -100,7 +103,7 @@ noncomputable def rowPrefixShortComplexSplitting (Q : ChainComplex D ℕ)
   by_cases h : q ≤ N
   · apply ShortComplex.Splitting.ofIsIsoOfIsZero
     · change IsIso ((rowPrefixStep Q N).f q)
-      rw [rowPrefixStep_f_of_le Q N q h]
+      rw [rowPrefixStep_f_of_le Q N q h, eqToHom_trans]
       infer_instance
     · have hq : q ≠ N + 1 := by omega
       change IsZero (rowLayerX Q (N + 1) q)
@@ -112,7 +115,7 @@ noncomputable def rowPrefixShortComplexSplitting (Q : ChainComplex D ℕ)
         rw [rowPrefixX_of_not_le Q N q h]
         exact isZero_zero D
       · change IsIso ((rowPrefixProjection Q N).f q)
-        rw [rowPrefixProjection_f_of_eq Q N q hq]
+        rw [rowPrefixProjection_f_of_eq Q N q hq, eqToHom_trans]
         infer_instance
     · have h' : ¬q ≤ N + 1 := by omega
       apply ShortComplex.Splitting.ofIsZero
@@ -155,7 +158,7 @@ noncomputable def rowPrefixStupidTruncProjection (Q : ChainComplex D ℕ) (N : �
       (HomologicalComplex.single D (ComplexShape.down ℕ) (N + 1)).obj (Q.X (N + 1)) :=
   HomologicalComplex.mkHomToSingle
     (Q.stupidTruncXIso (ComplexShape.embeddingDownNatInitialSegment (N + 1))
-      (i := ⟨N + 1, Nat.lt_succ_self (N + 1)⟩) rfl).hom
+      (i := ⟨N + 1, Nat.lt_succ_self (N + 1)⟩) (i' := N + 1) rfl).hom
     (by
       intro i hi
       have hout : ¬ i ≤ N + 1 := by
@@ -180,14 +183,24 @@ lemma rowPrefixNativeIso_projection (Q : ChainComplex D ℕ) (N : ℕ) :
   change (rowPrefixNativeIso Q (N + 1)).hom.f (N + 1) ≫
       (rowPrefixStupidTruncProjection Q N).f (N + 1) =
     (rowPrefixProjection Q N).f (N + 1) ≫ (rowLayerSingleIso Q (N + 1)).hom.f (N + 1)
-  rw [rowPrefixNativeIso_hom_f]
-  dsimp only [rowPrefixStupidTruncProjection]
-  rw [HomologicalComplex.mkHomToSingle_f]
-  dsimp only [rowPrefixNativeTermIso]
-  rw [dif_pos (Nat.le_refl (N + 1)), rowPrefixProjection_f_of_eq Q N (N + 1) rfl,
+  let e := Q.stupidTruncXIso (ComplexShape.embeddingDownNatInitialSegment (N + 1))
+    (i := ⟨N + 1, Nat.lt_succ_self (N + 1)⟩) (i' := N + 1) rfl
+  have hp : (rowPrefixStupidTruncProjection Q N).f (N + 1) =
+      e.hom ≫ (HomologicalComplex.singleObjXSelf (ComplexShape.down ℕ)
+        (N + 1) (Q.X (N + 1))).inv := by
+    dsimp only [rowPrefixStupidTruncProjection]
+    exact HomologicalComplex.mkHomToSingle_f _ _
+  rw [rowPrefixNativeIso_hom_f, hp, rowPrefixProjection_f_of_eq Q N (N + 1) rfl,
     rowLayerSingleIso_hom_f]
-  simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id_assoc,
-    Category.comp_id]
-  rfl
+  dsimp only [rowPrefixNativeTermIso]
+  rw [dif_pos (Nat.le_refl (N + 1))]
+  change (eqToHom (rowPrefixX_of_le Q (N + 1) (N + 1) (Nat.le_refl (N + 1))) ≫
+      e.inv) ≫ (e.hom ≫
+        (HomologicalComplex.singleObjXSelf (ComplexShape.down ℕ)
+          (N + 1) (Q.X (N + 1))).inv) = _
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, Category.comp_id, eqToHom_trans]
+  dsimp only [HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
+    CategoryTheory.eqToIso]
+  simp only [Category.assoc, eqToHom_trans, Category.comp_id] <;> rfl
 
 end ChainComplex
