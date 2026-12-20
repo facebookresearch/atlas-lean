@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/search-problems-and-uninformed-search/run-succ.md"}], "id": "af_1a1b294adb7b3d5bc21b5628", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.DeterministicSearch.BestFirst.run_succ"}}]}

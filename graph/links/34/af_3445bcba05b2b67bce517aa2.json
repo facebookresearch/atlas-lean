@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/not-yet-classified/part-02/alternating-boundary-hex/paint.md"}], "id": "af_3445bcba05b2b67bce517aa2", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.AlternatingBoundaryHex.paint"}}]}

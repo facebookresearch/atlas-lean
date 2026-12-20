@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/nonassociative-algebras/formal-maurer-cartan-solutions-in-dgbv-algebras/bracket-bracket-of-even.md"}], "id": "af_17ba15a796ef75228f926f31", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.DGBVAlgebra.bracket_bracket_of_even"}}]}

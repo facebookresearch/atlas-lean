@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/function-spaces/rellich-kondrachov-theorem/exists-subseq-tendsto-of-mem-rellich-bal.md"}], "id": "af_fa725f4622d6b1369cefdfe6", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.RellichKondrachov.exists_subseq_tendsto_of_memRellichBall"}}]}

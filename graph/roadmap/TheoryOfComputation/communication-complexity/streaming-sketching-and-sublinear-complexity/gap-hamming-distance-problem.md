@@ -14,13 +14,13 @@ $$
 
 Statement prerequisites:
 
-- [Public-coin randomized protocol](../randomized-communication-protocols/public-coin-protocol.md)
-- [Randomized communication complexity](../randomized-communication-protocols/rand-complexity.md)
+- [Public-coin randomized protocol](../randomized-and-distributional-communication/randomized-communication-protocols/public-coin-protocol.md)
+- [Randomized communication complexity](../randomized-and-distributional-communication/randomized-communication-protocols/rand-complexity.md)
 
 Proof prerequisites:
 
-- [Public-coin randomized protocol](../randomized-communication-protocols/public-coin-protocol.md)
-- [Randomized communication complexity](../randomized-communication-protocols/rand-complexity.md)
+- [Public-coin randomized protocol](../randomized-and-distributional-communication/randomized-communication-protocols/public-coin-protocol.md)
+- [Randomized communication complexity](../randomized-and-distributional-communication/randomized-communication-protocols/rand-complexity.md)
 
 ## Sources
 

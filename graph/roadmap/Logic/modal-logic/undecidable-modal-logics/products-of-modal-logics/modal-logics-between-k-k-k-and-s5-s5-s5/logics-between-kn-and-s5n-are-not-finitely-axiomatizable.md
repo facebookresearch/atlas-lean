@@ -17,7 +17,7 @@ Kurucz states, as Theorem 25, that for $n \ge 3$ no $n$-modal logic $L$ with $\m
 
 ## Proof depends on
 
-- [It is undecidable whether a finite frame is a frame for a logic between Kⁿ and S5ⁿ](../frame-problem-for-logics-between-kn-and-s5n.md)
+- [For n ≥ 3, no algorithm decides which finite n-frames are frames for a given set of n-modal formulas between Kⁿ and S5ⁿ](frame-problem-between-kn-and-s5n-is-undecidable.md)
 
 ## Sources
 

@@ -1,0 +1,17 @@
+# Extractor Sampler Tradeoff
+
+- [Uniform mean of a finite test](mean.md)
+- [Rows exceeding the one-sided tolerance](bad.md)
+- [Output distribution for a uniform independent seed](law.md)
+- [Extractor with an atom cap](extractor.md)
+- [Indicator of an output event](ind.md)
+- [Output normalization and expectation formula](law-spec.md)
+- [Bounded tests against the extracted law](bounded-test.md)
+- [Bounded-test sampler](sampler.md)
+- [Boolean-test sampler](bool-sampler.md)
+- [Event characterization of the extractor error](extractor-iff-events.md)
+- [List bound forced by extraction](bad-lt.md)
+- [Extractor from Boolean failure counts](of-event-count.md)
+- [Sampler from an extractor at cap reciprocal to list size](extractor-to-sampler.md)
+- [Extractor with the shifted source cap](boolean-to-extractor.md)
+- [Real-valued sampler from Boolean tests](boolean-to-real.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/elliptic-functions/homothety-classes-of-period-pairs/lattice-smul-equiv.md"}], "id": "af_1209e4499875950c62c455cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PeriodPair.latticeSmulEquiv"}}]}

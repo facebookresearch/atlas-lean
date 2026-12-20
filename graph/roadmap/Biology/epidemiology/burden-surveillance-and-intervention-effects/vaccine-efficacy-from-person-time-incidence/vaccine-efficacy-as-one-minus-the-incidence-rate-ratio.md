@@ -1,33 +1,20 @@
 # Vaccine efficacy as one minus the incidence rate ratio
 
-Consider a randomized trial with a vaccine arm ($v$) and a control arm ($p$). In arm $a \in \{v, p\}$
-let $T_a > 0$ be the total surveillance time (person-time at risk) and suppose the number of
-confirmed cases $X_a$ is Poisson with mean $\lambda_a T_a$, where $\lambda_a$ is the incidence
-rate, with $\lambda_p > 0$, $\lambda_v \ge 0$ and $X_v$ and $X_p$ independent. The **vaccine efficacy** is
+Let $\lambda_v\ge0$ and $\lambda_p>0$ be the incidence rates in the vaccine and control arms of a trial, measured per unit of person-time at risk. The **vaccine efficacy** is one minus the incidence rate ratio:
 
-$$\mathrm{VE} \;=\; 1 - \frac{\lambda_v}{\lambda_p} \;=\; 1 - \mathrm{IRR},$$
+$$\mathrm{VE}=1-\mathrm{IRR}=1-\frac{\lambda_v}{\lambda_p}.$$
 
-the proportional reduction in incidence attributable to vaccination; $\mathrm{VE} \in (-\infty, 1]$,
-with $\mathrm{VE} = 0$ for no effect and $\mathrm{VE} = 1$ for complete protection. When $X_p > 0$ its
-maximum likelihood estimator on this parameter space is
-
-$$\widehat{\mathrm{VE}} \;=\; 1 - \frac{X_v / T_v}{X_p / T_p} \;\in\; (-\infty, 1],$$
-
-because $X_a / T_a$ maximizes the Poisson likelihood $e^{-\lambda_a T_a} (\lambda_a T_a)^{X_a}$ over
-$\lambda_a \ge 0$ (at the boundary $\lambda_a = 0$ when $X_a = 0$), and maximum likelihood estimators
-are invariant under reparametrization. In particular $X_v = 0 < X_p$ gives the boundary estimate
-$\widehat{\mathrm{VE}} = 1$. If the vaccine-arm rate is restricted to $\lambda_v > 0$, so that
-$\mathrm{VE} \in (-\infty, 1)$, the likelihood has a maximizer only when $X_v > 0$ and $X_p > 0$; for
-$X_v = 0$ its supremum is approached as $\lambda_v \to 0$ but not attained.
+The formula is defined for all real rates by the convention $t/0=0$; it gives $1$ at $\lambda_p=0$, where the incidence rate ratio is not interpreted as a trial estimand.
 
 ## Remarks
 
-The rates are per unit of person-time rather than per participant, so unequal follow-up between
-arms is absorbed into $T_v$ and $T_p$. In the BNT162b2 trial the primary end point had $X_v = 8$ cases
-in $T_v = 2.214$ thousand person-years and $X_p = 162$ cases in $T_p = 2.222$ thousand person-years,
-giving $\widehat{\mathrm{VE}} = 1 - (8/2.214)/(162/2.222) \approx 0.950$, the reported 95.0%.
-Uncertainty about $\mathrm{VE}$ is most conveniently expressed after conditioning on
-$X_v + X_p$, which reduces the two-Poisson model to a binomial one.
+For $\lambda_p>0$ and $\lambda_v\ge0$, the [range of vaccine efficacy](image2-vaccine-efficacy.md) is $(-\infty,1]$. Equal incidence rates give zero efficacy; a zero vaccine-arm rate gives complete protection.
+
+In the two-arm Poisson model, let $T_v,T_p>0$ be the person-times at risk and let $X_v,X_p$ be independent Poisson case counts with means $\lambda_v T_v,\lambda_p T_p$. For $X_p>0$, see the [maximum likelihood estimates of both rates](sep-is-max-on-likelihood.md), the [reparametrization by efficacy and control-arm rate](bij-on-reparam.md), and the [maximum likelihood estimate of efficacy](sep-is-max-on-likelihood-vaccine-efficac.md), including the [boundary estimate](vaccine-efficacy-estimate-eq-one-iff.md) when $X_v=0<X_p$. On the space $\lambda_v,\lambda_p>0$, a [maximum exists exactly when both arms have cases](exists-is-max-on-likelihood-ioi-iff.md). If $X_v=0$, the [supremum is approached as $(\lambda_v,\lambda_p)\to(0,X_p/T_p)$](is-lub-likelihood-ioi-of-eq-zero.md) but is not attained. These are results of the Poisson model.
+
+The [conditional binomial law](../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/has-law-cond-binomial.md) underlies the [beta-binomial analysis](beta-binomial-posterior-for-vaccine-efficacy.md).
+
+The source's claims beyond the statement above. Polack et al. estimated efficacy as $100(1-\mathrm{IRR})$ percent, using cases per 1,000 person-years (“Statistical Analysis”). The first row of Table 2 reports 8 vaccine-arm cases in 2.214 thousand person-years and 162 control-arm cases in 2.222 thousand person-years, giving the reported 95.0% efficacy.
 
 ## Sources
 

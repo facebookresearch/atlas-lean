@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/spectral-theory/cayley-transform/star-mul-self-cayley-transform.md"}], "id": "af_d398eb6315a7b05574916d76", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.CayleyTransform.ContinuousLinearMap.star_mul_self_cayleyTransform"}}]}

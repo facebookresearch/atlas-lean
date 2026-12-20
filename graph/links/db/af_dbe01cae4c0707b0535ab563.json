@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/dilworth-s-theorem/exists-is-chain-cover-fin-card-eq-min-ch.md"}], "id": "af_dbe01cae4c0707b0535ab563", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Order.DilworthWanted.exists_isChainCoverFin_card_eq_minChainCoverSize"}}]}

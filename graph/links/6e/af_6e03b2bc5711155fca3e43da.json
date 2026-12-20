@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/perfect-numbers/biunitary-triperfect-numbers/sigma-biunitary-three-pow-eq-mul.md"}], "id": "af_6e03b2bc5711155fca3e43da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sigmaBiunitary_three_pow_eq_mul"}}]}

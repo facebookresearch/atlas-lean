@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/polynomial-time-problems/graph-reachability/bit-of-drop.md"}], "id": "af_76d807044ec3fb485468659e", "object": [{"location": {"declaration": "Cslib.Complexity.Path.Machine.bitOf_drop"}}]}

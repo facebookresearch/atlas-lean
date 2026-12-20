@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/encodings-of-context-free-grammars/to-cfg.md"}], "id": "af_0fcc7fe755c6483280b9ded4", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.toCFG"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/total-progeny-and-the-hitting-time-theorem/walk-weight-poisson.md"}], "id": "af_74c193ec8e7f91924a16209d", "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.walkWeight_poisson"}}]}

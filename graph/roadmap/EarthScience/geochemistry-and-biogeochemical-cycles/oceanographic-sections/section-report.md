@@ -20,7 +20,7 @@ $$
 C_{\rm mix}=\tfrac23(6)+\tfrac13(18)=10\ \mathrm{\mu mol/kg}.
 $$
 
-Uncover the measurement: the [salinity-based residual](salinity-mixing-residual.md) is $R=8-10=-2$ µmol/kg. In contrast, a bottle with the same salinity and a tracer value of 10 lies on the conservative line. That agreement would not prove that the two-endmember model is the only explanation.
+Uncover the measurement: the [salinity-based residual](salinity-two-endmember-tracer-residual.md) is $R=8-10=-2$ µmol/kg. In contrast, a bottle with the same salinity and a tracer value of 10 lies on the conservative line. That agreement would not prove that the two-endmember model is the only explanation.
 
 ## Two accounts of the same bottle
 

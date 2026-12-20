@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/circles-and-conics/conics/is-dandelin-focus.md"}], "id": "af_cfc0b2b6c15a9de96a9109f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EuclideanGeometry.IsDandelinFocus"}}]}

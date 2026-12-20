@@ -1,11 +1,11 @@
 # Zarhin's trick for abelian schemes
 
 This node is still to be broken down. It covers the relative forms of
-[Zarhin's trick](../zarhin-trick.md) for an [abelian scheme](abelian-scheme.md) $A$ over a base $S$,
+[Zarhin's trick](../rigidity-line-bundles-and-duality/zarhin-trick.md) for an [abelian scheme](abelian-scheme.md) $A$ over a base $S$,
 with [dual abelian scheme](dual-abelian-scheme.md) $A^t$. The targets are:
 
 1. (Moret-Bailly, after Deligne.) To every abelian scheme $A$ over a scheme $S$ with a
-   [polarization](../polarization.md) $\varphi \colon A \to A^t$ one can attach, canonically and
+   [polarization](../rigidity-line-bundles-and-duality/polarization.md) $\varphi \colon A \to A^t$ one can attach, canonically and
    compatibly with every base change, a principal polarization of $(A \times_S A^t)^4$.
 2. (The form used by Alpöge's library.) Let $C$ be an algebraically closed field, $v \colon C \to
    \mathbb{R}_{\ge 0}$ a valuation with real values, hence of rank at most one, and $R = \{v \le
@@ -36,9 +36,10 @@ polarization, a bridge for which no source has yet been identified.
 
 ## Depends on
 
+- [A real embedding for a valuation of rank at most one](../../../RingTheory/valuation-rings/valuations-and-value-groups/rank-one-valuations/rank-at-most-one.md)
 - [Dual abelian scheme](dual-abelian-scheme.md)
-- [Polarization](../polarization.md), for polarizations of abelian schemes
-- [Theorem of the cube, theorem of the square and the seesaw principle](../theorem-of-the-cube.md), for
+- [Polarization](../rigidity-line-bundles-and-duality/polarization.md), for polarizations of abelian schemes
+- [Theorem of the cube, theorem of the square and the seesaw principle](../rigidity-line-bundles-and-duality/theorem-of-the-cube.md), for
   the Mumford bundle over a field; 2 needs its relative form over $R$, a page of the expansion
 
 ## Proof depends on

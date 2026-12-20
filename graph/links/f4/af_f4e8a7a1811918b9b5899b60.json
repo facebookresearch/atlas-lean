@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/p-divisible-groups/pdivisible-finite-tangent-models/base-inclusion.md"}], "id": "af_f4e8a7a1811918b9b5899b60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PDivisibleFiniteTangentModels.baseInclusion"}}]}

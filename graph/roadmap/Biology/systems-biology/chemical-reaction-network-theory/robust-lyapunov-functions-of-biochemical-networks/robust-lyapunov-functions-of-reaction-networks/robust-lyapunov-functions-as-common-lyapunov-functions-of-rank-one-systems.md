@@ -8,7 +8,7 @@ Let $\mathcal{P} = \{(j,i) : X_i \text{ is a reactant of } R_j\}$ be the reactio
 
 $$Q_\ell = e_{j_\ell}\,\gamma_{i_\ell}^{\mathsf T} \in \mathbb{R}^{\nu \times \nu}, \qquad \ell = 1, \dots, s.$$
 
-**Theorem.** A function $\tilde V : \bar{\mathbb{R}}_+^\nu \to \bar{\mathbb{R}}_+$ is an RLF for the network if and only if it is a common Lyapunov function for the linear systems $\dot r = Q_1 r, \dots, \dot r = Q_s r$ (with zero set $\bigcap_\ell \ker Q_\ell$).
+**Theorem.** Suppose every species is a reactant of some reaction. Then a function $\tilde V : \bar{\mathbb{R}}_+^\nu \to \bar{\mathbb{R}}_+$ is an RLF for the network if and only if it is a common Lyapunov function for the linear systems $\dot r = Q_1 r, \dots, \dot r = Q_s r$ with zero set $\bigcap_\ell \ker Q_\ell$, which then equals $\ker\Gamma$. The source states the equivalence without this hypothesis; in general $\bigcap_\ell\ker Q_\ell$ constrains only the rows $\gamma_i$ of the species that are reactants, so it can be strictly larger than $\ker\Gamma$, and a common Lyapunov function with that zero set need not be an RLF.
 
 In particular, a convex piecewise-linear candidate $\tilde V(r) = \max_{0 \le k \le m} c_k^{\mathsf T} r$ ($c_0 = 0$) can be searched for by linear programming; when $\Gamma$ has a positive kernel vector it can be written $\|C r\|_\infty$. A **sum-of-currents** RLF has the form $V(x) = \sum_i \xi_i |\dot x_i| = \|\mathrm{diag}(\xi)\,\Gamma R(x)\|_1$ with $\xi > 0$.
 

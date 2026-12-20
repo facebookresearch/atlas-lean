@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/solutions-and-aqueous-equilibria/concentration-units-of-solutions/mole-fraction-add-eq-weighted.md"}], "id": "af_b53a326bd6cb82f76c07b80f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.SolutionComposition.moleFraction_add_eq_weighted"}}]}
