@@ -28,8 +28,8 @@ def debt {A : Type*} : List (Option A) → Nat
   | [] => 0 | none::w => (w.filterMap id).length+debt w | some _::w => debt w
 
 /-- **Exchange one ignored marker with one neighboring live cell in either direction.**
-The common surrounding cells are untouched. Sliding cannot change the order or number
-of logical cells; exchanging two live entries is not a permitted move.
+The common surrounding cells are untouched. Exchanging two live entries is not a permitted
+move.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Appendix 1.A, buffer-zone encoding, pp. 36–37,
