@@ -1,3 +1,4 @@
 # Family Functional
 
-The coefficient functional associated to a finite family.
+For a semiring `R`, a finite index type `I` and a family `a : I → R`, the coefficient
+functional `x ↦ ∑ i, x i * a i` on `I → R`.
