@@ -26,7 +26,7 @@ This node has no prerequisites.
 
 ## Remarks
 
-[Abelian Scheme](abelian-schemes-and-relative-poincare-families/abelian-scheme.md) states the definition with the group scheme also required to be commutative. Conrad defines an abelian scheme over $S$ as "a smooth proper $S$-group with connected (geometric) fibers" and adds: "The commutativity is automatic, but non-trivial; it rests on deformation-theoretic arguments given early in Chapter 6 of Mumford's GIT book" (Section 1, p. 1).
+[Abelian Scheme](abelian-schemes-and-relative-poincare-families/abelian-scheme.md) states the definition with the group scheme also required to be commutative. Conrad defines an abelian scheme over $S$ to be a proper smooth $S$-group whose (geometric) fibers are connected, and adds that commutativity holds automatically, though not trivially, by arguments from deformation theory in the opening part of Chapter 6 of Mumford's GIT book (Section 1, p. 1).
 
 ## Sources
 

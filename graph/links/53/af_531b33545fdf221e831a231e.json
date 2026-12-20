@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-separates/osp-singleton-pos-axis-edge-is-orbit-edg.md"}], "id": "af_531b33545fdf221e831a231e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.osp_singleton_posAxisEdge_isOrbitEdge"}}]}

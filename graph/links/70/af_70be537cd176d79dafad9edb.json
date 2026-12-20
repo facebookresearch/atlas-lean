@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/stabilization/bijective-free-stabilization-map-precomp.md"}], "id": "af_70be537cd176d79dafad9edb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.SymmetricSpectrum.bijective_freeStabilizationMap_precomp_iff"}}]}

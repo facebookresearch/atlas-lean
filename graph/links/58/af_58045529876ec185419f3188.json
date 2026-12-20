@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-04/humidity-ratio/humidity-ratio-mul-dry-air.md"}], "id": "af_58045529876ec185419f3188", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.HumidityRatio.humidityRatio_mul_dryAir"}}]}

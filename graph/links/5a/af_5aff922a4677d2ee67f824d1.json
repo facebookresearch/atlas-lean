@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/quantities-and-measurement/propagation-of-measurement-uncertainty/fderiv-power-law-single.md"}], "id": "af_5aff922a4677d2ee67f824d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Uncertainty.fderiv_powerLaw_single"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/min-entropy-leakage/leakage-const-channel.md"}], "id": "af_a16a18540ec64f162ce63558", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.QuantitativeInformationFlow.leakage_const_channel"}}]}

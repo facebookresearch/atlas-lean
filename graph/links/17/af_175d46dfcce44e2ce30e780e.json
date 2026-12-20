@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/cram-r-s-theorem/coord-bound.md"}], "id": "af_175d46dfcce44e2ce30e780e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.CramerLDPUpperBound.coordBound"}}]}

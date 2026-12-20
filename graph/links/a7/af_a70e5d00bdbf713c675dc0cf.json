@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/effect-handling-lambda-calculus/ectx.md"}], "id": "af_a70e5d00bdbf713c675dc0cf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.EffectHandlers.ECtx"}}]}

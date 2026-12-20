@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/fourier-computation-of-weighted-linkage-disequil/autocorr-dft.md"}], "id": "af_6df5dbeb556a2d96026cc9c6", "object": [{"location": {"declaration": "Cslib.Bioinformatics.PopulationStructure.WeightedLDFFT.autocorrDFT"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/strassen1969-upper.md"}], "id": "af_5df9432c45e677c7e4aa81d9", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted.strassen1969Upper"}}]}

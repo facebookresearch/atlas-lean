@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/most-probable-explanation-in-bayesian-networks/is-node.md"}], "id": "af_2db9eb55ba40b043396064c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.MostProbableExplanation.IsNode"}}]}

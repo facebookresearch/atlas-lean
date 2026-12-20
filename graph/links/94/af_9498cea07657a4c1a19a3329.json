@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/contracts-and-rational-cryptography/optimal-share-unrestricted.md"}], "id": "af_9498cea07657a4c1a19a3329", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.AdditiveContracts.Model.optimalShare_unrestricted"}}]}

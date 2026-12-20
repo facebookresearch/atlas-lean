@@ -34,7 +34,7 @@ So an arbitrarily small positive feedback delay converts unstable synchrony into
 
 ## Remarks
 
-The source's claims beyond the statement above. Fernandez and Tanzi (2025), footnote 4: "In Mather et al. (2014), the repressor resets $R+\nu A(t-\tau)$ are perturbed by a (small) additive random noise. Our result shows that the stability of the synchronized periodic orbit is not affected by these random fluctuations."
+The source's claims beyond the statement above. Fernandez and Tanzi (2025), footnote 4: Mather et al. (2014) perturb the repressor resets $R+\nu A(t-\tau)$ by additive random noise of small size, and the source's result shows that such random fluctuations do not alter how stable the synchronized periodic orbit is.
 
 ## Proof sketch
 

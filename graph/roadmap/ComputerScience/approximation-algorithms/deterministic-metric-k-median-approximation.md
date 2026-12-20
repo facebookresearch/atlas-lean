@@ -10,7 +10,7 @@ This library's maintainers checked the cited formal development independently on
 
 ## Remarks
 
-Cohen-Addad, Grandoni, Lee, Schwiegelshohn and Svensson state: "For every $\varepsilon>0$, there is a randomized polynomial-time algorithm for $k$-median that returns a solution with cost at most $(2+\varepsilon)\text{opt}$ with high probability." (Theorem 1.1 as in arXiv:2503.10972v2, where "with high probability" means with probability at least $1-1/\mathrm{poly}(n)$, Section 1.1; published in *SIAM Journal on Computing*, 2026), "improving the previous best-known approximation factor of 2.613" (abstract). Jain, Mahdian and Saberi write: "We also prove a lower bound of 1+2/e on the approximability of the k-median problem." (STOC 2002, pp. 731–740, abstract).
+Cohen-Addad, Grandoni, Lee, Schwiegelshohn and Svensson give, for every $\varepsilon>0$, a polynomial-time randomized algorithm for $k$-median whose solution costs at most $(2+\varepsilon)\text{opt}$ with high probability (Theorem 1.1 as in arXiv:2503.10972v2, where "with high probability" means with probability at least $1-1/\mathrm{poly}(n)$, Section 1.1; published in *SIAM Journal on Computing*, 2026), which improves on 2.613, the best approximation factor known before (abstract). Jain, Mahdian and Saberi also establish that the factor to which the k-median problem can be approximated is bounded below by 1+2/e (STOC 2002, pp. 731–740, abstract).
 
 ## Sources
 

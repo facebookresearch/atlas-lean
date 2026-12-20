@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/presheaf-tensor-formulae/naturality-of-restrict.md"}], "id": "af_2d749be388bf2ad4131e69b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PresheafOfModules.naturality_of_restrictₛₗ"}}]}

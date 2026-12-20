@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/amenable-groups/group-tilings/interior-tiles.md"}], "id": "af_496c6fd99ab8170a143cb9d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.InteriorTilesPositiveDensityWanted.interiorTiles"}}]}

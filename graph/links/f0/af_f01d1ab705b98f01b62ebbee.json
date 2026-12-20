@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/integer-sequences/iterated-self-referential/oeis-a120424/unit-differences-infinite-holds.md"}], "id": "af_f01d1ab705b98f01b62ebbee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA120424Wanted.unitDifferencesInfinite_holds"}}]}

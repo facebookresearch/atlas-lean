@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/complete-cut-code/cut-encoder-weight.md"}], "id": "af_c4cfcdc7ed2bc7550330fcd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CompleteCut.cutEncoder_weight"}}]}

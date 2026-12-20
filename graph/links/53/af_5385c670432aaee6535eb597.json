@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/intersection-theory/chow-groups-and-intersection-degrees/model-intersection-degrees/mixed-degree.md"}], "id": "af_5385c670432aaee6535eb597", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ModelIntersectionDegrees.mixedDegree"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/automatic-sequences/regular-sequences/has-klinear-representation-2.md"}], "id": "af_5f21cd160a743d143e40da40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.IsKRegularSequenceOver.hasKLinearRepresentation"}}]}

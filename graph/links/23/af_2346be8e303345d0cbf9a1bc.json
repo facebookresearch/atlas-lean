@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/StatisticalMechanics/random-currents-and-sharpness/mean-field-lower-bound-for-the-ising-magnetizati/weighted-bond-delta.md"}], "id": "af_2346be8e303345d0cbf9a1bc", "object": [{"location": {"declaration": "StatMech.Sharpness.WeightedFieldGhost.weightedBondDelta"}}]}

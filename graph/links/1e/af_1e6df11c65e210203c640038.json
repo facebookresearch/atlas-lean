@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/causal-inference/latent-projection-and-c-components/mem-c-component-iff.md"}], "id": "af_1e6df11c65e210203c640038", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.GraphicalModels.ADMG.mem_cComponent_iff"}}]}
