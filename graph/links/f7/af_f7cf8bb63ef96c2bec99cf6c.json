@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/piling-up-lemma-and-toy-substitution-permutation/map-xor-all-to-real.md"}], "id": "af_f7cf8bb63ef96c2bec99cf6c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.SymmetricKey.PilingUp.map_xorAll_toReal"}}]}

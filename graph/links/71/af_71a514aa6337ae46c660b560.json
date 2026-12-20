@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/native-shifted-dgspectrum-models/dgshift-mapping-comparison.md"}], "id": "af_71a514aa6337ae46c660b560", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicTopology.NativeShiftedDGSpectrumModels.DGShiftMappingComparison"}}]}

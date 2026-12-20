@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/concentration-inequalities/gaussian-concentration-for-linear-functions/gaussian-linear-tail-zero.md"}], "id": "af_8cf57c5fbe03ec828bb71c8e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.gaussian_linear_tail_zero"}}]}

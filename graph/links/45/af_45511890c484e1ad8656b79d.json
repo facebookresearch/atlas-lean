@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/constraint-satisfaction-problems/promise-and-quantified-csp/pcsp-promise.md"}], "id": "af_45511890c484e1ad8656b79d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.PCSP.pcspPromise"}}]}

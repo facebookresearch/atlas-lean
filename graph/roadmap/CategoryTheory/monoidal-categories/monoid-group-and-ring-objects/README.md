@@ -1,0 +1,26 @@
+# Monoid, group and ring objects
+
+Monoid, comonoid, bimonoid and Hopf monoid objects and their commutative versions, group and normal subgroup objects, ring objects, convolution monoids, limits of internal algebraic objects, and their Yoneda embeddings.
+
+- [Ring object in a cartesian monoidal category](ring-object.md)
+- [Commutative ring object in a cartesian monoidal category](commutative-ring-object.md)
+- [Ring objects](ring-objects/README.md)
+- [Group objects](group-objects/README.md)
+- [Commutativity and monomorphisms of monoid objects](mon/README.md)
+- [Representable monoid-valued presheaves](representable-monoid-valued-presheaves/README.md)
+- [Internal monoid structures](internal-monoid-structures/README.md)
+- [Monoid structure on a limiting cone](monoid-structure-on-a-limiting-cone/README.md)
+- [Creating limits of group objects](creating-limits-of-group-objects/README.md)
+- [Algebras as monoids of modules](algebras-as-monoids-of-modules/README.md)
+- [Antipodes on bimonoids](antipodes-on-bimonoids/README.md)
+- [Bimonoid structures](bimonoid-structures/README.md)
+- [Cocommutative comonoid objects](cocommutative-comonoid-objects/README.md)
+- [Commutative group objects](commutative-group-objects/README.md)
+- [Commutative monoid objects](commutative-monoid-objects/README.md)
+- [Comonoids for a cartesian tensor](comonoids-for-a-cartesian-tensor/README.md)
+- [Internal comonoid structures](internal-comonoid-structures/README.md)
+- [Monoids in a functor category](monoids-in-a-functor-category/README.md)
+- [Monoids in types and ordinary monoids](monoids-in-types-and-ordinary-monoids/README.md)
+- [Normal morphisms of group objects](normal-morphisms-of-group-objects/README.md)
+- [The convolution product of morphisms](the-convolution-product-of-morphisms/README.md)
+- [Yoneda for internal rings](yoneda-for-internal-rings/README.md)

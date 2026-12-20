@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/segre-embedding/pre-segre.md"}], "id": "af_5f1f8d0711cfa68b2ac9fc11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.ProjSpace.Segre.preSegre"}}]}

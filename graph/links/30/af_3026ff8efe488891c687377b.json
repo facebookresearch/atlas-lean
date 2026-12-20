@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/not-yet-classified/basic/of-matrix-non-unital-ring-equiv.md"}], "id": "af_3026ff8efe488891c687377b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarMatrix.ofMatrixNonUnitalRingEquiv"}}]}

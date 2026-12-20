@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/iterate-step-to-tm0.md"}], "id": "af_26453ea1cc087f51802024fd", "object": [{"location": {"declaration": "Cslib.Turing.Universal.Code.iterate_step_toTM0"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/cook-levin/cook-levin-generator-machine-for-the-initial-row/init-tm.md"}], "id": "af_7e0216221f737cb343b866e5", "object": [{"location": {"declaration": "Cslib.Complexity.CookLevin.InitFamily.initTM"}}]}

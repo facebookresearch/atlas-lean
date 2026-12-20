@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/finite-nonnegative-matrix-rate/norm-le-sum-of-nonneg.md"}], "id": "af_ec5601c25acf49a8c0aa1180", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.norm_le_sum_of_nonneg"}}]}

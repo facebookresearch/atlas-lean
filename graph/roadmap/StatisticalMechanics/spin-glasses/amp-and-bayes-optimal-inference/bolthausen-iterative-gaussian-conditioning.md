@@ -35,7 +35,7 @@ $$
 
 ## Proof depends on
 
-- [Gaussian conditioning](../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-of-has-gaussian-law.md): Gaussian conditioning on linear observations
+- [Gaussian conditioning](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-of-has-gaussian-law.md): Gaussian conditioning on linear observations
 
 ## Sources
 
