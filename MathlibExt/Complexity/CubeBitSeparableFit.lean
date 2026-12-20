@@ -20,7 +20,7 @@ open scoped BigOperators
 /-- **The exact best separable fit across a bit depends on three section moments.**
 For the two real sections $u,v$ of a cube table, write $A,B$ for their mean squares and $C$
 for their mean product over the remaining bits. Approximate the sections by $ag,bg$, where
-$a^2+b^2=1$. The smallest sum of the two squared mean errors is
+$a^2+b^2=1$. The smallest sum of the two mean squared errors is
 $(A+B-\sqrt{(A-B)^2+4C^2})/2$. At each fixed direction the best common table is $au+bv$;
 using another table costs exactly its squared distance from this one.
 
