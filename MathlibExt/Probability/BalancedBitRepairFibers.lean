@@ -67,12 +67,14 @@ theorem attainable (S A : Finset I) (k : ℕ) (sub : A ⊆ S) (cap : k ≤ S.car
     exact ⟨_,mem_image.mpr ⟨T,mem_powersetCard.mpr ⟨t,ct⟩,rfl⟩⟩
 
 open Classical in
-/-- **Sharp edit radius and product count.** For arbitrary finite disjoint label fibers
-(the counts also hold for separately indexed copies), assign a feasible target count to
-each fiber. A local replacement of that size is optimal exactly when it belongs to the
-specified family; the optimum is the absolute difference in the old and new counts. The
-number of simultaneously optimal assignments is the product of the local binomial counts.
-In the equal-count case the only zero-cost replacement is the original set itself.
+/-- **Sharp edit radius and product count.** Take finitely many fibers $S_j$, in each an
+old one-set $A_j \subseteq S_j$, and an arbitrary natural quota $k_j$. For every $j$ and
+every $B \subseteq S_j$ with $|B| = k_j$, the number of edits from $A_j$ to $B$ is at least
+$\bigl||A_j| - k_j\bigr|$, with equality exactly when $B$ belongs to `choices` $S_j$ $A_j$
+$k_j$; this minimum is attained when $k_j \le |S_j|$ (`attainable`). For all quotas, the
+number of assignments choosing a member of `choices` $S_j$ $A_j$ $k_j$ in every fiber is the
+product over $j$ of $\binom{|A_j|}{k_j}$ when $k_j \le |A_j|$ and of
+$\binom{|S_j| - |A_j|}{k_j - |A_j|}$ otherwise; that factor is zero when $k_j > |S_j|$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. Definition 6.16 tests
