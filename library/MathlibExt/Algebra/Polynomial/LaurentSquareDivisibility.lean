@@ -16,9 +16,6 @@ import Mathlib.Tactic.Ring
 
 /-!
 # Squaring and negation by Laurent divisibility
-
-Factor out $X-1$ and evaluate the quotient at $1$ to recover $u+w$. When this
-vanishes, a product of first differences reveals the quadratic constraint.
 -/
 
 namespace LaurentPolynomial
