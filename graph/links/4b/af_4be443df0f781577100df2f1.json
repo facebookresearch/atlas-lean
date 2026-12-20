@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/delta-functors/universal-functors/iso-of-zero-iso-2.md"}], "id": "af_4be443df0f781577100df2f1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CohomologicalDeltaFunctor.isoOfZeroIso"}}]}

@@ -29,7 +29,7 @@ Consider the [systemic risk measure with scenario-dependent allocations](systemi
 
 - [Jensen's inequality](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md): Appendix A.1, (A.1), showing $\rho(X) > -\infty$.
 - [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): proof of Proposition 2.4, showing $\rho(X) < +\infty$.
-- [Fenchel–Moreau theorem](../../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-moreau.md): the convex conjugate and the Fenchel inequality used for the penalty.
+- [Fenchel–Moreau theorem](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-moreau.md): the convex conjugate and the Fenchel inequality used for the penalty.
 
 ## Expansion
 

@@ -2,7 +2,7 @@
 
 The intervals that arithmetic coding assigns to the blocks lie in $[0, 1)$ and do not overlap.
 
-Let $\mathcal{X}$ be a finite alphabet with a [strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md), let $n \ge 1$ be an integer, order the blocks $x^n \in \mathcal{X}^n$ by the [lexicographic order](lexicographic-order-on-blocks.md), and let $Q_{X^n}$ be a [probability distribution](../../../Probability/not-yet-classified/is-dist.md) on $\mathcal{X}^n$. Then the [interval](interval-of-a-block.md) $I_{x^n}$ of every block $x^n \in \mathcal{X}^n$ is contained in $[0, 1)$, and the intervals $I_{x^n}$ and $I_{y^n}$ of any two distinct blocks $x^n \ne y^n$ are disjoint.
+Let $\mathcal{X}$ be a finite alphabet with a [strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md), let $n \ge 1$ be an integer, order the blocks $x^n \in \mathcal{X}^n$ by the [lexicographic order](lexicographic-order-on-blocks.md), and let $Q_{X^n}$ be a [probability distribution](../../../Probability/not-yet-classified/is-dist.md) on $\mathcal{X}^n$. Then the [interval](interval-of-a-block.md) $I_{x^n}$ of every block $x^n \in \mathcal{X}^n$ is contained in $[0, 1)$, and the intervals $I_{x^n}$ and $I_{y^n}$ of any two distinct blocks $x^n \ne y^n$ are disjoint.
 
 The page assumes that the alphabet $\mathcal{X}$ is finite and that its ordering is a strict total order.
 
@@ -11,7 +11,7 @@ The page assumes that the alphabet $\mathcal{X}$ is finite and that its ordering
 - [Interval of a block](interval-of-a-block.md)
 - [Lexicographic order on blocks](lexicographic-order-on-blocks.md)
 - [Probability distributions on a finite set](../../../Probability/not-yet-classified/is-dist.md)
-- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 
 ## Proof depends on
 

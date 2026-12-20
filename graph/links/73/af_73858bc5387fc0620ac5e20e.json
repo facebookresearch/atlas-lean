@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/alexandrov-curvature-bounds/degenerate-model-angles-and-the-real-line/model-angle-abs-sub-eq-zero.md"}], "id": "af_73858bc5387fc0620ac5e20e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlexandrovGeometry.modelAngle_abs_sub_eq_zero"}}]}

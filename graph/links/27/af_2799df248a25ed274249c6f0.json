@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/extended-finite-automata/density-and-counting-of-counter-languages/reversal-count.md"}], "id": "af_2799df248a25ed274249c6f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CountingRegularWanted.reversalCount"}}]}

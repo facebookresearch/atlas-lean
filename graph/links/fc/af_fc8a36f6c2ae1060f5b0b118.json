@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-minimax.md"}], "id": "af_fc8a36f6c2ae1060f5b0b118", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "matrixGame_minimax"}}]}

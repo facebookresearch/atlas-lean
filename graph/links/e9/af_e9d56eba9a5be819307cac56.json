@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/linkage-separator/mfm-linkage-mono.md"}], "id": "af_e9d56eba9a5be819307cac56", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Combinatorics.mfm_linkage_mono"}}]}

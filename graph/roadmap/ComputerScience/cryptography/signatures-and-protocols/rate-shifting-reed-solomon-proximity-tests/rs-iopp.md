@@ -6,7 +6,7 @@ For a field $\mathbb{F}$, a finite nonempty evaluation domain $L\subseteq\mathbb
 
 Statement prerequisites:
 
-- [Reed-Solomon code](../../../../InformationTheory/error-correcting-codes/reed-solomon-codes/code.md)
+- [Reed-Solomon code](../../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/code.md)
 
 ## Sources
 

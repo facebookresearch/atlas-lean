@@ -19,7 +19,7 @@ Each block mean $\bar{X}_j$ has mean $\mu$ and variance $\sigma^2 / m$, so Cheby
 
 - [Univariate median-of-means estimator](univariate-median-of-means-estimator.md)
 - [Variance of the sample mean](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/variance-sample-mean.md)
-- [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Chebyshev's inequality](../../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 - [The median lies in an interval holding a strict majority](../../../../Probability/concentration-inequalities/median-of-means-amplification/sample-median-mem-icc.md)
 - [Hoeffding's inequality for averages of bounded variables](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
 

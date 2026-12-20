@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/computability-of-winning-strategies/first-wins-iff-i-wins.md"}], "id": "af_9ce7e7a952dee3bc9786b267", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FiniteComputableGame.firstWins_iff_iWins"}}]}

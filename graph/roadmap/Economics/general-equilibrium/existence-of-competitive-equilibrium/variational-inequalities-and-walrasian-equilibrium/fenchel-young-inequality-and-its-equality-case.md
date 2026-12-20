@@ -4,7 +4,7 @@ Let $f$ be a proper lower semicontinuous convex function on $\mathbb{R}^n$, with
 
 $$f^*(w) = \sup_{u \in \mathbb{R}^n} \big(w \cdot u - f(u)\big)$$
 
-be its [Fenchel conjugate](../../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md), a function with values in $(-\infty, \infty]$. A vector $w$ is a *subgradient* of $f$ at $v \in \operatorname{dom} f$, written $w \in \partial f(v)$, if $f(u) \ge f(v) + w \cdot (u - v)$ for all $u \in \mathbb{R}^n$.
+be its [Fenchel conjugate](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md), a function with values in $(-\infty, \infty]$. A vector $w$ is a *subgradient* of $f$ at $v \in \operatorname{dom} f$, written $w \in \partial f(v)$, if $f(u) \ge f(v) + w \cdot (u - v)$ for all $u \in \mathbb{R}^n$.
 
 **Theorem.** For all $v \in \operatorname{dom} f$ and $w \in \mathbb{R}^n$,
 

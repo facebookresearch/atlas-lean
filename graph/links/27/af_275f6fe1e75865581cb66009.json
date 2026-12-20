@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/ballistic-atmospheric-entry-velocity-heating-and/has-deriv-at-ballistic-velocity.md"}], "id": "af_275f6fe1e75865581cb66009", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EntryPorts.hasDerivAt_ballisticVelocity"}}]}

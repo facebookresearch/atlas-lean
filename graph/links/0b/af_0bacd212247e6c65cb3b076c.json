@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/frechet-banach-product/coordinate-eq-iff.md"}], "id": "af_0bacd212247e6c65cb3b076c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FrechetBanachProduct.coordinate_eq_iff"}}]}

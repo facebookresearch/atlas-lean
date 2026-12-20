@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/enlargement/shifted-cone-map-f-fst.md"}], "id": "af_e0b942b036026d49182831d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CochainComplex.shiftedConeMap_f_fst"}}]}

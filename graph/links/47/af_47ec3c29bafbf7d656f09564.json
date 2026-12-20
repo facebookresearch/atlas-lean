@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/lotteries-over-feasible-allocations/expected-value-i-convex-comb.md"}], "id": "af_47ec3c29bafbf7d656f09564", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.AllocationLottery.expectedValue_iConvexComb"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/zero-one-knapsack-problem/tendsto-density-half-div-solve-tight-ite.md"}], "id": "af_ade6fead5b14a2a1c92ab743", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.Knapsack.tendsto_densityHalf_div_solve_tightItems"}}]}

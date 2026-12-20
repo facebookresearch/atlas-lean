@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/policy/pending-stack-power-invariants/run-power-of-mem-prefix.md"}], "id": "af_722069320321e91a3a501998", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.PoweredPrefix.run_power_of_mem_prefix"}}]}

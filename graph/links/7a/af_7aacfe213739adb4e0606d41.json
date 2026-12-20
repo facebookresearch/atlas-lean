@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/period-functions-and-limit-cycles-of-planar-syst/is-limit-cycle.md"}], "id": "af_7aacfe213739adb4e0606d41", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.TrigonometricAbelLimitCyclesAMR46Problem0006Wanted.IsLimitCycle"}}]}

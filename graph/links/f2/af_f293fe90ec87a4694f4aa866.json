@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/pairwise-metric-learning/hinge.md"}], "id": "af_f293fe90ec87a4694f4aa866", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PairwiseMetric.Pair.hinge"}}]}

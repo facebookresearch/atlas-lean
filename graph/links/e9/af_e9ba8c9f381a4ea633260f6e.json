@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/stabbing-planes-and-semi-algebraic-branching/exists-of-and-or.md"}], "id": "af_e9ba8c9f381a4ea633260f6e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.MonotoneRealCircuit.exists_of_and_or"}}]}

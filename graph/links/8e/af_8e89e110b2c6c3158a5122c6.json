@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-regular-expressions/node-rules.md"}], "id": "af_8e89e110b2c6c3158a5122c6", "object": [{"location": {"declaration": "Cslib.Language.EncodedRegex.nodeRules"}}]}

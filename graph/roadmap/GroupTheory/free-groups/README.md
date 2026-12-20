@@ -2,6 +2,12 @@
 
 Free groups and free metabelian groups: subgroups (inert, compressed, retracts, fixed subgroups), elements (primitive, test, orbit-blocking words, normal closures), and the groups Aut(F_n), Out(F_n) and IA-automorphisms; equations over free groups go to Varieties, quasivarieties and equations, and commutator length to Commutators, word maps and Engel conditions.
 
+- [Confluence of free-group word reduction](confluence-of-free-group-word-reduction/README.md)
+- [Indexed free bases of groups](indexed-free-bases-of-groups/README.md)
+- [Comparing free generators via abelianization](comparing-free-generators-via-abelianization/README.md)
+- [Reduced word length in a free group](reduced-word-length-in-a-free-group/README.md)
+- [Cyclically reduced words](cyclically-reduced-words/README.md)
+- [First-letter subsets of a free group](first-letter-subsets-of-a-free-group/README.md)
 - [Subgroups and elements of free groups](subgroups-of-free-groups/README.md)
 - [Automorphisms of free groups](automorphisms-of-free-groups/README.md)
 - [Cartesian powers of free groups](cartesian-powers-of-free-groups/README.md)

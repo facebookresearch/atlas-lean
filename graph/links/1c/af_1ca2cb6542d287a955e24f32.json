@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/block-determinants-and-schur-complements/det-eq-corner-mul-det-sub-sum-adjugate.md"}], "id": "af_1ca2cb6542d287a955e24f32", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.det_eq_corner_mul_det_sub_sum_adjugate"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/finite-subcomplex-cells/ambient-cells-embedding.md"}], "id": "af_d4fdd232991bb42def2e5d73", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Subcomplex.ambientCellsEmbedding"}}]}

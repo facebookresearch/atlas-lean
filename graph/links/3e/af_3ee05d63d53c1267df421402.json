@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/environmental-and-resource-economics/climate-economy-models/output-per-worker.md"}], "id": "af_3ee05d63d53c1267df421402", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.CumulativeEmissionsWanted.outputPerWorker"}}]}
