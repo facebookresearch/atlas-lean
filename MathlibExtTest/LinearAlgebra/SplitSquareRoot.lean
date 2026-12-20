@@ -47,7 +47,7 @@ private theorem criterion {K : Type*} [Field K] [DecidableEq K] [NeZero (2 : K)]
   let b := Pi.basisFun K (Σ i, Fin (d i + 1))
   exact End.exists_sq_eq_iff_even_jordanBlocks _ hu d a b (toMatrix_toLin b b (J d a))
 
-local instance : NeZero (2 : ZMod 3) := ⟨by decide⟩
+local instance instNeZeroTwoZModThree : NeZero (2 : ZMod 3) := ⟨by decide⟩
 
 -- Over F₃ the shapes (2,2) and (1,3) at the nonsquare 2 have the same algebraic and
 -- geometric multiplicities. Only the first admits a square root.
