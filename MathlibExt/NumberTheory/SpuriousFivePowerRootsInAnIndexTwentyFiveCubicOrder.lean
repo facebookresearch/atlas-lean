@@ -306,7 +306,7 @@ powers of five the polynomial has two, six, six and twenty-six roots,
 then exactly one at every exponent from five onward.
 
 Source: Robert B. Ash, [*A Course in Algebraic Number Theory*](https://faculty.math.illinois.edu/~r-ash/Ant/AntChapter4.pdf#page=9),
-§4.3, problem 3, p. 9, with the author's solution on p. 6 of the solutions.
+§4.3, problem 3, p. 9, with the author's solution on p. 6 of the solutions (not read; unverified).
 The exercise asks for the factorization of five in the maximal order. The
 nonmaximal order, conductor and root counts are deductions. -/
 public theorem spurious_five_power_roots_in_an_index_twenty_five_cubic_order :
