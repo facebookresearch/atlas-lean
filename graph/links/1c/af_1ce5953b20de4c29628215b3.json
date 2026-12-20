@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/depth-separation-and-multivariate-expressivity/is-linear-region.md"}], "id": "af_1ce5953b20de4c29628215b3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.DepthSeparationPieces.IsLinearRegion"}}]}

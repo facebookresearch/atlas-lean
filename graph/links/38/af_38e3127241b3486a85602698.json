@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/geometric-group-theory/growth-types-and-exponential-growth/exponential-growth/to-generators.md"}], "id": "af_38e3127241b3486a85602698", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeGroupBasis.toGenerators"}}]}

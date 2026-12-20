@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/basic/free-mod-adjunction-hom-equiv.md"}], "id": "af_4478da026455f0c4302d78c2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.SpectraSource.freeModAdjunction_homEquiv"}}]}

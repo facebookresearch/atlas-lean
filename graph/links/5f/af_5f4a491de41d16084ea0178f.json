@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/has-mono-unit-iff.md"}], "id": "af_5f4a491de41d16084ea0178f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.KleisliTriple.hasMonoUnit_iff"}}]}

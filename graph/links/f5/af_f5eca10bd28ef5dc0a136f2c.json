@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/diffusion-theory/selection-duality-and-general-one-dimensional-di/has-deriv-at-scale-density.md"}], "id": "af_f5eca10bd28ef5dc0a136f2c", "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Diffusion.IsRegularDiffusion.hasDerivAt_scaleDensity"}}]}

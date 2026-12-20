@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/is-self-dual-monotone-boolean-cube-conca-4.md"}], "id": "af_1a87faf8af74e4d987ab7fce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isSelfDualMonotone_booleanCubeConcat_four"}}]}

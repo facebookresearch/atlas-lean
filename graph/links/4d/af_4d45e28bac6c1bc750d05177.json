@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/foster-lyapunov-criteria/expected-hitting-time-of-mem.md"}], "id": "af_4d45e28bac6c1bc750d05177", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.expectedHittingTime_of_mem"}}]}

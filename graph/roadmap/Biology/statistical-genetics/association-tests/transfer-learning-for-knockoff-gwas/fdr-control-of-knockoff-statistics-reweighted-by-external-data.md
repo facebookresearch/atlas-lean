@@ -21,8 +21,8 @@ so $|W^{\mathrm{lro}}_j|=(1-\theta)|W^0_j|+\theta|W^{\mathrm{ext}}_j|$ whenever 
 
 ## Depends on
 
-- [Knockoff threshold](../../../../Probability/hypothesis-testing/knockoff-filter/knockoff-threshold.md)
-- [FDR control by knockoff+](../../../../Probability/hypothesis-testing/knockoff-filter/integral-false-discovery-proportion-knoc.md)
+- [Knockoff threshold](../../../../Probability/hypothesis-testing/multiple-testing/knockoff-filter/knockoff-threshold.md)
+- [FDR control by knockoff+](../../../../Probability/hypothesis-testing/multiple-testing/knockoff-filter/integral-false-discovery-proportion-knoc.md)
 
 ## Expansion
 

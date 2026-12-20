@@ -6,7 +6,7 @@ $$\hat b_j \mid b_j \sim N_R(b_j, V_j), \qquad V_j = S_j C S_j, \tag{2}$$
 
 $$b_j \mid \pi, U \sim \sum_{k=1}^{K}\sum_{l=1}^{L} \pi_{k,l}\, N_R(0, \omega_l U_k), \tag{3}$$
 
-where $S_j = \mathrm{diag}(\hat s_{j1}, \dots, \hat s_{jR})$ is a positive diagonal scaling matrix, $C$ is a symmetric positive definite matrix so $V_j = S_j C S_j$ is the positive definite error covariance (in the source specialization $C$ has unit diagonal so the entries of $S_j$ are standard errors), each $U_k$ is a positive semidefinite sharing covariance matrix, $\omega_1, \dots, \omega_L > 0$ are positive scales (possibly repeated), and $\pi_{k,l} \ge 0$ with $\sum \pi_{k,l} = 1$. The source places no restriction on the $V_j$ except that each must be symmetric positive definite; with positive standard errors $\hat s_{jr} > 0$, every $V_j$ is positive definite whenever $C$ is positive definite. Since the $U_k$ are positive semidefinite, every $\omega_l U_k + V_j$ below is then positive definite, so each $N_R(\,\cdot\,; 0, \omega_l U_k + V_j)$ is a nondegenerate [multivariate Gaussian density](../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-pdfreal.md). Integrating out $b_j$,
+where $S_j = \mathrm{diag}(\hat s_{j1}, \dots, \hat s_{jR})$ is a positive diagonal scaling matrix, $C$ is a symmetric positive definite matrix so $V_j = S_j C S_j$ is the positive definite error covariance (in the source specialization $C$ has unit diagonal so the entries of $S_j$ are standard errors), each $U_k$ is a positive semidefinite sharing covariance matrix, $\omega_1, \dots, \omega_L > 0$ are positive scales (possibly repeated), and $\pi_{k,l} \ge 0$ with $\sum \pi_{k,l} = 1$. The source places no restriction on the $V_j$ except that each must be symmetric positive definite; with positive standard errors $\hat s_{jr} > 0$, every $V_j$ is positive definite whenever $C$ is positive definite. Since the $U_k$ are positive semidefinite, every $\omega_l U_k + V_j$ below is then positive definite, so each $N_R(\,\cdot\,; 0, \omega_l U_k + V_j)$ is a nondegenerate [multivariate Gaussian density](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-pdfreal.md). Integrating out $b_j$,
 
 $$p(\hat b_j \mid \pi, U, V_j) = \sum_{k,l} \pi_{k,l}\, N_R(\hat b_j; 0, \omega_l U_k + V_j). \tag{4}$$
 
@@ -26,7 +26,7 @@ Equation (4) is the convolution of two centered normals: if $b \sim N(0, \Sigma)
 
 Statement prerequisites:
 
-- [Multivariate Gaussian density function](../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-pdfreal.md)
+- [Multivariate Gaussian density function](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-pdfreal.md)
 
 ## Sources
 

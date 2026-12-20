@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/determinants-and-matrix-identities/decomposition-of-the-bit-swap-permutation-matrix/bit-swap-piece-eq-zero-of-lt.md"}], "id": "af_6169f3bacdae29dedffba6ae", "object": [{"location": {"declaration": "Matrix.bitSwapPiece_eq_zero_of_lt"}}]}

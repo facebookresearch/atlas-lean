@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/basic-feasible-solutions/is-basic-pt-iff-mem-extreme-points.md"}], "id": "af_37106799c15a80a7a48ed4fe", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LPBasic.isBasicPt_iff_mem_extremePoints"}}]}

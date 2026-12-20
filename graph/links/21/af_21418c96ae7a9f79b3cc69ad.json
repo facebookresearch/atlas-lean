@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/robot-motion-planning/optimality/coe-to-nnreal-path-length-le.md"}], "id": "af_21418c96ae7a9f79b3cc69ad", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Planning.MotionPlanning.coe_toNNReal_pathLength_le"}}]}

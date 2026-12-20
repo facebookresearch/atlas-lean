@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/star-height/is-regular.md"}], "id": "af_5b1ddf0c77171ae9ee9dc85e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Language.HasGenHeightLe.isRegular"}}]}

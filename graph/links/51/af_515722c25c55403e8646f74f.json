@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/median-of-medians/structural-events-of-median-of-medians-selection/median-of-medians-events.md"}], "id": "af_515722c25c55403e8646f74f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.medianOfMediansEvents"}}]}

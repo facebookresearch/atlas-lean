@@ -31,7 +31,7 @@ p. 9).
 - [Theta embedding of level r](theta-embedding.md)
 - [Good choice of isomorphisms](good-choice-of-isomorphisms.md)
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md)
-- [Polarization](../../polarization.md)
+- [Polarization](../../rigidity-line-bundles-and-duality/polarization.md)
 
 ## Sources
 

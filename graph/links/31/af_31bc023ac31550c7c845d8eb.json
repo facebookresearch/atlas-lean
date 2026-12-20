@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/topological-sorting/success-coverage.md"}], "id": "af_31bc023ac31550c7c845d8eb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TopologicalSort.success_coverage"}}]}

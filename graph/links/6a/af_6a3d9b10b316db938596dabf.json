@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/ordered-algebraic-structures/ordered-rings-and-fields/ordered-fields-and-semifields/strict-mono-on-affine-ratio.md"}], "id": "af_6a3d9b10b316db938596dabf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.strictMonoOn_affineRatio"}}]}

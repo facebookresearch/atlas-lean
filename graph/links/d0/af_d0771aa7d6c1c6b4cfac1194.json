@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/abelian-groups/quotients-by-subgroups-containing-a-kernel/quotient-equiv-range-quotient.md"}], "id": "af_d0771aa7d6c1c6b4cfac1194", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "QuotientGroup.quotientEquivRangeQuotient"}}]}

@@ -19,7 +19,7 @@ Bound E[number of particles in generation n to the left of a n] by the many-to-o
 ## Proof depends on
 
 - [Extinction probability of a Galton–Watson process](../galton-watson-process/extinction-prob.md)
-- [First Borel–Cantelli lemma for outer measures](../../foundations/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
+- [First Borel–Cantelli lemma for outer measures](../../foundations/independence-and-zero-one-laws/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 - [Biggins' martingale convergence theorem for branching random walk](biggins-martingale-convergence.md)
 
 ## Sources

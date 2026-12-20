@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/algebraic-identities/pointed-maps-of-degree-n-between-commutative-gro/is-pointed-of-degree-one.md"}], "id": "af_599a9aa2449f0bd649d2073b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidHom.isPointedOfDegree_one"}}]}

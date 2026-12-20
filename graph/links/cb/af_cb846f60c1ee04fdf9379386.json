@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/linear-mixed-models-and-blup/ibd-relationship-matrix.md"}], "id": "af_cb846f60c1ee04fdf9379386", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.AutopolyploidFullSibIBD.ibdRelationshipMatrix"}}]}

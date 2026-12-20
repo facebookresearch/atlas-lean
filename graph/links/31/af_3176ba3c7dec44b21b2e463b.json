@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/tensor/tensor-tensor-desc-whisker-right.md"}], "id": "af_3176ba3c7dec44b21b2e463b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Mod.tensorπ_tensorDesc_whiskerRight"}}]}
