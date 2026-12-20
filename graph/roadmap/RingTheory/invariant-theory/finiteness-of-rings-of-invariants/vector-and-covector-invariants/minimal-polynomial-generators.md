@@ -26,7 +26,7 @@ There are $4n-1$ generators in this list, and none can be omitted.
 
 ## Depends on
 
-- [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md), [Linear groups, their centers and finite orders](../../../../GroupTheory/linear-groups/general-linear-groups/centers-and-orders/README.md) and [Evaluation of the dual basis](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/dual-basis-apply.md), for the scalar field, the acting group and the evaluation pairing.
+- [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md), [Linear groups, their centers and finite orders](../../../../GroupTheory/linear-groups/general-linear-groups/centers-and-orders/README.md) and [Evaluation of the dual basis](../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/dual-bases-of-perfect-pairings/dual-basis-apply.md), for the scalar field, the acting group and the evaluation pairing.
 - [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), for the ambient algebra $F[x_1,\ldots,x_n,y_1,\ldots,y_n]$ on which $G$ acts.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for the identity in $\lambda$, with coefficients in that algebra, that defines the Dickson coefficients.
 - [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md), for what generation means: the smallest $F$-subalgebra containing the list is the whole fixed ring.
