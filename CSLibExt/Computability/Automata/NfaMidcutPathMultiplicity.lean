@@ -33,10 +33,13 @@ def paths {A Q : Type*} [Fintype Q] [DecidableEq Q] (M : NFA A Q)
   | a::w,p,q => ∑ s, if s ∈ M.step p a then paths M w s q else 0
 
 /-- **A cut's state multiplicities add to the same end-to-end count for every cut.**
-Fix a start and designated final state of an NFA. The number of full runs through $s$ is
-the product of its left and right path counts. This is positive precisely when the native
-runs can reach $s$ on the prefix and continue to the end on the suffix. In particular,
-when the full run count is one there is exactly one viable cut state, with unit product.
+Fix states $p$ and $q$ of an NFA, which need not be start or accepting states, and split an
+input word as $uv$. The weight of a state $s$ is the number of runs from $p$ to $s$ on $u$ times
+the number of runs from $s$ to $q$ on $v$. The number of runs from $p$ to $q$ on $uv$ is the sum
+of all the weights. The weight of $s$ is positive exactly when $s$ is reachable from $p$ on $u$
+and $q$ is reachable from $s$ on $v$. When there is exactly one run from $p$ to $q$ on $uv$, one
+state has weight one and every other state has weight zero. Here the number of runs is the
+count defined above.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 4,
 §§4.1–4.2, computation paths of nondeterministic automata, pp. 1–3,
