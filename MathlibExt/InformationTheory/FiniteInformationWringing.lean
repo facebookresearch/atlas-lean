@@ -40,8 +40,9 @@ private lemma wringing_returns {E : Type*} [DecidableEq E]
 
 /-- **Wringing dependence out of coordinate pairs.**
 Take a probability law
-on a finite tuple. Two lists of coordinate indices specify the left and
-right vectors. For every positive tolerance, some set of pair indices has
+on the tuples of length $m$ over a finite alphabet. Two lists of coordinate
+indices, of the same length $n$ and possibly with repeated indices, specify
+the left and right vectors. For every positive tolerance, some set of pair indices has
 size times the tolerance at most the mutual information of the two vectors.
 After revealing both entries at those indices, the conditional mutual
 information of each individual pair is at most the tolerance. Entropies
@@ -50,8 +51,8 @@ and information are in nats.
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,
 Part I, Exercise I.53, p. 187, asks for the index budget and the simultaneous
-conditional-information bound. Here both vectors are finite-alphabet
-coordinates of a single finite law; repeated coordinate indices are allowed.
+conditional-information bound. The finite-alphabet form with possibly
+repeated indices is used here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem finite_information_wringing {m n : ℕ} {A : Type*}
     [Fintype A] [DecidableEq A] (μ : (Fin m → A) → ℝ)
