@@ -48,14 +48,16 @@ splits into the bulk-flow part plus the centered pressure tensor,
 formulas as `MathlibExt.Physics.velocity_moments`; the stated integrability of each
 uncentered second moment is the well-definedness of `T` following from the finite
 second moment. This is an identity for all nine entries, not just the trace, and needs
-no equilibrium distribution, isotropy or fluid closure.
+no equilibrium distribution, isotropy or fluid closure. The physical positivity hypothesis
+`_hm : 0 < m` is retained in the signature, though the proof no longer needs it now that
+`velocity_moments` holds for arbitrary real mass `m`.
 
 Sources: Richard Fitzpatrick, *Plasma Physics*, "Moments of Distribution Function",
 https://farside.ph.utexas.edu/teaching/plasma/Plasma/node45.html, Eqs. (4.9), (4.11)–(4.12)
 and (4.17). His uppercase stress tensor is `T` here, and his centered pressure tensor is `P`. -/
 public theorem momentum_flux_bulk_centered
     (m : ℝ) (f : EuclideanSpace ℝ (Fin 3) → ℝ)
-    (hm : 0 < m)
+    (_hm : 0 < m)
     (hf : Measurable f)
     (hf_nonneg : ∀ v, 0 ≤ f v)
     (hf_integrable : Integrable f volume)
