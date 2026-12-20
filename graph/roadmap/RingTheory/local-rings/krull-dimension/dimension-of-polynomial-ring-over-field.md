@@ -5,12 +5,14 @@ Let $K$ be a field, let $n \ge 0$ be an integer and let $K[x_1, \dots, x_n]$ be 
 1. the Krull dimension of $K[x_1, \dots, x_n]$ is $n$;
 2. every maximal chain of prime ideals of $K[x_1, \dots, x_n]$ has length $n$, where a chain $\mathfrak p_0 \subsetneq \cdots \subsetneq \mathfrak p_m$ of prime ideals is maximal when no prime ideal can be added to it to form a longer chain.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Krull dimension of a commutative semiring](krull-dimension.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [A Noetherian integral domain is a unique factorization domain if and only if every height-one prime ideal is principal](../../factorization-domains/noetherian-domain-ufd-iff-height-one-primes-principal.md)
 - [Hilbert basis theorem: a polynomial ring over a commutative Noetherian ring is Noetherian](../../noetherian-and-artinian-rings/hilbert-basis-theorem.md)
