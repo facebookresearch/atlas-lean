@@ -16,20 +16,19 @@ $$
 
 ## Remarks
 
-- *The source.* Bubeck, Munos, Stoltz and Szepesvári state: "Lemma 17 Under Assumptions A1 and A2, for all
-  suboptimal nodes $(h, i)$ with $\Delta_{h,i} > \nu_1 \rho^h$, we have, for all $n \ge 1$,
-  $\mathbb E[T_{h,i}(n)] \le \frac{8 \ln n}{(\Delta_{h,i} - \nu_1 \rho^h)^2} + 4$." (p. 1681).
-- *The assumptions.* Assumptions A1 and A2 read: "Given the parameters of HOO, that is, the real numbers $\nu_1 > 0$ and
-  $\rho \in (0, 1)$ and the tree of coverings $(\mathcal P_{h,i})$, there exists a dissimilarity function $\ell$ such
-  that the following two assumptions are satisfied. A1. There exists $\nu_2 > 0$ such that for all integers $h \ge 0$,
-  (a) $\mathrm{diam}(\mathcal P_{h,i}) \le \nu_1 \rho^h$ for all $i = 1, \dots, 2^h$; (b) for all $i = 1, \dots, 2^h$,
-  there exists $x^\circ_{h,i} \in \mathcal P_{h,i}$ such that
-  $\mathcal B_{h,i} \stackrel{\mathrm{def}}{=} \mathcal B(x^\circ_{h,i}, \nu_2 \rho^h) \subset \mathcal P_{h,i}$; (c)
-  $\mathcal B_{h,i} \cap \mathcal B_{h,j} = \emptyset$ for all $1 \le i < j \le 2^h$. A2. The mean-payoff function $f$
-  satisfies that for all $x, y \in \mathcal X$, $f^* - f(y) \le f^* - f(x) + \max\{f^* - f(x), \ell(x, y)\}$. (4)"
-  (Section 4.1, pp. 1665–1666). A1 is the geometric shrinking of the regions and A2 the weak Lipschitz property of $f$.
-- *The run.* The run is the source's, with random tie-breaking: Algorithm 1 draws "$Z \sim \mathrm{Ber}(0.5)$" at each
-  tie ("e.g., choose a child at random") and moves to $(h + 1, 2i - Z)$ (lines 10–11, p. 1662). It is the
+- *The source.* Bubeck, Munos, Stoltz and Szepesvári's Lemma 17 (p. 1681) assumes A1 and A2 and bounds the expected
+  number of plays of every suboptimal node $(h, i)$ whose gap exceeds $\nu_1 \rho^h$: whenever $\Delta_{h,i} > \nu_1
+  \rho^h$ and $n \ge 1$, $\mathbb E[T_{h,i}(n)] \le \frac{8 \ln n}{(\Delta_{h,i} - \nu_1 \rho^h)^2} + 4$.
+- *The assumptions.* Section 4.1 (pp. 1665–1666) fixes HOO's parameters, reals $\nu_1 > 0$ and $\rho \in (0, 1)$
+  and a tree of coverings $(\mathcal P_{h,i})$, and asks for a dissimilarity $\ell$ meeting two conditions. Under A1
+  some $\nu_2 > 0$ makes, at every depth $h \ge 0$, (a) $\mathrm{diam}(\mathcal P_{h,i}) \le \nu_1 \rho^h$ for each $i =
+  1, \dots, 2^h$; (b) each $\mathcal P_{h,i}$ contain a point $x^\circ_{h,i}$ with
+  $\mathcal B_{h,i} \stackrel{\mathrm{def}}{=} \mathcal B(x^\circ_{h,i}, \nu_2 \rho^h) \subset \mathcal P_{h,i}$; and (c)
+  $\mathcal B_{h,i} \cap \mathcal B_{h,j} = \emptyset$ whenever $1 \le i < j \le 2^h$. Under A2 the mean-payoff function
+  obeys their inequality (4), $f^* - f(y) \le f^* - f(x) + \max\{f^* - f(x), \ell(x, y)\}$ for all $x, y \in
+  \mathcal X$. A1 is the geometric shrinking of the regions and A2 the weak Lipschitz property of $f$.
+- *The run.* The run is the source's, with random tie-breaking: at each tie Algorithm 1 draws $Z \sim \mathrm{Ber}(0.5)$,
+  a coin that picks one child at random, and moves to $(h + 1, 2i - Z)$ (lines 10–11, p. 1662). It is the
   [run of HOO with random tie-breaking](coin-run.md), with the parameters $\nu_1$ and $\rho$, any point kernels and the
   noisy evaluations given by the Markov kernel: fair coins are drawn in advance, one for each round $t \le n$ and each
   node of depth less than $n$, and, given the coins, the history follows the interaction of the noisy evaluations with

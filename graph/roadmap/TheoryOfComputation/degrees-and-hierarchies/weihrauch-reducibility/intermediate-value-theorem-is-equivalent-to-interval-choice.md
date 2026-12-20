@@ -2,7 +2,7 @@
 
 The intermediate value theorem has exactly the uniform computational content of choosing a point from a closed interval given by negative information.
 
-**The problem.** Let $\mathcal C[0,1]$ be the represented space of continuous functions $[0,1] \to \mathbb R$ and $[0,1]$ carry its Cauchy representation, both as in [represented spaces and realizers](represented-spaces-and-realizers.md). The [intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md) yields the problem
+**The problem.** Let $\mathcal C[0,1]$ be the represented space of continuous functions $[0,1] \to \mathbb R$ and $[0,1]$ carry its Cauchy representation, both as in [represented spaces and realizers](represented-spaces-and-realizers.md). The [intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md) yields the problem
 
 $$
 \mathrm{IVT} :\subseteq \mathcal C[0,1] \rightrightarrows [0,1], \qquad \mathrm{IVT}(f) = \{ x \in [0,1] : f(x) = 0 \},
@@ -30,14 +30,14 @@ with $\operatorname{dom}(\mathrm{IVT}) = \{ f \in \mathcal C[0,1] : f(0) \cdot f
 - [Represented spaces, problems and realizers](represented-spaces-and-realizers.md)
 - [Closed choice and interval choice](closed-choice-and-interval-choice.md)
 - [Weihrauch reducibility](weihrauch-reducibility-of-problems.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Proof depends on
 
 - [Represented spaces, problems and realizers](represented-spaces-and-realizers.md)
 - [Closed choice and interval choice](closed-choice-and-interval-choice.md)
 - [Weihrauch reducibility](weihrauch-reducibility-of-problems.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Expansion
 

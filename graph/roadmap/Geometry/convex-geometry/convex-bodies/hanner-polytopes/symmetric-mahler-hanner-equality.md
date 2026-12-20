@@ -4,7 +4,7 @@ For $n\geq1$ and a compact convex origin-symmetric $K\subseteq\mathbb R^n$ with 
 
 The statement that $|K|\,|K^\circ|=4^n/n!$ only when $K$ is a Hanner body is the equality half of the symmetric Mahler conjecture as Fradelizi, Meyer and Zvavitch pose it (their Conjecture 2).
 
-Every Hanner body has $|K|\,|K^\circ|=4^n/n!$, the value conjectured to be the least possible volume product ([the symmetric Mahler conjecture](../extremal-volume-and-area-bounds/symmetric-mahler-sharp-bound.md)).
+Every Hanner body has $|K|\,|K^\circ|=4^n/n!$, the value conjectured to be the least possible volume product ([the symmetric Mahler conjecture](../symmetric-mahler-volume-bound/symmetric-mahler-sharp-bound.md)).
 
 ## Remarks
 
@@ -18,11 +18,11 @@ OpenAI's manuscript "The symmetric Mahler conjecture and its equality cases" (Se
 
 ## Depends on
 - [Hanner polytope](is-hanner-polytope.md), whose unit-segment and linear-equivalence closure must be compared to the source's interval and outer-linear-image convention.
-- [Polar set](../../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md).
+- [Polar set](../../../../Analysis/convex-analysis-and-variations/convex-cones-polars-and-convex-topology/polar-sets/polar-set.md).
 
 ## Proof depends on
 
-- [Sharp symmetric Mahler bound](../extremal-volume-and-area-bounds/symmetric-mahler-sharp-bound.md).
+- [Sharp symmetric Mahler bound](../symmetric-mahler-volume-bound/symmetric-mahler-sharp-bound.md).
 
 The equality-case passage to metric medians in the gauge space of the body and its dual, and the recursive linear Hanner classification from these properties.
 
