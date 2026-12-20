@@ -485,7 +485,9 @@ private theorem complete {m K : ℕ} {jobs : List (List ℕ)} (hw : WellFormed (
     rw [ofFn_at _ _ _ hp, ofFn_at _ _ _ hp]
     exact ⟨fun he => e (inj ⟨p, hp⟩ he), order ⟨p, hp⟩ k j⟩
 
-private theorem size_list {α : Type} [BitstringEncoding α] (xs : List α) (B : ℕ)
+/-- If the encoding of every entry of a list has at most `B` bits, the list encoding costs
+at most `2 * B + 1` bits per entry, including framing. -/
+public theorem size_list {α : Type} [BitstringEncoding α] (xs : List α) (B : ℕ)
     (hb : ∀ a ∈ xs, (bitEncode a).length ≤ B) :
     (bitEncode xs).length ≤ xs.length * (2 * B + 1) := by
   induction xs with

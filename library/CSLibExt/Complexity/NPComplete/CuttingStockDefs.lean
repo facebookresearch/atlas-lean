@@ -16,9 +16,8 @@ public import Mathlib.Algebra.Order.Field.Rat
 /-!
 # CUTTING STOCK: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.CuttingStockWanted` use, moved here from that module so that their
-proofs can import them from `CSLibExt`.
+These definitions are shared by the reduction from SAT in `CuttingStock` and the
+membership proof in `CuttingStockMemNP`.
 
 The (one-dimensional) cutting stock problem, that is, bin packing with item types: `d` item
 sizes `s_1, …, s_d ∈ [0, 1]` (rationals) with multiplicities `a_1, …, a_d`, all numbers in
