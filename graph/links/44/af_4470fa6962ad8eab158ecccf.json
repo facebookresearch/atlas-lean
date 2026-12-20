@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/price-of-anarchy/mixed-nash-equilibria-nonempty.md"}], "id": "af_4470fa6962ad8eab158ecccf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PriceOfAnarchy.mixedNashEquilibria_nonempty"}}]}

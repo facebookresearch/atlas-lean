@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/representations-and-states/weight/norm-lower-semicontinuous-iff.md"}], "id": "af_98ea32de4e3d6ccf2a03b889", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarAlgebra.ScalarWeight.Weight.normLowerSemicontinuous_iff"}}]}

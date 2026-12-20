@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/learning-under-the-uniform-distribution/empirical-coeff.md"}], "id": "af_4459a34f034c1301edb4930f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.ExactBooleanLearningWanted.empiricalCoeff"}}]}

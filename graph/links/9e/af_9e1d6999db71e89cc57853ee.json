@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/relative-maps-and-degenerations/pixton-polynomial.md"}], "id": "af_9e1d6999db71e89cc57853ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.PixtonChowPolynomialModels.PixtonPolynomial"}}]}

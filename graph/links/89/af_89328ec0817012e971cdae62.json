@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/graph-neural-network-verification/is-equitable-coloring.md"}], "id": "af_89328ec0817012e971cdae62", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassing.IsEquitableColoring"}}]}

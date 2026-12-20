@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/channel-coding/binary-polar-transform/polar-minus-joint.md"}], "id": "af_190b65736fd65001525d298e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.PolarTransform.polarMinusJoint"}}]}

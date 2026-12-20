@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/chain-complex-augmentation-homology/augmentation-right-homology-data.md"}], "id": "af_c50739e37769d57ac2f12611", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.augmentationRightHomologyData"}}]}

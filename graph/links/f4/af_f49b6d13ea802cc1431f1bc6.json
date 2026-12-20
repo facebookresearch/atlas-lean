@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/finite-resolution-source-coherence/map-source-target-bound.md"}], "id": "af_f49b6d13ea802cc1431f1bc6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.FiniteResolution.mapSourceTarget_bound"}}]}

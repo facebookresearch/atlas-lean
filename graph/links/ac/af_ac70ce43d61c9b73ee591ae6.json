@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/primes-in-progressions/discrepancy-of-sequences-in-residue-classes/convolution-apply.md"}], "id": "af_ac70ce43d61c9b73ee591ae6", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.PrimeDistribution.convolution_apply"}}]}

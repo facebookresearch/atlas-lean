@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/native-shift/native-shift-add-hom-app-f-2.md"}], "id": "af_f90949481830ca332ae9ee45", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ChainComplex.nativeShiftAdd_hom_app_f"}}]}

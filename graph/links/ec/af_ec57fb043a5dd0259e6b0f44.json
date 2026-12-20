@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/segment-tree/query-eq.md"}], "id": "af_ec57fb043a5dd0259e6b0f44", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SegmentTree.query_eq"}}]}

@@ -2,7 +2,7 @@
 
 In a fusion category with fixed bases for its splitting spaces $V_{ab}^c = \operatorname{Hom}(X_c, X_a \otimes X_b)$, the associator is encoded by invertible matrices $[F^{abc}_d]$ whose entries satisfy the skeletal pentagon equation.
 
-Let $\mathbb{F}$ be an algebraically closed field and let $\mathcal{C}$ be a [fusion category over $\mathbb{F}$](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md) with representative simple objects $\mathrm{Irr}(\mathcal{C})$ and [fusion multiplicities](fusion-ring-and-fusion-rules.md) $N_{ab}^c$. For each triple $a, b, c \in \mathrm{Irr}(\mathcal{C})$, define the finite-dimensional **splitting space** $V_{ab}^c = \operatorname{Hom}_{\mathcal{C}}(X_c, X_a \otimes X_b)$ (of dimension $N_{ab}^c$) and **fusion space** $V_c^{ab} = \operatorname{Hom}_{\mathcal{C}}(X_a \otimes X_b, X_c)$.
+Let $\mathbb{F}$ be an algebraically closed field and let $\mathcal{C}$ be a [fusion category over $\mathbb{F}$](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md) with representative simple objects $\mathrm{Irr}(\mathcal{C})$ and [fusion multiplicities](fusion-ring-and-fusion-rules.md) $N_{ab}^c$. For each triple $a, b, c \in \mathrm{Irr}(\mathcal{C})$, define the finite-dimensional **splitting space** $V_{ab}^c = \operatorname{Hom}_{\mathcal{C}}(X_c, X_a \otimes X_b)$ (of dimension $N_{ab}^c$) and **fusion space** $V_c^{ab} = \operatorname{Hom}_{\mathcal{C}}(X_a \otimes X_b, X_c)$.
 
 For any quadruple $a, b, c, d \in \mathrm{Irr}(\mathcal{C})$, semisimplicity gives two canonical decompositions of $\operatorname{Hom}_{\mathcal{C}}(X_d, (X_a \otimes X_b) \otimes X_c)$ and $\operatorname{Hom}_{\mathcal{C}}(X_d, X_a \otimes (X_b \otimes X_c))$:
 
@@ -26,12 +26,12 @@ together with the unit normalization $[F^{abc}_d] = 1$ whenever $a = \mathbf{1}$
 
 ## Depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Fusion ring and fusion rules of a fusion category](fusion-ring-and-fusion-rules.md)
 
 ## Proof depends on
 
-- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/fusion-categories/fusion-category-over-a-field.md)
+- [Fusion category over a field](../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/fusion-categories/fusion-category-over-a-field.md)
 - [Fusion ring and fusion rules of a fusion category](fusion-ring-and-fusion-rules.md)
 
 ## Sources

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/differential-privacy/error-robust-completeness-failure-event.md"}], "id": "af_7c5969e7c8d450fd49fca5f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.Fingerprinting.errorRobustCompletenessFailureEvent"}}]}

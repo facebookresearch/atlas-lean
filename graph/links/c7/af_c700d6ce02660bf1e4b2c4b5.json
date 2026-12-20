@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/de-bruijn-graph-genome-assembly/is-maxlen-fn.md"}], "id": "af_c700d6ce02660bf1e4b2c4b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.VariableOrderDeBruijn.IsMaxlenFn"}}]}

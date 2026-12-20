@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/formal-power-series/power-series-quotients-and-subrings/the-crossing-model-of-two-power-series-branches/uv-crossing-ideal.md"}], "id": "af_68f2cfcd8f91cf7d0ce6bff4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.uvCrossingIdeal"}}]}

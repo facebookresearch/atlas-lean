@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/distribution-shift-and-robustness/target-loss-from-covariate-weights.md"}], "id": "af_cf706a382af6cad3e462b023", "object": [{"location": {"declaration": "Cslib.MachineLearning.Sampling.integral_loss_eq_integral_density_ratio_mul"}}]}

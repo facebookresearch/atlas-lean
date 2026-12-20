@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/k-d-tree/next-axis.md"}], "id": "af_b95380c3d45cbae6894b8de6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KdTree.nextAxis"}}]}

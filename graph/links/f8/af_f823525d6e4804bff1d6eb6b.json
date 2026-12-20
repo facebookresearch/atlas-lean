@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/zero-one-knapsack-problem/solve-time-le-three-mul.md"}], "id": "af_f823525d6e4804bff1d6eb6b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.TimeM.Knapsack.solve_time_le_three_mul"}}]}

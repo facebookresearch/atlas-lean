@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/equivariance-under-mirrored-occurrence-origins/mirror-origin.md"}], "id": "af_5b36723ad1621fe080128040", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mirrorOrigin"}}]}

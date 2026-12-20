@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-zero-of-has-deriv-at-eq-mul.md"}], "id": "af_c2dddb5d8c0cbfdadeef33e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul"}}]}

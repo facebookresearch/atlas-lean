@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/exterior-presentations-of-the-de-rham-differenti/ordered-product.md"}], "id": "af_81e5d5c0562a210d44d54b27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "KaehlerDifferential.DeRham.orderedProduct"}}]}
