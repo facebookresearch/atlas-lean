@@ -16,9 +16,13 @@ import Mathlib.Tactic
 # Distinct outputs from a fixed-length deletion burst
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. Vadhan defines distance by aligned
-substitutions. This observation changes the alignment by deleting an entire block, and its
-distinct-output count is derived here.
+§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134, for the coding setting (distance by
+aligned substitutions). The distinct-output count is due to V. Levenshtein,
+*Asymptotically optimum binary code with correction for losses of one or two adjacent bits*,
+as stated in C. Schoeny, A. Wachter-Zeh, R. Gabrys and E. Yaakobi, *Codes Correcting a Burst
+of Deletions or Insertions*, arXiv:1602.06820v2, §IV, equation (2) (not read; unverified).
+Schoeny et al. state the count for binary words whose length is a multiple of the burst length,
+in run-count form; the Lean statement covers any alphabet and any word length.
 -/
 
 @[expose] public section
@@ -38,8 +42,7 @@ def readBurst (x : ℕ → A) (d n s : ℕ) (i : Fin n) := if i.val<s then x i e
 
 /-- **Coincidence criterion for burst starts.** For two legal starts $s\le t$, the
 shortened words are identical exactly when each coordinate from $s$ through $t-1$ agrees
-with the symbol $d$ places later. Thus equal-output starts form contiguous runs; separated
-runs cannot accidentally produce the same observation.
+with the symbol $d$ places later.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. Proposition 5.5 compares decoding
@@ -60,11 +63,16 @@ open Classical in
 /-- **Exact number of distinct burst-deletion outputs.** For any alphabet and a finite
 word of length $n+d$, the $n+1$ possible starts yield one observation plus one more for each
 of the first $n$ positions whose symbol differs from the one $d$ places ahead. This counts
-observations rather than scripts. A constant word has one output, and $d=0$ is allowed.
+observations rather than scripts, and $d=0$ is allowed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. Vadhan discusses received-word lists for
-aligned substitutions. This exact enumeration of a single contiguous deletion is derived here. -/
+Sources: V. Levenshtein,
+*Asymptotically optimum binary code with correction for losses of one or two adjacent bits*,
+as stated in C. Schoeny, A. Wachter-Zeh, R. Gabrys and E. Yaakobi, *Codes Correcting a Burst
+of Deletions or Insertions*, arXiv:1602.06820v2, §IV, equation (2) (not read; unverified).
+Schoeny et al. state the count for binary words whose length is a multiple of the burst length,
+in run-count form; the Lean statement covers any alphabet and any word length.
+Background for the coding setting: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. -/
 theorem volume (x : ℕ → A) (d n : ℕ) :
     ((range (n+1)).image (readBurst x d n)).card=
       1+((range n).filter (fun i ↦ x i ≠ x (i+d))).card := by

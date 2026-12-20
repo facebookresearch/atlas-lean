@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Distinct outputs from a fixed-length deletion burst
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134. Vadhan defines distance by aligned substitutions. This observation changes the alignment by deleting an entire block, and its distinct-output count is derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.1, Definition 5.2 and Proposition 5.5, pp. 133–134, for the coding setting (distance by aligned substitutions). The distinct-output count is due to V. Levenshtein, *Asymptotically optimum binary code with correction for losses of one or two adjacent bits*, as stated in C. Schoeny, A. Wachter-Zeh, R. Gabrys and E. Yaakobi, *Codes Correcting a Burst of Deletions or Insertions*, arXiv:1602.06820v2, §IV, equation (2) (not read; unverified). Schoeny et al. state the count for binary words whose length is a multiple of the burst length, in run-count form; the Lean statement covers any alphabet and any word length. -/
 
 open MathlibExt.InformationTheory.FixedBurstDeletionRuns Finset
 namespace FixedBurstDeletionRunsTest
