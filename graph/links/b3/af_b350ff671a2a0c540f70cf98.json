@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/extendable.md"}], "id": "af_b350ff671a2a0c540f70cf98", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRF.Extendable"}}]}

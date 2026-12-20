@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/localization-of-categories/parametrized-hom-extension/localized.md"}], "id": "af_e251c511be70385674c83778", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Localization.ParametrizedHomExtension.Localized"}}]}

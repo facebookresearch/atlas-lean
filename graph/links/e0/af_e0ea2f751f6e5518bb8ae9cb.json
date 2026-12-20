@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/moisture-content-on-wet-and-dry-bases/tendsto-dry-of-wet-at-one.md"}], "id": "af_e0ea2f751f6e5518bb8ae9cb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.Drying.tendsto_dryOfWet_at_one"}}]}

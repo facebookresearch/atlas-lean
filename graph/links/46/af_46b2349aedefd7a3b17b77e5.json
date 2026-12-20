@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/median-and-closest-permutation-problems/sat-to-block-median-three.md"}], "id": "af_46b2349aedefd7a3b17b77e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.PermutationConsensus.sat_to_blockMedianThree"}}]}

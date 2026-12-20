@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/constructions-of-categories/relative-words-over-a-category/relative-words-free-paths/unflatten-path-comp.md"}], "id": "af_c7f0c222e7bba8e8d634ee82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.RelativeWords.FreePaths.unflattenPath_comp"}}]}

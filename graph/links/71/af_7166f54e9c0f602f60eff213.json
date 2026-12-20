@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/databases-and-concurrency/unsafe-locking-policies/dist-txn.md"}], "id": "af_7166f54e9c0f602f60eff213", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.UnsafeLockingPolicyTwoDistributed.DistTxn"}}]}

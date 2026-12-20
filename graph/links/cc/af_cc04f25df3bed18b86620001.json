@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/linear-recurrences/recurrence-theory/annihilators-and-recursions-of-the-circuit-array/front-nonsingular.md"}], "id": "af_cc04f25df3bed18b86620001", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.circuitArrayM_row_one.front_nonsingular"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/canonical-machine-complexity/mem-np.md"}], "id": "af_7427b26f86f7c7abefde06b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.NPComplete.mem_NP"}}]}

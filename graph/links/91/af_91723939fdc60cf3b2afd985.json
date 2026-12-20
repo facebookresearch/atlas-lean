@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/correlated-equilibria/is-correlated-eq-product-dist-iff.md"}], "id": "af_91723939fdc60cf3b2afd985", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.CorrelatedEquilibrium.isCorrelatedEq_productDist_iff"}}]}

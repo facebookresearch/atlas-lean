@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/c-star-seminorms-and-completions/seminorm-pullback/of-non-unital-star-alg-hom-apply.md"}], "id": "af_610316121a35d58ec0451dee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarSeminorm.ofNonUnitalStarAlgHom_apply"}}]}

@@ -15,13 +15,13 @@ of $f = \pi \circ j$ such that $j \colon X \to T$ is a quasi-compact open immers
 ## Depends on
 
 - [Separated locally quasi-finite morphisms of algebraic spaces are representable](separated-locally-quasi-finite-morphisms-are-representable.md)
-- [Finite morphisms are the proper locally quasi-finite morphisms](../../schemes-and-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md)
-- [Closed immersions are the proper monomorphisms](../../schemes-and-morphisms/zariski-s-main-theorem/closed-immersion-iff-proper-and-mono.md)
+- [Finite morphisms are the proper locally quasi-finite morphisms](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md)
+- [Closed immersions are the proper monomorphisms](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/zariski-s-main-theorem/closed-immersion-iff-proper-and-mono.md)
 
 ## Proof depends on
 
 - [Separated locally quasi-finite morphisms of algebraic spaces are representable](separated-locally-quasi-finite-morphisms-are-representable.md)
-- [Finite morphisms are the proper locally quasi-finite morphisms](../../schemes-and-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md)
+- [Finite morphisms are the proper locally quasi-finite morphisms](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md)
 - [Effective fpqc descent for quasi-affine morphisms](../flat-descent/effective-fpqc-descent-for-quasi-affine-morphisms.md)
 
 ## Sources

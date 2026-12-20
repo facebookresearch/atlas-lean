@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/of-lookup-eq.md"}], "id": "af_bf36fb7291ce4b57e22b214e", "object": [{"location": {"declaration": "Cslib.HindleyMilner.Ctx.MoreGeneral.of_lookup_eq"}}]}

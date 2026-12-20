@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/coordinate-norms-and-isometries/linfty-op-norm-zero-extend.md"}], "id": "af_5af37405cefec37b342a97a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.linfty_opNorm_zeroExtend"}}]}
