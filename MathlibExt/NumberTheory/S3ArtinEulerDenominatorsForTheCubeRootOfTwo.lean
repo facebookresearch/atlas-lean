@@ -67,13 +67,22 @@ private lemma small {R : Type*} [CommRing R] (t : R) (g : G) :
   fin_cases k <;> simp only [D,det_fin_three,det_fin_two,mat,quad] <;>
     simp +decide only [ite_true,ite_false] <;> congr 1 <;> ring
 
-/-- **Three Frobenius types give the unramified Euler denominators for the cubic of two.**
-For the regular action, the action on cubic roots, and the quadratic sign action, take
-$\det(1-tP)$ for the permutation matrix of an unramified Frobenius class in $S_3$.
-For the identity they are $(1-t)^6,(1-t)^3,(1-t)^2$; for a transposition
-$(1-t^2)^3,(1-t)(1-t^2),1-t^2$; for a $3$-cycle $(1-t^3)^2,1-t^3,(1-t)^2$. Modulo $31,5,7$,
-respectively, $X^3-2$ has three, one, and no roots; these good primes exhibit the three splitting
-types.
+/-- **Euler denominators of the three permutation actions of $S_3$, and three good primes for
+the cubic of two.**
+Let $R$ be a commutative ring, $t\in R$ and $g\in S_3$ an arbitrary permutation of three points.
+Write $\mathrm{reg}$, $\mathrm{cub}$ and $q$ for $\det(1-tP)$, where $P$ is the permutation matrix
+of $g$ acting by left multiplication on $S_3$, of $g$ acting on the three points, and of the sign
+of $g$ acting on two points (trivially if $g$ is even, by the swap if $g$ is odd). Then
+$(\mathrm{reg},\mathrm{cub},q)$ is $((1-t)^6,(1-t)^3,(1-t)^2)$ if $g$ is the identity,
+$((1-t^2)^3,(1-t)(1-t^2),1-t^2)$ if $g$ is a transposition, and $((1-t^3)^2,1-t^3,(1-t)^2)$ if $g$
+is a $3$-cycle; and in every case $\mathrm{reg}\,(1-t)^2=q\,\mathrm{cub}^2$.
+
+Separately, $31\cdot5\cdot7$ is coprime to $108$, and the solutions of $x^3=2$ are exactly
+$\{4,7,20\}$ modulo $31$, $\{3\}$ modulo $5$, and none modulo $7$.
+
+Reading $g$ as the Frobenius class of an unramified prime in the splitting field of $X^3-2$ is the
+intended interpretation of the input permutation; the theorem does not identify Frobenius
+classes at these primes.
 
 Source: K. Conrad, [*The splitting field of X³−2 over Q*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Qw2.pdf),
 Theorem 6 and the induced characters, pp. 8–9. The local table and primes are derived here.
