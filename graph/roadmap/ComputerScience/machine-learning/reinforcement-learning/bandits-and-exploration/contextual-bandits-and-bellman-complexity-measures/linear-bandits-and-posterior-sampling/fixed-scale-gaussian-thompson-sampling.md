@@ -35,12 +35,12 @@ not the distribution of the rewards.
 
 - [Contextual bandits with a shared linear payoff parameter](shared-parameter-contextual-bandit.md)
 - [Gram matrix of the actions](../../multi-armed-bandits/linear-bandits/elliptical-gram.md)
-- [Multivariate normal distribution](../../../../../Probability/distributions/continuous/multivariate-normal-distribution/multivariate-gaussian.md)
-- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
-- [Independence of σ-fields, random variables and events](../../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
-- [Sum over a finite set](../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
+- [Multivariate normal distribution](../../../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/multivariate-gaussian.md)
+- [Regular conditional distribution (kernel form)](../../../../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Independence of σ-fields, random variables and events](../../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Real logarithm](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real square root](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+- [Sum over a finite set](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 

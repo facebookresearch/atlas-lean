@@ -23,9 +23,9 @@ $$
 - [Contextual bandits with a shared linear payoff parameter](shared-parameter-contextual-bandit.md)
 - [Gaussian Thompson sampling with a fixed scale](fixed-scale-gaussian-thompson-sampling.md)
 - [Confidence events and saturated arms for fixed-scale Thompson sampling](thompson-confidence-and-saturation.md)
-- [Indicator function of a set](../../../../../Algebra/algebraic-identities/indicator-one.md)
-- [Real power of a real number](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+- [Indicator function of a set](../../../../../../Algebra/algebraic-identities/indicator-one.md)
+- [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
+- [Real square root](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 

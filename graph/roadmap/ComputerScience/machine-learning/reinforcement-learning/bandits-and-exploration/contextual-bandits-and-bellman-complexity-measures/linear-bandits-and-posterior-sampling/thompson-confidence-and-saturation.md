@@ -33,8 +33,8 @@ An arm outside $C(t)$ is *unsaturated*, including in the case of equality.
 - [Contextual bandits with a shared linear payoff parameter](shared-parameter-contextual-bandit.md)
 - [Gaussian Thompson sampling with a fixed scale](fixed-scale-gaussian-thompson-sampling.md)
 - [Quadratic form of an action in the inverse Gram matrix](../../multi-armed-bandits/linear-bandits/elliptical-quadratic.md) (the case $i=a(t)$)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+- [Real logarithm](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real square root](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
