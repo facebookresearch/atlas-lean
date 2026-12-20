@@ -21,7 +21,7 @@ a coequalizer is the coequalizer of the corresponding maps of finite index sets,
 
 ## Depends on
 
-- [Finite Étale Over](../../../not-yet-classified/etale-fibre-frobenius/finite-etale-over.md), for
+- [Finite Étale Over](../../etale-fibre-frobenius/finite-etale-over.md), for
   the category $\mathrm{F\acute{E}t}_X$
 - [Finite coproducts of finite étale coverings](finite-coproducts-of-finite-etale-coverings.md),
   for the finite coproducts
