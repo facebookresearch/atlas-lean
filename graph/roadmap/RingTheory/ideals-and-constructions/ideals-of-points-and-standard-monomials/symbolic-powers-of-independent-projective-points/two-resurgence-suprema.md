@@ -22,11 +22,11 @@ Here $m,r,\ell$ are positive integers. The threshold for $\ell$ may depend on th
 - [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md)
 - [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 - [Testing membership in a homogeneous ideal by degree](../../../commutative-rings/homogeneous-ideals-and-their-radicals/componentwise-membership.md)
-- [Sum, intersection and product of two ideals](../../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Sum, intersection and product of two ideals](../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
 - [First uniqueness theorem for primary decomposition](../../../noetherian-and-artinian-rings/primary-decomposition/first-uniqueness.md), for the associated primes given by the radicals of the primary components.
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../localization-of-ideals-and-submodules/localization-prime-correspondence.md)
-- [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
-- [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Proof depends on
 

@@ -21,8 +21,8 @@ $$
 - [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md)
 - [Monomial ideals in a polynomial ring](../../gr-bner-bases/monomial-ideals/monomial-ideal.md)
 - [Minimal primary decompositions of ideals](../../../noetherian-and-artinian-rings/primary-decomposition/minimal-decomposition.md)
-- [Sum, intersection and product of two ideals](../../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
-- [The symbolic power of a prime ideal](../../../commutative-rings/products-and-powers-of-ideals/symbolic-powers-of-prime-ideals/symbolic-power.md), for the localization convention. The intersection of ordinary powers here is the squarefree case of Theorem 2.5, p. 5.
+- [Sum, intersection and product of two ideals](../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [The symbolic power of a prime ideal](../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/symbolic-powers-of-prime-ideals/symbolic-power.md), for the localization convention. The intersection of ordinary powers here is the squarefree case of Theorem 2.5, p. 5.
 - [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 - [Testing membership in a homogeneous ideal by degree](../../../commutative-rings/homogeneous-ideals-and-their-radicals/componentwise-membership.md)
 - [Projection onto a single weighted component](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/weighted-homogeneous-components/component-projection.md), using weight one for every variable.

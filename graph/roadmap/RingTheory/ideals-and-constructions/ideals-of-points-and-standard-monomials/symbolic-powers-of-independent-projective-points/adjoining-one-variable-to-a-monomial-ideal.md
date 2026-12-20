@@ -13,8 +13,8 @@ Here $y$ has degree one. The ideal in $S$ contains $y$ itself, not just the exte
 - [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md)
 - [Monomial ideals in a polynomial ring](../../gr-bner-bases/monomial-ideals/monomial-ideal.md)
 - [Resurgence and asymptotic resurgence](two-resurgence-suprema.md)
-- [Sum, intersection and product of two ideals](../../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
-- [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Sum, intersection and product of two ideals](../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 
 ## Proof depends on
 
