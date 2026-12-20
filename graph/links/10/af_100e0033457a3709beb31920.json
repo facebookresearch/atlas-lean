@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/map-left/raw-left-map-inner-adjoint.md"}], "id": "af_100e0033457a3709beb31920", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.rawLeftMap_inner_adjoint"}}]}

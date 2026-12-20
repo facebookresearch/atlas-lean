@@ -12,6 +12,8 @@ public import Mathlib.Data.Nat.Prime.Defs
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
 import MathlibExt.NumberTheory.DivisorCountParity
 import MathlibExt.NumberTheory.RepresentationBySquarePlusTwiceSquare
+import MathlibExt.NumberTheory.QuadraticForms.SqrtNeg2Count
+import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -582,5 +584,254 @@ public theorem overpartitionSpt2_prime_congruence
     Nat.factorization_pow, Finsupp.smul_apply, hp.factorization_self, smul_eq_mul, Nat.even_iff]
     at heven
   omega
+
+open SumSquares
+
+namespace Spt2
+
+variable {m : ℕ}
+
+-- At twice an odd number, conjugation has no fixed point for an odd gap.
+private lemma odd_gap_of_odd (hm : Odd m) :
+    (∑ q ∈ shapes (2 * m) with ¬q.2.1 % 2 = 0, (2 : ZMod 4)) = 0 := by
+  refine sum_involution (fun q _ => transpose q) (fun _ _ => by decide) ?_ ?_ (fun _ _ => rfl)
+  · rintro ⟨s, g, a, b⟩ h _ hh
+    obtain ⟨_, _, _, _, ⟨d, hd⟩, _, he⟩ := mem_shapes.mp (mem_filter.mp h).1
+    simp only [transpose, Prod.mk.injEq] at hh
+    rw [hh.1, hh.2.1, hd] at he
+    apply Nat.not_even_iff_odd.mpr hm
+    exact ⟨d * a + d * d, by nlinarith⟩
+  · rintro ⟨s, g, a, b⟩ h
+    obtain ⟨hq, hg⟩ := mem_filter.mp h
+    obtain ⟨hs, hg', ha, hb, he, ho, hsum⟩ := mem_shapes.mp hq
+    change ¬g % 2 = 0 at hg
+    have hodd : Odd g := Nat.odd_iff.mpr (by omega)
+    have hev : Even b := by
+      by_contra hnb
+      have h1 := (he.mul_right a).add_odd ((he.add_odd hodd).mul (Nat.not_even_iff_odd.mp hnb))
+      rw [hsum, Nat.odd_iff] at h1
+      omega
+    exact mem_filter.mpr ⟨mem_shapes.mpr ⟨hb, ha, hg', hs, hev, hodd, by nlinarith⟩,
+      show ¬a % 2 = 0 by rw [Nat.odd_iff.mp ho]; decide⟩
+
+private lemma mem_rectangles {x y u v : ℕ} : (x, y, u, v) ∈ rects 2 m ↔
+    0 < x ∧ 0 < y ∧ 0 < u ∧ 0 < v ∧ x * y + 2 * u * v = m := by
+  rw [mem_rects (by decide : 0 < 2), mul_assoc 2]
+
+-- For an even gap, split the two rectangles along the total number of parts `a+b`.
+-- The odd one of `b` and `a+b` becomes `x`; comparing `x` with `2u` recovers the split.
+private lemma even_gap_of_odd (hm : Odd m) :
+    (∑ q ∈ shapes (2 * m) with q.2.1 % 2 = 0, (2 : ZMod 4)) =
+      ∑ _ ∈ rects 2 m, (2 : ZMod 4) := by
+  have odd_x {x y u v : ℕ} (h : (x, y, u, v) ∈ rects 2 m) : x % 2 = 1 := by
+    have he := (mem_rectangles.mp h).2.2.2.2
+    rw [mul_assoc 2] at he
+    rw [Nat.odd_iff] at hm
+    exact Nat.odd_iff.mp (Nat.odd_mul.mp (Nat.odd_iff.mpr (show x * y % 2 = 1 by omega))).1
+  refine sum_nbij' (fun (s, g, a, b) => if b % 2 = 0 then (a + b, s / 2, b / 2, g / 2)
+      else (b, g / 2, (a + b) / 2, s / 2))
+    (fun (x, y, u, v) => if 2 * u < x then (2 * y, 2 * v, x - 2 * u, 2 * u)
+      else (2 * v, 2 * y, 2 * u - x, x)) ?_ ?_ ?_ ?_ (fun _ _ => rfl)
+  · rintro ⟨s, g, a, b⟩ h
+    simp only [mem_filter, mem_shapes, Nat.even_iff, Nat.odd_iff] at h
+    obtain ⟨⟨hs, hg', ha, hb, hs', ho, he⟩, hg⟩ := h
+    have hgg : 2 * (g / 2) = g := by omega
+    rw [← show 2 * (s / 2) = s by omega] at he
+    dsimp only
+    split
+    · refine mem_rectangles.mpr ⟨by omega, by omega, by omega, by omega, ?_⟩
+      rw [show 2 * (b / 2) = b by omega]
+      nlinarith only [he, congrArg (· * b) hgg]
+    · refine mem_rectangles.mpr ⟨hb, by omega, by omega, by omega, ?_⟩
+      rw [show 2 * ((a + b) / 2) = a + b by omega]
+      nlinarith only [he, congrArg (· * b) hgg]
+  · rintro ⟨x, y, u, v⟩ h
+    have ho := odd_x h
+    obtain ⟨hx, hy, hu, hv, he⟩ := mem_rectangles.mp h
+    dsimp only
+    split <;> simp only [mem_filter, mem_shapes, Nat.even_iff, Nat.odd_iff]
+    · refine ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega, ?_⟩, by omega⟩
+      nlinarith only [he, congrArg (· * y) (show x - 2 * u + 2 * u = x by omega)]
+    · refine ⟨⟨by omega, by omega, by omega, hx, by omega, by omega, ?_⟩, by omega⟩
+      nlinarith only [he, congrArg (· * v) (show 2 * u - x + x = 2 * u by omega)]
+  · rintro ⟨s, g, a, b⟩ h
+    simp only [mem_filter, mem_shapes, Nat.even_iff, Nat.odd_iff] at h
+    dsimp only
+    split <;> dsimp only <;> split <;> simp only [Prod.mk.injEq, and_true] <;> omega
+  · rintro ⟨x, y, u, v⟩ h
+    have ho := odd_x h
+    dsimp only
+    split <;> dsimp only <;> split <;> simp only [Prod.mk.injEq, true_and] <;> omega
+
+private def diagonal (m : ℕ) : Finset Quad :=
+  (rects 2 m).filter fun (x, y, u, v) => x = y ∧ u = v
+
+-- Simultaneous transposition of the two rectangles cancels all nonsquare pairs.
+private lemma sum_rectangles (m : ℕ) : (∑ _ ∈ rects 2 m, (2 : ZMod 4)) =
+    2 * (diagonal m).card := by
+  let P : Quad → Prop := fun (x, y, u, v) => x = y ∧ u = v
+  let _ : DecidablePred P := fun ⟨x, y, u, v⟩ => inferInstanceAs (Decidable (x = y ∧ u = v))
+  rw [← sum_filter_add_sum_filter_not (rects 2 m) P]
+  have hz : (∑ q ∈ rects 2 m with ¬P q, (2 : ZMod 4)) = 0 := by
+    refine sum_involution (fun ⟨x, y, u, v⟩ _ => (y, x, v, u)) (fun _ _ => by decide)
+      ?_ ?_ (fun _ _ => rfl)
+    · rintro ⟨x, y, u, v⟩ h _ he
+      simp only [Prod.mk.injEq] at he
+      exact (mem_filter.mp h).2 ⟨he.1.symm, he.2.2.1.symm⟩
+    · rintro ⟨x, y, u, v⟩ h
+      obtain ⟨hq, hn⟩ := mem_filter.mp h
+      obtain ⟨hx, hy, hu, hv, he⟩ := mem_rectangles.mp hq
+      exact mem_filter.mpr ⟨mem_rectangles.mpr ⟨hy, hx, hv, hu, by rw [← he]; ring⟩,
+        fun h => hn ⟨h.1.symm, h.2.symm⟩⟩
+  rw [hz, add_zero, sum_const, nsmul_eq_mul, mul_comm]
+  have eq : (rects 2 m).filter P = diagonal m := by
+    ext ⟨x, y, u, v⟩; simp [P, diagonal]
+  rw [eq]
+
+private def signed (x : ℕ) (b : Bool) : ℤ := if b then x else -(x : ℤ)
+
+private lemma signed_sq (x : ℕ) (b : Bool) : (signed x b) ^ 2 = (x : ℤ) ^ 2 := by
+  cases b <;> simp [signed]
+
+-- Neither coordinate vanishes for an odd nonsquare, so the two signs are independent.
+private lemma signs (hm : Odd m) (hn : ∀ x : ℕ, x * x ≠ m) :
+    Fintype.card {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 = (m : ℤ)} =
+      (diagonal m).card * (2 * 2) := by
+  let T := {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 = (m : ℤ)}
+  let f : T → Quad × Bool × Bool := fun p =>
+    ((p.val.1.natAbs, p.val.1.natAbs, p.val.2.natAbs, p.val.2.natAbs),
+      decide (0 ≤ p.val.1), decide (0 ≤ p.val.2))
+  let s := diagonal m ×ˢ ((univ : Finset Bool) ×ˢ (univ : Finset Bool))
+  have hs : s.card = (diagonal m).card * (2 * 2) := by simp [s]
+  rw [← hs, ← card_univ]
+  refine card_bij (fun a _ => f a) ?_ ?_ ?_
+  · rintro ⟨⟨x, y⟩, he⟩ _
+    change x ^ 2 + 2 * y ^ 2 = (m : ℤ) at he
+    have e : x.natAbs * x.natAbs + 2 * y.natAbs * y.natAbs = m := by
+      apply Int.ofNat_inj.mp
+      push_cast
+      rw [mul_assoc 2, ← sq, ← sq, sq_abs, sq_abs, he]
+    have hx : 0 < x.natAbs := by
+      rw [Nat.odd_iff] at hm
+      by_contra! h
+      rw [show x.natAbs = 0 by omega, zero_mul, zero_add, mul_assoc] at e
+      omega
+    have hy : 0 < y.natAbs := by
+      by_contra! h
+      rw [show y.natAbs = 0 by omega, mul_zero, add_zero] at e
+      exact hn _ e
+    exact mem_product.mpr ⟨mem_filter.mpr ⟨mem_rectangles.mpr ⟨hx, hx, hy, hy, e⟩, rfl, rfl⟩,
+      mem_product.mpr ⟨mem_univ _, mem_univ _⟩⟩
+  · rintro ⟨⟨x, y⟩, _⟩ _ ⟨⟨z, w⟩, _⟩ _ h
+    simp only [f, Prod.mk.injEq, decide_eq_decide] at h
+    exact Subtype.ext (Prod.ext (by dsimp; omega) (by dsimp; omega))
+  · rintro ⟨⟨x, y, u, v⟩, b, c⟩ h
+    obtain ⟨hq, _⟩ := mem_product.mp h
+    obtain ⟨hr, he⟩ := mem_filter.mp hq
+    change x = y ∧ u = v at he
+    obtain ⟨rfl, rfl⟩ := he
+    obtain ⟨hx, _, hu, _, e⟩ := mem_rectangles.mp hr
+    have heq : (signed x b) ^ 2 + 2 * (signed u c) ^ 2 = (m : ℤ) := by
+      rw [signed_sq, signed_sq, sq, sq, ← mul_assoc 2]
+      exact_mod_cast e
+    refine ⟨⟨(signed x b, signed u c), heq⟩, mem_univ _, ?_⟩
+    cases b <;> cases c <;> simp [f, signed, hx.ne', hu.ne']
+
+private lemma spt_formula (hm : Odd m) (hn : ∀ x : ℕ, x * x ≠ m) :
+    (overpartitionSpt2 (2 * m) : ZMod 4) =
+      ((∑ a ∈ m.divisors, a : ℕ) : ZMod 4) + (divChiNeg2Sum m : ZMod 4) := by
+  have hc := x2_add_two_sq_count m (show 1 ≤ m by have := hm.pos; omega)
+  rw [signs hm hn] at hc
+  change _ = 2 * divChiNeg2Sum m at hc
+  push_cast at hc
+  have he : 2 * ((diagonal m).card : ℤ) = divChiNeg2Sum m := by omega
+  have hs : (∑ _ ∈ shapes (2 * m), (2 : ZMod 4)) = 2 * (shapes (2 * m)).card := by
+    rw [sum_const, nsmul_eq_mul, mul_comm]
+  rw [split_count, single_sum, double_card, ← hs,
+    ← sum_filter_add_sum_filter_not (shapes (2 * m)) (fun q => q.2.1 % 2 = 0),
+    odd_gap_of_odd hm, add_zero, even_gap_of_odd hm, sum_rectangles, ← he]
+  push_cast
+  rfl
+
+-- Pair complementary divisors of a nonsquare.
+private lemma cancel_divisors (hn : ∀ x : ℕ, x * x ≠ m) (f : ℕ → ZMod 4)
+    (hf : ∀ a b : ℕ, a * b = m → f a + f b = 0) : ∑ a ∈ m.divisors, f a = 0 := by
+  rw [← Nat.sum_divisorsAntidiagonal (fun a _ => f a)]
+  refine sum_involution (fun p _ => p.swap)
+    (fun p hp => hf _ _ (Nat.mem_divisorsAntidiagonal.mp hp).1) ?_
+    (fun _ hp => Nat.swap_mem_divisorsAntidiagonal.mpr hp) (fun _ _ => rfl)
+  rintro ⟨a, b⟩ hp _ he
+  have h : b = a := congrArg Prod.fst he
+  subst b
+  exact hn a (Nat.mem_divisorsAntidiagonal.mp hp).1
+
+private lemma one_mod_eight (h : m % 8 = 1) (hn : ∀ x : ℕ, x * x ≠ m) :
+    overpartitionSpt2 (2 * m) % 4 = 0 := by
+  rw [← Nat.dvd_iff_mod_eq_zero, ← ZMod.natCast_eq_zero_iff,
+    spt_formula (Nat.odd_iff.mpr (by omega)) hn, divChiNeg2Sum, Nat.cast_sum, Int.cast_sum,
+    ← sum_add_distrib]
+  apply cancel_divisors hn
+  intro a b hab
+  let π := ZMod.castHom (show 4 ∣ 8 by decide) (ZMod 4)
+  have table : ∀ x y : ZMod 8, x * y = 1 →
+      (π x + ZMod.χ₈' x) + (π y + ZMod.χ₈' y) = 0 := by decide
+  have hprod : (a : ZMod 8) * b = 1 := by
+    rw [← Nat.cast_mul, hab, ← ZMod.natCast_mod, h, Nat.cast_one]
+  simpa only [map_natCast] using table a b hprod
+
+-- The factor 3 contributes 4 to the ordinary sum and 2 to the character sum.
+-- For odd nonsquare `k`, complementary divisors have odd character values.
+private lemma three_mul {k : ℕ} (ho : Odd k) (hc : Nat.Coprime 3 k)
+    (hn : ∀ x : ℕ, x * x ≠ k) (hm : ∀ x : ℕ, x * x ≠ 3 * k) :
+    overpartitionSpt2 (2 * (3 * k)) % 4 = 0 := by
+  have h₁ : ∑ d ∈ Nat.divisors 3, d = 4 := by decide
+  have h₂ : divChiNeg2Sum 3 = 2 := by unfold divChiNeg2Sum; decide
+  rw [← Nat.dvd_iff_mod_eq_zero, ← ZMod.natCast_eq_zero_iff,
+    spt_formula (Odd.mul (by decide) ho) hm, hc.sum_divisors_mul,
+    divChiNeg2Sum_mul_of_coprime hc, h₁, h₂, Nat.cast_mul, Nat.cast_ofNat,
+    show (4 : ZMod 4) = 0 by decide, zero_mul, zero_add, divChiNeg2Sum,
+    Int.cast_mul, Int.cast_sum, mul_sum]
+  apply cancel_divisors hn
+  intro a b hab
+  have hab' := Nat.odd_mul.mp (hab.symm ▸ ho : Odd (a * b))
+  rw [ZMod.χ₈'_nat_eq_if_mod_eight, ZMod.χ₈'_nat_eq_if_mod_eight,
+    Nat.odd_iff.mp hab'.1, Nat.odd_iff.mp hab'.2]
+  split_ifs <;> decide
+
+private lemma nonsquare {k r : ℕ} (h : m % k = r)
+    (hr : ∀ x : ZMod k, x * x ≠ (r : ZMod k)) : ∀ x : ℕ, x * x ≠ m := by
+  intro x he
+  apply hr x
+  rw [← Nat.cast_mul, he, ← ZMod.natCast_mod, h]
+
+end Spt2
+
+open Spt2
+
+/--
+**Three congruences modulo 4 for $\overline{\mathrm{spt2}}$.** Let $\overline{\mathrm{spt2}}(n)$
+be the number of smallest parts in the overpartitions of $n$ whose smallest part is even and not
+overlined. For every natural number $n$, each of $\overline{\mathrm{spt2}}(36n + 30)$,
+$\overline{\mathrm{spt2}}(48n + 34)$ and $\overline{\mathrm{spt2}}(72n + 42)$ is divisible by $4$.
+
+Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
+Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Theorem 1.
+-/
+public theorem overpartitionSpt2_basic_congruences (n : ℕ) :
+    overpartitionSpt2 (36 * n + 30) % 4 = 0 ∧
+      overpartitionSpt2 (48 * n + 34) % 4 = 0 ∧
+      overpartitionSpt2 (72 * n + 42) % 4 = 0 := by
+  rw [show 36 * n + 30 = 2 * (3 * (6 * n + 5)) by ring,
+    show 48 * n + 34 = 2 * (24 * n + 17) by ring,
+    show 72 * n + 42 = 2 * (3 * (12 * n + 7)) by ring]
+  refine ⟨three_mul (Nat.odd_iff.mpr (by omega)) ?_ ?_ ?_, one_mod_eight (by omega) ?_,
+    three_mul (Nat.odd_iff.mpr (by omega)) ?_ ?_ ?_⟩
+  · rw [Nat.prime_three.coprime_iff_not_dvd]; omega
+  · exact nonsquare (k := 3) (r := 2) (by omega) (by decide)
+  · exact nonsquare (k := 9) (r := 6) (by omega) (by decide)
+  · exact nonsquare (k := 3) (r := 2) (by omega) (by decide)
+  · rw [Nat.prime_three.coprime_iff_not_dvd]; omega
+  · exact nonsquare (k := 4) (r := 3) (by omega) (by decide)
+  · exact nonsquare (k := 9) (r := 3) (by omega) (by decide)
 
 end MetaMathlibExt

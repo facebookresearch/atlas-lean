@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/semigroups-and-monoids/synchronous-transducer-state-actions/transition.md"}], "id": "af_fc833d9956d6525e9c6d8488", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Automata.SynchronousAutomaton.transition"}}]}

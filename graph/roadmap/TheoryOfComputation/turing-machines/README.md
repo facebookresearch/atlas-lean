@@ -6,3 +6,6 @@ Definitions, semantics and programming of Turing machines (single-tape, multi-ta
 - [Multi-tape and multi-stack machines](multi-tape-and-multi-stack/README.md)
 - [Universal Turing machines](universal-machines/README.md)
 - [Deterministic state transition systems](deterministic-state-transition-systems/README.md)
+- [Tape preimages of neighbour-conjunction reports](neighbor-conjunction-tape-preimages/README.md)
+- [Reachable endpoints of tape-service schedules](tape-service-reversal-frontiers/README.md)
+- [First meetings of two tape heads](two-head-first-meeting-kernel/README.md)

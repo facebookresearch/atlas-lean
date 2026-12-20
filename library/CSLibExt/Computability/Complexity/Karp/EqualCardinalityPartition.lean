@@ -216,7 +216,7 @@ private theorem membership : equalCardinalityPartitionDec ∈ NP := by
 
 /-! ### Hardness: positive padding preserves exactly the balanced selections -/
 
-private def shift (a : ℕ) : ℕ := a * 2 + 1
+def shift (a : ℕ) : ℕ := a * 2 + 1
 
 private def pad (as : List ℕ) : List ℕ := as.map shift ++ List.replicate as.length 1
 
@@ -268,7 +268,7 @@ private theorem shiftRaw_frames (ps : List Bits) :
   | nil => simp [shiftRaw, frames]
   | cons p ps ih => rw [frames_cons, shiftRaw_frame, ih, List.map_cons, frames_cons]
 
-private theorem decode_shift (p : Bits) : decodeNat (true :: p) = shift (decodeNat p) := by
+theorem decode_shift (p : Bits) : decodeNat (true :: p) = shift (decodeNat p) := by
   have hn : FramedCNF.normalizeNat (true :: p) = true :: FramedCNF.normalizeNat p := by
     cases p with
     | nil => rfl

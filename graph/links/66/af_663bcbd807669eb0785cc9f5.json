@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/decision-theory/binary-unequal-cost-bayes-adapter/bayes-rule-for-binary-classification.md"}], "id": "af_663bcbd807669eb0785cc9f5", "object": [{"location": {"declaration": "MathlibExt.Probability.Decision.BinaryCostAdapter.binaryCostRule_minimizes_binaryCostAvgRisk"}}]}

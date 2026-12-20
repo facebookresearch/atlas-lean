@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/empirical-joint-laws-of-repeated-play/diagonal-product-off-diag.md"}], "id": "af_114fccd4e07429af0c49931d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.EmpiricalJointLaw.diagonal_product_offDiag"}}]}

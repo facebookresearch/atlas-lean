@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/first-order-oral-absorption/depot-has-deriv-at.md"}], "id": "af_474f4e5b5211033ea35c250a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.Absorption.Model.depot_hasDerivAt"}}]}

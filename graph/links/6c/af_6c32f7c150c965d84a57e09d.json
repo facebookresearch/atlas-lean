@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/neural-networks/transformer-recognizers/end-marked.md"}], "id": "af_6c32f7c150c965d84a57e09d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.TransformerRecognizer.endMarked"}}]}

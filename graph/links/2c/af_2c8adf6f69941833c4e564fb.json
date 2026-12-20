@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/polar-decomposition/odd-polar-scalar-eval-neg.md"}], "id": "af_2c8adf6f69941833c4e564fb", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.oddPolarScalarEval_neg"}}]}

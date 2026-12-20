@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/tilings-board-placements/rook-and-file-placements/level-rook-available-rows/level-rook-available-rows.md"}], "id": "af_189d91b5de1bf9b25a3f3ae8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.levelRookAvailableRows"}}]}

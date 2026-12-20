@@ -20,7 +20,7 @@ where $S$ denotes the sub-optimal leaves.
 
 - [Flat UCB](flat-ucb.md)
 - [Bandit tree search on a binary tree](bandit-tree-search.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 

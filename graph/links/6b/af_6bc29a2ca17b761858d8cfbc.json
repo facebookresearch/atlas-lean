@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/combinatorial-auctions/choose-sub-one-le-card-queries.md"}], "id": "af_6bc29a2ca17b761858d8cfbc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Query.BundleQuery.choose_sub_one_le_card_queries"}}]}

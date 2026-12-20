@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/quantum-chemistry-and-spectroscopy/nuclear-magnetic-resonance/ab-hamiltonian-has-eigenvalue-plus.md"}], "id": "af_4742fac5a75b275e24faecd5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.QuantitativeNMR.abHamiltonian_hasEigenvalue_plus"}}]}

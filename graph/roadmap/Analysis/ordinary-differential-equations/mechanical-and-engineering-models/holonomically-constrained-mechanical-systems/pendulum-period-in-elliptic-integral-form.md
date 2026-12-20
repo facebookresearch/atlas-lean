@@ -13,14 +13,14 @@ Here $k$ is the modulus of the complete elliptic integral of the first kind.
 ## Depends on
 
 - [Oscillation period of a pendulum released from rest](oscillation-period-of-a-pendulum-released-from-rest.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
 - [Period integral for the nonlinear pendulum](period-integral-for-the-nonlinear-pendulum.md) gives the integral in the angle of the pendulum.
 - [Change of variables in the Lebesgue integral on the line](../../../real-functions/integration/change-of-variables-on-an-interval.md) with $\sin(u/2)=k\sin\varphi$ for the angle $u$.
-- [Improper Riemann integral at a finite singularity](../../../real-functions/integration/improper-integrals/improper-riemann-integral-at-a-finite-singularity.md) for the limit at the turning point.
+- [Improper Riemann integral at a finite singularity](../../../real-functions/integration/evaluations-of-definite-and-improper-integrals/improper-integrals/improper-riemann-integral-at-a-finite-singularity.md) for the limit at the turning point.
 
 ## Sources
 

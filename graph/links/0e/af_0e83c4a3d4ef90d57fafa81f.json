@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/financial-accounting/cash-conversion-cycle/receivables-turnover.md"}], "id": "af_0e83c4a3d4ef90d57fafa81f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Accounting.WorkingCapitalData.receivablesTurnover"}}]}

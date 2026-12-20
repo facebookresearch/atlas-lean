@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/chromosome-partition-to-distinct-spindle-poles/type-chance.md"}], "id": "af_fbddc515e6f647070250b45e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.MultipolarPartition.typeChance"}}]}

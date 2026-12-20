@@ -15,9 +15,9 @@ The local condition says that $R_P$ is an Artinian **chain ring**. Couchot calls
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Indecomposable modules](../../../../GroupTheory/group-rings/projective-modules-over-group-rings/is-indecomposable.md)
 - [Length of a module](../../graduate-commutative-algebra/filtrations-and-hilbert-functions/module-length.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../commutative-rings/maximal-ideal-field.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for localization at $R\setminus P$ and extension of $P$ to $R_P$.
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../commutative-rings/ideals-and-ideal-operations/maximal-ideal-field.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for localization at $R\setminus P$ and extension of $P$ to $R_P$.
 - [Local ring](../../local-rings-and-residue-fields/local-ring.md)
 - [Artinian ring](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-ring.md)
 

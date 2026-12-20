@@ -2,7 +2,7 @@
 
 No arithmetic codeword of a block of positive probability is a prefix of the arithmetic codeword of another such block.
 
-Let $\mathcal{X}$ be a finite alphabet with a [strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md), let $n \ge 1$ be an integer, order the blocks $x^n \in \mathcal{X}^n$ by the [lexicographic order](lexicographic-order-on-blocks.md), let $Q_{X^n}$ be a [probability distribution](../../../Probability/not-yet-classified/is-dist.md) on $\mathcal{X}^n$, and let $S = \{x^n \in \mathcal{X}^n : Q_{X^n}(x^n) > 0\}$ be the set of blocks of positive probability. Then the [arithmetic code](arithmetic-code.md) $f$, which sends each block $x^n \in S$ to a binary word $f(x^n)$, is a [prefix-free code](../prefix-codes/is-prefix-free.md) on $S$: for all distinct blocks $x^n, y^n \in S$, the word $f(x^n)$ is not a prefix of the word $f(y^n)$.
+Let $\mathcal{X}$ be a finite alphabet with a [strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md), let $n \ge 1$ be an integer, order the blocks $x^n \in \mathcal{X}^n$ by the [lexicographic order](lexicographic-order-on-blocks.md), let $Q_{X^n}$ be a [probability distribution](../../../Probability/not-yet-classified/is-dist.md) on $\mathcal{X}^n$, and let $S = \{x^n \in \mathcal{X}^n : Q_{X^n}(x^n) > 0\}$ be the set of blocks of positive probability. Then the [arithmetic code](arithmetic-code.md) $f$, which sends each block $x^n \in S$ to a binary word $f(x^n)$, is a [prefix-free code](../prefix-codes/is-prefix-free.md) on $S$: for all distinct blocks $x^n, y^n \in S$, the word $f(x^n)$ is not a prefix of the word $f(y^n)$.
 
 The page assumes that the alphabet $\mathcal{X}$ is finite and that its ordering is a strict total order.
 
@@ -12,7 +12,7 @@ The page assumes that the alphabet $\mathcal{X}$ is finite and that its ordering
 - [Prefix-free code](../prefix-codes/is-prefix-free.md)
 - [Lexicographic order on blocks](lexicographic-order-on-blocks.md)
 - [Probability distributions on a finite set](../../../Probability/not-yet-classified/is-dist.md)
-- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 
 ## Proof depends on
 

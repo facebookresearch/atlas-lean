@@ -125,9 +125,9 @@ private lemma unifIntegrable_of_eLpNorm_restrict_le {p : ℝ≥0∞} {C : ℝ≥
             rw [← mul_div_assoc, mul_comm ((↑C + 1 : ℝ≥0∞)) ε]
             exact ENNReal.mul_div_cancel_right hC1ne hC1top
 
-/-- An `L^p`-bounded family, `1 < p < ∞`, is uniformly integrable in `L¹`.
-The bound alone gives this conclusion at the strictly smaller exponent `1`. -/
-private lemma uniformIntegrable_one_of_eLpNorm_bdd {p : ℝ≥0∞} (hp : 1 < p) (hp_top : p ≠ ⊤)
+/-- On a probability space, a sequence of almost everywhere strongly measurable real functions
+bounded in `L^p`, `1 < p < ∞`, is uniformly integrable in `L¹`. -/
+lemma uniformIntegrable_one_of_eLpNorm_bdd {p : ℝ≥0∞} (hp : 1 < p) (hp_top : p ≠ ⊤)
     {f : ℕ → Ω → ℝ} (hf : ∀ n, AEStronglyMeasurable (f n) μ)
     {R : ℝ≥0} (hbdd : ∀ n, eLpNorm (f n) p μ ≤ R) :
     UniformIntegrable f 1 μ := by

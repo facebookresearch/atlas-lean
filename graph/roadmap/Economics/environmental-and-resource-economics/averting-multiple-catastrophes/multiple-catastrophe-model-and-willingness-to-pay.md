@@ -1,6 +1,6 @@
 # Multiple-catastrophe consumption model and willingness to pay
 
-Fix a growth rate $g$, a rate of time preference $\delta$ and a coefficient of relative risk aversion $\eta > 1$. There are $N$ types of catastrophe. Type $i$ arrives as a [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md) $Q_i(t)$ of rate $\lambda_i \ge 0$, and its $n$-th arrival lowers log consumption permanently by a random amount $\varphi_{i,n} \ge 0$ (the source defines a catastrophe as an event that reduces log consumption), the $\varphi_{i,n}$ being identically distributed in $n$. For every $t \ge 0$ the random variables $Q_1(t), \dots, Q_N(t)$ and $\varphi_{i,n}$ ($1 \le i \le N$, $n \ge 1$) are [independent](../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md); this independence is used in computing the cumulant-generating function. Log consumption, normalized by $C_0 = 1$, is
+Fix a growth rate $g$, a rate of time preference $\delta$ and a coefficient of relative risk aversion $\eta > 1$. There are $N$ types of catastrophe. Type $i$ arrives as a [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md) $Q_i(t)$ of rate $\lambda_i \ge 0$, and its $n$-th arrival lowers log consumption permanently by a random amount $\varphi_{i,n} \ge 0$ (the source defines a catastrophe as an event that reduces log consumption), the $\varphi_{i,n}$ being identically distributed in $n$. For every $t \ge 0$ the random variables $Q_1(t), \dots, Q_N(t)$ and $\varphi_{i,n}$ ($1 \le i \le N$, $n \ge 1$) are [independent](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md); this independence is used in computing the cumulant-generating function. Log consumption, normalized by $C_0 = 1$, is
 
 $$
 c_t = \log C_t = g t - \sum_{i=1}^{N} \sum_{n=1}^{Q_i(t)} \varphi_{i,n}.
@@ -20,7 +20,7 @@ $$
 C_t^\theta = e^{g\theta t} \sum_{m \in \mathbb{N}^N} \prod_{i=1}^N \Big( \mathbf 1\{Q_i(t) = m_i\} \prod_{n=1}^{m_i} Y_{i,n} \Big),
 $$
 
-a sum of nonnegative terms, so [Tonelli's theorem](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md) for $P$ and counting measure on $\mathbb{N}^N$ lets the expectation pass inside the sum. Each term involves the finite family $Q_1(t), \dots, Q_N(t)$ and $Y_{i,n}$, $n \le m_i$. That family is independent, so its [joint law is the product of the individual laws](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md), and Tonelli's theorem for that product gives the expectation of the term as $\prod_i P(Q_i(t) = m_i)\,(\mathbb{E}\, Y_{i,1})^{m_i}$. Since $Q_i(0) = 0$ almost surely, $Q_i(t)$ has the Poisson law of mean $\lambda_i t$, and summing over $m$ gives
+a sum of nonnegative terms, so [Tonelli's theorem](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md) for $P$ and counting measure on $\mathbb{N}^N$ lets the expectation pass inside the sum. Each term involves the finite family $Q_1(t), \dots, Q_N(t)$ and $Y_{i,n}$, $n \le m_i$. That family is independent, so its [joint law is the product of the individual laws](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md), and Tonelli's theorem for that product gives the expectation of the term as $\prod_i P(Q_i(t) = m_i)\,(\mathbb{E}\, Y_{i,1})^{m_i}$. Since $Q_i(0) = 0$ almost surely, $Q_i(t)$ has the Poisson law of mean $\lambda_i t$, and summing over $m$ gives
 
 $$
 \mathbb{E}\, C_t^\theta = e^{g\theta t} \prod_{i=1}^N \sum_{m_i \ge 0} e^{-\lambda_i t} \frac{(\lambda_i t)^{m_i}}{m_i!} (\mathbb{E}\, Y_{i,1})^{m_i} = e^{g\theta t} \prod_{i=1}^N e^{\lambda_i t(\mathbb{E}\, Y_{i,1} - 1)} = e^{t\kappa(\theta)},
@@ -53,13 +53,13 @@ Since $1 - \eta < 0$, the map $u \mapsto (1 - u)^{1-\eta}$ is increasing on $[0,
 ## Depends on
 
 - [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
-- [Independence of σ-fields, random variables and events](../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of σ-fields, random variables and events](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 
-- [Joint law of a finite independent family of random variables](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Joint law of a finite independent family of random variables](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
 - [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
-- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Sources
 
