@@ -76,7 +76,6 @@ public theorem_wanted eisenstein_exists_prime_norm_between
       Algebra.norm ℚ (π : CyclotomicField 3 ℚ) < Algebra.norm ℚ (ρ : CyclotomicField 3 ℚ) ∧
       Algebra.norm ℚ (ρ : CyclotomicField 3 ℚ) ≤ 2 * Algebra.norm ℚ (π : CyclotomicField 3 ℚ)
 
-
 /-- **Unit groups of imaginary quadratic fields.** Let $K$ be an imaginary quadratic field with
 discriminant $d_K$. The unit group of its ring of integers $\mathcal{O}_K$ is cyclic, of order
 $4$ if $d_K = -4$, of order $6$ if $d_K = -3$, and of order $2$ otherwise.
@@ -88,33 +87,6 @@ public theorem_wanted imagQuadratic_units_isCyclic_card {K : Type*} [Field K] [N
     (hK : Module.finrank ℚ K = 2) [IsTotallyComplex K] :
     IsCyclic (𝓞 K)ˣ ∧
       Nat.card (𝓞 K)ˣ = if discr K = -4 then 4 else if discr K = -3 then 6 else 2
-
-/-- **Ratios of consecutive prime ideal norms in an imaginary quadratic field tend to $1$.** Let
-$K$ be an imaginary quadratic field, that is, a totally complex number field of degree $2$ over
-$\mathbb{Q}$, with ring of integers $\mathcal{O}_K$. For $m \ge 1$ let $r_m$ be the least natural
-number $x$ such that at least $m$ nonzero prime ideals of $\mathcal{O}_K$ have absolute norm at
-most $x$; this is the $m$-th smallest norm of a nonzero prime ideal, counted with multiplicity.
-Let $N(\pi_m)$ be the $m$-th smallest element of the set of absolute norms of nonzero prime
-ideals of $\mathcal{O}_K$. Then the real quotients satisfy $r_{m+1}/r_m \to 1$ and
-$N(\pi_{m+1})/N(\pi_m) \to 1$ as $m \to \infty$.
-
-The sequence $r_m$ is the paper's $N(\rho_m)$, where $\rho_m$ runs over all primes up to units
-(Definition 1). The statement holds for every imaginary quadratic field: the norms do not need
-the paper's class-number-one assumption.
-
-Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
-Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Lemma 1
-(`integers-2026-A110-lem-1`). -/
-public theorem_wanted tendsto_quadPrimeNorm_succ_div {K : Type*} [Field K] [NumberField K]
-    (hK : Module.finrank ℚ K = 2) [IsTotallyComplex K] :
-    Filter.Tendsto (fun n : ℕ =>
-        ((sInf {x : ℕ | n + 2 ≤
-            Nat.card {P : Ideal (𝓞 K) // P.IsPrime ∧ P ≠ ⊥ ∧ Ideal.absNorm P ≤ x}} : ℕ) : ℝ) /
-          ((sInf {x : ℕ | n + 1 ≤
-            Nat.card {P : Ideal (𝓞 K) // P.IsPrime ∧ P ≠ ⊥ ∧ Ideal.absNorm P ≤ x}} : ℕ) : ℝ))
-        Filter.atTop (nhds 1) ∧
-      Filter.Tendsto (fun n : ℕ => (quadPrimeNorm K (n + 2) : ℝ) / quadPrimeNorm K (n + 1))
-        Filter.atTop (nhds 1)
 
 /-- **Explicit primorial thresholds for the Gaussian integers.** Let $K$ be a number field of
 discriminant $-4$ (so $K \cong \mathbb{Q}(i)$). Put $N(\pi_0) = 1$ and, for $n \ge 1$, let
