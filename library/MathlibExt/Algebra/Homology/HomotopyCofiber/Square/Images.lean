@@ -38,10 +38,13 @@ variable {K L : HomologicalComplex C c} (φ : K ⟶ L)
 variable [HasHomotopyCofiber φ]
 
 /-- The image pairs used by the mapped arrow have their native binary biproducts. -/
+@[instance_reducible]
 def mappedCofiberData : HasHomotopyCofiber ((H.mapHomologicalComplex c).map φ) where
   hasBinaryBiproduct i j hij := by
+    change HasBinaryBiproduct (H.obj (K.X j)) (H.obj (L.X i))
     haveI := HasHomotopyCofiber.hasBinaryBiproduct φ i j hij
-    infer_instance
+    haveI : PreservesBinaryBiproducts H := preservesBinaryBiproducts_of_preservesBiproducts H
+    exact Functor.hasBinaryBiproduct_of_preserves H (K.X j) (L.X i)
 
 attribute [local instance] mappedCofiberData
 
