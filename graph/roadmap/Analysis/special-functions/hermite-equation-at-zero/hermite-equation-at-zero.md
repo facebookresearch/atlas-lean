@@ -9,7 +9,7 @@ A power-series solution at zero is a solution represented near $0$ by a converge
 ## Depends on
 
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): take the ordinary first and second derivatives in one real variable.
-- [Convergence of a series in order](../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): take the partial sums in ascending powers of $x$.
+- [Convergence of a series in order](../../sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md): take the partial sums in ascending powers of $x$.
 
 ## Sources
 

@@ -34,10 +34,6 @@ open MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries
 open MathlibExt.AlgebraicGeometry.ValuedLineFibres
 open MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels
 
-/-- The actual algebraic dual is fixed by full module-sheaf evaluation. It needs no norm on `K`. -/
-public def_wanted lineDual (K : Type) [Field K] (X : Over (Spec (.of K))) (L : X.left.Modules)
-    (hL : IsLineBundle L) : DualLine K X L
-
 variable (K : Type) [NormedField K] (X : Over (Spec (.of K)))
   (L M : X.left.Modules)
 

@@ -30,6 +30,10 @@ work over an algebraically closed field.
 - [Artin–Wedderburn decomposition of a semisimple algebra](artin-wedderburn.md)
 - [Square-zero rings from minimal subring covers](square-zero-rings-from-minimal-subring-covers/README.md)
 
+## Division rings and their centers
+
+- [A separable element outside the center of a division ring](noncentral-separable-element.md)
+
 ## Finite group algebras
 
 For a field $k$ and a finite group $G$, Maschke’s theorem gives semisimplicity of

@@ -37,7 +37,7 @@ Use Theorem 1.1 (arXiv:0712.2645v1, statement p. 2, proof p. 5) on the Hilbert s
 
 ## Related results
 
-- [Multigraded Hilbert–Serre theorem](../../../AlgebraicGeometry/not-yet-classified/hilbert-serre.md)
+- [Multigraded Hilbert–Serre theorem](../../../RingTheory/syzygies-and-resolutions/hilbert-serre.md)
 - [Hilbert polynomial of a finitely generated graded module](../../../RingTheory/local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md)
 
 ## Sources

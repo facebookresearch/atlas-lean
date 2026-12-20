@@ -6,7 +6,7 @@ For $k$ repetitions take the product question law, allow arbitrary joint POVMs o
 
 ## Depends on
 
-- [Entangled strategies and the entangled value of a game](../../randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
+- [Entangled strategies and the entangled value of a game](../../randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
 
 ## Sources
 
