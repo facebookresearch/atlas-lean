@@ -39,10 +39,13 @@ of an unseen symbol after $n$ observations. As an estimate of the missing mass a
 sample size it is biased upward by exactly $\sum_a p_a^2(1-p_a)^n$. The identities include
 zero-probability letters and the empty initial sample.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise VI.10(a), p. 665, asks about forward divergence risk of the
-empirical distribution, for which unobserved positive-mass symbols matter. The exact
-singleton and omitted-mass expectation identities for this sampling model are derived here.
+Sources: the identities are due to I. J. Good, "The population frequencies of species and the
+estimation of population parameters", *Biometrika* 40 (1953) (not read; unverified). The
+exact-bias form is D. McAllester and R. E. Schapire, "On the Convergence Rate of Good-Turing
+Estimators", COLT 2000, Theorem 1 with $k = 0$ and its proof (not read; unverified). See also
+Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, Exercise VI.10(a), p. 665, on the forward divergence risk of the empirical
+distribution, for which unobserved positive-mass symbols matter.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem singleton_omission_bias {A : Type*} [Fintype A] [DecidableEq A]
     (p : A → ℝ) (hp : ∀ a, 0 ≤ p a) (pn : ∑ a, p a = 1) (n : ℕ) :
