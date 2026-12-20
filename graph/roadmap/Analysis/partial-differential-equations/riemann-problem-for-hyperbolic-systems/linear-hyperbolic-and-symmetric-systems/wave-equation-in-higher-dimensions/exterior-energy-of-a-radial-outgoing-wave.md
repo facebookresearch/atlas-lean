@@ -27,6 +27,21 @@ Thus its limit as $t\to\infty$ is the first term on the right. If $F(a)\ne0$, th
 - [D'Alembert's formula for the wave equation on the line](../../../wave-equation-on-the-line/d-alembert-s-formula.md)
 - [Change of variables to spherical coordinates](../../../../real-functions/multivariable-calculus/integral-comp-spherical-symm.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page stating that the classical solution with radial data is radial, $u(t,x)=U(t,|x|)$ with $U$ even in its second variable;
+- a page stating that $W(t,s)=s\,U(t,s)$ solves the wave equation on the line with data $s f(|s|)$ and $s g(|s|)$;
+- a page stating that $W(t,s)=F(s-t)$ wherever $t>0$ and $s+t>R$;
+- a page stating that for $|x|=r\ge t+a$ the energy density equals $r^{-2}\big(F'(r-t)^2-\tfrac12\tfrac{d}{dr}[F(r-t)^2/r]\big)$;
+- [Classical wave Cauchy problem in Euclidean space](classical-wave-cauchy-problem.md);
+- [Euclidean three-space](../../../../potential-theory/harmonic-extension-to-a-half-space/r3.md);
+- [Kirchhoff’s formula for the three-dimensional wave equation](kirchhoff-formula.md);
+- [Finite speed of propagation and domain of dependence for the wave equation](../finite-speed-of-propagation-for-wave-equation.md);
+- [D'Alembert's formula for the wave equation on the line](../../../wave-equation-on-the-line/d-alembert-s-formula.md);
+- [Change of variables to spherical coordinates](../../../../real-functions/multivariable-calculus/integral-comp-spherical-symm.md).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), equation (9.2.2), printed p. 289, for the local energy density of the wave equation. The main result is derived here.
