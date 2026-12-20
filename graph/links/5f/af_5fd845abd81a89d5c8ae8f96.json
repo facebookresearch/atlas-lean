@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/has-deriv-at-pso-uptake-zero.md"}], "id": "af_5fd845abd81a89d5c8ae8f96", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Kinetics.PseudoSecondOrderSorption.hasDerivAt_psoUptake_zero"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/social-networks/complex-network-structure-and-cascades/pa-weight.md"}], "id": "af_66bd40f7e9e2361f63bc2818", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.BarabasiAlbertWanted.paWeight"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/outer-actions-on-balanced-tensor-products/add-hom-ext.md"}], "id": "af_41d36b280a9f2a847e960c57", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.Balanced.addHom_ext"}}]}

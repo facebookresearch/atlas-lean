@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/low-dimensional-linear-programming/value.md"}], "id": "af_dea6b2da521d0d963139d942", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.ClosedHalfPlane.value"}}]}

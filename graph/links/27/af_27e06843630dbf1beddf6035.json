@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/mg1-queue/post-eq-zero-of-lt.md"}], "id": "af_27e06843630dbf1beddf6035", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Queueing.WorkConservingSchedule.post_eq_zero_of_lt"}}]}

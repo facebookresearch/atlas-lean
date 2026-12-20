@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/duality-and-weak-topologies/locally-convex-spaces/is-uniform-add-group.md"}], "id": "af_9ab765c4216bf02dac088a6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TensorProduct.Projective.isUniformAddGroup"}}]}

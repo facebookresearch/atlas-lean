@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/generalized-b-chi-automata/count-seq.md"}], "id": "af_6d412d8ff0e6071a2d6c554c", "object": [{"location": {"declaration": "Cslib.Automata.NA.GenBuchi.countSeq"}}]}

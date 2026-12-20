@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/behavior-and-control/quarantine-and-hospitalization-intervention-models/viable-set.md"}], "id": "af_5decbf0a7bc7f9bc66617662", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.SIRICUViability.viableSet"}}]}

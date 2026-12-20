@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/logarithmic-geometry/deligne-faltings-structures/divisor-native-operations/monoidal-struct.md"}], "id": "af_a5fd89fca1a93422c78c7594", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.DivisorNativeOperations.monoidalStruct"}}]}

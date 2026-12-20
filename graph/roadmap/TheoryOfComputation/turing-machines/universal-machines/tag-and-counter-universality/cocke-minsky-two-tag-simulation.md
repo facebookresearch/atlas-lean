@@ -15,12 +15,12 @@ Recall that a *Post $d$-tag system* ($d \ge 1$) over a finite alphabet $\Gamma$ 
 
 - [Tag systems and cyclic tag systems](../../../equivalence-of-models/tag-systems/tag-systems-and-cyclic-tag-systems.md)
 - [Tag systems emulate Turing machines](../../../equivalence-of-models/tag-systems/tag-systems-emulate-turing-machines.md)
-- [Halting of a single-tape machine](../../../computability/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
+- [Halting of a single-tape machine](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
 
 ## Proof depends on
 
 - [Tag systems emulate Turing machines](../../../equivalence-of-models/tag-systems/tag-systems-emulate-turing-machines.md)
-- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Sources
 

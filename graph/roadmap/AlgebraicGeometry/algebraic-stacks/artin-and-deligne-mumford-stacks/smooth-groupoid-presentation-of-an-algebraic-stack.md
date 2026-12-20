@@ -15,8 +15,8 @@ Such a datum $((U, R, s, t, c), [U/R] \xrightarrow{\sim} \mathcal{X})$ is a **pr
 
 - [Quotient stack of a groupoid in algebraic spaces and its 2-coequalizer property](../fibered-categories-and-stacks/quotient-stack-of-a-groupoid-and-two-coequalizer.md)
 - [Characterizations of representable diagonals for categories fibered in groupoids](representable-diagonal-characterizations-for-stacks.md)
-- [Is Artin Stack](../general-stack-geometry/is-artin-stack.md)
-- [Smooth Atlas](../general-stack-geometry/smooth-atlas.md)
+- [Is Artin Stack](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/is-artin-stack.md)
+- [Smooth Atlas](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/smooth-atlas.md)
 
 ## Proof depends on
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/pin-jointed-trusses/reduced-equilibrium-iff-eq-inv.md"}], "id": "af_dff4e113d38f9fdc4bd22220", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Mechanics.TrussCompatibility.reduced_equilibrium_iff_eq_inv"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/sort-edges.md"}], "id": "af_ede2d32c1b40eb2011efbb20", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Kruskal.sortEdges"}}]}

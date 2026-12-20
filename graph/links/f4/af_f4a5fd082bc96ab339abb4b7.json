@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/sandwich-covariance-zero-left.md"}], "id": "af_f4a5fd082bc96ab339abb4b7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.GEE.sandwichCovariance_zero_left"}}]}

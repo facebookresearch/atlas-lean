@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/common-prior-peer-prediction/of-is-strictly-proper.md"}], "id": "af_ca8b77872e4d731d38a8a619", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PeerPrediction.IsStrictlyProperOnPositive.of_isStrictlyProper"}}]}

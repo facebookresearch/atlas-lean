@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/weak-memory-models/full-iff-of-renaming.md"}], "id": "af_3913bfcef5c4ca1e4298a957", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Semantics.WeakMemory.RC11.ProgramTraces.full_iff_of_renaming"}}]}

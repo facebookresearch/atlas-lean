@@ -2,6 +2,8 @@
 
 The Riemann integral via tagged partitions, iterated-integral formulas, moments, and closed-form evaluations of specific definite integrals (Serret's integral, integrals of 1/(1+u^n), areas between cosine powers, sinc squared); integrals defining a named special function go to Special functions.
 
+- [A first-order approximation for shrinking set integrals](a-first-order-approximation-for-shrinking-set-in/README.md)
+- [Integration of the derivative of a product](integration-of-the-derivative-of-a-product/README.md)
 - [Angle box of the unit torus](angle-box-of-the-unit-torus/README.md)
 - [Integral of a derivative on an ordered interval](integral-of-a-derivative-on-an-ordered-interval.md)
 - [Evaluations of definite and improper integrals](evaluations-of-definite-and-improper-integrals/README.md)

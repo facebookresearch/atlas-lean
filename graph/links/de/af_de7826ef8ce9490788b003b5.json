@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/rsa-cryptosystem/decisional-composite-residuosity/dcr-exp-eq-bind.md"}], "id": "af_de7826ef8ce9490788b003b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.CompositeResiduosity.dcrExp_eq_bind"}}]}
