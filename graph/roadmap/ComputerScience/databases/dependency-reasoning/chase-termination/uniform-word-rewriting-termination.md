@@ -9,11 +9,11 @@ The input consists of a finite alphabet $A$ and a finite set $R$ of rewriting ru
 - [Rewriting rules](../../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/rule.md)
 - [One-step rewriting](../../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/step.md)
 - [The arithmetical class $\Pi_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
-- [Many-one reductions and completeness](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/emptiness-index-set-is-pi01-complete.md)
+- [The emptiness index set is Π⁰₁-complete](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/emptiness-index-set-is-pi01-complete.md)
 
 ## Proof depends on
 
-- [Completeness of the totality index set](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/totality-and-finiteness-index-sets-are-complete.md)
+- [TOT is Π⁰₂-complete and FIN is Σ⁰₂-complete](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/totality-and-finiteness-index-sets-are-complete.md)
 
 ## Sources
 

@@ -11,7 +11,7 @@ A finite sequence must end with no active trigger: every match of a rule body th
 - [Restricted chase sequences and their termination](restricted-chase-sequences.md)
 - [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 - [Multi-stack recognizable predicates are exactly the r.e. predicates](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md)
-- [m-complete for the recursively enumerable sets](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-complete.md)
+- [m-complete for the recursively enumerable sets](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-complete.md)
 
 ## Proof depends on
 

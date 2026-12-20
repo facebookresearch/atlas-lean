@@ -11,7 +11,7 @@ Write $\mathsf{CT}^{\mathsf{std}}_{\forall\exists}$ for the class of such $\Sigm
 - [Chase variants and their termination classes](chase-variants-and-termination-classes.md)
 - [Restricted chase sequences and their termination](restricted-chase-sequences.md)
 - [The arithmetical class $\Pi_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
-- [Many-one reductions and completeness](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/emptiness-index-set-is-pi01-complete.md)
+- [The emptiness index set is Π⁰₁-complete](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/emptiness-index-set-is-pi01-complete.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

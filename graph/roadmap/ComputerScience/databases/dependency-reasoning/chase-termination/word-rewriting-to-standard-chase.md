@@ -9,11 +9,11 @@ The output dependencies may use constants. The instances may contain labelled nu
 
 ## Depends on
 
-- [Uniform termination of word rewriting](uniform-word-rewriting-termination.md)
+- [Uniform termination of word rewriting is Π⁰₂-complete](uniform-word-rewriting-termination.md)
 - [Rewriting rules](../../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/rule.md)
 - [One-step rewriting](../../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/step.md)
 - [Chase variants and their termination classes](chase-variants-and-termination-classes.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 
