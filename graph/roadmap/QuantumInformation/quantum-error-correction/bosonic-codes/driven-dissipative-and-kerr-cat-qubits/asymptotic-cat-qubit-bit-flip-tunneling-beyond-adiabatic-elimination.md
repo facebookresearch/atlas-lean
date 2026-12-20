@@ -18,7 +18,7 @@ This is an umbrella frontier node. A complete expansion breaks it into concrete,
 
 - [Exponential bit-flip suppression and noise bias in stabilized cat qubits](exponential-bit-flip-suppression-in-stabilized-cat-qubits.md)
 - [Cavity dephasing and single-photon loss in stabilized cat qubits](thermal-and-dephasing-heating-effects-in-cat-qubits.md)
-- [Trace-class operators on an arbitrary Hilbert space](../../../../Analysis/operator-theory/spectral-theory/trace-class-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../../../Analysis/operator-theory/spectral-theory/trace-class-and-traces/trace-class-operators.md)
 
 ## Proof depends on
 

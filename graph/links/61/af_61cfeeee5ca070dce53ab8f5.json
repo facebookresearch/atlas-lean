@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/finite-mechanism-synthesis/search-payment-free.md"}], "id": "af_61cfeeee5ca070dce53ab8f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis.RationalTable.searchPaymentFree"}}]}

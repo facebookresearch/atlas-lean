@@ -28,14 +28,14 @@ Because $L = a^2 - \alpha^2$ commutes with $\Pi$, $\Pi_+$ and $\Pi_-$ are conser
 
 - [Exact two-dimensional dark code space of two-photon dissipation](two-photon-dissipation-dark-code-space.md)
 - [Heisenberg adjoint Lindbladian and unitality](../../../open-quantum-systems-and-lindblad-dynamics/heisenberg-adjoint-lindbladian-and-unitality.md)
-- [Trace-class operators on an arbitrary Hilbert space](../../../../Analysis/operator-theory/spectral-theory/trace-class-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../../../Analysis/operator-theory/spectral-theory/trace-class-and-traces/trace-class-operators.md)
 
 ## Proof depends on
 
 - [Exact two-dimensional dark code space of two-photon dissipation](two-photon-dissipation-dark-code-space.md)
 - [Bosonic single-photon loss and two-photon dissipation Lindbladian](../../../open-quantum-systems-and-lindblad-dynamics/bosonic-photon-loss-and-two-photon-dissipation-lindbladian.md)
 - [Heisenberg adjoint Lindbladian and unitality](../../../open-quantum-systems-and-lindblad-dynamics/heisenberg-adjoint-lindbladian-and-unitality.md)
-- [Trace-class operators on an arbitrary Hilbert space](../../../../Analysis/operator-theory/spectral-theory/trace-class-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../../../Analysis/operator-theory/spectral-theory/trace-class-and-traces/trace-class-operators.md)
 
 ## Sources
 

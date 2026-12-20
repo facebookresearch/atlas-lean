@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/cyclic-module-homology/exact-inclusion-module-cat-ker-homology.md"}], "id": "af_581ba4d7c908e6b80ba710ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "HomologicalComplex.exact_inclusion_moduleCatKerHomologyClass"}}]}

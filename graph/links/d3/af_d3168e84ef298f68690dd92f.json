@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/spatial-and-pde-tumour-growth/cahn-hilliard-darcy-tumour-model/is-adjoint-state.md"}], "id": "af_d3168e84ef298f68690dd92f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CahnHilliardDarcy.Model.IsAdjointState"}}]}

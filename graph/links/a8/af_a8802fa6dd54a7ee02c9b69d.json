@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/strings-and-puzzles/program-schemes/is-free-bscheme.md"}], "id": "af_a8802fa6dd54a7ee02c9b69d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.NonContainmentForFreeBSchemes.IsFreeBScheme"}}]}

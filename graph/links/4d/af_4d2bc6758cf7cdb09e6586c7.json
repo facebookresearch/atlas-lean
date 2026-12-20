@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/screening-with-two-types/decode-primal-full-individually-rational.md"}], "id": "af_4d2bc6758cf7cdb09e6586c7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.TwoValueBuyerCertificate.decode_primalFull_individuallyRational"}}]}

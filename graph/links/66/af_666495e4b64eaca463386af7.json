@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/shift-toeplitz-hankel/unilateral-shift/is-fredholm-of-is-unit.md"}], "id": "af_666495e4b64eaca463386af7", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.ShiftEssentialSpectrum.isFredholm_of_isUnit"}}]}

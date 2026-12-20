@@ -35,7 +35,7 @@ mixing examples.
 - [Translation invariance and ergodicity of the q = 2 random-cluster measures](../../../StatisticalMechanics/random-cluster-model/translation-invariance-and-ergodicity-of-the-q-2/README.md):
   the same argument, mixing on cylinder events implies ergodicity, for translation actions on
   configuration spaces.
-- [Mixing times of Markov chains](../../../Probability/markov-chains/mixing-times-of-markov-chains/README.md):
+- [Mixing times of Markov chains](../../../Probability/markov-chains/mixing-times-and-card-shuffling/mixing-times-of-markov-chains/README.md):
   convergence of a Markov chain to its stationary law, the probabilistic counterpart of mixing for the
   shift of a stationary Markov chain.
 

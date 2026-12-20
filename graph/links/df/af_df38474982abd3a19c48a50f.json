@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/hierarchy-theorems-and-barriers/forrelation-and-bqp-versus-ph/forrelation-promise-iff.md"}], "id": "af_df38474982abd3a19c48a50f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Complexity.forrelationPromise_iff"}}]}

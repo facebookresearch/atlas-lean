@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-kinetics/rate-laws/second-order-aasol-rate-group.md"}], "id": "af_7457945bb6b4e64035407e38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Kinetics.secondOrderAASol_rateGroup"}}]}

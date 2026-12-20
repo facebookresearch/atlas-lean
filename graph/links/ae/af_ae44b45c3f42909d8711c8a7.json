@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/logic-problems/kd45-satisfiability-mem-np.md"}], "id": "af_ae44b45c3f42909d8711c8a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.KD45Satisfiability.kd45Satisfiability_mem_NP"}}]}

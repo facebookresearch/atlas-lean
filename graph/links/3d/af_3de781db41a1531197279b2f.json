@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/re-pred-iff-one-one-reducible-halting-se.md"}], "id": "af_3de781db41a1531197279b2f", "object": [{"location": {"declaration": "Cslib.Decidability.rePred_iff_oneOneReducible_haltingSet"}}]}

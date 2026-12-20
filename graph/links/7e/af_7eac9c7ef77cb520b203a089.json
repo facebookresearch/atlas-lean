@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/voting-rules-and-majority-relations/condorcet-consistency/is-condorcet-winner-iff.md"}], "id": "af_7eac9c7ef77cb520b203a089", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.isCondorcetWinner_iff"}}]}

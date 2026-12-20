@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/agreement-prob-zero.md"}], "id": "af_067e7a60b2e44a1883ed282c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.agreementProb_zero"}}]}

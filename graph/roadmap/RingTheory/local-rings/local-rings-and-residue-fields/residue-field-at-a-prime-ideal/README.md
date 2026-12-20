@@ -6,7 +6,7 @@ Let $R$ be a commutative ring with identity and $\mathfrak p$ a prime ideal. Wri
 
 The composite of localization and passage to the residue field kills the prime ideal and nothing more. This identifies the quotient domain inside the field and controls maps out of that field.
 
-Related reading: [Residue field of a local ring](../residue-field-local-ring.md), [The residue field map of a local homomorphism](../induced-map-of-residue-fields.md), [An ideal is prime if and only if its quotient ring is an integral domain](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal-iff-quotient-domain.md).
+Related reading: [Residue field of a local ring](../residue-field-local-ring.md), [The residue field map of a local homomorphism](../induced-map-of-residue-fields.md), [An ideal is prime if and only if its quotient ring is an integral domain](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal-iff-quotient-domain.md).
 
 ## Statements
 

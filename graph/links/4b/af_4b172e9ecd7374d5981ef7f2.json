@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/cellular-automata/global-trans.md"}], "id": "af_4b172e9ecd7374d5981ef7f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Computability.CellularAutomaton.globalTrans"}}]}

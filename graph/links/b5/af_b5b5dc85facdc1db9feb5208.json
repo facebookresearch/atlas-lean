@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/pseudorandom-permutations/prf-secure-of-prp-secure.md"}], "id": "af_b5b5dc85facdc1db9feb5208", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PRP.prfSecure_of_prpSecure"}}]}

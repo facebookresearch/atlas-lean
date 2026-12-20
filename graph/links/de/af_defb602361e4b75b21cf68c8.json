@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/internal-tensor-products/pre-hilbert/radical-tensor-normed-add-comm-group-nor.md"}], "id": "af_defb602361e4b75b21cf68c8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.InternalTensorProduct.radicalTensorNormedAddCommGroup_norm"}}]}

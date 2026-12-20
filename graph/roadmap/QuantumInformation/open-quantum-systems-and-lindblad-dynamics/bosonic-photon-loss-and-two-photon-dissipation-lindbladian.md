@@ -25,13 +25,13 @@ At zero temperature ($n_{\mathrm{th}} = 0$, $\kappa_\phi = 0$), $\mathcal{L}_{\m
 - [Quantum dynamical semigroup](quantum-dynamical-semigroup.md)
 - [Weyl displacement operators and phase-space commutation relations](../quantum-error-correction/bosonic-codes/weyl-displacement-operators-and-phase-space-commutation.md)
 - [Occupation-number ladder relations](../../Physics/quantum-field-theory/free-scalar-field/occupation-ladder-relations.md)
-- [Trace-class operators on an arbitrary Hilbert space](../../Analysis/operator-theory/spectral-theory/trace-class-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../Analysis/operator-theory/spectral-theory/trace-class-and-traces/trace-class-operators.md)
 
 ## Proof depends on
 
 - [Quantum dynamical semigroup](quantum-dynamical-semigroup.md)
 - [Weyl displacement operators and phase-space commutation relations](../quantum-error-correction/bosonic-codes/weyl-displacement-operators-and-phase-space-commutation.md)
-- [Trace-class operators on an arbitrary Hilbert space](../../Analysis/operator-theory/spectral-theory/trace-class-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../Analysis/operator-theory/spectral-theory/trace-class-and-traces/trace-class-operators.md)
 
 ## Sources
 

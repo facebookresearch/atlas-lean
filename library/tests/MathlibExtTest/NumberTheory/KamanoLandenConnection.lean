@@ -8,13 +8,42 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.NumberTheory.KamanoLandenConnection
 import MathlibExt.NumberTheory.KamanoLandenPolylogCoefficients
 
-/-! # Tests for the generalized Landen connection formula -/
+/-! # Tests for the classical and generalized Landen connection formulas -/
 
 namespace MathlibExtTest.KamanoLandenConnection
 
 open MetaMathlibExt PowerSeries
+
+-- At weight zero the empty composition contributes the constant series, not zero.
+example : subst (-(X * mk fun _ => (1 : ℝ))) (multiplePolylog []) = 1 := by
+  have hu : (Finset.univ : Finset (Composition 0)) = {Composition.ones 0} := by
+    symm
+    exact Finset.eq_of_subset_of_card_le (Finset.subset_univ _) (by simp [composition_card])
+  have h := multiplePolylog_landen_connection (Composition.ones 0)
+  have he : multiplePolylog [] = 1 := by
+    ext m
+    simp [multiplePolylog, multiplePolylogCoeffRev, coeff_one]
+  simpa [hu, Finset.sum_filter, he, Composition.ones_blocks] using h
+
+-- A single block can split; a required cut cannot disappear. The signs are opposite.
+example : subst (-(X * mk fun _ => (1 : ℝ))) (multiplePolylog [2]) =
+      -(multiplePolylog [2] + multiplePolylog [1, 1]) ∧
+    subst (-(X * mk fun _ => (1 : ℝ))) (multiplePolylog [1, 1]) = multiplePolylog [1, 1] := by
+  let a := Composition.single 2 (by decide)
+  let b := Composition.ones 2
+  have hab : a ≠ b := by decide
+  have hu : (Finset.univ : Finset (Composition 2)) = {a, b} := by
+    symm
+    exact Finset.eq_of_subset_of_card_le (Finset.subset_univ _) (by simp [composition_card, hab])
+  have h₁ : a.boundaries ⊆ b.boundaries := by decide
+  have h₂ : ¬ b.boundaries ⊆ a.boundaries := by decide
+  have ha := multiplePolylog_landen_connection a
+  have hb := multiplePolylog_landen_connection b
+  simp [hu, Finset.sum_filter, Finset.sum_insert, hab, h₁, h₂] at ha hb
+  simpa [a, b, Composition.ones_blocks, add_comm] using And.intro ha hb
 
 private noncomputable def data : LandenData :=
   ⟨1, 4, 1, fun _ => 1, fun _ => 0, fun _ => 0, fun _ => 1⟩

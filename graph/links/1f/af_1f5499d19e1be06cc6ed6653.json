@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/splitting-step-eq-self-iff.md"}], "id": "af_1f5499d19e1be06cc6ed6653", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.splittingStep_eq_self_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/coe-optimal-revenue.md"}], "id": "af_d7ee873129471ba252fc53ea", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.MeasurableSellingMechanism.coe_optimalRevenue"}}]}

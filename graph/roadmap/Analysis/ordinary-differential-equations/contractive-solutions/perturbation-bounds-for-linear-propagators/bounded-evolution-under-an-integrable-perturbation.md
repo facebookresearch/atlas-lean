@@ -10,7 +10,7 @@ Then there is a finite $D>0$ such that $\|\Pi_{A+B}(t,0)\|\le D$ for all $t\ge0$
 
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Linear Solution Operator](../../dependence-on-initial-data/linear-solution-operator.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on

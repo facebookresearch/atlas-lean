@@ -37,7 +37,7 @@ Here $|\alpha\rangle = e^{-|\alpha|^2/2}\sum_{n=0}^\infty \frac{\alpha^n}{\sqrt{
 - [Bosonic single-photon loss and two-photon dissipation Lindbladian](../../../open-quantum-systems-and-lindblad-dynamics/bosonic-photon-loss-and-two-photon-dissipation-lindbladian.md)
 - [Bosonic cat codes and photon-number parity](../bosonic-cat-codes-and-photon-number-parity.md)
 - [Fock-space coherent states](../../../../Analysis/complex-analysis/analytic-function-spaces/fock-space/fock-coherent.md)
-- [Trace-class operators on an arbitrary Hilbert space](../../../../Analysis/operator-theory/spectral-theory/trace-class-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../../../Analysis/operator-theory/spectral-theory/trace-class-and-traces/trace-class-operators.md)
 
 ## Proof depends on
 

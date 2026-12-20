@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/error-region-length-signatures/is-solid.md"}], "id": "af_106d9b35a1153118050e9a60", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.ErrorRegionSignatures.IsSolid"}}]}

@@ -17,8 +17,8 @@ Only the odd spatial modes occur. The initial profile is the constant $100$ in $
 ## Proof depends on
 
 - [Sine series for a bar with cold ends](sine-series-for-a-bar-with-cold-ends.md): substitute the constant initial profile, the given length and unit diffusivity.
-- [Sine coefficients of a uniform profile](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/fourier-coeff-formula.md): $c_0=100$ gives zero for even $j$ and $400/(j\pi)$ for odd $j$.
-- [Fourier Term](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/fourier-term.md): $L=\pi$ and $D=1$ turn the slab mode into $b_j\sin(jx)e^{-j^2t}$.
+- [Sine coefficients of a uniform profile](../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/fourier-coeff-formula.md): $c_0=100$ gives zero for even $j$ and $400/(j\pi)$ for odd $j$.
+- [Fourier Term](../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/fourier-term.md): $L=\pi$ and $D=1$ turn the slab mode into $b_j\sin(jx)e^{-j^2t}$.
 
 ## Sources
 

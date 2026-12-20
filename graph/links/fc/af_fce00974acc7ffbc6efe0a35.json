@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/fine-grained-complexity/tensor-network-contraction/bounds-for-contraction-of-factored-tensor-networ/merge-sized.md"}], "id": "af_fce00974acc7ffbc6efe0a35", "object": [{"location": {"declaration": "TensorNetwork.Factored.merge_sized"}}]}

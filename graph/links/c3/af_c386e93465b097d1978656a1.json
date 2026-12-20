@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/fibered-categories-and-descent/discrete-fiber/final-iff-forall-is-connected-fiber-of-i.md"}], "id": "af_c386e93465b097d1978656a1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.final_iff_forall_isConnected_fiber_of_isDiscrete"}}]}
