@@ -47,11 +47,10 @@ def twins {X : Type*} (r : Option X → Option X → Bool) (first : Bool) :
   | .inr x, .inl _ => r (some x) none
   | .inr x, .inr y => r (some x) (some y)
 
-/-- **Twin and outsider scores on every ballot.** An outsider gains one pair-count point
-exactly if it was above the cloned candidate. The higher twin gains one point over the old
-candidate's score and the lower twin gains none. Thus after $N$ ballots, if the first twin
-is placed higher $t$ times, their totals are the original score plus $t$ and $N-t$, while
-all outsider totals are independent of the internal orders.
+/-- **Twin and outsider scores on every ballot.** Assume the ballot does not rank the original
+candidate above itself. An outsider gains one pair-count point exactly if it was above the
+cloned candidate. The higher twin gains one point over the old candidate's score and the lower
+twin gains none.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §13.6, p. 222, relates Borda points to pairwise
