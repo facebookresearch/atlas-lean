@@ -8,7 +8,7 @@ The $k$-th largest excess is a continuous function of $x$ (a max-min of finitely
 
 ## Depends on
 
-- [Nucleolus and prenucleolus](nucleolus-and-prenucleolus.md)
+- [Nucleolus of a TU game](nucleolus-and-prenucleolus.md)
 - [Core allocation](../bondareva-shapley-theorem/is-core-allocation.md)
 
 ## Sources
