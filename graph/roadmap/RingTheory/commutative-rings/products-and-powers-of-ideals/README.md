@@ -11,3 +11,4 @@
 - [Divided powers on ideals](divided-powers-on-ideals/README.md)
 - [Saturated powers of sums in tensor products](saturated-powers-of-sums-in-tensor-products/README.md)
 - [Two-absorbing ideals](two-absorbing-ideals/README.md)
+- [Monomial ideals with nine-generator squares](monomial-ideals-with-nine-generator-squares/README.md)
