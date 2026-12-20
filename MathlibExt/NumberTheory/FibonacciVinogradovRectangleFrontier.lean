@@ -127,7 +127,7 @@ the entire congruence lattice, which rules out intervening improvements.
 For modulus 1597 the frontier starts at 610 and first reaches one at height 610.
 
 Source: Pete L. Clark, [*Geometry of Numbers with Applications to Number Theory*](http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf#page=66),
-Theorem 12.1 and the following proof, pp. 66–67; §13.2, pp. 72–73. The full
+Theorem 12.1 and the following proof, pp. 66–67; §13.2, pp. 72–73 (not read; unverified). The full
 frontier specializes and sharpens the rectangular existence statement. -/
 public theorem fibonacci_vinogradov_rectangle_frontier (s : ℕ) (hs : 4 ≤ s) :
     let N := Nat.fib (s + 1)
