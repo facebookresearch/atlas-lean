@@ -5,4 +5,4 @@ There is a fixed natural number $k \ge 3$ such that for arbitrarily large natura
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #815, https://www.erdosproblems.com/815 (not read; unverified).
-- L. Narins, A. Pokrovskiy and T. Szabó, Graphs without proper subgraphs of minimum degree 3 and short cycles, Combinatorica (2017), 495–519, arXiv:1408.5289, Theorem 1.2, https://arxiv.org/abs/1408.5289 (not read; unverified).
+- [L. Narins, A. Pokrovskiy and T. Szabó, *Graphs without proper subgraphs of minimum degree 3 and short cycles* (Theorem 1.2)](<https://arxiv.org/abs/1408.5289>) (not read; unverified).
