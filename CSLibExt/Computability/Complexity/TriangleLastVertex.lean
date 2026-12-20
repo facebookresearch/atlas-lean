@@ -47,13 +47,13 @@ here for the triangle-freeness exercise. -/
   | k+1 => candidates k ++ (pairs k).map fun p => (p.1,p.2,k)
 
 /-- **Report precisely the candidates whose three queried edges are present.**
-Supply a Boolean adjacency test. On a simple undirected graph its three calls suffice for
-a positively detected triangle; the proof does not inspect the reverse edge orientations.
+Supply a Boolean adjacency test `edge`. A candidate $(i,j,l)$ is kept exactly when
+`edge i j`, `edge i l` and `edge j l` are all `true`.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 1 exercises, Exercise 16(b), p. 34,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The exercise asks to decide
-triangle-freeness; this version returns all witnesses. -/
+triangle-freeness; this version returns every candidate that passes the three tests. -/
 def report (edge : Nat → Nat → Bool) (k : Nat) :=
   (candidates k).filter fun (i,j,l) => edge i j && edge i l && edge j l
 
@@ -65,9 +65,8 @@ private theorem cm (t : Nat × Nat × Nat) (n : Nat) : t ∈ candidates n ↔
 
 /-- **The triangle list is duplicate-free and the scan tests exactly the binomial count.**
 Among $n$ numbered vertices exactly $\binom n3$ candidates are formed, before testing edges.
-Each increasing triple occurs in the result exactly when all three of its required edges
-are present. Thus an empty result decides triangle-freeness for a simple undirected input,
-without assumptions on vertex degrees or on the order in which edges are stored.
+A triple $(i,j,k)$ occurs in the result exactly when $i<j<k<n$ and `edge i j`, `edge i k`
+and `edge j k` are all `true`.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 1 exercises, Exercise 16(b), p. 34,
