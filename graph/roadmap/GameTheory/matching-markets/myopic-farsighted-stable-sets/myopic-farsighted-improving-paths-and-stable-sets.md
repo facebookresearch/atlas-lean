@@ -9,11 +9,13 @@ For a matched pair $(m, w)$ of $\mu$, $\mu - (m, w)$ is the matching in which th
 
 Write $\mu \to \mu'$ if such a path exists. A set $V$ of matchings is a *myopic-farsighted stable set* if it is *internally stable*, with no $\mu, \mu' \in V$ such that $\mu \to \mu'$, and *externally stable*: for every matching $\mu \notin V$ there is $\mu' \in V$ with $\mu \to \mu'$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model uses only finite sets, strict orders and finite sequences of matchings.
 
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof.
 
