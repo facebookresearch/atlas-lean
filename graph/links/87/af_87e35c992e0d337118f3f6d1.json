@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/quasi-newton-methods/bfgs-update-symm.md"}], "id": "af_87e35c992e0d337118f3f6d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Optimization.QuasiNewton.bfgsUpdate_symm"}}]}

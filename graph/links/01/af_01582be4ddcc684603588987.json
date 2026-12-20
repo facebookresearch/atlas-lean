@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/two-isotope-weights-nonneg.md"}], "id": "af_01582be4ddcc684603588987", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Amounts.twoIsotope_weights_nonneg"}}]}

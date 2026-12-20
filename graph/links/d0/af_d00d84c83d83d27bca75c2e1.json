@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/partition-refinement-for-strong-bisimilarity/refine-iter-antitone.md"}], "id": "af_d00d84c83d83d27bca75c2e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.LTS.refineIter_antitone"}}]}

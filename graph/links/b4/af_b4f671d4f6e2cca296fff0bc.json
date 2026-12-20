@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-tuple-coordinates/forall-snoc-eq-iff-snoc-eq.md"}], "id": "af_b4f671d4f6e2cca296fff0bc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.forall_snoc_eq_iff_snoc_eq"}}]}

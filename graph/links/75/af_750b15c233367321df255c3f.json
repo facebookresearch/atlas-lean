@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/financial-accounting/dupont-decomposition/return-on-equity.md"}], "id": "af_750b15c233367321df255c3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Accounting.DuPontInputs.returnOnEquity"}}]}

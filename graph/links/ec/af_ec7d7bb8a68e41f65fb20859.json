@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/thermodynamics-and-heat-transfer/drying-moisture-trajectories/moisture-trajectory.md"}], "id": "af_ec7d7bb8a68e41f65fb20859", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Engineering.Process.Drying.moistureTrajectory"}}]}

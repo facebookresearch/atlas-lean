@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/banach-spaces/sequence-spaces/coordinate-norms-and-isometries/unit-coordinate-map-norm.md"}], "id": "af_47721544d50e0bafa92075db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Lp.unitCoordinateMap_norm"}}]}

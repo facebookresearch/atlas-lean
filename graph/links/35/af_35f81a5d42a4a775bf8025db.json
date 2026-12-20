@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/graded-c-star-algebras/module/is-graded-unitary-equiv.md"}], "id": "af_35f81a5d42a4a775bf8025db", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModuleGrading.IsGradedUnitaryEquiv"}}]}

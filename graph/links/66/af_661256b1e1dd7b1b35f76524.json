@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/exists-unit-phases-im-mul-eq-zero.md"}], "id": "af_661256b1e1dd7b1b35f76524", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.exists_unit_phases_im_mul_eq_zero"}}]}

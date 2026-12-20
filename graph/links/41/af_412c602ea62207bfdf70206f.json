@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/verifying-running-time-bounds/time-bounded-by-real-iff-2.md"}], "id": "af_412c602ea62207bfdf70206f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.MultiTapeTM.timeBoundedByReal_iff"}}]}

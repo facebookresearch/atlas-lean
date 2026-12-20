@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-09/succ-eq-iff-eq-pred.md"}], "id": "af_9b96fe2ac5f4836252addf46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridIndex.succ_eq_iff_eq_pred"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/hopcroft-s-algorithm/hopcroft-loop-spec.md"}], "id": "af_18dad6df61ab12817d024cec", "object": [{"location": {"declaration": "DFA.hopcroftLoop_spec"}}]}

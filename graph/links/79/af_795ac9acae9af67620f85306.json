@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/low-rank-matrix-recovery/is-restricted-isometry.md"}], "id": "af_795ac9acae9af67620f85306", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.Matrix.LowRankRecovery.IsRestrictedIsometry"}}]}

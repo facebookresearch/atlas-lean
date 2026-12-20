@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/non-unital-commutative/character-space-map.md"}], "id": "af_623b67e7a2509a364e2d73c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NonUnitalCommCStarAlgCat.characterSpaceMap"}}]}

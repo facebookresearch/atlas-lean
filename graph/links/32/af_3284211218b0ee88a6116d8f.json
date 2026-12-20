@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/deterministic-context-free-languages/is-regular-encoded-words.md"}], "id": "af_3284211218b0ee88a6116d8f", "object": [{"location": {"declaration": "Cslib.Language.isRegular_encodedWords"}}]}
