@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/hausdorff-moment-problem/diff-zero-zero.md"}], "id": "af_f11f7ed9a0a46201938d260c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HausdorffMomentsWanted.Analysis.diff_zero_zero"}}]}

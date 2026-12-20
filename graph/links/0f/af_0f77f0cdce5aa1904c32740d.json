@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/resolution-of-singularities/crossing-resolution-proper/to-crossing.md"}], "id": "af_0f77f0cdce5aa1904c32740d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.CrossingQuotient.Resolution.toCrossing"}}]}

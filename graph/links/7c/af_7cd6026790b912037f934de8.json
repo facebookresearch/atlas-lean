@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/legendre-modulus-of-a-weierstrass-curve/legendre-lambda-map.md"}], "id": "af_7cd6026790b912037f934de8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WeierstrassCurve.legendreLambda_map"}}]}

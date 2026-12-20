@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/bar-constructions-and-resolutions/bar-regular-contraction/extra-degeneracy.md"}], "id": "af_04085a7f4ffcd98cca6754ca", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Monad.BarRegularContraction.extraDegeneracy"}}]}

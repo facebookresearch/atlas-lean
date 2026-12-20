@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/ac-3-algorithm/is-solution-ac3.md"}], "id": "af_50bed8ea91d780522c9b936b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.ArcConsistency.isSolution_ac3"}}]}

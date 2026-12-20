@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/blackwell-approachability/blackwell-expected-approachability.md"}], "id": "af_2246e940444be6ab05d48efa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BlackwellApproachability.blackwell_expected_approachability"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/tensor-contractions-and-kronecker-products/whitened-recovery.md"}], "id": "af_39c60eb601bc7dc47499a6f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LinearAlgebra.TensorContraction.whitened_recovery"}}]}

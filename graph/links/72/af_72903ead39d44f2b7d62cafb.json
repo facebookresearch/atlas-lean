@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/strassen-algorithm/strassen-matrix-accumulate-apply.md"}], "id": "af_72903ead39d44f2b7d62cafb", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Matrix.strassenMatrixAccumulate_apply"}}]}

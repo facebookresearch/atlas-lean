@@ -15,7 +15,7 @@ fixations are:
   leads to the state with $c$ removed from every $S_j$.
 
 The fixation chain of the duplication–degeneration–complementation (DDC) model is a
-[finite-state Markov chain](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
+[finite-state Markov chain](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
 $X_0, X_1, \ldots$ on these states with $X_0$ the state with $S_j = \{1, 2\}$ for every $j$, whose transition matrix
 moves an unresolved state $S$ to each state $S'$ with probability the sum of the rates of the permitted fixations of
 $S$ that lead to $S'$, divided by the sum of the rates of all permitted fixations of $S$, and keeps every resolved state
@@ -81,7 +81,7 @@ The following are derived here, not stated in the sources.
 
 Statement prerequisites:
 
-- [Finite-state Markov chain with a given transition matrix](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Finite-state Markov chain with a given transition matrix](../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
 
 ## Sources
 

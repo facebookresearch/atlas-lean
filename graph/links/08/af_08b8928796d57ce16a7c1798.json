@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/fenwick-tree/size-build.md"}], "id": "af_08b8928796d57ce16a7c1798", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.FenwickTree.size_build"}}]}

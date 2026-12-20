@@ -7,6 +7,7 @@ Periodic honeycomb and kagome one-particle operators, their band eigenvalues and
 - [Honeycomb Sites](honeycomb-sites.md)
 - [Honeycomb Graph](honeycomb-graph.md)
 - [Honeycomb nearest-neighbour tight-binding model](honeycomb-nearest-neighbour-tight-binding-model.md)
+- [Honeycomb nearest-neighbour dispersion relation](honeycomb-nearest-neighbour-dispersion-relation.md)
 - [Honeycomb tight-binding bands](honeycomb-tight-binding-bands.md)
 - [Dirac points of the honeycomb lattice](dirac-points-of-the-honeycomb-lattice.md)
 - [Triangular Lattice](triangular-lattice.md)

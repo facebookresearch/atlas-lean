@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/classical-mechanics/flight-and-spaceflight/mission-resource-ledgers-and-burn-costs/burn-cost-staged.md"}], "id": "af_8c3cec8e5cb41a7d070761ed", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MissionLedger.burnCost_staged"}}]}

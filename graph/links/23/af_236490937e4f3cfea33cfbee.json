@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/local-testing-and-decoding/left-right-cayley-complex-codes/right-graph.md"}], "id": "af_236490937e4f3cfea33cfbee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.LeftRightCayleyComplex.rightGraph"}}]}

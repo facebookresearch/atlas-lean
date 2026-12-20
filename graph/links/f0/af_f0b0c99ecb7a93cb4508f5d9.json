@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/boolean-functions/self-dual-monotone-boolean-functions/comp-perm-ne-of-eq-boolean-function-dual.md"}], "id": "af_f0b0c99ecb7a93cb4508f5d9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.comp_perm_ne_of_eq_booleanFunctionDual"}}]}

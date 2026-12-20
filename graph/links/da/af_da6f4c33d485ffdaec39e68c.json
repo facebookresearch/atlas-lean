@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/tomographic-imaging/photon-observation-law/transmitted-rate-eq-of-mul-vec-eq.md"}], "id": "af_da6f4c33d485ffdaec39e68c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.BiomedicalImaging.PhotonObservation.transmittedRate_eq_of_mulVec_eq"}}]}

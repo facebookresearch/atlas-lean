@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/tensor-generated-monodromy/defining-ideal.md"}], "id": "af_ddcf21550e36eabc42c46e61", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.TensorGeneratedMonodromy.definingIdeal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/sum-ioo-polya-urn-real.md"}], "id": "af_1d17040c4d2bbc9e1022a384", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.sum_Ioo_polyaUrnReal"}}]}

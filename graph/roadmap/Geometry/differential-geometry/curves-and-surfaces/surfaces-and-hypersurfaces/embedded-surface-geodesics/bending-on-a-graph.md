@@ -12,7 +12,7 @@ Think of the graph of a smooth function $f$ over a plane. If $D^2f$ is positive 
 ## Depends on
 
 - [The acceleration equation on a height graph](graph-and-mirror-paths.md)
-- [Length by integration of speed](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md) (applied to the normal path and the space tangent on compact segments)
+- [Length by integration of speed](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md) (applied to the normal path and the space tangent on compact segments)
 
 ## Sources
 

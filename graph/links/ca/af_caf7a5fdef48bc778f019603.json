@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/finite-element-method-in-one-dimension/integral-deriv-sq-le-of-eq-zero.md"}], "id": "af_caf7a5fdef48bc778f019603", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.FiniteElement1D.integral_deriv_sq_le_of_eq_zero"}}]}

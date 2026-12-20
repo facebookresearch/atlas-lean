@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/regular/is-maximal-adjoint.md"}], "id": "af_a21edbdee4ce03c1fabf7735", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.IsMaximalAdjoint"}}]}

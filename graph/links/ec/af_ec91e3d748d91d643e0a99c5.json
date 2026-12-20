@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/atmosphere-and-climate/optical-depth-and-transmission/optical-depth-nonneg.md"}], "id": "af_ec91e3d748d91d643e0a99c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.optical_depth_nonneg"}}]}
