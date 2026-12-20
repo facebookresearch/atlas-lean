@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/abelian-groups/divisible-of-left-kernel-of-primary.md"}], "id": "af_b3c541ad85f853a505c5464d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AddMonoidHom.divisible_of_leftKernel_of_primary"}}]}

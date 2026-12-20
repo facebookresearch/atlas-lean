@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/producer-theory/cobb-douglas-cost-function/cobb-douglas-demand-nonneg.md"}], "id": "af_6393375b2b9628ee969fc37f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Producer.cobbDouglasDemand_nonneg"}}]}

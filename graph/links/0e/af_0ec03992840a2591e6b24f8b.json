@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/safety-verification/decision-problems-for-invariants-and-programs/invariants-of-loops/half-space.md"}], "id": "af_0ec03992840a2591e6b24f8b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.SemilinearInvariant.HalfSpace"}}]}

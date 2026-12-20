@@ -79,7 +79,8 @@ private theorem monicDivisorCount_one_local {F : Type*} [Field F] {f : F[X]} (hf
       right_inv := fun _ => rfl }
   exact (Nat.card_congr e).trans (by simp)
 
-private theorem finite_monics {F : Type*} [Field F] [Finite F] (N : ℕ) :
+/-- Over a finite field, the set of monic polynomials of degree at most `N` is finite. -/
+public theorem finite_monics {F : Type*} [Field F] [Finite F] (N : ℕ) :
     {f : F[X] | f.Monic ∧ f.natDegree ≤ N}.Finite := by
   let : Finite (degreeLT F (N + 1)) :=
     Finite.of_injective _ (degreeLTEquiv F (N + 1)).injective

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/tensor-sketching-of-sequences/pure-collision.md"}], "id": "af_6ec812873524d3aebc661bf2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Sketching.TensorEmbedding.pure_collision"}}]}

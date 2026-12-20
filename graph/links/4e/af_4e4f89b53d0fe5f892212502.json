@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/interval-tree/overlaps-with-cost-fst.md"}], "id": "af_4e4f89b53d0fe5f892212502", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.IntervalTree.Interval.overlapsWithCost_fst"}}]}

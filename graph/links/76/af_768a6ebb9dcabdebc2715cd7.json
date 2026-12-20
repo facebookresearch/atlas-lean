@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/euclidean-geometry/isometries-and-symmetry/extension-of-isometries/exists-unique-eq-on-of-affine-span-eq-to.md"}], "id": "af_768a6ebb9dcabdebc2715cd7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AffineIsometryEquiv.existsUnique_eqOn_of_affineSpan_eq_top"}}]}

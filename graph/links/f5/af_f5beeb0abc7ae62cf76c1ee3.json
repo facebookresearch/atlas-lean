@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/quantitative-genetics/fisher-s-decomposition-of-genetic-variance/add-var-biallelic.md"}], "id": "af_f5beeb0abc7ae62cf76c1ee3", "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.FisherDecomposition.addVar_biallelic"}}]}

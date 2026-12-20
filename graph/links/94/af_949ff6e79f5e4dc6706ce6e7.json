@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/special-functions/gamma-function/series-and-integrals-for-the-digamma-function/iterated-deriv-gamma.md"}], "id": "af_949ff6e79f5e4dc6706ce6e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.iteratedDeriv_Gamma"}}]}

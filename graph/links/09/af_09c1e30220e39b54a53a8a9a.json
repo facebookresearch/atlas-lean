@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/catalan-numbers-lattice-paths/dyck-paths-lattice-walks/histoires-d-hermite/up-heights-from.md"}], "id": "af_09c1e30220e39b54a53a8a9a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DyckWord.upHeightsFrom"}}]}
