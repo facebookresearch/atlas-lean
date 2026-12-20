@@ -18,7 +18,7 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, independent-bit sources and Definitions 6.1–6.2, pp. 168–169; §6.1.2, Definition 6.7, p.
 171. Vadhan discusses extracting from independent inputs and defines collision probability.
-Adjacent labels here reuse a symbol, and the equivalence requires the pair rule to be symmetric.
+Adjacent labels here reuse a symbol.
 -/
 
 @[expose] public section
@@ -45,7 +45,7 @@ probability that neighboring outputs agree is the independent-output collision b
 plus an average squared deviation of the conditional label laws. Zero excess is equivalent
 to those laws being constant on positive-mass input rows. It is also equivalent to every
 finite output word having product mass. Symmetry identifies the incoming and outgoing
-label laws at their shared input; for an oriented table the criterion need not hold.
+label laws at their shared input.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, independent-bit sources and Definitions 6.1–6.2, pp. 168–169; §6.1.2, Definition 6.7, p.
