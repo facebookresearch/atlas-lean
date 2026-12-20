@@ -20,6 +20,7 @@
 - [Which initial heat modes can one interior thermometer detect?](heat-modes-visible-to-an-interior-thermometer.md)
 - [Observer-based stabilization: the separation principle](observer-based-stabilization-separation-principle.md)
 - [Recovering initial velocity from one displacement snapshot of an interval wave](velocity-recovery-from-one-interval-wave-snapshot.md)
+- [Sharp frame count for constant-velocity transport streams](sharp-frame-count-for-constant-velocity-transport-streams.md)
 - [Vanishing forcing of a stable system, and finite cost under detectability](finite-cost-implies-state-convergence-under-detectability.md)
 - [Sharp observation time for a moving circle wave sensor](sharp-observation-time-for-a-moving-circle-wave-sensor.md)
 - [Sharp observation constants for weighted endpoint measurements of a Dirichlet string](sharp-observation-windows-for-a-dirichlet-string.md)
