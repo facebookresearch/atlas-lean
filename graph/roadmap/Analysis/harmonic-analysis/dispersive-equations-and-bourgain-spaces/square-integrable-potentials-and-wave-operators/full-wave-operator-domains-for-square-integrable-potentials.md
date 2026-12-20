@@ -17,7 +17,7 @@ exist in $L^2$ norm. This gives the entire free Hilbert space as each wave opera
 ## Proof depends on
 
 - [Integrable large-time interaction on each time ray](integrable-large-time-interaction-on-each-time-ray.md): control the two infinite-time tails for a dense set, not the integral from zero for every free state.
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the unitary factors come from the bounded measurable calculus of the two self-adjoint operators.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): the unitary factors come from the bounded measurable calculus of the two self-adjoint operators.
 
 ## Expansion
 

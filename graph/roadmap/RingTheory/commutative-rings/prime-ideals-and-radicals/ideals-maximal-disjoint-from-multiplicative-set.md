@@ -7,11 +7,11 @@ Let $R$ be a commutative ring with identity, $S \subseteq R$ a multiplicative su
 - [Prime ideal of a commutative ring](prime-ideal.md)
 - [Ideal of a ring](../ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Partially ordered set](../../../Order/ordered-sets/partial-order.md)
+- [Partially ordered set](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
 
 ## Proof depends on
 
-- [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
+- [Zorn's lemma](../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
 
 ## Remarks
 

@@ -42,3 +42,4 @@ cycles, and [Fleischner's theorem](paths-cycles-connectivity/fleischner-s-theore
 - [Random graphs and graph limits](random-graphs/README.md)
 - [Social and complex networks](social-networks/README.md)
 - [Unsorted yet](not-yet-classified/README.md)
+- [Graphs, subgraphs and homomorphisms](graphs-subgraphs-homomorphisms/README.md)

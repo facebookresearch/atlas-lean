@@ -18,7 +18,7 @@ where $\mathrm{lfp}$ is the least fixed point in the complete lattice of sets of
 
 - [Commands of IMP](../operational-semantics-of-imp/cmd.md)
 - [Live variables of an IMP command](live-variables-of-an-imp-command.md)
-- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 
 ## Proof depends on
 
