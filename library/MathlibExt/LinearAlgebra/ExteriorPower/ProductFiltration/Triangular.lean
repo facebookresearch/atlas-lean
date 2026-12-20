@@ -98,6 +98,7 @@ theorem map_mem_filtration (m q : ℕ) (z : ⋀[R]^m (M × N))
             leftBaseMultiply_mem R M' N' i j 0 (exteriorPower.map i f.first x) _ hzero
       · simp only [map_zero]; exact Submodule.zero_mem _
   have h' := h (exteriorPower.productEquiv R M N m z)
+  dsimp only [clip] at h'
   rw [clip_equiv_of_mem R M N m q z hz, LinearEquiv.symm_apply_apply] at h'
   exact h'
 

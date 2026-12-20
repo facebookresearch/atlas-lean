@@ -17,6 +17,14 @@ public meta import Mathlib.Tactic.FinCases
 public meta import Mathlib.Tactic.NormNum
 public meta import Mathlib.Tactic.Ring
 
+public import MathlibExt.LinearAlgebra.ExteriorPower.UnshuffleCoordinates
+
+public import Mathlib.LinearAlgebra.TensorProduct.Map
+
+public import Mathlib.Tactic.FinCases
+
+public import Lean.Elab.Tactic.Omega
+
 /-!+# Nonzero homology of two integer exterior-filtration layers
 
 The integer triangular map `(x,y) ↦ (2x+y,2y)` preserves the first summand.
@@ -380,3 +388,184 @@ example : rawHomologyClass 0 ≠ 0 ∧ rawHomologyClass 1 ≠ 0 ∧
     rawHomologyClass_two 0, rawHomologyClass_two 1, rawHomologyClass_read 0, rawHomologyClass_read 1⟩
 
 end MathlibExtTest.TriangularGradedHomologyZModTwo
+
+
+namespace IntegralOneOneUnshuffle
+
+universe uIR uIM
+
+open exteriorPower AlgebraicTopology.EilenbergZilber
+open scoped TensorProduct
+
+private def straightShuffle : Shuffle 1 1 where
+  perm := Equiv.refl (Fin 2)
+  isShuffle := by
+    constructor
+    · intro i j hij
+      have h : i = j := Subsingleton.elim _ _
+      subst j
+      exact False.elim ((lt_irrefl i) hij)
+    · intro i j hij
+      have h : i = j := Subsingleton.elim _ _
+      subst j
+      exact False.elim ((lt_irrefl i) hij)
+
+private def reverseShuffle : Shuffle 1 1 where
+  perm := Equiv.swap (0 : Fin 2) 1
+  isShuffle := by
+    constructor
+    · intro i j hij
+      have h : i = j := Subsingleton.elim _ _
+      subst j
+      exact False.elim ((lt_irrefl i) hij)
+    · intro i j hij
+      have h : i = j := Subsingleton.elim _ _
+      subst j
+      exact False.elim ((lt_irrefl i) hij)
+
+private theorem straight_ne_reverse : straightShuffle ≠ reverseShuffle := by
+  intro h
+  have e := congrArg (fun s : Shuffle 1 1 => s.perm 0) h
+  simp [straightShuffle, reverseShuffle] at e
+
+private theorem shuffle_one_one_cases (s : Shuffle 1 1) :
+    s = straightShuffle ∨ s = reverseShuffle := by
+  by_cases h₀ : s.perm 0 = 0
+  · have hn : s.perm 1 ≠ 0 := by
+      intro h
+      have e := s.perm.injective (h.trans h₀.symm)
+      exact (by decide : (1 : Fin 2) ≠ 0) e
+    have h₁ : s.perm 1 = 1 := by omega
+    left
+    apply Shuffle.ext
+    apply Equiv.ext
+    intro i
+    fin_cases i
+    · simpa [straightShuffle] using h₀
+    · simpa [straightShuffle] using h₁
+  · have h₀' : s.perm 0 = 1 := by omega
+    have hn : s.perm 1 ≠ 1 := by
+      intro h
+      have e := s.perm.injective (h.trans h₀'.symm)
+      exact (by decide : (1 : Fin 2) ≠ 0) e
+    have h₁ : s.perm 1 = 0 := by omega
+    right
+    apply Shuffle.ext
+    apply Equiv.ext
+    intro i
+    fin_cases i
+    · simpa [reverseShuffle] using h₀'
+    · simpa [reverseShuffle] using h₁
+
+private theorem univ_shuffle_one_one : (Finset.univ : Finset (Shuffle 1 1)) =
+    {straightShuffle, reverseShuffle} := by
+  classical
+  ext s
+  simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+  exact shuffle_one_one_cases s
+
+section GenericOneOne
+
+variable (R : Type uIR) [CommRing R]
+  (M : Type uIM) [AddCommGroup M] [Module R M]
+
+/-- The two signed shuffles give the ordinary alternating sum of the two degree-one factors.
+
+\(\Delta_{1,1}(x\wedge y)=\iota_1(x)\otimes\iota_1(y)
+-\iota_1(y)\otimes\iota_1(x)\).
+
+Source: derived here. -/
+private theorem unshuffle_one_one_ιMulti (v : Fin 2 → M) :
+    unshuffle R M 1 1 (ιMulti R 2 v) =
+      ιMulti R 1 (fun _ => v 0) ⊗ₜ[R] ιMulti R 1 (fun _ => v 1) -
+        ιMulti R 1 (fun _ => v 1) ⊗ₜ[R] ιMulti R 1 (fun _ => v 0) := by
+  classical
+  have h₀₀ :
+      (fun i : Fin 1 => v (straightShuffle.perm (Fin.castAdd 1 i))) =
+      (fun _ : Fin 1 => v 0) := by
+    funext i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    rfl
+  have h₀₁ :
+      (fun i : Fin 1 => v (straightShuffle.perm (Fin.natAdd 1 i))) =
+      (fun _ : Fin 1 => v 1) := by
+    funext i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    rfl
+  have h₁₀ : (fun i : Fin 1 => v (reverseShuffle.perm (Fin.castAdd 1 i))) =
+      (fun _ : Fin 1 => v 1) := by
+    funext i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    simp [reverseShuffle]
+  have h₁₁ : (fun i : Fin 1 => v (reverseShuffle.perm (Fin.natAdd 1 i))) =
+      (fun _ : Fin 1 => v 0) := by
+    funext i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    simp [reverseShuffle]
+  have hs₀ : Equiv.Perm.sign straightShuffle.perm = 1 :=
+    Equiv.Perm.sign_refl (α := Fin 2)
+  have hs₁ : Equiv.Perm.sign reverseShuffle.perm = -1 := by
+    exact Equiv.Perm.sign_swap (by decide : (0 : Fin 2) ≠ 1)
+  rw [unshuffle_apply_ιMulti_shuffles]
+  rw [univ_shuffle_one_one, Finset.sum_pair straight_ne_reverse]
+  rw [h₀₀, h₀₁, h₁₀, h₁₁, hs₀, hs₁, one_smul, Units.neg_smul, one_smul]
+  exact (sub_eq_add_neg _ _).symm
+
+
+end GenericOneOne
+
+private abbrev IntPair := Fin 2 → ℤ
+
+private def firstVector : IntPair := Pi.single (0 : Fin 2) 1
+private def secondVector : IntPair := Pi.single (1 : Fin 2) 1
+private def integralPair : Fin 2 → IntPair := fun i => if i = 0 then firstVector else secondVector
+
+/-- The two independent integer coordinate vectors have the signed and ordered `(1,1)`
+unshuffle image.
+
+\(\Delta_{1,1}(e_0\wedge e_1)=e_0\otimes e_1-e_1\otimes e_0\).
+
+Source: derived here. -/
+theorem integral_one_one_signed :
+    TensorProduct.map (exteriorPower.oneEquiv ℤ IntPair).toLinearMap
+        (exteriorPower.oneEquiv ℤ IntPair).toLinearMap
+      (exteriorPower.unshuffle ℤ IntPair 1 1 (exteriorPower.ιMulti ℤ 2 integralPair)) =
+      firstVector ⊗ₜ[ℤ] secondVector - secondVector ⊗ₜ[ℤ] firstVector := by
+  rw [unshuffle_one_one_ιMulti, map_sub]
+  simp only [TensorProduct.map_tmul, exteriorPower.oneEquiv_ιMulti]
+  simp [integralPair]
+
+/-- The ordered tensor evaluation on the two coordinate projections reads the forward
+coefficient as one.
+
+\(E_{01}(\Delta_{1,1}(e_0\wedge e_1))=1\).
+
+Source: derived here. -/
+theorem integral_one_one_forward_coefficient :
+    TensorProduct.lid ℤ ℤ (TensorProduct.map (LinearMap.proj (0 : Fin 2))
+      (LinearMap.proj (1 : Fin 2))
+      (TensorProduct.map (exteriorPower.oneEquiv ℤ IntPair).toLinearMap
+        (exteriorPower.oneEquiv ℤ IntPair).toLinearMap
+        (exteriorPower.unshuffle ℤ IntPair 1 1 (exteriorPower.ιMulti ℤ 2 integralPair)))) = 1 := by
+  rw [integral_one_one_signed, map_sub, map_sub]
+  norm_num [TensorProduct.map_tmul, TensorProduct.lid_tmul, firstVector, secondVector]
+
+/-- Reversing the two coordinate projections detects the negative coefficient.
+
+\(E_{10}(\Delta_{1,1}(e_0\wedge e_1))=-1\).
+
+Source: derived here. -/
+theorem integral_one_one_reverse_coefficient :
+    TensorProduct.lid ℤ ℤ (TensorProduct.map (LinearMap.proj (1 : Fin 2))
+      (LinearMap.proj (0 : Fin 2))
+      (TensorProduct.map (exteriorPower.oneEquiv ℤ IntPair).toLinearMap
+        (exteriorPower.oneEquiv ℤ IntPair).toLinearMap
+        (exteriorPower.unshuffle ℤ IntPair 1 1 (exteriorPower.ιMulti ℤ 2 integralPair)))) = -1 := by
+  rw [integral_one_one_signed, map_sub, map_sub]
+  norm_num [TensorProduct.map_tmul, TensorProduct.lid_tmul, firstVector, secondVector]
+
+end IntegralOneOneUnshuffle

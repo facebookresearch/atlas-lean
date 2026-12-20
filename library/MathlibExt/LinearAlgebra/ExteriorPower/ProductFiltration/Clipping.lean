@@ -68,34 +68,6 @@ theorem clip_of (m q : ℕ) (p : Index m) (t : Piece R M N m p) :
     if q ≤ p.val.1 then DFinsupp.single p t else 0
   exact DFinsupp.filter_single (fun p : Index m => q ≤ p.val.1) p t
 
-/-- **Clipping fixes the original coordinates of every filtration-stage element.**
-Let \(R\) be a commutative ring, \(M,N\) be \(R\)-modules,
-\(m,q\in\mathbb N\), and \(z\in F_m^q(M,N)\), where the existing stage is
-defined by zero coordinates at all first weights below \(q\).
-For the native exterior-product equivalence \(e_m\),
-\[
- C_q(e_m(z))=e_m(z).
-\]
-Each retained coordinate is unchanged, and every discarded coordinate is
-already zero by the original stage condition. Native direct-sum component
-extensionality therefore recovers the actual product decomposition.
-
--/
-theorem clip_equiv_of_mem (m q : ℕ) (z : ⋀[R]^m (M × N))
-    (hz : z ∈ filtration R M N m q) :
-    clip R M N m q (exteriorPower.productEquiv R M N m z) =
-      exteriorPower.productEquiv R M N m z := by
-  classical
-  apply DirectSum.ext_component R
-  intro p
-  change (if q ≤ p.val.1 then (exteriorPower.productEquiv R M N m z) p else 0) =
-    (exteriorPower.productEquiv R M N m z) p
-  by_cases hp : q ≤ p.val.1
-  · simp only [if_pos hp]
-  · have hp' : p.val.1 < q := Nat.lt_of_not_ge hp
-    have hzero := hz p hp'
-    change (exteriorPower.productEquiv R M N m z) p = 0 at hzero
-    simp only [if_neg hp, hzero]
 
 end exteriorPower.ProductFiltration
 

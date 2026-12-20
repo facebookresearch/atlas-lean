@@ -55,6 +55,11 @@ local instance (A : Type*) [AddCommGroup A] [Module R A]
   Submodule.addCommGroup (R := R) (M := ⋀[R]^d (A × B))
     (ProductFiltration.filtration R A B d q)
 
+/-- The filtration is transported along the chosen exterior-coordinate equivalence.
+
+\(F_X^q=e^{-1}(F_m^q(M,N))\).
+
+Source: derived here. -/
 def filtration (q : ℕ) : Submodule R X :=
   (ProductFiltration.filtration R M N m q).comap e.toLinearMap
 
@@ -100,6 +105,11 @@ def quotientEquiv (q : ℕ) :
         (N := ProductFiltration.filtration R M N m q) P Q E hE
     exact hquot
 
+/-- The quotient of two consecutive transported stages has its exterior tensor coordinate.
+
+\(F_X^q/F_X^{q+1}\cong\Lambda^qM\otimes_R\Lambda^{m-q}N\), for \(q\le m\).
+
+Source: derived here. -/
 def coordinateEquiv (q : ℕ) (hq : q ≤ m) :
     associatedGraded R M N m e q ≃ₗ[R] (⋀[R]^q M) ⊗[R] (⋀[R]^(m - q) N) :=
   (quotientEquiv R M N m e q).trans (ProductFiltration.associatedGradedEquiv R M N m q hq)
@@ -179,6 +189,11 @@ theorem stageMap_next (q : ℕ) :
   rw [LinearEquiv.apply_symm_apply]
   exact f.map_mem_filtration m (q + 1) (e z.val) hz
 
+/-- A first-summand-preserving map induces a map on the transported consecutive-stage quotient.
+
+\(\operatorname{gr}_q(f):F_X^q/F_X^{q+1}\to F_{X'}^q/F_{X'}^{q+1}\).
+
+Source: derived here. -/
 def gradeMap (q : ℕ) :
     associatedGraded R M N m e q →ₗ[R] associatedGraded R M' N' m e' q :=
   (nextStage R M N m e q).mapQ (nextStage R M' N' m e' q)

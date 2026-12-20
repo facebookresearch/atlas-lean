@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.LinearAlgebra.Alternating.RestrictScalars
 public import Mathlib.LinearAlgebra.ExteriorPower.Basic
+public import MathlibExt.LinearAlgebra.ExteriorPowerSemilinear
 
 /-!
 # Exterior powers of semilinear maps
@@ -39,26 +40,9 @@ variable {R : Type uR} {S : Type uS} [CommRing R] [CommRing S]
 /-- Let `R,S` be commutative rings, `M` an `R`-module, `N` an `S`-module, `φ : R →+* S`, and `f :
 M →ₛₗ[φ] N`. For every `n : ℕ`, `mapSemilinear φ f n : Λ^n_R M →ₛₗ[φ] Λ^n_S N` sends
 `ιMulti_R(v)` to `ιMulti_S(f ∘ v)`. -/
-def mapSemilinear (φ : R →+* S) (f : M →ₛₗ[φ] N) (n : ℕ) :
-    (⋀[R]^n M) →ₛₗ[φ] (⋀[S]^n N) := by
-  letI : Module R N := Module.compHom N φ
-  letI : Module R (⋀[S]^n N) := Module.compHom (⋀[S]^n N) φ
-  let fR : M →ₗ[R] N :=
-    { toFun := f
-      map_add' := f.map_add
-      map_smul' := f.map_smulₛₗ }
-  let aS : N [⋀^Fin n]→ₗ[S] (⋀[S]^n N) := exteriorPower.ιMulti S n
-  let aR : N [⋀^Fin n]→ₗ[R] (⋀[S]^n N) :=
-    { toFun := aS
-      map_update_add' := aS.map_update_add'
-      map_update_smul' := fun v i r x => aS.map_update_smul' v i (φ r) x
-      map_eq_zero_of_eq' := aS.map_eq_zero_of_eq' }
-  let F : (⋀[R]^n M) →ₗ[R] (⋀[S]^n N) :=
-    exteriorPower.alternatingMapLinearEquiv (aR.compLinearMap fR)
-  exact
-    { toFun := F
-      map_add' := F.map_add
-      map_smul' := F.map_smul }
+abbrev mapSemilinear (φ : R →+* S) (f : M →ₛₗ[φ] N) (n : ℕ) :
+    (⋀[R]^n M) →ₛₗ[φ] (⋀[S]^n N) :=
+  ExteriorAlgebra.powMapₛₗ n φ f
 
 /-- Let `R,S` be commutative rings, `M` an `R`-module, `N` an `S`-module, `φ : R →+* S`, and `f :
 M →ₛₗ[φ] N`. For `n : ℕ` and `a : Fin n → M`, `mapSemilinear φ f n (ιMulti_R(a)) =
@@ -67,22 +51,7 @@ theorem mapSemilinear_ιMulti
     (φ : R →+* S) (f : M →ₛₗ[φ] N) (n : ℕ) (a : Fin n → M) :
     mapSemilinear φ f n (exteriorPower.ιMulti R n a) =
       exteriorPower.ιMulti S n (fun j => f (a j)) := by
-  let : Module R N := Module.compHom N φ
-  let : Module R (⋀[S]^n N) := Module.compHom (⋀[S]^n N) φ
-  let fR : M →ₗ[R] N :=
-    { toFun := f
-      map_add' := f.map_add
-      map_smul' := f.map_smulₛₗ }
-  let aS : N [⋀^Fin n]→ₗ[S] (⋀[S]^n N) := exteriorPower.ιMulti S n
-  let aR : N [⋀^Fin n]→ₗ[R] (⋀[S]^n N) :=
-    { toFun := aS
-      map_update_add' := aS.map_update_add'
-      map_update_smul' := fun v i r x => aS.map_update_smul' v i (φ r) x
-      map_eq_zero_of_eq' := aS.map_eq_zero_of_eq' }
-  change exteriorPower.alternatingMapLinearEquiv (aR.compLinearMap fR)
-      (exteriorPower.ιMulti R n a) = _
-  rw [exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
-  rfl
+  exact ExteriorAlgebra.powMapₛₗ_ιMulti n φ f a
 
 /-- For a commutative ring `R`, an `R`-module `M`, an endomorphism `f : M →ₗ[R] M`, and `n : ℕ`,
 `mapSemilinear (RingHom.id R) f n = exteriorPower.map n f`. -/
@@ -105,27 +74,9 @@ theorem mapSemilinear_comp
     [RingHomCompTriple φ ψ (ψ.comp φ)] :
     (mapSemilinear ψ g n).comp (mapSemilinear φ f n) =
       mapSemilinear (ψ.comp φ) (g.comp f) n := by
-  let : Algebra R T := (ψ.comp φ).toAlgebra
-  let : Module R (⋀[T]^n P) := Module.compHom (⋀[T]^n P) (ψ.comp φ)
-  let lhs : (⋀[R]^n M) →ₗ[R] (⋀[T]^n P) :=
-    { toFun := (mapSemilinear ψ g n).comp (mapSemilinear φ f n)
-      map_add' := map_add _
-      map_smul' := ((mapSemilinear ψ g n).comp (mapSemilinear φ f n)).map_smulₛₗ }
-  let rhs : (⋀[R]^n M) →ₗ[R] (⋀[T]^n P) :=
-    { toFun := mapSemilinear (ψ.comp φ) (g.comp f) n
-      map_add' := (mapSemilinear (ψ.comp φ) (g.comp f) n).map_add
-      map_smul' := (mapSemilinear (ψ.comp φ) (g.comp f) n).map_smulₛₗ }
-  have h : lhs = rhs := by
-    apply exteriorPower.linearMap_ext
-    apply AlternatingMap.ext
-    intro a
-    change mapSemilinear ψ g n
-        (mapSemilinear φ f n (exteriorPower.ιMulti R n a)) =
-      mapSemilinear (ψ.comp φ) (g.comp f) n (exteriorPower.ιMulti R n a)
-    rw [mapSemilinear_ιMulti, mapSemilinear_ιMulti, mapSemilinear_ιMulti]
-    rfl
   apply DFunLike.ext
   intro x
-  exact DFunLike.congr_fun h x
+  exact (ExteriorAlgebra.powMapₛₗ_eq_comp n f g (g.comp f)
+    (fun r => rfl) (fun m => rfl) x).symm
 
 end exteriorPower
