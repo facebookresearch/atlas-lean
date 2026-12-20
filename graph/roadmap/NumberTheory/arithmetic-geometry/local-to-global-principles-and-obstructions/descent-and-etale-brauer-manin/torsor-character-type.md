@@ -13,7 +13,7 @@ Here the image is the class of the $\mathbb G_m$-torsor obtained by extending th
 
 ## Depends on
 
-- [Torsors and first cohomology](../../../../AlgebraicGeometry/grothendieck-topologies/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md)
+- [Torsors and first cohomology](../../../../AlgebraicGeometry/grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md)
 - [The Picard group as first étale cohomology of the multiplicative group](../../../../AlgebraicGeometry/grothendieck-topologies/cyclic-etale-coverings/etale-cohomology-of-the-multiplicative-group.md)
 
 ## Sources

@@ -10,7 +10,7 @@ Here $K_v$ is the completion at $v$. The same $F$ works for all choices of local
 
 ## Depends on
 
-- [Torsors and first cohomology](../../../../AlgebraicGeometry/grothendieck-topologies/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md)
+- [Torsors and first cohomology](../../../../AlgebraicGeometry/grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md)
 - [Torsor descent set](colliot-thelene-sansuc-torsor-descent-set.md)
 
 ## Expansion
