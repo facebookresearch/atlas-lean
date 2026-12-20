@@ -25,10 +25,16 @@ scores is $a^2/(\cosh(h^2)-1)+b^2/\sinh(h^2)$. Even and odd parts of the two lik
 ratios give an attaining score; every admissible score pays its squared distance from that
 score as excess variance.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Notation 11.1, p. 328, gives the standard Gaussian density. The attained
-least null second moment under simultaneous expectations at both opposite unit-variance location
-shifts and zero at the origin is proved here; its even and odd costs are computed separately. -/
+Source: L. Le Cam, [*On the Variance of Estimates with Prescribed
+Expectations*](https://www.stat.berkeley.edu/~rice/LeCam/papers/tech393.pdf), Berkeley Statistics
+Technical Report 393, §4, Lemmas 1 and 3 (least variance under $Q$ of an estimate with prescribed
+expectations at finitely many measures with square-integrable densities with respect to $Q$,
+attained in the span of the centered likelihood ratios), the problem of E. W. Barankin, *Locally
+best unbiased estimates*, Ann. Math. Statist. 20 (1949) (not read; unverified). This theorem is
+its case $Q=N(0,1)$ with prescribed expectations under $N(h,1)$ and $N(-h,1)$. R. O'Donnell,
+[*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition,
+Notation 11.1, p. 328, gives the standard Gaussian density, and eq. (11.7), p. 337, at $\rho=1$
+gives the pairwise integrals of the likelihood ratios. -/
 theorem gaussian_opposed_shift_calibration (h a b : ℝ) (shift : h ≠ 0) :
     let G := gaussianReal 0 1
     let L := fun (s x : ℝ) => exp (s*x-s^2/2)
