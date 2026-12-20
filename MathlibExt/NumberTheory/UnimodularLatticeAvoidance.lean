@@ -27,10 +27,10 @@ would fill volume one inside an arbitrarily small thickening of the body.
 namespace MetaMathlibExt
 open Matrix MeasureTheory Set Metric Filter Bornology
 open scoped Topology Pointwise ENNReal
-private def slopeMatrix {p m : ℕ} [NeZero p] (a : Fin m → ZMod p) :
+private def slopeMatrix {p m : ℕ} (a : Fin m → ZMod p) :
     Matrix (Unit ⊕ Fin m) (Unit ⊕ Fin m) ℤ :=
   fromBlocks 1 0 (fun i _ ↦ ((a i).val:ℤ)) ((p:ℤ) • 1)
-private lemma slope_apply {p m : ℕ} [NeZero p] (a : Fin m → ZMod p) (v : (Unit ⊕ Fin m) → ℤ) :
+private lemma slope_apply {p m : ℕ} (a : Fin m → ZMod p) (v : (Unit ⊕ Fin m) → ℤ) :
     (slopeMatrix a *ᵥ v) (.inl ()) = v (.inl ()) ∧
     ∀ i, (slopeMatrix a *ᵥ v) (.inr i) = (a i).val * v (.inl ()) + p * v (.inr i) := by
   constructor
@@ -64,13 +64,12 @@ private lemma grid_volume {ι α : Type*} [Fintype ι] [Fintype α] (z : α → 
   rw [measure_iUnion sep (fun a ↦ MeasurableSet.pi countable_univ fun _ _ ↦ measurableSet_Ico)] at H
   simpa [vol,tsum_fintype] using H
 
-/-- **A bounded Jordan-measurable set smaller than unit volume misses a unimodular lattice.**
+/-- **Minkowski–Hlawka: avoiding nonzero lattice points.**
 Let $N\ge2$ and let $\Omega\subset\mathbb R^N$ be bounded and Jordan measurable with
 $\operatorname{Vol}\Omega<1$. Then some lattice of covolume one meets $\Omega$ in no nonzero point.
 
 Source: Pete L. Clark, *Geometry of Numbers with Applications to Number Theory*, §7.1,
-Theorem 7.1(a) (Minkowski–Hlawka), pp. 34–36,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf>.
+Theorem 7.1(a) (Minkowski–Hlawka), pp. 34–36 (not read; unverified).
 The finite-slope construction is Clark's; thickened cells give the limiting estimate here. -/
 public theorem unimodular_lattice_avoids_jordan_set_of_volume_lt_one {m : ℕ} (hm : 0 < m)
     (S : Set ((Unit ⊕ Fin m) → ℝ)) (bounded : IsBounded S) (null : volume (frontier S) = 0)
