@@ -45,14 +45,14 @@ step 1).
 ## Depends on
 
 - [Hypertree decompositions and hypertree width](hypertree-decompositions-and-hypertree-width.md)
-- [Characterizations of acyclic database schemas](characterizations-of-acyclic-database-schemas.md)
+- [Characterizations of acyclic database schemas](../characterizations-of-acyclic-database-schemas.md)
   (acyclicity and join trees)
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md) (Boolean
+- [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md) (Boolean
   conjunctive queries; the semantics used here is the one stated above)
 
 ## Proof depends on
 
-- [Characterizations of acyclic database schemas](characterizations-of-acyclic-database-schemas.md)
+- [Characterizations of acyclic database schemas](../characterizations-of-acyclic-database-schemas.md)
 
 ## Sources
 

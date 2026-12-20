@@ -23,14 +23,14 @@ in the combined size of the input (the database, the query and the decomposition
 ## Depends on
 
 - [Hypertree decompositions and hypertree width](hypertree-decompositions-and-hypertree-width.md)
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md) (conjunctive
+- [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md) (conjunctive
   queries and their answers; the semantics used here is the one stated above)
 
 ## Proof depends on
 
 - [Completing a hypertree decomposition](completing-a-hypertree-decomposition.md)
 - [An acyclic Boolean query from a hypertree decomposition](acyclic-boolean-query-from-a-hypertree-decomposition.md)
-- [Yannakakis' algorithm for acyclic join queries](yannakakis-algorithm-for-acyclic-join-queries.md)
+- [Yannakakis' algorithm for acyclic join queries](../yannakakis-algorithm-for-acyclic-join-queries.md)
 
 ## Sources
 

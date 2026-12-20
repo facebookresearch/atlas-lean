@@ -37,12 +37,12 @@ $\mathrm{hw}(Q)$ of $Q$ is the least width of a hypertree decomposition of $Q$.
 
 The source's claims beyond the statement above. The survey of Scarcello states the same definition for
 a hypergraph, with $\lambda$-labels made of hyperedges: Conditions 1 to 3 define a
-[generalized hypertree decomposition](../tractable-conjunctive-queries/generalized-hypertree-decompositions-and-width.md),
+[generalized hypertree decomposition](../../tractable-conjunctive-queries/generalized-hypertree-decompositions-and-width.md),
 and a hypertree decomposition is one that also satisfies Condition 4 (Scarcello, §3, Definition 3.1).
 
 ## Depends on
 
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md) (conjunctive
+- [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md) (conjunctive
   queries, their atoms and their variables)
 
 ## Sources
