@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/log-abundance.md"}], "id": "af_ffd9bd3f5fb39b714163cd11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.LogAbundance.logAbundance"}}]}

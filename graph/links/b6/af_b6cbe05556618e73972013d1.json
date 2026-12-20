@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/form-class-group-proof/finite-pos-def-subgroup.md"}], "id": "af_b6cbe05556618e73972013d1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.FormClass.finite_posDefSubgroup"}}]}

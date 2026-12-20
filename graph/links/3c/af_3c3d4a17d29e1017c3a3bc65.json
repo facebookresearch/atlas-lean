@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/discrete-fourier-analysis/noisy-linearity/noisy-linearity-accept.md"}], "id": "af_3c3d4a17d29e1017c3a3bc65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BooleanCube.noisyLinearityAccept"}}]}

@@ -11,15 +11,18 @@ module
 public import Domains.Biology.Biochemistry.PCRObservabilityThreshold
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Algebra.Order.Floor
 
 /-!
-# The rounded threshold in the PCR branching-process model
+# The threshold cycle in the PCR branching-process model
 
 Comparison with the constant-probability process at a fixed early generation, followed by
-geometrically summable deviations from the iterated mean map.
+geometrically summable deviations from the iterated mean map. When `K = (1 + v) ^ m`, the
+rounding correction disappears and convergence in probability gives convergence in distribution.
 -/
 
 namespace Domains.Biology.Biochemistry.PCRObservabilityThreshold
@@ -491,3 +494,42 @@ public theorem tendstoInMeasure_density_floor_logb {Ω : Type*} [MeasurableSpace
     (integral_abs_process_succ_sub_le hU hp z₀ j)
 
 end Domains.Biology.Biochemistry.PCRObservabilityThreshold
+
+namespace WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted
+
+open MeasureTheory Filter Topology
+open MathlibExt.Probability.SizeDependentSplitting
+open Domains.Biology.Biochemistry.PCRObservabilityThreshold
+
+/-- **Observability of real-time PCR at cycle log base 1+v of K.** Let `U` be an array of
+independent variables uniform on `[0, 1]` under a probability measure `μ`, let `0 < v ≤ 1`,
+and fix the initial count `z₀`. Along the Michaelis–Menten constants `K = (1 + v) ^ m`, for
+which `log_{1+v} K = m` is an integer, the density after `m` cycles converges in distribution
+to `limitFunction v (linearLimit v U z₀)` as `m → ∞`: for every bounded continuous
+`g : ℝ → ℝ`, `∫ g (density v ((1 + v) ^ m) U z₀ m) dμ` converges to
+`∫ g (limitFunction v (linearLimit v U z₀)) dμ`.
+
+Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
+when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Theorem 2,
+https://doi.org/10.1007/s00285-017-1154-1. -/
+public theorem tendsto_integral_density_logb {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {U : ℕ → ℕ → Ω → ℝ} (hU : IsUniformArray U μ) {v : ℝ}
+    (hv0 : 0 < v) (hv1 : v ≤ 1) (z₀ : ℕ) (g : BoundedContinuousFunction ℝ ℝ) :
+    Tendsto (fun m : ℕ => ∫ ω, g (density v ((1 + v) ^ m) U z₀ m ω) ∂μ) atTop
+      (𝓝 (∫ ω, g (limitFunction v (linearLimit v U z₀ ω)) ∂μ)) := by
+  have hb : 1 < 1 + v := lt_add_of_pos_right 1 hv0
+  have h := (tendstoInMeasure_density_floor_logb hU hv0 hv1 z₀).comp
+    (tendsto_pow_atTop_atTop_of_one_lt hb)
+  have hlim : TendstoInMeasure μ (fun m : ℕ => density v ((1 + v) ^ m) U z₀ m) atTop
+      (fun ω => limitFunction v (linearLimit v U z₀ ω)) := by
+    simpa only [tendstoInMeasure_iff_norm, Function.comp_apply, Real.logb_pow,
+      Real.logb_self_eq_one hb, mul_one, Nat.floor_natCast, sub_self, Real.rpow_zero,
+      sub_zero] using h
+  have hmeas (m : ℕ) : AEMeasurable (density v ((1 + v) ^ m) U z₀ m) μ :=
+    ((integrable_process (μ := μ) hU.measurable (replicationProb v ((1 + v) ^ m)) z₀ m).div_const
+      ((1 + v) ^ m)).aemeasurable
+  have hd := hlim.tendstoInDistribution hmeas
+  exact (tendstoInDistribution_iff_forall_integral_rclike_tendsto ℝ
+    hd.forall_aemeasurable hd.aemeasurable_limit).mp hd g
+
+end WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted

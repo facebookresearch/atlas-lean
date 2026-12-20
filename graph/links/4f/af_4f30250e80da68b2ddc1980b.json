@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/universality-problem-for-context-free-grammars/pcp-iff-exists-mem-list-lang.md"}], "id": "af_4f30250e80da68b2ddc1980b", "object": [{"location": {"declaration": "Cslib.Decidability.Grammar.pcp_iff_exists_mem_listLang"}}]}

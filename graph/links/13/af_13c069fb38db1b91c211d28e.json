@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/list-colorings-and-choosability/choosability/alon-upper-bound.md"}], "id": "af_13c069fb38db1b91c211d28e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ErdosProblem753Wanted.alonUpperBound"}}]}

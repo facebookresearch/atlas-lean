@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/indian-buffet-process/tendsto-empty-columns-factor.md"}], "id": "af_5d19a5d83b8ba502aace6a2c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.IndianBuffet.tendsto_emptyColumnsFactor"}}]}

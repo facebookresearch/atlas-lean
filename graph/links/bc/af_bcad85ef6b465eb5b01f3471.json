@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness-via-the-osss-inequality/monotonic/cross-restricted.md"}], "id": "af_bcad85ef6b465eb5b01f3471", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.OSSS.Monotonic.cross_restricted"}}]}

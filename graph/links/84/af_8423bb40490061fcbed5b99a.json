@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/finite-inflation/finite-inflation-zero.md"}], "id": "af_8423bb40490061fcbed5b99a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.finiteInflation_zero"}}]}

@@ -148,7 +148,8 @@ Kheradpour et al. (a fraction of the total branch length). -/
 noncomputable def blsFrac (S : Finset X) (T : UnrootedBinaryTree X) (w : Sym2 T.V → ℝ) : ℝ :=
   bls S T w / totalLength T w
 
-private theorem edgeSide_mem_edgeSplits (T : UnrootedBinaryTree X) {p v : T.V}
+/-- Each orientation of an edge gives a member of the tree's edge splits. -/
+theorem edgeSide_mem_edgeSplits (T : UnrootedBinaryTree X) {p v : T.V}
     (hpv : T.G.Adj p v) : edgeSide T p v ∈ edgeSplits T :=
   Finset.mem_image.mpr ⟨(p, v), Finset.mem_filter.mpr ⟨by simp, hpv⟩, rfl⟩
 

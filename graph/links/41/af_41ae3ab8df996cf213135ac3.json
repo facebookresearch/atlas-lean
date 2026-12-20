@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/aldous-s-tightness-criterion-and-the-functional/array-step-process.md"}], "id": "af_41ae3ab8df996cf213135ac3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Martingale.arrayStepProcess"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/quantum-statistics-and-fluctuations/einstein-heat-capacity.md"}], "id": "af_b133e49d679a343559d87505", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Thermodynamics.EinsteinHeatCapacity.einsteinHeatCapacity"}}]}

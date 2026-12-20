@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/runge-kutta-methods/rk-step-sub-inv-smul-tendsto.md"}], "id": "af_df6ecaf8f3c879fcee2a15e0", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.RungeKutta.rkStep_sub_inv_smul_tendsto"}}]}

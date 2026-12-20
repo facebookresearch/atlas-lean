@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/continued-fractions-expansions/part-01/gauss-kuzmin-wirsing-operator/wirsing-constant.md"}], "id": "af_0b785f168b0d318f6910f589", "object": [{"location": {"declaration": "MathlibExt.Analysis.WirsingConstant.wirsingConstant"}}]}
