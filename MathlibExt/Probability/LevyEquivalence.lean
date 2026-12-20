@@ -231,9 +231,11 @@ private lemma prob_cauchy (X : ℕ → Ω → G) (Y : Ω → G) (h : TendstoInMe
 
 /-- **Lévy's equivalence for independent products.** For independent measurable increments
 in a separable metric monoid with continuous multiplication and isometric left translations,
-let $Y$ be a specified map from the sample space to the monoid. The ordered partial products
-converge in probability to $Y$ if and only if they converge almost surely to $Y$. Neither moments
-nor identical distributions are required.
+let $Y$ be any specified map from the sample space to the monoid, not assumed measurable. The
+ordered partial products converge in probability to $Y$ if and only if they converge almost
+surely to $Y$. Convergence in probability is Mathlib's `TendstoInMeasure`, which measures the
+possibly nonmeasurable distance events by outer probability. Neither moments nor identical
+distributions are required.
 
 Sources:
 - A. Khare and B. Rajaratnam, *Probability inequalities and tail estimates for metric semigroups*,
@@ -241,7 +243,8 @@ Sources:
   semigroups with bi-invariant distance.
 - A. Khare, *Probability inequalities for strongly left-invariant metric semigroups/monoids*,
   [§4, Theorem 4.1, p. 9](https://arxiv.org/pdf/2307.03125v1#page=9), extends the equivalence
-  to the complete left-invariant case. For a specified limit the statement without completeness
+  to the complete left-invariant case. Both sources take the limit to be a random element; the
+  statement for an arbitrary, possibly nonmeasurable, specified limit $Y$, without completeness,
   is proved here. -/
 public theorem _root_.ProbabilityTheory.levy_independent_product_equivalence
     (X : ℕ → Ω → G) (hm : ∀ i, Measurable (X i)) (hi : iIndepFun X P)
