@@ -36,7 +36,7 @@ The degree labels alone would not fix this formula: adding a multiple of $I_6^2$
 
 - [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [A product basis for the tensor product of free modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/basis.md)
-- [Projective space](../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/proj-space.md)
+- [Projective space](../../../../AlgebraicGeometry/varieties-and-projective-geometry/degrees-intersections-and-resultants/b-zout-s-theorem/proj-space.md)
 - [Segre embedding](../../../../AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/segre-embedding/README.md), here the map taking three projective covectors to the line of their tensor product.
 - The projective dual as the Zariski closure of the tangent hyperplanes, and the hyperdeterminant as a defining equation of the dual Segre hypersurface (Definitions 2.1–2.2 and the start of p. 4).
 - [Tensor product maps](../../../../LinearAlgebra/multilinear-algebra/tensor-product-maps/README.md), for the action by $g_1\otimes g_2\otimes g_3$.
