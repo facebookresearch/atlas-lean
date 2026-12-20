@@ -72,7 +72,9 @@ In a common algebraic closure of $\mathbb F_3$, the two cyclotomic fields of deg
 four and six have intersection $\{z:z^9=z\}$, of degree two. Their compositum has
 degree twelve. Thus coprime conductors need not give trivial intersection here.
 
-Source: Keith Conrad, [*Cyclotomic extensions*](https://kconrad.math.uconn.edu/blurbs/galoistheory/cyclotomic.pdf), Theorem 2.8 and Example 3.3, pp. 5–6. The compositum degree is derived here. -/
+Source: Keith Conrad, [*Cyclotomic extensions*](https://kconrad.math.uconn.edu/blurbs/galoistheory/cyclotomic.pdf), Theorem 2.8 and Example 3.3, pp. 5–6. The compositum degree is the case $m=5$, $n=7$ of the
+description of composites of cyclotomic extensions at the start of §3 (p. 6), combined with
+Theorem 2.8 for $n=35$. -/
 public theorem char_three_fifth_seventh_cyclotomic_intersection
     (x y : AlgebraicClosure (ZMod 3)) (hx : IsPrimitiveRoot x 5) (hy : IsPrimitiveRoot y 7) :
     let A := (ZMod 3)⟮x⟯; let B := (ZMod 3)⟮y⟯
