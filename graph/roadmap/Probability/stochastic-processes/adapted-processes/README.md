@@ -1,6 +1,6 @@
 # Adapted processes
 
-A process indexed by a preorder and taking values in time-dependent measurable spaces is adapted to a filtration (an increasing family of σ-algebras) if, at every index $t$, its value as a function of the outcome is measurable with respect to the sigma-algebra available at $t$.
+A process indexed by a preorder and taking values in time-dependent measurable spaces is adapted to a filtration (an increasing family of sub-σ-algebras of the ambient σ-algebra) if, at every index $t$, its value as a function of the outcome is measurable with respect to the σ-algebra available at $t$.
 
 ## Idea
 
