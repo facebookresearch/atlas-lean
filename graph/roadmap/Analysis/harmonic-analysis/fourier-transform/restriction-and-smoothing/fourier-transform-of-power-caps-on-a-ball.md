@@ -21,6 +21,16 @@ At $\xi=0$ the value is $\pi^{d/2}a^{d+2\alpha}\Gamma(1+\alpha)/\Gamma(1+\nu)$. 
 - [Recurrence of the gamma function](../../../special-functions/gamma-function/gamma-function-recurrence.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page for the integral of a power cap over a ball, $\int_{|v|^2<A}(A-|v|^2)^s\,dv=\pi^{n/2}\Gamma(s+1)A^{s+n/2}/\Gamma(s+n/2+1)$ for $s>-1$;
+- a page for the even moments $\int_{|u|<1}u_1^{2k}(1-|u|^2)^\alpha\,du$ in terms of the gamma function;
+- a page for $\Gamma(1/2)=\sqrt\pi$ and $\Gamma(k+1/2)/(2k)!=\sqrt\pi/(4^kk!)$;
+- a page reducing the Fourier transform of a radial integrable function to the direction $e_1$ by a rotation;
+- [The beta integral in terms of the gamma function](../../../special-functions/gamma-function/gamma-beta-relation.md) and the series definition of the [Bessel function of the first kind](../../../special-functions/bessel-functions/bessel-j.md).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=207), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), for the setting: the problem of finding the multidimensional Fourier transforms of the indicator of a ball and of the quadratic cap $a^2-|x|^2$ on it, posed as an exercise in the Problems to §§5.1–5.2, Problem 8(a,d), printed p. 197. The page uses its own normalization of the transform, stated above. The main result is derived here.
