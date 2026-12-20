@@ -10,6 +10,7 @@ The Bayesian formulation of an inverse problem $y = G(u) + \eta$: the posterior 
 - [Hellinger perturbation bound for posteriors](hellinger-dist-posterior-le.md)
 - [Well-posedness: the posterior is locally Lipschitz in the data in Hellinger distance](hellinger-dist-posterior-le-mul-dist.md)
 - [Approximation: forward-model error controls posterior error in Hellinger distance](hellinger-dist-posterior-approx-le.md)
+- [Posterior contraction and MAP estimators](posterior-contraction-and-map-estimators/README.md)
 
 ## Related topics
 
