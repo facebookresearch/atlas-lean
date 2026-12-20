@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/minimum-uncovering-branching/state-one-freq.md"}], "id": "af_6427fed2146699c9010ffffd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.PerfectPhylogenyMixtureDeconvolution.stateOneFreq"}}]}

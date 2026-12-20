@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computer-security/information-flow/secure.md"}], "id": "af_bd09033608baa03c63bba40e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Security.DomainMachine.Secure"}}]}

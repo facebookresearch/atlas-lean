@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/convex-analysis-and-variations/optimization-algorithms/accelerated-gradient-methods/is-nesterov-scheme.md"}], "id": "af_56eb80d4bab22715635afbdd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.EstimateSequence.IsNesterovScheme"}}]}

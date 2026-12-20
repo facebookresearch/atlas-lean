@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/asymptotic-security/run-2.md"}], "id": "af_f3ce5eb48d60037710f5c6c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Turing.RandomTapeTM.run"}}]}

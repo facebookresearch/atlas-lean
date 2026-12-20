@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/toric-and-tropical-geometry/generic-degree.md"}], "id": "af_6e9621b259cb22ebc2a8d07b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SkeletalTropicalDegree.genericDegree"}}]}

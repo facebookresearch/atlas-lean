@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-07/overlay-box-subset-i-union-iff-mem.md"}], "id": "af_3e90d8f76e92216bcd6edbda", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.overlayBox_subset_iUnion_iff_mem"}}]}

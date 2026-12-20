@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/random-segregation-of-extrachromosomal-dna/summable-mul.md"}], "id": "af_4e60ff1b0ec21b152930947f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.EcDNASegregation.IsSolution.summable_mul"}}]}

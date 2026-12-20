@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/hash-functions/merkle-trees/top-down-equations-for-merkle-trees/auth-path-split-right.md"}], "id": "af_25680088444d2c4c6cda890a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.MerkleTree.authPath_split_right"}}]}

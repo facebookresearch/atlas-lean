@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/axiomatic-set-theory/bi-interpretation/is-internal-ordinal-zf-set-iff.md"}], "id": "af_8ca06b26528ed9b74bc0b50d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.SetMembership.isInternalOrdinal_zfSet_iff"}}]}

@@ -21,13 +21,13 @@ where $E(\mathbb{R})^0$ is the connected component of the identity and $c_\infty
 ## Depends on
 
 - [Global minimal Weierstrass model over Q](global-minimal-weierstrass-model-over-q.md), for the global minimal Weierstrass equation over $\mathbb{Q}$
-- [The invariant differential and an equation attaining the minimal discriminant order](../../../../AlgebraicGeometry/elliptic-curves/minimal-weierstrass-equations/invariant-differential-variable-change-o.md), for the transformation $\omega_W \mapsto u^{-1}\omega_{C \cdot W}$ of the invariant differential
+- [The invariant differential and an equation attaining the minimal discriminant order](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/invariant-differential-variable-change-o.md), for the transformation $\omega_W \mapsto u^{-1}\omega_{C \cdot W}$ of the invariant differential
 - [Complex uniformization of elliptic curves](../../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/complex-uniformization.md), for the complex and real Lie group structure on $E(\mathbb{C})$ and $E(\mathbb{R})$
 
 ## Proof depends on
 
 - [Global minimal Weierstrass model over Q](global-minimal-weierstrass-model-over-q.md), ensuring $u = \pm 1$ between any two global minimal models so $|\omega_E|$ is canonical
-- [The invariant differential and an equation attaining the minimal discriminant order](../../../../AlgebraicGeometry/elliptic-curves/minimal-weierstrass-equations/invariant-differential-variable-change-o.md), giving $\omega_E$ up to sign
+- [The invariant differential and an equation attaining the minimal discriminant order](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/invariant-differential-variable-change-o.md), giving $\omega_E$ up to sign
 - [Complex uniformization of elliptic curves](../../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/complex-uniformization.md), giving the real period lattice and the component count $c_\infty \in \{1, 2\}$
 
 ## Sources

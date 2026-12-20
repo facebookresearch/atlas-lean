@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/not-yet-classified/part-02/crcregister-correctness/monic-x-pow-add-reg-poly.md"}], "id": "af_1466d1fc98bbafd4d90119e7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.CRC.monic_X_pow_add_regPoly"}}]}

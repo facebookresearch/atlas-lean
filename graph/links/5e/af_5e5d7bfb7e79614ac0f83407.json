@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/envy-free-division-protocols/measure-real-trimmed-piece-self.md"}], "id": "af_5e5d7bfb7e79614ac0f83407", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.SelfridgeConway.measureReal_trimmedPiece_self"}}]}

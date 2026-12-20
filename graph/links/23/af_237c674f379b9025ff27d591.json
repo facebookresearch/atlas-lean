@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/walks-and-distances/eq-zero-of-add-eq-zero-of-odd-closed-wal.md"}], "id": "af_237c674f379b9025ff27d591", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.eq_zero_of_add_eq_zero_of_odd_closed_walk"}}]}

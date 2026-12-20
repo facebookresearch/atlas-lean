@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torus-actions/torus-differential-geometry-models/normal.md"}], "id": "af_73d31cfff5d5135acfaccb0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TorusDifferentialGeometryModels.CotangentRestrictionData.normal"}}]}

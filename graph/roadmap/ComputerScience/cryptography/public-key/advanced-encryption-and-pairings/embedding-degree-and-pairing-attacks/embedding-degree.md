@@ -16,7 +16,7 @@ $x^n-1$ is separable over $\mathbb{F}_q$ because $n$ is prime to the characteris
 
 Statement prerequisites:
 
-- [Multiplicative order modulo $n$](../../../../../NumberTheory/congruences/congruences-modular-arithmetic/primitive-roots-modulo-prime-powers/mul-ord-mod.md)
+- [Multiplicative order modulo $n$](../../../../../NumberTheory/congruences/congruences-modular-arithmetic/primitive-roots-and-orders/primitive-roots-modulo-prime-powers/mul-ord-mod.md)
 
 ## Sources
 

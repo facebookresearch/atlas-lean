@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/approximation-theory/best-approximation-in-normed-spaces/exists-best-approximation-of-finite-dime.md"}], "id": "af_f1736384b922f028128431bd", "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Module.BestApproximation.exists_bestApproximation_of_finiteDimensional"}}]}

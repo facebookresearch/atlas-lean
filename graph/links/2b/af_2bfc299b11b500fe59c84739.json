@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/von-neumann-algebras/isomorphism-of-free-group-factors/rank-free-group.md"}], "id": "af_2bfc299b11b500fe59c84739", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.IsomorphismOfFreeGroupFactorsWanted.RankFreeGroup"}}]}

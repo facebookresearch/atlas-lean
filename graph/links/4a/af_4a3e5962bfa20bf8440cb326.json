@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/corporate-finance/family-payoff.md"}], "id": "af_4a3e5962bfa20bf8440cb326", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.FamilyFirmsWanted.familyPayoff"}}]}

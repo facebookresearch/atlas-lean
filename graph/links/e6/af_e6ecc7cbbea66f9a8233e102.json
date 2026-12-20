@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/MeasureTheory/measures/mixed-moments-on-the-unit-interval/unit-interval-moment-nonneg.md"}], "id": "af_e6ecc7cbbea66f9a8233e102", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MeasureTheory.unitIntervalMoment_nonneg"}}]}
