@@ -16,9 +16,10 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.BettingGrid
 
-/-- **Bilinear betting payoff.** Row plays its first action with probability $x$ and column
-plays its first action with probability $y$, independently. The rows of the payment matrix
-are $(0,2)$ and $(5,1)$. The polynomial extends to real inputs.
+/-- **Expected payoff in the betting game.** Row plays its first action with probability $x$ and
+column plays its first action with probability $y$, independently. The rows of the payment matrix
+are $(0,2)$ and $(5,1)$, and the value is $2x(1-y) + (1-x)(5y + (1-y)) = 1 + x + 4y - 6xy$, for
+all real $x$ and $y$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 2.a, p. 36, gives the four entries;
