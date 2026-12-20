@@ -43,13 +43,4 @@ checkable in polynomial time. -/
 public theorem_wanted longestCycle_mem_NP :
     longestCycleDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to LONGEST CYCLE.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), LONGEST CYCLE. -/
-public theorem_wanted satDec_polyManyOneRed_longestCycle :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec longestCycleDec
-
 end MetaMathlibExt.Complexity.NPComplete.LongestCycle
