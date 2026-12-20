@@ -5,7 +5,7 @@ Suppose there is a family of polynomial-size arithmetic circuits over $\mathbb{Q
 ## Depends on
 
 - [Polynomial identity testing problems (ACIT, AFIT, SDIT, and hitting sets)](polynomial-identity-testing-problems.md)
-- [Permanent of a square matrix](matrix-permanent.md)
+- [Permanent of a square matrix](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-permanents/the-unsigned-permutation-sum.md)
 
 ## Proof depends on
 

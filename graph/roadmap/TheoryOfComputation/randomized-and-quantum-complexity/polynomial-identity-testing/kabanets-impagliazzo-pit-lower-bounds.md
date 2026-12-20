@@ -14,12 +14,12 @@ Equivalently, if $\mathrm{ACIT}$ over $\mathbb{Z}$ belongs to $\mathsf{NSUBEXP}$
 - [Subexponential time classes and infinitely-often classes](subexponential-and-infinitely-often-classes.md)
 - [The complexity class NEXP](../../complexity-classes/time-and-space-complexity-classes/nexp.md)
 - [Polynomial time with polynomial advice](../../complexity-classes/time-and-space-complexity-classes/ppoly.md)
-- [Permanent of a square matrix](matrix-permanent.md)
+- [Permanent of a square matrix](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-permanents/the-unsigned-permutation-sum.md)
 
 ## Proof depends on
 
 - [Impagliazzo–Kabanets–Wigderson easy witness lemma for NEXP](../../circuit-complexity/algorithmic-method-nqp-and-almost-everywhere-bounds/easy-witness-ikw.md): gives $\mathsf{NEXP} = \mathsf{MA}$ from assumption (1) (Kabanets and Impagliazzo, Theorem 2.9, p. 10)
-- [MA is contained in PH](../arthur-merlin-and-merlin-arthur-classes/ma-subset-ph.md)
+- [MA is contained in PH](../interactive-proofs-and-arthur-merlin-protocols/arthur-merlin-and-merlin-arthur-classes/ma-subset-ph.md)
 - [The polynomial hierarchy is contained in PSPACE](../../complexity-classes/polynomial-hierarchy/ph-subset-pspace.md)
 - [PSPACE is contained in EXP](../../complexity-classes/containments-between-time-and-space-classes/pspace-subset-exp.md): together with the two preceding inclusions, yields $\mathsf{MA} \subseteq \mathsf{EXP}$, hence $\mathsf{NEXP} = \mathsf{MA} = \mathsf{EXP} = \mathsf{coNEXP}$
 - [Toda's theorem: PH is contained in P^#P](../../counting-complexity/toda.md): together with $\mathsf{coNEXP} = \mathsf{MA} \subseteq \mathsf{PH}$, yields $\mathsf{coNEXP} \subseteq \mathsf{P}^{\#\mathsf{P}}$ (Corollary 2.10 and equation (4.2), pp. 11, 23)

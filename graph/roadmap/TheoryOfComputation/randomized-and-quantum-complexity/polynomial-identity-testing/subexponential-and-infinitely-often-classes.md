@@ -20,7 +20,7 @@ Let $\Sigma$ be a finite alphabet (in particular $\{0, 1\}$).
 
 ## Depends on
 
-- [Deterministic time classes on multi-tape machines](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/dtime.md)
+- [Deterministic time classes on multi-tape machines](../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dtime.md)
 - [Nondeterministic time classes](../../complexity-classes/time-and-space-complexity-classes/ntime.md)
 - [Subexponential Time](../../hierarchy-theorems-and-barriers/meta-complexity-barriers-and-unprovability/constructive-lower-bounds-and-refuters/subexponential-time.md): the natural-valued bound $\lceil 2^{n^\epsilon} \rceil$
 
