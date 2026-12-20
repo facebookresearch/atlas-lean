@@ -67,7 +67,8 @@ the even stock above step $i$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 1.a, p. 20, asks for the losing-position
-criterion. The per-step equivalence and the available-stock condition are proved here. -/
+criterion. The proof of Theorem 1.1.12 (Bouton's theorem), p. 18, replaces one pile $x_i$ by
+$x_i\mathbin{\rm xor}s$, where $s$ is the nim-sum, to reach nim-sum zero. -/
 theorem target (o : List ℕ) (i : Fin o.length) (e y : ℕ) :
     let X := o.foldl Nat.xor 0; let z := X ^^^ o[i.val]
     ((o.set i.val y).foldl Nat.xor 0 = 0 ↔ y=z) ∧
@@ -95,7 +96,8 @@ module does not prove that characterization.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 1.a, p. 20, asks about zero odd XOR.
-The two-direction counting formula and the shrinking-move guarantee are proved here. -/
+The shrinking replacement for a nonzero nim-sum is in the proof of Theorem 1.1.12 (Bouton's
+theorem), p. 18. -/
 theorem reply_count (o : List ℕ) (e : Fin o.length → ℕ) :
     let X := o.foldl Nat.xor 0
     let Z := fun i : Fin o.length => X ^^^ o[i.val]
