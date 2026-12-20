@@ -8,16 +8,16 @@ $$
 
 ## Depends on
 
-- [Matching databases](matching-databases.md)
-- [Uniform sampling of matching databases](map-independent-permutations.md)
+- [Matching databases](../matching-databases.md)
+- [Uniform sampling of matching databases](../map-independent-permutations.md)
 - [Query characteristic](query-characteristic.md)
-- [Answers](../conjunctive-queries/answers-2.md)
+- [Answers](../../conjunctive-queries/answers-2.md)
 
 ## Proof depends on
 
-- [Probability of one matching database](uniform-matching-database-apply.md)
-- [Rows of a permutation-encoded relation](mem-permutation-equiv-iff.md)
-- [Independent column permutations](independent-permutations.md)
+- [Probability of one matching database](../uniform-matching-database-apply.md)
+- [Rows of a permutation-encoded relation](../mem-permutation-equiv-iff.md)
+- [Independent column permutations](../independent-permutations.md)
 
 ## Sources
 

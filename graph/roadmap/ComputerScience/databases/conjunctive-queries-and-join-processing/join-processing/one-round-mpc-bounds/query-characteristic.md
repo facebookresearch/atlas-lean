@@ -14,9 +14,9 @@ where $c \ge 1$ is the number of connected components of $q$. For a connected qu
 
 ## Depends on
 
-- [Query](../conjunctive-queries/query.md)
-- [Hypergraph Vertices](hypergraph-vertices.md)
-- [Hypergraph Edges](hypergraph-edges.md)
+- [Query](../../conjunctive-queries/query.md)
+- [Hypergraph Vertices](../hypergraph-vertices.md)
+- [Hypergraph Edges](../hypergraph-edges.md)
 
 ## Sources
 

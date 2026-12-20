@@ -15,17 +15,17 @@ In particular, choosing an optimal fractional vertex cover ($\tau = \tau^*(q)$) 
 ## Depends on
 
 - [HyperCube algorithm](hypercube-algorithm.md)
-- [MPC(eps) model](mpc-model.md)
-- [Matching databases](matching-databases.md)
-- [Is Fractional Vertex Cover](is-fractional-vertex-cover.md)
-- [Query hypergraph and fractional vertex covering number](query-hypergraph-and-fractional-vertex-covering-number.md)
+- [MPC(eps) model](../mpc-model.md)
+- [Matching databases](../matching-databases.md)
+- [Is Fractional Vertex Cover](../is-fractional-vertex-cover.md)
+- [Query hypergraph and fractional vertex covering number](../query-hypergraph-and-fractional-vertex-covering-number.md)
 - [Query characteristic](query-characteristic.md)
 
 ## Proof depends on
 
-- [Matching condition on a relation](is-matching.md)
-- [Size of a matching relation](card-eq.md)
-- [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
+- [Matching condition on a relation](../is-matching.md)
+- [Size of a matching relation](../card-eq.md)
+- [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
 - [One-round MPC lower bound for randomized algorithms](one-round-mpc-randomized-lower-bound.md)
 
 ## Sources

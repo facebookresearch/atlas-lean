@@ -14,14 +14,14 @@ $$
 
 ## Depends on
 
-- [Space of matching relations](matching-relation.md)
+- [Space of matching relations](../matching-relation.md)
 
 ## Proof depends on
 
-- [Counting matching relations](card-matching-relation.md)
-- [Chain rule for entropy](../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/shannon-entropy-eq-add-finite-conditiona.md)
-- [Entropy is at most the logarithm of the alphabet size](../../../../InformationTheory/entropy-and-mutual-information/finite-information-measures-agreement-with-mathl/shannon-entropy-le-logb-card.md)
-- [Only the uniform law attains the maximal entropy](../../../../InformationTheory/entropy-and-mutual-information/finite-information-measures-agreement-with-mathl/shannon-entropy-eq-logb-card-iff.md)
+- [Counting matching relations](../card-matching-relation.md)
+- [Chain rule for entropy](../../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/shannon-entropy-eq-add-finite-conditiona.md)
+- [Entropy is at most the logarithm of the alphabet size](../../../../../InformationTheory/entropy-and-mutual-information/finite-information-measures-agreement-with-mathl/shannon-entropy-le-logb-card.md)
+- [Only the uniform law attains the maximal entropy](../../../../../InformationTheory/entropy-and-mutual-information/finite-information-measures-agreement-with-mathl/shannon-entropy-eq-logb-card-iff.md)
 
 ## Sources
 
