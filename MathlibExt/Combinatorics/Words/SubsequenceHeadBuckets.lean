@@ -24,8 +24,9 @@ The empty input has exactly the empty subsequence.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 1(d), p. 8,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This models the
-distinct words counted in the exercise, including the empty word. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise counts
+the distinct proper subsequences; this set also contains the word itself, and contains the empty
+word. -/
 def words {A : Type*} [DecidableEq A] : List A → Finset (List A)
   | [] => {[]}
   | a::s => words s ∪ (words s).image (a::·)
@@ -59,8 +60,8 @@ private def bucket {A : Type*} [DecidableEq A] (s : Finset (List A)) (a : A) :=
 /-- **The total and every cached head bucket agree with their finite-set meanings.**
 For any finite input word over a decidable alphabet, the first counter equals the number
 of distinct subsequences including the word itself. The second gives exact head counts.
-The total doubles in a prepend step precisely when the chosen head bucket
-was empty, so repeated positions cannot simply be counted as independent new words.
+The total doubles in a prepend step precisely when the prepended letter does not occur in the
+suffix.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 Exercise 1(d), p. 8,
