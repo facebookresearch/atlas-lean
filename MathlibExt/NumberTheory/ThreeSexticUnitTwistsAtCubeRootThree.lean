@@ -21,7 +21,7 @@ open Polynomial NumberField Matrix Module
 open scoped NumberField
 
 set_option maxRecDepth 4000
-private lemma matrixOfColumns {K : Type*} [Field K] [NumberField K]
+private lemma matrixOfColumns {K : Type*} [Field K]
     (e : Basis (Fin 6) ℤ (𝓞 K)) (z : Fin 6 → 𝓞 K) (M : Matrix (Fin 6) (Fin 6) ℤ)
     (h : ∀ j : Fin 6, z j = ∑ i, (M i j : 𝓞 K) * e i) : e.toMatrix z=M := by
   ext i j; rw [Basis.toMatrix_apply,h]; simp only [← zsmul_eq_mul,map_sum,map_smul,Basis.repr_self]
@@ -259,10 +259,15 @@ private lemma lastData {R : Type*} [CommRing R] (x y : R)
   · decide +kernel
 
 /-- **Twisting the marked sextic unit gives power orders of indices 256, 320 and 32.**
-Let $t^3=3$, $\omega^2+\omega+1=0$ and $\theta=(\omega-1)/t$, so that
-$1,t,t^2,\theta,t\theta,t^2\theta$ is an integral basis, and let
-$\varepsilon=1+t+t^2+(2+t+t^2)\theta$. The units $\varepsilon$, $\omega\varepsilon$,
-$\omega^2\varepsilon$ generate power orders of indices $256$, $320$ and $32$.
+Let $K$ be a number field and let $t,\omega,\theta$ be algebraic integers of $K$ with $t^3=3$,
+$\omega^2+\omega+1=0$ and $t\theta=\omega-1$. Assume that $1,t,t^2,\theta,t\theta,t^2\theta$ is a
+$\mathbb{Z}$-basis of the ring of integers of $K$. Let $\varepsilon=1+t+t^2+(2+t+t^2)\theta$. Then
+for $v=\varepsilon$, $\omega\varepsilon$, $\omega^2\varepsilon$ respectively:
+$v$ is a unit; its minimal polynomial over $\mathbb{Q}$ is the monic sextic with coefficients
+(from degree $0$ to degree $6$) $(1,3,15,10,15,3,1)$, $(1,3,6,-17,6,3,1)$, $(1,-6,6,10,6,-6,1)$;
+the subring $\mathbb{Z}[v]$ has additive index $256$, $320$, $32$ in the ring of integers; the
+discriminant over $\mathbb{Z}$ of $1,v,\dots,v^5$ is $-2^{16}3^{11}$, $-2^{12}3^{11}5^2$,
+$-2^{10}3^{11}$; and $\mathbb{Z}[-v]=\mathbb{Z}[v]$.
 
 Source: K. Conrad, [*The splitting field of X³−3 over ℚ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Qw3.pdf),
 pp. 3–4, Theorem 2. The exact indices and their invariance under negation are derived here. -/
