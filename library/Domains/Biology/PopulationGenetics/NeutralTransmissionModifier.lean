@@ -8,12 +8,24 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Selection
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Basic.Complex.Basic
+
+/-!
+# External local stability of a neutral transmission modifier
+
+A neutral modifier model has a finite type of selected haplotypes and a type of modifier alleles,
+with biparental transmission, viabilities depending only on the selected haplotypes, and
+transmission probabilities with and without recombination between the modifier locus and the
+selected loci. At a frequency equilibrium with positive marginal fitnesses,
+`externalLocalStability` records, for each modifier allele `b`, the matrix `Ω_b D̂`, the largest
+modulus of its complex eigenvalues, and the selection potential `max_i ŵ_i / w̄̂ - 1`.
+
+The declarations keep the names under which they were first stated as a wanted definition.
+-/
 
 @[expose] public section
 
@@ -40,17 +52,22 @@ between the modifier locus and the selected loci, each summing to `1` over `i` f
 `transmission a i j b k` denotes `T(ai ← aj | bk)` and `recombinedTransmission a i j b k`
 denotes `T̃(ai ← aj | bk)`. -/
 structure NeutralModifierModel (ι μ : Type*) [Fintype ι] where
+  /-- The biparental transmission probability `T(i ← j, k)`. -/
   biparentalTransmission : ι → ι → ι → ℝ
   biparental_nonneg : ∀ i j k, 0 ≤ biparentalTransmission i j k
   biparental_sum : ∀ j k, ∑ i, biparentalTransmission i j k = 1
   biparental_symm : ∀ i j k, biparentalTransmission i j k = biparentalTransmission i k j
+  /-- The genotype viability `w j k`. -/
   viability : ι → ι → ℝ
   viability_nonneg : ∀ i j, 0 ≤ viability i j
   viability_symm : ∀ i j, viability i j = viability j i
+  /-- The recombination probability `r` between the modifier locus and the selected loci. -/
   recombination : ℝ
   recombination_nonneg : 0 ≤ recombination
   recombination_le_one : recombination ≤ 1
+  /-- `transmission a i j b k` is `T(ai ← aj | bk)`, transmission without recombination. -/
   transmission : μ → ι → ι → μ → ι → ℝ
+  /-- `recombinedTransmission a i j b k` is `T̃(ai ← aj | bk)`, transmission with recombination. -/
   recombinedTransmission : μ → ι → ι → μ → ι → ℝ
   transmission_nonneg : ∀ a i j b k, 0 ≤ transmission a i j b k
   recombined_nonneg : ∀ a i j b k, 0 ≤ recombinedTransmission a i j b k
@@ -76,6 +93,8 @@ noncomputable def modifierMarginalFitness {ι μ : Type*} [Fintype ι] [Fintype 
     (model : NeutralModifierModel ι μ) (z : μ → ι → ℝ) (i : ι) : ℝ :=
   marginalFitness (selectedFrequencies z) model.viability i
 
+-- The docstring is the wanted statement's, byte for byte; one of its lines exceeds 100 columns.
+set_option linter.style.longLine false in
 /-- One generation of random union of gametes, viability selection and transmission: the
 frequency of haplotype `M_b A_i` in the next generation is
 `z'_{bi} = (1 / w̄) ∑ c, ∑ j, ∑ k, z_{bj} z_{ck} w_{jk} ((1 - r) T(bi ← bj | ck) + r T̃(bi ← bk | cj))`,
@@ -94,6 +113,7 @@ noncomputable def nextGeneration {ι μ : Type*} [Fintype ι] [Fintype μ]
 ensures that the recursion's denominator is defined; zero genotype viabilities are permitted. -/
 structure ModifierEquilibrium {ι μ : Type*} [Fintype ι] [Fintype μ]
     (model : NeutralModifierModel ι μ) where
+  /-- The equilibrium frequency of the haplotype carrying modifier allele `b` and haplotype `i`. -/
   frequencies : μ → ι → ℝ
   frequencies_nonneg : ∀ b i, 0 ≤ frequencies b i
   frequencies_sum : ∑ b, ∑ i, frequencies b i = 1
@@ -123,10 +143,14 @@ noncomputable def omega {ι μ : Type*} [Fintype ι] [Fintype μ]
 /-- A record of three values indexed by `ι`: a real square matrix `matrix`, an extended
 nonnegative real `radius` and a real `selectionPotential`; no condition relates them. -/
 structure ExternalStabilityData (ι : Type*) where
+  /-- The real square matrix. -/
   matrix : Matrix ι ι ℝ
+  /-- The extended nonnegative real radius. -/
   radius : ENNReal
+  /-- The real selection potential. -/
   selectionPotential : ℝ
 
+-- `[Nonempty μ]` is kept from the wanted signature; the definition itself does not use it.
 /-- External local stability data for a neutral transmission modifier at a frequency equilibrium.
 For every allele `b`, whether present or absent, the matrix is `Ω_b D̂`, its radius is the largest
 modulus of all complex eigenvalues, and the selection potential is `max_i ŵ_i / w̄̂ - 1`.
@@ -140,7 +164,8 @@ Source: L. Altenberg and M. W. Feldman, "Selection, generalized transmission and
 of modifier genes. I. The reduction principle", Genetics 117 (1987), 559–572,
 https://doi.org/10.1093/genetics/117.3.559, pp. 560–563, equations (1), (2), (6), (9), (11),
 (13), and (15)–(19). -/
-def_wanted externalLocalStability {ι μ : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
+@[nolint unusedArguments]
+noncomputable def externalLocalStability {ι μ : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
     [Fintype μ] [Nonempty μ] (model : NeutralModifierModel ι μ)
     (eq : ModifierEquilibrium model) (b : μ) :
     {data : ExternalStabilityData ι //
@@ -148,6 +173,11 @@ def_wanted externalLocalStability {ι μ : Type*} [Fintype ι] [Nonempty ι] [De
       data.radius = spectralRadius ℂ (data.matrix.map (algebraMap ℝ ℂ)) ∧
       data.selectionPotential =
         Finset.univ.sup' Finset.univ_nonempty (modifierMarginalFitness model eq.frequencies) /
-          modifierMeanFitness model eq.frequencies - 1}
+          modifierMeanFitness model eq.frequencies - 1} :=
+  ⟨⟨omega model eq b * fitnessDiagonal model eq,
+      spectralRadius ℂ ((omega model eq b * fitnessDiagonal model eq).map (algebraMap ℝ ℂ)),
+      Finset.univ.sup' Finset.univ_nonempty (modifierMarginalFitness model eq.frequencies) /
+        modifierMeanFitness model eq.frequencies - 1⟩,
+    rfl, rfl, rfl⟩
 
 end WantedExt.Biology.NeutralTransmissionModifierWanted
