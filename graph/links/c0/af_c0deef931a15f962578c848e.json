@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/association-tests/genomic-control/lambda-gc-pos.md"}], "id": "af_c0deef931a15f962578c848e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.RareVariantInference.GenomicControl.lambdaGC_pos"}}]}

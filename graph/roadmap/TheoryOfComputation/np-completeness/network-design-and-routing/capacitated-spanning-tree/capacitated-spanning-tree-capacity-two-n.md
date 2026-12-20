@@ -16,7 +16,7 @@ The proof has two independent parts: [CAPACITATED SPANNING TREE with capacities 
 - [CAPACITATED SPANNING TREE with capacities 2 and 0-1 requirements and lengths belongs to NP](capacitated-spanning-tree-capacity-two-m.md)
 - [SAT reduces to CAPACITATED SPANNING TREE with capacities 2 and 0-1 requirements and lengths](sat-dec-poly-many-one-red-capacitated-sp.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

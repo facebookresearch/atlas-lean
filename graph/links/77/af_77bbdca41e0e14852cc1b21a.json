@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rectilinear-steiner-trees/steiner-costs.md"}], "id": "af_77bbdca41e0e14852cc1b21a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "RectilinearSteiner.steinerCosts"}}]}

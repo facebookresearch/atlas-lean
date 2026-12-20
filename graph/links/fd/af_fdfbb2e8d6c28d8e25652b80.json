@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/quantum-fourier-transform/controlled-phase.md"}], "id": "af_fdfbb2e8d6c28d8e25652b80", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Classes.QuantumGates.controlledPhase"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/topological-codes/edge-equiv-val.md"}], "id": "af_b1fa95e44329b5a9f4da367f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.ToricCode.edgeEquiv_val"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/categories-and-functors/dimension/support-nat-iso.md"}], "id": "af_705c83365e4a2db1e20dc384", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.FunctorFamily.support_natIso"}}]}

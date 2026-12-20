@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/basic/to-over.md"}], "id": "af_00e4c1da965a87518a3e7e46", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AugmentedWeilAlgebra.toOver"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/exposed-and-extreme-faces/straszewicz-s-theorem/dense-gateaux.md"}], "id": "af_b48b85e5f8ab0bf5d32382fb", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.Straszewicz.dense_gateaux"}}]}

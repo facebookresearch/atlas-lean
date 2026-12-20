@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/advanced-data-structures/the-cell-probe-model.md"}], "id": "af_b2817b9fb615d594a84addfe", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CellProbe.Program.run"}}]}

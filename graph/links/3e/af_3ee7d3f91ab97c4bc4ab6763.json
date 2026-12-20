@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/constructible-sheaves-and-d-modules/betti-cohomology-cycle-classes-and-gysin-maps/betti-realization/cup.md"}], "id": "af_3ee7d3f91ab97c4bc4ab6763", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.BettiRealization.cup"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/collared-walk-crossing/horizontal-wall-extension-support-rect.md"}], "id": "af_ea4f095a202cb6b86678348a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.horizontalWallExtension_support_rect"}}]}

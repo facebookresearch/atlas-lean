@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/sharpness/sharpness-of-the-phase-transition-for-bernoulli/cross-prob-exp-decay-of-lt-pc.md"}], "id": "af_34e9bb4fd6d0e5c37b824c37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.crossProb_exp_decay_of_lt_pc"}}]}

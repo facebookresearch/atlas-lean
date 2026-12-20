@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/approval-based-committee-elections/av-score.md"}], "id": "af_615b74b8b6b061119aa04ff1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.ApprovalCommittee.avScore"}}]}

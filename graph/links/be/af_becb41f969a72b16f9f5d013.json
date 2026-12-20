@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/multispecies-coalescent/branch.md"}], "id": "af_becb41f969a72b16f9f5d013", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.CoalescentHistories.MatchingCoalescentHistory.branch"}}]}

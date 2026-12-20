@@ -8,13 +8,13 @@ Vertex connectivity reduces, by a Monte Carlo algorithm, to $s$-$t$ maximum flow
 
 ## Depends on
 
-- [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected.md)
+- [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/is-vertex-connected.md)
 
 ## Proof depends on
 
 - [Undirected vertex connectivity with polylogarithmically many max-flows](../isolating-cuts-and-steiner-min-cuts/vertex-connectivity-polylog-max-flows.md)
 - [Maximum flow in almost-linear time with a logarithmic dependence on capacities](../almost-linear-flow-interior-point-method/almost-linear-maximum-flow.md)
-- [Menger's theorem, vertex form](../../../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/menger-vertex.md)
+- [Menger's theorem, vertex form](../../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/menger-vertex.md)
 
 ## Sources
 

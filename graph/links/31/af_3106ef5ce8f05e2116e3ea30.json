@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/algebras-and-differentials/augmented-weil-algebras/finite-limits/scalar-coefficient-is-terminal.md"}], "id": "af_3106ef5ce8f05e2116e3ea30", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AugmentedWeilAlgebra.scalarCoefficientIsTerminal"}}]}

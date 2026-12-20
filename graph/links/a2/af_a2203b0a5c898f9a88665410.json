@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/output-layer-pruning/prune-to-output.md"}], "id": "af_a2203b0a5c898f9a88665410", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.Circuit.pruneToOutput"}}]}

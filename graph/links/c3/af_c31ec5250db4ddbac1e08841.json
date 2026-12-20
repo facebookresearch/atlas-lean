@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/wright-fisher-markov-chain/sum-law-mul-freq-eq.md"}], "id": "af_c31ec5250db4ddbac1e08841", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.TwoPopulationWrightFisher.sum_law_mul_freq_eq"}}]}

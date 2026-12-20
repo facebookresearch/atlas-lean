@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/combinatorial-games/snort/strong-prod-adj.md"}], "id": "af_5a38d0709a53447233b0d71d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.strongProd_adj"}}]}

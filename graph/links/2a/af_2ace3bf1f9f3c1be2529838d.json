@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/asymptotic-security/exists-poly-query-bounded-sig.md"}], "id": "af_2ace3bf1f9f3c1be2529838d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Framework.exists_polyQueryBounded_sig"}}]}

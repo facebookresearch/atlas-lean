@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-separates/orbit-winds-bd-edge.md"}], "id": "af_80dabc618afb1d0f1d824b6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.OrbitWindsBdEdge"}}]}

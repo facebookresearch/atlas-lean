@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/two-model-section-rees/central.md"}], "id": "af_501686e26dc9bf4c720b7a8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.TwoModelSectionRees.SpecialCoordinates.ReesGrading.central"}}]}

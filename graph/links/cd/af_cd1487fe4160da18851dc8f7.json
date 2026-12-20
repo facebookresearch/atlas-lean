@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/permutations/permutation-statistics/classical-permutation-statistics/sum-x-pow-perm-inversion-count.md"}], "id": "af_cd1487fe4160da18851dc8f7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.sum_X_pow_permInversionCount"}}]}

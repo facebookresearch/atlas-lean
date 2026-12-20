@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/resolution-separations-and-supercritical-tradeoffs/formula-size.md"}], "id": "af_1efe4cf3aa38f476cecd1c4a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.SupercriticalTradeoffsWanted.formulaSize"}}]}

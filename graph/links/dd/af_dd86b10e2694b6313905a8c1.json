@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/sum-sq-singular-values-eq-sum-sq-norm-of.md"}], "id": "af_dd86b10e2694b6313905a8c1", "object": [{"location": {"declaration": "Matrix.sum_sq_singularValues_eq_sum_sq_norm_of_svd"}}]}

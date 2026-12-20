@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/metric-spaces/metric-on-the-orbit-space-of-an-isometric-action/metric-space-of-is-closed-orbit.md"}], "id": "af_f0c6265bb9f4dbbe2954b4e4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MulAction.metricSpaceOfIsClosedOrbit"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/logistic-regression-and-support-vector-machines/logistic-nll-eq-neg-log-likelihood.md"}], "id": "af_53a988f89548dba8ab3bdda7", "object": [{"location": {"declaration": "Cslib.MachineLearning.LogisticSVM.logisticNLL_eq_neg_logLikelihood"}}]}

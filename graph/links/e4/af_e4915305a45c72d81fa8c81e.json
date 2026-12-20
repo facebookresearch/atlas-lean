@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/respiration/mathematical-respiratory-physiology/parenchymal-networks/net-force.md"}], "id": "af_e4915305a45c72d81fa8c81e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.HexagonalSpringNetworkWanted.netForce"}}]}

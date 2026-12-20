@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/entropy-heat-engines-and-the-third-law/ideal-gas-entropy-change-total-cv.md"}], "id": "af_2930327f1dadf775bee171e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Chemistry.Thermodynamics.idealGasEntropyChange_totalCV"}}]}

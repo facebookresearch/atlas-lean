@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/atomic-and-quantum-physics/einstein-s-1905-light-quanta-argument/has-deriv-at-wien-entropy-density.md"}], "id": "af_755c1f8acf8f8e98dd1a415e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EinsteinLightQuanta.hasDerivAt_wienEntropyDensity"}}]}

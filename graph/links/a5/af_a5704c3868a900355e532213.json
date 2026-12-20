@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/logic-programs/immediate-consequence-operator-of-a-normal-program.md"}], "id": "af_a5704c3868a900355e532213", "object": [{"location": {"declaration": "Cslib.LogicProgramming.NormalProgram.immediateConsequence"}}]}
