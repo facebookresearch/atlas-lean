@@ -31,6 +31,15 @@ Thus the cusp itself realizes the uniform error in the boundary trace.
 - [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page for the Fourier cosine representation $e^{-|y|}=\frac{2}{\pi}\int_0^\infty\frac{\cos(ky)}{1+k^2}\,dk$, via the [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md);
+- a page for the uniqueness of a bounded harmonic function on a half-plane, continuous up to the boundary, with given boundary values, using the [weak maximum principle](../maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-harmoni.md);
+- a page for the asymptotics $\int_0^\infty\frac{k\,e^{-xk}}{1+k^2}\,dk=\log(1/x)+O(1)$ as $x\downarrow0$;
+- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md), for harmonicity of the integral formula.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=217), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), for the setting: the Dirichlet problem for Laplace's equation on a half-plane, §5.3.3, (5.3.18)–(5.3.19), p. 200, and the problem of finding the bounded solution with the datum $e^{-|y|}$, posed as an exercise in the Problems to §5.3, Problem 6, printed p. 207. The main result is derived here.
