@@ -15,9 +15,9 @@ public import MathlibExt.Computability.Complexity
 /-!
 # OREDANGO: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.OredangoWanted` use, moved
+The definitions that the statements of `CSLibExt.Complexity.NPComplete.Oredango` use, moved
 here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.OredangoWanted` states the problem and the encoding conventions
+`CSLibExt.Complexity.NPComplete.Oredango` states the problem and the encoding conventions
 that these definitions follow.
 
 Source:
