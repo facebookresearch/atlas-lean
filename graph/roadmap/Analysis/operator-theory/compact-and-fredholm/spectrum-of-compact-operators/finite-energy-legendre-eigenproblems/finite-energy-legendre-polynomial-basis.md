@@ -23,5 +23,5 @@ The finite-energy order-zero Legendre problem has a complete orthogonal family o
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §10.5, Example 10.32, p. 272](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=29), World Scientific (2001), (10.39) and the paragraph following it, for the complete orthogonal family, the eigenvalues and the endpoint statements.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §10.5, Example 10.32, p. 272](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=29), World Scientific (2001), (10.39) and the paragraph following it, for the complete orthogonal family, the eigenvalues and the endpoint statements (not read; unverified).
 - Victor Ivrii, [*Partial Differential Equations*, §8.1.1, (8.1.10)–(8.1.11), p. 271](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=281), University of Toronto, snapshot of 7 June 2021, PDF built 28 January 2026, for the differential equation and Rodrigues normalization.

@@ -23,4 +23,4 @@ Then $u$ is bounded near each of $-1$ and $1$ inside the interval. No boundary v
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §10.5, Example 10.32, p. 272](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=29), World Scientific (2001), (10.39) and the paragraph following it, for exclusion of unbounded solutions at the two singular endpoints.
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §10.5, Example 10.32, p. 272](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=29), World Scientific (2001), (10.39) and the paragraph following it, for exclusion of unbounded solutions at the two singular endpoints (not read; unverified).
