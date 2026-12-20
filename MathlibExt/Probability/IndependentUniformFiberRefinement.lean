@@ -20,6 +20,9 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. Vadhan compares
 public-seed joint laws with a product law. The exact gcd criterion is for deterministic recycling
 after disclosure from a fixed uniform source and is derived here.
+
+The largest alphabet is an integer number of output symbols, not necessarily a power of two: to
+extract fixed-length fair bits, the number of symbols must be a power of two dividing the gcd.
 -/
 
 @[expose] public section
@@ -27,9 +30,9 @@ namespace MathlibExt.Probability.IndependentUniformFiberRefinement
 open Finset
 variable {S Y : Type*} [Fintype S] [Fintype Y] [DecidableEq Y]
 
-/-- **Count seeds compatible with a public label.** The seed is chosen uniformly among a
-finite set. Conditional on an observed label of positive mass, each compatible seed remains
-equally likely; labels outside the image have count zero.
+/-- **Number of seeds with a given label.** For a map `f` on a finite seed space and a label
+`y`, `size f y` is the number of seeds `s` with `f s = y`. It is zero for a label outside the
+image of `f`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. Vadhan discusses
@@ -38,12 +41,13 @@ uniform seed. -/
 def size (f : S → Y) (y : Y) := #{s | f s=y}
 
 open Classical in
-/-- **Recoverable uniform alphabet sizes.** For finite seed and public-label spaces and
-any positive integer $m$, a deterministic refinement of the seed has exactly uniform
-conditional law on $m$ auxiliary symbols in each nonempty public fiber iff $m$ divides the
-size of every fiber. Equivalently $m$ divides the gcd of all fiber sizes. For a nonempty
-seed space this gcd is positive and is itself the largest feasible size. Zero fibers place
-no restriction and the statement does not condition on impossible public labels.
+/-- **Recoverable uniform alphabet sizes.** Let the seed space `S` and the label space `Y` be
+finite, `f : S → Y`, and `m` a positive integer. There exists a single map `u : S → Fin m` that
+splits the seeds of every label into `m` equal parts (for every label `y` and every `j`,
+`m` times the number of seeds `s` with `f s = y` and `u s = j` is `size f y`) iff `m` divides the
+gcd of all the `size f y`. An empty seed space and unused labels are allowed. When the seed space
+is nonempty and the seed is sampled uniformly, the condition on `u` says that, given any label of
+positive probability, `u` of the seed is uniform on `Fin m`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. Definition 6.16 tests
@@ -82,10 +86,11 @@ theorem criterion (f : S → Y) (m : ℕ) (pos : 0 < m) :
     have count : T.card=k y := by simpa using Fintype.card_congr bij
     change m*T.card=size f y; rw [count,eq]
 
-/-- **The maximal feasible alphabet is attained.** For a nonempty finite uniform seed,
-the common gcd is strictly positive even with unused public labels. No larger independent
-uniform alphabet is possible. This is an integer number of output symbols, not necessarily
-a power of two; for fixed-length fair bits require a power of two dividing it.
+/-- **The maximal feasible alphabet is attained.** Let `S` be finite and nonempty, `Y` finite,
+`f : S → Y`, and `d` the gcd of all the `size f y`. Then `d` is positive, even with unused labels;
+some map `u : S → Fin d`, a deterministic function of the seed, splits the seeds of every label
+into `d` equal parts; and every positive `m` for which some `u : S → Fin m` splits the seeds of
+every label into `m` equal parts satisfies `m ≤ d`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.2.1, Definition 6.16, p. 178. Vadhan measures
