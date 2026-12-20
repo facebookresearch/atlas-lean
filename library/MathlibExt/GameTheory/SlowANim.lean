@@ -441,6 +441,9 @@ even.
 The closing remark of Lemma 5 that both values of $o'$ are legal when $0 < o < n$ is omitted: it
 fails for $n = 3$ at $p = (0, 1, 1)$, whose only move omits the empty stack.
 
+The cited Lemma 5 of Dufour and Heubach assumes that both $p$ and $p'$ are reduced positions;
+the general case for arbitrary positions $p$ and $p'$ is proved here.
+
 Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
 Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Lemma 5. -/
 public theorem slowANim_n_sub_one_option_of_reduced (n : ℕ) (hn : 2 ≤ n)

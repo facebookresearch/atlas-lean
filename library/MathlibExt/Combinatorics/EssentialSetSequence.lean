@@ -40,6 +40,10 @@ $x \in C_n$ there is $m$ with $C_m \subseteq x^{-1}C_n$.
 Statements (b) (trees of functions) and (c) (downward directed families) of the paper are
 omitted. The sequence is indexed from $0$.
 
+The cited Theorem 6 of De and Debnath assumes that $\mathcal{F}$ has the Ramsey property and
+that $\beta(\mathcal{F})$ is closed under ultrafilter multiplication; the general case for an
+arbitrary family $\mathcal{F}$ is proved here.
+
 Source: De and Debnath, *Abundance of Arithmetic Progressions in CR-Sets*, INTEGERS
 25 (2025), Article A4, Theorem 6 (`integers-2025-A4-thm-6`). -/
 public theorem exists_decreasing_sequence_of_idempotent_mem [Semigroup S] [Countable S]
