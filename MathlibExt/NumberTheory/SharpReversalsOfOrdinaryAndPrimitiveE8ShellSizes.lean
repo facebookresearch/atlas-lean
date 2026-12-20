@@ -1204,8 +1204,9 @@ at $(420,421)$. It is $44297568/37309231$ for all vectors and $43690752/37309231
 primitive vectors. The ordinary shell size is $240\sigma_3(n)$. Removing proper integer
 multiples of shorter vectors gives the primitive size by division of indices by squares.
 
-Source: Henry Cohn, [A conceptual breakthrough in sphere packing](https://arxiv.org/pdf/1611.01685#page=19),
-§6, (6.2) and the ordinary shell formula on p. 19. The finite inversion counts, equality
+Source: Henry Cohn, *A conceptual breakthrough in sphere packing*,
+[arXiv:1611.01685v1](https://arxiv.org/pdf/1611.01685v1#page=19) (2016), §6, (6.2) and the
+ordinary shell formula on p. 19. The finite inversion counts, equality
 cases, and primitive comparisons are derived here. -/
 public theorem sharp_reversals_of_ordinary_and_primitive_e8_shell_sizes :
     let full (n : ℕ) : ℕ := 240 * ∑ j ∈ range n, if j + 1 ∣ n then (j + 1) ^ 3 else 0
