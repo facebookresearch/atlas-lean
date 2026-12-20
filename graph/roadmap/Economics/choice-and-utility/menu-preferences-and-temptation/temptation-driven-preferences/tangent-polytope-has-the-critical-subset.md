@@ -1,37 +1,20 @@
 # The tangent polytope inherits the finite critical subset
 
-*Setting.* Let $B = \{b_1, \dots, b_K\}$ be a finite set of prizes with $K \ge 2$, and identify $\Delta(B)$ with the probability vectors in $\mathbb R^K$. Let $X$ be the set of closed nonempty subsets of $\Delta(B)$ (menus) with the Hausdorff metric, and let $\succ$ be a binary relation on $X$ satisfying *weak order* ($\succ$ is asymmetric and negatively transitive), *continuity* (for every menu $x$ the sets $\{x' : x' \succ x\}$ and $\{x' : x \succ x'\}$ are open in the Hausdorff topology) and *independence* (if $x \succ x'$, then $\lambda x + (1-\lambda) z \succ \lambda x' + (1-\lambda) z$ for every $\lambda \in (0,1]$ and every menu $z$, where
+_Setting._ Let $K \ge 2$, let the prizes be $B = \{0, \dots, K-1\}$, and identify $\Delta(B)$ with the probability vectors in $\mathbb R^K$. Let $X$ be the set of closed nonempty subsets of $\Delta(B)$ (menus) with the Hausdorff metric, and let $\mathrm{StrictPref}$ be a binary relation on $X$ satisfying _weak order_ ($\mathrm{StrictPref}$ is asymmetric and negatively transitive), _continuity_ (for every menu $x$ the sets $\{x' : x' \mathrel{\mathrm{StrictPref}} x\}$ and $\{x' : x \mathrel{\mathrm{StrictPref}} x'\}$ are open in the Hausdorff topology) and _independence_ (if $x \mathrel{\mathrm{StrictPref}} x'$, then $\lambda x + (1-\lambda) z \mathrel{\mathrm{StrictPref}} \lambda x' + (1-\lambda) z$ for every $\lambda \in (0,1]$ and every menu $z$, where
 
 $$\lambda x + (1-\lambda) z = \{\lambda\beta' + (1-\lambda)\beta'' : \beta' \in x, \beta'' \in z\}$$
 
-); $\sim$ is the induced indifference. Let $S_K = \{s \in \mathbb R^K : \sum_k s_k = 0,\ \sum_k s_k^2 = 1\}$ and, for a menu $y$, let $\sigma_y(s) = \max_{\beta \in y} \beta \cdot s$ be its support function on $S_K$.
+); $\sim$ is the induced indifference. Let $S_K = \{s \in \mathbb R^K : \sum_k s_k = 0,\ \sum_k s_k^2 = 1\}$.
 
-*Construction.* Let $x^*$ be a sphere in the interior of $\Delta(B)$: a set $\{\beta \in \Delta(B) : \|\beta - c\| \le \rho\}$ with $\rho > 0$ and centre $c$, contained in the relative interior of $\Delta(B)$. For $\beta$ on its relative boundary let $g(\beta) \in S_K$ be the unique $s$ such that $\beta$ is the unique maximizer of $\alpha \cdot s$ over $\alpha \in x^*$. Let $x_c$ be a finite subset of the relative boundary of $x^*$ that is critical for $x^*$, put $S^* = g(x_c)$, and let
+_Construction._ Let $x^*$ be a set $\{\beta \in \Delta(B) : \|\beta - c\| \le \rho\}$ with $\rho > 0$ and centre $c \in \Delta(B)$, contained in the relative interior of $\Delta(B)$. For $\beta$ on its relative boundary let $g(\beta) \in S_K$ be the unique $s$ such that $\beta$ is the unique maximizer of $\alpha \cdot s$ over $\alpha \in x^*$. Let $x_c$ be a finite subset of the relative boundary of $x^*$ that is critical for $x^*$, and let
 
 $$x = \bigcap_{\beta \in x_c} \{\alpha \in \Delta(B) : \alpha \cdot g(\beta) \le \beta \cdot g(\beta)\},$$
 
 the polytope cut out by the hyperplanes tangent to $x^*$ at the points of $x_c$.
 
-A set $x' \subseteq \operatorname{conv}(z)$ is *critical* for a menu $z$ if $y \sim z$ for every menu $y$ with $x' \subseteq \operatorname{conv}(y) \subseteq \operatorname{conv}(z)$.
+A set $x' \subseteq \operatorname{conv}(z)$ is _critical_ for a set $z$ if $y \sim z$ for every menu $y$ with $x' \subseteq \operatorname{conv}(y) \subseteq \operatorname{conv}(z)$.
 
 **Lemma.** $x_c$ is critical for $x$, and $x \sim x^*$.
-
-## Depends on
-
-None beyond the definitions on this page.
-
-## Proof depends on
-
-None beyond the statement prerequisites.
-
-- For a convex $y$ with $x_c \subseteq y \subseteq x$ and $\varepsilon > 0$, let $y_\varepsilon$ be the convex hull of $x_c$ together with the points of $y$ at least $\varepsilon$ below every tangent hyperplane.
-- The source's Claim 1 gives $\lambda < 1$ with
-
-    $$\lambda \operatorname{conv}(x_c) + (1-\lambda) y_\varepsilon \subseteq x^*,$$
-
-    first reducing to $y = x$.
-
-- Criticality of $x_c$ for $x^*$, independence and continuity as $\varepsilon \downarrow 0$ then give $y \sim x^* \sim x$.
 
 ## Sources
 
