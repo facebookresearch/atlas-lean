@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.CouponCollector
--- Reuse the exact stopping-time event that all types occurred before the horizon.
-import all MathlibExt.Probability.CouponCollector
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.Data.Finset.Option
@@ -561,6 +559,18 @@ public theorem iidDiscovery_le_of_replacing_null {d e : ℝ} (hd : 0 ≤ d) (he 
              cases o <;> first | exact he | exact (hp _).trans (le _)
   exact h ∅
 
+-- The collection time is at most `t` exactly when every type occurs among the first `t` draws.
+private lemma collectionTime_le_iff {Ω : Type*} {n : ℕ} (X : ℕ → Ω → Fin n) (t : ℕ) (ω : Ω) :
+    collectionTime X ω ≤ t ↔ ∀ a, ∃ i < t, X i ω = a := by
+  refine (hittingAfter_le_iff (u := fun j ω ↦ (range j).image (fun i ↦ X i ω))
+    (s := {univ}) (n := 0) (i := t) (ω := ω)).trans ?_
+  simp only [Set.mem_Icc, zero_le, true_and, Set.mem_singleton_iff,
+    eq_univ_iff_forall, mem_image, mem_range]
+  constructor
+  · rintro ⟨j, hj, h⟩ a
+    obtain ⟨i, hi, ha⟩ := h a
+    exact ⟨i, hi.trans_le hj, ha⟩
+  · exact fun h ↦ ⟨t, le_rfl, h⟩
 
 /-- **Full collection for an independent coupon process.** For independent draws taking
 values in $n$ ordinary types, the probability that the collection time is at most $t$ is the
@@ -586,7 +596,7 @@ public theorem measureReal_collectionTime_le_eq_discoveryCDF {Ω : Type*} [Measu
     rw [eq]
     simp [Finset.eq_univ_iff_forall, seen, Y, Fin.exists_iff]
   have event : {ω | collectionTime X ω ≤ (t : ℕ∞)} = Y ⁻¹' ↑allSeen := by
-    ext ω; simpa [allSeen, time_le_iff] using (cover ω).symm
+    ext ω; simpa [allSeen, collectionTime_le_iff] using (cover ω).symm
   let E (x : Fin t → Option (Fin n)) (j : Fin t) := {k : Fin n | some k = x j}
   have fiber (x : Fin t → Option (Fin n)) :
       Y ⁻¹' {x} = ⋂ j ∈ (univ : Finset (Fin t)), X j ⁻¹' E x j := by
