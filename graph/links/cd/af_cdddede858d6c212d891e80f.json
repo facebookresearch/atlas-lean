@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/perfect-gas-ports/mass-flow-derivative.md"}], "id": "af_cdddede858d6c212d891e80f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.PerfectGasPorts.mass_flow_derivative"}}]}

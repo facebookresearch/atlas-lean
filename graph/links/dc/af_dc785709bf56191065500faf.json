@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/price-of-anarchy/nonempty.md"}], "id": "af_dc785709bf56191065500faf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PriceOfAnarchy.IsPriceOfAnarchy.nonempty"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/elementary-enumeration/counting-stable-matchings/crossed-block-profile.md"}], "id": "af_13fd0b2fb37f32430992b93c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.StableMatchingSequences.crossedBlockProfile"}}]}

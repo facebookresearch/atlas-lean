@@ -9,6 +9,7 @@ Mathematical foundations of interim clinical-trial monitoring (canonical informa
 - [Measurability of the centered AIPW score](measurable-aipw-score-id-observed-sub.md)
 - [Conditional mean of the AIPW score with a correct propensity](cond-exp-aipw-score-id-observed-sub.md)
 - [Confidence sequence for the running average treatment effect under adaptive randomization](running-ate-confidence-sequence.md)
+- [Sequential estimation and optimal design](sequential-estimation-and-optimal-design/README.md)
 
 ## Related topics
 

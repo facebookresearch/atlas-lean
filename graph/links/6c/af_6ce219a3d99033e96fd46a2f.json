@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/communication-complexity/fooling-set-rank/fooling-set-matrix-rank-ratio-tendsto.md"}], "id": "af_6ce219a3d99033e96fd46a2f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.foolingSetMatrix_rank_ratio_tendsto"}}]}

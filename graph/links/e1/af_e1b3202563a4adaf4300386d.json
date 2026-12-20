@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/not-yet-classified/meromorphic-torsor-completion/framed-matrix-entries.md"}], "id": "af_e1b3202563a4adaf4300386d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.MeromorphicTorsorCompletion.framedMatrix_entries"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/kurosh-rank/is-tree-coset-graph.md"}], "id": "af_e000bbd6a2a7f799609fcd38", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Monoid.CoprodI.isTree_cosetGraph"}}]}

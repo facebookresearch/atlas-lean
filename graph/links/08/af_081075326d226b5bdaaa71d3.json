@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/adsorption-equilibria-in-porous-solids/adsorption-selectivity-chain.md"}], "id": "af_081075326d226b5bdaaa71d3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Chemistry.Adsorption.AdsorptionSelectivity.adsorptionSelectivity_chain"}}]}

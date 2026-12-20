@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-geometry/heegner-point-construction/smul-sum-smul-eq-of-mul-eq-inv-mul.md"}], "id": "af_b0a40c81d5b691d251fcb7fc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DistribMulAction.smul_sum_smul_eq_of_mul_eq_inv_mul"}}]}

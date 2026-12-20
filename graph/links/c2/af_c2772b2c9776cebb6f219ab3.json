@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/two-s-complement-subtraction-and-overflow/overflow-adder-size.md"}], "id": "af_c2772b2c9776cebb6f219ab3", "object": [{"location": {"declaration": "Cslib.Circuits.overflowAdder_size"}}]}

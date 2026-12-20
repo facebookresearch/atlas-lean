@@ -5,7 +5,7 @@ A field $F$ is ordered by a strict total order $<$ compatible with its operation
 ## Depends on
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
-- [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
+- [Strict total order](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/strict-total-order.md)
 
 ## Sources
 

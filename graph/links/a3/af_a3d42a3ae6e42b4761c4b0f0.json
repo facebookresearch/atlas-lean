@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/semi-global-and-overlap-alignment/overlap-pairs.md"}], "id": "af_a3d42a3ae6e42b4761c4b0f0", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.overlapPairs"}}]}

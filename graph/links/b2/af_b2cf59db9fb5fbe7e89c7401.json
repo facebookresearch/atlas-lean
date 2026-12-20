@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/error-correcting-codes/graph-based-and-expander-codes/low-density-parity-check-codes/block-perm.md"}], "id": "af_b2cf59db9fb5fbe7e89c7401", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LDPC.blockPerm"}}]}

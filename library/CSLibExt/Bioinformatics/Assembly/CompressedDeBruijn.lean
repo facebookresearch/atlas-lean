@@ -11,6 +11,7 @@ module
 public import CSLibExt.Bioinformatics.Assembly.CompressedDeBruijnIndex
 public import CSLibExt.Bioinformatics.Assembly.DeBruijn
 public import Mathlib.Data.List.Chain
+import CSLibExt.Bioinformatics.Assembly.BidirectedDeBruijn
 
 /-!
 # The compressed de Bruijn graph of a pan-genome
@@ -75,6 +76,8 @@ occurrence at position `0` and after one that ends `S`.
   analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, section "Compressed de
   Bruijn graph" and Lemma 1, <https://doi.org/10.1186/s13015-016-0083-7>.
 -/
+
+open Cslib.Bioinformatics.Assembly.BidirectedDeBruijn (mem_kmers_iff)
 
 @[expose] public section
 
@@ -298,23 +301,6 @@ theorem mem_succs {k : ℕ} {S u v : List α} : v ∈ succs k S u ↔ Adj k S u 
     exact h
   · intro h
     exact ⟨(u, v), ⟨h, rfl⟩, rfl⟩
-
-omit [DecidableEq α] in
-private theorem mem_kmers_iff {k : ℕ} {s w : List α} : w ∈ kmers k s ↔ w.length = k ∧ w <:+: s := by
-  simp only [kmers, List.mem_map, List.mem_range]
-  constructor
-  · rintro ⟨i, hi, rfl⟩
-    refine ⟨by simp; omega, ?_⟩
-    exact (List.take_prefix k (s.drop i)).isInfix.trans (List.drop_suffix i s).isInfix
-  · rintro ⟨hw, hinf⟩
-    obtain ⟨p, hp⟩ := (exists_matchAt_iff_isInfix w s).mpr hinf
-    refine ⟨p, ?_, ?_⟩
-    · have h1 := hp.2.length_le
-      have h2 := hp.1
-      simp only [List.length_drop] at h1
-      omega
-    · rw [← hw]
-      exact (List.prefix_iff_eq_take.mp hp.2).symm
 
 /-- **Membership in the nodes.** For an order `k`, a finite string `S` over an alphabet with
 decidable equality and a word `x`, `x` is a node of the de Bruijn graph of order `k` of `S` exactly
