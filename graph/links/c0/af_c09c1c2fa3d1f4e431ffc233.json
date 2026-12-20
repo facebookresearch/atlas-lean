@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/sidon-sets-difference-sets/sidon-sets/is-sidon-iff.md"}], "id": "af_c09c1c2fa3d1f4e431ffc233", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Set.isSidon_iff"}}]}

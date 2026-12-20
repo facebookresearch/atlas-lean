@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/post-selection-inference-for-changepoints/orthogonal-projection.md"}], "id": "af_e0fcce1cfe8b42121cc22d78", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TruncatedGaussianPivotWanted.orthogonalProjection"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/parameter-leibniz/parameter-pushout-product-has-lifting-pr.md"}], "id": "af_6f04aefe1b993263487ce107", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.Marked.parameterPushoutProduct_hasLiftingProperty_iff"}}]}

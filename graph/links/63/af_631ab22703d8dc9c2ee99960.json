@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/genome-rearrangements/permutation-classes-from-genome-rearrangement-operations/interval-generators.md"}], "id": "af_631ab22703d8dc9c2ee99960", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ReversalPattern.interval_generators"}}]}

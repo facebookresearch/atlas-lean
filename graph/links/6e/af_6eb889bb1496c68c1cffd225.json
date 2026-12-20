@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/circuit-complexity/circuit-constructions-and-gate-bases/nand-conditional/exists-nand-conditional-le.md"}], "id": "af_6eb889bb1496c68c1cffd225", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Circuits.Circuit.exists_nandConditional_le"}}]}

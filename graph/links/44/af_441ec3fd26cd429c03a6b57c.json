@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/containments-between-time-and-space-classes/savitch-s-midpoint-recursion-for-bounded-reachab/reach-in.md"}], "id": "af_441ec3fd26cd429c03a6b57c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Savitch.reachIn"}}]}

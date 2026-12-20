@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/hecke-characters/fin-incl.md"}], "id": "af_154e756adb539b07d91efbf4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicLevel.finIncl"}}]}

@@ -17,7 +17,7 @@ Fix a primitive zero-one matrix $A$ on a nonempty finite alphabet. A path must f
 
 ## Proof depends on
 
-- [Positive left and right Perron vectors](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
+- [Positive left and right Perron vectors](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
 - [Gibbs’ entropy bound](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy-le-cross-entropy.md)
 - [Equality characterisation](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/cross-entropy-eq-shannon-entropy-iff.md)
 - [Invariance of entropy under mod-zero isomorphism](../kolmogorov-sinai-entropy/ks-entropy-eq-of-is-isomorphic-mod0.md)

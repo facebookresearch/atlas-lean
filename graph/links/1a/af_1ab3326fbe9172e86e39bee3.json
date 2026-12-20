@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/roots-of-eq-mul.md"}], "id": "af_1ab3326fbe9172e86e39bee3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CubicHopf.roots_of_eq_mul"}}]}

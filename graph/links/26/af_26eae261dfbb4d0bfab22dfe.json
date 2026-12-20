@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/barker-sequence/not-is-barker-sequence-constant-four.md"}], "id": "af_26eae261dfbb4d0bfab22dfe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.BarkerSequenceWanted.not_isBarkerSequence_constant_four"}}]}

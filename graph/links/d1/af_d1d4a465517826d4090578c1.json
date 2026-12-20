@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/pharmacokinetics/one-compartment-linear-pharmacokinetics/concentration-bolus.md"}], "id": "af_d1d4a465517826d4090578c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.CompartmentKinetics.concentration_bolus"}}]}

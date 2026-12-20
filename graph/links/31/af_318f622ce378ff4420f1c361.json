@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/nash-bargaining-solution/feasible-pairs-above-disagreement-are-compact.md"}], "id": "af_318f622ce378ff4420f1c361", "extensions": {"org.atlas-wiki": {"kind": "lemma", "counterpart": [{"mathlib": "IsCompact.inter_right", "relation": "stronger", "needs": [{"mathlib": "isClosed_Ici"}]}]}}}

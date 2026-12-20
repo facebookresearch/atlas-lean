@@ -16,7 +16,7 @@ The proof has two independent parts: [BOXICITY AT MOST 2 belongs to NP](boxicity
 - [BOXICITY AT MOST 2 belongs to NP](boxicity-two-mem-np.md)
 - [SAT reduces to BOXICITY AT MOST 2](sat-dec-poly-many-one-red-boxicity-two.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

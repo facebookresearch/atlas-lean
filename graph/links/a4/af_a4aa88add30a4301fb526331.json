@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/decision-trees-and-query-complexity/symmetric-layer-block-sensitivity/flip.md"}], "id": "af_a4aa88add30a4301fb526331", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LayerPacking.flip"}}]}

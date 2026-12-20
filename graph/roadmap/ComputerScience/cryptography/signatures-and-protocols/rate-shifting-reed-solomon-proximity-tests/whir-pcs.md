@@ -9,7 +9,7 @@ The sum $\sum_b\hat{f}(b)\widetilde{\mathrm{eq}}(z,b)$ equals $\hat{f}(z)$ by th
 ## Depends on
 
 - [Constrained Reed–Solomon codes with sum-check constraints](constrained-rs-code.md)
-- [Polynomial commitment schemes](../zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
+- [Polynomial commitment schemes](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
 - [Merkle root](../../hash-functions/merkle-trees/root.md)
 - [The multilinear equality polynomial on the Boolean hypercube](../plonkish-polynomial-iops/eq-polynomial.md)
 - [Interactive oracle proofs of proximity for Reed–Solomon codes](rs-iopp.md)

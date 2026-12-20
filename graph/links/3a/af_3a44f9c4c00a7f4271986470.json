@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/electronics-and-instrumentation/rail-limited-feedback-amplifier/rail-clamp.md"}], "id": "af_3a44f9c4c00a7f4271986470", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Electronics.RailLimitedFeedback.railClamp"}}]}

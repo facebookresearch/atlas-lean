@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/finite-basis-presentation/is-solution.md"}], "id": "af_a599d66c263afae230b74f08", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MvPolynomial.IsSolution"}}]}

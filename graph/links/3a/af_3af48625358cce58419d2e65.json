@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/parameterized-complexity/pih-encode.md"}], "id": "af_3af48625358cce58419d2e65", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.KeyTheorems.ParameterizedInapproximabilityHypothesis.pihEncode"}}]}

@@ -16,8 +16,8 @@ Nonuniform one-way functions give nonuniform pseudorandom generators and hence N
 
 - [Nonuniform one-way functions yield nonuniform pseudorandom generators](../../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/pseudoentropy-pairs-and-holenstein-construction/nonuniform-one-way-functions-yield-nonuniform-prgs.md)
 - [Naor's commitment is computationally hiding and statistically binding](naor-commitment-security.md)
-- [Zero knowledge of the graph 3-coloring protocol](../../zero-knowledge-and-arguments/zero-knowledge-of-the-graph-3-coloring-protocol.md)
-- [Soundness of the graph 3-coloring protocol](../../zero-knowledge-and-arguments/soundness-of-the-graph-3-coloring-protocol.md)
+- [Zero knowledge of the graph 3-coloring protocol](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/zero-knowledge-of-the-graph-3-coloring-protocol.md)
+- [Soundness of the graph 3-coloring protocol](../../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/soundness-of-the-graph-3-coloring-protocol.md)
 - [Sequential repetition gives negligible soundness while preserving zero knowledge](zero-knowledge-soundness-amplification.md)
 - [Zero knowledge transfers along Levin reductions](zero-knowledge-via-levin-reductions.md)
 

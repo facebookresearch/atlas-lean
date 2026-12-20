@@ -11,7 +11,7 @@ In the source the code has degree at most $k'$, rate $\rho = (k' + 1)/n$ and pro
 ## Depends on
 
 - [Correlated agreement of a tuple of words with a code](correlated-agreement.md)
-- [Reed-Solomon code](../reed-solomon-codes/code.md)
+- [Reed-Solomon code](../polynomial-codes-and-finite-field-roots/reed-solomon-codes/code.md)
 
 ## Proof depends on
 

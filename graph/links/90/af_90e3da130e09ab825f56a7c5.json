@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/hardness-assumptions/win-prob-ddh-rand-ddh-of-cdh.md"}], "id": "af_90e3da130e09ab825f56a7c5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.Assumptions.winProb_ddhRand_ddhOfCdh"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/regular-element-resolution/left-multiplication-unop-apply.md"}], "id": "af_c42d8bee7f707c3ac2dc6026", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModuleCat.RegularElement.leftMultiplication_unop_apply"}}]}

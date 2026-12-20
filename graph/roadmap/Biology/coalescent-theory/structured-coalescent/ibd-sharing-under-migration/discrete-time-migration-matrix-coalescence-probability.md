@@ -20,7 +20,7 @@ Substituting $\pi$ into the discrete form of the expected-sharing integral gives
 
 - [Expected IBD sharing from coalescence times and Erlang segment lengths](expected-ibd-sharing-from-coalescence-times-and-erlang-segment-lengths.md)
 - [Probability of no coalescence in one Wright–Fisher generation](../../kingman-s-coalescent-and-watterson-s-estimator/no-coal-prob.md)
-- [Finite-state Markov chain with a given transition matrix](../../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Finite-state Markov chain with a given transition matrix](../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
 
 ## Expansion
 
