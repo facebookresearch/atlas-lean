@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/matching-genomic-interactions-between-replicates/corresponds.md"}], "id": "af_e4039e14ebfd63eff7add479", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.InteractionCorrespondence.Corresponds"}}]}

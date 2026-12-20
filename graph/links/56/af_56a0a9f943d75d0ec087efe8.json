@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/extra-degeneracy.md"}], "id": "af_56a0a9f943d75d0ec087efe8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.Augmented.ExtraDegeneracy"}}]}

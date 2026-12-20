@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/re-consequence-codes-of-list.md"}], "id": "af_989ad8c89e2790e79771600a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.re_consequenceCodes_of_list"}}]}

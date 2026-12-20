@@ -10,7 +10,7 @@ module
 
 import Domains.Biology.Biochemistry.PCRThresholdCycle
 
-/-! # Boundary tests for the rounded threshold in the branching-process model -/
+/-! # Boundary tests for rounded and exact PCR threshold cycles -/
 
 namespace DomainsTest.Biology.Biochemistry.PCRThresholdCycle
 
@@ -43,5 +43,23 @@ example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasur
           (2 : ℝ) ^ ((⌊Real.logb 2 K⌋₊ : ℝ) - Real.logb 2 K))) atTop (fun _ => 0) := by
   simpa only [one_add_one_eq_two] using
     tendstoInMeasure_density_floor_logb (v := 1) hU zero_lt_one le_rfl z₀
+
+open WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted
+
+-- At full replication efficiency the limiting test-function value is deterministic.
+example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {U : ℕ → ℕ → Ω → ℝ} (hU : IsUniformArray U μ) (z₀ : ℕ)
+    (g : BoundedContinuousFunction ℝ ℝ) :
+    Tendsto (fun m : ℕ => ∫ ω, g (density 1 (2 ^ m) U z₀ m ω) ∂μ) atTop
+      (𝓝 (g (limitFunction 1 z₀))) := by
+  have heq : (∫ ω, g (limitFunction 1 (linearLimit 1 U z₀ ω)) ∂μ) = g (limitFunction 1 z₀) := by
+    calc
+      _ = ∫ _ω, g (limitFunction 1 z₀) ∂μ := by
+        apply integral_congr_ae
+        filter_upwards [linearLimit_ae_eq_of_one hU z₀] with ω hω
+        rw [hω]
+      _ = _ := by simp
+  simpa only [one_add_one_eq_two, heq] using
+    tendsto_integral_density_logb (v := 1) hU zero_lt_one le_rfl z₀ g
 
 end DomainsTest.Biology.Biochemistry.PCRThresholdCycle

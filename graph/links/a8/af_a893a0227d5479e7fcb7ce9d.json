@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monads/comonads-and-cobar-constructions/cobar-cosimplicial/cobar-gen-rel-op-map-op-2.md"}], "id": "af_a893a0227d5479e7fcb7ce9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Comonad.cobarGenRelOp_map_σ_op"}}]}

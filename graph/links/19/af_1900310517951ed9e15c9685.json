@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/group-schemes/torsors-and-quotients/finite-invariant-quotients/spec-comap-base-apply.md"}], "id": "af_1900310517951ed9e15c9685", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "TauCeti.AffineInvariantQuotient.specComap_base_apply"}}]}

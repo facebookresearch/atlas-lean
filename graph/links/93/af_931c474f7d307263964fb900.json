@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/real-variable-methods/dyadic-maximal-function/calderon-zygmund.md"}], "id": "af_931c474f7d307263964fb900", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.HarmonicAnalysis.DyadicMaximal.calderon_zygmund"}}]}

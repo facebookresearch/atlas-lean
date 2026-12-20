@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/limits-of-diagrams/colimit-hom-family-functions/target-legs.md"}], "id": "af_67a0befbbbfc2f8d9bce8f06", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Functor.ColimitHomFamily.targetLegs"}}]}

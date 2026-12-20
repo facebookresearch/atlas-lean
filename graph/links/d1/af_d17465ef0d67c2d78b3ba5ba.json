@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/double-ended-queue/empty.md"}], "id": "af_d17465ef0d67c2d78b3ba5ba", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Deque.empty"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/maximal-cliques-and-triangles/two-le-indep-num-of-nonedge.md"}], "id": "af_a1c9f6e50c76e596f453a644", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.two_le_indepNum_of_nonedge"}}]}

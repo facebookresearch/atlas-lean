@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/barker-sequence/conjecture.md"}], "id": "af_e28df7a83518de6c0f4cefcf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.BarkerSequenceWanted.conjecture"}}]}

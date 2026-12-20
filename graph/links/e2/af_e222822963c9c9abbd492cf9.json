@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/general-equilibrium/gross-substitutes-and-price-adjustment/is-gross-substitutes-share-demand.md"}], "id": "af_e222822963c9c9abbd492cf9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.isGrossSubstitutes_shareDemand"}}]}

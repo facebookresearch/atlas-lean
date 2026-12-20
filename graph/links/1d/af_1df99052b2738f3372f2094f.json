@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/first-order-syntax/rename-term.md"}], "id": "af_1df99052b2738f3372f2094f", "object": [{"location": {"declaration": "Cslib.Logic.FOL.renameTerm"}}]}

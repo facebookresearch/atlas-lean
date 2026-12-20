@@ -35,7 +35,7 @@ Break this mating-of-trees theorem into intermediate results:
 - [Liouville quantum gravity boundary length measure](lqg-boundary-length-measure.md)
 - [Sheffield's conformal welding theorem and the quantum gravity zipper](sheffield-quantum-zipper-conformal-welding.md)
 - [Phase transitions of chordal $\mathrm{SLE}_\kappa$ at $\kappa = 4$ and $\kappa = 8$](../../percolation/schramm-loewner-evolution/sle-phase-transitions-at-four-and-eight.md)
-- [Multidimensional Brownian motion](../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Multidimensional Brownian motion](../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 
 ## Proof depends on
 

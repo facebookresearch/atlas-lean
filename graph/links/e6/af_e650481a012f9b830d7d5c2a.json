@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/moduli-of-bundles/shtuka-partial-frobenius/rotation-map.md"}], "id": "af_e650481a012f9b830d7d5c2a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.ShtukaPartialFrobenius.Shtuka.rotationMap"}}]}

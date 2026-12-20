@@ -17,7 +17,7 @@ Andréka and Maddux call a relation algebra small when it has at most eight elem
 
 ## Proof depends on
 
-- [Dense linear order without endpoints](../../../../../Order/ordered-sets/is-dense-linear-order-without-endpoints.md)
+- [Dense linear order without endpoints](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/is-dense-linear-order-without-endpoints.md)
 
 ## Sources
 
