@@ -1,6 +1,6 @@
 # Exponential in terms of real and imaginary parts
 
-Write a real quaternion as $q=a+v$, with $a$ real and $v$ purely imaginary, and put $r=‖v‖$. Its exponential is
+Write a real quaternion as $q=a+v$, where $a$ is real and $v=bi+cj+dk$ is purely imaginary, with real coordinates $b,c,d$ in the standard quaternion units $i,j,k$. Let $r=‖v‖=\sqrt{b^2+c^2+d^2}$ be its Euclidean length. The quaternion exponential, defined by the power series $e^q=\sum_{n=0}^{\infty}q^n/n!$, has the closed form
 
 $$e^a\left(\cos r+\frac{\sin r}{r}v\right).$$
 
