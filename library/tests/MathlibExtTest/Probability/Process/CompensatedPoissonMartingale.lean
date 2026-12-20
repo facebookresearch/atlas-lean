@@ -17,7 +17,7 @@ open scoped NNReal
 open MathlibExt.Probability.BlumenthalZeroOne (naturalFiltration measurable_naturalFiltration)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-  {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0} (hN : IsPoissonProcess N r P) (hr : 0 < r)
+  {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0} (hN : IsPoissonProcess N r P)
   (hm : ∀ t, Measurable (N t))
 
 -- Selecting paths on which no arrival occurred by u does not bias the number of arrivals in (s,t].
@@ -31,7 +31,7 @@ example {u s t : ℝ≥0} (hus : u ≤ s) (hst : s ≤ t) :
   have hA : MeasurableSet[naturalFiltration X hmX s] A := by
     simpa [A, X] using measurableSet_eq_fun (measurable_naturalFiltration hmX hus)
       (measurable_const (a := (0 : ℝ)))
-  have hM : Martingale M (naturalFiltration X hmX) P := hN.compensated_martingale hr hm
+  have hM : Martingale M (naturalFiltration X hmX) P := hN.compensated_martingale hm
   have hdecomp (ω) : X t ω - X s ω = (M t ω - M s ω) + r * ((t : ℝ) - s) := by dsimp [M]; ring
   change (∫ ω in A, X t ω - X s ω ∂P) = _
   simp_rw [hdecomp]
@@ -42,7 +42,7 @@ example {u s t : ℝ≥0} (hus : u ≤ s) (hst : s ≤ t) :
 
 -- At time zero the initial count is only required to vanish almost surely, not on every path.
 example (t : ℝ≥0) : (∫ ω, ((N t ω : ℝ) - (r : ℝ) * t) ∂P) = 0 := by
-  have h := (hN.compensated_martingale hr hm).setIntegral_eq (i := 0) (j := t) zero_le
+  have h := (hN.compensated_martingale hm).setIntegral_eq (i := 0) (j := t) zero_le
     (s := Set.univ) MeasurableSet.univ
   simp only [setIntegral_univ, NNReal.coe_zero, mul_zero, sub_zero] at h
   rw [← h]; calc

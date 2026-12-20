@@ -1,7 +1,6 @@
 # The Mohr–Coulomb limit condition gives the Rankine active pressure
 
-Let $\sigma_1$ and $\sigma_3$ be principal stresses (compression positive) with
-$0 \le \sigma_3 \le \sigma_1$, let $c \ge 0$ be the cohesion and let $\varphi$ be a friction angle
+Let $\sigma_1, \sigma_3, c \in \mathbb{R}$ be arbitrary real numbers (no ordering or nonnegativity assumptions are required) and let $\varphi$ be a friction angle
 with $0 \le \varphi < \pi / 2$. Then the limit condition
 
 $$\frac{\sigma_1 - \sigma_3}{2} = \frac{\sigma_1 + \sigma_3}{2} \sin \varphi + c \cos \varphi$$
