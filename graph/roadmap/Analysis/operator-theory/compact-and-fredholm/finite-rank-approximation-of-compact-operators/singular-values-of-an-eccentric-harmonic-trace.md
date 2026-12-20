@@ -29,6 +29,18 @@ All three trace operators are compact. In the last case one may use the analytic
 - [Parseval's identity on the circle](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
 - [Spectral theorem for compact self-adjoint operators (range decomposition form)](../../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/spectral-theorem-range-decomposition.md)
 
+## Expansion
+
+A good expansion links:
+
+- The disc automorphism $z\mapsto(z-p)/(1-pz)$ maps $\partial B$ onto the circle $|w|=q$ and $B$ onto $|w|<q$; no page yet. Related: [Images of plane circles and lines under Möbius transformations](../../../complex-analysis/mobius-transformations/mobius-transformations-map-circles-and-lines-to-circles-and-lines.md) and [Extension of a disc automorphism to the closed disc](../../../complex-analysis/geometric-function-theory/injective-holomorphic-maps/extension-of-a-disc-automorphism-to-the-closed-disc.md).
+- Fourier-series form of the Poisson integral on the disk: at $re^{i\theta}$ it equals $\sum_k\hat F(k)r^{|k|}e^{ik\theta}$; no page yet.
+- Harmonic measure of a disk at an interior point is the Poisson kernel times normalized arclength, and harmonic measure is carried to harmonic measure by a conformal map; no page yet.
+- Conformal invariance of the Poisson extension under disc automorphisms, for square-integrable boundary data; no page yet.
+- Weighted composition by the disc automorphism $\psi(w)=(w+p)/(1+pw)$, $F\mapsto\sqrt{\psi'}\,(F\circ\psi)$, is a unitary map of $L^2$ of the circle that preserves $H^2(D)$; no page yet.
+- Singular values and best rank-$N$ errors of an operator that maps an orthonormal basis to a decreasing null sequence of multiples of an orthonormal family; no page yet. Finite-dimensional case: [Attainment by truncating a singular value decomposition](../../../not-yet-classified/finrank-range-and-op-norm-sub-svd-trunca.md).
+- [Finite-rank approximation of compact operators](exists-finite-rank-approx.md).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=237), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.4.2, (6.4.13)–(6.4.14), printed pp. 228–229, for the disk Poisson formula, which gives the harmonic Poisson extension of boundary data. The main result is derived here.
