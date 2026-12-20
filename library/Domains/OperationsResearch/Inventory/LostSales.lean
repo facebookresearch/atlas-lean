@@ -122,3 +122,39 @@ theorem conservation_step (t : ℕ) :
   ring
 
 end Inventory.LostSales
+
+namespace Inventory
+
+/-- Fix a deterministic lead time `L : ℕ`, nonnegative real initial deliveries `initPipe`
+indexed by `Fin L`, and nonnegative real orders `q` and demands `d` indexed by `ℕ`. Receipt
+`r t` is initial delivery `t` for `t < L` and order `q (t - L)` otherwise. Receive the due
+delivery, place the order (received immediately at `L = 0`), then serve demand. The pipeline
+`P t` before receipt sums `r (t + j)` for `0 ≤ j < L`, including goods still due at the horizon.
+
+For either service rule, write `I` for opening stock and `w` for withdrawals. With backlogging,
+start at any real net stock, take `w t = d t` and update to `I t + r t - w t`; on-hand stock
+and backlog are the positive and negative parts of net stock. With lost sales, start at any
+nonnegative real stock, sell `w t = min (I t + r t) (d t)`, carry only `I t + r t - w t` and
+lose `d t - w t`. For every `T : ℕ`, including zero, initial stock plus receipts before `T`
+equals stock at `T` plus withdrawals before `T`, and `I + P` changes by `q T - w T` over
+period `T`. Both balances are in `ℝ`.
+
+Corollary of `Inventory.stockTrace_balance`, `Inventory.conservation`,
+`Inventory.LostSales.stock_balance` and `Inventory.LostSales.conservation_step`. -/
+theorem stock_and_pipeline_balance (L : ℕ) (initPipe : Fin L → NNReal)
+    (order demand : ℕ → NNReal) (T : ℕ) :
+    let balance (I : ℕ → ℝ) (w : ℕ → NNReal) :=
+      I 0 + ∑ t ∈ Finset.range T, (receipt L initPipe order t : ℝ) =
+        I T + ∑ t ∈ Finset.range T, (w t : ℝ) ∧
+      I (T + 1) + pipelineTotal L initPipe order (T + 1) =
+        I T + pipelineTotal L initPipe order T + ((order T : ℝ) - (w T : ℝ))
+    (∀ x : ℝ, balance (stockTrace x L initPipe order demand) demand) ∧
+    (∀ x : NNReal, balance (fun t => LostSales.stock x L initPipe order demand t)
+      (LostSales.sales x L initPipe order demand)) := by
+  refine ⟨fun x => ⟨?_, ?_⟩, fun x => ⟨LostSales.stock_balance x L initPipe order demand T,
+    LostSales.conservation_step x L initPipe order demand T⟩⟩
+  · rw [stockTrace_zero, stockTrace_balance, sub_add_cancel]
+  · rw [conservation, conservation, Finset.sum_range_succ, Finset.sum_range_succ]
+    ring
+
+end Inventory
