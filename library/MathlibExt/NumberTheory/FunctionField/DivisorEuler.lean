@@ -17,8 +17,8 @@ import Mathlib.RingTheory.Polynomial.UniqueFactorization
 /-!
 # A divisor-weighted Euler product over monic polynomials
 
-We compute the local factors by splitting tuples of monic divisors, then bound the omitted
-squarefree products by shifting the exponent of their norm.
+The Möbius sum over monic polynomials coprime to a fixed monic modulus has an Euler-product
+main term and an error bound in terms of the minimum prime exponent.
 -/
 
 open Polynomial UniqueFactorizationMonoid Filter Asymptotics
