@@ -16,13 +16,10 @@ import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 /-!
 # A small DG model for perfect right modules
 
-We only use the localized retraction to bound the size of the cohomology of a perfect module.
-At each object and degree, its classes inject into a fixed type of codes for finite matrices.
-Starting from cycle representatives and closing under the module operations and a choice of
-primitives gives a dense stable part indexed by small terms. Cofibrancy lets us compress the
-identity into that part up to homotopy. Recording the equations between terms and the restriction
-of the compression gives a small invariant whose equal fibres consist of isomorphic objects
-of the DG homotopy category. Restrict the enrichment to one object in each nonempty fibre.
+For a DG category `C` over a commutative ring `k`, `small_perfect_dg_model` gives a small DG
+category and a DG functor to the full DG category of cofibrant perfect right `C`-modules.
+The functor is a quasi-equivalence: it induces quasi-isomorphisms on all Hom complexes and is
+essentially surjective on the degree-zero homotopy category.
 -/
 
 noncomputable section
