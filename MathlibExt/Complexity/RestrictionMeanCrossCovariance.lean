@@ -25,9 +25,10 @@ diagonal is the variance of a random restriction mean; disjoint blocks have zero
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 6.6(a), p. 164, asks for the variance of the mean after fixing
-a coordinate block uniformly. The diagonal case is computed here, along with the mixed
-covariance for two scores and two possibly different observed blocks on the same uniform input;
-the mixed extension is proved here. -/
+a coordinate block uniformly; its hint is Corollary 3.22, p. 77. Exercise 3.28, p. 88, gives
+the Fourier expansion of a block mean, and Proposition 1.16, p. 27, gives covariance as the sum
+of coefficient products at nonempty frequencies; together they give the covariance of two block
+means. -/
 theorem restriction_mean_cross_covariance {n : ℕ} (f g : BoolCube n → ℝ) (A B : Finset (Fin n)) :
     let P := fun (h : BoolCube n → ℝ) (R : Finset (Fin n)) (x : BoolCube n) =>
       𝔼 y : BoolCube n,h (fun i => if i∈R then x i else y i)
