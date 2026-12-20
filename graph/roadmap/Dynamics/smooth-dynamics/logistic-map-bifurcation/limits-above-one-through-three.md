@@ -20,10 +20,10 @@ $$
 
 - [One-step error at the positive logistic fixed point](one-step-error-at-the-positive-fixed-point.md)
 - [Two-step error at the positive logistic fixed point](two-step-error-at-the-positive-fixed-point.md)
-
-## Expansion
-
-Attach the interval estimates and the even- and odd-iterate limit argument used with (11.3)–(11.4) in §11.1, p. 293.
+- [Convergence of logistic iterates with one-step ratios in $(-1,1)$](convergence-from-one-step-ratios.md)
+- [Points in $[2/r,1]$ are mapped below the positive fixed point](upper-interval-maps-below-fixed-point.md)
+- [Orbits below the positive fixed point reach $[1/r,p]$](lower-orbits-reach-reciprocal-interval.md)
+- [Convergence of logistic iterates starting in $(1/r,p)$](convergence-from-reciprocal-interval.md)
 
 ## Sources
 
