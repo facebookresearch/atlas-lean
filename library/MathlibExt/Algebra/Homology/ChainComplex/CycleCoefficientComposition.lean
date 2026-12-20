@@ -87,7 +87,10 @@ theorem cycleCoefficientComparison_comp_iso (e : F ⋙ G ≅ H) :
   apply (cancel_mono (((H.mapHomologicalComplex c).obj K).iCycles i)).1
   simp only [Category.assoc, HomologicalComplex.cyclesMap_i,
     cycleCoefficientComparison_iCycles_assoc, cycleCoefficientComparison_iCycles]
-  rw [← G.map_comp_assoc, cycleCoefficientComparison_iCycles]
+  change e.hom.app (K.cycles i) ≫ H.map (K.iCycles i) =
+    G.map (cycleCoefficientComparison F K i) ≫
+      G.map (((F.mapHomologicalComplex c).obj K).iCycles i) ≫ e.hom.app (K.X i)
+  rw [← Category.assoc, ← G.map_comp, cycleCoefficientComparison_iCycles]
   exact (e.hom.naturality (K.iCycles i)).symm
 
 end HomologicalComplex

@@ -215,14 +215,16 @@ lemma rowPrefixNativeTermIso_hom_iota (Q : ChainComplex D ℕ) (N q : ℕ) :
         HomologicalComplex.ιStupidTruncf_eq, HomologicalComplex.stupidTruncXIso_rfl]
     dsimp only [rowPrefixNativeTermIso]
     rw [dif_pos hq]
-    change (eqToHom (rowPrefixX_of_le Q N (i : ℕ) hq) ≫
+    change (eqToHom (rowPrefixX_of_le Q N
+        ((ComplexShape.embeddingDownNatInitialSegment N).f i) hq) ≫
         (Q.stupidTruncXIso (ComplexShape.embeddingDownNatInitialSegment N)
           (i := i) rfl).inv) ≫
         (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f
           ((ComplexShape.embeddingDownNatInitialSegment N).f i) =
-      (rowPrefixι Q N).f (i : ℕ)
-    rw [hι, rowPrefixι_f_of_le Q N (i : ℕ) hq]
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+      (rowPrefixι Q N).f ((ComplexShape.embeddingDownNatInitialSegment N).f i)
+    rw [hι, rowPrefixι_f_of_le Q N
+      ((ComplexShape.embeddingDownNatInitialSegment N).f i) hq]
+    all_goals simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
   · have hzero : IsZero ((rowPrefix Q N).X q) := by
       change IsZero (rowPrefixX Q N q)
       rw [rowPrefixX_of_not_le Q N q hq]
