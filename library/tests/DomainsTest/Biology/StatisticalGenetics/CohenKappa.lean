@@ -20,7 +20,10 @@ independent table the observed agreement equals the chance agreement. The table 
 `(3/8, 3/8)` and `(1/8, 1/8)` has `κ = 0` and `κ_max = 1/2`; every table with its margins has
 `κ ≤ 1/2`, and some table attains it. A table with uniform margins attains `κ = 1`. The table
 with rows `(1, 0)` and `(0, 0)` has `p_e = 1`, where `kappaMax` is `0` by the convention
-`x / 0 = 0`.
+`x / 0 = 0`. The diagonal table with rows `(1/2, 0)` and `(0, 1/2)` has perfect agreement and
+`p_e = 1/2`, so its kappa is `1`. The array with rows `(1/2, 1/2)` and `(-1/2, 1/2)` is not a
+joint probability table, but it has `p_e = 0` and `p_o = 1`, so its kappa is `1` by the form of
+the perfect-agreement criterion that needs only `p_e ≠ 1`.
 -/
 
 @[expose] public section
@@ -133,6 +136,34 @@ example : IsTable chanceOne ∧ chance chanceOne = 1 ∧ kappaMax chanceOne = 0 
     norm_num [chanceOne]
   · simp only [kappaMax, chance, rowMargin, colMargin, Fin.sum_univ_two]
     norm_num [chanceOne]
+
+/-- The diagonal table with rows `(1/2, 0)` and `(0, 1/2)`. -/
+private noncomputable def diagonalHalf : Fin 2 → Fin 2 → ℝ := ![![1 / 2, 0], ![0, 1 / 2]]
+
+/-- The diagonal table has perfect agreement and `p_e = 1/2`, so its kappa is `1`. -/
+example : kappa diagonalHalf = 1 := by
+  refine (kappa_eq_one_iff diagonalHalf ⟨fun i j => ?_, ?_⟩ ?_).mpr ?_
+  · fin_cases i <;> fin_cases j <;> norm_num [diagonalHalf]
+  · simp only [Fin.sum_univ_two]
+    norm_num [diagonalHalf]
+  · simp only [chance, rowMargin, colMargin, Fin.sum_univ_two]
+    norm_num [diagonalHalf]
+  · simp only [observed, Fin.sum_univ_two]
+    norm_num [diagonalHalf]
+
+/-- The array with rows `(1/2, 1/2)` and `(-1/2, 1/2)`, which has a negative entry. -/
+private noncomputable def signedArray : Fin 2 → Fin 2 → ℝ := ![![1 / 2, 1 / 2], ![-1 / 2, 1 / 2]]
+
+/-- The signed array is not a joint probability table, but it has `p_e = 0` and `p_o = 1`, so the
+general criterion gives `κ = 1`. -/
+example : ¬ IsTable signedArray ∧ kappa signedArray = 1 := by
+  refine ⟨fun h => ?_, (kappa_eq_one_iff_of_chance_ne_one signedArray ?_).mpr ?_⟩
+  · have h10 := h.1 1 0
+    norm_num [signedArray] at h10
+  · simp only [chance, rowMargin, colMargin, Fin.sum_univ_two]
+    norm_num [signedArray]
+  · simp only [observed, Fin.sum_univ_two]
+    norm_num [signedArray]
 
 #check @WantedExt.Biology.StatisticalGenetics.CohenKappaWanted.kappa_le_kappaMax
 #print axioms WantedExt.Biology.StatisticalGenetics.CohenKappaWanted.kappa_le_kappaMax
