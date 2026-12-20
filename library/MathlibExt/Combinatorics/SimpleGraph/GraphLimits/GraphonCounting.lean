@@ -27,12 +27,9 @@ open MeasureTheory Set
 open MathlibExt.Combinatorics.SimpleGraph.GraphLimits
 open MathlibExt.Combinatorics.FinitelyForcibleOptimumOWR4212Problem011Wanted (IsGraphon)
 
-/-- **Uniform measure on the unit interval**: Lebesgue measure restricted to $[0, 1]$,
-`unitMeasure = volume.restrict (Icc 0 1)`. -/
-noncomputable abbrev unitMeasure : Measure ℝ := volume.restrict (Icc 0 1)
+private noncomputable abbrev unitMeasure : Measure ℝ := volume.restrict (Icc 0 1)
 
-/-- **The uniform measure on `[0, 1]` is a probability measure**: $\lambda([0, 1]) = 1$. -/
-instance unitMeasureProbability : IsProbabilityMeasure unitMeasure :=
+private instance unitMeasureProbability : IsProbabilityMeasure unitMeasure :=
   ⟨by simp [unitMeasure, Real.volume_Icc]⟩
 
 private def IsWeight {α : Type*} [MeasurableSpace α] (f : α → ℝ) : Prop :=
