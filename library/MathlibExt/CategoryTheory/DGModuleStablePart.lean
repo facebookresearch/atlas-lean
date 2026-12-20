@@ -13,12 +13,11 @@ import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 /-!
 # Cutting down a cofibrant DG module up to homotopy
 
-Suppose a graded submodule `S` is closed under the differential and the action, contains
-representatives of every cohomology class and contains primitives for its ambient boundaries.
-Form the path module from the inclusion to the identity: its terms are triples `(v,s,h)` with
-`v` in the ambient module, `s` in the submodule and `h` in the previous ambient degree.
-Projection to `v` is a trivial fibration. For a cofibrant module a section gives an endomorphism
-with image in `S`, homotopic to the identity through the last coordinate.
+Let `M` be a cofibrant right DG module and `S` a graded submodule closed under the differential
+and the DG action. Suppose `S` is dense: at every object and degree it contains representatives
+of all cohomology classes of `M`, and each element of `S` that bounds in `M` also bounds in `S`.
+Then `M` admits an endomorphism with image in `S` that is homotopic to the identity in the
+DG module Hom complex.
 -/
 
 noncomputable section
