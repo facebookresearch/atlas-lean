@@ -1,10 +1,10 @@
 # Uniform separation in monadically dependent graph classes
 
-Let $\mathcal C$ be a class of simple undirected graphs. The graphs may be infinite, and the class need not be closed under induced subgraphs. Suppose it is monadically dependent: no first-order transduction from $\mathcal C$ produces every finite simple undirected graph. Then $\mathcal C$ is flip-breakable. For each integer radius $r\ge 0$, the bound on the number of parts of the flip depends only on $\mathcal C$ and $r$, not on the graph, the prescribed vertex set or the target size of the two separated subsets.
+Let $\mathcal C$ be a class of simple undirected graphs. The class need not be closed under induced subgraphs. Suppose it is monadically dependent: no first-order transduction from $\mathcal C$ produces every finite simple undirected graph. Then $\mathcal C$ is flip-breakable. For each integer radius $r\ge 0$, the bound on the number of parts of the flip depends only on $\mathcal C$ and $r$, not on the graph, the prescribed vertex set or the target size of the two separated subsets.
 
 ## Remarks
 
-The source's claims beyond the statement above. Dreier, Mählmann and Toruńczyk (full version, Theorem 13.2, p. 78, and §4, p. 16; STOC 2024 edition, Theorem 2.3, p. 1553) also give an algorithm for fixed $\mathcal C,r$. For a finite $G\in\mathcal C$ given by its adjacency matrix and $W\subseteq V(G)$ it returns a $k_r$-flip of $G$ and two subsets of $W$ at distance greater than $r$ in that flip. Each has size at least $f_r(|W|)$ for an unbounded function $f_r:\mathbb N\to\mathbb N$. The bound $k_r$ and function depend only on $\mathcal C,r$. The time is $O_{\mathcal C,r}(|V(G)|^2)$ on a word RAM with logarithmic word size.
+The source's claims beyond the statement above. Dreier, Mählmann and Toruńczyk (full version, Theorem 13.2, p. 78; STOC 2024 edition, Theorem 2.3, p. 1553) also give an algorithm for fixed $\mathcal C,r$. For a finite $G\in\mathcal C$ and $W\subseteq V(G)$ it returns a $k_r$-flip of $G$ and two subsets of $W$ at distance greater than $r$ in that flip. Each has size at least $f_r(|W|)$ for an unbounded function $f_r:\mathbb N\to\mathbb N$. The bound $k_r$ and function depend only on $\mathcal C,r$. The time is $O_{\mathcal C,r}(|V(G)|^2)$.
 
 ## Depends on
 
