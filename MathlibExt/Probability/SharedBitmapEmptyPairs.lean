@@ -82,12 +82,15 @@ theorem cells (A C : Finset I) (a b : B) :
 
 omit [DecidableEq B] in
 open Classical in
-/-- **Mixed second moment of two empty-bucket totals.** For two key sets in a finite key universe
-and one shared uniform hash table into a finite range of $q$ buckets, sum the product of their
-numbers of empty buckets over all possible tables. The diagonal bucket pairs contribute $q$
-equal-bucket counts and the off-diagonal
-contribute $q(q-1)$ distinct-bucket counts. This includes empty key sets; division by table
-count gives the mixed moment and subtracting the marginal means' product gives covariance.
+/-- **Mixed second moment of two empty-bucket totals.** Let $A$ and $C$ be key sets in a finite
+key universe of size $n$, and let the finite bucket type have $q$ elements (possibly none). Sum,
+over all maps from keys to buckets, the product of the number of buckets no key of $A$ hits and
+the number of buckets no key of $C$ hits. With $u=|A\cup C|$, $k=|A\cap C|$ and
+$f=q^{n-u}(q-1)^{u-k}$, this unnormalised sum equals $q\,f\,(q-1)^k+q(q-1)\,f\,(q-2)^k$, where
+subtraction is truncated at zero. Empty key sets are allowed. When there is at least one map,
+i.e. $q^n>0$, dividing by $q^n$ gives the mixed moment of the two totals under a uniform map,
+and subtracting the product of the marginal means gives their covariance; otherwise only the
+count identity applies.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2–3.5.3, Definition 3.21, p. 64 and the dictionary analysis, pp. 66–67. The book's static
