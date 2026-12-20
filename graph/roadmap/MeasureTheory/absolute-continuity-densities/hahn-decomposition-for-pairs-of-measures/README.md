@@ -1,6 +1,6 @@
 # Hahn decomposition for pairs of measures
 
-Let $\mu$ and $\nu$ be finite measures on the same measurable space $X$. There is a measurable set $S$ such that $\nu(T)\le\mu(T)$ for every measurable subset $T$ of $S$, and $\mu(T)\le\nu(T)$ for every measurable subset $T$ of $X\setminus S$.
+Let $\mu$ and $\nu$ be finite measures on the same measurable space $X$. There is a measurable set $S$ such that $\nu(T)\le\mu(T)$ for every measurable subset $T$ of $S$, and $\mu(T)\le\nu(T)$ for every measurable subset $T$ of $X\setminus S$. If $\mu=0$, one may take $S=\varnothing$; if $\nu=0$, one may take $S=X$.
 
 ## Idea
 
