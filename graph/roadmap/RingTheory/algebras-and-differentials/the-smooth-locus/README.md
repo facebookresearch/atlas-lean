@@ -21,6 +21,10 @@ For a ring map $R\to A$, start at a prime of $A$: the pointwise condition uses f
 - [A plane curve is not smooth where both partial derivatives vanish](eval-pderiv-ne-zero-or-of-is-smooth-at.md)
 - [The converse of the Jacobian criterion for a plane curve over a ring](pderiv-not-mem-or-of-is-smooth-at.md)
 
+## Hypersurfaces
+
+- [Regularity of a hypersurface from higher differentials](regularity-of-a-hypersurface-from-higher-differentials.md)
+
 ## Related results
 
 - [Smoothness at a prime from smoothness of a basic open](../smooth-and-formally-smooth-algebras/is-smooth-at-of-formally-smooth-localiza.md)
