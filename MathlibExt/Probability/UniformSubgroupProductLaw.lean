@@ -85,7 +85,8 @@ theorem law [Fintype G] (H K : Subgroup G) :
     let V := univ.filter (fun g : G ↦ ∃ b : K, ∃ a : H, (b:G)*a=g)
     let h : ℝ := Nat.card (H ⊓ K : Subgroup G); let q : ℝ := Fintype.card G
     (∀ g, (ways H K g:ℝ) = if g ∈ U then h else 0) ∧
-      (∑ g : G, |(if g ∈ U then (1:ℝ)/U.card else 0)-1/q|)/2 = 1-U.card/q ∧
+      (∀ g, (ways H K g:ℝ)/(Nat.card H*Nat.card K) = if g ∈ U then (1:ℝ)/U.card else 0) ∧
+      (∑ g : G, |(ways H K g:ℝ)/(Nat.card H*Nat.card K)-1/q|)/2 = 1-U.card/q ∧
       ((∀ g, ways H K g=ways K H g) ↔ U=V) := by
   classical
   intro U V h q
@@ -97,8 +98,23 @@ theorem law [Fintype G] (H K : Subgroup G) :
   have lawHK g : ways H K g=if g ∈ U then Nat.card (H ⊓ K : Subgroup G) else 0 := by simp [fiber,U]
   have lawKH g : ways K H g=if g ∈ V then Nat.card (H ⊓ K : Subgroup G) else 0 := by
     simp [fiber,V,inf_comm]
-  refine ⟨fun g ↦ by rw [lawHK]; split_ifs <;> simp [h],?_,?_⟩
-  · have above : 0 ≤ 1/(U.card:ℝ)-1/q := sub_nonneg.mpr (one_div_le_one_div_of_le pos le)
+  have total : ∑ g, ways H K g = Nat.card H * Nat.card K := by
+    unfold ways
+    rw [← Nat.card_sigma, Nat.card_congr (Equiv.sigmaFiberEquiv (fun p : H × K ↦ (p.1:G)*p.2)),
+      Nat.card_prod]
+  have count : Nat.card H * Nat.card K = U.card * Nat.card (H ⊓ K : Subgroup G) := by
+    rw [← total]; simp_rw [lawHK]; rw [sum_ite, sum_const_zero, add_zero, sum_const,
+      smul_eq_mul, filter_mem_eq_of_subset (subset_univ _)]
+  have norm g : (ways H K g:ℝ)/(Nat.card H*Nat.card K) = if g ∈ U then (1:ℝ)/U.card else 0 := by
+    have c : (Nat.card H:ℝ)*Nat.card K = U.card*Nat.card (H ⊓ K : Subgroup G) := by
+      exact_mod_cast count
+    have hp : (0:ℝ) < Nat.card (H ⊓ K : Subgroup G) := by exact_mod_cast ip
+    rw [c, lawHK]; split_ifs
+    · field_simp
+    · simp
+  refine ⟨fun g ↦ by rw [lawHK]; split_ifs <;> simp [h],norm,?_,?_⟩
+  · simp_rw [norm]
+    have above : 0 ≤ 1/(U.card:ℝ)-1/q := sub_nonneg.mpr (one_div_le_one_div_of_le pos le)
     have term g : |(if g ∈ U then (1:ℝ)/U.card else 0)-1/q| =
         if g ∈ U then (1:ℝ)/U.card-1/q else 1/q := by
       by_cases m : g ∈ U
