@@ -17,7 +17,7 @@ For this formulation, finite control means a finite table covering the start sta
 ## Depends on
 
 - [Codes for single-tape machines](../../../../TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/code.md)
-- [Halting of a single-tape machine](../../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
+- [Halting of a single-tape machine](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
 - [Perfect steps on one FIFO channel](perfect-steps-on-one-fifo-channel.md)
 
 ## Proof depends on
