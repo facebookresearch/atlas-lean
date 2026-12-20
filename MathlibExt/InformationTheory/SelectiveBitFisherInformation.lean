@@ -17,15 +17,17 @@ import Mathlib.Tactic.Ring
 namespace InformationTheory
 
 /-- **Most informative selective erasure of a Bernoulli observation at low reveal budget.**
-A bit of bias $p\le1/2$ is reported truthfully or erased. Keep its conditional reporting
-probabilities fixed when differentiating in $p$. At the design point the total probability
-of a report is $s\le p$. Writing $x$ for the probability of a reported one, the Fisher
-information is maximal at $x=s$: spend all reports on the rarer symbol. The maximum is
-$s/[p^2(1-s)]$. For a fair bit, reporting only zeros is also optimal. The exact shortfall
-for every allocation includes the information carried by seeing the erasure symbol itself.
+Let $0<p\le 1/2$ and $0\le s\le p$. A bit of bias $p$ is reported truthfully or erased, with
+conditional reporting probabilities held fixed when differentiating in $p$; at the design point
+the total report probability is $s$, of which $x$, with $0\le x\le s$, is the probability of a
+reported one. The Fisher information is
+$F(x) = x/p^2 + (s-x)/(1-p)^2 + ((s-x)/(1-p) - x/p)^2/(1-s)$.
+Its greatest value over $0\le x\le s$ is $s/(p^2(1-s))$; for every such $x$ the shortfall is
+$s/(p^2(1-s)) - F(x) = (s-x)(1-2p+x)/((1-s)p^2(1-p)^2)$, and equality $F(x) = s/(p^2(1-s))$
+holds exactly when $x=s$, or when $p=1/2$ and $x=0$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercises I.13 (p. 177) and I.46 (pp. 184–185), treat independent erasure
+of August 16, 2024, Exercises I.13 (p. 177) and I.46 (p. 184), treat independent erasure
 and Fisher information after processing, respectively. The fixed-budget selective design and
 its equality cases are derived here, not the independent-erasure mutual information identity.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
