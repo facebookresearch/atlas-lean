@@ -29,15 +29,13 @@ def Supports (a b c d e f t x y z : ℝ) : Prop :=
   a - (y - x) ≤ t ∧ b - (x - y) ≤ t ∧ c - (z - x) ≤ t ∧ d - (x - z) ≤ t ∧
     e - (z - y) ≤ t ∧ f - (y - z) ≤ t
 
-/-- **Cycle tests with an explicit price vector.** For six directed raw gains and arbitrary
+/-- **Cycle tests for supporting rents.** For six directed raw gains and arbitrary
 real tolerance $t$, supporting rents exist at any specified total rent $R$ exactly when all
 three two-cycle means and both three-cycle means are at most $t$. Rents may be negative.
-Subtract $t$ from every gain. Relative to room zero, the other rents can be chosen as the
-largest adjusted gains along the direct path or the path through the third room.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 17.2.1, p. 301, states the demand
-comparisons. This cycle characterization for additive envy and its prices are proved here. -/
+comparisons. This cycle characterization for additive envy is proved here. -/
 theorem cycles (a b c d e f t R : ℝ) :
     (∃ x y z, x + y + z=R ∧ Supports a b c d e f t x y z) ↔
       a + b ≤ 2 * t ∧ c + d ≤ 2 * t ∧ e + f ≤ 2 * t ∧ a + e + d ≤ 3 * t ∧ c + f + b ≤ 3 * t := by
