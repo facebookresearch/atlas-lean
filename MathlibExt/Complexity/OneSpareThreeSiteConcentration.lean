@@ -38,7 +38,8 @@ private theorem dropOne {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I] (w 
 
 /-- **Nearly halving independent seek distance with a fixed spare concentrates demand.**
 Addresses are distinct integers in a finite nonempty directory. Successive requests are
-independent draws from the same nonnegative probability law of total mass one. To reach
+independent draws from the same law, given by nonnegative weights; the bound below holds for
+all nonnegative weights, not only those of total mass one. To reach
 the next address one may start either at the preceding address or at a fixed spare site
 in the directory, whichever is closer. Let $E$ be the expected distance under this rule
 minus half the ordinary expected distance between two requests. For every spare there
@@ -55,14 +56,14 @@ theorem one_spare_three_site_concentration :
       let d := fun i j => |x i-x j|
       (∑ i,∑ j,p i*p j*(min (d i j) (d k j):ℤ))-(∑ i,∑ j,p i*p j*(d i j:ℤ))/2
     (∀ {I : Type} [Fintype I] [DecidableEq I] (x : I → ℤ) (p : I → ℝ) (k : I),
-      Function.Injective x → (∀ i,0≤p i) → (∑ i,p i)=1 → ∃ a b : I,
+      Function.Injective x → (∀ i,0≤p i) → ∃ a b : I,
         (∑ i,if i=k ∨ i=a ∨ i=b then 0 else p i)^2≤4*excess x p k) ∧
       ∀ t∈Set.Ioo (0:ℝ) (1/4),let p : Fin 4 → ℝ := ![t,t,1-3*t,t]
         IsLeast (Set.range (excess (fun i : Fin 4 => (i.val:ℤ)) p)) (t^2) ∧
           ∀ a b c : Fin 4,t≤∑ i,if i=a ∨ i=b ∨ i=c then 0 else p i := by
   classical
   intro excess; constructor
-  · intro I _ _ x p k inj pn _; let _ : Nonempty I := ⟨k⟩
+  · intro I _ _ x p k inj pn; let _ : Nonempty I := ⟨k⟩
     let L := fun i => if x i<x k then p i else 0
     let R := fun i => if x k<x i then p i else 0
     have lp i : 0≤L i := by dsimp only [L]; split <;> simp_all only [le_refl]
