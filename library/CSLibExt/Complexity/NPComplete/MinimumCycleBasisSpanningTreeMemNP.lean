@@ -275,7 +275,7 @@ private theorem records_complete {n : ℕ} {E T : Edges} (hw : GraphColoring.Wel
 
 /-! ### Checking the records on raw bit strings -/
 
-private abbrev Bits := List Bool
+public abbrev Bits := List Bool
 
 private theorem all_iff {α : Type} [BitstringEncoding α] {P : Bits → Bits → Bool}
     {c x : Bits} {l : List α} {Q : α → Prop} (hx : bitDecode x = some l)
@@ -429,11 +429,11 @@ private theorem polyChecks {N E B T R : Bits → Bits} (hn : IsPolyTime N) (he :
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polySize polyLengthLe polyFromRaw polyConst)
 open StreamScan (polyPair)
 
-private abbrev Verifier := Bits × Bits → Bool
+public abbrev Verifier := Bits × Bits → Bool
 
 /-- Enforce the subproblem's certificate length in the verifier itself: an outer bound alone
 would not justify applying the soundness direction of NP membership. -/
-private theorem bounded_verifier {L : DecisionProblem} (h : L ∈ Cslib.Complexity.NP) :
+public theorem bounded_verifier {L : DecisionProblem} (h : L ∈ Cslib.Complexity.NP) :
     ∃ (p : Polynomial ℕ) (V : Verifier), IsPolyTime V ∧
       (∀ x w, V (x, w) = true → L x = true) ∧
       ∀ x, L x = true → ∃ w : Bits, w.length ≤ p.eval x.length ∧ V (x, w) = true := by

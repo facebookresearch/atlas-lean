@@ -20,19 +20,13 @@ NP-Completeness*, W. H. Freeman (1979), problem [ND17] MINIMUM CUT INTO BOUNDED 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.MinBisectionCubicDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MinBisectionWanted
-public import Mathlib.Combinatorics.SimpleGraph.Finite
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinBisectionCubic
-
-open MinBisection (MinBisectionInstance MinBisectionFeasible)
 
 /-!
 # MINIMUM BISECTION on 3-regular graphs is NP-complete
@@ -50,7 +44,7 @@ in the particular case of 3-regular graphs", citing them. Restricting to the sma
 for which hardness is proved gives the strongest statement; hardness on all regular graphs
 follows by inclusion.
 
-The instance type and the question are reused from `MinBisectionWanted` (a simple edge list on
+The instance type and the question are reused from `MinBisectionDefs` (a simple edge list on
 the vertices `0, …, n - 1` with `n` even, and a set `S` of `n / 2` vertices such that no `K + 1`
 listed edges cross between `S` and its complement); only 3-regularity of the graph
 (`Cslib.Complexity.Karp.edgeGraph`, Mathlib's `SimpleGraph.IsRegularOfDegree 3`) is added to
@@ -61,34 +55,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in NP, `minBisectionCubic_mem_NP`, is proved in
+`CSLibExt.Complexity.NPComplete.MinBisectionCubicMemNP`.
 -/
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : MinBisectionInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
-open Classical in
-/-- Well-formedness of an instance: well-formed for MINIMUM BISECTION (`n` even, a simple edge
-list on `0, …, n - 1`), and the graph is 3-regular. -/
-def WellFormed (i : MinBisectionInstance) : Prop :=
-  MinBisection.WellFormed i ∧ (Graph i).IsRegularOfDegree 3
-
-open Classical in
-/-- MINIMUM BISECTION on 3-regular graphs as a decision problem over bitstrings. -/
-noncomputable def minBisectionCubicDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinBisectionInstance) x with
-  | some i => decide (WellFormed i ∧ MinBisectionFeasible i)
-  | none => false
-
-/-- **MINIMUM BISECTION on 3-regular graphs belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted minBisectionCubic_mem_NP :
-    minBisectionCubicDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MINIMUM BISECTION on 3-regular graphs.** The reduction is polynomial-time and
 preserves the decision on every bit string.
