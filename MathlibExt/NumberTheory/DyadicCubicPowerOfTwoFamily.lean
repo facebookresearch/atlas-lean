@@ -32,7 +32,7 @@ private noncomputable abbrev poly (R : Type*) [CommRing R] (n : ℕ) : R[X] := X
 private lemma num (R : Type*) [CommRing R] [Nontrivial R] (k : R) :
     (X^3-X+C k).natDegree=3 := by compute_degree!
 
-private lemma monic (R : Type*) [CommRing R] [Nontrivial R] (k : R) :
+private lemma monic (R : Type*) [CommRing R] (k : R) :
     (X^3-X+C k).Monic := by monicity!
 
 private lemma n2Z : ‖(2:ℤ_[2])‖=(1/2:ℝ) := by simpa using (norm_p (p := 2))
