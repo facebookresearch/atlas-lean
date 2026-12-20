@@ -17,8 +17,12 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.2, Proposition 5.10, pp. 137–138.
 Vadhan states an asymptotic Johnson bound for a hard received word, with separate large- and
-binary-alphabet forms. The finite real-score threshold, energy bounds and specializations here are
-derived locally. -/
+binary-alphabet forms; his chapter notes (p. 164) point to V. Guruswami and M. Sudan, *Extensions to
+the Johnson bound*, unpublished manuscript, February 2001. Their §2.4, Theorem 5(iii) and its proof
+bound the list for non-negative weights using the overall mean and the overall variance term,
+through the inner products of shifted one-hot codeword vectors. The declarations here centre each
+row separately, so their energy is at most that variance term, and allow real scores of either
+sign. -/
 
 @[expose] public section
 
@@ -46,7 +50,10 @@ noncomputable def baseline (R : J → A → ℝ) := ∑ j, (∑ a, R j a) / Fint
 For each coordinate subtract the mean of its symbol scores and sum the squared residuals
 over all coordinate-symbol pairs. A row constant across symbols contributes nothing.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.2, Proposition 5.10, pp. 137–138; this is the energy used for the locally derived soft-decision inequality, not a source parameter. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.2, Proposition 5.10, pp. 137–138.
+V. Guruswami and M. Sudan, *Extensions to the Johnson bound*, unpublished manuscript,
+February 2001, §2.4, Theorem 5(iii), use the energy about the single overall mean; this is the
+energy about each row's mean, which is at most that term. -/
 noncomputable def energy (R : J → A → ℝ) := ∑ j, ∑ a, (R j a - (∑ b, R j b) / Fintype.card A) ^ 2
 
 private noncomputable abbrev ctr (R : J → A → ℝ) (p : J × A) := R p.1 p.2 - avg (R p.1)
@@ -82,8 +89,10 @@ times $\sum_{i\in S}\sum_{k\in S}(n(1-1/q)-d(C_i,C_k))$, where $d$ is Hamming di
 ordered pair is included, diagonal terms too; no minimum distance or threshold is needed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.2, Proposition 5.10(1)–(2), pp. 137–138;
-this finite Gram-matrix calculation for soft scores is derived here. The book's proof of the first
-hard bound uses inclusion–exclusion. -/
+the inner-product method for weighted scores is in V. Guruswami and M. Sudan, *Extensions to the
+Johnson bound*, unpublished manuscript, February 2001, proof of Theorem 5 (§2.4), which computes the
+pairwise inner products of shifted one-hot codeword vectors; here the vectors are centred row by
+row. The book's proof of the first hard bound uses inclusion–exclusion. -/
 theorem aggregate (C : I → J → A) (S : Finset I) (R : J → A → ℝ) :
     (∑ i ∈ S, (score R (C i) - baseline R)) ^ 2 ≤ energy R *
       ∑ i ∈ S, ∑ k ∈ S,
@@ -106,8 +115,10 @@ $|S|[θ^2-E(r-d)]\le Ed$. A strictly positive denominator gives the displayed qu
 undivided inequality is valid even at equality or below.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.2, Proposition 5.10(1)–(2), pp. 137–138;
-the source treats hard centers. The explicit soft cap and its positivity condition are derived
-here, not attributed to the proposition. -/
+the source treats hard centers. V. Guruswami and M. Sudan, *Extensions to the Johnson bound*,
+unpublished manuscript, February 2001, §2.4, Theorem 5(iii), bound the list for non-negative weights
+using the overall mean $W_{tot}/q$ and the overall variance term; this declaration centres each row
+separately, so its energy is at most that term, and allows real scores of either sign. -/
 theorem johnson (C : I → J → A) (S : Finset I) (R : J → A → ℝ) (d : ℕ) {τ : ℝ}
     (sep : ∀ i ∈ S, ∀ k ∈ S, i ≠ k → d ≤ hammingDist (C i) (C k))
     (ht : baseline R ≤ τ) (hi : ∀ i ∈ S, τ ≤ score R (C i)) :
