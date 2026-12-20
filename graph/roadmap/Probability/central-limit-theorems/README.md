@@ -27,6 +27,10 @@ Convergence in law of normalized sums and their error terms: central limit theor
 - [Brownian adapter](exists-measurable-brownian-path-gaussian.md)
 - [Donsker conditions under uniform bracketing entropy](donsker-conditions-under-uniform-bracketing-entr/README.md)
 - [Chen–Stein Poisson approximation](chen-stein-poisson-approximation/README.md)
+- [Geometric ergodicity in total variation](geometric-ergodicity-in-total-variation.md) — a common exponential rate with a prefactor that can depend on the starting state.
+- [Central limit theorem for stationary ergodic martingale differences](stationary-ergodic-martingale-difference-clt.md) — a finite second moment suffices without an increment bound.
+- [A square-integrable Poisson equation implies a stationary Markov chain CLT](poisson-equation-stationary-markov-chain-clt.md) — a martingale decomposition leaves only a negligible boundary term.
+- [Total variation transfer of a stationary Markov chain CLT](total-variation-transfer-of-stationary-markov-chain-clt.md) — a fixed initial segment does not affect the Gaussian limit.
 
 
 
