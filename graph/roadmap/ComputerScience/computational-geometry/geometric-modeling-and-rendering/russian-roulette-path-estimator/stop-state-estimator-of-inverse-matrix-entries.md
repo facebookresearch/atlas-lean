@@ -14,15 +14,6 @@ The page adds the assumption that every entry of $A$ is nonnegative.
 
 The source's claims beyond the statement above. Forsythe and Leibler write $B$ for the matrix of order $n$ to be inverted and put $A = I - B$, with $I$ the unit matrix; their method presupposes their condition (1), that every proper value of $A$ has absolute value less than $1$ (p. 127). On the same page they choose probabilities $p_{ij} \ge 0$ and value factors $v_{ij}$, for $1 \le i, j \le n$, with no requirement on them other than $p_{ij} v_{ij} = a_{ij}$ and $\sum_{j=1}^{n} p_{ij} < 1$.
 
-## Depends on
-
-- [Law of completed paths from a start state](../../../../Probability/laws-of-large-numbers/roulette-path-law/path-pmf.md)
-
-## Proof depends on
-
-- [Entries of the matrix power $A^{k+1}$ as sums over walks](../../../../GraphTheory/algebraic-graph-theory/part-02/walks-and-powers-of-the-adjacency-matrix/pow-succ-apply-eq-sum-prod-cons-snoc.md)
-- [Neumann series under a spectral radius below one](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/has-sum-pow-of-spectral-radius-lt-one.md)
-
 ## Sources
 
 - G. E. Forsythe and R. A. Leibler, "Matrix inversion by a Monte Carlo method", *Mathematical Tables and Other Aids to Computation* 4 (31) (1950), 127–129, read in the scan of the issue in the Internet Archive, <https://archive.org/details/sim_mathematics-of-computation_1950-07_4_31>: the condition (1), the expansion (2) $(B^{-1})_{ij} = ([I - A]^{-1})_{ij} = \sum_{k=0}^{\infty} (A^k)_{ij}$, the urn game and the payment $G_{ij}$ (pp. 127–128), and Theorem 1 with its proof (p. 128).
