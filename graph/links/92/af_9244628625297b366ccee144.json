@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/asymptotically-good-quantum-ldpc-codes/tensor-code.md"}], "id": "af_9244628625297b366ccee144", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.tensorCode"}}]}
