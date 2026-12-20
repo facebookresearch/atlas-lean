@@ -50,6 +50,7 @@ of independent random variables.
 
 ## Remarks
 
+The source's claims beyond the statement above.
 Berestycki states the almost sure limit and the convergence in distribution as (44) and (45) of his Theorem 2.10,
 for a Poisson–Dirichlet random partition $\Pi$ with parameter $\theta$, written $PD(\theta)$, and its restrictions
 $\Pi_n$ to $[n]$ with $K_n$ blocks; by his Theorem 1.5 the Chinese restaurant process (8) gives such a partition, and

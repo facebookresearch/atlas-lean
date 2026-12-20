@@ -24,6 +24,7 @@ $$\mathbb P(I_i = 1) = \frac{\theta}{\theta + i - 1}.$$
 
 ## Remarks
 
+The source's claims beyond the statement above.
 Berestycki defines the process by the rule (8), for $\theta > 0$; the partitions $\Pi_n$ are consistent and define a
 random partition $\Pi$ of the positive integers with $\Pi|_{[n]} = \Pi_n$ for all $n \ge 1$, which by his
 Theorem 1.5 is the Poisson–Dirichlet random partition with parameters $(0, \theta)$. He states the representation in
