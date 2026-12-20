@@ -8,6 +8,9 @@ A real function $f$ is operator convex when $f(tA + (1-t)B) \le t f(A) + (1-t) f
 - [Convex-combination identity for squares](smul-sq-add-smul-sq-sub-sq.md)
 - [The square is operator convex](sq-convex-comb-le.md)
 - [Operator convexity of $t^p$ for $1 \le p \le 2$ (Loewner–Heinz)](convex-on-cfc-rpow.md)
+- [Inversion reverses the order of invertible nonnegative elements of a C⋆-algebra](cstar-algebra-inv-le-inv.md)
+- [The logarithm is operator monotone](cfc-log-le-log.md)
+- [Real powers $x^p$ with $0 \le p \le 1$ are operator monotone](cfc-rpow-le-rpow.md)
 
 ## Related topics
 

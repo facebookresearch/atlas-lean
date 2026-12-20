@@ -1,0 +1,3 @@
+# The logarithm is operator monotone
+
+Let $A$ be a unital complex C⋆-algebra, ordered so that $a\le b$ exactly when $b-a$ is a finite sum of elements of the form $c^*c$. For $x\in A$, $\log x$ is defined as follows: if $x$ is self-adjoint and the function $t\mapsto\log|t|$ (with $\log 0=0$) is continuous on the spectrum of $x$ (for instance when $0$ is not in the spectrum), it is this function applied to $x$ by the continuous functional calculus for self-adjoint elements; otherwise $\log x=0$. If $a,b\in A$ satisfy $a\le b$ and $a$ is strictly positive, that is, $0\le a$ and $a$ is invertible, then $\log a\le\log b$.
