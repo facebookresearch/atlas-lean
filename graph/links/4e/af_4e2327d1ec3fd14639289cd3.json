@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/string-rewriting-systems/letter-ne-star.md"}], "id": "af_4e2327d1ec3fd14639289cd3", "object": [{"location": {"declaration": "Cslib.Decidability.Rewriting.letter_ne_star"}}]}

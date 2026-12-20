@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/monoidal-categories/internal-modules-bimodules-and-actions/module-objects-in-cartesian-monoidal-categories/add-law-rhs.md"}], "id": "af_c7d218bf21a3de447e8d93ec", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ModuleObjCat.addLawRhs"}}]}

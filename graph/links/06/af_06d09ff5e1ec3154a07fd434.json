@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/complexes-and-homology/bar-complexes-and-homology-of-categories/roos-complex/roos-complex-d-2.md"}], "id": "af_06d09ff5e1ec3154a07fd434", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CategoryCohomology.roosComplex_d_π"}}]}

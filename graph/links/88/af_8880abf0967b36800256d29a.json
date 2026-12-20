@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/paths-cycles-connectivity/cycles-cycle-lengths-and-cycle-covers/erdos-problem71/conjecture-holds.md"}], "id": "af_8880abf0967b36800256d29a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ErdosProblem71Wanted.conjecture_holds"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/sir-seir-and-sis-models/sis-epidemic-model/has-deriv-at-new-infections-dfe.md"}], "id": "af_87bf32cb979edcecba771358", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Epidemiology.SIS.hasDerivAt_newInfections_dfe"}}]}

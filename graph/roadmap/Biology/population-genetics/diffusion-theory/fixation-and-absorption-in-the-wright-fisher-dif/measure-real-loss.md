@@ -8,7 +8,7 @@ the probability that the allele is eventually lost is
 
 $$\mu(\exists t_0,\ \forall t \ge t_0,\ X_t = 0) = 1 - u_\sigma(x),$$
 
-where $u_\sigma$ is [Kimura's fixation probability](../wright-fisher-diffusion/kimura-fixation.md):
+where $u_\sigma$ is [Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md):
 $u_\sigma(x) = (1 - e^{-2\sigma x}) / (1 - e^{-2\sigma})$ for $\sigma \ne 0$ and $u_0(x) = x$. Since
 $X$ takes values in $[0, 1]$, $x$ lies in $[0, 1]$. The loss probability of $X$ is the
 [fixation probability](measure-real-fixation.md) of the reflected process $1 - X$, which

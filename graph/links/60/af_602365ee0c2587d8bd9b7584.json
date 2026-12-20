@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/quantitative-games/adam-strategy.md"}], "id": "af_602365ee0c2587d8bd9b7584", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Games.MatrixMultiplication.Arena.AdamStrategy"}}]}

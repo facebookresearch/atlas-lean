@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/independence-and-domination/total-domination/is-minimal-total-dominating-set.md"}], "id": "af_65cd11edfefb2ace71d9714f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsMinimalTotalDominatingSet"}}]}

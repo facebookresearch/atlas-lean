@@ -13,15 +13,15 @@ Here $\nu_2(q-1)$ is the exponent of $2$ in $q-1$. The class of $X$ is nonzero f
 - [The Galois field with pⁿ elements](../../finite-field-existence.md), for the coefficient field.
 - [Monic irreducible polynomials](../../../../NumberTheory/function-fields/prime-factors-of-given-multiplicity-in-h-free-po/monic-irreducible.md), for the polynomial primes counted by degree.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md), for the class of $X$ modulo $(P)$.
+- [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md), for the class of $X$ modulo $(P)$.
 - [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md), in the unit group of the residue field.
-- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-order-integer-additive.md), for the meaning of $\nu_2$ at $q-1$.
+- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md), for the meaning of $\nu_2$ at $q-1$.
 
 ## Proof depends on
 
 - [A finite subgroup of the units of an integral domain is cyclic](../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md), applied to the multiplicative groups of finite fields.
 - [Finite subgroups of a cyclic group are determined by their orders](../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroups-of-cyclic-group-determined-by-order.md), for the subgroup of odd order whose index is a power of two.
-- [Möbius inversion formula for divisor sums](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md), to count the elements of exact field degree.
+- [Möbius inversion formula for divisor sums](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md), to count the elements of exact field degree.
 - Ballot uses the root/minimal-polynomial correspondence in Lemma 4.1 (p. 49), the degree count for all monic irreducibles recalled on that page, and the odd-index valuation identity in Lemma 2.5 (p. 46).
 
 ## Expansion

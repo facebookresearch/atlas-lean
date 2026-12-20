@@ -16,7 +16,7 @@ The proof has two independent parts: [RECOGNITION OF INTERVAL FILAMENT GRAPHS be
 - [RECOGNITION OF INTERVAL FILAMENT GRAPHS belongs to NP](part-03/interval-filament-graph-recognition-mem.md)
 - [SAT reduces to RECOGNITION OF INTERVAL FILAMENT GRAPHS](part-03/sat-dec-poly-many-one-red-interval-filam.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/matrix-multiplication-exponent/stothers-davie2013-upper.md"}], "id": "af_dcac45b3f8171f83f2a7ed47", "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted.stothersDavie2013Upper"}}]}

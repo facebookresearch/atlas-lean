@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/crossings/russo-seymour-welsh-theory/elementary-box-crossing-bounds-on/sqrt-trick.md"}], "id": "af_f09797b19f0b91f63438661c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.RSW.BoxCrossing.sqrt_trick"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/polytopes-simplicial-complexes/cyclic-polytopes/finrank-direction-cyclic-simplex.md"}], "id": "af_094c9fa71d83fe7a2db753f6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Polytope.finrank_direction_cyclicSimplex"}}]}

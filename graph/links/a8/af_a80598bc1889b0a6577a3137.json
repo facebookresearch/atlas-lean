@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-genetics/moran-model/stein-method-approximations-in-population-genetics/dobler-beta-const.md"}], "id": "af_a80598bc1889b0a6577a3137", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.MoranBetaApproximationWanted.doblerBetaConst"}}]}

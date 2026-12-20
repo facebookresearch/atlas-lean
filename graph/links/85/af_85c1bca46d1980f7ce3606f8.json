@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/repdigits-reverse-multiples/reverse-multiples/is-reverse-divisor-iff.md"}], "id": "af_85c1bca46d1980f7ce3606f8", "object": [{"location": {"declaration": "MathlibExt.NumberTheory.Digits.ReverseDivisorWanted.isReverseDivisor_iff"}}]}

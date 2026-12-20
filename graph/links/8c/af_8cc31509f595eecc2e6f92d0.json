@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/discrete-geometry/part-04/rigidity-of-bar-joint-frameworks/dist-eq-of-mem-affine-span.md"}], "id": "af_8cc31509f595eecc2e6f92d0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Geometry.Rigidity.dist_eq_of_mem_affineSpan"}}]}

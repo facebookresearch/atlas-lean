@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/propositional-proof-complexity/mem-tautology-language-iff.md"}], "id": "af_ea46b664684d6a7b8d32835a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.mem_tautologyLanguage_iff"}}]}
