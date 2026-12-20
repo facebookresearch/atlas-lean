@@ -55,9 +55,12 @@ private theorem divpass (b c r : Nat) (xs : List Nat) (hc : 0 < c) (hr : r < c)
       dsimp [t] at mult eq ⊢; nlinarith only [mult,eq]
 
 /-- **Collect target digits, least significant first.**
-One pass emits its remainder and reuses the quotient for the next pass. Stop once every
-quotient digit is zero. Zero therefore emits a single zero digit, even for empty source
-input. Fuel counts full source-width passes, not arithmetic on arbitrary-size integers.
+`digits b c k w` runs at most `k` passes. One pass emits its remainder and reuses the
+quotient for the next pass; once every quotient digit is zero, it returns the emitted digits.
+With zero passes available it returns `none` without examining the input, and if the passes
+run out before the quotient becomes zero the result is `none`, with no partial result. With at
+least one pass available, zero (including empty source input) emits a single zero digit. Fuel
+counts full source-width passes, not arithmetic on arbitrary-size integers.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 1 exercises, Exercise 17(a), p. 35,
