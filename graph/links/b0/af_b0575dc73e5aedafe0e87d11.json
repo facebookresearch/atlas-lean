@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/quantum-algorithms/quantum-query-oracle/query-oracle-apply.md"}], "id": "af_b0575dc73e5aedafe0e87d11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Quantum.queryOracle_apply"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/closed-combinatorial-surface-meshes/flip-step-fun.md"}], "id": "af_c046d08eada621fd17c4da9d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.SurfaceMesh.flipStepFun"}}]}

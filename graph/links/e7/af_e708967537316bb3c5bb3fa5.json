@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/vickrey-clarke-groves-mechanisms/univ-eq.md"}], "id": "af_e708967537316bb3c5bb3fa5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Economics.MechanismDesign.TwoBidderReserve.Value.univ_eq"}}]}

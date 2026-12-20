@@ -17,13 +17,13 @@ $$
 
 - [Reflection coupling of isotropic Gaussian proposals](reflection-coupling-for-gaussian-proposals.md)
 - [General-state maximal coupling construction](general-state-maximal-coupling-construction.md)
-- [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
 - [Reflection coupling of isotropic Gaussian proposals](reflection-coupling-for-gaussian-proposals.md)
 - [General-state maximal coupling construction](general-state-maximal-coupling-construction.md)
-- [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Sources
 

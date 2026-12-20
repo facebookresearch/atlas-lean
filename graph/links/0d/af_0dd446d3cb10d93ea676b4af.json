@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-01/cif-eq-rpow.md"}], "id": "af_0dd446d3cb10d93ea676b4af", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGray.IsPropSubdistHazards.cif_eq_rpow"}}]}

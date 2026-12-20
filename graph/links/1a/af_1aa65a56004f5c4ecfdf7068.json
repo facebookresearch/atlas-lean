@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/standard/summable-sequence-equiv-right-inner.md"}], "id": "af_1aa65a56004f5c4ecfdf7068", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.Right.Standard.summableSequenceEquiv_rightInner"}}]}

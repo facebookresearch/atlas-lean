@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/moments/variances-and-covariances/centering-and-variance-of-finite-sums/normalized-centered-sum.md"}], "id": "af_62ff38fce121bf49a634b66e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.FiniteFamily.normalizedCenteredSum"}}]}

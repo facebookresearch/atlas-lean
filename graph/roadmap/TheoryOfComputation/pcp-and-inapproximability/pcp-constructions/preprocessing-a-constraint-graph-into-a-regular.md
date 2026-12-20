@@ -20,7 +20,7 @@ factor.
 
 ## Proof depends on
 
-- [Expander mixing lemma](../../../GraphTheory/graph-families-and-operations/expander-graphs/expander-mixing-lemma.md)
+- [Expander mixing lemma](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/expander-mixing-lemma.md)
 
 ## Sources
 

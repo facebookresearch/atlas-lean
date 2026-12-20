@@ -29,7 +29,7 @@ One invariant level alone could have probability zero. Instead look at the open 
 
 - [Points on a confocal caustic of an ellipse](on-caustic.md)
 - [Parametrising an ellipse](ellipse-point.md)
-- [Ergodicity and trivial invariant events](../../not-yet-classified/ergodic-structure/ergodic-iff-invariants-trivial.md)
+- [Ergodicity and trivial invariant events](../../ergodic-theory/ergodic-structure/ergodic-iff-invariants-trivial.md)
 
 ## Expansion
 

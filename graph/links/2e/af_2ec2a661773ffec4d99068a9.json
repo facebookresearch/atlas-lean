@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/bayesian-statistics/indian-buffet-process/sum-ones-count-factorial-div.md"}], "id": "af_2ec2a661773ffec4d99068a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.IndianBuffet.sum_onesCount_factorial_div"}}]}

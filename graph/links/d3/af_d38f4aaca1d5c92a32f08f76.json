@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/algebraic-graph-theory/graph-spectra/godsil-mckay-switching/is-godsil-mc-kay-partition.md"}], "id": "af_d38f4aaca1d5c92a32f08f76", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "SimpleGraph.IsGodsilMcKayPartition"}}]}

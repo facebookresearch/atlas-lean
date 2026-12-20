@@ -1,0 +1,66 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# THREE-PROCESSOR OPEN-SHOP SCHEDULING is NP-complete
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [SS14] OPEN-SHOP SCHEDULING, comment:
+remains NP-complete if `m = 3`;
+T. Gonzalez and S. Sahni, "Open shop scheduling to minimize finish time", Journal of the ACM 23
+(1976), 665-679, doi:10.1145/321978.321985.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorOpenShopSchedulingDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.ThreeProcessorOpenShopScheduling
+
+/-!
+# THREE-PROCESSOR OPEN-SHOP SCHEDULING is NP-complete
+
+INSTANCE: `m = 3` processors, a set `J` of jobs, each job `j ∈ J` consisting of 3 tasks
+`t_1[j], t_2[j], t_3[j]` (with `t_i[j]` to be executed by processor `i`), a length
+`l(t) ∈ ℤ₀⁺` for each such task `t`, and an overall deadline `D ∈ ℤ⁺`. QUESTION: is there an
+open-shop schedule for `J` that meets the deadline, i.e., a collection of one-processor schedules
+`σ_i : J → ℤ₀⁺`, `1 ≤ i ≤ 3`, such that `σ_i(j) > σ_i(k)` implies `σ_i(j) ≥ σ_i(k) + l(t_i[k])`,
+such that for each `j ∈ J` the intervals `[σ_i(j), σ_i(j) + l(t_i[j]))` are all disjoint, and
+such that `σ_i(j) + l(t_i[j]) ≤ D` for `1 ≤ i ≤ 3`, `1 ≤ j ≤ |J|`?
+
+This is the restriction of OPEN-SHOP SCHEDULING
+(`CSLibExt.Complexity.NPComplete.OpenShopSchedulingDefs`) to `m = 3`. The instance type, the
+parent well-formedness condition and the question are that module's
+(`OpenShopScheduling.OpenShopSchedulingInstance`, `NoWaitFlowShopScheduling.WellFormed`,
+`OpenShopScheduling.OpenShopSchedulingFeasible`); the restriction is added to `WellFormed`.
+Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.ThreeProcessorOpenShopSchedulingMemNP`. This module states the
+remaining polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+-/
+
+/-- **SAT reduces to THREE-PROCESSOR OPEN-SHOP SCHEDULING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS14], comment; Gonzalez and
+Sahni (1976). -/
+public theorem_wanted satDec_polyManyOneRed_threeProcessorOpenShopScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeProcessorOpenShopSchedulingDec
+
+end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorOpenShopScheduling

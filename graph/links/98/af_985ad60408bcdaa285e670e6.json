@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/partially-ordered-sets/order-polynomials/order-polynomial-value-eq-sum.md"}], "id": "af_985ad60408bcdaa285e670e6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Poset.OrderPolynomial.orderPolynomialValue_eq_sum"}}]}

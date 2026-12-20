@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/reaction-networks-with-real-exponents/is-weakly-reversible.md"}], "id": "af_9f51bd498a18782ac64f1212", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Dynamics.RealExponentNetwork.IsWeaklyReversible"}}]}

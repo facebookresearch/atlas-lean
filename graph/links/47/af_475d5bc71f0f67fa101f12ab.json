@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/exists-two-way-na-of-is-regular.md"}], "id": "af_475d5bc71f0f67fa101f12ab", "object": [{"location": {"declaration": "Cslib.Automata.exists_twoWayNA_of_isRegular"}}]}

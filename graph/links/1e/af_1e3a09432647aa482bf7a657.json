@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/cond-interim-mul-marginal-eq-sum.md"}], "id": "af_1e3a09432647aa482bf7a657", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.BayesianGame.condInterim_mul_marginal_eq_sum"}}]}

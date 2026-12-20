@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computational-complexity/decision-trees-and-query-complexity/revealment/depth.md"}], "id": "af_17e0f8cc6daadf670bd44d1b", "extensions": {"org.atlas-wiki": {"from": "docstring", "duplicates": ["StatMech.OSSS.DecisionTree.depth"]}}, "object": [{"location": {"declaration": "StatMech.OSSS.Revealment.depth"}}]}
