@@ -88,9 +88,10 @@ private lemma rationalWitness {n q : ℕ} {D N a b : ℤ} (h : IsUnit (q : ZMod 
     _ = _ := by rw [V]; ring
 
 /-- **Two integral Pell obstructions persist despite solvability at every modulus.**
-The forms of radicands $37$ and $194$ do not represent respectively $11$ and $-1$ over
-the integers. Each conic has two rational points whose denominators are coprime; together
-they give solutions at every integer modulus, even when neither denominator is invertible.
+The equation $x^2-37y^2=11$ has no integer solution, and neither has $x^2-194y^2=-1$. The
+rational points $(9/2,1/2)$ and $(32/3,5/3)$ satisfy $x^2-37y^2=11$, and $(13/5,1/5)$ and
+$(5/13,1/13)$ satisfy $x^2-194y^2=-1$. For every natural number $m\ge 2$, each of the
+congruences $x^2-37y^2\equiv 11$ and $x^2-194y^2\equiv -1 \pmod m$ has a solution.
 
 Source: K. Conrad, [*Pell’s equation, II*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/pelleqn2.pdf),
 Examples 4.5–4.6 and the discussion after Example 4.8, pp. 9–10. The prime-power assembly
