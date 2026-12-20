@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/of-real-exp-cpow.md"}], "id": "af_46d4543126496c6fd727ab47", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.MellinInversePowerOfLinear.ofReal_exp_cpow"}}]}

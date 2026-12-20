@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/composition-of-binary-quadratic-forms/mul-fst-div-snd.md"}], "id": "af_19d46cae34db37a9aa58b3f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BinaryQuadraticForm.ProperlyEquivalent.mul_fst_div_snd"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/binomial-coefficients/integral-factorial-ratios/gcd-sum-quadratic-form-on-integer-multisets/gcd-norm-pair.md"}], "id": "af_8dd8356a67368e95a6f36e51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Multiset.gcdNorm_pair"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/adiabatic-evolution/has-eigenvalue-ground-energy.md"}], "id": "af_ed593ea1de5fd7935bf34bfa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.QuantumAdiabaticEvolution.hasEigenvalue_groundEnergy"}}]}

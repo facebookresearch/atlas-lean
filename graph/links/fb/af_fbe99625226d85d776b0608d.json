@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/grothendieck-topologies/l-adic-cohomology/ell-adic-cohomology/scalar-coefficient.md"}], "id": "af_fbe99625226d85d776b0608d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.EllAdicCohomology.scalarCoefficient"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/simplicial-group-upper-horn-correction/horn-filler.md"}], "id": "af_2feb8c09f2e0ef2fb8e1c084", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SSet.SimplicialGroupHorn.hornFiller"}}]}

@@ -12,3 +12,4 @@ The orthogonal product puts two spaces with forms side by side so that they do n
 - [Evaluation of an orthogonal product](prod-apply.md): evaluation formula
 - [Nondegeneracy of an orthogonal product](nondegenerate-prod-iff.md): nondegeneracy splits over the factors
 - [Dual submodule of an orthogonal product](dual-submodule-prod.md): dual submodules split over the factors
+- [Adding values from two independent factors](adding-values-from-two-independent-factors.md): For quadratic forms obtained by diagonal evaluation of bilinear forms, this gives the diagonal evaluation of their orthogonal product; the quadratic-map construction also allows a common module-valued target.

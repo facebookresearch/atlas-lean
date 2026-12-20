@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/higher-categories/constructions-of-bicategories/the-terminal-bicategory-and-canonical-point-pseu/normal-functor.md"}], "id": "af_163c7f8d96720e9e431e69bf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Gurski.UnitBicategory.normalFunctor"}}]}

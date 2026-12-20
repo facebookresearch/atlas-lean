@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/orbit-winding-separates/osp-orbit-winds-bd-edge-of-match.md"}], "id": "af_23e4aa8a8e748ed095211889", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.osp_orbitWindsBdEdge_of_match"}}]}

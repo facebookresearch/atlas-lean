@@ -24,7 +24,7 @@ The improved error term in the second case compensates for the possible loss in 
 estimate gives $\psi(x; q, a) \gg x / \varphi(q)$, respectively $\gg \varepsilon x / \varphi(q)$, when $x$ is
 a large enough power of $q$, and with it Linnik's theorem: every primitive residue class modulo $q$
 contains a prime $p \le C' q^{L}$ for absolute constants $C'$ and $L$;
-[Linnik's theorem with exponent 5.2 (Xylouris)](../../primes-primality/primality-tests-pseudoprimes/carmichael-numbers/exists-prime-mod-eq-le-rpow-five-point-t.md)
+[Linnik's theorem with exponent 5.2 (Xylouris)](../../primes-primality/primality-tests-pseudoprimes/pseudoprimes-and-carmichael-numbers/carmichael-numbers/exists-prime-mod-eq-le-rpow-five-point-t.md)
 fixes $L = 5.2$.
 
 The proof rests on the log-free truncated explicit formula, together with the zero-free region at a

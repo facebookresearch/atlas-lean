@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/stable-marriage-problem/irrefl.md"}], "id": "af_7f4b0c119bd65da52642363f", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matching.GaleShapley.StrictTotalOrder.irrefl"}}]}

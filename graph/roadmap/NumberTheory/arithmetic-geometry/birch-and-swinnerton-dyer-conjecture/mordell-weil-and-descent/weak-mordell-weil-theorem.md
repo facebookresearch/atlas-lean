@@ -20,16 +20,16 @@ Because $\operatorname{Sel}^{(n)}(E/K)$ is finite for every $n \ge 1$, the quoti
 
 ## Depends on
 
-- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/mordell-weil.md), for the finitely generated group $E(K)$
+- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/mordell-weil.md), for the finitely generated group $E(K)$
 
 ## Proof depends on
 
-- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/mordell-weil.md), since $G / nG$ is finite for every finitely generated abelian group $G$
+- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/mordell-weil.md), since $G / nG$ is finite for every finitely generated abelian group $G$
 
 ## Informally uses
 
-- [Kummer Map Selmer](../../../../AlgebraicGeometry/elliptic-curves/the-selmer-group-of-an-elliptic-curve/kummer-map-selmer.md), for the Kummer homomorphism into the $n$-Selmer group
-- [Ker kummer Map Selmer](../../../../AlgebraicGeometry/elliptic-curves/the-selmer-group-of-an-elliptic-curve/ker-kummer-map-selmer.md), showing that the kernel of the Kummer map into $\operatorname{Sel}^{(n)}(E/K)$ is $nE(K)$
+- [Kummer Map Selmer](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/the-selmer-group-of-an-elliptic-curve/kummer-map-selmer.md), for the Kummer homomorphism into the $n$-Selmer group
+- [Ker kummer Map Selmer](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/the-selmer-group-of-an-elliptic-curve/ker-kummer-map-selmer.md), showing that the kernel of the Kummer map into $\operatorname{Sel}^{(n)}(E/K)$ is $nE(K)$
 - [Finiteness of the n-Selmer group of an elliptic curve](finiteness-of-elliptic-selmer-group.md), giving finiteness of $\operatorname{Sel}^{(n)}(E/K)$, the classical route
 
 ## Sources

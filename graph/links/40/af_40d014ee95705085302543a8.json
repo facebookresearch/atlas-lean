@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-gaps-short-intervals/exists-is-vpramanujan-number-prime-eq.md"}], "id": "af_40d014ee95705085302543a8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.exists_isVPRamanujanNumber_prime_eq"}}]}

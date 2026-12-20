@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# PARTITION INTO PERFECT MATCHINGS with K = 2 is NP-complete
+# NP membership of PARTITION INTO PERFECT MATCHINGS with K = 2
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -22,7 +22,6 @@ doi:10.1007/s00224-025-10221-2.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsTwoDefs
 
@@ -30,11 +29,8 @@ public import CSLibExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsTwoDef
 
 namespace MetaMathlibExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsTwo
 
-open MetaMathlibExt.Complexity.NPComplete.PartitionIntoPerfectMatchings
-  (PartitionIntoPerfectMatchingsInstance PartitionIntoPerfectMatchingsFeasible)
-
 /-!
-# PARTITION INTO PERFECT MATCHINGS with K = 2 is NP-complete
+# NP membership of PARTITION INTO PERFECT MATCHINGS with K = 2
 
 INSTANCE: a graph `G = (V, E)` (with `2 ≤ |V|`). QUESTION: can the vertices of `G` be
 partitioned into `k ≤ 2` disjoint sets `V₁, …, V_k` such that, for `1 ≤ i ≤ k`, the subgraph
@@ -46,31 +42,21 @@ Demaine, Karntikoon and Pitimanaaree call the `K = 2` problem 2-COLORABLE PERFEC
 (colour the vertices with two colours so that each vertex has exactly one neighbour of its own
 colour) and record that Schaefer proved it NP-complete in general graphs.
 
-The instance, the graph and the question are those of `PartitionIntoPerfectMatchingsWanted`,
+The instance, the graph and the question are those of `PartitionIntoPerfectMatchingsDefs`,
 reused unchanged; the restriction adds to the parent's well-formedness (simple edge list,
-`0 < K ≤ |V|`) that the bound in the instance is `2`, as in `FixedKColorabilityWanted`.
+`0 < K ≤ |V|`) that the bound in the instance is `2`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction
+from SAT is proved in `CSLibExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsTwoHardness`.
 -/
 
 /-- **PARTITION INTO PERFECT MATCHINGS with `K = 2` belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted partitionIntoPerfectMatchingsTwo_mem_NP :
     partitionIntoPerfectMatchingsTwoDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to PARTITION INTO PERFECT MATCHINGS with `K = 2`.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT16], comment; Schaefer (1978);
-Demaine, Karntikoon and Pitimanaaree (2025). -/
-public theorem_wanted satDec_polyManyOneRed_partitionIntoPerfectMatchingsTwo :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec partitionIntoPerfectMatchingsTwoDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsTwo
