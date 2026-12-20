@@ -21,7 +21,8 @@ At a given cube input, fixing coordinate $i$ improves the worst completion score
 all-adverse baseline by $|w_i|+w_i x_i$. For every budget up to the dimension the greatest
 score guaranteed by revealing that many bits is attained by retaining the largest such
 gains. A positive decision (ties accepted) can be certified within budget exactly when that
-guaranteed score is nonnegative. An omitted larger gain certifies strict suboptimality.
+guaranteed score is nonnegative. There is a maximizing set of size $k$ in which every
+retained gain is at least every omitted gain.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.2, p. 61, asks for threshold representations of basic Boolean
