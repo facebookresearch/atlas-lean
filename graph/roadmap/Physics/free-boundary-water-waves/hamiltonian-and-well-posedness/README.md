@@ -13,6 +13,8 @@ The irrotational free-boundary Euler water-wave system, the Dirichlet–Neumann 
 - [Strip-separation condition for a free-surface fluid domain](surface-strip-separation-condition.md)
 - [Mean curvature of a water-wave surface](mean-curvature-of-a-water-wave-surface.md)
 - [Water-wave Cauchy problem with unit surface tension](unit-surface-tension-water-wave-cauchy-problem.md)
+- [Sobolev norms for water-wave states and their differences](water-wave-pair-and-difference-norms.md)
+- [Good unknown for a difference of water-wave solutions](good-unknown-for-water-wave-differences.md)
 - [Uniqueness for water waves with unit surface tension](unit-surface-tension-water-wave-uniqueness.md)
 - [Local well-posedness for water waves with unit surface tension](unit-surface-tension-water-wave-local-well-posedness.md)
 - [Local well-posedness for gravity–capillary water waves](capillary-gravity-water-wave-local-well-posedness.md)
