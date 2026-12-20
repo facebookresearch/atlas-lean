@@ -15,13 +15,13 @@ where the inequalities are componentwise. Only the initial state is restricted b
 ## Depends on
 
 - [Two-piece linear integer loops](two-piece-linear-integer-loops.md)
-- [Rational polyhedron](is-rational-polyhedron.md)
-- [Integer points](integer-points.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Rational polyhedron](../is-rational-polyhedron.md)
+- [Integer points](../integer-points.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Expansion
 
