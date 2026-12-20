@@ -22,8 +22,9 @@ For $i\in S$, split the nonnegative coordinate derivative according to the two s
 $\chi_{S\setminus\{i\}}$. Its two masses have sum $\widehat f(\{i\})$ and difference
 $\widehat f(S)$. Twice the smaller mass is the gap to $|\widehat f(S)|$, which vanishes
 exactly when one mass is zero. A maximum absolute coefficient has degree at most one. For
-a sign table with positive singleton coefficient $a$, at most $1/a$ labels containing the
-coordinate attain that magnitude.
+every monotone real-valued $f$ and coordinate $i$, put $a=\widehat f(\{i\})$ and let $N_i$
+count the sets $S$ containing $i$ with $|\widehat f(S)|=a$; then $N_i a^2\le\mathrm{Inf}_i(f)$.
+If moreover $f$ takes only the values $\pm1$ and $a>0$, then $N_i\le 1/a$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.10, p. 86, asks for singleton domination of nonconstant
