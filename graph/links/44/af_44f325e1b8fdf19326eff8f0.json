@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/topological-groups/continuous-general-linear-groups-and-kernel-comm/prod-continuous-mul-equiv-apply-snd.md"}], "id": "af_44f325e1b8fdf19326eff8f0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.GeneralLinearGroup.prodContinuousMulEquiv_apply_snd"}}]}

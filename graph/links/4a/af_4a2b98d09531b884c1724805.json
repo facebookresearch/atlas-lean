@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/pcp-and-inapproximability/pcp-verifiers-and-local-tests/separates.md"}], "id": "af_4a2b98d09531b884c1724805", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.BooleanGapTwoCSP.separates"}}]}

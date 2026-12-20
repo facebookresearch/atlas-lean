@@ -26,9 +26,9 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [LaSalle's invariance principle](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lasalle-s-invariance-principle/lasalle-invariant.md)
+- [LaSalle's invariance principle](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/lasalle-s-invariance-principle/lasalle-invariant.md)
 - [Threshold theorem, instability half, spectral form](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-jacobian-of-one-lt-r0.md)
-- [Lyapunov's indirect method, instability](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md)
+- [Lyapunov's indirect method, instability](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md)
 
 ## Remarks
 

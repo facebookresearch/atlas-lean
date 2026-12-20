@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/homological-algebra/resolutions-and-derived-functors/ext-and-tor/ext-from-a-projective-presentation/lifted-hom.md"}], "id": "af_48c6c1a1da9b2f55cbb863ac", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.liftedHom"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-ramsey-theory/graph-ramsey-numbers/exists-not-is-contained-of-choose-mul-lt.md"}], "id": "af_ca022b9a6e56c067c6341b17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.RamseyErdosLowerBound.exists_not_isContained_of_choose_mul_lt"}}]}

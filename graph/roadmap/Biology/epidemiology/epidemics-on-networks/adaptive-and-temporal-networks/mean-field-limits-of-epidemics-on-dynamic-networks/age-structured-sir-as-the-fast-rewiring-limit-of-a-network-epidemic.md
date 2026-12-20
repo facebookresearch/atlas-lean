@@ -1,6 +1,6 @@
 # Age-structured SIR as the fast-rewiring limit of a network epidemic
 
-**Stochastic model.** $n$ individuals are partitioned into $m$ age groups $\mathcal A_1,\dots,\mathcal A_m$ with $|\mathcal A_i|$ proportional to $n$. Each ordered pair $(a,b)\in\mathcal A_i\times\mathcal A_j$ carries a directed contact edge that is re-drawn at the times of a rate-$\lambda^{(n)}$ Poisson process, existing after each redraw with probability $\rho_{ij}/n$ independently of the past (so mean degrees stay bounded). An infected node of group $j$ infects a susceptible neighbour of group $i$ at rate $B_{ij}$ along a present edge, and an infected node of group $i$ recovers at rate $\gamma_i$. Let $s_i^{(n)}(t),\beta_i^{(n)}(t)$ be the fractions of the population that are susceptible and infected members of group $i$.
+**Stochastic model.** $n$ individuals are partitioned into $m$ age groups $\mathcal A_1,\dots,\mathcal A_m$ with $|\mathcal A_i|$ proportional to $n$. Each ordered pair $(a,b)\in\mathcal A_i\times\mathcal A_j$ carries a directed contact edge that is re-drawn at the times of a rate-$\lambda^{(n)}$ Poisson process, existing after each redraw with probability $\rho_{ij}/n$ independently of the past (so mean degrees stay bounded); at time $0$ each edge is present independently with the same probability $\rho_{ij}/n$, independently of the initial epidemic state. An infected node of group $j$ infects a susceptible neighbour of group $i$ at rate $B_{ij}$ along a present edge, and an infected node of group $i$ recovers at rate $\gamma_i$. Let $s_i^{(n)}(t),\beta_i^{(n)}(t)$ be the fractions of the population that are susceptible and infected members of group $i$.
 
 **Mean-field ODE (age-structured SIR).** With $A_{ij}=\rho_{ij}B_{ij}$,
 
@@ -15,6 +15,8 @@ $$\frac{\rho_{ij}}n\Big(1-\frac{B_{ij}}{\lambda^{(n)}}\big(1-e^{-\lambda^{(n)}t}
 $$\lim_{n\to\infty}\mathbb E\Big[\big\|\big(s_i^{(n)}(t),\beta_i^{(n)}(t)\big)-\big(y_i(t),w_i(t)\big)\big\|_2^2\Big]=0,$$
 
 where $(y,w)$ solves the ODE with $y_i(0)=s_{i,0}$, $w_i(0)=\beta_{i,0}$.
+
+The source states the theorem for a fixed initial state. Its contact-probability proposition then fails at $t = 0$, where both of its bounds equal $\rho_{ij}/n$ while a fixed network has $\chi_{ij}\in\{0,1\}$, and its proof of the theorem rests on that proposition. The theorem above assumes independent initial contacts with the post-redraw probabilities.
 
 **Theorem (converse).** If instead $\lambda^{(n)}\to\lambda_\infty<\infty$ (with the same convergence of the initial fractions), there is no interval $[t_1,t_2]$ on which all $y_p,w_p$ stay positive and the network fractions converge in probability to the ODE solution uniformly in $t\in[t_1,t_2]$: for every such interval there are a group $q$ and an $\varepsilon_q>0$ with
 

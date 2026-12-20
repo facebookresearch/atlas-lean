@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/online-algorithms/marking-paging-algorithms/mark-run.md"}], "id": "af_232c6cf91fc43f03337440aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Online.MarkingPaging.markRun"}}]}

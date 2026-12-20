@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/rna-secondary-structure/mccaskill-partition-function-for-rna-folding/waterman-number-zero-eq-motzkin-number.md"}], "id": "af_009ed83327c896fbf9c461a1", "object": [{"location": {"declaration": "Cslib.Bioinformatics.RNA.PartitionFunction.watermanNumber_zero_eq_motzkinNumber"}}]}

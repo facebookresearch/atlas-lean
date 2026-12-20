@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/nominal-sets/perm-supp-eq-empty-iff.md"}], "id": "af_420bea70aed63b37a983044b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Nominal.permSupp_eq_empty_iff"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/native-gauss-manin-outputs/cochain-boundary.md"}], "id": "af_f9d92c294faeebe23c05b672", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.CategoryTheory.NativeGaussManinOutputs.cochainBoundary"}}]}

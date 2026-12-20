@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/shapley-value/shapley-formula-subadditive-pair.md"}], "id": "af_5711e82bc25f67d46248c411", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.ShapleyTwoPlayer.shapleyFormula_subadditivePair"}}]}

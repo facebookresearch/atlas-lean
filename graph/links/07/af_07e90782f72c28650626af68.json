@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/directed-union/is-iso-singular-homology-directed-open-c.md"}], "id": "af_07e90782f72c28650626af68", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "AlgebraicTopology.isIso_singularHomology_directedOpenCover"}}]}

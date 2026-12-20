@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/wavefront-alignment-algorithm/wavefront-complete.md"}], "id": "af_56ae82fb853fcef7761c513a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Wavefront.wavefront_complete"}}]}

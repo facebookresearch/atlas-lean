@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/integral-and-multiplication/toeplitz-operators-on-the-fock-space/coherent.md"}], "id": "af_8a9bae67a94d903bbc70e051", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.BergerCoburnHeatFlowWanted.coherent"}}]}

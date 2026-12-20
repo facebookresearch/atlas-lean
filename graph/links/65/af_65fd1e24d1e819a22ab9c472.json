@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/chain-complete.md"}], "id": "af_65fd1e24d1e819a22ab9c472", "object": [{"location": {"declaration": "Cslib.Complexity.Karp.chain_complete"}}]}
