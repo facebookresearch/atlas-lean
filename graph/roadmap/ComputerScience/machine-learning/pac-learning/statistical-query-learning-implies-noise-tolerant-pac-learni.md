@@ -15,7 +15,7 @@ prerequisites and links it under the dependency sections below:
 
 ## Depends on
 
-- [Efficient PAC learning of representation classes](computational-complexity-of-learning/efficient-pac-learning-of-representation-classes.md)
+- [Efficient PAC learnability of a representation class](computational-complexity-of-learning/efficient-pac-learnability-of-a-representation-class.md)
 
 ## Sources
 

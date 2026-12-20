@@ -18,7 +18,7 @@ A good expansion adds a page for each pending prerequisite below and links it un
 
 ## Depends on
 
-- [Efficient PAC learning of representation classes](efficient-pac-learning-of-representation-classes.md)
+- [Efficient PAC learnability of a representation class](efficient-pac-learnability-of-a-representation-class.md)
 
 ## Sources
 
