@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/potential-theory/subharmonic-functions/exists-ball-eq-of-is-max-on.md"}], "id": "af_8e856cc8dd61f259779ab94f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Complex.IsContinuousSubharmonicOn.exists_ball_eq_of_isMaxOn"}}]}

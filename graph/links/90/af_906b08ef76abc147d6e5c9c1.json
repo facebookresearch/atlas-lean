@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/varieties-and-projective-geometry/weighted-projective-charts/diagonal-action.md"}], "id": "af_906b08ef76abc147d6e5c9c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.WeightedProjectiveCharts.diagonalAction"}}]}

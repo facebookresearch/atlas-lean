@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/common-prior-peer-prediction/cond-law-eq-peer-posterior.md"}], "id": "af_66b1fa34e8437376ade4d84d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PeerPrediction.SignalModel.condLaw_eq_peerPosterior"}}]}

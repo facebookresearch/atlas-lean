@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/tumour-phylogenies-and-copy-number-evolution/reference-tour.md"}], "id": "af_5fe5bf6fe7642dbca964cec5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.AlternatingEulerianTours.IntervalAdjacencyGraph.referenceTour"}}]}

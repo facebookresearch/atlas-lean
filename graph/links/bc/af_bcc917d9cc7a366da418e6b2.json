@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/limits-and-colimits/cokernels-and-the-zero-arrow-adjunction/under-cokernel-adjunction.md"}], "id": "af_bcc917d9cc7a366da418e6b2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Limits.underCokernelAdjunction"}}]}

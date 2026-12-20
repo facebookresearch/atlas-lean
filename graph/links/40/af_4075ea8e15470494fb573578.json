@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/traversal-and-connectivity/adjacency-list/walk-transpose-iff.md"}], "id": "af_4075ea8e15470494fb573578", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.DirectedAdjacency.walk_transpose_iff"}}]}

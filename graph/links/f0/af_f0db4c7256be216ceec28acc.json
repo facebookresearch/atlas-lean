@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/thin-shell-conjecture/thin-shell-variance-constant-nonneg.md"}], "id": "af_f0db4c7256be216ceec28acc", "object": [{"location": {"declaration": "MathlibExt.Probability.ThinShell.thinShellVarianceConstant_nonneg"}}]}

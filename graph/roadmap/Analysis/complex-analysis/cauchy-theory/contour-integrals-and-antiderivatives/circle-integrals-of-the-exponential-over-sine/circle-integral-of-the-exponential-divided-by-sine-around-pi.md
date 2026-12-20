@@ -16,7 +16,7 @@ Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)
 ## Proof depends on
 
 - [Laurent coefficients from a log-modulus fibre](../../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficients-on-a-fibre.md): use the one-variable coefficient of degree $-1$ on the unit circle in $w=z-\pi$.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the derivatives in the Taylor expansion at $\pi$ all have value $e^\pi$ at its center.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): the derivatives in the Taylor expansion at $\pi$ all have value $e^\pi$ at its center.
 
 ## Expansion
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/tree-percolation/subcritical-no-fixed.md"}], "id": "af_d4a7cd56e39f17619c210278", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Percolation.subcritical_no_fixed"}}]}

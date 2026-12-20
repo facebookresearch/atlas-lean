@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/cell-and-tissue-dynamics/stem-cell-lineage-branching/clone-size-rate-matrix.md"}], "id": "af_ec28e84695ffa74739b1254c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.NeutralClonalDriftWanted.cloneSizeRateMatrix"}}]}

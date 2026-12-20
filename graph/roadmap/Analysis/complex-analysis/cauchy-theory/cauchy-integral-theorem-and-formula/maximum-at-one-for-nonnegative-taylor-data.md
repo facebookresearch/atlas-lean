@@ -15,7 +15,7 @@ Thus $1$ is a point where the maximum modulus is attained.
 
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): the closed unit disc is compact. Its open neighborhood therefore contains a closed concentric disc of radius $R>1$, so that the point $1$ is interior to the larger disc.
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](differentiable-on-has-f-power-series-on-ball.md): expand at zero on that larger disc. The expansion represents $f$ both at $z$ and at $1$, even for $|z|=1$.
-- [The divided differences at the base point are the Taylor coefficients](../isolated-singularities/iterate-dslope-self.md): the Taylor coefficients $c_n=f^{(n)}(0)/n!$ are nonnegative reals. Consequently the coefficient sum $\sum_n c_n$ is real and equals $f(1)$.
+- [The divided differences at the base point are the Taylor coefficients](../isolated-singularities-laurent-series-and-residues/isolated-singularities/iterate-dslope-self.md): the Taylor coefficients $c_n=f^{(n)}(0)/n!$ are nonnegative reals. Consequently the coefficient sum $\sum_n c_n$ is real and equals $f(1)$.
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): for each finite partial sum the triangle inequality gives $|\sum_{n=0}^N c_nz^n|\le\sum_{n=0}^N c_n|z|^n\le\sum_{n=0}^N c_n$. Passing to limits gives the estimate.
 
 ## Sources

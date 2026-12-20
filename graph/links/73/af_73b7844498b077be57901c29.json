@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/markov-chains/birth-death-processes/has-sum-immigration-death-law.md"}], "id": "af_73b7844498b077be57901c29", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ProbabilityTheory.hasSum_immigrationDeathLaw"}}]}

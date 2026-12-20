@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/origin-relabel-equivariance-for-merge-evaluators/mirror-merge-hi-cursor.md"}], "id": "af_05a802f7497129c1d667a672", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.mirrorMergeHiCursor"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/range-query-and-spatial-structures/range-tree/bounds-mem-to-list-of-ne-nil.md"}], "id": "af_03dae351902d6725a5c5a9fc", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RangeTree.bounds_mem_toList_of_ne_nil"}}]}

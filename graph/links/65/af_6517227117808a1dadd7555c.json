@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/bgw-secret-sharing-and-protocol-correctness/arith-op.md"}], "id": "af_6517227117808a1dadd7555c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Crypto.Protocols.BGW.ArithOp"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/emptiness-problem-for-linear-bounded-automata/length-fence-input.md"}], "id": "af_f9d893462cc5d986584ed6fa", "object": [{"location": {"declaration": "Cslib.Turing.SingleTapeTM.length_fenceInput"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/min-cost-flow-transcript-expression-cover/element-kind.md"}], "id": "af_b10d7f000b4f994347af797b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.EdgeMultisetWalk.ElementKind"}}]}

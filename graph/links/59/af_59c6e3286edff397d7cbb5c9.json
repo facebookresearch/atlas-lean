@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/enumerative-geometry/stable-maps-and-quasimaps/stable-map-numerical-classes/numerical-class.md"}], "id": "af_59c6e3286edff397d7cbb5c9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.StableMapNumericalClasses.NumericalClass"}}]}

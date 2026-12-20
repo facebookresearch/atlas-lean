@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/distribution-functions/gev-exceedance-eq-iff-return-level.md"}], "id": "af_64476192895aefadaf3d5a34", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "ProbabilityTheory.gev_exceedance_eq_iff_returnLevel"}}]}

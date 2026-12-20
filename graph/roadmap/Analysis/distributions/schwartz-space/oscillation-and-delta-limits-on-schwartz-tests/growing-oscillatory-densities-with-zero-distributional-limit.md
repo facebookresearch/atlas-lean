@@ -17,7 +17,7 @@ $$\lim_{n\to\infty} n^3\int_{\mathbb R}e^{inx}\varphi(x)\,dx=0.$$
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): four differentiations of the exponential supply four powers of $n$.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): four differentiations of the exponential supply four powers of $n$.
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate the derivative of $e^{inx}\varphi^{(j)}(x)$ on $[-R,R]$ for $j=0,1,2,3$. The endpoint products vanish as $R\to\infty$, and each test derivative through order four is integrable, by the weight-two Schwartz bounds outside $[-1,1]$ and continuity inside.
 - [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): after four integrations by parts the absolute value is at most $n^{-1}\int |\varphi^{(4)}|$.
 

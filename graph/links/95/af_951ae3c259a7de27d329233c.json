@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/percolation/phase-transition/exit-orbit-anchored-cycle/acc-unit-cell-has-left-support-face.md"}], "id": "af_951ae3c259a7de27d329233c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "StatMech.Lattice.acc_unitCell_hasLeftSupportFace"}}]}

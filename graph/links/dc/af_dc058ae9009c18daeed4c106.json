@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/is-totally-isotropic-iff-restrict-eq-zer.md"}], "id": "af_dc058ae9009c18daeed4c106", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LinearMap.BilinForm.isTotallyIsotropic_iff_restrict_eq_zero"}}]}
