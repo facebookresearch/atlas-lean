@@ -342,4 +342,470 @@ private lemma integrate {J : Current} (hs : Skew J) (hz : ∀ u, net J u = 0) :
     rw [← hs, ← grad_skew]
     fin_cases d <;> exact low _ _ _
 
+/-! ### Currents on the boundary -/
+
+variable {δ : ℝ} {F : Finset Site} {n : ℕ} {c : Fin (n + 3) → HoneycombVertex}
+
+-- Only the combinatorial boundary conditions of ValidDomain are needed. In particular,
+-- the argument does not require a separate topological separation theorem.
+private structure Rim (F : Finset Site) (c : Fin (n + 3) → V) : Prop where
+  inj : Function.Injective c
+  edge : ∀ i, ∃ d, step (c i) d = c (i + 1)
+  boundary : ∀ u d, (left u d ∈ F ∧ right u d ∉ F) ↔ ∃ i, c i = u ∧ c (i + 1) = step u d
+
+private lemma rim (hδ : 0 < δ) (hc : ValidDomain δ F n c) : Rim F c := by
+  obtain ⟨_, _, hi, he, hall⟩ := hc
+  refine ⟨hi, fun i => ?_, fun u d => ⟨fun h => ?_, ?_⟩⟩
+  · obtain ⟨_, _, h, _⟩ := he i
+    exact h.1
+  · exact hall _ _ _ _ ((sides hδ u d _ _).2 ⟨rfl, rfl⟩) h.1 h.2
+  · rintro ⟨i, rfl, hi'⟩
+    obtain ⟨s, t, h, hs, ht⟩ := he i
+    rw [hi', sides hδ] at h
+    exact ⟨h.1 ▸ hs, h.2 ▸ ht⟩
+
+private def out (c : Fin (n + 3) → V) (a : Fin (n + 3) → ℤ) (u v : V) : ℤ :=
+  ∑ i, if c i = u ∧ c (i + 1) = v then a i else 0
+
+private def along (c : Fin (n + 3) → V) (a : Fin (n + 3) → ℤ) : Current :=
+  fun u d => out c a u (step u d) - out c a (step u d) u
+
+private lemma along_skew (a : Fin (n + 3) → ℤ) : Skew (along c a) := by
+  intro u d
+  simp [along]
+
+private lemma Rim.out_eq (r : Rim F c) (a : Fin (n + 3) → ℤ) (i : Fin (n + 3)) :
+    out c a (c i) (c (i + 1)) = a i := by
+  simp [out, r.inj.eq_iff]
+
+private lemma Rim.out_zero (r : Rim F c) (a : Fin (n + 3) → ℤ) (u : V) (d : D)
+    (h : ¬ (left u d ∈ F ∧ right u d ∉ F)) : out c a u (step u d) = 0 := by
+  exact Finset.sum_eq_zero fun i _ => ite_eq_right (fun hi => h ((r.boundary u d).2 ⟨i, hi⟩))
+
+private lemma Rim.along_eq (r : Rim F c) (a : Fin (n + 3) → ℤ) {i : Fin (n + 3)}
+    {u : V} {d : D} (hu : c i = u) (hv : c (i + 1) = step u d) : along c a u d = a i := by
+  have h := (r.boundary u d).2 ⟨i, hu, hv⟩
+  have z := r.out_zero a (step u d) d (by rw [revLeft]; exact fun hh => h.2 hh.1)
+  rw [step_step] at z
+  rw [along, z, sub_zero, ← hv, ← hu, r.out_eq]
+
+private lemma Rim.along_zero (r : Rim F c) (a : Fin (n + 3) → ℤ) {u : V} {d : D}
+    (h : left u d ∈ F ↔ right u d ∈ F) : along c a u d = 0 := by
+  have z := r.out_zero a (step u d) d (by rw [revLeft, revRight]; tauto)
+  rw [step_step] at z
+  rw [along, z, r.out_zero _ _ _ (by tauto), sub_zero]
+
+private lemma sum_step (u v : V) (h : ∃ d, step u d = v) (x : ℤ) :
+    (∑ d : D, if v = step u d then x else 0) = x := by
+  obtain ⟨d, rfl⟩ := h
+  simp [(step_injective u).eq_iff]
+
+private lemma Rim.net_along (r : Rim F c) (a : Fin (n + 3) → ℤ) (u : V) :
+    net (along c a) u = (∑ i, if c i = u then a i else 0) -
+      ∑ i, if c (i + 1) = u then a i else 0 := by
+  simp only [net, along, out, Finset.sum_sub_distrib]
+  congr 1
+  · rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    by_cases h : c i = u
+    · subst u
+      simpa using sum_step _ _ (r.edge i) (a i)
+    · simp [h]
+  · rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    by_cases h : c (i + 1) = u
+    · subst u
+      obtain ⟨d, hd⟩ := r.edge i
+      simpa using sum_step (c (i + 1)) (c i) ⟨d, by rw [← hd, step_step]⟩ (a i)
+    · simp [h]
+
+private def pulse (s u : V) : ℤ := if s = u then 1 else 0
+private def initial (t i : Fin (n + 3)) : ℤ := if i.val < t.val then 1 else 0
+
+private lemma Rim.net_initial (r : Rim F c) (t : Fin (n + 3)) (u : V) :
+    net (along c (initial t)) u = pulse (c 0) u - pulse (c t) u := by
+  rw [r.net_along]
+  by_cases h : ∃ j, c j = u
+  · obtain ⟨j, rfl⟩ := h
+    simp only [pulse, r.inj.eq_iff, ← eq_sub_iff_add_eq, Finset.sum_ite_eq', Finset.mem_univ,
+      ↓reduceIte, initial]
+    by_cases hj : j = 0
+    · subst j
+      have hv : ((0 : Fin (n + 3)) - 1).val = n + 2 := by
+        rw [Fin.sub_def, Fin.val_zero, Fin.val_one]
+        exact Nat.mod_eq_of_lt (by omega : n + 2 < n + 3)
+      simp only [hv, Fin.ext_iff, Fin.val_zero]
+      split_ifs <;> omega
+    · rw [Fin.val_sub_one_of_ne_zero hj]
+      simp only [Fin.ext_iff, Fin.val_zero] at hj ⊢
+      split_ifs <;> omega
+  · push Not at h
+    simp [pulse, h]
+
+/-! ### Interface currents -/
+
+private def dye (F : Finset Site) (ω : Site → Bool) (s : Site) : ℤ :=
+  if s ∈ F ∧ ω s = true then 1 else 0
+
+private def flow (F : Finset Site) (c : Fin (n + 3) → V) (ω : Site → Bool)
+    (a : Fin (n + 3) → ℤ) : Current := grad (dye F ω) + along c a
+
+private lemma net_add (J K : Current) (u : V) : net (J + K) u = net J u + net K u := by
+  simp [net, Finset.sum_add_distrib]
+
+private lemma net_sub (J K : Current) (u : V) : net (J - K) u = net J u - net K u := by
+  simp [net, Finset.sum_sub_distrib]
+
+private lemma flow_skew (ω : Site → Bool) (a : Fin (n + 3) → ℤ) :
+    Skew (flow F c ω a) := by
+  intro u d
+  simp only [flow, Pi.add_apply]
+  rw [grad_skew, along_skew]
+  omega
+
+private lemma flow_net (ω : Site → Bool) (a : Fin (n + 3) → ℤ) (u : V) :
+    net (flow F c ω a) u = net (along c a) u := by
+  rw [flow, net_add, grad_net, zero_add]
+
+private lemma Rim.flow_bound (r : Rim F c) (ω : Site → Bool) {a : Fin (n + 3) → ℤ}
+    (ha : ∀ i, a i = 0 ∨ a i = 1) (u : V) (d : D) :
+    -1 ≤ flow F c ω a u d ∧ flow F c ω a u d ≤ 1 := by
+  have bound (v : V) (e : D) (hl : left v e ∈ F) (hr : right v e ∉ F) :
+      -1 ≤ flow F c ω a v e ∧ flow F c ω a v e ≤ 1 := by
+    obtain ⟨i, hi, hi'⟩ := (r.boundary _ _).1 ⟨hl, hr⟩
+    simp [flow, grad, dye, hr, r.along_eq a hi hi']
+    have := ha i
+    split_ifs <;> omega
+  by_cases h : left u d ∈ F ↔ right u d ∈ F
+  · simp only [flow, Pi.add_apply, grad, dye, r.along_zero a h]
+    split_ifs <;> omega
+  by_cases hl : left u d ∈ F
+  · exact bound _ _ hl (by tauto)
+  have ht := bound (step u d) d (by rw [revLeft]; tauto) (by rwa [revRight])
+  rw [flow_skew] at ht
+  omega
+
+private lemma Rim.outside (r : Rim F c) (ω : Site → Bool) (a : Fin (n + 3) → ℤ)
+    {u : V} {d : D} (hl : left u d ∉ F) (hr : right u d ∉ F) : flow F c ω a u d = 0 := by
+  simp [flow, grad, dye, hl, hr, r.along_zero a (show left u d ∈ F ↔ right u d ∈ F by tauto)]
+
+private lemma incidentPair {u : V} {s t : Site} (hs : s ∈ incidentSites u)
+    (ht : t ∈ incidentSites u) (hne : s ≠ t) :
+    ∃ d, (left u d = s ∧ right u d = t) ∨ (left u d = t ∧ right u d = s) := by
+  obtain ⟨x, y, b⟩ := u
+  cases b <;> simp only [incidentSites, Bool.false_eq_true, ↓reduceIte, Finset.mem_insert,
+    Finset.mem_singleton] at hs ht <;> rcases hs with rfl | rfl | rfl <;>
+    rcases ht with rfl | rfl | rfl <;>
+    first | exact (hne rfl).elim | simp [Fin.exists_fin_succ, right, left, step]
+
+private lemma mark_gap {u : V} (hm : AdmissibleMark F u) :
+    ∃ d, left u d ∉ F ∧ right u d ∉ F := by
+  have hc : (incidentSites u).card = 3 := by
+    obtain ⟨x, y, b⟩ := u
+    cases b <;> simp [incidentSites]
+  have hd : 1 < (incidentSites u \ F).card := by
+    unfold AdmissibleMark at hm
+    have := Finset.card_sdiff_add_card_inter (incidentSites u) F
+    omega
+  obtain ⟨s, hs, t, ht, hne⟩ := Finset.one_lt_card.mp hd
+  obtain ⟨hs, hsf⟩ := Finset.mem_sdiff.mp hs
+  obtain ⟨ht, htf⟩ := Finset.mem_sdiff.mp ht
+  obtain ⟨d, h | h⟩ := incidentPair hs ht hne <;> exact ⟨d, by simp [h.1, h.2, hsf, htf]⟩
+
+-- A non-branching current. At a regular vertex this follows from conservation and
+-- degree three; at each marked tip one of the three edges is entirely outside.
+private def Routed (J : Current) : Prop := ∀ u,
+  (∀ d, -1 ≤ J u d ∧ J u d ≤ 1) ∧
+  (net J u = 0 ∨ ((net J u = 1 ∨ net J u = -1) ∧ ∃ d, J u d = 0))
+
+private lemma Rim.routed (r : Rim F c) (ω : Site → Bool) {a : Fin (n + 3) → ℤ}
+    (ha : ∀ i, a i = 0 ∨ a i = 1)
+    (hm : ∀ u, net (along c a) u ≠ 0 → AdmissibleMark F u) : Routed (flow F c ω a) := by
+  intro u
+  refine ⟨r.flow_bound ω ha u, ?_⟩
+  rw [flow_net]
+  by_cases h : net (along c a) u = 0
+  · exact .inl h
+  obtain ⟨d, hl, hr⟩ := mark_gap (hm u h)
+  refine .inr ⟨?_, d, r.outside ω a hl hr⟩
+  rw [r.net_along] at h ⊢
+  by_cases hu : ∃ i, c i = u
+  · obtain ⟨i, rfl⟩ := hu
+    simp only [r.inj.eq_iff, ← eq_sub_iff_add_eq, Finset.sum_ite_eq', Finset.mem_univ,
+      ↓reduceIte] at h ⊢
+    have := ha i
+    have := ha (i - 1)
+    omega
+  · push Not at hu
+    simp [hu] at h
+
+/-! ### The component of a source -/
+
+private def Travel (J : Current) (u v : V) := ∃ d, step u d = v ∧ J u d = 1
+
+private lemma Routed.local_rule {J : Current} (h : Routed J) (u : V) (d e : D) :
+    (J u d = J u e → J u d ≠ 0 → d = e) ∧ (net J u = 1 → J u d ≠ -1) := by
+  obtain ⟨hb, hn⟩ := h u
+  have a := hb 0
+  have b := hb 1
+  have g := hb 2
+  simp only [net, Fin.sum_univ_three] at hn ⊢
+  have hs : -1 ≤ J u 0 + J u 1 + J u 2 ∧ J u 0 + J u 1 + J u 2 ≤ 1 := by
+    rcases hn with h | ⟨h, _⟩ <;> omega
+  have hz : J u 0 + J u 1 + J u 2 = 0 ∨ J u 0 = 0 ∨ J u 1 = 0 ∨ J u 2 = 0 := by
+    rcases hn with h | ⟨_, i, hi⟩
+    · exact .inl h
+    · fin_cases i
+      · exact .inr (.inl hi)
+      · exact .inr (.inr (.inl hi))
+      · exact .inr (.inr (.inr hi))
+  clear hn hb
+  fin_cases d <;> fin_cases e <;> simp <;> omega
+
+private lemma Routed.deterministic {J : Current} (h : Routed J) {u v w : V}
+    (hv : Travel J u v) (hw : Travel J u w) : v = w := by
+  obtain ⟨d, rfl, hd⟩ := hv
+  obtain ⟨e, rfl, he⟩ := hw
+  exact congrArg (step u) ((h.local_rule u d e).1 (hd.trans he.symm) (by omega))
+
+private def Reach (J : Current) (s : V) := Relation.ReflTransGen (Travel J) s
+
+private lemma Routed.no_entry {J : Current} (h : Routed J) (hs : Skew J) {s v : V}
+    (hv : Reach J s v) (hn : net J v = 1) : s = v := by
+  cases hv with
+  | refl => rfl
+  | @tail u _ _ he =>
+    obtain ⟨d, rfl, hd⟩ := he
+    exact ((h.local_rule _ d d).2 hn (by rw [hs, hd])).elim
+
+private lemma Routed.prev {J : Current} (h : Routed J) (hs : Skew J) {s u : V}
+    (hn : net J s = 1) (hu : Reach J s u) (d : D) (hd : J u d ≠ 0) :
+    Reach J s (step u d) := by
+  have hb := (h u).1 d
+  by_cases hp : J u d = 1
+  · exact Relation.ReflTransGen.tail hu ⟨d, rfl, hp⟩
+  have hm : J u d = -1 := by omega
+  cases hu with
+  | refl => exact ((h.local_rule _ d d).2 hn hm).elim
+  | @tail v _ hv he =>
+    obtain ⟨e, rfl, he⟩ := he
+    have eq := (h.local_rule (step v e) d e).1 (by rw [hm, hs, he]) hd
+    rwa [eq, step_step]
+
+private lemma Rim.component (r : Rim F c) (ω : Site → Bool) (a : Fin (n + 3) → ℤ)
+    (s : V) : ∃ S : Finset V, ∀ v, v ∈ S ↔ Reach (flow F c ω a) s v := by
+  classical
+  let corners (p : Site) : Finset V :=
+    {⟨p.1, p.2, false⟩, ⟨p.1 - 1, p.2, false⟩, ⟨p.1, p.2 - 1, false⟩,
+     ⟨p.1 - 1, p.2 - 1, true⟩, ⟨p.1 - 1, p.2, true⟩, ⟨p.1, p.2 - 1, true⟩}
+  have corner (v : V) (p : Site) (hp : p ∈ incidentSites v) : v ∈ corners p := by
+    obtain ⟨x, y, b⟩ := v
+    cases b <;>
+      simp only [incidentSites, Bool.false_eq_true, ↓reduceIte, Finset.mem_insert,
+        Finset.mem_singleton] at hp <;> rcases hp with rfl | rfl | rfl <;> simp [corners]
+  refine ⟨(insert s (F.biUnion corners)).filter (Reach (flow F c ω a) s), fun v => ?_⟩
+  rw [Finset.mem_filter, and_iff_right_iff_imp]
+  intro hv
+  cases hv with
+  | refl => simp
+  | @tail u _ _ he =>
+    obtain ⟨d, rfl, hd⟩ := he
+    refine Finset.mem_insert_of_mem (Finset.mem_biUnion.mpr ?_)
+    by_cases hl : left u d ∈ F
+    · exact ⟨_, hl, corner _ _ (Finset.mem_inter.mp ((common u d _).2 (.inl rfl))).2⟩
+    by_cases hr : right u d ∈ F
+    · exact ⟨_, hr, corner _ _ (Finset.mem_inter.mp ((common u d _).2 (.inr rfl))).2⟩
+    have := r.outside ω a hl hr
+    omega
+
+private lemma closed_component {J : Current} (h : Routed J) (hs : Skew J) {s : V}
+    (hn : net J s = 1) {S : Finset V} (hS : ∀ v, v ∈ S ↔ Reach J s v)
+    (v : V) (d : D) (hd : J v d ≠ 0) : step v d ∈ S ↔ v ∈ S := by
+  rw [hS, hS]
+  refine ⟨fun hv => ?_, fun hv => h.prev hs hn hv d hd⟩
+  simpa using h.prev hs hn hv d (by rw [hs]; exact neg_ne_zero.mpr hd)
+
+private lemma cancel_net (J : Current) (hs : Skew J) (S : Finset V)
+    (hc : ∀ u d, J u d ≠ 0 → (step u d ∈ S ↔ u ∈ S)) : (∑ u ∈ S, net J u) = 0 := by
+  unfold net
+  rw [Finset.sum_comm]
+  apply Finset.sum_eq_zero
+  intro d _
+  let T := S.filter fun u => J u d ≠ 0
+  have hT (u) (hu : u ∈ T) : step u d ∈ T := by
+    obtain ⟨hu, hd⟩ := Finset.mem_filter.mp hu
+    exact Finset.mem_filter.mpr ⟨(hc u d hd).2 hu, by rw [hs]; exact neg_ne_zero.mpr hd⟩
+  have h : (∑ u ∈ T, J u d) = ∑ u ∈ T, -J u d := by
+    refine Finset.sum_nbij' (step · d) (step · d) hT hT (fun _ _ => step_step ..)
+      (fun _ _ => step_step ..) ?_
+    intro u _
+    rw [hs, neg_neg]
+  rw [Finset.sum_neg_distrib] at h
+  have eq : (∑ u ∈ T, J u d) = ∑ u ∈ S, J u d := by
+    apply Finset.sum_subset (Finset.filter_subset _ _)
+    intro u hu hm
+    exact by_contra fun hn => hm (Finset.mem_filter.mpr ⟨hu, hn⟩)
+  omega
+
+private lemma sum_pulse (S : Finset V) (s : V) :
+    (∑ u ∈ S, pulse s u) = if s ∈ S then 1 else 0 := by simp [pulse]
+
+/-! ### Simple paths -/
+
+private def PathIn {α : Type} (R : α → α → Prop) (P : α → Prop) (x y : α) : Prop :=
+  ∃ l : List α, l.head? = some x ∧ l.getLast? = some y ∧ l.Nodup ∧ l.IsChain R ∧ ∀ z ∈ l, P z
+
+private lemma PathIn.start {α : Type} {R : α → α → Prop} {P : α → Prop} {x : α}
+    (hx : P x) : PathIn R P x x := ⟨[x], rfl, rfl, by simp, by simp, by simpa⟩
+
+private lemma PathIn.extend {α : Type} {R : α → α → Prop} {P : α → Prop} {x y z : α}
+    (h : PathIn R P x y) (he : R y z) (hz : P z) : PathIn R P x z := by
+  obtain ⟨l, hx, hy, hn, hc, hp⟩ := h
+  by_cases hm : z ∈ l
+  · obtain ⟨a, b, rfl⟩ := List.append_of_mem hm
+    rw [show a ++ z :: b = (a ++ [z]) ++ b by simp] at hx hn hc hp
+    rw [List.head?_append_of_ne_nil _ (by simp)] at hx
+    exact ⟨a ++ [z], hx, by simp, (List.nodup_append.mp hn).1, hc.left_of_append,
+      fun v hv => hp v (List.mem_append_left _ hv)⟩
+  have hl : l ≠ [] := by rintro rfl; contradiction
+  refine ⟨l ++ [z], by rwa [List.head?_append_of_ne_nil _ hl], by simp, ?_, ?_, ?_⟩
+  · rw [List.nodup_append_comm]
+    simp [hm, hn]
+  · exact hc.append (by simp) (by simpa [hy])
+  · intro v hv
+    rcases List.mem_append.mp hv with hv | hv
+    · exact hp v hv
+    · rwa [List.mem_singleton.mp hv]
+
+private lemma unique_chain {J : Current} (h : Routed J) {l m : List V} (hl : l.IsChain (Travel J))
+    (hm : m.IsChain (Travel J)) (nl : l.Nodup) (nm : m.Nodup) (hh : l.head? = m.head?)
+    (ht : l.getLast? = m.getLast?) : l = m := by
+  induction l generalizing m with
+  | nil => simpa using hh.symm
+  | cons u l ih =>
+    cases m with
+    | nil => contradiction
+    | cons v m =>
+      have huv : u = v := Option.some.inj hh
+      subst v
+      rw [List.nodup_cons] at nl nm
+      cases l <;> cases m
+      · rfl
+      · rw [List.getLast?_singleton, List.getLast?_cons_cons] at ht
+        exact (nm.1 (List.mem_of_getLast? ht.symm)).elim
+      · rw [List.getLast?_singleton, List.getLast?_cons_cons] at ht
+        exact (nl.1 (List.mem_of_getLast? ht)).elim
+      · rw [List.getLast?_cons_cons, List.getLast?_cons_cons] at ht
+        exact congrArg (List.cons u) (ih hl.tail hm.tail nl.2 nm.2
+          (congrArg some (h.deterministic hl.rel hm.rel)) ht)
+
+private lemma wire_rule (P Q B : Prop) [Decidable P] [Decidable Q] [Decidable B]
+    (s t : Bool) :
+    ((P ∨ Q) ∧ ¬ ((P ∧ s = true) ∨ (¬P ∧ B)) ∧ ((Q ∧ t = true) ∨ (¬Q ∧ B))) ↔
+      ((if Q ∧ t = true then 1 else 0 : ℤ) - (if P ∧ s = true then 1 else 0) +
+        ((if P ∧ ¬Q ∧ B then 1 else 0) - (if Q ∧ ¬P ∧ B then 1 else 0)) = 1) := by
+  by_cases p : P <;> by_cases q : Q <;> by_cases b : B <;> cases s <;> cases t <;>
+    norm_num [p, q, b]
+
+private lemma Rim.sep (r : Rim F c) (hδ : 0 < δ) (ω : Site → Bool) (k : Fin (n + 3)) :
+    SeparatingEdge δ F n c k ω = Travel (flow F c ω (initial k)) := by
+  classical
+  funext u v
+  apply propext
+  suffices key : ∀ d, SeparatingEdge δ F n c k ω u (step u d) ↔
+      flow F c ω (initial k) u d = 1 by
+    constructor
+    · rintro h
+      obtain ⟨s, t, e, _⟩ := id h
+      obtain ⟨d, rfl⟩ := e.1
+      exact ⟨d, rfl, (key d).1 h⟩
+    · rintro ⟨d, rfl, h⟩
+      exact (key d).2 h
+  intro d
+  have sep : SeparatingEdge δ F n c k ω u (step u d) ↔
+      (left u d ∈ F ∨ right u d ∈ F) ∧ ¬ BlackSide F n c k ω u (step u d) (left u d) ∧
+        BlackSide F n c k ω u (step u d) (right u d) := by
+    constructor
+    · rintro ⟨s, t, h, hst⟩
+      obtain ⟨rfl, rfl⟩ := (sides hδ u d s t).1 h
+      exact hst
+    · exact fun h => ⟨_, _, (sides hδ u d _ _).2 ⟨rfl, rfl⟩, h⟩
+  rw [sep]
+  have value (v : V) (e : D) : out c (initial k) v (step v e) =
+      if left v e ∈ F ∧ right v e ∉ F ∧ BlackBoundaryEdge n c k v (step v e) then 1 else 0 := by
+    classical
+    by_cases h : left v e ∈ F ∧ right v e ∉ F
+    · obtain ⟨i, hi, hi'⟩ := (r.boundary _ _).1 h
+      have hf : ¬ ∃ j, c j = step v e ∧ c (j + 1) = v := by
+        have hh := r.boundary (step v e) e
+        rw [step_step, revLeft, revRight] at hh
+        exact fun hx => h.2 (hh.mpr hx).1
+      have eq : BlackBoundaryEdge n c k v (step v e) ↔ i.val < k.val := by
+        constructor
+        · rintro ⟨j, hj, he | he⟩
+          · rwa [r.inj (he.1.trans hi.symm)] at hj
+          · exact (hf ⟨j, he⟩).elim
+        · exact fun ht => ⟨i, ht, .inl ⟨hi, hi'⟩⟩
+      simp only [eq, h.1, h.2, not_false_eq_true, true_and]
+      rw [← hi', ← hi, r.out_eq]
+      rfl
+    · rw [r.out_zero _ _ _ h, ite_eq_right (by tauto)]
+  have b : BlackBoundaryEdge n c k (step u d) u ↔ BlackBoundaryEdge n c k u (step u d) := by
+    simp only [BlackBoundaryEdge, or_comm]
+  have hv := value (step u d) d
+  rw [revRight, revLeft, step_step, b] at hv
+  simp only [flow, Pi.add_apply, grad, along, value u d, hv, BlackSide, dye]
+  exact wire_rule _ _ _ _ _
+
+private lemma explore (r : Rim F c) (hδ : 0 < δ) (k : Fin (n + 3)) (hk : k ≠ 0)
+    (h0 : AdmissibleMark F (c 0)) (ht : AdmissibleMark F (c k)) (ω : Site → Bool) :
+    ∃! l, IsExploration δ F n c k ω l := by
+  let J := flow F c ω (initial k)
+  have hs : Skew J := flow_skew ω (initial k)
+  have hJ : Routed J := by
+    apply r.routed
+    · intro i
+      unfold initial
+      split <;> simp
+    · intro u hu
+      rw [r.net_initial] at hu
+      by_cases h : c 0 = u
+      · exact h ▸ h0
+      by_cases h' : c k = u
+      · exact h' ▸ ht
+      simp [pulse, h, h'] at hu
+  have hn (u : V) : net J u = pulse (c 0) u - pulse (c k) u := by
+    unfold J
+    rw [flow_net, r.net_initial]
+  have src : net J (c 0) = 1 := by simp [hn, pulse, r.inj.eq_iff, hk]
+  obtain ⟨S, hS⟩ := r.component ω (initial k) (c 0)
+  have hreach : Reach J (c 0) (c k) := by
+    have h := cancel_net J hs S (closed_component hJ hs src hS)
+    simp only [hn, Finset.sum_sub_distrib, sum_pulse] at h
+    have h0S := (hS (c 0)).2 .refl
+    apply (hS _).1
+    by_contra hnot
+    simp [h0S, hnot] at h
+  have hpath : ∀ v, Reach J (c 0) v → PathIn (Travel J) (fun u => vertexPoint δ u ∈ region δ F)
+      (c 0) v := by
+    intro v hv
+    induction hv with
+    | refl =>
+      obtain ⟨s, hs⟩ := Finset.card_pos.mp (show 0 < (incidentSites (c 0) ∩ F).card by
+        rw [show (incidentSites (c 0) ∩ F).card = 1 from h0]; decide)
+      exact PathIn.start (inRegion (Finset.mem_inter.mp hs).1 (Finset.mem_inter.mp hs).2)
+    | @tail u v _ he ih =>
+      apply ih.extend he
+      obtain ⟨d, rfl, hd⟩ := he
+      by_cases hl : left u d ∈ F
+      · exact inRegion (Finset.mem_inter.mp ((common u d _).2 (.inl rfl))).2 hl
+      by_cases hr : right u d ∈ F
+      · exact inRegion (Finset.mem_inter.mp ((common u d _).2 (.inr rfl))).2 hr
+      exact (zero_ne_one ((r.outside ω (initial k) hl hr).symm.trans hd)).elim
+  obtain ⟨l, hh, hl, nd, ch, hp⟩ := hpath _ hreach
+  simp only [IsExploration, r.sep hδ]
+  refine ⟨l, ⟨hh, hl, nd, ch, hp⟩, ?_⟩
+  rintro m ⟨mh, ml, mn, mc, _⟩
+  exact unique_chain hJ mc ch mn nd (mh.trans hh.symm) (ml.trans hl.symm)
+
 end MathlibExt.Probability.CriticalSitePercolationExplorationWanted
