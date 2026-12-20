@@ -41,7 +41,9 @@ $\bar\partial$ of (2.2)–(2.4).
 ## Proof depends on
 
 - [Arithmetic Hilbert–Samuel theorem](arithmetic-hilbert-samuel-theorem.md), for the strictly small sections on horizontal subvarieties (Zhang, Corollary (1.9))
-- [Extension of small sections and bases of small sections](extension-of-small-sections.md), for Zhang's (3.3), (3.5) and (4.2)
+- [Local extension of prescribed products of sections](local-extension-of-prescribed-products.md)
+- [Sufficient conditions for a semiample metric](sufficient-conditions-for-a-semiample-metric.md)
+- [Bases of strictly small sections with a fixed twist](bases-of-strictly-small-sections.md)
 
 ## Sources
 
