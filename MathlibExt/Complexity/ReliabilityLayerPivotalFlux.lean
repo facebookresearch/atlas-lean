@@ -30,11 +30,10 @@ def flux {V : Type*} [DecidableEq V] (U : Finset V) (ok : Finset V → Bool) (k 
   ∑ s ∈ U.powersetCard k, if ok s then 0 else ((U \ s).filter (fun i => ok (insert i s))).card
 
 /-- **Adjacent layer counts determine the number of pivotal upgrades in a monotone system.**
-Use any finite component set and any success predicate preserved by adding live components.
-A successful upper-layer configuration has exactly $k+1$ downward edges. Those with a
-successful lower endpoint contribute $N-k$ edges per successful lower configuration;
-all remaining edges are pivotal. Thus equality of the two scaled success counts means
-that no single component can cause a transition to success between these layers.
+Let `U` be a finite set of components and `ok` a success test on component sets that stays
+true when components are added. Let `low` and `high` be the numbers of successful subsets of
+`U` of sizes `k` and `k+1`. Then `flux U ok k + (U.card - k) * low = (k+1) * high`, and
+`flux U ok k = 0` exactly when `(U.card - k) * low = (k+1) * high`.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Example 9.1, p. 171, <https://theory.cs.princeton.edu/complexity/book.pdf>. That
