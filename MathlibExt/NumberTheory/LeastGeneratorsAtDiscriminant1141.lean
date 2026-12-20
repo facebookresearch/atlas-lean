@@ -22,21 +22,21 @@ public abbrev O := QuadraticAlgebra ℤ 285 1
 /-- Indices for the seven pairs $(p,r)$ of the theorem. -/
 public abbrev I := Fin 7
 /-- The primes $2,3,5,7,11,13$. -/
-public def primes : Fin 6 → ℕ := ![2,3,5,7,11,13]
+@[expose] public def primes : Fin 6 → ℕ := ![2,3,5,7,11,13]
 /-- The prime of each pair: $3,3,5,5,7,13,13$. -/
-public def p : I → ℤ := ![3,3,5,5,7,13,13]
+@[expose] public def p : I → ℤ := ![3,3,5,5,7,13,13]
 /-- The residue of each pair: $0,1,0,1,4,4,10$. The theorem shows that these are exactly the
 roots of $X^2-X-285$ modulo the primes $p\le13$. -/
-public def r : I → ℤ := ![0,1,0,1,4,4,10]
+@[expose] public def r : I → ℤ := ![0,1,0,1,4,4,10]
 /-- The coefficient $y$ of each pair's generators: $244,244,18,18,2797,1,1$. The theorem shows
 that it is the least nonnegative $y$ of a generator $x+y\alpha$ of the ideal `idealAt i`. -/
-public def yMin : I → ℤ := ![244,244,18,18,2797,1,1]
+@[expose] public def yMin : I → ℤ := ![244,244,18,18,2797,1,1]
 /-- The coefficient $x$ of each pair's generators: $3999,-4243,295,-313$, then $45841$ when
 `other` is `true` and $-48638$ when it is `false`, then $-17,16$. -/
-public def xMin (other : Bool) : I → ℤ := ![3999,-4243,295,-313,if other then 45841 else -48638,
-    -17,16]
+@[expose] public def xMin (other : Bool) : I → ℤ :=
+  ![3999,-4243,295,-313,if other then 45841 else -48638,-17,16]
 /-- The element $x+y\alpha$ of $O$. -/
-public def elem (x y : ℤ) : O := ⟨x,y⟩
+@[expose] public def elem (x y : ℤ) : O := ⟨x,y⟩
 /-- The ideal $(p,\alpha-r)$ of $O$ for the $i$-th pair, spanned by $p$ and $-r+\alpha$. -/
 public def idealAt (i : I) := Ideal.span ({elem (p i) 0,elem (-(r i)) 1}:Set O)
 private lemma prodN (x y u v : ℤ) : elem x y*elem u v=elem (x*u+285*y*v) (x*v+y*u+y*v) := by
