@@ -25,12 +25,8 @@ $$
 - [A surjective ring map induces a closed embedding of prime spectra](../../commutative-rings/prime-spectrum-and-the-zariski-topology/closed-embedding-from-a-surjection.md)
 - [Primes obtained by contraction along a surjective ring map](../../commutative-rings/prime-spectrum-and-the-zariski-topology/image-of-the-spectrum-of-a-surjection.md)
 - [Idempotents and clopen subsets of the prime spectrum](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotents-and-clopen-subsets.md)
-- [Inverse image of a basic open under contraction of primes](../../commutative-rings/prime-spectrum-and-the-zariski-topology/preimage-of-a-basic-open.md)
+- [Inverse image of a basic open under contraction of primes](../../commutative-rings/prime-spectrum-and-the-zariski-topology/preimage-of-a-basic-open.md), to check that the correspondence carries $\rho_I(e)$ to $\rho_J(e)$ for each $e\in E(B)$, not just that the two target sets are in bijection.
 - [Multiplication-preserving maps preserve idempotent elements](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/multiplicative-images-of-idempotents.md)
-
-## Expansion
-
-Identify both quotient spectra with the common closed subset, with its subspace topology. Transport clopens between the spectra and then pass to idempotents. Check that the correspondence carries $\rho_I(e)$ to $\rho_J(e)$ for every $e\in E(B)$ by comparing their basic opens. A bijection between the two target sets alone does not establish the claim.
 
 ## Sources
 

@@ -15,13 +15,10 @@ Let $I$ and $J$ be ideals in a commutative ring $A$ with identity. If $\sqrt I=\
 ## Proof depends on
 
 - [Two ideals have the same zero locus exactly when their radicals agree](../../commutative-rings/prime-spectrum-and-the-zariski-topology/same-zero-locus.md)
+- [Reduction of idempotents over the same closed set](idempotent-tests-on-the-same-closed-set.md)
 - [Testing a Henselian pair on idempotents in integral algebras](integral-algebra-idempotent-test.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../integral-extensions/integral-extension.md)
 - [Extension and contraction of ideals along a ring homomorphism](../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
-
-## Expansion
-
-Use the common zero locus to compare reduction on idempotents for each integral algebra, including algebras not finite as modules. Apply the integral-algebra criterion in both directions. The comparison requires compatibility with reduction, not just matching the idempotents of the two quotients.
 
 ## Related results
 
