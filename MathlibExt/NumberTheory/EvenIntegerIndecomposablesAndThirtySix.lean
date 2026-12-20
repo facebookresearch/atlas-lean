@@ -27,8 +27,7 @@ exactly when it is divisible by $2$ but not by $4$. Thus $36=2\cdot18=6\cdot6$ g
 factorizations into indecomposables.
 
 Source: Pete L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 1, §3,
-even-integers example, p. 16,
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf>. -/
+even-integers example, p. 16 (not read; unverified). -/
 public theorem even_integer_indecomposables_and_thirty_six :
     let atom (z : ℤ) := Even z ∧ ¬ ∃ a b : ℤ, Even a ∧ Even b ∧ a * b = z
     (∀ z, atom z ↔ Even z ∧ ¬ 4 ∣ z) ∧
