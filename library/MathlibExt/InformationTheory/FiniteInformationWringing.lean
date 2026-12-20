@@ -48,12 +48,10 @@ After revealing both entries at those indices, the conditional mutual
 information of each individual pair is at most the tolerance. Entropies
 and information are in nats.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
-author edition of August 16, 2024,
-Part I, Exercise I.53, p. 187, asks for the index budget and the simultaneous
-conditional-information bound. The finite-alphabet form with possibly
-repeated indices is used here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning* (Part I,
+Exercise I.53, p. 187)][polyanskiy2024itbook], which asks for the index budget and the
+simultaneous conditional-information bound. The finite-alphabet form with possibly repeated
+indices is used here. -/
 public theorem finite_information_wringing {m n : ℕ} {A : Type*}
     [Fintype A] [DecidableEq A] (μ : (Fin m → A) → ℝ)
     (hμ : ∀ x, 0 ≤ μ x) (h₁ : ∑ x, μ x = 1)
