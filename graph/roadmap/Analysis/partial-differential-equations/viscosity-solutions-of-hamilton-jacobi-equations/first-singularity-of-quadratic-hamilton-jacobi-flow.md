@@ -36,6 +36,20 @@ In particular, if $D^2g(y_*)v=mv$ for a unit $v$, the directional second derivat
 - [Viscosity solution of a first-order equation](is-viscosity-solution.md)
 - [The Hopf–Lax formula](hopf-lax-is-viscosity-solution.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page stating that a smooth nonconstant $\mathbb Z^d$-periodic function has a Hessian eigenvalue that is negative somewhere, so that $m<0$;
+- a page stating that for $0<t<T$ the map $F_t(y)=y+t\nabla g(y)$ is a bijection of $\mathbb R^d$ and its preimage of $x$ is the unique minimizer in the Hopf–Lax formula;
+- a page stating that $u(x,t)=g(Y)+\frac t2|\nabla g(Y)|^2$ with $Y=F_t^{-1}(x)$ is a smooth periodic classical solution for $0\le t<T$, with $\nabla_xu=\nabla g(Y)$;
+- a page stating that every classical solution continuous up to $t=0$ and $C^2$ for $t>0$ equals the Hopf–Lax value $U$;
+- a page for the spectral theorem for real symmetric matrices (a real orthonormal eigenbasis), the real case of [Spectral theorem for normal matrices](../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md);
+- [Smallest eigenvalue](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/largest-and-smallest-eigenvalues/lambda-min.md);
+- [Implicit function theorem](../../real-functions/multivariable-calculus/implicit-function-theorem.md);
+- [Picard–Lindelöf theorem with an explicit existence interval](../../ordinary-differential-equations/picard-iteration/picard-lindelof-theorem.md);
+- [The Hopf–Lax formula](hopf-lax-is-viscosity-solution.md).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=328), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §10.5.1, (10.5.8), printed p. 318, for the form of the Hamilton–Jacobi equation, and Example 10.5.1, (10.5.12), printed p. 319, for the mechanical Hamiltonian; the equation above is the case of the identity inverse mass matrix and zero potential. The main result is derived here.
