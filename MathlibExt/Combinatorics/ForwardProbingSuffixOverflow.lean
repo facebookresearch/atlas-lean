@@ -16,9 +16,10 @@ import Mathlib.Tactic
 # Suffix certificates for forward bucket spill
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.3, static dictionary construction, pp. 66–67. Vadhan analyzes hashing into a collision-free
-table. The deterministic forward-only overflow model and its optimality certificate are derived
-here, rather than an average-cost estimate for circular linear probing.
+§3.5.3, static dictionary construction, pp. 66–67. The source stores each key at its single hash
+address and bounds the probability of a collision; it has no overflow model. The spill recursion
+is the Lindley recursion, and the suffix characterization is its classical solution as a maximum
+of suffix sums (not read; unverified).
 -/
 
 @[expose] public section
@@ -54,13 +55,14 @@ private lemma extend (v : ℕ → ℕ) {j n : ℕ} (h : j ≤ n) :
 /-- **Sharp suffix-overload certificate.** In a finite forward table of variable capacities,
 the spill after the final bucket is the least extra storage $s$ such that every suffix's
 arrivals fit its own capacity plus $s$. Moreover one suffix attains the spill as its excess
-of arrivals over capacity. Hence no forward-only assignment, whatever the key order, can
-avoid this much overflow, and greedy forwarding achieves it. This is a finite deterministic
-storage statement, not an expected probe bound under a random hash function.
+of arrivals over capacity. This is a finite deterministic storage statement, not an expected
+probe bound under a random hash function.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.3, static dictionary construction, pp. 66–67. The source counts collision-free assignments
-to single buckets. The suffix witness and greedy optimum for this ordered model are derived here.
+§3.5.3, static dictionary construction, pp. 66–67. The source stores each key at its single hash
+address and bounds the probability of a collision; it has no overflow model. The statement is the
+Lindley recursion's classical solution as a maximum of suffix sums, the empty suffix included
+(not read; unverified).
 -/
 theorem certificate (arr cap : ℕ → ℕ) (n : ℕ) :
     (∀ s, spill arr cap n ≤ s ↔ ∀ j ≤ n, suffix arr j n ≤ suffix cap j n+s) ∧

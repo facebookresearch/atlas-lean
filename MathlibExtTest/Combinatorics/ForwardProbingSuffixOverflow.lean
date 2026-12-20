@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Suffix certificates for forward bucket spill
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.3, static dictionary construction, pp. 66–67. Vadhan analyzes hashing into a collision-free table. The deterministic forward-only overflow model and its optimality certificate are derived here, rather than an average-cost estimate for circular linear probing. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.3, static dictionary construction, pp. 66–67. The source stores each key at its single hash address and bounds the probability of a collision; it has no overflow model. The spill recursion is the Lindley recursion, and the suffix characterization is its classical solution as a maximum of suffix sums (not read; unverified). -/
 
 open MathlibExt.Combinatorics.ForwardProbingSuffixOverflow Finset
 namespace ForwardProbingSuffixOverflowTest
