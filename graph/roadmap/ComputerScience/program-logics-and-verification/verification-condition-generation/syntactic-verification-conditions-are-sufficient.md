@@ -6,7 +6,7 @@ Let $\{P\}\, C\, \{Q\}$ be a properly annotated specification and $c$ the comman
 
 ## Remarks
 
-The source's claims beyond the statement above. M. Gordon, *Background reading on Hoare Logic*, Section 3.5: "It is easy to show that the verification conditions are not necessary, i.e. that the verification conditions for $\{P\}C\{Q\}$ not being provable doesn't imply that $\vdash \{P\}C\{Q\}$ cannot be deduced. For example, the verification conditions from the annotated specification $\{T\}\ \mathtt{WHILE}\ F\ \mathtt{DO}\ \{F\}\ X:=0\ \{T\}$ are not provable, but this Hoare triple is provable in Hoare logic."
+The source's claims beyond the statement above. M. Gordon, *Background reading on Hoare Logic*, Section 3.5, observes that a proof of $\{P\}C\{Q\}$ does not need its verification conditions to be provable: if those for $\{P\}C\{Q\}$ cannot be proved, $\vdash \{P\}C\{Q\}$ may still be derivable. His example is the annotated specification $\{T\}\ \mathtt{WHILE}\ F\ \mathtt{DO}\ \{F\}\ X:=0\ \{T\}$, whose verification conditions cannot be proved although the Hoare triple can be proved in Hoare logic.
 
 ## Sources
 
