@@ -122,7 +122,8 @@ section Block
 variable {m : Type*} [DecidableEq m] [Fintype m]
 
 omit [Fintype n] [Fintype m] in
-private lemma fromBlocks_single_inl (i j : n) (a : R) :
+omit [Ring R] in
+private lemma fromBlocks_single_inl [Zero R] (i j : n) (a : R) :
     fromBlocks (Matrix.single i j a) (0 : Matrix n m R) (0 : Matrix m n R)
         (0 : Matrix m m R) =
       Matrix.single (Sum.inl (α := n) (β := m) i) (Sum.inl j) a := by
