@@ -32,7 +32,13 @@ The minimax rate is therefore at best $1/\log s$, exponentially slower than the 
 
 ## Depends on
 
-- [KL divergence bound between SFS distributions of size histories](kl-divergence-bound-between-sfs-distributions-of-size-histories.md)
+- [Bottleneck Family](../bottleneck-family.md)
+- [Equally Spaced](../equally-spaced.md)
+- [Site Law](../site-law.md)
+
+## Proof depends on
+
+- [Kl Div site Law bottleneck le](../kl-div-site-law-bottleneck-le.md)
 
 ## Expansion
 
