@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/cauchy-theory/admissible-grid/part-10/vertical-point-mem-edge-trace.md"}], "id": "af_c023a677a30de7ca8cf9df8d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "GridFilling.vertical_point_mem_edgeTrace"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-invariants-and-labelings/cutwidth-and-impedance-of-vertex-orderings/crusade-of.md"}], "id": "af_35f2939537c72ffebc05b115", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Graph.Impedance.crusadeOf"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/enriched-categories/tensors-and-cotensors/scalar-tensor/scalar-tensor-map-comp.md"}], "id": "af_d225035ba18919e87ec9e286", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.EnrichedFunctorCat.scalarTensorMap_comp"}}]}

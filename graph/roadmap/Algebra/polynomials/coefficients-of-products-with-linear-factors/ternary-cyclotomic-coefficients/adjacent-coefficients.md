@@ -12,7 +12,7 @@ Consequently the finite set $C(n)=\{a_n(k):0\le k\le\varphi(n)\}$ is an integer 
 
 ## Depends on
 
-- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md) and [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md), for the prime indices and the degree $\varphi(n)$. Gallot and Moree define $\Phi_n$ by the primitive-root product on p. 1 of arXiv v1.
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md) and [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md), for the prime indices and the degree $\varphi(n)$. Gallot and Moree define $\Phi_n$ by the primitive-root product on p. 1 of arXiv v1.
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md), for the coefficient function on all nonnegative indices; here its values are integers.
 
 ## Proof depends on

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/discrete-privacy-mechanisms/rr-mech-apply-self.md"}], "id": "af_ec4c75d2fff5133df292896b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CSLibExt.Privacy.DiscreteMechanisms.rrMech_apply_self"}}]}

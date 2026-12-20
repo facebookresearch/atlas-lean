@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-specification/rel-map-omega-word-letter.md"}], "id": "af_e4e400788ddfeb6a6b4b6610", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.FOL.relMap_omegaWord_letter"}}]}

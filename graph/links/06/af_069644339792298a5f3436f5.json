@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/type-systems-and-lambda-calculi/hindley-milner-type-inference/has-scheme.md"}], "id": "af_069644339792298a5f3436f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.HindleyMilner.HasScheme"}}]}

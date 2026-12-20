@@ -15,8 +15,8 @@ The proof has two independent parts: [DELIVERY VAN ROUTING belongs to NP](delive
 
 - [DELIVERY VAN ROUTING belongs to NP](delivery-van-routing-mem-np.md)
 - [3SAT reduces to DELIVERY VAN ROUTING](sat3-dec-poly-many-one-red-delivery-van.md)
-- [3SAT is NP-complete](../../satisfiability/3-satisfiability/sat3-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [3SAT is NP-complete](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/support/is-full-of-inner-preserving.md"}], "id": "af_fade5945831ab27d86ad02e1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CStarModule.isFull_of_innerPreserving"}}]}

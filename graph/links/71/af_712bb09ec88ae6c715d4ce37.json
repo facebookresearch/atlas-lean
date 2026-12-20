@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/mechanism-design/single-parameter-auctions/solid-simplex-eq-feasible-set.md"}], "id": "af_712bb09ec88ae6c715d4ce37", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.solidSimplex_eq_feasibleSet"}}]}

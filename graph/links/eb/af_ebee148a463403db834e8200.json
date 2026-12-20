@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/multi-armed-bandits/optimistic-optimization/deterministic/doo.md"}], "id": "af_ebee148a463403db834e8200", "object": [{"location": {"declaration": "Cslib.MachineLearning.OptimisticOptimization.HierarchicalPartition.IsDOORun"}}]}

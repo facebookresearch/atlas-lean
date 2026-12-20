@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/int-comparison/homology-complex-map-comp-aug.md"}], "id": "af_f38a310e618b3f75a8f3f00e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.CartanEilenbergResolutionInt.homologyComplexMap_comp_aug"}}]}

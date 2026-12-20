@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/emptiness-of-context-free-grammars/exists-mem-le-lt.md"}], "id": "af_33ec6e4fdaa91fb2aec40de5", "object": [{"location": {"declaration": "Cslib.Language.EncodedCFG.exists_mem_le_lt"}}]}

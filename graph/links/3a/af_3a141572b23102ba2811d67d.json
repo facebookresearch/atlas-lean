@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games/is-generalized-ordinal-potential-iff-for.md"}], "id": "af_3a141572b23102ba2811d67d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.isGeneralizedOrdinalPotential_iff_forall_update"}}]}

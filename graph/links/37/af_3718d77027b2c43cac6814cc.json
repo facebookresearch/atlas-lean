@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Economics/national-accounts-money-and-prices/quantity-equation-of-money/price-level-from-quantity.md"}], "id": "af_3718d77027b2c43cac6814cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Economics.Macro.QuantityEquation.priceLevel_from_quantity"}}]}

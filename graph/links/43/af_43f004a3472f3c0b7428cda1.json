@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/laminar-flow-ports/circle-is-integral-curve-on-coord.md"}], "id": "af_43f004a3472f3c0b7428cda1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FlowCoordinateBernoulli.circle_isIntegralCurveOn_coord"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RepresentationTheory/lie-and-topological-representations/restriction-of-lie-module-representations/restrict-obj-2.md"}], "id": "af_b6f0b9da9a6d5039c748f1ff", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LieModuleCat.restrict_obj"}}]}

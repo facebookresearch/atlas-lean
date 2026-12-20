@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/branching-processes/binary-offspring-instance-of-galton-watson-theor/pgf-binary-offspring.md"}], "id": "af_6fd2d23543a45b978a5a1c3f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.GaltonWatson.pgf_binaryOffspring"}}]}

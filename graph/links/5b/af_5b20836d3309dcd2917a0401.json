@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/metric-embeddings/bourgain-metric-embedding/expander-logarithmic-distortion-lower-bound.md"}], "id": "af_5b20836d3309dcd2917a0401", "object": [{"location": {"declaration": "MathlibExt.Geometry.ExpanderEuclideanDistortionLowerBoundWanted.expanderEuclideanDistortionLowerBound"}}]}

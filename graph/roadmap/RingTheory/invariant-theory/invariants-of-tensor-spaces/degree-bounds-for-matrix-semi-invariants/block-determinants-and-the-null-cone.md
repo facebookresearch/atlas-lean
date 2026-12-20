@@ -20,19 +20,25 @@ These are upper bounds for detecting the zero set, not assertions that the displ
 
 ## Depends on
 
-- [The square Kronecker blow-up](../../../../LinearAlgebra/matrix-algebra/kronecker-blow-ups-and-amplification-of-subspace/kronecker-blowup.md) gives the matrix space spanned by the Kronecker products for the subspace spanned by the $X_i$ (Derksen–Makam, Definitions 2.1–2.2, p. 4).
+
+- [The square Kronecker blow-up](../../../../LinearAlgebra/matrix-algebra/matrix-spaces-wong-sequences-and-blow-ups/kronecker-blow-ups-and-amplification-of-subspace/kronecker-blowup.md) gives the matrix space spanned by the Kronecker products for the subspace spanned by the $X_i$ (Derksen–Makam, Definitions 2.1–2.2, p. 4).
 - Derksen–Makam, §§1.1–1.2 (pp. 1–3), define the action, the determinants and the numerical bounds in Definitions 1.5 and 1.7.
+- [Null cone of the matrix left–right action](matrix-semi-invariant-null-cone.md)
+- [Block size needed to detect the matrix null cone](null-cone-witness-size.md)
+- [Invariant degree needed to cut out the matrix null cone](null-cone-detecting-degree.md)
 
 ## Proof depends on
 
+
 - The determinantal generating family recalled in Theorem 1.4 and Corollary 1.6 (pp. 2–3) detects points outside the null cone without initially bounding the block size.
-- Lemma 2.4 (v1, p. 5) equates a nonzero size-$e$ witness with full blow-up rank $ne$; replacing each $T_i$ by a block-diagonal sum of copies of itself yields, after reindexing, a direct sum of the original witness matrix, so [Rank of a block-diagonal matrix](../../../../LinearAlgebra/matrix-algebra/rank-of-block-matrices-and-the-fixed-rank-locus/rank-from-blocks-zero-zero.md) lets the descent start above any prescribed $d\ge n-1$ (proof of Theorem 1.8, v1, p. 7).
+- Lemma 2.4 (v1, p. 5) equates a nonzero size-$e$ witness with full blow-up rank $ne$; replacing each $T_i$ by a block-diagonal sum of copies of itself yields, after reindexing, a direct sum of the original witness matrix, so [Rank of a block-diagonal matrix](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/rank-from-blocks-zero-zero.md) lets the descent start above any prescribed $d\ge n-1$ (proof of Theorem 1.8, v1, p. 7).
 - The regularity lemma of Ivanyos, Qiao and Subrahmanyam, recalled as Proposition 2.3 (p. 5), makes the maximum rank in a square blow-up divisible by its block size.
 - Corollary 2.8 and Proposition 2.10 (pp. 6–7) use concavity of the maximum rank in each block dimension to descend from full rank at size $d+1$ to full rank at size $d$ when $d\ge n-1$.
+- [Separate concavity of rectangular blow-up rank](rectangular-blowup-rank-concavity.md)
 
 ## Expansion
 
-Formalize the size-specific witness of Theorem 1.8, then express the two bounds using the common zero set of the invariants.
+Establish the prescribed-size witness of Theorem 1.8. Use the determinantal generation theorem and Corollary 1.6 to obtain a witness at some size $e$, then use Lemma 2.4 to turn it into full square blow-up rank. Repeat the witness in a block-diagonal sum to begin at a multiple of $e$ at least as large as the prescribed $d$. For the one-step descent of Proposition 2.10, combine separate concavity with the rank-one case of Lemma 2.9 and square-rank divisibility from Proposition 2.3. Iterate down to $d\ge n-1$ and use Lemma 2.4 in reverse. At $d=n-1$, identify the common zero set of the block determinants with the null cone to obtain $\delta(n,m)\le n-1$. Use their invariance and positive homogeneous degree $n(n-1)$ when nonzero to show that all positive-degree homogeneous invariants of degree at most $n(n-1)$ have that same common zero set, giving $\gamma(n,m)\le n(n-1)$.
 
 ## Sources
 

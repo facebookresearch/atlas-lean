@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/computability/undecidable-properties-of-programs/totality-problem-for-programs/not-tm2-decidable-total.md"}], "id": "af_3b2a30438100ecff2f1bffd8", "object": [{"location": {"declaration": "Cslib.Decidability.not_tm2Decidable_total"}}]}

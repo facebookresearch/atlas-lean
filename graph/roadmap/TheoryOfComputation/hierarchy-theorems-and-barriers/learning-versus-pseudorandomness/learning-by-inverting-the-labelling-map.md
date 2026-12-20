@@ -16,7 +16,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Union bound over a finite class (the Occam bound)](../../../ComputerScience/machine-learning/pac-learning/occam-bound-for-consistent-learners/pi-exists-bad-consistent-le.md)
+- [Union bound over a finite class (the Occam bound)](../../../ComputerScience/machine-learning/pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/occam-bound-for-consistent-learners/pi-exists-bad-consistent-le.md)
 
 ## Sources
 

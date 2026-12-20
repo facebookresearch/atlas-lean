@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/security-games/oracle-algorithms/query.md"}], "id": "af_2bad817a621f7cf393498349", "object": [{"location": {"declaration": "Cslib.Crypto.Framework.OracleComp.query"}}]}

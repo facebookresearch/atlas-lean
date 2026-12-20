@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/mathematical-neuroscience/hodgkin-huxley-equilibria-under-an-applied-curre/hdet.md"}], "id": "af_ee2d0d5081e062d5d1dd64f4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.Biophysics.HodgkinHuxleyCurrent.Arrow.hdet"}}]}

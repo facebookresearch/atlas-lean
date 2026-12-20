@@ -6,9 +6,9 @@ On $\mathbb C$ the same polynomials converge uniformly to $z\mapsto z^2$. The tw
 
 ## Depends on
 
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md): fixes the positive square root in the two complex roots.
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md): fixes the positive square root in the two complex roots.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): the same polynomial is evaluated over the real and complex scalars.
-- [Multiplicity of a root of $f = w$](../../entire-functions/tur-n-s-three-value-problem/root-mult.md): the order at zero of the limiting polynomial is two.
+- [Multiplicity of a root of $f = w$](../../entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md): the order at zero of the limiting polynomial is two.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the neighborhood in which the complex zeros are counted is the open disc centered at zero.
 
 ## Proof depends on
@@ -18,7 +18,7 @@ On $\mathbb C$ the same polynomials converge uniformly to $z\mapsto z^2$. The tw
 ## Related topics
 
 - [Hurwitz’s theorem on zeros in a disc](hurwitz-zero-count.md): the example distinguishes real zeros from the nearby complex zeros.
-- [Rouché's theorem on a disc](../rouch-s-theorem/rouche-closed-ball.md): the complex count is consistent with the disc comparison of $z^2$ and $z^2+1/n$; the real line alone has no such disc count.
+- [Rouché's theorem on a disc](../isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md): the complex count is consistent with the disc comparison of $z^2$ and $z^2+1/n$; the real line alone has no such disc count.
 
 ## Sources
 

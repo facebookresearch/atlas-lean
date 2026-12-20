@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/rough-paths-and-path-signatures/tree-like-paths-and-uniqueness-of-the-signature/is-tree-like-out-and-back.md"}], "id": "af_fe3b2c100a9c446d66248be6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PathSignature.isTreeLike_out_and_back"}}]}

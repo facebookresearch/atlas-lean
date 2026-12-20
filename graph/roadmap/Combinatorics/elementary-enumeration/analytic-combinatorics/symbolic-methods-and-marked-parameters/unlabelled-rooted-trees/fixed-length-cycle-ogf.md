@@ -10,7 +10,7 @@ where $\log\frac1{1-Z}=\sum_{j\ge1}Z^j/j$ for $Z$ with zero constant term and th
 
 - [Cycle construction for unlabelled classes](../ordinary-symbolic-method/cycle-construction.md)
 - [Counting sequence of a combinatorial class](../ordinary-symbolic-method/counting-sequence.md)
-- [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
+- [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
 
 ## Proof depends on
 

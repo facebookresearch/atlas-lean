@@ -28,10 +28,6 @@ namespace WantedExt.AlgebraicGeometry.MotivicPermutationBundleWanted
 open MathlibExt.AlgebraicGeometry.MotivicFinitePermutationModels
 open MathlibExt.AlgebraicGeometry.MotivicPermutationBundleModels
 
-/-- Construct the finite etale group structure on the literal Spec of the finite product. -/
-def_wanted finiteConstantGroup (k H : Type) [Field k] [Group H] [Fintype H] :
-  ConstantGroupGeometry (k := k) (H := H)
-
 /-- Construct the actual quotient module and its representation-normalized linear descent. -/
 def_wanted associatedPermutationModule (k H : Type) [Field k] [Group H] [Fintype H]
     [C : ConstantGroupGeometry (k := k) (H := H)]
