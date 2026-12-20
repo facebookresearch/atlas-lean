@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/bacon-shor-schedule/valid.md"}], "id": "af_0ada22dabc0c0f9c289075fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Quantum.PauliXZ.BaconShor.GridCheck.Valid"}}]}

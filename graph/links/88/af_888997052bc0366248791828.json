@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/adic-and-derived-completion/derived-adic-completeness/localization-unit.md"}], "id": "af_888997052bc0366248791828", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.DerivedAdicCompleteness.localizationUnit"}}]}

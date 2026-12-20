@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/rough-paths-and-path-signatures/signature-of-a-path/signature-nil.md"}], "id": "af_c65b55184f7800c60a7a588c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.PathSignature.signature_nil"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/sheaves-of-modules-on-schemes/line-bundles/tensor-pow-section-support/restrict-section.md"}], "id": "af_e8c23a30df87823ec3490ccc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Modules.restrictSection"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/distributions/discrete/finite-laws-from-real-point-masses/measure-real-weight-law-singleton.md"}], "id": "af_30f2e85ddffc37c405435c8f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.measureReal_weightLaw_singleton"}}]}

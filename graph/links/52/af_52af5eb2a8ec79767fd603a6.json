@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/stochastic-policies-and-discounted-occupancy/eq-mrp-value.md"}], "id": "af_52af5eb2a8ec79767fd603a6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.Simplex.eq_mrpValue"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/cherry-and-pitchfork-statistics-of-ranked-trees/joint-polynomial.md"}], "id": "af_b4eca7585e08d80ad3f0d800", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries.jointPolynomial"}}]}

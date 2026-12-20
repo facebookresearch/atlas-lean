@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/post-selection-inference-for-changepoints/upper-bound.md"}], "id": "af_4e325f37655b71e446abb5ce", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TruncatedGaussianPivotWanted.upperBound"}}]}

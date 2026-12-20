@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/local-first-order-logic-with-data/mem-ball-one-iff.md"}], "id": "af_e543bdd6bb274db838c9c75f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LocalDataLogic.DataStructure.mem_ball_one_iff"}}]}

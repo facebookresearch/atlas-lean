@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/coalescent-theory/site-frequency-spectrum/expected-site-frequency-spectrum/folded-count.md"}], "id": "af_264981aa3fe58b4830d4fc39", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.PopulationGenetics.Coalescent.SiteFrequencySpectrum.foldedCount"}}]}

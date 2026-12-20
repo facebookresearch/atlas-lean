@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/security-of-diffie-hellman-key-exchange/kdf-rand.md"}], "id": "af_c695c2311361a0a56eb8d430", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.DHSecurity.kdfRand"}}]}

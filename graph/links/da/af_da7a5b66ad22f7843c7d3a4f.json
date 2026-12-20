@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/functor-homology/mapped-normalization-inclusion.md"}], "id": "af_da7a5b66ad22f7843c7d3a4f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.DoldKan.mappedNormalizationInclusion"}}]}

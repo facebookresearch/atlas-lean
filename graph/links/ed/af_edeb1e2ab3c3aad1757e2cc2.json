@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/greml-and-haseman-elston-estimation-of-snp-herit/chromosome-ibd2.md"}], "id": "af_edeb1e2ab3c3aad1757e2cc2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.StatisticalGenetics.FullSibIBD.FullSibHaldaneModel.chromosomeIBD2"}}]}

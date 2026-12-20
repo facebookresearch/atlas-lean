@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/multilinear-algebra/tensor-newton/system-residual-eq-zero-of-map-cluster-p.md"}], "id": "af_8575820e0d8b2c106ced16f5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MultilinearSystem.systemResidual_eq_zero_of_mapClusterPt_of_isZTensor"}}]}

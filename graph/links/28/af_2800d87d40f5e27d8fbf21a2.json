@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/sufficient-contig-breaking-sets/exists-cover.md"}], "id": "af_2800d87d40f5e27d8fbf21a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Assembly.ContigBreaking.exists_cover"}}]}

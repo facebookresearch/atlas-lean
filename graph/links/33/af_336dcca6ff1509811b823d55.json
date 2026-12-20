@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-and-constructions/closure-properties-of-regular-languages/is-path-run.md"}], "id": "af_336dcca6ff1509811b823d55", "object": [{"location": {"declaration": "Cslib.Language.RegularSubstitution.isPath_run"}}]}

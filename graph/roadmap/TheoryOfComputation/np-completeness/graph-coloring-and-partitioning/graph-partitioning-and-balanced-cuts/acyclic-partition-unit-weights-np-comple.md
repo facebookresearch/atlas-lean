@@ -16,7 +16,7 @@ The proof has two independent parts: [ACYCLIC PARTITION with unit weights and co
 - [ACYCLIC PARTITION with unit weights and costs belongs to NP](acyclic-partition-unit-weights-mem-np.md)
 - [SAT reduces to ACYCLIC PARTITION with unit weights and costs](sat-dec-poly-many-one-red-acyclic-partit-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

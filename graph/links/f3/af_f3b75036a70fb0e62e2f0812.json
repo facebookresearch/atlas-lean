@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/not-yet-classified/lexicographic-order/lex-well-founded.md"}], "id": "af_f3b75036a70fb0e62e2f0812", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.SmallObject.CellularNormalization.lexWellFounded"}}]}

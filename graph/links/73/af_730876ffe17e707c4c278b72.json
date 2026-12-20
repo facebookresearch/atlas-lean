@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/syzygies-and-resolutions/multigraded-hilbert-series/denominator.md"}], "id": "af_730876ffe17e707c4c278b72", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.RingTheory.MultigradedHilbertSeries.denominator"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-bodies/extremal-volume-and-area-bounds/ehrhart-volume-inequality/centered-simplex.md"}], "id": "af_30fd717392a0ecda33503320", "object": [{"location": {"declaration": "MathlibExt.Geometry.CenteredSimplex.centeredSimplex"}}]}

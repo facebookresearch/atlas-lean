@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/statistical-genetics/multiple-testing/combining-p-values/is-merging-function-bonferroni.md"}], "id": "af_18c0c7a18a087ad88d0c40e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.MultipleTesting.isMergingFunction_bonferroni"}}]}

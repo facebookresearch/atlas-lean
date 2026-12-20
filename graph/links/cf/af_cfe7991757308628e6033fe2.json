@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/central-limit-theorems/poisson-limit-theorem/tendsto-mul-poisson-approx-prob.md"}], "id": "af_cfe7991757308628e6033fe2", "object": [{"location": {"declaration": "MathlibExt.Probability.PoissonWeakConvergence.tendsto_mul_poissonApproxProb"}}]}
