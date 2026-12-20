@@ -18,10 +18,10 @@ open Finset Real
 open scoped BigOperators
 
 /-- **The uniform output has a sharp mean-preserving inball for cube-noise deconvolution.**
-On a positive-dimensional cube, all centered output perturbations of squared mean norm at
-most $b\ge0$ have a nonnegative mean-one inverse after addition to one exactly when
-$b((1+r^{-2})^n-1)\le1$. The extremizing perturbation aligns its nonconstant coefficients
-with a centered inverse-kernel row, so the bound concerns actual density feasibility.
+On the uniform $n$-bit cube with $n>0$, let $0<r\le1$ be the per-coordinate correlation of
+the noise operator $T_r$. For $b\ge0$, every real perturbation $h$ with $\mathbb E h=0$ and
+$\mathbb E[h^2]\le b$ admits a nonnegative $p$ with $\mathbb E p=1$ and $T_r p=1+h$ if and
+only if $b((1+r^{-2})^n-1)\le1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 1.20, p. 29, defines a normalized cube density, and
