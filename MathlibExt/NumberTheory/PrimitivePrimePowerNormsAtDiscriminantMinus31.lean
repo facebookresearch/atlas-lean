@@ -418,6 +418,7 @@ are $0,0,0$. At the repeated-root prime 31 they are $2,0,0$. The four primitive 
 at $193^3$ are $(-2015,-512),(2527,-512),(-2527,512),(2015,512)$.
 
 Source: The underlying problem is posed as an exercise in Peter Stevenhagen, *Number Rings*,
+online version of 23 September 2026,
 [§7, exercises 16–17, p. 80](https://websites.math.leidenuniv.nl/algebra/ant.pdf#page=80). -/
 public theorem primitive_norm_exponents_at_discriminant_minus_thirty_one :
     (∀ p:ℕ,p<200 → (p.Prime ↔ ∃ i,primes i=p)) ∧
