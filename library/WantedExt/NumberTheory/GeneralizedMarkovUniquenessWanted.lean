@@ -72,9 +72,7 @@ public theorem_wanted hasUniqueMaxGenMarkovTriple_prime_pow {k b p m : ℕ}
       (Odd k ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) + 2 ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) - 2)) :
     HasUniqueMaxGenMarkovTriple k b
 
-
 /-! ### Part 2: Markov trees, generalized Cohn trees, Farey tree and fraction labeling -/
-
 
 /-- **The root induced solution of the generalized second Markov equation.** For every natural
 number $k$, the triple $(3 + 2k, 3 + 2k, 3 + 2k)$, the image of $(1, 1, 1)$ under
@@ -87,7 +85,6 @@ public theorem isInducedGenSecondMarkovSolution_root (k : ℕ) :
     IsInducedGenSecondMarkovSolution k (3 + 2 * k) (3 + 2 * k) (3 + 2 * k) := by
   refine ⟨by positivity, by positivity, by positivity, by ring, ⟨1, by ring⟩, ⟨1, by ring⟩,
     ⟨1, by ring⟩⟩
-
 
 /-- **The matrix $S$ vanishes for $k = 0$.** For $k = 0$, the matrix $S$ of the generalized
 Cohn triple relation is the zero $2 \times 2$ matrix, so the relation $Q = PR - S$ reduces to
@@ -139,20 +136,6 @@ Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numb
 Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 4. -/
 public theorem isGenMarkovLabel_one (k : ℕ) : IsGenMarkovLabel k (1, 1) (k + 2) :=
   ⟨[], Or.inr (Or.inl ⟨rfl, by rw [genMarkovTree_nil]⟩)⟩
-
-/-- **Uniqueness of maximal triples and injectivity of the fraction labeling.** For every
-natural number $k$, the following are equivalent: every $k$-generalized Markov number is the
-maximum of a unique $k$-generalized Markov triple up to order (Conjecture 1.8 for $k$); and the
-fraction labeling of $k$-generalized Markov numbers is injective on $[0, 1]$, that is, whenever
-$(n, d)$ and $(n', d')$ are pairs of natural numbers with $n \le d$ and $n' \le d'$ and a number
-$m$ is a label of both $n/d$ and $n'/d'$, then $(n, d) = (n', d')$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 4.2. -/
-public theorem_wanted genMarkovUniqueness_iff_label_injective (k : ℕ) :
-    (∀ b, IsGenMarkovNumber k b → HasUniqueMaxGenMarkovTriple k b) ↔
-      ∀ q q' m, q.1 ≤ q.2 → q'.1 ≤ q'.2 → IsGenMarkovLabel k q m → IsGenMarkovLabel k q' m →
-        q = q'
 
 /-- **Positive corner entry of the generalized Cohn tree for $\ell = -k$.** Let $k$ be a natural
 number and $w$ a path, and suppose that the middle fraction $n/d$ of the vertex of the Farey
