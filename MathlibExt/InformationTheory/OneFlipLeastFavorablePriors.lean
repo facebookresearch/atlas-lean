@@ -214,9 +214,11 @@ this Bayes risk.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024, Exercise VI.7(e–g), p. 663,
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>. Part (g) asks to
-show nonuniqueness of the least-favorable prior and suggests matching moments.
-The converse, exact excess risk and two-point family here are for one draw. -/
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>. Parts (e)–(g) give,
+for n draws, the constant-risk estimator, its minimaxity and the nonuniqueness of the
+least-favorable prior, with the hint that the Bayes estimator depends only on the first n+1
+moments of the prior. For one draw, the converse (Bayes risk 1/16 forces moments 1/2 and
+3/8), the exact excess-risk formula and the explicit two-point family are derived here. -/
 theorem one_flip_least_favorable_priors :
     let L := fun (p : unitInterval) (a b : ℝ) =>
       (1 - (p : ℝ)) * (a - p) ^ 2 + (p : ℝ) * (b - p) ^ 2
