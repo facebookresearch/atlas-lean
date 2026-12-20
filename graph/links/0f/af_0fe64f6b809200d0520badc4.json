@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/propositional-dynamic-logic/segerberg-derivability.md"}], "id": "af_0fe64f6b809200d0520badc4", "extensions": {"org.atlas-wiki": {"kind": "inductive"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/propositional-dynamic-logic/segerberg-derivability.md"}], "id": "af_0fe64f6b809200d0520badc4", "object": [{"location": {"declaration": "Cslib.PDL.SegerbergDerivable"}}]}
