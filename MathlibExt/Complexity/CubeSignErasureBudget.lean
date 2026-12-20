@@ -17,17 +17,19 @@ namespace BooleanCube
 open Finset
 open scoped BigOperators
 
-/-- **The cheapest way to lose $k$ strict sign margins is to zero $k$ smallest scores.**
+/-- **The cheapest way to lose $k$ strict sign margins is to zero $k$ scores of least
+absolute value.**
 Compare a nonzero-at-every-site score $f$ to a real score $h$, counting $f(x)h(x)\le0$ as
 loss of a strict margin. The minimum squared perturbation to lose at least $k$ margins is
 the least sum of $k$ squared original values. All optimizers vanish on one such minimizing
 set and agree with $f$ everywhere else, including ties in the choice of sites.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 3.34, p. 89, asks about disagreement after threshold rounding
-of an approximate score. The sharp deterministic squared-error budget for reaching the decision
-boundary at a prescribed number of sites of a nonvanishing score, and the classification of
-minimizing perturbations, are proved here; reaching zero counts as losing a strict margin. -/
+May 2021 arXiv edition, Proposition 3.31 and its proof, p. 80, gives the lower bound for
+$f$ with values in $\{-1,1\}$ and its pointwise argument. The lower bound for an arbitrary
+nonvanishing real $f$, its attainment and the classification of minimizing perturbations are
+proved here; reaching zero counts as losing a strict margin. See also Exercise 3.34, p. 89, on
+disagreement after threshold rounding of an approximate score. -/
 theorem cube_sign_erasure_budget {n : ℕ} (f : BoolCube n → ℝ) (nz : ∀ x, f x ≠ 0)
     (k : ℕ) (hk : k ≤ 2 ^ n) :
     let sites := (univ : Finset (BoolCube n)).powersetCard k
