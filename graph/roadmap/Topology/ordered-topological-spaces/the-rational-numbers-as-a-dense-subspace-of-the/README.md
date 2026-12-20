@@ -4,7 +4,7 @@ The inclusion $\mathbb Q\to\mathbb R$ with the usual topologies is a dense embed
 
 ## Idea
 
-An open interval around a real number contains rationals, but it need not contain a particular real limit as a rational point. The embedding preserves the topology without making the rationals closed in the real line.
+Every open interval of reals contains a rational, which gives density. A limit of rationals can be irrational, so the embedding induces the usual topology on the rationals but its image is not closed in the real line.
 
 ## Statements
 
