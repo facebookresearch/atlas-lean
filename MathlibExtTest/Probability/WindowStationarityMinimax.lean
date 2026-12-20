@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Minimax stationarity of a finite time window
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, finite walk rows and Definition 2.50, pp. 35–37; §6.1.1, Definition 6.2, p. 169. Vadhan gives finite transition rows, stationarity and event distance. The minimax weighting and sharp path witnesses for a time-averaged law are derived here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.4.2, finite walk rows and Definition 2.50, pp. 35–37; §6.1.1, Definition 6.2, p. 169. Vadhan gives finite transition rows, stationarity and event distance. The minimax weighting for a time-averaged law is derived here. -/
 
 open MathlibExt.Probability.WindowStationarityMinimax Finset
 namespace WindowStationarityMinimaxTest

@@ -17,8 +17,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk rows and Definition 2.50, pp. 35–37; §6.1.1, Definition 6.2, p. 169. Vadhan
-gives finite transition rows, stationarity and event distance. The minimax weighting and sharp
-path witnesses for a time-averaged law are derived here.
+gives finite transition rows, stationarity and event distance. The minimax weighting for a
+time-averaged law is derived here.
 -/
 
 @[expose] public section
@@ -50,16 +50,15 @@ def next {n : ℕ} (k : Fin (n + 1)) : Fin (n + 1) := ⟨min (k.val+1) n,by omeg
 /-- **Uniform weights are the unique minimax weights.** For a positive window length,
 uniform time weights give a one-step defect at most $1/n$ on every bounded score profile.
 Conversely, any normalized nonnegative weights satisfying this guarantee on all zero–one
-profiles must be uniform: a step profile isolates each individual weight. Testing just the
-deterministic path suffices for necessity. This bounds a stationarity residual, not distance
-to any particular stationary distribution and not a mixing time.
+profiles must be uniform: a step profile isolates each individual weight. This bounds a
+stationarity residual, not distance to any particular stationary distribution and not a mixing
+time.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, finite walk rows and Definition 2.50, pp. 35–37; §6.1.1, Definition 6.2, p. 169.
 Definition 6.2 measures discrepancies by event probabilities. The worst-window bound and
 uniqueness of the minimizing weights are derived here. -/
 theorem minimax (n : ℕ) [NeZero n] (w : Fin n → ℝ) (hw : ∀ k, 0 ≤ w k) (norm : ∑ k, w k = 1) :
-    (∀ t : Fin (n + 1),(next^[t.val]) (0 : Fin (n + 1))=t) ∧
     (∀ a : Fin (n + 1) → ℝ,(∀ k,0 ≤ a k ∧ a k ≤ 1) → |defect (fun _ ↦ 1/(n:ℝ)) a| ≤ 1/n) ∧
       ((∀ a : Fin (n + 1) → ℝ,(∀ k,a k=0 ∨ a k=1) → |defect w a| ≤ 1/n) ↔ ∀ k,w k=1/n) := by
   have pos : 0 < (n:ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne n)
@@ -79,11 +78,7 @@ theorem minimax (n : ℕ) [NeZero n] (w : Fin n → ℝ) (hw : ∀ k, 0 ≤ w k)
     have e : |a (Fin.last n)-a 0| ≤ 1 := abs_le.mpr
       ⟨by linarith [(h (Fin.last n)).1,(h 0).2],by linarith [(h (Fin.last n)).2,(h 0).1]⟩
     simpa only [mul_one] using mul_le_mul_of_nonneg_left e (by positivity : 0 ≤ 1/(n:ℝ))
-  refine ⟨?_,bound,⟨?_,?_⟩⟩
-  · intro t; induction t using Fin.induction with
-    | zero => rfl
-    | succ i ih => rw [Fin.val_succ,Function.iterate_succ_apply',← Fin.val_castSucc i,ih]
-                   apply Fin.ext; simp [next]
+  refine ⟨bound,⟨?_,?_⟩⟩
   · intro h; have upper (i : Fin n) : w i ≤ 1/n := by
       let a := fun t : Fin (n + 1) ↦ if i.val < t.val then (1:ℝ) else 0
       have test := h a (by intro t; dsimp [a]; split_ifs <;> simp)
