@@ -22,10 +22,11 @@ For $2m+1$ independent votes of bias $p$, let $H(p)$ be the probability that at 
 $m+1$ of them accept (the binomial upper tail), and define $F(p)=p^2+2p(1-p)H(p)$. By
 conditioning on two extra independent votes of the same bias, $F(p)$ is the acceptance
 probability of the majority of those two votes and the block result (this link is not
-formalized here). On $[0,1]$ the function $F$ is strictly increasing, maps $[0,1]$ onto
-$[0,1]$, and satisfies $F(p)=1/2$ exactly when $p=1/2$. Its derivative at $p=1/2$ is
-$1+(2m+1)\binom{2m}{m}/(2\cdot 4^m)$. For $0<\epsilon<1/4$ and $p,q\in[0,1]$ with
-$F(p)=\epsilon$ and $F(q)=1-\epsilon$, we have $q-p\ge 1-2\sqrt\epsilon$, whatever $m$ is.
+formalized here). On $[0,1]$ the function $F$ is strictly increasing, takes every value in
+$[0,1]$ at some point of $[0,1]$, and satisfies $F(p)=1/2$ exactly when $p=1/2$. Its
+derivative at $p=1/2$ is $1+(2m+1)\binom{2m}{m}/(2\cdot 4^m)$. For $0<\epsilon<1/4$ and
+$p,q\in[0,1]$ with $F(p)=\epsilon$ and $F(q)=1-\epsilon$, we have $q-p\ge 1-2\sqrt\epsilon$,
+whatever $m$ is.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.30(a,d), p. 239, which asks for the critical bias and a
