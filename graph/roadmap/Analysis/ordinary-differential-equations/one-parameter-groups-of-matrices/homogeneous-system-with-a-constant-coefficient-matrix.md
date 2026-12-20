@@ -8,10 +8,14 @@ $$
 
 ## Depends on
 
-- [Complex Square Matrix](../../not-yet-classified/crouzeix-constant/complex-square-matrix.md)
-- [Matrix Operator](../linear-systems-and-fundamental-matrices/matrix-operator.md): the action of a real coefficient matrix on column vectors.
+- [Complex Square Matrix](../../operator-theory/spectral-theory/crouzeix-constant/complex-square-matrix.md)
+- [Matrix Operator](../linear-systems-and-fundamental-matrices/matrix-operator.md): matrix–vector multiplication; the linked page gives the real case, and here the action is over $K$.
 - [Linear map](../../../Algebra/modules/linear-map.md): the fixed map $x\mapsto Ax$.
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): differentiation of the state with respect to time.
+
+## Related topics
+
+- [Flow of a bounded linear operator](linear-flow.md) and [The flow of a bounded linear operator solves the linear equation](has-deriv-at-linear-flow.md): the exponential flow gives solutions in the real Banach-space setting.
 
 ## Sources
 

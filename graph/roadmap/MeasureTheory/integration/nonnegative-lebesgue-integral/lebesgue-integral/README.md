@@ -37,8 +37,8 @@ lemma and the dominated convergence theorem.
 - [Integral of a constant](integral-const.md): for the Bochner integral, a constant $c$ has integral $\mu(X) c$ when $\mu(X) < \infty$, which is $c$ on a probability space, and $0$ when $\mu(X) = \infty$; the nonnegative integral of a constant $c \ge 0$ is $c \, \mu(X)$ in $[0, \infty]$.
 - [Lower Lebesgue integral](lintegral.md): Mathlib's integral of functions with values in $[0, \infty]$, the supremum of the integrals of the simple functions below them.
 - [Bochner integral](integral.md): Mathlib's integral of functions with values in a real normed space, defined for integrable functions and $0$ otherwise; for real functions, the Lebesgue integral of integrable functions.
-- [Integral against a point mass](dirac-point-evaluation.md): integration against a point mass reduces to evaluation.
-- [Integral against counting measure](counting-integral.md): counting measure turns integration into summation.
+- [Integral against a point mass](dirac-point-evaluation.md): for a measurable function, integration against a point mass reduces to evaluation.
+- [Integral against counting measure](counting-integral.md): for a measurable function, counting measure turns integration into summation.
 - [Integrating a countable sum of nonnegative functions](nonnegative-series.md)
 - [Lower integral on sets of small measure](small-set-integral.md)
 - [Concentration of a finite lower integral](finite-measure-concentration.md)
@@ -51,4 +51,7 @@ lemma and the dominated convergence theorem.
 ## Sources
 
 - For the lower and Bochner integrals, see the Mathlib credits on [Lower Lebesgue integral](lintegral.md) and [Bochner integral](integral.md).
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- For positive homogeneity, see [Mathlib, `MeasureTheory.lintegral_const_mul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Lebesgue/Add.lean#L381-L383); for additivity, see [Additivity and positive homogeneity of the integral](../additivity-of-the-integral/integral-nonnegative-additive-homogeneous.md).
+- For the limits discussed above, see [Monotone convergence theorem](../../monotone-convergence-theorem/monotone-convergence-integrals.md), [Fatou's lemma](../fatou-s-lemma/fatou-lemma.md), and [Dominated convergence theorem for nonnegative functions](../../convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md).
+- The rational-indicator example uses [Integral of a constant on a set](lintegral-indicator-const.md) and the fact that [countable sets have measure zero for measures with null singletons](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Typeclasses/NullSingletonClass.lean#L53-L55).
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
