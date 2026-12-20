@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/digits-numeration/numeration-automatic/zeckendorf-sum-of-digits/zeck-odometer-iterate-zeck-adic-of-nat.md"}], "id": "af_9507d0f43cae5c2180d78c5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.zeckOdometer_iterate_zeckAdicOfNat"}}]}

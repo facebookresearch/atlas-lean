@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/is-strict-deletion-terminal.md"}], "id": "af_0e835557d4658f0386b22152", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.StrategicGame.IsStrictDeletionTerminal"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/electromagnetism-and-circuits/power-systems/current-limited-ac-optimal-power-flow-and-its-vo/row-select.md"}], "id": "af_9b7046c846627850f9c63b5f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PhyslibExt.Circuits.CurrentLimitedACLift.rowSelect"}}]}

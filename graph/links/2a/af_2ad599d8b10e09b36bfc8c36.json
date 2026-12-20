@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/unique-factorization-monoid.md"}], "id": "af_2ad599d8b10e09b36bfc8c36", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "LaurentPolynomial.uniqueFactorizationMonoid"}}]}

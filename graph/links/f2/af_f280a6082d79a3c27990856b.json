@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/global-constraint-propagation/grammar-and-sequence-constraints/partial-dfa.md"}], "id": "af_f280a6082d79a3c27990856b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.GrammarConstraint.PartialDFA"}}]}

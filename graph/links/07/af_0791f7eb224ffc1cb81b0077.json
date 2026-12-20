@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/algebraic-and-semialgebraic-proof-systems/sum-of-squares-average-case-lower-bounds/moment.md"}], "id": "af_0791f7eb224ffc1cb81b0077", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.PseudoCalibration.moment"}}]}

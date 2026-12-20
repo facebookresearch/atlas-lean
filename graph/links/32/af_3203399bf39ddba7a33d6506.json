@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/brownian-ratchets-and-molecular-motors/single-state-cumulant-rate.md"}], "id": "af_3203399bf39ddba7a33d6506", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.TightlyCoupledPeriodicMotorWanted.singleStateCumulantRate"}}]}

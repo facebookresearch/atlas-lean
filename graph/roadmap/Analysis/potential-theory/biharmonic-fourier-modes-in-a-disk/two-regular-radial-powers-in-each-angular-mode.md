@@ -10,12 +10,12 @@ The two regular radial factors in the constant angular mode are $1$ and $r^2$. T
 
 - [Biharmonic value and slope data on a circle](biharmonic-value-and-slope-data-on-a-circle.md)
 - [Exponential characters are continuous](../../harmonic-analysis/fourier-series/exp-char-continuous.md)
-- [Real power of a real number](../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Proof depends on
 
 - [Indicial powers for the biharmonic mode](indicial-powers-for-the-biharmonic-mode.md)
-- [Injectivity of the Fourier-coefficient map](../../harmonic-analysis/fourier-series/uniqueness-of-fourier-coefficients/fourier-coeff-injective.md): compare the two boundary Fourier series one frequency at a time.
+- [Injectivity of the Fourier-coefficient map](../../harmonic-analysis/fourier-series/fourier-coefficients/uniqueness-of-fourier-coefficients/fourier-coeff-injective.md): compare the two boundary Fourier series one frequency at a time.
 
 ## Expansion
 

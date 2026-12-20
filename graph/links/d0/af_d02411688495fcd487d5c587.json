@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/potential-games-in-strategic-form/is-pure-nash-iff-root.md"}], "id": "af_d02411688495fcd487d5c587", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.PotentialGame.isPureNash_iff_root"}}]}

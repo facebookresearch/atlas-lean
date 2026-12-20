@@ -71,7 +71,7 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 -- `some true` before a payload bit, and `none` once the frame has ended; `left` keeps the payload
 -- bits and `right` the bits after the frame. `firstFrame` and `afterFrame` spell out their
 -- instances of it, because a public definition's exposed body cannot name a private one.
-private def cutStep (left right : Bool) : Option Bool → Bool → Option Bool × List Bool
+def cutStep (left right : Bool) : Option Bool → Bool → Option Bool × List Bool
   | none, b => (none, if right then [b] else [])
   | some false, b => (if b then some true else none, [])
   | some true, b => (some false, if left then [b] else [])
@@ -109,7 +109,7 @@ def afterFrame : List Bool → List Bool :=
     | some false => (if b then some true else none, [])
     | some true => (some false, [])) (fun _ => []) (some false)
 
-private theorem firstFrame_eq :
+theorem firstFrame_eq :
     firstFrame = scan (cutStep true false) (fun _ => []) (some false) := by
   unfold firstFrame
   congr 1
@@ -118,7 +118,7 @@ private theorem firstFrame_eq :
   | none => rfl
   | some c => cases c <;> rfl
 
-private theorem afterFrame_eq :
+theorem afterFrame_eq :
     afterFrame = scan (cutStep false true) (fun _ => []) (some false) := by
   unfold afterFrame
   congr 1

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/public-key/deterministic-public-key-encryption/eav-advantage.md"}], "id": "af_63f2e8a9f22a748df5935e94", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.PublicKey.eavAdvantage"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/idempotent-range/coe-range-equiv-symm-apply.md"}], "id": "af_138e942fba6218b9582b2779", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ContinuousLinearMap.IsIdempotentElem.coe_rangeEquiv_symm_apply"}}]}

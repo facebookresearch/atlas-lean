@@ -14,7 +14,7 @@ is holomorphic on $V'$. The boundary integral uses the counterclockwise orientat
 
 ## Proof depends on
 
-- [Circle integrals of functions with simple poles](../../../cauchy-theory/residue-theorem/circle-integral-eq-sum-residue-of-simple.md): the one-variable residue formula sums the simple principal parts of the weighted logarithmic derivative, with residues equal to multiplicity times the weight.
+- [Circle integrals of functions with simple poles](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/circle-integral-eq-sum-residue-of-simple.md): the one-variable residue formula sums the simple principal parts of the weighted logarithmic derivative, with residues equal to multiplicity times the weight.
 - [Newton's identities for absolutely summable sequences](../../../../sequences-and-series/power-series/newton-s-identities-for-summable-sequences/ramanujan-part1-ch3-entry11-corollary-ne-2.md): pad the finite root list with zeros: Newton’s identities recover the elementary symmetric functions from the power sums.
 - [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): parametrize the fixed circle and work near one parameter; on a compact parameter neighborhood times the circle the denominator stays away from zero and the parameter derivative is bounded.
 

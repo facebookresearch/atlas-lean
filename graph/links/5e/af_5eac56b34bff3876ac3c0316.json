@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/sigma-mul-totient-ratio-bounds.md"}], "id": "af_5eac56b34bff3876ac3c0316", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Nat.sigma_mul_totient_ratio_bounds"}}]}

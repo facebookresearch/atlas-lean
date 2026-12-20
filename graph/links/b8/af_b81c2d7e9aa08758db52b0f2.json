@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/ideals-multipliers-and-extensions/strict/nonneg-of-strict-tendsto.md"}], "id": "af_b81c2d7e9aa08758db52b0f2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "DoubleCentralizer.nonneg_of_strictTendsto"}}]}

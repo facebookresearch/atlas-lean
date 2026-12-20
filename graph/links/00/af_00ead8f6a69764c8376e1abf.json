@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/large-deviations/contraction-principle/is-good-rate-function-pushforward-rate.md"}], "id": "af_00ead8f6a69764c8376e1abf", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.ContractionPrinciple.isGoodRateFunction_pushforwardRate"}}]}
